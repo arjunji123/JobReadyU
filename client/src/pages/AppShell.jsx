@@ -41,6 +41,7 @@ function DailyCards() {
     <div className="daily">
       <figure className="thought">
         <figcaption>Thought for today</figcaption>
+        <svg className="q-mark" viewBox="0 0 40 30" aria-hidden="true"><path d="M9 1c5 0 8.500 3.600 8.500 9.200 0 8.500-5.800 15.500-13.700 18.800l-2.300-3.600c4.600-2.300 7.600-5.400 8.300-9-.5.200-1.300.3-2.200.3-4 0-6.800-3-6.800-7.100C.8 5 4.300 1 9 1zm21.500 0c5 0 8.500 3.600 8.500 9.200 0 8.500-5.800 15.500-13.700 18.800L23 25.400c4.600-2.300 7.600-5.400 8.300-9-.5.200-1.300.3-2.200.3-4 0-6.800-3-6.800-7.100C22.300 5 25.8 1 30.500 1z" /></svg>
         <blockquote>{data.thought}</blockquote>
       </figure>
       {data.tip && (
