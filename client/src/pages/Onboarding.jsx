@@ -6,13 +6,13 @@ import AuthShell from '../components/AuthShell.jsx';
 import { Arrow, Back, Search, Pin } from '../components/Icons.jsx';
 import TechIcon from '../components/TechIcon.jsx';
 
-const STATUS = [
+export const STATUS = [
   ['student', 'pen', 'Student', 'Currently studying at college or university'],
   ['fresher', 'code', 'Fresher', 'Graduated and looking for a first job'],
   ['professional', 'layers', 'Working professional', 'Employed and upgrading my skills'],
   ['switcher', 'infinity', 'Career switcher', 'Moving into tech from another field'],
 ];
-const CITIES = ['Delhi NCR', 'Mumbai', 'Bengaluru', 'Hyderabad', 'Pune', 'Chennai', 'Kolkata', 'Ahmedabad', 'Jaipur', 'Lucknow', 'Chandigarh', 'Indore', 'Bhopal', 'Noida', 'Gurugram', 'Kochi', 'Coimbatore', 'Nagpur', 'Patna', 'Surat', 'Vadodara', 'Visakhapatnam', 'Bhubaneswar', 'Dehradun', 'Ranchi', 'Guwahati', 'Thiruvananthapuram', 'Mysuru', 'Nashik', 'Kanpur', 'Varanasi', 'Prayagraj', 'Raipur', 'Ludhiana', 'Amritsar', 'Jodhpur', 'Udaipur', 'Kota', 'Mangaluru', 'Vijayawada', 'Madurai', 'Outside India'];
+export const CITIES = ['Delhi NCR', 'Mumbai', 'Bengaluru', 'Hyderabad', 'Pune', 'Chennai', 'Kolkata', 'Ahmedabad', 'Jaipur', 'Lucknow', 'Chandigarh', 'Indore', 'Bhopal', 'Noida', 'Gurugram', 'Kochi', 'Coimbatore', 'Nagpur', 'Patna', 'Surat', 'Vadodara', 'Visakhapatnam', 'Bhubaneswar', 'Dehradun', 'Ranchi', 'Guwahati', 'Thiruvananthapuram', 'Mysuru', 'Nashik', 'Kanpur', 'Varanasi', 'Prayagraj', 'Raipur', 'Ludhiana', 'Amritsar', 'Jodhpur', 'Udaipur', 'Kota', 'Mangaluru', 'Vijayawada', 'Madurai', 'Outside India'];
 
 export default function Onboarding() {
   const { user, setUser } = useStore();

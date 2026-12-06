@@ -3,6 +3,7 @@ import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import thoughts from './content/thoughts.js';
+import tips from './content/tips.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 let run;
@@ -83,4 +84,28 @@ export async function initDb() {
       thoughts
     );
   }
+  await run(`CREATE TABLE IF NOT EXISTS daily_tips (
+    day_no INT PRIMARY KEY,
+    title TEXT NOT NULL,
+    body TEXT NOT NULL
+  )`);
+  const [{ t }] = await run('SELECT COUNT(*)::int AS t FROM daily_tips');
+  if (t < tips.length) {
+    await run(
+      `INSERT INTO daily_tips (day_no, title, body) VALUES ${tips.map((_, i) => `(${i + 1}, $${i * 2 + 1}, $${i * 2 + 2})`).join(',')}
+       ON CONFLICT (day_no) DO NOTHING`,
+      tips.flat()
+    );
+  }
+  await run(`ALTER TABLE users ADD COLUMN IF NOT EXISTS phone TEXT`);
+  await run(`ALTER TABLE users ADD COLUMN IF NOT EXISTS linkedin TEXT`);
+  await run(`ALTER TABLE users ADD COLUMN IF NOT EXISTS details JSONB NOT NULL DEFAULT '{}'::jsonb`);
+  await run(`ALTER TABLE users ADD COLUMN IF NOT EXISTS skipped JSONB NOT NULL DEFAULT '[]'::jsonb`);
+  await run(`CREATE TABLE IF NOT EXISTS feedback (
+    id SERIAL PRIMARY KEY,
+    user_id INT REFERENCES users(id) ON DELETE SET NULL,
+    kind TEXT NOT NULL,
+    message TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  )`);
 }

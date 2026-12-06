@@ -41,6 +41,11 @@ export function Store({ children }) {
         setProgress((p) => ({ ...p, bookmarks: on ? [...new Set([...p.bookmarks, k])] : p.bookmarks.filter((x) => x !== k) }));
         await api.post('/api/bookmarks', { topicId: tid, lectureId: lid, on });
       },
+      async toggleSkip(tid) {
+        const skipped = user.skipped.includes(tid) ? user.skipped.filter((x) => x !== tid) : [...user.skipped, tid];
+        setUser({ ...user, skipped });
+        try { setUser((await api.put('/api/me', { skipped })).user); } catch { setUser(user); }
+      },
       async logout() { await api.post('/api/auth/logout'); setUser(null); setProgress({ done: [], bookmarks: [], last: null, streak: 0 }); },
     };
   }, [user, catalog, progress, loadProgress]);

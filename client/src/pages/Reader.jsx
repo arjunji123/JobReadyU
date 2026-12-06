@@ -49,7 +49,7 @@ export default function Reader() {
         <div className="rd-actions">
           <button className={marks.has(key) ? 'on' : ''} onClick={() => setBookmark(tid, lid, !marks.has(key))} title="Bookmark"><Star size={18} fill={marks.has(key) ? 'currentColor' : 'none'} /></button>
           <button onClick={() => setNotesOpen(true)} title="My notes"><Pen size={18} /> <span>My notes</span></button>
-          <button className={`done-btn ${isDone ? 'on' : ''}`} onClick={complete}><Check size={16} /> {isDone ? 'Completed' : 'Mark done'}</button>
+          <button className={`done-btn ${isDone ? 'on' : ''}`} aria-pressed={isDone} onClick={() => setDone(tid, lid, !isDone)}><i><Check size={12} /></i>{isDone ? 'Completed' : 'Mark done'}</button>
         </div>
       </header>
 
@@ -77,7 +77,18 @@ export default function Reader() {
                 </div>
                 <Blocks blocks={data.lecture.blocks} />
                 <div className="rd-end">
-                  <button className={`btn lg ${isDone ? 'ghost' : ''}`} onClick={complete}><Check size={18} /> {isDone ? 'Completed. Undo' : data.next ? 'Mark done and continue' : 'Mark done'}</button>
+                  <div className={`finish ${isDone ? 'on' : ''}`}>
+                    <span className="finish-i"><Check size={22} /></span>
+                    <div>
+                      <h3>{isDone ? 'Lecture completed' : 'Finished reading?'}</h3>
+                      <p>{isDone ? 'It is counted in your progress.' : 'Mark it done so your progress and streak stay up to date.'}</p>
+                    </div>
+                    <div className="finish-a">
+                      {isDone
+                        ? <>{data.next && <Link className="btn" to={`/read/${tid}/${data.next.id}`}>Next lecture</Link>}<button className="finish-alt" onClick={complete}>Undo</button></>
+                        : <><button className="btn" onClick={complete}><Check size={17} /> {data.next ? 'Mark done and continue' : 'Mark done'}</button>{data.next && <Link className="finish-alt" to={`/read/${tid}/${data.next.id}`}>Skip for now</Link>}</>}
+                    </div>
+                  </div>
                   <div className="rd-nav">
                     {data.prev ? <Link to={`/read/${tid}/${data.prev.id}`}><small>← Previous</small><b>{data.prev.title}</b></Link> : <span />}
                     {data.next ? <Link to={`/read/${tid}/${data.next.id}`} className="r"><small>Next →</small><b>{data.next.title}</b></Link> : <Link to="/app/notes" className="r"><small>Topic complete</small><b>Browse more notes</b></Link>}

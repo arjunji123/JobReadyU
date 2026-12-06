@@ -14,6 +14,7 @@ const hash = (email, code) => crypto.createHash('sha256').update(`${email}:${cod
 const publicUser = (u) => ({
   id: u.id, email: u.email, name: u.name, status: u.status, city: u.city, goal: u.goal,
   onboarded: u.onboarded, createdAt: u.created_at,
+  phone: u.phone || '', linkedin: u.linkedin || '', details: u.details || {}, skipped: u.skipped || [],
 });
 
 export async function requireAuth(req, res, next) {

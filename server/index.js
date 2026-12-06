@@ -26,21 +26,60 @@ app.use('/api/auth', authRouter);
 app.get('/api/me', requireAuth, (req, res) => res.json({ user: publicUser(req.user) }));
 
 const STATUSES = ['student', 'fresher', 'professional', 'switcher'];
+const DETAIL_KEYS = ['college', 'course', 'gradYear', 'company', 'jobTitle', 'experience', 'previousField'];
+const clean = (v, max) => String(v ?? '').trim().slice(0, max);
+
+// Returns '' for empty, the normalised profile URL, or null when it is not a LinkedIn profile link.
+function linkedinUrl(v) {
+  const raw = clean(v, 200);
+  if (!raw) return '';
+  const m = raw.match(/^(?:https?:\/\/)?(?:[a-z]{2,3}\.)?linkedin\.com\/in\/([^/?#\s]+)\/?(?:[?#].*)?$/i);
+  return m ? `https://www.linkedin.com/in/${m[1]}` : null;
+}
+
 app.put('/api/me', requireAuth, async (req, res) => {
-  const { name, status, city, goal } = req.body;
+  const b = req.body || {};
   const u = req.user;
   const next = {
-    name: name !== undefined ? String(name).trim().slice(0, 60) : u.name,
-    status: status !== undefined ? (STATUSES.includes(status) ? status : u.status) : u.status,
-    city: city !== undefined ? String(city).trim().slice(0, 80) : u.city,
-    goal: goal !== undefined ? String(goal).slice(0, 40) : u.goal,
+    name: b.name !== undefined ? clean(b.name, 60) : u.name,
+    status: STATUSES.includes(b.status) ? b.status : u.status,
+    city: b.city !== undefined ? clean(b.city, 80) : u.city,
+    goal: b.goal !== undefined ? clean(b.goal, 40) : u.goal,
+    phone: b.phone !== undefined ? clean(b.phone, 20) : u.phone,
+    linkedin: u.linkedin,
+    details: u.details || {},
+    skipped: u.skipped || [],
   };
+  if (b.name !== undefined && !next.name) return res.status(400).json({ error: 'Please enter your name.' });
+  if (b.city !== undefined && !next.city) return res.status(400).json({ error: 'Please enter your city.' });
+  if (b.phone !== undefined && next.phone && !/^\+?[\d\s-]{7,18}$/.test(next.phone)) return res.status(400).json({ error: 'Enter a valid phone number.' });
+  if (b.linkedin !== undefined) {
+    next.linkedin = linkedinUrl(b.linkedin);
+    if (next.linkedin === null) return res.status(400).json({ error: 'Enter your LinkedIn profile link, like linkedin.com/in/your-name.' });
+  }
+  if (b.details && typeof b.details === 'object') {
+    next.details = { ...next.details };
+    for (const k of DETAIL_KEYS) if (b.details[k] !== undefined) next.details[k] = clean(b.details[k], 100);
+  }
+  if (Array.isArray(b.skipped)) next.skipped = [...new Set(b.skipped.map((x) => clean(x, 40)).filter(Boolean))].slice(0, 60);
   const onboarded = !!(next.name && next.status && next.city);
   const [row] = await query(
-    'UPDATE users SET name=$1,status=$2,city=$3,goal=$4,onboarded=$5 WHERE id=$6 RETURNING *',
-    [next.name, next.status, next.city, next.goal, onboarded, u.id]
+    'UPDATE users SET name=$1,status=$2,city=$3,goal=$4,onboarded=$5,phone=$6,linkedin=$7,details=$8,skipped=$9 WHERE id=$10 RETURNING *',
+    [next.name, next.status, next.city, next.goal, onboarded, next.phone, next.linkedin, JSON.stringify(next.details), JSON.stringify(next.skipped), u.id]
   );
   res.json({ user: publicUser(row) });
+});
+
+// ---- feedback ----
+const FEEDBACK_KINDS = ['topic', 'language', 'role', 'problem', 'idea'];
+app.post('/api/feedback', requireAuth, async (req, res) => {
+  const kind = FEEDBACK_KINDS.includes(req.body?.kind) ? req.body.kind : 'idea';
+  const message = clean(req.body?.message, 2000);
+  if (message.length < 5) return res.status(400).json({ error: 'Please write a little more so we can act on it.' });
+  const [{ n }] = await query(`SELECT COUNT(*)::int AS n FROM feedback WHERE user_id=$1 AND created_at > NOW() - INTERVAL '1 hour'`, [req.user.id]);
+  if (n >= 10) return res.status(429).json({ error: 'That is a lot of feedback at once. Please try again in a while.' });
+  await query('INSERT INTO feedback (user_id,kind,message) VALUES ($1,$2,$3)', [req.user.id, kind, message]);
+  res.json({ ok: true });
 });
 
 // ---- content ----
@@ -54,13 +93,17 @@ app.get('/api/topics/:tid/lectures/:lid', requireAuth, async (req, res) => {
   res.json(data);
 });
 
-// ---- daily thought: changes at the user's local midnight (the client sends its calendar date) ----
+// ---- daily thought and tip: changes at the user's local midnight (the client sends its calendar date) ----
 app.get('/api/thought', requireAuth, async (req, res) => {
   const date = /^\d{4}-\d{2}-\d{2}$/.test(req.query.date) ? req.query.date : new Date().toISOString().slice(0, 10);
   const day = Math.floor(Date.parse(`${date}T00:00:00Z`) / 864e5) || 0;
-  const [{ n }] = await query('SELECT COUNT(*)::int AS n FROM daily_thoughts');
-  const [row] = await query('SELECT body FROM daily_thoughts WHERE day_no=$1', [(((day % n) + n) % n) + 1]);
-  res.json({ date, thought: row?.body || null });
+  const pick = async (table, cols) => {
+    const [{ n }] = await query(`SELECT COUNT(*)::int AS n FROM ${table}`);
+    const [row] = await query(`SELECT ${cols} FROM ${table} WHERE day_no=$1`, [(((day % n) + n) % n) + 1]);
+    return row;
+  };
+  const [thought, tip] = await Promise.all([pick('daily_thoughts', 'body'), pick('daily_tips', 'title, body')]);
+  res.json({ date, thought: thought?.body || null, tip: tip || null });
 });
 
 // ---- progress / bookmarks / personal notes ----

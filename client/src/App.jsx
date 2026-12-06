@@ -5,11 +5,12 @@ import Login from './pages/Login.jsx';
 import Onboarding from './pages/Onboarding.jsx';
 import AppShell, { NotesSheet, TopicSheet, GoalsSheet } from './pages/AppShell.jsx';
 import Reader from './pages/Reader.jsx';
+import { ProfileSheet, FeedbackSheet } from './pages/Profile.jsx';
 
 function Guard({ children, onboarding }) {
   const { user } = useStore();
   const loc = useLocation();
-  if (user === undefined) return <div className="splash"><span className="logo-mark">U</span></div>;
+  if (user === undefined) return <div className="splash">JobReadyU</div>;
   if (!user) return <Navigate to="/login" replace state={{ from: loc.pathname }} />;
   if (!onboarding && !user.onboarded) return <Navigate to="/onboarding" replace />;
   if (onboarding && user.onboarded) return <Navigate to="/app" replace />;
@@ -18,7 +19,7 @@ function Guard({ children, onboarding }) {
 
 export default function App() {
   const { user } = useStore();
-  if (user === undefined) return <div className="splash"><span className="logo-mark">U</span></div>;
+  if (user === undefined) return <div className="splash">JobReadyU</div>;
   return (
     <Routes>
       <Route path="/" element={<Landing />} />
@@ -29,6 +30,8 @@ export default function App() {
         <Route path="notes" element={<NotesSheet />} />
         <Route path="goals" element={<GoalsSheet />} />
         <Route path="topic/:tid" element={<TopicSheet />} />
+        <Route path="profile" element={<ProfileSheet />} />
+        <Route path="feedback" element={<FeedbackSheet />} />
       </Route>
       <Route path="/read/:tid/:lid" element={<Guard><Reader /></Guard>} />
       <Route path="*" element={<Navigate to="/" replace />} />

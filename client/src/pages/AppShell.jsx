@@ -2,19 +2,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useStore } from '../lib/store.jsx';
 import { api } from '../lib/api.js';
-import Logo from '../components/Logo.jsx';
 import TechIcon from '../components/TechIcon.jsx';
-import { Home, Book, Target, Search, X, Flame, Play, Check, Clock, Logout, Chev, Flag } from '../components/Icons.jsx';
+import { Home, Book, Target, Search, X, Flame, Play, Check, Clock, Chev, Flag, Bulb } from '../components/Icons.jsx';
 
 const STATUS_L = { student: 'Student', fresher: 'Fresher', professional: 'Working professional', switcher: 'Career switcher' };
-const TIPS = [
-  ['Recall beats re-reading', 'After a lecture, close it and spend two minutes writing down what you remember. It works far better than reading the page again.'],
-  ['Type the code yourself', 'Do not copy and paste. Typing each example forces you to notice details you would otherwise skim past.'],
-  ['Explain it out loud', 'Teach the concept to a friend or to a rubber duck. Wherever you get stuck is the gap to fill.'],
-  ['Build small, ship early', 'After every two or three lectures, build something tiny. Projects are what your resume will talk about.'],
-  ['Consistency beats intensity', 'Forty-five minutes every day beats eight hours on a Sunday. Protect your streak.'],
-  ['Answer before you reveal', 'Try the interview question yourself before opening the answer. That is the real interview, rehearsed.'],
-];
 const greet = () => { const h = new Date().getHours(); return h < 5 ? 'Working late' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; };
 
 function Ring({ pct, size = 84, stroke = 6, children }) {
@@ -30,36 +21,13 @@ function Ring({ pct, size = 84, stroke = 6, children }) {
   );
 }
 
-function Topbar() {
-  const { user, logout } = useStore();
-  const [open, setOpen] = useState(false);
-  const initial = (user.name || user.email)[0].toUpperCase();
-  return (
-    <header className="topbar">
-      <Logo to="/app" size={19} />
-      <div className="me">
-        <button className="avatar" onClick={() => setOpen(!open)} aria-label="Account">{initial}</button>
-        {open && (
-          <>
-            <div className="menu-back" onClick={() => setOpen(false)} />
-            <div className="menu">
-              <div className="menu-u"><b>{user.name}</b><small>{user.email}</small></div>
-              <button onClick={logout}><Logout size={16} /> Log out</button>
-            </div>
-          </>
-        )}
-      </div>
-    </header>
-  );
-}
-
 const localDate = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 
-// One thought per day; rolls over at local midnight, and also catches up when a sleeping tab wakes.
-function DailyThought() {
+// One thought and one tip per day; rolls over at local midnight, and also catches up when a sleeping tab wakes.
+function DailyCards() {
   const [date, setDate] = useState(localDate);
-  const [text, setText] = useState('');
-  useEffect(() => { api.get(`/api/thought?date=${date}`).then((r) => setText(r.thought || '')).catch(() => {}); }, [date]);
+  const [data, setData] = useState(null);
+  useEffect(() => { api.get(`/api/thought?date=${date}`).then(setData).catch(() => {}); }, [date]);
   useEffect(() => {
     const sync = () => setDate(localDate());
     const now = new Date();
@@ -67,12 +35,21 @@ function DailyThought() {
     document.addEventListener('visibilitychange', sync);
     return () => { clearTimeout(timer); document.removeEventListener('visibilitychange', sync); };
   }, [date]);
-  if (!text) return null;
+  if (!data?.thought) return <div className="daily placeholder" aria-hidden />;
   return (
-    <figure className="thought">
-      <figcaption>Thought for today</figcaption>
-      <blockquote>{text}</blockquote>
-    </figure>
+    <div className="daily">
+      <figure className="thought">
+        <figcaption>Thought for today</figcaption>
+        <blockquote>{data.thought}</blockquote>
+      </figure>
+      {data.tip && (
+        <aside className="daytip">
+          <p><Bulb size={15} /> Tip for today</p>
+          <h4>{data.tip.title}</h4>
+          <span>{data.tip.body}</span>
+        </aside>
+      )}
+    </div>
   );
 }
 
@@ -80,10 +57,10 @@ function Dashboard() {
   const { user, catalog, progress, done, topicById, topicProgress } = useStore();
   const nav = useNavigate();
   const field = catalog?.fields.find((f) => f.id === user.goal);
-  const tip = useMemo(() => TIPS[Math.floor(Date.now() / 864e5) % TIPS.length], []);
 
   const path = useMemo(() => (field?.topics || []).map((id) => topicById[id]).filter(Boolean), [field, topicById]);
-  const pathAvail = path.filter((t) => t.available);
+  const pathAvail = path.filter((t) => t.available && !user.skipped.includes(t.id));
+  const skippedPath = path.filter((t) => t.available && user.skipped.includes(t.id));
   const totalL = pathAvail.reduce((a, t) => a + t.lectures.length, 0);
   const doneL = pathAvail.reduce((a, t) => a + topicProgress(t.id).done, 0);
   const pct = totalL ? Math.round((doneL / totalL) * 100) : 0;
@@ -92,7 +69,7 @@ function Dashboard() {
     for (const t of pathAvail) { const l = t.lectures.find((x) => !done.has(`${t.id}/${x.id}`)); if (l) return { t, l }; }
     return null;
   }, [pathAvail, done]);
-  const last = progress.last && topicById[progress.last.topic]?.lectures.find((l) => l.id === progress.last.lecture);
+  const last = progress.last && !user.skipped.includes(progress.last.topic) && !done.has(`${progress.last.topic}/${progress.last.lecture}`) && topicById[progress.last.topic]?.lectures.find((l) => l.id === progress.last.lecture);
   const cont = last ? { t: topicById[progress.last.topic], l: last, resume: true } : nextUp && { ...nextUp, resume: false };
   const saved = progress.bookmarks.map((k) => k.split('/')).map(([t, l]) => ({ t: topicById[t], l: topicById[t]?.lectures.find((x) => x.id === l) })).filter((x) => x.l).slice(0, 4);
 
@@ -108,8 +85,9 @@ function Dashboard() {
           {field && <span className="chip live"><TechIcon name={field.icon} size={14} /> {field.title}</span>}
         </div>
         </div>
-        <DailyThought />
       </section>
+
+      <DailyCards />
 
       <div className="dash-grid">
         <section className="card cont">
@@ -172,18 +150,22 @@ function Dashboard() {
               </li>
             ); })}
           </ol>
+          {skippedPath.length > 0 && (
+            <p className="skipped-note">Skipped: {skippedPath.map((t, i) => <span key={t.id}>{i > 0 && ', '}<Link to={`/app/topic/${t.id}`}>{t.title}</Link></span>)}</p>
+          )}
         </section>
       )}
 
       <div className="dash-2">
-        <section className="card tip">
-          <p className="eyebrow">Study tip</p>
-          <h4>{tip[0]}</h4>
-          <p className="hand-txt">{tip[1]}</p>
-        </section>
         <section className="card saved">
           <p className="eyebrow">Bookmarked lectures</p>
           {saved.length ? saved.map(({ t, l }) => <Link key={t.id + l.id} to={`/read/${t.id}/${l.id}`} className="row-l"><TechIcon name={t.icon} size={18} /><div><b>{l.title}</b><small>{t.title}</small></div><Chev size={15} /></Link>) : <p className="muted">Tap the bookmark icon while reading and your saved lectures will show up here.</p>}
+        </section>
+        <section className="card ask">
+          <p className="eyebrow">Missing something?</p>
+          <h4>Tell us what you want to learn next</h4>
+          <p className="muted">Ask for a topic, a language or a career role, or report a problem.</p>
+          <Link to="/app/feedback" className="btn ghost">Give feedback</Link>
         </section>
       </div>
       <div style={{ height: 130 }} />
@@ -193,16 +175,23 @@ function Dashboard() {
 
 function Dock() {
   const loc = useLocation();
+  const { user } = useStore();
   const items = [
-    ['/app', 'Home', Home, (p) => p === '/app'],
-    ['/app/notes', 'Notes', Book, (p) => p.startsWith('/app/notes') || p.startsWith('/app/topic')],
-    ['/app/goals', 'Career goal', Target, (p) => p.startsWith('/app/goals')],
+    ['/app', 'Home', 'Home', Home, (p) => p === '/app'],
+    ['/app/notes', 'Notes', 'Notes', Book, (p) => p.startsWith('/app/notes') || p.startsWith('/app/topic')],
+    ['/app/goals', 'Career goal', 'Goal', Target, (p) => p.startsWith('/app/goals')],
   ];
   return (
     <nav className="dock" aria-label="Main">
-      {items.map(([to, label, I, on]) => (
-        <NavLink key={to} to={to} end className={on(loc.pathname) ? 'on' : ''}><I size={19} /><span>{label}</span></NavLink>
+      <Link to="/app" className="dock-brand">JobReadyU</Link>
+      <span className="dock-sep" aria-hidden />
+      {items.map(([to, label, short, I, on]) => (
+        <NavLink key={to} to={to} end className={`dock-i ${on(loc.pathname) ? 'on' : ''}`}><I size={19} /><span className="lg-l">{label}</span><span className="sm-l">{short}</span></NavLink>
       ))}
+      <span className="dock-sep" aria-hidden />
+      <NavLink to="/app/profile" className={`dock-me ${loc.pathname === '/app/profile' ? 'on' : ''}`} aria-label="Your profile">
+        <span className="dock-av">{(user.name || user.email)[0].toUpperCase()}</span><span className="sm-l">Profile</span>
+      </NavLink>
     </nav>
   );
 }
@@ -272,13 +261,14 @@ export function NotesSheet() {
         );
       })}
       {!sections.length && <p className="muted">Nothing matched your search.</p>}
+      <p className="req-line">Cannot find what you want to learn? <Link to="/app/feedback?type=topic">Request it</Link></p>
     </Sheet>
   );
 }
 
 export function TopicSheet() {
   const { tid } = useParams();
-  const { topicById, done, topicProgress } = useStore();
+  const { user, topicById, done, topicProgress, toggleSkip } = useStore();
   const t = topicById[tid];
   if (!t || !t.available) return <Sheet title="Topic not available"><p className="muted">This topic is coming soon.</p></Sheet>;
   const p = topicProgress(tid);
@@ -291,6 +281,10 @@ export function TopicSheet() {
         <span className="th-i"><TechIcon name={t.icon} size={30} /></span>
         <div className="th-stats"><span><b>{t.lectures.length}</b> lectures</span><span><Clock size={14} /> about {Math.round(mins / 6) / 10} hours</span><span><b>{p.pct}%</b> complete</span></div>
         <Link className="btn" to={`/read/${tid}/${nextL.id}`}><Play size={13} /> {p.done ? 'Continue' : 'Start learning'}</Link>
+      </div>
+      <div className={`skip-bar ${user.skipped.includes(tid) ? 'on' : ''}`}>
+        <span>{user.skipped.includes(tid) ? 'You skipped this topic. It is not counted in your roadmap.' : 'Already know this? You can leave it out of your roadmap.'}</span>
+        <button onClick={() => toggleSkip(tid)}>{user.skipped.includes(tid) ? 'Add it back' : 'Skip this topic'}</button>
       </div>
       <div className="lec-list">
         {t.lectures.map((l) => {
@@ -307,6 +301,21 @@ export function TopicSheet() {
         })}
       </div>
     </Sheet>
+  );
+}
+
+function RoleAbout({ field, guide }) {
+  const { does, doesNot, types } = field.about;
+  return (
+    <div className="about">
+      <div className="about-2">
+        <section><h4>What you do</h4><ul className="yes">{does.map((x) => <li key={x}>{x}</li>)}</ul></section>
+        <section><h4>What it is not</h4><ul className="no">{doesNot.map((x) => <li key={x}>{x}</li>)}</ul></section>
+      </div>
+      <h4>Common kinds</h4>
+      <div className="kinds">{types.map(([name, text]) => <div key={name}><b>{name}</b><small>{text}</small></div>)}</div>
+      {guide?.available && <Link to={`/read/career-guide/${guide.lectures[0].id}`} className="guide-link">New to all of this? Read Tech Careers Explained <Chev size={14} /></Link>}
+    </div>
   );
 }
 
@@ -358,11 +367,13 @@ export function GoalsSheet() {
             </div>
             <button className="btn" disabled={saving || user.goal === field.id} onClick={setGoal}>{user.goal === field.id ? <><Check size={16} /> Current goal</> : 'Make this my goal'}</button>
           </div>
+          {field.about && <RoleAbout field={field} guide={topicById['career-guide']} />}
           <div className="legend"><span><i className="req" /> Required for {field.title}</span><span><i className="bon" /> Nice to have</span><span>Tags show which roles need the topic: {devFields.map((f) => SHORT[f.id]).join(', ')}</span></div>
 
           <ol className="timeline">
             {rows.map((t) => {
               const req = field.topics.includes(t.id), bonus = (field.bonus || []).includes(t.id);
+              const skipped = user.skipped.includes(t.id);
               const milestones = devFields.filter((f) => lastOf(f) === t.order);
               const Row = t.available ? Link : 'div';
               return (
@@ -370,7 +381,7 @@ export function GoalsSheet() {
                   <Row {...(t.available ? { to: `/app/topic/${t.id}` } : {})} className="tl-row">
                     <span className="tl-dot">{req ? <Check size={11} /> : ''}</span>
                     <span className="tl-i"><TechIcon name={t.icon} size={20} /></span>
-                    <div><b>{t.title}</b><small>{t.available ? `${t.lectures.length} lectures` : 'Coming soon'}{bonus && ' · nice to have'}</small></div>
+                    <div><b>{t.title}</b><small>{t.available ? `${t.lectures.length} lectures` : 'Coming soon'}{bonus && ' · nice to have'}{skipped && ' · skipped'}</small></div>
                     <span className="tags-f">{devFields.map((f) => <i key={f.id} className={f.topics.includes(t.id) ? 'on' : ''}>{SHORT[f.id]}</i>)}</span>
                   </Row>
                   {milestones.map((m) => (
@@ -402,7 +413,6 @@ export default function AppShell() {
   return (
     <div className="shell">
       <div className="bg-glow dim" aria-hidden />
-      <Topbar />
       <Dashboard />
       <Outlet />
       <Dock />

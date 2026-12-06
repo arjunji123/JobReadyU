@@ -17,6 +17,8 @@ export const categories = [
 
 // order = position in the master roadmap. Topics without a content file show as "Coming soon".
 export const plannedTopics = [
+  { id: 'computer-basics', order: -2, category: 'guide',    title: 'Computer Basics',         icon: 'cpu',        desc: 'What a computer is, how it works and what happens when you run something.' },
+  { id: 'career-guide',    order: -1, category: 'guide',    title: 'Tech Careers Explained',  icon: 'compass',    desc: 'What each role does, what it does not, and how to choose.' },
   { id: 'choose-stack',    order: 0,  category: 'guide',    title: 'Choose Your Stack',       icon: 'compass',    desc: 'How to pick frontend, backend and database — with who actually uses what.' },
   { id: 'html-css',        order: 1,  category: 'frontend', title: 'HTML & CSS',              icon: 'html5',      desc: 'Semantic HTML, Flexbox, Grid and responsive design.' },
   { id: 'javascript',      order: 2,  category: 'lang',     title: 'JavaScript',              icon: 'javascript', desc: 'Closures, async, the event loop and modern ES6+.' },
@@ -49,28 +51,48 @@ export const fields = [
   {
     id: 'fullstack', title: 'Full Stack Developer', icon: 'layers', active: true,
     tagline: 'Frontend, backend and database — build a whole product on your own.',
-    topics: ['choose-stack', 'html-css', 'javascript', 'git-github', 'typescript', 'react', 'nodejs', 'api-auth', 'sql-postgres', 'dsa-essentials'],
+    about: {
+      does: ['Builds the screens people use, in the browser', 'Writes the server code and APIs behind those screens', 'Designs database tables and reads or writes data', 'Puts the app online and fixes it when it breaks'],
+      doesNot: ['Usually does not design the brand or visuals from scratch', 'Is not expected to be a deep expert in every layer', 'Does not usually train machine learning models'],
+      types: [['MERN', 'MongoDB, Express, React, Node.js'], ['Next.js with PostgreSQL', 'One JavaScript framework for screens and server'], ['Java full stack', 'React or Angular with Spring Boot'], ['Python full stack', 'React with Django or FastAPI']],
+    },
+    topics: ['computer-basics', 'career-guide', 'choose-stack', 'html-css', 'javascript', 'git-github', 'typescript', 'react', 'nodejs', 'api-auth', 'sql-postgres', 'dsa-essentials'],
     bonus: ['nextjs', 'mongodb', 'docker-deploy', 'cs-fundamentals'],
     readyNote: 'Finish up to here and you are ready for junior and fresher Full Stack roles.',
   },
   {
     id: 'ai-fullstack', title: 'AI Full Stack Developer', icon: 'sparkles', active: true,
     tagline: 'Full Stack plus LLMs, RAG and agents — the hottest role right now.',
-    topics: ['choose-stack', 'html-css', 'javascript', 'git-github', 'typescript', 'react', 'nodejs', 'api-auth', 'sql-postgres', 'dsa-essentials', 'llm-basics', 'ai-apps'],
+    about: {
+      does: ['Builds complete web apps, like a full stack developer', 'Connects apps to large language models through APIs', 'Builds search over documents (RAG), chat and AI agents', 'Tests AI answers and controls their cost and safety'],
+      doesNot: ['Usually does not train large models from scratch', 'Is not the same as a data scientist or researcher', 'Does not treat model answers as always correct'],
+      types: [['AI product builder', 'Chat, assistants and writing tools'], ['RAG developer', 'Answers from a company\'s own documents'], ['Agent developer', 'Models that use tools to finish tasks']],
+    },
+    topics: ['computer-basics', 'career-guide', 'choose-stack', 'html-css', 'javascript', 'git-github', 'typescript', 'react', 'nodejs', 'api-auth', 'sql-postgres', 'dsa-essentials', 'llm-basics', 'ai-apps'],
     bonus: ['nextjs', 'python', 'docker-deploy', 'system-design'],
     readyNote: 'The Full Stack base plus an AI layer: you can ship LLM-powered apps.',
   },
   {
     id: 'software-developer', title: 'Software Developer', icon: 'code', active: true,
     tagline: 'Strong coding, DSA and backend skills — the base of product companies.',
-    topics: ['choose-stack', 'javascript', 'git-github', 'dsa-essentials', 'nodejs', 'sql-postgres', 'api-auth', 'cs-fundamentals'],
-    bonus: ['typescript', 'java', 'python', 'docker-deploy'],
+    about: {
+      does: ['Writes, tests and maintains application code', 'Turns requirements into working features', 'Fixes bugs and reviews teammates\' code', 'Works with databases and APIs'],
+      doesNot: ['Is not only about typing code: reading and discussing take real time', 'Usually does not decide product strategy alone', 'Does not need to know every language'],
+      types: [['Backend developer', 'Servers, APIs and data'], ['Frontend developer', 'Screens and user experience'], ['Application developer', 'Desktop or mobile software'], ['Product company developer', 'Strong problem solving is tested']],
+    },
+    topics: ['computer-basics', 'career-guide', 'choose-stack', 'javascript', 'git-github', 'dsa-essentials', 'nodejs', 'sql-postgres', 'api-auth', 'cs-fundamentals'],
+    bonus: ['html-css', 'typescript', 'java', 'python', 'docker-deploy'],
     readyNote: 'Covers coding rounds plus backend fundamentals.',
   },
   {
     id: 'software-engineer', title: 'Software Engineer', icon: 'cpu', active: true,
     tagline: 'CS fundamentals, DSA and system design — the full SDE interview syllabus.',
-    topics: ['choose-stack', 'git-github', 'dsa-essentials', 'cs-fundamentals', 'sql-postgres', 'nodejs', 'api-auth', 'system-design'],
+    about: {
+      does: ['Does what a developer does, with extra focus on design', 'Chooses data structures and algorithms that scale', 'Designs systems that stay reliable under load', 'Thinks about testing, monitoring and long term upkeep'],
+      doesNot: ['The title is not a separate job everywhere: many companies use it for any developer', 'Does not require a particular degree at every company', 'Is not only system design: coding stays central'],
+      types: [['SDE-1', 'Entry level: coding and fundamentals'], ['Backend or platform', 'Services other teams build on'], ['Infrastructure and reliability', 'Keeping systems running']],
+    },
+    topics: ['computer-basics', 'career-guide', 'choose-stack', 'javascript', 'git-github', 'dsa-essentials', 'cs-fundamentals', 'sql-postgres', 'nodejs', 'api-auth', 'system-design'],
     bonus: ['docker-deploy', 'java', 'cpp', 'python'],
     readyNote: 'The complete syllabus for SDE-1 interviews.',
   },
