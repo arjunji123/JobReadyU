@@ -49,7 +49,7 @@ em{font-style:italic}
 .hero{max-width:1000px;margin:0 auto;padding:96px 24px 30px;text-align:center}
 .hero .eyebrow{justify-content:center}
 .hero h1{font-size:clamp(40px,6.6vw,78px);margin:22px 0 22px;font-weight:800;letter-spacing:-.045em;line-height:1.04}
-.hero h1 span{color:var(--muted)}
+.hero h1 .h-grad{color:var(--muted)}
 .lead{max-width:620px;margin:0 auto 32px;color:#a3a9bd;font-size:18px}
 .hero-cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 .hero-meta{display:flex;gap:26px;justify-content:center;flex-wrap:wrap;margin-top:26px;color:var(--muted);font-size:14px}.hero-meta span{display:flex;align-items:center;gap:7px}.hero-meta svg{color:var(--accent-2)}
@@ -285,7 +285,7 @@ body{background:var(--bg)}
 .btn.ghost{color:var(--text);background:rgba(255,255,255,.04);box-shadow:none}
 .btn.light{background:#fff;color:#062116;box-shadow:none}.btn.light:hover:not(:disabled){background:#eafff5}
 .dock a.on{color:#03140c;background:linear-gradient(180deg,#5fe0a6,#34c184)}
-.hero h1 span{background:linear-gradient(100deg,#c9fbe4 5%,#3ecf8e 50%,#2bb8ad 95%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero h1 .h-grad{background:linear-gradient(100deg,#c9fbe4 5%,#3ecf8e 50%,#2bb8ad 95%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero-card{background:linear-gradient(180deg,rgba(18,30,25,.92),rgba(9,13,11,.94));border-color:rgba(126,226,180,.22);box-shadow:0 50px 120px -40px rgba(62,207,142,.45)}
 .card{background:linear-gradient(165deg,rgba(255,255,255,.055),rgba(255,255,255,.018))}
 .cont{background:linear-gradient(145deg,rgba(62,207,142,.2),rgba(20,160,150,.07) 55%,rgba(255,255,255,.02));border-color:rgba(126,226,180,.24)}
@@ -685,3 +685,17 @@ input[type=email],input[type=text],textarea,.search input{font-size:max(16px,1em
 html.locked{overflow:hidden;scrollbar-gutter:stable}
 html.locked body{position:fixed;left:0;right:0;overflow:hidden}
 .sheet-back,.sheet-grab,.sheet-h{touch-action:none;overscroll-behavior:none}
+
+/* ===== headline: "busy" is struck out by hand and "tired" is written above it ===== */
+.hero h1 .swap{position:relative;display:inline-block;white-space:nowrap}
+.swap-old{color:var(--text);animation:swap-dim .4s 1s both}
+.swap-cut{position:absolute;left:-4%;top:42%;width:108%;height:.28em;overflow:visible;animation:swap-write .45s .8s cubic-bezier(.5,0,.3,1) both}
+.swap-cut path{fill:none;stroke:#7ee2b4;stroke-linecap:round;vector-effect:non-scaling-stroke;stroke-width:5px}
+.swap-ink{position:absolute;left:50%;bottom:.8em;translate:-46% 0;rotate:-7deg;font-family:var(--hand);font-weight:600;font-size:.82em;line-height:1;letter-spacing:0;color:#7ee2b4;padding:0 .12em;animation:swap-write .8s 1.35s cubic-bezier(.4,0,.4,1) both}
+@keyframes swap-dim{to{color:#5f6b65}}
+@keyframes swap-write{from{clip-path:inset(-30% 100% -30% 0)}to{clip-path:inset(-30% -8% -30% 0)}}
+@media(max-width:600px){.swap-cut path{stroke-width:3.5px}}
+.hero h1 .h-rest{white-space:nowrap}
+/* phones: "made you busy." gets its own line, with room above it for the handwriting */
+@media(max-width:600px){.hero h1{font-size:min(48px,calc((100vw - 52px) / 7.5))}.hero h1 .h-rest{display:block;margin-top:.5em}.hero h1 br{display:none}.hero h1 .h-grad{display:block;margin-top:.18em}}
+@media(prefers-reduced-motion:reduce){.swap-old,.swap-cut,.swap-ink{animation-delay:0s;animation-duration:1ms}}

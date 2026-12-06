@@ -45,7 +45,21 @@ export default function Landing() {
       <SiteNav user={user} />
 
       <section className="hero">
-        <h1>Learn it properly.<br /><span>Get hired with confidence.</span></h1>
+        <h1 aria-label="Tutorials made you tired. This makes you ready.">
+          <span aria-hidden>
+            Tutorials{' '}
+            <span className="h-rest">
+              made you{' '}
+              <span className="swap">
+                <span className="swap-old">busy</span>
+                <svg className="swap-cut" viewBox="0 0 100 20" preserveAspectRatio="none"><path d="M2 13C22 9 45 12 63 9s27-3 35-4" /></svg>
+                <span className="swap-ink">tired</span>
+              </span>.
+            </span>
+          </span>
+          <br />
+          <span className="h-grad" aria-hidden>This makes you ready.</span>
+        </h1>
         <p className="lead">In-depth notes with diagrams, annotated code and interview questions, plus a clear roadmap for the role you want. Sign up with just your email.</p>
         <div className="hero-cta">
           <Link to={cta} className="btn lg">Start learning free <Arrow size={18} /></Link>
