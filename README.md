@@ -18,3 +18,7 @@ npm run dev              # web: http://localhost:5173  api: :4000
 ## Adding notes
 One file per topic in `server/content/topics/<id>.js`. Format: `server/content/FORMAT.md`. Validate: `node server/content/validate.js <id>`.
 Topics/fields/roadmap order: `server/content/catalog.js`.
+
+## Deployment
+
+Hosted on Vercel. Every push to `main` deploys to production automatically.
