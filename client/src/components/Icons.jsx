@@ -32,3 +32,4 @@ export const Brain = (p) => <P {...p}><path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 
 export const X2 = X;
 export const Plus = (p) => <P {...p} d="M12 5v14M5 12h14" />;
 export const Mic = (p) => <P {...p}><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z" /></P>;
+export const Mail = (p) => <P {...p}><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="m4 7.5 8 6 8-6" /></P>;

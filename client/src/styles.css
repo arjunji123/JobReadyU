@@ -510,3 +510,6 @@ input[type=email],input[type=text],textarea,.search input{font-size:max(16px,1em
 .rd-end>.finish,.finish{width:100%}
 .dash .dash-head{margin-bottom:22px}
 .hero h1{margin-top:0}
+.mail-hint{display:flex;gap:12px;align-items:flex-start;margin:-8px 0 16px;padding:12px 14px;border-radius:13px;border:1px solid rgba(214,167,86,.35);background:rgba(214,167,86,.1)}
+.mail-hint svg{flex:none;margin-top:2px;color:#e3bd77}.mail-hint p{font-size:13.5px;line-height:1.5;color:#e8dcc2}.mail-hint p b{color:#fff}
+.authx-bg{overflow:hidden}.authx{overflow:hidden;overflow:clip}

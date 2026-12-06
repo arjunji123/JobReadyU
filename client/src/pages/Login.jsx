@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { api } from '../lib/api.js';
 import { useStore } from '../lib/store.jsx';
 import AuthShell from '../components/AuthShell.jsx';
-import { Arrow, Back } from '../components/Icons.jsx';
+import { Arrow, Back, Mail } from '../components/Icons.jsx';
 
 export default function Login() {
   const { user, setUser } = useStore();
@@ -71,6 +71,10 @@ export default function Login() {
               <button className="back" onClick={() => { setStep('email'); setErr(''); }}><Back size={16} /> Change email</button>
               <h1>Enter your code</h1>
               <p className="muted">We sent a 6-digit code to <b>{email}</b>.{dev && <span className="devnote"> (Dev mode: the code was printed in the server terminal)</span>}</p>
+              <div className="mail-hint">
+                <Mail size={18} />
+                <p>Check your <b>Inbox</b>. If the email is not there, look in <b>Spam</b> or <b>Promotions</b>. It can take a minute to arrive.</p>
+              </div>
               <div className="otp" onPaste={(e) => { e.preventDefault(); setDigit(0, e.clipboardData.getData('text')); }}>
                 {digits.map((d, i) => (
                   <input key={i} ref={(el) => (refs.current[i] = el)} inputMode="numeric" autoComplete={i === 0 ? 'one-time-code' : 'off'} maxLength={6} value={d} disabled={busy}
