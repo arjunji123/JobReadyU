@@ -19,6 +19,7 @@ export async function sendOtpEmail(email, code) {
   const { error } = await resend.emails.send({
     from: FROM,
     to: email,
+    ...(process.env.MAIL_REPLY_TO ? { replyTo: process.env.MAIL_REPLY_TO } : {}),
     subject: `${code} is your JobReadyU login code`,
     html: html(code),
     text: `Your JobReadyU login code is ${code}. It expires in 10 minutes.`,
