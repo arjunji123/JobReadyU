@@ -122,7 +122,10 @@ export default function Dock({ side, onMove, phone }) {
         {hint && <span className="dock-hint" role="status">{phone ? 'Drag this bar up or down' : 'Drag this bar to any side'}</span>}
         <div className="dock-head">
           <button type="button" className="dock-grip" onKeyDown={arrows} aria-label="Move the bar. Drag it, or press an arrow key." title="Drag to move"><Grip size={16} /></button>
-          <Link to="/app" className="dock-brand">JobReadyU</Link>
+          <Link to="/app" className="dock-brand" aria-label="JobReadyU dashboard">
+            <img src="/favicon.svg" alt="" width="34" height="34" draggable="false" />
+            <span className="dock-name" aria-hidden>JobReadyU</span>
+          </Link>
         </div>
         <span className="dock-sep" aria-hidden />
         {items.map(([to, label, Icon, on]) => (
