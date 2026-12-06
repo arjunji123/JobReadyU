@@ -137,6 +137,7 @@ export default function Landing() {
           <div className="foot-links"><a href="#why">Why</a><a href="#feel">Try</a><a href="#stack">Stack guide</a><a href="#roles">Roles</a><Link to="/login">Sign in</Link></div>
           <span className="muted">© {new Date().getFullYear()} JobReadyU</span>
         </div>
+        <nav className="legal-links" aria-label="Legal"><Link to="/privacy">Privacy Policy</Link><Link to="/terms">Terms of Use</Link></nav>
         <div className="foot-giant" aria-hidden>JobReadyU</div>
       </footer>
     </div>

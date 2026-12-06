@@ -184,6 +184,7 @@ function Dashboard() {
           <Link to="/app/feedback" className="btn ghost">Give feedback</Link>
         </section>
       </div>
+      <nav className="legal-links" aria-label="Legal"><Link to="/privacy">Privacy Policy</Link><Link to="/terms">Terms of Use</Link></nav>
       <div style={{ height: 130 }} />
     </main>
   );

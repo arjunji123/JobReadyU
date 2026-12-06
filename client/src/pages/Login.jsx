@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../lib/api.js';
 import { useStore } from '../lib/store.jsx';
 import AuthShell from '../components/AuthShell.jsx';
@@ -64,7 +64,7 @@ export default function Login() {
               </label>
               {err && <p className="err">{err}</p>}
               <button className="btn lg full" disabled={busy}>{busy ? 'Sending...' : <>Continue <Arrow size={18} /></>}</button>
-              <p className="tiny">By continuing you agree to the JobReadyU terms.</p>
+              <p className="tiny">By continuing you agree to our <Link to="/terms">Terms</Link> and <Link to="/privacy">Privacy Policy</Link>.</p>
             </form>
           ) : (
             <div>

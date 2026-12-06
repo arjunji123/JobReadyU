@@ -6,6 +6,7 @@ import { inline } from '../lib/inline.jsx';
 import { Sheet } from './AppShell.jsx';
 import { Block } from '../components/Blocks.jsx';
 import TechIcon from '../components/TechIcon.jsx';
+import Loader from '../components/Loader.jsx';
 import { Back, Chev } from '../components/Icons.jsx';
 
 const shuffle = (list) => {
@@ -15,7 +16,7 @@ const shuffle = (list) => {
 };
 
 export function Loading({ error }) {
-  return error ? <p className="err" role="alert">{error}</p> : <div className="skeleton"><i /><i /><i /></div>;
+  return error ? <p className="err" role="alert">{error}</p> : <Loader small />;
 }
 
 export function PracticeSheet() {

@@ -45,7 +45,7 @@ export function ProfileSheet() {
   };
 
   return (
-    <Sheet title="Your profile" sub="Only you can see this. Keep it up to date.">
+    <Sheet title="Your profile" sub="Other learners cannot see this. Keep it up to date.">
       <div className="pf-id">
         <span className="pf-av">{(form.name || user.email)[0].toUpperCase()}</span>
         <div><b>{user.name}</b><small>{user.email}</small></div>

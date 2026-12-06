@@ -6,6 +6,7 @@ import Blocks, { headingId } from '../components/Blocks.jsx';
 import { inline } from '../lib/inline.jsx';
 import { Back, Check, Star, Pen, X, List, Clock } from '../components/Icons.jsx';
 import TechIcon from '../components/TechIcon.jsx';
+import Loader from '../components/Loader.jsx';
 
 export default function Reader() {
   const { tid, lid } = useParams();
@@ -74,7 +75,7 @@ export default function Reader() {
         <div className="rd-scroll" ref={scroller} onScroll={onScroll}>
           <article className="rd-article">
             {err && <div className="card"><h3>Something went wrong</h3><p className="muted">{err}</p></div>}
-            {!data && !err && <div className="skeleton"><i /><i /><i /><i /></div>}
+            {!data && !err && <Loader small label="Loading lecture" />}
             {data && (
               <>
                 <div className="rd-hero">
