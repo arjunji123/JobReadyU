@@ -34,3 +34,8 @@ export const Plus = (p) => <P {...p} d="M12 5v14M5 12h14" />;
 export const Mic = (p) => <P {...p}><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z" /></P>;
 export const Mail = (p) => <P {...p}><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="m4 7.5 8 6 8-6" /></P>;
 export const Grip = (p) => <P {...p} sw={2.6} d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" />;
+// bottom bar
+export const Dashboard = (p) => <P {...p}><rect x="3.5" y="3.5" width="7" height="9" rx="2" /><rect x="13.5" y="3.5" width="7" height="5.5" rx="2" /><rect x="13.5" y="12" width="7" height="8.5" rx="2" /><rect x="3.5" y="15.5" width="7" height="5" rx="2" /></P>;
+export const OpenBook = (p) => <P {...p}><path d="M12 6.5C10.2 5 7.6 4.5 3.5 4.8v13.4c4.1-.3 6.7.2 8.5 1.7 1.8-1.500 4.400-2 8.500-1.700V4.8c-4.100-.3-6.700.2-8.500 1.7zM12 6.5v13.4" /></P>;
+export const Rocket = (p) => <P {...p}><path d="M14.5 4.200c2-1 4.200-1.300 6-1.200.1 1.800-.2 4-1.2 6-1.300 2.700-3.800 5-6.800 6.500L8.500 11.500c1.500-3 3.8-6 6-7.300z" /><path d="M9 11l-4.200.3 2.4-3.8 4.1-.3M13 15l-.3 4.200 3.8-2.400.3-4.1M6.500 15.500c-1.600.5-2.600 2.200-3 5 2.800-.4 4.500-1.400 5-3" /><circle cx="15" cy="9" r="1.6" /></P>;
+export const UserRound = (p) => <P {...p}><circle cx="12" cy="8.200" r="4.200" /><path d="M4.5 20.500c.7-3.800 3.7-6 7.500-6s6.800 2.2 7.500 6" /></P>;

@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { useStore } from '../lib/store.jsx';
-import { Home, Book, Target, Grip } from './Icons.jsx';
+import { Dashboard, OpenBook, Rocket, UserRound, Grip } from './Icons.jsx';
 
 export const DOCK_SIDES = ['bottom', 'top', 'left', 'right'];
 const KEY = 'jru_dock';
@@ -11,21 +10,37 @@ const DRAG_START = 8; // pixels of movement before a press counts as a drag inst
 const read = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 const write = (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } };
 
-// Remembered per device, because the comfortable side differs between a phone and a laptop.
+// Phones only have room for the bar along the top or bottom (this includes a phone held sideways).
+const PHONE = '(max-width: 600px), (max-height: 500px) and (pointer: coarse)';
+
+function usePhone() {
+  const [phone, setPhone] = useState(() => matchMedia(PHONE).matches);
+  useEffect(() => {
+    const query = matchMedia(PHONE);
+    const sync = () => setPhone(query.matches);
+    query.addEventListener('change', sync);
+    return () => query.removeEventListener('change', sync);
+  }, []);
+  return phone;
+}
+
+// Remembered per device. A side saved on a wide screen is kept, but a phone shows it at the bottom.
 export function useDockSide() {
-  const [side, setSide] = useState(() => (DOCK_SIDES.includes(read(KEY)) ? read(KEY) : 'bottom'));
-  return [side, (s) => { setSide(s); write(KEY, s); }];
+  const [saved, setSaved] = useState(() => (DOCK_SIDES.includes(read(KEY)) ? read(KEY) : 'bottom'));
+  const phone = usePhone();
+  const side = phone && (saved === 'left' || saved === 'right') ? 'bottom' : saved;
+  return [side, (s) => { setSaved(s); write(KEY, s); }, phone];
 }
 
-// The edge the pointer is closest to, relative to the screen's own width and height.
-function nearestSide(x, y) {
+// The allowed edge the pointer is closest to, relative to the screen's own width and height.
+function nearestSide(x, y, sides) {
   const distance = { left: x / innerWidth, right: 1 - x / innerWidth, top: y / innerHeight, bottom: 1 - y / innerHeight };
-  return DOCK_SIDES.reduce((best, s) => (distance[s] < distance[best] ? s : best), 'bottom');
+  return sides.reduce((best, s) => (distance[s] < distance[best] ? s : best), 'bottom');
 }
 
-export default function Dock({ side, onMove }) {
+export default function Dock({ side, onMove, phone }) {
+  const sides = phone ? ['bottom', 'top'] : DOCK_SIDES;
   const loc = useLocation();
-  const { user } = useStore();
   const [drag, setDrag] = useState(null); // { dx, dy, target }
   const [hint, setHint] = useState(() => !read(HINT_KEY));
   const swallowClick = useRef(false);
@@ -52,7 +67,7 @@ export default function Dock({ side, onMove }) {
         moved = true;
         dismissHint();
       }
-      setDrag({ dx, dy, target: nearestSide(ev.clientX, ev.clientY) });
+      setDrag({ dx: phone ? 0 : dx, dy, target: nearestSide(ev.clientX, ev.clientY, sides) }); // phones: up and down only
     };
     const up = (ev) => {
       if (ev.pointerId !== start.id) return;
@@ -62,7 +77,7 @@ export default function Dock({ side, onMove }) {
       if (ev.type !== 'pointerup') return;
       swallowClick.current = true; // releasing over a link must not also open it
       setTimeout(() => { swallowClick.current = false; }, 0);
-      onMove(nearestSide(ev.clientX, ev.clientY));
+      onMove(nearestSide(ev.clientX, ev.clientY, sides));
     };
     release.current = () => {
       removeEventListener('pointermove', move);
@@ -80,20 +95,21 @@ export default function Dock({ side, onMove }) {
   };
   const arrows = (e) => {
     const next = { ArrowUp: 'top', ArrowDown: 'bottom', ArrowLeft: 'left', ArrowRight: 'right' }[e.key];
-    if (next) { e.preventDefault(); onMove(next); dismissHint(); }
+    if (sides.includes(next)) { e.preventDefault(); onMove(next); dismissHint(); }
   };
 
   const items = [
-    ['/app', 'Home', 'Home', Home, (p) => p === '/app'],
-    ['/app/notes', 'Notes', 'Notes', Book, (p) => p.startsWith('/app/notes') || p.startsWith('/app/topic')],
-    ['/app/goals', 'Career goal', 'Goal', Target, (p) => p.startsWith('/app/goals')],
+    ['/app', 'Dashboard', Dashboard, (p) => p === '/app'],
+    ['/app/notes', 'Notes', OpenBook, (p) => p.startsWith('/app/notes') || p.startsWith('/app/topic')],
+    ['/app/goals', 'Career goal', Rocket, (p) => p.startsWith('/app/goals')],
+    ['/app/profile', 'Profile', UserRound, (p) => p === '/app/profile'],
   ];
 
   return (
     <>
       {drag && (
         <div className="dock-zones" aria-hidden>
-          {DOCK_SIDES.map((s) => <i key={s} className={`${s} ${drag.target === s ? 'on' : ''}`} />)}
+          {sides.map((s) => <i key={s} className={`${s} ${drag.target === s ? 'on' : ''}`} />)}
         </div>
       )}
       <nav
@@ -103,19 +119,17 @@ export default function Dock({ side, onMove }) {
         onPointerDown={down}
         onClickCapture={clickCapture} onDragStart={(e) => e.preventDefault()}
       >
-        {hint && <span className="dock-hint" role="status">Drag this bar to any side</span>}
-        <button type="button" className="dock-grip" onKeyDown={arrows} aria-label="Move the bar. Drag it, or press an arrow key." title="Drag to move"><Grip size={16} /></button>
-        <Link to="/app" className="dock-brand">JobReadyU</Link>
+        {hint && <span className="dock-hint" role="status">{phone ? 'Drag this bar up or down' : 'Drag this bar to any side'}</span>}
+        <div className="dock-head">
+          <button type="button" className="dock-grip" onKeyDown={arrows} aria-label="Move the bar. Drag it, or press an arrow key." title="Drag to move"><Grip size={16} /></button>
+          <Link to="/app" className="dock-brand">JobReadyU</Link>
+        </div>
         <span className="dock-sep" aria-hidden />
-        {items.map(([to, label, short, Icon, on]) => (
+        {items.map(([to, label, Icon, on]) => (
           <NavLink key={to} to={to} end className={`dock-i ${on(loc.pathname) ? 'on' : ''}`} aria-label={label}>
-            <Icon size={19} /><span className="lg-l">{label}</span><span className="sm-l">{short}</span>
+            <Icon size={20} /><span className="lg-l">{label}</span>
           </NavLink>
         ))}
-        <span className="dock-sep" aria-hidden />
-        <NavLink to="/app/profile" className={`dock-me ${loc.pathname === '/app/profile' ? 'on' : ''}`} aria-label="Your profile">
-          <span className="dock-av">{(user.name || user.email)[0].toUpperCase()}</span><span className="lg-l tip-only">Profile</span><span className="sm-l">Profile</span>
-        </NavLink>
       </nav>
     </>
   );

@@ -438,7 +438,7 @@ export default function AppShell() {
   const { user } = useStore();
   const nav = useNavigate();
   const loc = useLocation();
-  const [dockSide, setDockSide] = useDockSide();
+  const [dockSide, setDockSide, phone] = useDockSide();
   useEffect(() => {
     if (!user.goal && loc.pathname === '/app' && !sessionStorage.getItem('jru_goal_prompt')) {
       sessionStorage.setItem('jru_goal_prompt', '1');
@@ -451,7 +451,7 @@ export default function AppShell() {
       <div className="bg-glow dim" aria-hidden />
       <Dashboard />
       <Outlet />
-      <Dock side={dockSide} onMove={setDockSide} />
+      <Dock side={dockSide} onMove={setDockSide} phone={phone} />
     </div>
   );
 }
