@@ -1,5 +1,5 @@
 export default {
-  id: 'llm-basics', title: 'LLMs & Prompting', icon: '🤖', color: '#a78bfa', desc: 'LLMs andar se kaise chalte hain + prompt engineering.', level: 'Beginner',
+  id: 'llm-basics', title: 'LLMs & Prompting', icon: 'sparkles', color: '#a78bfa', desc: 'How LLMs work under the hood, plus prompt engineering.', level: 'Beginner',
   lectures: [
     // ───────────────────────── 1 ─────────────────────────
     {
@@ -26,7 +26,7 @@ export default {
         { t: 'h', text: 'The one-line truth' },
         { t: 'callout', kind: 'remember', title: 'Remember this sentence', text: "An LLM is a function that takes a sequence of tokens and returns a **probability distribution over the next token**. Everything else (chat, code, reasoning, agents) is built by calling that function in a loop." },
         { t: 'p', text: "Your phone keyboard suggests the next word. An LLM does the same thing, except it was trained on a huge slice of the internet, books and code, has billions of parameters, and can look at thousands (now often hundreds of thousands) of previous tokens at once. At that scale, 'predict the next word' forces the model to pick up grammar, facts, coding patterns and even some reasoning." },
-        { t: 'analogy', title: 'Real life me aise samjho', text: "Ek bahut padha-likha dost socho jisne lakhon kitabein, StackOverflow threads aur GitHub repos padh rakhe hain. Tum ek adhura vaakya do, wo sabse likely agla shabd bolta hai, phir uske baad agla. Usne 'yaad' nahi kiya, usne pattern seekha hai. Isliye kabhi kabhi confident ho kar galat bol deta hai." },
+        { t: 'analogy', title: 'In real life', text: "Picture a very well-read friend who has read millions of books, StackOverflow threads and GitHub repos. You hand them half a sentence, and they say the most likely next word, then the next after that. They did not memorise anything; they learned patterns. That is why they sometimes sound confident and are still wrong." },
         { t: 'diagram', kind: 'flow', title: 'Generation is a loop', caption: 'The model never writes a whole answer at once. It appends one token, then feeds everything back in.', steps: [
           { label: 'Prompt tokens', sub: '"The capital of France is"' },
           { label: 'Model', sub: 'forward pass', tone: 'violet' },
@@ -41,14 +41,14 @@ export default {
           "**Not deterministic.** Same prompt can give different outputs (we'll see why in the sampling lecture).",
           "**Not a person.** It has no goals of its own, no memory between API calls unless YOU send the history again.",
         ] },
-        { t: 'hand', text: "Bhai, 'stateless' word yaad rakho. API call khatam = model sab bhool gaya. Chat history tum hi har baar bhejte ho.", tone: 'amber' },
+        { t: 'hand', text: "Remember the word 'stateless'. When the API call ends, the model forgets everything. You are the one who sends the chat history every single time." },
         { t: 'quiz', q: 'Which statement best describes what an LLM does at each step?', options: ['Looks up the answer in a database of facts', 'Predicts a probability distribution over the next token', 'Runs your prompt as a program', 'Searches the web and summarizes'], answer: 1, why: 'The core operation is next-token prediction. Search and tools can be bolted on, but are not the model itself.' },
         { t: 'h', text: 'The model families you will meet' },
         { t: 'cards', items: [
-          { icon: '🔒', title: 'Closed / hosted', text: 'Used via API (Anthropic Claude, OpenAI GPT, Google Gemini). Strongest, easiest, pay per token.' },
-          { icon: '🔓', title: 'Open-weight', text: 'Weights downloadable (Llama, Mistral, Qwen, DeepSeek, Gemma). You host it or use a provider. More control, more ops work.' },
-          { icon: '🧮', title: 'Reasoning models', text: 'Spend extra "thinking" tokens before answering. Better at maths, code, planning; slower and costlier.' },
-          { icon: '🖼️', title: 'Multimodal', text: 'Accept images, PDFs, audio (and sometimes produce them) along with text.' },
+          { title: 'Closed / hosted', text: 'Used via API (Anthropic Claude, OpenAI GPT, Google Gemini). Strongest, easiest, pay per token.' },
+          { title: 'Open-weight', text: 'Weights downloadable (Llama, Mistral, Qwen, DeepSeek, Gemma). You host it or use a provider. More control, more ops work.' },
+          { title: 'Reasoning models', text: 'Spend extra "thinking" tokens before answering. Better at maths, code, planning; slower and costlier.' },
+          { title: 'Multimodal', text: 'Accept images, PDFs, audio (and sometimes produce them) along with text.' },
         ] },
         { t: 'callout', kind: 'info', title: 'Model names change fast', text: "Specific model names and prices in this course are examples. Vendors release new versions every few months. Learn the **concepts and trade-offs**; look up current names on the provider's docs page before you build." },
         { t: 'qa', title: 'Interview corner', items: [
@@ -71,10 +71,10 @@ export default {
           { label: 'text', cells: ['Hello', ' world', '!', ' I', ' love', ' tokeniz', 'ation', '.'], highlight: [5, 6] },
           { label: 'ids', cells: [9906, 1917, 0, 358, 3021, 77310, 2065, 13] },
         ] },
-        { t: 'diagram', kind: 'cells', title: 'Same idea, other languages cost more', caption: 'Tokenizers are trained mostly on English, so Hindi/Tamil text and code with odd identifiers often need more tokens per word. Illustrative.', rows: [
+        { t: 'diagram', kind: 'cells', title: 'Same idea, other languages cost more', caption: 'Tokenizers are trained mostly on English, so German, Japanese or Tamil text and code with odd identifiers often need more tokens per word. Illustrative.', rows: [
           { label: 'English', cells: ['How', ' are', ' you', '?'], highlight: [] },
-          { label: 'Hindi (romanised)', cells: ['Aap', ' kai', 'se', ' ho', '?'], highlight: [] },
-          { label: 'Hindi (Devanagari)', cells: ['आ', 'प', ' कै', 'से', ' ह', 'ो', '?'], highlight: [0, 1, 5] },
+          { label: 'German', cells: ['Wie', ' geht', "'s", ' dir', '?'], highlight: [] },
+          { label: 'Japanese', cells: ['お', '元', '気', 'です', 'か', '?'], highlight: [0, 1, 2] },
         ] },
         { t: 'h', text: 'How tokenizers are built (BPE in 4 lines)' },
         { t: 'steps', items: [
@@ -113,7 +113,7 @@ export default {
           ['2025-26 frontier / long-context', '200k to 1M+ (some tiers)', 'A mid-size codebase or several books'],
         ] },
         { t: 'callout', kind: 'warn', title: 'Bigger window does not mean better use', text: "Models can miss details buried in the middle of a very long prompt ('lost in the middle'), and long inputs cost more and respond slower. Put the most important instructions at the start or the end, and send only what is relevant." },
-        { t: 'hand', text: "Tokens = paisa. Har token par bill banta hai, input par bhi aur output par bhi. Prompt me faltu paragraph mat daalo.", tone: 'pink' },
+        { t: 'hand', text: "Tokens are money. Every token is billed, on input and on output. Don't put pointless paragraphs in your prompt." },
         { t: 'h', text: 'Tokenization weirdness (why bugs happen)' },
         { t: 'list', items: [
           "**Counting letters:** 'How many r in strawberry?' fails because the model sees 'straw'+'berry', not letters. Newer reasoning models handle it better, but the root cause is tokens.",
@@ -163,10 +163,10 @@ export default {
           { label: 'tokens', cells: ['The', 'trophy', 'didn\'t', 'fit', 'in', 'the', 'suitcase', 'because', 'it'], highlight: [1, 6], pointers: [{ index: 8, label: 'query' }] },
           { label: 'weight', cells: [0.02, 0.46, 0.03, 0.05, 0.02, 0.02, 0.30, 0.05, 0.05], highlight: [1] },
         ] },
-        { t: 'analogy', title: 'Query, Key, Value', text: "Library socho. Tumhara sawaal = **Query**. Har kitaab ka label/index = **Key**. Kitaab ka andar ka content = **Value**. Tum apna query sab keys se match karte ho, jo zyada match hui unka content zyada mix karte ho. Wahi attention hai." },
+        { t: 'analogy', title: 'Query, Key, Value', text: "Think of a library. Your question is the **Query**. The label or index of each book is its **Key**. The content inside the book is its **Value**. You match your query against every key, and the better a key matches, the more of that book's content you mix in. That is attention." },
         { t: 'code', lang: 'python', title: 'attention_toy.py (the core, in NumPy)', code: "import numpy as np\n\ndef softmax(x):\n    e = np.exp(x - x.max(axis=-1, keepdims=True))\n    return e / e.sum(axis=-1, keepdims=True)\n\ndef self_attention(X, Wq, Wk, Wv):\n    Q, K, V = X @ Wq, X @ Wk, X @ Wv       # three views of every token\n    scores = Q @ K.T / np.sqrt(K.shape[-1])  # how much each token matches each other\n    mask = np.triu(np.ones_like(scores), 1) # causal: no peeking at the future\n    scores = np.where(mask == 1, -1e9, scores)\n    weights = softmax(scores)               # each row sums to 1\n    return weights @ V                      # weighted mix of values", notes: [{ line: 8, text: 'Learned matrices turn each token vector into query, key and value' }, { line: 9, text: 'Dot product = similarity; dividing by sqrt(d) keeps numbers stable' }, { line: 10, text: 'LLMs are decoder-only: a token may only look LEFT, never at future tokens' }, { line: 12, text: 'Softmax converts scores to a probability-like mix' }] },
         { t: 'p', text: "Real models run many attention **heads** in parallel (one may track grammar, another coreference, another code structure), then pass the result through a feed-forward network, with residual connections and normalisation around each. That is one **transformer block**. GPT-class models stack dozens to 100+ of them." },
-        { t: 'hand', text: "Attention ka cost sequence length ke square se badhta hai. Isiliye bahut lamba context mehenga aur slow hota hai. (Optimisations hain, par basic intuition yehi.)", tone: 'violet' },
+        { t: 'hand', text: "Attention cost grows with the square of the sequence length. That is why a very long context is expensive and slow. (There are optimisations, but this is the basic intuition.)" },
         { t: 'h', text: 'Step 3: Predict the next token' },
         { t: 'p', text: "The last layer's output for the final position is multiplied by a big matrix to produce one **logit** per vocabulary token. Softmax turns those into probabilities. A **sampler** picks one (next lecture). Append it, run again. Done." },
         { t: 'diagram', kind: 'cells', title: 'Next-token distribution after "I love eating"', caption: 'Probabilities sum to 1. Sampling settings decide how adventurous the pick is.', rows: [
@@ -229,14 +229,14 @@ export default {
           { label: 'Python (Anthropic style)', lang: 'python', code: "import anthropic\n\nclient = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY\n\nresp = client.messages.create(\n    model='claude-sonnet-latest',   # placeholder: use a current model id\n    max_tokens=300,\n    temperature=0.2,\n    stop_sequences=['###'],\n    messages=[{'role': 'user', 'content': 'List 3 uses of Redis, one line each.'}],\n)\nprint(resp.content[0].text)\nprint(resp.stop_reason, resp.usage.output_tokens)", notes: [{ line: 6, text: 'Model names change; check the docs for the current id' }, { line: 7, text: 'Required on this API: you must cap the output' }, { line: 8, text: 'Low: we want a stable, factual list' }, { line: 12, text: 'stop_reason tells you WHY it ended: end_turn, max_tokens, stop_sequence...' }] },
           { label: 'JS (OpenAI style)', lang: 'js', code: "import OpenAI from 'openai';\nconst client = new OpenAI();\n\nconst resp = await client.chat.completions.create({\n  model: 'gpt-latest', // placeholder: use a current model id\n  max_tokens: 300,\n  temperature: 0.2,\n  stop: ['###'],\n  messages: [{ role: 'user', content: 'List 3 uses of Redis, one line each.' }],\n});\nconsole.log(resp.choices[0].message.content);\nconsole.log(resp.choices[0].finish_reason, resp.usage);", notes: [{ line: 5, text: 'Placeholder ids on purpose; models are retired and renamed' }, { line: 12, text: "finish_reason 'length' means you hit max_tokens: output is truncated!" }] },
         ] },
-        { t: 'hand', text: "Temperature 0 ka matlab 'guaranteed same answer' nahi hai. GPU maths aur batching se thoda variation phir bhi aa sakta hai. Tests me exact match par bharosa mat karo.", tone: 'amber' },
+        { t: 'hand', text: "Temperature 0 does not mean a 'guaranteed same answer'. GPU maths and batching can still introduce small variations. Don't rely on exact matches in your tests." },
         { t: 'h', text: 'Why models hallucinate' },
         { t: 'p', text: "A hallucination is fluent, confident text that is false or unsupported. It is not a bug someone forgot to fix; it falls out of how the thing is built." },
         { t: 'cards', items: [
-          { icon: '🎯', title: 'Trained to continue, not to verify', text: 'The objective rewards plausible text. A believable citation is "plausible" even when it does not exist.' },
-          { icon: '🕳️', title: 'Knowledge gaps get filled', text: 'Rare facts, recent events, private data: the model has weak signal and still must emit a next token.' },
-          { icon: '🙇', title: 'Pleasing bias', text: 'Preference tuning can reward confident, helpful-sounding answers over "I don\'t know". Newer training is reducing this, not eliminating it.' },
-          { icon: '🎲', title: 'Sampling noise', text: 'One unlucky low-probability token can send the rest of the answer down a wrong path, and the model then stays consistent with its own mistake.' },
+          { title: 'Trained to continue, not to verify', text: 'The objective rewards plausible text. A believable citation is "plausible" even when it does not exist.' },
+          { title: 'Knowledge gaps get filled', text: 'Rare facts, recent events, private data: the model has weak signal and still must emit a next token.' },
+          { title: 'Pleasing bias', text: 'Preference tuning can reward confident, helpful-sounding answers over "I don\'t know". Newer training is reducing this, not eliminating it.' },
+          { title: 'Sampling noise', text: 'One unlucky low-probability token can send the rest of the answer down a wrong path, and the model then stays consistent with its own mistake.' },
         ] },
         { t: 'compare', left: { title: 'Invites hallucination', tone: 'bad', lang: 'text', code: 'Give me the exact clause number from the\nIndian Contract Act about X and quote it.' }, right: { title: 'Grounded', tone: 'good', lang: 'text', code: "Using ONLY the text between <doc> tags, answer\nthe question. If the answer is not in the text,\nsay 'Not found in the document'. Quote the\nsentence you used.\n\n<doc>...</doc>" } },
         { t: 'h3', text: 'How to reduce hallucinations in practice' },
@@ -290,11 +290,11 @@ export default {
         { t: 'callout', kind: 'tip', title: 'Prompt caching', text: "If many requests share a long identical prefix (system prompt, tool definitions, a big document), providers can cache it and charge a fraction of the normal input price for cache hits, and reduce latency too. Put the **stable** content first and the **changing** user message last so the prefix matches." },
         { t: 'h', text: 'Other limits you will hit' },
         { t: 'cards', items: [
-          { icon: '🚦', title: 'Rate limits', text: 'Requests/min and tokens/min per key. Handle HTTP 429 with exponential backoff + jitter.' },
-          { icon: '⏱️', title: 'Timeouts', text: 'Long generations can exceed gateway limits (30 to 60 s on many hosts). Stream or run in a background job.' },
-          { icon: '📏', title: 'Max output', text: 'Separate from context size; each model has a maximum output tokens cap.' },
-          { icon: '🧊', title: 'Knowledge cutoff', text: 'Model knows nothing after its training cutoff. Provide fresh data via tools or RAG.' },
-          { icon: '🛡️', title: 'Safety filters', text: 'Requests can be refused; handle the refusal path in code.' },
+          { title: 'Rate limits', text: 'Requests/min and tokens/min per key. Handle HTTP 429 with exponential backoff + jitter.' },
+          { title: 'Timeouts', text: 'Long generations can exceed gateway limits (30 to 60 s on many hosts). Stream or run in a background job.' },
+          { title: 'Max output', text: 'Separate from context size; each model has a maximum output tokens cap.' },
+          { title: 'Knowledge cutoff', text: 'Model knows nothing after its training cutoff. Provide fresh data via tools or RAG.' },
+          { title: 'Safety filters', text: 'Requests can be refused; handle the refusal path in code.' },
         ] },
         { t: 'code', lang: 'js', title: 'retry.js', code: "async function withRetry(fn, { retries = 4, base = 500 } = {}) {\n  for (let attempt = 0; ; attempt++) {\n    try {\n      return await fn();\n    } catch (err) {\n      const retryable = err.status === 429 || err.status >= 500;\n      if (!retryable || attempt >= retries) throw err;\n      const delay = base * 2 ** attempt + Math.random() * 250; // jitter\n      await new Promise(r => setTimeout(r, delay));\n    }\n  }\n}", notes: [{ line: 6, text: 'Retry only on rate-limit and server errors, never on 400s' }, { line: 8, text: 'Exponential backoff + jitter prevents all clients retrying at once' }] },
         { t: 'h', text: 'Choosing a model' },
@@ -311,7 +311,7 @@ export default {
           { label: 'Confident + valid?', sub: 'schema + checks', tone: 'amber' },
           { label: 'Return', tone: 'green' },
         ], edges: ['', 'pass', ''] },
-        { t: 'hand', text: "Model chunne ka sahi tareeka: 3 models pe apne 50 real examples chalao, score karo, sabse sasta jo pass kare wahi lo. Leaderboard dekh ke mat chuno.", tone: 'green' },
+        { t: 'hand', text: "The right way to choose a model: run your own 50 real examples on 3 models, score them, and pick the cheapest one that passes. Don't choose by looking at a leaderboard." },
         { t: 'callout', kind: 'mistake', title: 'Common mistakes', text: "Hard-coding one model name everywhere (put it in config), no timeout/retry, no cost tracking per feature, forgetting that old model versions get deprecated, and testing only on 3 happy-path examples." },
         { t: 'quiz', q: 'A feature sends the same 6k-token policy document with every user question. Best cost optimisation?', options: ['Raise temperature', 'Use prompt caching with the document as a stable prefix', 'Increase max_tokens', 'Send the document twice for accuracy'], answer: 1, why: 'A repeated identical prefix is exactly what prompt caching discounts, and it cuts latency too.' },
         { t: 'qa', title: 'Interview corner', items: [
@@ -346,10 +346,10 @@ export default {
           ['`tool` / tool_result', 'Your code', 'Results of function calls'],
         ] },
         { t: 'codetabs', tabs: [
-          { label: 'Anthropic style', lang: 'python', code: "import anthropic\nclient = anthropic.Anthropic()\n\nSYSTEM = \"\"\"You are the support assistant for CartKaro, an Indian e-commerce app.\nRules:\n- Reply in the user's language (English or Hinglish).\n- Max 3 sentences. Be polite, no emojis.\n- Never promise refunds; say the support team will review.\n- If asked something unrelated to orders, politely decline.\"\"\"\n\nresp = client.messages.create(\n    model='claude-sonnet-latest',  # use a current model id\n    max_tokens=400,\n    system=SYSTEM,\n    messages=[{'role': 'user', 'content': 'mera order 3 din se late hai, kya karun?'}],\n)\nprint(resp.content[0].text)", notes: [{ line: 4, text: 'Role + audience + app context in the first line' }, { line: 5, text: 'Rules as a short list: easy for the model and for you to edit' }, { line: 13, text: 'System prompt is a separate field in this API' }] },
-          { label: 'OpenAI style', lang: 'js', code: "const resp = await client.chat.completions.create({\n  model: 'gpt-latest', // use a current model id\n  messages: [\n    { role: 'system', content: SYSTEM },\n    { role: 'user', content: 'mera order 3 din se late hai, kya karun?' },\n  ],\n});\nconsole.log(resp.choices[0].message.content);", notes: [{ line: 4, text: 'Here system is just the first message (some newer APIs call it "developer")' }] },
+          { label: 'Anthropic style', lang: 'python', code: "import anthropic\nclient = anthropic.Anthropic()\n\nSYSTEM = \"\"\"You are the support assistant for CartKaro, an Indian e-commerce app.\nRules:\n- Reply in the user's language.\n- Max 3 sentences. Be polite, no emojis.\n- Never promise refunds; say the support team will review.\n- If asked something unrelated to orders, politely decline.\"\"\"\n\nresp = client.messages.create(\n    model='claude-sonnet-latest',  # use a current model id\n    max_tokens=400,\n    system=SYSTEM,\n    messages=[{'role': 'user', 'content': 'My order is 3 days late. What should I do?'}],\n)\nprint(resp.content[0].text)", notes: [{ line: 4, text: 'Role + audience + app context in the first line' }, { line: 5, text: 'Rules as a short list: easy for the model and for you to edit' }, { line: 13, text: 'System prompt is a separate field in this API' }] },
+          { label: 'OpenAI style', lang: 'js', code: "const resp = await client.chat.completions.create({\n  model: 'gpt-latest', // use a current model id\n  messages: [\n    { role: 'system', content: SYSTEM },\n    { role: 'user', content: 'My order is 3 days late. What should I do?' },\n  ],\n});\nconsole.log(resp.choices[0].message.content);", notes: [{ line: 4, text: 'Here system is just the first message (some newer APIs call it "developer")' }] },
         ] },
-        { t: 'hand', text: "System prompt ko code ki tarah treat karo: version control me rakho, review karo, test karo. Slack pe copy-paste wala prompt production me mat chalao.", tone: 'violet' },
+        { t: 'hand', text: "Treat your system prompt like code: keep it in version control, review it, test it. Don't run a prompt in production that someone copy-pasted from Slack." },
         { t: 'h', text: 'Be specific and give the "why"' },
         { t: 'compare', left: { title: 'Vague', tone: 'bad', lang: 'text', code: 'Summarize this article.' }, right: { title: 'Specific', tone: 'good', lang: 'text', code: "Summarize the article below for a busy CTO.\nGive 3 bullet points, each under 20 words,\nthen one line: 'Action:' with a recommendation.\nSkip marketing fluff.\n\n<article>...</article>" } },
         { t: 'h', text: 'Use delimiters to separate instructions from data' },
@@ -423,7 +423,7 @@ export default {
         { t: 'compare', left: { title: 'Before', tone: 'bad', lang: 'text', code: 'Who won the 2031 cricket world cup?' }, right: { title: 'After', tone: 'good', lang: 'text', code: "Answer only if you are confident. If the event may be\nafter your training data or you are unsure, reply\nexactly: 'I am not sure.' Do not guess." } },
         { t: 'h', text: 'Pattern 7: Positive instructions' },
         { t: 'compare', left: { title: 'Before', tone: 'bad', items: ["Don't be verbose", "Don't use jargon", "Don't use markdown"] }, right: { title: 'After', tone: 'good', items: ['Answer in at most 3 sentences', 'Use plain words a Class 10 student knows', 'Reply in plain text paragraphs'] } },
-        { t: 'hand', text: "'Ye mat karo' se model ko pata chalta hai kya NAHI karna, par kya karna hai ye nahi. Hamesha batao kya KARNA hai.", tone: 'pink' },
+        { t: 'hand', text: "'Don't do this' tells the model what NOT to do, but not what to do instead. Always say what it SHOULD do." },
         { t: 'table', title: 'Pattern cheat sheet', head: ['Pattern', 'Use when', 'One-liner'], rows: [
           ['Context + audience', 'Answers feel generic', 'Say who you are and who it is for'],
           ['Persona + rules', 'Reviews, support, tutoring', 'Role, scope, what to ignore'],
@@ -477,7 +477,7 @@ export default {
         { t: 'code', lang: 'python', title: 'mini_eval.py', code: "import json\n\nCASES = [\n    {'input': 'App crashes on upload', 'expect': 'bug'},\n    {'input': 'Please add dark mode', 'expect': 'feature'},\n    {'input': 'Charged twice this month', 'expect': 'billing'},\n    {'input': 'asdf ???', 'expect': 'other'},\n]\n\ndef run_eval(classify, cases=CASES):\n    failures = []\n    for c in cases:\n        got = classify(c['input'])\n        if got != c['expect']:\n            failures.append({**c, 'got': got})\n    score = 1 - len(failures) / len(cases)\n    print('accuracy:', round(score, 2))\n    print(json.dumps(failures, indent=2))\n    return score\n\nassert run_eval(classify_ticket) >= 0.9, 'prompt regression!'", notes: [{ line: 3, text: 'Include a junk/edge case, not just happy paths' }, { line: 10, text: 'classify is your function that calls the LLM with the prompt under test' }, { line: 14, text: 'Keep the failures: they tell you WHAT to fix' }, { line: 21, text: 'A threshold makes it a CI gate' }] },
         { t: 'code', lang: 'python', title: 'llm_judge.py', code: "JUDGE = \"\"\"You grade an answer against a source document.\n<source>{src}</source>\n<answer>{ans}</answer>\n\nScore faithfulness from 1 to 5:\n5 = every claim is supported by the source\n3 = mostly supported, minor unsupported detail\n1 = contains claims contradicting or absent from the source\nReturn JSON: {\\\"reason\\\": string, \\\"score\\\": number}. Give the reason first.\"\"\"\n\ndef judge(call_llm, src, ans):\n    out = call_llm(JUDGE.replace('{src}', src).replace('{ans}', ans))\n    return json.loads(out)['score']", notes: [{ line: 5, text: 'A clear rubric with anchors beats "rate 1-10"' }, { line: 9, text: 'Reason before score: lets the judge think first' }, { line: 12, text: 'Use a different (ideally stronger) model than the one being judged' }] },
         { t: 'callout', kind: 'tip', title: 'Tools you will see', text: "Promptfoo, OpenAI Evals, LangSmith, Braintrust, Langfuse, and provider eval consoles all wrap the same loop: dataset, run, grade, compare. Build the mini version once so you understand what they automate." },
-        { t: 'hand', text: "Interview me jab bolo 'maine eval set banaya, accuracy 72% se 91% gayi' to profile alag dikhta hai. Numbers bolo, vibes nahi.", tone: 'green' },
+        { t: 'hand', text: "In an interview, saying 'I built an eval set and accuracy went from 72% to 91%' makes your profile look very different. Quote numbers, not vibes." },
         { t: 'quiz', q: 'You tweak a prompt and 3 failing cases pass. What must you do before shipping?', options: ['Ship, the failures are fixed', 'Re-run the full eval set to check you did not break other cases', 'Raise temperature', 'Switch to a bigger model'], answer: 1, why: 'Prompt changes cause regressions elsewhere. Only a full re-run reveals that.' },
         { t: 'h', text: 'Interview rapid-fire' },
         { t: 'qa', title: 'AI-engineer interview Q&A', items: [

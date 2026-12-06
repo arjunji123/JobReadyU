@@ -3,27 +3,27 @@ import { Link, NavLink, Outlet, useLocation, useNavigate, useParams } from 'reac
 import { useStore } from '../lib/store.jsx';
 import { api } from '../lib/api.js';
 import Logo from '../components/Logo.jsx';
-import { Home, Book, Target, Search, X, Flame, Play, Check, Arrow, Star, Clock, Logout, Lock, Chev, Spark } from '../components/Icons.jsx';
+import TechIcon from '../components/TechIcon.jsx';
+import { Home, Book, Target, Search, X, Flame, Play, Check, Clock, Logout, Chev, Flag } from '../components/Icons.jsx';
 
 const STATUS_L = { student: 'Student', fresher: 'Fresher', professional: 'Working professional', switcher: 'Career switcher' };
 const TIPS = [
-  ['Active recall > re-reading', 'Lecture khatam hone ke baad 2 minute band karke yaad karo kya seekha. Ye re-reading se 3x better kaam karta hai.'],
-  ['Type the code', 'Copy-paste mat karo. Har code block ko khud type karo — dimaag me tabhi baithta hai.'],
-  ['Explain it out loud', 'Kisi concept ko dost ko (ya rubber duck ko) samjha do. Jahan atko, wahi gap hai.'],
-  ['Build small, ship fast', 'Har 2-3 lectures ke baad ek mini project. Projects hi resume me bolte hain.'],
-  ['Consistency beats intensity', 'Roz 45 minute > weekend pe 8 ghante. Streak banao, tootne mat do.'],
-  ['Interview Q&A pehle try karo', 'Answer reveal karne se pehle khud jawab socho. Wahi real interview ki practice hai.'],
+  ['Recall beats re-reading', 'After a lecture, close it and spend two minutes writing down what you remember. It works far better than reading the page again.'],
+  ['Type the code yourself', 'Do not copy and paste. Typing each example forces you to notice details you would otherwise skim past.'],
+  ['Explain it out loud', 'Teach the concept to a friend or to a rubber duck. Wherever you get stuck is the gap to fill.'],
+  ['Build small, ship early', 'After every two or three lectures, build something tiny. Projects are what your resume will talk about.'],
+  ['Consistency beats intensity', 'Forty-five minutes every day beats eight hours on a Sunday. Protect your streak.'],
+  ['Answer before you reveal', 'Try the interview question yourself before opening the answer. That is the real interview, rehearsed.'],
 ];
-const greet = () => { const h = new Date().getHours(); return h < 5 ? 'Late night grind' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : h < 21 ? 'Good evening' : 'Night owl mode'; };
+const greet = () => { const h = new Date().getHours(); return h < 5 ? 'Working late' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; };
 
-function Ring({ pct, size = 92, stroke = 8, children }) {
+function Ring({ pct, size = 84, stroke = 6, children }) {
   const r = (size - stroke) / 2, c = 2 * Math.PI * r;
   return (
     <div className="ring" style={{ width: size, height: size }}>
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
-        <defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#8b5cf6" /><stop offset="1" stopColor="#ec4899" /></linearGradient></defs>
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(255,255,255,.08)" strokeWidth={stroke} />
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="url(#rg)" strokeWidth={stroke} strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - pct / 100)} transform={`rotate(-90 ${size / 2} ${size / 2})`} style={{ transition: 'stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1)' }} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--accent)" strokeWidth={stroke} strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - pct / 100)} transform={`rotate(-90 ${size / 2} ${size / 2})`} style={{ transition: 'stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1)' }} />
       </svg>
       <div className="ring-in">{children}</div>
     </div>
@@ -36,7 +36,7 @@ function Topbar() {
   const initial = (user.name || user.email)[0].toUpperCase();
   return (
     <header className="topbar">
-      <Logo to="/app" size={20} />
+      <Logo to="/app" size={19} />
       <div className="me">
         <button className="avatar" onClick={() => setOpen(!open)} aria-label="Account">{initial}</button>
         {open && (
@@ -77,31 +77,30 @@ function Dashboard() {
     <main className="dash">
       <section className="dash-head">
         <p className="eyebrow">{greet()}</p>
-        <h1>{user.name?.split(' ')[0]}<em>,</em> <span className="grad">ready to level up?</span></h1>
+        <h1>{user.name?.split(' ')[0]}, ready to learn?</h1>
         <div className="chips">
           <span className="chip">{STATUS_L[user.status] || 'Learner'}</span>
-          <span className="chip">📍 {user.city}</span>
-          {field && <span className="chip live" style={{ '--c': field.color }}>{field.icon} {field.title}</span>}
+          <span className="chip">{user.city}</span>
+          {field && <span className="chip live"><TechIcon name={field.icon} size={14} /> {field.title}</span>}
         </div>
       </section>
 
       <div className="dash-grid">
         <section className="card cont">
-          <div className="cont-glow" />
           {cont ? (
             <>
-              <span className="tag live">{cont.resume ? 'Continue where you left' : 'Start your journey'}</span>
-              <h2><span className="cont-ic">{cont.t.icon}</span>{cont.l.title}</h2>
-              <p className="muted">{cont.t.title} · Lecture {cont.l.n} · {cont.l.minutes} min read</p>
+              <span className="tag live">{cont.resume ? 'Continue where you left off' : 'Start here'}</span>
+              <h2>{cont.l.title}</h2>
+              <p className="muted"><TechIcon name={cont.t.icon} size={15} /> {cont.t.title} · Lecture {cont.l.n} · {cont.l.minutes} min read</p>
               <p className="cont-sum">{cont.l.summary}</p>
-              <Link to={`/read/${cont.t.id}/${cont.l.id}`} className="btn"><Play size={14} /> {cont.resume ? 'Resume' : 'Start'} lecture</Link>
+              <Link to={`/read/${cont.t.id}/${cont.l.id}`} className="btn"><Play size={13} /> {cont.resume ? 'Resume lecture' : 'Start lecture'}</Link>
             </>
           ) : (
             <>
               <span className="tag live">First step</span>
-              <h2>Pehle batao — tumhe kya banna hai?</h2>
-              <p className="cont-sum">Goal chunoge toh hum tumhare liye poora roadmap aur next lecture ready rakhenge.</p>
-              <button className="btn" onClick={() => nav('/app/goals')}><Spark size={14} /> Pick my goal</button>
+              <h2>Tell us what you want to become</h2>
+              <p className="cont-sum">Choose a role and we will line up your roadmap and your next lecture.</p>
+              <button className="btn" onClick={() => nav('/app/goals')}>Choose a career goal</button>
             </>
           )}
         </section>
@@ -109,16 +108,16 @@ function Dashboard() {
         <section className="card goal">
           {field ? (
             <>
-              <Ring pct={pct}><b>{pct}%</b><small>done</small></Ring>
+              <Ring pct={pct}><b>{pct}%</b></Ring>
               <div>
                 <p className="eyebrow">Your goal</p>
                 <h3>{field.title}</h3>
-                <p className="muted">{doneL}/{totalL} lectures · {pathAvail.length}/{path.length} topics live</p>
+                <p className="muted">{doneL} of {totalL} lectures done</p>
                 <button className="linkish" onClick={() => nav('/app/goals')}>View roadmap <Chev size={14} /></button>
               </div>
             </>
           ) : (
-            <div className="goal-empty">
+            <div>
               <p className="eyebrow">Your goal</p>
               <h3>Not set yet</h3>
               <button className="linkish" onClick={() => nav('/app/goals')}>Choose a career path <Chev size={14} /></button>
@@ -126,36 +125,39 @@ function Dashboard() {
           )}
         </section>
 
-        <section className="card stat"><Flame size={22} /><b>{progress.streak}</b><span>day streak</span></section>
-        <section className="card stat"><Check size={22} /><b>{progress.done.length}</b><span>lectures done</span></section>
+        <section className="card stat"><Flame size={20} /><b>{progress.streak}</b><span>day streak</span></section>
+        <section className="card stat"><Check size={20} /><b>{progress.done.length}</b><span>lectures completed</span></section>
       </div>
 
       {pathAvail.length > 0 && (
         <section className="blk">
           <div className="blk-h"><h3>Your learning path</h3><Link to="/app/goals" className="linkish">Full roadmap <Chev size={14} /></Link></div>
-          <div className="hscroll">
+          <ol className="path-list">
             {pathAvail.map((t, i) => { const p = topicProgress(t.id); return (
-              <Link to={`/app/topic/${t.id}`} key={t.id} className="pcard" style={{ '--c': t.color }}>
-                <span className="pcard-n">{String(i + 1).padStart(2, '0')}</span>
-                <span className="pcard-i">{t.icon}</span>
-                <b>{t.title}</b>
-                <small>{p.done}/{p.total} lectures</small>
-                <div className="bar"><i style={{ width: `${p.pct}%` }} /></div>
-              </Link>
+              <li key={t.id}>
+                <Link to={`/app/topic/${t.id}`}>
+                  <span className="pl-n">{i + 1}</span>
+                  <span className="pl-i"><TechIcon name={t.icon} size={20} /></span>
+                  <b>{t.title}</b>
+                  <span className="pl-bar"><i style={{ width: `${p.pct}%` }} /></span>
+                  <small>{p.done}/{p.total}</small>
+                  <Chev size={15} />
+                </Link>
+              </li>
             ); })}
-          </div>
+          </ol>
         </section>
       )}
 
       <div className="dash-2">
         <section className="card tip">
-          <p className="eyebrow">💡 Study tip</p>
+          <p className="eyebrow">Study tip</p>
           <h4>{tip[0]}</h4>
           <p className="hand-txt">{tip[1]}</p>
         </section>
         <section className="card saved">
-          <p className="eyebrow">⭐ Bookmarked</p>
-          {saved.length ? saved.map(({ t, l }) => <Link key={t.id + l.id} to={`/read/${t.id}/${l.id}`} className="row-l"><span>{t.icon}</span><div><b>{l.title}</b><small>{t.title}</small></div><Chev size={16} /></Link>) : <p className="muted">Lecture padhte waqt ⭐ dabao — yahan dikhega.</p>}
+          <p className="eyebrow">Bookmarked lectures</p>
+          {saved.length ? saved.map(({ t, l }) => <Link key={t.id + l.id} to={`/read/${t.id}/${l.id}`} className="row-l"><TechIcon name={t.icon} size={18} /><div><b>{l.title}</b><small>{t.title}</small></div><Chev size={15} /></Link>) : <p className="muted">Tap the bookmark icon while reading and your saved lectures will show up here.</p>}
         </section>
       </div>
       <div style={{ height: 130 }} />
@@ -168,12 +170,12 @@ function Dock() {
   const items = [
     ['/app', 'Home', Home, (p) => p === '/app'],
     ['/app/notes', 'Notes', Book, (p) => p.startsWith('/app/notes') || p.startsWith('/app/topic')],
-    ['/app/goals', 'Kya banna hai?', Target, (p) => p.startsWith('/app/goals')],
+    ['/app/goals', 'Career goal', Target, (p) => p.startsWith('/app/goals')],
   ];
   return (
     <nav className="dock" aria-label="Main">
       {items.map(([to, label, I, on]) => (
-        <NavLink key={to} to={to} end className={on(loc.pathname) ? 'on' : ''}><I size={20} /><span>{label}</span></NavLink>
+        <NavLink key={to} to={to} end className={on(loc.pathname) ? 'on' : ''}><I size={19} /><span>{label}</span></NavLink>
       ))}
     </nav>
   );
@@ -197,55 +199,72 @@ export function Sheet({ title, sub, children, wide }) {
   );
 }
 
+function TopicRow({ t, p }) {
+  const Wrap = t.available ? Link : 'div';
+  return (
+    <Wrap {...(t.available ? { to: `/app/topic/${t.id}` } : {})} className={`trow ${t.available ? '' : 'soon'}`}>
+      <span className="trow-i"><TechIcon name={t.icon} size={24} /></span>
+      <div className="trow-t"><b>{t.title}</b><small>{t.desc}</small></div>
+      {t.available
+        ? <div className="trow-m"><span>{t.lectures.length} lectures</span><div className="bar"><i style={{ width: `${p.pct}%` }} /></div></div>
+        : <span className="badge">Coming soon</span>}
+    </Wrap>
+  );
+}
+
+const GUIDE_IDX = { frontend: 1, backend: 2, database: 3 };
+
 export function NotesSheet() {
-  const { catalog, topicProgress } = useStore();
+  const { catalog, topicProgress, topicById } = useStore();
   const [q, setQ] = useState('');
   const [cat, setCat] = useState('all');
-  const topics = (catalog?.topics || []).filter((t) => (cat === 'all' || t.category === cat) && (t.title + t.desc).toLowerCase().includes(q.toLowerCase()));
   const cats = (catalog?.categories || []).filter((c) => catalog.topics.some((t) => t.category === c.id));
-  const live = (catalog?.topics || []).filter((t) => t.available).length;
+  const guide = topicById['choose-stack'];
+  const live = (catalog?.topics || []).filter((t) => t.available && t.id !== 'choose-stack').length;
+  const match = (t) => (t.title + t.desc).toLowerCase().includes(q.toLowerCase());
+  const sections = cats.filter((c) => cat === 'all' || cat === c.id).map((c) => ({ c, items: catalog.topics.filter((t) => t.category === c.id && match(t)) })).filter((s) => s.items.length);
+
   return (
-    <Sheet title="Notes" sub={`${live} topics live · language & subject wise`} wide>
+    <Sheet title="Notes" sub={`${live} topics available, organised by area`} wide>
       <div className="notes-tools">
-        <label className="search"><Search size={18} /><input placeholder="Search topics — React, SQL, DSA…" value={q} onChange={(e) => setQ(e.target.value)} /></label>
+        <label className="search"><Search size={18} /><input placeholder="Search topics, for example React or SQL" value={q} onChange={(e) => setQ(e.target.value)} /></label>
         <div className="cat-row">
           <button className={cat === 'all' ? 'on' : ''} onClick={() => setCat('all')}>All</button>
           {cats.map((c) => <button key={c.id} className={cat === c.id ? 'on' : ''} onClick={() => setCat(c.id)}>{c.label}</button>)}
         </div>
       </div>
-      <div className="tgrid">
-        {topics.map((t) => {
-          const p = topicProgress(t.id);
-          const Wrap = t.available ? Link : 'div';
-          return (
-            <Wrap key={t.id} {...(t.available ? { to: `/app/topic/${t.id}` } : {})} className={`tcard ${t.available ? '' : 'soon'}`} style={{ '--c': t.color }}>
-              <div className="tcard-top"><span className="tcard-i">{t.icon}</span>{t.available ? <span className="tcard-cat">{catalog.categories.find((c) => c.id === t.category)?.label}</span> : <span className="tag">Coming soon</span>}</div>
-              <h4>{t.title}</h4>
-              <p>{t.desc}</p>
-              {t.available && <div className="tcard-f"><span>{t.lectures.length} lectures</span><span>{p.pct}%</span><div className="bar"><i style={{ width: `${p.pct}%` }} /></div></div>}
-            </Wrap>
-          );
-        })}
-        {!topics.length && <p className="muted">Kuch nahi mila. Doosra keyword try karo.</p>}
-      </div>
+      {sections.map(({ c, items }) => {
+        const g = GUIDE_IDX[c.id] && guide?.available ? guide.lectures[GUIDE_IDX[c.id]] : null;
+        return (
+          <section className="nsec" key={c.id}>
+            <div className="nsec-h">
+              <div><h3>{c.label}</h3><p>{c.hint}</p></div>
+              {g && <Link to={`/read/choose-stack/${g.id}`} className="guide-link">Not sure which to pick? Read the guide <Chev size={14} /></Link>}
+            </div>
+            <div className="tlist">{items.map((t) => <TopicRow key={t.id} t={t} p={topicProgress(t.id)} />)}</div>
+          </section>
+        );
+      })}
+      {!sections.length && <p className="muted">Nothing matched your search.</p>}
     </Sheet>
   );
 }
 
 export function TopicSheet() {
   const { tid } = useParams();
-  const { topicById, done, topicProgress, progress } = useStore();
+  const { topicById, done, topicProgress } = useStore();
   const t = topicById[tid];
-  if (!t || !t.available) return <Sheet title="Topic not found"><p className="muted">Ye topic abhi available nahi hai.</p></Sheet>;
+  if (!t || !t.available) return <Sheet title="Topic not available"><p className="muted">This topic is coming soon.</p></Sheet>;
   const p = topicProgress(tid);
   const nextL = t.lectures.find((l) => !done.has(`${tid}/${l.id}`)) || t.lectures[0];
   let lastPart = null;
   const mins = t.lectures.reduce((a, l) => a + (l.minutes || 0), 0);
   return (
-    <Sheet title={`${t.icon}  ${t.title}`} sub={t.desc} wide>
-      <div className="topic-head" style={{ '--c': t.color }}>
-        <div className="th-stats"><span><b>{t.lectures.length}</b> lectures</span><span><Clock size={14} /> ~{Math.round(mins / 60 * 10) / 10}h</span><span><b>{p.pct}%</b> complete</span></div>
-        <Link className="btn" to={`/read/${tid}/${nextL.id}`}><Play size={14} /> {p.done ? 'Continue' : 'Start learning'}</Link>
+    <Sheet title={t.title} sub={t.desc} wide>
+      <div className="topic-head">
+        <span className="th-i"><TechIcon name={t.icon} size={30} /></span>
+        <div className="th-stats"><span><b>{t.lectures.length}</b> lectures</span><span><Clock size={14} /> about {Math.round(mins / 6) / 10} hours</span><span><b>{p.pct}%</b> complete</span></div>
+        <Link className="btn" to={`/read/${tid}/${nextL.id}`}><Play size={13} /> {p.done ? 'Continue' : 'Start learning'}</Link>
       </div>
       <div className="lec-list">
         {t.lectures.map((l) => {
@@ -253,10 +272,10 @@ export function TopicSheet() {
           const head = l.part && l.part !== lastPart ? <div className="part" key={'p' + l.id}>{l.part}</div> : null;
           lastPart = l.part || lastPart;
           return [head,
-            <Link key={l.id} to={`/read/${tid}/${l.id}`} className={`lec ${isDone ? 'done' : ''}`} style={{ '--c': t.color }}>
-              <span className="lec-n">{isDone ? <Check size={16} /> : l.n}</span>
+            <Link key={l.id} to={`/read/${tid}/${l.id}`} className={`lec ${isDone ? 'done' : ''}`}>
+              <span className="lec-n">{isDone ? <Check size={15} /> : l.n}</span>
               <div><b>{l.title}</b><small>{l.summary}</small></div>
-              <span className="lec-m"><Clock size={13} /> {l.minutes}m</span>
+              <span className="lec-m"><Clock size={13} /> {l.minutes} min</span>
               <Chev size={16} />
             </Link>];
         })}
@@ -265,10 +284,13 @@ export function TopicSheet() {
   );
 }
 
+const SHORT = { fullstack: 'FS', 'ai-fullstack': 'AI', 'software-developer': 'SD', 'software-engineer': 'SE' };
+
 export function GoalsSheet() {
   const { user, setUser, catalog, topicById } = useStore();
   const nav = useNavigate();
   const devFields = (catalog?.fields || []).filter((f) => f.active);
+  const soonFields = (catalog?.fields || []).filter((f) => !f.active);
   const [sel, setSel] = useState(user.goal && devFields.some((f) => f.id === user.goal) ? user.goal : devFields[0]?.id);
   const [saving, setSaving] = useState(false);
   const field = devFields.find((f) => f.id === sel);
@@ -286,29 +308,31 @@ export function GoalsSheet() {
   };
 
   return (
-    <Sheet title="Tumhe kya banna hai?" sub="Ek roadmap, chaar career paths — dekho kahan tak padhna kaafi hai." wide>
-      <div className="fgrid">
-        {(catalog?.fields || []).map((f) => (
-          <button key={f.id} disabled={!f.active} onClick={() => setSel(f.id)} className={`fcard ${f.active ? '' : 'soon'} ${sel === f.id ? 'on' : ''}`} style={{ '--c': f.color }}>
-            <span className="fcard-i">{f.icon}</span>
-            <b>{f.title}</b>
-            <small>{f.tagline}</small>
-            {f.active ? (user.goal === f.id ? <span className="tag live">Your goal</span> : null) : <span className="tag">Coming soon</span>}
-          </button>
+    <Sheet title="What do you want to become?" sub="One roadmap, four roles. See exactly how far you need to go for each." wide>
+      <ul className="rolelist">
+        {devFields.map((f) => (
+          <li key={f.id}>
+            <button onClick={() => setSel(f.id)} className={sel === f.id ? 'on' : ''}>
+              <span className="radio" />
+              <span className="rl-i"><TechIcon name={f.icon} size={22} /></span>
+              <div><b>{f.title}</b><small>{f.tagline}</small></div>
+              {user.goal === f.id && <span className="badge on">Your goal</span>}
+            </button>
+          </li>
         ))}
-      </div>
+      </ul>
+      <p className="roles-soon"><b>More roles coming soon:</b> {soonFields.map((f) => f.title).join(' · ')}</p>
 
       {field && (
-        <div className="road" style={{ '--c': field.color }}>
+        <div className="road">
           <div className="road-h">
             <div>
-              <p className="eyebrow">Roadmap for</p>
-              <h3>{field.icon} {field.title}</h3>
-              <p className="muted">{field.tagline}</p>
+              <p className="eyebrow">Roadmap</p>
+              <h3>{field.title}</h3>
             </div>
-            <button className="btn" disabled={saving || user.goal === field.id} onClick={setGoal}>{user.goal === field.id ? <><Check size={16} /> Current goal</> : <><Target size={16} /> Make this my goal</>}</button>
+            <button className="btn" disabled={saving || user.goal === field.id} onClick={setGoal}>{user.goal === field.id ? <><Check size={16} /> Current goal</> : 'Make this my goal'}</button>
           </div>
-          <div className="legend">{devFields.map((f) => <span key={f.id} style={{ '--c': f.color }} className={f.id === sel ? 'on' : ''}><i />{f.title}</span>)}<small>● required &nbsp; ○ bonus</small></div>
+          <div className="legend"><span><i className="req" /> Required for {field.title}</span><span><i className="bon" /> Nice to have</span><span>Tags show which roles need the topic: {devFields.map((f) => SHORT[f.id]).join(', ')}</span></div>
 
           <ol className="timeline">
             {rows.map((t) => {
@@ -317,15 +341,15 @@ export function GoalsSheet() {
               const Row = t.available ? Link : 'div';
               return (
                 <li key={t.id} className={req ? 'req' : bonus ? 'bonus' : 'off'}>
-                  <Row {...(t.available ? { to: `/app/topic/${t.id}` } : {})} className="tl-row" style={{ '--c': t.color }}>
-                    <span className="tl-dot">{req ? <Check size={13} /> : ''}</span>
-                    <span className="tl-i">{t.icon}</span>
-                    <div><b>{t.title}</b><small>{t.available ? `${t.lectures.length} lectures` : 'Coming soon'}{bonus && ' · bonus'}</small></div>
-                    <span className="dots-f">{devFields.map((f) => <i key={f.id} style={{ '--c': f.color }} className={f.topics.includes(t.id) ? 'full' : (f.bonus || []).includes(t.id) ? 'ring' : ''} />)}</span>
+                  <Row {...(t.available ? { to: `/app/topic/${t.id}` } : {})} className="tl-row">
+                    <span className="tl-dot">{req ? <Check size={11} /> : ''}</span>
+                    <span className="tl-i"><TechIcon name={t.icon} size={20} /></span>
+                    <div><b>{t.title}</b><small>{t.available ? `${t.lectures.length} lectures` : 'Coming soon'}{bonus && ' · nice to have'}</small></div>
+                    <span className="tags-f">{devFields.map((f) => <i key={f.id} className={f.topics.includes(t.id) ? 'on' : ''}>{SHORT[f.id]}</i>)}</span>
                   </Row>
                   {milestones.map((m) => (
-                    <div key={m.id} className={`mile ${m.id === sel ? 'on' : ''}`} style={{ '--c': m.color }}>
-                      <span>🚩</span><div><b>{m.title}</b> — yahan tak kaafi hai<small>{m.readyNote}</small></div>
+                    <div key={m.id} className={`mile ${m.id === sel ? 'on' : ''}`}>
+                      <Flag size={16} /><div><b>{m.title}: this is enough</b><small>{m.readyNote}</small></div>
                     </div>
                   ))}
                 </li>
@@ -351,7 +375,7 @@ export default function AppShell() {
   }, []);
   return (
     <div className="shell">
-      <div className="bg-orbs dim" aria-hidden><i /><i /><i /></div>
+      <div className="bg-glow dim" aria-hidden />
       <Topbar />
       <Dashboard />
       <Outlet />

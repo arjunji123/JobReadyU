@@ -1,5 +1,5 @@
 export default {
-  id: 'javascript', title: 'JavaScript', icon: '⚡', color: '#facc15', desc: 'Language ki gehraai: closures, async, event loop, ES6+.', level: 'Beginner to Advanced',
+  id: 'javascript', title: 'JavaScript', icon: 'javascript', color: '#facc15', desc: 'Closures, async, the event loop and modern ES6+.', level: 'Beginner to Advanced',
   lectures: [
 {
   id: 'values-types-coercion', title: 'Values, Types & Coercion', minutes: 22, part: 'Part 1 · Core Language',
@@ -28,7 +28,7 @@ console.log(frozen.a);`, notes: [
       { line: 5, text: 'Pointing the name at a new object is what const forbids' },
       { line: 7, text: 'Object.freeze makes the object itself read-only (shallow only)' }
     ], output: '11\n1' },
-    { t: 'hand', tone: 'amber', text: "Rule of thumb: start with const. Change to let only when the compiler (you) complains. Never write var in new code. Interview me 'const makes object immutable?' ka jawab ek hi hai: NO." },
+    { t: 'hand', text: "Rule of thumb: start with const. Change to let only when the compiler (you) complains. Never write var in new code. And the interview question 'does const make an object immutable?' has exactly one answer: NO." },
 
     { t: 'h', text: 'The 8 types' },
     { t: 'p', text: "JavaScript values are either **primitives** or **objects**. There are seven primitive types and one object type. Primitives are immutable and are compared by value. Objects are compared by reference (are they the *same* object in memory?)." },
@@ -81,8 +81,8 @@ console.log((priceInPaise / 100).toFixed(2)); // '199.99'`, notes: [
     { t: 'h', text: 'Truthy, falsy and the logical operators' },
     { t: 'p', text: "In an `if`, `&&`, `||`, `!` or ternary, JS converts the value to a boolean. Only a short list converts to `false`. Memorise it, everything else is truthy." },
     { t: 'cards', items: [
-      { icon: '🚫', title: 'The 8 falsy values', text: '`false`, `0`, `-0`, `0n`, `""`, `null`, `undefined`, `NaN`' },
-      { icon: '⚠️', title: 'Surprising truthy', text: '`"0"`, `"false"`, `[]`, `{}`, `function(){}`, `new Boolean(false)` are all truthy' }
+      { title: 'The 8 falsy values', text: '`false`, `0`, `-0`, `0n`, `""`, `null`, `undefined`, `NaN`' },
+      { title: 'Surprising truthy', text: '`"0"`, `"false"`, `[]`, `{}`, `function(){}`, `new Boolean(false)` are all truthy' }
     ] },
     { t: 'code', lang: 'js', title: '|| vs ?? vs ?.', code: `const settings = { volume: 0, theme: '', user: null };
 
@@ -299,7 +299,7 @@ outer();`, notes: [
       { line: 8, text: 'Two levels up: still found. The chain is fixed at the place you wrote inner()' },
       { line: 12, text: 'Scope is one-way: parents cannot peek into children' }
     ], output: 'JobReadyU 2' },
-    { t: 'hand', tone: 'violet', text: "Variable shadowing: agar inner scope me same naam ka variable declare kiya, toh wo bahar wale ko 'shadow' kar deta hai. Legal, but confusing. Linters warn about it." },
+    { t: 'hand', text: "Variable shadowing: if you declare a variable with the same name in an inner scope, it 'shadows' the outer one. Legal, but confusing. Linters warn about it." },
 
     { t: 'h', text: 'Hoisting, demystified' },
     { t: 'p', text: "Before running any code, the engine does a creation pass: it scans the scope and registers every declaration. People describe this as 'code moves to the top', but nothing moves. The names are simply **known before execution starts**. What differs is what value they hold at that moment." },
@@ -330,7 +330,7 @@ let price = 99;`, notes: [
       { line: 4, text: 'var is hoisted and auto-initialised to undefined: a silent bug factory' },
       { line: 11, text: 'let exists but is locked until its declaration line runs' }
     ], output: "Hi Aman\nundefined\nundefined\nReferenceError: Cannot access 'price' before initialization" },
-    { t: 'analogy', title: 'TDZ = reserved table', text: "Restaurant ne tumhare naam ki table book kar di (declaration hoisted), lekin tum pahunche nahi. Jab tak tum entry nahi karte (the line `let price = 99` runs), koi us table pe baith nahi sakta. Baithne ki koshish = ReferenceError. `var` me table pe ek khali plate pehle se rakhi hoti hai (`undefined`), isliye koi error nahi aata, bas confusion." },
+    { t: 'analogy', title: "TDZ = reserved table", text: "A restaurant reserves a table in your name (the declaration is hoisted), but you haven't arrived yet. Until you walk in (the line `let price = 99` runs), nobody can sit at that table. Trying to sit down early = ReferenceError. With `var`, an empty plate (`undefined`) is already placed on the table, so no error appears, just confusion." },
     { t: 'callout', kind: 'info', title: 'Temporal Dead Zone', text: "The **TDZ** is the time between entering a scope and the line where a `let`/`const`/`class` is initialised. Even `typeof x` throws inside the TDZ. Same-scope function declarations are hoisted above it, which is why helper functions at the bottom of a file work." },
     { t: 'quiz', q: "What does this print?\n\n`var x = 1; function f() { console.log(x); var x = 2; } f();`", options: ['1', '2', 'undefined', 'ReferenceError'], answer: 2, why: "Inside f, `var x` is hoisted to the top of f and starts as undefined. It shadows the outer x, so console.log sees undefined before the assignment `x = 2` runs." },
 
@@ -388,7 +388,7 @@ console.log(addPure(100, 50));`, notes: [
   blocks: [
     { t: 'h', text: 'What is a closure?' },
     { t: 'p', text: "A **closure** is a function bundled together with the variables from the place where it was *created*. Because JS scope is lexical, an inner function always keeps access to its outer scope, **even after the outer function has finished running**. That is the whole idea." },
-    { t: 'analogy', title: 'Tiffin box', text: "Maa ne tiffin pack kiya (outer function ne variables bandhe). Tum office pahunch gaye, ghar door hai, lekin tiffin khol ke khana (the variable) ab bhi mil raha hai. Function ne apne saath 'ghar ka khana' le rakha hai. Yahi closure hai." },
+    { t: 'analogy', title: "Tiffin box", text: "Your mom packs a lunch box (the outer function binds the variables). You reach the office, home is far away, yet you can still open the box and eat that food (the variable). The function carries a little bit of 'home cooking' with it. That is a closure." },
     { t: 'code', lang: 'js', title: 'The smallest closure', code: `function makeCounter() {
   let count = 0;              // lives in makeCounter's scope
   return function increment() {
@@ -419,7 +419,7 @@ console.log(likes());                       // 1  (separate count!)`, notes: [
       { from: 'e1', to: 'g', directed: true },
       { from: 'e2', to: 'g', directed: true }
     ], caption: 'Each function object carries a hidden pointer to the scope where it was born. That pointer is the closure.' },
-    { t: 'hand', tone: 'amber', text: "Closure copy of the value nahi leta, wo VARIABLE ko hi pakadta hai (live reference). Agar count baad me badla toh closure ko naya value dikhega." },
+    { t: 'hand', text: "A closure does not copy the value. It holds on to the VARIABLE itself (a live reference). If count changes later, the closure sees the new value." },
 
     { t: 'h', text: 'Use 1: private state (encapsulation)' },
     { t: 'p', text: "Before classes had `#private` fields, closures were the way to hide data. The outside world only gets the functions you return, never the variable itself." },
@@ -621,7 +621,7 @@ console.log(c.title);`, notes: [
       { line: 14, text: 'call() lets you choose this yourself' },
       { line: 17, text: 'new creates a fresh object and binds this to it' }
     ], output: 'Kabir\nno this\nZoya\nClosures' },
-    { t: 'hand', tone: 'pink', text: "Modules aur classes ka code automatically strict mode me hota hai. Isliye wahan lost `this` pe silently window nahi milta, seedha TypeError: Cannot read properties of undefined." },
+    { t: 'hand', text: "Code inside modules and classes runs in strict mode automatically. So a lost `this` there doesn't quietly fall back to window. You get a TypeError right away: Cannot read properties of undefined." },
 
     { t: 'h', text: 'Losing this: the number one bug' },
     { t: 'code', lang: 'js', title: 'Three ways a method loses its owner', code: `class Timer {
@@ -703,7 +703,7 @@ console.log(Math.max(...nums));                    // modern way`, notes: [
   }
 };
 team.list();` } },
-    { t: 'analogy', title: 'Arrow = no personality of its own', text: "Regular function ek insaan hai jo har baar apna 'boss' (this) call dekh ke decide karta hai. Arrow function ek intern hai jisko apna koi boss nahi, wo jis cabin (scope) me paida hua uski manager ko hi follow karta hai, hamesha. call/bind se bhi boss badla nahi ja sakta." },
+    { t: 'analogy', title: "Arrow = no personality of its own", text: "A regular function is a person who decides who their 'boss' (this) is each time by looking at the call. An arrow function is an intern with no boss of their own. They always follow the manager of the cabin (scope) they were born in. Even call/bind cannot change that boss." },
     { t: 'callout', kind: 'warn', title: 'Do NOT use arrows for', text: "Object methods that need `this` (`hi: () => this.name`), constructors (no `new`), prototype methods, and DOM handlers where you want `this` to be the element (use `e.currentTarget` instead)." },
     { t: 'quiz', q: "What does this print?\n\n`const user = { name: 'Dev', hi() { return this.name; } };\nconst fn = user.hi;\nconsole.log(fn());` (in a module / strict mode)", options: ["'Dev'", 'undefined', 'TypeError', "''"], answer: 2, why: "Detached call, strict mode: `this` is undefined, so `this.name` throws a TypeError. In a sloppy script `this` would be the global object and you would get `undefined` instead." },
 
@@ -861,7 +861,7 @@ console.log(rex.hasOwnProperty('eat'));                      // false, inherited
       ['Set by', '`Object.create`, `new`, `Object.setPrototypeOf`', 'JS creates it for each normal function'],
       ['Relation', '`rex.__proto__ === Dog.prototype`', '`Dog.prototype.constructor === Dog`']
     ] },
-    { t: 'hand', tone: 'green', text: "Yaad rakho: prototype = 'jis blueprint se bacche banenge', __proto__ = 'mera apna parent link'. `new Dog()` ka kaam hi ye link jodna hai: instance.__proto__ = Dog.prototype." },
+    { t: 'hand', text: "Remember: prototype = 'the blueprint the children will be built from', __proto__ = 'my own link to my parent'. The whole job of `new Dog()` is to connect that link: instance.__proto__ = Dog.prototype." },
     { t: 'code', lang: 'js', title: 'Object.create: prototypes without constructors', code: `const vehicle = {
   describe() { return this.wheels + ' wheels, ' + this.type; }
 };
@@ -1070,14 +1070,14 @@ console.log(next.todos.with(0, 'learn'));`, notes: [
       { line: 5, text: 'Each nested level you change needs its own spread' },
       { line: 14, text: 'array.with(i, v) (ES2023) is the non-mutating "arr[i] = v"' }
     ], output: "Pune Delhi 2 3\n[ 'learn', 'code', 'sleep' ]" },
-    { t: 'hand', tone: 'amber', text: "Mutating methods (push, pop, splice, sort, reverse) vs non-mutating (map, filter, slice, toSorted) ka farak React me bahut matter karta hai. State ko mutate kiya toh UI update nahi hoga." },
+    { t: 'hand', text: "The difference between mutating methods (push, pop, splice, sort, reverse) and non-mutating ones (map, filter, slice, toSorted) matters a lot in React. Mutate the state and the UI won't update." },
 
     { t: 'h', text: 'Map, Set and friends' },
     { t: 'cards', items: [
-      { icon: '🗺️', title: 'Map', text: 'Key-value store with ANY key type and insertion order. Use instead of `{}` for dynamic keys. `.get/.set/.has/.size`.' },
-      { icon: '🎯', title: 'Set', text: 'Unique values only. `new Set(arr)` de-duplicates in one line. `.has` is O(1) on average.' },
-      { icon: '🪶', title: 'WeakMap / WeakSet', text: 'Keys must be objects and are held weakly, so they can be garbage-collected. Ideal for metadata caches.' },
-      { icon: '🔣', title: 'Symbol', text: 'Unique, collision-proof property keys. Used for protocols like `Symbol.iterator`.' }
+      { title: 'Map', text: 'Key-value store with ANY key type and insertion order. Use instead of `{}` for dynamic keys. `.get/.set/.has/.size`.' },
+      { title: 'Set', text: 'Unique values only. `new Set(arr)` de-duplicates in one line. `.has` is O(1) on average.' },
+      { title: 'WeakMap / WeakSet', text: 'Keys must be objects and are held weakly, so they can be garbage-collected. Ideal for metadata caches.' },
+      { title: 'Symbol', text: 'Unique, collision-proof property keys. Used for protocols like `Symbol.iterator`.' }
     ] },
     { t: 'code', lang: 'js', title: 'Map and Set in practice', code: `const unique = [...new Set([3, 1, 3, 2, 1])];
 console.log(unique);
@@ -1264,7 +1264,7 @@ console.log(g.next('JS'));`, notes: [
       { line: 23, text: 'The argument of next(x) becomes the RESULT of the paused yield' },
       { line: 25, text: 'return inside a generator produces the final { value, done: true }' }
     ], output: "{ value: 'ORD-1', done: false }\nORD-2\n[ 'U-1', 'U-2', 'U-3' ]\nWhat is your name?\nHi Isha, favourite language?\n{ value: 'Isha likes JS', done: true }" },
-    { t: 'analogy', title: 'Pause button', text: "Normal function = pura video ek baar me chalta hai. Generator = video with pause button: `yield` pe pause, `next()` pe play. Aur har pause pe video ki saari state (variables) wahin ki wahin rehti hai." },
+    { t: 'analogy', title: "Pause button", text: "A normal function is a whole video that plays in one go. A generator is a video with a pause button: it pauses at `yield` and plays again on `next()`. And at every pause, all the video's state (the variables) stays exactly where it was." },
     { t: 'callout', kind: 'info', title: 'Where generators matter in real life', text: "Lazy pagination/streams, custom iterators, redux-saga, and conceptually `async/await` itself: an `async` function is like a generator that yields promises and a runner that resumes it when each promise settles. For await-in-loops there are **async generators**: `async function*` consumed with `for await...of`." },
     { t: 'code', lang: 'js', title: 'Async generator: paginated API', code: `async function* fetchAllPages(url) {
   let page = 1;
@@ -1345,7 +1345,7 @@ try {
       ['`URIError`, `EvalError`', 'rare']
     ] },
     { t: 'callout', kind: 'mistake', title: 'The empty catch', text: "`catch (e) {}` hides bugs for months. At minimum log it. Also remember: `try/catch` only catches errors thrown **synchronously** inside it. A rejected promise or a `setTimeout` callback error escapes it. Async errors are handled with `.catch()` or `try/await/catch`, covered next." },
-    { t: 'hand', tone: 'green', text: "Browser me global safety net: `window.addEventListener('error', ...)` aur `'unhandledrejection'`. Production me yahan se Sentry jaisa tool errors report karta hai. Node me `process.on('uncaughtException')`." },
+    { t: 'hand', text: "The global safety net in the browser: `window.addEventListener('error', ...)` and `'unhandledrejection'`. In production, a tool like Sentry reports errors from here. In Node, use `process.on('uncaughtException')`." },
     { t: 'qa', title: 'Interview round', items: [
       { q: 'What is an iterator vs an iterable?', a: "An iterable has a `[Symbol.iterator]()` method returning an iterator. An iterator has `next()` that returns `{ value, done }`. Generators are both: calling one returns an object that is its own iterator and is also iterable." },
       { q: 'What does `yield` do?', a: "It pauses the generator, returns a value to the caller of `next()`, and keeps local state. The next `next(arg)` resumes after the `yield`, with `arg` becoming the value of the yield expression." },
@@ -1369,7 +1369,7 @@ try {
   blocks: [
     { t: 'h', text: 'Why async at all?' },
     { t: 'p', text: "JavaScript runs your code on **one thread**. If you waited synchronously for a 2-second network call, the whole page (clicks, scrolling, animations) would freeze for 2 seconds. So slow things (network, timers, files, databases) are started and the result is delivered **later**, while the thread keeps working. How that 'later' is delivered has evolved three times." },
-    { t: 'analogy', title: 'Restaurant', text: "Waiter (the single thread) order leke kitchen ko de deta hai aur table 2 ka order lene chala jata hai. Wo kitchen ke samne khada nahi rehta. Khana ready hone pe bell bajti hai (callback / promise resolve) aur wo serve kar deta hai. Ek waiter, bahut tables: yehi async hai." },
+    { t: 'analogy', title: "Restaurant", text: "The waiter (the single thread) takes an order, hands it to the kitchen, and goes off to take table 2's order. He doesn't stand in front of the kitchen waiting. When the food is ready, a bell rings (callback / promise resolve) and he serves it. One waiter, many tables: that is async." },
     { t: 'codetabs', tabs: [
       { label: '1. Callbacks', lang: 'js', code: `getUser(1, (err, user) => {
   if (err) return handle(err);
@@ -1442,7 +1442,7 @@ wait(100, 5)
       { line: 11, text: 'catch returns a value, so the chain is healthy again afterwards' },
       { line: 13, text: 'finally runs either way and passes the value/error through' }
     ], output: 'caught Bad 11\nthen after catch: recovered\ncleanup' },
-    { t: 'hand', tone: 'pink', text: "Common galti: `.then(user => { getOrders(user.id); })` me `return` bhool jana. Bina return ke chain next step ka intezaar nahi karta aur agle then ko undefined milta hai." },
+    { t: 'hand', text: "Common mistake: forgetting the `return` in `.then(user => { getOrders(user.id); })`. Without a return, the chain doesn't wait for the next step and the following then receives undefined." },
     { t: 'table', title: 'Promise combinators', head: ['Method', 'Resolves when', 'Rejects when', 'Use for'], rows: [
       ['`Promise.all([...])`', 'ALL fulfilled (array of values, same order)', 'the FIRST rejection', 'independent requests, all required'],
       ['`Promise.allSettled([...])`', 'all settled, array of `{status, value/reason}`', 'never', 'show partial results'],
@@ -1642,7 +1642,7 @@ console.log('loop done');`, notes: [
       { line: 3, text: 'The delay is a MINIMUM wait before the callback becomes eligible' },
       { line: 7, text: 'The stack is busy, so the timer must wait for the loop to finish' }
     ], output: 'loop done\ntimer ran after 200 ms' },
-    { t: 'hand', tone: 'amber', text: "Node.js me thoda alag: `process.nextTick` sabse pehle (promises se bhi pehle), phir promise microtasks, aur timers/`setImmediate` event loop ke phases me chalte hain. Node lecture me detail aayegi. Browser interview ke liye upar wala model kaafi hai." },
+    { t: 'hand', text: "Node.js is a bit different: `process.nextTick` runs first (even before promises), then promise microtasks, and timers/`setImmediate` run in the event loop's phases. We cover that in detail in the Node lecture. For browser interviews, the model above is enough." },
 
     { t: 'h', text: 'The DOM in 5 minutes' },
     { t: 'p', text: "The **DOM** (Document Object Model) is the browser's live tree of objects built from your HTML. JavaScript reads and edits that tree and the browser redraws the page." },
@@ -1736,10 +1736,10 @@ requestAnimationFrame(() => {
   // visual updates here, once per frame
 });` } },
     { t: 'cards', items: [
-      { icon: '🎞️', title: 'requestAnimationFrame', text: 'Runs just before the next paint. Use it for animation, not setTimeout.' },
-      { icon: '👀', title: 'IntersectionObserver', text: 'Tells you when an element enters the viewport: lazy images, infinite scroll, no scroll listener needed.' },
-      { icon: '🧱', title: 'DocumentFragment', text: 'Build many nodes off-screen, insert once: one reflow instead of hundreds.' },
-      { icon: '🧵', title: 'Web Workers', text: 'Real second thread for CPU-heavy work. Communicates by postMessage, no DOM access.' }
+      { title: 'requestAnimationFrame', text: 'Runs just before the next paint. Use it for animation, not setTimeout.' },
+      { title: 'IntersectionObserver', text: 'Tells you when an element enters the viewport: lazy images, infinite scroll, no scroll listener needed.' },
+      { title: 'DocumentFragment', text: 'Build many nodes off-screen, insert once: one reflow instead of hundreds.' },
+      { title: 'Web Workers', text: 'Real second thread for CPU-heavy work. Communicates by postMessage, no DOM access.' }
     ] },
     { t: 'qa', title: 'Interview round', items: [
       { q: 'Explain the event loop.', a: "JS runs on one thread with a call stack. Async operations are delegated to Web APIs; when they complete, callbacks are queued. The event loop checks if the stack is empty, then runs all microtasks (promises), may render, and picks the next macrotask (timers, events). So microtasks always run before the next macrotask." },
@@ -1768,10 +1768,10 @@ requestAnimationFrame(() => {
     { t: 'h', text: 'How JS interviews are structured' },
     { t: 'p', text: "Service and product companies test JavaScript in three layers. **Concept questions** (closure, `this`, event loop), **output prediction** (what does this print?), and **small coding tasks** (debounce, flatten, curry, polyfills). If you finished the earlier lectures, you already own the raw material. This lecture is practice and pattern recognition." },
     { t: 'cards', items: [
-      { icon: '🧠', title: 'Concepts', text: 'Define, explain with a tiny example, name a real use. 60-90 seconds.' },
-      { icon: '🔮', title: 'Output puzzles', text: 'Trace sync first, then microtasks, then timers. Say your reasoning aloud.' },
-      { icon: '⌨️', title: 'Mini coding', text: 'Debounce, curry, deep clone, flatten, Promise.all, bind. Write clean, then handle edge cases.' },
-      { icon: '🏗️', title: 'Practical', text: 'Fetch + render a list, handle errors, avoid race conditions. Often live in a browser/CodeSandbox.' }
+      { title: 'Concepts', text: 'Define, explain with a tiny example, name a real use. 60-90 seconds.' },
+      { title: 'Output puzzles', text: 'Trace sync first, then microtasks, then timers. Say your reasoning aloud.' },
+      { title: 'Mini coding', text: 'Debounce, curry, deep clone, flatten, Promise.all, bind. Write clean, then handle edge cases.' },
+      { title: 'Practical', text: 'Fetch + render a list, handle errors, avoid race conditions. Often live in a browser/CodeSandbox.' }
     ] },
     { t: 'steps', title: 'A checklist for any "what is the output?" question', items: [
       { title: 'Scan declarations', text: "Which are `var`, `let/const`, function declarations? Hoisting and TDZ first. Note values that start as `undefined`." },
@@ -1885,7 +1885,7 @@ console.log('end');`, notes: [
       { line: 11, text: 'Task queue: [timeout 1, timeout 3]' },
       { line: 14, text: 'Runs synchronously, then pauses at await; resume goes to the microtask queue after micro 1' }
     ], output: 'start\nasync start\nend\nmicro 1\nasync resume\nmicro 2\ntimeout 1\ntimeout 3\ntimeout 2' },
-    { t: 'hand', tone: 'violet', text: "Puzzle 8 ka trick: 'timeout 2' sabse last aata hai kyunki wo micro 1 ke ANDAR queue hua, jab timeout 1 aur 3 pehle se line me the. Queue FIFO hoti hai." },
+    { t: 'hand', text: "The trick in Puzzle 8: 'timeout 2' comes last because it was queued INSIDE micro 1, when timeout 1 and timeout 3 were already waiting in line. The queue is FIFO." },
     { t: 'code', lang: 'js', title: 'Puzzle 9: closures in loops', code: `for (var i = 0; i < 3; i++) {
   setTimeout(() => console.log('var', i), 0);
 }

@@ -2,14 +2,14 @@ import { useState, useMemo } from 'react';
 import { highlight } from '../lib/highlight.js';
 import { inline } from '../lib/inline.jsx';
 import Diagram from './Diagrams.jsx';
-import { Copy, Check } from './Icons.jsx';
+import { Copy, Check, Bulb, Alert, Info, Target, Flag, Brain, Spark, Pen, X } from './Icons.jsx';
 
 const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 export const headingId = (text) => 'h-' + slug(text);
 
 const CALL = {
-  tip: ['💡', 'Pro tip'], warn: ['⚠️', 'Careful'], info: ['ℹ️', 'Good to know'],
-  interview: ['🎯', 'Interview alert'], mistake: ['🚫', 'Common mistake'], remember: ['🧠', 'Remember'],
+  tip: [Bulb, 'Pro tip'], warn: [Alert, 'Heads up'], info: [Info, 'Good to know'],
+  interview: [Target, 'Interview alert'], mistake: [X, 'Common mistake'], remember: [Flag, 'Remember'],
 };
 
 const NoteArrow = () => (
@@ -99,7 +99,7 @@ function Quiz({ b }) {
   const done = pick !== null;
   return (
     <div className="quiz">
-      <div className="quiz-h"><span>⚡ Quick check</span></div>
+      <div className="quiz-h"><span>Quick check</span></div>
       <p className="quiz-q">{inline(b.q)}</p>
       <div className="quiz-opts">
         {b.options.map((o, i) => {
@@ -113,7 +113,7 @@ function Quiz({ b }) {
       </div>
       {done && (
         <div className={`quiz-why ${pick === b.answer ? 'ok' : 'no'}`}>
-          <b>{pick === b.answer ? '🎉 Sahi pakda!' : '🤔 Close, par nahi.'}</b> {inline(b.why)}
+          <b>{pick === b.answer ? 'Correct.' : 'Not quite.'}</b> {inline(b.why)}
           <button className="linkish" onClick={() => setPick(null)}>Try again</button>
         </div>
       )}
@@ -126,7 +126,7 @@ function QA({ b }) {
   const tog = (i) => setOpen((s) => { const n = new Set(s); n.has(i) ? n.delete(i) : n.add(i); return n; });
   return (
     <div className="qa">
-      <div className="qa-h">🎯 {b.title || 'Interview questions'} <small>click to reveal</small></div>
+      <div className="qa-h"><Target size={17} /> {b.title || 'Interview questions'} <small>Click a question to reveal the answer</small></div>
       {b.items.map((it, i) => (
         <div className={`qa-i ${open.has(i) ? 'open' : ''}`} key={i}>
           <button onClick={() => tog(i)}><span className="qa-n">Q{i + 1}</span><span className="qa-q">{inline(it.q)}</span><span className="qa-pl">+</span></button>
@@ -153,9 +153,9 @@ export function Block({ b }) {
     case 'h3': return <h3 className="b-h3">{inline(b.text)}</h3>;
     case 'p': return <p className="b-p">{inline(b.text)}</p>;
     case 'list': { const L = b.ordered ? 'ol' : 'ul'; return <L className="b-list">{b.items.map((x, i) => <li key={i}>{inline(x)}</li>)}</L>; }
-    case 'callout': { const [ic, label] = CALL[b.kind] || CALL.info; return <aside className={`callout ${b.kind}`}><div className="co-h"><span>{ic}</span>{b.title || label}</div><p>{inline(b.text)}</p></aside>; }
-    case 'hand': return <div className={`hand ${b.tone || 'amber'}`}><span className="hand-pin" /><p>{inline(b.text)}</p></div>;
-    case 'analogy': return <div className="analogy"><div className="an-h">🎈 {b.title || 'Real life me aise samjho'}</div><p>{inline(b.text)}</p></div>;
+    case 'callout': { const [Ic, label] = CALL[b.kind] || CALL.info; return <aside className={`callout ${b.kind}`}><div className="co-h"><Ic size={16} />{b.title || label}</div><p>{inline(b.text)}</p></aside>; }
+    case 'hand': return <div className="hand"><p>{inline(b.text)}</p></div>;
+    case 'analogy': return <div className="analogy"><div className="an-h"><Brain size={16} /> {b.title || 'Think of it this way'}</div><p>{inline(b.text)}</p></div>;
     case 'code': return <Code b={b} />;
     case 'codetabs': return <CodeTabs b={b} />;
     case 'compare': return <div className="cmp"><Side s={b.left} /><div className="cmp-vs">VS</div><Side s={b.right} /></div>;
@@ -174,7 +174,7 @@ export function Block({ b }) {
     case 'cards': return <div className="cards">{b.items.map((c, i) => <div className="mini" key={i}>{c.icon && <span className="mini-i">{c.icon}</span>}<b>{inline(c.title)}</b><p>{inline(c.text)}</p></div>)}</div>;
     case 'qa': return <QA b={b} />;
     case 'quiz': return <Quiz b={b} />;
-    case 'keypoints': return <div className="keys"><div className="keys-h">✦ {b.title || 'Yaad rakho'}</div><ul>{b.items.map((x, i) => <li key={i}><Check size={15} />{inline(x)}</li>)}</ul></div>;
+    case 'keypoints': return <div className="keys"><div className="keys-h">{b.title || 'Key takeaways'}</div><ul>{b.items.map((x, i) => <li key={i}><Check size={15} />{inline(x)}</li>)}</ul></div>;
     default: return null;
   }
 }

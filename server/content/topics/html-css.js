@@ -1,5 +1,5 @@
 export default {
-  id: 'html-css', title: 'HTML & CSS', icon: '🧱', color: '#fb923c', desc: 'Web ki neev: semantic HTML, Flexbox, Grid, responsive design.', level: 'Beginner',
+  id: 'html-css', title: 'HTML & CSS', icon: 'html5', color: '#fb923c', desc: 'Semantic HTML, Flexbox, Grid and responsive design.', level: 'Beginner',
   lectures: [
 {
   id: 'how-browser-renders', title: 'How the Browser Turns HTML into Pixels', minutes: 16, part: 'Part 1 · Foundations',
@@ -25,7 +25,7 @@ export default {
       { title: 'Paint', text: 'Turn each box into draw instructions: backgrounds, borders, text, shadows.' },
       { title: 'Composite', text: 'Paint results live on layers. The GPU stacks the layers in the right order. This is why `transform` and `opacity` animations are cheap.' },
     ] },
-    { t: 'analogy', title: 'Real life me aise samjho', text: 'Ek building banana socho. HTML = architect ka **structure plan** (kitne kamre, kaun kiske andar). CSS = **interior design** ki file (rang, size, furniture). Layout = contractor naap-tol karta hai. Paint = painter deewar rangta hai. Composite = sab floors ko jod kar building khadi karna.' },
+    { t: 'analogy', title: "In real life", text: "Think of constructing a building. HTML = the architect's **structure plan** (how many rooms, which room sits inside which). CSS = the **interior design** file (colors, sizes, furniture). Layout = the contractor measuring everything out. Paint = the painter coloring the walls. Composite = stacking all the floors together so the building stands." },
     { t: 'h', text: 'The DOM is not your HTML file' },
     { t: 'p', text: 'People say "HTML is the DOM". Not quite. The HTML file is **text**. The DOM is a **live in-memory object tree** the browser builds from it. The parser also *fixes* mistakes — forget a `</p>` or put a `<tr>` outside a table and the browser quietly repairs it. JavaScript changes the DOM, not the file.' },
     { t: 'code', lang: 'html', title: 'index.html', code: `<!DOCTYPE html>
@@ -67,9 +67,9 @@ export default {
     { t: 'h', text: 'Reflow, repaint, composite — what is expensive?' },
     { t: 'p', text: 'When JavaScript or CSS changes something, the browser re-runs *part* of the pipeline. The earlier the stage it has to restart from, the more it costs.' },
     { t: 'table', title: 'What you change decides how much work the browser redoes', head: ['Change', 'Restarts from', 'Cost', 'Examples'], rows: [
-      ['Geometry', 'Layout → Paint → Composite', '🔴 high', '`width`, `height`, `margin`, `top`, `font-size`, adding nodes'],
-      ['Looks only', 'Paint → Composite', '🟡 medium', '`color`, `background`, `box-shadow`, `border-radius`'],
-      ['Compositor only', 'Composite', '🟢 low', '`transform`, `opacity`'],
+      ['Geometry', 'Layout → Paint → Composite', 'High', '`width`, `height`, `margin`, `top`, `font-size`, adding nodes'],
+      ['Looks only', 'Paint → Composite', 'Medium', '`color`, `background`, `box-shadow`, `border-radius`'],
+      ['Compositor only', 'Composite', 'Low', '`transform`, `opacity`'],
     ] },
     { t: 'code', lang: 'js', title: 'layout-thrashing.js', code: `const cards = document.querySelectorAll('.card');
 
@@ -86,14 +86,14 @@ cards.forEach((c, i) => { c.style.width = widths[i] + 10 + 'px'; });`, notes: [
       { line: 6, text: 'Writing then dirties layout again. Loop = many forced layouts = "layout thrashing".' },
       { line: 10, text: 'Read everything first, write after. One layout instead of N.' },
     ] },
-    { t: 'hand', text: 'Animate with transform/opacity, not left/top/width. Ye ek line interview me bhi kaam aati hai aur real jank bhi bachati hai.', tone: 'amber' },
+    { t: 'hand', text: "Animate with transform/opacity, not left/top/width. This one line helps in interviews, and it saves you from real jank too." },
     { t: 'callout', kind: 'tip', title: 'See it yourself', text: 'Chrome DevTools → **Performance** tab → record while scrolling. You will see coloured bars: Recalculate Style, Layout, Paint, Composite Layers. The **Rendering** drawer (⋮ → More tools) can flash paint areas live.' },
     { t: 'h', text: 'Other terms worth knowing' },
     { t: 'cards', items: [
-      { icon: '⚡', title: 'FOUC', text: 'Flash of unstyled content — page paints before CSS arrives. Prevented by render-blocking CSS in the head.' },
-      { icon: '🧮', title: 'Critical CSS', text: 'Inline just the CSS needed for above-the-fold content, load the rest later, for a faster first paint.' },
-      { icon: '📏', title: 'CLS', text: 'Cumulative Layout Shift — a Core Web Vital. Images with no width/height cause content to jump when they load.' },
-      { icon: '🖼️', title: 'LCP', text: 'Largest Contentful Paint — when the biggest hero image or text block shows. Target under 2.5 s.' },
+      { title: 'FOUC', text: 'Flash of unstyled content — page paints before CSS arrives. Prevented by render-blocking CSS in the head.' },
+      { title: 'Critical CSS', text: 'Inline just the CSS needed for above-the-fold content, load the rest later, for a faster first paint.' },
+      { title: 'CLS', text: 'Cumulative Layout Shift — a Core Web Vital. Images with no width/height cause content to jump when they load.' },
+      { title: 'LCP', text: 'Largest Contentful Paint — when the biggest hero image or text block shows. Target under 2.5 s.' },
     ] },
     { t: 'qa', title: 'Interview Q&A', items: [
       { q: 'What is the difference between DOM and CSSOM?', a: 'DOM is the tree representation of HTML structure and content; CSSOM is the tree of all style rules and computed styles. They are combined into the render tree.' },
@@ -125,7 +125,7 @@ cards.forEach((c, i) => { c.style.width = widths[i] + 10 + 'px'; });`, notes: [
   <div class="title">Blog</div>
   <div class="post">...</div>
 </div>
-<div class="footer">© 2026</div>` }, right: { title: 'Semantic', tone: 'good', lang: 'html', code: `<header>
+<div class="footer">Copyright 2026</div>` }, right: { title: 'Semantic', tone: 'good', lang: 'html', code: `<header>
   <nav>
     <a href="/">Home</a>
   </nav>
@@ -134,7 +134,7 @@ cards.forEach((c, i) => { c.style.width = widths[i] + 10 + 'px'; });`, notes: [
   <h1>Blog</h1>
   <article>...</article>
 </main>
-<footer>© 2026</footer>` } },
+<footer>Copyright 2026</footer>` } },
     { t: 'p', text: 'The right side gives you free landmarks for screen-reader users ("jump to main"), better crawling for search engines, and code that explains itself without reading class names.' },
     { t: 'h', text: 'Page structure elements' },
     { t: 'diagram', kind: 'layers', title: 'A typical page skeleton (top to bottom)', layers: [
@@ -153,7 +153,7 @@ cards.forEach((c, i) => { c.style.width = widths[i] + 10 + 'px'; });`, notes: [
       ['`<aside>`', 'Tangentially related', 'Sidebar, glossary, related links'],
       ['`<div>` / `<span>`', 'No meaning', 'Last resort for styling hooks (block / inline)'],
     ] },
-    { t: 'hand', text: 'Confusion hota hai article vs section me. Simple test: kya ye content akela copy-paste karke kahin aur chipka sakte ho aur samajh aaye? Haan = article.', tone: 'violet' },
+    { t: 'hand', text: "People mix up article and section all the time. Simple test: could you copy-paste this content somewhere else, on its own, and still have it make sense? If yes, it's an article." },
     { t: 'h', text: 'Headings: an outline, not a font size' },
     { t: 'p', text: 'Use `<h1>`–`<h6>` to build a **hierarchy**. One `<h1>` per page is the best practice (the page topic). Never skip levels (`h2` → `h4`) just because you want smaller text; use CSS for size. Screen-reader users navigate by headings, so they are your table of contents.' },
     { t: 'code', lang: 'html', title: 'blog-post.html', code: `<article>
@@ -186,12 +186,12 @@ cards.forEach((c, i) => { c.style.width = widths[i] + 10 + 'px'; });`, notes: [
     ] },
     { t: 'h', text: 'Text-level and content elements you should know' },
     { t: 'cards', items: [
-      { icon: '💪', title: '<strong> vs <b>', text: '`strong` = important (screen readers may stress it). `b` = just bold stylistically.' },
-      { icon: '✍️', title: '<em> vs <i>', text: '`em` = stress emphasis. `i` = alternate voice, e.g. a technical term or foreign word.' },
-      { icon: '📋', title: 'Lists', text: '`ul` unordered, `ol` ordered, `dl/dt/dd` for term–description pairs. Navigation menus are often a `ul` of links.' },
-      { icon: '📊', title: 'Tables', text: 'For tabular data only, never layout. Use `thead`, `tbody`, `th scope="col"`, `caption`.' },
-      { icon: '🔗', title: 'Links', text: '`target="_blank"` should come with `rel="noopener"` (implied by modern browsers, still good habit).' },
-      { icon: '🧩', title: '<details>/<summary>', text: 'Built-in accordion with zero JavaScript and keyboard support.' },
+      { title: '<strong> vs <b>', text: '`strong` = important (screen readers may stress it). `b` = just bold stylistically.' },
+      { title: '<em> vs <i>', text: '`em` = stress emphasis. `i` = alternate voice, e.g. a technical term or foreign word.' },
+      { title: 'Lists', text: '`ul` unordered, `ol` ordered, `dl/dt/dd` for term–description pairs. Navigation menus are often a `ul` of links.' },
+      { title: 'Tables', text: 'For tabular data only, never layout. Use `thead`, `tbody`, `th scope="col"`, `caption`.' },
+      { title: 'Links', text: '`target="_blank"` should come with `rel="noopener"` (implied by modern browsers, still good habit).' },
+      { title: '<details>/<summary>', text: 'Built-in accordion with zero JavaScript and keyboard support.' },
     ] },
     { t: 'code', lang: 'html', title: 'responsive-image.html', code: `<picture>
   <source media="(min-width: 800px)" srcset="hero-wide.avif" type="image/avif" />
@@ -292,7 +292,7 @@ cards.forEach((c, i) => { c.style.width = widths[i] + 10 + 'px'; });`, notes: [
       { line: 20, text: 'Wrapping the input inside a label also works with no id needed.' },
       { line: 32, text: 'type="submit" is the default inside a form. Use type="button" for buttons that must NOT submit.' },
     ] },
-    { t: 'hand', text: 'Placeholder label nahi hota! Placeholder type karte hi gayab ho jata hai aur contrast bhi kam hota hai. Hamesha visible <label> do.', tone: 'pink' },
+    { t: 'hand', text: "A placeholder is not a label! It vanishes the moment someone starts typing, and its contrast is usually low. Always give the input a visible <label>." },
     { t: 'h', text: 'Input types and attributes' },
     { t: 'table', title: 'Input cheat-sheet', head: ['Type / attribute', 'What you get'], rows: [
       ['`type="email"`', 'Email keyboard, format check'],
@@ -357,12 +357,12 @@ pw.addEventListener('input', () => {
       { id: 'sw', label: 'Switch / keyboard', x: 85, y: 80, tone: 'pink' },
     ], edges: [{ from: 'dom', to: 'ax', label: 'role, name, state', directed: true }, { from: 'ax', to: 'sr', directed: true }, { from: 'ax', to: 'vc', directed: true }, { from: 'ax', to: 'sw', directed: true }], caption: 'Browser derives a parallel tree from the DOM. Each node has role + name + state. Semantic HTML fills it correctly for free.' },
     { t: 'cards', items: [
-      { icon: '⌨️', title: 'Keyboard', text: 'Everything must work with Tab, Shift+Tab, Enter, Space, Esc and arrows. Test by unplugging your mouse.' },
-      { icon: '🎨', title: 'Contrast', text: 'Text 4.5:1 against background (3:1 for large text, 24px or 18.66px bold).' },
-      { icon: '🏷️', title: 'Names', text: 'Every control needs an accessible name: label, aria-label, or visible text.' },
-      { icon: '🎯', title: 'Target size', text: 'Touch targets at least 24×24 CSS px (WCAG 2.2 AA); aim for 44px.' },
-      { icon: '🎬', title: 'Motion', text: 'Respect `prefers-reduced-motion` for animations.' },
-      { icon: '📝', title: 'Alt text', text: 'Describe purpose, not "image of". Decorative = empty alt.' },
+      { title: 'Keyboard', text: 'Everything must work with Tab, Shift+Tab, Enter, Space, Esc and arrows. Test by unplugging your mouse.' },
+      { title: 'Contrast', text: 'Text 4.5:1 against background (3:1 for large text, 24px or 18.66px bold).' },
+      { title: 'Names', text: 'Every control needs an accessible name: label, aria-label, or visible text.' },
+      { title: 'Target size', text: 'Touch targets at least 24×24 CSS px (WCAG 2.2 AA); aim for 44px.' },
+      { title: 'Motion', text: 'Respect `prefers-reduced-motion` for animations.' },
+      { title: 'Alt text', text: 'Describe purpose, not "image of". Decorative = empty alt.' },
     ] },
     { t: 'h', text: 'ARIA: the last resort' },
     { t: 'p', text: 'ARIA attributes add meaning where HTML cannot express it, but they change only what assistive tech is told, not behaviour. The first rule of ARIA: **do not use ARIA if a native element exists**. `<button>` beats `<div role="button" tabindex="0">` plus the key handlers you will forget to write.' },
@@ -447,7 +447,7 @@ input, button, textarea, select { font: inherit; }`, notes: [
       '`margin: 0 auto` centres a block with a set width. Negative margins are allowed.',
       '`gap` (in flex/grid) is the modern way to space siblings, with no first/last-child hacks.',
     ] },
-    { t: 'hand', text: 'Margin collapse ka sabse common bug: child ko margin-top diya aur parent bhi neeche khiskaa. Fix: parent pe padding/border do, ya `display: flow-root` laga do.', tone: 'amber' },
+    { t: 'hand', text: "The most common margin-collapse bug: you give the child a margin-top and the parent moves down with it. Fix: add padding or a border to the parent, or use `display: flow-root`." },
     { t: 'table', title: 'Display values and what they do to the box', head: ['display', 'Starts new line?', 'width / height work?', 'Vertical margin works?'], rows: [
       ['`block`', 'yes', 'yes', 'yes'],
       ['`inline`', 'no', '**no**', 'no (horizontal only)'],
@@ -479,7 +479,7 @@ tbody tr:nth-child(even) { background: #f6f7f9; }
 a:not(nav a) { text-decoration: underline; }
 
 /* external links get an arrow */
-a[href^="http"]::after { content: " ↗"; }
+a[href^="http"]::after { content: " (external)"; }
 
 /* required field star */
 label:has(+ input:required)::after { content: " *"; color: crimson; }
@@ -598,7 +598,7 @@ button { all: unset; }          /* wipe all properties (use sparingly) */`, note
       { line: 12, text: 'inset is shorthand for the four offsets.' },
       { line: 20, text: 'inset: 0 + margin: auto + a size centres the box on both axes.' },
     ] },
-    { t: 'hand', text: 'Absolute use karne se pehle socho: kya Flexbox/Grid se ho sakta hai? 90% layouts me haan. Absolute sirf overlay aur badge ke liye rakho.', tone: 'violet' },
+    { t: 'hand', text: "Before you reach for absolute, ask yourself: can Flexbox or Grid do this? In about 90% of layouts, yes. Keep absolute for overlays and badges." },
     { t: 'h', text: 'Sticky: the one that "does not work"' },
     { t: 'code', lang: 'css', title: 'sticky-header.css', code: `.table-wrap { overflow: auto; max-height: 60vh; }
 
@@ -681,7 +681,7 @@ thead th {
       { id: 'cs', label: 'cross start', x: 55, y: 50, tone: 'amber' },
       { id: 'ce', label: 'cross end', x: 90, y: 50, tone: 'amber' },
     ], edges: [{ from: 's', to: 'e', directed: true }, { from: 'cs', to: 'ce', label: 'justify-content now vertical', directed: true }], caption: 'In column direction justify-content controls vertical, align-items controls horizontal. This confuses everyone once.' },
-    { t: 'hand', text: 'Yaad rakho: justify = MAIN axis, align = CROSS axis. Direction badli to dono ka matlab badal jata hai. Ye galti sabse common hai.', tone: 'amber' },
+    { t: 'hand', text: "Remember: justify = MAIN axis, align = CROSS axis. When the direction changes, the meaning of both flips. This is the most common mistake." },
     { t: 'h', text: 'Container properties' },
     { t: 'table', title: 'Properties on the flex container', head: ['Property', 'Values', 'What it does'], rows: [
       ['`flex-direction`', '`row` `row-reverse` `column` `column-reverse`', 'Sets the main axis'],
@@ -916,7 +916,7 @@ footer  { grid-area: footer; }
       { id: 'm', label: 'main 1fr', x: 65, y: 50, tone: 'cyan' },
       { id: 'f', label: 'footer (spans 2 cols)', x: 50, y: 88, tone: 'green' },
     ], edges: [] },
-    { t: 'hand', text: 'Page ka bada structure = Grid. Uske andar chhote components (navbar, card ke buttons) = Flexbox. Dono ko mix karna normal hai, competition nahi.', tone: 'green' },
+    { t: 'hand', text: "Big page structure = Grid. Small components inside it (a navbar, the buttons on a card) = Flexbox. Mixing the two is normal. They aren't competing." },
     { t: 'h', text: 'Sizing functions' },
     { t: 'table', title: 'Track sizing toolbox', head: ['Function', 'Meaning', 'Example'], rows: [
       ['`minmax(min, max)`', 'Track at least min, at most max', '`minmax(200px, 1fr)`'],
@@ -1005,7 +1005,7 @@ form input { grid-column: 2; }` },
       ['`lh`, `cqw`', 'line-height; 1% of container width', 'vertical rhythm; container-relative sizing'],
       ['`fr`', 'free space in grid', 'grid tracks'],
     ] },
-    { t: 'hand', text: 'Font-size px me fix kar diya toh user ki browser settings ka font size ignore ho jata hai (accessibility fail). rem use karo.', tone: 'pink' },
+    { t: 'hand', text: "If you fix font-size in px, the user's browser font-size setting gets ignored (an accessibility failure). Use rem instead." },
     { t: 'h', text: 'Mobile-first' },
     { t: 'p', text: 'Write the small-screen styles as the **default**, then *add* complexity as the screen grows using `min-width` queries. Phones load fewer rules, the base code is simple, and you avoid undoing desktop styles.' },
     { t: 'diagram', kind: 'flow', title: 'Mobile-first stack of styles', direction: 'row', steps: [
@@ -1242,14 +1242,14 @@ body {
     { t: 'quiz', q: 'Which property is the cheapest to animate?', options: ['width', 'left', 'transform', 'margin-top'], answer: 2, why: 'Transform runs on the compositor with no layout or paint. The other three change geometry and trigger layout each frame.' },
     { t: 'h', text: 'Modern CSS you should know in 2026' },
     { t: 'cards', items: [
-      { icon: '🔍', title: ':has()', text: 'Relational "parent" selector. `.card:has(img)` styles a card that contains an image.' },
-      { icon: '🪆', title: 'Native nesting', text: 'Write child rules inside the parent, like Sass, with no preprocessor.' },
-      { icon: '🎚️', title: '@layer', text: 'Explicit cascade layers; layer order beats specificity.' },
-      { icon: '📐', title: 'Logical props', text: '`margin-inline`, `padding-block`, `inset` instead of left/right/top/bottom.' },
-      { icon: '🎨', title: 'color-mix(), oklch()', text: 'Mix colours and use perceptually uniform colour spaces for palettes.' },
-      { icon: '🧭', title: 'Anchor positioning', text: 'Position tooltips/popovers relative to another element in pure CSS (newer, check support).' },
-      { icon: '📜', title: 'Scroll-driven animation', text: 'Animate by scroll progress using `animation-timeline` (newer, check support).' },
-      { icon: '🔤', title: 'text-wrap: balance', text: 'Evenly balanced headings without manual line breaks.' },
+      { title: ':has()', text: 'Relational "parent" selector. `.card:has(img)` styles a card that contains an image.' },
+      { title: 'Native nesting', text: 'Write child rules inside the parent, like Sass, with no preprocessor.' },
+      { title: '@layer', text: 'Explicit cascade layers; layer order beats specificity.' },
+      { title: 'Logical props', text: '`margin-inline`, `padding-block`, `inset` instead of left/right/top/bottom.' },
+      { title: 'color-mix(), oklch()', text: 'Mix colours and use perceptually uniform colour spaces for palettes.' },
+      { title: 'Anchor positioning', text: 'Position tooltips/popovers relative to another element in pure CSS (newer, check support).' },
+      { title: 'Scroll-driven animation', text: 'Animate by scroll progress using `animation-timeline` (newer, check support).' },
+      { title: 'text-wrap: balance', text: 'Evenly balanced headings without manual line breaks.' },
     ] },
     { t: 'code', lang: 'css', title: 'modern.css', code: `/* 1. :has() - form group with an invalid field */
 .field:has(input:user-invalid) label { color: crimson; }
@@ -1322,7 +1322,7 @@ h1, h2, h3 { text-wrap: balance; }
       'Lay out with Flex/Grid and `gap`; avoid margin hacks and magic numbers.',
       'Delete dead CSS; use DevTools Coverage or a linter (Stylelint) and Prettier.',
     ] },
-    { t: 'hand', text: 'Interview me "CSS kaise organise karte ho?" ka jawab: tokens (variables) + BEM/modules + flat specificity + layers. Ye 4 cheezein bol do, kaafi hai.', tone: 'green' },
+    { t: 'hand', text: "If an interviewer asks \"How do you organize CSS?\", say: tokens (variables) + BEM/modules + flat specificity + layers. Naming those four things is enough." },
     { t: 'callout', kind: 'mistake', title: 'Mistakes that show up in code review', text: 'Pixel font sizes; `div` buttons; `outline: none` without a replacement focus style; `!important` everywhere; fixed heights on text containers; images with no width/height; `z-index: 99999`; desktop-first overrides; sizing with `vw` for text; copy-pasting the same colour hex 40 times.' },
     { t: 'quiz', q: 'With `@layer base, components;` an unlayered `.btn { color: red }` conflicts with `@layer components { #app .btn { color: blue } }`. Who wins?', options: ['blue, higher specificity', 'red, unlayered beats layered', 'Whichever is later', 'Error'], answer: 1, why: 'For normal declarations unlayered styles always beat layered ones, regardless of specificity. Layer order is checked before specificity in the cascade.' },
     { t: 'qa', title: 'Rapid-fire interview round', items: [

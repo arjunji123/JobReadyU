@@ -19,7 +19,7 @@ for (const f of fs.readdirSync(dir).filter((f) => f.endsWith('.js'))) {
 
 const topics = plannedTopics.map((p) => {
   const t = loaded.get(p.id);
-  return { ...p, ...(t ? { ...t, order: p.order, category: p.category } : {}), available: !!t, lectures: t?.lectures || [] };
+  return { ...p, level: t?.level, available: !!t, lectures: t?.lectures || [] };
 });
 
 const meta = (t) => ({

@@ -4,7 +4,8 @@ import { api } from '../lib/api.js';
 import { useStore } from '../lib/store.jsx';
 import Blocks, { headingId } from '../components/Blocks.jsx';
 import { inline } from '../lib/inline.jsx';
-import { Back, Check, Star, Pen, X, Arrow, List, Clock } from '../components/Icons.jsx';
+import { Back, Check, Star, Pen, X, List, Clock } from '../components/Icons.jsx';
+import TechIcon from '../components/TechIcon.jsx';
 
 export default function Reader() {
   const { tid, lid } = useParams();
@@ -54,7 +55,7 @@ export default function Reader() {
 
       <div className="rd-body">
         <aside className={`rd-side ${side ? 'open' : ''}`}>
-          <div className="rd-side-h"><span>{topic?.icon}</span><b>{topic?.title}</b></div>
+          <div className="rd-side-h"><TechIcon name={topic?.icon} size={20} /><b>{topic?.title}</b></div>
           {(() => { let lp = null; return topic?.lectures.map((l) => { const head = l.part && l.part !== lp ? <div className="part" key={'p' + l.id}>{l.part}</div> : null; lp = l.part || lp; return [head,
             <Link key={l.id} to={`/read/${tid}/${l.id}`} onClick={() => setSide(false)} className={`rs-item ${l.id === lid ? 'on' : ''} ${done.has(`${tid}/${l.id}`) ? 'done' : ''}`}>
               <span className="rs-n">{done.has(`${tid}/${l.id}`) ? <Check size={12} /> : l.n}</span><span>{l.title}</span>
@@ -64,22 +65,22 @@ export default function Reader() {
 
         <div className="rd-scroll" ref={scroller} onScroll={onScroll}>
           <article className="rd-article">
-            {err && <div className="card"><h3>Oops</h3><p className="muted">{err}</p></div>}
+            {err && <div className="card"><h3>Something went wrong</h3><p className="muted">{err}</p></div>}
             {!data && !err && <div className="skeleton"><i /><i /><i /><i /></div>}
             {data && (
               <>
-                <div className="rd-hero" style={{ '--c': data.topic.color }}>
-                  <p className="eyebrow">{data.topic.icon} {data.topic.title} · Lecture {data.lecture.n} of {data.lecture.total}</p>
+                <div className="rd-hero">
+                  <p className="eyebrow"><TechIcon name={data.topic.icon} size={15} /> {data.topic.title} · Lecture {data.lecture.n} of {data.lecture.total}</p>
                   <h1>{data.lecture.title}</h1>
                   <p className="rd-sum">{inline(data.lecture.summary)}</p>
                   <span className="chip"><Clock size={13} /> {data.lecture.minutes} min read</span>
                 </div>
                 <Blocks blocks={data.lecture.blocks} />
                 <div className="rd-end">
-                  <button className={`btn lg ${isDone ? 'ghost' : ''}`} onClick={complete}><Check size={18} /> {isDone ? 'Completed — undo' : data.next ? 'Mark done & next lecture' : 'Mark done'}</button>
+                  <button className={`btn lg ${isDone ? 'ghost' : ''}`} onClick={complete}><Check size={18} /> {isDone ? 'Completed. Undo' : data.next ? 'Mark done and continue' : 'Mark done'}</button>
                   <div className="rd-nav">
                     {data.prev ? <Link to={`/read/${tid}/${data.prev.id}`}><small>← Previous</small><b>{data.prev.title}</b></Link> : <span />}
-                    {data.next ? <Link to={`/read/${tid}/${data.next.id}`} className="r"><small>Next →</small><b>{data.next.title}</b></Link> : <Link to="/app/notes" className="r"><small>Topic complete 🎉</small><b>Browse more notes</b></Link>}
+                    {data.next ? <Link to={`/read/${tid}/${data.next.id}`} className="r"><small>Next →</small><b>{data.next.title}</b></Link> : <Link to="/app/notes" className="r"><small>Topic complete</small><b>Browse more notes</b></Link>}
                   </div>
                 </div>
               </>
@@ -103,14 +104,14 @@ function MyNotes({ tid, lid, onClose }) {
   const timer = useRef();
   useEffect(() => { api.get(`/api/my-notes/${tid}/${lid}`).then((r) => setBody(r.body)); }, [tid, lid]);
   const change = (v) => {
-    setBody(v); setState('Saving…');
+    setBody(v); setState('Saving...');
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => api.put(`/api/my-notes/${tid}/${lid}`, { body: v }).then(() => setState('Saved ✓')).catch(() => setState('Save failed')), 700);
+    timer.current = setTimeout(() => api.put(`/api/my-notes/${tid}/${lid}`, { body: v }).then(() => setState('Saved')).catch(() => setState('Save failed')), 700);
   };
   return (
     <div className="mynotes">
-      <div className="mn-h"><b>✍️ My notes</b><span className="muted">{state}</span><button onClick={onClose}><X size={16} /></button></div>
-      <textarea autoFocus disabled={body === null} placeholder="Is lecture ke baare me apne notes likho… (auto-saved)" value={body || ''} onChange={(e) => change(e.target.value)} />
+      <div className="mn-h"><b>My notes</b><span className="muted">{state}</span><button onClick={onClose}><X size={16} /></button></div>
+      <textarea autoFocus disabled={body === null} placeholder="Write your own notes for this lecture. They save automatically." value={body || ''} onChange={(e) => change(e.target.value)} />
     </div>
   );
 }

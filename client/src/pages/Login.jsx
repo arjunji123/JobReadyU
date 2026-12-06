@@ -58,34 +58,34 @@ export default function Login() {
       <aside className="auth-side">
         <Logo size={26} />
         <div>
-          <h2>Padhai ko <em>interactive</em> banao.</h2>
+          <h2>Learn with more clarity.</h2>
           <ul>
-            <li>✦ Lecture-wise in-depth notes</li>
-            <li>✦ Diagrams, annotated code, quizzes</li>
-            <li>✦ Roadmaps: Full Stack · AI · SDE</li>
+            <li>In-depth, lecture-wise notes</li>
+            <li>Diagrams, annotated code and quizzes</li>
+            <li>Roadmaps for Full Stack, AI and SDE roles</li>
           </ul>
         </div>
-        <span className="muted">Naya ho ya purana — same email, same flow.</span>
+        <span className="muted">New or returning, the flow is the same.</span>
       </aside>
       <main className="auth-main">
         <div className="auth-card">
           {step === 'email' ? (
             <form onSubmit={send}>
-              <h1>Welcome 👋</h1>
-              <p className="muted">Email daalo, hum 6-digit code bhejenge. Account apne aap ban jayega.</p>
+              <h1>Welcome</h1>
+              <p className="muted">Enter your email and we will send you a 6-digit code. Your account is created automatically.</p>
               <label className="field">
                 <span>Email</span>
                 <input type="email" autoFocus required placeholder="you@gmail.com" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
               </label>
               {err && <p className="err">{err}</p>}
-              <button className="btn lg full" disabled={busy}>{busy ? 'Sending…' : <>Continue <Arrow size={18} /></>}</button>
-              <p className="tiny">Continue karke tum JobReadyU ke terms se agree karte ho.</p>
+              <button className="btn lg full" disabled={busy}>{busy ? 'Sending...' : <>Continue <Arrow size={18} /></>}</button>
+              <p className="tiny">By continuing you agree to the JobReadyU terms.</p>
             </form>
           ) : (
             <div>
               <button className="back" onClick={() => { setStep('email'); setErr(''); }}><Back size={16} /> Change email</button>
-              <h1>Code daalo</h1>
-              <p className="muted">Humne <b>{email}</b> pe 6-digit code bheja hai.{dev && <span className="devnote"> (Dev mode: code server terminal me print hua hai)</span>}</p>
+              <h1>Enter your code</h1>
+              <p className="muted">We sent a 6-digit code to <b>{email}</b>.{dev && <span className="devnote"> (Dev mode: the code was printed in the server terminal)</span>}</p>
               <div className="otp" onPaste={(e) => { e.preventDefault(); setDigit(0, e.clipboardData.getData('text')); }}>
                 {digits.map((d, i) => (
                   <input key={i} ref={(el) => (refs.current[i] = el)} inputMode="numeric" autoComplete={i === 0 ? 'one-time-code' : 'off'} maxLength={6} value={d} disabled={busy}
@@ -93,8 +93,8 @@ export default function Login() {
                 ))}
               </div>
               {err && <p className="err">{err}</p>}
-              <button className="btn lg full" disabled={busy || digits.some((x) => !x)} onClick={() => verify(digits.join(''))}>{busy ? 'Verifying…' : 'Verify & continue'}</button>
-              <p className="resend">{cool > 0 ? <>Resend code in <b>{cool}s</b></> : <>Code nahi aaya? <button className="linkish" onClick={send}>Resend OTP</button></>}</p>
+              <button className="btn lg full" disabled={busy || digits.some((x) => !x)} onClick={() => verify(digits.join(''))}>{busy ? 'Verifying...' : 'Verify and continue'}</button>
+              <p className="resend">{cool > 0 ? <>Resend code in <b>{cool}s</b></> : <>Did not get it? <button className="linkish" onClick={send}>Resend code</button></>}</p>
             </div>
           )}
         </div>

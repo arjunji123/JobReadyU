@@ -1,5 +1,5 @@
 export default {
-  id: 'sql-postgres', title: 'SQL & PostgreSQL', icon: '🐘', color: '#818cf8', desc: 'Queries, joins, indexes, transactions — real Postgres.', level: 'Beginner',
+  id: 'sql-postgres', title: 'SQL & PostgreSQL', color: '#818cf8', desc: 'Queries, joins, indexes, transactions — real Postgres.', level: 'Beginner',
   lectures: [
     // ───────────────────────── 1
     {
@@ -9,7 +9,7 @@ export default {
         { t: 'h', text: 'Why relational databases still run the world' },
         { t: 'p', text: 'Almost every app you use — UPI, IRCTC, Swiggy, your college portal — keeps its important data in a **relational database**. Data lives in **tables**, tables are linked by **keys**, and you talk to them in **SQL**. The idea is from 1970 (E. F. Codd) and it has survived because it solves a hard problem: keeping data *correct* while many people change it at once.' },
         { t: 'p', text: '**PostgreSQL** (say "post-gres-Q-L", everyone just says Postgres) is the open-source relational database most startups and many big companies pick today. It is strict, standards-friendly, and has features other databases charge for: JSONB, full-text search, window functions, extensions like PostGIS and pgvector.' },
-        { t: 'analogy', title: 'Real life me aise samjho', text: 'Ek table ek Excel sheet jaisi hai, par rules ke saath. Har column ka fixed type hota hai (number me "abc" nahi ja sakta), har row unique pehchani jaati hai (roll number), aur ek sheet doosri sheet ko roll number se point karti hai. Excel me koi bhi kuch bhi type kar deta hai — database aisa hone nahi deta.' },
+        { t: 'analogy', title: 'Think of it like this', text: 'A table is like an Excel sheet, but with rules. Every column has a fixed type (a number column cannot hold "abc"), every row is uniquely identified (a roll number), and one sheet can point to another sheet through that roll number. In Excel anyone can type anything. A database does not let that happen.' },
         { t: 'h', text: 'The vocabulary you must own' },
         { t: 'table', title: 'Relational terms, formal vs everyday', head: ['Everyday word', 'Formal word', 'Meaning'], rows: [
           ['Table', 'Relation', 'A set of rows that all have the same columns'],
@@ -25,7 +25,7 @@ export default {
           { id: 'c', label: 'courses', x: 88, y: 50, tone: 'green' },
           { id: 'i', label: 'instructors', x: 88, y: 12, tone: 'cyan' },
         ], edges: [{ from: 'e', to: 's', label: 'student_id', directed: true }, { from: 'e', to: 'c', label: 'course_id', directed: true }, { from: 'c', to: 'i', label: 'instructor_id', directed: true }] },
-        { t: 'hand', text: 'Yeh 4 tables poore course me aayenge. Ek baar dimaag me baitha lo — joins, indexes, transactions sab isi pe chalenge.', tone: 'violet' },
+        { t: 'hand', text: 'These 4 tables will appear throughout the course. Get them settled in your head once; joins, indexes and transactions will all run on them.' },
         { t: 'h', text: 'How Postgres is organised' },
         { t: 'p', text: 'A Postgres **server** (cluster) hosts many **databases**. Each database has **schemas**, each schema has **tables**, **views**, **indexes**, **functions**. A **role** is a user or group. Your app connects to *one* database as *one* role.' },
         { t: 'diagram', kind: 'layers', title: 'Postgres object hierarchy', layers: [
@@ -117,7 +117,7 @@ WHERE city = 'Pune';` } },
           ['Fixed choices', '`enum` or text + CHECK', 'CHECK is easier to change than an enum'],
         ] },
         { t: 'callout', kind: 'mistake', title: 'The float-for-money bug', text: 'Run `SELECT 0.1::float8 + 0.2::float8;` and you get `0.30000000000000004`. Prices, fees, balances — always `numeric` or integer paise.' },
-        { t: 'hand', text: 'Timestamps: hamesha `timestamptz`. Bina timezone wala timestamp ek din tumhe raat 2 baje bug dega, jab server UTC pe ho aur user IST me.', tone: 'amber' },
+        { t: 'hand', text: 'Timestamps: always use `timestamptz`. A timestamp without a timezone will hand you a bug at 2 a.m. one day, when the server runs in UTC and the user is in IST.' },
         { t: 'h', text: 'CREATE TABLE — building the sample schema' },
         { t: 'code', lang: 'sql', title: 'schema.sql', code: `CREATE TABLE instructors (
   id    integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -272,7 +272,7 @@ SELECT DISTINCT city FROM students;           -- unique values (NULL shows once)
           { label: 'ORDER BY', sub: 'sort', tone: 'violet' },
           { label: 'LIMIT', sub: 'cut', tone: 'cyan' },
         ] },
-        { t: 'hand', text: 'WHERE SELECT se pehle chalta hai, isliye WHERE me SELECT wala alias nahi chalega. ORDER BY baad me chalta hai, wahan alias chalta hai.', tone: 'amber' },
+        { t: 'hand', text: 'WHERE runs before SELECT, so you cannot use a SELECT alias inside WHERE. ORDER BY runs afterwards, so aliases work there.' },
         { t: 'h', text: 'WHERE — filtering rows' },
         { t: 'table', title: 'Operators you will use daily', head: ['Operator', 'Example', 'Meaning'], rows: [
           ['`= <> != < <= > >=`', '`fee >= 1300`', 'Comparison (`<>` and `!=` both mean not equal)'],
@@ -427,7 +427,7 @@ ORDER BY avg_score DESC;`, notes: [
           { line: 3, text: 'Rows with score < 80 never enter any group' },
           { line: 5, text: 'Only courses with 2+ remaining rows survive. Only course 1 does (85, 91, 85)' },
         ] },
-        { t: 'hand', text: 'Rule of thumb: jo condition aggregate pe nahi hai, use WHERE me daalo, HAVING me nahi. Kam rows → tez query.', tone: 'green' },
+        { t: 'hand', text: 'Rule of thumb: if a condition is not about an aggregate, put it in WHERE, not HAVING. Fewer rows means a faster query.' },
         { t: 'quiz', q: 'Which query is valid in Postgres?', options: ['`SELECT city, name, COUNT(*) FROM students GROUP BY city`', '`SELECT city, COUNT(*) FROM students WHERE COUNT(*) > 1 GROUP BY city`', '`SELECT city, COUNT(*) FROM students GROUP BY city HAVING COUNT(*) > 1`', '`SELECT COUNT(*) FROM students GROUP BY`'], answer: 2, why: 'A: name is neither grouped nor aggregated. B: aggregates are not allowed in WHERE. D: GROUP BY needs a column. Only C uses HAVING correctly.' },
         { t: 'h', text: 'Conditional aggregation with FILTER' },
         { t: 'p', text: 'Want several different counts in a single pass — like a pivot? Use `FILTER` (Postgres/standard) or `CASE` (works everywhere).' },
@@ -478,7 +478,7 @@ ORDER BY course_id NULLS LAST;`, notes: [
       blocks: [
         { t: 'h', text: 'Why we need joins' },
         { t: 'p', text: 'Good schemas split data into tables so nothing is stored twice (lecture 8). The price: to answer "which student took which course?" you must **join** tables back together using the keys. A join pairs rows from two tables where the **ON** condition is true.' },
-        { t: 'analogy', title: 'Real life me aise samjho', text: 'Class ki attendance sheet pe sirf roll numbers likhe hain, aur ek doosri sheet pe roll number ke saamne naam. Dono sheets ko roll number se milana = JOIN. Jo roll number dono me hai woh INNER JOIN; jo sirf ek sheet me hai, woh LEFT JOIN me NULL ke saath dikhega.' },
+        { t: 'analogy', title: 'Think of it like this', text: 'One class attendance sheet lists only roll numbers, and another sheet lists a name next to each roll number. Matching the two sheets by roll number is a JOIN. A roll number present in both is an INNER JOIN result; one present in only one sheet shows up with NULLs in a LEFT JOIN.' },
         { t: 'h', text: 'Our two sides' },
         { t: 'diagram', kind: 'cells', title: 'students.id vs enrollments.student_id', caption: 'Highlighted cells find a partner on the other side. Rohan (5) has no enrollments. Aarav (1) and Diya (2) appear twice on the right.', rows: [
           { label: 'students.id', cells: [1, 2, 3, 4, 5], highlight: [0, 1, 2, 3] },
@@ -577,7 +577,7 @@ WHERE e.student_id IS NULL;` },
 SELECT name FROM students
 WHERE id NOT IN (SELECT student_id FROM enrollments);` },
         ] },
-        { t: 'hand', text: 'NOT IN ke andar NULL aa gaya toh poora result khali. Interview me ye trap bahut puchte hain. NOT EXISTS hamesha safe hai.', tone: 'pink' },
+        { t: 'hand', text: 'If a NULL sneaks into a NOT IN list, the whole result comes back empty. Interviewers love asking about this trap. NOT EXISTS is always safe.' },
         { t: 'h', text: 'Self join and CROSS join' },
         { t: 'code', lang: 'sql', title: 'self join & cross join', code: `-- Pairs of students from the same city (each pair once)
 SELECT a.name, b.name, a.city
@@ -677,7 +677,7 @@ ORDER BY p.avg_score DESC;`, notes: [
 ------------+----------+-----------
  SQL Basics |        3 |      87.0
  Node.js    |        2 |      83.5` },
-        { t: 'hand', text: 'Interview me nested subquery likhne se acha hai CTE me tod ke likhna. Interviewer ko tumhari soch dikhti hai.', tone: 'violet' },
+        { t: 'hand', text: 'In an interview, breaking a query into CTEs is better than writing a deeply nested subquery. The interviewer can see how you think.' },
         { t: 'h', text: 'Data-modifying CTEs' },
         { t: 'code', lang: 'sql', title: 'move rows atomically', code: `WITH removed AS (
   DELETE FROM enrollments
@@ -820,7 +820,7 @@ WHERE rn = 1;`, notes: [
           { line: 5, text: 'Tie-break on student_id so the result is deterministic' },
           { line: 8, text: 'You cannot filter on a window function in WHERE — wrap in a subquery/CTE first, then filter' },
         ] },
-        { t: 'hand', text: '"Top N per group" — ye pattern jitna practice karoge utna kaam aayega. ROW_NUMBER + PARTITION BY + outer WHERE rn <= N. Bas.', tone: 'green' },
+        { t: 'hand', text: '"Top N per group" is a pattern that pays off the more you practise it. ROW_NUMBER + PARTITION BY + an outer WHERE rn <= N. That is all.' },
         { t: 'quiz', q: 'Scores are 100, 90, 90, 80. What does DENSE_RANK() give the 80?', options: ['3', '4', '2', '1'], answer: 0, why: 'DENSE_RANK: 100 → 1, both 90s → 2, 80 → 3. RANK would give 4 (gap after the tie). ROW_NUMBER would give 4 as well.' },
         { t: 'h', text: 'Running totals and frames' },
         { t: 'p', text: 'When you add `ORDER BY` inside `OVER`, an aggregate becomes cumulative. The default frame is "from the start of the partition up to the current row (and its peers)". Make it explicit for moving averages.' },
@@ -881,9 +881,9 @@ FROM courses;`, notes: [
         { t: 'h', text: 'Start with entities and relationships' },
         { t: 'p', text: 'Design on paper first. List the **entities** (nouns: student, course, instructor), their **attributes**, and the **relationships** between them. Each relationship has a *cardinality* that decides where the foreign key goes.' },
         { t: 'table', title: 'Relationship cheat-sheet', head: ['Type', 'Example', 'How to model'], rows: [
-          ['One-to-one', 'user ↔ profile', 'FK with UNIQUE on one side (or just merge the tables)'],
+          ['One-to-one', 'user and profile', 'FK with UNIQUE on one side (or just merge the tables)'],
           ['One-to-many', 'instructor → courses', 'FK on the **many** side: `courses.instructor_id`'],
-          ['Many-to-many', 'students ↔ courses', 'Junction table with two FKs: `enrollments(student_id, course_id)`'],
+          ['Many-to-many', 'students and courses', 'Junction table with two FKs: `enrollments(student_id, course_id)`'],
         ] },
         { t: 'diagram', kind: 'graph', title: 'ER diagram of our schema', caption: 'One instructor teaches many courses; one student and one course relate through many enrollments.', nodes: [
           { id: 'ins', label: 'instructors (1)', x: 85, y: 12, tone: 'cyan' },
@@ -911,7 +911,7 @@ FROM courses;`, notes: [
           { title: '3NF — no transitive dependency', text: 'Non-key columns must depend on the key, "the whole key, and nothing but the key". A non-key column must not depend on another non-key column.' },
           { title: 'BCNF — every determinant is a candidate key', text: 'A stricter 3NF. If X determines Y, then X must be a key (superkey). Fixes rare overlapping-key cases.' },
         ] },
-        { t: 'hand', text: 'Yaad rakhne ka trick: "The key (1NF), the whole key (2NF), and nothing but the key (3NF), so help me Codd."', tone: 'violet' },
+        { t: 'hand', text: 'A trick to remember it: "The key (1NF), the whole key (2NF), and nothing but the key (3NF), so help me Codd."' },
         { t: 'h3', text: '1NF violation and fix' },
         { t: 'compare', left: { title: 'Violates 1NF', tone: 'bad', lang: 'text', code: `students
 id | name  | courses
@@ -948,10 +948,10 @@ AFTER : enrollments(student_id, course_id, score)
         { t: 'h', text: 'When to denormalize' },
         { t: 'p', text: 'Normalized designs are great for correctness and writes. Reads that need 6 joins can be slow. Deliberate **denormalization** copies data to make reads cheap — but now *you* must keep copies in sync.' },
         { t: 'cards', items: [
-          { icon: '🧮', title: 'Counters / aggregates', text: 'Store `courses.enrolled_count` updated by trigger or app, instead of COUNT(*) on every page view.' },
-          { icon: '📸', title: 'Historical snapshots', text: 'An order must keep the price it was bought at. Copy `unit_price` into order_items — that is *correct*, not denormalized.' },
-          { icon: '📊', title: 'Reporting tables', text: 'Materialized views or nightly summary tables for dashboards.' },
-          { icon: '🧾', title: 'JSONB blobs', text: 'Truly variable attributes (product specs) fit a JSONB column better than 40 sparse columns.' },
+          { title: 'Counters / aggregates', text: 'Store `courses.enrolled_count` updated by trigger or app, instead of COUNT(*) on every page view.' },
+          { title: 'Historical snapshots', text: 'An order must keep the price it was bought at. Copy `unit_price` into order_items — that is *correct*, not denormalized.' },
+          { title: 'Reporting tables', text: 'Materialized views or nightly summary tables for dashboards.' },
+          { title: 'JSONB blobs', text: 'Truly variable attributes (product specs) fit a JSONB column better than 40 sparse columns.' },
         ] },
         { t: 'h', text: 'Design checklist' },
         { t: 'list', ordered: true, items: [
@@ -985,7 +985,7 @@ AFTER : enrollments(student_id, course_id, score)
       blocks: [
         { t: 'h', text: 'The problem: Seq Scan' },
         { t: 'p', text: 'Without an index, to find `WHERE email = \'diya@mail.com\'` Postgres reads **every row** of the table: a **sequential scan**. Fine for 5 students, terrible for 5 million. An **index** is a separate sorted structure that lets the database jump straight to the matching rows.' },
-        { t: 'analogy', title: 'Real life me aise samjho', text: 'Textbook ke peeche **index** page hota hai: "Normalization — page 214". Tum poori kitaab nahi padhte, index me dekhte ho aur seedha page 214 kholte ho. Database index bhi yahi hai — par har nayi entry ke saath index ko update bhi karna padta hai (isliye writes thode slow).' },
+        { t: 'analogy', title: 'Think of it like this', text: 'At the back of a textbook there is an **index** page: "Normalization — page 214". You do not read the whole book. You look in the index and open page 214 directly. A database index works the same way, but every new entry also means updating the index (which is why writes get a little slower).' },
         { t: 'h', text: 'Inside a B-tree' },
         { t: 'p', text: 'The default index type is a **B-tree** (balanced tree). Data lives in 8 KB **pages**. Each page holds hundreds of keys, so the tree is very wide and very shallow: a table with **millions** of rows needs only about **3–4 levels**, i.e. 3–4 page reads to find any key. Leaf pages are linked left-to-right, which makes range queries (`BETWEEN`, `ORDER BY`) cheap.' },
         { t: 'diagram', kind: 'tree', title: 'B-tree on students.id (simplified: real pages hold hundreds of keys)', root: { label: 'Root  [ 50 | 100 ]', sub: 'one page', children: [
@@ -998,7 +998,7 @@ AFTER : enrollments(student_id, course_id, score)
           'Lookup cost is O(log n) page reads — about 4 even for hundreds of millions of rows.',
           'Inserts keep the tree balanced by splitting full pages. That is the extra write cost of every index.',
         ] },
-        { t: 'hand', text: 'Primary key aur UNIQUE constraint ke liye Postgres khud B-tree index banata hai. Foreign key ke liye NAHI banata — wo tumhe khud banana hai.', tone: 'amber' },
+        { t: 'hand', text: 'Postgres automatically creates a B-tree index for primary keys and UNIQUE constraints. It does NOT create one for foreign keys. You have to add that yourself.' },
         { t: 'h', text: 'Creating indexes' },
         { t: 'code', lang: 'sql', title: 'index variety', code: `-- plain B-tree on a lookup column
 CREATE INDEX idx_enrollments_course ON enrollments (course_id);
@@ -1139,12 +1139,12 @@ COMMIT;       -- or ROLLBACK; to undo everything since BEGIN`, notes: [
         ], edges: ['', 'fails'] },
         { t: 'h', text: 'ACID' },
         { t: 'cards', items: [
-          { icon: '⚛️', title: 'Atomicity', text: 'All statements succeed or none do. Failed halfway = rolled back.' },
-          { icon: '✅', title: 'Consistency', text: 'A transaction moves the DB from one valid state to another — constraints (CHECK, FK, UNIQUE) always hold at commit.' },
-          { icon: '🔒', title: 'Isolation', text: 'Concurrent transactions do not see each other\'s half-done work (to a degree set by the isolation level).' },
-          { icon: '💾', title: 'Durability', text: 'Once COMMIT returns, data survives a crash. Postgres writes to the **WAL** (write-ahead log) and fsyncs before acknowledging.' },
+          { title: 'Atomicity', text: 'All statements succeed or none do. Failed halfway = rolled back.' },
+          { title: 'Consistency', text: 'A transaction moves the DB from one valid state to another — constraints (CHECK, FK, UNIQUE) always hold at commit.' },
+          { title: 'Isolation', text: 'Concurrent transactions do not see each other\'s half-done work (to a degree set by the isolation level).' },
+          { title: 'Durability', text: 'Once COMMIT returns, data survives a crash. Postgres writes to the **WAL** (write-ahead log) and fsyncs before acknowledging.' },
         ] },
-        { t: 'hand', text: 'Interview tip: "Consistency" ka matlab yahan app-level rules nahi, DB constraints hain. Aur "C" baaki teen (A, I, D) ke upar depend karta hai.', tone: 'violet' },
+        { t: 'hand', text: 'Interview tip: here "Consistency" means database constraints, not app-level rules. And "C" depends on the other three (A, I, D).' },
         { t: 'h', text: 'Concurrency anomalies' },
         { t: 'p', text: 'When many sessions touch the same data, strange things can happen. Names to know:' },
         { t: 'table', title: 'Anomalies', head: ['Anomaly', 'What happens', 'Example'], rows: [
@@ -1278,7 +1278,7 @@ CREATE INDEX idx_courses_level ON courses ((meta ->> 'level'));`, notes: [
           { line: 2, text: 'GIN = inverted index: maps every key/value to the rows containing it' },
           { line: 8, text: 'For equality/range on ONE known key, B-tree on the expression beats GIN. Query must use the same expression' },
         ] },
-        { t: 'hand', text: 'Rule: jo field tum WHERE/JOIN/ORDER BY me baar baar use karte ho, usko proper column banao. JSONB sirf "baaki sab" ke liye.', tone: 'amber' },
+        { t: 'hand', text: 'Rule: if you keep using a field in WHERE/JOIN/ORDER BY, make it a proper column. Keep JSONB for "everything else".' },
         { t: 'h', text: 'Full-text search' },
         { t: 'p', text: '`LIKE \'%sql%\'` is slow and dumb: no stemming ("running" ≠ "run"), no ranking. Postgres has real full-text search: text → **tsvector** (normalised, stemmed words with positions) and a search string → **tsquery**, matched with `@@`.' },
         { t: 'diagram', kind: 'flow', title: 'How full-text search works', steps: [
@@ -1508,7 +1508,7 @@ export async function enroll(studentId, courseId) {
           { line: 20, text: 'Any error → undo everything, then rethrow so the caller sees it' },
           { line: 23, text: 'ALWAYS release in finally, else you leak connections and the pool eventually freezes' },
         ] },
-        { t: 'hand', text: 'Connection leak ek silent killer hai: client.release() bhoole toh 10 requests ke baad app hang. Hamesha finally me.', tone: 'pink' },
+        { t: 'hand', text: 'A connection leak is a silent killer: forget client.release() and your app hangs after about 10 requests. Always release in a finally block.' },
         { t: 'h', text: 'Migrations — version control for your schema' },
         { t: 'p', text: 'Never change production schema by typing SQL by hand. A **migration** is a numbered, ordered script (`001_create_students.sql`) that moves the schema forward; a tool records which ones ran. Everybody — laptop, CI, staging, production — ends up with the same schema.' },
         { t: 'table', title: 'Migration tooling in the Node world', head: ['Tool', 'Style', 'Pick when'], rows: [
@@ -1535,10 +1535,10 @@ ALTER TABLE courses DROP COLUMN description;`, notes: [
         { t: 'h', text: 'Neon — serverless Postgres' },
         { t: 'p', text: '**Neon** hosts real PostgreSQL with a generous free tier, which makes it a very popular choice for side projects and Vercel/Next.js apps. What is different from a plain VM-hosted Postgres:' },
         { t: 'cards', items: [
-          { icon: '💤', title: 'Scale to zero', text: 'Idle compute suspends and wakes on the next connection. First query after idle can take a short cold start (hundreds of ms to ~a second), so do not panic at one slow request.' },
-          { icon: '🌿', title: 'Branching', text: 'Copy-on-write branches of your data in seconds. One branch per pull request or per developer — test migrations on production-like data safely.' },
-          { icon: '🔌', title: 'Pooled connection string', text: 'The host with `-pooler` goes through PgBouncer (transaction mode). Use it for serverless/lambda/edge apps that open many short connections. Use the direct string for migrations and session features.' },
-          { icon: '⚡', title: 'Serverless driver', text: '`@neondatabase/serverless` talks over HTTP/WebSockets for runtimes where raw TCP is unavailable (Edge, Workers).' },
+          { title: 'Scale to zero', text: 'Idle compute suspends and wakes on the next connection. First query after idle can take a short cold start (hundreds of ms to ~a second), so do not panic at one slow request.' },
+          { title: 'Branching', text: 'Copy-on-write branches of your data in seconds. One branch per pull request or per developer — test migrations on production-like data safely.' },
+          { title: 'Pooled connection string', text: 'The host with `-pooler` goes through PgBouncer (transaction mode). Use it for serverless/lambda/edge apps that open many short connections. Use the direct string for migrations and session features.' },
+          { title: 'Serverless driver', text: '`@neondatabase/serverless` talks over HTTP/WebSockets for runtimes where raw TCP is unavailable (Edge, Workers).' },
         ] },
         { t: 'code', lang: 'bash', title: '.env', code: `# Pooled: use in your app at runtime
 DATABASE_URL="postgresql://app_user:***@ep-quiet-sun-123456-pooler.ap-southeast-1.aws.neon.tech/jobreadyu?sslmode=require"
@@ -1586,7 +1586,7 @@ DIRECT_URL="postgresql://app_user:***@ep-quiet-sun-123456.ap-southeast-1.aws.neo
           ['"Median / percentile"', '`PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY …)`'],
           ['"Tree / hierarchy / reports to"', 'Recursive CTE'],
         ] },
-        { t: 'hand', text: 'Pehle chhota sample data soch ke expected output likho, phir query. Seedha query likhne wale log edge cases (ties, NULL) bhool jaate hain.', tone: 'green' },
+        { t: 'hand', text: 'First think up a small sample dataset and write the expected output, then write the query. People who jump straight into the query forget edge cases (ties, NULLs).' },
         { t: 'p', text: 'Besides our usual tables, assume `employees(id, name, dept, salary, manager_id)` and `logins(student_id, login_date)`.' },
         { t: 'h', text: 'Problem 1 — Second highest salary' },
         { t: 'p', text: 'The most famous SQL question. Expected: the 2nd highest **distinct** salary, or NULL if there is none.' },

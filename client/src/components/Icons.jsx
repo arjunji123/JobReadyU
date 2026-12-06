@@ -24,3 +24,11 @@ export const Clock = (p) => <P {...p}><circle cx="12" cy="12" r="9" /><path d="M
 export const List = (p) => <P {...p} d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" />;
 export const Pin = (p) => <P {...p}><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></P>;
 export const Bolt = (p) => <P {...p} d="M13 2 4 14h7l-1 8 9-12h-7z" />;
+export const Bulb = (p) => <P {...p}><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z" /></P>;
+export const Alert = (p) => <P {...p}><path d="M12 3 2.5 20h19z" /><path d="M12 10v4M12 17.5v.01" /></P>;
+export const Info = (p) => <P {...p}><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8v.01" /></P>;
+export const Flag = (p) => <P {...p}><path d="M5 21V4M5 4h11l-2 4 2 4H5" /></P>;
+export const Brain = (p) => <P {...p}><path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V4a3 3 0 0 0-3 0zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1" /></P>;
+export const X2 = X;
+export const Plus = (p) => <P {...p} d="M12 5v14M5 12h14" />;
+export const Mic = (p) => <P {...p}><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z" /></P>;

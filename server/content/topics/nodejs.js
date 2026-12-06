@@ -1,5 +1,5 @@
 export default {
-  id: 'nodejs', title: 'Node.js & Express', icon: '🟢', color: '#34d399', desc: 'JavaScript backend: event loop, Express, middleware.', level: 'Intermediate',
+  id: 'nodejs', title: 'Node.js & Express', icon: 'nodedotjs', color: '#34d399', desc: 'JavaScript on the server: event loop, Express, middleware.', level: 'Intermediate',
   lectures: [
     // =====================================================================
     {
@@ -19,7 +19,7 @@ export default {
         { t: 'callout', kind: 'interview', title: 'Classic question', text: 'Is Node.js single-threaded? **Your JavaScript runs on one thread**, but Node itself is not: libuv keeps a thread pool (default 4) for file system, DNS lookup, crypto and zlib, and the OS handles network sockets asynchronously. Say this and you are ahead of 80% of candidates.' },
         { t: 'h', text: 'Why a single thread can handle thousands of users' },
         { t: 'p', text: "Most backend work is **waiting** — for the database, a disk read, another API. A thread-per-request server (old-school Java/PHP style) parks one thread for every waiting request. Node instead starts the operation, registers a callback, and moves on to the next request. When the OS says 'data ready', the callback is queued." },
-        { t: 'analogy', title: 'Real life me aise samjho', text: "Ek chhota restaurant socho jisme **ek hi waiter** hai. Wo order leta hai, kitchen ko deta hai, aur khade hoke wait nahi karta — agle table pe chala jata hai. Jab kitchen bell bajata hai, wo dish deliver kar deta hai. Waiter = event loop. Kitchen = OS / thread pool. Problem tab hai jab waiter khud 10 minute tak ek table pe baith ke hisaab lagane lage (CPU-heavy code) — poora restaurant ruk jata hai." },
+        { t: 'analogy', title: 'In real life', text: "Picture a small restaurant with **just one waiter**. He takes an order, hands it to the kitchen, and doesn't stand there waiting; he moves on to the next table. When the kitchen rings the bell, he delivers the dish. Waiter = event loop. Kitchen = OS / thread pool. The problem starts when the waiter sits at one table for 10 minutes doing the bill by hand (CPU-heavy code): the whole restaurant stops." },
         { t: 'compare', left: { title: 'Thread-per-request', tone: 'neutral', items: ['One thread blocked per waiting request', 'Memory grows with concurrent users (about 1 MB+ per thread stack)', 'Good for CPU-heavy work in parallel', 'Shared-state bugs (locks, races)'] }, right: { title: 'Node event loop', tone: 'good', items: ['One thread, many in-flight requests', 'Tiny memory per connection', 'Great for I/O-heavy APIs, websockets, proxies', 'One slow synchronous function blocks everyone'] } },
         { t: 'h', text: 'The event loop, phase by phase' },
         { t: 'p', text: "The event loop is a `while (true)` loop inside libuv. Every full turn is called a **tick**, and each turn visits fixed phases in order. Each phase owns a FIFO queue of callbacks." },
@@ -56,7 +56,7 @@ console.log('2: sync end');`, notes: [
 4: promise microtask
 5: setTimeout 0
 6: setImmediate` },
-        { t: 'callout', kind: 'warn', title: 'Dhyan se', text: "From the **main module**, the order of `setTimeout(0)` vs `setImmediate` is not guaranteed — it depends on how fast the process started (the 1 ms timer may or may not be due). Inside an **I/O callback**, `setImmediate` always fires first because the loop moves from poll straight to check. Examiners love this nuance." },
+        { t: 'callout', kind: 'warn', title: 'Careful here', text: "From the **main module**, the order of `setTimeout(0)` vs `setImmediate` is not guaranteed — it depends on how fast the process started (the 1 ms timer may or may not be due). Inside an **I/O callback**, `setImmediate` always fires first because the loop moves from poll straight to check. Examiners love this nuance." },
         { t: 'quiz', q: 'Which prints first: a resolved Promise .then() or process.nextTick() callback queued in the same tick?', options: ['The promise .then()', 'process.nextTick()', 'Random', 'setImmediate'], answer: 1, why: 'The nextTick queue is drained before the promise microtask queue. Both run before the loop moves to the next macrotask.' },
         { t: 'h', text: 'The thread pool: who does the heavy lifting?' },
         { t: 'table', title: 'Where does the work actually run?', head: ['Operation', 'Runs on', 'Notes'], rows: [
@@ -68,7 +68,7 @@ console.log('2: sync end');`, notes: [
           ['Your JS (JSON.parse, loops, regex)', '**Main thread**', 'Blocks everything while it runs'],
           ['`worker_threads`', 'Separate V8 isolate per worker', 'For CPU-bound JS (later lecture)'],
         ] },
-        { t: 'hand', text: "Thread pool size = 4 by default. Change with the env var UV_THREADPOOL_SIZE (max 1024). 5 simultaneous pbkdf2 calls? The 5th waits. Interview me ye 'trick' demo aata hai.", tone: 'amber' },
+        { t: 'hand', text: "Thread pool size = 4 by default. Change with the env var UV_THREADPOOL_SIZE (max 1024). 5 simultaneous pbkdf2 calls? The 5th waits. This 'trick' often comes up as an interview demo." },
         { t: 'h', text: 'Blocking the loop: the one sin in Node' },
         { t: 'p', text: "If your code holds the main thread for 500 ms, **every** other request waits 500 ms — health checks, logins, everything. Typical culprits are `JSON.parse` of a 50 MB body, a sync `fs.readFileSync` in a request handler, nested loops over big arrays, catastrophic regex, and `bcrypt.hashSync`." },
         { t: 'codetabs', tabs: [
@@ -219,7 +219,7 @@ export async function listNotes() {
           { line: 13, text: 'Always pass an encoding, otherwise you get a Buffer' },
           { line: 16, text: 'Check err.code (ENOENT, EACCES, EEXIST) instead of message text' },
         ] },
-        { t: 'hand', text: "readFile loads the WHOLE file in RAM. 2 GB log file = crash. Bade files ke liye streams use karo (neeche).", tone: 'pink' },
+        { t: 'hand', text: "readFile loads the WHOLE file in RAM. 2 GB log file = crash. For large files, use streams (below)." },
         { t: 'h', text: 'events: the observer pattern built in' },
         { t: 'p', text: "`EventEmitter` is the backbone of Node. Streams, HTTP servers, sockets and process all extend it. You register listeners with `on`, fire them with `emit`." },
         { t: 'code', lang: 'js', title: 'order-events.js', code: `import { EventEmitter } from 'node:events';
@@ -247,7 +247,7 @@ email to ravi@example.com` },
         { t: 'callout', kind: 'warn', title: 'Memory leak warning', text: "`MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 listeners added` means you keep calling `on()` (often inside a request handler) without ever removing the listener. Move registration out of the handler or use `off()` / `once()`." },
         { t: 'h', text: 'Buffers: raw bytes' },
         { t: 'p', text: "A `Buffer` is a fixed-size chunk of bytes, a subclass of `Uint8Array`. You meet it whenever you deal with files, network packets, images or crypto. Strings are text; buffers are bytes. Encoding tells Node how to convert between the two." },
-        { t: 'code', lang: 'js', title: 'buffers.js', code: `const buf = Buffer.from('Namaste 🙏', 'utf8');
+        { t: 'code', lang: 'js', title: 'buffers.js', code: `const buf = Buffer.from('Namaste', 'utf8');
 console.log(buf);                     // <Buffer 4e 61 ...>
 console.log(buf.length);              // 12 bytes, not 9 characters
 console.log(buf.toString('base64'));  // TmFtYXN0ZSDwn5mP
@@ -261,7 +261,7 @@ const empty = Buffer.alloc(8);        // zero-filled, safe
           { line: 8, text: 'Prefer alloc over allocUnsafe unless you overwrite every byte' },
         ] },
         { t: 'h', text: 'Streams: process data in chunks' },
-        { t: 'analogy', title: 'Real life me aise samjho', text: "Paani ki tanki bharke bhejna (readFile) vs pipe se paani bahane dena (stream). Pipe me tanki jitna memory nahi chahiye — jo aaya, wo aage bhej diya. Jitni badi file, memory utni hi kam." },
+        { t: 'analogy', title: 'In real life', text: "Filling a whole water tank and then shipping it (readFile) versus letting water flow through a pipe (stream). A pipe doesn't need tank-sized memory: whatever arrives is passed straight along. A bigger file doesn't mean more memory." },
         { t: 'table', title: 'The four stream types', head: ['Type', 'Role', 'Example'], rows: [
           ['Readable', 'Source of data', '`fs.createReadStream`, `http` request on server, `process.stdin`'],
           ['Writable', 'Destination', '`fs.createWriteStream`, `http` response, `process.stdout`'],
@@ -396,7 +396,7 @@ server.listen(3000, () => console.log('http://localhost:3000'));`, notes: [
           ['`npx some-tool`', 'Run a package binary without installing globally'],
           ['`npm run <script>`', 'Run an entry from the scripts field'],
         ] },
-        { t: 'hand', text: "node_modules ko kabhi git me commit mat karo. .gitignore me node_modules aur .env dono daalo, pehle din se.", tone: 'amber' },
+        { t: 'hand', text: "Never commit node_modules to git. Add both node_modules and .env to .gitignore from day one." },
         { t: 'callout', kind: 'warn', title: 'Supply-chain safety', text: "Every package you add runs code on your machine and in production. Check weekly downloads, maintenance, and name spelling (typosquatting is real, e.g. `expresss`). Avoid tiny packages for one-liners (`is-odd`). Consider `npm install --ignore-scripts` for untrusted packages and review `npm audit` in CI." },
         { t: 'h', text: 'Other package managers' },
         { t: 'p', text: "**pnpm** stores each package once on disk and links it, so installs are fast and disk-light and it blocks phantom dependencies. **Yarn** is the older alternative. **Bun** is a separate runtime with its own installer. Concepts (lockfile, semver, scripts) are identical, so what you learn here transfers. Recent Node versions also bundle **Corepack** for pinning a package manager version per project." },
@@ -593,7 +593,7 @@ app.use((err, req, res, next) => {
           { label: 'Controller then service then DB', sub: 'business logic, await db.query', tone: 'green' },
           { label: 'res.status(201).json(...)', sub: 'serialize and send', tone: 'pink' },
         ], edges: ['', '', '', '', ''] },
-        { t: 'hand', text: "Status codes yaad rakho: 200 OK, 201 Created, 204 No Content, 400 Bad Request, 401 Unauthenticated, 403 Forbidden, 404 Not Found, 409 Conflict, 422 Unprocessable, 429 Too Many Requests, 500 Server Error.", tone: 'green' },
+        { t: 'hand', text: "Status codes to remember: 200 OK, 201 Created, 204 No Content, 400 Bad Request, 401 Unauthenticated, 403 Forbidden, 404 Not Found, 409 Conflict, 422 Unprocessable, 429 Too Many Requests, 500 Server Error." },
         { t: 'qa', items: [
           { q: 'What is middleware in Express?', a: "A function with access to req, res and next. It runs in the order registered; it can modify the request/response, end the cycle, or call next(). Examples: logging, auth, body parsing, CORS." },
           { q: 'How does Express recognise an error-handling middleware?', a: "By having exactly four parameters (err, req, res, next). It must be registered after the routes it should handle errors for." },
@@ -637,7 +637,7 @@ app.use((err, req, res, next) => {
           { label: 'Service', sub: 'rules: "email must be unique"', tone: 'amber' },
           { label: 'Repository', sub: 'talks to Postgres', tone: 'green' },
         ], edges: ['calls', 'calls', 'queries'] },
-        { t: 'analogy', title: 'Real life me aise samjho', text: "Restaurant: **route** = menu card (kaunsi dish kahan milti hai), **controller** = waiter (order leta hai, dish lata hai), **service** = chef (asli recipe/rules), **repository** = storeroom (saman nikalna). Waiter ko recipe nahi aani chahiye, aur chef ko customer se baat nahi karni chahiye." },
+        { t: 'analogy', title: 'In real life', text: "Restaurant: **route** = menu card (which dish is served where), **controller** = waiter (takes the order, brings the dish), **service** = chef (the real recipe and rules), **repository** = storeroom (fetching the ingredients). The waiter shouldn't need to know the recipe, and the chef shouldn't have to talk to the customer." },
         { t: 'code', lang: 'js', title: 'app.js vs server.js', code: `// src/app.js  - builds the app, does NOT listen
 import express from 'express';
 import notesRouter from './routes/notes.routes.js';
@@ -767,7 +767,7 @@ router.post('/', validate({ body: createNoteBody }), async (req, res) => {
           { line: 29, text: 'Handler can trust req.valid.body: shape and types are guaranteed' },
         ] },
         { t: 'quiz', q: 'Why validate `process.env` at startup instead of reading it ad hoc?', options: ['It makes Node faster', 'process.env values are strings and may be missing; failing fast gives clear errors and typed values', 'zod encrypts secrets', 'Node requires it'], answer: 1, why: 'Environment variables are untyped strings. A schema converts and checks them once, so the rest of the code can rely on correct values.' },
-        { t: 'hand', text: "Rule of thumb: validate at the edge (HTTP, env, queue messages), trust inside. Har function me dobara validate karne ki zaroorat nahi.", tone: 'violet' },
+        { t: 'hand', text: "Rule of thumb: validate at the edge (HTTP, env, queue messages), trust inside. There is no need to re-validate in every function." },
         { t: 'qa', items: [
           { q: 'Why split controller and service?', a: "Separation of concerns. Controllers deal with HTTP (parse, status codes), services hold business logic independent of transport. This makes logic testable without HTTP and reusable from jobs or CLIs." },
           { q: 'Why separate app.js and server.js?', a: "So tests can import the app and make requests (supertest) without binding a port, and so the listening/shutdown logic stays in one place." },
@@ -922,7 +922,7 @@ const rows = await db.select().from(notes)
   [userId, '%node%'],
 );` },
         ] },
-        { t: 'hand', text: "Interview tip: 'ORM vs raw SQL?' ka answer 'dono, situation ke hisaab se' hota hai. ORM for 90% CRUD, raw SQL for reports and tuned queries. Trade-offs batao, side mat lo.", tone: 'amber' },
+        { t: 'hand', text: "Interview tip: the answer to 'ORM vs raw SQL?' is 'both, depending on the situation'. ORM for 90% CRUD, raw SQL for reports and tuned queries. Explain the trade-offs rather than picking a side." },
         { t: 'quiz', q: 'Your API hangs under load and logs show no errors. Pool max is 10. A likely cause?', options: ['Postgres is down', 'A code path calls pool.connect() and never calls client.release()', 'SELECT queries are too fast', 'Missing semicolons'], answer: 1, why: 'Leaked clients are never returned, so after 10 leaks every new query waits forever for a free connection.' },
         { t: 'qa', items: [
           { q: 'Why use a connection pool?', a: "Creating connections is expensive. A pool reuses a bounded number of them, which cuts latency and protects the database from connection storms. Requests beyond the limit queue instead of overloading Postgres." },
@@ -1061,7 +1061,7 @@ parentPort.postMessage(salt.toString('hex') + ':' + hash.toString('hex'));`, not
           { line: 10, text: 'Always handle error AND exit' },
           { line: 20, text: 'Sending the result back with postMessage ends the job' },
         ] },
-        { t: 'hand', text: "Cluster = process-level copies, memory share nahi hoti. In-memory sessions/cache cluster me kaam nahi karenge: Redis jaisa shared store use karo. Containers me aajkal log 'ek container = ek process' chalate hain aur orchestrator scale karta hai.", tone: 'pink' },
+        { t: 'hand', text: "Cluster = process-level copies, and memory is not shared. In-memory sessions/cache won't work across a cluster: use a shared store like Redis. These days, in containers, people usually run 'one container = one process' and let the orchestrator do the scaling." },
         { t: 'quiz', q: 'You need to resize 200 uploaded images per minute on an Express server. Best fit?', options: ['Resize inside the route with a sync loop', 'worker_threads (or a queue + worker) with sharp', 'cluster only', 'setTimeout 0'], answer: 1, why: 'Image processing is CPU-bound. Do it off the main thread via a worker pool or a background job; cluster alone just spreads the blocking across processes.' },
         { t: 'h', text: 'Logging that helps at 3 AM' },
         { t: 'p', text: "`console.log` is fine for learning. In production you want **structured logs** (JSON, one object per line) with levels and a **request id**, so tools like Loki, Datadog or CloudWatch can filter them. **pino** is the fast, popular choice; winston is the other common one." },
@@ -1245,12 +1245,12 @@ const top = await getCached('top-notes', 30_000, () => notesRepo.findTrending())
           { label: 'Observe', sub: 'logs, metrics, alerts', tone: 'green' },
         ], edges: ['green build', 'push', 'route traffic', 'monitor'] },
         { t: 'cards', items: [
-          { icon: '🔐', title: 'Security', text: 'helmet, CORS allow-list, rate limiting, validate all input, parameterised SQL, bcrypt/argon2 for passwords, `npm audit`, secrets in env/secret manager.' },
-          { icon: '⚙️', title: 'Config', text: 'NODE_ENV=production, env validated at boot, no hard-coded URLs, different values per environment.' },
-          { icon: '🩺', title: 'Health', text: '/health (liveness) and /ready (checks DB) endpoints; graceful shutdown on SIGTERM.' },
-          { icon: '📈', title: 'Observability', text: 'Structured logs with request ids, metrics (Prometheus), error tracking (Sentry), uptime alerts.' },
-          { icon: '🔁', title: 'Resilience', text: 'Timeouts on every outgoing call, retries with backoff, process manager or orchestrator restarts, DB pool limits.' },
-          { icon: '🧱', title: 'Behind a proxy', text: 'Run behind nginx/ALB; set `app.set("trust proxy", 1)` so req.ip and secure cookies work; terminate TLS at the proxy.' },
+          { title: 'Security', text: 'helmet, CORS allow-list, rate limiting, validate all input, parameterised SQL, bcrypt/argon2 for passwords, `npm audit`, secrets in env/secret manager.' },
+          { title: 'Config', text: 'NODE_ENV=production, env validated at boot, no hard-coded URLs, different values per environment.' },
+          { title: 'Health', text: '/health (liveness) and /ready (checks DB) endpoints; graceful shutdown on SIGTERM.' },
+          { title: 'Observability', text: 'Structured logs with request ids, metrics (Prometheus), error tracking (Sentry), uptime alerts.' },
+          { title: 'Resilience', text: 'Timeouts on every outgoing call, retries with backoff, process manager or orchestrator restarts, DB pool limits.' },
+          { title: 'Behind a proxy', text: 'Run behind nginx/ALB; set `app.set("trust proxy", 1)` so req.ip and secure cookies work; terminate TLS at the proxy.' },
         ] },
         { t: 'code', lang: 'dockerfile', title: 'Dockerfile (minimal, production)', code: `FROM node:22-alpine
 WORKDIR /app
@@ -1336,7 +1336,7 @@ B` },
           ['App slows down over hours', 'Memory leak or leaked DB clients', 'Heap snapshots; always `release()`'],
           ['Unhandled rejection crash', 'Promise without catch (e.g. `forEach(async)`)', '`await Promise.all`, central error handler'],
         ] },
-        { t: 'hand', text: "Interview me jab bhi 'Node.js me kya problem aati hai?' puchhe, event loop blocking + memory leaks + unhandled errors ka zikr zaroor karo. Ye senior-level signal hai.", tone: 'violet' },
+        { t: 'hand', text: "Whenever an interviewer asks 'What problems come up with Node.js?', be sure to mention event loop blocking, memory leaks and unhandled errors. That is a senior-level signal." },
         { t: 'h', text: 'Machine-coding style questions' },
         { t: 'list', items: [
           '**Build a rate limiter** middleware (fixed window per IP using a Map; mention Redis for multiple instances).',

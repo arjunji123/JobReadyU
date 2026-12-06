@@ -1,5 +1,5 @@
 export default {
-  id: 'git-github', title: 'Git & GitHub', icon: '🌿', color: '#4ade80', desc: 'Version control, branching, PRs aur team workflow.', level: 'Beginner',
+  id: 'git-github', title: 'Git & GitHub', icon: 'git', color: '#4ade80', desc: 'Version control, branching, pull requests and team workflow.', level: 'Beginner',
   lectures: [
     // ───────────────────────────────────────── 1
     {
@@ -17,14 +17,14 @@ export default {
         { t: 'callout', kind: 'info', title: 'Git is not GitHub', text: "**Git** is the tool on your laptop (made by Linus Torvalds in 2005 for the Linux kernel). **GitHub** is a website that hosts Git repositories and adds pull requests, issues, and CI on top. GitLab, Bitbucket and Azure DevOps are GitHub's cousins. Interviewers love to check that you know the difference." },
         { t: 'h', text: 'Snapshots, not diffs' },
         { t: 'p', text: "Older systems stored each version as a list of *changes* (deltas). Git thinks differently: every commit is a **snapshot** of your whole project at that moment. If a file did not change, Git simply points to the previous identical copy instead of storing it again, so it stays small and fast." },
-        { t: 'analogy', title: 'Real life me aise samjho', text: 'Socho tum shaadi ki photos kheench rahe ho. Har photo poore scene ka **snapshot** hai, sirf "kya badla" nahi. Album me photos ek ke baad ek lagi hain, aur har photo ke peeche likha hai kisne, kab, kyun khichi. Git ka history bilkul aisa album hai.' },
+        { t: 'analogy', title: "In real life", text: "Imagine you are taking photos at a wedding. Each photo is a **snapshot** of the whole scene, not just \"what changed\". The photos sit in an album one after another, and on the back of each one is written who took it, when, and why. Git's history is exactly that kind of album." },
         { t: 'h', text: 'The object database: what lives inside .git' },
         { t: 'p', text: 'When you run `git init`, Git creates a hidden `.git` folder. That folder **is** the repository. Delete it and your project becomes a plain folder again. Inside is a simple key-value store: the key is a 40-character **SHA-1 hash** of the content, the value is the content (compressed).' },
         { t: 'cards', items: [
-          { icon: '📄', title: 'blob', text: 'The raw contents of one file. No filename, no permissions, just bytes. Two identical files share one blob.' },
-          { icon: '📁', title: 'tree', text: 'A directory listing: names, modes, and pointers to blobs or other trees.' },
-          { icon: '📸', title: 'commit', text: 'Points to one top-level tree (the snapshot), to its parent commit(s), plus author, date, and message.' },
-          { icon: '🏷️', title: 'tag (annotated)', text: 'A permanent, named pointer to a commit, with its own message. Used for releases like v1.2.0.' },
+          { title: 'blob', text: 'The raw contents of one file. No filename, no permissions, just bytes. Two identical files share one blob.' },
+          { title: 'tree', text: 'A directory listing: names, modes, and pointers to blobs or other trees.' },
+          { title: 'commit', text: 'Points to one top-level tree (the snapshot), to its parent commit(s), plus author, date, and message.' },
+          { title: 'tag (annotated)', text: 'A permanent, named pointer to a commit, with its own message. Used for releases like v1.2.0.' },
         ] },
         { t: 'diagram', kind: 'graph', title: 'One commit, as Git sees it', caption: 'A commit points to a tree; the tree points to blobs and sub-trees. Unchanged files are reused by later commits.',
           nodes: [
@@ -70,7 +70,7 @@ committer Asha Rao <asha@example.com> 1733472000 +0530
 
 first commit
 100644 blob 5ab2f8a4323abf1c2e9d5b3f0a4c7d8e9f012345	hello.txt` },
-        { t: 'hand', text: 'Hash ka koi bhi digit badlo toh poora object badal jata hai. Isiliye Git history ko chupke se tamper karna practically impossible hai. Ye integrity ki guarantee hai.', tone: 'violet' },
+        { t: 'hand', text: "Change even one digit of a hash and the whole object changes. That is why quietly tampering with Git history is practically impossible. It is an integrity guarantee." },
         { t: 'h', text: 'History is a graph (a DAG)' },
         { t: 'p', text: 'Each commit stores the hash of its **parent**. Follow the parents and you walk back through time. A normal commit has one parent, the first commit has none, and a **merge commit** has two. Arrows only go backwards and never form a loop, so the structure is a **directed acyclic graph (DAG)**.' },
         { t: 'diagram', kind: 'graph', title: 'A small repo history', caption: 'Arrows point from child to parent (Git only knows its parents). Branch names and HEAD are tiny labels stuck on commits.',
@@ -121,7 +121,7 @@ git config --list --show-origin`,
             { line: 3, text: 'New repos start on main instead of master.' },
             { line: 5, text: 'Explicit pull behaviour (merge). We will revisit this in the remotes lecture.' },
           ] },
-        { t: 'hand', text: 'Config 3 levels ka hota hai: system, global (~/.gitconfig) aur local (.git/config, sirf is repo ke liye). Office laptop pe personal email ka commit chala gaya? Local config se fix karo.', tone: 'amber' },
+        { t: 'hand', text: "Config has 3 levels: system, global (~/.gitconfig) and local (.git/config, for this repo only). Committed with your personal email on a work laptop? Fix it with the local config." },
         { t: 'qa', title: 'Interview corner', items: [
           { q: 'Git stores snapshots or differences? Explain.', a: 'Conceptually snapshots. Each commit references a complete tree of the project. Git deduplicates unchanged files by pointing to the same blob, and later compresses objects into packfiles (which do use deltas internally for storage), but the logical model is snapshots.' },
           { q: 'What is the difference between Git and GitHub?', a: 'Git is the open-source distributed version control software that runs locally. GitHub is a cloud platform that hosts Git repos and adds collaboration features such as pull requests, issues, Actions, and code review.' },
@@ -152,7 +152,7 @@ git config --list --show-origin`,
             { label: 'Local repository', sub: '.git history', tone: 'violet' },
             { label: 'Remote (GitHub)', sub: 'shared copy', tone: 'green' },
           ], edges: ['git add', 'git commit', 'git push'] },
-        { t: 'analogy', title: 'Real life me aise samjho', text: 'Tum ek parcel pack kar rahe ho. Table pe saara saaman bikhra hai (working directory). Jo cheezein bhejni hain unhe box me rakhte ho (staging). Box seal karke label lagate ho (commit). Courier ko dena = push. Staging isliye hai ki tum **chuninda** cheezein hi bhejo, poori table nahi.' },
+        { t: 'analogy', title: "In real life", text: "You are packing a parcel. All your stuff is spread out on the table (working directory). The things you want to ship go into the box (staging). You seal the box and put a label on it (commit). Handing it to the courier = push. Staging exists so you send only the **chosen** items, not the whole table." },
         { t: 'h', text: 'File states' },
         { t: 'table', title: 'Life of a file', head: ['State', 'Meaning', 'Shown in status as', 'Move on with'], rows: [
           ['Untracked', 'New file Git has never seen', '`Untracked files`', '`git add file`'],
@@ -225,7 +225,7 @@ index 3b1f2a4..9c8d7e6 100644
 @@ -1 +1,2 @@
  console.log('todo');
 +const tasks = [];` },
-        { t: 'hand', text: '"git diff kuch dikha hi nahi!" = 90% case me tumne pehle hi add kar diya hai. `git diff --staged` try karo.', tone: 'pink' },
+        { t: 'hand', text: "\"git diff shows nothing!\" In 90% of cases you have already staged the changes. Try `git diff --staged`." },
         { t: 'h', text: 'Good commits and good messages' },
         { t: 'p', text: 'A commit is a unit of explanation to your future self and teammates. Make each commit **one logical change** that could be reverted on its own. Write the subject in the imperative mood ("Add login form", not "Added" or "adding"), keep it under about 50 characters, then a blank line, then a body explaining *why* if it is not obvious.' },
         { t: 'compare', left: { title: 'Bad history', tone: 'bad', items: ['"fix"', '"changes"', '"final final"', '"asdf"', 'One commit with 40 unrelated files'] }, right: { title: 'Useful history', tone: 'good', items: ['"Fix crash when cart is empty"', '"Add email validation to signup form"', '"Remove unused axios dependency"', 'Small, focused, reviewable commits'] } },
@@ -448,7 +448,7 @@ Unmerged paths:
 * | d15ea5e Greet in Hindi
 |/
 * 7a8b9c0 Add app entry point` },
-        { t: 'hand', text: 'Conflict markers commit kar diye toh production me "<<<<<<< HEAD" dikhega. Push se pehle `git grep -n "<<<<<<<"` chala lo. Sach me bachata hai.', tone: 'amber' },
+        { t: 'hand', text: "If you commit conflict markers, \"<<<<<<< HEAD\" will show up in production. Run `git grep -n \"<<<<<<<\"` before you push. It really does save you." },
         { t: 'callout', kind: 'tip', title: 'Reduce conflicts before they happen', text: 'Pull `main` into your branch often, keep branches short-lived, avoid reformatting whole files in unrelated PRs, and talk to the teammate editing the same area. Also useful: `git config --global merge.conflictStyle zdiff3` shows the common ancestor in the markers too, which makes decisions easier.' },
         { t: 'quiz', q: 'main and feature both have new commits since they split. What does git merge feature (on main) do?', options: ['Fast-forwards main', 'Creates a merge commit with two parents', 'Deletes feature', 'Rewrites feature commits'], answer: 1, why: 'Diverged history cannot fast-forward. Git does a three-way merge using the common ancestor and records a merge commit with two parents.' },
         { t: 'qa', title: 'Interview corner', items: [
@@ -519,7 +519,7 @@ git log --oneline --graph -5`,
           ['Undo', '`git revert -m 1 <merge>`', '`git reset --hard ORIG_HEAD` or reflog'],
         ] },
         { t: 'callout', kind: 'warn', title: 'The golden rule of rebase', text: '**Never rebase commits that other people already have** (pushed shared branches such as main or a teammate\'s branch). You would create duplicate, diverging versions of the same commits and make their lives miserable. Rewrite only history that is private to you.' },
-        { t: 'hand', text: 'Simple yaad rakho: rebase = "apna ghar saaf karo", merge = "doosre ke ghar jaakar milo". Apni private branch pe rebase, shared pe merge.', tone: 'green' },
+        { t: 'hand', text: "Easy way to remember it: rebase = \"clean up your own house\", merge = \"visit someone else's house and combine\". Rebase on your private branch, merge on shared ones." },
         { t: 'h', text: 'Interactive rebase: edit your own story' },
         { t: 'p', text: 'Before opening a PR you often have commits like "wip", "typo", "fix again". `git rebase -i` lets you reorder, squash, reword or drop them. `HEAD~4` means "the last 4 commits".' },
         { t: 'code', lang: 'bash', title: 'Clean up the last four commits', code: `git rebase -i HEAD~4`,
@@ -613,7 +613,7 @@ git commit --amend --no-edit`,
             { line: 3, text: 'Replaces the last commit with a new one (new hash) including newly staged files and the new message.' },
             { line: 4, text: 'Keep the message, just add what is staged.' },
           ] },
-        { t: 'hand', text: 'Amend sirf tab jab commit abhi push nahi hua. Push ho chuka ho toh amend = history rewrite = teammates ke saath jhanjhat.', tone: 'amber' },
+        { t: 'hand', text: "Amend only while the commit hasn't been pushed yet. If it has been pushed, amend = history rewrite = trouble with your teammates." },
         { t: 'h', text: 'reset: move the branch pointer' },
         { t: 'p', text: '`git reset <commit>` moves the current branch to that commit. The three flavours differ in what they do to the other two zones. This is **the** classic interview question.' },
         { t: 'diagram', kind: 'cells', title: 'What reset --soft / --mixed / --hard touch', caption: 'Reading left to right: branch pointer, staging area, working directory. Marked cells are reset to the target commit.',
@@ -696,7 +696,7 @@ git switch -c rescued 5c6d7e8`,
 5c6d7e8 HEAD@{1}: commit: Add search tests
 2b3c4d5 HEAD@{2}: commit: Add search box
 9d3f4a1 HEAD@{3}: commit: Add task list array` },
-        { t: 'analogy', title: 'Real life me aise samjho', text: 'Reflog CCTV footage jaisa hai. Tumne cheez chhupa di (reset), par camera ne record kiya ki kab kya hua. Footage dekh ke tum wapas bata sakte ho ki cheez kahan thi. Bas footage sirf **tumhare** laptop pe hai, remote pe nahi, aur kuch mahine baad purani ho jati hai.' },
+        { t: 'analogy', title: "In real life", text: "The reflog is like CCTV footage. You hid something (reset), but the camera recorded when and what happened. By watching the footage you can tell where things used to be. Just remember the footage lives only on **your** laptop, not on the remote, and it expires after a few months." },
         { t: 'quiz', q: 'A buggy commit is already on origin/main and teammates have pulled it. What should you do?', options: ['git reset --hard HEAD~1 then force push', 'git revert <hash> and push normally', 'git commit --amend', 'Delete the repo and re-clone'], answer: 1, why: 'Revert adds a new inverse commit, so shared history stays intact and everyone can just pull.' },
         { t: 'quiz', q: 'You ran git reset --hard and lost three COMMITTED changes. Best first move?', options: ['Re-write the code from memory', 'git reflog and reset back to the old hash', 'git stash pop', 'Nothing can be done'], answer: 1, why: 'Committed work stays in the object database; reflog lists where HEAD used to be.' },
         { t: 'qa', title: 'Interview corner', items: [
@@ -758,7 +758,7 @@ origin	https://github.com/asha-rao/todo-app.git (push)
           ['`git pull --rebase`', '`fetch` + rebase your local commits on top', 'Yes', 'Rewrites your unpushed commits only'],
           ['`git push`', 'Uploads your commits to the remote branch', 'No (remote changes)', 'Rejected if remote has commits you lack'],
         ] },
-        { t: 'hand', text: 'Confused ho toh pehle `git fetch` chalao aur `git log main..origin/main` dekho. Pehle dekho phir decide karo. Pull andhera-tira hai.', tone: 'violet' },
+        { t: 'hand', text: "If you are confused, run `git fetch` first and look at `git log main..origin/main`. Look first, then decide. Pull is walking in the dark." },
         { t: 'code', lang: 'bash', title: 'A rejected push and the fix', code: `git push
 git pull --rebase
 git push`,
@@ -866,7 +866,7 @@ git push origin main`,
             { label: 'Merge', sub: 'squash or merge', tone: 'green' },
             { label: 'Deploy', sub: 'main is always shippable', tone: 'green' },
           ], edges: ['git switch -c', 'git push', 'discuss', 'approve', 'auto'] },
-        { t: 'analogy', title: 'Real life me aise samjho', text: 'Main branch ek restaurant ka **serving counter** hai: wahan sirf tayyar, chakha hua khana rakhte hain. Feature branches kitchen ke alag-alag stations hain jahan khana banta hai. PR matlab head chef ka taste test. Pass hua tabhi counter pe jata hai.' },
+        { t: 'analogy', title: "In real life", text: "The main branch is a restaurant's **serving counter**: only finished, tasted food goes there. Feature branches are the separate kitchen stations where the food is made. A PR is the head chef's taste test. Only when it passes does the dish go to the counter." },
         { t: 'h', text: 'Conventional Commits' },
         { t: 'p', text: 'A light convention that gives commit messages a machine-readable shape: `type(scope): description`. Tools can then generate changelogs and decide version bumps automatically (feat = minor, fix = patch, breaking change = major in SemVer).' },
         { t: 'table', title: 'Common types', head: ['Type', 'Meaning', 'Example'], rows: [
@@ -881,10 +881,10 @@ git push origin main`,
         { t: 'h', text: 'Protecting main' },
         { t: 'p', text: 'Nobody, including senior engineers, should push straight to `main`. In GitHub: **Settings > Branches** (or Rules > Rulesets) lets you require protections.' },
         { t: 'cards', items: [
-          { icon: '👥', title: 'Required reviews', text: 'At least 1 approving review before merge; optionally dismiss stale approvals on new pushes.' },
-          { icon: '✅', title: 'Required status checks', text: 'Tests, lint and build must pass in CI first.' },
-          { icon: '🚫', title: 'Block force-push & deletion', text: 'Protects history from accidental rewrites.' },
-          { icon: '📋', title: 'CODEOWNERS', text: 'A file mapping paths to reviewers, e.g. /payments/ must be approved by the payments team.' },
+          { title: 'Required reviews', text: 'At least 1 approving review before merge; optionally dismiss stale approvals on new pushes.' },
+          { title: 'Required status checks', text: 'Tests, lint and build must pass in CI first.' },
+          { title: 'Block force-push & deletion', text: 'Protects history from accidental rewrites.' },
+          { title: 'CODEOWNERS', text: 'A file mapping paths to reviewers, e.g. /payments/ must be approved by the payments team.' },
         ] },
         { t: 'h', text: 'CI with GitHub Actions' },
         { t: 'p', text: '**Continuous Integration** means every push is automatically built and tested, so broken code is caught before it reaches `main`. GitHub Actions reads YAML files from `.github/workflows/`. A **workflow** is triggered by **events**, contains **jobs** that run on a fresh **runner** machine, and each job has ordered **steps**.' },
@@ -948,7 +948,7 @@ git switch --detach v1.1.0`,
           ['Wrong author email on commits', '`git commit --amend --reset-author` (last one) or interactive rebase', 'Fix config first'],
           ['Everything is a mess, want to match remote', '`git fetch && git reset --hard origin/main`', 'Throws away local work, last resort'],
         ] },
-        { t: 'hand', text: 'Secret push ho gaya? Pehle key REVOKE karo, history baad me saaf karna. Sequence galat hua toh hacker tumse tez hai. Ye mistake fresher ke liye bhi "learning" nahi, incident hai.', tone: 'pink' },
+        { t: 'hand', text: "Pushed a secret? REVOKE the key first, clean the history later. Get the sequence wrong and the attacker is faster than you. This isn't a \"learning moment\" even for a fresher. It is an incident." },
         { t: 'h', text: 'A realistic end-to-end session' },
         { t: 'code', lang: 'bash', title: 'From ticket to merged PR', code: `git switch main && git pull
 git switch -c feat/coupon-field

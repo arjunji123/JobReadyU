@@ -1,5 +1,5 @@
 export default {
-  id: 'system-design', title: 'System Design', icon: '🏗️', color: '#fbbf24', desc: 'Scalable systems: caching, queues, DB scaling, HLD cases.', level: 'Intermediate',
+  id: 'system-design', title: 'System Design', icon: 'layers', color: '#fbbf24', desc: 'Scalable systems: caching, queues, DB scaling, HLD cases.', level: 'Intermediate',
   lectures: [
     {
       id: 'interview-framework', title: 'How to Crack a Design Interview', minutes: 18, part: 'Part 1 · Foundations',
@@ -8,12 +8,12 @@ export default {
         { t: 'p', text: "System design rounds scare people because there is **no single right answer** and no compiler to tell you that you passed. The interviewer is not checking whether you know the exact architecture of Instagram. They are checking whether you can take a vague problem, ask smart questions, make decisions, and defend the trade-offs. That is a *skill*, and skills can be practised with a framework." },
         { t: 'h', text: 'What the interviewer actually scores' },
         { t: 'cards', items: [
-          { icon: '🎯', title: 'Problem scoping', text: 'Do you ask about users, scale and features before drawing boxes?' },
-          { icon: '📐', title: 'Structured thinking', text: 'Do you move in an order, or jump randomly between DB and UI?' },
-          { icon: '⚖️', title: 'Trade-off awareness', text: 'Can you say why SQL here, why cache there, and what you give up?' },
-          { icon: '🗣️', title: 'Communication', text: 'Can you think aloud and take hints without getting defensive?' },
+          { title: 'Problem scoping', text: 'Do you ask about users, scale and features before drawing boxes?' },
+          { title: 'Structured thinking', text: 'Do you move in an order, or jump randomly between DB and UI?' },
+          { title: 'Trade-off awareness', text: 'Can you say why SQL here, why cache there, and what you give up?' },
+          { title: 'Communication', text: 'Can you think aloud and take hints without getting defensive?' },
         ] },
-        { t: 'hand', tone: 'amber', text: 'Bhai, sabse badi galti: question sunte hi Kafka aur Redis bolna shuru kar dena. Pehle 5 minute sawaal pucho. Seniors yahi dekhte hain.' },
+        { t: 'hand', text: 'The biggest mistake: hearing the question and immediately naming Kafka and Redis. Spend the first 5 minutes asking questions. Senior interviewers watch for exactly this.' },
         { t: 'h', text: 'The 6-step framework (45 minutes)' },
         { t: 'diagram', kind: 'flow', title: 'Your roadmap for any design question', direction: 'row', steps: [
           { label: 'Requirements', sub: '5 min', tone: 'violet' },
@@ -107,7 +107,7 @@ POST /v1/payments  Header: Idempotency-Key: 7f3a...                  -> 201 { pa
         ] },
         { t: 'h3', text: 'Step 6: Deep dive and bottlenecks' },
         { t: 'p', text: "The interviewer will pick one or two areas, or you should volunteer them: *How do you shard? What if the cache dies? What if a celebrity has 50M followers?* Look for **single points of failure**, **hot keys**, and **write amplification**. Finish with monitoring and what you would improve with more time." },
-        { t: 'analogy', title: 'Real life me aise samjho', text: "Socho tum ek shaadi ka planner ho. Pehle pucho: kitne mehmaan, budget, veg ya non-veg (requirements). Phir hisaab lagao ki kitna khaana banega (estimation). Phir menu card (API), kitchen ka layout (data model), poora hall ka naksha (HLD), aur last me socho ki agar halwai bimaar pad jaye to kya (deep dive)." },
+        { t: 'analogy', title: 'In real life', text: "Imagine you are a wedding planner. First you ask how many guests, what the budget is, and whether the menu is veg or non-veg (requirements). Then you work out how much food to cook (estimation). Then comes the menu card (API), the kitchen layout (data model), and the floor plan of the whole hall (HLD). Last, you ask what happens if the cook falls ill (deep dive)." },
         { t: 'compare', left: { title: 'Weak answer', tone: 'bad', items: ['Starts drawing instantly', 'Names tech without reasons', 'Never mentions failures', 'Silent for long stretches'] }, right: { title: 'Strong answer', tone: 'good', items: ['Clarifies, then states assumptions', 'Each box has a reason and an alternative', 'Calls out bottlenecks unprompted', 'Thinks aloud and invites feedback'] } },
         { t: 'callout', kind: 'mistake', title: 'Common traps', text: "Over-engineering for 1,000 users with Kafka and 12 microservices. Ignoring the interviewer's hints. Using a buzzword you cannot explain. Starting the deep dive without finishing a basic working design." },
         { t: 'quiz', q: 'You estimate 50,000 read QPS and 500 write QPS. What is the most natural first move?', options: ['Shard the database immediately', 'Add caching and read replicas', 'Move to microservices', 'Use a message queue for reads'], answer: 1, why: 'A 100:1 read-heavy ratio is solved cheaply with a cache and replicas. Sharding is for write or storage limits.' },
@@ -133,7 +133,7 @@ POST /v1/payments  Header: Idempotency-Key: 7f3a...                  -> 201 { pa
         { t: 'p', text: "A system is **scalable** if adding resources gives you roughly proportional extra capacity. Not infinite capacity, just a clear, affordable path to handle 10x traffic without a rewrite. Two knobs exist: make the machine bigger, or add more machines." },
         { t: 'h', text: 'Vertical vs horizontal scaling' },
         { t: 'compare', left: { title: 'Vertical (scale up)', tone: 'neutral', items: ['Bigger CPU, more RAM, faster disk', 'Zero code change, simple', 'Hard ceiling and cost grows steeply', 'Single point of failure', 'Needs downtime to resize'] }, right: { title: 'Horizontal (scale out)', tone: 'good', items: ['Add more commodity machines', 'Near-linear capacity, cheaper per unit', 'Needs load balancing and stateless design', 'Failure of one node is tolerable', 'Adds distributed-system complexity'] } },
-        { t: 'hand', tone: 'violet', text: 'Practical tip: pehle vertical scale karo (sasta aur simple), jab limit aaye tab horizontal. Startup me day 1 pe 50 servers mat lagao.' },
+        { t: 'hand', text: 'Practical tip: scale vertically first (cheap and simple), and go horizontal only when you hit the limit. Do not spin up 50 servers on day 1 of a startup.' },
         { t: 'h', text: 'Stateless services' },
         { t: 'p', text: "Horizontal scaling only works smoothly when any server can handle any request. That means the app server keeps **no user-specific state in its own memory**. Sessions, carts and uploads live in a shared store (Redis, DB, S3). Then servers become interchangeable cattle: kill one, add one, nobody notices." },
         { t: 'compare', left: { title: 'Stateful server', tone: 'bad', lang: 'js', code: `const sessions = {}; // lost on restart,\n// invisible to other servers\napp.post('/login', (req, res) => {\n  sessions[req.body.user] = { loggedIn: true };\n});` }, right: { title: 'Stateless server', tone: 'good', lang: 'js', code: `app.post('/login', async (req, res) => {\n  const sid = crypto.randomUUID();\n  await redis.set('sess:' + sid, req.body.user, 'EX', 3600);\n  res.cookie('sid', sid);\n});` } },
@@ -201,7 +201,7 @@ s.active--;               // ALWAYS decrement in finally{}`, notes: [
           '**LB itself is a SPOF**: run active-passive pair with a floating IP, or active-active behind DNS or anycast. Cloud LBs do this for you.',
           '**Global load balancing**: DNS (GeoDNS) routes users to the nearest region.',
         ] },
-        { t: 'analogy', title: 'Real life me aise samjho', text: "LB ek bank ka token-system hai. Customer (request) aata hai, token milta hai, aur jo counter free hai wahan bheja jata hai. Agar ek counter wala chai pe gaya (health check fail) to token wahan nahi dete. Aur agar wo token-machine hi kharab ho jaye, to doosri machine ready honi chahiye." },
+        { t: 'analogy', title: 'In real life', text: "A load balancer is like the token system in a bank. A customer (request) arrives, gets a token, and is sent to whichever counter is free. If the clerk at one counter has gone for tea (health check fails), no tokens go there. And if the token machine itself breaks, a second machine must be ready to take over." },
         { t: 'h', text: 'Scaling beyond the app tier' },
         { t: 'p', text: "App servers are the easy part. The database is the hard part because it holds state. The usual ladder is: scale up the DB, add a cache, add read replicas, split by function (users DB vs orders DB), and finally shard. We cover that in later lectures. The mental model: **stateless tiers scale by cloning, stateful tiers scale by partitioning and replicating.**" },
         { t: 'table', title: 'Scaling ladder cheat-sheet', head: ['Symptom', 'First fix', 'Next fix'], rows: [
@@ -272,7 +272,7 @@ async function updateProduct(id, data) {
           { line: 11, text: 'TTL is your safety net. Even if invalidation is missed, staleness ends in 5 min.' },
           { line: 17, text: 'Delete beats update: avoids race where an older write overwrites a newer value in the cache.' },
         ] },
-        { t: 'hand', tone: 'amber', text: 'Interview tip: default answer is cache-aside + TTL + delete on write. Isse kabhi galat nahi jaoge, phir variations bolo.' },
+        { t: 'hand', text: 'Interview tip: the default answer is cache-aside + TTL + delete on write. You will rarely go wrong with it, and then you can discuss variations.' },
         { t: 'h', text: 'Eviction policies' },
         { t: 'p', text: "Memory is finite, so when the cache is full something must go. Redis lets you choose with `maxmemory-policy`." },
         { t: 'table', head: ['Policy', 'Evicts', 'Good for', 'Catch'], rows: [
@@ -379,7 +379,7 @@ async function getWithSingleFlight(key, loader, ttl = 300) {
           { line: 15, text: 'Always clean up, even when the loader throws.' },
           { line: 3, text: 'Across multiple servers you additionally want a Redis lock (SET NX EX), as in the diagram.' },
         ] },
-        { t: 'analogy', title: 'Real life me aise samjho', text: "Cache ek dukaan ke counter pe rakhi hui popular cheezein hain. Gaadi (database) godown se laane me time lagta hai. Agar sab customer ek saath maange aur counter khaali ho, to sab godown daudte hain aur godown ka gate jam. Isliye ek banda jaata hai laane, baaki line me wait karte hain." },
+        { t: 'analogy', title: 'In real life', text: "A cache is the set of popular items kept on the shop counter. Fetching from the warehouse (the database) takes time. If every customer asks at once and the counter is empty, everyone rushes to the warehouse and the gate jams. So only one person goes to fetch it, and the rest wait in line." },
         { t: 'qa', items: [
           { q: 'Cache-aside vs write-through?', a: 'Cache-aside loads lazily on read and the app manages the cache. Write-through updates cache and DB together on every write, so reads are always fresh but writes are slower and unused data can fill the cache.' },
           { q: 'How do you size a cache?', a: 'Estimate working set: the hot 20% of data often serves 80% of traffic. Multiply hot item count by item size, add overhead, and watch hit ratio. Resize until hit ratio gains flatten.' },
@@ -432,7 +432,7 @@ async function getWithSingleFlight(key, loader, ttl = 300) {
           ['Geo', 'Shard by region', 'Latency, data residency laws', 'Uneven load, cross-region users'],
           ['Consistent hashing', 'Keys and nodes on a ring', 'Adding a node moves only ~1/N keys', 'More machinery; need virtual nodes'],
         ] },
-        { t: 'hand', tone: 'pink', text: 'Shard key hi sabse badi decision hai. Galat key = hot shard = poora system slow. Aisi key lo jo high cardinality ho aur tumhare main query me ho (jaise user_id).' },
+        { t: 'hand', text: 'The shard key is the biggest decision you make. A bad key means a hot shard, and a hot shard slows the whole system. Pick a key with high cardinality that appears in your main query (for example user_id).' },
         { t: 'h3', text: 'Why hash mod N breaks and consistent hashing fixes it' },
         { t: 'p', text: "With `hash(key) % 4`, going to 5 servers changes the result for roughly 80% of keys. For a cache that means almost everything misses at once; for a database it means a massive data migration. **Consistent hashing** places both servers and keys on a circular hash space. A key belongs to the first server clockwise from it. Add or remove a server and only the neighbouring arc moves, about **K/N keys**." },
         { t: 'diagram', kind: 'graph', title: 'Hash ring with virtual nodes (each physical server appears twice)', nodes: [
@@ -517,8 +517,8 @@ console.log(ring.getNode('user:42'));`, notes: [
           ['Object store', 'S3, GCS', 'Blobs by key', 'Images, video, backups'],
           ['Time series', 'InfluxDB, TimescaleDB', 'Timestamped points', 'Metrics, IoT'],
         ] },
-        { t: 'hand', tone: 'green', text: 'Interview me "NoSQL scales, SQL doesn\'t" mat bolna. Ye galat hai. Modern SQL (Postgres, Spanner, CockroachDB) bhi scale hota hai. Decision access pattern, consistency need aur team skill pe lo.' },
-        { t: 'analogy', title: 'Real life me aise samjho', text: "Sharding ek badi library ko alag alag mohalle ki branches me baantna hai (A-F ki kitabein yahan, G-M wahan). Replication har branch ki photocopy rakhna hai taaki ek branch jale to kaam chalta rahe. Dono saath chalte hain: har shard ke apne replicas." },
+        { t: 'hand', text: 'In an interview, do not say "NoSQL scales, SQL does not". It is wrong. Modern SQL (Postgres, Spanner, CockroachDB) scales too. Decide based on access pattern, consistency needs and team skill.' },
+        { t: 'analogy', title: 'In real life', text: "Sharding is splitting one big library into branches in different neighbourhoods (books A-F here, G-M there). Replication is keeping a photocopy of every branch, so that if one branch burns down, work carries on. The two work together: every shard has its own replicas." },
         { t: 'quiz', q: 'A payments ledger must never show a stale balance even if it means rejecting requests during a network split. Which fits?', options: ['AP, eventual consistency', 'CP, strong consistency', 'No replication', 'Cache-only'], answer: 1, why: 'Correctness over availability means choosing consistency under partition (CP).' },
         { t: 'qa', items: [
           { q: 'Replication vs sharding: when to use which?', a: 'Replication for read scaling and availability when data fits one machine. Sharding when data size or write throughput exceeds one machine. Large systems use both: each shard is replicated.' },
@@ -616,10 +616,10 @@ console.log(ring.getNode('user:42'));`, notes: [
         { t: 'quiz', q: 'Consumer processes a payment, then crashes before committing its Kafka offset. What happens on restart?', options: ['Message is lost', 'Message is redelivered; need idempotency', 'Kafka deletes it', 'Exactly-once automatically'], answer: 1, why: 'Offset was not committed so the message is read again. Idempotent processing makes this safe.' },
         { t: 'h', text: 'Failure handling patterns' },
         { t: 'cards', items: [
-          { icon: '🔁', title: 'Retry with backoff', text: 'Transient errors retry after growing delays. Retry topics (retry-1m, retry-10m) keep the main queue moving.' },
-          { icon: '☠️', title: 'Dead-letter queue', text: 'After N failures, park the poison message in a DLQ for inspection instead of blocking everything.' },
-          { icon: '📬', title: 'Outbox pattern', text: 'Write the event to an outbox table in the same DB transaction as the data, then a relay publishes it. Fixes the dual-write problem.' },
-          { icon: '🧮', title: 'Backpressure', text: 'If consumers lag, monitor consumer lag, scale consumers, or shed load. Never let queues grow unbounded.' },
+          { title: 'Retry with backoff', text: 'Transient errors retry after growing delays. Retry topics (retry-1m, retry-10m) keep the main queue moving.' },
+          { title: 'Dead-letter queue', text: 'After N failures, park the poison message in a DLQ for inspection instead of blocking everything.' },
+          { title: 'Outbox pattern', text: 'Write the event to an outbox table in the same DB transaction as the data, then a relay publishes it. Fixes the dual-write problem.' },
+          { title: 'Backpressure', text: 'If consumers lag, monitor consumer lag, scale consumers, or shed load. Never let queues grow unbounded.' },
         ] },
         { t: 'code', lang: 'sql', title: 'outbox.sql - avoid the dual-write bug', code: `BEGIN;
   INSERT INTO orders (id, user_id, total) VALUES (77, 12, 499);
@@ -632,7 +632,7 @@ COMMIT;
           { line: 3, text: 'Without this, "save to DB then publish" can crash in between and lose the event.' },
           { line: 6, text: 'Relay may publish twice, so consumers still need idempotency.' },
         ] },
-        { t: 'hand', tone: 'violet', text: 'Poison message ka matlab: ek kharab message jo baar baar fail hota hai aur poori queue rok deta hai. DLQ ke bina production me raat ko pager bajega.' },
+        { t: 'hand', text: 'A poison message is a bad message that fails again and again and blocks the whole queue. Without a DLQ, your pager will go off in the middle of the night.' },
         { t: 'h', text: 'Event-driven patterns worth naming' },
         { t: 'table', head: ['Pattern', 'One line', 'Watch out for'], rows: [
           ['Pub/Sub fan-out', 'One event, many independent subscribers', 'Schema evolution across consumers'],
@@ -794,13 +794,13 @@ const pay = new CircuitBreaker(callPaymentProvider);`, notes: [
         ] },
         { t: 'h', text: 'Observability: knowing what is happening' },
         { t: 'cards', items: [
-          { icon: '📈', title: 'Metrics', text: 'Numbers over time: QPS, error rate, p50/p95/p99 latency, CPU. Cheap, good for alerts and dashboards (Prometheus, Grafana).' },
-          { icon: '📜', title: 'Logs', text: 'Structured JSON events with request ID, user ID and error details. Good for why (ELK, Loki).' },
-          { icon: '🧵', title: 'Traces', text: 'One request followed across services with spans. Good for where is the time going (OpenTelemetry, Jaeger).' },
+          { title: 'Metrics', text: 'Numbers over time: QPS, error rate, p50/p95/p99 latency, CPU. Cheap, good for alerts and dashboards (Prometheus, Grafana).' },
+          { title: 'Logs', text: 'Structured JSON events with request ID, user ID and error details. Good for why (ELK, Loki).' },
+          { title: 'Traces', text: 'One request followed across services with spans. Good for where is the time going (OpenTelemetry, Jaeger).' },
         ] },
         { t: 'p', text: "Define reliability with numbers. An **SLI** is a measured indicator (percentage of requests under 300 ms). An **SLO** is the target for it (99.9% over 30 days). An **SLA** is a contract with penalties. The gap between 100% and the SLO is your **error budget**: 99.9% allows about 43 minutes of failure per month, and you spend it on releases and risk." },
         { t: 'callout', kind: 'interview', title: 'Always say p99, not average', text: "Averages hide pain. If 1% of requests take 5 seconds, the average still looks fine but one in a hundred users suffers, and users who make many calls per page hit that tail constantly." },
-        { t: 'hand', tone: 'amber', text: 'Four golden signals yaad rakho: latency, traffic, errors, saturation. Alert on symptoms users feel, na ki har CPU spike pe.' },
+        { t: 'hand', text: 'Remember the four golden signals: latency, traffic, errors, saturation. Alert on symptoms users actually feel, not on every CPU spike.' },
         { t: 'qa', items: [
           { q: 'Fixed window vs sliding window counter?', a: 'Fixed window resets at boundaries, so a client can send the limit at the end of one window and again at the start of the next (2x burst). Sliding window counter weights the previous window by overlap, giving smooth limits with only two counters per key.' },
           { q: 'Why add jitter to backoff?', a: 'Without it, all clients that failed together retry together, producing synchronized spikes (thundering herd). Randomising delays spreads the load.' },
@@ -822,7 +822,7 @@ const pay = new CircuitBreaker(callPaymentProvider);`, notes: [
       blocks: [
         { t: 'p', text: "Architecture fashion swings. A few years ago everyone rushed to microservices; today many teams happily return to a well-structured monolith. The correct answer in an interview is never *microservices are better*. It is **it depends on team size, domain clarity and operational maturity**." },
         { t: 'compare', left: { title: 'Monolith', tone: 'good', items: ['One deployable, easy to run and debug locally', 'In-process calls (fast, transactional)', 'Simple for small teams and early products', 'Scales as a whole; one bad module can hurt all', 'Deploys get riskier as the codebase grows'] }, right: { title: 'Microservices', tone: 'neutral', items: ['Independent deploy and scaling per service', 'Teams own services end to end', 'Tech freedom, fault isolation', 'Network calls: latency, partial failure', 'Distributed data, tracing, ops overhead'] } },
-        { t: 'hand', tone: 'pink', text: 'Rule of thumb: "monolith first". Boundaries pehle code ke andar (modular monolith) clear karo, phir zarurat padne pe service nikalo. Galat boundary ke saath microservices = distributed monolith, sabse bura dono duniya ka.' },
+        { t: 'hand', text: 'Rule of thumb: "monolith first". Make the boundaries clear inside the code first (a modular monolith), then extract a service when you truly need to. Microservices with the wrong boundaries give you a distributed monolith, the worst of both worlds.' },
         { t: 'table', title: 'Should we split? A quick checklist', head: ['Signal', 'Stay monolith', 'Consider splitting'], rows: [
           ['Team size', 'Under ~15 engineers', 'Multiple teams blocking each other'],
           ['Deploys', 'Weekly is fine', 'Need to ship one part many times a day'],
@@ -875,7 +875,7 @@ const pay = new CircuitBreaker(callPaymentProvider);`, notes: [
         ] },
         { t: 'p', text: "Two flavours: **choreography** (services react to each other's events, no central brain, harder to follow) and **orchestration** (a coordinator tells each service what to do, easier to reason about and monitor)." },
         { t: 'quiz', q: 'Two services read and write the same database tables. What is this?', options: ['A good optimisation', 'A distributed monolith smell (tight coupling)', 'A saga', 'Event sourcing'], answer: 1, why: 'Shared tables couple services at the schema level, removing the independence that justified splitting.' },
-        { t: 'analogy', title: 'Real life me aise samjho', text: "Monolith ek dhaba hai: ek hi rasoi, ek hi malik, sab kuch ek jagah. Microservices ek food court: har stall alag (pizza, biryani, chai), apna staff aur apni fridge. Food court me ek stall band ho to baaki chalte hain, par ab tumhe reception (gateway), token system (queue) aur hisaab ka tareeka (saga) chahiye." },
+        { t: 'analogy', title: 'In real life', text: "A monolith is a roadside dhaba: one kitchen, one owner, everything in one place. Microservices are a food court: every stall is separate (pizza, biryani, tea), with its own staff and its own fridge. If one stall closes, the others keep running, but now you need a reception desk (gateway), a token system (queue) and a way to settle the bills (saga)." },
         { t: 'qa', items: [
           { q: 'Disadvantages of microservices?', a: 'Network latency and partial failures, distributed transactions, harder debugging (need tracing), operational overhead (CI/CD, monitoring per service), data duplication and versioning of contracts.' },
           { q: 'Why should each service own its database?', a: 'To keep loose coupling: a service can change its schema and storage tech without breaking others. Others access data through its API or events only.' },
@@ -898,9 +898,9 @@ const pay = new CircuitBreaker(callPaymentProvider);`, notes: [
         { t: 'p', text: "The URL shortener is the *hello world* of system design. It looks trivial, but it exercises ID generation, read-heavy caching, database choice, and analytics. We will follow the framework from Lecture 1 exactly." },
         { t: 'h', text: 'Step 1: Requirements' },
         { t: 'cards', items: [
-          { icon: '✅', title: 'Functional', text: 'Create a short URL from a long one. Redirect short to long. Optional custom alias and expiry. Basic click analytics.' },
-          { icon: '⚙️', title: 'Non-functional', text: 'Very low redirect latency, high availability (a dead link is a broken web page), links unguessable-ish, durable storage.' },
-          { icon: '🚫', title: 'Out of scope', text: 'User accounts, link editing, spam detection (mention, then park).' },
+          { title: 'Functional', text: 'Create a short URL from a long one. Redirect short to long. Optional custom alias and expiry. Basic click analytics.' },
+          { title: 'Non-functional', text: 'Very low redirect latency, high availability (a dead link is a broken web page), links unguessable-ish, durable storage.' },
+          { title: 'Out of scope', text: 'User accounts, link editing, spam detection (mention, then park).' },
         ] },
         { t: 'h', text: 'Step 2: Estimation' },
         { t: 'table', title: 'Back-of-envelope numbers', head: ['Quantity', 'Assumption / math', 'Result'], rows: [
@@ -961,7 +961,7 @@ console.log(fromBase62('21'));`, notes: [
           { line: 8, text: 'Remainder gives the least significant digit. Prepend as we go.' },
           { line: 16, text: 'Decode is the reverse, handy for custom aliases and debugging.' },
         ], output: "21\nzzzzzzz\n125n" },
-        { t: 'hand', tone: 'amber', text: 'Counter approach me keys sequential hote hain (aZ3kP9q ke baad aZ3kP9r). Agar secrecy chahiye to counter ko bijective scramble karo ya random-KGS lo. Ye point interviewer ko impress karta hai.' },
+        { t: 'hand', text: 'With the counter approach, keys are sequential (aZ3kP9r follows aZ3kP9q). If you need them unguessable, scramble the counter with a bijective function or use a random key-generation service. This point impresses interviewers.' },
         { t: 'quiz', q: 'With 7 base62 characters, roughly how many unique keys are possible?', options: ['62 million', '3.5 billion', '3.5 trillion', '62 trillion'], answer: 2, why: '62^7 = about 3.52 x 10^12, i.e. 3.5 trillion, far above the 6 billion we need.' },
         { t: 'h', text: 'Step 5: Data model' },
         { t: 'code', lang: 'sql', title: 'schema.sql', code: `CREATE TABLE urls (
@@ -1072,9 +1072,9 @@ CREATE INDEX idx_urls_user_long ON urls (user_id, md5(long_url));
         { t: 'p', text: "Chat is the best case study for **real-time, stateful connections**. Unlike a request/response web app, the server must *push* messages to users who hold long-lived connections, and it must never lose a message even when the recipient is offline. Let us design a WhatsApp-like 1:1 and group chat." },
         { t: 'h', text: 'Requirements and scope' },
         { t: 'cards', items: [
-          { icon: '💬', title: 'Functional', text: '1:1 and group chat (up to ~500 members), sent / delivered / read receipts, online presence, offline delivery, media messages, multi-device.' },
-          { icon: '⚡', title: 'Non-functional', text: 'Low latency (<200 ms in-region), messages never lost, ordered within a conversation, high availability, end-to-end encryption.' },
-          { icon: '🚫', title: 'Out of scope', text: 'Voice/video calls, status stories, payments.' },
+          { title: 'Functional', text: '1:1 and group chat (up to ~500 members), sent / delivered / read receipts, online presence, offline delivery, media messages, multi-device.' },
+          { title: 'Non-functional', text: 'Low latency (<200 ms in-region), messages never lost, ordered within a conversation, high availability, end-to-end encryption.' },
+          { title: 'Out of scope', text: 'Voice/video calls, status stories, payments.' },
         ] },
         { t: 'table', title: 'Estimation', head: ['Quantity', 'Math', 'Result'], rows: [
           ['Users', '500M DAU', 'Each sends ~40 messages/day'],
@@ -1091,7 +1091,7 @@ CREATE INDEX idx_urls_user_long ON urls (user_id, md5(long_url));
           ['Server-Sent Events', 'Server to client stream over HTTP', 'One-way only; fine for notifications'],
           ['WebSocket', 'Persistent full-duplex TCP connection', 'Best fit for chat: low latency, bidirectional'],
         ] },
-        { t: 'hand', tone: 'violet', text: 'WebSocket ek baar handshake (HTTP Upgrade) ke baad khula pipe ban jata hai. Dono taraf se kabhi bhi message bhej sakte ho. Isliye chat servers stateful hote hain: unhe pata hona chahiye kaun kis connection pe hai.' },
+        { t: 'hand', text: 'After a one-time handshake (HTTP Upgrade), a WebSocket becomes an open pipe. Either side can send a message at any time. That is why chat servers are stateful: they must know who is on which connection.' },
         { t: 'h', text: 'High-level architecture' },
         { t: 'diagram', kind: 'graph', title: 'Chat architecture', nodes: [
           { id: 'ua', label: 'User A phone', x: 6, y: 22 },
@@ -1231,13 +1231,13 @@ wss.on('connection', async (ws, req) => {
         { t: 'p', text: "Two problems in one lecture because they are close cousins: both are about **fan-out**. A user action (a post, an order shipped) must reach many people or many channels reliably and quickly. First the Instagram/Twitter-style feed, then a notification system that delivers push, SMS and email." },
         { t: 'h', text: 'Part A: News feed' },
         { t: 'cards', items: [
-          { icon: '📝', title: 'Functional', text: 'Publish a post (text/media). Follow users. See a ranked or reverse-chronological feed of people you follow, with pagination.' },
-          { icon: '🎯', title: 'Non-functional', text: 'Feed loads in <300 ms, new posts show within a few seconds, highly available, eventual consistency acceptable.' },
-          { icon: '🔢', title: 'Scale', text: '300M DAU, 2 posts/day, feed opened 10x/day, average 200 follows. Reads: ~35k/s avg. Writes: ~7k/s avg. Heavily read-skewed.' },
+          { title: 'Functional', text: 'Publish a post (text/media). Follow users. See a ranked or reverse-chronological feed of people you follow, with pagination.' },
+          { title: 'Non-functional', text: 'Feed loads in <300 ms, new posts show within a few seconds, highly available, eventual consistency acceptable.' },
+          { title: 'Scale', text: '300M DAU, 2 posts/day, feed opened 10x/day, average 200 follows. Reads: ~35k/s avg. Writes: ~7k/s avg. Heavily read-skewed.' },
         ] },
         { t: 'h3', text: 'The core question: fan-out on write or read?' },
         { t: 'compare', left: { title: 'Fan-out on write (push)', tone: 'good', items: ['On post, copy post ID into every follower\'s precomputed feed list (Redis list)', 'Feed read = one fast lookup', 'Write is expensive for users with many followers', 'Wastes work for inactive followers'] }, right: { title: 'Fan-out on read (pull)', tone: 'neutral', items: ['Store the post once', 'On feed open, fetch recent posts of all followees and merge', 'Write is cheap', 'Read is slow and heavy: 200 queries merged per open'] } },
-        { t: 'hand', tone: 'pink', text: 'Celebrity problem: Virat Kohli ke 250M followers hain. Ek post = 250M writes. Push model yahan toast. Isliye hybrid chahiye.' },
+        { t: 'hand', text: 'The celebrity problem: Virat Kohli has 250M followers, so one post means 250M writes. The push model falls over here, which is why you need a hybrid.' },
         { t: 'table', title: 'The hybrid approach most real systems use', head: ['User type', 'Strategy', 'Why'], rows: [
           ['Normal users (<~10k followers)', 'Push: fan-out to followers\' feed caches via workers', 'Cheap and feeds are instant'],
           ['Celebrities (many followers)', 'Pull: not pre-pushed; fetched at read time', 'Avoids millions of writes per post'],

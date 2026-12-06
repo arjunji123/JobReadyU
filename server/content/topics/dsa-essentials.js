@@ -1,5 +1,5 @@
 export default {
-  id: 'dsa-essentials', title: 'DSA Essentials', icon: '🧩', color: '#c084fc', desc: 'Complexity, arrays, hashing, recursion, trees, graphs, DP.', level: 'Beginner to Intermediate',
+  id: 'dsa-essentials', title: 'DSA Essentials', color: '#c084fc', desc: 'Complexity, arrays, hashing, recursion, trees, graphs, DP.', level: 'Beginner to Intermediate',
   lectures: [
   {
     id: 'framework-big-o', title: 'Problem-solving framework & Big-O', minutes: 18, part: 'Part 1 · Foundations',
@@ -8,7 +8,7 @@ export default {
       { t: 'h', text: 'DSA is not memorising — it is a method' },
       { t: 'p', text: 'Most freshers fail coding rounds not because they do not know arrays or maps, but because they **start typing too early**. They see a problem, panic, and write the first thing that comes to mind. Strong candidates do something boring and repeatable: they clarify, try an example by hand, find a slow solution, and *then* make it fast.' },
       { t: 'p', text: 'This whole topic is built around that habit. Every later lecture teaches one **pattern** (hashing, two pointers, DP...) — but the pattern only helps if you can recognise when to use it. That recognition comes from the framework below and from knowing how to measure a solution with ==Big-O==.' },
-      { t: 'analogy', title: 'Real life me aise samjho', text: 'Socho tum Delhi se Jaipur jaa rahe ho. Pehle map dekhte ho (understand), ek route soch lete ho jo pakka kaam kare (brute force), phir dekhte ho kahan toll ya traffic bachaya ja sakta hai (optimise). Seedha gaadi start karke "jo hoga dekha jayega" nahi karte. Coding problem bhi same hai.' },
+      { t: 'analogy', title: 'Think of it like this', text: 'Imagine you are driving from Delhi to Jaipur. First you look at the map (understand), pick a route that will definitely get you there (brute force), then see where you can avoid tolls or traffic (optimise). You do not just start the car and hope for the best. A coding problem works the same way.' },
       { t: 'h', text: 'The 6-step framework' },
       { t: 'steps', items: [
         { title: 'Understand', text: 'Restate the problem in your own words. Ask: input size? Can values be negative or duplicate? Sorted or not? What to return if there is no answer? Empty input?' },
@@ -18,7 +18,7 @@ export default {
         { title: 'Code', text: 'Write clean code with meaningful names. Talk while coding — the interviewer is grading your thinking, not just the output.' },
         { title: 'Test', text: 'Dry-run your own code on the example, then on edge cases: empty, single element, all same, max size, negatives.' },
       ] },
-      { t: 'hand', text: 'Interview me chup ho kar code mat likhna. 30 seconds ki silence bhi lambi lagti hai. Bolte raho: "Brute force O(n²) hai, hash map se O(n) ho sakta hai."', tone: 'amber' },
+      { t: 'hand', text: 'Do not code in silence during an interview. Even 30 seconds of silence feels long. Keep talking: "The brute force is O(n²), and a hash map can bring it to O(n)."' },
       { t: 'h', text: 'What Big-O actually means' },
       { t: 'p', text: '**Big-O describes how the work grows as the input grows** — not how many seconds it takes. We drop constants and smaller terms because for large `n` only the fastest-growing term matters. `3n² + 50n + 7` is simply `O(n²)`.' },
       { t: 'p', text: 'Also remember: Big-O is usually quoted for the **worst case**. Linear search is `O(n)` even though it might find the item at index 0. Interviewers also love **space complexity** — the extra memory you allocate beyond the input.' },
@@ -91,7 +91,7 @@ for (let i = 0; i < 1_000_000; i++) {
 // is 1 + 2 + 4 + ... + n ≈ 2n.  Spread over n pushes => O(1) AMORTIZED each.`, notes: [{ line: 4, text: 'Most pushes just drop the value in a free slot' }, { line: 6, text: 'Doubling capacity makes the copies add up to ~2n, not n²' }, { line: 7, text: '**Amortized** = average cost over a long sequence of operations, not per-call worst case' }] },
       { t: 'callout', kind: 'mistake', title: 'Common mistakes', text: '(1) Calling `str.slice()`, `arr.includes()`, `indexOf`, or spread `[...arr]` inside a loop as if they were free — each is `O(n)`, so the loop silently becomes `O(n²)`. (2) Forgetting recursion uses stack memory: depth `n` means `O(n)` space. (3) Saying "O(2n)" — drop the constant, say `O(n)`.' },
       { t: 'quiz', q: 'You must process n = 200,000 numbers inside a 1-second limit. Which complexity is safe?', options: ['O(n²)', 'O(n log n)', 'O(2ⁿ)', 'O(n³)'], answer: 1, why: 'n² = 4×10¹⁰ is far above ~10⁸. n log n ≈ 3.5 million operations is trivial.' },
-      { t: 'hand', text: 'Practice ke time hamesha pehle brute force likho aur uski complexity bolo. Optimise karna tab hi aata hai jab dikhe ki kaunsa kaam baar-baar ho raha hai.', tone: 'green' },
+      { t: 'hand', text: 'When you practise, always write the brute force first and say its complexity out loud. You can only optimise once you see which work is being repeated.' },
       { t: 'qa', title: 'Interview questions', items: [
         { q: 'Difference between O(n) and Θ(n) and Ω(n)?', a: 'O is an upper bound, Ω a lower bound, Θ a tight bound (both). In interviews people say "O" when they mean the tight worst-case bound. Knowing Θ exists is a bonus, not a requirement.' },
         { q: 'What is amortized analysis? Example?', a: 'Averaging the cost over a sequence of operations. Dynamic array push is O(1) amortized: rare O(n) resizes are paid for by many cheap pushes. Same idea for hash map inserts with rehashing.' },
@@ -177,7 +177,7 @@ function reverse(a, l, r) {
   }
   return best;
 }`, notes: [{ line: 2, text: 'Initialise with nums[0], NOT 0, otherwise an all-negative array wrongly returns 0' }, { line: 5, text: 'Extend the previous slice or restart at nums[i]' }, { line: 6, text: 'cur is only a candidate; best remembers the maximum' }], output: '6 for the example above  (O(n) time, O(1) space)' },
-      { t: 'hand', text: 'Kadane yaad rakhne ka tareeka: "Peeche ka sum negative hai? Usse chhodo, naya start karo."', tone: 'pink' },
+      { t: 'hand', text: 'A way to remember Kadane: "Is the sum so far negative? Drop it and start fresh."' },
       { t: 'h', text: 'Strings: arrays of characters with a catch' },
       { t: 'p', text: 'In JavaScript, Java and Python, strings are **immutable**: you cannot change one character in place. `s[0] = "x"` silently does nothing in JS. Every "modification" builds a new string, which is `O(n)`. So to edit characters, convert to an array, change, and join back.' },
       { t: 'codetabs', tabs: [
@@ -235,7 +235,7 @@ console.log(isAnagram('listen', 'silent'), isAnagram('rat', 'car'));`, output: '
     blocks: [
       { t: 'h', text: 'The big idea: turn a search into a lookup' },
       { t: 'p', text: 'Searching an unsorted array costs `O(n)` every time. A **hash map** answers "have I seen this?" or "what is stored under this key?" in `O(1)` *on average*. That is why the standard fix for a slow nested loop is: "put things in a map first, then look up instead of loop".' },
-      { t: 'analogy', title: 'Real life me aise samjho', text: 'Library me har kitaab ko ek rack number mil jaata hai kitaab ke naam se (formula se). Kitaab dhoondhni ho toh formula lagao, seedha us rack par jao — poori library nahi chhaanni padti. Hash function wahi formula hai, rack = bucket.' },
+      { t: 'analogy', title: 'Think of it like this', text: 'In a library, every book gets a rack number computed from its title (by a formula). To find a book, apply the formula and walk straight to that rack, with no need to search the whole library. The hash function is that formula, and the rack is the bucket.' },
       { t: 'h', text: 'How a hash map works inside' },
       { t: 'steps', items: [
         { title: 'Hash the key', text: 'A hash function turns any key (string, number, object) into a big integer, deterministically. Same key, same number, always.' },
@@ -299,7 +299,7 @@ console.log(m.get('meera'), m.get('nobody'), m.buckets.length);`, output: '22 un
         ['Danger', 'none', 'none', 'prototype keys like `constructor`; use `Object.create(null)` or Map'],
         ['Best for', 'counting, caches, index maps', 'dedupe, visited, membership', 'fixed-shape records'],
       ] },
-      { t: 'hand', text: 'DSA problems me default Map ya Set use karo, plain object nahi. Keys number ho aur order matter kare toh object tumhe confuse kar dega.', tone: 'violet' },
+      { t: 'hand', text: 'In DSA problems, default to Map or Set, not a plain object. If your keys are numbers and order matters, an object will confuse you.' },
       { t: 'h', text: 'Pattern 1: frequency counting' },
       { t: 'p', text: 'Whenever the problem talks about *counts*, *duplicates*, *majority*, *top-k*, or *anagrams*, count with a map first. The idiom is a single line: `count.set(x, (count.get(x) ?? 0) + 1)`.' },
       { t: 'code', lang: 'js', title: 'firstUnique.js', code: `function firstUniqueChar(s) {
@@ -372,7 +372,7 @@ console.log(longestConsecutive([100, 4, 200, 1, 3, 2]));`, output: '4', notes: [
     blocks: [
       { t: 'h', text: 'Stop re-doing work' },
       { t: 'p', text: 'Look at a brute-force subarray problem: for every start `i`, for every end `j`, compute something. Neighbouring windows overlap almost completely, yet we recompute from scratch. **Two pointers** and **sliding window** fix exactly this: keep two indices, move them in a controlled way, and reuse what you already know. Result: `O(n²)` → `O(n)`.' },
-      { t: 'analogy', title: 'Real life me aise samjho', text: 'Train ki window seat se bahar dekho — jaise train chalti hai, naya scene aata hai aur purana peeche chhoot jaata hai. Tum poora scene dobara nahi dekhte, bas ek taraf se naya add hota hai aur doosri taraf se purana nikalta hai. Sliding window yehi hai.' },
+      { t: 'analogy', title: 'Think of it like this', text: 'Look out of a train window. As the train moves, a new scene appears and the old one slips behind. You do not re-view the whole scene; a new piece is added on one side and an old piece leaves on the other. That is a sliding window.' },
       { t: 'table', title: 'Three flavours', head: ['Flavour', 'Pointers start', 'Move rule', 'Needs', 'Examples'], rows: [
         ['**Opposite ends**', 'left = 0, right = n-1', 'move the one that improves the answer', 'usually sorted, or symmetric structure', 'Two Sum II, palindrome, container with most water, 3Sum'],
         ['**Same direction (read/write)**', 'both at 0', 'fast scans, slow marks the result', 'in-place edits', 'remove duplicates, move zeroes'],
@@ -502,7 +502,7 @@ console.log(lengthOfLongestSubstring('abcabcbb'));`, notes: [{ line: 7, text: 'O
 console.log(minSubArrayLen(7, [2, 3, 1, 2, 4, 3]));`, output: '2', notes: [{ line: 7, text: 'while, not if: one new element may allow several shrinks' }, { line: 8, text: 'Record while the window is valid' }, { line: 13, text: 'No window qualified → return 0, not Infinity' }] },
       { t: 'callout', kind: 'remember', title: 'The variable-window template', text: 'for right in range: add nums[right] to state → while window invalid (or while still valid, for minimising): remove nums[left] from state, left++ → update answer. Each pointer only moves forward, so total work is `O(n)` even though there is a loop inside a loop.' },
       { t: 'callout', kind: 'mistake', title: 'Where it breaks', text: 'Sliding window with shrinking needs the window property to be **monotonic**. With **negative numbers**, adding an element can decrease the sum, so "shrink while sum >= target" fails. For those, use prefix sums + hash map (next lecture).' },
-      { t: 'hand', text: 'Window ka state hamesha chhota rakho (ek sum, ek map). Agar har step pe poori window scan kar rahe ho toh tum sliding window nahi, brute force kar rahe ho.', tone: 'amber' },
+      { t: 'hand', text: 'Always keep the window state small (one sum, one map). If you rescan the whole window at every step, you are not doing a sliding window, you are doing brute force.' },
       { t: 'quiz', q: 'Longest substring with at most 2 distinct characters. Which approach fits?', options: ['Sorting', 'Variable sliding window + frequency map', 'Binary search on index', 'Recursion'], answer: 1, why: 'Contiguous substring + a condition on window contents = variable window. Track counts in a map, shrink from the left when distinct count exceeds 2.' },
       { t: 'qa', title: 'Practice problems', items: [
         { q: 'Valid Palindrome (ignore non-alphanumerics and case).', a: 'Opposite-end pointers: skip non-alphanumeric characters on each side, compare lowercase, move inward. O(n) time, O(1) space.' },
@@ -614,7 +614,7 @@ function lowerBound(nums, target) {
 const a = [1, 2, 2, 2, 5, 8];
 console.log(lowerBound(a, 2), lowerBound(a, 3), lowerBound(a, 9));
 // first and last position of 2: lowerBound(a,2) and lowerBound(a,3)-1`, output: '1 4 6', notes: [{ line: 4, text: 'Answer can be "after everything", so hi = length, not length - 1' }, { line: 5, text: 'lo < hi (not <=): when they meet, that index is the answer' }, { line: 7, text: 'Condition true → answer is at mid or to its left → hi = mid' }, { line: 8, text: 'Condition false → answer must be to the right → lo = mid + 1' }] },
-      { t: 'hand', text: 'Binary search ka asli sawaal: "Mere paas aisa kya hai jo pehle False, phir True ho jaata hai?" Wo boundary dhoondhna hi binary search hai.', tone: 'violet' },
+      { t: 'hand', text: 'The real question behind binary search: "What do I have that is first False, then True?" Finding that boundary is binary search.' },
       { t: 'h', text: 'Search on the answer' },
       { t: 'p', text: 'The most powerful upgrade: you are not searching an array, you are searching the **range of possible answers**. If you can write a function `feasible(x)` that is false for small `x` and true for large `x` (**monotonic**), binary search finds the smallest feasible `x`.' },
       { t: 'p', text: '*Koko Eating Bananas.* Piles `[3, 6, 7, 11]`, you have `h = 8` hours; each hour Koko eats up to `speed` bananas from one pile. Find the minimum integer `speed` that finishes in time. A faster speed never hurts, so feasibility is monotonic: `speed = 1..max(pile)`.' },
@@ -659,7 +659,7 @@ console.log(minEatingSpeed([3, 6, 7, 11], 8));`, output: '4', notes: [{ line: 2,
     blocks: [
       { t: 'h', text: 'Recursion in one sentence' },
       { t: 'p', text: 'A recursive function solves a problem by **solving a smaller copy of the same problem** and combining the answer. It needs exactly two things: a **base case** (so small that we answer directly, which stops the recursion) and a **recursive case** (reduce the problem and call yourself).' },
-      { t: 'analogy', title: 'Real life me aise samjho', text: 'Line me khade ho aur jaanna hai ki tum kaunse number pe ho. Tum aage wale se poochte ho "tum kaunse number pe ho?" — wo uske aage wale se. Sabse aage wala bolta hai "1". Phir har koi +1 karke jawab peeche bhejta hai. Sabse aage wala = base case.' },
+      { t: 'analogy', title: 'Think of it like this', text: 'You are standing in a queue and want to know your position. You ask the person ahead, "What number are you?", and they ask the person ahead of them. The person at the front says "1". Then everyone adds 1 and passes the answer back. The person at the front is the base case.' },
       { t: 'code', lang: 'js', title: 'factorial.js', code: `function factorial(n) {
   if (n <= 1) return 1;          // base case
   return n * factorial(n - 1);   // trust the smaller call
@@ -784,7 +784,7 @@ console.log(permute([1, 2, 3]).length, permute([1, 2, 3])[1]);`, output: '6 [1,3
 }
 console.log(combinationSum([2, 3, 6, 7], 7));`, output: '[[2,2,3],[7]]', notes: [{ line: 8, text: 'Pruning: sorting lets us cut the whole rest of the loop with break' }, { line: 10, text: 'Pass i to allow reusing the same number; pass i + 1 for "each number once"' }] },
       { t: 'callout', kind: 'mistake', title: 'Top backtracking bugs', text: '(1) Pushing `path` itself instead of a copy. (2) Forgetting to undo state (`pop`, `used[i] = false`). (3) Duplicates in the input: sort, then `if (i > start && nums[i] === nums[i - 1]) continue;`. (4) No pruning so a 15-element input takes forever. (5) Missing base case → stack overflow.' },
-      { t: 'hand', text: 'Backtracking me dimaag me ek decision tree banao pehle. Har node pe poocho: "Kaunse choices hain? Kab ruk jaana hai? Kya undo karna hai?" Code uske baad apne-aap likha jaata hai.', tone: 'amber' },
+      { t: 'hand', text: 'For backtracking, first build a decision tree in your head. At every node ask: "What are my choices? When do I stop? What do I undo?" The code almost writes itself after that.' },
       { t: 'table', title: 'Backtracking cheat-sheet', head: ['Problem', 'Loop starts at', 'Reuse allowed?', 'Result size / time'], rows: [
         ['Subsets', '`start`, recurse `i + 1`', 'no', '`2ⁿ`'],
         ['Permutations', '`0`, skip `used`', 'no', '`n!`'],
@@ -819,7 +819,7 @@ console.log(combinationSum([2, 3, 6, 7], 7));`, output: '[[2,2,3],[7]]', notes: 
         ['Memory / cache', 'compact, cache-friendly', 'pointer overhead, scattered'],
         ['Use it when', 'almost always', 'frequent splicing, LRU cache, building other structures'],
       ] },
-      { t: 'hand', text: 'Linked list ke 90% bugs null check se aate hain. Har `.next.next` likhne se pehle poocho: "kya ye null ho sakta hai?"', tone: 'amber' },
+      { t: 'hand', text: '90% of linked list bugs come from missing null checks. Before writing every `.next.next`, ask: "Could this be null?"' },
       { t: 'h', text: 'Reversing a list (the question everyone gets)' },
       { t: 'p', text: 'Walk through the list and flip each arrow to point backwards. You need **three names**: `prev` (the already-reversed part), `cur` (node being flipped) and a saved `next` — save it *before* you overwrite `cur.next`, or the rest of the list is lost.' },
       { t: 'diagram', kind: 'cells', title: 'Reverse 1 → 2 → 3  (first slot = null)', rows: [
@@ -906,9 +906,9 @@ function middleNode(head) {
       { t: 'quiz', q: 'You are deleting a node and holding only a pointer to the node BEFORE it. Cost?', options: ['O(n)', 'O(1)', 'O(log n)', 'O(n²)'], answer: 1, why: 'prev.next = prev.next.next rewires one pointer. The expensive part of linked-list deletion is FINDING the node, not removing it.' },
       { t: 'h', text: 'Stacks and queues' },
       { t: 'cards', items: [
-        { icon: '📚', title: 'Stack (LIFO)', text: 'Last in, first out. `push`, `pop`, `peek` all O(1). Use a JS array with `push/pop` at the END.' },
-        { icon: '🚶', title: 'Queue (FIFO)', text: 'First in, first out. `enqueue`, `dequeue` O(1). In JS, `array.shift()` is O(n), so use a head index or a linked list.' },
-        { icon: '↔️', title: 'Deque', text: 'Insert/remove at both ends in O(1). Powers sliding-window maximum.' },
+        { title: 'Stack (LIFO)', text: 'Last in, first out. `push`, `pop`, `peek` all O(1). Use a JS array with `push/pop` at the END.' },
+        { title: 'Queue (FIFO)', text: 'First in, first out. `enqueue`, `dequeue` O(1). In JS, `array.shift()` is O(n), so use a head index or a linked list.' },
+        { title: 'Deque', text: 'Insert/remove at both ends in O(1). Powers sliding-window maximum.' },
       ] },
       { t: 'code', lang: 'js', title: 'validParentheses.js', code: `function isValid(s) {
   const pairs = { ')': '(', ']': '[', '}': '{' };
@@ -1058,7 +1058,7 @@ students.sort((a, b) => b.marks - a.marks || a.name.localeCompare(b.name));`, ou
       { t: 'quiz', q: 'Which statement about quicksort is correct?', options: ['Always O(n log n)', 'Stable by default', 'Worst case O(n²) with a bad pivot, but average O(n log n)', 'Needs O(n) extra space like merge sort'], answer: 2, why: 'A bad pivot (always the min or max) gives unbalanced splits and n levels, so O(n²). Random or median-of-three pivots make that rare. Recursion uses O(log n) stack on average.' },
       { t: 'h', text: 'Greedy: take the best local choice, never look back' },
       { t: 'p', text: 'A **greedy** algorithm builds the answer step by step, always taking what looks best right now, and never reconsiders. It is fast (usually a sort plus one pass) but it is only correct when the problem has the **greedy-choice property**: a locally optimal choice can always be extended to a global optimum. The usual proof is an **exchange argument**: "if an optimal solution did something else, swapping to my choice does not make it worse".' },
-      { t: 'analogy', title: 'Real life me aise samjho', text: 'Chhutte paise dene hain 87 rupaye ke, notes 50/20/10/5/2/1 hain: sabse bada note pehle lo. Ye greedy hai aur INR me sahi chalta hai. Lekin agar coins {1, 3, 4} hon aur amount 6 ho, greedy 4+1+1 (3 coins) deta hai jabki 3+3 (2 coins) behtar hai. Isliye greedy pe bina proof ke bharosa mat karo; wahan DP lagta hai.' },
+      { t: 'analogy', title: 'Think of it like this', text: 'You need to give change for 87 rupees with notes and coins of 50/20/10/5/2/1: take the biggest one first. That is greedy, and it works for INR. But if the coins are {1, 3, 4} and the amount is 6, greedy gives 4+1+1 (3 coins) while 3+3 (2 coins) is better. So never trust greedy without a proof; that is where DP comes in.' },
       { t: 'code', lang: 'js', title: 'jumpGame.js', code: `// Can you reach the last index? nums[i] = max jump length from i
 function canJump(nums) {
   let reach = 0; // farthest index reachable so far
@@ -1118,7 +1118,7 @@ function eraseOverlapIntervals(intervals) {
 console.log(eraseOverlapIntervals([[1, 2], [2, 3], [3, 4], [1, 3]]));`, output: '1', notes: [{ line: 3, text: 'Greedy: finishing earliest leaves the most room for later intervals. Sorting by START would be wrong here' }, { line: 7, text: 'Take it if it does not clash with the last kept one' }] },
       ] },
       { t: 'callout', kind: 'mistake', title: 'Pitfalls', text: '(1) `arr.sort()` without comparator on numbers. (2) Sorting by start when the greedy needs end (activity selection). (3) Mutating input intervals. (4) Assuming greedy works because a few examples pass; try the coin-change counterexample {1,3,4} first. (5) Treating touching intervals inconsistently (`<` vs `<=`).' },
-      { t: 'hand', text: 'Greedy dikhe toh khud se poocho: "Ek counter-example bana sakta hoon?" 2 minute me nahi mila toh hi greedy likho, warna DP socho.', tone: 'pink' },
+      { t: 'hand', text: 'When greedy looks tempting, ask yourself: "Can I build a counter-example?" Only write the greedy solution if you cannot find one in 2 minutes; otherwise think DP.' },
       { t: 'quiz', q: 'Activity selection (max number of non-overlapping meetings): which sort order makes the greedy correct?', options: ['By start time ascending', 'By duration ascending', 'By end time ascending', 'Random'], answer: 2, why: 'Choosing the meeting that ends earliest leaves the largest remaining window. Start-time and duration orders both have simple counter-examples.' },
       { t: 'qa', title: 'Practice & interview', items: [
         { q: 'Sort Colors (0,1,2) in one pass, O(1) space.', a: 'Dutch national flag: pointers `lo`, `mid`, `hi`. If 0 swap with lo and advance both; if 1 advance mid; if 2 swap with hi and decrement hi (do NOT advance mid, the swapped value is unchecked).' },
@@ -1230,7 +1230,7 @@ function isValidBST(node, lo = -Infinity, hi = Infinity) {
 }
 console.log(searchBST(root, 5)?.val, isValidBST(root));`, output: '5 true', notes: [{ line: 3, text: 'Each step throws away one entire subtree' }, { line: 9, text: 'Return the (possibly new) subtree root and re-attach it: the standard recursive insert pattern' }, { line: 17, text: 'Each node must be inside a (lo, hi) window inherited from ALL its ancestors' }] },
       { t: 'callout', kind: 'mistake', title: 'The classic isValidBST bug', text: 'Checking only `node.left.val < node.val < node.right.val` is wrong. A node deep in the right subtree must still be greater than the **root**. Pass down the allowed range (lo, hi) or check that in-order output is strictly increasing.' },
-      { t: 'hand', text: 'Tree question me pehle likho: "Mere paas left aur right ka answer aa gaya, ab is node pe kya karun?" Bas wahi function ka body hai.', tone: 'green' },
+      { t: 'hand', text: 'For a tree question, first write: "I already have the answer for the left and right subtrees, so what do I do at this node?" That is the body of your function.' },
       { t: 'h', text: 'Heaps and priority queues' },
       { t: 'p', text: 'A **priority queue** always gives you the smallest (or largest) item next. It is implemented by a **binary heap**: a complete binary tree where each parent is `<=` its children (min-heap). The min is always at the root, `peek` is `O(1)`, `push` and `pop` are `O(log n)`. Because the tree is complete, it is stored in a plain **array** with no pointers.' },
       { t: 'diagram', kind: 'tree', title: 'Min-heap [1, 3, 2, 7, 5, 4]', root: { label: '1', tone: 'violet', children: [
@@ -1459,7 +1459,7 @@ function dijkstra(graph, source) {
 const roads = { A: [['B', 4], ['C', 1]], B: [['D', 1]], C: [['B', 2], ['D', 5]], D: [] };
 console.log(Object.fromEntries(dijkstra(roads, 'A')));`, output: "{ A: 0, B: 3, C: 1, D: 4 }", notes: [{ line: 4, text: 'Heap ordered by distance so the closest node pops first' }, { line: 8, text: 'We push duplicates instead of decreasing keys; skip outdated ones here' }, { line: 11, text: 'Found a cheaper route to v → remember and queue it' }] },
       { t: 'callout', kind: 'remember', title: 'Complexity cheat-sheet', text: 'BFS / DFS: `O(V + E)`. Topological sort: `O(V + E)`. Dijkstra with a binary heap: `O((V + E) log V)`. Bellman-Ford (handles negative edges): `O(V·E)`. Floyd-Warshall (all pairs): `O(V³)`. **Dijkstra fails with negative edge weights.**' },
-      { t: 'hand', text: 'Graph problem me pehle 3 cheezein likho: nodes kya hain, edges kya hain, directed hai ya nahi. Uske baad BFS/DFS choose karna 10 second ka kaam hai.', tone: 'violet' },
+      { t: 'hand', text: 'For a graph problem, first write down 3 things: what the nodes are, what the edges are, and whether it is directed. After that, choosing BFS or DFS takes 10 seconds.' },
       { t: 'quiz', q: 'Shortest path in a maze where every move costs 1. Best algorithm?', options: ['DFS', 'BFS', 'Dijkstra with a heap (needed)', 'Topological sort'], answer: 1, why: 'All edges have equal weight, so BFS finds shortest paths in O(V + E). Dijkstra works too but is unnecessary overhead.' },
       { t: 'qa', title: 'Practice & interview', items: [
         { q: 'Detect a cycle in an undirected graph.', a: 'DFS carrying the parent: if you meet a visited node that is NOT the parent, there is a cycle. Or use Union-Find: if an edge joins two nodes already in the same set, it forms a cycle.' },
@@ -1479,7 +1479,7 @@ console.log(Object.fromEntries(dijkstra(roads, 'A')));`, output: "{ A: 0, B: 3, 
       { t: 'h', text: 'DP = recursion that remembers' },
       { t: 'p', text: 'Remember the Fibonacci call tree from the recursion lecture: `fib(2)` was computed twice, and the repeats explode to `O(2ⁿ)`. **Dynamic programming** says: if the same sub-problem appears again, **store the answer the first time** and reuse it. That is all. The exponential tree collapses to `n` distinct sub-problems, so `O(n)`.' },
       { t: 'p', text: 'DP applies when a problem has (1) **overlapping sub-problems** (same smaller questions repeat) and (2) **optimal substructure** (the best answer is built from best answers of smaller pieces). If sub-problems do not overlap you just have divide and conquer.' },
-      { t: 'analogy', title: 'Real life me aise samjho', text: 'Exam ki taiyari me tum formulas ek copy me likh lete ho taaki baar-baar derive na karna pade. Memoization wahi copy hai: pehli baar solve karo, answer likh lo, agli baar seedha dekho.' },
+      { t: 'analogy', title: 'Think of it like this', text: 'When preparing for an exam, you write formulas in a notebook so you do not derive them again and again. Memoization is that notebook: solve once, write the answer down, and next time just look it up.' },
       { t: 'h', text: 'The 5-step recipe' },
       { t: 'steps', items: [
         { title: 'Define the state', text: 'What does `dp[i]` (or `dp[i][j]`) MEAN, in one English sentence? e.g. "fewest coins to make amount i". Most DP failures are a vague state.' },
@@ -1528,7 +1528,7 @@ def fib(n):
         ['Easier to', 'write from the recurrence', 'optimise space, avoid stack overflow'],
         ['Risk', 'deep recursion (n = 10⁵ may overflow)', 'must get the loop ORDER right'],
       ] },
-      { t: 'hand', text: 'Interview me pehle memoized recursion likho (recurrence seedha dikhta hai), phir bolo "isse bottom-up me convert karke space bhi kam kar sakte hain". Dono dikhane se marks milte hain.', tone: 'amber' },
+      { t: 'hand', text: 'In an interview, write the memoized recursion first (the recurrence is easy to see), then say "I can convert this to bottom-up and also reduce the space." Showing both earns you extra credit.' },
       { t: 'h', text: 'Pattern 1: 1D decisions (House Robber)' },
       { t: 'p', text: 'Houses with money `[2, 7, 9, 3, 1]`; you cannot rob two adjacent houses. At house `i` you either **skip** it (keep `dp[i-1]`) or **rob** it (`dp[i-2] + nums[i]`). State: `dp[i]` = best total using houses `0..i`.' },
       { t: 'diagram', kind: 'cells', title: 'dp[i] = max(dp[i-1], dp[i-2] + nums[i])', rows: [
@@ -1642,7 +1642,7 @@ console.log(lcs('abcde', 'ace'), lcs('abc', 'def'));`, output: '3 0', notes: [{ 
     blocks: [
       { t: 'h', text: 'Why 30 good problems beat 300 random ones' },
       { t: 'p', text: 'Interview questions are not infinite. They are about 15 patterns wearing different costumes. Solving 300 problems without reflection builds familiarity; solving 30 carefully, then asking "which pattern was that and what was the trigger?" builds **transfer**. The list at the end of this lecture is chosen so each problem teaches a different idea.' },
-      { t: 'analogy', title: 'Real life me aise samjho', text: 'Cricket me batsman har bowler ki har gend yaad nahi rakhta; wo line, length aur swing ke patterns pehchanta hai. Coding me bhi: "sorted array + pair" dekha toh two pointers, "minimum steps" dekha toh BFS. Pattern pehchano, gend khud khelni aa jaati hai.' },
+      { t: 'analogy', title: 'Think of it like this', text: 'In cricket, a batsman does not memorise every ball from every bowler; he recognises patterns of line, length and swing. Coding is the same: "sorted array + pair" means two pointers, "minimum steps" means BFS. Recognise the pattern and you will know how to play the ball.' },
       { t: 'h', text: 'The trigger table' },
       { t: 'table', title: 'If you see this... think this', head: ['Clue in the problem', 'Pattern', 'Typical complexity', 'Lecture'], rows: [
         ['Pair/triplet with a target, unsorted', 'Hash map (complement)', '`O(n)`', 'Hashing'],
@@ -1775,7 +1775,7 @@ return dp[n];`, notes: [{ line: 1, text: 'INIT is Infinity for min problems, 0 o
         { title: 'Ongoing: mocks', text: 'Timed, spoken, no autocomplete if possible. Record yourself once; you will be shocked how often you go silent.' },
       ] },
       { t: 'callout', kind: 'interview', title: 'What interviewers actually score', text: '1) Did you clarify the problem and constraints? 2) Did you propose brute force first and state its cost? 3) Did you optimise with a named idea and justify the complexity? 4) Is the code clean (good names, no hacks)? 5) Did you test with an edge case and fix bugs calmly? A correct but silent solution scores lower than an almost-correct, well-communicated one.' },
-      { t: 'hand', text: 'Ek problem 3 baar solve karo: pehli baar seekhne ke liye, doosri baar agle din bina dekhe, teesri baar 1 hafte baad timer ke saath. Teesri baar jo nikal gaya, wahi tumhara hai.', tone: 'green' },
+      { t: 'hand', text: 'Solve each problem 3 times: the first time to learn, the second time the next day without looking, and the third time a week later against a timer. Whatever you can solve on the third attempt is truly yours.' },
       { t: 'callout', kind: 'mistake', title: 'Habits that sink candidates', text: '(1) Jumping into code without examples. (2) Memorising solutions instead of patterns, then freezing on a variation. (3) Ignoring edge cases: empty input, one element, duplicates, negatives, overflow. (4) Never stating complexity unprompted. (5) Giving up silently instead of saying "my brute force is O(n²), let me look for repeated work".' },
       { t: 'quiz', q: 'You see: "Given a grid, find the minimum number of minutes until all fresh oranges rot." Which pattern?', options: ['DP on the grid', 'Multi-source BFS (all rotten cells start in the queue)', 'Backtracking', 'Binary search'], answer: 1, why: '"Minimum time/steps" in an unweighted spread is BFS. Starting from all rotten oranges at once makes each BFS round equal to one minute.' },
       { t: 'qa', title: 'Rapid-fire self-test (answer aloud before revealing)', items: [
