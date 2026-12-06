@@ -1,0 +1,26 @@
+const P = ({ d, size = 20, fill, sw = 1.8, children, ...r }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill={fill || 'none'} stroke="currentColor" strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" {...r}>
+    {d ? <path d={d} /> : children}
+  </svg>
+);
+export const Home = (p) => <P {...p}><path d="M3 10.5 12 3l9 7.5" /><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5" /></P>;
+export const Book = (p) => <P {...p}><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z" /><path d="M4 21V5" /><path d="M9 8h6M9 12h4" /></P>;
+export const Target = (p) => <P {...p}><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1.2" fill="currentColor" /></P>;
+export const Check = (p) => <P {...p} sw={2.4} d="m5 12.5 4.5 4.5L19 7.5" />;
+export const Search = (p) => <P {...p}><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></P>;
+export const Star = (p) => <P {...p} d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" />;
+export const Arrow = (p) => <P {...p}><path d="M5 12h14M13 6l6 6-6 6" /></P>;
+export const Back = (p) => <P {...p}><path d="M19 12H5M11 6l-6 6 6 6" /></P>;
+export const X = (p) => <P {...p} d="M6 6l12 12M18 6 6 18" />;
+export const Flame = (p) => <P {...p} d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .3 1.5 1 2 2 2 0-3-1-5 1-8z" />;
+export const Pen = (p) => <P {...p}><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z" /><path d="m13.5 6.5 4 4" /></P>;
+export const Logout = (p) => <P {...p}><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4" /><path d="M16 8l4 4-4 4M20 12H9" /></P>;
+export const Play = (p) => <P {...p} fill="currentColor" d="M7 4.5v15a.8.8 0 0 0 1.2.7l12-7.5a.8.8 0 0 0 0-1.4l-12-7.5A.8.8 0 0 0 7 4.5z" />;
+export const Lock = (p) => <P {...p}><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></P>;
+export const Spark = (p) => <P {...p} fill="currentColor" sw={0} d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z" />;
+export const Chev = (p) => <P {...p} d="m9 6 6 6-6 6" />;
+export const Copy = (p) => <P {...p}><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V6a2 2 0 0 1 2-2h9" /></P>;
+export const Clock = (p) => <P {...p}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></P>;
+export const List = (p) => <P {...p} d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" />;
+export const Pin = (p) => <P {...p}><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></P>;
+export const Bolt = (p) => <P {...p} d="M13 2 4 14h7l-1 8 9-12h-7z" />;

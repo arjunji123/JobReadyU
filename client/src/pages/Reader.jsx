@@ -1,0 +1,116 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { api } from '../lib/api.js';
+import { useStore } from '../lib/store.jsx';
+import Blocks, { headingId } from '../components/Blocks.jsx';
+import { inline } from '../lib/inline.jsx';
+import { Back, Check, Star, Pen, X, Arrow, List, Clock } from '../components/Icons.jsx';
+
+export default function Reader() {
+  const { tid, lid } = useParams();
+  const nav = useNavigate();
+  const { topicById, done, marks, setDone, setBookmark } = useStore();
+  const [data, setData] = useState(null);
+  const [err, setErr] = useState('');
+  const [pct, setPct] = useState(0);
+  const [active, setActive] = useState('');
+  const [side, setSide] = useState(false);
+  const [notesOpen, setNotesOpen] = useState(false);
+  const scroller = useRef(null);
+  const key = `${tid}/${lid}`;
+  const topic = topicById[tid];
+
+  useEffect(() => {
+    setData(null); setErr('');
+    api.get(`/api/topics/${tid}/lectures/${lid}`).then((d) => { setData(d); scroller.current?.scrollTo(0, 0); }).catch((e) => setErr(e.message));
+  }, [tid, lid]);
+
+  const heads = useMemo(() => (data?.lecture.blocks || []).filter((b) => b.t === 'h'), [data]);
+
+  const onScroll = () => {
+    const el = scroller.current; if (!el) return;
+    setPct(Math.min(100, (el.scrollTop / Math.max(1, el.scrollHeight - el.clientHeight)) * 100));
+    let cur = '';
+    for (const h of heads) { const e = document.getElementById(headingId(h.text)); if (e && e.getBoundingClientRect().top < 140) cur = e.id; }
+    setActive(cur);
+  };
+  useEffect(() => { const k = (e) => e.key === 'Escape' && !notesOpen && nav(`/app/topic/${tid}`); window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k); }, [tid, notesOpen]);
+
+  const isDone = done.has(key);
+  const complete = async () => { await setDone(tid, lid, !isDone); if (!isDone && data?.next) nav(`/read/${tid}/${data.next.id}`); };
+
+  return (
+    <div className="reader">
+      <div className="rd-prog"><i style={{ width: `${pct}%` }} /></div>
+      <header className="rd-top">
+        <Link to={`/app/topic/${tid}`} className="rd-back"><Back size={18} /> <span>{topic?.title || 'Back'}</span></Link>
+        <button className="rd-toggle" onClick={() => setSide(!side)}><List size={18} /> Lectures</button>
+        <div className="rd-actions">
+          <button className={marks.has(key) ? 'on' : ''} onClick={() => setBookmark(tid, lid, !marks.has(key))} title="Bookmark"><Star size={18} fill={marks.has(key) ? 'currentColor' : 'none'} /></button>
+          <button onClick={() => setNotesOpen(true)} title="My notes"><Pen size={18} /> <span>My notes</span></button>
+          <button className={`done-btn ${isDone ? 'on' : ''}`} onClick={complete}><Check size={16} /> {isDone ? 'Completed' : 'Mark done'}</button>
+        </div>
+      </header>
+
+      <div className="rd-body">
+        <aside className={`rd-side ${side ? 'open' : ''}`}>
+          <div className="rd-side-h"><span>{topic?.icon}</span><b>{topic?.title}</b></div>
+          {(() => { let lp = null; return topic?.lectures.map((l) => { const head = l.part && l.part !== lp ? <div className="part" key={'p' + l.id}>{l.part}</div> : null; lp = l.part || lp; return [head,
+            <Link key={l.id} to={`/read/${tid}/${l.id}`} onClick={() => setSide(false)} className={`rs-item ${l.id === lid ? 'on' : ''} ${done.has(`${tid}/${l.id}`) ? 'done' : ''}`}>
+              <span className="rs-n">{done.has(`${tid}/${l.id}`) ? <Check size={12} /> : l.n}</span><span>{l.title}</span>
+            </Link>]; }); })()}
+        </aside>
+        {side && <div className="rd-scrim" onClick={() => setSide(false)} />}
+
+        <div className="rd-scroll" ref={scroller} onScroll={onScroll}>
+          <article className="rd-article">
+            {err && <div className="card"><h3>Oops</h3><p className="muted">{err}</p></div>}
+            {!data && !err && <div className="skeleton"><i /><i /><i /><i /></div>}
+            {data && (
+              <>
+                <div className="rd-hero" style={{ '--c': data.topic.color }}>
+                  <p className="eyebrow">{data.topic.icon} {data.topic.title} · Lecture {data.lecture.n} of {data.lecture.total}</p>
+                  <h1>{data.lecture.title}</h1>
+                  <p className="rd-sum">{inline(data.lecture.summary)}</p>
+                  <span className="chip"><Clock size={13} /> {data.lecture.minutes} min read</span>
+                </div>
+                <Blocks blocks={data.lecture.blocks} />
+                <div className="rd-end">
+                  <button className={`btn lg ${isDone ? 'ghost' : ''}`} onClick={complete}><Check size={18} /> {isDone ? 'Completed — undo' : data.next ? 'Mark done & next lecture' : 'Mark done'}</button>
+                  <div className="rd-nav">
+                    {data.prev ? <Link to={`/read/${tid}/${data.prev.id}`}><small>← Previous</small><b>{data.prev.title}</b></Link> : <span />}
+                    {data.next ? <Link to={`/read/${tid}/${data.next.id}`} className="r"><small>Next →</small><b>{data.next.title}</b></Link> : <Link to="/app/notes" className="r"><small>Topic complete 🎉</small><b>Browse more notes</b></Link>}
+                  </div>
+                </div>
+              </>
+            )}
+          </article>
+        </div>
+
+        <aside className="rd-toc">
+          {heads.length > 0 && <><p className="eyebrow">On this page</p>
+            {heads.map((h) => <a key={h.text} href={`#${headingId(h.text)}`} className={active === headingId(h.text) ? 'on' : ''} onClick={(e) => { e.preventDefault(); document.getElementById(headingId(h.text))?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}>{h.text.replace(/[`*_=]/g, '')}</a>)}</>}
+        </aside>
+      </div>
+      {notesOpen && <MyNotes tid={tid} lid={lid} onClose={() => setNotesOpen(false)} />}
+    </div>
+  );
+}
+
+function MyNotes({ tid, lid, onClose }) {
+  const [body, setBody] = useState(null);
+  const [state, setState] = useState('');
+  const timer = useRef();
+  useEffect(() => { api.get(`/api/my-notes/${tid}/${lid}`).then((r) => setBody(r.body)); }, [tid, lid]);
+  const change = (v) => {
+    setBody(v); setState('Saving…');
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => api.put(`/api/my-notes/${tid}/${lid}`, { body: v }).then(() => setState('Saved ✓')).catch(() => setState('Save failed')), 700);
+  };
+  return (
+    <div className="mynotes">
+      <div className="mn-h"><b>✍️ My notes</b><span className="muted">{state}</span><button onClick={onClose}><X size={16} /></button></div>
+      <textarea autoFocus disabled={body === null} placeholder="Is lecture ke baare me apne notes likho… (auto-saved)" value={body || ''} onChange={(e) => change(e.target.value)} />
+    </div>
+  );
+}
