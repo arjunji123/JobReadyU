@@ -513,3 +513,60 @@ input[type=email],input[type=text],textarea,.search input{font-size:max(16px,1em
 .mail-hint{display:flex;gap:12px;align-items:flex-start;margin:-8px 0 16px;padding:12px 14px;border-radius:13px;border:1px solid rgba(214,167,86,.35);background:rgba(214,167,86,.1)}
 .mail-hint svg{flex:none;margin-top:2px;color:#e3bd77}.mail-hint p{font-size:13.5px;line-height:1.5;color:#e8dcc2}.mail-hint p b{color:#fff}
 .authx-bg{overflow:hidden}.authx{overflow:hidden;overflow:clip}
+
+/* ===== movable dock: bottom (default), top, left or right ===== */
+.dock{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
+.dock a{-webkit-user-drag:none}
+.dock.dragging{cursor:grabbing;transition:none;opacity:.92;box-shadow:0 30px 70px -10px rgba(62,207,142,.45)}
+.dock.dragging a{pointer-events:none}
+.dock-grip{display:grid;place-items:center;flex:none;width:22px;height:36px;border-radius:9px;color:var(--dim);cursor:grab}
+.dock-grip:hover,.dock-grip:focus-visible{color:var(--accent-2);background:var(--surface2)}
+.dock .tip-only{display:none}
+.dock.at-top{top:calc(12px + env(safe-area-inset-top,0px));bottom:auto}
+.dock.at-left,.dock.at-right{top:50%;bottom:auto;transform:translateY(-50%);flex-direction:column;width:auto;max-width:none;max-height:calc(100% - 24px);padding:7px 6px;gap:5px;border-radius:24px}
+.dock.at-left{left:calc(10px + env(safe-area-inset-left,0px))}
+.dock.at-right{left:auto;right:calc(10px + env(safe-area-inset-right,0px))}
+.dock.v .dock-grip{width:40px;height:20px}.dock.v .dock-grip svg{transform:rotate(90deg)}
+.dock.v a.dock-brand{writing-mode:vertical-rl;flex:none;padding:8px 0;font-size:14px;line-height:1;align-self:center}
+.dock.at-left a.dock-brand{transform:rotate(180deg)}
+.dock.v .dock-sep{display:block;width:26px;height:1px}
+.dock.v a.dock-i,.dock.v a.dock-me{position:relative;flex:none;flex-direction:row;justify-content:center;width:44px;height:44px;padding:0;border-radius:14px}
+.dock.v a.dock-me{border-radius:50%}
+.dock.v a.dock-me.on{background:none;color:inherit}
+.dock.v .dock-av{width:36px;height:36px;font-size:15px}
+.dock.v .dock-me.on .dock-av{background:linear-gradient(180deg,#5fe0a6,#34c184);color:#03140c}
+.dock.v .sm-l{display:none}
+.dock.v a .lg-l{display:block;position:absolute;top:50%;translate:0 -50%;padding:7px 12px;border-radius:10px;background:#16211c;border:1px solid rgba(126,226,180,.3);color:#eefaf4;font-size:12.5px;font-weight:600;line-height:1.3;white-space:nowrap;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .15s;box-shadow:0 12px 30px -12px #000}
+.dock.at-left a .lg-l{left:calc(100% + 14px)}.dock.at-right a .lg-l{right:calc(100% + 14px)}
+@media(hover:hover){.dock.v a:hover .lg-l{opacity:1;visibility:visible}}
+.dock.v a:focus-visible .lg-l,.dock.v a:active .lg-l{opacity:1;visibility:visible}
+.dock.dragging a .lg-l{opacity:0!important}
+@media(max-width:600px){.dock .dock-grip{width:16px}.dock.v .dock-grip{width:40px}}
+
+/* where it can be dropped, shown while dragging */
+.dock-zones{position:fixed;inset:0;z-index:69;pointer-events:none}
+.dock-zones i{position:absolute;border-radius:18px;border:2px dashed rgba(126,226,180,.35);transition:background .15s,border-color .15s}
+.dock-zones .bottom,.dock-zones .top{left:50%;translate:-50% 0;width:min(440px,70%);height:62px}
+.dock-zones .left,.dock-zones .right{top:50%;translate:0 -50%;width:62px;height:min(360px,56%)}
+.dock-zones .bottom{bottom:calc(12px + env(safe-area-inset-bottom,0px))}.dock-zones .top{top:calc(12px + env(safe-area-inset-top,0px))}
+.dock-zones .left{left:10px}.dock-zones .right{right:10px}
+.dock-zones i.on{border-style:solid;border-color:var(--accent);background:rgba(62,207,142,.2)}
+
+/* one-time tip */
+.dock-hint{position:absolute;left:50%;translate:-50% 0;bottom:calc(100% + 10px);padding:7px 13px;border-radius:99px;background:#eafff5;color:#062116;font-size:12.5px;font-weight:600;white-space:nowrap;pointer-events:none;animation:fade .4s}
+.dock.at-top .dock-hint{bottom:auto;top:calc(100% + 10px)}
+.dock.v .dock-hint{bottom:auto;top:12px;translate:none}
+.dock.at-left .dock-hint{left:calc(100% + 12px)}.dock.at-right .dock-hint{left:auto;right:calc(100% + 12px)}
+
+/* keep page content clear of the dock wherever it sits */
+.shell.dock-top .dash{padding-top:calc(104px + env(safe-area-inset-top,0px))}
+.shell.dock-top .sheet{height:calc(100% - 92px - env(safe-area-inset-top,0px))}
+.shell.dock-top .sheet-body,.shell.dock-left .sheet-body,.shell.dock-right .sheet-body{padding-bottom:calc(36px + env(safe-area-inset-bottom,0px))}
+@media(max-width:1220px){
+  .shell.dock-left .dash{padding-left:80px}.shell.dock-right .dash{padding-right:80px}
+  .shell.dock-left .sheet{left:72px;transform:none;width:calc(100% - 72px)}
+  .shell.dock-right .sheet{left:0;transform:none;width:calc(100% - 72px)}
+}
+@media(max-width:600px){.shell.dock-left .sheet-h,.shell.dock-left .sheet-body,.shell.dock-right .sheet-h,.shell.dock-right .sheet-body{padding-left:14px;padding-right:14px}}
+@keyframes rise-flat{from{transform:translateY(40%);opacity:0}}
+@media(max-width:1220px){.shell.dock-left .sheet,.shell.dock-right .sheet{animation-name:rise-flat}}

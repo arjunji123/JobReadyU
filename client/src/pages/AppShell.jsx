@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, NavLink, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Link, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useStore } from '../lib/store.jsx';
 import { api } from '../lib/api.js';
 import TechIcon from '../components/TechIcon.jsx';
-import { Home, Book, Target, Search, X, Flame, Play, Check, Clock, Chev, Flag, Bulb } from '../components/Icons.jsx';
+import Dock, { useDockSide } from '../components/Dock.jsx';
+import { Search, X, Flame, Play, Check, Clock, Chev, Flag, Bulb } from '../components/Icons.jsx';
 
 const STATUS_L = { student: 'Student', fresher: 'Fresher', professional: 'Working professional', switcher: 'Career switcher' };
 const greet = () => { const h = new Date().getHours(); return h < 5 ? 'Working late' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; };
@@ -170,29 +171,6 @@ function Dashboard() {
       </div>
       <div style={{ height: 130 }} />
     </main>
-  );
-}
-
-function Dock() {
-  const loc = useLocation();
-  const { user } = useStore();
-  const items = [
-    ['/app', 'Home', 'Home', Home, (p) => p === '/app'],
-    ['/app/notes', 'Notes', 'Notes', Book, (p) => p.startsWith('/app/notes') || p.startsWith('/app/topic')],
-    ['/app/goals', 'Career goal', 'Goal', Target, (p) => p.startsWith('/app/goals')],
-  ];
-  return (
-    <nav className="dock" aria-label="Main">
-      <Link to="/app" className="dock-brand">JobReadyU</Link>
-      <span className="dock-sep" aria-hidden />
-      {items.map(([to, label, short, I, on]) => (
-        <NavLink key={to} to={to} end className={`dock-i ${on(loc.pathname) ? 'on' : ''}`}><I size={19} /><span className="lg-l">{label}</span><span className="sm-l">{short}</span></NavLink>
-      ))}
-      <span className="dock-sep" aria-hidden />
-      <NavLink to="/app/profile" className={`dock-me ${loc.pathname === '/app/profile' ? 'on' : ''}`} aria-label="Your profile">
-        <span className="dock-av">{(user.name || user.email)[0].toUpperCase()}</span><span className="sm-l">Profile</span>
-      </NavLink>
-    </nav>
   );
 }
 
@@ -403,6 +381,7 @@ export default function AppShell() {
   const { user } = useStore();
   const nav = useNavigate();
   const loc = useLocation();
+  const [dockSide, setDockSide] = useDockSide();
   useEffect(() => {
     if (!user.goal && loc.pathname === '/app' && !sessionStorage.getItem('jru_goal_prompt')) {
       sessionStorage.setItem('jru_goal_prompt', '1');
@@ -411,11 +390,11 @@ export default function AppShell() {
     }
   }, []);
   return (
-    <div className="shell">
+    <div className={`shell dock-${dockSide}`}>
       <div className="bg-glow dim" aria-hidden />
       <Dashboard />
       <Outlet />
-      <Dock />
+      <Dock side={dockSide} onMove={setDockSide} />
     </div>
   );
 }
