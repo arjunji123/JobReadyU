@@ -637,13 +637,13 @@ for example: items.reverse()` } },
         { t: 'p', text: "An **API key** is a secret password that identifies your account, and every call made with it is billed to you. That is why the browser talks to **your** server, and only the server holds the key." },
         { t: 'callout', kind: 'warn', title: 'Never put an API key in front-end code', text: "Anything sent to the browser can be read by anyone. Keep the key in an **environment variable** (a setting stored outside your code), never commit it to Git, and set a spending limit in the provider's dashboard. If a key leaks, revoke it immediately." },
         { t: 'h', text: 'The smallest useful call' },
-        { t: 'p', text: "This example uses Anthropic's JavaScript SDK. Install it with `npm install @anthropic-ai/sdk`, then set `ANTHROPIC_API_KEY` and `LLM_MODEL` (a current model ID from the documentation). `await` simply means *wait for the reply before continuing*." },
+        { t: 'p', text: "This example uses Anthropic's JavaScript SDK. Install it with `npm install @anthropic-ai/sdk`, then set `ANTHROPIC_API_KEY` and `MODEL_NAME` (a current model ID from the documentation). `await` simply means *wait for the reply before continuing*." },
         { t: 'code', lang: 'js', title: 'hello.mjs', code: R`import Anthropic from '@anthropic-ai/sdk';
 
 const client = new Anthropic(); // reads ANTHROPIC_API_KEY
 
 const reply = await client.messages.create({
-  model: process.env.LLM_MODEL,
+  model: process.env.MODEL_NAME,
   max_tokens: 2000,
   system: 'You are a friendly tutor. Answer in two sentences.',
   messages: [
@@ -685,7 +685,7 @@ console.log(reply.stop_reason, reply.usage);`, notes: [
   -H "anthropic-version: 2026-10-21" \
   -H "content-type: application/json" \
   -d '{
-    "model": "'"$LLM_MODEL"'",
+    "model": "'"$MODEL_NAME"'",
     "max_tokens": 2000,
     "messages": [{"role": "user", "content": "Hi"}]
   }'`, notes: [
@@ -702,14 +702,14 @@ console.log(reply.stop_reason, reply.usage);`, notes: [
 const client = new OpenAI(); // reads OPENAI_API_KEY
 
 const reply = await client.responses.create({
-  model: process.env.LLM_MODEL,
+  model: process.env.MODEL_NAME,
   instructions: 'You are a friendly tutor.',
   input: 'What is an API key?',
   max_output_tokens: 2000,
 });
 console.log(reply.output_text);`, notes: [{ line: 6, text: 'Plays the role of the system prompt' }, { line: 8, text: 'Output cap, including any reasoning tokens' }] },
           { label: 'OpenAI-style chat', lang: 'js', code: R`const reply = await client.chat.completions.create({
-  model: process.env.LLM_MODEL,
+  model: process.env.MODEL_NAME,
   messages: [
     { role: 'system', content: 'You are a friendly tutor.' },
     { role: 'user', content: 'What is an API key?' },
@@ -742,7 +742,7 @@ console.log(reply.choices[0].message.content);`, notes: [
 async function ask(question) {
   messages.push({ role: 'user', content: question });
   const reply = await client.messages.create({
-    model: process.env.LLM_MODEL,
+    model: process.env.MODEL_NAME,
     max_tokens: 2000,
     messages,
   });
@@ -789,7 +789,7 @@ console.log(await ask('Which language did I mention?'));`, notes: [
         { t: 'h', text: 'Streaming: show words as they arrive' },
         { t: 'p', text: "A long answer can take many seconds. With **streaming**, the server sends small pieces as they are generated, so the user sees text almost at once. It also avoids timeouts on long requests." },
         { t: 'code', lang: 'js', title: 'stream.mjs', code: R`const stream = client.messages.stream({
-  model: process.env.LLM_MODEL,
+  model: process.env.MODEL_NAME,
   max_tokens: 4000,
   messages: [{ role: 'user', content: 'Explain DNS simply.' }],
 });
@@ -880,7 +880,7 @@ T=2 0.51 0.19 0.15 0.11 0.04`, notes: [
         { t: 'callout', kind: 'warn', title: 'Many current models have removed these knobs', text: "This catches people copying old tutorials. Several current hosted models, especially reasoning ones, reject or ignore `temperature`, `top_p` and `top_k`. For example, Anthropic's current API version returns an error if you send any of them. You steer with the **prompt** and an **effort** setting instead. The sampling ideas still happen inside the model, and many open-weight and other APIs still expose them. Check your provider's documentation." },
         { t: 'codetabs', tabs: [
           { label: 'Current hosted style', lang: 'js', code: R`const reply = await client.messages.create({
-  model: process.env.LLM_MODEL,
+  model: process.env.MODEL_NAME,
   max_tokens: 4000,
   stop_sequences: ['###'],
   output_config: { effort: 'low' },
@@ -890,7 +890,7 @@ T=2 0.51 0.19 0.15 0.11 0.04`, notes: [
 });`, notes: [{ line: 3, text: 'Covers thinking plus the visible answer' }, { line: 4, text: 'Generation halts if this string is produced' }, { line: 5, text: 'Anthropic effort setting; not every model supports it' }] },
           { label: 'APIs with sampling', lang: 'js', code: R`// OpenAI-compatible server running an open-weight model
 const reply = await client.chat.completions.create({
-  model: process.env.LLM_MODEL,
+  model: process.env.MODEL_NAME,
   temperature: 0.2,
   max_tokens: 300,
   stop: ['###'],
@@ -1288,7 +1288,7 @@ sound like gibberish when spoken.` } },
 ].join('\n');
 
 const reply = await client.messages.create({
-  model: process.env.LLM_MODEL,
+  model: process.env.MODEL_NAME,
   max_tokens: 2000,
   system: SYSTEM,
   messages: [{ role: 'user', content: 'My order is 3 days late.' }],
@@ -1432,14 +1432,14 @@ fairly urgent.` }, right: { title: 'Easy for code', tone: 'good', lang: 'json', 
 };
 
 const reply = await client.messages.create({
-  model: process.env.LLM_MODEL,
+  model: process.env.MODEL_NAME,
   max_tokens: 4000,
   output_config: { format: { type: 'json_schema', schema } },
   messages: [{ role: 'user', content: 'I was charged twice!' }],
 });`, notes: [{ line: 4, text: 'enum: only these values are allowed' }, { line: 8, text: 'No surprise extra fields' }, { line: 14, text: 'The schema travels with the request' }] },
           { label: 'OpenAI', lang: 'js', code: R`// same schema object as in the other tab
 const reply = await client.responses.create({
-  model: process.env.LLM_MODEL,
+  model: process.env.MODEL_NAME,
   input: 'I was charged twice!',
   text: {
     format: {
@@ -1496,7 +1496,7 @@ const Ticket = z.object({
 });
 
 const reply = await client.messages.parse({
-  model: process.env.LLM_MODEL,
+  model: process.env.MODEL_NAME,
   max_tokens: 4000,
   output_config: { format: zodOutputFormat(Ticket) },
   messages: [{ role: 'user', content: 'I was charged twice!' }],

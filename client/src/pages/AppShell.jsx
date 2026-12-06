@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Link, Outlet, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useStore } from '../lib/store.jsx';
 import { api } from '../lib/api.js';
 import TechIcon from '../components/TechIcon.jsx';
+import { headingId } from '../components/Blocks.jsx';
 import Dock, { useDockSide } from '../components/Dock.jsx';
-import { Search, X, Flame, Play, Check, Clock, Chev, Flag, Bulb } from '../components/Icons.jsx';
+import { Target, Search, X, Flame, Play, Check, Clock, Chev, Flag, Bulb } from '../components/Icons.jsx';
 
 const STATUS_L = { student: 'Student', fresher: 'Fresher', professional: 'Working professional', switcher: 'Career switcher' };
 const greet = () => { const h = new Date().getHours(); return h < 5 ? 'Working late' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; };
@@ -135,6 +136,19 @@ function Dashboard() {
         <section className="card stat"><Check size={20} /><b>{progress.done.length}</b><span>lectures completed</span></section>
       </div>
 
+      <div className="doors">
+        <Link to="/app/practice" className="door">
+          <span><Target size={22} /></span>
+          <div><b>Practice</b><small>Quizzes and interview questions, with your score</small></div>
+          <Chev size={17} />
+        </Link>
+        <Link to="/app/projects" className="door">
+          <span><TechIcon name="code" size={22} /></span>
+          <div><b>Projects</b><small>Build step by step, from easy to hard</small></div>
+          <Chev size={17} />
+        </Link>
+      </div>
+
       {pathAvail.length > 0 && (
         <section className="blk">
           <div className="blk-h"><h3>Your learning path</h3><Link to="/app/goals" className="linkish">Full roadmap <Chev size={14} /></Link></div>
@@ -208,21 +222,41 @@ function TopicRow({ t, p }) {
 
 const GUIDE_IDX = { frontend: 1, backend: 2, database: 3 };
 
+function useLectureSearch(term) {
+  const [state, setState] = useState({ results: [], searching: false, searchError: '' });
+  useEffect(() => {
+    if (term.length < 2) { setState({ results: [], searching: false, searchError: '' }); return; }
+    let current = true; // ignore answers that arrive after the user typed something else
+    setState((s) => ({ ...s, searching: true, searchError: '' }));
+    const timer = setTimeout(() => {
+      api.get(`/api/search?q=${encodeURIComponent(term)}`)
+        .then((r) => current && setState({ results: r.results, searching: false, searchError: '' }))
+        .catch((e) => current && setState({ results: [], searching: false, searchError: e.message }));
+    }, 250);
+    return () => { current = false; clearTimeout(timer); };
+  }, [term]);
+  return state;
+}
+
 export function NotesSheet() {
   const { catalog, topicProgress, topicById } = useStore();
-  const [q, setQ] = useState('');
+  const [params, setParams] = useSearchParams();
+  const q = params.get('q') || ''; // kept in the address so the back button returns to the same results
+  const setQ = (v) => setParams(v ? { q: v } : {}, { replace: true });
+  const term = q.trim();
+  const { results, searching, searchError } = useLectureSearch(term);
   const [cat, setCat] = useState('all');
   const cats = (catalog?.categories || []).filter((c) => catalog.topics.some((t) => t.category === c.id));
   const guide = topicById['choose-stack'];
   const live = (catalog?.topics || []).filter((t) => t.available && t.id !== 'choose-stack').length;
   const match = (t) => (t.title + t.desc).toLowerCase().includes(q.toLowerCase());
-  const sections = cats.filter((c) => cat === 'all' || cat === c.id).map((c) => ({ c, items: catalog.topics.filter((t) => t.category === c.id && match(t)) })).filter((s) => s.items.length);
+  const sections = cats.filter((c) => term.length >= 2 || cat === 'all' || cat === c.id).map((c) => ({ c, items: catalog.topics.filter((t) => t.category === c.id && match(t)) })).filter((s) => s.items.length);
 
   return (
     <Sheet title="Notes" sub={`${live} topics available, organised by area`} wide>
       <div className="notes-tools">
-        <label className="search"><Search size={18} /><input placeholder="Search topics, for example React or SQL" value={q} onChange={(e) => setQ(e.target.value)} /></label>
-        <div className="cat-row">
+        <label className="search"><Search size={18} /><input placeholder="Search anything, like closure or JWT" aria-label="Search topics and lectures" value={q} onChange={(e) => setQ(e.target.value)} /></label>
+        <div className="cat-row" hidden={term.length >= 2}>
           <button className={cat === 'all' ? 'on' : ''} onClick={() => setCat('all')}>All</button>
           {cats.map((c) => <button key={c.id} className={cat === c.id ? 'on' : ''} onClick={() => setCat(c.id)}>{c.label}</button>)}
         </div>
@@ -239,7 +273,25 @@ export function NotesSheet() {
           </section>
         );
       })}
-      {!sections.length && <p className="muted">Nothing matched your search.</p>}
+      {term.length >= 2 && (
+        <section className="hits" aria-live="polite">
+          <div className="nsec-h"><div><h3>In lectures</h3></div></div>
+          {searchError && <p className="err">{searchError}</p>}
+          {searching && !results.length && <p className="muted">Searching...</p>}
+          {!searching && !searchError && !results.length && <p className="muted">No lecture mentions "{term}".</p>}
+          {results.map((r) => (
+            <Link key={r.topic + r.lecture} className="hit" to={`/read/${r.topic}/${r.lecture}${r.heading ? `#${headingId(r.heading)}` : ''}`}>
+              <span className="hit-i"><TechIcon name={r.icon} size={20} /></span>
+              <div>
+                <b>{r.title}</b>
+                <small>{r.topicTitle}{r.heading && ` · ${r.heading.replace(/[`*_=]/g, '')}`}</small>
+                <p>{r.snippet}</p>
+              </div>
+            </Link>
+          ))}
+        </section>
+      )}
+      {!sections.length && term.length < 2 && <p className="muted">Nothing matched your search.</p>}
       <p className="req-line">Cannot find what you want to learn? <Link to="/app/feedback?type=topic">Request it</Link></p>
     </Sheet>
   );
@@ -259,7 +311,10 @@ export function TopicSheet() {
       <div className="topic-head">
         <span className="th-i"><TechIcon name={t.icon} size={30} /></span>
         <div className="th-stats"><span><b>{t.lectures.length}</b> lectures</span><span><Clock size={14} /> about {Math.round(mins / 6) / 10} hours</span><span><b>{p.pct}%</b> complete</span></div>
-        <Link className="btn" to={`/read/${tid}/${nextL.id}`}><Play size={13} /> {p.done ? 'Continue' : 'Start learning'}</Link>
+        <div className="th-act">
+          <Link className="btn" to={`/read/${tid}/${nextL.id}`}><Play size={13} /> {p.done ? 'Continue' : 'Start learning'}</Link>
+          <Link className="btn ghost" to={`/app/practice/${tid}`}><Target size={15} /> Practise</Link>
+        </div>
       </div>
       <div className={`skip-bar ${user.skipped.includes(tid) ? 'on' : ''}`}>
         <span>{user.skipped.includes(tid) ? 'You skipped this topic. It is not counted in your roadmap.' : 'Already know this? You can leave it out of your roadmap.'}</span>

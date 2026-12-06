@@ -7,6 +7,9 @@ import { fileURLToPath } from 'node:url';
 import { initDb, query } from './db.js';
 import { authRouter, requireAuth, publicUser } from './auth.js';
 import { catalog, getLecture, lectureKeys } from './content/index.js';
+import { bank } from './practice.js';
+import { search } from './search.js';
+import projects, { roleProjects } from './content/projects.js';
 
 const app = express();
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -159,6 +162,74 @@ app.put('/api/my-notes/:tid/:lid', requireAuth, async (req, res) => {
      ON CONFLICT (user_id,topic_id,lecture_id) DO UPDATE SET body=$4, updated_at=NOW()`,
     [req.user.id, tid, lid, body]
   );
+  res.json({ ok: true });
+});
+
+// ---- search inside lectures ----
+app.get('/api/search', requireAuth, (req, res) => {
+  const q = typeof req.query.q === 'string' ? req.query.q : '';
+  res.json({ q, results: search(q) });
+});
+
+// ---- practice ----
+app.get('/api/practice', requireAuth, async (req, res) => {
+  const rows = await query('SELECT topic_id,score,total,weak,created_at FROM quiz_attempts WHERE user_id=$1 ORDER BY created_at DESC LIMIT 500', [req.user.id]);
+  const results = {};
+  for (const r of rows) {
+    const pct = Math.round((r.score / r.total) * 100);
+    const t = (results[r.topic_id] ||= { best: 0, attempts: 0, weak: r.weak }); // newest row first, so `weak` is the latest
+    t.best = Math.max(t.best, pct);
+    t.attempts++;
+  }
+  res.json({ topics: [...bank].map(([id, b]) => ({ id, quiz: b.quiz.length, interview: b.interview.length })), results });
+});
+
+app.get('/api/practice/:tid', requireAuth, (req, res) => {
+  const data = bank.get(req.params.tid);
+  if (!data) return res.status(404).json({ error: 'There are no practice questions for this topic yet.' });
+  res.set('Cache-Control', 'private, no-store');
+  res.json(data);
+});
+
+app.post('/api/practice/:tid', requireAuth, async (req, res) => {
+  const data = bank.get(req.params.tid);
+  const { score, total, weak } = req.body || {};
+  if (!data || !Number.isInteger(score) || !Number.isInteger(total) || total < 1 || total > data.quiz.length || score < 0 || score > total) {
+    return res.status(400).json({ error: 'Invalid result' });
+  }
+  const known = new Set(data.quiz.map((q) => q.lecture));
+  const list = [...new Set(Array.isArray(weak) ? weak.filter((x) => known.has(x)) : [])];
+  await query('INSERT INTO quiz_attempts (user_id,topic_id,score,total,weak) VALUES ($1,$2,$3,$4,$5)', [req.user.id, req.params.tid, score, total, JSON.stringify(list)]);
+  res.json({ ok: true });
+});
+
+// ---- guided projects ----
+const projectById = new Map(projects.map((p) => [p.id, p]));
+
+app.get('/api/projects', requireAuth, async (req, res) => {
+  const rows = await query('SELECT project_id,step FROM project_steps WHERE user_id=$1', [req.user.id]);
+  const done = {};
+  for (const r of rows) if (r.step < (projectById.get(r.project_id)?.steps.length || 0)) (done[r.project_id] ||= []).push(r.step);
+  res.json({
+    roles: roleProjects,
+    projects: projects.map(({ id, title, level, hours, summary, steps }) => ({ id, title, level, hours, summary, steps: steps.length })),
+    done,
+  });
+});
+
+app.get('/api/projects/:pid', requireAuth, async (req, res) => {
+  const project = projectById.get(req.params.pid);
+  if (!project) return res.status(404).json({ error: 'Project not found' });
+  const rows = await query('SELECT step FROM project_steps WHERE user_id=$1 AND project_id=$2', [req.user.id, project.id]);
+  res.json({ project, done: rows.map((r) => r.step).filter((n) => n < project.steps.length) });
+});
+
+app.post('/api/projects/:pid', requireAuth, async (req, res) => {
+  const project = projectById.get(req.params.pid);
+  const { step, done } = req.body || {};
+  if (!project || !Number.isInteger(step) || step < 0 || step >= project.steps.length) return res.status(400).json({ error: 'Invalid step' });
+  if (done) await query('INSERT INTO project_steps (user_id,project_id,step) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING', [req.user.id, project.id, step]);
+  else await query('DELETE FROM project_steps WHERE user_id=$1 AND project_id=$2 AND step=$3', [req.user.id, project.id, step]);
   res.json({ ok: true });
 });
 

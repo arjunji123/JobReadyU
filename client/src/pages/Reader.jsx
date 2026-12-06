@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../lib/api.js';
 import { useStore } from '../lib/store.jsx';
 import Blocks, { headingId } from '../components/Blocks.jsx';
@@ -10,6 +10,7 @@ import TechIcon from '../components/TechIcon.jsx';
 export default function Reader() {
   const { tid, lid } = useParams();
   const nav = useNavigate();
+  const { hash } = useLocation();
   const { topicById, done, marks, setDone, setBookmark } = useStore();
   const [data, setData] = useState(null);
   const [err, setErr] = useState('');
@@ -25,6 +26,13 @@ export default function Reader() {
     setData(null); setErr('');
     api.get(`/api/topics/${tid}/lectures/${lid}`).then((d) => { setData(d); scroller.current?.scrollTo(0, 0); }).catch((e) => setErr(e.message));
   }, [tid, lid]);
+
+  // Search results link to a section: jump there once the lecture is on screen.
+  useEffect(() => {
+    if (!data || !hash) return;
+    const t = setTimeout(() => document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView({ block: 'start' }), 120);
+    return () => clearTimeout(t);
+  }, [data, hash]);
 
   const heads = useMemo(() => (data?.lecture.blocks || []).filter((b) => b.t === 'h'), [data]);
 

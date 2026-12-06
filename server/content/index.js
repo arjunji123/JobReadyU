@@ -17,6 +17,9 @@ for (const f of fs.readdirSync(dir).filter((f) => f.endsWith('.js'))) {
   }
 }
 
+// Titles are shown as plain text in lists, so drop the inline code marks authors may type in them.
+for (const t of loaded.values()) for (const l of t.lectures) l.title = l.title.replace(/`/g, '');
+
 const topics = plannedTopics.map((p) => {
   const t = loaded.get(p.id);
   return { ...p, level: t?.level, available: !!t, lectures: t?.lectures || [] };

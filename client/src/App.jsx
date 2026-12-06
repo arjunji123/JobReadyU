@@ -6,6 +6,8 @@ import Onboarding from './pages/Onboarding.jsx';
 import AppShell, { NotesSheet, TopicSheet, GoalsSheet } from './pages/AppShell.jsx';
 import Reader from './pages/Reader.jsx';
 import { ProfileSheet, FeedbackSheet } from './pages/Profile.jsx';
+import { PracticeSheet, PracticeTopicSheet } from './pages/Practice.jsx';
+import { ProjectsSheet, ProjectSheet } from './pages/Projects.jsx';
 
 function Guard({ children, onboarding }) {
   const { user } = useStore();
@@ -30,6 +32,10 @@ export default function App() {
         <Route path="notes" element={<NotesSheet />} />
         <Route path="goals" element={<GoalsSheet />} />
         <Route path="topic/:tid" element={<TopicSheet />} />
+        <Route path="practice" element={<PracticeSheet />} />
+        <Route path="practice/:tid" element={<PracticeTopicSheet />} />
+        <Route path="projects" element={<ProjectsSheet />} />
+        <Route path="projects/:pid" element={<ProjectSheet />} />
         <Route path="profile" element={<ProfileSheet />} />
         <Route path="feedback" element={<FeedbackSheet />} />
       </Route>
