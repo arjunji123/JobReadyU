@@ -4,7 +4,7 @@ import Logo from '../components/Logo.jsx';
 import SiteNav from '../components/SiteNav.jsx';
 import TechIcon from '../components/TechIcon.jsx';
 import { Block } from '../components/Blocks.jsx';
-import { Arrow, Spark } from '../components/Icons.jsx';
+import { Arrow } from '../components/Icons.jsx';
 import { useStore } from '../lib/store.jsx';
 
 const demo = {
@@ -45,7 +45,6 @@ export default function Landing() {
       <SiteNav user={user} />
 
       <section className="hero">
-        <p className="hero-pill"><Spark size={15} /> From your first line of code to your first offer</p>
         <h1>Learn it properly.<br /><span>Get hired with confidence.</span></h1>
         <p className="lead">In-depth notes with diagrams, annotated code and interview questions, plus a clear roadmap for the role you want. Sign up with just your email.</p>
         <div className="hero-cta">
