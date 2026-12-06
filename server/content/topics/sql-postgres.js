@@ -3,19 +3,49 @@ export default {
   lectures: [
     // ───────────────────────── 1
     {
-      id: 'relational-model-setup', title: 'Relational model & Postgres setup', minutes: 16, part: 'Part 1 · Foundations',
+      id: 'relational-model-setup', title: 'Relational model & Postgres setup', minutes: 22, part: 'Part 1 · Foundations',
       summary: 'Tables, rows, keys, and your first session in psql — the mental model everything else sits on.',
       blocks: [
+        { t: 'h', text: 'Start here: what is a database?' },
+        { t: 'p', text: 'An app has to remember things: who signed up, what they bought, what they scored. A **database** is an organised store for that data. The program that looks after it is the **database server**. It keeps the data safe on disk, and it answers requests.' },
+        { t: 'p', text: 'You never open those files yourself. You send the server a request, called a **query**, written in a language called **SQL** (Structured Query Language, said "sequel" or "S-Q-L"). The program you type it into, or the app that sends it, is the **client**.' },
+        { t: 'diagram', kind: 'seq', title: 'Every database conversation looks like this', actors: ['Client (you or your app)', 'Database server', 'Files on disk'], messages: [
+          { from: 0, to: 1, text: 'SQL: show students from Pune' },
+          { from: 1, to: 2, text: 'read the stored rows' },
+          { from: 2, to: 1, text: 'raw data', dashed: true },
+          { from: 1, to: 0, text: 'result: Aarav, Kabir', dashed: true },
+        ] },
+        { t: 'callout', kind: 'info', title: 'What you need before starting', text: 'Nothing. No programming experience is needed. Read the lectures in order and type the queries yourself, because each lecture builds on the data from the earlier ones. (Only the Node.js lecture near the end expects some JavaScript.)' },
         { t: 'h', text: 'Why relational databases still run the world' },
         { t: 'p', text: 'Almost every app you use — UPI, IRCTC, Swiggy, your college portal — keeps its important data in a **relational database**. Data lives in **tables**, tables are linked by **keys**, and you talk to them in **SQL**. The idea is from 1970 (E. F. Codd) and it has survived because it solves a hard problem: keeping data *correct* while many people change it at once.' },
         { t: 'p', text: '**PostgreSQL** (say "post-gres-Q-L", everyone just says Postgres) is the open-source relational database most startups and many big companies pick today. It is strict, standards-friendly, and has features other databases charge for: JSONB, full-text search, window functions, extensions like PostGIS and pgvector.' },
         { t: 'analogy', title: 'Think of it like this', text: 'A table is like an Excel sheet, but with rules. Every column has a fixed type (a number column cannot hold "abc"), every row is uniquely identified (a roll number), and one sheet can point to another sheet through that roll number. In Excel anyone can type anything. A database does not let that happen.' },
+        { t: 'h', text: 'Your first look at two tables' },
+        { t: 'p', text: 'A **relational database** stores data in tables. Here is a small `students` table. Each **row** is one student. Each **column** is one fact about them.' },
+        { t: 'table', title: 'students', head: ['id', 'name', 'city'], rows: [
+          ['1', 'Aarav', 'Pune'],
+          ['2', 'Diya', 'Delhi'],
+          ['5', 'Rohan', 'NULL'],
+        ] },
+        { t: 'p', text: 'Which courses did Aarav take? We do not cram that into the same row. A second table, `enrollments`, records one line per "student took course".' },
+        { t: 'table', title: 'enrollments', head: ['student_id', 'course_id', 'score'], rows: [
+          ['1', '1', '85'],
+          ['1', '2', '72'],
+          ['2', '1', '91'],
+        ] },
+        { t: 'list', items: [
+          '`students.id` is different for every row. A column used to identify rows like this is the **primary key**.',
+          '`enrollments.student_id = 1` means "Aarav". A column that points at another table\'s primary key is a **foreign key**.',
+          '`NULL` means "no value / not known". We do not know Rohan\'s city. It is not the same as an empty text or zero.',
+          'Each column has a **data type**: `id` holds whole numbers, `name` holds text.',
+          'A **constraint** is a rule the database enforces, such as "id must be unique" (lecture 2).',
+        ] },
         { t: 'h', text: 'The vocabulary you must own' },
         { t: 'table', title: 'Relational terms, formal vs everyday', head: ['Everyday word', 'Formal word', 'Meaning'], rows: [
           ['Table', 'Relation', 'A set of rows that all have the same columns'],
           ['Row', 'Tuple / record', 'One entity — one student, one order'],
           ['Column', 'Attribute / field', 'One property with a fixed data type'],
-          ['Primary key (PK)', 'Candidate key chosen to identify rows', 'Unique + NOT NULL. Names a row forever'],
+          ['Primary key (PK)', 'Row identifier', 'Unique and never NULL. Names one row'],
           ['Foreign key (FK)', 'Reference', 'A column whose value must exist as a PK in another table'],
           ['Schema', 'Namespace', 'A folder of tables inside a database (default: `public`)'],
         ] },
@@ -27,7 +57,7 @@ export default {
         ], edges: [{ from: 'e', to: 's', label: 'student_id', directed: true }, { from: 'e', to: 'c', label: 'course_id', directed: true }, { from: 'c', to: 'i', label: 'instructor_id', directed: true }] },
         { t: 'hand', text: 'These 4 tables will appear throughout the course. Get them settled in your head once; joins, indexes and transactions will all run on them.' },
         { t: 'h', text: 'How Postgres is organised' },
-        { t: 'p', text: 'A Postgres **server** (cluster) hosts many **databases**. Each database has **schemas**, each schema has **tables**, **views**, **indexes**, **functions**. A **role** is a user or group. Your app connects to *one* database as *one* role.' },
+        { t: 'p', text: 'One running Postgres **server** (the docs call it a *cluster*) holds many **databases**. Each database has **schemas** (folders), and each schema holds your **tables**. It can also hold *views* (saved queries), *indexes* (lookup helpers) and *functions*, all covered later. A **role** is a user account or group. You always connect to *one* database as *one* role.' },
         { t: 'diagram', kind: 'layers', title: 'Postgres object hierarchy', layers: [
           { label: 'Cluster (one running server)', sub: 'port 5432 · many databases · many roles', tone: 'violet' },
           { label: 'Database', sub: 'jobreadyu, postgres, template1 …', tone: 'cyan' },
@@ -35,12 +65,18 @@ export default {
           { label: 'Objects', sub: 'tables · views · indexes · sequences · functions', tone: 'green' },
         ] },
         { t: 'h', text: 'Installing and getting a prompt' },
-        { t: 'p', text: 'Easiest paths: **Docker** (one command, no installation mess), the installer from postgresql.org, `brew install postgresql@17` on macOS, or a free cloud database like **Neon** (we cover it in lecture 12). Docker version:' },
-        { t: 'code', lang: 'bash', title: 'terminal', code: `docker run --name pg -e POSTGRES_PASSWORD=secret -p 5432:5432 -d postgres:17
+        { t: 'p', text: 'You have three easy options. Pick one. All of them give you a place to type SQL.' },
+        { t: 'table', title: 'Ways to get PostgreSQL', head: ['Option', 'What you do', 'Good when'], rows: [
+          ['**Neon** (cloud, free tier)', 'Sign up at neon.com and use its SQL editor in the browser', 'You want zero installation'],
+          ['**Installer**', 'Download from postgresql.org. On macOS: `brew install postgresql@18` then `brew services start postgresql@18`', 'You want it on your laptop'],
+          ['**Docker**', 'One command runs Postgres in an isolated box', 'You already use Docker'],
+        ] },
+        { t: 'p', text: 'The **terminal** is the text window where you type commands (Terminal on macOS/Linux, PowerShell on Windows). **psql** is the official Postgres client that runs inside it. A browser SQL editor runs SQL fine, but the backslash commands below work only in psql. These notes work on PostgreSQL 15 or newer. Docker version:' },
+        { t: 'code', lang: 'bash', title: 'terminal', code: `docker run --name pg -e POSTGRES_PASSWORD=secret -p 5432:5432 -d postgres:18
 docker exec -it pg psql -U postgres
 # or from your own machine, using a connection URL:
 psql "postgresql://postgres:secret@localhost:5432/postgres"`, notes: [
-          { line: 1, text: 'POSTGRES_PASSWORD is mandatory; -p maps the container port to your machine' },
+          { line: 1, text: 'Sets a password and opens port 5432, the numbered "door" Postgres listens on' },
           { line: 2, text: 'psql is the official command-line client — learn it, it is fast' },
           { line: 4, text: 'URL form: user:password@host:port/database. Same format your Node app will use' },
         ] },
@@ -54,10 +90,12 @@ psql "postgresql://postgres:secret@localhost:5432/postgres"`, notes: [
           ['`\\d+ students`', 'Same with extra detail (size, storage)'],
           ['`\\du`', 'List roles'],
           ['`\\x`', 'Toggle expanded (vertical) output — great for wide rows'],
+          ['`\\pset null \'<null>\'`', 'Show NULL as `<null>` instead of a blank'],
           ['`\\timing`', 'Show how long each query took'],
           ['`\\i file.sql`', 'Run a SQL file'],
           ['`\\q`', 'Quit'],
         ] },
+        { t: 'p', text: 'The word you will type most is `SELECT`, which means "show me". The basic shape is `SELECT which_columns FROM which_table WHERE which_rows;`. Text values go in single quotes. Anything after `--` is a comment that Postgres ignores.' },
         { t: 'code', lang: 'sql', title: 'first session', code: `CREATE DATABASE jobreadyu;
 \\c jobreadyu
 SELECT version();
@@ -73,20 +111,18 @@ SELECT 2 + 3 AS five, 'Hello ' || 'Postgres' AS greeting;`, notes: [
         { t: 'callout', kind: 'tip', title: 'SQL is case-insensitive... mostly', text: 'Keywords (`select`, `SELECT`) are case-insensitive. Unquoted identifiers are **folded to lowercase**, so `Students` and `students` are the same table. Write keywords in UPPERCASE, identifiers in `snake_case` and you will never fight quoting.' },
         { t: 'quiz', q: 'You type `\\dt` in psql. What do you get?', options: ['A list of all databases', 'A list of tables in the current schema', 'The time taken by the last query', 'A description of one table'], answer: 1, why: '`\\dt` = describe tables. `\\l` lists databases, `\\timing` shows durations and `\\d name` describes one table.' },
         { t: 'h', text: 'SQL is declarative' },
-        { t: 'p', text: 'In JavaScript you write *how*: loop, filter, push. In SQL you write *what* you want, and the **query planner** picks how — which index, which join order. That is why the same SQL can get faster when the database grows smarter, and why understanding the planner (lecture 9) is a superpower.' },
-        { t: 'compare', left: { title: 'Imperative (JS)', tone: 'neutral', lang: 'js', code: `const result = [];
-for (const s of students) {
-  if (s.city === 'Pune') result.push(s.name);
-}` }, right: { title: 'Declarative (SQL)', tone: 'good', lang: 'sql', code: `SELECT name
+        { t: 'p', text: 'In most programming languages you write *how*: go through the list one by one, check each item, collect the matches. In SQL you only write *what* you want. A part of Postgres called the **query planner** decides how to fetch it. You can later help it with indexes, and read its decisions (lecture 9).' },
+        { t: 'compare', left: { title: 'Doing it by hand (the "how")', tone: 'neutral', items: ['Pick up the first student record', 'Is the city Pune? If yes, write the name down', 'Move to the next record', 'Repeat until none are left'] }, right: { title: 'Declarative SQL (the "what")', tone: 'good', lang: 'sql', code: `SELECT name
 FROM students
 WHERE city = 'Pune';` } },
-        { t: 'callout', kind: 'info', title: 'SQL families', text: 'You will hear **DDL** (CREATE/ALTER/DROP — define structure), **DML** (INSERT/UPDATE/DELETE/SELECT — work with data), **DCL** (GRANT/REVOKE — permissions) and **TCL** (BEGIN/COMMIT/ROLLBACK — transactions). Interviewers love this classification.' },
+        { t: 'callout', kind: 'info', title: 'SQL families', text: 'You will hear **DDL** (CREATE/ALTER/DROP — define structure), **DML** (INSERT/UPDATE/DELETE/SELECT — work with data), **DCL** (GRANT/REVOKE — permissions) and **TCL** (BEGIN/COMMIT/ROLLBACK — transactions, meaning groups of changes that are saved or undone together). You will learn each command later. Interviewers love this classification.' },
         { t: 'qa', title: 'Interview corner', items: [
           { q: 'What is the difference between a primary key and a unique key?', a: 'Both enforce uniqueness. A table has only **one** primary key and it can never be NULL. A table can have many UNIQUE constraints, and a UNIQUE column can hold NULLs (Postgres allows multiple NULLs because NULL is not equal to NULL).' },
           { q: 'What is a foreign key for?', a: 'It enforces **referential integrity**: a value in `enrollments.student_id` must exist in `students.id`. You cannot enroll a student who does not exist, and (by default) cannot delete a student who still has enrollments.' },
-          { q: 'Why Postgres over MySQL?', a: 'Both are fine. Postgres is usually chosen for stricter standards compliance, richer types (JSONB, arrays, ranges), better window/CTE support, extensions (PostGIS, pgvector) and transactional DDL. MySQL has a long history in simple web hosting.' },
+          { q: 'Why Postgres over MySQL? (Revisit this after the later lectures.)', a: 'Both are fine. Postgres is usually chosen for stricter standards compliance, richer types (JSONB, arrays, ranges), better window/CTE support, extensions (PostGIS, pgvector) and transactional DDL. MySQL has a long history in simple web hosting.' },
         ] },
         { t: 'keypoints', items: [
+          'A database server stores data; a client sends it SQL queries.',
           'Relational DB = tables + rows + typed columns + keys linking tables.',
           'PK identifies a row; FK points to another table\'s PK and enforces integrity.',
           'Hierarchy: cluster > database > schema > objects. Default schema is `public`.',
@@ -98,11 +134,11 @@ WHERE city = 'Pune';` } },
     },
     // ───────────────────────── 2
     {
-      id: 'types-ddl-constraints', title: 'Data types, DDL & constraints', minutes: 18, part: 'Part 1 · Foundations',
+      id: 'types-ddl-constraints', title: 'Data types, DDL & constraints', minutes: 22, part: 'Part 1 · Foundations',
       summary: 'Build the sample schema properly — right types, identity columns, and constraints that make bad data impossible.',
       blocks: [
         { t: 'h', text: 'Choosing data types — it matters more than you think' },
-        { t: 'p', text: 'The type decides storage size, allowed values, sort order and which operators work. Picking well early saves painful migrations later.' },
+        { t: 'p', text: '**DDL** (Data Definition Language) is the part of SQL that builds tables. When you build one, you give every column a **data type**: the kind of value it can hold. The type decides storage size, allowed values, sort order and which operators work. Picking well early saves painful changes later.' },
         { t: 'table', title: 'The types you will actually use', head: ['Need', 'Use', 'Notes'], rows: [
           ['Whole numbers', '`integer` (4 B), `bigint` (8 B), `smallint`', 'Use `bigint` for IDs that may exceed 2.1 billion'],
           ['Money / exact decimals', '`numeric(10,2)`', 'Exact. Never use `float` for money — 0.1 + 0.2 ≠ 0.3'],
@@ -112,13 +148,19 @@ WHERE city = 'Pune';` } },
           ['Date only', '`date`', '2026-12-06'],
           ['Timestamps', '`timestamptz`', 'Always prefer over `timestamp` — stores UTC, shows in session time zone'],
           ['Unique IDs', '`uuid`', 'Good for distributed or public IDs. Postgres 18 adds native `uuidv7()`'],
-          ['Flexible JSON', '`jsonb`', 'Binary, indexable (lecture 11)'],
+          ['Flexible JSON', '`jsonb`', 'Structured data inside one column (lecture 12)'],
           ['Lists', '`text[]`, `int[]`', 'Arrays are first-class — use sparingly'],
-          ['Fixed choices', '`enum` or text + CHECK', 'CHECK is easier to change than an enum'],
+          ['Fixed choices', '`enum` or text + CHECK', 'An enum is a type with a fixed list of values. A CHECK rule (below) is easier to change'],
         ] },
-        { t: 'callout', kind: 'mistake', title: 'The float-for-money bug', text: 'Run `SELECT 0.1::float8 + 0.2::float8;` and you get `0.30000000000000004`. Prices, fees, balances — always `numeric` or integer paise.' },
+        { t: 'callout', kind: 'mistake', title: 'The float-for-money bug', text: '`float8` stores decimals only approximately. `::` converts (casts) a value to a type. Run `SELECT 0.1::float8 + 0.2::float8;` and you get `0.30000000000000004`. Prices, fees, balances — always `numeric` or integer paise.' },
         { t: 'hand', text: 'Timestamps: always use `timestamptz`. A timestamp without a timezone will hand you a bug at 2 a.m. one day, when the server runs in UTC and the user is in IST.' },
         { t: 'h', text: 'CREATE TABLE — building the sample schema' },
+        { t: 'p', text: '`CREATE TABLE` takes a table name, then a comma-separated list of columns. Each column is written as **name, type, rules**.' },
+        { t: 'code', lang: 'sql', title: 'the shape of CREATE TABLE (do not run)', code: `CREATE TABLE table_name (
+  column_name  data_type  optional_rules,
+  another_one  data_type  optional_rules
+);` },
+        { t: 'p', text: 'Now build our four tables. Connect to your database (`\\c jobreadyu`) and paste this in, or save it as `schema.sql` and run `\\i schema.sql`. Order matters: a table must exist before another table can point to it.' },
         { t: 'code', lang: 'sql', title: 'schema.sql', code: `CREATE TABLE instructors (
   id    integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   name  text NOT NULL,
@@ -148,10 +190,10 @@ CREATE TABLE enrollments (
   PRIMARY KEY (student_id, course_id)
 );`, notes: [
           { line: 2, text: 'Identity column: auto-numbering, the modern replacement for serial. ALWAYS stops you from inserting your own value by accident' },
-          { line: 4, text: 'UNIQUE creates an index behind the scenes to enforce it' },
+          { line: 4, text: 'UNIQUE: no two rows may share it. Postgres builds an index (a lookup structure, lecture 9) to enforce it' },
           { line: 12, text: 'DEFAULT now() — filled in when you do not supply a value' },
           { line: 18, text: 'CHECK rejects any row where the condition is false' },
-          { line: 19, text: 'FK with ON DELETE SET NULL: delete an instructor and the course keeps living, instructor_id becomes NULL' },
+          { line: 19, text: 'REFERENCES makes this a foreign key. ON DELETE SET NULL: delete an instructor and the course keeps living, instructor_id becomes NULL' },
           { line: 23, text: 'CASCADE: deleting a student silently deletes their enrollments too' },
           { line: 27, text: 'Composite primary key: the same student cannot enroll in the same course twice' },
         ] },
@@ -169,29 +211,31 @@ CREATE TABLE enrollments (
         { t: 'diagram', kind: 'flow', title: 'What happens on INSERT INTO enrollments …', steps: [
           { label: 'Fill defaults', sub: 'enrolled_at = now()', tone: 'cyan' },
           { label: 'NOT NULL / CHECK', sub: 'score 0–100?', tone: 'amber' },
-          { label: 'Foreign keys', sub: 'student & course exist?', tone: 'pink' },
           { label: 'PK / UNIQUE', sub: 'already enrolled?', tone: 'violet' },
+          { label: 'Foreign keys', sub: 'student & course exist?', tone: 'pink' },
           { label: 'Row stored', tone: 'green' },
         ], edges: ['', 'pass', 'pass', 'pass'] },
         { t: 'quiz', q: 'You delete a student who has 3 rows in `enrollments` (FK declared `ON DELETE CASCADE`). What happens?', options: ['Error: row is still referenced', 'Student and the 3 enrollment rows are deleted', 'Only the student is deleted; enrollments keep a dangling id', 'student_id in enrollments becomes NULL'], answer: 1, why: 'CASCADE propagates the delete. Without it (default NO ACTION) you would get an error; SET NULL would null the column (impossible here as it is NOT NULL).' },
         { t: 'h', text: 'ALTER and DROP' },
+        { t: 'p', text: '`ALTER TABLE` changes a table that already exists. `DROP` removes it completely. Run these now, before you add any data. After the last line, your four tables are back to the same columns as before (plus one extra rule on `fee`).' },
         { t: 'code', lang: 'sql', title: 'changing a live schema', code: `ALTER TABLE students ADD COLUMN phone text;
 ALTER TABLE students ALTER COLUMN city SET DEFAULT 'Unknown';
 ALTER TABLE students RENAME COLUMN phone TO mobile;
 ALTER TABLE courses ADD CONSTRAINT fee_sane CHECK (fee < 100000);
 ALTER TABLE students DROP COLUMN mobile;
+ALTER TABLE students ALTER COLUMN city DROP DEFAULT;
 
 DROP TABLE IF EXISTS temp_import;
-TRUNCATE enrollments;           -- fast empty, keeps structure
+TRUNCATE enrollments;           -- DELETES ALL ROWS, keeps the table
 -- DROP TABLE courses CASCADE;  -- would also drop dependent FKs/views`, notes: [
           { line: 1, text: 'Adding a nullable column is instant in Postgres (no table rewrite)' },
           { line: 4, text: 'Name your constraints so error messages are readable' },
-          { line: 8, text: 'TRUNCATE is far faster than DELETE for emptying — but cannot be filtered by WHERE' },
-          { line: 9, text: 'CASCADE on DROP is dangerous — it removes things you forgot depended on the table' },
+          { line: 9, text: 'TRUNCATE is far faster than DELETE for emptying — but cannot be filtered by WHERE' },
+          { line: 10, text: 'CASCADE on DROP is dangerous — it removes things you forgot depended on the table' },
         ] },
-        { t: 'callout', kind: 'tip', title: 'Postgres has transactional DDL', text: 'Wrap schema changes in `BEGIN; ... COMMIT;` — if the 5th statement fails, all earlier ones roll back. MySQL cannot do this. It makes migrations much safer.' },
+        { t: 'callout', kind: 'tip', title: 'Postgres has transactional DDL', text: 'A **transaction** is a group of statements that succeed or fail together (lecture 10). Wrap schema changes in `BEGIN; ... COMMIT;` — if the 5th statement fails, all earlier ones are undone. MySQL cannot do this. It makes migrations much safer.' },
         { t: 'h', text: 'Sequences, serial and identity' },
-        { t: 'p', text: 'Old tutorials show `id serial PRIMARY KEY`. It still works, but **identity columns** (`GENERATED ... AS IDENTITY`, SQL standard) are the modern choice. Under the hood both use a **sequence**, an independent counter. Sequences are *not* rolled back — a failed insert burns a number, so gaps in IDs are normal. Never rely on IDs being gapless.' },
+        { t: 'p', text: 'How did `id` fill itself? Old tutorials show `id serial PRIMARY KEY`. It still works, but **identity columns** (`GENERATED ... AS IDENTITY`, SQL standard) are the modern choice. Under the hood both use a **sequence**, an independent counter. Sequences are *not* rolled back (undone) — a failed insert burns a number, so gaps in IDs are normal. Never rely on IDs being gapless.' },
         { t: 'codetabs', tabs: [
           { label: 'Identity (modern)', lang: 'sql', code: `id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY` },
           { label: 'serial (legacy)', lang: 'sql', code: `id serial PRIMARY KEY` },
@@ -215,10 +259,11 @@ TRUNCATE enrollments;           -- fast empty, keeps structure
     },
     // ───────────────────────── 3
     {
-      id: 'crud-filtering', title: 'CRUD, filtering & sorting', minutes: 20, part: 'Part 2 · Querying',
+      id: 'crud-filtering', title: 'CRUD, filtering & sorting', minutes: 25, part: 'Part 2 · Querying',
       summary: 'INSERT, SELECT, UPDATE, DELETE, WHERE, NULL logic, LIKE, ORDER BY, LIMIT — plus UPSERT and RETURNING.',
       blocks: [
         { t: 'h', text: 'Seed data we will query for the rest of the course' },
+        { t: 'p', text: '**CRUD** stands for Create, Read, Update, Delete: the four things you do with data. In SQL they are `INSERT`, `SELECT`, `UPDATE` and `DELETE`. We start by inserting sample ("seed") data. Run this **once**, right after the schema from lecture 2.' },
         { t: 'code', lang: 'sql', title: 'seed.sql', code: `INSERT INTO instructors (name, email) VALUES
   ('Neha Verma', 'neha@jru.dev'),
   ('Sandeep Rao', 'sandeep@jru.dev');
@@ -246,7 +291,7 @@ INSERT INTO enrollments (student_id, course_id, score) VALUES
           { line: 10, text: 'Rohan has no city: NULL means "unknown", not empty string' },
           { line: 16, text: 'DSA has no instructor, and nobody is enrolled in it — perfect for join demos later' },
         ] },
-        { t: 'diagram', kind: 'cells', title: 'What the data looks like (enrollments)', caption: 'Rohan (5) has no enrollments; DSA (4) has no students. Remember this for JOINs.', rows: [
+        { t: 'diagram', kind: 'cells', title: 'What the data looks like (enrollments)', caption: 'Highlighted: scores above 90. Rohan (5) has no enrollments; DSA (4) has no students.', rows: [
           { label: 'student_id', cells: [1, 1, 2, 2, 3, 4] },
           { label: 'course_id', cells: [1, 2, 1, 3, 1, 2] },
           { label: 'score', cells: [85, 72, 91, 88, 85, 95], highlight: [2, 5] },
@@ -254,7 +299,7 @@ INSERT INTO enrollments (student_id, course_id, score) VALUES
         { t: 'h', text: 'SELECT — the workhorse' },
         { t: 'code', lang: 'sql', title: 'basic reads', code: `SELECT * FROM students;                       -- every column (avoid in app code)
 SELECT name, city FROM students;              -- just what you need
-SELECT name AS student, fee * 1.18 AS fee_with_gst
+SELECT title AS course, fee * 1.18 AS fee_with_gst
 FROM courses;                                 -- expressions + aliases
 SELECT DISTINCT city FROM students;           -- unique values (NULL shows once)`, notes: [
           { line: 1, text: 'SELECT * is fine in psql, but in code it breaks when columns are added and wastes bandwidth' },
@@ -262,7 +307,7 @@ SELECT DISTINCT city FROM students;           -- unique values (NULL shows once)
           { line: 5, text: 'DISTINCT removes duplicate result rows' },
         ] },
         { t: 'h', text: 'Logical order of execution' },
-        { t: 'p', text: 'You *write* SELECT first, but the database does not *run* it first. Knowing the real order explains 90% of "why can\'t I use my alias in WHERE?" questions.' },
+        { t: 'p', text: 'You *write* SELECT first, but the database does not *run* it first. An **alias** is the new name you give with `AS`. Knowing the real order explains 90% of "why can\'t I use my alias in WHERE?" questions. (JOIN, GROUP BY and HAVING arrive in lectures 4 and 5.)' },
         { t: 'diagram', kind: 'flow', title: 'Logical processing order of a SELECT', steps: [
           { label: 'FROM / JOIN', sub: 'pick tables', tone: 'violet' },
           { label: 'WHERE', sub: 'filter rows', tone: 'cyan' },
@@ -282,7 +327,7 @@ SELECT DISTINCT city FROM students;           -- unique values (NULL shows once)
           ['`LIKE` / `ILIKE`', '`name ILIKE \'a%\'`', '`%` any chars, `_` one char. ILIKE ignores case (Postgres only)'],
           ['`IS NULL`', '`city IS NULL`', 'The ONLY correct way to test for NULL'],
           ['`IS DISTINCT FROM`', '`a IS DISTINCT FROM b`', 'NULL-safe not-equal'],
-          ['`~`, `~*`', '`email ~ \'^a.*com$\'`', 'POSIX regex match (`~*` ignores case)'],
+          ['`~`, `~*`', '`email ~ \'^a.*com$\'`', 'Regular expression (text pattern) match; `~*` ignores case'],
         ] },
         { t: 'h', text: 'NULL — the thing that bites everyone' },
         { t: 'p', text: 'NULL is not zero, not empty string — it means **unknown**. Anything compared to unknown is unknown. SQL uses **three-valued logic**: TRUE, FALSE, UNKNOWN. `WHERE` keeps only rows where the condition is TRUE, so UNKNOWN rows silently vanish.' },
@@ -298,14 +343,46 @@ SELECT NULLIF(score, 0) FROM enrollments;        -- turn 0 into NULL (avoids div
           { line: 6, text: 'COALESCE returns the first non-NULL argument' },
           { line: 7, text: 'NULLIF(a,b) returns NULL if a = b. Great for 1 / NULLIF(x,0)' },
         ] },
+        { t: 'table', title: 'How UNKNOWN combines with AND / OR', head: ['a', 'b', 'a AND b', 'a OR b'], rows: [
+          ['TRUE', 'UNKNOWN', 'UNKNOWN', 'TRUE'],
+          ['FALSE', 'UNKNOWN', 'FALSE', 'UNKNOWN'],
+          ['UNKNOWN', 'UNKNOWN', 'UNKNOWN', 'UNKNOWN'],
+        ] },
         { t: 'quiz', q: 'How many rows does `SELECT * FROM students WHERE city <> \'Pune\'` return with our seed data?', options: ['3 (Diya, Meera, Rohan)', '2 (Diya, Meera)', '0', '5'], answer: 1, why: 'Rohan\'s city is NULL; NULL <> \'Pune\' is UNKNOWN, so he is excluded. You would need `OR city IS NULL`.' },
+        { t: 'h', text: 'Everyday functions and CASE' },
+        { t: 'p', text: 'A **function** takes values and returns a result, like `lower(name)`. You can use functions in `SELECT`, `WHERE` and `ORDER BY`. `CASE` is SQL\'s if/else: it picks a value based on conditions.' },
+        { t: 'table', title: 'Functions you will meet again', head: ['Function', 'Does', 'Example result'], rows: [
+          ['`lower(x)`, `upper(x)`', 'Change letter case', '`upper(\'pune\')` → PUNE'],
+          ['`length(x)`, `trim(x)`', 'Count characters, strip outer spaces', '`length(\'SQL\')` → 3'],
+          ['`round(n, 1)`', 'Round to 1 decimal place', '`round(87.25, 1)` → 87.3'],
+          ['`now()`, `current_date`', 'Current moment, current day', 'depends on when you run it'],
+          ['`date_trunc(\'month\', t)`', 'Cut a timestamp down to the month', 'first day of that month'],
+          ['`EXTRACT(YEAR FROM t)`', 'Pull out one part', '2026'],
+          ['`value::type`', 'Convert (cast) to a type', '`\'42\'::int` → 42'],
+        ] },
+        { t: 'code', lang: 'sql', title: 'CASE and date maths', code: `SELECT student_id, course_id, score,
+       CASE
+         WHEN score >= 90 THEN 'excellent'
+         WHEN score >= 80 THEN 'good'
+         ELSE 'keep practising'
+       END AS grade
+FROM enrollments
+ORDER BY score DESC, student_id;
+
+-- who joined in the last 7 days?
+SELECT name FROM students
+WHERE joined_at >= now() - interval '7 days';`, notes: [
+          { line: 3, text: 'Conditions are checked top to bottom; the first TRUE one wins' },
+          { line: 5, text: 'ELSE is the fallback. Without it, no match gives NULL' },
+          { line: 12, text: 'An interval is a length of time you can add to or subtract from a date' },
+        ] },
         { t: 'h', text: 'ORDER BY, LIMIT, OFFSET' },
         { t: 'code', lang: 'sql', title: 'sorting and paging', code: `SELECT student_id, score FROM enrollments
 ORDER BY score DESC, student_id ASC     -- tie-break for stable results
 LIMIT 3;
 
 SELECT name FROM students
-ORDER BY city NULLS LAST;               -- NULLs sort FIRST on DESC by default
+ORDER BY city DESC NULLS LAST;          -- DESC puts NULLs first by default
 
 -- page 3, 10 per page (OFFSET gets slow on deep pages)
 SELECT * FROM students ORDER BY id LIMIT 10 OFFSET 20;
@@ -315,12 +392,15 @@ SELECT * FROM students WHERE id > 20 ORDER BY id LIMIT 10;`, notes: [
           { line: 2, text: 'Multiple sort keys. Always add a unique tie-breaker for deterministic pages' },
           { line: 6, text: 'NULLS FIRST / NULLS LAST controls where NULLs land' },
           { line: 9, text: 'OFFSET 20 still reads and throws away 20 rows. Page 10,000 is painful' },
-          { line: 12, text: 'Keyset (a.k.a. cursor) pagination uses an index seek — remember the last id you saw' },
+          { line: 12, text: 'Keyset (cursor) pagination: remember the last id you saw. An index (lecture 9) jumps straight to it' },
         ] },
         { t: 'callout', kind: 'warn', title: 'No ORDER BY = no order', text: 'Without `ORDER BY`, row order is **not guaranteed** — even if it looks sorted today. Never write code that relies on it.' },
         { t: 'h', text: 'INSERT, UPDATE, DELETE — and RETURNING' },
-        { t: 'p', text: 'Postgres can hand back the rows you just changed with `RETURNING`. It saves a second query, and it is how your Node code gets the generated `id` back.' },
-        { t: 'code', lang: 'sql', title: 'writing data', code: `INSERT INTO students (name, email, city)
+        { t: 'p', text: 'Postgres can hand back the rows you just changed with `RETURNING`. It saves a second query, and it is how an app gets the generated `id` back.' },
+        { t: 'p', text: 'We want to practise without spoiling the seed data, because later lectures expect it. So we use a safety net: `BEGIN;` starts a trial run, and `ROLLBACK;` throws away every change made since `BEGIN`. (`COMMIT;` would keep them. More in lecture 10.)' },
+        { t: 'code', lang: 'sql', title: 'writing data', code: `BEGIN;
+
+INSERT INTO students (name, email, city)
 VALUES ('Ishita', 'ishita@mail.com', 'Pune')
 RETURNING id, joined_at;
 
@@ -330,14 +410,19 @@ WHERE title = 'DSA'
 RETURNING id, fee;
 
 DELETE FROM enrollments
-WHERE student_id = 3 AND course_id = 1;`, notes: [
-          { line: 3, text: 'RETURNING gives you the generated id + defaults without a SELECT' },
-          { line: 7, text: 'FORGET the WHERE and you update EVERY row. Run a SELECT with the same WHERE first' },
-          { line: 11, text: 'Same for DELETE — no WHERE deletes the whole table' },
+WHERE student_id = 3 AND course_id = 1;
+
+ROLLBACK;  -- undo all of it; seed data is safe`, notes: [
+          { line: 5, text: 'RETURNING gives you the generated id + defaults without a SELECT' },
+          { line: 9, text: 'FORGET the WHERE and you update EVERY row. Run a SELECT with the same WHERE first' },
+          { line: 13, text: 'Same for DELETE — no WHERE deletes the whole table' },
         ] },
-        { t: 'callout', kind: 'tip', title: 'Safe habit', text: 'In psql type `BEGIN;` before any risky UPDATE/DELETE. Check the row count and a SELECT. Happy? `COMMIT;`. Oops? `ROLLBACK;`. This single habit has saved careers.' },
+        { t: 'callout', kind: 'tip', title: 'Safe habit', text: 'In psql type `BEGIN;` before any risky UPDATE/DELETE. Check how many rows changed and look at them with a SELECT. Happy? `COMMIT;`. Oops? `ROLLBACK;`. This single habit has saved careers.' },
         { t: 'h', text: 'UPSERT — INSERT ... ON CONFLICT' },
-        { t: 'code', lang: 'sql', title: 'insert-or-update', code: `INSERT INTO enrollments (student_id, course_id, score)
+        { t: 'p', text: 'A normal `INSERT` fails if the row would break a UNIQUE or primary key rule. **Upsert** means "insert, or if it already exists, do something else instead".' },
+        { t: 'code', lang: 'sql', title: 'insert-or-update', code: `BEGIN;
+
+INSERT INTO enrollments (student_id, course_id, score)
 VALUES (1, 1, 90)
 ON CONFLICT (student_id, course_id)
 DO UPDATE SET score = EXCLUDED.score
@@ -345,15 +430,17 @@ RETURNING *;
 
 INSERT INTO students (name, email)
 VALUES ('Aarav', 'aarav@mail.com')
-ON CONFLICT (email) DO NOTHING;`, notes: [
-          { line: 3, text: 'Conflict target: the unique/PK columns that might collide' },
-          { line: 4, text: 'EXCLUDED is the row you tried to insert — copy its score onto the existing row' },
-          { line: 9, text: 'DO NOTHING silently skips duplicates — idempotent inserts' },
+ON CONFLICT (email) DO NOTHING;
+
+ROLLBACK;`, notes: [
+          { line: 5, text: 'Conflict target: the unique/PK columns that might collide' },
+          { line: 6, text: 'EXCLUDED is the row you tried to insert — copy its score onto the existing row' },
+          { line: 11, text: 'DO NOTHING skips the duplicate quietly, so running it twice is harmless' },
         ] },
         { t: 'qa', title: 'Interview corner', items: [
-          { q: 'DELETE vs TRUNCATE vs DROP?', a: '**DELETE** removes rows (filterable, fires row triggers, logged row-by-row, can be rolled back). **TRUNCATE** empties the whole table quickly, resets nothing unless `RESTART IDENTITY`, and is also transactional in Postgres. **DROP** removes the table itself — structure and data.' },
+          { q: 'DELETE vs TRUNCATE vs DROP?', a: '**DELETE** removes rows (you can filter with WHERE; it works row by row and runs row triggers, which are automatic actions covered in lecture 11). **TRUNCATE** empties the whole table quickly and keeps the id counter unless you add `RESTART IDENTITY`. Both can be rolled back in Postgres. **DROP** removes the table itself — structure and data.' },
           { q: 'Why does `WHERE col = NULL` return nothing?', a: 'NULL means unknown, so `= NULL` evaluates to UNKNOWN, and WHERE only keeps TRUE rows. Use `IS NULL`.' },
-          { q: 'LIKE vs ILIKE vs regex?', a: 'LIKE is case-sensitive with `%` and `_`. ILIKE is the case-insensitive Postgres variant. `~` and `~*` do full regex. Leading-wildcard patterns (`%abc`) cannot use a normal B-tree index.' },
+          { q: 'LIKE vs ILIKE vs regex?', a: 'LIKE is case-sensitive with `%` and `_`. ILIKE is the case-insensitive Postgres variant. `~` and `~*` do full regex. Leading-wildcard patterns (`%abc`) cannot use a normal index (lecture 9).' },
         ] },
         { t: 'keypoints', items: [
           'Multi-row INSERT and RETURNING cut round trips.',
@@ -367,7 +454,7 @@ ON CONFLICT (email) DO NOTHING;`, notes: [
     },
     // ───────────────────────── 4
     {
-      id: 'aggregation-group-by', title: 'Aggregation: GROUP BY & HAVING', minutes: 16, part: 'Part 2 · Querying',
+      id: 'aggregation-group-by', title: 'Aggregation: GROUP BY & HAVING', minutes: 18, part: 'Part 2 · Querying',
       summary: 'Collapse many rows into answers: COUNT, SUM, AVG, GROUP BY, HAVING, FILTER, and the NULL gotchas.',
       blocks: [
         { t: 'h', text: 'Aggregate functions: many rows in, one value out' },
@@ -426,11 +513,13 @@ HAVING COUNT(*) >= 2       -- group filter second
 ORDER BY avg_score DESC;`, notes: [
           { line: 3, text: 'Rows with score < 80 never enter any group' },
           { line: 5, text: 'Only courses with 2+ remaining rows survive. Only course 1 does (85, 91, 85)' },
-        ] },
+        ], output: ` course_id | enrolled |      avg_score
+-----------+----------+---------------------
+         1 |        3 | 87.0000000000000000` },
         { t: 'hand', text: 'Rule of thumb: if a condition is not about an aggregate, put it in WHERE, not HAVING. Fewer rows means a faster query.' },
         { t: 'quiz', q: 'Which query is valid in Postgres?', options: ['`SELECT city, name, COUNT(*) FROM students GROUP BY city`', '`SELECT city, COUNT(*) FROM students WHERE COUNT(*) > 1 GROUP BY city`', '`SELECT city, COUNT(*) FROM students GROUP BY city HAVING COUNT(*) > 1`', '`SELECT COUNT(*) FROM students GROUP BY`'], answer: 2, why: 'A: name is neither grouped nor aggregated. B: aggregates are not allowed in WHERE. D: GROUP BY needs a column. Only C uses HAVING correctly.' },
         { t: 'h', text: 'Conditional aggregation with FILTER' },
-        { t: 'p', text: 'Want several different counts in a single pass — like a pivot? Use `FILTER` (Postgres/standard) or `CASE` (works everywhere).' },
+        { t: 'p', text: 'Want several different counts in a single pass — like a pivot? Use `FILTER` (Postgres/standard) or `CASE` from lecture 3 (works everywhere).' },
         { t: 'codetabs', tabs: [
           { label: 'FILTER', lang: 'sql', code: `SELECT course_id,
        COUNT(*)                          AS total,
@@ -445,6 +534,7 @@ FROM enrollments
 GROUP BY course_id;` },
         ] },
         { t: 'h', text: 'GROUPING SETS, ROLLUP — subtotals' },
+        { t: 'p', text: 'A report often needs a total line under the groups. `ROLLUP` adds it for you. (`GROUPING SETS` is the general form, where you list exactly which groupings you want.)' },
         { t: 'code', lang: 'sql', title: 'subtotals and grand total', code: `SELECT course_id, COUNT(*) AS enrolled
 FROM enrollments
 GROUP BY ROLLUP (course_id)
@@ -456,15 +546,15 @@ ORDER BY course_id NULLS LAST;`, notes: [
          2 |        2
          3 |        1
            |        6` },
-        { t: 'callout', kind: 'info', title: 'Also handy', text: '`SELECT DISTINCT ON (course_id) course_id, student_id, score FROM enrollments ORDER BY course_id, score DESC;` returns the top scorer per course — a Postgres-only shortcut. Window functions (lecture 7) are the portable way.' },
+        { t: 'callout', kind: 'info', title: 'Also handy', text: '`SELECT DISTINCT ON (course_id) course_id, student_id, score FROM enrollments ORDER BY course_id, score DESC;` returns the top scorer per course — a Postgres-only shortcut. If two students tie, add `, student_id` to the ORDER BY so the pick is predictable. Window functions (lecture 7) are the portable way.' },
         { t: 'qa', title: 'Interview corner', items: [
           { q: 'COUNT(*) vs COUNT(column) vs COUNT(1)?', a: '`COUNT(*)` and `COUNT(1)` are identical: count rows. `COUNT(column)` counts only rows where that column is not NULL.' },
-          { q: 'Can you use a SELECT alias in HAVING or WHERE?', a: 'Not in WHERE/HAVING in standard SQL, since those run before SELECT. Repeat the expression, or wrap in a subquery/CTE. ORDER BY and GROUP BY (Postgres extension) can use aliases.' },
+          { q: 'Can you use a SELECT alias in HAVING or WHERE?', a: 'Not in WHERE/HAVING in standard SQL, since those run before SELECT. Repeat the expression, or wrap the query in a subquery or CTE (lecture 6). ORDER BY and GROUP BY (Postgres extension) can use aliases.' },
           { q: 'What does AVG do with NULLs?', a: 'Ignores them — the average is over non-NULL values only. If NULL should count as 0, use `AVG(COALESCE(score,0))`.' },
         ] },
         { t: 'keypoints', items: [
           'Aggregates collapse rows; GROUP BY makes one result row per group.',
-          'Every SELECT column is either in GROUP BY or inside an aggregate.',
+          'Every SELECT column is either in GROUP BY or inside an aggregate. (Exception: if you group by a table\'s primary key, you may select its other columns.)',
           'WHERE filters rows before grouping; HAVING filters groups after.',
           '`COUNT(*)` counts rows, `COUNT(col)` skips NULLs. AVG/SUM also skip NULLs.',
           '`FILTER (WHERE ...)` gives clean conditional aggregates; ROLLUP gives subtotals.',
@@ -473,7 +563,7 @@ ORDER BY course_id NULLS LAST;`, notes: [
     },
     // ───────────────────────── 5
     {
-      id: 'joins', title: 'JOINs, all of them', minutes: 22, part: 'Part 3 · Combining data',
+      id: 'joins', title: 'JOINs, all of them', minutes: 24, part: 'Part 3 · Combining data',
       summary: 'INNER, LEFT, RIGHT, FULL, CROSS, self-joins and anti-joins — with the exact rows that match or vanish.',
       blocks: [
         { t: 'h', text: 'Why we need joins' },
@@ -502,10 +592,11 @@ ORDER BY s.name, e.course_id;`, notes: [
 (6 rows)       -- Rohan is gone` },
         { t: 'p', text: 'Aarav shows up twice because he has two enrollments: a join produces **one output row per matching pair**. This is also the root of most "my SUM is double what it should be" bugs.' },
         { t: 'h', text: 'LEFT JOIN — keep everything from the left' },
+        { t: 'p', text: 'psql shows NULL as a blank. Type `\\pset null \'<null>\'` once so you can see it, as in the outputs below.' },
         { t: 'code', lang: 'sql', title: 'left join', code: `SELECT s.name, e.course_id
 FROM students s
 LEFT JOIN enrollments e ON e.student_id = s.id
-ORDER BY s.id;`, notes: [
+ORDER BY s.id, e.course_id;`, notes: [
           { line: 3, text: 'Every student appears at least once. When no enrollment matches, e.* columns are NULL' },
         ], output: `  name  | course_id
 --------+-----------
@@ -529,7 +620,7 @@ ORDER BY s.id;`, notes: [
           ['`FULL OUTER JOIN`', 'All rows from both sides', 'Unmatched on either side appear with NULLs', 'Data reconciliation / diffs'],
           ['`CROSS JOIN`', 'Every left row × every right row', '5 × 4 = 20 rows', 'Generating combinations, calendars'],
           ['`NATURAL JOIN`', 'Joins on same-named columns', 'Avoid — breaks silently when columns change', 'Almost never'],
-          ['`LATERAL JOIN`', 'Right side may reference left row', 'Top-N per group', 'Advanced, very powerful'],
+          ['`LATERAL JOIN`', 'Right side may use the left row', 'Depends on the subquery', 'Top-N per group (lecture 6)'],
         ] },
         { t: 'diagram', kind: 'cells', title: 'Courses vs enrollments: who is unmatched?', caption: 'DSA (4) has no students; this is what FULL / RIGHT JOIN expose.', rows: [
           { label: 'courses.id', cells: [1, 2, 3, 4], highlight: [0, 1, 2], pointers: [{ index: 3, label: 'no match' }] },
@@ -539,10 +630,11 @@ ORDER BY s.id;`, notes: [
 FROM enrollments e
 FULL OUTER JOIN students s ON s.id = e.student_id
 FULL OUTER JOIN courses  c ON c.id = e.course_id
-WHERE e.student_id IS NULL OR e.course_id IS NULL;   -- unmatched on either side`, notes: [
+WHERE e.student_id IS NULL                  -- keep only unmatched rows
+ORDER BY s.name;`, notes: [
           { line: 3, text: 'Rohan (no enrollment row) appears with c.title NULL' },
           { line: 4, text: 'DSA (no enrollment row) appears with s.name NULL' },
-          { line: 5, text: 'Filtering to NULLs on the FK side leaves only orphans — a handy audit query' },
+          { line: 5, text: 'No enrollment row means nothing matched. A handy audit query' },
         ], output: ` name  | title
 -------+--------
  Rohan | <null>
@@ -554,11 +646,17 @@ JOIN enrollments e ON e.student_id = s.id
 JOIN courses     c ON c.id = e.course_id
 LEFT JOIN instructors i ON i.id = c.instructor_id
 WHERE e.score >= 85
-ORDER BY e.score DESC;`, notes: [
+ORDER BY e.score DESC, s.name;`, notes: [
           { line: 3, text: 'Chain joins: each ON links the new table to something already present' },
-          { line: 5, text: 'LEFT JOIN so courses with NO instructor are not lost (DSA would be, otherwise)' },
+          { line: 5, text: 'LEFT JOIN so a course with NO instructor is not lost (an inner join would drop its students)' },
           { line: 6, text: 'WHERE on the left/inner side is safe. See the warning below for the right side of a LEFT JOIN' },
-        ] },
+        ], output: ` name  |   title    | score |  taught_by
+-------+------------+-------+-------------
+ Meera | Node.js    |    95 | Sandeep Rao
+ Diya  | SQL Basics |    91 | Neha Verma
+ Diya  | React      |    88 | Sandeep Rao
+ Aarav | SQL Basics |    85 | Neha Verma
+ Kabir | SQL Basics |    85 | Neha Verma` },
         { t: 'callout', kind: 'mistake', title: 'The sneaky LEFT JOIN + WHERE bug', text: '`LEFT JOIN enrollments e ON ... WHERE e.score > 80` throws away the NULL rows, silently turning your LEFT JOIN back into an INNER JOIN. If the condition is about the optional side, put it in the **ON** clause: `LEFT JOIN enrollments e ON e.student_id = s.id AND e.score > 80`.' },
         { t: 'quiz', q: 'You want every student and the number of courses they take, including students with zero. Which is right?', options: ['`FROM students s JOIN enrollments e ON ... GROUP BY s.id` with `COUNT(*)`', '`FROM students s LEFT JOIN enrollments e ON ... GROUP BY s.id` with `COUNT(*)`', '`FROM students s LEFT JOIN enrollments e ON ... GROUP BY s.id` with `COUNT(e.course_id)`', '`FROM enrollments e RIGHT JOIN students s` with `COUNT(s.id)`'], answer: 2, why: 'With LEFT JOIN Rohan has one output row of NULLs; COUNT(*) would call that 1 course. COUNT(e.course_id) skips NULL and gives 0. Option 4 is wrong for the same reason (s.id is never NULL).' },
         { t: 'h', text: 'Anti-join and semi-join patterns' },
@@ -590,10 +688,10 @@ SELECT s.name, c.title FROM students s CROSS JOIN courses c;`, notes: [
           { line: 7, text: 'CROSS JOIN has no ON. 5 x 4 = 20 rows. Dangerous on big tables: 1M x 1M = a trillion' },
         ] },
         { t: 'h', text: 'USING, and how the planner executes joins' },
-        { t: 'p', text: '`JOIN enrollments e USING (student_id)` is shorthand when both sides use the *same* column name, and it merges the column in the output. Under the hood Postgres picks one of three algorithms — you will see them in EXPLAIN.' },
+        { t: 'p', text: '`JOIN enrollments e USING (student_id)` is shorthand when both sides use the *same* column name, and it merges the column in the output. Under the hood Postgres picks one of three methods. You will see their names in `EXPLAIN`, the command that shows a query\'s plan (lecture 9, where indexes are explained too).' },
         { t: 'table', title: 'Join algorithms', head: ['Algorithm', 'How', 'Best when'], rows: [
           ['**Nested Loop**', 'For each outer row, look up inner (ideally via index)', 'Outer side is small, inner has an index'],
-          ['**Hash Join**', 'Build a hash table of the smaller side, probe with the other', 'Large unsorted inputs, equality joins'],
+          ['**Hash Join**', 'Build a hash table (instant key lookup) of the smaller side, probe it with the other', 'Large unsorted inputs, equality joins'],
           ['**Merge Join**', 'Both sides sorted on the key; walk them together', 'Already sorted / indexed inputs, huge joins'],
         ] },
         { t: 'qa', title: 'Interview corner', items: [
@@ -613,10 +711,11 @@ SELECT s.name, c.title FROM students s CROSS JOIN courses c;`, notes: [
     },
     // ───────────────────────── 6
     {
-      id: 'subqueries-ctes', title: 'Subqueries, CTEs & recursion', minutes: 18, part: 'Part 3 · Combining data',
+      id: 'subqueries-ctes', title: 'Subqueries, CTEs & recursion', minutes: 24, part: 'Part 3 · Combining data',
       summary: 'Queries inside queries, readable WITH blocks, set operations, and recursive CTEs for hierarchies.',
       blocks: [
         { t: 'h', text: 'Subqueries — a SELECT used as a value or a table' },
+        { t: 'p', text: 'A **subquery** is a SELECT written inside brackets, inside another statement. The inner query produces a result, and the outer query uses it. Example question: "which courses cost more than average?" You first need the average, then compare against it.' },
         { t: 'table', title: 'Where a subquery can live', head: ['Position', 'Returns', 'Example'], rows: [
           ['Scalar (in SELECT / WHERE)', 'One value', '`WHERE fee > (SELECT AVG(fee) FROM courses)`'],
           ['List (with IN / ANY / ALL)', 'One column, many rows', '`WHERE id IN (SELECT student_id FROM enrollments)`'],
@@ -642,6 +741,7 @@ SELECT AVG(avg_score) FROM (
           { line: 7, text: 'IN list subquery: Postgres handles it as a semi-join, usually efficiently' },
           { line: 15, text: 'Derived tables MUST have an alias (per_student)' },
         ] },
+        { t: 'p', text: '`IN` asks "is it equal to any of these?". Its relatives are `ANY` and `ALL`: `fee > ANY (SELECT fee ...)` means bigger than at least one value, and `fee > ALL (SELECT fee ...)` means bigger than every value.' },
         { t: 'h', text: 'Correlated subqueries and EXISTS' },
         { t: 'p', text: 'A **correlated** subquery refers to a column of the outer query, so conceptually it re-runs for every outer row. The planner often rewrites it into a join, but think of it as a loop when reasoning.' },
         { t: 'code', lang: 'sql', title: 'correlated', code: `-- each student's best score, via correlated subquery
@@ -652,12 +752,34 @@ FROM students s;
 -- EXISTS stops at the first match: cheap
 SELECT c.title FROM courses c
 WHERE EXISTS (SELECT 1 FROM enrollments e
-              WHERE e.course_id = c.id AND e.score >= 90);`, notes: [
+              WHERE e.course_id = c.id AND e.score >= 90);  -- Node, SQL`, notes: [
           { line: 3, text: 's.id comes from the OUTER query — that is what makes it correlated' },
           { line: 8, text: 'SELECT 1 — EXISTS only cares whether a row exists, not what it contains' },
         ] },
+        { t: 'h3', text: 'LATERAL — a subquery in FROM that sees the current row' },
+        { t: 'p', text: 'A normal subquery in `FROM` cannot look at the other tables listed there. `LATERAL` lets it, so it runs once per left row and can return several rows and columns. The classic use is "top N per group".' },
+        { t: 'code', lang: 'sql', title: 'best 2 scores in every course', code: `SELECT c.title, top.student_id, top.score
+FROM courses c
+CROSS JOIN LATERAL (
+  SELECT student_id, score
+  FROM enrollments e
+  WHERE e.course_id = c.id
+  ORDER BY score DESC, student_id
+  LIMIT 2
+) AS top
+ORDER BY c.id, top.score DESC;`, notes: [
+          { line: 3, text: 'For each course, run the bracketed query once' },
+          { line: 6, text: 'c.id comes from the row on the left. Only LATERAL allows this in FROM' },
+          { line: 8, text: 'LIMIT applies per course. Use LEFT JOIN LATERAL (...) ON true to keep DSA, which has no rows' },
+        ], output: `   title    | student_id | score
+------------+------------+-------
+ SQL Basics |          2 |    91
+ SQL Basics |          1 |    85
+ Node.js    |          4 |    95
+ Node.js    |          1 |    72
+ React      |          2 |    88` },
         { t: 'h', text: 'CTEs — WITH makes queries readable' },
-        { t: 'p', text: 'A **Common Table Expression** names a subquery up front so the main query reads top-to-bottom like a story. Since Postgres 12 non-recursive CTEs referenced once are inlined like subqueries, so there is no performance penalty; add `MATERIALIZED` to force the old compute-once behaviour.' },
+        { t: 'p', text: 'A **Common Table Expression** (CTE) names a subquery up front so the main query reads top-to-bottom like a story. Since Postgres 12 non-recursive CTEs referenced once are inlined like subqueries, so there is no performance penalty; add `MATERIALIZED` to force the old compute-once behaviour.' },
         { t: 'code', lang: 'sql', title: 'step-by-step with CTEs', code: `WITH course_stats AS (
   SELECT course_id, COUNT(*) AS enrolled, AVG(score) AS avg_score
   FROM enrollments
@@ -679,15 +801,19 @@ ORDER BY p.avg_score DESC;`, notes: [
  Node.js    |        2 |      83.5` },
         { t: 'hand', text: 'In an interview, breaking a query into CTEs is better than writing a deeply nested subquery. The interviewer can see how you think.' },
         { t: 'h', text: 'Data-modifying CTEs' },
-        { t: 'code', lang: 'sql', title: 'move rows atomically', code: `WITH removed AS (
+        { t: 'p', text: 'The body of a CTE can also be an `INSERT`, `UPDATE` or `DELETE` with `RETURNING`. That lets you move rows in one step.' },
+        { t: 'code', lang: 'sql', title: 'move rows atomically', code: `CREATE TABLE enrollments_archive (LIKE enrollments);
+
+WITH removed AS (
   DELETE FROM enrollments
   WHERE score < 40
   RETURNING *
 )
 INSERT INTO enrollments_archive
 SELECT * FROM removed;`, notes: [
-          { line: 2, text: 'DELETE inside WITH, returning the deleted rows' },
-          { line: 7, text: 'Insert them elsewhere in the SAME statement — all or nothing' },
+          { line: 1, text: 'An empty table with the same columns as enrollments' },
+          { line: 4, text: 'DELETE inside WITH, returning the deleted rows. No seed score is below 40, so nothing moves' },
+          { line: 8, text: 'Insert them elsewhere in the SAME statement — all or nothing' },
         ] },
         { t: 'h', text: 'Set operations' },
         { t: 'table', title: 'UNION, INTERSECT, EXCEPT', head: ['Operator', 'Result', 'Dedupes?'], rows: [
@@ -699,7 +825,8 @@ SELECT * FROM removed;`, notes: [
         { t: 'code', lang: 'sql', title: 'set ops', code: `-- students who took SQL Basics but NOT Node.js
 SELECT student_id FROM enrollments WHERE course_id = 1
 EXCEPT
-SELECT student_id FROM enrollments WHERE course_id = 2;`, notes: [
+SELECT student_id FROM enrollments WHERE course_id = 2
+ORDER BY student_id;`, notes: [
           { line: 3, text: 'Both sides need the same number and compatible types of columns' },
         ], output: ` student_id
 ------------
@@ -711,6 +838,18 @@ SELECT student_id FROM enrollments WHERE course_id = 2;`, notes: [
           { label: 'Programming', sub: 'id 2', children: [{ label: 'SQL', sub: 'id 4' }, { label: 'JavaScript', sub: 'id 5', children: [{ label: 'React', sub: 'id 6' }] }] },
           { label: 'Core CS', sub: 'id 3', children: [{ label: 'DSA', sub: 'id 7' }] },
         ] } },
+        { t: 'p', text: 'Create that table first. `parent_id` is a foreign key pointing back to the same table; the top row has no parent, so it is NULL.' },
+        { t: 'code', lang: 'sql', title: 'categories setup', code: `CREATE TABLE categories (
+  id        integer PRIMARY KEY,
+  name      text NOT NULL,
+  parent_id integer REFERENCES categories(id)
+);
+
+INSERT INTO categories VALUES
+  (1, 'Courses', NULL),
+  (2, 'Programming', 1), (3, 'Core CS', 1),
+  (4, 'SQL', 2), (5, 'JavaScript', 2),
+  (6, 'React', 5), (7, 'DSA', 3);` },
         { t: 'code', lang: 'sql', title: 'recursive CTE', code: `WITH RECURSIVE tree AS (
   SELECT id, name, parent_id, 0 AS depth, name::text AS path
   FROM categories
@@ -745,11 +884,11 @@ ORDER BY path;`, notes: [
           { label: 'Round 3', sub: 'React', tone: 'amber' },
           { label: 'Round 4', sub: 'no rows → STOP', tone: 'green' },
         ], edges: ['children of ↑', 'children of ↑', 'children of ↑', 'empty'] },
-        { t: 'callout', kind: 'warn', title: 'Infinite loops', text: 'If the data has a cycle (A → B → A) a recursive CTE never ends. Guard with a depth limit (`WHERE depth < 20`), track visited ids in an array, or use the `CYCLE` clause available since Postgres 14.' },
+        { t: 'callout', kind: 'warn', title: 'Infinite loops', text: 'If the data has a cycle (A → B → A) a recursive CTE never ends. Guard with a depth limit (`WHERE depth < 20`), track visited ids in an array, or use the `CYCLE` clause (Postgres 14 and later).' },
         { t: 'quiz', q: 'What does a recursive CTE stop on?', options: ['When depth reaches 100 automatically', 'When the recursive step returns zero new rows', 'When it reaches the table\'s last row', 'It never stops by itself unless you use LIMIT'], answer: 1, why: 'Each round feeds the previous round\'s rows into the step. When the step produces nothing, recursion ends. (Cycles are the exception — then it never produces nothing.)' },
         { t: 'qa', title: 'Interview corner', items: [
-          { q: 'Subquery vs JOIN — which is faster?', a: 'Often the planner turns IN/EXISTS subqueries into joins anyway, so they are equal. Write what is clearest; check with EXPLAIN if performance matters.' },
-          { q: 'CTE vs subquery vs temp table?', a: 'CTE: readability, lives for one statement. Subquery: same but inline. Temp table: persists for the session, can be indexed and analysed — use for big intermediate results reused many times.' },
+          { q: 'Subquery vs JOIN — which is faster?', a: 'Often the planner turns IN/EXISTS subqueries into joins anyway, so they are equal. Write what is clearest; check the plan with EXPLAIN (lecture 9) if speed matters.' },
+          { q: 'CTE vs subquery vs temp table?', a: 'CTE: readability, lives for one statement. Subquery: same but inline. Temp table (`CREATE TEMP TABLE`): a real table that disappears when your connection ends, can be indexed — use for big intermediate results reused many times.' },
           { q: 'UNION vs UNION ALL?', a: 'UNION removes duplicates (extra sort/hash work). UNION ALL just appends. Default to UNION ALL unless you need dedupe.' },
         ] },
         { t: 'keypoints', items: [
@@ -783,7 +922,7 @@ ORDER BY path;`, notes: [
        ROUND(AVG(score) OVER (PARTITION BY course_id), 1) AS course_avg,
        ROUND(score - AVG(score) OVER (PARTITION BY course_id), 1) AS diff
 FROM enrollments
-ORDER BY course_id, score DESC;`, notes: [
+ORDER BY course_id, score DESC, student_id;`, notes: [
           { line: 2, text: 'No ORDER BY inside OVER → the window is the whole partition' },
           { line: 3, text: 'Window functions can be used inside expressions' },
         ], output: ` student_id | course_id | score | course_avg |  diff
@@ -823,14 +962,15 @@ WHERE rn = 1;`, notes: [
         { t: 'hand', text: '"Top N per group" is a pattern that pays off the more you practise it. ROW_NUMBER + PARTITION BY + an outer WHERE rn <= N. That is all.' },
         { t: 'quiz', q: 'Scores are 100, 90, 90, 80. What does DENSE_RANK() give the 80?', options: ['3', '4', '2', '1'], answer: 0, why: 'DENSE_RANK: 100 → 1, both 90s → 2, 80 → 3. RANK would give 4 (gap after the tie). ROW_NUMBER would give 4 as well.' },
         { t: 'h', text: 'Running totals and frames' },
-        { t: 'p', text: 'When you add `ORDER BY` inside `OVER`, an aggregate becomes cumulative. The default frame is "from the start of the partition up to the current row (and its peers)". Make it explicit for moving averages.' },
+        { t: 'p', text: 'When you add `ORDER BY` inside `OVER`, an aggregate becomes cumulative. The **frame** is the slice of the partition the function actually reads. With `ORDER BY`, the default frame is "from the start of the partition up to the current row and its *peers*" (rows that tie with it in the ORDER BY). Write the frame yourself for moving averages: `1 PRECEDING` means one row before.' },
         { t: 'code', lang: 'sql', title: 'cumulative and moving', code: `SELECT id, title, fee,
        SUM(fee) OVER (ORDER BY id)                                   AS running_total,
-       AVG(fee) OVER (ORDER BY id ROWS BETWEEN 1 PRECEDING AND CURRENT ROW) AS avg_last_2
+       AVG(fee) OVER (ORDER BY id
+         ROWS BETWEEN 1 PRECEDING AND CURRENT ROW)::numeric(8,2) AS avg_last_2
 FROM courses
 ORDER BY id;`, notes: [
           { line: 2, text: 'ORDER BY inside OVER turns SUM into a running sum' },
-          { line: 3, text: 'Explicit frame: current row and the one before. Use ROWS (physical) rather than RANGE unless you need peers' },
+          { line: 4, text: 'Explicit frame: current row and the one before. ROWS counts rows; the other mode, RANGE, treats tied rows as one block' },
         ], output: ` id |   title    |   fee   | running_total | avg_last_2
 ----+------------+---------+---------------+------------
   1 | SQL Basics |  999.00 |        999.00 |     999.00
@@ -846,11 +986,17 @@ ORDER BY id;`, notes: [
        LEAD(fee) OVER (ORDER BY id) AS next_fee,
        fee - LAG(fee, 1, fee) OVER (ORDER BY id) AS change_from_prev,
        FIRST_VALUE(title) OVER (ORDER BY fee DESC) AS priciest
-FROM courses;`, notes: [
+FROM courses
+ORDER BY id;`, notes: [
           { line: 2, text: 'LAG(x) = value from the previous row; NULL for the first' },
           { line: 4, text: 'LAG(x, offset, default): 3rd arg replaces NULL' },
           { line: 5, text: 'FIRST_VALUE with ORDER BY DESC gives the max-fee course name on every row' },
-        ] },
+        ], output: ` id |   title    |   fee   | prev_fee | next_fee | change_from_prev | priciest
+----+------------+---------+----------+----------+------------------+----------
+  1 | SQL Basics |  999.00 |          |  1499.00 |             0.00 | DSA
+  2 | Node.js    | 1499.00 |   999.00 |  1299.00 |           500.00 | DSA
+  3 | React      | 1299.00 |  1499.00 |  1999.00 |          -200.00 | DSA
+  4 | DSA        | 1999.00 |  1299.00 |          |           700.00 | DSA` },
         { t: 'table', title: 'Window function menu', head: ['Family', 'Functions', 'Typical question'], rows: [
           ['Ranking', '`ROW_NUMBER`, `RANK`, `DENSE_RANK`, `NTILE`', 'Top N per group'],
           ['Offset', '`LAG`, `LEAD`', 'Change vs previous month'],
@@ -875,11 +1021,11 @@ FROM courses;`, notes: [
     },
     // ───────────────────────── 8
     {
-      id: 'schema-design-normalization', title: 'Schema design & normalization', minutes: 20, part: 'Part 5 · Design & performance',
+      id: 'schema-design-normalization', title: 'Schema design & normalization', minutes: 24, part: 'Part 5 · Design & performance',
       summary: 'Relationships, ER thinking, 1NF to BCNF with worked examples — and when to break the rules on purpose.',
       blocks: [
         { t: 'h', text: 'Start with entities and relationships' },
-        { t: 'p', text: 'Design on paper first. List the **entities** (nouns: student, course, instructor), their **attributes**, and the **relationships** between them. Each relationship has a *cardinality* that decides where the foreign key goes.' },
+        { t: 'p', text: 'Design on paper first. List the **entities** (nouns: student, course, instructor), their **attributes**, and the **relationships** between them. Each relationship has a *cardinality* (how many of one thing can link to how many of another) that decides where the foreign key goes. A drawing of this is called an **ER diagram** (entity-relationship).' },
         { t: 'table', title: 'Relationship cheat-sheet', head: ['Type', 'Example', 'How to model'], rows: [
           ['One-to-one', 'user and profile', 'FK with UNIQUE on one side (or just merge the tables)'],
           ['One-to-many', 'instructor → courses', 'FK on the **many** side: `courses.instructor_id`'],
@@ -893,10 +1039,10 @@ FROM courses;`, notes: [
         ], edges: [{ from: 'ins', to: 'cou', label: 'teaches', directed: true }, { from: 'stu', to: 'enr', label: 'has', directed: true }, { from: 'cou', to: 'enr', label: 'has', directed: true }] },
         { t: 'h', text: 'Why normalize? Anomalies' },
         { t: 'p', text: 'Imagine one fat table, `course_sheet`, where every row repeats everything:' },
-        { t: 'table', title: 'A badly designed table', head: ['student', 'email', 'course', 'instructor', 'instructor_email', 'score'], rows: [
-          ['Aarav', 'aarav@mail.com', 'SQL Basics', 'Neha', 'neha@jru.dev', '85'],
-          ['Aarav', 'aarav@mail.com', 'Node.js', 'Sandeep', 'sandeep@jru.dev', '72'],
-          ['Diya', 'diya@mail.com', 'SQL Basics', 'Neha', 'neha@jru.dev', '91'],
+        { t: 'table', title: 'course_sheet: a badly designed table', head: ['student', 'course', 'instructor', 'instructor_email'], rows: [
+          ['Aarav', 'SQL Basics', 'Neha', 'neha@jru.dev'],
+          ['Aarav', 'Node.js', 'Sandeep', 'sandeep@jru.dev'],
+          ['Diya', 'SQL Basics', 'Neha', 'neha@jru.dev'],
         ] },
         { t: 'list', items: [
           '**Update anomaly**: Neha changes her email — you must fix every row; miss one and the data contradicts itself.',
@@ -905,11 +1051,12 @@ FROM courses;`, notes: [
         ] },
         { t: 'p', text: '**Normalization** is a recipe of rules that removes these anomalies by storing each fact exactly once. Each rule is called a normal form; each builds on the earlier one.' },
         { t: 'h', text: 'The normal forms, with examples' },
+        { t: 'p', text: 'Four words first. `X → Y` is read "X determines Y": if you know X, there is only one possible Y (a course id determines its title). This is a **functional dependency**, and X is the **determinant**. A **candidate key** is a smallest set of columns that identifies a row (one of them becomes the primary key). A **composite key** is a key made of two or more columns. A **non-key column** is one that is part of no candidate key.' },
         { t: 'steps', items: [
           { title: '1NF — atomic values, no repeating groups', text: 'Every cell holds one value; no comma-separated lists, no `phone1, phone2, phone3` columns. Every row is uniquely identifiable (has a key).' },
           { title: '2NF — no partial dependency', text: 'Applies to composite keys. Every non-key column must depend on the WHOLE key, not just a part of it.' },
           { title: '3NF — no transitive dependency', text: 'Non-key columns must depend on the key, "the whole key, and nothing but the key". A non-key column must not depend on another non-key column.' },
-          { title: 'BCNF — every determinant is a candidate key', text: 'A stricter 3NF. If X determines Y, then X must be a key (superkey). Fixes rare overlapping-key cases.' },
+          { title: 'BCNF — every determinant is a candidate key', text: 'A stricter 3NF. If X determines Y, then X must be able to identify the whole row (a superkey: a key, possibly with extra columns). Fixes rare cases where candidate keys overlap.' },
         ] },
         { t: 'hand', text: 'A trick to remember it: "The key (1NF), the whole key (2NF), and nothing but the key (3NF), so help me Codd."' },
         { t: 'h3', text: '1NF violation and fix' },
@@ -946,20 +1093,51 @@ AFTER : enrollments(student_id, course_id, score)
         ] },
         { t: 'quiz', q: '`orders(order_id, customer_id, customer_city)` with key `order_id`. Which normal form is violated?', options: ['1NF', '2NF', '3NF (transitive: order_id → customer_id → customer_city)', 'None'], answer: 2, why: 'The key is a single column so 2NF cannot be violated. customer_city depends on customer_id, a non-key column: transitive dependency, a 3NF violation. Move city to a customers table.' },
         { t: 'h', text: 'When to denormalize' },
-        { t: 'p', text: 'Normalized designs are great for correctness and writes. Reads that need 6 joins can be slow. Deliberate **denormalization** copies data to make reads cheap — but now *you* must keep copies in sync.' },
+        { t: 'p', text: 'Normalized designs are great for correctness and writes. Reads that need 6 joins can be slow. Deliberate **denormalization** (breaking these rules on purpose) copies data to make reads cheap — but now *you* must keep copies in sync.' },
         { t: 'cards', items: [
-          { title: 'Counters / aggregates', text: 'Store `courses.enrolled_count` updated by trigger or app, instead of COUNT(*) on every page view.' },
+          { title: 'Counters / aggregates', text: 'Store `courses.enrolled_count`, updated by the app or a trigger (lecture 11), instead of COUNT(*) on every page view.' },
           { title: 'Historical snapshots', text: 'An order must keep the price it was bought at. Copy `unit_price` into order_items — that is *correct*, not denormalized.' },
-          { title: 'Reporting tables', text: 'Materialized views or nightly summary tables for dashboards.' },
+          { title: 'Reporting tables', text: 'Nightly summary tables or materialized views (saved query results, lecture 11) for dashboards.' },
           { title: 'JSONB blobs', text: 'Truly variable attributes (product specs) fit a JSONB column better than 40 sparse columns.' },
+        ] },
+        { t: 'h', text: 'From design to SQL' },
+        { t: 'p', text: 'Here is a small shop, showing a one-to-one link, a one-to-many link, a many-to-many link and a price snapshot. Do not run it in your course database; it is a separate example.' },
+        { t: 'code', lang: 'sql', title: 'shop schema (separate example)', code: `CREATE TABLE users (
+  id    integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  email text NOT NULL UNIQUE
+);
+CREATE TABLE profiles (               -- one-to-one
+  user_id integer PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  bio     text
+);
+CREATE TABLE products (
+  id    integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  name  text NOT NULL,
+  price numeric(10,2) NOT NULL
+);
+CREATE TABLE orders (                 -- one user, many orders
+  id      integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  user_id integer NOT NULL REFERENCES users(id)
+);
+CREATE TABLE order_items (            -- orders <-> products
+  order_id   integer REFERENCES orders(id) ON DELETE CASCADE,
+  product_id integer REFERENCES products(id),
+  quantity   integer NOT NULL CHECK (quantity > 0),
+  unit_price numeric(10,2) NOT NULL,
+  PRIMARY KEY (order_id, product_id)
+);`, notes: [
+          { line: 6, text: 'The foreign key is also the primary key, so each user can have only one profile' },
+          { line: 16, text: 'The foreign key sits on the "many" side' },
+          { line: 18, text: 'The junction table turns many-to-many into two one-to-many links' },
+          { line: 22, text: 'Copied from products at order time, so a later price change does not rewrite history' },
         ] },
         { t: 'h', text: 'Design checklist' },
         { t: 'list', ordered: true, items: [
           'Give every table a primary key (surrogate id is fine) and put UNIQUE on natural identifiers.',
-          'Declare every foreign key — and index it (Postgres does not auto-index FKs!).',
+          'Declare every foreign key, and usually add an index on it (lecture 9). Postgres does not do that for you.',
           'Choose delete behaviour per FK: CASCADE only for true parent-owns-child data.',
           'Add NOT NULL by default; allow NULL only when "unknown" is meaningful.',
-          'Use `created_at` / `updated_at` timestamptz columns. Consider soft delete (`deleted_at`) only when you truly need undo/audit.',
+          'Use `created_at` / `updated_at` timestamptz columns. Consider soft delete (marking a row with a `deleted_at` time instead of removing it) only when you truly need undo or history.',
           'Name things consistently: plural tables, snake_case columns, `<table_singular>_id` for FKs.',
         ] },
         { t: 'callout', kind: 'interview', title: 'Design question to practise', text: 'Design the database for a food-delivery app: users, restaurants, menu items, orders, order items, delivery partners. Where are the many-to-many relationships? What do you snapshot (price at order time)? What indexes will the "my orders" screen need?' },
@@ -974,40 +1152,41 @@ AFTER : enrollments(student_id, course_id, score)
           'Anomalies (update/insert/delete) are what normalization prevents.',
           '1NF atomic; 2NF no partial dependency; 3NF no transitive dependency; BCNF every determinant is a key.',
           'Denormalize deliberately (counters, snapshots, reporting) and only with evidence.',
-          'Always index foreign keys yourself in Postgres.',
+          'Postgres does not index foreign keys automatically; add those indexes yourself (lecture 9).',
         ] },
       ],
     },
     // ───────────────────────── 9
     {
-      id: 'indexes-explain', title: 'Indexes & EXPLAIN ANALYZE', minutes: 24, part: 'Part 5 · Design & performance',
+      id: 'indexes-explain', title: 'Indexes & EXPLAIN ANALYZE', minutes: 25, part: 'Part 5 · Design & performance',
       summary: 'How a B-tree finds a row among millions, reading query plans, composite/partial/GIN indexes — and when indexes hurt.',
       blocks: [
         { t: 'h', text: 'The problem: Seq Scan' },
         { t: 'p', text: 'Without an index, to find `WHERE email = \'diya@mail.com\'` Postgres reads **every row** of the table: a **sequential scan**. Fine for 5 students, terrible for 5 million. An **index** is a separate sorted structure that lets the database jump straight to the matching rows.' },
         { t: 'analogy', title: 'Think of it like this', text: 'At the back of a textbook there is an **index** page: "Normalization — page 214". You do not read the whole book. You look in the index and open page 214 directly. A database index works the same way, but every new entry also means updating the index (which is why writes get a little slower).' },
         { t: 'h', text: 'Inside a B-tree' },
-        { t: 'p', text: 'The default index type is a **B-tree** (balanced tree). Data lives in 8 KB **pages**. Each page holds hundreds of keys, so the tree is very wide and very shallow: a table with **millions** of rows needs only about **3–4 levels**, i.e. 3–4 page reads to find any key. Leaf pages are linked left-to-right, which makes range queries (`BETWEEN`, `ORDER BY`) cheap.' },
-        { t: 'diagram', kind: 'tree', title: 'B-tree on students.id (simplified: real pages hold hundreds of keys)', root: { label: 'Root  [ 50 | 100 ]', sub: 'one page', children: [
-          { label: 'Internal  [ 10 | 25 ]', sub: 'ids < 50', children: [{ label: 'Leaf 1–9 → heap tids' }, { label: 'Leaf 10–24 → heap tids' }, { label: 'Leaf 25–49 → heap tids' }] },
-          { label: 'Internal  [ 60 | 80 ]', sub: '50 ≤ ids < 100', children: [{ label: 'Leaf 50–59' }, { label: 'Leaf 60–79' }, { label: 'Leaf 80–99' }] },
-          { label: 'Internal  [ 120 ]', sub: 'ids ≥ 100', children: [{ label: 'Leaf 100–119' }, { label: 'Leaf 120+' }] },
+        { t: 'p', text: 'The default index type is a **B-tree** (balanced tree). Postgres reads and writes data in 8 KB blocks called **pages**. The table\'s own pages, where full rows live in no particular order, are called the **heap**. Each index page holds hundreds of keys (the values being searched), so the tree is very wide and very shallow: a table with **millions** of rows needs only about **3–4 levels**, i.e. 3–4 page reads to find any key. Leaf pages are linked left-to-right, which makes range queries (`BETWEEN`, `ORDER BY`) cheap.' },
+        { t: 'diagram', kind: 'tree', title: 'B-tree on an id column (simplified)', caption: 'Real pages hold hundreds of keys. Each leaf entry also stores where its row sits in the heap.', root: { label: '50 | 100', sub: 'root page', children: [
+          { label: '10 | 25', sub: 'ids < 50', children: [{ label: '1–9' }, { label: '10–24' }, { label: '25–49' }] },
+          { label: '60 | 80', sub: '50 to 99', children: [{ label: '50–59' }, { label: '60–79' }, { label: '80–99' }] },
+          { label: '120', sub: 'ids ≥ 100', children: [{ label: '100–119' }, { label: '120+' }] },
         ] } },
         { t: 'list', items: [
-          'Search for 65: root says "between 50 and 100" → middle internal page says "60–79" → that leaf holds 65 plus a pointer (**tid**) to the row in the table (the **heap**).',
-          'Lookup cost is O(log n) page reads — about 4 even for hundreds of millions of rows.',
+          'Search for 65: root says "between 50 and 100" → middle internal page says "60–79" → that bottom-level page (**leaf**) holds 65 plus a pointer (**tid**) to the row in the heap.',
+          'Lookup cost grows very slowly with table size (written O(log n)): about 4 page reads even for hundreds of millions of rows.',
           'Inserts keep the tree balanced by splitting full pages. That is the extra write cost of every index.',
         ] },
         { t: 'hand', text: 'Postgres automatically creates a B-tree index for primary keys and UNIQUE constraints. It does NOT create one for foreign keys. You have to add that yourself.' },
         { t: 'h', text: 'Creating indexes' },
+        { t: 'p', text: '`CREATE INDEX index_name ON table_name (column);` is the whole basic form. The rest below are variations you will pick up as you need them.' },
         { t: 'code', lang: 'sql', title: 'index variety', code: `-- plain B-tree on a lookup column
 CREATE INDEX idx_enrollments_course ON enrollments (course_id);
 
 -- composite: column ORDER matters
 CREATE INDEX idx_enroll_course_score ON enrollments (course_id, score DESC);
 
--- partial: index only the rows you query
-CREATE INDEX idx_active_students ON students (email) WHERE deleted_at IS NULL;
+-- partial: index only the rows you query (not yet graded)
+CREATE INDEX idx_ungraded ON enrollments (course_id) WHERE score IS NULL;
 
 -- expression index: case-insensitive email lookup
 CREATE INDEX idx_students_lower_email ON students (lower(email));
@@ -1019,41 +1198,63 @@ CREATE INDEX idx_courses_instr ON courses (instructor_id) INCLUDE (title);
 CREATE INDEX CONCURRENTLY idx_students_city ON students (city);`, notes: [
           { line: 2, text: 'Index every foreign key you JOIN or filter on' },
           { line: 5, text: 'Good for WHERE course_id = ? and WHERE course_id = ? ORDER BY score DESC. Not for filtering on score alone' },
-          { line: 8, text: 'Much smaller and faster than a full index when most rows are irrelevant (soft-deleted, archived)' },
+          { line: 8, text: 'Much smaller than a full index when you only ever search a small slice of the rows' },
           { line: 11, text: 'The query must use exactly lower(email) = ... to hit this index' },
-          { line: 14, text: 'INCLUDE columns are stored in the leaf but not searchable — enables Index Only Scan' },
-          { line: 17, text: 'CONCURRENTLY avoids locking out writes (takes longer, cannot run inside a transaction)' },
+          { line: 14, text: 'INCLUDE columns are stored in the index but not searchable, so some queries never touch the table' },
+          { line: 17, text: 'CONCURRENTLY avoids blocking inserts and updates while building (takes longer, cannot run inside a transaction)' },
         ] },
         { t: 'h', text: 'Composite index: the leftmost-prefix rule' },
-        { t: 'p', text: 'An index on `(a, b, c)` is sorted by a, then b within a, then c within b — like a phone book sorted by surname, then first name. It helps queries that filter on `a`, or `a,b`, or `a,b,c`. It does **not** help a query on only `b` or `c`.' },
+        { t: 'p', text: 'An index on `(a, b, c)` is sorted by a, then b within a, then c within b — like a phone book sorted by surname, then first name. It helps queries that filter on `a`, or `a,b`, or `a,b,c`. It usually does **not** help a query on only `b` or `c`.' },
         { t: 'table', title: 'Index on (course_id, score): which queries can use it?', head: ['Query', 'Uses index?', 'Why'], rows: [
           ['`WHERE course_id = 1`', 'Yes', 'Leftmost column'],
           ['`WHERE course_id = 1 AND score > 80`', 'Yes — best case', 'Seek course 1, then range-scan scores'],
           ['`WHERE course_id = 1 ORDER BY score`', 'Yes, and no sort step', 'Index is already ordered'],
-          ['`WHERE score > 80`', 'Poorly / no', 'Skips the leading column'],
+          ['`WHERE score > 80`', 'Poorly / no', 'Skips the leading column. Postgres 18+ can "skip scan" it if `course_id` has few distinct values'],
           ['`WHERE course_id > 1 AND score = 90`', 'Partly', 'Range on first column stops precise use of the second'],
         ] },
         { t: 'callout', kind: 'tip', title: 'Column order rule of thumb', text: 'Put **equality** columns first, then the **range/sort** column last. `(status, created_at)` serves `WHERE status = \'paid\' ORDER BY created_at DESC LIMIT 20` perfectly.' },
         { t: 'h', text: 'Reading EXPLAIN ANALYZE' },
         { t: 'p', text: '`EXPLAIN` shows the plan the planner *intends* to use. `EXPLAIN ANALYZE` actually **runs** the query and adds real timings and row counts. (It really executes — wrap UPDATE/DELETE in a transaction and ROLLBACK.) `EXPLAIN (ANALYZE, BUFFERS)` also shows page reads.' },
-        { t: 'code', lang: 'sql', title: 'a lookup with no index (1,000,000 students, email not indexed)', code: `EXPLAIN ANALYZE
-SELECT * FROM students WHERE email = 'user777777@mail.com';`, output: `Gather  (cost=1000.00..13880.43 rows=1 width=60) (actual time=48.2..61.9 rows=1 loops=1)
+        { t: 'p', text: 'Five rows are too few to show anything: Postgres will rightly just read them all. Make a separate practice table with a million rows. `generate_series(1, n)` produces the numbers 1 to n.' },
+        { t: 'code', lang: 'sql', title: 'a million rows to practise on', code: `CREATE TABLE big_students (
+  id    integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  email text NOT NULL,
+  city  text NOT NULL
+);
+
+INSERT INTO big_students (email, city)
+SELECT 'user' || n || '@mail.com',
+       (ARRAY['Pune','Delhi','Mumbai'])[1 + n % 3]
+FROM generate_series(1, 1000000) AS n;
+
+ANALYZE big_students;`, notes: [
+          { line: 8, text: 'INSERT ... SELECT inserts the result of a query' },
+          { line: 9, text: 'Picks one of three cities by the remainder of n / 3' },
+          { line: 12, text: 'Collects statistics so the planner knows what the table looks like' },
+        ] },
+        { t: 'code', lang: 'sql', title: 'a lookup with no index on email', code: `EXPLAIN ANALYZE
+SELECT * FROM big_students WHERE email = 'user777777@mail.com';`, output: `Gather  (cost=1000.00..13561.43 rows=1 width=29)
+        (actual time=130.226..133.765 rows=1 loops=1)
   Workers Planned: 2
   Workers Launched: 2
-  ->  Parallel Seq Scan on students  (cost=0.00..12880.33 rows=1 width=60)
-        (actual time=39.4..55.1 rows=0 loops=3)
+  ->  Parallel Seq Scan on big_students
+        (cost=0.00..12561.33 rows=1 width=29)
+        (actual time=89.308..96.340 rows=0 loops=3)
         Filter: (email = 'user777777@mail.com'::text)
         Rows Removed by Filter: 333333
-Planning Time: 0.09 ms
-Execution Time: 62.1 ms` },
-        { t: 'callout', kind: 'remember', title: 'Spot the smell', text: '`Parallel Seq Scan` + `Rows Removed by Filter: 333333` per worker = about a million rows read to return **one**. That is what a missing index looks like.' },
-        { t: 'code', lang: 'sql', title: 'same query with an index', code: `-- email is UNIQUE, so Postgres already created students_email_key
-EXPLAIN ANALYZE SELECT * FROM students WHERE email = 'user777777@mail.com';`, output: `Index Scan using students_email_key on students  (cost=0.42..8.44 rows=1 width=60)
-                                         (actual time=0.031..0.032 rows=1 loops=1)
+Planning Time: 4.731 ms
+Execution Time: 133.809 ms` },
+        { t: 'callout', kind: 'remember', title: 'Spot the smell', text: '`Parallel Seq Scan` means several processes ("workers") share the full read. `Rows Removed by Filter: 333333` times `loops=3` = about a million rows read to return **one**. That is what a missing index looks like.' },
+        { t: 'code', lang: 'sql', title: 'same query with an index', code: `CREATE INDEX idx_big_email ON big_students (email);
+
+EXPLAIN ANALYZE
+SELECT * FROM big_students WHERE email = 'user777777@mail.com';`, output: `Index Scan using idx_big_email on big_students
+        (cost=0.42..8.44 rows=1 width=29)
+        (actual time=0.103..0.105 rows=1 loops=1)
   Index Cond: (email = 'user777777@mail.com'::text)
-Planning Time: 0.11 ms
-Execution Time: 0.05 ms` },
-        { t: 'p', text: '62 ms became 0.05 ms. `Index Cond` means the index itself did the filtering and nothing was thrown away. Try it with and without an index on your own data: nothing teaches this like watching the number drop.' },
+Planning Time: 0.719 ms
+Execution Time: 0.129 ms` },
+        { t: 'p', text: 'About 134 ms became 0.13 ms. `Index Cond` means the index itself did the filtering and nothing was thrown away. Your timings will differ, and newer versions print a few extra lines (PostgreSQL 18 added buffer counts), but the shape is the same. Run `DROP TABLE big_students;` when you finish.' },
         { t: 'diagram', kind: 'flow', title: 'How to read a plan', steps: [
           { label: 'Innermost first', sub: 'leaf nodes run first', tone: 'violet' },
           { label: 'cost=a..b', sub: 'planner estimate, arbitrary units', tone: 'cyan' },
@@ -1063,17 +1264,17 @@ Execution Time: 0.05 ms` },
         ] },
         { t: 'table', title: 'Scan node types', head: ['Node', 'Meaning', 'Good when'], rows: [
           ['`Seq Scan`', 'Read the whole table', 'Table is small, or you need most rows'],
-          ['`Index Scan`', 'Walk index, fetch each row from heap', 'Few rows match'],
-          ['`Index Only Scan`', 'Answer entirely from the index (needs visibility map to be fresh)', 'All needed columns are in the index'],
+          ['`Index Scan`', 'Walk the index, then fetch each row from the heap', 'Few rows match'],
+          ['`Index Only Scan`', 'Answer from the index alone (works best on a recently vacuumed table)', 'All needed columns are in the index'],
           ['`Bitmap Index Scan` + `Bitmap Heap Scan`', 'Collect matching row locations, then read heap pages in order', 'Medium selectivity, or combining several indexes (OR / AND)'],
         ] },
         { t: 'quiz', q: 'A query returns 60% of a table. What will the planner most likely do even if an index exists?', options: ['Use the index anyway, indexes are always faster', 'Do a Seq Scan, because reading almost everything randomly via the index is slower', 'Refuse to run', 'Rebuild the index first'], answer: 1, why: 'Index lookups do random I/O per row. When a large fraction of the table is needed, one sequential pass is cheaper. The planner estimates this from statistics.' },
         { t: 'h', text: 'When indexes do NOT help (or hurt)' },
-        { t: 'compare', left: { title: 'Index is ignored / useless', tone: 'bad', items: ['`WHERE lower(email) = ...` with an index on plain `email`', '`WHERE name LIKE \'%arav\'` (leading wildcard)', '`WHERE city = 123` type mismatches that force casts', 'Very low selectivity columns (boolean, gender)', 'Tiny tables'] }, right: { title: 'Index costs you', tone: 'neutral', items: ['Every INSERT/UPDATE/DELETE must also update each index', 'Disk space and memory (cache) usage', 'Slower bulk loads — drop and recreate indexes for huge imports', 'Too many overlapping indexes confuse maintenance', 'Unused indexes: check `pg_stat_user_indexes`'] } },
+        { t: 'compare', left: { title: 'Index is ignored / useless', tone: 'bad', items: ['`WHERE lower(email) = ...` with an index on plain `email`', '`WHERE name LIKE \'%arav\'` (leading wildcard)', '`WHERE id::text = \'5\'` (casting the column)', 'Columns with very few different values (a true/false flag)', 'Tiny tables'] }, right: { title: 'Index costs you', tone: 'neutral', items: ['Every INSERT/UPDATE/DELETE must also update each index', 'Disk space and memory (cache) usage', 'Slower bulk loads — drop and recreate indexes for huge imports', 'Too many overlapping indexes confuse maintenance', 'Unused indexes: check `pg_stat_user_indexes`'] } },
         { t: 'callout', kind: 'mistake', title: 'Function on the column kills the index', text: '`WHERE date(joined_at) = \'2026-01-01\'` cannot use an index on `joined_at`. Rewrite as a range: `WHERE joined_at >= \'2026-01-01\' AND joined_at < \'2026-01-02\'`. Same for `WHERE fee + 100 > 1500` — move the arithmetic to the constant side.' },
         { t: 'h', text: 'Other index types' },
         { t: 'table', title: 'Postgres index types', head: ['Type', 'Good for', 'Example'], rows: [
-          ['**B-tree** (default)', '`= < > BETWEEN`, ORDER BY, prefix LIKE `\'abc%\'`', 'ids, emails, dates'],
+          ['**B-tree** (default)', '`= < > BETWEEN`, ORDER BY. Prefix `LIKE \'abc%\'` needs `text_pattern_ops` (or the C collation)', 'ids, emails, dates'],
           ['**Hash**', 'Only equality', 'Rarely better than B-tree'],
           ['**GIN**', '"Contains" over multi-value data: JSONB, arrays, full-text', '`CREATE INDEX ON events USING gin (payload)`'],
           ['**GiST**', 'Geometry, ranges, nearest-neighbour', 'PostGIS, exclusion constraints'],
@@ -1081,7 +1282,7 @@ Execution Time: 0.05 ms` },
           ['**HNSW / IVFFlat**', 'Vector similarity (pgvector extension)', 'AI embeddings search'],
         ] },
         { t: 'h', text: 'Keeping the planner informed' },
-        { t: 'p', text: 'The planner decides using **statistics** (row counts, value distributions) gathered by `ANALYZE`. Autovacuum does this in the background, but after a bulk load run `ANALYZE table;` yourself. Also: Postgres has **MVCC** (next lecture), so dead row versions pile up until `VACUUM` cleans them; autovacuum handles it, and long-running transactions can block it.' },
+        { t: 'p', text: 'The planner decides using **statistics** (row counts, value distributions) gathered by `ANALYZE`. Autovacuum does this in the background, but after a bulk load run `ANALYZE table;` yourself. **Autovacuum** is a background helper. Besides statistics, it cleans up old copies of updated and deleted rows (`VACUUM`); lecture 10 explains why those copies exist.' },
         { t: 'code', lang: 'sql', title: 'practical toolbox', code: `ANALYZE students;                          -- refresh statistics
 EXPLAIN (ANALYZE, BUFFERS) SELECT ...;     -- plan + real I/O
 
@@ -1108,18 +1309,29 @@ ORDER BY pg_total_relation_size(relid) DESC LIMIT 5;`, notes: [
           'PK and UNIQUE get indexes automatically; foreign keys do not.',
           'Composite indexes follow the leftmost-prefix rule; equality columns first.',
           'EXPLAIN ANALYZE: compare estimated vs actual rows; look for Seq Scans removing millions of rows.',
-          'Wrapping an indexed column in a function, or a leading `%`, defeats a B-tree. Use expression indexes or trigram/GIN.',
+          'Wrapping an indexed column in a function, or a leading `%`, defeats a B-tree. Use an expression index, or a trigram index (lecture 12).',
           'Partial, covering (INCLUDE), GIN, GiST, BRIN solve specific problems. Every index taxes writes.',
         ] },
       ],
     },
     // ───────────────────────── 10
     {
-      id: 'transactions-acid-mvcc', title: 'Transactions, ACID, isolation & MVCC', minutes: 24, part: 'Part 6 · Correctness & concurrency',
+      id: 'transactions-acid-mvcc', title: 'Transactions, ACID, isolation & MVCC', minutes: 25, part: 'Part 6 · Correctness & concurrency',
       summary: 'Atomic money transfers, the four ACID guarantees, isolation levels and anomalies, MVCC snapshots, row locks and deadlocks.',
       blocks: [
         { t: 'h', text: 'A transaction is an all-or-nothing unit' },
-        { t: 'p', text: 'Transfer ₹500 from Aarav\'s wallet to Diya\'s: two UPDATEs (on a small `wallets(student_id, balance)` table). If the server crashes between them, ₹500 vanishes. A **transaction** groups statements so they either **all** take effect (`COMMIT`) or **none** do (`ROLLBACK`).' },
+        { t: 'p', text: 'Transfer ₹500 from Aarav\'s wallet to Diya\'s: that takes two UPDATEs. If the server crashes between them, ₹500 vanishes. A **transaction** groups statements so they either **all** take effect (`COMMIT`) or **none** do (`ROLLBACK`).' },
+        { t: 'code', lang: 'sql', title: 'setup: two small tables for this lecture', code: `CREATE TABLE wallets (
+  student_id integer PRIMARY KEY REFERENCES students(id),
+  balance    numeric(10,2) NOT NULL CHECK (balance >= 0)
+);
+INSERT INTO wallets VALUES (1, 1000), (2, 1000);
+
+CREATE TABLE jobs (
+  id     integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  status text NOT NULL DEFAULT 'pending'
+);
+INSERT INTO jobs (status) VALUES ('pending'), ('pending');` },
         { t: 'code', lang: 'sql', title: 'money transfer', code: `BEGIN;
 
 UPDATE wallets SET balance = balance - 500 WHERE student_id = 1;
@@ -1132,7 +1344,7 @@ COMMIT;       -- or ROLLBACK; to undo everything since BEGIN`, notes: [
         ] },
         { t: 'diagram', kind: 'flow', title: 'Transaction lifecycle', steps: [
           { label: 'BEGIN', tone: 'violet' }, { label: 'statements', sub: 'changes are private', tone: 'cyan' },
-          { label: 'COMMIT', sub: 'write WAL, flush, visible', tone: 'green' },
+          { label: 'COMMIT', sub: 'saved to disk, visible', tone: 'green' },
         ], edges: ['', 'success'] },
         { t: 'diagram', kind: 'flow', title: 'Failure path', steps: [
           { label: 'BEGIN', tone: 'violet' }, { label: 'statements', tone: 'cyan' }, { label: 'error / ROLLBACK', sub: 'all changes discarded', tone: 'red' },
@@ -1142,11 +1354,11 @@ COMMIT;       -- or ROLLBACK; to undo everything since BEGIN`, notes: [
           { title: 'Atomicity', text: 'All statements succeed or none do. Failed halfway = rolled back.' },
           { title: 'Consistency', text: 'A transaction moves the DB from one valid state to another — constraints (CHECK, FK, UNIQUE) always hold at commit.' },
           { title: 'Isolation', text: 'Concurrent transactions do not see each other\'s half-done work (to a degree set by the isolation level).' },
-          { title: 'Durability', text: 'Once COMMIT returns, data survives a crash. Postgres writes to the **WAL** (write-ahead log) and fsyncs before acknowledging.' },
+          { title: 'Durability', text: 'Once COMMIT returns, data survives a crash. Postgres first writes the change to the **WAL** (write-ahead log, a running journal of changes) and forces it onto disk.' },
         ] },
         { t: 'hand', text: 'Interview tip: here "Consistency" means database constraints, not app-level rules. And "C" depends on the other three (A, I, D).' },
         { t: 'h', text: 'Concurrency anomalies' },
-        { t: 'p', text: 'When many sessions touch the same data, strange things can happen. Names to know:' },
+        { t: 'p', text: 'A **session** is one connection to the database. When many sessions touch the same data at once (**concurrency**), strange things can happen. An **anomaly** is one of those wrong results. Names to know:' },
         { t: 'table', title: 'Anomalies', head: ['Anomaly', 'What happens', 'Example'], rows: [
           ['**Dirty read**', 'You read data another transaction has not committed (and may roll back)', 'See a balance of ₹500 that is later rolled back'],
           ['**Non-repeatable read**', 'Re-reading the same row gives a different value', 'balance 1000 then 800 inside one transaction'],
@@ -1154,23 +1366,35 @@ COMMIT;       -- or ROLLBACK; to undo everything since BEGIN`, notes: [
           ['**Lost update**', 'Two read-modify-write cycles overwrite each other', 'Both read stock = 10, both write 9'],
           ['**Write skew**', 'Two transactions each read overlapping data, then write different rows, breaking a rule', 'Two doctors both go off-call, leaving nobody on call'],
         ] },
-        { t: 'h', text: 'Isolation levels in Postgres' },
-        { t: 'table', title: 'SQL standard levels vs what Postgres really does', head: ['Level', 'Dirty read', 'Non-repeatable', 'Phantom', 'Postgres notes'], rows: [
-          ['READ UNCOMMITTED', 'No*', 'Possible', 'Possible', '*Postgres treats it as READ COMMITTED — dirty reads never happen'],
-          ['**READ COMMITTED** (default)', 'No', 'Possible', 'Possible', 'Each statement sees data committed before *that statement* started'],
-          ['REPEATABLE READ', 'No', 'No', 'No (Postgres)', 'One snapshot for the whole transaction. May fail with "could not serialize access" — retry'],
-          ['SERIALIZABLE', 'No', 'No', 'No', 'Behaves as if transactions ran one at a time (SSI). Detects write skew; you must retry on error 40001'],
+        { t: 'diagram', kind: 'seq', title: 'Lost update: two buyers, one stock count', actors: ['Session A', 'stock row', 'Session B'], messages: [
+          { from: 0, to: 1, text: 'reads stock = 10' },
+          { from: 2, to: 1, text: 'reads stock = 10' },
+          { from: 0, to: 1, text: 'writes stock = 9' },
+          { from: 2, to: 1, text: 'writes stock = 9 (should be 8)' },
         ] },
+        { t: 'h', text: 'Isolation levels in Postgres' },
+        { t: 'p', text: 'An **isolation level** is a setting for how much a transaction is shielded from others. Stricter levels prevent more anomalies, but may force you to retry. A **snapshot** below means a frozen view of the committed data at one moment.' },
+        { t: 'table', title: 'What can still happen in Postgres', head: ['Level', 'Non-repeatable read', 'Phantom', 'How it behaves'], rows: [
+          ['READ UNCOMMITTED', 'Possible', 'Possible', 'Postgres treats it exactly as READ COMMITTED'],
+          ['**READ COMMITTED** (default)', 'Possible', 'Possible', 'Each statement sees data committed before *that statement* started'],
+          ['REPEATABLE READ', 'No', 'No', 'One snapshot for the whole transaction. A conflicting write fails with "could not serialize access"; retry'],
+          ['SERIALIZABLE', 'No', 'No', 'As if transactions ran one at a time. Also stops write skew; retry on error 40001'],
+        ] },
+        { t: 'p', text: 'No level in Postgres allows dirty reads. To watch isolation yourself, open **two** psql windows connected to `jobreadyu`: window A runs the code below line by line, and window B changes the balance between the two SELECTs.' },
         { t: 'code', lang: 'sql', title: 'choosing a level', code: `BEGIN ISOLATION LEVEL REPEATABLE READ;
-SELECT balance FROM wallets WHERE student_id = 1;   -- 1000
--- ... another session commits balance = 800 ...
-SELECT balance FROM wallets WHERE student_id = 1;   -- still 1000 (same snapshot)
+SELECT balance FROM wallets WHERE student_id = 1;   -- 500
+-- window B: UPDATE wallets SET balance = 800 WHERE student_id = 1;
+SELECT balance FROM wallets WHERE student_id = 1;   -- still 500 (same snapshot)
 COMMIT;`, notes: [
           { line: 1, text: 'Or SET TRANSACTION ISOLATION LEVEL ... as the first statement' },
           { line: 4, text: 'Under READ COMMITTED this second SELECT would return 800' },
         ] },
         { t: 'h', text: 'MVCC — how Postgres does it without blocking readers' },
         { t: 'p', text: '**Multi-Version Concurrency Control**: an UPDATE never overwrites a row in place. It writes a **new version** of the row and marks the old one as expired. Each row version carries two hidden columns: `xmin` (transaction that created it) and `xmax` (transaction that deleted/replaced it). A query takes a **snapshot** and sees only the versions that were committed when the snapshot was taken.' },
+        { t: 'table', title: 'Row versions after updating 1000 to 800 (transaction 750)', head: ['version', 'balance', 'xmin', 'xmax'], rows: [
+          ['old (v1)', '1000', '700', '750'],
+          ['new (v2)', '800', '750', '0 (still current)'],
+        ] },
         { t: 'diagram', kind: 'seq', title: 'Reader is never blocked by a writer', actors: ['Session A (reader)', 'Table (row versions)', 'Session B (writer)'], messages: [
           { from: 0, to: 1, text: 'BEGIN; SELECT balance → sees v1 = 1000' },
           { from: 2, to: 1, text: 'UPDATE → creates v2 = 800 (v1.xmax = txB)' },
@@ -1180,7 +1404,7 @@ COMMIT;`, notes: [
         ] },
         { t: 'callout', kind: 'info', title: 'Readers do not block writers, writers do not block readers', text: 'That is MVCC\'s big win. Two *writers* on the **same row** still queue up. The price of MVCC: old row versions pile up as "dead tuples". **VACUUM** (run automatically by autovacuum) reclaims them. Table bloat and long-open transactions that stop vacuum are common production issues.' },
         { t: 'h', text: 'Locks: row-level, explicit, and deadlocks' },
-        { t: 'p', text: 'UPDATE and DELETE take a **row lock** until the transaction ends. A second writer on that row waits. To read-then-write safely (avoid lost updates), lock the row first:' },
+        { t: 'p', text: 'A **lock** is a "this is mine for now" mark. UPDATE and DELETE take a **row lock** until the transaction ends. A second writer on that row waits. To read-then-write safely (avoid lost updates), lock the row first:' },
         { t: 'code', lang: 'sql', title: 'safe read-modify-write', code: `BEGIN;
 SELECT balance FROM wallets WHERE student_id = 1 FOR UPDATE;   -- lock row
 -- app checks balance >= 500 ...
@@ -1188,29 +1412,32 @@ UPDATE wallets SET balance = balance - 500 WHERE student_id = 1;
 COMMIT;
 
 -- queue workers: grab jobs without waiting on each other
+BEGIN;
 SELECT id FROM jobs
 WHERE status = 'pending'
 ORDER BY id
 LIMIT 1
-FOR UPDATE SKIP LOCKED;`, notes: [
+FOR UPDATE SKIP LOCKED;
+-- ... do the job, mark it done ...
+COMMIT;`, notes: [
           { line: 2, text: 'FOR UPDATE locks the selected rows; competing transactions wait here' },
-          { line: 4, text: 'Often you can avoid the explicit lock: UPDATE ... SET balance = balance - 500 WHERE balance >= 500 is atomic by itself' },
-          { line: 12, text: 'SKIP LOCKED makes Postgres a decent job queue — each worker gets a different row' },
+          { line: 4, text: 'Often you can skip the explicit lock: add AND balance >= 500 to the UPDATE and check that 1 row changed' },
+          { line: 13, text: 'SKIP LOCKED makes Postgres a decent job queue — each worker gets a different row' },
         ] },
         { t: 'diagram', kind: 'seq', title: 'Classic deadlock', actors: ['Txn 1', 'Row A', 'Row B', 'Txn 2'], messages: [
           { from: 0, to: 1, text: 'locks A' }, { from: 3, to: 2, text: 'locks B' },
           { from: 0, to: 2, text: 'wants B … waits' }, { from: 3, to: 1, text: 'wants A … waits' },
           { from: 1, to: 0, text: 'DEADLOCK: Postgres aborts one txn (error 40P01)', dashed: true },
         ] },
-        { t: 'callout', kind: 'tip', title: 'Avoiding deadlocks', text: 'Always touch rows in a **consistent order** (e.g. lower student_id first). Keep transactions short. Retry on deadlock (40P01) and serialization failure (40001).' },
+        { t: 'callout', kind: 'tip', title: 'Avoiding deadlocks', text: 'A **deadlock** is two transactions each waiting for the other. Always touch rows in a **consistent order** (e.g. lower student_id first). Keep transactions short. Retry on deadlock (40P01) and serialization failure (40001).' },
         { t: 'quiz', q: 'Default Postgres isolation level is READ COMMITTED. In a single transaction you `SELECT COUNT(*)` twice and another session commits an INSERT in between. What do you see?', options: ['Same count both times', 'Second count is higher (phantom row)', 'An error is thrown', 'The second SELECT blocks until you commit'], answer: 1, why: 'Under READ COMMITTED every statement gets a fresh snapshot, so the newly committed row appears. Use REPEATABLE READ for one stable snapshot.' },
         { t: 'h', text: 'Other useful pieces' },
         { t: 'list', items: [
           '**SAVEPOINT** lets you roll back part of a transaction: `SAVEPOINT s1; ... ROLLBACK TO s1;`.',
-          '**Advisory locks** (`pg_advisory_xact_lock(key)`) are app-defined mutexes — e.g. "only one cron instance runs".',
+          '**Advisory locks** (`pg_advisory_xact_lock(key)`) are locks whose meaning your app decides, e.g. "only one nightly job runs at a time".',
           'One failed statement inside a transaction puts it in an **aborted** state: everything until ROLLBACK errors with "current transaction is aborted".',
-          '**Optimistic concurrency**: add a `version` column; `UPDATE ... WHERE id = $1 AND version = $2` and check the affected row count.',
-          '**Idempotency keys** + unique constraints make retries safe in payment-style APIs.',
+          '**Optimistic concurrency**: add a `version` column; `UPDATE ... WHERE id = $1 AND version = $2` (`$1`, `$2` are values the app fills in) and check that a row changed.',
+          '**Idempotency keys** (a unique id per request, with a UNIQUE constraint) make a retried payment count only once.',
         ] },
         { t: 'qa', title: 'Interview corner', items: [
           { q: 'Explain ACID with an example.', a: 'Bank transfer: Atomicity (debit and credit both happen or neither), Consistency (CHECK balance >= 0 holds), Isolation (another session never sees the money missing from both accounts), Durability (after COMMIT a crash does not lose it).' },
@@ -1230,11 +1457,152 @@ FOR UPDATE SKIP LOCKED;`, notes: [
     },
     // ───────────────────────── 11
     {
-      id: 'jsonb-search-extensions', title: 'JSONB, full-text search & extensions', minutes: 18, part: 'Part 7 · Postgres superpowers',
-      summary: 'Document-style data inside SQL, real search without Elasticsearch, views, and extensions like pg_trgm and pgvector.',
+      id: 'views-functions-roles', title: 'Views, functions, roles & backups', minutes: 18, part: 'Part 7 · The Postgres toolbox',
+      summary: 'Save queries, run logic inside the database, control who can do what, and move data in and out safely.',
+      blocks: [
+        { t: 'h', text: 'Views: save a query under a name' },
+        { t: 'p', text: 'If you keep writing the same join, save it as a **view**. A view stores no data. Each time you select from it, Postgres runs the saved query, so the answer is always fresh. A **materialized view** stores the *result* instead: faster to read, but out of date until you refresh it.' },
+        { t: 'code', lang: 'sql', title: 'view and materialized view', code: `CREATE VIEW course_stats AS
+SELECT c.id, c.title,
+       COUNT(e.student_id)    AS enrolled,
+       ROUND(AVG(e.score), 1) AS avg_score
+FROM courses c
+LEFT JOIN enrollments e ON e.course_id = c.id
+GROUP BY c.id;
+
+SELECT * FROM course_stats ORDER BY id;
+
+CREATE MATERIALIZED VIEW daily_signups AS
+SELECT joined_at::date AS day, COUNT(*) AS n
+FROM students
+GROUP BY 1;
+
+CREATE UNIQUE INDEX ON daily_signups (day);
+REFRESH MATERIALIZED VIEW CONCURRENTLY daily_signups;`, notes: [
+          { line: 1, text: 'A view is used like a table in SELECT' },
+          { line: 7, text: 'Grouping by the primary key lets you also select c.title' },
+          { line: 14, text: 'GROUP BY 1 means: group by the first column in SELECT' },
+          { line: 17, text: 'CONCURRENTLY lets people keep reading during the refresh. It needs the unique index above' },
+        ], output: ` id |   title    | enrolled | avg_score
+----+------------+----------+-----------
+  1 | SQL Basics |        3 |      87.0
+  2 | Node.js    |        2 |      83.5
+  3 | React      |        1 |      88.0
+  4 | DSA        |        0 |` },
+        { t: 'compare', left: { title: 'View', tone: 'neutral', items: ['Stores the query only', 'Always current', 'As slow as the query itself'] }, right: { title: 'Materialized view', tone: 'neutral', items: ['Stores the result rows', 'Stale until `REFRESH`', 'Fast to read, can be indexed'] } },
+        { t: 'h', text: 'Functions: logic that lives in the database' },
+        { t: 'p', text: 'You have used built-in functions such as `lower()`. You can write your own. The simplest kind is just a query with a name and inputs. For if/else, variables and loops, Postgres has its own small language, **PL/pgSQL**.' },
+        { t: 'code', lang: 'sql', title: 'your own function', code: `CREATE FUNCTION course_count(p_student integer)
+RETURNS bigint
+LANGUAGE sql
+STABLE
+AS $$
+  SELECT COUNT(*) FROM enrollments WHERE student_id = p_student;
+$$;
+
+SELECT name, course_count(id) AS courses
+FROM students
+ORDER BY id;`, notes: [
+          { line: 1, text: 'One input, a whole number, named p_student' },
+          { line: 4, text: 'STABLE promises the function only reads data' },
+          { line: 5, text: '$$ marks where the body starts and ends, so you can use quotes inside it' },
+        ], output: ` name  | courses
+-------+---------
+ Aarav |       2
+ Diya  |       2
+ Kabir |       1
+ Meera |       1
+ Rohan |       0` },
+        { t: 'h', text: 'Triggers: run a function automatically' },
+        { t: 'p', text: 'A **trigger** tells Postgres: "whenever a row is inserted, updated or deleted here, run this function". The usual example is keeping an `updated_at` column correct, no matter which app made the change.' },
+        { t: 'diagram', kind: 'flow', title: 'What an UPDATE does with a BEFORE trigger', steps: [
+          { label: 'UPDATE courses', tone: 'violet' },
+          { label: 'Trigger fires', sub: 'once per changed row', tone: 'amber' },
+          { label: 'Function edits NEW', sub: 'updated_at = now()', tone: 'cyan' },
+          { label: 'Row saved', tone: 'green' },
+        ] },
+        { t: 'code', lang: 'sql', title: 'updated_at trigger', code: `ALTER TABLE courses
+  ADD COLUMN updated_at timestamptz NOT NULL DEFAULT now();
+
+CREATE FUNCTION set_updated_at()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+BEGIN
+  NEW.updated_at := now();
+  RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER courses_updated_at
+BEFORE UPDATE ON courses
+FOR EACH ROW
+EXECUTE FUNCTION set_updated_at();`, notes: [
+          { line: 8, text: 'Here BEGIN ... END wraps a block of code. It does not start a transaction' },
+          { line: 9, text: 'NEW is the row about to be saved (OLD is the row before the change)' },
+          { line: 10, text: 'A BEFORE trigger must return the row to save' },
+          { line: 16, text: 'Runs once for every affected row' },
+        ] },
+        { t: 'callout', kind: 'warn', title: 'Triggers are invisible', text: 'Someone reading your app code cannot see them. Use them for small bookkeeping (timestamps, audit logs), not for core business logic that people need to find and test.' },
+        { t: 'quiz', q: 'You need a dashboard total that is slow to compute, and it is fine if it is an hour old. What fits best?', options: ['A normal view', 'A materialized view refreshed every hour', 'A trigger on SELECT', 'A temporary table in each request'], answer: 1, why: 'A materialized view stores the result, so reads are cheap, and you decide when to refresh. A normal view would recompute every time. There is no trigger on SELECT.' },
+        { t: 'h', text: 'Roles and permissions' },
+        { t: 'p', text: 'So far you have probably worked as an all-powerful user (a **superuser** or owner). Your app should not. Create a **role** for it and `GRANT` only what it needs. This is the **principle of least privilege**: if the app is hacked, the damage stays small.' },
+        { t: 'code', lang: 'sql', title: 'a limited app user', code: `CREATE ROLE app_user LOGIN PASSWORD 'change-me';
+
+GRANT CONNECT ON DATABASE jobreadyu TO app_user;
+GRANT USAGE ON SCHEMA public TO app_user;
+GRANT SELECT, INSERT, UPDATE, DELETE
+  ON ALL TABLES IN SCHEMA public TO app_user;
+
+CREATE ROLE reporter LOGIN PASSWORD 'change-me-too';
+GRANT USAGE ON SCHEMA public TO reporter;
+GRANT SELECT ON course_stats TO reporter;
+
+REVOKE DELETE ON students FROM app_user;`, notes: [
+          { line: 1, text: 'LOGIN makes it a user that can connect' },
+          { line: 4, text: 'Without USAGE on the schema, the role cannot reach anything inside it' },
+          { line: 6, text: 'Covers tables that exist now. For future ones, see ALTER DEFAULT PRIVILEGES' },
+          { line: 10, text: 'reporter can read the view without any access to the tables behind it' },
+          { line: 12, text: 'REVOKE takes a permission back' },
+        ] },
+        { t: 'h', text: 'Getting data in and out' },
+        { t: 'p', text: 'Spreadsheets travel as **CSV** files (comma-separated values). psql\'s `\\copy` reads and writes them on your own computer. For a backup of a whole database, use the `pg_dump` tool in the terminal.' },
+        { t: 'code', lang: 'sql', title: 'CSV with psql', code: `\\copy students TO 'students.csv' WITH (FORMAT csv, HEADER)
+
+CREATE TABLE students_import (LIKE students);
+\\copy students_import FROM 'students.csv' WITH (FORMAT csv, HEADER)`, notes: [
+          { line: 1, text: 'Export: one line, no semicolon, because it is a meta-command' },
+          { line: 4, text: 'Import into a spare table first, check it, then INSERT ... SELECT the good rows' },
+        ] },
+        { t: 'code', lang: 'bash', title: 'backup and restore (terminal)', code: `pg_dump -Fc -d jobreadyu -f jobreadyu.dump
+
+createdb jobreadyu_copy
+pg_restore -d jobreadyu_copy jobreadyu.dump`, notes: [
+          { line: 1, text: '-Fc is the compressed "custom" format that pg_restore reads. Add -h and -U for a remote server' },
+          { line: 4, text: 'Restoring into a fresh database is how you prove the backup works' },
+        ] },
+        { t: 'hand', text: 'A backup you have never restored is only a hope. Try the restore once, before you need it.' },
+        { t: 'qa', title: 'Interview corner', items: [
+          { q: 'View vs materialized view?', a: 'A view is a stored query run each time (always current). A materialized view stores the results on disk, is fast to read, and must be refreshed.' },
+          { q: 'What is a trigger?', a: 'A function the database runs automatically when rows are inserted, updated or deleted. Useful for timestamps and audit logs; risky when it hides business logic.' },
+          { q: 'Function vs procedure in Postgres?', a: 'A function returns a value and is used inside a query. A procedure is run with `CALL` and can commit or roll back inside itself.' },
+          { q: 'Why should an app not connect as the superuser?', a: 'Least privilege. A bug or SQL injection can then only do what that role is allowed to do, not drop tables or read everything.' },
+        ] },
+        { t: 'keypoints', items: [
+          'A view is a saved query; a materialized view is a saved result that needs `REFRESH`.',
+          'Functions package logic; triggers run a function automatically on data changes.',
+          '`GRANT` / `REVOKE` control access. Give your app its own limited role.',
+          '`\\copy` moves CSV files; `pg_dump` and `pg_restore` back up and restore. Test the restore.',
+        ] },
+      ],
+    },
+    // ───────────────────────── 12
+    {
+      id: 'jsonb-search-extensions', title: 'JSONB, full-text search & extensions', minutes: 22, part: 'Part 7 · The Postgres toolbox',
+      summary: 'Document-style data inside SQL, real search without a separate search engine, arrays, and extensions like pg_trgm and pgvector.',
       blocks: [
         { t: 'h', text: 'JSONB — flexible data, still in Postgres' },
-        { t: 'p', text: 'Postgres has two JSON types. `json` stores the raw text. **`jsonb`** stores a parsed binary form: slightly slower to insert, much faster to query, **indexable**. Always pick `jsonb` unless you need to preserve key order and whitespace exactly.' },
+        { t: 'p', text: '**JSON** is a common text format for nested data: `{"level": "beginner", "tags": ["sql", "db"]}`. Curly braces hold *key: value* pairs (an *object*), square brackets hold a list (an *array*). Postgres has two JSON types. `json` stores the raw text. **`jsonb`** stores a parsed binary form: slightly slower to insert, much faster to query, **indexable**. Always pick `jsonb` unless you need to preserve key order and whitespace exactly.' },
         { t: 'p', text: 'Good use: attributes that genuinely vary per row (course extras, webhook payloads, user preferences). Bad use: stuffing your core relational columns into JSON to "avoid migrations" — you lose constraints, types and joins.' },
         { t: 'code', lang: 'sql', title: 'working with jsonb', code: `ALTER TABLE courses ADD COLUMN meta jsonb NOT NULL DEFAULT '{}';
 
@@ -1249,13 +1617,15 @@ SELECT title,
 FROM courses WHERE meta @> '{"level":"beginner"}';          -- containment
 
 UPDATE courses SET meta = jsonb_set(meta, '{syllabus,weeks}', '8') WHERE title = 'SQL Basics';
-UPDATE courses SET meta = meta || '{"certificate":true}';   -- merge keys
-UPDATE courses SET meta = meta - 'certificate';             -- remove key`, notes: [
+UPDATE courses SET meta = meta || '{"certificate":true}'    -- merge keys
+WHERE title = 'SQL Basics';
+UPDATE courses SET meta = meta - 'certificate'              -- remove key
+WHERE title = 'SQL Basics';`, notes: [
           { line: 7, text: '-> returns jsonb (chainable); ->> returns text (end of the chain)' },
           { line: 9, text: '#>> walks a path of keys; cast to the type you need' },
           { line: 11, text: '@> means "contains": left JSON includes right JSON. This is the operator GIN indexes accelerate' },
           { line: 13, text: 'jsonb_set replaces a nested value without rewriting the whole object in your app code' },
-          { line: 14, text: '|| merges, - deletes a key' },
+          { line: 14, text: '|| merges, - deletes a key. Without the WHERE, every course would change' },
         ] },
         { t: 'table', title: 'JSONB operator cheat-sheet', head: ['Operator', 'Meaning', 'Example'], rows: [
           ['`->`', 'Get field/element as jsonb', '`meta -> \'tags\'`'],
@@ -1267,6 +1637,7 @@ UPDATE courses SET meta = meta - 'certificate';             -- remove key`, note
           ['`-`', 'Delete key / array element', '`meta - \'a\'`'],
           ['`@?` / `@@`', 'SQL/JSON path query', '`meta @? \'$.tags[*] ? (@ == "sql")\'`'],
         ] },
+        { t: 'p', text: 'A B-tree sorts whole values, so it cannot look *inside* a document. For that there is **GIN**, an "inverted" index: for each key, value or word it keeps the list of rows that contain it.' },
         { t: 'code', lang: 'sql', title: 'indexing jsonb', code: `-- whole-document GIN: supports @>, ?, ?|, ?&
 CREATE INDEX idx_courses_meta ON courses USING gin (meta);
 
@@ -1280,7 +1651,7 @@ CREATE INDEX idx_courses_level ON courses ((meta ->> 'level'));`, notes: [
         ] },
         { t: 'hand', text: 'Rule: if you keep using a field in WHERE/JOIN/ORDER BY, make it a proper column. Keep JSONB for "everything else".' },
         { t: 'h', text: 'Full-text search' },
-        { t: 'p', text: '`LIKE \'%sql%\'` is slow and dumb: no stemming ("running" ≠ "run"), no ranking. Postgres has real full-text search: text → **tsvector** (normalised, stemmed words with positions) and a search string → **tsquery**, matched with `@@`.' },
+        { t: 'p', text: '`LIKE \'%sql%\'` is slow and dumb: no stemming ("running" ≠ "run"), no ranking. Postgres has real full-text search: text → **tsvector** (a list of words reduced to their root, called *stemming*, with their positions) and a search string → **tsquery**, matched with `@@`. Common words like "the" (*stop-words*) are dropped.' },
         { t: 'diagram', kind: 'flow', title: 'How full-text search works', steps: [
           { label: 'Raw text', sub: '"Learning SQL joins quickly"', tone: 'violet' },
           { label: 'Parse + stem + drop stop-words', sub: "'join':3 'learn':1 'quick':4 'sql':2", tone: 'cyan' },
@@ -1289,6 +1660,8 @@ CREATE INDEX idx_courses_level ON courses ((meta ->> 'level'));`, notes: [
           { label: 'Match @@ + rank', tone: 'green' },
         ] },
         { t: 'code', lang: 'sql', title: 'search over course titles + descriptions', code: `ALTER TABLE courses ADD COLUMN description text;
+UPDATE courses SET description = 'Learn SQL queries and data modeling'
+WHERE title = 'SQL Basics';
 
 ALTER TABLE courses ADD COLUMN search tsvector
   GENERATED ALWAYS AS (
@@ -1305,48 +1678,36 @@ FROM courses, websearch_to_tsquery('english', 'sql OR "data modeling" -mongo') A
 WHERE search @@ q
 ORDER BY rank DESC
 LIMIT 10;`, notes: [
-          { line: 3, text: 'Generated column: Postgres keeps it in sync automatically' },
-          { line: 5, text: 'Weight A (title) ranks higher than B (description)' },
-          { line: 9, text: 'GIN index makes @@ fast over millions of rows' },
-          { line: 13, text: 'ts_headline highlights matched words in a snippet' },
-          { line: 14, text: 'websearch_to_tsquery understands user-friendly syntax: quotes for phrases, OR, and -word to exclude' },
+          { line: 5, text: 'Generated column: Postgres computes it and keeps it in sync' },
+          { line: 7, text: 'Weight A (title) ranks higher than B (description)' },
+          { line: 11, text: 'GIN index makes @@ fast over millions of rows' },
+          { line: 15, text: 'ts_headline marks the matched words in a snippet' },
+          { line: 16, text: 'Understands search-box syntax: quotes for phrases, OR, and -word to exclude' },
         ] },
-        { t: 'callout', kind: 'tip', title: 'Typo-tolerant "contains" search with pg_trgm', text: '`CREATE EXTENSION pg_trgm; CREATE INDEX ON students USING gin (name gin_trgm_ops);` makes `ILIKE \'%arav%\'` and fuzzy `name % \'Arrav\'` fast. Great for autocomplete boxes.' },
-        { t: 'h', text: 'Arrays, views and materialized views' },
-        { t: 'code', lang: 'sql', title: 'handy features', code: `-- arrays
-ALTER TABLE students ADD COLUMN skills text[] DEFAULT '{}';
+        { t: 'callout', kind: 'tip', title: 'Typo-tolerant "contains" search with pg_trgm', text: 'An **extension** is an add-on you switch on. `pg_trgm` compares text by its 3-letter pieces: `CREATE EXTENSION pg_trgm; CREATE INDEX ON students USING gin (name gin_trgm_ops);` makes `ILIKE \'%arav%\'` and the "looks similar" test `name % \'Arav\'` fast on large tables. Great for autocomplete boxes.' },
+        { t: 'h', text: 'Arrays' },
+        { t: 'p', text: 'An **array** column holds a list of values of one type. It suits short, simple lists. If the items need their own details or foreign keys, use a separate table instead.' },
+        { t: 'code', lang: 'sql', title: 'arrays', code: `ALTER TABLE students ADD COLUMN skills text[] DEFAULT '{}';
 UPDATE students SET skills = ARRAY['sql','node'] WHERE id = 1;
+
 SELECT name FROM students WHERE 'sql' = ANY (skills);
-SELECT name FROM students WHERE skills @> ARRAY['sql','node'];
-
--- view: a saved query, always fresh
-CREATE VIEW course_stats AS
-SELECT c.id, c.title, COUNT(e.student_id) AS enrolled, ROUND(AVG(e.score),1) AS avg_score
-FROM courses c LEFT JOIN enrollments e ON e.course_id = c.id
-GROUP BY c.id;
-
--- materialized view: saved RESULT, refresh on demand
-CREATE MATERIALIZED VIEW daily_signups AS
-SELECT date_trunc('day', joined_at) AS day, COUNT(*) AS n FROM students GROUP BY 1;
-REFRESH MATERIALIZED VIEW CONCURRENTLY daily_signups;  -- needs a UNIQUE index on it`, notes: [
+SELECT name FROM students WHERE skills @> ARRAY['sql','node'];`, notes: [
+          { line: 1, text: 'text[] means "a list of text values"' },
           { line: 4, text: 'ANY checks if the value equals any element' },
-          { line: 5, text: '@> on arrays = contains all' },
-          { line: 8, text: 'A view stores no data. It is a name for a query — good for abstraction and permissions' },
-          { line: 14, text: 'A materialized view stores the computed rows physically: fast reads, stale until refreshed' },
-          { line: 16, text: 'CONCURRENTLY refreshes without blocking readers' },
+          { line: 5, text: '@> on arrays = contains all of these' },
         ] },
         { t: 'h', text: 'Extensions — Postgres is a platform' },
         { t: 'p', text: '`CREATE EXTENSION name;` loads extra types, functions and index methods into your database. On managed services (Neon, Supabase, RDS) most popular ones are one command away.' },
         { t: 'table', title: 'Extensions worth knowing', head: ['Extension', 'Adds', 'Why you care'], rows: [
-          ['`pgcrypto`', 'Hashing, `gen_random_uuid()`', 'UUIDs, token hashing'],
+          ['`pgcrypto`', 'Hashing and encryption functions', 'Token hashing (`gen_random_uuid()` is built in since PG13)'],
           ['`pg_trgm`', 'Trigram similarity + fuzzy LIKE indexes', 'Autocomplete, typo tolerance'],
-          ['`pg_stat_statements`', 'Per-query execution statistics', 'Find your slowest, most frequent queries'],
+          ['`pg_stat_statements`', 'Per-query execution statistics', 'Find slow, frequent queries (also needs `shared_preload_libraries`)'],
           ['`PostGIS`', 'Geospatial types and queries', '"Restaurants within 3 km"'],
           ['`citext`', 'Case-insensitive text type', 'Emails without lower() everywhere'],
           ['`pgvector`', 'Vector type + similarity search', 'Embeddings for semantic search and RAG'],
         ] },
         { t: 'h3', text: 'pgvector in 20 seconds' },
-        { t: 'p', text: 'AI apps turn text into **embeddings** (arrays of, say, 1536 floats). Similar meaning = nearby vectors. With pgvector you store them next to your normal data and find nearest neighbours in SQL — no separate vector DB needed for many apps.' },
+        { t: 'p', text: 'AI apps turn text into **embeddings**: long lists of numbers (say 1536 of them) produced by an AI model, also called *vectors*. Similar meaning = nearby vectors. With pgvector you store them next to your normal data and find nearest neighbours in SQL — no separate vector DB needed for many apps. The extension must be installed on the server first (Neon includes it; with Docker use the `pgvector/pgvector:pg18` image).' },
         { t: 'code', lang: 'sql', title: 'semantic search sketch', code: `CREATE EXTENSION IF NOT EXISTS vector;
 
 CREATE TABLE lesson_chunks (
@@ -1365,31 +1726,33 @@ WHERE course_id = 1
 ORDER BY embedding <=> $1
 LIMIT 5;`, notes: [
           { line: 7, text: 'The dimension must match your embedding model' },
-          { line: 10, text: 'HNSW = approximate nearest-neighbour index: fast, very good recall, uses more memory to build' },
+          { line: 10, text: 'HNSW = approximate nearest-neighbour index: very fast, may miss a few true matches. A vector column indexed this way is limited to 2,000 dimensions' },
           { line: 13, text: '<=> is cosine distance (<-> is L2, <#> negative inner product). Smaller = more similar' },
           { line: 15, text: 'You can mix vector search with ordinary WHERE filters and joins — that is the big advantage' },
         ] },
+        { t: 'callout', kind: 'warn', title: 'Filters plus an HNSW index can return too few rows', text: 'The index picks nearest candidates first and your `WHERE` is applied afterwards, so you may get fewer than `LIMIT` rows. pgvector 0.8 and later can keep scanning: `SET hnsw.iterative_scan = strict_order;`.' },
         { t: 'quiz', q: 'You often run `WHERE meta @> \'{"level":"beginner"}\'` on a big jsonb column. Best index?', options: ['B-tree on meta', 'GIN on meta', 'Hash on meta', 'No index will help'], answer: 1, why: 'B-tree cannot answer "contains" over a document. GIN (jsonb_ops or jsonb_path_ops) indexes the keys/values inside the document and supports @>.' },
         { t: 'qa', title: 'Interview corner', items: [
           { q: 'json vs jsonb?', a: '`json` keeps the exact text (order, duplicates, whitespace) and is re-parsed on each use. `jsonb` is binary, deduplicates keys, supports GIN indexes and many more operators. Use jsonb by default.' },
-          { q: 'View vs materialized view?', a: 'A view is a stored query run each time (always current). A materialized view stores the results on disk, is fast to read, and must be refreshed.' },
           { q: 'Postgres or MongoDB for flexible data?', a: 'If your data is mostly relational with some flexible fields, Postgres + JSONB gives you transactions, joins and constraints plus flexibility. If your entire model is deeply nested documents with little cross-document relation, a document DB can fit; but many teams find Postgres enough.' },
         ] },
         { t: 'keypoints', items: [
           'Use `jsonb` for variable attributes; keep hot, queried fields as real columns.',
           '`->` jsonb, `->>` text, `@>` contains; GIN indexes accelerate containment.',
           'Full-text search: tsvector + tsquery + `@@`, with a GIN index and a generated column.',
-          'Views = saved queries; materialized views = saved results needing REFRESH.',
+          'Arrays hold short simple lists; use a separate table when the items matter on their own.',
           'Extensions (pg_trgm, PostGIS, pgvector…) turn Postgres into a search, geo and vector engine.',
         ] },
       ],
     },
-    // ───────────────────────── 12
+    // ───────────────────────── 13
     {
-      id: 'postgres-from-node', title: 'Postgres from Node.js, migrations & Neon', minutes: 22, part: 'Part 8 · Real-world usage',
+      id: 'postgres-from-node', title: 'Postgres from Node.js, migrations & Neon', minutes: 24, part: 'Part 8 · Real-world usage',
       summary: 'The pg driver, parameterized queries, connection pooling, transactions in code, migrations, and serverless Postgres on Neon.',
       blocks: [
+        { t: 'callout', kind: 'info', title: 'This lecture needs some JavaScript', text: 'It uses JavaScript and Node.js, taught in the JavaScript and Node.js topics. New to both? Read the diagrams, the SQL injection section and the migrations section now, and return for the code later.' },
         { t: 'h', text: 'The stack: Express → pg → Postgres' },
+        { t: 'p', text: '**Node.js** runs JavaScript on a server. **Express** is a library for answering web requests. **pg** (node-postgres) is the *driver*: the library that sends your SQL to Postgres and gives rows back. Install them with `npm install express pg`.' },
         { t: 'diagram', kind: 'seq', title: 'One API request', actors: ['Browser', 'Express route', 'pg Pool', 'Postgres'], messages: [
           { from: 0, to: 1, text: 'GET /courses/1/students' },
           { from: 1, to: 2, text: 'pool.query(sql, [1])' },
@@ -1406,7 +1769,6 @@ const pool = new pg.Pool({
   max: 10,                       // connections held by THIS process
   idleTimeoutMillis: 30_000,
   connectionTimeoutMillis: 5_000,
-  ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: true } : false,
 });
 
 pool.on('error', (err) => console.error('Idle client error', err));
@@ -1414,13 +1776,14 @@ pool.on('error', (err) => console.error('Idle client error', err));
 export const query = (text, params) => pool.query(text, params);
 export default pool;`, notes: [
           { line: 3, text: 'A Pool keeps a set of open connections. Opening a Postgres connection is expensive (TCP + TLS + auth, a whole backend process) — never connect per request' },
-          { line: 4, text: 'Keep the URL in an environment variable, never in git' },
+          { line: 4, text: 'An environment variable is a setting given to the program from outside. Never put the URL in git' },
           { line: 5, text: 'Postgres has a connection limit (default max_connections = 100). 10 app instances x max 10 = 100: plan it!' },
-          { line: 7, text: 'Fail fast instead of hanging when the pool is exhausted' },
-          { line: 8, text: 'Cloud databases require TLS; Neon, Supabase etc. give you a URL with sslmode=require' },
-          { line: 11, text: 'Without this listener an error on an idle connection can crash your process' },
+                    { line: 7, text: 'Fail fast, as an error you can see, instead of waiting forever' },
+          { line: 10, text: 'Without this listener an error on an idle connection can crash your process' },
         ] },
+        { t: 'p', text: 'Cloud databases require **TLS** (an encrypted connection). Ask for it in the URL itself with `?sslmode=verify-full`, which also checks the server\'s identity. If you set both `sslmode` in the URL and an `ssl` option in code, the URL wins.' },
         { t: 'h', text: 'Parameterized queries — SQL injection killer' },
+        { t: 'p', text: '**SQL injection** is when text typed by a user gets run as part of your SQL. The cure is to send the SQL and the values separately, using placeholders `$1`, `$2`.' },
         { t: 'compare', left: { title: 'NEVER: string building', tone: 'bad', lang: 'js', code: `const { rows } = await query(
   \`SELECT * FROM students WHERE email = '\${req.query.email}'\`
 );
@@ -1432,6 +1795,7 @@ export default pool;`, notes: [
 // value travels separately from the SQL text;
 // it can never be parsed as SQL` } },
         { t: 'callout', kind: 'warn', title: 'Placeholders are for VALUES only', text: 'You cannot parameterize table names, column names or `ORDER BY` direction (`ORDER BY $1` sorts by the constant). For those, whitelist in code: `const col = {name:\'name\', score:\'score\'}[req.query.sort] ?? \'id\'`, then interpolate the whitelisted string.' },
+        { t: 'p', text: 'Here are two API endpoints. Mount this router with `app.use(\'/courses\', router)`, after `app.use(express.json())` so that `req.body` is filled in.' },
         { t: 'code', lang: 'js', title: 'routes/courses.js', code: `import express from 'express';
 import { query } from '../db.js';
 const router = express.Router();
@@ -1483,12 +1847,15 @@ export async function enroll(studentId, courseId) {
   try {
     await client.query('BEGIN');
     const { rows: [course] } = await client.query(
-      'SELECT fee FROM courses WHERE id = $1 FOR UPDATE', [courseId]);
+      'SELECT fee FROM courses WHERE id = $1 FOR SHARE', [courseId]);
     if (!course) throw new Error('No such course');
 
-    await client.query(
-      'UPDATE wallets SET balance = balance - $1 WHERE student_id = $2 AND balance >= $1',
+    const paid = await client.query(
+      \`UPDATE wallets SET balance = balance - $1
+        WHERE student_id = $2 AND balance >= $1\`,
       [course.fee, studentId]);
+    if (paid.rowCount === 0) throw new Error('Not enough balance');
+
     await client.query(
       'INSERT INTO enrollments (student_id, course_id) VALUES ($1, $2)',
       [studentId, courseId]);
@@ -1503,14 +1870,15 @@ export async function enroll(studentId, courseId) {
 }`, notes: [
           { line: 4, text: 'Borrow one connection from the pool' },
           { line: 6, text: 'All statements below share this session, so they share the transaction' },
-          { line: 8, text: 'FOR UPDATE keeps the fee row steady while we work' },
-          { line: 12, text: 'balance >= $1 makes the debit conditional and atomic. Check rowCount to detect "insufficient funds"' },
-          { line: 20, text: 'Any error → undo everything, then rethrow so the caller sees it' },
-          { line: 23, text: 'ALWAYS release in finally, else you leak connections and the pool eventually freezes' },
+          { line: 8, text: 'FOR SHARE stops others changing this course row until we finish' },
+          { line: 13, text: 'balance >= $1 makes the check and the debit one atomic step' },
+          { line: 15, text: 'Zero rows changed means the debit did not happen, so we must not enroll' },
+          { line: 23, text: 'Any error → undo everything, then rethrow so the caller sees it' },
+          { line: 26, text: 'ALWAYS release in finally, else you leak connections and the pool eventually freezes' },
         ] },
         { t: 'hand', text: 'A connection leak is a silent killer: forget client.release() and your app hangs after about 10 requests. Always release in a finally block.' },
         { t: 'h', text: 'Migrations — version control for your schema' },
-        { t: 'p', text: 'Never change production schema by typing SQL by hand. A **migration** is a numbered, ordered script (`001_create_students.sql`) that moves the schema forward; a tool records which ones ran. Everybody — laptop, CI, staging, production — ends up with the same schema.' },
+        { t: 'p', text: 'Never change production schema by typing SQL by hand. A **migration** is a numbered, ordered script file (`001_create_students.sql`) that moves the schema forward; a tool records which ones ran. Everybody — laptop, CI, staging, production — ends up with the same schema.' },
         { t: 'table', title: 'Migration tooling in the Node world', head: ['Tool', 'Style', 'Pick when'], rows: [
           ['`node-pg-migrate`', 'Plain SQL or JS migrations, up/down', 'You like raw SQL and a small tool'],
           ['**Drizzle** (`drizzle-kit`)', 'TypeScript schema → generated SQL migrations, typed query builder', 'TS project, SQL-like type-safe queries'],
@@ -1518,34 +1886,34 @@ export async function enroll(studentId, courseId) {
           ['`Knex` migrations', 'JS migration files + query builder', 'Existing Knex codebases'],
           ['Flyway / Liquibase / dbmate', 'Language-neutral SQL files', 'Polyglot teams'],
         ] },
-        { t: 'code', lang: 'sql', title: 'migrations/003_add_course_description.sql', code: `-- up
-ALTER TABLE courses ADD COLUMN description text;
-CREATE INDEX CONCURRENTLY idx_enrollments_student ON enrollments (student_id);
+        { t: 'code', lang: 'sql', title: 'migrations/003_add_course_level.sql', code: `-- up: apply the change
+ALTER TABLE courses ADD COLUMN level text NOT NULL DEFAULT 'beginner';
 
--- down
-DROP INDEX IF EXISTS idx_enrollments_student;
-ALTER TABLE courses DROP COLUMN description;`, notes: [
-          { line: 2, text: 'Adding a nullable column is instant. Adding NOT NULL DEFAULT is also fast on PG 11+' },
-          { line: 3, text: 'CONCURRENTLY cannot run inside a transaction — some tools need a "no transaction" flag for such migrations' },
+-- down: undo it
+ALTER TABLE courses DROP COLUMN level;`, notes: [
+          { line: 2, text: 'With a constant DEFAULT this is quick on PG 11+, even on a big table' },
+          { line: 5, text: 'Dropping a column destroys its data, so "down" is not always a true undo' },
         ] },
+        { t: 'callout', kind: 'warn', title: 'Indexes on a live table', text: 'Use `CREATE INDEX CONCURRENTLY`, in its own migration. It cannot run inside a transaction, so many tools need a "no transaction" setting for that file.' },
         { t: 'callout', kind: 'tip', title: 'Zero-downtime schema changes', text: 'Use the **expand → migrate → contract** pattern: (1) add the new column (nullable), (2) deploy code that writes both, backfill old rows in batches, (3) switch reads, (4) later drop the old column. Never rename or drop columns in the same deploy that stops using them.' },
         { t: 'h', text: 'ORM or raw SQL?' },
+        { t: 'p', text: 'An **ORM** (object-relational mapper) lets you work with rows as JavaScript objects and writes the SQL for you. A **query builder** is the in-between: you build SQL using function calls.' },
         { t: 'compare', left: { title: 'Raw SQL / query builder', tone: 'neutral', items: ['Full power: windows, CTEs, JSONB, locks', 'Predictable performance', 'You manage mapping and types', 'Great for learning and for reporting queries'] }, right: { title: 'ORM (Prisma, Drizzle, TypeORM)', tone: 'neutral', items: ['Faster CRUD development', 'Types generated from schema', 'Beware N+1 queries (a query per row in a loop)', 'Escape hatch to raw SQL still needed'] } },
         { t: 'callout', kind: 'interview', title: 'N+1 problem', text: 'Loading 50 courses then looping `await query("... WHERE course_id = $1")` fires **51** queries. Fix with one JOIN, or `WHERE course_id = ANY($1)` with an array parameter, and group in JS.' },
         { t: 'h', text: 'Neon — serverless Postgres' },
-        { t: 'p', text: '**Neon** hosts real PostgreSQL with a generous free tier, which makes it a very popular choice for side projects and Vercel/Next.js apps. What is different from a plain VM-hosted Postgres:' },
+        { t: 'p', text: '**Neon** hosts real PostgreSQL with a free tier, which makes it a very popular choice for side projects and Vercel/Next.js apps. What is different from a plain VM-hosted Postgres:' },
         { t: 'cards', items: [
-          { title: 'Scale to zero', text: 'Idle compute suspends and wakes on the next connection. First query after idle can take a short cold start (hundreds of ms to ~a second), so do not panic at one slow request.' },
+          { title: 'Scale to zero', text: 'Idle compute suspends and wakes on the next connection. By default this happens after 5 idle minutes. The next query waits a few hundred ms extra while it wakes (a *cold start*).' },
           { title: 'Branching', text: 'Copy-on-write branches of your data in seconds. One branch per pull request or per developer — test migrations on production-like data safely.' },
-          { title: 'Pooled connection string', text: 'The host with `-pooler` goes through PgBouncer (transaction mode). Use it for serverless/lambda/edge apps that open many short connections. Use the direct string for migrations and session features.' },
+          { title: 'Pooled connection string', text: 'The host with `-pooler` goes through PgBouncer, a separate pooler that shares few real connections among many clients. Use it for serverless apps that open many short connections. Use the direct string for migrations and session features.' },
           { title: 'Serverless driver', text: '`@neondatabase/serverless` talks over HTTP/WebSockets for runtimes where raw TCP is unavailable (Edge, Workers).' },
         ] },
         { t: 'code', lang: 'bash', title: '.env', code: `# Pooled: use in your app at runtime
-DATABASE_URL="postgresql://app_user:***@ep-quiet-sun-123456-pooler.ap-southeast-1.aws.neon.tech/jobreadyu?sslmode=require"
+DATABASE_URL="postgresql://app_user:***@ep-quiet-sun-123456-pooler.ap-southeast-1.aws.neon.tech/jobreadyu?sslmode=verify-full"
 
 # Direct: use for migrations (session-level features, advisory locks)
-DIRECT_URL="postgresql://app_user:***@ep-quiet-sun-123456.ap-southeast-1.aws.neon.tech/jobreadyu?sslmode=require"`, notes: [
-          { line: 2, text: 'Note -pooler in the host: PgBouncer in transaction mode multiplexes many clients onto few connections' },
+DIRECT_URL="postgresql://app_user:***@ep-quiet-sun-123456.ap-southeast-1.aws.neon.tech/jobreadyu?sslmode=verify-full"`, notes: [
+          { line: 2, text: 'Note -pooler in the host. Transaction mode: a real connection is lent only for one transaction' },
           { line: 5, text: 'Same database, no pooler. Migration tools often need this one' },
         ] },
         { t: 'callout', kind: 'warn', title: 'Pooling caveat', text: 'With transaction-mode pooling, **session state** (SET variables, advisory session locks, LISTEN/NOTIFY, temp tables) may not stick between statements. Normal queries and BEGIN…COMMIT blocks work fine because the connection is held for the whole transaction.' },
@@ -1566,7 +1934,7 @@ DIRECT_URL="postgresql://app_user:***@ep-quiet-sun-123456.ap-southeast-1.aws.neo
         ] },
       ],
     },
-    // ───────────────────────── 13
+    // ───────────────────────── 14
     {
       id: 'sql-interview-problems', title: 'SQL interview problems & theory Q&A', minutes: 24, part: 'Part 9 · Interview prep',
       summary: 'The classic problems — Nth highest, duplicates, running totals, streaks, top-N per group — with patterns you can reuse, plus theory questions.',
@@ -1587,7 +1955,30 @@ DIRECT_URL="postgresql://app_user:***@ep-quiet-sun-123456.ap-southeast-1.aws.neo
           ['"Tree / hierarchy / reports to"', 'Recursive CTE'],
         ] },
         { t: 'hand', text: 'First think up a small sample dataset and write the expected output, then write the query. People who jump straight into the query forget edge cases (ties, NULLs).' },
-        { t: 'p', text: 'Besides our usual tables, assume `employees(id, name, dept, salary, manager_id)` and `logins(student_id, login_date)`.' },
+        { t: 'p', text: 'Besides our usual tables, these problems use three small ones. Create them so you can run every answer.' },
+        { t: 'code', lang: 'sql', title: 'practice tables', code: `CREATE TABLE employees (
+  id         integer PRIMARY KEY,
+  name       text,
+  dept       text,
+  salary     integer,
+  manager_id integer REFERENCES employees(id)
+);
+INSERT INTO employees VALUES
+  (1, 'Asha', 'Eng', 90000, NULL), (2, 'Vikram', 'Eng', 95000, 1),
+  (3, 'Nisha', 'Eng', 70000, 1),   (4, 'Farhan', 'Sales', 60000, 1),
+  (5, 'Tara', 'Sales', 65000, 4);
+
+CREATE TABLE logins (student_id integer, login_date date);
+INSERT INTO logins VALUES
+  (1, '2026-03-01'), (1, '2026-03-02'), (1, '2026-03-03'),
+  (1, '2026-03-07'), (1, '2026-03-08'), (2, '2026-03-05');
+
+CREATE TABLE signups (   -- no UNIQUE rule, so duplicates got in
+  id    integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  email text
+);
+INSERT INTO signups (email) VALUES
+  ('a@mail.com'), ('b@mail.com'), ('a@mail.com');` },
         { t: 'h', text: 'Problem 1 — Second highest salary' },
         { t: 'p', text: 'The most famous SQL question. Expected: the 2nd highest **distinct** salary, or NULL if there is none.' },
         { t: 'codetabs', tabs: [
@@ -1605,34 +1996,36 @@ WHERE r = 2;` },
         ORDER BY salary DESC
         OFFSET 1 LIMIT 1) AS second_highest;` },
         ] },
+        { t: 'p', text: 'With our rows, all three return `90000`.' },
         { t: 'callout', kind: 'interview', title: 'Follow-ups', text: '"Now the Nth?" → DENSE_RANK with `r = N` (the other forms change `OFFSET N-1`). "Per department?" → add `PARTITION BY dept`. "Why DENSE_RANK not RANK?" → because tied top salaries would make RANK skip 2.' },
         { t: 'h', text: 'Problem 2 — Find duplicates' },
         { t: 'code', lang: 'sql', title: 'duplicate emails', code: `SELECT email, COUNT(*) AS times
-FROM students
+FROM signups
 GROUP BY email
 HAVING COUNT(*) > 1;
 
 -- show the full duplicate rows
 SELECT *
-FROM (SELECT s.*, COUNT(*) OVER (PARTITION BY email) AS c FROM students s) t
+FROM (SELECT s.*, COUNT(*) OVER (PARTITION BY email) AS c
+      FROM signups s) t
 WHERE c > 1;`, notes: [
           { line: 3, text: 'Group by the columns that define "duplicate"' },
           { line: 4, text: 'HAVING filters groups — only repeated ones remain' },
-          { line: 8, text: 'Window COUNT keeps every row, so you see the whole duplicate rows, not just the key' },
+          { line: 8, text: 'Window COUNT keeps every row, so you see the whole duplicate rows, not just the email' },
         ] },
         { t: 'h', text: 'Problem 3 — Delete duplicates, keep one' },
-        { t: 'code', lang: 'sql', title: 'dedupe', code: `DELETE FROM students
+        { t: 'code', lang: 'sql', title: 'dedupe', code: `DELETE FROM signups
 WHERE id IN (
   SELECT id FROM (
     SELECT id,
            ROW_NUMBER() OVER (PARTITION BY email ORDER BY id) AS rn
-    FROM students
+    FROM signups
   ) t
   WHERE rn > 1
 );
 
 -- then prevent it forever
-ALTER TABLE students ADD CONSTRAINT students_email_key UNIQUE (email);`, notes: [
+ALTER TABLE signups ADD CONSTRAINT signups_email_key UNIQUE (email);`, notes: [
           { line: 5, text: 'Number the rows within each email; the oldest (lowest id) gets 1' },
           { line: 8, text: 'Delete everything except rn = 1' },
           { line: 12, text: 'The real fix: a constraint. Interviewers love hearing this' },
@@ -1696,7 +2089,7 @@ SELECT student_id,
 FROM grp
 GROUP BY student_id, island
 ORDER BY days DESC
-LIMIT 1;`, notes: [
+LIMIT 1;   -- student 1: 2026-03-01 to 2026-03-03, 3 days`, notes: [
           { line: 2, text: 'DISTINCT first — two logins on the same day must not break the trick' },
           { line: 6, text: 'date minus integer = date in Postgres. Same island → same value' },
           { line: 14, text: 'Group by the island to get each streak\'s start, end and length' },
@@ -1710,7 +2103,7 @@ FROM students;
 SELECT PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY score) AS median_score
 FROM enrollments;`, notes: [
           { line: 1, text: 'Pivot = one conditional aggregate per output column' },
-          { line: 6, text: 'Postgres has no MEDIAN(); this ordered-set aggregate is how you get it (interpolates between middle values)' },
+          { line: 6, text: 'Postgres has no MEDIAN(). This gives it, averaging the two middle values when needed (86.5 here)' },
         ] },
         { t: 'quiz', q: 'Table `t(x)` holds 1, 2, 2, NULL. What does `SELECT COUNT(*), COUNT(x), COUNT(DISTINCT x) FROM t` return?', options: ['4, 3, 2', '4, 4, 3', '3, 3, 2', '4, 3, 3'], answer: 0, why: 'COUNT(*) counts all 4 rows; COUNT(x) skips the NULL → 3; COUNT(DISTINCT x) counts unique non-NULL values {1,2} → 2.' },
         { t: 'quiz', q: 'You need students with NO enrollments. Which approach is simply wrong?', options: ['`NOT EXISTS (SELECT 1 FROM enrollments e WHERE e.student_id = s.id)`', '`LEFT JOIN enrollments e ON e.student_id = s.id WHERE e.student_id IS NULL`', '`s.id NOT IN (SELECT student_id FROM enrollments)` when student_id is NOT NULL', '`INNER JOIN enrollments e ON e.student_id = s.id WHERE e.student_id IS NULL`'], answer: 3, why: 'An INNER JOIN only keeps matched rows, so e.student_id can never be NULL — zero rows. (NOT IN is safe here only because the column is NOT NULL.)' },
@@ -1721,8 +2114,8 @@ FROM enrollments;`, notes: [
           { q: 'UNION vs UNION ALL?', a: 'UNION removes duplicates (extra work); UNION ALL keeps everything and is faster.' },
           { q: 'What is the difference between DELETE, TRUNCATE and DROP?', a: 'DELETE removes chosen rows (WHERE allowed, row-by-row). TRUNCATE empties the table fast (no WHERE). DROP removes the table and its definition.' },
           { q: 'What are the types of keys?', a: 'Primary, candidate, alternate, composite, foreign, surrogate. A candidate key is any minimal column set that uniquely identifies a row; one becomes the primary key, the rest are alternate keys.' },
-          { q: 'What is an index? Downsides?', a: 'Sorted structure (B-tree) for fast lookups. Costs: slower writes, extra storage; useless when the query returns most rows or wraps the column in a function.' },
-          { q: 'What is a view? A stored procedure? A trigger?', a: 'View: a saved query. Function/procedure: reusable server-side logic (PL/pgSQL). Trigger: function that fires automatically on INSERT/UPDATE/DELETE.' },
+          { q: 'What is an index? Downsides?', a: 'Sorted structure (usually a B-tree) for fast lookups. Costs: slower writes, extra storage; useless when the query returns most rows or wraps the column in a function.' },
+          { q: 'What is a view? A stored procedure? A trigger?', a: 'View: a saved query. Function/procedure: reusable server-side logic (SQL or PL/pgSQL). Trigger: function that fires automatically on INSERT/UPDATE/DELETE.' },
           { q: 'Explain normalization and denormalization.', a: 'Normalization removes redundancy via normal forms (1NF–BCNF) to avoid anomalies; denormalization adds controlled redundancy for read speed.' },
           { q: 'What is the difference between a clustered and non-clustered index?', a: 'A clustered index defines the physical row order (one per table) in engines like SQL Server/InnoDB. Non-clustered is a separate structure pointing to rows. In Postgres, all indexes are separate from the heap.' },
           { q: 'How would you find and fix a slow query?', a: 'Reproduce it, run `EXPLAIN (ANALYZE, BUFFERS)`, look for Seq Scans on big tables, bad row estimates (run ANALYZE), missing/unsuited indexes, N+1 patterns, huge sorts. Fix index or query shape, re-measure. Use `pg_stat_statements` to find the worst offenders.' },

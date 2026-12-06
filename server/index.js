@@ -54,6 +54,15 @@ app.get('/api/topics/:tid/lectures/:lid', requireAuth, async (req, res) => {
   res.json(data);
 });
 
+// ---- daily thought: changes at the user's local midnight (the client sends its calendar date) ----
+app.get('/api/thought', requireAuth, async (req, res) => {
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(req.query.date) ? req.query.date : new Date().toISOString().slice(0, 10);
+  const day = Math.floor(Date.parse(`${date}T00:00:00Z`) / 864e5) || 0;
+  const [{ n }] = await query('SELECT COUNT(*)::int AS n FROM daily_thoughts');
+  const [row] = await query('SELECT body FROM daily_thoughts WHERE day_no=$1', [(((day % n) + n) % n) + 1]);
+  res.json({ date, thought: row?.body || null });
+});
+
 // ---- progress / bookmarks / personal notes ----
 app.get('/api/progress', requireAuth, async (req, res) => {
   const id = req.user.id;

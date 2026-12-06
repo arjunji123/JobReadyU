@@ -1,4 +1,31 @@
+import { useEffect, useRef, useState } from 'react';
 import { inline } from '../lib/inline.jsx';
+
+// Wide diagrams scroll sideways on small screens; say so, and offer a whole-picture view.
+function Pan({ children }) {
+  const ref = useRef(null);
+  const [wide, setWide] = useState(false);
+  const [fit, setFit] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    const measure = () => { if (!el.classList.contains('fit')) setWide(el.scrollWidth > el.clientWidth + 4); };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return (
+    <>
+      <div ref={ref} className={`d-scroll ${fit ? 'fit' : ''}`}>{children}</div>
+      {wide && (
+        <div className="d-hint">
+          <span>{fit ? 'Showing the whole diagram' : 'Swipe sideways to see more'}</span>
+          <button type="button" onClick={() => setFit(!fit)}>{fit ? 'Zoom in' : 'Fit to screen'}</button>
+        </div>
+      )}
+    </>
+  );
+}
 
 export const TONES = {
   violet: ['#4fd598', 'rgba(62,207,142,.12)'],
@@ -44,7 +71,7 @@ function Seq({ d }) {
   const H = top + d.messages.length * rowH + 24;
   const x = (i) => colW * i + colW / 2;
   return (
-    <div className="d-scroll">
+    <Pan>
       <svg viewBox={`0 0 ${W} ${H}`} style={{ minWidth: Math.min(W, 560), width: '100%' }} className="d-seq">
         <defs>
           <marker id="sqa" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M1 1l6 3.5L1 8" fill="none" stroke="#7ee2b4" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></marker>
@@ -77,7 +104,7 @@ function Seq({ d }) {
           );
         })}
       </svg>
-    </div>
+    </Pan>
   );
 }
 
@@ -121,7 +148,7 @@ function Tree({ d }) {
   const { nodes, links, W, H, NH } = layoutTree(d.root);
   const cols = ['#4fd598', '#43bd86', '#38a473', '#2e8b61', '#267350'];
   return (
-    <div className="d-scroll">
+    <Pan>
       <svg viewBox={`-6 0 ${W + 12} ${H}`} style={{ minWidth: Math.min(W, 520), width: '100%', maxWidth: W + 40 }}>
         {links.map(([a, b], i) => (
           <path key={i} d={`M${a.x} ${a.y + NH / 2} C${a.x} ${a.y + NH / 2 + 24}, ${b.x} ${b.y - NH / 2 - 24}, ${b.x} ${b.y - NH / 2}`} fill="none" stroke="rgba(126,226,180,.45)" strokeWidth="1.6" />
@@ -134,7 +161,7 @@ function Tree({ d }) {
           </g>
         ))}
       </svg>
-    </div>
+    </Pan>
   );
 }
 
@@ -175,9 +202,13 @@ function Graph({ d }) {
     const [x1, y1] = clip(a, 1), [x2, y2] = clip(b, -1);
     return { x1, y1, x2, y2 };
   };
+  // Crop to what is actually drawn, so there is no empty band around small graphs.
+  const all = Object.values(N);
+  const x0 = Math.min(...all.map((n) => n.X - n.w / 2)) - 24, x1 = Math.max(...all.map((n) => n.X + n.w / 2)) + 24;
+  const y0 = Math.min(...all.map((n) => n.Y - n.h / 2)) - 24, y1 = Math.max(...all.map((n) => n.Y + n.h / 2)) + 24;
   return (
-    <div className="d-scroll">
-      <svg viewBox={`0 0 ${W} ${H}`} style={{ minWidth: 560, width: '100%' }}>
+    <Pan>
+      <svg viewBox={`${x0} ${y0} ${x1 - x0} ${y1 - y0}`} style={{ minWidth: Math.min(x1 - x0, 560), maxWidth: x1 - x0, width: '100%' }}>
         <defs>
           <marker id="gar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M1 1l7 4-7 4" fill="none" stroke="#7ee2b4" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></marker>
         </defs>
@@ -208,7 +239,7 @@ function Graph({ d }) {
           );
         })}
       </svg>
-    </div>
+    </Pan>
   );
 }
 

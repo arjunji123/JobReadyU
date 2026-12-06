@@ -2,6 +2,7 @@ import pg from 'pg';
 import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import thoughts from './content/thoughts.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 let run;
@@ -70,4 +71,16 @@ export async function initDb() {
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     PRIMARY KEY (user_id, topic_id, lecture_id)
   )`);
+  await run(`CREATE TABLE IF NOT EXISTS daily_thoughts (
+    day_no INT PRIMARY KEY,
+    body TEXT NOT NULL
+  )`);
+  const [{ n }] = await run('SELECT COUNT(*)::int AS n FROM daily_thoughts');
+  if (n < thoughts.length) {
+    await run(
+      `INSERT INTO daily_thoughts (day_no, body) VALUES ${thoughts.map((_, i) => `(${i + 1}, $${i + 1})`).join(',')}
+       ON CONFLICT (day_no) DO NOTHING`,
+      thoughts
+    );
+  }
 }

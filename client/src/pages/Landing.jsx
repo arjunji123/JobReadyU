@@ -4,7 +4,7 @@ import Logo from '../components/Logo.jsx';
 import SiteNav from '../components/SiteNav.jsx';
 import TechIcon from '../components/TechIcon.jsx';
 import { Block } from '../components/Blocks.jsx';
-import { Arrow, Check } from '../components/Icons.jsx';
+import { Arrow, Spark } from '../components/Icons.jsx';
 import { useStore } from '../lib/store.jsx';
 
 const demo = {
@@ -30,13 +30,11 @@ const guide = [
   ['Database', ['postgresql', 'mysql', 'mongodb'], 'Where the data lives. Start with SQL, then choose between relational and document stores.'],
 ];
 
-const strip = [['html5', 'HTML & CSS', 1], ['javascript', 'JavaScript', 1], ['typescript', 'TypeScript', 1], ['react', 'React', 1], ['nodedotjs', 'Node.js', 1], ['postgresql', 'PostgreSQL', 1], ['git', 'Git', 1], ['nextdotjs', 'Next.js', 0], ['angular', 'Angular', 0], ['nestjs', 'NestJS', 0], ['python', 'Python', 0], ['openjdk', 'Java', 0], ['mysql', 'MySQL', 0], ['mongodb', 'MongoDB', 0]];
+const strip = [['html5', 'HTML & CSS', 1], ['javascript', 'JavaScript', 1], ['typescript', 'TypeScript', 1], ['react', 'React', 1], ['nodedotjs', 'Node.js', 1], ['postgresql', 'PostgreSQL', 1], ['git', 'Git', 1], ['nextdotjs', 'Next.js', 1], ['angular', 'Angular', 0], ['nestjs', 'NestJS', 0], ['python', 'Python', 1], ['openjdk', 'Java', 0], ['mysql', 'MySQL', 0], ['mongodb', 'MongoDB', 1]];
 
 export default function Landing() {
   const { user, catalog } = useStore();
   const [tab, setTab] = useState('code');
-  const topics = catalog?.topics.filter((t) => t.available) || [];
-  const lectures = topics.reduce((a, t) => a + t.lectures.length, 0);
   const cta = user ? '/app' : '/login';
   const fields = catalog?.fields || [];
   const live = fields.filter((f) => f.active), soon = fields.filter((f) => !f.active);
@@ -47,19 +45,13 @@ export default function Landing() {
       <SiteNav user={user} />
 
       <section className="hero">
-        <p className="eyebrow">Interactive learning for software careers</p>
+        <p className="hero-pill"><Spark size={15} /> From your first line of code to your first offer</p>
         <h1>Learn it properly.<br /><span>Get hired with confidence.</span></h1>
         <p className="lead">In-depth notes with diagrams, annotated code and interview questions, plus a clear roadmap for the role you want. Sign up with just your email.</p>
         <div className="hero-cta">
           <Link to={cta} className="btn lg">Start learning free <Arrow size={18} /></Link>
           <a href="#feel" className="btn ghost lg">See what a lecture looks like</a>
         </div>
-        <div className="hero-meta">
-          <span><Check size={14} /> Passwordless, email code only</span>
-          <span><Check size={14} /> {topics.length || 13} topics and {lectures || 120}+ lectures</span>
-          <span><Check size={14} /> Built for focus, dark by default</span>
-        </div>
-
         <div className="hero-card">
           <div className="hc-bar"><span className="dots"><i /><i /><i /></span><span>JavaScript / Closures</span><span className="hc-pill">12 min read</span></div>
           <div className="hc-body">

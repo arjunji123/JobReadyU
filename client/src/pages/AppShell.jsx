@@ -53,6 +53,29 @@ function Topbar() {
   );
 }
 
+const localDate = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+
+// One thought per day; rolls over at local midnight, and also catches up when a sleeping tab wakes.
+function DailyThought() {
+  const [date, setDate] = useState(localDate);
+  const [text, setText] = useState('');
+  useEffect(() => { api.get(`/api/thought?date=${date}`).then((r) => setText(r.thought || '')).catch(() => {}); }, [date]);
+  useEffect(() => {
+    const sync = () => setDate(localDate());
+    const now = new Date();
+    const timer = setTimeout(sync, new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1) - now + 1000);
+    document.addEventListener('visibilitychange', sync);
+    return () => { clearTimeout(timer); document.removeEventListener('visibilitychange', sync); };
+  }, [date]);
+  if (!text) return null;
+  return (
+    <figure className="thought">
+      <figcaption>Thought for today</figcaption>
+      <blockquote>{text}</blockquote>
+    </figure>
+  );
+}
+
 function Dashboard() {
   const { user, catalog, progress, done, topicById, topicProgress } = useStore();
   const nav = useNavigate();
@@ -76,6 +99,7 @@ function Dashboard() {
   return (
     <main className="dash">
       <section className="dash-head">
+        <div className="dh-main">
         <p className="eyebrow">{greet()}</p>
         <h1>{user.name?.split(' ')[0]}, ready to learn?</h1>
         <div className="chips">
@@ -83,6 +107,8 @@ function Dashboard() {
           <span className="chip">{user.city}</span>
           {field && <span className="chip live"><TechIcon name={field.icon} size={14} /> {field.title}</span>}
         </div>
+        </div>
+        <DailyThought />
       </section>
 
       <div className="dash-grid">
