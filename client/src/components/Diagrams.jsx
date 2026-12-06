@@ -1,10 +1,10 @@
 import { inline } from '../lib/inline.jsx';
 
 export const TONES = {
-  violet: ['#7b9bff', 'rgba(91,140,255,.12)'],
-  cyan: ['#7b9bff', 'rgba(91,140,255,.12)'],
-  pink: ['#7b9bff', 'rgba(91,140,255,.12)'],
-  accent: ['#7b9bff', 'rgba(91,140,255,.12)'],
+  violet: ['#4fd598', 'rgba(62,207,142,.12)'],
+  cyan: ['#4fd598', 'rgba(62,207,142,.12)'],
+  pink: ['#4fd598', 'rgba(62,207,142,.12)'],
+  accent: ['#4fd598', 'rgba(62,207,142,.12)'],
   amber: ['#d6a756', 'rgba(214,167,86,.12)'],
   green: ['#5fb88f', 'rgba(95,184,143,.12)'],
   red: ['#d9776f', 'rgba(217,119,111,.12)'],
@@ -47,7 +47,7 @@ function Seq({ d }) {
     <div className="d-scroll">
       <svg viewBox={`0 0 ${W} ${H}`} style={{ minWidth: Math.min(W, 560), width: '100%' }} className="d-seq">
         <defs>
-          <marker id="sqa" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M1 1l6 3.5L1 8" fill="none" stroke="#8fb0ff" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></marker>
+          <marker id="sqa" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M1 1l6 3.5L1 8" fill="none" stroke="#7ee2b4" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></marker>
         </defs>
         {d.actors.map((a, i) => {
           const [c] = tone(), w = Math.max(80, a.length * 9 + 26);
@@ -63,15 +63,15 @@ function Seq({ d }) {
           const y = top + 22 + i * rowH, x1 = x(m.from), x2 = x(m.to), self = m.from === m.to;
           if (self) return (
             <g key={i}>
-              <path d={`M${x1} ${y - 8} h38 v22 h-38`} fill="none" stroke="#8fb0ff" strokeWidth="1.6" markerEnd="url(#sqa)" strokeDasharray={m.dashed ? '5 4' : undefined} />
+              <path d={`M${x1} ${y - 8} h38 v22 h-38`} fill="none" stroke="#7ee2b4" strokeWidth="1.6" markerEnd="url(#sqa)" strokeDasharray={m.dashed ? '5 4' : undefined} />
               <text x={x1 + 46} y={y + 6} className="sq-msg">{m.text}</text>
             </g>
           );
           const dir = x2 > x1 ? 1 : -1;
           return (
             <g key={i}>
-              <circle cx={i % 1 === 0 ? x1 : x1} cy={y} r="3" fill="#8fb0ff" />
-              <line x1={x1} y1={y} x2={x2 - dir * 6} y2={y} stroke="#8fb0ff" strokeWidth="1.6" markerEnd="url(#sqa)" strokeDasharray={m.dashed ? '5 4' : undefined} />
+              <circle cx={i % 1 === 0 ? x1 : x1} cy={y} r="3" fill="#7ee2b4" />
+              <line x1={x1} y1={y} x2={x2 - dir * 6} y2={y} stroke="#7ee2b4" strokeWidth="1.6" markerEnd="url(#sqa)" strokeDasharray={m.dashed ? '5 4' : undefined} />
               <text x={(x1 + x2) / 2} y={y - 9} textAnchor="middle" className="sq-msg">{i + 1}. {m.text}</text>
             </g>
           );
@@ -119,12 +119,12 @@ function layoutTree(node) {
 }
 function Tree({ d }) {
   const { nodes, links, W, H, NH } = layoutTree(d.root);
-  const cols = ['#7b9bff', '#6a88e6', '#5a76cc', '#4b64b3', '#3f5699'];
+  const cols = ['#4fd598', '#43bd86', '#38a473', '#2e8b61', '#267350'];
   return (
     <div className="d-scroll">
       <svg viewBox={`-6 0 ${W + 12} ${H}`} style={{ minWidth: Math.min(W, 520), width: '100%', maxWidth: W + 40 }}>
         {links.map(([a, b], i) => (
-          <path key={i} d={`M${a.x} ${a.y + NH / 2} C${a.x} ${a.y + NH / 2 + 24}, ${b.x} ${b.y - NH / 2 - 24}, ${b.x} ${b.y - NH / 2}`} fill="none" stroke="rgba(143,176,255,.45)" strokeWidth="1.6" />
+          <path key={i} d={`M${a.x} ${a.y + NH / 2} C${a.x} ${a.y + NH / 2 + 24}, ${b.x} ${b.y - NH / 2 - 24}, ${b.x} ${b.y - NH / 2}`} fill="none" stroke="rgba(126,226,180,.45)" strokeWidth="1.6" />
         ))}
         {nodes.map((n, i) => (
           <g key={i}>
@@ -179,14 +179,14 @@ function Graph({ d }) {
     <div className="d-scroll">
       <svg viewBox={`0 0 ${W} ${H}`} style={{ minWidth: 560, width: '100%' }}>
         <defs>
-          <marker id="gar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M1 1l7 4-7 4" fill="none" stroke="#8fb0ff" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></marker>
+          <marker id="gar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M1 1l7 4-7 4" fill="none" stroke="#7ee2b4" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></marker>
         </defs>
         {(d.edges || []).map((e, i) => {
           const a = N[e.from], b = N[e.to]; if (!a || !b) return null;
           const { x1, y1, x2, y2 } = edge(a, b);
           return (
             <g key={i}>
-              <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="rgba(143,176,255,.55)" strokeWidth="1.8" markerEnd={e.directed ? 'url(#gar)' : undefined} />
+              <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="rgba(126,226,180,.55)" strokeWidth="1.8" markerEnd={e.directed ? 'url(#gar)' : undefined} />
               {e.label && (
                 <g>
                   <rect x={(x1 + x2) / 2 - e.label.length * 4.6 - 7} y={(y1 + y2) / 2 - 12} width={e.label.length * 9.2 + 14} height="22" rx="7" fill="#0b0d14" stroke="rgba(255,255,255,.1)" />

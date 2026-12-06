@@ -31,17 +31,17 @@ export async function requireAuth(req, res, next) {
 }
 
 const router = Router();
-const otpLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 12, standardHeaders: true, legacyHeaders: false, message: { error: 'Too many attempts. Thodi der baad try karo.' } });
+const otpLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 12, standardHeaders: true, legacyHeaders: false, message: { error: 'Too many attempts. Please wait a few minutes and try again.' } });
 
 router.post('/request-otp', otpLimiter, async (req, res) => {
   try {
     const email = String(req.body.email || '').trim().toLowerCase();
-    if (!EMAIL_RE.test(email)) return res.status(400).json({ error: 'Valid email daalo' });
+    if (!EMAIL_RE.test(email)) return res.status(400).json({ error: 'Enter a valid email address.' });
 
     const [existing] = await query('SELECT last_sent FROM otps WHERE email=$1', [email]);
     if (existing) {
       const wait = 30 - (Date.now() - new Date(existing.last_sent).getTime()) / 1000;
-      if (wait > 0) return res.status(429).json({ error: `${Math.ceil(wait)}s baad resend karo`, retryAfter: Math.ceil(wait) });
+      if (wait > 0) return res.status(429).json({ error: `Please wait ${Math.ceil(wait)}s before requesting a new code.`, retryAfter: Math.ceil(wait) });
     }
     const code = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
     await query(
@@ -54,7 +54,9 @@ router.post('/request-otp', otpLimiter, async (req, res) => {
     res.json({ ok: true, cooldown: 30, dev: r.dev && !isProd });
   } catch (e) {
     console.error('[request-otp]', e.message);
-    res.status(500).json({ error: 'Email bhejne me dikkat aayi. Thodi der baad try karo.' });
+    // The mail was not sent: drop the unused code so the user is not stuck behind the resend cooldown.
+    if (e.notSent) await query('DELETE FROM otps WHERE email=$1', [String(req.body.email).trim().toLowerCase()]).catch(() => {});
+    res.status(e.notSent ? 502 : 500).json({ error: e.notSent ? 'We could not send a code to this email address. Please try again later.' : 'Something went wrong. Please try again.' });
   }
 });
 
@@ -62,16 +64,16 @@ router.post('/verify-otp', otpLimiter, async (req, res) => {
   try {
     const email = String(req.body.email || '').trim().toLowerCase();
     const code = String(req.body.code || '').trim();
-    if (!EMAIL_RE.test(email) || !/^\d{6}$/.test(code)) return res.status(400).json({ error: '6 digit code daalo' });
+    if (!EMAIL_RE.test(email) || !/^\d{6}$/.test(code)) return res.status(400).json({ error: 'Enter the 6-digit code.' });
 
     const [row] = await query('SELECT * FROM otps WHERE email=$1', [email]);
-    if (!row) return res.status(400).json({ error: 'Pehle OTP request karo' });
-    if (new Date(row.expires_at) < new Date()) return res.status(400).json({ error: 'OTP expire ho gaya, naya mangwao' });
-    if (row.attempts >= 5) return res.status(429).json({ error: 'Bahut galat attempts. Naya OTP mangwao.' });
+    if (!row) return res.status(400).json({ error: 'Request a code first.' });
+    if (new Date(row.expires_at) < new Date()) return res.status(400).json({ error: 'This code has expired. Request a new one.' });
+    if (row.attempts >= 5) return res.status(429).json({ error: 'Too many incorrect attempts. Request a new code.' });
 
     if (hash(email, code) !== row.code_hash) {
       await query('UPDATE otps SET attempts = attempts + 1 WHERE email=$1', [email]);
-      return res.status(400).json({ error: 'Galat OTP' });
+      return res.status(400).json({ error: 'That code is not correct.' });
     }
     await query('DELETE FROM otps WHERE email=$1', [email]);
 
@@ -84,7 +86,7 @@ router.post('/verify-otp', otpLimiter, async (req, res) => {
     res.json({ user: publicUser(user) });
   } catch (e) {
     console.error('[verify-otp]', e.message);
-    res.status(500).json({ error: 'Kuch gadbad ho gayi' });
+    res.status(500).json({ error: 'Something went wrong. Please try again.' });
   }
 });
 

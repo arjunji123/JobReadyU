@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../lib/api.js';
 import { useStore } from '../lib/store.jsx';
-import Logo from '../components/Logo.jsx';
+import AuthShell from '../components/AuthShell.jsx';
 import { Arrow, Back, Search, Pin } from '../components/Icons.jsx';
 import TechIcon from '../components/TechIcon.jsx';
 
@@ -31,10 +31,7 @@ export default function Onboarding() {
   };
 
   return (
-    <div className="auth onboard">
-      <div className="bg-orbs" aria-hidden><i /><i /><i /></div>
-      <div className="ob-wrap">
-        <Logo size={24} />
+    <AuthShell wide>
         <div className="ob-prog">{[0, 1, 2].map((i) => <span key={i} className={i <= step ? 'on' : ''} />)}</div>
         <div className="ob-card" key={step}>
           {step === 0 && (
@@ -75,7 +72,6 @@ export default function Onboarding() {
             </div>
           )}
         </div>
-      </div>
-    </div>
+    </AuthShell>
   );
 }

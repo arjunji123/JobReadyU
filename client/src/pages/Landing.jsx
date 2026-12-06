@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Logo from '../components/Logo.jsx';
+import SiteNav from '../components/SiteNav.jsx';
 import TechIcon from '../components/TechIcon.jsx';
 import { Block } from '../components/Blocks.jsx';
 import { Arrow, Check } from '../components/Icons.jsx';
@@ -43,18 +44,7 @@ export default function Landing() {
   return (
     <div className="landing">
       <div className="bg-glow" aria-hidden />
-      <header className="nav">
-        <Logo />
-        <nav>
-          <a href="#why">Why JobReadyU</a>
-          <a href="#feel">Try a lecture</a>
-          <a href="#stack">Choose your stack</a>
-          <a href="#roles">Roles</a>
-        </nav>
-        <div className="nav-cta">
-          {user ? <Link to="/app" className="btn sm">Open dashboard <Arrow size={16} /></Link> : <><Link to="/login" className="btn ghost sm">Sign in</Link><Link to="/login" className="btn sm">Get started</Link></>}
-        </div>
-      </header>
+      <SiteNav user={user} />
 
       <section className="hero">
         <p className="eyebrow">Interactive learning for software careers</p>

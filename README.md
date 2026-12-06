@@ -10,10 +10,10 @@ npm run install:all
 cp .env.example .env     # fill DATABASE_URL (Neon) + RESEND_API_KEY
 npm run dev              # web: http://localhost:5173  api: :4000
 ```
-- `DATABASE_URL` khali = embedded PGlite (local dev only). Neon URL daalte hi tables auto-create ho jaate hain.
-- `RESEND_API_KEY` khali = OTP server terminal me print hota hai (dev).
-- Resend ka `onboarding@resend.dev` sender sirf aapke Resend account ke email pe bhej sakta hai; sabko bhejne ke liye domain verify karke `MAIL_FROM` set karo.
-- Production: `npm start` (client build karke Express se serve karta hai). Set `NODE_ENV=production`, strong `JWT_SECRET`.
+- Empty `DATABASE_URL` uses embedded PGlite (local development only). With a Neon URL, tables are created automatically.
+- Empty `RESEND_API_KEY` prints the login code in the server terminal (development).
+- `onboarding@resend.dev` only delivers to your own Resend account email. Verify a domain and set `MAIL_FROM` to email everyone.
+- Production: `npm start` builds the client and serves it from Express. Set `NODE_ENV=production` and a strong `JWT_SECRET`.
 
 ## Adding notes
 One file per topic in `server/content/topics/<id>.js`. Format: `server/content/FORMAT.md`. Validate: `node server/content/validate.js <id>`.

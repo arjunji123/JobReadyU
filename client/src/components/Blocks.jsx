@@ -174,7 +174,7 @@ export function Block({ b }) {
     case 'cards': return <div className="cards">{b.items.map((c, i) => <div className="mini" key={i}>{c.icon && <span className="mini-i">{c.icon}</span>}<b>{inline(c.title)}</b><p>{inline(c.text)}</p></div>)}</div>;
     case 'qa': return <QA b={b} />;
     case 'quiz': return <Quiz b={b} />;
-    case 'keypoints': return <div className="keys"><div className="keys-h">{b.title || 'Key takeaways'}</div><ul>{b.items.map((x, i) => <li key={i}><Check size={15} />{inline(x)}</li>)}</ul></div>;
+    case 'keypoints': return <div className="keys"><div className="keys-h">{b.title || 'Key takeaways'}</div><ul>{b.items.map((x, i) => <li key={i}><Check size={15} /><span>{inline(x)}</span></li>)}</ul></div>;
     default: return null;
   }
 }

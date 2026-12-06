@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../lib/api.js';
 import { useStore } from '../lib/store.jsx';
-import Logo from '../components/Logo.jsx';
+import AuthShell from '../components/AuthShell.jsx';
 import { Arrow, Back } from '../components/Icons.jsx';
 
 export default function Login() {
@@ -53,25 +53,10 @@ export default function Login() {
   const onKey = (i, e) => { if (e.key === 'Backspace' && !digits[i] && i > 0) refs.current[i - 1]?.focus(); };
 
   return (
-    <div className="auth">
-      <div className="bg-orbs" aria-hidden><i /><i /><i /></div>
-      <aside className="auth-side">
-        <Logo size={26} />
-        <div>
-          <h2>Learn with more clarity.</h2>
-          <ul>
-            <li>In-depth, lecture-wise notes</li>
-            <li>Diagrams, annotated code and quizzes</li>
-            <li>Roadmaps for Full Stack, AI and SDE roles</li>
-          </ul>
-        </div>
-        <span className="muted">New or returning, the flow is the same.</span>
-      </aside>
-      <main className="auth-main">
-        <div className="auth-card">
+    <AuthShell>
           {step === 'email' ? (
             <form onSubmit={send}>
-              <h1>Welcome</h1>
+              <h1>Sign in or sign up</h1>
               <p className="muted">Enter your email and we will send you a 6-digit code. Your account is created automatically.</p>
               <label className="field">
                 <span>Email</span>
@@ -97,8 +82,6 @@ export default function Login() {
               <p className="resend">{cool > 0 ? <>Resend code in <b>{cool}s</b></> : <>Did not get it? <button className="linkish" onClick={send}>Resend code</button></>}</p>
             </div>
           )}
-        </div>
-      </main>
-    </div>
+    </AuthShell>
   );
 }
