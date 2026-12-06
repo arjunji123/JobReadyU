@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useLayoutEffect } from 'react';
 import { Link, Outlet, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useStore } from '../lib/store.jsx';
 import { api } from '../lib/api.js';
@@ -434,11 +434,29 @@ export function GoalsSheet() {
   );
 }
 
+// While a sheet is open the page behind it must not move. Pinning the body also holds on iPhones,
+// where `overflow: hidden` alone can still let a swipe scroll the page.
+function useScrollLock(locked) {
+  useLayoutEffect(() => {
+    if (!locked) return;
+    const y = window.scrollY;
+    document.body.style.top = `-${y}px`;
+    document.documentElement.classList.add('locked');
+    return () => {
+      document.documentElement.classList.remove('locked');
+      document.body.style.top = '';
+      window.scrollTo({ top: y, behavior: 'instant' });
+    };
+  }, [locked]);
+}
+
 export default function AppShell() {
   const { user } = useStore();
   const nav = useNavigate();
   const loc = useLocation();
   const [dockSide, setDockSide, phone] = useDockSide();
+  const sheetOpen = loc.pathname.replace(/\/+$/, '') !== '/app';
+  useScrollLock(sheetOpen);
   useEffect(() => {
     if (!user.goal && loc.pathname === '/app' && !sessionStorage.getItem('jru_goal_prompt')) {
       sessionStorage.setItem('jru_goal_prompt', '1');
@@ -449,8 +467,13 @@ export default function AppShell() {
   return (
     <div className={`shell dock-${dockSide}`}>
       <div className="bg-glow dim" aria-hidden />
-      <Dashboard />
+      <div inert={sheetOpen ? '' : undefined}><Dashboard /></div>
       <Outlet />
+      {phone && (
+        <header className="phone-top">
+          <Link to="/app" aria-label="JobReadyU dashboard"><img src="/favicon.svg" alt="" width="30" height="30" />JobReadyU</Link>
+        </header>
+      )}
       <Dock side={dockSide} onMove={setDockSide} phone={phone} />
     </div>
   );

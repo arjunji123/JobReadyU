@@ -10,7 +10,7 @@ const DRAG_START = 8; // pixels of movement before a press counts as a drag inst
 const read = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 const write = (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } };
 
-// Phones only have room for the bar along the top or bottom (this includes a phone held sideways).
+// On phones the tabs stay at the bottom and the brand sits in a fixed header (this includes a phone held sideways).
 const PHONE = '(max-width: 600px), (max-height: 500px) and (pointer: coarse)';
 
 function usePhone() {
@@ -24,22 +24,21 @@ function usePhone() {
   return phone;
 }
 
-// Remembered per device. A side saved on a wide screen is kept, but a phone shows it at the bottom.
+// Remembered per device. A side saved on a wide screen is kept, but a phone always shows the bar at the bottom.
 export function useDockSide() {
   const [saved, setSaved] = useState(() => (DOCK_SIDES.includes(read(KEY)) ? read(KEY) : 'bottom'));
   const phone = usePhone();
-  const side = phone && (saved === 'left' || saved === 'right') ? 'bottom' : saved;
+  const side = phone ? 'bottom' : saved;
   return [side, (s) => { setSaved(s); write(KEY, s); }, phone];
 }
 
 // The allowed edge the pointer is closest to, relative to the screen's own width and height.
-function nearestSide(x, y, sides) {
+function nearestSide(x, y) {
   const distance = { left: x / innerWidth, right: 1 - x / innerWidth, top: y / innerHeight, bottom: 1 - y / innerHeight };
-  return sides.reduce((best, s) => (distance[s] < distance[best] ? s : best), 'bottom');
+  return DOCK_SIDES.reduce((best, s) => (distance[s] < distance[best] ? s : best), 'bottom');
 }
 
 export default function Dock({ side, onMove, phone }) {
-  const sides = phone ? ['bottom', 'top'] : DOCK_SIDES;
   const loc = useLocation();
   const [drag, setDrag] = useState(null); // { dx, dy, target }
   const [hint, setHint] = useState(() => !read(HINT_KEY));
@@ -54,7 +53,7 @@ export default function Dock({ side, onMove, phone }) {
   useEffect(() => () => release.current(), []);
 
   const down = (e) => {
-    if (e.button > 0) return;
+    if (phone || e.button > 0) return; // the phone bar does not move
     release.current();
     const start = { x: e.clientX, y: e.clientY, id: e.pointerId };
     let moved = false;
@@ -67,7 +66,7 @@ export default function Dock({ side, onMove, phone }) {
         moved = true;
         dismissHint();
       }
-      setDrag({ dx: phone ? 0 : dx, dy, target: nearestSide(ev.clientX, ev.clientY, sides) }); // phones: up and down only
+      setDrag({ dx, dy, target: nearestSide(ev.clientX, ev.clientY) });
     };
     const up = (ev) => {
       if (ev.pointerId !== start.id) return;
@@ -77,7 +76,7 @@ export default function Dock({ side, onMove, phone }) {
       if (ev.type !== 'pointerup') return;
       swallowClick.current = true; // releasing over a link must not also open it
       setTimeout(() => { swallowClick.current = false; }, 0);
-      onMove(nearestSide(ev.clientX, ev.clientY, sides));
+      onMove(nearestSide(ev.clientX, ev.clientY));
     };
     release.current = () => {
       removeEventListener('pointermove', move);
@@ -95,7 +94,7 @@ export default function Dock({ side, onMove, phone }) {
   };
   const arrows = (e) => {
     const next = { ArrowUp: 'top', ArrowDown: 'bottom', ArrowLeft: 'left', ArrowRight: 'right' }[e.key];
-    if (sides.includes(next)) { e.preventDefault(); onMove(next); dismissHint(); }
+    if (next) { e.preventDefault(); onMove(next); dismissHint(); }
   };
 
   const items = [
@@ -109,7 +108,7 @@ export default function Dock({ side, onMove, phone }) {
     <>
       {drag && (
         <div className="dock-zones" aria-hidden>
-          {sides.map((s) => <i key={s} className={`${s} ${drag.target === s ? 'on' : ''}`} />)}
+          {DOCK_SIDES.map((s) => <i key={s} className={`${s} ${drag.target === s ? 'on' : ''}`} />)}
         </div>
       )}
       <nav
@@ -119,18 +118,18 @@ export default function Dock({ side, onMove, phone }) {
         onPointerDown={down}
         onClickCapture={clickCapture} onDragStart={(e) => e.preventDefault()}
       >
-        {hint && <span className="dock-hint" role="status">{phone ? 'Drag this bar up or down' : 'Drag this bar to any side'}</span>}
-        <div className="dock-head">
+        {hint && !phone && <span className="dock-hint" role="status">Drag this bar to any side</span>}
+        {!phone && <><div className="dock-head">
           <button type="button" className="dock-grip" onKeyDown={arrows} aria-label="Move the bar. Drag it, or press an arrow key." title="Drag to move"><Grip size={16} /></button>
           <Link to="/app" className="dock-brand" aria-label="JobReadyU dashboard">
             <img src="/favicon.svg" alt="" width="34" height="34" draggable="false" />
             <span className="dock-name" aria-hidden>JobReadyU</span>
           </Link>
         </div>
-        <span className="dock-sep" aria-hidden />
+        <span className="dock-sep" aria-hidden /></>}
         {items.map(([to, label, Icon, on]) => (
           <NavLink key={to} to={to} end className={`dock-i ${on(loc.pathname) ? 'on' : ''}`} aria-label={label}>
-            <Icon size={20} /><span className="lg-l">{label}</span>
+            <Icon size={phone ? 19 : 20} /><span className="lg-l">{label}</span>
           </NavLink>
         ))}
       </nav>
