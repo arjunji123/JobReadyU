@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import Logo from '../components/Logo.jsx';
 import SiteNav from '../components/SiteNav.jsx';
@@ -6,6 +6,7 @@ import TechIcon from '../components/TechIcon.jsx';
 import { Block } from '../components/Blocks.jsx';
 import { Arrow } from '../components/Icons.jsx';
 import { useStore } from '../lib/store.jsx';
+import { useScrollFx } from '../lib/scrollfx.js';
 
 const demo = {
   code: { t: 'code', lang: 'js', title: 'closures.js', code: "function makeCounter() {\n  let count = 0;\n  return () => ++count;\n}\n\nconst next = makeCounter();\nnext(); // 1\nnext(); // 2", notes: [{ line: 2, text: 'count lives here, inside makeCounter' }, { line: 3, text: 'The inner function still sees count after makeCounter has returned. That is a closure.' }, { line: 7, text: 'Same count, no reset.' }] },
@@ -13,7 +14,13 @@ const demo = {
   qa: { t: 'qa', title: 'Interview round', items: [{ q: 'What is the difference between var, let and const?', a: '`var` is function-scoped and hoisted with the value `undefined`. `let` and `const` are block-scoped and sit in the **temporal dead zone** until their declaration runs. `const` prevents reassignment, not mutation.' }, { q: 'Why do promise callbacks run before setTimeout callbacks?', a: 'After every macrotask the engine drains the **entire microtask queue** (promises, `queueMicrotask`) before it picks the next macrotask or renders.' }] },
   quiz: { t: 'quiz', q: 'What does `console.log(typeof null)` print?', options: ['"null"', '"object"', '"undefined"', 'It throws an error'], answer: 1, why: 'A bug from the first version of JavaScript that can never be fixed without breaking the web. `typeof null === "object"`.' },
 };
-const tabs = [['Annotated code', 'code'], ['Visual diagrams', 'diagram'], ['Interview Q&A', 'qa'], ['Quick checks', 'quiz']];
+const story = [
+  ['code', 'Annotated code', 'Every line that matters has a note pointing straight at it.'],
+  ['diagram', 'Visual diagrams', 'Requests and replies are drawn in order, so you can follow them with your eyes.'],
+  ['qa', 'Interview Q&A', 'Think of your answer first, then tap a question to compare.'],
+  ['quiz', 'Quick checks', 'One small question tells you whether it really stuck.'],
+];
+const stackIntro = 'Most people lose months on the wrong first choice. Our guide compares the options in each area, shows what kinds of companies use them and tells you what to pick if you are unsure.';
 
 const features = [
   ['Notes that teach', 'Lecture-wise and in depth. Written like a senior colleague explaining it to you, not like a textbook.'],
@@ -34,14 +41,17 @@ const strip = [['html5', 'HTML & CSS', 1], ['javascript', 'JavaScript', 1], ['ty
 
 export default function Landing() {
   const { user, catalog } = useStore();
-  const [tab, setTab] = useState('code');
   const cta = user ? '/app' : '/login';
   const fields = catalog?.fields || [];
   const live = fields.filter((f) => f.active), soon = fields.filter((f) => !f.active);
+  const root = useRef(null);
+  useScrollFx(root, [live.length]); // the roles arrive after the first render
+  const words = stackIntro.split(' ');
 
   return (
-    <div className="landing">
+    <div className="landing" ref={root}>
       <div className="bg-glow" aria-hidden />
+      <div className="page-progress" aria-hidden />
       <SiteNav user={user} />
 
       <section className="hero">
@@ -75,39 +85,47 @@ export default function Landing() {
         </div>
       </section>
 
-      <div className="strip" aria-label="Technologies covered">
+      <div className="strip" data-reveal aria-label="Technologies covered">
         <p className="eyebrow">Covered now and coming soon</p>
         <div className="strip-row">
-          {strip.map(([k, n, on]) => <span key={k} className={on ? '' : 'off'}><TechIcon name={k} size={22} />{n}{!on && <small>soon</small>}</span>)}
+          {strip.map(([k, n, on], i) => <span key={k} className={on ? '' : 'off'} style={{ '--i': i }}><TechIcon name={k} size={22} />{n}{!on && <small>soon</small>}</span>)}
         </div>
       </div>
 
       <section id="why" className="sec">
-        <p className="eyebrow">Why JobReadyU</p>
-        <h2 className="sec-h">A calmer, deeper way to prepare.</h2>
+        <p className="eyebrow" data-reveal>Why JobReadyU</p>
+        <h2 className="sec-h" data-reveal>A calmer, deeper way to prepare.</h2>
         <div className="feat">
           {features.map(([t, d], i) => (
-            <div key={t}><span>{String(i + 1).padStart(2, '0')}</span><h3>{t}</h3><p>{d}</p></div>
+            <div key={t} data-reveal style={{ '--i': i % 3 }}><span>{String(i + 1).padStart(2, '0')}</span><h3>{t}</h3><p>{d}</p></div>
           ))}
         </div>
       </section>
 
       <section id="feel" className="sec">
-        <p className="eyebrow">Try it</p>
-        <h2 className="sec-h">This is how a lecture feels.</h2>
-        <div className="feel">
-          <div className="feel-tabs">{tabs.map(([l, k]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}</div>
-          <div className="feel-body" key={tab}><Block b={demo[tab]} /></div>
+        <p className="eyebrow" data-reveal>Try it</p>
+        <h2 className="sec-h" data-reveal>This is how a lecture feels.</h2>
+        <div className="story" data-progress="rail">
+          <div className="story-rail" aria-hidden><i /></div>
+          {story.map(([k, title, line], i) => (
+            <article key={k} className="st" data-lit>
+              <span className="st-n" aria-hidden>{i + 1}</span>
+              <div className="st-head" data-reveal><h3>{title}</h3><p>{line}</p></div>
+              <div className="st-body" data-reveal><Block b={demo[k]} /></div>
+            </article>
+          ))}
         </div>
       </section>
 
       <section id="stack" className="sec">
-        <p className="eyebrow">Not sure what to learn?</p>
-        <h2 className="sec-h">We help you choose before you start.</h2>
-        <p className="sec-p">Most people lose months on the wrong first choice. Our guide compares the options in each area, shows what kinds of companies use them and tells you what to pick if you are unsure.</p>
+        <p className="eyebrow" data-reveal>Not sure what to learn?</p>
+        <h2 className="sec-h" data-reveal>We help you choose before you start.</h2>
+        <p className="sec-p words" data-progress="words" aria-label={stackIntro} style={{ '--n': words.length }}>
+          {words.map((w, i) => <span key={i} aria-hidden style={{ '--i': i }}>{w} </span>)}
+        </p>
         <div className="guide">
-          {guide.map(([t, icons, d]) => (
-            <div key={t}>
+          {guide.map(([t, icons, d], i) => (
+            <div key={t} data-reveal style={{ '--i': i }}>
               <div className="guide-i">{icons.map((i) => <TechIcon key={i} name={i} size={26} />)}</div>
               <h3>{t}</h3>
               <p>{d}</p>
@@ -117,11 +135,11 @@ export default function Landing() {
       </section>
 
       <section id="roles" className="sec">
-        <p className="eyebrow">Roles</p>
-        <h2 className="sec-h">What do you want to become?</h2>
+        <p className="eyebrow" data-reveal>Roles</p>
+        <h2 className="sec-h" data-reveal>What do you want to become?</h2>
         <ul className="roles">
-          {live.map((f) => (
-            <li key={f.id}>
+          {live.map((f, i) => (
+            <li key={f.id} data-reveal style={{ '--i': i }}>
               <span className="roles-i"><TechIcon name={f.icon} size={22} /></span>
               <div><h4>{f.title}</h4><p>{f.tagline}</p></div>
               <span className="badge on">Available</span>
@@ -132,14 +150,14 @@ export default function Landing() {
       </section>
 
       <section className="sec">
-        <p className="eyebrow">How it works</p>
-        <h2 className="sec-h">Three steps.</h2>
-        <div className="s3">
-          {[['1', 'Enter your email', 'No password to remember. We send a 6-digit code and your account is ready.'], ['2', 'Pick your goal', 'Choose a role and get a roadmap with clear checkpoints.'], ['3', 'Learn and track', 'Read lecture by lecture, take quick checks and keep your own notes.']].map(([n, t, d]) => (
-            <div key={n}><b>{n}</b><h4>{t}</h4><p>{d}</p></div>
+        <p className="eyebrow" data-reveal>How it works</p>
+        <h2 className="sec-h" data-reveal>Three steps.</h2>
+        <div className="s3" data-progress="steps">
+          {[['1', 'Enter your email', 'No password to remember. We send a 6-digit code and your account is ready.'], ['2', 'Pick your goal', 'Choose a role and get a roadmap with clear checkpoints.'], ['3', 'Learn and track', 'Read lecture by lecture, take quick checks and keep your own notes.']].map(([n, t, d], i) => (
+            <div key={n} data-reveal style={{ '--i': i }}><b>{n}</b><h4>{t}</h4><p>{d}</p></div>
           ))}
         </div>
-        <div className="cta-band">
+        <div className="cta-band" data-reveal>
           <h2>Start today. Be job-ready sooner.</h2>
           <Link to={cta} className="btn lg light">Create your free account <Arrow size={18} /></Link>
         </div>
@@ -152,7 +170,7 @@ export default function Landing() {
           <span className="muted">© {new Date().getFullYear()} JobReadyU</span>
         </div>
         <nav className="legal-links" aria-label="Legal"><Link to="/privacy">Privacy Policy</Link><Link to="/terms">Terms of Use</Link></nav>
-        <div className="foot-giant" aria-hidden>JobReadyU</div>
+        <div data-progress="rise"><div className="foot-giant" aria-hidden>JobReadyU</div></div>
       </footer>
     </div>
   );
