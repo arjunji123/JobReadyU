@@ -984,7 +984,7 @@ label:has(+ input:required)::after { content: " *"; color: crimson; }
     { t: 'steps', items: [
       { title: 'Origin & importance', text: 'Transition > `!important` user-agent > `!important` user > `!important` author > animations > normal author > normal user > browser default. Note how `!important` reverses the order.' },
       { title: 'Inline style', text: 'A `style` attribute beats stylesheet rules of the same importance.' },
-      { title: 'Cascade layers', text: 'Then `@layer` order decides. Layers are named groups of rules, covered in the last lecture. For normal rules, later layers beat earlier ones, and unlayered beats layered.' },
+      { title: 'Cascade layers', text: 'Then `@layer` order decides. Layers are named groups of rules, covered in the Variables and Modern CSS lecture. For normal rules, later layers beat earlier ones, and unlayered beats layered.' },
       { title: 'Specificity', text: 'Higher (A,B,C) wins.' },
       { title: 'Order of appearance', text: 'Same everything? The last rule in the source wins.' },
     ] },
@@ -1106,7 +1106,7 @@ thead th {
     ] }, caption: 'The dropdown with z:9999 still renders BEHIND .content (20) because the whole header context is only 10.' },
     { t: 'hand', text: 'A stacking context is a folder of transparent sheets. `z-index` only reorders sheets **inside the same folder**. If folder A lies under folder B, a sheet numbered 9999 in A is still under everything in B. So fix the folder\'s order, not the sheet\'s number.' },
     { t: 'p', text: 'A new stacking context is created by: the root `<html>`; positioned element with a z-index other than `auto`; `opacity` below 1; `transform`, `filter`, `perspective`, `will-change`; `isolation: isolate`; flex/grid children with z-index; `position: fixed/sticky`.' },
-    { t: 'p', text: '`--z-modal` below is a **CSS variable**: you define a name starting with `--` once and reuse it with `var()`. `:root` means the `<html>` element. The last lecture covers variables fully.' },
+    { t: 'p', text: '`--z-modal` below is a **CSS variable**: you define a name starting with `--` once and reuse it with `var()`. `:root` means the `<html>` element. The Variables and Modern CSS lecture covers variables fully.' },
     { t: 'code', lang: 'css', title: 'z-index-scale.css', code: `:root {
   --z-dropdown: 100;
   --z-sticky: 200;
@@ -1761,7 +1761,7 @@ cards.forEach((c, i) => { c.style.width = widths[i] + 10 + 'px'; });`, notes: [
   id: 'modern-css-architecture', title: 'Variables, Motion, Modern CSS & Architecture', minutes: 28, part: 'Part 5 · Responsive and Beyond',
   summary: 'Custom properties, transitions and animations, :has(), nesting, @layer, BEM and the interview round-up.',
   blocks: [
-    { t: 'p', text: 'This last lecture covers the tools that keep real projects themeable, lively and maintainable. A few snippets use JavaScript; skim those until you have done that topic.' },
+    { t: 'p', text: 'This lecture covers the tools that keep real projects themeable, lively and maintainable. A few snippets use JavaScript; skim those until you have done that topic.' },
     { t: 'h', text: 'CSS custom properties (variables)' },
     { t: 'p', text: 'Custom properties start with `--`, are read with `var()`, and, unlike variables in Sass (a tool that turns its own syntax into CSS before the page ships), they are **live in the browser**: they inherit, cascade, can be changed by JavaScript and scoped to any element. This makes theming (dark mode) trivial.' },
     { t: 'code', lang: 'css', title: 'theme.css', code: `:root {
@@ -1976,6 +1976,137 @@ h1, h2, h3 { text-wrap: balance; }
       ':has(), nesting, @layer, logical properties and text-wrap: balance are modern essentials.',
       'Architecture = tokens + a naming/scoping convention + flat specificity.',
       'Debug with DevTools: matched rules, strikethroughs, computed, and the box-model view.',
+    ] },
+  ],
+},
+{
+  id: 'tailwind-css', title: 'Tailwind CSS: Utility-First Styling', minutes: 14, part: 'Part 5 · Responsive and Beyond',
+  summary: 'The utility class approach many React teams use, built on the CSS you already know.',
+  blocks: [
+    { t: 'p', text: "**Tailwind CSS** gives you thousands of tiny classes, each doing one thing: `p-4` adds padding, `flex` sets `display: flex`. You style by combining them in your markup. It appears in many frontend job posts. It does not replace CSS knowledge: every class is a CSS declaration you have already learnt." },
+    { t: 'compare', left: { title: 'Plain CSS', tone: 'neutral', lang: 'css', code: `.card {
+  padding: 1rem;
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.1);
+}
+.card-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+}` }, right: { title: 'Tailwind', tone: 'neutral', lang: 'html', code: `<article class="p-4 rounded-xl shadow-sm">
+  <h2 class="text-lg font-semibold">
+    Order 1042
+  </h2>
+</article>` } },
+    { t: 'diagram', kind: 'flow', title: 'How Tailwind produces CSS', direction: 'row', steps: [
+      { label: 'Your files', sub: 'HTML, JSX', tone: 'cyan' },
+      { label: 'Scan', sub: 'find class names as plain text', tone: 'violet' },
+      { label: 'Generate', sub: 'only the classes found', tone: 'amber' },
+      { label: 'One small CSS file', sub: 'shipped to the browser', tone: 'green' },
+    ] },
+
+    { t: 'h', text: 'Setup with Vite (version 4)' },
+    { t: 'code', lang: 'js', title: 'Install, configure, import', code: `// terminal:  npm install tailwindcss @tailwindcss/vite
+
+// vite.config.js
+import { defineConfig } from 'vite';
+import tailwindcss from '@tailwindcss/vite';
+
+export default defineConfig({
+  plugins: [tailwindcss()],
+});
+
+// src/index.css  (one line of CSS)
+//   @import "tailwindcss";`, notes: [
+      { line: 8, text: 'Keep your other plugins, such as react(), in the same array' },
+      { line: 12, text: 'Version 4 needs no tailwind.config.js to start. Older projects have one, plus three @tailwind lines' },
+    ] },
+    { t: 'table', title: 'Reading class names', head: ['Class', 'CSS meaning', 'Pattern'], rows: [
+      ['`p-4` `px-2` `mt-6`', 'padding, horizontal padding, top margin', 'Spacing steps of 0.25rem: 4 is 1rem'],
+      ['`w-full` `max-w-md` `h-screen`', 'width, maximum width, viewport height', 'Size'],
+      ['`flex items-center justify-between gap-3`', 'Flexbox alignment', 'Same names as CSS'],
+      ['`grid grid-cols-3`', 'three equal columns', 'Grid'],
+      ['`text-sm font-bold text-slate-700`', 'size, weight, colour', 'Colour shades run 50 to 950'],
+      ['`bg-white border rounded-lg shadow-md`', 'background, border, corners, shadow', 'Surface'],
+      ['`w-[347px]`', 'width: 347px', 'Square brackets for a one-off value'],
+    ] },
+
+    { t: 'h', text: 'Variants: responsive, hover, dark' },
+    { t: 'p', text: "A prefix applies a class only in some situation. Tailwind is **mobile first**: a class with no prefix applies everywhere, and `md:` applies from the medium breakpoint **and up**." },
+    { t: 'code', lang: 'html', title: 'A responsive product grid', code: `<ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+  <li class="rounded-xl border p-4
+             bg-white dark:bg-slate-800">
+    <h3 class="font-semibold">Wireless mouse</h3>
+    <button class="mt-3 rounded-md bg-indigo-600 px-3 py-2 text-white
+                   hover:bg-indigo-500
+                   focus-visible:outline-2 focus-visible:outline-offset-2
+                   disabled:opacity-50">
+      Add to cart
+    </button>
+  </li>
+</ul>`, notes: [
+      { line: 1, text: 'One column on phones, two from 40rem, four from 64rem' },
+      { line: 3, text: 'dark: follows the system setting by default' },
+      { line: 7, text: 'Keep a visible focus ring for keyboard users' },
+    ] },
+    { t: 'callout', kind: 'info', title: 'Container queries are built in', text: "Put `@container` on a parent, then use `@md:flex-row` on a child. The child now responds to the width of its box, not of the window." },
+    { t: 'quiz', q: 'An element has the classes `hidden md:block`. When is it visible?', options: ['Only on small screens', 'From the medium breakpoint upwards', 'Only at exactly the medium width', 'Never, the two classes cancel out'], answer: 1, why: 'hidden applies everywhere. md:block overrides it from the medium breakpoint and up, because Tailwind is mobile first.' },
+
+    { t: 'h', text: 'Your own design tokens' },
+    { t: 'p', text: "A **design token** is a named design value such as your brand colour. In version 4 you declare tokens in CSS with `@theme`, and matching classes appear automatically." },
+    { t: 'code', lang: 'css', title: 'src/index.css', code: `@import "tailwindcss";
+
+@theme {
+  --color-brand: #6d28d9;
+  --font-display: "Sora", sans-serif;
+  --breakpoint-3xl: 120rem;
+}
+
+/* now available: bg-brand, text-brand, font-display, 3xl:grid-cols-6 */`, notes: [
+      { line: 4, text: 'The --color- prefix creates bg-, text- and border- classes for this colour' },
+      { line: 6, text: 'A new breakpoint becomes a new prefix' },
+    ] },
+
+    { t: 'h', text: 'In React: reuse with components' },
+    { t: 'p', text: "Long class lists repeated everywhere are a smell. In React the fix is a **component**, not a new CSS class." },
+    { t: 'code', lang: 'jsx', title: 'Button.jsx', code: `const styles = {
+  primary: 'bg-brand text-white hover:opacity-90',
+  ghost: 'border border-slate-300 text-slate-700 hover:bg-slate-100',
+};
+
+export function Button({ variant = 'primary', className = '', ...props }) {
+  return (
+    <button
+      className={'rounded-md px-3 py-2 text-sm font-medium '
+        + styles[variant] + ' ' + className}
+      {...props}
+    />
+  );
+}`, notes: [
+      { line: 1, text: 'Full class names written out, so the scanner can find them' },
+      { line: 6, text: 'Callers can add layout classes such as mt-4' },
+    ] },
+    { t: 'callout', kind: 'mistake', title: 'Building class names from pieces', text: "`'bg-' + color + '-500'` produces nothing in the final CSS, because Tailwind reads your files as text and never runs them. Map each option to a complete class name." },
+    { t: 'hand', text: "Two classes that set the same property, like p-2 and p-6, are not resolved by their order in your string. Libraries such as tailwind-merge exist exactly for this." },
+    { t: 'analogy', title: 'Ready-cut building blocks', text: "Plain CSS is cutting wood to measure for every shelf. Tailwind is a box of blocks in fixed sizes. You build faster, and everything lines up because there are only so many sizes to choose from." },
+    { t: 'table', title: 'Honest trade-offs', head: ['Strength', 'Cost'], rows: [
+      ['No inventing class names', 'Markup gets long'],
+      ['Consistent spacing and colours', 'A vocabulary to learn'],
+      ['CSS stays small as the app grows', 'Needs a build step'],
+      ['Delete a component and its styles go too', 'Repeated styles need components'],
+    ] },
+    { t: 'hand', text: "In interviews, show that you know what a class does underneath. 'items-center is align-items: center on the cross axis' beats reciting class names." },
+    { t: 'quiz', q: 'Why does `"text-" + tone + "-600"` often produce an unstyled element in a Tailwind project?', options: ['Tailwind bans string concatenation at runtime', 'React removes unknown classes', 'The 600 shade does not exist', 'The class scanner never sees the complete class name in your source'], answer: 3, why: 'CSS is generated from class names found as plain text at build time. Write complete names and choose between them.' },
+    { t: 'qa', title: 'Interview questions', items: [
+      { q: 'What does utility-first mean?', a: 'You compose a design from small single-purpose classes in the markup instead of writing a custom class for each element.' },
+      { q: 'How is Tailwind different from inline styles?', a: 'Utilities come from a fixed design scale and support hover, focus, media and dark variants, which inline styles cannot express.' },
+      { q: 'How do you avoid repeating long class lists?', a: 'Extract a component with variants. Use a custom class or @apply sparingly, for cases such as styling markup you do not control.' },
+    ] },
+    { t: 'keypoints', items: [
+      'Each utility is one or a few CSS declarations',
+      'Mobile first: unprefixed is the base, prefixes apply from a breakpoint up',
+      'Version 4: import "tailwindcss" and define tokens with @theme',
+      'Write complete class names; never assemble them from fragments',
+      'Reuse through components, and keep focus styles visible',
     ] },
   ],
 },

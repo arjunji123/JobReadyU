@@ -1,12 +1,19 @@
 import {
   siHtml5, siJavascript, siTypescript, siReact, siNextdotjs, siAngular, siNodedotjs, siNestjs, siPython,
-  siOpenjdk, siSpring, siPostgresql, siMysql, siMongodb, siGit, siDocker, siCplusplus,
+  siSpring, siPostgresql, siMysql, siMongodb, siGit, siCplusplus, siLinux, siKubernetes, siFastapi,
 } from 'simple-icons';
 
-const BRAND = { html5: siHtml5, javascript: siJavascript, typescript: siTypescript, react: siReact, nextdotjs: siNextdotjs, angular: siAngular, nodedotjs: siNodedotjs, nestjs: siNestjs, python: siPython, openjdk: siOpenjdk, spring: siSpring, postgresql: siPostgresql, mysql: siMysql, mongodb: siMongodb, git: siGit, docker: siDocker, cplusplus: siCplusplus };
+const BRAND = { html5: siHtml5, javascript: siJavascript, typescript: siTypescript, react: siReact, nextdotjs: siNextdotjs, angular: siAngular, nodedotjs: siNodedotjs, nestjs: siNestjs, python: siPython, spring: siSpring, postgresql: siPostgresql, mysql: siMysql, mongodb: siMongodb, git: siGit, cplusplus: siCplusplus, linux: siLinux, kubernetes: siKubernetes, fastapi: siFastapi };
+
+// The icon set's current Docker and Java marks are hard to recognise, so these two are drawn here.
+const DRAWN = {
+  docker: 'M4.2 8.9h2.3v2.2H4.2zM6.9 8.9h2.3v2.2H6.9zM9.6 8.9h2.3v2.2H9.6zM12.3 8.9h2.3v2.2h-2.3zM6.9 6.3h2.3v2.2H6.9zM9.6 6.3h2.3v2.2H9.6zM12.3 6.3h2.3v2.2h-2.3zM12.3 3.7h2.3v2.2h-2.3zM1.2 11.7h15.9c1 0 1.7-.2 2.2-.5-.4-1.3-.1-2.7 1-3.6.9.7 1.4 1.6 1.4 2.6.7-.2 1.5-.1 2.1.4-.6 1.3-1.8 1.8-3.1 1.8-1.6 4.2-5.3 6.6-10.5 6.6-5.4 0-8.6-2.8-9-7.3z',
+};
 
 const L = (d) => (p) => <g fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{d}</g>;
 const LINE = {
+  briefcase: L(<><rect x="3" y="7.5" width="18" height="12" rx="2.5" /><path d="M9 7.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5M3 12.5h18" /></>),
+  openjdk: L(<><path d="M5 10h11v4.5a4.5 4.5 0 0 1-4.5 4.5h-2A4.5 4.5 0 0 1 5 14.500z" /><path d="M16 11h1.500a2.500 2.500 0 0 1 0 5H15.500M4 21.500h14M8.500 3c-1.200 1.500 1.200 2.500 0 4M12.500 3c-1.200 1.500 1.200 2.500 0 4" /></>),
   compass: L(<><circle cx="12" cy="12" r="9" /><path d="m15.5 8.5-2 5-5 2 2-5z" /></>),
   lock: L(<><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></>),
   cpu: L(<><rect x="6" y="6" width="12" height="12" rx="2" /><rect x="9.5" y="9.5" width="5" height="5" /><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3" /></>),
@@ -27,6 +34,7 @@ const LINE = {
 };
 
 export default function TechIcon({ name, size = 22, className = '' }) {
+  if (DRAWN[name]) return <svg className={`ti ${className}`} width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d={DRAWN[name]} /></svg>;
   const b = BRAND[name];
   if (b) return <svg className={`ti ${className}`} width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d={b.path} /></svg>;
   const G = LINE[name] || LINE.code;

@@ -1812,6 +1812,156 @@ LIMIT 5;`, notes: [
     },
     // ───────────────────────── 13
     {
+      id: 'cleaning-messy-data', title: 'Importing and cleaning messy data', minutes: 16, part: 'Part 7 · The Postgres toolbox',
+      summary: 'Load a bad spreadsheet export safely, clean it with SQL and prove nothing was lost.',
+      blocks: [
+        { t: 'p', text: "Real data arrives dirty: extra spaces, five spellings of one city, dates as text, the same customer twice. Cleaning it is daily work in data, backend and customer-facing engineering roles. The safe habit is simple: **never load straight into your real tables**." },
+        { t: 'diagram', kind: 'flow', title: 'The staging pattern', direction: 'row', steps: [
+          { label: 'CSV file', sub: 'as received', tone: 'gray' },
+          { label: 'Staging table', sub: 'every column is text', tone: 'amber' },
+          { label: 'Profile', sub: 'count the problems', tone: 'violet' },
+          { label: 'Clean view', sub: 'trim, cast, dedupe', tone: 'cyan' },
+          { label: 'Real table', sub: 'constraints on', tone: 'green' },
+        ] },
+        { t: 'analogy', title: 'Washing vegetables', text: "Groceries do not go from the bag into the pot. They sit in the sink first, where you wash, sort and throw out the bad ones. The staging table is your sink." },
+
+        { t: 'h', text: 'Step 1: load everything as text' },
+        { t: 'p', text: "If the staging column is `numeric`, one value like `N/A` aborts the whole import. Text accepts anything, so you can look at the problems after loading." },
+        { t: 'code', lang: 'sql', title: 'load.sql', code: `CREATE TABLE staging_customers (
+  email     text,
+  full_name text,
+  city      text,
+  joined    text,
+  spend     text
+);
+
+-- from psql, reading a file on your own computer:
+-- \\copy staging_customers FROM 'customers.csv' WITH (FORMAT csv, HEADER true)
+
+-- sample rows so you can follow along without the file
+INSERT INTO staging_customers VALUES
+  ('  Asha@Example.com ', 'asha  rao',  'Bengaluru', '2025-01-15', '1,200'),
+  ('asha@example.com',    'Asha Rao',   'bangalore', '2025-03-02', '300'),
+  ('ravi@example.com',    'Ravi Kumar', 'PUNE ',     '15/02/2025', 'N/A'),
+  ('meera@example.com',   'Meera N',    '',          '2025-02-30', '950'),
+  ('',                    'Unknown',    'Pune',      '2025-04-01', '10');`, notes: [
+          { line: 5, text: 'Dates and numbers stay text until you have checked them' },
+          { line: 10, text: '\\copy runs in psql and sends your local file. Plain COPY reads a file on the database server' },
+          { line: 17, text: '30 February does not exist, but it looks like a date' },
+        ] },
+
+        { t: 'h', text: 'Step 2: profile before you fix' },
+        { t: 'p', text: "**Profiling** means measuring what is wrong. It decides your rules, and gives you numbers to show the people who own the data." },
+        { t: 'code', lang: 'sql', title: 'profile.sql', code: `SELECT count(*)                                        AS rows,
+       count(*) FILTER (WHERE trim(email) = '')        AS no_email,
+       count(DISTINCT lower(trim(email)))              AS distinct_emails,
+       count(*) FILTER (
+         WHERE spend !~ '^[0-9,]+([.][0-9]+)?$')       AS bad_spend,
+       count(*) FILTER (
+         WHERE NOT pg_input_is_valid(joined, 'date'))  AS bad_date
+FROM staging_customers;
+
+SELECT lower(trim(city)) AS city, count(*)
+FROM staging_customers
+GROUP BY 1
+ORDER BY 2 DESC, 1;`, notes: [
+          { line: 5, text: '!~ means "does not match this regular expression"' },
+          { line: 7, text: 'pg_input_is_valid (PostgreSQL 16+) tests a value without raising an error' },
+          { line: 10, text: 'Listing the variants shows which spellings you must map' },
+        ] },
+        { t: 'quiz', q: 'Why load a messy CSV into a staging table whose columns are all text?', options: ['Text columns make queries faster', 'So one bad value does not abort the whole load and you can inspect it', 'Postgres cannot import numbers from CSV', 'Because indexes require text'], answer: 1, why: 'A typed column rejects the entire COPY at the first bad value. Text keeps every row so you can measure and fix.' },
+
+        { t: 'h', text: 'Step 3: clean with a view' },
+        { t: 'table', title: 'The cleaning toolbox', head: ['Problem', 'Tool'], rows: [
+          ['Spaces around text', '`trim()`'],
+          ['Repeated spaces inside', '`regexp_replace(x, \'\\s+\', \' \', \'g\')`'],
+          ['Mixed capitals', '`lower()`, `upper()`, `initcap()`'],
+          ['Empty string that means unknown', '`NULLIF(x, \'\')`'],
+          ['Known spelling variants', 'A mapping table joined on the raw value'],
+          ['Text to number or date', '`CASE` check first, then `::numeric` or `::date`'],
+          ['Duplicates', '`DISTINCT ON` or `row_number()`'],
+        ] },
+        { t: 'code', lang: 'sql', title: 'clean.sql', code: `CREATE TABLE city_map (raw text PRIMARY KEY, city text NOT NULL);
+INSERT INTO city_map VALUES
+  ('bengaluru', 'Bengaluru'), ('bangalore', 'Bengaluru'), ('pune', 'Pune');
+
+CREATE VIEW clean_customers AS
+SELECT DISTINCT ON (lower(trim(s.email)))
+       lower(trim(s.email))                                   AS email,
+       initcap(regexp_replace(trim(s.full_name), '\\s+', ' ', 'g')) AS full_name,
+       m.city,
+       CASE WHEN pg_input_is_valid(s.joined, 'date')
+            THEN s.joined::date END                           AS joined,
+       CASE WHEN s.spend ~ '^[0-9,]+([.][0-9]+)?$'
+            THEN replace(s.spend, ',', '')::numeric END       AS spend
+FROM staging_customers s
+LEFT JOIN city_map m ON m.raw = lower(trim(s.city))
+WHERE trim(s.email) <> ''
+ORDER BY lower(trim(s.email)), joined DESC NULLS LAST;
+
+SELECT * FROM clean_customers;`, notes: [
+          { line: 6, text: 'Keep one row per email: the first in the ORDER BY order' },
+          { line: 11, text: 'A bad value becomes NULL: honest, instead of an invented date' },
+          { line: 15, text: 'LEFT JOIN keeps rows whose city is missing or unmapped' },
+          { line: 17, text: 'joined here is the cleaned date: newest first, rows without a date last' },
+        ] },
+        { t: 'callout', kind: 'warn', title: 'Dates in two formats', text: "`pg_input_is_valid` follows the server's `DateStyle`, so `02/03/2025` may be read as February or March, and `15/02/2025` is rejected under the usual US setting. Ask the data owner for the format and convert with `to_date(x, 'DD/MM/YYYY')` for rows matching that pattern. Never guess." },
+        { t: 'hand', text: "Choosing which duplicate wins is a business rule, not a technical one. Write it down and get someone to agree." },
+
+        { t: 'h', text: 'Step 4: move into the real table' },
+        { t: 'code', lang: 'sql', title: 'promote.sql', code: `CREATE TABLE customers (
+  email     text PRIMARY KEY,
+  full_name text NOT NULL,
+  city      text,
+  joined    date,
+  spend     numeric(12,2) CHECK (spend >= 0)
+);
+
+BEGIN;
+INSERT INTO customers (email, full_name, city, joined, spend)
+SELECT email, full_name, city, joined, spend FROM clean_customers
+ON CONFLICT (email) DO UPDATE
+  SET full_name = EXCLUDED.full_name,
+      city      = COALESCE(EXCLUDED.city,   customers.city),
+      joined    = COALESCE(EXCLUDED.joined, customers.joined),
+      spend     = COALESCE(EXCLUDED.spend,  customers.spend);
+COMMIT;`, notes: [
+          { line: 6, text: 'Constraints are the final gate for anything your cleaning missed' },
+          { line: 12, text: 'Running the import twice updates rows instead of failing: it is idempotent' },
+          { line: 14, text: 'A blank in the new file does not erase a value you already had' },
+        ] },
+        { t: 'h', text: 'Step 5: reconcile' },
+        { t: 'p', text: "**Reconciling** means accounting for every row: loaded, merged as a duplicate, or rejected with a reason. Save the rejected rows and send them back to whoever owns the source." },
+        { t: 'code', lang: 'sql', title: 'report.sql', code: `SELECT *,
+       CASE
+         WHEN trim(email) = ''                      THEN 'no email'
+         WHEN NOT pg_input_is_valid(joined, 'date') THEN 'bad date'
+         WHEN spend !~ '^[0-9,]+([.][0-9]+)?$'      THEN 'bad spend'
+       END AS problem
+FROM staging_customers
+WHERE trim(email) = ''
+   OR NOT pg_input_is_valid(joined, 'date')
+   OR spend !~ '^[0-9,]+([.][0-9]+)?$';`, notes: [
+          { line: 6, text: 'The first matching reason is reported for each row' },
+        ] },
+        { t: 'hand', text: "'We imported 9,800 of 10,000 rows; here are the 200 and why' builds far more trust than 'done'." },
+        { t: 'callout', kind: 'info', title: 'Personal data', text: "Customer files hold private information. Do not paste them into online tools, keep them out of Git and delete staging copies when you no longer need them." },
+        { t: 'quiz', q: 'What does `NULLIF(city, \'\')` return when `city` is an empty string?', options: ['An empty string', 'The text "NULL"', 'NULL', 'An error'], answer: 2, why: 'NULLIF returns NULL when its two arguments are equal, otherwise the first argument.' },
+        { t: 'qa', title: 'Interview questions', items: [
+          { q: 'How would you import a large messy CSV?', a: 'Load it into a text staging table with COPY, profile it, write cleaning rules in SQL, insert into constrained tables inside a transaction, and report rejected rows.' },
+          { q: 'How do you remove duplicates and keep the newest?', a: 'DISTINCT ON the key with ORDER BY key then date descending, or row_number() partitioned by the key and keep number 1.' },
+          { q: 'Why make an import idempotent?', a: 'Imports get rerun after failures or corrections. With ON CONFLICT on a natural key, running it again does not create duplicates.' },
+        ] },
+        { t: 'keypoints', items: [
+          'Stage as text, then clean, then insert into constrained tables',
+          'Profile first so your rules come from the data',
+          'trim, lower, NULLIF, regexp_replace, mapping tables, DISTINCT ON',
+          'Unknown is NULL; never invent values',
+          'Make it rerunnable and account for every row',
+        ] },
+      ],
+    },
+    {
       id: 'postgres-from-node', title: 'Postgres from Node.js, migrations & Neon', minutes: 24, part: 'Part 8 · Real-world usage',
       summary: 'The pg driver, parameterized queries, connection pooling, transactions in code, migrations, and serverless Postgres on Neon.',
       blocks: [

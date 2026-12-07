@@ -1740,6 +1740,159 @@ await mcp.close();`, output: "[ 'get_order_status' ] [ { type: 'text', text: 'A1
   ],
 };
 
+const agentFrameworks = {
+  id: 'agent-frameworks-protocols', title: 'Agent frameworks, SDKs and protocols', minutes: 17, part: 'Part 4 · Agents & production',
+  summary: 'What the libraries do for you, how LangGraph and the AI SDK look, and where MCP, A2A and Agent Skills fit.',
+  blocks: [
+    { t: 'p', text: "You have written the tool loop by hand, so no framework can mystify you now. Job posts still name them, and in a real team you will use one. This lecture shows what they add, two common styles in code, and the open formats that let agents and tools work together. Libraries here change quickly, so treat the exact names as of late 2026 and check the current docs." },
+    { t: 'diagram', kind: 'layers', title: 'Choose the lowest layer that does the job', layers: [
+      { label: 'Hosted or ready-made agent', sub: 'least code, least control', tone: 'pink' },
+      { label: 'Graph or workflow framework', sub: 'LangGraph and similar: saved state, pauses, branches', tone: 'violet' },
+      { label: 'Agent SDK', sub: 'AI SDK, OpenAI Agents SDK, Claude Agent SDK: runs the loop', tone: 'cyan' },
+      { label: 'Model API plus your own loop', sub: 'most control, everything is yours to build', tone: 'green' },
+    ] },
+    { t: 'table', title: 'Names you will see in job posts', head: ['Library', 'What it is known for'], rows: [
+      ['**Vercel AI SDK**', 'TypeScript, one interface across model providers, strong React streaming support'],
+      ['**LangChain**', 'Ready building blocks and integrations, agents in Python and JavaScript'],
+      ['**LangGraph**', 'Agents as graphs with saved state and human approval steps'],
+      ['**LlamaIndex**', 'Loading, indexing and querying documents (RAG)'],
+      ['**OpenAI Agents SDK**', 'Agents, handoffs between agents and guardrails'],
+      ['**Claude Agent SDK**', 'The agent harness behind Claude Code: files, commands, subagents'],
+    ] },
+
+    { t: 'h', text: 'Style 1: the SDK runs the loop' },
+    { t: 'p', text: "With the AI SDK you describe the tools and the instructions, set a step limit, and it repeats call, run tool, feed back. Install with `npm install ai zod` (version 7 needs Node 22 or newer)." },
+    { t: 'code', lang: 'ts', title: 'support-agent.ts', code: `import { ToolLoopAgent, tool, isStepCount } from 'ai';
+import { z } from 'zod';
+
+export const supportAgent = new ToolLoopAgent({
+  model: process.env.AGENT_MODEL!,
+  instructions: 'Help with order questions. Use tools; never guess a status.',
+  tools: {
+    getOrderStatus: tool({
+      description: 'Shipping status of one order by its id, like A1234.',
+      inputSchema: z.object({ orderId: z.string().regex(/^A[0-9]+$/) }),
+      execute: async ({ orderId }) => ({ orderId, status: 'shipped' }),
+    }),
+  },
+  stopWhen: isStepCount(5),
+});
+
+const result = await supportAgent.generate({
+  prompt: 'Where is order A1234?',
+});
+console.log(result.text);`, notes: [
+      { line: 5, text: 'A provider/model string routed through Vercel AI Gateway. You can pass a provider object instead' },
+      { line: 10, text: 'The schema is shown to the model and also checked before your function runs' },
+      { line: 11, text: 'In a real app, check that the logged-in user owns this order' },
+      { line: 14, text: 'Your hard limit on loop turns. Set it on purpose' },
+    ] },
+    { t: 'callout', kind: 'warn', title: 'The SDK does not make it safe', text: "Authorization, spending limits, approval for risky actions and logging remain your job. A tool must check permissions with the identity from your session, not with anything the model wrote." },
+    { t: 'quiz', q: 'An agent SDK runs the tool loop for you. Which of these is still your responsibility?', options: ['Sending tool results back to the model', 'Formatting the tool schema for the provider', 'Checking that this user may see the requested record', 'Calling the model again after a tool runs'], answer: 2, why: 'The SDK handles the mechanics of the loop. Only your code knows who the user is and what they are allowed to access.' },
+
+    { t: 'h', text: 'Style 2: a graph with saved state' },
+    { t: 'p', text: "Some processes have fixed steps, branches, and a point where a human must say yes, possibly hours later. **LangGraph** models this as a **graph**: **nodes** are functions, **edges** say what runs next, and a **checkpointer** saves the state so the run can pause and resume." },
+    { t: 'diagram', kind: 'flow', title: 'A refund with approval', direction: 'row', steps: [
+      { label: 'draft', sub: 'work out the amount', tone: 'cyan' },
+      { label: 'approve', sub: 'pause for a human', tone: 'amber' },
+      { label: 'refund', sub: 'only if approved', tone: 'green' },
+    ] },
+    { t: 'code', lang: 'ts', title: 'refund-graph.ts', code: `import {
+  Annotation, Command, MemorySaver, StateGraph, START, END, interrupt,
+} from '@langchain/langgraph';
+
+const State = Annotation.Root({
+  amount: Annotation<number>(),
+  outcome: Annotation<string>(),
+});
+
+const graph = new StateGraph(State)
+  .addNode('approve', () => {
+    const ok = interrupt('Approve this refund?');
+    return { outcome: ok ? 'approved' : 'rejected' };
+  })
+  .addNode('refund', (state) => ({ outcome: 'refunded ' + state.amount }))
+  .addEdge(START, 'approve')
+  .addConditionalEdges(
+    'approve',
+    (state) => (state.outcome === 'approved' ? 'refund' : END),
+    ['refund', END],
+  )
+  .addEdge('refund', END)
+  .compile({ checkpointer: new MemorySaver() });
+
+const config = { configurable: { thread_id: 'ticket-88' } };
+
+await graph.invoke({ amount: 499 }, config);          // pauses
+const done = await graph.invoke(new Command({ resume: true }), config);
+console.log(done.outcome);`, output: `refunded 499`, notes: [
+      { line: 12, text: 'Execution stops here until someone resumes it. On resume, this node runs again from its top' },
+      { line: 19, text: 'Plain code decides the route, not the model' },
+      { line: 23, text: 'MemorySaver is for learning. Use a database-backed checkpointer in production' },
+      { line: 28, text: 'The same thread_id finds the saved run' },
+    ] },
+    { t: 'hand', text: "Because the paused node starts over on resume, put side effects such as charging a card after the pause or in a later node, never before the interrupt." },
+
+    { t: 'h', text: 'Protocols and shared formats' },
+    { t: 'p', text: "Frameworks are code you import. **Protocols** let separate programs, often from different companies, work together. You met **MCP** in the previous lecture. Two more names are worth knowing." },
+    { t: 'table', title: 'Three different problems', head: ['Standard', 'Connects', 'In one line'], rows: [
+      ['**MCP**', 'An AI app to tools and data', 'Write a tool server once, use it in many apps'],
+      ['**A2A** (Agent2Agent)', 'One agent to another agent', 'Ask a remote agent to do a task and follow its progress'],
+      ['**Agent Skills**', 'An agent to written know-how', 'A folder of instructions loaded only when relevant'],
+    ] },
+    { t: 'p', text: "**A2A** is hosted by the Linux Foundation and reached version 1.0 in 2026. A server publishes an **agent card**, a JSON description of what it can do, usually at `/.well-known/agent-card.json`. A client sends it a message, and longer work becomes a **task** with states such as working, input required, completed or failed. The remote agent stays a black box: you do not see its prompts or tools." },
+    { t: 'diagram', kind: 'seq', title: 'An A2A exchange', actors: ['Your agent', 'Travel agent (another team)'], messages: [
+      { from: 0, to: 1, text: 'GET /.well-known/agent-card.json' },
+      { from: 1, to: 0, text: 'name, skills, how to connect, how to authenticate', dashed: true },
+      { from: 0, to: 1, text: 'SendMessage: find a flight on Friday' },
+      { from: 1, to: 0, text: 'task: input required (which city?)', dashed: true },
+      { from: 0, to: 1, text: 'SendMessage: from Pune' },
+      { from: 1, to: 0, text: 'task: completed, with results', dashed: true },
+    ] },
+    { t: 'code', lang: 'md', title: 'refund-policy/SKILL.md (an Agent Skill)', code: `---
+name: refund-policy
+description: Rules for approving refunds. Use when a customer asks for money back.
+---
+
+# Refunds
+
+1. Check the delivery date with the order tool.
+2. Within 7 days: offer a full refund.
+3. Later than 7 days: hand over to a human.
+
+Details for damaged items are in references/damage.md.`, notes: [
+      { line: 2, text: 'Must match the folder name: lowercase letters, numbers and hyphens' },
+      { line: 3, text: 'Only name and description are loaded at the start, so say when to use it' },
+      { line: 12, text: 'Extra files are read only if needed. This keeps the context small' },
+    ] },
+    { t: 'analogy', title: 'A new colleague', text: "MCP is giving them access to the company systems. A skill is the written procedure on their desk, opened when that job comes up. A2A is phoning another department and asking them to handle part of it." },
+    { t: 'callout', kind: 'warn', title: 'Everything from outside is untrusted', text: "A remote agent's reply, a downloaded skill and an MCP tool description can all carry hidden instructions. Read skills before installing them, especially their scripts, and keep approval on actions that change things." },
+    { t: 'hand', text: "Interview shortcut: 'MCP is agent to tool, A2A is agent to agent.' Then add that most products need only the first." },
+    { t: 'h', text: 'How to choose' },
+    { t: 'list', items: [
+      'One question, one answer: a single API call. No framework.',
+      'A few tools in a short loop: an agent SDK.',
+      'Long-running steps with approvals and recovery: a graph or workflow engine.',
+      'Tools shared across many apps: MCP servers.',
+      'Cooperating with agents owned by others: A2A.',
+    ] },
+    { t: 'quiz', q: 'Your company wants its assistant to ask a supplier\'s own AI agent for a quote and track the job until it finishes. Which standard targets this?', options: ['Agent Skills', 'JSON Schema', 'Server-Sent Events', 'A2A'], answer: 3, why: 'A2A is for agent to agent communication with discoverable capabilities and long-running tasks. Skills are written instructions for one agent.' },
+    { t: 'qa', title: 'Interview questions', items: [
+      { q: 'When would you not use an agent framework?', a: 'When one or two model calls solve it, or when you need tight control of every request. A framework adds dependencies, hides prompts and makes debugging harder.' },
+      { q: 'What does a checkpointer give you?', a: 'It saves the state of a run, so you can pause for approval, resume after a restart and inspect what happened.' },
+      { q: 'How do MCP and tool calling relate?', a: 'Tool calling is how the model asks for an action. MCP is a standard way to offer tools to an app, which then passes them to the model as tool definitions.' },
+      { q: 'How do you keep framework lock-in low?', a: 'Keep business logic and tools as plain functions, wrap them thinly for the framework, and keep your own evals so you can compare a replacement.' },
+    ] },
+    { t: 'keypoints', items: [
+      'Frameworks run the loop and manage state; safety stays with you',
+      'AI SDK: ToolLoopAgent with tools and a step limit',
+      'LangGraph: nodes, edges, checkpointer, interrupt and resume',
+      'MCP connects tools, A2A connects agents, Agent Skills package know-how',
+      'Start simple and move up a layer only for a reason',
+    ] },
+  ],
+};
+
 const l8 = {
   id: 'evals-guardrails-observability', title: 'Evals, guardrails & observability', minutes: 24, part: 'Part 4 · Agents & production',
   summary: 'How you know it works, how you stop abuse, and how you see what happened in production.',
@@ -2367,5 +2520,5 @@ const l10 = {
 
 export default {
   id: 'ai-apps', title: 'Building AI Apps', icon: 'bot', color: '#f0abfc', desc: 'LLM APIs, streaming, RAG, tools, agents, evals.', level: 'Intermediate',
-  lectures: [l1, l2, l3, l4, l5, l6, l7, l8, l9, l10],
+  lectures: [l1, l2, l3, l4, l5, l6, l7, agentFrameworks, l8, l9, l10],
 };

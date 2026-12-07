@@ -3015,6 +3015,451 @@ print(database_url.split(":")[0])`, notes: [
   ]
 },
 {
+  id: 'pandas-load-inspect', title: 'pandas: Load, Inspect & Filter Data', minutes: 18, part: 'Part 6 · Build & Interview',
+  summary: 'Read CSV, Excel and JSON into tables, look before you trust them, and pull out exactly the rows you need.',
+  blocks: [
+    { t: 'h', text: 'Why pandas?' },
+    { t: 'p', text: "A customer sends you an export: stray spaces, numbers with commas, blank cells, the same row twice. You could fix it with the `csv` module and loops. **pandas** is a third-party library that does the same work on whole columns, in a few lines. Forward Deployed Engineers and AI developers meet this job constantly, because data has to be cleaned before an application or a model can use it." },
+    { t: 'analogy', title: 'A spreadsheet you drive with code', text: "Picture a spreadsheet with named columns and numbered rows. Instead of clicking and dragging, you write each step down. Next week, when a new file arrives, you run the same steps again." },
+    { t: 'h', text: 'Install it in a virtual environment' },
+    { t: 'code', lang: 'bash', title: 'A fresh project (macOS or Linux)', code: py`mkdir sales-cleanup
+cd sales-cleanup
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install pandas openpyxl
+python -c "import pandas as pd; print(pd.__version__)"`, notes: [
+      { line: 3, text: 'One private environment for this project' },
+      { line: 4, text: 'Windows PowerShell: .venv\\Scripts\\Activate.ps1' },
+      { line: 5, text: 'openpyxl is what pandas uses to read and write .xlsx' },
+      { line: 6, text: 'Check which version you really got' }
+    ] },
+    { t: 'p', text: "With uv, the same step is `uv add pandas openpyxl`. These two lectures use **pandas 3**, which needs Python 3.11 or newer. Everyone imports it as `pd`." },
+    { t: 'callout', kind: 'warn', title: 'Old answers online', text: "Much of what you find by searching was written for pandas 1 or 2. In pandas 3, text columns have the type `str` (not `object`), and changing a filtered copy no longer changes the original table. Both points are shown below." },
+
+    { t: 'h', text: 'Series and DataFrame' },
+    { t: 'p', text: "pandas has two main objects. A **Series** is one column of values, each with a label. A **DataFrame** is a table: several Series side by side that share the same row labels. Those row labels are called the **index**." },
+    { t: 'diagram', kind: 'cells', title: 'A DataFrame is columns that share one index', rows: [
+      { label: 'index', cells: [0, 1, 2] },
+      { label: 'item', cells: ['pen', 'pad', 'bag'] },
+      { label: 'price', cells: [120, 80, 200], highlight: [0, 1, 2] },
+      { label: 'qty', cells: [10, 0, 4] }
+    ], caption: 'Each line here is one column of the table, drawn sideways. The highlighted `price` column on its own is a Series.' },
+    { t: 'code', lang: 'python', title: 'Building both by hand', code: py`import pandas as pd
+
+prices = pd.Series([120, 80, 200], index=["pen", "pad", "bag"])
+print(prices["pad"], prices.sum())
+print(prices * 2)
+
+stock = pd.DataFrame({
+    "item": ["pen", "pad", "bag"],
+    "price": [120, 80, 200],
+    "qty": [10, 0, 4],
+})
+stock["value"] = stock["price"] * stock["qty"]
+print(stock)`, notes: [
+      { line: 3, text: 'index gives each value a label, a bit like dict keys' },
+      { line: 5, text: 'Maths applies to every value: no loop needed' },
+      { line: 7, text: 'A dict of lists: each key becomes a column' },
+      { line: 12, text: 'A new column, calculated row by row for you' }
+    ], output: '80 400\npen    240\npad    160\nbag    400\ndtype: int64\n  item  price  qty  value\n0  pen    120   10   1200\n1  pad     80    0      0\n2  bag    200    4    800' },
+    { t: 'hand', text: "Think in columns, not rows. If you catch yourself writing `for` over a DataFrame, stop and look for a column operation. It is usually shorter and much faster." },
+
+    { t: 'h', text: 'Reading files' },
+    { t: 'p', text: "Run this script once to create a deliberately messy file. This lecture and the next one both use it." },
+    { t: 'code', lang: 'python', title: 'make_data.py', code: py`from pathlib import Path
+
+Path("orders.csv").write_text("""order_id,customer_id,city,amount,order_date,status
+1001,007, pune ,"1,200",2026-03-01,paid
+1002,012,Mumbai,450,2026-03-02,PAID
+1003,007,PUNE,N/A,2026-03-05,refunded
+1004,031,Delhi,980,not known,Paid
+1004,031,Delhi,980,not known,Paid
+1005,044,,300,2026-03-09,paid
+""", encoding="utf-8")`, notes: [
+      { line: 4, text: 'Extra spaces, and a comma inside a number' },
+      { line: 6, text: 'N/A: pandas treats this as missing' },
+      { line: 7, text: 'A date that is not a date' },
+      { line: 8, text: 'The same order again' },
+      { line: 9, text: 'No city at all' }
+    ] },
+    { t: 'h3', text: 'CSV' },
+    { t: 'code', lang: 'python', title: 'read_csv', code: py`import pandas as pd
+
+orders = pd.read_csv("orders.csv", dtype={"customer_id": "str"})
+print(orders)`, notes: [
+      { line: 3, text: 'Keep IDs as text, or 007 silently becomes 7' }
+    ], output: '   order_id customer_id    city amount  order_date    status\n0      1001         007   pune   1,200  2026-03-01      paid\n1      1002         012  Mumbai    450  2026-03-02      PAID\n2      1003         007    PUNE    NaN  2026-03-05  refunded\n3      1004         031   Delhi    980   not known      Paid\n4      1004         031   Delhi    980   not known      Paid\n5      1005         044     NaN    300  2026-03-09      paid' },
+    { t: 'p', text: "`NaN` (\"not a number\") is how pandas usually shows a missing value, even in a text column. Real files often need one or two of these options." },
+    { t: 'table', title: 'read_csv options you will actually need', head: ['Problem with the file', 'Option'], rows: [
+      ['Separated by `;` or tabs', '`sep=";"` or `sep="\\t"`'],
+      ['`UnicodeDecodeError` (often a file saved on Windows)', '`encoding="cp1252"`, after confirming where it came from'],
+      ['IDs or phone numbers lose leading zeros', '`dtype={"phone": "str"}`'],
+      ['Custom "missing" words such as `-` or `TBD`', '`na_values=["-", "TBD"]`'],
+      ['Numbers written as `1,200`', '`thousands=","`'],
+      ['Title lines above the real header', '`skiprows=2`'],
+      ['You need only a few columns', '`usecols=["order_id", "amount"]`'],
+      ['A first quick look at a huge file', '`nrows=1000`']
+    ] },
+    { t: 'h3', text: 'Excel' },
+    { t: 'p', text: "This one assumes a workbook of your own called `targets.xlsx`, with a sheet named `Q1` that has two title rows above the header." },
+    { t: 'code', lang: 'python', title: 'read_excel', code: py`import pandas as pd
+
+q1 = pd.read_excel(
+    "targets.xlsx",
+    sheet_name="Q1",
+    skiprows=2,
+    dtype={"store_code": "str"},
+    engine="openpyxl",
+)
+
+sheets = pd.read_excel("targets.xlsx", sheet_name=None, engine="openpyxl")
+for name, table in sheets.items():
+    print(name, table.shape)`, notes: [
+      { line: 5, text: 'Without this you get only the first sheet' },
+      { line: 6, text: 'Jump over the title rows' },
+      { line: 8, text: 'Name the engine: pandas 3.1 warns that its default may change' },
+      { line: 11, text: 'None means every sheet, as a dict of name to DataFrame' }
+    ] },
+    { t: 'h3', text: 'JSON' },
+    { t: 'p', text: "`pd.read_json` is for files that are already table-shaped, such as a list of flat objects. API replies are often nested, and `pd.json_normalize` flattens them." },
+    { t: 'code', lang: 'python', title: 'Flat and nested JSON', code: py`from io import StringIO
+import pandas as pd
+
+flat = '[{"id": 1, "plan": "pro"}, {"id": 2, "plan": "free"}]'
+print(pd.read_json(StringIO(flat)))
+
+reply = {"data": [
+    {"id": 1, "user": {"name": "Asha", "city": "Pune"}},
+    {"id": 2, "user": {"name": "Ravi"}},
+]}
+print(pd.json_normalize(reply["data"]))`, notes: [
+      { line: 5, text: 'pandas 3 wants a path or file-like object, so wrap a string in StringIO' },
+      { line: 7, text: 'Imagine this came from json.load or an API call' },
+      { line: 11, text: 'Nested keys become columns like user.name' }
+    ], output: '   id  plan\n0   1   pro\n1   2  free\n   id user.name user.city\n0   1      Asha      Pune\n1   2      Ravi       NaN' },
+    { t: 'callout', kind: 'tip', title: 'JSON Lines', text: "Logs and AI training data often come as `.jsonl`: one JSON object per line. Read it with `pd.read_json(\"events.jsonl\", lines=True)`." },
+
+    { t: 'h', text: 'Look before you touch' },
+    { t: 'code', lang: 'python', title: 'The first six questions', code: py`import pandas as pd
+
+orders = pd.read_csv("orders.csv", dtype={"customer_id": "str"})
+
+print(orders.shape)
+print(orders.head(3))
+print(orders.dtypes)
+print(orders.isna().sum())
+print(orders["status"].value_counts())
+print(orders.duplicated().sum())`, notes: [
+      { line: 5, text: '(rows, columns). No brackets: it is not a method' },
+      { line: 7, text: 'amount is str, so you cannot add it up yet' },
+      { line: 8, text: 'Missing values per column' },
+      { line: 9, text: 'Reveals paid, Paid and PAID as three different values' },
+      { line: 10, text: 'Rows that exactly repeat an earlier row' }
+    ], output: '(6, 6)\n   order_id customer_id    city amount  order_date    status\n0      1001         007   pune   1,200  2026-03-01      paid\n1      1002         012  Mumbai    450  2026-03-02      PAID\n2      1003         007    PUNE    NaN  2026-03-05  refunded\norder_id       int64\ncustomer_id      str\ncity             str\namount           str\norder_date       str\nstatus           str\ndtype: object\norder_id       0\ncustomer_id    0\ncity           1\namount         1\norder_date     0\nstatus         0\ndtype: int64\nstatus\npaid        2\nPaid        2\nPAID        1\nrefunded    1\nName: count, dtype: int64\n1' },
+    { t: 'p', text: "Two more help on bigger tables: `orders.info()` shows types, non-missing counts and memory use, and `orders.describe()` summarises the numeric columns (smallest, largest, average and so on)." },
+    { t: 'hand', text: "Notice that `order_date` shows zero missing values, yet two rows say \"not known\". pandas only counts what it recognises as missing. Always read some actual values with your own eyes." },
+
+    { t: 'h', text: 'Selecting columns and rows' },
+    { t: 'p', text: "Square brackets with a name pick a column. For rows and columns together use `.loc` (by **label**) or `.iloc` (by **position**, counting from 0). Both take rows first, then columns." },
+    { t: 'code', lang: 'python', title: 'Brackets, loc and iloc', code: py`import pandas as pd
+
+stock = pd.DataFrame(
+    {"price": [120, 80, 200], "qty": [10, 0, 4]},
+    index=["pen", "pad", "bag"],
+)
+
+print(stock["price"].tolist())
+print(stock[["qty", "price"]])
+print(stock.loc["pad", "price"])
+print(stock.iloc[0, 1])
+print(stock.loc["pen":"pad"])
+print(stock.iloc[0:1])`, notes: [
+      { line: 8, text: 'One name gives a Series' },
+      { line: 9, text: 'A list of names (double brackets) gives a DataFrame' },
+      { line: 10, text: 'Row label pad, column label price' },
+      { line: 11, text: 'First row, second column' },
+      { line: 12, text: 'A loc slice INCLUDES the end label' },
+      { line: 13, text: 'An iloc slice excludes the end, like a list' }
+    ], output: '[120, 80, 200]\n     qty  price\npen   10    120\npad    0     80\nbag    4    200\n80\n10\n     price  qty\npen    120   10\npad     80    0\n     price  qty\npen    120   10' },
+
+    { t: 'h', text: 'Filtering rows' },
+    { t: 'p', text: "A comparison on a column gives a Series of `True` and `False`, called a **mask**. Put the mask in brackets and you keep only the `True` rows." },
+    { t: 'diagram', kind: 'flow', title: 'How stock[stock["qty"] > 0] works', steps: [
+      { label: 'qty column', sub: '10, 0, 4, 0', tone: 'violet' },
+      { label: 'compare > 0', sub: 'True, False, True, False', tone: 'amber' },
+      { label: 'keep True rows', sub: 'pen and bag', tone: 'green' }
+    ] },
+    { t: 'code', lang: 'python', title: 'Filter, then update safely', code: py`import pandas as pd
+
+stock = pd.DataFrame({
+    "item": ["pen", "pad", "bag", "ink"],
+    "price": [120, 80, 200, 60],
+    "qty": [10, 0, 4, 0],
+})
+
+in_stock = stock["qty"] > 0
+print(in_stock.tolist())
+print(stock[in_stock & (stock["price"] > 100)])
+print(stock[stock["item"].isin(["pad", "ink"])])
+print(stock.loc[~in_stock, ["item", "price"]])
+
+stock.loc[stock["qty"] == 0, "price"] = 0
+print(stock.sort_values("price", ascending=False).head(2))`, notes: [
+      { line: 11, text: '& means and. Each comparison needs its own brackets' },
+      { line: 12, text: 'isin matches any value in a list' },
+      { line: 13, text: '~ means not; loc also picks the columns' },
+      { line: 15, text: 'Update in ONE step: rows and column inside the same loc' },
+      { line: 16, text: 'Sorting returns a new table; stock is unchanged' }
+    ], output: '[True, False, True, False]\n  item  price  qty\n0  pen    120   10\n2  bag    200    4\n  item  price  qty\n1  pad     80    0\n3  ink     60    0\n  item  price\n1  pad     80\n3  ink     60\n  item  price  qty\n2  bag    200    4\n0  pen    120   10' },
+    { t: 'table', title: 'Python logic vs column logic', head: ['You mean', 'Plain Python', 'pandas columns'], rows: [
+      ['both are true', '`and`', '`&`'],
+      ['either is true', '`or`', '`|`'],
+      ['not', '`not`', '`~`'],
+      ['one of several values', '`x in [..]`', '`col.isin([..])`']
+    ] },
+    { t: 'codetabs', tabs: [
+      { label: 'Does nothing', lang: 'python', code: py`import pandas as pd
+
+stock = pd.DataFrame({"item": ["pen", "pad"], "qty": [10, 0]})
+stock[stock["qty"] == 0]["qty"] = 5
+print(stock["qty"].tolist())  # [10, 0]`, notes: [
+        { line: 4, text: 'Two bracket steps: you edit a temporary copy, and pandas warns you' }
+      ] },
+      { label: 'Works', lang: 'python', code: py`import pandas as pd
+
+stock = pd.DataFrame({"item": ["pen", "pad"], "qty": [10, 0]})
+stock.loc[stock["qty"] == 0, "qty"] = 5
+print(stock["qty"].tolist())  # [10, 5]`, notes: [
+        { line: 4, text: 'One step on the original table' }
+      ] }
+    ] },
+    { t: 'hand', text: "This is called **chained assignment**. The rule for pandas 3 is simple: anything you get by selecting behaves like a copy. To change a table, assign to that table directly." },
+    { t: 'quiz', q: 'A DataFrame `df` has numeric columns `age` and `score`. Which line keeps rows where age is over 18 and score is over 50?', options: ['`df[df["age"] > 18 and df["score"] > 50]`', '`df[df["age"] > 18 & df["score"] > 50]`', '`df[(df["age"] > 18) & (df["score"] > 50)]`', '`df.iloc[age > 18, score > 50]`'], answer: 2, why: '`and` cannot combine whole columns, and `&` binds tighter than `>`, so each comparison needs brackets.' },
+    { t: 'quiz', q: 'A CSV column `pincode` holds values such as `004512`. How do you keep the zeros?', options: ['Pass `dtype={"pincode": "str"}` to `read_csv`', 'Call `.astype("str")` after reading', 'Pass `thousands=","`', 'Nothing: pandas keeps them by default'], answer: 0, why: 'By default the column is read as a number and the zeros are gone. Converting to text afterwards cannot bring them back.' },
+    { t: 'qa', title: 'Interview questions', items: [
+      { q: 'Series vs DataFrame?', a: 'A Series is a single labelled column. A DataFrame is a table of columns that share one index. Selecting one column from a DataFrame gives a Series.' },
+      { q: '`loc` vs `iloc`?', a: '`loc` selects by label and includes the end of a slice. `iloc` selects by integer position and excludes the end.' },
+      { q: 'What is Copy-on-Write in pandas 3?', a: 'Any selection or method result behaves as a separate copy, so changing it never changes the original. pandas delays the real copying until a write happens. Chained assignment therefore no longer works.' },
+      { q: 'You receive an unknown file. What do you check first?', a: 'Shape, a sample of rows, column types, missing values per column, distinct values in category columns and duplicates, before changing anything.' }
+    ] },
+    { t: 'keypoints', items: [
+      'Install in a venv: `python -m pip install pandas openpyxl`.',
+      'A Series is a column; a DataFrame is a table with a shared index.',
+      '`read_csv`, `read_excel`, `read_json` and `json_normalize` get data in. Keep IDs as `str`.',
+      'Inspect with `head`, `dtypes`, `isna().sum()`, `value_counts()` and `duplicated()`.',
+      'Filter with masks using `&`, `|`, `~` and brackets.',
+      'Update with a single `df.loc[rows, column] = value`.'
+    ] }
+  ]
+},
+{
+  id: 'pandas-clean-combine', title: 'pandas: Clean, Combine & Export', minutes: 18, part: 'Part 6 · Build & Interview',
+  summary: 'Fix text, types, duplicates and gaps, then group, merge and export, and know when SQL is the better tool.',
+  blocks: [
+    { t: 'h', text: 'A cleaning order that works' },
+    { t: 'p', text: "Order matters. `Pune` and ` pune ` are different values until you tidy the text, so rows that should be duplicates can slip through. A number stored as text cannot be added. This is a dependable sequence." },
+    { t: 'diagram', kind: 'flow', direction: 'col', title: 'From raw file to report', steps: [
+      { label: 'Load raw', sub: 'never edit the source file', tone: 'gray' },
+      { label: 'Tidy text', sub: 'spaces and letter case', tone: 'violet' },
+      { label: 'Fix types', sub: 'numbers and dates', tone: 'cyan' },
+      { label: 'Remove duplicates', sub: 'now they match', tone: 'pink' },
+      { label: 'Decide on gaps', sub: 'fill, drop or keep', tone: 'amber' },
+      { label: 'Group, merge, export', sub: 'check row counts', tone: 'green' }
+    ] },
+    { t: 'p', text: "The examples build **one script** from top to bottom, so keep adding to the same file. It reads the `orders.csv` made by `make_data.py` in the previous lecture." },
+
+    { t: 'h', text: 'Text cleanup with .str' },
+    { t: 'p', text: "The string methods you know work on a whole column through `.str`. Missing values stay missing instead of raising an error." },
+    { t: 'code', lang: 'python', title: 'clean.py, part 1', code: py`import pandas as pd
+
+raw = pd.read_csv("orders.csv", dtype={"customer_id": "str"})
+orders = raw.copy()
+
+orders["city"] = orders["city"].str.strip().str.title()
+orders["status"] = orders["status"].str.strip().str.lower()
+
+print(orders["city"].tolist())
+print(orders["status"].unique().tolist())`, notes: [
+      { line: 4, text: 'orders = raw would be the same table under two names' },
+      { line: 6, text: 'Each .str step works on the whole column' },
+      { line: 7, text: 'Assign the result back, or nothing changes' }
+    ], output: "['Pune', 'Mumbai', 'Pune', 'Delhi', 'Delhi', nan]\n['paid', 'refunded']" },
+    { t: 'table', title: 'Text tools', head: ['Job', 'Method'], rows: [
+      ['Trim outer spaces', '`.str.strip()`'],
+      ['Same letter case', '`.str.lower()`, `.str.title()`'],
+      ['Replace plain text', '`.str.replace("Rs.", "", regex=False)`'],
+      ['Collapse repeated spaces', '`.str.replace(r"\\s+", " ", regex=True)`'],
+      ['Find rows containing text', '`.str.contains("refund", case=False)`'],
+      ['Split into columns', '`.str.split("@", expand=True)`'],
+      ['Map known spellings to one value', '`.replace({"Bombay": "Mumbai"})` (no `.str`)']
+    ] },
+
+    { t: 'h', text: 'Fixing types' },
+    { t: 'p', text: "The type of a column is its **dtype**. `astype` converts it, but fails on the first bad value. For messy input use `to_numeric` and `to_datetime` with `errors=\"coerce\"`, which turns anything unreadable into a missing value." },
+    { t: 'code', lang: 'python', title: 'clean.py, part 2', code: py`text = orders["amount"].str.replace(",", "", regex=False)
+orders["amount"] = pd.to_numeric(text, errors="coerce")
+orders["order_date"] = pd.to_datetime(
+    orders["order_date"], format="%Y-%m-%d", errors="coerce"
+)
+print(orders[["amount", "order_date"]])
+print(orders[["amount", "order_date"]].dtypes)`, notes: [
+      { line: 1, text: 'Remove the thousands comma first' },
+      { line: 2, text: 'coerce: unreadable text becomes NaN' },
+      { line: 4, text: 'State the format, so 03-04 is never guessed wrongly' }
+    ], output: '   amount order_date\n0  1200.0 2026-03-01\n1   450.0 2026-03-02\n2     NaN 2026-03-05\n3   980.0        NaT\n4   980.0        NaT\n5   300.0 2026-03-09\namount               float64\norder_date    datetime64[us]\ndtype: object' },
+    { t: 'p', text: "`NaT` is the missing value for dates. Once a column is a real date, `.dt` gives you parts of it, such as `orders[\"order_date\"].dt.month`." },
+    { t: 'callout', kind: 'mistake', title: 'coerce can hide a disaster', text: "If every amount were written as `Rs 450`, coerce would quietly empty the whole column. Count missing values **before and after** converting, and look at the rows that changed." },
+    { t: 'table', title: 'dtypes you will meet', head: ['dtype', 'Holds', 'Watch out'], rows: [
+      ['`int64`', 'whole numbers', 'cannot hold a gap'],
+      ['`float64`', 'decimals, or numbers with gaps', 'IDs turn into `7.0`'],
+      ['`Int64` (capital I)', 'whole numbers with gaps', 'you ask for it: `.astype("Int64")`'],
+      ['`str`', 'text', 'was `object` before pandas 3'],
+      ['`bool`', '`True` / `False`', '`astype(bool)` makes the text `"False"` true'],
+      ['`datetime64`', 'dates and times', 'parse with `to_datetime`'],
+      ['`category`', 'a few values repeated many times', 'saves memory']
+    ] },
+
+    { t: 'h', text: 'Duplicates' },
+    { t: 'code', lang: 'python', title: 'clean.py, part 3', code: py`print(len(orders))
+orders = orders.drop_duplicates()
+print(len(orders))
+print(orders["order_id"].duplicated().sum())`, notes: [
+      { line: 2, text: 'Removes rows identical in every column' },
+      { line: 4, text: 'Also check the column that should be unique' }
+    ], output: '6\n5\n0' },
+    { t: 'p', text: "If two rows share an ID but differ elsewhere, decide which one wins. For example, sort by an update time and then use `drop_duplicates(subset=[\"order_id\"], keep=\"last\")`." },
+
+    { t: 'h', text: 'Missing values' },
+    { t: 'p', text: "There is no automatic right answer. A missing city can be labelled `Unknown`. A missing amount is different: filling it with 0 would invent a sale of nothing and drag your average down." },
+    { t: 'code', lang: 'python', title: 'clean.py, part 4', code: py`print(orders.isna().sum())
+
+orders["city"] = orders["city"].fillna("Unknown")
+usable = orders.dropna(subset=["amount"])
+print(len(orders), len(usable))
+print(usable[["order_id", "city", "amount"]])`, notes: [
+      { line: 3, text: 'Fill one column, and assign it back' },
+      { line: 4, text: 'Drop only rows missing what you need' }
+    ], output: 'order_id       0\ncustomer_id    0\ncity           1\namount         1\norder_date     1\nstatus         0\ndtype: int64\n5 4\n   order_id     city  amount\n0      1001     Pune  1200.0\n1      1002   Mumbai   450.0\n3      1004    Delhi   980.0\n5      1005  Unknown   300.0' },
+    { t: 'callout', kind: 'warn', title: 'Two traps', text: "`x == None` never finds missing values in a column; use `.isna()` or `.notna()`. And `df[\"city\"].fillna(\"Unknown\", inplace=True)` does not update `df` in pandas 3. Write `df[\"city\"] = df[\"city\"].fillna(\"Unknown\")`." },
+    { t: 'hand', text: "Before you drop rows for a customer, tell them how many and why. \"I removed 40 orders with no amount\" is a finding. Silently losing them is a bug." },
+
+    { t: 'h', text: 'groupby: summaries per group' },
+    { t: 'p', text: "\"Revenue per city\" means: split the rows by city, calculate inside each group, and combine the answers into a new table." },
+    { t: 'diagram', kind: 'tree', title: 'Split, apply, combine', root: { label: 'sales rows', sub: 'Pune 100, Goa 40, Pune 60', children: [
+      { label: 'Pune group', sub: '100 and 60: sum 160' },
+      { label: 'Goa group', sub: '40: sum 40' }
+    ] }, caption: 'The two sums are stacked into one result with a row per city.' },
+    { t: 'code', lang: 'python', title: 'clean.py, part 5', code: py`paid = usable[usable["status"] == "paid"]
+
+summary = (
+    paid.groupby("city", as_index=False)
+    .agg(orders=("order_id", "count"), revenue=("amount", "sum"))
+    .sort_values("revenue", ascending=False)
+)
+print(summary)`, notes: [
+      { line: 4, text: 'as_index=False keeps city as a normal column' },
+      { line: 5, text: 'new_name=(column, function)' },
+      { line: 6, text: 'Biggest first' }
+    ], output: '      city  orders  revenue\n2     Pune       1   1200.0\n0    Delhi       1    980.0\n1   Mumbai       1    450.0\n3  Unknown       1    300.0' },
+    { t: 'callout', kind: 'warn', title: 'Missing keys disappear', text: "`groupby` leaves out rows whose group key is missing. Fill the key first, as above, or pass `dropna=False`. Otherwise your totals will not match the source." },
+
+    { t: 'h', text: 'merge: joining two tables' },
+    { t: 'p', text: "Orders hold a `customer_id`; names live in another table. `merge` matches rows using that shared **key** column." },
+    { t: 'analogy', title: 'A guest list and a seating plan', text: "One sheet says who ordered what, using a ticket number. Another says whose ticket number is whose. You run a finger down both and match the numbers. `merge` is that finger." },
+    { t: 'code', lang: 'python', title: 'clean.py, part 6', code: py`customers = pd.DataFrame({
+    "customer_id": ["007", "012", "031"],
+    "name": ["Asha", "Ravi", "Meera"],
+})
+
+joined = paid.merge(
+    customers,
+    on="customer_id",
+    how="left",
+    validate="many_to_one",
+    indicator=True,
+)
+print(joined[["order_id", "customer_id", "name", "_merge"]])`, notes: [
+      { line: 8, text: 'Both sides need the same dtype here' },
+      { line: 9, text: 'Keep every order, even with no matching customer' },
+      { line: 10, text: 'Raise an error if a customer ID appears twice on the right' },
+      { line: 11, text: 'Adds _merge to show where each row came from' }
+    ], output: '   order_id customer_id   name     _merge\n0      1001         007   Asha       both\n1      1002         012   Ravi       both\n2      1004         031  Meera       both\n3      1005         044    NaN  left_only' },
+    { t: 'table', title: 'The how argument', head: ['how', 'Rows you keep'], rows: [
+      ['`"inner"` (default)', 'only keys found in both tables'],
+      ['`"left"`', 'all left rows; gaps where the right has no match'],
+      ['`"right"`', 'all right rows'],
+      ['`"outer"`', 'everything from both']
+    ] },
+    { t: 'hand', text: "Print `len()` before and after every merge. A repeated key on the right multiplies your rows, and revenue doubles without any error. Also drop rows with a missing key first: pandas matches a missing key with a missing key, which SQL does not." },
+    { t: 'p', text: "To stack tables with the same columns, such as one file per month, use `pd.concat([jan, feb], ignore_index=True)` instead." },
+
+    { t: 'h', text: 'Exporting' },
+    { t: 'code', lang: 'python', title: 'clean.py, part 7', code: py`summary.to_csv("city_summary.csv", index=False)
+summary.to_json("city_summary.json", orient="records", indent=2)
+
+with open("city_summary.csv", encoding="utf-8") as f:
+    print(f.read())`, notes: [
+      { line: 1, text: 'index=False: do not write the row labels as a column' },
+      { line: 2, text: 'records gives a list of objects, which APIs expect' }
+    ], output: 'city,orders,revenue\nPune,1,1200.0\nDelhi,1,980.0\nMumbai,1,450.0\nUnknown,1,300.0\n' },
+    { t: 'code', lang: 'python', title: 'clean.py, part 8: an Excel report (needs openpyxl)', code: py`with pd.ExcelWriter("report.xlsx", engine="openpyxl") as writer:
+    summary.to_excel(writer, sheet_name="By city", index=False)
+    joined.to_excel(writer, sheet_name="Orders", index=False)`, notes: [
+      { line: 1, text: 'with saves and closes the workbook for you' },
+      { line: 3, text: 'A second sheet in the same file' }
+    ] },
+    { t: 'callout', kind: 'tip', title: 'Garbled characters in Excel', text: "If a customer opens your CSV in Excel and names with accents or non-Latin letters look broken, export with `encoding=\"utf-8-sig\"`. It adds a small marker that tells Excel the file is UTF-8." },
+
+    { t: 'h', text: 'pandas or SQL?' },
+    { t: 'p', text: "pandas normally holds the whole table **in memory**. A database keeps data on disk, uses indexes, and lets many users and programs work safely at once. If the data already lives in a database, filter and summarise there, then bring only the result into pandas." },
+    { t: 'table', title: 'Choosing the tool', head: ['Situation', 'Reach for'], rows: [
+      ['A customer emailed a few spreadsheets', 'pandas'],
+      ['Exploring or repairing messy values', 'pandas'],
+      ['Data already in PostgreSQL or another database', 'SQL first'],
+      ['Far more data than fits in memory', 'SQL (or read in chunks)'],
+      ['An app that creates and updates records', 'a database, not DataFrames'],
+      ['Rules such as "this ID must be unique"', 'database constraints']
+    ] },
+    { t: 'code', lang: 'python', title: 'Let SQL do the heavy part', code: py`import sqlite3
+import pandas as pd
+
+db = sqlite3.connect(":memory:")
+sales = pd.DataFrame({"city": ["Pune", "Goa", "Pune"], "amount": [900, 40, 600]})
+sales.to_sql("sales", db, index=False)
+
+query = """
+    SELECT city, SUM(amount) AS revenue
+    FROM sales
+    WHERE amount >= ?
+    GROUP BY city
+"""
+print(pd.read_sql(query, db, params=(100,)))
+db.close()`, notes: [
+      { line: 6, text: 'Writes a DataFrame into a database table' },
+      { line: 11, text: '? is a placeholder: never paste values into SQL' },
+      { line: 14, text: 'The result comes back as a DataFrame' }
+    ], output: '   city  revenue\n0  Pune     1500' },
+    { t: 'p', text: "sqlite3 works directly. For other databases, pandas expects a connection from a library such as SQLAlchemy or an ADBC driver, and the placeholder symbol depends on the driver." },
+    { t: 'p', text: "A CSV too big for memory can be read in pieces. `read_csv(\"big.csv\", chunksize=100_000)` hands you one DataFrame at a time, so you keep only running totals. Remember that duplicates in different chunks will not see each other." },
+    { t: 'quiz', q: 'A table has 100 orders. You left-merge it with a customers table and get 108 rows. What is the likely cause?', options: ['Some orders have no matching customer', 'A left merge always adds a few rows', 'The key columns have different names', 'Some customer IDs appear more than once in the customers table'], answer: 3, why: 'Each extra match repeats the order. Unmatched orders stay as one row each. `validate="many_to_one"` would have raised an error.' },
+    { t: 'quiz', q: 'What does `pd.to_numeric(column, errors="coerce")` do with the value `"abc"`?', options: ['Raises an error', 'Turns it into a missing value', 'Turns it into 0', 'Leaves the text as it is'], answer: 1, why: 'Coerce replaces anything unreadable with `NaN`, so count the gaps afterwards.' },
+    { t: 'qa', title: 'Interview questions', items: [
+      { q: 'How do you handle missing values?', a: 'Find out why they are missing, then choose per column: keep them, fill with a value that is honest for that column, or drop the rows. Record how many were affected.' },
+      { q: '`merge` vs `concat`?', a: '`merge` joins tables side by side by matching key values, like a SQL join. `concat` stacks tables, usually rows under rows with the same columns.' },
+      { q: '`groupby` `agg` vs `transform`?', a: '`agg` returns one row per group. `transform` returns one value per original row, which is handy for adding a "city total" column next to each order.' },
+      { q: 'Why is looping with `iterrows` usually a bad idea?', a: 'It handles one row at a time in Python, which is slow on large tables, and a row mixing types can lose the column dtypes. Prefer column operations.' }
+    ] },
+    { t: 'keypoints', items: [
+      'Tidy text, fix types, remove duplicates, then decide on missing values.',
+      '`errors="coerce"` is useful, but count what it removed.',
+      '`groupby(...).agg(...)` summarises; watch for missing keys.',
+      'For `merge`, choose `how`, set `validate` and check row counts.',
+      'Export with `index=False`.',
+      'Data in a database? Filter and aggregate in SQL first.'
+    ] }
+  ]
+},
+{
   id: 'python-interview', title: 'Python Interview Questions & Coding Round', minutes: 20, part: 'Part 6 · Build & Interview',
   summary: 'The questions freshers are asked most, output puzzles, and the coding patterns to have ready.',
   blocks: [

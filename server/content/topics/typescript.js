@@ -1150,7 +1150,7 @@ emit("signup", { userId: 7 });       // error: unknown event`, notes: [{ line: 1
 
     // ───────────────────────── 8 ─────────────────────────
     {
-      id: 'classes-modules', title: 'Classes, modules & declaration files', minutes: 22, part: 'Part 4 · Real projects',
+      id: 'classes-modules', title: 'Classes, modules & declaration files', minutes: 25, part: 'Part 4 · Real projects',
       summary: 'Access modifiers, abstract classes, parameter properties, ES modules, import type, .d.ts and @types.',
       blocks: [
         { t: 'h', text: 'Classes with types' },
@@ -1253,6 +1253,34 @@ class Bot implements Greeter {
         { t: 'p', text: 'Turn on `noImplicitOverride` to make the `override` keyword compulsory. Also remember that a class name is two things at once: a **value** you can call with `new`, and a **type** describing its instances.' },
         { t: 'table', title: 'interface or abstract class?', head: ['Question', 'interface', 'abstract class'], rows: [['Exists at runtime?', 'No', 'Yes'], ['Can hold working code?', 'No', 'Yes'], ['How many can a class use?', 'Many', 'One'], ['Works with `instanceof`?', 'No', 'Yes']] },
         { t: 'callout', kind: 'info', title: 'Classes are compared by shape too', text: 'Two classes with the same public members are interchangeable. Adding a `private`, `protected` or `#` member changes that: a value then has to come from that class (or a subclass) to fit.' },
+        { t: 'h', text: 'Decorators' },
+        { t: 'p', text: "A **decorator** is a function written with `@` above a class or class member. It can wrap or register the thing below it. You will read them constantly in Angular and NestJS: `@Component`, `@Injectable`, `@Get`. TypeScript 5.0 added support for the **standard** decorators, with no flag needed." },
+        { t: 'code', lang: 'ts', title: 'A logging method decorator', code: `function logged<This, Args extends unknown[], Return>(
+  method: (this: This, ...args: Args) => Return,
+  context: ClassMethodDecoratorContext<This, (this: This, ...args: Args) => Return>,
+) {
+  return function (this: This, ...args: Args): Return {
+    console.log('calling ' + String(context.name), args);
+    return method.apply(this, args);
+  };
+}
+
+class PriceService {
+  rate = 1.18;
+
+  @logged
+  withTax(amount: number) {
+    return Math.round(amount * this.rate);
+  }
+}
+
+console.log(new PriceService().withTax(100));`, output: `calling withTax [ 100 ]
+118`, notes: [
+          { line: 3, text: 'context describes what is decorated: its name, kind and more' },
+          { line: 5, text: 'The returned function replaces the method. A normal function keeps this' },
+          { line: 14, text: 'Applied once, when the class is defined, not on each call' },
+        ] },
+        { t: 'callout', kind: 'info', title: 'Two kinds of decorators', text: "Many existing Angular and NestJS projects set `experimentalDecorators` in `tsconfig.json`. That is the older design, with different function signatures; it also allows decorating parameters. A decorator written for one style usually does not work in the other, so follow what your framework's project uses. Decorators also need a compile step: Node's built-in type stripping cannot run them." },
         { t: 'h', text: 'Modules' },
         { t: 'p', text: 'Any file with a top-level `import` or `export` is a **module** with its own scope. Files without are *scripts* whose declarations leak into the global scope — a classic reason for the error "Cannot redeclare block-scoped variable". Add `export {}` to force module mode.' },
         { t: 'p', text: 'You know `import` and `export` from JavaScript. TypeScript adds one thing: you can also export and import **types**. Node has two module systems, the modern **ESM** (`import`) and the older **CommonJS** (`require`); the `module` setting decides which rules apply.' },

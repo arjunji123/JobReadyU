@@ -1406,7 +1406,162 @@ const rows = await db.select().from(notes)
     },
     // =====================================================================
     {
-      id: 'uploads-jobs-realtime', title: 'File uploads, background jobs and live updates', minutes: 12, part: 'Part 4 · Building Real APIs',
+      id: 'redis-with-node', title: 'Redis: caching and shared state', minutes: 18, part: 'Part 4 · Building Real APIs',
+      summary: 'The in-memory store behind caches, sessions, rate limits and queues, used properly from Node.',
+      blocks: [
+        { t: 'p', text: "**Redis** is a server that keeps data in memory and answers in well under a millisecond on a local network. You talk to it with short commands. It shows up in backend job posts because one tool solves several problems: caching, sessions, rate limits, queues and live leaderboards." },
+        { t: 'diagram', kind: 'graph', title: 'Why a shared store', nodes: [
+          { id: 'a', label: 'API instance 1', x: 20, y: 20, tone: 'cyan' },
+          { id: 'b', label: 'API instance 2', x: 20, y: 80, tone: 'cyan' },
+          { id: 'r', label: 'Redis', x: 55, y: 50, tone: 'red' },
+          { id: 'd', label: 'Database', x: 88, y: 50, tone: 'green' },
+        ], edges: [
+          { from: 'a', to: 'r', label: 'check first', directed: true },
+          { from: 'b', to: 'r', label: 'same data', directed: true },
+          { from: 'r', to: 'd', label: 'on a miss the API reads here', directed: false },
+        ], caption: 'A Map inside one Node process is invisible to the others. Redis is memory that every instance shares.' },
+        { t: 'analogy', title: 'The whiteboard next to the filing room', text: "The database is the filing room: complete and safe, but a walk away. Redis is the whiteboard by your desks: tiny, instant, shared by the team, and things on it get wiped. Keep copies and short-lived notes there, not your only record." },
+
+        { t: 'h', text: 'Keys, values and expiry' },
+        { t: 'p', text: "Every item has a **key**, often named with colons such as `user:42:cart`. A **TTL** (time to live) makes the key delete itself. Try these in `redis-cli`, the command line client." },
+        { t: 'code', lang: 'bash', title: 'redis-cli', code: `SET product:p1 '{"name":"Mouse","price":799}' EX 300
+GET product:p1
+TTL product:p1
+
+INCR page:home:views
+INCR page:home:views
+
+SET lock:report:42 worker-1 NX EX 30
+SET lock:report:42 worker-2 NX EX 30
+
+DEL product:p1
+EXISTS product:p1`, notes: [
+          { line: 1, text: 'EX 300: this copy lives for five minutes' },
+          { line: 3, text: 'Seconds left. -1 means no expiry, -2 means the key does not exist' },
+          { line: 5, text: 'Atomic counter: two servers can never read the same old value and lose a count' },
+          { line: 8, text: 'NX: set only if absent. The first caller gets OK' },
+          { line: 9, text: 'The second gets (nil), so it knows someone else holds the lock' },
+        ] },
+
+        { t: 'h', text: 'Pick the right data type' },
+        { t: 'table', title: 'Redis types on one screen', head: ['Type', 'Commands', 'Use it for'], rows: [
+          ['String', '`SET` `GET` `INCR`', 'Cached JSON, counters, flags, locks'],
+          ['Hash', '`HSET` `HGETALL` `HINCRBY`', 'One object with fields: session, OTP record'],
+          ['List', '`LPUSH` `BRPOP` `LRANGE`', 'Simple queue, recent activity'],
+          ['Set', '`SADD` `SISMEMBER` `SCARD`', 'Unique members: who is online, who liked'],
+          ['Sorted set', '`ZADD` `ZRANGE` `ZRANK`', 'Leaderboards, sliding window rate limits, scheduled jobs'],
+          ['Stream', '`XADD` `XREADGROUP`', 'An event log that several consumers read'],
+        ] },
+        { t: 'code', lang: 'bash', title: 'A leaderboard in four commands', code: `ZADD scores 120 asha 90 ravi 150 meera
+ZINCRBY scores 40 ravi
+ZRANGE scores 0 2 REV WITHSCORES
+ZREVRANK scores asha`, output: `meera 150
+ravi 130
+asha 120
+(integer) 2`, notes: [
+          { line: 2, text: 'Add points atomically; the order updates itself' },
+          { line: 3, text: 'Top three, highest first' },
+          { line: 4, text: 'Position counted from 0, so asha is third' },
+        ] },
+        { t: 'quiz', q: 'You need the top 10 players by score, updated many times a second. Which Redis type fits best?', options: ['A list sorted by your code after every change', 'A hash of player to score', 'A string holding a JSON array', 'A sorted set'], answer: 3, why: 'A sorted set keeps members ordered by score, so updates and top-N reads are both cheap. The other options need you to sort everything each time.' },
+
+        { t: 'h', text: 'Using it from Node' },
+        { t: 'p', text: "Install the official client with `npm install redis`. Create **one** client when the app starts and reuse it. (The `ioredis` library, which you will also meet, has a similar idea with slightly different method names.)" },
+        { t: 'code', lang: 'js', title: 'src/lib/redis.js and a cached read', code: `import { createClient } from 'redis';
+
+export const redis = createClient({ url: process.env.REDIS_URL });
+redis.on('error', (err) => console.error('Redis error', err.message));
+await redis.connect();
+
+export async function cached(key, seconds, loader) {
+  try {
+    const hit = await redis.get(key);
+    if (hit !== null) return JSON.parse(hit);
+  } catch (err) {
+    console.error('Cache read failed', err.message);
+  }
+
+  const value = await loader();
+
+  redis
+    .set(key, JSON.stringify(value), {
+      expiration: { type: 'EX', value: seconds },
+    })
+    .catch((err) => console.error('Cache write failed', err.message));
+
+  return value;
+}
+
+// route
+app.get('/api/products/:id', async (req, res) => {
+  const product = await cached('product:' + req.params.id, 300, () =>
+    productsRepo.findById(req.params.id));
+  if (!product) return res.status(404).json({ error: 'Not found' });
+  res.json(product);
+});
+
+// after an update:  await redis.del('product:' + id);`, notes: [
+          { line: 4, text: 'Without an error listener, a dropped connection can crash the process' },
+          { line: 11, text: 'A broken cache should make the app slower, not broken' },
+          { line: 17, text: 'Not awaited on purpose: the user does not wait for the cache to be filled' },
+          { line: 19, text: 'Always give cached data an expiry' },
+          { line: 34, text: 'Delete on write; the next read loads the fresh row' },
+        ] },
+        { t: 'callout', kind: 'warn', title: 'If Redis is down', text: "By default the client queues commands while it reconnects, so a request can wait. Set timeouts, or check `redis.isReady` and skip the cache when it is false." },
+        { t: 'hand', text: "Include everything that changes the answer in the key: user id, page, language. A shared key for private data shows one user another user's screen." },
+
+        { t: 'h', text: 'Atomic work: more than one command' },
+        { t: 'p', text: "Redis runs commands one at a time, so a single command is atomic. Two commands are not: another client can slip in between. Group them with `multi()`, a transaction that runs them back to back." },
+        { t: 'code', lang: 'js', title: 'A fixed window rate limiter', code: `export function rateLimit({ limit, windowSeconds }) {
+  return async (req, res, next) => {
+    const key = 'rate:' + req.ip;
+
+    const [count] = await redis
+      .multi()
+      .incr(key)
+      .expire(key, windowSeconds, 'NX')
+      .exec();
+
+    if (count > limit) {
+      return res.status(429).json({ error: 'Too many requests' });
+    }
+    next();
+  };
+}
+
+app.use('/api/auth', rateLimit({ limit: 20, windowSeconds: 900 }));`, notes: [
+          { line: 7, text: 'Counts this request and returns the new total' },
+          { line: 8, text: 'NX sets the expiry only the first time (Redis 7 or newer), so the window does not keep sliding forward' },
+          { line: 9, text: 'Both commands run together and the replies come back as an array' },
+        ] },
+        { t: 'h', text: 'What happens when Redis restarts or fills up' },
+        { t: 'table', head: ['Topic', 'What to know'], rows: [
+          ['**RDB** snapshot', 'Saves the whole data set now and then. Compact, but recent writes can be lost'],
+          ['**AOF** log', 'Appends every write to a file. Loses much less, uses more disk'],
+          ['`maxmemory`', 'The memory ceiling. For a cache, pick a policy such as `allkeys-lru`; the default refuses new writes'],
+          ['Pub/sub', 'Fire-and-forget messages. A subscriber that is offline misses them'],
+          ['`KEYS *`', 'Blocks the server while it scans everything. Use `SCAN` in production'],
+          ['**Valkey**', 'An open source fork that speaks the same commands; some cloud services offer it'],
+        ] },
+        { t: 'hand', text: "Ask one question before putting data here: if Redis lost this right now, what would the user notice? 'A slower page' is fine. 'Their order disappeared' means it belongs in the database." },
+        { t: 'quiz', q: 'An app reads a counter with GET, adds one in JavaScript and writes it with SET. Under load the count is too low. What fixes it?', options: ['A longer TTL on the key', 'Using the INCR command', 'Storing the number as JSON', 'Connecting a new client per request'], answer: 1, why: 'Two requests can read the same old number. INCR reads and writes in one atomic step inside Redis.' },
+        { t: 'qa', title: 'Interview questions', items: [
+          { q: 'Why is Redis fast?', a: 'Data is held in memory, the data structures are efficient, and command execution is single-threaded, so there is no lock contention between commands. One slow command therefore delays everyone.' },
+          { q: 'Explain cache-aside.', a: 'Read the cache; on a miss read the database and store the result with a TTL. On writes, update the database and delete the key.' },
+          { q: 'Can Redis be your main database?', a: 'It can persist with snapshots and an append-only log, but data must fit in memory and querying is limited. Most apps use it beside a primary database.' },
+          { q: 'How would you store sessions for several servers?', a: 'Keep an opaque session id in an httpOnly cookie and the session data in Redis with a TTL, so any instance can read it and logout can delete it.' },
+        ] },
+        { t: 'keypoints', items: [
+          'Redis is a shared in-memory store: caches, sessions, limits, queues, leaderboards',
+          'Give cache keys a TTL and delete them when the source changes',
+          'Choose the type for the question: hash for objects, set for uniqueness, sorted set for ranking',
+          'One command is atomic; use multi for a group',
+          'One client per process, handle errors, and let the app survive a cache outage',
+        ] },
+      ],
+    },
+    {
+      id: 'uploads-jobs-realtime', title: 'File uploads, background jobs and live updates', minutes: 18, part: 'Part 4 · Building Real APIs',
       summary: 'Features every real product needs: accepting files, doing slow work later, and pushing updates to the browser.',
       blocks: [
         { t: 'h', text: 'Uploading files' },
@@ -1510,6 +1665,81 @@ new Worker('emails', async (job) => {
         ] },
         { t: 'p', text: "For WebSockets, the usual libraries are `ws` (small, plain) and `socket.io` (adds rooms and automatic reconnection, with its own protocol)." },
         { t: 'analogy', title: 'In real life', text: "A food court token. You order, get a number immediately (202), and the kitchen works through the queue. The display board that calls your number is the live update." },
+        { t: 'h', text: 'A chat room with Socket.IO' },
+        { t: 'p', text: "`socket.io` is the library you will often meet in Node chat projects. It adds named **events**, **rooms** (groups you can send to), replies called **acknowledgements** and automatic reconnection. Install `socket.io` on the server and `socket.io-client` in React. The two must be used together: a plain WebSocket client cannot talk to a Socket.IO server." },
+        { t: 'code', lang: 'js', title: 'server.js', code: `import { createServer } from 'node:http';
+import express from 'express';
+import { Server } from 'socket.io';
+
+const app = express();
+const httpServer = createServer(app);
+const io = new Server(httpServer, {
+  cors: { origin: 'http://localhost:5173' },
+});
+
+io.use((socket, next) => {
+  const user = verifyToken(socket.handshake.auth.token);
+  if (!user) return next(new Error('unauthorized'));
+  socket.data.user = user;
+  next();
+});
+
+io.on('connection', (socket) => {
+  socket.on('join', (roomId) => socket.join('room:' + roomId));
+
+  socket.on('message', ({ roomId, text }, ack) => {
+    const room = 'room:' + roomId;
+    if (!socket.rooms.has(room)) return ack?.({ ok: false });
+
+    io.to(room).emit('message', {
+      from: socket.data.user.name,
+      text: String(text).slice(0, 1000),
+    });
+    ack?.({ ok: true });
+  });
+});
+
+httpServer.listen(3000);   // not app.listen`, notes: [
+          { line: 11, text: 'Authenticate once, when the connection is made. verifyToken is your own function' },
+          { line: 19, text: 'In a real app, check that this user is allowed in the room before joining' },
+          { line: 23, text: 'Never trust the roomId in the message: confirm the sender joined it' },
+          { line: 25, text: 'Send to everyone in the room, including the sender' },
+          { line: 33, text: 'Socket.IO is attached to the HTTP server, so that server must listen' },
+        ] },
+        { t: 'code', lang: 'jsx', title: 'Chat.jsx in React', code: `import { useEffect, useState } from 'react';
+import { io } from 'socket.io-client';
+
+const socket = io('http://localhost:3000', {
+  autoConnect: false,
+  auth: (cb) => cb({ token: getToken() }),
+});
+
+export function Chat({ roomId }) {
+  const [messages, setMessages] = useState([]);
+
+  useEffect(() => {
+    const onMessage = (msg) => setMessages((list) => [...list, msg]);
+    const join = () => socket.emit('join', roomId);
+
+    socket.on('connect', join);
+    socket.on('message', onMessage);
+    socket.connect();
+
+    return () => {
+      socket.off('connect', join);
+      socket.off('message', onMessage);
+      socket.disconnect();
+    };
+  }, [roomId]);
+
+  const send = (text) => socket.emit('message', { roomId, text });
+  return <ChatView messages={messages} onSend={send} />;
+}`, notes: [
+          { line: 4, text: 'Created once, outside the component, so re-renders do not open new connections' },
+          { line: 16, text: 'Join on every connect: after a reconnection the server has forgotten your rooms' },
+          { line: 21, text: 'Remove listeners, or you will see each message twice' },
+        ] },
+        { t: 'callout', kind: 'info', title: 'More than one server', text: "Rooms live in one process. With several instances, add the Redis adapter (`@socket.io/redis-adapter`) so a message reaches members connected elsewhere, and keep sticky sessions if HTTP long-polling is enabled. Messages sent while a client was offline are not replayed for you: save them in the database and load the missed ones after reconnecting." },
         { t: 'hand', text: "Rule of thumb: if a user would stare at a spinner for more than a couple of seconds, think about a background job." },
         { t: 'quiz', q: 'A signup route takes 6 seconds because it sends a welcome email before replying. What is the best fix?', options: ['Remove the await and ignore errors', 'Queue an email job and reply immediately', 'Increase the client timeout', 'Use readFileSync'], answer: 1, why: 'A queue keeps the response fast and still retries failures. Dropping the await loses error handling and the job vanishes if the process restarts.' },
         { t: 'qa', items: [

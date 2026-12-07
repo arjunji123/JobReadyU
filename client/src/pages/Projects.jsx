@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { api } from '../lib/api.js';
 import { useStore } from '../lib/store.jsx';
@@ -21,9 +21,16 @@ export function ProjectsSheet() {
   const role = roles.some((f) => f.id === wanted) ? wanted : roles[0]?.id;
   const list = (data?.roles[role] || []).map((id) => data.projects.find((p) => p.id === id)).filter(Boolean);
 
+  // On phones the roles sit in one swipeable row, so keep the chosen one visible.
+  const tabs = useRef(null);
+  useEffect(() => {
+    const row = tabs.current, on = row?.querySelector('.on');
+    if (on) row.scrollLeft = on.offsetLeft - row.offsetLeft - (row.clientWidth - on.offsetWidth) / 2;
+  }, [role]);
+
   return (
     <Sheet title="Projects" sub="Five builds for each role, from easy to hard. Finished projects are what your resume talks about.">
-      <div className="pf-status" role="tablist">
+      <div className="pf-status role-tabs" role="tablist" ref={tabs}>
         {roles.map((f) => <button key={f.id} role="tab" aria-selected={role === f.id} className={role === f.id ? 'on' : ''} onClick={() => setParams({ role: f.id }, { replace: true })}>{f.title}</button>)}
       </div>
       {!data && <Loading error={error} />}

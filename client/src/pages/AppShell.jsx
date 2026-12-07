@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, useLayoutEffect } from 'react';
+import { useEffect, useMemo, useRef, useState, useLayoutEffect } from 'react';
 import { Link, Outlet, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useStore } from '../lib/store.jsx';
 import { api } from '../lib/api.js';
@@ -340,36 +340,44 @@ export function TopicSheet() {
 }
 
 function RoleAbout({ field, guide }) {
-  const { does, doesNot, types } = field.about;
+  const { does, doesNot, types, day, interview } = field.about;
   return (
     <div className="about">
       <div className="about-2">
         <section><h4>What you do</h4><ul className="yes">{does.map((x) => <li key={x}>{x}</li>)}</ul></section>
         <section><h4>What it is not</h4><ul className="no">{doesNot.map((x) => <li key={x}>{x}</li>)}</ul></section>
+        {day && <section><h4>A normal working day</h4><ul>{day.map((x) => <li key={x}>{x}</li>)}</ul></section>}
+        {interview && <section><h4>What interviews check</h4><ul>{interview.map((x) => <li key={x}>{x}</li>)}</ul></section>}
       </div>
       <h4>Common kinds</h4>
       <div className="kinds">{types.map(([name, text]) => <div key={name}><b>{name}</b><small>{text}</small></div>)}</div>
-      {guide?.available && <Link to={`/read/career-guide/${guide.lectures[0].id}`} className="guide-link">New to all of this? Read Tech Careers Explained <Chev size={14} /></Link>}
+      {guide?.available && <Link to="/app/topic/career-guide" className="guide-link">New to all of this? Read {guide.title} <Chev size={14} /></Link>}
     </div>
   );
 }
 
-const SHORT = { fullstack: 'FS', 'ai-fullstack': 'AI', 'software-developer': 'SD', 'software-engineer': 'SE' };
-
 export function GoalsSheet() {
   const { user, setUser, catalog, topicById } = useStore();
   const nav = useNavigate();
+  const road = useRef(null);
   const devFields = (catalog?.fields || []).filter((f) => f.active);
   const soonFields = (catalog?.fields || []).filter((f) => !f.active);
   const [sel, setSel] = useState(user.goal && devFields.some((f) => f.id === user.goal) ? user.goal : devFields[0]?.id);
   const [saving, setSaving] = useState(false);
   const field = devFields.find((f) => f.id === sel);
 
-  const rows = useMemo(() => {
-    const ids = new Set(devFields.flatMap((f) => [...f.topics, ...(f.bonus || [])]));
-    return (catalog?.topics || []).filter((t) => ids.has(t.id)).sort((a, b) => a.order - b.order);
-  }, [catalog]);
-  const lastOf = (f) => Math.max(...f.topics.map((id) => topicById[id]?.order || 0));
+  // Each role lists its topics in the order to learn them, the same order the dashboard follows.
+  const inOrder = (ids) => ids.map((id) => topicById[id]).filter(Boolean);
+  const required = inOrder(field?.topics || []);
+  const extra = inOrder(field?.bonus || []);
+
+  const pick = (id) => {
+    setSel(id);
+    // With nine roles the roadmap can start below the screen, so bring it into view.
+    requestAnimationFrame(() => {
+      if (road.current && road.current.getBoundingClientRect().top > window.innerHeight * 0.6) road.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  };
 
   const setGoal = async () => {
     setSaving(true);
@@ -377,12 +385,25 @@ export function GoalsSheet() {
     setUser(r.user); setSaving(false); nav('/app');
   };
 
+  const row = (t, bonus) => {
+    const Row = t.available ? Link : 'div';
+    return (
+      <li key={t.id} className={bonus ? 'bonus' : 'req'}>
+        <Row {...(t.available ? { to: `/app/topic/${t.id}` } : {})} className="tl-row">
+          <span className="tl-dot">{bonus ? '' : <Check size={11} />}</span>
+          <span className="tl-i"><TechIcon name={t.icon} size={20} /></span>
+          <div><b>{t.title}</b><small>{t.available ? `${t.lectures.length} lectures` : 'Coming soon'}{user.skipped.includes(t.id) && ' · skipped'}</small></div>
+        </Row>
+      </li>
+    );
+  };
+
   return (
-    <Sheet title="What do you want to become?" sub="One roadmap, four roles. See exactly how far you need to go for each." wide>
+    <Sheet title="What do you want to become?" sub="Pick a role to see what the job is and exactly what to learn for it." wide>
       <ul className="rolelist">
         {devFields.map((f) => (
           <li key={f.id}>
-            <button onClick={() => setSel(f.id)} className={sel === f.id ? 'on' : ''}>
+            <button onClick={() => pick(f.id)} className={sel === f.id ? 'on' : ''} aria-pressed={sel === f.id}>
               <span className="radio" />
               <span className="rl-i"><TechIcon name={f.icon} size={22} /></span>
               <div><b>{f.title}</b><small>{f.tagline}</small></div>
@@ -391,10 +412,10 @@ export function GoalsSheet() {
           </li>
         ))}
       </ul>
-      <p className="roles-soon"><b>More roles coming soon:</b> {soonFields.map((f) => f.title).join(' · ')}</p>
+      {soonFields.length > 0 && <p className="roles-soon"><b>More roles coming soon:</b> {soonFields.map((f) => f.title).join(' · ')}</p>}
 
       {field && (
-        <div className="road">
+        <div className="road" ref={road}>
           <div className="road-h">
             <div>
               <p className="eyebrow">Roadmap</p>
@@ -403,31 +424,14 @@ export function GoalsSheet() {
             <button className="btn" disabled={saving || user.goal === field.id} onClick={setGoal}>{user.goal === field.id ? <><Check size={16} /> Current goal</> : 'Make this my goal'}</button>
           </div>
           {field.about && <RoleAbout field={field} guide={topicById['career-guide']} />}
-          <div className="legend"><span><i className="req" /> Required for {field.title}</span><span><i className="bon" /> Nice to have</span><span>Tags show which roles need the topic: {devFields.map((f) => SHORT[f.id]).join(', ')}</span></div>
 
-          <ol className="timeline">
-            {rows.map((t) => {
-              const req = field.topics.includes(t.id), bonus = (field.bonus || []).includes(t.id);
-              const skipped = user.skipped.includes(t.id);
-              const milestones = devFields.filter((f) => lastOf(f) === t.order);
-              const Row = t.available ? Link : 'div';
-              return (
-                <li key={t.id} className={req ? 'req' : bonus ? 'bonus' : 'off'}>
-                  <Row {...(t.available ? { to: `/app/topic/${t.id}` } : {})} className="tl-row">
-                    <span className="tl-dot">{req ? <Check size={11} /> : ''}</span>
-                    <span className="tl-i"><TechIcon name={t.icon} size={20} /></span>
-                    <div><b>{t.title}</b><small>{t.available ? `${t.lectures.length} lectures` : 'Coming soon'}{bonus && ' · nice to have'}{skipped && ' · skipped'}</small></div>
-                    <span className="tags-f">{devFields.map((f) => <i key={f.id} className={f.topics.includes(t.id) ? 'on' : ''}>{SHORT[f.id]}</i>)}</span>
-                  </Row>
-                  {milestones.map((m) => (
-                    <div key={m.id} className={`mile ${m.id === sel ? 'on' : ''}`}>
-                      <Flag size={16} /><div><b>{m.title}: this is enough</b><small>{m.readyNote}</small></div>
-                    </div>
-                  ))}
-                </li>
-              );
-            })}
-          </ol>
+          <h4 className="road-t">Learn these, in this order</h4>
+          <ol className="timeline">{required.map((t) => row(t, false))}</ol>
+          <div className="mile on"><Flag size={16} /><div><b>{field.title}: this is enough</b><small>{field.readyNote}</small></div></div>
+          {extra.length > 0 && <>
+            <h4 className="road-t">Nice to have after that</h4>
+            <ol className="timeline">{extra.map((t) => row(t, true))}</ol>
+          </>}
         </div>
       )}
     </Sheet>

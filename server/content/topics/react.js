@@ -590,7 +590,7 @@ export default defineConfig({
   blocks: [
     { t: 'h', text: 'Where should state live?' },
     { t: 'p', text: "Before picking a library, classify the state. (**Server state** means data that really lives on a server and that your app only holds a copy of.) Most \"state management\" pain is because everything got thrown in one bucket." },
-    { t: 'table', title: 'Kinds of state and their natural home', head: ['Kind', 'Example', 'Best tool'], rows: [['**Local UI state**', 'Is dropdown open? Input text', '`useState` in that component'], ['**Complex local state**', 'Multi-step form, cart with many actions', '`useReducer`'], ['**Shared UI state**', 'Theme, sidebar, current user', 'Lift up, or Context, or Zustand'], ['**Server state**', 'List of products from API', '**TanStack Query** or a similar library (Data Fetching lecture)'], ['**URL state**', 'Filters, page number, selected tab', 'The query string, such as `?page=2` (Data Fetching lecture)'], ['**Form state**', 'Values, errors, touched', 'Local state or a form library (next lecture)']] },
+    { t: 'table', title: 'Kinds of state and their natural home', head: ['Kind', 'Example', 'Best tool'], rows: [['**Local UI state**', 'Is dropdown open? Input text', '`useState` in that component'], ['**Complex local state**', 'Multi-step form, cart with many actions', '`useReducer`'], ['**Shared UI state**', 'Theme, sidebar, current user', 'Lift up, or Context, or Zustand'], ['**Server state**', 'List of products from API', '**TanStack Query** or a similar library (Data Fetching lecture)'], ['**URL state**', 'Filters, page number, selected tab', 'The query string, such as `?page=2` (Data Fetching lecture)'], ['**Form state**', 'Values, errors, touched', 'Local state or a form library (Custom Hooks and Forms lecture)']] },
     { t: 'hand', text: "The biggest mistake: copying server data into Redux/useState and syncing it by hand. Server state is a different thing, so let a library handle its caching and refetching." },
 
     { t: 'h', text: 'useReducer: state transitions as named events' },
@@ -623,6 +623,219 @@ export default defineConfig({
       { q: 'Why should server state not live in Redux?', a: "Server data needs caching, deduping, background refetch, invalidation and retries. TanStack Query provides all this; copying into Redux means rebuilding it by hand." },
     ] },
     { t: 'keypoints', items: ["Classify state first: local, shared, server, URL, form", "useReducer centralises complex transitions in a pure function; dispatch describes events", "Context transports values; every consumer re-renders when value changes", "Memoize provider values, split contexts, wrap useContext in a custom hook", "React 19: <Context value> works as provider", "Zustand / Redux Toolkit for shared client state with selectors", "Server state belongs to TanStack Query or SWR, filters belong to the URL"] },
+  ],
+},
+{
+  id: 'redux-toolkit-zustand', title: 'Shared State with Redux Toolkit and Zustand', minutes: 18, part: 'Part 4 · State Architecture',
+  summary: 'Build one cart store two ways, load data in it, and know which tool to name in an interview.',
+  blocks: [
+    { t: 'p', text: "You already know `useState`, `useReducer` and Context. This lecture is for the next step: state that many far-apart components read and change often. Many job posts name **Redux Toolkit** (RTK), and many newer projects use **Zustand**. Both keep a **store**: an object that lives outside your components." },
+    { t: 'diagram', kind: 'flow', title: 'The Redux loop: data goes one way', direction: 'row', steps: [
+      { label: 'Component', sub: 'user clicks Add', tone: 'cyan' },
+      { label: 'dispatch(action)', sub: 'cart/added', tone: 'violet' },
+      { label: 'Reducer', sub: 'computes next state', tone: 'amber' },
+      { label: 'Store', sub: 'keeps the state', tone: 'green' },
+      { label: 'useSelector', sub: 're-renders if its value changed', tone: 'pink' },
+    ], caption: 'A component never edits the store directly. It describes what happened and the reducer decides the result.' },
+    { t: 'analogy', title: 'A shop with one billing counter', text: "Anyone in the shop can **look** at the price board (select). To change anything, you hand a slip to the billing counter (dispatch an action). Because every change goes through one counter, you have a full list of what happened and in what order. That list is what Redux DevTools shows you." },
+
+    { t: 'h', text: 'Redux Toolkit: slice, store, hooks' },
+    { t: 'p', text: "Install with `npm install @reduxjs/toolkit react-redux`. A **slice** is one feature's state plus the reducers that change it. `createSlice` writes the action types and action creators for you." },
+    { t: 'code', lang: 'js', title: 'src/features/cartSlice.js', code: `import { createSlice } from '@reduxjs/toolkit';
+
+const cartSlice = createSlice({
+  name: 'cart',
+  initialState: { items: [] },
+  reducers: {
+    added(state, action) {
+      const found = state.items.find((i) => i.id === action.payload.id);
+      if (found) found.qty += 1;
+      else state.items.push({ ...action.payload, qty: 1 });
+    },
+    removed(state, action) {
+      state.items = state.items.filter((i) => i.id !== action.payload);
+    },
+  },
+});
+
+export const { added, removed } = cartSlice.actions;
+export default cartSlice.reducer;
+
+export const selectItems = (state) => state.cart.items;
+export const selectTotal = (state) =>
+  state.cart.items.reduce((sum, i) => sum + i.price * i.qty, 0);`, notes: [
+      { line: 4, text: 'The slice name prefixes action types: cart/added, cart/removed' },
+      { line: 9, text: 'Looks like mutation, but RTK uses Immer: you edit a draft and Immer builds a new object' },
+      { line: 13, text: 'Assigning a new array is fine too. Do one or the other, not both with a return' },
+      { line: 18, text: 'added(product) creates { type: "cart/added", payload: product }' },
+      { line: 23, text: 'Selectors keep the state shape in one place. Derived values are computed, not stored' },
+    ] },
+    { t: 'code', lang: 'jsx', title: 'store.js, main.jsx and a component', code: `// store.js
+import { configureStore } from '@reduxjs/toolkit';
+import cartReducer from './features/cartSlice';
+
+export const store = configureStore({ reducer: { cart: cartReducer } });
+
+// main.jsx
+import { createRoot } from 'react-dom/client';
+import { Provider } from 'react-redux';
+import { store } from './store';
+import App from './App';
+
+createRoot(document.getElementById('root')).render(
+  <Provider store={store}>
+    <App />
+  </Provider>
+);
+
+// Cart.jsx
+import { useDispatch, useSelector } from 'react-redux';
+import { added, selectTotal } from './features/cartSlice';
+
+export function Cart() {
+  const total = useSelector(selectTotal);
+  const dispatch = useDispatch();
+
+  return (
+    <>
+      <button onClick={() => dispatch(added({ id: 'm1', price: 799 }))}>
+        Add mouse
+      </button>
+      <p>Total: {total}</p>
+    </>
+  );
+}`, notes: [
+      { line: 5, text: 'Each key under reducer becomes a branch of the state. DevTools and thunk support are set up for you' },
+      { line: 14, text: 'The Provider hands the store to the tree. It is built on Context, but only the store reference travels through it' },
+      { line: 24, text: 'Re-renders only when the selected result changes (compared with ===)' },
+      { line: 29, text: 'You dispatch what happened, never set the total yourself' },
+    ] },
+    { t: 'callout', kind: 'mistake', title: 'A selector that returns a new object every time', text: "`useSelector((s) => s.cart.items.map((i) => i.name))` creates a new array on every check, so the component re-renders after **every** action. Select the stored value and derive during render, or memoise with `createSelector`." },
+    { t: 'quiz', q: "Inside a `createSlice` reducer you write `state.items.push(product)`. Why is this safe?", options: ['Immer records the change on a draft and produces a new state object', 'Redux Toolkit allows direct mutation of the real state', 'React re-renders on every push by itself', 'The array is copied by the Provider'], answer: 0, why: 'Immer gives the reducer a draft. Your edits are turned into an immutable update. Outside a slice reducer, mutating state is still a bug.' },
+
+    { t: 'h', text: 'Loading data: createAsyncThunk' },
+    { t: 'p', text: "Reducers must be pure, so a network call cannot live in them. A **thunk** is a function that does the async work and dispatches actions as it goes. `createAsyncThunk` dispatches three for you: **pending**, **fulfilled** and **rejected**." },
+    { t: 'code', lang: 'js', title: 'productsSlice.js', code: `import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
+
+export const loadProducts = createAsyncThunk('products/load', async () => {
+  const res = await fetch('/api/products');
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  return res.json();
+});
+
+const productsSlice = createSlice({
+  name: 'products',
+  initialState: { list: [], status: 'idle', error: null },
+  reducers: {},
+  extraReducers: (builder) => {
+    builder
+      .addCase(loadProducts.pending, (state) => {
+        state.status = 'loading';
+        state.error = null;
+      })
+      .addCase(loadProducts.fulfilled, (state, action) => {
+        state.status = 'done';
+        state.list = action.payload;
+      })
+      .addCase(loadProducts.rejected, (state, action) => {
+        state.status = 'failed';
+        state.error = action.error.message;
+      });
+  },
+});
+
+export default productsSlice.reducer;
+// in a component: useEffect(() => { dispatch(loadProducts()); }, [dispatch]);`, notes: [
+      { line: 5, text: 'Throwing here becomes the rejected action' },
+      { line: 13, text: 'extraReducers reacts to actions created outside this slice' },
+      { line: 20, text: 'Whatever the thunk returned arrives as action.payload' },
+      { line: 25, text: 'action.error is a plain copy of the thrown error' },
+    ] },
+    { t: 'h', text: 'RTK Query: the built-in data layer' },
+    { t: 'p', text: "Writing loading flags by hand for every endpoint gets old quickly. **RTK Query** ships inside Redux Toolkit and does for Redux apps what TanStack Query does elsewhere: caching, removing duplicate requests and refetching after a change." },
+    { t: 'code', lang: 'js', title: 'api.js with RTK Query', code: `import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
+
+export const api = createApi({
+  reducerPath: 'api',
+  baseQuery: fetchBaseQuery({ baseUrl: '/api' }),
+  tagTypes: ['Product'],
+  endpoints: (build) => ({
+    getProducts: build.query({
+      query: () => 'products',
+      providesTags: ['Product'],
+    }),
+    addProduct: build.mutation({
+      query: (body) => ({ url: 'products', method: 'POST', body }),
+      invalidatesTags: ['Product'],
+    }),
+  }),
+});
+
+export const { useGetProductsQuery, useAddProductMutation } = api;
+
+// store.js also needs:
+//   reducer:    { cart: cartReducer, [api.reducerPath]: api.reducer }
+//   middleware: (getDefault) => getDefault().concat(api.middleware)`, notes: [
+      { line: 10, text: 'This query result is labelled Product' },
+      { line: 14, text: 'After a successful add, every query labelled Product is fetched again' },
+      { line: 19, text: 'Hooks are generated from the endpoint names' },
+      { line: 23, text: 'The middleware manages caching and cleanup. Forgetting it is a classic setup error' },
+    ] },
+
+    { t: 'h', text: 'Zustand: the same cart, far less setup' },
+    { t: 'p', text: "Zustand has no Provider and no actions to dispatch. You create a hook, and the store lives inside it. Install with `npm install zustand`." },
+    { t: 'code', lang: 'js', title: 'useCart.js', code: `import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+import { useShallow } from 'zustand/react/shallow';
+
+export const useCart = create(
+  persist(
+    (set, get) => ({
+      items: [],
+      add: (product) =>
+        set((s) => ({ items: [...s.items, { ...product, qty: 1 }] })),
+      remove: (id) =>
+        set((s) => ({ items: s.items.filter((i) => i.id !== id) })),
+      total: () => get().items.reduce((sum, i) => sum + i.price * i.qty, 0),
+    }),
+    { name: 'cart' }
+  )
+);
+
+// in components
+const add = useCart((s) => s.add);
+const ids = useCart(useShallow((s) => s.items.map((i) => i.id)));`, notes: [
+      { line: 6, text: 'persist saves the store to localStorage and restores it on reload' },
+      { line: 10, text: 'No Immer by default: return new arrays and objects yourself' },
+      { line: 15, text: 'The storage key. Never persist secrets or tokens here' },
+      { line: 20, text: 'Select only what you need, so unrelated changes do not re-render you' },
+      { line: 21, text: 'useShallow compares array contents, so a freshly built array does not cause extra renders' },
+    ] },
+    { t: 'table', title: 'Which one, and why', head: ['Question', 'Redux Toolkit', 'Zustand', 'Context'], rows: [
+      ['Setup', 'Store, slices, Provider', 'One hook', 'Provider per context'],
+      ['Re-render control', 'Selectors', 'Selectors', 'None: all consumers re-render'],
+      ['Debugging', 'Excellent action history in DevTools', 'DevTools via middleware', 'React DevTools only'],
+      ['Server data', 'RTK Query included', 'Pair with TanStack Query', 'Not suited'],
+      ['Best fit', 'Large teams, many interacting features, existing Redux code', 'Small to medium apps, low ceremony', 'Theme, locale, current user'],
+    ] },
+    { t: 'hand', text: "In an existing company codebase you will probably meet Redux, sometimes the old style with switch statements and action constants. Same loop, more typing. Do not rewrite it on your first week." },
+    { t: 'callout', kind: 'tip', title: 'Keep the store small', text: "Open/closed menus and input text stay in `useState`. Filters and page numbers stay in the URL. Only put in the store what several distant parts of the app truly share." },
+    { t: 'quiz', q: 'In RTK Query, a product list should refetch after a new product is saved. What do you configure?', options: ['A setInterval inside the component', 'A second Redux store', 'providesTags on the query and invalidatesTags on the mutation', 'A manual page reload after the mutation'], answer: 2, why: 'Tags connect them. The mutation marks the Product tag stale, and queries that provide that tag are fetched again.' },
+    { t: 'hand', text: "Project idea that interviews well: a cart with RTK or Zustand for client state and a query library for products. Then explain why the two live apart." },
+    { t: 'qa', title: 'Interview questions', items: [
+      { q: 'Name the three core ideas of Redux.', a: 'One store holds shared state, state changes only by dispatching actions, and reducers are pure functions that compute the next state from the current state and the action.' },
+      { q: 'What does Redux Toolkit add over plain Redux?', a: 'configureStore with sensible defaults, createSlice to generate actions and reducers, Immer for simple updates, createAsyncThunk for async work and RTK Query for server data. It is the officially recommended way to write Redux.' },
+      { q: 'What is middleware in Redux?', a: 'A function that sits between dispatch and the reducer. It can log, run async logic (thunks) or handle caching (RTK Query).' },
+      { q: 'Redux or Context?', a: 'Context only passes a value down the tree and re-renders every consumer when it changes. Redux is a store with selectors, middleware and DevTools. Use Context for rarely changing values and a store for shared state that changes often.' },
+    ] },
+    { t: 'keypoints', items: [
+      'A store holds shared state outside components; selectors decide who re-renders',
+      'RTK: createSlice, configureStore, Provider, useSelector, useDispatch',
+      'Immer lets slice reducers "mutate" a draft; nowhere else',
+      'createAsyncThunk gives pending, fulfilled and rejected; RTK Query handles server data with tags',
+      'Zustand: one hook, no Provider, select narrowly',
+      'Do not put local UI state or URL state in a global store',
+    ] },
   ],
 },
 {
@@ -842,6 +1055,175 @@ function ProductFilters() {
   ],
 },
 {
+  id: 'connect-react-to-api', title: 'Connecting React to Your Own API', minutes: 16, part: 'Part 5 · Real Apps',
+  summary: 'The glue of a full stack app: dev proxy, one API client, login that survives refresh, and deployment.',
+  blocks: [
+    { t: 'p', text: "You can build a React screen and you can build an API. Joining them is where most first projects get stuck: CORS errors, a login that vanishes on refresh, and a deployed app that gets 404 on every request. Here is the whole path, once, done properly." },
+    { t: 'diagram', kind: 'graph', title: 'Same code, two setups', nodes: [
+      { id: 'b', label: 'Browser', x: 8, y: 50, tone: 'cyan' },
+      { id: 'v', label: 'Vite dev server :5173', x: 45, y: 20, tone: 'violet' },
+      { id: 'e', label: 'Express API :3000', x: 85, y: 20, tone: 'green' },
+      { id: 'p', label: 'Express (build + API)', x: 55, y: 80, tone: 'amber' },
+    ], edges: [
+      { from: 'b', to: 'v', label: 'development', directed: true },
+      { from: 'v', to: 'e', label: 'proxies /api', directed: true },
+      { from: 'b', to: 'p', label: 'production', directed: true },
+    ], caption: 'In both setups the browser sees one origin, so requests to /api need no CORS rules and cookies just work.' },
+
+    { t: 'h', text: 'Step 1: the development proxy' },
+    { t: 'p', text: "In development you run two servers on two ports, which the browser treats as two **origins**. Tell Vite to forward anything starting with `/api` to your backend, and always use relative URLs in React." },
+    { t: 'code', lang: 'js', title: 'vite.config.js', code: `import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+
+export default defineConfig({
+  plugins: [react()],
+  server: {
+    proxy: {
+      '/api': 'http://localhost:3000',
+    },
+  },
+});
+
+// in React, always relative:
+// fetch('/api/todos')      not      fetch('http://localhost:3000/api/todos')`, notes: [
+      { line: 7, text: 'The proxy exists only in the dev server. It does nothing in the production build' },
+      { line: 8, text: 'The request keeps its path: /api/todos reaches Express as /api/todos' },
+      { line: 14, text: 'A hard-coded localhost URL is the most common reason a deployed app shows no data' },
+    ] },
+    { t: 'callout', kind: 'info', title: 'When the API lives on another domain', text: "Then CORS is needed. The server must allow your exact origin and set `credentials: true`, and React must send `credentials: 'include'`. A wildcard `*` origin is rejected by browsers when credentials are included." },
+
+    { t: 'h', text: 'Step 2: one API client' },
+    { t: 'p', text: "Do not repeat headers and error handling in twenty components. Write one small function and let every feature use it." },
+    { t: 'code', lang: 'js', title: 'src/lib/api.js', code: `export class ApiError extends Error {
+  constructor(status, message) {
+    super(message);
+    this.status = status;
+  }
+}
+
+export async function api(path, { body, headers, ...options } = {}) {
+  const res = await fetch('/api' + path, {
+    credentials: 'include',
+    ...options,
+    headers: {
+      ...(body && { 'Content-Type': 'application/json' }),
+      ...headers,
+    },
+    body: body && JSON.stringify(body),
+  });
+
+  if (res.status === 204) return null;
+
+  const data = await res.json().catch(() => null);
+  if (!res.ok) throw new ApiError(res.status, data?.error ?? res.statusText);
+  return data;
+}
+
+// usage
+// await api('/todos');
+// await api('/todos', { method: 'POST', body: { title: 'Ship it' } });
+// await api('/todos/7', { method: 'DELETE' });`, notes: [
+      { line: 10, text: 'Send cookies. Same-origin requests do this anyway; cross-origin ones need it' },
+      { line: 19, text: '204 No Content has no body, so parsing JSON would fail' },
+      { line: 21, text: 'A proxy error page is HTML, not JSON. Do not let parsing hide the real status' },
+      { line: 22, text: 'fetch does not reject on 404 or 500, so you turn it into an error yourself' },
+    ] },
+    { t: 'hand', text: "Many teams use axios with interceptors for this. The idea is identical: one place for base URL, credentials and errors." },
+    { t: 'quiz', q: 'Your React app calls `fetch("http://localhost:3000/api/users")`. It works on your laptop but not after deployment. Why?', options: ['fetch cannot be used in production builds', 'The build step removes network calls', 'Express blocks all deployed requests', 'In the visitor\'s browser, localhost means the visitor\'s own computer'], answer: 3, why: 'The code runs in the visitor\'s browser. Use a relative URL such as /api/users, or a configured public API address.' },
+
+    { t: 'h', text: 'Step 3: login that survives a refresh' },
+    { t: 'p', text: "React state is wiped on every reload. With a session or token in an **httpOnly cookie**, the browser still has the proof of login, so when the app starts you simply ask the server: who am I?" },
+    { t: 'diagram', kind: 'seq', title: 'Login, then reload', actors: ['React', 'API'], messages: [
+      { from: 0, to: 1, text: 'POST /api/auth/login (email, password)' },
+      { from: 1, to: 0, text: '200 + Set-Cookie (httpOnly)', dashed: true },
+      { from: 0, to: 1, text: 'page reloaded: GET /api/auth/me (cookie sent automatically)' },
+      { from: 1, to: 0, text: '200 user, or 401 not logged in', dashed: true },
+    ] },
+    { t: 'code', lang: 'jsx', title: 'The current user with TanStack Query', code: `import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { Navigate, Outlet } from 'react-router';
+import { api } from './lib/api';
+
+export function useMe() {
+  return useQuery({
+    queryKey: ['me'],
+    queryFn: () =>
+      api('/auth/me').catch((err) => {
+        if (err.status === 401) return null;
+        throw err;
+      }),
+    staleTime: 5 * 60_000,
+  });
+}
+
+export function useLogin() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body) => api('/auth/login', { method: 'POST', body }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['me'] }),
+  });
+}
+
+export function ProtectedRoutes() {
+  const { data: user, isPending, isError } = useMe();
+  if (isPending) return <p>Loading...</p>;
+  if (isError) return <p role="alert">Cannot reach the server.</p>;
+  return user ? <Outlet /> : <Navigate to="/login" replace />;
+}`, notes: [
+      { line: 10, text: 'Not logged in is a normal answer, not a failure to retry' },
+      { line: 21, text: 'Ask the server again; the new cookie is already stored' },
+      { line: 27, text: 'Without this wait, a logged-in user is bounced to /login on every refresh' },
+      { line: 29, text: 'Use as a parent route: its children render in the Outlet' },
+    ] },
+    { t: 'callout', kind: 'warn', title: 'Hiding a button is not security', text: "`ProtectedRoutes` improves the experience. Anyone can still call your API directly, so every endpoint must check the user and their permissions on the **server**." },
+    { t: 'analogy', title: 'A wristband at an event', text: "The cookie is a wristband you cannot read or edit. The browser wears it on every visit to the same site. Your React app does not hold the wristband; it only asks the gate, \"what name is on it?\"" },
+
+    { t: 'h', text: 'Step 4: ship it as one app' },
+    { t: 'p', text: "`npm run build` turns React into static files in `dist`. The simplest deployment lets Express serve them next to the API." },
+    { t: 'code', lang: 'js', title: 'server.js: serve the build and the API', code: `import express from 'express';
+import path from 'node:path';
+import apiRouter from './routes/index.js';
+
+const app = express();
+const dist = path.resolve('client/dist');
+
+app.use(express.json());
+app.use('/api', apiRouter);
+app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
+
+app.use(express.static(dist));
+app.get('/{*splat}', (req, res) => {
+  res.sendFile(path.join(dist, 'index.html'));
+});
+
+app.listen(process.env.PORT ?? 3000);`, notes: [
+      { line: 10, text: 'Unknown API paths must return JSON 404, not your HTML page' },
+      { line: 12, text: 'Real files (JS, CSS, images) are served first' },
+      { line: 13, text: 'Express 5 syntax for "any path", so refreshing /todos/7 loads the app and React Router takes over' },
+    ] },
+    { t: 'table', title: 'When it does not work', head: ['Symptom', 'Likely cause', 'Fix'], rows: [
+      ['CORS error in the console', 'React calls another origin', 'Use the proxy in development, or configure CORS on the server'],
+      ['Unexpected token "<" while parsing JSON', 'You got HTML (wrong URL or the fallback page)', 'Check the request URL in the Network tab'],
+      ['Logged in, but next request gets 401', 'Cookie not stored or not sent', 'Check `credentials`, `Secure`, `SameSite` and the cookie in DevTools'],
+      ['404 when refreshing a page', 'Host does not fall back to index.html', 'Add the catch-all route or host rewrite'],
+      ['Old data after saving', 'Cache not invalidated', 'Invalidate the query after the mutation'],
+    ] },
+    { t: 'hand', text: "Open the Network tab before you change code. Method, URL, status, request body: those four facts solve most of these in a minute." },
+    { t: 'quiz', q: 'After a page refresh, your app briefly shows the login screen to a logged-in user, then they stay there. What is the usual cause?', options: ['The cookie expires on every reload', 'The route guard redirects before the "who am I" request has finished', 'React Router cannot read cookies', 'The proxy deletes cookies on reload'], answer: 1, why: 'While the request is pending, the user is unknown, not logged out. Show a loading state and redirect only once you have an answer.' },
+    { t: 'qa', title: 'Interview questions', items: [
+      { q: 'How does your React app talk to your backend in development and in production?', a: 'In development the Vite proxy forwards /api to the Express server. In production either Express serves the built files and the API from one origin, or the two are on separate domains with CORS configured for the exact frontend origin.' },
+      { q: 'How do you keep a user logged in after a refresh?', a: 'The server sets an httpOnly cookie. On startup the app requests the current user, shows a loading state, then renders either the protected screens or the login page.' },
+      { q: 'Why prefer an httpOnly cookie to localStorage for the token?', a: 'Page scripts cannot read an httpOnly cookie, so injected script cannot copy it. Cookies are sent automatically, so you also need CSRF protection such as SameSite and, where needed, a CSRF token.' },
+    ] },
+    { t: 'keypoints', items: [
+      'Use relative /api URLs; let the Vite proxy handle development',
+      'One API client: credentials, JSON, error status',
+      'On load, ask the server who the user is; wait before redirecting',
+      'Route guards are for experience; the server enforces security',
+      'In production serve dist with a fallback to index.html, keeping API 404s as JSON',
+    ] },
+  ],
+},
+{
   id: 'react-19', title: 'React 19: Actions, use() & Server Components', minutes: 25, part: 'Part 6 · Modern React',
   summary: 'Actions, useActionState, useFormStatus, useOptimistic, use(), document metadata, and what Server Components really are.',
   blocks: [
@@ -978,7 +1360,7 @@ export async function createTodo(formData) {
   ],
 },
 {
-  id: 'structure-patterns-testing', title: 'Project Structure, Patterns & Testing', minutes: 25, part: 'Part 7 · Shipping',
+  id: 'structure-patterns-testing', title: 'Project Structure, Patterns & Testing', minutes: 28, part: 'Part 7 · Shipping',
   summary: 'Folder structure, patterns, portals, TypeScript basics, accessibility, testing, and building for production.',
   blocks: [
     { t: 'h', text: 'Structuring a React project' },
@@ -1063,6 +1445,31 @@ import '@testing-library/jest-dom/vitest';
     { t: 'compare', left: { title: 'Brittle tests', tone: 'bad', items: ["Assert on state variables or internal method calls", "Snapshot tests of huge trees nobody reviews", "Querying by CSS class or DOM depth", "Mocking every child component"] }, right: { title: 'Resilient tests', tone: 'good', items: ["Assert on text, roles, visible results", "Refactor internals freely, tests still pass", "Mock only the network boundary", "Cover user flows: happy path, error, empty"] } },
     { t: 'callout', kind: 'tip', title: 'Testing a custom hook', text: "Use `renderHook` from Testing Library: `const { result } = renderHook(() => useCounter()); act(() => result.current.increment()); expect(result.current.count).toBe(1);`. Reducers need no React at all: they are plain functions." },
     { t: 'quiz', q: "Which query is preferred in Testing Library for a Save button?", options: ["getByTestId('save')", "getByRole('button', { name: /save/i })", "container.querySelector('.btn-save')", "getByClassName('save')"], answer: 1, why: "Role queries mirror how users and assistive tech find elements, and they double as accessibility checks." },
+    { t: 'h', text: 'End-to-end tests with Playwright' },
+    { t: 'p', text: "Component tests cannot prove that login, the API and the database work together. An **end-to-end** test opens a real browser and uses your running app. Set it up with `npm init playwright@latest`, keep these tests few, and cover the journeys that would hurt most if broken." },
+    { t: 'code', lang: 'js', title: 'e2e/login.spec.js', code: `import { test, expect } from '@playwright/test';
+
+test('a user can log in and add a todo', async ({ page }) => {
+  await page.goto('http://localhost:5173/login');
+
+  await page.getByLabel('Email').fill('asha@example.com');
+  await page.getByLabel('Password').fill('correct-horse-battery');
+  await page.getByRole('button', { name: 'Log in' }).click();
+
+  await page.getByLabel('New todo').fill('Write tests');
+  await page.getByRole('button', { name: 'Add' }).click();
+
+  await expect(page.getByRole('listitem').filter({ hasText: 'Write tests' }))
+    .toBeVisible();
+});
+
+// run:    npx playwright test
+// debug:  npx playwright test --ui`, notes: [
+      { line: 6, text: 'The same user-first queries as Testing Library: by label and role' },
+      { line: 8, text: 'Actions wait for the element to be ready, so you do not add sleeps' },
+      { line: 13, text: 'expect retries until the item appears or times out' },
+    ] },
+    { t: 'callout', kind: 'tip', title: 'Avoid flaky tests', text: "Give each test its own data, never depend on test order, and wait for something visible rather than for a fixed number of seconds." },
     { t: 'h', text: 'Build and deploy' },
     { t: 'diagram', kind: 'flow', title: 'From source to users', direction: 'row', steps: [{ label: 'src/', sub: 'JSX, CSS', tone: 'violet' }, { label: 'npm run build', sub: 'compile, minify', tone: 'amber' }, { label: 'dist/', sub: 'plain files', tone: 'cyan' }, { label: 'Static host', sub: 'Vercel, Netlify...', tone: 'green' }], edges: ['input', 'output', 'upload'] },
     { t: 'code', lang: 'bash', title: 'terminal', code: `npm run build

@@ -397,10 +397,93 @@ LIMIT 5;`, notes: [{ line: 3, text: 'JOIN connects rows through the foreign key.
       ],
     },
 
+    // ───────────────────────────────────────── Full stack combinations
+    {
+      id: 'full-stack-combinations', title: "MERN, MEAN, Java or Python full stack", minutes: 13, part: 'Part 2 · Pick your layers',
+      summary: "The four combinations you will see most in job posts, compared side by side, with a way to pick one.",
+      blocks: [
+        { t: 'h', text: "Same job, four sets of tools" },
+        { t: 'p', text: "All four build the same kind of thing: a screen, a server and a database. A user taps, the server checks the request, the database remembers. What changes is the language and the tools at each layer." },
+        { t: 'diagram', kind: 'tree', title: "The four combinations layer by layer", root: { label: "Full stack", children: [
+          { label: "MERN", children: [{ label: "React" }, { label: "Express" }, { label: "MongoDB" }] },
+          { label: "MEAN", children: [{ label: "Angular" }, { label: "Express" }, { label: "MongoDB" }] },
+          { label: "Java", children: [{ label: "React" }, { label: "Spring" }, { label: "SQL" }] },
+          { label: "Python", children: [{ label: "React" }, { label: "FastAPI" }, { label: "SQL" }] },
+        ] } },
+        { t: 'p', text: "MERN and MEAN both run the server on **Node.js**, which is why the N is in their names. Java full stack may use Angular in place of React, and Python full stack may use Django in place of FastAPI. **SQL** here means a relational database such as PostgreSQL or MySQL." },
+        { t: 'hand', text: "Look at what repeats: a screen, requests, a server, stored data, login. Learn those well once and a second combination is mostly new spelling." },
+        { t: 'h', text: "Side by side" },
+        { t: 'table', title: "MERN, MEAN, Java and Python full stack", head: ['', 'MERN', 'MEAN', 'Java full stack', 'Python full stack'], rows: [
+          ["**Screens**", "React", "Angular", "React or Angular", "React (or Django pages)"],
+          ["**Server**", "Node.js with Express", "Node.js with Express", "Java with Spring Boot", "Python with FastAPI or Django"],
+          ["**Usual database**", "MongoDB", "MongoDB", "PostgreSQL, MySQL or Oracle", "PostgreSQL"],
+          ["**Languages to learn**", "JavaScript", "TypeScript and JavaScript", "Java and JavaScript", "Python and JavaScript"],
+          ["**Start for a beginner**", "Gentle: one language", "Steeper: TypeScript and framework rules", "Steeper: types, OOP, build tools", "Gentle server language, plus JavaScript for screens"],
+          ["**Often seen in**", "Startups, products, freelance work", "Enterprise dashboards and internal tools", "Banks, enterprises, service and product companies", "AI and data heavy products, startups"],
+          ["**Strength**", "Quick to build with", "Consistent structure for big teams", "Mature tooling for large systems", "Close to the AI and data libraries"],
+          ["**Watch out**", "SQL is still expected in many jobs", "Fewer openings than React in many markets", "More setup before you see results", "You still need frontend skills"],
+        ] },
+        { t: 'callout', kind: 'info', title: "Tendencies, not rules", text: "\"Often seen in\" describes common patterns. Demand differs by city and year. Count the job posts for your own target before deciding." },
+        { t: 'analogy', title: "In real life", text: "Four kitchens can cook the same meal. One uses gas, one induction, one a wood oven. A good cook moves between them, but should learn on one." },
+        { t: 'quiz', q: "Which two combinations share the same server and database tools and differ only in how screens are built?", options: ["Java and Python full stack", "MERN and Python full stack", "MERN and MEAN", "MEAN and Java full stack"], answer: 2, why: "MERN and MEAN both use Node.js, Express and MongoDB. MERN builds screens with React, MEAN with Angular." },
+        { t: 'h', text: "The same endpoint in three server tools" },
+        { t: 'p', text: "Here is one small job, \"give me order number 5\", in each server style. You do not need to understand every symbol. Notice how alike the idea is." },
+        { t: 'codetabs', tabs: [
+          { label: "Express (MERN, MEAN)", lang: 'javascript', code: `app.get('/orders/:id', async (req, res) => {
+  const order = await Order.findById(req.params.id);
+  if (!order) return res.sendStatus(404);
+  res.json(order);
+});`, notes: [{ line: 1, text: "The address, with a changing id." }, { line: 3, text: "404 means not found." }] },
+          { label: "Spring Boot (Java)", lang: 'java', code: `@GetMapping("/orders/{id}")
+public ResponseEntity<Order> get(@PathVariable Long id) {
+    return orders.findById(id)
+            .map(ResponseEntity::ok)
+            .orElse(ResponseEntity.notFound().build());
+}`, notes: [{ line: 1, text: "The same address, written as an annotation." }, { line: 5, text: "The same 404." }] },
+          { label: "FastAPI (Python)", lang: 'python', code: `@app.get("/orders/{order_id}")
+def get_order(order_id: int):
+    order = orders.get(order_id)
+    if order is None:
+        raise HTTPException(status_code=404)
+    return order`, notes: [{ line: 1, text: "The same address again." }, { line: 2, text: "The type hint rejects an id that is not a number." }] },
+        ] },
+        { t: 'hand', text: "Real apps also check who is asking before returning an order. Without that, anyone could read order 6 by changing the number, in any of the three." },
+        { t: 'h', text: "How to pick" },
+        { t: 'diagram', kind: 'flow', direction: 'col', title: "A decision path", caption: "Job posts in your target market come first.", steps: [
+          { label: "Do your target jobs name one?", sub: "Yes: learn that one", tone: 'amber' },
+          { label: "Campus or enterprise hiring?", sub: "Java full stack is a strong choice", tone: 'violet' },
+          { label: "AI or data products?", sub: "Python full stack", tone: 'pink' },
+          { label: "Want to ship quickly in one language?", sub: "MERN", tone: 'cyan' },
+          { label: "Angular openings near you?", sub: "MEAN", tone: 'green' },
+        ] },
+        { t: 'table', title: "Topics to study for each", head: ['Combination', 'Main topics in this app', 'Career goal to choose'], rows: [
+          ["MERN", "HTML & CSS, JavaScript, React, Node.js & Express, MongoDB, REST APIs & Auth", "MERN Stack Developer"],
+          ["MEAN", "HTML & CSS, JavaScript, TypeScript, Angular, Node.js & Express, MongoDB, REST APIs & Auth", "MEAN Stack Developer"],
+          ["Java full stack", "HTML & CSS, JavaScript, Java, Java & Spring Boot, SQL & PostgreSQL, REST APIs & Auth, React", "Java Full Stack Developer"],
+          ["Python full stack", "HTML & CSS, JavaScript, React, Python, FastAPI & Django, SQL & PostgreSQL, REST APIs & Auth", "Full Stack Developer, then add the Python topics yourself"],
+        ] },
+        { t: 'p', text: "All four also need **Git & GitHub** and **DSA Essentials**. Some topics may still show \"Coming soon\"." },
+        { t: 'hand', text: "There is no separate Python full stack goal in this app today. The Full Stack roadmap teaches the web base, and you swap Node.js practice for Python." },
+        { t: 'quiz', q: "A student's target companies mostly advertise Spring Boot roles, but a video says MERN is easier. What is the most sensible choice?", options: ["Learn Java full stack, because it matches the jobs they want", "Learn MERN and hope the companies change", "Learn all four at once", "Wait until one stack wins"], answer: 0, why: "The jobs you are aiming for matter more than which stack feels easiest in a video." },
+        { t: 'qa', title: "Interview angle", items: [
+          { q: "What do MERN and MEAN stand for?", a: "MongoDB, Express, React, Node.js and MongoDB, Express, Angular, Node.js." },
+          { q: "When would you choose a relational database over MongoDB?", a: "When data has clear relationships and needs joins, constraints and transactions across records, such as orders, payments and stock." },
+          { q: "You built with MERN. How would you approach a Python backend?", a: "The HTTP, API design, login and data ideas carry over. I would learn Python basics, then rebuild one of my APIs in FastAPI to compare." },
+        ] },
+        { t: 'keypoints', items: [
+          "All four are **full stack**: screen, server, database.",
+          "MERN and MEAN differ in the screen tool: React or Angular.",
+          "Java full stack is common in enterprise hiring. Python full stack sits close to AI and data.",
+          "Choose by the jobs you want, then by what you enjoy.",
+          "Learn one well before touching a second.",
+        ] },
+      ],
+    },
+
     // ───────────────────────────────────────── 5
     {
       id: 'role-stack-maps', title: 'Role-wise stack maps', minutes: 17, part: 'Part 3 · Your plan',
-      summary: 'Recommended stacks, what interviewers test, what to skip early, and portfolio ideas for Full Stack, AI Full Stack, Software Developer and SDE roles.',
+      summary: 'Recommended stacks and what interviewers test for every role, with skip lists and portfolio ideas for Full Stack, AI Full Stack, Software Developer and SDE.',
       blocks: [
         { t: 'h', text: 'Job titles are fuzzy, skills are not' },
         { t: 'p', text: "Titles vary between companies. A Software Engineer at one firm does the same work as a Full Stack Developer at another. Use the titles below as **starting profiles**, then confirm with the actual job description." },
@@ -409,6 +492,11 @@ LIMIT 5;`, notes: [{ line: 3, text: 'JOIN connects rows through the foreign key.
           ['**AI Full Stack Developer**', 'Everything above plus Next.js, Python basics, LLM APIs, streaming responses, vector search (pgvector)', 'Full stack skills plus prompt design, retrieval basics, handling latency and failures, cost awareness', 'Training models from scratch, advanced maths, fine-tuning'],
           ['**Software Developer**', 'One main language (Java, JavaScript or Python), SQL, Git, OOP, REST, basic testing', 'Language depth, OOP, SQL, debugging, small coding problems', 'Chasing every new framework, deep cloud certifications'],
           ['**Software Engineer (SDE)**', 'One language for DSA (Java, C++, Python or JavaScript), CS fundamentals, system design basics, SQL', 'Data structures and algorithms, problem solving, OS and networking basics, design discussions', 'Big UI frameworks, fancy tooling, too many side projects'],
+          ['**MERN Stack Developer**', 'HTML, CSS, JavaScript, React, Node.js (Express), MongoDB, REST and auth, Git', 'JavaScript, React, API design, MongoDB schema design', 'Angular, a second backend language'],
+          ['**MEAN Stack Developer**', 'HTML, CSS, TypeScript, Angular, Node.js (Express), MongoDB, REST and auth, Git', 'TypeScript, Angular internals, Node.js, MongoDB', 'React, extra UI libraries'],
+          ['**Java Full Stack Developer**', 'Java, Spring Boot, SQL database, REST and auth, React or Angular, Git', 'Core Java, Spring, SQL, DSA, basic frontend', 'Learning both React and Angular, microservices'],
+          ['**DevOps Engineer**', 'Linux, Git, Python, Docker, one cloud, Kubernetes, Terraform, monitoring', 'Linux, networking, CI/CD, troubleshooting', 'Frontend frameworks, several clouds at once'],
+          ['**Forward Deployed Engineer**', 'Python, SQL, FastAPI, REST and auth, LLM APIs and RAG, Git', 'Coding, data, AI quality, a customer case study', 'Training models from scratch, UI polish'],
         ] },
         { t: 'hand', text: 'Notice what is on the "skip" list. Saying no to things is how you finish the rest.' },
         { t: 'h', text: 'Full Stack Developer' },
@@ -468,6 +556,7 @@ LIMIT 5;`, notes: [{ line: 3, text: 'JOIN connects rows through the foreign key.
           'AI full stack: a full stack base plus Python, LLM APIs, streaming and retrieval.',
           'Software developer: depth in one language, OOP, SQL.',
           'SDE: DSA, CS fundamentals and design; the stack is secondary.',
+          'MERN, MEAN and Java full stack are full stack with named tools. DevOps and Forward Deployed follow different paths.',
           'Every profile has a skip list. Use it to protect your time.',
         ] },
       ],
@@ -489,6 +578,7 @@ LIMIT 5;`, notes: [{ line: 3, text: 'JOIN connects rows through the foreign key.
           { label: 'Weeks 11-12', sub: 'SQL and PostgreSQL, full stack project', tone: 'pink' },
           { label: 'Week 13', sub: 'Polish, DSA, resume, apply', tone: 'gray' },
         ] },
+        { t: 'callout', kind: 'info', title: 'Following MEAN, Java or Python?', text: 'This plan uses React, Node.js and PostgreSQL. Keep the same rhythm and swap in your own tools, following the order on your roadmap. Allow extra weeks if you are learning Java or Angular, since there is more to take in at the start. DevOps and Forward Deployed goals have different topics, so use their roadmaps instead.' },
         { t: 'h', text: 'The week-by-week table' },
         { t: 'table', title: '13-week plan', head: ['Weeks', 'Study (JobReadyU topics)', 'Build', 'Output'], rows: [
           ['1 to 2', '**HTML & CSS**: semantic HTML, Flexbox, Grid, responsive design', 'A personal page and a landing page', 'Two deployed static pages'],

@@ -1966,6 +1966,204 @@ const perCategory = await Product.aggregate([
     },
     // ───────────────────────── 10
     {
+      id: 'mongoose-in-express', title: 'Mongoose in a real Express API', minutes: 18, part: 'Part 4 · Real applications',
+      summary: 'Subdocuments, middleware, error handling and transactions: the Mongoose that MERN and MEAN jobs expect.',
+      blocks: [
+        { t: 'p', text: "You have seen schemas, models and `populate`. A real API needs more: nested data, secret fields that must not leak, database errors turned into clear HTTP replies, and writes that succeed or fail together. This lecture builds a small order system that does all of it, using Mongoose 9." },
+        { t: 'diagram', kind: 'flow', title: 'Where each rule runs', direction: 'row', steps: [
+          { label: 'Route', sub: 'check shape of input', tone: 'cyan' },
+          { label: 'Casting', sub: '"799" becomes 799', tone: 'violet' },
+          { label: 'Validators', sub: 'required, min, enum', tone: 'amber' },
+          { label: 'pre middleware', sub: 'hash, normalise', tone: 'pink' },
+          { label: 'MongoDB', sub: 'unique index, final say', tone: 'green' },
+        ], caption: 'This is the order for save(): validation runs first, then your other pre save hooks. Update queries follow a different, shorter path.' },
+
+        { t: 'h', text: 'Subdocuments, secrets and clean JSON' },
+        { t: 'p', text: "A **subdocument** is a schema nested inside another. Use it for data that belongs to its parent and is read with it, such as the lines of an order." },
+        { t: 'code', lang: 'js', title: 'models/user.js and models/order.js', code: `import mongoose, { Schema } from 'mongoose';
+
+const userSchema = new Schema({
+  name: { type: String, required: true, trim: true },
+  email: { type: String, required: true, unique: true, lowercase: true },
+  password: { type: String, required: true, select: false },
+}, {
+  timestamps: true,
+  toJSON: {
+    transform: (doc, ret) => {
+      delete ret.password;
+      delete ret.__v;
+      return ret;
+    },
+  },
+});
+export const User = mongoose.model('User', userSchema);
+
+const lineSchema = new Schema({
+  productId: { type: Schema.Types.ObjectId, ref: 'Product', required: true },
+  name: { type: String, required: true },
+  price: { type: Number, required: true, min: 0 },
+  qty: { type: Number, required: true, min: 1 },
+}, { _id: false });
+
+const orderSchema = new Schema({
+  userId: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+  lines: {
+    type: [lineSchema],
+    validate: [(v) => v.length > 0, 'An order needs at least one line'],
+  },
+  status: { type: String, enum: ['placed', 'shipped'], default: 'placed' },
+}, { timestamps: true });
+
+orderSchema.index({ userId: 1, createdAt: -1 });
+export const Order = mongoose.model('Order', orderSchema);`, notes: [
+          { line: 5, text: 'unique builds a database index. It is not a validator' },
+          { line: 6, text: 'select: false keeps the stored hash out of every query unless you ask with .select("+password")' },
+          { line: 10, text: 'A second guard: strip private fields whenever the document is turned into JSON' },
+          { line: 21, text: 'Name and price are copied on purpose: an old invoice must not change when the product does' },
+          { line: 30, text: 'A custom validator for a rule built-ins cannot express' },
+        ] },
+        { t: 'callout', kind: 'mistake', title: 'lean() skips your toJSON', text: "`lean()` returns plain objects, so `toJSON`, virtuals and methods do not apply. `select: false` still protects the field, which is why it is the stronger of the two guards." },
+        { t: 'quiz', q: 'A schema field is declared `unique: true`. Two requests with the same email arrive. What stops the second insert?', options: ['Mongoose validators reject it before sending', 'The toJSON transform removes it', 'The unique index in MongoDB raises a duplicate key error', 'Nothing, unique is only documentation'], answer: 2, why: 'unique creates an index. The server enforces it and returns error code 11000, which your code must handle.' },
+
+        { t: 'h', text: 'Middleware: document or query?' },
+        { t: 'p', text: "In `pre('save')`, `this` is the **document**. In `pre('findOneAndUpdate')` or `pre(/^find/)`, `this` is the **query**, and no document has been loaded. Mixing these up is a very common bug." },
+        { t: 'code', lang: 'js', title: 'add before mongoose.model(...)', code: `import bcrypt from 'bcrypt';
+
+userSchema.pre('save', async function () {
+  if (!this.isModified('password')) return;
+  this.password = await bcrypt.hash(this.password, 12);
+});
+
+productSchema.pre(/^find/, function () {
+  this.where({ deletedAt: null });
+});
+
+productSchema.pre('findOneAndUpdate', function () {
+  const update = this.getUpdate();
+  console.log('updating', this.getFilter(), update);
+});`, notes: [
+          { line: 4, text: 'Without this check, every save would hash the hash again' },
+          { line: 9, text: 'Soft delete: every find now hides deleted products. aggregate() is not affected' },
+          { line: 14, text: 'Here you only have the filter and the update, not the stored document' },
+        ] },
+        { t: 'hand', text: "Hidden filters are handy and also surprising. If a record 'disappeared', check the pre-find hooks first." },
+
+        { t: 'h', text: 'Turn database errors into good replies' },
+        { t: 'p', text: "Express 5 passes errors from async handlers to your error middleware. Translate the three you will meet every week there, once." },
+        { t: 'code', lang: 'js', title: 'middleware/errors.js', code: `import mongoose from 'mongoose';
+
+export function errorHandler(err, req, res, next) {
+  if (res.headersSent) return next(err);
+
+  if (err instanceof mongoose.Error.ValidationError) {
+    const details = Object.values(err.errors).map((e) => ({
+      field: e.path,
+      message: e.message,
+    }));
+    return res.status(400).json({ error: 'Validation failed', details });
+  }
+  if (err instanceof mongoose.Error.CastError) {
+    return res.status(400).json({ error: 'Invalid value for ' + err.path });
+  }
+  if (err.code === 11000) {
+    const field = Object.keys(err.keyValue ?? {})[0] ?? 'value';
+    return res.status(409).json({ error: field + ' is already in use' });
+  }
+
+  const status = err.status ?? 500;
+  if (status >= 500) console.error(err);
+  res.status(status).json({
+    error: status >= 500 ? 'Internal server error' : err.message,
+  });
+}`, notes: [
+          { line: 6, text: 'Required, min, enum and custom validator failures' },
+          { line: 13, text: 'For example /orders/abc, where abc is not an ObjectId' },
+          { line: 16, text: 'Duplicate key from the server. 409 Conflict says so honestly' },
+          { line: 24, text: 'Never send raw database messages to clients' },
+        ] },
+
+        { t: 'h', text: 'A safe CRUD route' },
+        { t: 'code', lang: 'js', title: 'routes/orders.js', code: `router.get('/', requireAuth, async (req, res) => {
+  const orders = await Order.find({ userId: req.user.id })
+    .sort({ createdAt: -1 })
+    .limit(20)
+    .lean();
+  res.json(orders);
+});
+
+router.patch('/:id', requireAuth, async (req, res) => {
+  const { status } = req.body;
+  const order = await Order.findOneAndUpdate(
+    { _id: req.params.id, userId: req.user.id },
+    { status },
+    { returnDocument: 'after', runValidators: true }
+  );
+  if (!order) return res.status(404).json({ error: 'Order not found' });
+  res.json(order);
+});`, notes: [
+          { line: 2, text: 'The owner comes from the verified login, never from the request body' },
+          { line: 10, text: 'Pick allowed fields. Passing req.body whole lets a caller change userId' },
+          { line: 12, text: 'Ownership is part of the filter, so other users get 404' },
+          { line: 14, text: 'Updates skip validators unless you ask' },
+        ] },
+        { t: 'analogy', title: 'A bank transfer slip', text: "A transaction is a slip with several lines: take stock, create the order. The teller either processes the whole slip or tears it up. Nobody ever sees half of it done." },
+
+        { t: 'h', text: 'Transactions with Mongoose' },
+        { t: 'p', text: "Transactions need a replica set. Atlas gives you one; a plain single local server does not. Use `connection.transaction()`, and pass the **session** to every operation inside it." },
+        { t: 'code', lang: 'js', title: 'services/placeOrder.js', code: `export async function placeOrder(userId, productId, qty) {
+  let order;
+
+  await mongoose.connection.transaction(async (session) => {
+    const product = await Product.findOneAndUpdate(
+      { _id: productId, stock: { $gte: qty } },
+      { $inc: { stock: -qty } },
+      { session, returnDocument: 'after' }
+    );
+    if (!product) {
+      throw Object.assign(new Error('Not enough stock'), { status: 409 });
+    }
+
+    [order] = await Order.create(
+      [{ userId, lines: [
+        { productId, name: product.name, price: product.price, qty },
+      ] }],
+      { session }
+    );
+  });
+
+  return order;
+}`, notes: [
+          { line: 6, text: 'The stock check is inside the update, so two buyers cannot both take the last item' },
+          { line: 8, text: 'Forget the session and this write is not part of the transaction' },
+          { line: 11, text: 'Throwing aborts the transaction and undoes the stock change' },
+          { line: 14, text: 'With options, create() needs an array as the first argument' },
+        ] },
+        { t: 'table', title: 'Choose the right call', head: ['You want', 'Use', 'Runs save hooks and full validation?'], rows: [
+          ['Change a loaded document with rules', '`doc.save()`', 'Yes'],
+          ['One atomic change by filter', '`findOneAndUpdate`', 'No; add `runValidators`'],
+          ['Change many at once', '`updateMany`', 'No'],
+          ['Read-only list', '`find().lean()`', 'Not a write'],
+          ['Insert several', '`insertMany`', 'Validates, but runs insertMany hooks instead of save hooks'],
+        ] },
+        { t: 'hand', text: "A good review question to ask yourself: which user id does this query trust? If the answer is one the client typed, fix it before anything else." },
+        { t: 'quiz', q: 'Inside `pre("findOneAndUpdate")`, what does `this` refer to?', options: ['The query being run', 'The updated document', 'The model class', 'The HTTP request'], answer: 0, why: 'It is query middleware. No document is loaded, so use this.getFilter() and this.getUpdate().' },
+        { t: 'qa', title: 'Interview questions', items: [
+          { q: 'Embed or reference order lines?', a: 'Embed. They belong to one order, are read with it and have a bounded size. Reference things that are shared, large or grow without limit.' },
+          { q: 'What does lean() do?', a: 'It returns plain JavaScript objects instead of full Mongoose documents. It is faster and lighter, but there is no save(), no virtuals and no document methods.' },
+          { q: 'Why might a save hook not run on an update?', a: 'updateOne, updateMany and findOneAndUpdate are query operations. They trigger query middleware, not save middleware.' },
+          { q: 'How do you stop a password hash leaking from an API?', a: 'Mark the field select: false, strip it in toJSON, and return only the fields a client needs.' },
+        ] },
+        { t: 'keypoints', items: [
+          'Subdocuments for owned, bounded data; copy values that must not change later',
+          'select: false for secrets; unique is an index, not a validator',
+          'Document middleware has the document in this; query middleware has the query',
+          'Map ValidationError, CastError and code 11000 to 400, 400 and 409',
+          'Allow-list fields and filter by the logged-in owner',
+          'In transactions, pass the session to every operation',
+        ] },
+      ],
+    },
+    {
       id: 'production-and-interviews', title: 'Security, performance, backups and interview prep', minutes: 21, part: 'Part 4 · Real applications',
       summary: 'Lock the database down, find slow queries, recover from disasters, choose between MongoDB and SQL, and rehearse.',
       blocks: [

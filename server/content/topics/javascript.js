@@ -1665,7 +1665,7 @@ console.log(String(s), Account.bankName);
   ]
 },
 {
-  id: 'arrays-modern-js-modules', title: 'Arrays, Modern Syntax & Modules', minutes: 25, part: 'Part 4 · Objects & Data',
+  id: 'arrays-modern-js-modules', title: 'Arrays, Modern Syntax & Modules', minutes: 29, part: 'Part 4 · Objects & Data',
   summary: 'map/filter/reduce, destructuring, spread, Map/Set, immutable updates, and ES modules vs CommonJS.',
   blocks: [
     { t: 'h', text: 'Arrays under the hood' },
@@ -1841,6 +1841,38 @@ console.log(freq);`, notes: [
       ['Iterator helpers, `Set` methods, `Promise.try`', '`a.union(b)`', 'ES2025']
     ] },
 
+    { t: 'h', text: 'Regular expressions' },
+    { t: 'p', text: "A **regular expression** (regex) is a pattern that describes text. You use it to check input, pull pieces out and replace them. It is written between slashes, with flags after: `/pattern/flags`." },
+    { t: 'table', title: 'The pieces you need most', head: ['Pattern', 'Matches'], rows: [
+      ['`\\d` `\\w` `\\s`', 'a digit, a letter/digit/underscore, a space'],
+      ['`.`', 'any character except a line break'],
+      ['`[abc]` `[^abc]`', 'one of these, any except these'],
+      ['`+` `*` `?`', 'one or more, zero or more, optional'],
+      ['`{3}` `{2,4}`', 'exactly 3, between 2 and 4'],
+      ['`^` `$`', 'start and end of the text'],
+      ['`(?<name>...)`', 'a named group you can read back'],
+      ['`g` `i` `m`', 'all matches, ignore case, line by line'],
+    ] },
+    { t: 'code', lang: 'js', title: 'test, match, replace', code: `const isPin = /^\\d{6}$/;
+console.log(isPin.test('560001'), isPin.test('560001a'));
+
+const order = 'Order A1042 shipped on 2026-03-09';
+const { groups } = order.match(/(?<year>\\d{4})-(?<month>\\d{2})-(?<day>\\d{2})/);
+console.log(groups.day + '/' + groups.month + '/' + groups.year);
+
+console.log('  too   many   spaces '.trim().replace(/\\s+/g, ' '));
+
+const ids = [...'A12, B7, A99'.matchAll(/A(\\d+)/g)].map((m) => m[1]);
+console.log(ids);`, output: `true false
+09/03/2026
+too many spaces
+[ '12', '99' ]`, notes: [
+      { line: 1, text: '^ and $ force the whole string to match. Without them, a longer string would pass' },
+      { line: 5, text: 'match returns null when nothing is found, so check it for real input' },
+      { line: 8, text: 'The g flag replaces every run of spaces, not only the first' },
+      { line: 10, text: 'matchAll gives every match with its groups' },
+    ] },
+    { t: 'callout', kind: 'warn', title: 'Two traps', text: "A regex with the `g` flag remembers where it stopped, so calling `test` twice on the same string can give `true` then `false`. And patterns with nested repetition such as `(a+)+$` can take enormous time on hostile input. Keep patterns simple and limit input length." },
     { t: 'h', text: 'Modules: splitting code into files' },
     { t: 'p', text: "Before modules, everything shared one global scope and files collided. **ES Modules (ESM)** give each file its own scope. You explicitly `export` what is public and `import` what you need. **Bundlers** (tools that combine your files for the browser) can then drop code nobody imports, which is called **tree-shaking**." },
     { t: 'codetabs', tabs: [
@@ -2291,7 +2323,7 @@ for await (const product of fetchAllPages('/api/products')) {
   ]
 },
 {
-  id: 'event-loop-dom-events', title: 'The Event Loop, DOM & Events', minutes: 25, part: 'Part 6 · Async & the Browser',
+  id: 'event-loop-dom-events', title: 'The Event Loop, DOM & Events', minutes: 29, part: 'Part 6 · Async & the Browser',
   summary: 'Call stack, Web APIs, microtasks vs macrotasks drawn step by step, then DOM manipulation, bubbling, delegation and rendering.',
   blocks: [
     { t: 'h', text: 'The pieces of the runtime' },
@@ -2463,6 +2495,33 @@ link.addEventListener('click', (e) => e.stopPropagation());   // stops bubbling`
     ] },
     { t: 'quiz', q: 'A click handler is attached to a `<ul>`. You click a `<span>` inside an `<li>`. What is `event.currentTarget`?', options: ['the span', 'the li', 'the ul', 'document'], answer: 2, why: "currentTarget is always the element the listener is attached to (the ul). event.target would be the span." },
 
+    { t: 'h', text: 'Storing data in the browser' },
+    { t: 'p', text: "Variables vanish when the page reloads. The browser offers several places to keep data, and choosing between them is a very common interview question." },
+    { t: 'table', title: 'Where can the browser keep things?', head: ['Store', 'Lasts', 'Size (roughly)', 'Sent to server?', 'Use for'], rows: [
+      ['`localStorage`', 'Until cleared', '5 MB', 'No', 'Theme, draft text'],
+      ['`sessionStorage`', 'Until the tab closes', '5 MB', 'No', 'One tab\'s multi-step form'],
+      ['Cookie', 'Until its expiry', '4 KB each', 'Yes, automatically', 'Login session'],
+      ['**IndexedDB**', 'Until cleared', 'Much larger', 'No', 'Offline data, files'],
+    ] },
+    { t: 'code', lang: 'js', title: 'localStorage holds strings only', code: `const cart = [{ id: 'm1', qty: 2 }];
+
+localStorage.setItem('cart', JSON.stringify(cart));
+
+function loadCart() {
+  try {
+    return JSON.parse(localStorage.getItem('cart')) ?? [];
+  } catch {
+    return [];
+  }
+}
+
+console.log(loadCart());
+localStorage.removeItem('cart');`, notes: [
+      { line: 3, text: 'Without stringify, an object is saved as the text [object Object]' },
+      { line: 7, text: 'A missing key gives null, which parses to null, so fall back to []' },
+      { line: 8, text: 'Old or hand-edited data must not break your page' },
+    ] },
+    { t: 'callout', kind: 'warn', title: 'Not for secrets', text: "Any script on your page can read `localStorage`, including injected script. Keep login tokens in an `httpOnly` cookie set by the server, which JavaScript cannot read." },
     { t: 'h', text: 'Rendering cost and layout thrashing' },
     { t: 'p', text: "**Layout** (also called reflow) is the browser working out the size and position of everything. Reading layout values (`offsetHeight`, `getBoundingClientRect`) right after writing styles forces the browser to recalculate layout **synchronously**. Doing that in a loop is called layout thrashing." },
     { t: 'compare', left: { title: 'Thrashing', tone: 'bad', lang: 'js', code: `for (const box of boxes) {

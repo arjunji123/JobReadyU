@@ -1830,5 +1830,175 @@ async function getFeed(userId, beforeTs = Date.now(), limit = 20) {
         ] },
       ],
     },
+    {
+      id: 'object-oriented-design', title: 'Low-Level Design: the Object-Oriented Design Round', minutes: 20, part: 'Part 5 · Object-Oriented Design',
+      summary: 'Design the classes for a parking lot: the method, the code and the follow-up questions.',
+      blocks: [
+        { t: 'p', text: "Not every design round is about millions of users. In a **low-level design** (LLD) round, also called object-oriented design or machine coding, you design the classes inside one program: a parking lot, a library, a splitting-expenses app. The interviewer watches how you turn vague words into clean code. The CS Fundamentals topic explains OOP, SOLID and the patterns; here you put them to work." },
+        { t: 'table', title: 'High-level versus low-level design', head: ['', 'High-level (HLD)', 'Low-level (LLD)'], rows: [
+          ['Question', 'Design a chat service for millions', 'Design the classes for a parking lot'],
+          ['You draw', 'Services, databases, queues', 'Classes, methods, relationships'],
+          ['You discuss', 'Scale, failure, trade-offs', 'Responsibilities, extensibility, edge cases'],
+          ['Output', 'Architecture diagram', 'Working or near-working code'],
+        ] },
+        { t: 'h', text: 'A method you can repeat' },
+        { t: 'steps', items: [
+          { title: '1. Clarify (5 minutes)', text: 'Ask what must work today. Write down 4 to 6 requirements and say what you are leaving out.' },
+          { title: '2. Find the nouns', text: 'Nouns suggest classes: lot, spot, vehicle, ticket. Drop those with no data and no behaviour.' },
+          { title: '3. Give each a job', text: 'Verbs suggest methods. Put a method where the data it needs already lives.' },
+          { title: '4. Draw relationships', text: 'Has-a (composition) or is-a (inheritance). Prefer has-a unless the child can fully stand in for the parent.' },
+          { title: '5. Code the main flow', text: 'One path from start to finish, then edge cases. Use a pattern only where something really varies.' },
+        ] },
+        { t: 'analogy', title: 'Staffing a small shop', text: "Give each person one job: one takes money, one finds a parking place, one writes tickets. When the pricing rules change, you retrain one person, not the whole shop. That is the **single responsibility** idea." },
+
+        { t: 'h', text: 'Worked example: parking lot' },
+        { t: 'p', text: "Requirements agreed with the interviewer: spots come in two sizes, bikes may use either, cars need a large one. Entry gives a ticket. Exit charges by started hour, and the pricing rule will change later." },
+        { t: 'diagram', kind: 'tree', title: 'Who holds what', root: { label: 'ParkingLot', sub: 'park, leave', tone: 'violet', children: [
+          { label: 'Spot (many)', sub: 'size, vehicle', tone: 'cyan' },
+          { label: 'Ticket (many)', sub: 'spot, entry time', tone: 'amber' },
+          { label: 'PricingStrategy', sub: 'price(ms)', tone: 'green', children: [
+            { label: 'HourlyPricing', tone: 'green' },
+            { label: 'FlatPricing', tone: 'green' },
+          ] },
+        ] } },
+        { t: 'code', lang: 'js', title: 'parking-lot.js', code: `class Spot {
+  #vehicle = null;
+  constructor(id, size) {
+    this.id = id;
+    this.size = size;
+  }
+  canFit(vehicle) {
+    return !this.#vehicle && (this.size === 'large' || vehicle.type === 'bike');
+  }
+  occupy(vehicle) { this.#vehicle = vehicle; }
+  free() { this.#vehicle = null; }
+}
+
+class HourlyPricing {
+  constructor(rate) { this.rate = rate; }
+  price(ms) {
+    return Math.max(1, Math.ceil(ms / 3_600_000)) * this.rate;
+  }
+}
+
+class ParkingLot {
+  #tickets = new Map();
+  #nextId = 1;
+
+  constructor(spots, pricing, clock = Date.now) {
+    this.spots = spots;
+    this.pricing = pricing;
+    this.clock = clock;
+  }
+
+  park(vehicle) {
+    const spot = this.spots
+      .filter((s) => s.canFit(vehicle))
+      .sort((a, b) => Number(a.size === 'large') - Number(b.size === 'large'))[0];
+    if (!spot) throw new Error('Lot is full');
+
+    spot.occupy(vehicle);
+    const ticket = { id: this.#nextId++, spot, enteredAt: this.clock() };
+    this.#tickets.set(ticket.id, ticket);
+    return ticket.id;
+  }
+
+  leave(ticketId) {
+    const ticket = this.#tickets.get(ticketId);
+    if (!ticket) throw new Error('Unknown ticket');
+
+    this.#tickets.delete(ticketId);
+    ticket.spot.free();
+    return this.pricing.price(this.clock() - ticket.enteredAt);
+  }
+}
+
+let now = 0;
+const lot = new ParkingLot(
+  [new Spot('L1', 'large'), new Spot('S1', 'small')],
+  new HourlyPricing(40),
+  () => now,
+);
+const bike = lot.park({ plate: 'KA01', type: 'bike' });
+lot.park({ plate: 'KA02', type: 'car' });
+now = 90 * 60 * 1000;
+console.log(lot.leave(bike));`, output: `80`, notes: [
+          { line: 2, text: 'Private field: only Spot decides whether it is taken' },
+          { line: 14, text: 'A strategy: swap pricing without touching ParkingLot' },
+          { line: 25, text: 'The clock is passed in, so a test can jump 90 minutes instantly' },
+          { line: 34, text: 'Bikes take small spots first, keeping large ones for cars' },
+          { line: 47, text: 'Delete the ticket first thing, so it cannot be used twice' },
+        ] },
+        { t: 'hand', text: "Run one example out loud before you say you are done. A bike in, a car in, 90 minutes, bike out: two started hours at 40 is 80." },
+        { t: 'quiz', q: 'Weekend pricing is added next month. Which design makes that change smallest?', options: ['An if for weekends inside leave()', 'A separate ParkingLot subclass for each day', 'A new pricing class passed into the lot', 'A global variable holding the day'], answer: 2, why: 'The lot only calls price(). A new strategy adds behaviour without editing working code, which is the open/closed principle.' },
+
+        { t: 'h', text: 'Follow-ups to expect' },
+        { t: 'p', text: "The first solution is only half the round. Then come the changes. Answer by naming which class changes and why the others stay the same." },
+        { t: 'codetabs', tabs: [
+          { label: 'Several gates', lang: 'js', code: `// Two gates must not give away the same spot.
+// In one Node process, park() has no await, so nothing can interrupt it.
+// With a database, let the database decide:
+
+const sql =
+  'UPDATE spots SET plate = $1 ' +
+  'WHERE id = (SELECT id FROM spots WHERE plate IS NULL ' +
+  '            ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED) ' +
+  'RETURNING id';`, notes: [
+            { line: 8, text: 'Each transaction locks a different free row' },
+          ] },
+          { label: 'Notify a display board', lang: 'js', code: `import { EventEmitter } from 'node:events';
+
+class ObservableLot extends EventEmitter {
+  #free;
+  constructor(free) {
+    super();
+    this.#free = free;
+  }
+  take() {
+    if (this.#free === 0) throw new Error('Lot is full');
+    this.#free -= 1;
+    this.emit('changed', this.#free);
+  }
+}
+
+const board = new ObservableLot(2);
+board.on('changed', (n) => console.log('Free spots:', n));
+board.take();`, notes: [
+            { line: 12, text: 'Observer: the lot does not know who is listening' },
+          ] },
+        ] },
+        { t: 'table', title: 'Pattern triggers', head: ['You hear', 'Think of', 'Example'], rows: [
+          ['"The rule may change"', 'Strategy', 'Pricing, discount, matching a driver'],
+          ['"Tell others when it happens"', 'Observer', 'Notifications, display boards'],
+          ['"Create one of several kinds"', 'Factory', 'Vehicle or payment method from a type string'],
+          ['"Behaves differently by stage"', 'State', 'Vending machine, order lifecycle'],
+          ['"Undo the last action"', 'Command', 'Editor, board game moves'],
+        ] },
+        { t: 'callout', kind: 'mistake', title: 'Common ways to fail this round', text: "Coding before agreeing on requirements. One giant class that does everything. Deep inheritance trees (`Car extends Vehicle` with nothing different inside). Five patterns where none was needed. Silence while typing." },
+        { t: 'h', text: 'Practise these' },
+        { t: 'cards', items: [
+          { title: 'Library management', text: 'Books, copies, members, due dates, fines.' },
+          { title: 'Splitting expenses', text: 'Equal, exact and percentage splits; who owes whom.' },
+          { title: 'Tic-tac-toe or chess', text: 'Board, players, move validation, win detection.' },
+          { title: 'Vending machine', text: 'States: idle, has money, dispensing. Refunds.' },
+          { title: 'Elevator system', text: 'Requests, direction, scheduling strategy.' },
+          { title: 'Logger library', text: 'Levels, formats, several outputs.' },
+        ] },
+        { t: 'hand', text: "Time yourself at 60 minutes and finish something that runs. A small working design beats a grand half-written one." },
+        { t: 'quiz', q: 'When is inheritance a reasonable choice?', options: ['Whenever two classes share one method', 'When the child can be used anywhere the parent is expected without surprises', 'To avoid passing objects to constructors', 'When you want fewer files'], answer: 1, why: 'That is the Liskov substitution principle. If the child has to refuse or weaken parent behaviour, use composition.' },
+        { t: 'qa', title: 'Interview questions', items: [
+          { q: 'How do you start a design question you have never seen?', a: 'Restate it, list the requirements and what is out of scope, pick the core entities, then describe one main flow before writing code.' },
+          { q: 'Composition or inheritance?', a: 'Default to composition: it lets you swap parts at run time and avoids fragile hierarchies. Inherit only for a true is-a relationship.' },
+          { q: 'How do you make your design testable?', a: 'Pass dependencies such as the clock, pricing rule or storage into the constructor, so a test can supply fakes.' },
+        ] },
+        { t: 'keypoints', items: [
+          'Clarify, find nouns, assign responsibilities, relate, then code one flow',
+          'Put behaviour next to the data it needs',
+          'Use a pattern only where something varies',
+          'Inject dependencies so changes and tests stay small',
+          'Be ready for concurrency and a new requirement',
+        ] },
+      ],
+    },
   ],
 };
