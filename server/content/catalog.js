@@ -57,7 +57,7 @@ export const fields = [
       types: [['MERN', 'MongoDB, Express, React, Node.js'], ['Next.js with PostgreSQL', 'One JavaScript framework for screens and server'], ['Java full stack', 'React or Angular with Spring Boot'], ['Python full stack', 'React with Django or FastAPI']],
     },
     topics: ['computer-basics', 'career-guide', 'choose-stack', 'html-css', 'javascript', 'git-github', 'typescript', 'react', 'nodejs', 'api-auth', 'sql-postgres', 'dsa-essentials'],
-    bonus: ['nextjs', 'mongodb', 'docker-deploy', 'cs-fundamentals'],
+    bonus: ['nextjs', 'mongodb', 'mysql', 'docker-deploy', 'cs-fundamentals'],
     readyNote: 'Finish up to here and you are ready for junior and fresher Full Stack roles.',
   },
   {

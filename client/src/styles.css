@@ -480,6 +480,7 @@ input[type=email],input[type=text],textarea,.search input{font-size:max(16px,1em
 .finish-a{display:flex;flex-direction:column;align-items:center;gap:8px}.finish-alt{font-size:13px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;padding:4px}
 @media(max-width:700px){.finish{grid-template-columns:auto minmax(0,1fr);padding:18px;gap:14px}.finish-a{grid-column:1/-1}.finish-a .btn{width:100%}}
 @media(max-width:380px){.rd-actions .done-btn{font-size:12.5px;padding-right:11px;gap:6px}}
+@media(max-width:374px){.rd-top{padding-left:8px;padding-right:8px;gap:6px}.rd-top .rd-toggle{font-size:13px;gap:5px;white-space:nowrap}.rd-actions{gap:0}.rd-top .rd-actions button:not(.done-btn){padding:8px 7px}.rd-actions .done-btn{padding:5px 9px 5px 6px;margin-left:3px}}
 .rd-end>.finish,.finish{width:100%}
 .dash .dash-head{margin-bottom:22px}
 .hero h1{margin-top:0}
