@@ -806,3 +806,5 @@ html.locked body{position:fixed;left:0;right:0;overflow:hidden}
 .rd-actions button.theme-btn:not(.done-btn){justify-content:center;padding:0;border-color:transparent}
 @media(max-width:374px){.rd-top .rd-actions button.theme-btn:not(.done-btn){width:30px;height:34px;padding:0}.rd-top .rd-toggle{font-size:0;gap:0}}
 .lg-right{display:flex;align-items:center;gap:14px}
+:root[data-theme=light] .hero h1 .h-grad{background-image:linear-gradient(100deg,#08784e 5%,#13a76c 50%,#0b8f70 95%)}
+:root[data-theme=light] .foot-giant{background-image:linear-gradient(180deg,#12a06a 0%,rgba(16,185,120,.45) 55%,rgba(16,185,120,.05) 95%)}
