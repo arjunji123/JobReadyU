@@ -4,7 +4,7 @@ import Logo from '../components/Logo.jsx';
 import SiteNav from '../components/SiteNav.jsx';
 import TechIcon from '../components/TechIcon.jsx';
 import { Block } from '../components/Blocks.jsx';
-import { Arrow } from '../components/Icons.jsx';
+import { Arrow, Check, Search } from '../components/Icons.jsx';
 import { useStore } from '../lib/store.jsx';
 import { useScrollFx } from '../lib/scrollfx.js';
 
@@ -70,12 +70,12 @@ export default function Landing() {
           <br />
           <span className="h-grad" aria-hidden>This makes you ready.</span>
         </h1>
-        <p className="lead">In-depth notes with diagrams, annotated code and interview questions, plus a clear roadmap for the role you want. Sign up with just your email.</p>
+        <p className="lead">In-depth notes with diagrams and annotated code, practice quizzes, guided projects and a clear roadmap for the role you want. Sign up with just your email.</p>
         <div className="hero-cta">
           <Link to={cta} className="btn lg">Start learning free <Arrow size={18} /></Link>
           <a href="#feel" className="btn ghost lg">See what a lecture looks like</a>
         </div>
-        <div className="hero-card">
+        <div className="hero-card" data-progress="stand">
           <div className="hc-bar"><span className="dots"><i /><i /><i /></span><span>JavaScript / Closures</span><span className="hc-pill">12 min read</span></div>
           <div className="hc-body">
             <h3>Closures, finally explained</h3>
@@ -106,6 +106,10 @@ export default function Landing() {
         <p className="eyebrow" data-reveal>Try it</p>
         <h2 className="sec-h" data-reveal>This is how a lecture feels.</h2>
         <div className="story" data-progress="rail">
+          <div className="story-now" aria-hidden>
+            <p>{story.map(([k, title], i) => <b key={k}>{i + 1} of {story.length} · {title}</b>)}</p>
+            <span>{story.map(([k]) => <i key={k} />)}</span>
+          </div>
           <div className="story-rail" aria-hidden><i /></div>
           {story.map(([k, title, line], i) => (
             <article key={k} className="st" data-lit>
@@ -115,6 +119,44 @@ export default function Landing() {
             </article>
           ))}
         </div>
+      </section>
+
+      <section id="more" className="sec">
+        <p className="eyebrow" data-reveal>More than notes</p>
+        <h2 className="sec-h" data-reveal>Practise it. Build it. Find it again.</h2>
+        <div className="more">
+          <article className="m-wide" data-reveal>
+            <div className="m-art m-score" aria-hidden>
+              {[1, 2, 3, 4, 5].map((n) => <i key={n} style={{ '--k': n }} />)}
+              <b>Best score saved</b>
+            </div>
+            <h3>Practice zone</h3>
+            <p>Take a quiz on any topic, see your score and what is worth reading again, then rehearse the interview questions.</p>
+          </article>
+          <article className="m-wide" data-reveal style={{ '--i': 1 }}>
+            <ul className="m-art m-steps" aria-hidden>
+              {['Set up the project', 'Build the first screen', 'Save the data'].map((t, i) => <li key={t} style={{ '--k': i }}><i><Check size={12} /></i>{t}</li>)}
+            </ul>
+            <h3>Guided projects</h3>
+            <p>Five builds for each role, from easy to hard, broken into steps you can tick off. Finished projects are what your resume talks about.</p>
+          </article>
+          <article data-reveal>
+            <div className="m-art m-search" aria-hidden><Search size={15} /><span>closures</span></div>
+            <h3>Search every lecture</h3>
+            <p>Type a word and jump straight to the section that explains it.</p>
+          </article>
+          <article data-reveal style={{ '--i': 1 }}>
+            <div className="m-art m-zero" aria-hidden><span>Computer basics</span><span>Career guide</span><span>Choose your stack</span></div>
+            <h3>Start from zero</h3>
+            <p>Never written code? Begin with the basics. Already know something? Skip that topic.</p>
+          </article>
+          <article data-reveal style={{ '--i': 2 }}>
+            <div className="m-art m-daily" aria-hidden><span>One thought.</span><span>One study tip.</span></div>
+            <h3>Something new daily</h3>
+            <p>A fresh line of encouragement and a study tip on your dashboard each day.</p>
+          </article>
+        </div>
+        <p className="roles-soon" data-reveal><b>Coming soon:</b> LinkedIn connect · Resume builder</p>
       </section>
 
       <section id="stack" className="sec">
@@ -153,7 +195,7 @@ export default function Landing() {
         <p className="eyebrow" data-reveal>How it works</p>
         <h2 className="sec-h" data-reveal>Three steps.</h2>
         <div className="s3" data-progress="steps">
-          {[['1', 'Enter your email', 'No password to remember. We send a 6-digit code and your account is ready.'], ['2', 'Pick your goal', 'Choose a role and get a roadmap with clear checkpoints.'], ['3', 'Learn and track', 'Read lecture by lecture, take quick checks and keep your own notes.']].map(([n, t, d], i) => (
+          {[['1', 'Enter your email', 'No password to remember. We send a 6-digit code and your account is ready.'], ['2', 'Pick your goal', 'Choose a role and get a roadmap with clear checkpoints.'], ['3', 'Learn and track', 'Read lecture by lecture, practise, build projects and keep your own notes.']].map(([n, t, d], i) => (
             <div key={n} data-reveal style={{ '--i': i }}><b>{n}</b><h4>{t}</h4><p>{d}</p></div>
           ))}
         </div>
@@ -166,7 +208,7 @@ export default function Landing() {
       <footer className="footer">
         <div className="foot-top">
           <Logo size={19} />
-          <div className="foot-links"><a href="#why">Why</a><a href="#feel">Try</a><a href="#stack">Stack guide</a><a href="#roles">Roles</a><Link to="/login">Sign in</Link></div>
+          <div className="foot-links"><a href="#why">Why</a><a href="#feel">Try</a><a href="#more">Practice and projects</a><a href="#stack">Stack guide</a><a href="#roles">Roles</a><Link to="/login">Sign in</Link></div>
           <span className="muted">© {new Date().getFullYear()} JobReadyU</span>
         </div>
         <nav className="legal-links" aria-label="Legal"><Link to="/privacy">Privacy Policy</Link><Link to="/terms">Terms of Use</Link></nav>

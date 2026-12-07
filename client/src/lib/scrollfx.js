@@ -10,6 +10,7 @@ const PROGRESS = {
   words: (r, vh) => (vh * 0.88 - r.top) / (r.height + vh * 0.28),
   steps: (r, vh) => (vh * 0.9 - r.top) / (r.height + vh * 0.2),
   rise: (r, vh) => (vh - r.top) / (r.height * 0.95),
+  stand: (r, vh) => (vh - r.top) / (vh * 0.6),
 };
 
 /*
@@ -17,7 +18,7 @@ const PROGRESS = {
  *   data-reveal            fades up when it comes into view
  *   data-progress="kind"   gets --p from 0 to 1 as it scrolls past
  *   data-lit               gets the class "lit" once it passes the reading line
- * The root also gets --page (whole page) and --top (the first screenful).
+ * The root also gets --page (whole page), and a story gets data-step (the step being read).
  * With reduced motion nothing is hidden and every effect shows its finished state.
  */
 export function useScrollFx(ref, deps = []) {
@@ -54,9 +55,11 @@ export function useScrollFx(ref, deps = []) {
       const vh = window.innerHeight;
       const room = document.documentElement.scrollHeight - vh;
       root.style.setProperty('--page', room > 0 ? clamp(window.scrollY / room) : 0);
-      root.style.setProperty('--top', clamp(window.scrollY / (vh * 0.7)));
       progress.forEach((el) => el.style.setProperty('--p', clamp(PROGRESS[el.dataset.progress](el.getBoundingClientRect(), vh))));
       lit.forEach((el) => el.classList.toggle('lit', el.getBoundingClientRect().top < vh * 0.62));
+      const story = root.querySelector('.story');
+      // the step being read is the last one to reach the upper part of the screen
+      if (story) story.dataset.step = Math.max(1, [...story.querySelectorAll('.st')].filter((el) => el.getBoundingClientRect().top < vh * 0.45).length);
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
     update();

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import Logo from './Logo.jsx';
 import { Arrow, X } from './Icons.jsx';
 
-const LINKS = [['#why', 'Why JobReadyU'], ['#feel', 'Try a lecture'], ['#stack', 'Choose your stack'], ['#roles', 'Roles']];
+const LINKS = [['#why', 'Why JobReadyU'], ['#feel', 'Try a lecture'], ['#more', 'Practice'], ['#stack', 'Choose your stack'], ['#roles', 'Roles']];
 
 export default function SiteNav({ user }) {
   const [open, setOpen] = useState(false);
