@@ -1,6 +1,7 @@
 import Logo from './Logo.jsx';
 import TechIcon from './TechIcon.jsx';
 import { Check, Flag } from './Icons.jsx';
+import ThemeToggle from './ThemeToggle.jsx';
 
 // Centered card on an aurora backdrop, with small product previews floating around it on wide screens.
 export default function AuthShell({ children, wide }) {
@@ -30,7 +31,7 @@ export default function AuthShell({ children, wide }) {
         <div className="float f4"><Flag size={16} /><div><b>Checkpoint</b><p>Ready for fresher roles</p></div></div>
       </div>
 
-      <header className="authx-top"><Logo size={22} /></header>
+      <header className="authx-top"><Logo size={22} /><ThemeToggle /></header>
       <main className="authx-main">
         <div className={`authx-card ${wide ? 'wide' : ''}`}>{children}</div>
       </main>

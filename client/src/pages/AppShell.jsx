@@ -6,6 +6,7 @@ import TechIcon from '../components/TechIcon.jsx';
 import { headingId } from '../components/Blocks.jsx';
 import Dock, { useDockSide } from '../components/Dock.jsx';
 import { Target, Search, X, Flame, Play, Check, Clock, Chev, Flag, Bulb } from '../components/Icons.jsx';
+import ThemeToggle from '../components/ThemeToggle.jsx';
 
 const STATUS_L = { student: 'Student', fresher: 'Fresher', professional: 'Working professional', switcher: 'Career switcher' };
 const greet = () => { const h = new Date().getHours(); return h < 5 ? 'Working late' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; };
@@ -15,7 +16,7 @@ function Ring({ pct, size = 84, stroke = 6, children }) {
   return (
     <div className="ring" style={{ width: size, height: size }}>
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(255,255,255,.08)" strokeWidth={stroke} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--line)" strokeWidth={stroke} />
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--accent)" strokeWidth={stroke} strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - pct / 100)} transform={`rotate(-90 ${size / 2} ${size / 2})`} style={{ transition: 'stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1)' }} />
       </svg>
       <div className="ring-in">{children}</div>
@@ -476,6 +477,7 @@ export default function AppShell() {
       {phone && (
         <header className="phone-top">
           <Link to="/app" aria-label="JobReadyU dashboard"><img src="/favicon.svg" alt="" width="30" height="30" />JobReadyU</Link>
+          <ThemeToggle />
         </header>
       )}
       <Dock side={dockSide} onMove={setDockSide} phone={phone} />

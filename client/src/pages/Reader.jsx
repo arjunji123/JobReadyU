@@ -7,6 +7,7 @@ import { inline } from '../lib/inline.jsx';
 import { Back, Check, Star, Pen, X, List, Clock } from '../components/Icons.jsx';
 import TechIcon from '../components/TechIcon.jsx';
 import Loader from '../components/Loader.jsx';
+import ThemeToggle from '../components/ThemeToggle.jsx';
 
 export default function Reader() {
   const { tid, lid } = useParams();
@@ -56,6 +57,7 @@ export default function Reader() {
         <Link to={`/app/topic/${tid}`} className="rd-back"><Back size={18} /> <span>{topic?.title || 'Back'}</span></Link>
         <button className="rd-toggle" onClick={() => setSide(!side)}><List size={18} /> Lectures</button>
         <div className="rd-actions">
+          <ThemeToggle />
           <button className={marks.has(key) ? 'on' : ''} onClick={() => setBookmark(tid, lid, !marks.has(key))} title="Bookmark"><Star size={18} fill={marks.has(key) ? 'currentColor' : 'none'} /></button>
           <button onClick={() => setNotesOpen(true)} title="My notes"><Pen size={18} /> <span>My notes</span></button>
           <button className={`done-btn ${isDone ? 'on' : ''}`} aria-pressed={isDone} onClick={() => setDone(tid, lid, !isDone)}><i><Check size={12} /></i>{isDone ? 'Completed' : 'Mark done'}</button>

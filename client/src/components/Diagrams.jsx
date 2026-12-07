@@ -28,14 +28,14 @@ function Pan({ children }) {
 }
 
 export const TONES = {
-  violet: ['#4fd598', 'rgba(62,207,142,.12)'],
-  cyan: ['#4fd598', 'rgba(62,207,142,.12)'],
-  pink: ['#4fd598', 'rgba(62,207,142,.12)'],
-  accent: ['#4fd598', 'rgba(62,207,142,.12)'],
-  amber: ['#d6a756', 'rgba(214,167,86,.12)'],
-  green: ['#5fb88f', 'rgba(95,184,143,.12)'],
-  red: ['#d9776f', 'rgba(217,119,111,.12)'],
-  gray: ['#8a90a2', 'rgba(138,144,162,.1)'],
+  violet: ['var(--dg-accent)', 'rgba(62,207,142,.12)'],
+  cyan: ['var(--dg-accent)', 'rgba(62,207,142,.12)'],
+  pink: ['var(--dg-accent)', 'rgba(62,207,142,.12)'],
+  accent: ['var(--dg-accent)', 'rgba(62,207,142,.12)'],
+  amber: ['var(--amber)', 'rgba(214,167,86,.12)'],
+  green: ['var(--green)', 'rgba(95,184,143,.12)'],
+  red: ['var(--red)', 'rgba(217,119,111,.12)'],
+  gray: ['var(--dg-gray)', 'rgba(138,144,162,.1)'],
 };
 const tone = (t) => TONES[t] || TONES.accent;
 
@@ -74,14 +74,14 @@ function Seq({ d }) {
     <Pan>
       <svg viewBox={`0 0 ${W} ${H}`} style={{ minWidth: Math.min(W, 560), width: '100%' }} className="d-seq">
         <defs>
-          <marker id="sqa" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M1 1l6 3.5L1 8" fill="none" stroke="#7ee2b4" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></marker>
+          <marker id="sqa" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M1 1l6 3.5L1 8" fill="none" stroke="var(--dg-ink)" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></marker>
         </defs>
         {d.actors.map((a, i) => {
           const [c] = tone(), w = Math.max(80, a.length * 9 + 26);
           return (
             <g key={i}>
-              <line x1={x(i)} y1={top - 8} x2={x(i)} y2={H - 8} stroke="rgba(255,255,255,.12)" strokeDasharray="4 5" />
-              <rect x={x(i) - w / 2} y="6" width={w} height="34" rx="10" fill="rgba(255,255,255,.04)" stroke={c} strokeWidth="1.4" />
+              <line x1={x(i)} y1={top - 8} x2={x(i)} y2={H - 8} stroke="var(--line2)" strokeDasharray="4 5" />
+              <rect x={x(i) - w / 2} y="6" width={w} height="34" rx="10" fill="var(--dg-node)" stroke={c} strokeWidth="1.4" />
               <text x={x(i)} y="28" textAnchor="middle" className="sq-actor">{a}</text>
             </g>
           );
@@ -90,15 +90,15 @@ function Seq({ d }) {
           const y = top + 22 + i * rowH, x1 = x(m.from), x2 = x(m.to), self = m.from === m.to;
           if (self) return (
             <g key={i}>
-              <path d={`M${x1} ${y - 8} h38 v22 h-38`} fill="none" stroke="#7ee2b4" strokeWidth="1.6" markerEnd="url(#sqa)" strokeDasharray={m.dashed ? '5 4' : undefined} />
+              <path d={`M${x1} ${y - 8} h38 v22 h-38`} fill="none" stroke="var(--dg-ink)" strokeWidth="1.6" markerEnd="url(#sqa)" strokeDasharray={m.dashed ? '5 4' : undefined} />
               <text x={x1 + 46} y={y + 6} className="sq-msg">{m.text}</text>
             </g>
           );
           const dir = x2 > x1 ? 1 : -1;
           return (
             <g key={i}>
-              <circle cx={i % 1 === 0 ? x1 : x1} cy={y} r="3" fill="#7ee2b4" />
-              <line x1={x1} y1={y} x2={x2 - dir * 6} y2={y} stroke="#7ee2b4" strokeWidth="1.6" markerEnd="url(#sqa)" strokeDasharray={m.dashed ? '5 4' : undefined} />
+              <circle cx={i % 1 === 0 ? x1 : x1} cy={y} r="3" fill="var(--dg-ink)" />
+              <line x1={x1} y1={y} x2={x2 - dir * 6} y2={y} stroke="var(--dg-ink)" strokeWidth="1.6" markerEnd="url(#sqa)" strokeDasharray={m.dashed ? '5 4' : undefined} />
               <text x={(x1 + x2) / 2} y={y - 9} textAnchor="middle" className="sq-msg">{i + 1}. {m.text}</text>
             </g>
           );
@@ -146,16 +146,16 @@ function layoutTree(node) {
 }
 function Tree({ d }) {
   const { nodes, links, W, H, NH } = layoutTree(d.root);
-  const cols = ['#4fd598', '#43bd86', '#38a473', '#2e8b61', '#267350'];
+  const cols = ['var(--dg-accent)', '#43bd86', '#38a473', '#2e8b61', '#267350'];
   return (
     <Pan>
       <svg viewBox={`-6 0 ${W + 12} ${H}`} style={{ minWidth: Math.min(W, 520), width: '100%', maxWidth: W + 40 }}>
         {links.map(([a, b], i) => (
-          <path key={i} d={`M${a.x} ${a.y + NH / 2} C${a.x} ${a.y + NH / 2 + 24}, ${b.x} ${b.y - NH / 2 - 24}, ${b.x} ${b.y - NH / 2}`} fill="none" stroke="rgba(126,226,180,.45)" strokeWidth="1.6" />
+          <path key={i} d={`M${a.x} ${a.y + NH / 2} C${a.x} ${a.y + NH / 2 + 24}, ${b.x} ${b.y - NH / 2 - 24}, ${b.x} ${b.y - NH / 2}`} fill="none" stroke="var(--dg-edge)" strokeWidth="1.6" />
         ))}
         {nodes.map((n, i) => (
           <g key={i}>
-            <rect x={n.x - n.w / 2} y={n.y - NH / 2} width={n.w} height={NH} rx="11" fill="rgba(255,255,255,.045)" stroke={cols[n.depth % 5]} strokeWidth="1.4" />
+            <rect x={n.x - n.w / 2} y={n.y - NH / 2} width={n.w} height={NH} rx="11" fill="var(--dg-node)" stroke={cols[n.depth % 5]} strokeWidth="1.4" />
             <text x={n.x} y={n.y + (n.sub ? -2 : 5)} textAnchor="middle" className="tr-l">{n.label}</text>
             {n.sub && <text x={n.x} y={n.y + 12} textAnchor="middle" className="tr-s">{n.sub}</text>}
           </g>
@@ -210,17 +210,17 @@ function Graph({ d }) {
     <Pan>
       <svg viewBox={`${x0} ${y0} ${x1 - x0} ${y1 - y0}`} style={{ minWidth: Math.min(x1 - x0, 560), maxWidth: x1 - x0, width: '100%' }}>
         <defs>
-          <marker id="gar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M1 1l7 4-7 4" fill="none" stroke="#7ee2b4" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></marker>
+          <marker id="gar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M1 1l7 4-7 4" fill="none" stroke="var(--dg-ink)" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></marker>
         </defs>
         {(d.edges || []).map((e, i) => {
           const a = N[e.from], b = N[e.to]; if (!a || !b) return null;
           const { x1, y1, x2, y2 } = edge(a, b);
           return (
             <g key={i}>
-              <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="rgba(126,226,180,.55)" strokeWidth="1.8" markerEnd={e.directed ? 'url(#gar)' : undefined} />
+              <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--dg-edge)" strokeWidth="1.8" markerEnd={e.directed ? 'url(#gar)' : undefined} />
               {e.label && (
                 <g>
-                  <rect x={(x1 + x2) / 2 - e.label.length * 4.6 - 7} y={(y1 + y2) / 2 - 12} width={e.label.length * 9.2 + 14} height="22" rx="7" fill="#0b0d14" stroke="rgba(255,255,255,.1)" />
+                  <rect x={(x1 + x2) / 2 - e.label.length * 4.6 - 7} y={(y1 + y2) / 2 - 12} width={e.label.length * 9.2 + 14} height="22" rx="7" fill="var(--dg-label)" stroke="var(--line)" />
                   <text x={(x1 + x2) / 2} y={(y1 + y2) / 2 + 4} textAnchor="middle" className="gr-e">{e.label}</text>
                 </g>
               )}
@@ -231,7 +231,7 @@ function Graph({ d }) {
           const [c, bg] = tone(n.tone);
           return (
             <g key={n.id}>
-              <rect x={n.X - n.w / 2} y={n.Y - n.h / 2} width={n.w} height={n.h} rx="13" fill="#0e1018" stroke={c} strokeWidth="1.6" />
+              <rect x={n.X - n.w / 2} y={n.Y - n.h / 2} width={n.w} height={n.h} rx="13" fill="var(--dg-solid)" stroke={c} strokeWidth="1.6" />
               <rect x={n.X - n.w / 2} y={n.Y - n.h / 2} width={n.w} height={n.h} rx="13" fill={bg} />
               <text x={n.X} y={n.Y + (n.sub ? -3 : 5)} textAnchor="middle" className="gr-l">{n.label}</text>
               {n.sub && <text x={n.X} y={n.Y + 16} textAnchor="middle" className="gr-s">{n.sub}</text>}

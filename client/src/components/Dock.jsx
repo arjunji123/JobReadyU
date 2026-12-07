@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Dashboard, OpenBook, Rocket, UserRound, Grip } from './Icons.jsx';
+import ThemeToggle from './ThemeToggle.jsx';
 
 export const DOCK_SIDES = ['bottom', 'top', 'left', 'right'];
 const KEY = 'jru_dock';
@@ -132,6 +133,7 @@ export default function Dock({ side, onMove, phone }) {
             <Icon size={phone ? 19 : 20} /><span className="lg-l">{label}</span>
           </NavLink>
         ))}
+        {!phone && <><span className="dock-sep" aria-hidden /><ThemeToggle className="dock-theme" size={19} /></>}
       </nav>
     </>
   );

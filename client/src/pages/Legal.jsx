@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useStore } from '../lib/store.jsx';
 import Logo from '../components/Logo.jsx';
+import ThemeToggle from '../components/ThemeToggle.jsx';
 import { Back, Pen } from '../components/Icons.jsx';
 
 // What these pages say must stay true to what the app really stores and does. Update them together.
@@ -107,7 +108,7 @@ function LegalPage({ doc, other }) {
       <main className={`legal ${lit ? 'lit' : ''}`}>
         <div className="lg-top">
           <button className="lg-back" onClick={back}><Back size={16} /> Back</button>
-          <Logo to={home} size={19} />
+          <span className="lg-right"><Logo to={home} size={19} /><ThemeToggle /></span>
         </div>
         <h1>{doc.title}</h1>
         <p className="lg-date">Last updated: {UPDATED}</p>

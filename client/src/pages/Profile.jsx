@@ -5,7 +5,8 @@ import { useStore } from '../lib/store.jsx';
 import { Sheet } from './AppShell.jsx';
 import { STATUS, CITIES } from './Onboarding.jsx';
 import TechIcon from '../components/TechIcon.jsx';
-import { Check, Chev, Logout, Pen } from '../components/Icons.jsx';
+import { Check, Chev, Logout, Pen, Sun, Moon } from '../components/Icons.jsx';
+import { setTheme, useTheme } from '../lib/theme.js';
 
 // Questions asked below the basics depend on what the person says they are.
 const STUDY = [['college', 'College or university', 'Your college name'], ['course', 'Course and branch', 'For example B.Tech Computer Science']];
@@ -27,6 +28,7 @@ function Field({ label, optional, ...props }) {
 }
 
 export function ProfileSheet() {
+  const theme = useTheme();
   const { user, setUser, logout } = useStore();
   const [form, setForm] = useState(() => ({ name: user.name || '', city: user.city || '', status: user.status || 'student', phone: user.phone, linkedin: user.linkedin, details: { ...user.details } }));
   const [state, setState] = useState({ busy: false, ok: false, error: '' });
@@ -99,6 +101,15 @@ export function ProfileSheet() {
             <div><b>Resume builder</b><small>Turn your profile and learning into a clean resume.</small></div>
             <span className="badge">Coming soon</span>
           </div>
+        </div>
+      </section>
+
+      <section className="pf-sec">
+        <h3>Appearance</h3>
+        <div className="pf-status" role="radiogroup" aria-label="Theme">
+          {[['dark', 'Dark', Moon], ['light', 'Light', Sun]].map(([id, label, Icon]) => (
+            <button key={id} type="button" role="radio" aria-checked={theme === id} className={theme === id ? 'on' : ''} onClick={() => setTheme(id)}><Icon size={16} /> {label}</button>
+          ))}
         </div>
       </section>
 
