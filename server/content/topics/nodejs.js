@@ -25,6 +25,7 @@ export default {
           ['Path', '`/api/notes`', 'Which thing you want'],
           ['Query', '`?page=2`', 'Extra options for the request'],
         ] },
+        { t: 'hand', text: 'The **host** is the building\'s street address, the **port** is the flat number inside it. One computer runs many programs at once, and the port says which of them should get this visitor. On your own machine, `localhost:3000` means "this computer, door 3000".' },
         { t: 'code', lang: 'bash', title: 'What actually travels over the network', code: `# ---- request ----
 POST /api/notes HTTP/1.1
 Host: localhost:3000
@@ -107,6 +108,7 @@ server.listen(3000, () => console.log('Open http://localhost:3000'));`, notes: [
           { line: 16, text: 'Anything we did not recognise gets a 404' },
           { line: 20, text: 'Start waiting for requests on port 3000' },
         ] },
+        { t: 'hand', text: 'That function is not run when the file starts. You are leaving **instructions** with the server: "each time someone knocks, do this". `req` is what the visitor brought, `res` is your reply. And you must call `res.end()` to say "that is my full answer".' },
         { t: 'p', text: "Run `node server.js`. The terminal does not give you your prompt back, and that is correct: a server stays alive, waiting. Open `http://localhost:3000/api/time` in a browser, or use **curl** (a command-line HTTP client) from a second terminal." },
         { t: 'code', lang: 'bash', title: 'Talking to your server', code: `curl http://localhost:3000/
 # Hello from my first server
@@ -117,6 +119,7 @@ curl -i http://localhost:3000/nope
 # ... more headers, then: Not found`, notes: [
           { line: 4, text: '-i also prints the status line and headers. Your best debugging friend' },
         ] },
+        { t: 'quiz', q: 'You edit `server.js` while `node server.js` is running, then refresh the browser. Why do you see the old reply?', options: ['The browser cannot reload local pages', 'Node needs the file renamed', 'The running program still holds the code it loaded at start, so restart it', 'The port changes after each edit'], answer: 2, why: 'Node reads your file when it starts. Stop and start it again, or run it with `node --watch` to restart automatically.' },
         { t: 'table', title: 'First-day problems', head: ['You see', 'Why', 'Fix'], rows: [
           ['`EADDRINUSE ... :::3000`', 'Another program already uses port 3000 (often your old server)', 'Stop it with Ctrl+C, or use another port'],
           ['Code changes have no effect', 'Node loaded the file once, at start', 'Restart, or run `node --watch server.js`'],
@@ -174,6 +177,7 @@ console.log('C');`, notes: [
 B Asha
 C
 D Asha` },
+        { t: 'hand', text: 'Blocking is standing at the counter until your coffee is ready, with the queue stuck behind you. Non-blocking is taking a token and stepping aside. The code after the call runs **immediately**, which is why the file\'s content is only available inside the callback, not on the next line.' },
         { t: 'h', text: 'What is inside Node' },
         { t: 'p', text: "Node is a few C and C++ projects glued together. The two that matter are **V8**, Google's JavaScript engine (it turns your JS into machine code), and **libuv**, a C library that does the non-blocking work. libuv provides the **event loop** (the loop that runs your callbacks when results are ready) and a **thread pool**. A **thread** is one line of execution inside a program; a pool is a few spare ones kept ready." },
         { t: 'diagram', kind: 'layers', title: 'Node.js inside the box', layers: [
@@ -204,6 +208,7 @@ D Asha` },
           { label: 'check', sub: 'setImmediate callbacks', tone: 'green' },
           { label: 'close callbacks', sub: "socket.on('close')", tone: 'pink' },
         ], edges: ['', '', '', '', '', 'next tick of loop'] },
+        { t: 'hand', text: 'The event loop only picks up a new callback when your current JavaScript has **finished**. Nothing interrupts it. So a timer set to 0 ms does not mean "now", it means "as soon as you are free and my turn comes".' },
         { t: 'diagram', kind: 'layers', title: 'Between every callback: the two "jump the queue" lanes', layers: [
           { label: '1. process.nextTick queue', sub: 'drained first, completely', tone: 'red' },
           { label: '2. Promise microtask queue', sub: 'then / catch / await continuations', tone: 'amber' },
@@ -303,6 +308,7 @@ createServer(async (req, res) => {
   res.end('fast');
 }).listen(3000);`, notes: [{ line: 6, text: 'Waiting is free; only computing costs the loop' }] },
         ] },
+        { t: 'quiz', q: 'One request runs a 2 second loop of pure JavaScript on the main thread. What happens to a second request that arrives meanwhile?', options: ['It runs at once on another thread', 'It waits until the loop finishes', 'It is rejected with an error', 'Node starts a second process for it'], answer: 1, why: 'Your JavaScript runs on one thread, so nothing else can be handled until that loop gives control back.' },
         { t: 'qa', title: 'Interview round', items: [
           { q: 'What is the event loop?', a: "A loop provided by libuv that picks up completed async work and runs its callbacks on the single JS thread. It cycles through phases (timers, pending, poll, check, close) and drains nextTick/microtask queues between callbacks, so async operations never need extra JS threads." },
           { q: 'What is the difference between process.nextTick and setImmediate?', a: "Confusing names. `nextTick` runs **before** the loop continues - right after the current operation, ahead of promise callbacks (except at the top level of an ES module, where promise jobs are already running). `setImmediate` runs in the **check** phase of the *next* part of the loop, after I/O polling. Overusing nextTick recursively can starve I/O." },
@@ -386,6 +392,7 @@ console.log(state.hits);`, notes: [
           { line: 14, text: 'a.js and main.js hold the very same object' },
         ], output: `loading db.js
 2` },
+        { t: 'hand', text: 'The first import runs the file and keeps the result. Every later import is handed the **same object**, not a fresh copy. That is handy for one shared database connection, and surprising if you expected each file to start from zero.' },
         { t: 'p', text: "**Circular imports** (A imports B, B imports A) are the trap. In CommonJS you get whatever was exported *so far*, often `undefined`. In ESM, touching a `const` too early throws a `ReferenceError`. Break the cycle by moving the shared piece into a third file." },
         { t: 'table', title: 'What an import string means', head: ['You write', 'Node looks for'], rows: [
           ['`node:fs`', 'A module built into Node'],
@@ -483,6 +490,7 @@ const empty = Buffer.alloc(8);        // zero-filled, safe
           { line: 4, text: 'Base64 and hex write bytes as plain text, common for tokens and hashes' },
           { line: 8, text: 'Prefer alloc over allocUnsafe unless you overwrite every byte' },
         ] },
+        { t: 'quiz', q: 'Why is `Buffer.from("Café", "utf8").length` equal to 5, not 4?', options: ['Buffers add a hidden ending byte', 'The word has five letters', 'UTF-8 uses two bytes for every character', 'The length counts bytes, and `é` takes two bytes in UTF-8'], answer: 3, why: 'A Buffer holds bytes, not characters. Plain English letters take one byte each, while é takes two.' },
         { t: 'h', text: 'Streams: process data in chunks' },
         { t: 'analogy', title: 'In real life', text: "Filling a whole water tank and then shipping it (readFile) versus letting water flow through a pipe (stream). A **stream** is that pipe: data handled one small piece (**chunk**) at a time. A pipe doesn't need tank-sized memory: whatever arrives is passed straight along. A bigger file doesn't mean more memory." },
         { t: 'table', title: 'The four stream types', head: ['Type', 'Role', 'Example'], rows: [
@@ -510,6 +518,7 @@ try {
           { line: 7, text: 'Reads 64 KB chunks, so a 5 GB file uses a few MB of RAM' },
         ] },
         { t: 'p', text: "**Backpressure** is what makes pipes safe: if the writable side is slower than the readable side, it signals 'pause' so the buffer does not explode. `.pipe()` and `pipeline()` handle that for you. Manual `write()` calls ignoring the return value `false` do not." },
+        { t: 'hand', text: 'Backpressure is pouring from a big bucket into a narrow funnel. If you keep pouring, it overflows, which here means memory filling up. `pipeline` watches the funnel and pauses the pour until there is room, so you do not manage it yourself.' },
         { t: 'diagram', kind: 'seq', title: 'Backpressure: fast reader, slow writer', actors: ['Readable', 'Writable'], messages: [
           { from: 0, to: 1, text: 'write(chunk) returns true' },
           { from: 0, to: 1, text: 'write(chunk) returns false' },
@@ -639,8 +648,10 @@ server.listen(3000, () => console.log('http://localhost:3000'));`, notes: [
           ['`>=1.4 <2`', 'Explicit range', '1.4.0 up to 1.x'],
           ['`*` or `latest`', 'Anything', 'Dangerous in production'],
         ] },
+        { t: 'hand', text: 'Read a version as `breaking . features . fixes`. The caret says "new features and fixes are welcome, but nothing that is allowed to break me". The tilde is stricter: "only fixes". It is a promise made by package authors, so tests still matter after an update.' },
         { t: 'h', text: 'The lockfile is not optional' },
         { t: 'p', text: "`package.json` says *what range* you accept. `package-lock.json` records the **exact** versions installed, including every transitive dependency. Commit it. Then your laptop, your teammate and the CI server all get identical `node_modules`. (**Transitive** means a dependency of a dependency. **CI**, continuous integration, is a server that installs and tests your code on every push.)" },
+        { t: 'hand', text: '`package.json` is a shopping list that says "some kind of rice, 5 kg or so". The lockfile is the receipt listing the exact brand and batch bought. With the receipt, your laptop, your teammate\'s and the server all get identical ingredients.' },
         { t: 'compare', left: { title: 'npm install', tone: 'neutral', items: ['Resolves ranges, may update the lockfile', 'Use on your machine when adding packages', 'Keeps existing node_modules where possible'] }, right: { title: 'npm ci', tone: 'good', items: ['Installs exactly what the lockfile says', 'Fails if package.json and lockfile disagree', 'Deletes node_modules first: clean, repeatable', 'Use in CI and in Docker builds (Docker packages an app with everything it needs)'] } },
         { t: 'table', title: 'Commands you will type every week', head: ['Command', 'Purpose'], rows: [
           ['`npm install express`', 'Add a runtime dependency'],
@@ -671,6 +682,7 @@ node --run dev           # Node 22+: run a script without npm`, notes: [
           ['One-off', '`npx create-vite@latest`', 'Run once, for example a project generator'],
           ['Global', '`npm i -g <tool>`', 'A personal command you want in every folder'],
         ] },
+        { t: 'quiz', q: 'Where should a testing library such as vitest go?', options: ['In `devDependencies`', 'In `dependencies`', 'Installed globally only', 'Copied into your source folder'], answer: 0, why: 'It is needed while developing and testing, not to run the app in production.' },
         { t: 'h', text: 'Upgrading without surprises' },
         { t: 'steps', items: [
           { title: 'See what is old', text: '`npm outdated` lists current, wanted (highest allowed by your range) and latest versions.' },
@@ -807,6 +819,7 @@ export default router;
           { line: 14, text: 'router.param runs once whenever :id appears, a good place for validation' },
           { line: 21, text: 'Mounting prefix: GET /api/notes/5 reaches getNote' },
         ] },
+        { t: 'quiz', q: 'A router is mounted with `app.use("/api/notes", router)`. Which URL does `router.get("/:id")` match?', options: ['`/5`', '`/api/notes/5`', '`/api/5`', '`/api/notes`'], answer: 1, why: 'The mount prefix is added in front of every path inside the router.' },
         { t: 'callout', kind: 'warn', title: 'Express 5 route-syntax changes', text: "Wildcards must be named: `app.get('/*splat', ...)` instead of `'*'`. `'/*splat'` does not match `/` itself; use `'/{*splat}'` for that. Optional segments use braces: `/:file{.:ext}`. Regex characters in path strings are no longer supported. Also: `req.query` is a getter, `res.status()` only accepts valid integer codes, and `app.del()` is removed." },
         { t: 'h', text: 'Middleware: the heart of Express' },
         { t: 'p', text: "Middleware is a function `(req, res, next)`. It can read or change `req`/`res`, end the request by responding, or call `next()` to pass control to the next function. Order of `app.use` and route definitions **is** the execution order." },
@@ -819,6 +832,7 @@ export default router;
           { label: 'route handler', sub: 'res.json(...)', tone: 'green' },
           { label: 'Response', tone: 'cyan' },
         ], edges: ['', '', '', 'authorized', '', ''] },
+        { t: 'hand', text: 'Middleware is a line of checkpoints. Each one can look at the request, stamp it, send it back, or wave it on with `next()`. The order you write `app.use` is the order of the line, so the JSON reader must stand **before** the route that needs `req.body`.' },
         { t: 'diagram', kind: 'seq', title: 'The onion: what runs when', actors: ['Client', 'logger', 'auth', 'handler', 'errorHandler'], messages: [
           { from: 0, to: 1, text: 'GET /notes/5' },
           { from: 1, to: 2, text: 'next()' },
@@ -873,6 +887,7 @@ app.use('/admin', requireAuth, requireAdmin, adminRouter);`, notes: [
           { from: 0, to: 1, text: 'POST /api/notes' },
           { from: 1, to: 0, text: '201 + Allow-Origin', dashed: true },
         ] },
+        { t: 'hand', text: 'CORS is a rule enforced by the **browser**, not a wall around your server. The browser asks your API "may a page from that other origin read this?" and obeys the headers in your reply. Tools like curl never ask, so CORS is not a replacement for authentication.' },
         { t: 'code', lang: 'js', title: 'security basics (npm i cors helmet)', code: `import cors from 'cors';
 import helmet from 'helmet';
 
@@ -1044,6 +1059,7 @@ export async function create(userId, data) {
           { line: 5, text: 'Controller is thin: no business logic, no SQL' },
           { line: 13, text: 'Services know nothing about req/res, so they are easy to unit-test and reuse (CLI, queue worker)' },
         ] },
+        { t: 'hand', text: 'The test for the split: could this function run without a web request at all, say from a script? If yes, it belongs in the **service**. Anything that touches `req` or `res` stays in the controller.' },
         { t: 'h', text: 'Configuration and environment variables' },
         { t: 'p', text: "The **12-factor** rule: config that changes between environments (ports, DB URLs, API keys) lives in **environment variables**, not in code. Read them via `process.env`; every value is a **string** (or undefined). ('12-factor' is a well-known list of guidelines for web apps.) A **secret** is any value that grants access, such as a password or API key. `JWT_SECRET` below is the key used to sign login tokens." },
         { t: 'codetabs', tabs: [
@@ -1064,6 +1080,7 @@ console.log(process.env.PORT);  // '4000'  (a string!)` },
         { t: 'callout', kind: 'mistake', title: 'Secrets in git', text: "Committing `.env` (or a key hard-coded in code) is how huge surprise cloud bills happen. Bots scan GitHub within minutes. Commit a `.env.example` with fake values, git-ignore the real file, and rotate any secret that ever leaked, deleting the commit is not enough." },
         { t: 'h', text: 'Validate everything that crosses a boundary with zod' },
         { t: 'p', text: "`req.body` can be anything the internet sends (and TypeScript types, if you use them, do not exist at runtime). **zod** (`npm i zod`) validates data while the program runs. You describe the expected shape (a **schema**), and it gives you back the checked, converted result. Use it for the environment, request bodies, query strings and external API responses." },
+        { t: 'hand', text: 'Zod is a bouncer with a guest list. You describe what a valid request looks like once, and anything that does not match is turned away at the door with a reason. Past the door, your code can trust the data and stop writing `if` checks everywhere.' },
         { t: 'code', lang: 'js', title: 'zod in ten lines', code: `import { z } from 'zod';
 
 const User = z.object({
@@ -1145,6 +1162,7 @@ router.post('/', validate({ body: createNoteBody }), async (req, res) => {
           { line: 21, text: 'trim() then min(1) rejects blank-looking titles' },
           { line: 27, text: 'Handler can trust req.valid.body: shape and types are guaranteed' },
         ] },
+        { t: 'quiz', q: 'A request fails validation. Which status code fits best?', options: ['500, the server crashed', '200, with an error message inside', '400, the client sent bad input', '404, the route is missing'], answer: 2, why: '4xx says the problem is in the request. A 500 would suggest a fault in your server and would mislead whoever is debugging.' },
         { t: 'quiz', q: 'Why validate `process.env` at startup instead of reading it ad hoc?', options: ['It makes Node faster', 'process.env values are strings and may be missing; failing fast gives clear errors and typed values', 'zod encrypts secrets', 'Node requires it'], answer: 1, why: 'Environment variables are untyped strings. A schema converts and checks them once, so the rest of the code can rely on correct values.' },
         { t: 'hand', text: "Rule of thumb: validate at the edge (HTTP, env, queue messages), trust inside. There is no need to re-validate in every function." },
         { t: 'qa', items: [
@@ -1217,6 +1235,7 @@ CREATE TABLE accounts (
           { from: 'r3', to: 'pool', directed: true }, { from: 'r4', to: 'pool', label: 'queued', directed: true },
           { from: 'pool', to: 'db', label: 'reused connections', directed: true },
         ] },
+        { t: 'hand', text: 'A pool is a small rack of already-open phone lines to the database. A request borrows one, talks, and hangs it back. If your code forgets to hand a line back, the rack slowly empties and every new request waits forever with no error.' },
         { t: 'code', lang: 'js', title: 'db/pool.js', code: `import pg from 'pg';
 import { env } from '../config/env.js';
 
@@ -1244,6 +1263,7 @@ await pool.query(sql);` }, right: { title: 'Always do this', tone: 'good', lang:
   [email],
 );` } },
         { t: 'p', text: "With `$1, $2` placeholders the SQL text and values travel separately; the database never treats user input as code. Placeholders work for **values** only, not for table or column names (whitelist those yourself)." },
+        { t: 'quiz', q: 'Why are `$1` placeholders safe against SQL injection?', options: ['They remove all quotes from your data', 'They encrypt the query', 'They only allow numbers', 'The values are sent separately and are never read as SQL'], answer: 3, why: 'The database receives the command and the data apart, so text typed by a user can only ever be data.' },
         { t: 'code', lang: 'js', title: 'repositories/notes.repo.js', code: `import { query } from '../db/pool.js';
 
 export async function insert({ userId, title, tags }) {
@@ -1303,6 +1323,7 @@ export async function register(email) {
         ] },
         { t: 'p', text: "Notice that we did not first run a SELECT to see whether the email exists. Two requests could both pass that check at the same moment. The unique rule in the database cannot be raced." },        { t: 'h', text: 'Transactions: all or nothing' },
         { t: 'p', text: "A **transaction** is a group of statements that all succeed or all get undone: `BEGIN` starts it, `COMMIT` saves it, `ROLLBACK` cancels it. Pool queries may use different connections each time, so a transaction needs **one dedicated client** checked out of the pool. Always release it in `finally`." },
+        { t: 'hand', text: 'All statements in a transaction must go through the **same borrowed connection**. `pool.query` may pick a different line each time, so your `BEGIN` and your update could happen in separate conversations. Take one `client`, use it for everything, then release it.' },
         { t: 'code', lang: 'js', title: 'transfer-credits.js', code: `import { pool } from './db/pool.js';
 
 export async function transferCredits(fromId, toId, amount) {
@@ -1426,6 +1447,7 @@ app.use((err, req, res, next) => {
           { from: 0, to: 2, text: 'PUT file to that URL' },
           { from: 0, to: 1, text: 'done, here is the file key' },
         ] },
+        { t: 'quiz', q: 'In the direct upload flow, why does your server issue a short-lived signed URL?', options: ['So the file goes straight to storage without passing through your server, with limited permission', 'So anyone can upload forever', 'To compress the file automatically', 'So the database stores the whole file'], answer: 0, why: 'The URL grants one narrow, temporary permission. Your server stays free of the heavy transfer and never hands out its storage keys.' },
         { t: 'h', text: 'Background jobs' },
         { t: 'p', text: "Sending an email or generating a PDF can take seconds. Do not make the user wait. Write down the task in a **queue** (a waiting list), reply at once, and let a separate **worker** process do it. A popular choice is **BullMQ**, which keeps the queue in **Redis**, a very fast in-memory data store." },
         { t: 'diagram', kind: 'flow', title: 'Queue and worker', direction: 'row', steps: [
@@ -1433,6 +1455,7 @@ app.use((err, req, res, next) => {
           { label: 'Redis', sub: 'holds the queue', tone: 'amber' },
           { label: 'Worker', sub: 'sends email, retries', tone: 'green' },
         ], edges: ['add', 'take'] },
+        { t: 'hand', text: 'A background job is a note pinned on a board: "send welcome email to user 42". The web server pins it and replies at once. A separate **worker** takes notes off the board. If sending fails, the note can be retried, and the user never had to wait.' },
         { t: 'code', lang: 'js', title: 'jobs with BullMQ (needs a running Redis)', code: `// queue.js
 import { Queue } from 'bullmq';
 export const connection = { host: 'localhost', port: 6379 };
@@ -1464,6 +1487,7 @@ new Worker('emails', async (job) => {
           ['**SSE** (Server-Sent Events)', 'Server to client', 'Notifications, progress, AI text streaming'],
           ['**WebSocket**', 'Both ways', 'Chat, games, collaboration'],
         ] },
+        { t: 'hand', text: 'Ask who needs to talk. Only the server has news (notifications, progress)? **SSE** is enough: one long reply that keeps adding lines. Both sides talk freely (chat, games)? Use a **WebSocket**, which is more like an open phone call.' },
         { t: 'code', lang: 'js', title: 'SSE: a response that never ends (until closed)', code: `app.get('/api/events', (req, res) => {
   res.set({
     'Content-Type': 'text/event-stream',
@@ -1536,6 +1560,7 @@ for (const r of results) {
   else console.warn('partial failure:', r.reason.message);
 }` },
         ] },
+        { t: 'hand', text: 'The three awaits in a row are not slow because of `await`. They are slow because the second request is not even **started** until the first has finished. Start independent work together, then wait for all of it.' },
         { t: 'table', title: 'Promise combinators', head: ['Method', 'Resolves when', 'Rejects when'], rows: [
           ['`Promise.all`', 'all fulfil (array of values)', 'any rejects (first rejection)'],
           ['`Promise.allSettled`', 'all finish (array of outcomes)', 'never'],
@@ -1543,6 +1568,7 @@ for (const r of results) {
           ['`Promise.any`', 'first **fulfils**', 'all reject (AggregateError)'],
         ] },
         { t: 'callout', kind: 'mistake', title: 'forEach does not await', text: "`items.forEach(async (i) => await save(i))` fires everything and returns immediately; errors become unhandled rejections. Use `for (const i of items) await save(i)` for sequential, `await Promise.all(items.map(save))` for parallel (watch out for 10 000 items: batch them, or limit how many run at once with the `p-limit` package)." },
+        { t: 'quiz', q: 'You must save 10 items and continue only after all are saved. Which works?', options: ['`items.forEach(async (i) => await save(i))`', '`items.map((i) => save(i))` with nothing else', '`await Promise.all(items.map((i) => save(i)))`', '`await items.forEach(save)`'], answer: 2, why: 'map collects the promises and Promise.all waits for them. forEach returns nothing to wait on.' },
         { t: 'p', text: "Calls to other services can be slow or fail. Give every call a time limit, and retry with a growing pause (**exponential backoff**). Retry only requests that are safe to repeat, such as a GET." },
         { t: 'code', lang: 'js', title: 'timeout + retry helper', code: `import { setTimeout as sleep } from 'node:timers/promises';
 
@@ -1590,6 +1616,7 @@ function shutdown(code) {
           { line: 15, text: 'server.close stops accepting and waits for existing requests' },
           { line: 19, text: 'Safety net so a stuck connection cannot block deploys forever; unref lets the process exit earlier if possible' },
         ] },
+        { t: 'hand', text: 'A graceful shutdown is a shop at closing time: lock the front door so no new customers enter, finish serving those inside, switch off the lights. Set a timeout too, so one customer who never leaves cannot keep the shop open for ever.' },
         { t: 'h', text: 'Using more than one core' },
         { t: 'p', text: "A CPU has several **cores**, each able to run code at the same time. One Node process uses one core for your JS. An 8-core server running one process wastes 7 cores. Three tools exist and interviewers love to compare them. A **process** is a running program with its own memory; **threads** live inside a process. **IPC** means inter-process communication." },
         { t: 'table', title: 'worker_threads vs cluster vs child_process', head: ['', '`worker_threads`', '`cluster`', '`child_process`'], rows: [
@@ -1777,6 +1804,7 @@ describe('applyDiscount', () => {
           { line: 14, text: 'mock.fn() is a spy from node:test, no sinon needed' },
         ] },
         { t: 'p', text: "Run it with `node --test`; it finds files ending in `.test.js` by itself. For API tests, install `npm i -D vitest supertest`. The example assumes the app protects `/api/notes` with an auth middleware, and that `TEST_TOKEN` holds a valid token for a test user." },
+        { t: 'hand', text: 'A test is just an example with the answer written down: "for a price of 100 and this coupon, I expect this". A **mock** is a stand-in actor for something slow or costly, such as the email sender. It records that it was called and sends nothing.' },
         { t: 'code', lang: 'js', title: 'test/notes.api.test.js (integration, vitest + supertest)', code: `import { describe, it, expect, afterAll, beforeEach } from 'vitest';
 import request from 'supertest';
 import { createApp } from '../src/app.js';
@@ -1852,9 +1880,11 @@ const top = await getCached('top-notes', 30_000, () => notesRepo.findTrending())
           { line: 1, text: 'In-memory cache is per process and unbounded: add a max size (LRU) in real code' },
           { line: 5, text: 'Cache-aside: check cache, fall back to source, then fill cache' },
         ] },
+        { t: 'hand', text: '**Cache-aside** works like this: look on your own shelf first. If it is there and still fresh, use it. If not, fetch it from the store room and leave a copy on the shelf with an expiry time. The hard part is remembering to remove the copy when the original changes.' },
         { t: 'callout', kind: 'interview', title: 'How do you find a memory leak?', text: "Watch `process.memoryUsage().heapUsed` grow over time, take heap snapshots in Chrome DevTools (`--inspect`) at two moments and compare retained objects. Typical sources: global arrays/Maps that only grow, forgotten event listeners, closures holding large objects, un-cleared timers." },
         { t: 'h', text: 'Production readiness checklist' },
         { t: 'p', text: "**Deploying** means putting your app on a server others can reach. **Docker** packs the app and everything it needs into an **image**; a running copy of it is a **container**. **nginx** is a popular **reverse proxy**: a server that stands in front of yours, handles HTTPS (**TLS**) and forwards requests." },
+        { t: 'quiz', q: 'Why copy `package*.json` and install before copying the rest of the code in a Dockerfile?', options: ['Node requires files in alphabetical order', 'Docker can reuse the cached install step when only your code changed', 'It makes the app handle more requests', 'It hides the source code'], answer: 1, why: 'Each step is cached. If the package files have not changed, the slow install is skipped on the next build.' },
         { t: 'diagram', kind: 'flow', title: 'Path to production', direction: 'row', steps: [
           { label: 'Code + tests', sub: 'CI: lint, test, npm audit', tone: 'violet' },
           { label: 'Build image', sub: 'Docker, npm ci --omit=dev', tone: 'cyan' },
@@ -1916,6 +1946,7 @@ CMD ["node", "src/server.js"]`, notes: [
           { q: 'What is the purpose of package-lock.json, and npm ci?', a: "Lockfile pins exact versions and integrity hashes; `npm ci` installs exactly those for reproducible builds in CI/Docker." },
         ] },
         { t: 'h', text: 'Predict the output' },
+        { t: 'diagram', kind: 'flow', title: 'The order to trace any Node output puzzle (CommonJS)', direction: 'col', steps: [{ label: 'Synchronous code', sub: 'including async functions up to their first await', tone: 'violet' }, { label: 'process.nextTick queue', sub: 'emptied completely', tone: 'amber' }, { label: 'Promise microtasks', sub: 'then callbacks and code after await', tone: 'cyan' }, { label: 'Event loop phases', sub: 'timers, I/O, setImmediate, with the two queues drained after each callback', tone: 'green' }], caption: 'Sort every console.log into one of these boxes before you say the answer.' },
         { t: 'code', lang: 'js', title: 'puzzle 1 (save as puzzle.cjs)', code: `console.log('A');
 setTimeout(() => console.log('B'), 0);
 Promise.resolve().then(() => console.log('C'));
@@ -1942,6 +1973,7 @@ B` },
           { line: 3, text: 'Missing return: after sending 404 the code continues' },
           { line: 4, text: 'Second response throws ERR_HTTP_HEADERS_SENT ("Cannot set headers after they are sent")' },
         ] },
+        { t: 'hand', text: '`async` does not make errors disappear, and it does not handle them either. When you review route code, ask three questions: what if the thing is not found, what if the call throws, and is anything sensitive being sent back?' },
         { t: 'h', text: 'Common bugs checklist' },
         { t: 'table', title: 'Symptom to cause', head: ['Symptom', 'Likely cause', 'Fix'], rows: [
           ['Request hangs forever', 'Middleware without `next()` / response; await never resolves', 'Always respond or call next; add timeouts'],
@@ -1990,6 +2022,7 @@ B` },
           { line: 7, text: 'unref() so this timer does not keep the process alive on shutdown' },
           { line: 17, text: '429 + Retry-After is the standard way to tell clients to back off' },
         ] },
+        { t: 'quiz', q: 'This rate limiter keeps its counts in a `Map`. What is its weakness with several server instances?', options: ['A Map cannot store numbers', 'Express allows only one middleware', 'The window never ends', 'Each instance counts separately, so the real limit is higher'], answer: 3, why: 'Memory is not shared between processes. A shared store such as Redis keeps one count for all of them.' },
         { t: 'p', text: "The next two come up often. Try writing them yourself before reading." },
         { t: 'code', lang: 'js', title: 'a small EventEmitter', code: `class Emitter {
   #events = new Map();

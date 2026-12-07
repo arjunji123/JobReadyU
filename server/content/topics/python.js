@@ -69,6 +69,7 @@ print(name, age)`, notes: [
       { label: 'names', cells: ['name', 'age'] },
       { label: 'values', cells: ['"Asha"', '22'], highlight: [1] }
     ], caption: 'After `age = age + 1`, the name `age` points to a new value, 22.' },
+    { t: 'hand', text: "Read `age = age + 1` from right to left. First Python looks up what `age` is now (21) and adds 1. Only then does it move the name `age` onto the answer. In maths that line is nonsense. In code it is an everyday instruction." },
     { t: 'list', items: [
       'Names may use letters, digits and `_`, but cannot start with a digit.',
       'Names are case-sensitive: `age` and `Age` are different.',
@@ -110,6 +111,7 @@ print(f"Next year you will be {age + 1}.")`, notes: [
       { line: 6, text: 'Anything inside { } is calculated and placed into the text' }
     ], output: 'Your name: Ravi\nYour age: 20\nHi Ravi!\nNext year you will be 21.' },
     { t: 'compare', left: { title: 'Without conversion', tone: 'bad', lang: 'python', code: 'age = input("Age: ")  # user types 20\nprint(age + 1)\n# TypeError' }, right: { title: 'With conversion', tone: 'good', lang: 'python', code: 'age = int(input("Age: "))\nprint(age + 1)\n# 21' } },
+    { t: 'hand', text: "Imagine everything from `input()` arriving wrapped in quotes. Type 20 and your program receives `\"20\"`: the characters 2 and 0, not the number twenty. `int()` is the unwrapping step." },
     { t: 'table', title: 'Converting between types', head: ['Call', 'Result', 'Note'], rows: [
       ['`int("42")`', '`42`', 'Text to whole number'],
       ['`int(3.9)`', '`3`', 'Cuts off the decimals, no rounding'],
@@ -368,6 +370,7 @@ print("You entered", int(text))`, notes: [
       { line: 4, text: 'A loop inside a loop is called a nested loop' },
       { line: 7, text: 'Lined up with "for": runs when no divisor caused a break' }
     ], output: '3 is prime\n5 is prime\n7 is prime\n11 is prime' },
+    { t: 'hand', text: "Read a loop's `else` as \"no break happened\". The inner loop goes hunting for a divisor. If it finds one, it breaks and the `else` is skipped. If it runs out without finding any, the number is prime." },
     { t: 'callout', kind: 'warn', title: 'Infinite loops', text: "A `while` loop whose condition never becomes false runs forever. Make sure something inside the loop changes. If your program hangs, press `Ctrl + C` to stop it." },
     { t: 'h3', text: 'Tracing a loop by hand' },
     { t: 'diagram', kind: 'cells', title: 'total as the loop adds 1 to 5', rows: [
@@ -399,6 +402,7 @@ print(winner is None)`, notes: [
       { line: 6, text: 'Classic bug: this is (role == "admin") or "editor"' },
       { line: 9, text: 'Test for None with is' }
     ], output: "14\n20\nTrue\neditor\nTrue" },
+    { t: 'hand', text: "That `or \"editor\"` line catches almost everyone. English lets you say \"if the role is admin or editor\". Python reads two separate questions: is the role `\"admin\"`? And is the text `\"editor\"` non-empty? The second is always yes. Write `role in [\"admin\", \"editor\"]`." },
     { t: 'h', text: 'Writing clearer conditions' },
     { t: 'p', text: "You can put an `if` inside another `if` (**nesting**), but each level makes the code harder to follow. Often you can combine conditions with `and`, or handle the bad cases first." },
     { t: 'codetabs', tabs: [
@@ -534,6 +538,7 @@ print(word[2:100])`, notes: [
       { line: 8, text: 'len() counts the characters' },
       { line: 9, text: 'Slices forgive out-of-range numbers; single indexes do not' }
     ], output: 'P N\nPYT\nHON\nPTO\nNOHTYP\n6\nTHON' },
+    { t: 'hand', text: "Picture the slice numbers sitting on the gaps between letters, not on the letters. `word[0:3]` means \"cut at gap 0 and cut at gap 3\", so you get exactly 3 letters. That is why the stop position is left out." },
     { t: 'callout', kind: 'warn', title: 'IndexError', text: "`word[10]` raises `IndexError: string index out of range`. The last valid index is always `len(word) - 1`." },
 
     { t: 'h', text: 'Strings are immutable' },
@@ -626,6 +631,7 @@ print("apple" < "banana", "Zoo" < "apple")`, notes: [
       { line: 6, text: '4 characters, but é needs 2 bytes' },
       { line: 8, text: 'Comparison uses code points: capitals come before small letters' }
     ], output: "65 97\nB\nb'caf\\xc3\\xa9'\n4 5\ncafé\nTrue True" },
+    { t: 'hand', text: "A `str` is text as you read it. `bytes` is the same text packed for travel, because files and networks only carry bytes. You encode on the way out and decode on the way in. If an é turns into strange symbols, someone unpacked it with the wrong encoding." },
     { t: 'callout', kind: 'tip', title: 'Comparing without caring about case', text: "Convert both sides first: `a.casefold() == b.casefold()`. `casefold()` is a stronger `lower()` made for comparisons." },
     { t: 'callout', kind: 'tip', title: 'Building long text', text: "Adding to a string inside a big loop may copy it again and again. Collect the pieces in a list and call `\"\".join(pieces)` once at the end." },
     { t: 'analogy', title: 'Printed page', text: "A string is like a printed page. You cannot rub out one letter. You print a new page with the correction, and the old page stays as it was." },
@@ -737,6 +743,15 @@ print("read docs" in tasks)`, notes: [
       { line: 7, text: 'pop removes and returns the last item' },
       { line: 10, text: 'remove deletes the first matching value' }
     ], output: "['wake up', 'read docs', 'code', 'test']\ntest ['wake up', 'read docs', 'code']\n['wake up', 'read docs'] 2\nTrue" },
+    { t: 'code', lang: "python", title: "append adds one item, extend adds many", code: `cart = ["pen"]
+cart.extend(["book", "bag"])
+print(cart)
+
+cart.append(["ink", "glue"])
+print(cart)
+print(len(cart))`, notes: [{ line: 2, text: "extend adds each item of the other list separately" }, { line: 5, text: "append adds the whole list as ONE item, so you get a list inside a list" }], output: `['pen', 'book', 'bag']
+['pen', 'book', 'bag', ['ink', 'glue']]
+4` },
     { t: 'code', lang: 'python', title: 'Sorting and summarising', code: py`scores = [72, 95, 60, 88]
 
 print(sorted(scores))
@@ -789,6 +804,7 @@ print(deep)`, notes: [
       { from: 'b', to: 'one', directed: true },
       { from: 'c', to: 'two', directed: true }
     ] },
+    { t: 'hand', text: "A variable is a name tag, not a box. `b = a` ties a second tag onto the same list, and nothing is copied. That is why a change made through `a` shows up in `b`. Want a separate list? Ask for one with `a.copy()`." },
     { t: 'callout', kind: 'mistake', title: 'Building a grid', text: "`[[0] * 3] * 2` repeats the **same** inner list twice, so changing one row changes both. Write `[[0] * 3 for _ in range(2)]` instead (this compact loop form is a *list comprehension*, covered later; it makes a fresh row each time)." },
 
     { t: 'h', text: 'Tuples: fixed groups' },
@@ -883,6 +899,7 @@ print(merged)`, notes: [
       { label: 'slot', sub: 'number picks it', tone: 'amber' },
       { label: 'value', sub: 'found', tone: 'green' }
     ] },
+    { t: 'hand', text: "Think of a coat check. The ticket number sends the attendant straight to one hook, however many coats there are. A hash is that ticket number, worked out from the key itself. If a key could change, its number would change and nobody would find the coat, so keys must not change." },
     { t: 'p', text: "That is why keys (and set items) must be **hashable**, which in practice means unchangeable: strings, numbers and tuples work, lists and dicts do not." },
     { t: 'table', title: 'Typical speed (n = number of items)', head: ['Operation', 'list', 'set / dict'], rows: [
       ['`x in c`', 'slow: O(n)', 'fast: O(1) average'],
@@ -1082,6 +1099,7 @@ print(numbers)`, notes: [
       { line: 2, text: 'Changes the shared list' },
       { line: 5, text: 'Only points the local name somewhere else' }
     ], output: '[1, 2, 3, 4]\n[1, 2, 3, 4]' },
+    { t: 'hand', text: "Inside the function, `items` is a second name tag on your list. `.append` changes the list itself, so you see the change outside. `items = [0]` only moves the function's own tag to a new list. Your tag never moved." },
 
     { t: 'h', text: 'Scope: where a name is visible' },
     { t: 'p', text: "**Scope** is the region of code where a name can be used. A variable created inside a function is **local**: it exists only during that call. One created at the top level of a file is **global**." },
@@ -1137,6 +1155,7 @@ print(tick(), tick(), tick())`, notes: [
       { line: 14, text: 'total survives between calls: this is a closure' }
     ], output: "[('Ravi', 22), ('Asha', 29)]\n1 2 3" },
     { t: 'p', text: "A **closure** is an inner function that remembers variables from the function around it, even after that outer function has finished." },
+    { t: 'hand', text: "A closure is a function that left home with a backpack. `count` was built inside `make_counter`, and it carries `total` away with it. So the number is still there on the next call, and each new counter gets its own backpack." },
     { t: 'h3', text: 'Recursion' },
     { t: 'p', text: "A function may call itself. This is **recursion**. It needs a **base case** that stops, and a step that moves toward it." },
     { t: 'code', lang: 'python', title: 'Factorial', code: py`def factorial(n):
@@ -1263,6 +1282,7 @@ print(with_tax(50), TAX_RATE)`, notes: [
       { label: 'Run it once', sub: 'top to bottom', tone: 'cyan' },
       { label: 'Bind name', sub: 'pricing', tone: 'green' }
     ], caption: '`sys.path` is the list of folders Python searches: your script folder, the standard library, then installed packages.' },
+    { t: 'hand', text: "Importing a file runs it from top to bottom, like pressing play. The `if __name__ == \"__main__\":` line says \"do this part only when someone ran me directly\". So your quick checks stay quiet when another file borrows your functions." },
     { t: 'callout', kind: 'mistake', title: 'Do not shadow the library', text: "Naming your file `random.py`, `json.py` or `email.py` can make `import random` pick up **your** file instead of the real one. The error that follows is very confusing." },
 
     { t: 'h', text: 'Packages: folders of modules' },
@@ -1303,6 +1323,7 @@ python -m pip install -r requirements.txt`, notes: [
       { line: 5, text: '> saves the exact versions into a file' },
       { line: 6, text: 'A teammate recreates the same setup with this' }
     ] },
+    { t: 'hand', text: "A venv is just a folder, `.venv`, with its own installed packages. \"Activating\" only tells this one terminal window to use that folder's Python. Open a new terminal and you have to activate again." },
     { t: 'callout', kind: 'warn', title: 'externally-managed-environment', text: "Many Linux and Homebrew Pythons refuse a global `pip install` with this error. It is protecting your system. The fix is to create and activate a venv, not to force the install." },
     { t: 'callout', kind: 'remember', title: 'Never commit .venv', text: "The `.venv` folder is large and specific to your computer. Add it to `.gitignore` (see the Git & GitHub topic) and commit the list of dependencies instead." },
 
@@ -1460,6 +1481,7 @@ print([p.name for p in folder.glob("*.txt")])`, notes: [
       { line: 11, text: 'glob finds matching files; the [ ... for ] form builds a list' }
     ], output: "True june.txt .txt\nsales: 120\n['june.txt']" },
     { t: 'p', text: "Relative paths start from the folder you **ran the command in**, not the folder holding the script. To anchor to the script, use `Path(__file__).parent / \"data.txt\"`." },
+    { t: 'hand', text: "Always ask \"relative to what?\". `open(\"notes.txt\")` looks in the folder your terminal is sitting in, not next to your `.py` file. That is why a script that works from one folder says \"file not found\" from another." },
 
     { t: 'h', text: 'JSON and CSV' },
     { t: 'p', text: "Plain text is not enough for structured data. **JSON** is a text format that looks like Python dicts and lists and is understood by almost every language and web service. **CSV** is a table as text, one row per line, values separated by commas." },
@@ -1525,6 +1547,7 @@ print(read_number("ten"))`, notes: [
       { line: 7, text: 'Runs only if nothing failed' },
       { line: 10, text: 'Runs in every case: use it for clean-up' }
     ], output: "Parsed fine\nDone\n42\n'ten' is not a number\nDone\nNone" },
+    { t: 'hand', text: "Read it as four questions. `try`: can you do this? `except`: it failed that way, now what? `else`: it worked, what next? `finally`: either way, what must be tidied up? Even a `return` in the other parts does not skip `finally`." },
     { t: 'diagram', kind: 'flow', direction: 'col', title: 'How an exception travels', steps: [
       { label: 'load_user() raises', sub: 'no handler here', tone: 'red' },
       { label: 'goes to caller', sub: 'start_app(): no handler', tone: 'amber' },
@@ -1676,6 +1699,7 @@ print(ravi.owner, ravi.balance)`, notes: [
       { line: 11, text: 'Calling the class creates an instance' },
       { line: 13, text: 'Python turns this into Account.deposit(asha, 100)' }
     ], output: 'Asha 100\nRavi 500' },
+    { t: 'hand', text: "`self` simply means \"the object we are talking about right now\". When you write `asha.deposit(100)`, Python quietly passes `asha` in as `self`. So `self.balance` is Asha's balance and nobody else's." },
     { t: 'diagram', kind: 'tree', title: 'One class, two objects', root: { label: 'Account', sub: 'methods: deposit', children: [
       { label: 'asha', sub: 'balance = 100' },
       { label: 'ravi', sub: 'balance = 500' }
@@ -1703,6 +1727,7 @@ print(a.school, b.school, Student.school)`, notes: [
       { line: 7, text: 'A fresh list for each object' },
       { line: 13, text: 'Assigning creates an instance attribute that hides the class one' }
     ], output: "['python'] []\nOther JRU JRU" },
+    { t: 'hand', text: "A class attribute is the classroom notice board: one board that everyone reads. An instance attribute is your own notebook. `a.school = \"Other\"` does not repaint the board. It writes a line in Asha's notebook, which she reads first." },
 
     { t: 'h', text: 'Encapsulation and properties' },
     { t: 'p', text: "**Encapsulation** means an object looks after its own data. Python has no truly private attributes. A leading underscore, `_balance`, is a polite sign saying \"internal, do not touch\". A **property** lets you add checks while callers still write plain attribute access." },
@@ -2042,6 +2067,7 @@ for value in gen:
       { line: 10, text: 'Runs until the first yield' },
       { line: 12, text: 'Resumes, finds no more yields, and the loop ends' }
     ], output: 'created\nstart\n2\n1\nfinished' },
+    { t: 'hand', text: "`return` is leaving the building. `yield` is stepping out for a break with a bookmark in your page: you hand over one value, and next time you carry on from that exact line, with all your variables as you left them." },
     { t: 'analogy', title: 'Cooking to order', text: "A list is a buffet: everything is cooked up front and takes up space. A generator is a dosa counter: the next one is made only when you ask." },
     { t: 'code', lang: 'python', title: 'Memory and generator expressions', code: py`import sys
 
@@ -2152,6 +2178,7 @@ print(fetch())`, notes: [
       { line: 6, text: 'Inner layer runs on every call' },
       { line: 19, text: 'retry(times=3) runs first and returns decorate' }
     ], output: 'attempt 1 failed\nattempt 2 failed\ndata' },
+    { t: 'hand', text: "Three layers look scary, so give each one a job. `retry(times=3)` takes your settings. `decorate` takes your function. `wrapper` is what actually runs every time you call `fetch()`. Each inner layer remembers what the outer one received." },
     { t: 'diagram', kind: 'layers', title: 'Calling a decorated function', layers: [
       { label: 'your call: fetch()', tone: 'violet' },
       { label: 'wrapper', sub: 'extra work before and after', tone: 'cyan' },
@@ -2325,6 +2352,7 @@ print(Order(2, "Ravi") == Order(2, "Ravi"))`, notes: [
       { line: 12, text: 'A readable repr for free' },
       { line: 13, text: 'Compared field by field' }
     ], output: "Order(id=1, customer='Asha', items=['pen'], paid=False)\nTrue" },
+    { t: 'hand', text: "Why `field(default_factory=list)` and not `[]`? A plain `[]` would be one list shared by every order. `default_factory` gives the dataclass a recipe, `list`, which it runs again for each new object." },
     { t: 'p', text: "Use `@dataclass(frozen=True)` for objects that must not change after creation." },
 
     { t: 'h', text: 'Why test?' },
@@ -2389,6 +2417,7 @@ def test_welcome_without_network():
       { line: 13, text: 'Naming it as a parameter injects it; tmp_path is built in' },
       { line: 19, text: 'Pass a fake instead of calling a real service' }
     ] },
+    { t: 'hand', text: "You never call a fixture yourself. pytest reads the parameter names of your test, finds the fixture with the same name, runs it and passes in the result. The name is the whole wiring." },
     { t: 'p', text: "Replacing something slow or external with a stand-in is called **faking** or **mocking**. The standard library offers `unittest.mock` for harder cases. `unittest` is also the built-in test framework; you will meet it in older code." },
     { t: 'diagram', kind: 'layers', title: 'The test pyramid', layers: [
       { label: 'End-to-end', sub: 'few: slow, whole system', tone: 'red' },
@@ -2599,6 +2628,7 @@ asyncio.run(main())`, notes: [
       { line: 15, text: 'gather runs them together and keeps the order' },
       { line: 18, text: 'Starts the event loop and runs main()' }
     ], output: "users ready | orders ready | 2s\n['users ready', 'orders ready'] 1s" },
+    { t: 'hand', text: "`await` means \"this will take a while, so let someone else work\". But two awaits written one after the other still queue up: the second job has not even started while you wait for the first. To overlap the waiting, start both together with `gather` or a `TaskGroup`." },
     { t: 'diagram', kind: 'seq', title: 'Two tasks, one thread', actors: ['users', 'loop', 'orders'], messages: [
       { from: 1, to: 0, text: 'run' },
       { from: 0, to: 1, text: 'await: waiting', dashed: true },
@@ -2715,6 +2745,7 @@ print(total)`, notes: [
       { from: 0, to: 1, text: 'write 6' },
       { from: 2, to: 1, text: 'write 6 (not 7)' }
     ] },
+    { t: 'hand', text: "`total += 1` looks like one step but is really three: read, add, write. If another thread slips in between your read and your write, one of the two additions disappears. A lock says: finish all three before anyone else starts." },
     { t: 'quiz', q: 'You must download 500 web pages. Which fits best?', options: ['A plain loop', '`asyncio` with a limit on concurrency', '500 processes', 'Recursion'], answer: 1, why: 'The work is almost all waiting; async handles many waits cheaply, and a semaphore keeps you polite to the server.' },
     { t: 'quiz', q: 'What does calling `fetch("a", 1)` without `await` do?', options: ['Runs it in the background', 'Creates a coroutine object that has not run', 'Blocks for 1 second', 'Raises SyntaxError'], answer: 1, why: 'Nothing runs until it is awaited or wrapped in a task. Python warns if it is never awaited.' },
     { t: 'qa', title: 'Interview questions', items: [
@@ -2779,6 +2810,7 @@ def home():
       { line: 5, text: 'Decorator: run home() for GET requests to /' },
       { line: 7, text: 'A dict is sent back as JSON automatically' }
     ] },
+    { t: 'hand', text: "The `@app.get(\"/\")` line is a signpost. It does not call `home()`. It tells FastAPI \"when someone asks for this address, run this function\". FastAPI does the calling later, once for every request." },
     { t: 'code', lang: 'bash', title: 'Start it', code: py`fastapi dev main.py
 # with uv: uv run fastapi dev main.py`, notes: [
       { line: 1, text: 'Development mode: restarts when you save a file' }
@@ -2945,6 +2977,7 @@ def update_task(changes: TaskPatch, task: Task):
       { line: 18, text: 'Annotated attaches extra information to a type' },
       { line: 26, text: 'Only fields the client actually sent are changed' }
     ] },
+    { t: 'hand', text: "`Depends(find_task)` means \"before you run my route, run this and give me the answer\". If `find_task` raises a 404, your route never starts. So inside the route you can trust that the task exists." },
     { t: 'diagram', kind: 'flow', direction: 'col', title: 'PATCH /tasks/1 with a dependency', steps: [
       { label: 'validate body', sub: 'TaskPatch', tone: 'amber' },
       { label: 'find_task(1)', sub: 'or stop with 404', tone: 'violet' },
@@ -3035,6 +3068,7 @@ print([f() for f in fixed])`, notes: [
       { line: 1, text: 'Each lambda looks up i when CALLED, after the loop ended' },
       { line: 4, text: 'A default value captures i at creation time' }
     ], output: '[2, 2, 2]\n[0, 1, 2]' },
+    { t: 'hand', text: "The first lambdas do not take a photo of `i`. They only remember where to look it up. By the time you call them the loop is over and `i` is 2, so all three say 2. Writing `i=i` takes the photo at the moment each lambda is made." },
     { t: 'code', lang: 'python', title: 'Puzzle 3: finally and defaults', code: py`def test():
     try:
         return "try"
@@ -3093,6 +3127,7 @@ print(first_unique("swiss"))`, notes: [
       { line: 5, text: 'One pass: O(n) instead of checking every pair' },
       { line: 14, text: 'First match from a generator, or None' }
     ], output: '(0, 1)\nw' },
+    { t: 'hand', text: "The two sum trick: instead of testing every pair, let each number ask \"have I already met my partner?\". The dict is your memory of the numbers seen so far, so one pass is enough." },
     { t: 'code', lang: 'python', title: 'Flatten, remove duplicates, top words', code: py`from collections import Counter
 
 def flatten(items):

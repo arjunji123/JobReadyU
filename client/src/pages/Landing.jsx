@@ -37,7 +37,7 @@ const guide = [
   ['Database', ['postgresql', 'mysql', 'mongodb'], 'Where the data lives. Start with SQL, then choose between relational and document stores.'],
 ];
 
-const strip = [['html5', 'HTML & CSS', 1], ['javascript', 'JavaScript', 1], ['typescript', 'TypeScript', 1], ['react', 'React', 1], ['nodedotjs', 'Node.js', 1], ['postgresql', 'PostgreSQL', 1], ['git', 'Git', 1], ['nextdotjs', 'Next.js', 1], ['angular', 'Angular', 0], ['nestjs', 'NestJS', 0], ['python', 'Python', 1], ['openjdk', 'Java', 1], ['mysql', 'MySQL', 1], ['mongodb', 'MongoDB', 1]];
+const strip = [['html5', 'HTML & CSS', 1], ['javascript', 'JavaScript', 1], ['typescript', 'TypeScript', 1], ['react', 'React', 1], ['nodedotjs', 'Node.js', 1], ['postgresql', 'PostgreSQL', 1], ['git', 'Git', 1], ['nextdotjs', 'Next.js', 1], ['angular', 'Angular', 0], ['nestjs', 'NestJS', 0], ['python', 'Python', 1], ['openjdk', 'Java', 1], ['mysql', 'MySQL', 1], ['mongodb', 'MongoDB', 1], ['spring', 'Spring Boot', 1], ['docker', 'Docker', 1]];
 
 export default function Landing() {
   const { user, catalog } = useStore();

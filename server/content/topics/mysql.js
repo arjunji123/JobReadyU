@@ -31,6 +31,7 @@ export default {
           { title: 'Database (schema)', text: 'A named folder of tables. In MySQL, "database" and "schema" mean the same thing.' },
           { title: 'Port', text: 'A numbered door on a computer. MySQL listens on port 3306 by default.' },
         ] },
+        { t: 'hand', text: "Three words get mixed up. The server is the program that is always running. A database is one folder of tables inside it. The client is whatever you type into. Closing your client does not stop the server or lose any data." },
         { t: 'h', text: 'Which version to install' },
         { t: 'p', text: 'MySQL publishes two kinds of releases. **LTS** (Long Term Support) releases get fixes for years and keep their behaviour stable. **Innovation** releases bring new features quickly and are replaced every few months. These notes target **8.4 LTS**.' },
         { t: 'table', title: 'MySQL version lines', head: ['Version', 'Kind', 'What it means for you'], rows: [
@@ -89,6 +90,7 @@ SHOW TABLES;`, notes: [
           { line: 6, text: 'USE chooses the database for the statements that follow. Forget it and you get "No database selected"' },
           { line: 8, text: 'Lists tables. For now the answer is "Empty set"' },
         ] },
+        { t: 'hand', text: "Logging in puts you inside the server, but not inside any folder yet. `USE bookshop;` opens the folder. The choice lasts only for this connection, so pick it again when you reconnect tomorrow." },
         { t: 'code', lang: 'sql', title: 'what line 2 returns', code: `SELECT 2 + 3 AS five, CONCAT('Hello ', 'MySQL') AS greeting;`, output: `+------+-------------+
 | five | greeting    |
 +------+-------------+
@@ -159,6 +161,7 @@ SHOW TABLES;`, notes: [
 +---------------------+--------------+
 | 0.30000000000000004 |          0.3 |
 +---------------------+--------------+` },
+        { t: 'hand', text: "Why the odd digits? `DOUBLE` stores numbers in binary, and 0.1 has no exact binary form, just as one third has no exact decimal form (0.3333...). The tiny errors add up. `DECIMAL` works in ordinary base ten digits, like you do on paper." },
         { t: 'h3', text: 'Text' },
         { t: 'table', title: 'Text types', head: ['Type', 'Holds', 'Use for'], rows: [
           ['`CHAR(n)`', 'Fixed length, up to 255 characters', 'Codes that are always the same length: country code'],
@@ -250,6 +253,7 @@ CREATE TABLE order_items (
           { id: 'i', label: 'order_items', x: 64, y: 50, tone: 'cyan' },
           { id: 'b', label: 'books', x: 88, y: 50, tone: 'green' },
         ], edges: [{ from: 'o', to: 'c', label: 'customer_id', directed: true }, { from: 'i', to: 'o', label: 'order_id', directed: true }, { from: 'i', to: 'b', label: 'book_id', directed: true }] },
+        { t: 'hand', text: "Read each arrow as \"must point at a real row\". An order must name a real customer, and an item line must name a real order and a real book. That is also why you create, and fill, the parent table before the child." },
         { t: 'callout', kind: 'mistake', title: 'Inline REFERENCES is silently ignored in 8.4', text: 'Writing `customer_id INT REFERENCES customers(id)` next to the column is accepted by MySQL 8.4 and creates **no foreign key at all**. Use the separate `FOREIGN KEY (...) REFERENCES ...` line, as above. (MySQL 9.0 and newer enforce the inline form.) Check with `SHOW CREATE TABLE orders;`.' },
         { t: 'callout', kind: 'info', title: 'InnoDB', text: 'A **storage engine** is the part of MySQL that actually stores and reads table data. The default is **InnoDB**, which supports foreign keys, transactions (changes kept or undone as a group, next lecture) and crash recovery. The old MyISAM engine has none of those. Leave the default alone.' },
         { t: 'h', text: 'What the rules reject' },
@@ -379,6 +383,7 @@ WHERE id = 3 AND stock > 0;`, notes: [
           { line: 4, text: 'The new value can use the old one. 650 becomes 715.00 and 899 becomes 988.90' },
           { line: 9, text: 'Putting the check in WHERE means stock can never go below zero. Zero rows affected tells you it was sold out' },
         ] },
+        { t: 'hand', text: "`AND stock > 0` makes the check and the change a single move. There is no gap between \"is there a copy?\" and \"take it\" for another buyer to slip into. Then read the affected row count: 0 means you got nothing." },
         { t: 'callout', kind: 'mistake', title: 'The missing WHERE', text: '`UPDATE books SET price = 0;` is perfectly valid SQL. It sets the whole catalogue to zero. Run `SELECT * FROM books WHERE ...` first (`*` means every column), look at the rows, then reuse the same WHERE in the update.' },
         { t: 'h', text: 'DELETE: removing rows' },
         { t: 'code', lang: 'sql', title: 'DELETE and a safety net', code: `DELETE FROM practice_books WHERE stock = 0;
@@ -410,6 +415,7 @@ ON DUPLICATE KEY UPDATE votes = wishlist.votes + incoming.votes;`, notes: [
           { line: 2, text: 'AS incoming names the row you tried to insert (8.0.19 or newer)' },
           { line: 3, text: 'Space Atlas exists, so its votes go from 1 to 2. The old VALUES(votes) syntax is deprecated' },
         ] },
+        { t: 'hand', text: "Read an upsert as \"try to add this row, and if it is already inside, edit the one inside instead\". `wishlist.votes` is what the table holds now. `incoming.votes` is what you just brought with you." },
         { t: 'table', title: 'Ways to handle a clash', head: ['Statement', 'On a duplicate key', 'Watch out for'], rows: [
           ['`INSERT`', 'Fails with error 1062', 'This is the safe default'],
           ['`INSERT IGNORE`', 'Skips the row with a warning', 'Also turns many other errors into warnings and stores adjusted values'],
@@ -453,6 +459,16 @@ ORDER BY price DESC;`, notes: [
 | The Silent River | 350.00 |
 | Night Train      | 299.00 |
 +------------------+--------+` },
+        { t: 'code', lang: "sql", title: "DISTINCT: each value once", code: `SELECT DISTINCT category
+FROM books
+ORDER BY category;`, notes: [{ line: 1, text: "Removes duplicate result rows. With several columns, it is the whole combination that must be unique" }], output: `+------------+
+| category   |
++------------+
+| Cooking    |
+| Fiction    |
+| Poetry     |
+| Technology |
++------------+` },
         { t: 'table', title: 'Operators for WHERE', head: ['Operator', 'Meaning', 'Example'], rows: [
           ['`=`, `<>` (or `!=`)', 'Equal, not equal', "`status <> 'cancelled'`"],
           ['`<  <=  >  >=`', 'Comparisons', '`price >= 300`'],
@@ -493,6 +509,7 @@ SELECT id, title, price FROM books ORDER BY price DESC, id LIMIT 3 OFFSET 3;`, n
 |  2 | Learning SQL by Doing | 650.00 |
 |  4 | Cooking at Home       | 450.00 |
 +----+-----------------------+--------+` },
+        { t: 'hand', text: "`OFFSET` is the number of rows to skip, not a page number. With 3 rows per page, page 1 skips 0, page 2 skips 3 and page 3 skips 6. In general, skip `(page - 1) * 3`." },
         { t: 'quiz', q: 'A query has `LIMIT 10` but no `ORDER BY`. Which rows do you get?', options: ['The ten oldest rows', 'Some ten rows, with no guarantee which', 'The ten rows with the smallest ids', 'The ten most recently updated rows'], answer: 1, why: 'Without ORDER BY the order is undefined. It often looks like id order, until an index or plan change makes it something else.' },
         { t: 'h', text: 'NULL: the value that is not there' },
         { t: 'p', text: 'NULL means "unknown". It is not zero and not an empty string. Comparing anything with an unknown gives an unknown, so `city = NULL` is never true. SQL therefore has **three truth values**: true, false and unknown. `WHERE` keeps only the true rows.' },
@@ -519,6 +536,7 @@ SELECT name FROM customers WHERE city <> 'Pune' OR city IS NULL ORDER BY id;`, n
 | Diya  |
 | Meera |
 +-------+` },
+        { t: 'hand', text: "Think of NULL as a sealed envelope. Is the city inside different from Pune? You cannot tell without opening it, so MySQL answers \"unknown\", and `WHERE` lets through only a clear yes." },
         { t: 'p', text: 'When sorting, MySQL treats NULL as the lowest value: first with `ASC`, last with `DESC`. MySQL has no `NULLS LAST` keyword. To push NULLs to the end of an ascending sort, write `ORDER BY city IS NULL, city`.' },
         { t: 'h', text: 'Handy functions and CASE' },
         { t: 'p', text: 'A **function** takes values in brackets and returns a result. `CASE` is SQL\'s if/else: it checks conditions in order and returns the value for the first true one.' },
@@ -649,8 +667,21 @@ ORDER BY titles DESC, category;`, notes: [
 | Cooking    |      1 |      8 |    450.00 |
 | Poetry     |      1 |     20 |    199.00 |
 +------------+--------+--------+-----------+` },
+        { t: 'code', lang: "sql", title: "grouping by two columns", code: `SELECT customer_id, status, COUNT(*) AS orders
+FROM orders
+GROUP BY customer_id, status
+ORDER BY customer_id, status;`, notes: [{ line: 3, text: "One result row for every different pair of customer and status" }, { line: 4, text: "status is an ENUM, so it sorts in its declared order, which puts shipped before delivered" }], output: `+-------------+-----------+--------+
+| customer_id | status    | orders |
++-------------+-----------+--------+
+|           1 | shipped   |      1 |
+|           1 | delivered |      1 |
+|           2 | delivered |      1 |
+|           3 | cancelled |      1 |
+|           4 | pending   |      1 |
++-------------+-----------+--------+` },
         { t: 'h3', text: 'The ONLY_FULL_GROUP_BY rule' },
         { t: 'p', text: 'Each column in `SELECT` must either be in `GROUP BY`, sit inside an aggregate, or be fully decided by the grouped columns (for example, grouping by a primary key). Otherwise MySQL cannot know which value of the pile to show.' },
+        { t: 'hand', text: "Once rows are in piles, each result line describes a whole pile. \"How many?\" and \"highest price?\" have one answer per pile. \"Which title?\" does not, when the pile holds two books. That is why MySQL refuses it." },
         { t: 'codetabs', tabs: [
           { label: 'Rejected', lang: 'sql', code: `SELECT category, title, MAX(price)
 FROM books
@@ -697,6 +728,7 @@ GROUP BY status WITH ROLLUP;`, notes: [
           { line: 3, text: 'The portable form that works in other databases too. Result: 1' },
           { line: 9, text: 'Adds one extra row with status NULL and orders 5' },
         ] },
+        { t: 'hand', text: "`status = 'delivered'` is a yes or no question, and MySQL writes yes as 1 and no as 0. Adding up that column of ones and zeros is the same as counting the yeses." },
         { t: 'analogy', title: 'Sorting laundry', text: '`WHERE` removes the clothes you will not wash at all. `GROUP BY` sorts the rest into piles by colour. Aggregates count each pile. `HAVING` then says "only wash piles with more than five items".' },
         { t: 'hand', text: 'Say the question out loud: "per what?" Whatever follows "per" goes in GROUP BY.' },
         { t: 'quiz', q: 'You need the cities that have more than 100 customers. Where does the `COUNT(*) > 100` condition go?', options: ['WHERE', 'HAVING', 'ORDER BY', 'GROUP BY'], answer: 1, why: 'The count exists only after grouping by city, so the condition belongs in HAVING.' },
@@ -744,6 +776,7 @@ GROUP BY status WITH ROLLUP;`, notes: [
           { label: 'order 101', children: [{ label: 'The Silent River', sub: 'qty 2' }, { label: 'Learning SQL by Doing', sub: 'qty 1' }] },
           { label: 'order 103', children: [{ label: 'Night Train', sub: 'qty 1' }, { label: 'Cooking at Home', sub: 'qty 2' }] },
         ] } },
+        { t: 'hand', text: "To place a foreign key, ask which side has only one. An order has exactly one customer, so the order stores `customer_id`. A customer has many orders, and one cell cannot hold many values." },
         { t: 'code', lang: 'sql', title: 'a one-to-one table', code: `CREATE TABLE customer_settings (
   customer_id INT UNSIGNED PRIMARY KEY,
   newsletter  BOOLEAN NOT NULL DEFAULT FALSE,
@@ -779,6 +812,7 @@ GROUP BY status WITH ROLLUP;`, notes: [
           { title: 'Third normal form (3NF)', text: '2NF, and no non-key column depends on another non-key column. City depends on the customer, not on the order, so it moves to a customers table.' },
           { title: 'Boyce-Codd normal form (BCNF)', text: 'A stricter 3NF: whatever determines another column must itself be a candidate key. Most tables in 3NF already satisfy it.' },
         ] },
+        { t: 'hand', text: "Test a column with one question: \"what must I know to find its value?\". If only half of a two-column key is enough, that is a 2NF problem. If some ordinary, non-key column is enough, that is a 3NF problem." },
         { t: 'diagram', kind: 'flow', title: 'Splitting the wide sheet', steps: [
           { label: 'One wide table', sub: 'lists in cells', tone: 'red' },
           { label: '1NF', sub: 'one value per cell', tone: 'amber' },
@@ -861,6 +895,7 @@ ORDER BY c.id, o.id;`, notes: [
 | Meera |      105 |
 | Rohan |     NULL |
 +-------+----------+` },
+        { t: 'hand', text: "Picture going down the left table one row at a time, looking for partners on the right. `JOIN` drops a row that has none. `LEFT JOIN` keeps it and fills the partner's columns with NULL. Two partners means two result rows." },
         { t: 'table', title: 'Join types at a glance', head: ['Join', 'Rows in the result', 'In MySQL'], rows: [
           ['INNER', 'Only matching pairs', '`JOIN` or `INNER JOIN`'],
           ['LEFT OUTER', 'All left rows, NULLs where no match', '`LEFT JOIN`'],
@@ -899,6 +934,7 @@ WHERE o.status = 'delivered'
 ORDER BY c.id;
 -- Aarav 101, Diya 102`, notes: [{ line: 5, text: 'NULL = delivered is unknown, so unmatched customers are thrown out. It is now an inner join' }] },
         ] },
+        { t: 'hand', text: "`ON` decides who gets to sit together. `WHERE` walks round afterwards and sends rows home. Kabir sits next to an empty chair, then `WHERE o.status = 'delivered'` sends him home, because an empty chair has no status." },
         { t: 'quiz', q: 'You LEFT JOIN `authors` to `books` and add `WHERE books.year = 2025`. What happens to authors with no books?', options: ['They are removed from the result', 'They appear with NULL in the book columns', 'They appear once for each year', 'The query raises an error'], answer: 0, why: 'Their book columns are NULL, so the WHERE condition is not true. Move the condition into ON to keep them.' },
         { t: 'h', text: 'Self join and cross join' },
         { t: 'code', lang: 'sql', title: 'who referred whom', code: `SELECT c.name AS customer, r.name AS referred_by
@@ -1046,6 +1082,7 @@ ORDER BY price DESC;`, notes: [
 | The Silent River    | Fiction    | 350.00 |
 | Poems for Rain      | Poetry     | 199.00 |
 +---------------------+------------+--------+` },
+        { t: 'hand', text: "Picture a finger moving down the outer table. For each book you ask: what is the highest price in this book's own category? The `b.category` inside the brackets is read from the row under your finger." },
         { t: 'quiz', q: 'A subquery used with `NOT IN` returns the values 1, 2 and NULL. Which rows does the outer `id NOT IN (...)` keep?', options: ['All rows except ids 1 and 2', 'No rows at all', 'Only rows where id is NULL', 'All rows including ids 1 and 2'], answer: 1, why: 'For any other id the test against NULL is unknown, so the whole condition is never true.' },
         { t: 'h', text: 'Common table expressions (CTEs)' },
         { t: 'p', text: 'A **CTE** gives a subquery a name using `WITH`, before the main query. It reads top to bottom like steps in a recipe, and you can refer to the same name more than once. MySQL has had CTEs since 8.0.' },
@@ -1117,6 +1154,7 @@ ORDER BY category, rn;`, notes: [
 | Data Systems Basics   | Technology | 899.00 |       774.50 |  1 |
 | Learning SQL by Doing | Technology | 650.00 |       774.50 |  2 |
 +-----------------------+------------+--------+--------------+----+` },
+        { t: 'hand', text: "`GROUP BY` squashes a category into one line. `OVER` leaves every line where it is and writes the category's answer in an extra column beside it." },
         { t: 'table', title: 'Ranking functions with salaries 220k, 180k, 180k, 140k', head: ['Function', 'Result', 'Rule'], rows: [
           ['`ROW_NUMBER()`', '1, 2, 3, 4', 'Always unique. Ties are split arbitrarily'],
           ['`RANK()`', '1, 2, 2, 4', 'Ties share a rank, then it skips'],
@@ -1214,6 +1252,7 @@ WHERE rn = 1;`, notes: [
           { label: 'Search the clustered index', sub: 'primary key B+tree', tone: 'cyan' },
           { label: 'Leaf gives the full row', tone: 'green' },
         ] },
+        { t: 'hand', text: "A book's index gives you page numbers. An InnoDB secondary index gives you the primary key instead. So finding a customer by email is two trips: email gives the id, then the id gives the row. If all you wanted was the id, the first trip is enough." },
         { t: 'table', title: 'What this means for you', head: ['Fact', 'Consequence'], rows: [
           ['Rows are stored in primary key order', 'Ever-increasing keys append at the end. Random keys cause pages to split'],
           ['Secondary leaves contain the primary key', 'A long primary key makes every index bigger'],
@@ -1282,6 +1321,7 @@ SELECT * FROM customers WHERE email = '12345';`, notes: [
             { line: 4, text: 'Move the arithmetic to the other side' },
           ] },
         ] },
+        { t: 'hand', text: "An index is sorted by the value stored in the column, not by anything you work out from it. Ask about `YEAR(ordered_on)` and that sorted order is not used, so every row gets calculated and checked. Keep the column bare and move the work to the other side." },
         { t: 'p', text: 'The optimizer may also skip a usable index because a scan is cheaper: the table is tiny, or the condition matches a large share of it. **Selectivity** describes how few rows a condition keeps. An email column is highly selective; a yes/no flag is not.' },
         { t: 'h3', text: 'Other index features' },
         { t: 'code', lang: 'sql', title: 'prefix, functional, descending and full-text', code: `CREATE INDEX idx_books_author_prefix ON books (author(10));
@@ -1371,6 +1411,7 @@ EXPLAIN SELECT * FROM page_views WHERE user_id = 42\\G`, notes: [
           ['rows (estimate)', 'close to 100,000', 'about 20'],
           ['Extra', 'Using where', 'NULL'],
         ] },
+        { t: 'hand', text: "`rows` is MySQL's guess at how many rows it must look at, not how many you will get back. Looking at 100,000 to return 20 is the smell. Looking at about 20 to return 20 is the goal." },
         { t: 'table', title: 'The columns of EXPLAIN', head: ['Column', 'Tells you'], rows: [
           ['id, select_type', 'Which part of the query this line belongs to'],
           ['table', 'The table being read. Lines are listed in join order'],
@@ -1415,6 +1456,7 @@ GROUP BY user_id;`, notes: [
           ['`rows=...` (after actual)', 'Real rows produced, averaged per loop'],
           ['`loops=...`', 'How many times this step ran. Multiply time and rows by it'],
         ] },
+        { t: 'hand', text: "A step that looks tiny can be the expensive one. `actual time` is for a single run of that step. A step that takes 0.02 ms but has `loops=50000` costs about a whole second." },
         { t: 'callout', kind: 'tip', title: 'Look for the gap', text: 'If the estimate says 10 rows and the actual says 400,000, the optimizer is working with wrong information. Run `ANALYZE TABLE`, and for skewed columns without an index consider a histogram: `ANALYZE TABLE t UPDATE HISTOGRAM ON column;`' },
         { t: 'h', text: 'Finding slow queries' },
         { t: 'code', lang: 'sql', title: 'where to look', code: `SET GLOBAL slow_query_log = ON;
@@ -1564,6 +1606,7 @@ UPDATE books
 SET stock = 2, version = version + 1
 WHERE id = 5 AND version = 7;`, notes: [{ line: 4, text: 'Optimistic locking: 0 rows changed means someone got there first, so reload and retry' }] },
         ] },
+        { t: 'hand', text: "The broken version leaves a gap between reading the stock and writing it, and another buyer can walk into that gap. Each fix closes it differently: do it all in one statement, lock the row before reading, or refuse to write if the row changed since you looked." },
         { t: 'h', text: 'InnoDB locks' },
         { t: 'table', title: 'Lock types worth knowing', head: ['Lock', 'What it covers'], rows: [
           ['Shared (S)', 'Others may also read-lock, but not change. `FOR SHARE`'],
@@ -1573,6 +1616,7 @@ WHERE id = 5 AND version = 7;`, notes: [{ line: 4, text: 'Optimistic locking: 0 
           ['Next-key lock', 'A record plus the gap before it. How REPEATABLE READ blocks phantoms'],
           ['Metadata lock', 'Protects a table definition while it is in use'],
         ] },
+        { t: 'hand', text: "A gap lock locks empty space. If you lock all bookings for seats 10 to 20, InnoDB can also stop someone inserting a new booking inside that range. Your range cannot grow behind your back while you work on it." },
         { t: 'callout', kind: 'mistake', title: 'No index, huge lock', text: 'InnoDB locks the index entries it **scans**, not just the rows that match. An `UPDATE ... WHERE` on an unindexed column scans the whole table and, in REPEATABLE READ, locks all of it.' },
         { t: 'p', text: 'A job queue is a nice use of locking options (8.0 and newer): `SELECT ... FOR UPDATE SKIP LOCKED` takes rows nobody else holds, and `NOWAIT` fails immediately instead of waiting. Without them, a blocked statement waits up to `innodb_lock_wait_timeout` (50 seconds) and then gets error 1205. By default that rolls back only the statement, so your code should roll back the transaction.' },
         { t: 'h', text: 'Deadlocks' },
@@ -1696,6 +1740,7 @@ DELIMITER ;`, notes: [
           { line: 24, text: 'SIGNAL raises your own error. 45000 is the code for user-defined errors' },
           { line: 27, text: 'SELECT ... INTO stores a result in a variable' },
         ] },
+        { t: 'hand', text: "`DELIMITER` is an instruction to the `mysql` client, not to the server. The client normally sends your text as soon as it sees `;`, which would chop the procedure into pieces. Changing the end mark lets the whole body travel in one go." },
         { t: 'code', lang: 'sql', title: 'calling it', code: `CALL place_order(5, 3, 1, @new_id);
 -- ERROR 1644 (45000): Not enough stock
 
@@ -1754,6 +1799,7 @@ DELIMITER ;`, notes: [
           { line: 14, text: 'Only log real price changes. <=> compares safely even with NULL' },
           { line: 16, text: 'The insert is part of the same transaction: roll back the update and the log entry goes too' },
         ] },
+        { t: 'hand', text: "`OLD` and `NEW` are the before and after photos of one row. An update has both. An insert has only `NEW`, because there was no row before. A delete has only `OLD`, because there is none after." },
         { t: 'diagram', kind: 'flow', title: 'What one UPDATE can set off', steps: [
           { label: 'UPDATE books', tone: 'violet' },
           { label: 'BEFORE UPDATE trigger', sub: 'may adjust NEW values', tone: 'cyan' },
@@ -1807,6 +1853,7 @@ REVOKE DELETE ON bookshop.* FROM 'shop_app'@'localhost';`, notes: [
           { line: 9, text: 'Without this the role is granted but not active after login' },
           { line: 12, text: 'REVOKE takes a privilege away. FLUSH PRIVILEGES is not needed after GRANT or REVOKE' },
         ] },
+        { t: 'hand', text: "A MySQL account has two halves: who, and from where. `'shop_app'@'localhost'` and `'shop_app'@'10.0.0.5'` are two separate accounts, each with its own password and privileges. \"Access denied\" with the right password often means the \"from where\" does not match." },
         { t: 'callout', kind: 'warn', title: 'Authentication in 8.4', text: 'New users use `caching_sha2_password`. The old `mysql_native_password` plugin is **disabled by default in 8.4** and removed in 9.x. If an old library cannot connect, upgrade the library. Do not switch the old plugin back on.' },
         { t: 'h', text: 'SQL injection' },
         { t: 'p', text: '**SQL injection** happens when text typed by a user is glued into a SQL string, so part of it runs as SQL. It is one of the oldest and most damaging web vulnerabilities, and it is completely preventable.' },
@@ -1826,6 +1873,7 @@ const [rows] = await pool.query(sql);
   [email]
 );`, notes: [{ line: 2, text: 'The ? is a placeholder' }, { line: 3, text: 'The value is sent as data. It can never change the structure of the query' }] },
         ] },
+        { t: 'hand', text: "Think of a printed form with a blank box. With `?`, MySQL knows which part is the form and which part was written in the box. Quotes and SQL words typed there stay inside the box. Gluing strings together lets the user rewrite the form itself." },
         { t: 'p', text: 'Placeholders work for **values** only, not for table names, column names or `ASC`/`DESC`. When those come from the user, pick from a fixed list in your code.' },
         { t: 'code', lang: 'javascript', title: 'safe dynamic sorting', code: `const SORTS = { price: 'price', title: 'title' };
 const column = Object.hasOwn(SORTS, req.query.sort) ? SORTS[req.query.sort] : 'title';
@@ -1995,6 +2043,7 @@ mysql -u root -p < bookshop.sql`, notes: [
           { label: 'Stop before 14:05', sub: 'mysqlbinlog options', tone: 'amber' },
           { label: 'Copy lost rows back', tone: 'green' },
         ] },
+        { t: 'hand', text: "The backup is a photo taken at 02:00. The binlog is the diary of everything that happened after it. To get back to 14:04, you start from the photo and redo the diary entries in order, stopping just before the mistake." },
         { t: 'callout', kind: 'remember', title: 'An untested backup is a hope', text: 'Restore your backup on a spare server regularly and time it. Keep copies on another machine. Know your **RPO** (how much data you may lose) and **RTO** (how long you may be down).' },
         { t: 'h', text: 'Replication' },
         { t: 'p', text: '**Replication** keeps copies of the data on other servers. One server, the **source**, accepts writes and records them in the binlog. **Replicas** fetch the log and apply the same changes. Older material calls them master and slave; those commands were removed in 8.4.' },
@@ -2048,6 +2097,7 @@ SHOW REPLICA STATUS\\G`, notes: [
           { from: 'src', to: 'r1', label: 'binlog', directed: true },
           { from: 'src', to: 'r2', label: 'binlog', directed: true },
         ] },
+        { t: 'hand', text: "Replicas are photocopies: more people can read at once, but every change still goes through the one original. Shards are the volumes of an encyclopedia: each holds different data, so writes spread out, but a question that spans volumes becomes hard work." },
         { t: 'h', text: 'MySQL versus PostgreSQL' },
         { t: 'p', text: '**PostgreSQL** is the other major open-source relational database. Both are mature and reliable. The core SQL you learned works on both, but interviewers like to hear the differences.' },
         { t: 'table', title: 'Differences that matter', head: ['Topic', 'MySQL 8.4', 'PostgreSQL'], rows: [
@@ -2167,6 +2217,7 @@ ORDER BY salary DESC
 LIMIT 1 OFFSET 1;
 -- 180000`, notes: [{ line: 1, text: 'Without DISTINCT a tie at the top would give the top value again' }] },
         ] },
+        { t: 'hand', text: "\"Second highest salary\" means the second highest *number*, not the second person in the list. Arjun and Sana share 180000, so it counts once. That is why you see `DISTINCT`, `DENSE_RANK` or \"less than the maximum\"." },
         { t: 'h', text: '2. Top two earners in each department' },
         { t: 'code', lang: 'sql', title: 'top N per group', code: `WITH ranked AS (
   SELECT d.name AS department, e.name, e.salary,
@@ -2267,6 +2318,7 @@ ALTER TABLE signups ADD UNIQUE (email);`, notes: [
           { label: 'row number', cells: [1, 2, 3, 4] },
           { label: 'difference', cells: ['06-30', '06-30', '06-30', '07-02'], highlight: [0, 1, 2] },
         ] },
+        { t: 'hand', text: "Watch two counters side by side: the date and the row number. On consecutive days both climb by one, so the gap between them stays put. Skip a day and the date jumps ahead, the difference changes, and a new island begins." },
         { t: 'code', lang: 'sql', title: 'streaks of two days or more', code: `WITH days AS (
   SELECT DISTINCT user_id, login_date FROM logins
 ),

@@ -20,6 +20,20 @@ for (const f of fs.readdirSync(dir).filter((f) => f.endsWith('.js'))) {
 // Titles are shown as plain text in lists, so drop the inline code marks authors may type in them.
 for (const t of loaded.values()) for (const l of t.lectures) l.title = l.title.replace(/`/g, '');
 
+// Authors tend to put the right answer second. Move it to a place picked from the question text, so it
+// cannot be guessed by position. The place is the same on every run. Quizzes whose wording depends on
+// the order of the options are left as written.
+const ORDER_MATTERS = /\bthe above\b|\boptions? [1-5A-E]\b|\b(first|second|third|fourth|last) (one|option|choice|answer)\b/i;
+const spread = (text) => [...text].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7);
+
+for (const t of loaded.values()) for (const l of t.lectures) for (const b of l.blocks) {
+  if (b.t !== 'quiz' || ORDER_MATTERS.test([b.q, b.why, ...b.options].join(' '))) continue;
+  const at = spread(b.q) % b.options.length;
+  const options = b.options.filter((_, i) => i !== b.answer);
+  options.splice(at, 0, b.options[b.answer]);
+  Object.assign(b, { options, answer: at });
+}
+
 const topics = plannedTopics.map((p) => {
   const t = loaded.get(p.id);
   return { ...p, level: t?.level, available: !!t, lectures: t?.lectures || [] };

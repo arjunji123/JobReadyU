@@ -24,7 +24,7 @@ export default {
       { t: 'h', text: 'What Big-O actually means' },
       { t: 'p', text: '**Big-O describes how the work grows as the input grows** — not how many seconds it takes. We drop constants and smaller terms because for large `n` only the fastest-growing term matters. `3n² + 50n + 7` is simply `O(n²)`.' },
       { t: 'p', text: 'Also remember: Big-O is usually quoted for the **worst case**. Linear search is `O(n)` even though it might find the item at index 0. Interviewers also love **space complexity** — the extra memory you allocate beyond the input.' },
-      { t: 'hand', text: 'Say it as "order of n" or "big O of n". You will hear both in interviews.' },
+      { t: 'hand', text: 'Say it as "order of n" or "big O of n". Read it as an answer to one question: **if I make the input twice as big, what happens to the work?** For O(n) it doubles. For O(n²) it becomes four times as much. For O(1) nothing changes.' },
       { t: 'p', text: 'Here `n` means **the size of the input**, such as the number of items in an array. One word needs explaining before the table. A **logarithm**, written `log n`, is the number of times you can **halve** `n` until you reach 1. For 16 that is 4 (16, 8, 4, 2, 1). For a million it is only about 20.' },
       { t: 'diagram', kind: 'cells', title: 'Halving 16 items: log₂(16) = 4 steps', rows: [
         { label: 'step', cells: [0, 1, 2, 3, 4] },
@@ -162,6 +162,7 @@ console.log(nums.indexOf(99), nums.includes(7));`, output: '10 3\n[5, 10, 99, 25
       { t: 'callout', kind: 'mistake', title: 'The JS sort trap', text: '`[10, 9, 1].sort()` gives `[1, 10, 9]` because it compares as strings. Always write `arr.sort((a, b) => a - b)` for numbers. Also `sort` **mutates** the original array.' },
       { t: 'h', text: 'Pattern 1: work in-place with a write pointer' },
       { t: 'p', text: 'A lot of array questions say "do it in `O(1)` extra space". The trick: use one index to **read** and another to **write**. The reader scans everything; the writer only advances when we keep an element. Example: move all zeroes to the end while keeping the order of the others.' },
+      { t: 'hand', text: 'Picture two fingers on the array. The **read** finger visits every box. The **write** finger waits at the first box that is still free for a "good" value. Whenever read finds something worth keeping, it hands it to write, and write moves one step.' },
       { t: 'diagram', kind: 'cells', title: 'Dry run: moveZeroes([0, 1, 0, 3, 12])', rows: [
         { label: 'start', cells: [0, 1, 0, 3, 12], pointers: [{ index: 0, label: 'write' }] },
         { label: 'read=1: swap', cells: [1, 0, 0, 3, 12], highlight: [0], pointers: [{ index: 1, label: 'write' }] },
@@ -225,6 +226,7 @@ console.log(maxSubArray([-2, 1, -3, 4, -1, 2, 1, -5, 4]));`, notes: [{ line: 2, 
       { t: 'hand', text: 'A way to remember Kadane: "Is the sum so far negative? Drop it and start fresh."' },
       { t: 'h', text: 'Strings: arrays of characters with a catch' },
       { t: 'p', text: 'In JavaScript, Java and Python, strings are **immutable**: you cannot change one character in place. `s[0] = "x"` does not change the string in JS (in modules and strict mode it throws an error). Every "modification" builds a new string, which is `O(n)`. So to edit characters, convert to an array, change, and join back.' },
+      { t: 'hand', text: '"Immutable" confuses people because `s = s + "!"` clearly works. That line does not edit the old string. It builds a **brand new** one and points the name `s` at it. The old text was never touched.' },
       { t: 'codetabs', tabs: [
         { label: 'JavaScript', lang: 'js', code: `function reverseString(s) {
   const chars = s.split('');
@@ -289,6 +291,7 @@ console.log(isAnagram('listen', 'silent'), isAnagram('rat', 'car'));`, output: '
         { title: 'Handle collisions', text: 'Two different keys can land on the same index (there are endlessly many possible keys but only a few slots, so some must share). The bucket must cope with it.' },
         { title: 'Resize when crowded', text: 'When `size / capacity` (the **load factor**) passes about 0.75, double the array and re-insert everything so buckets stay short.' },
       ] },
+      { t: 'hand', text: 'Try it with small numbers. Say the hash of a name comes out as 1234 and there are 8 buckets. `1234 % 8` is the remainder, 2, so the name goes into bucket 2. Ask for the same name later and the same sum sends you to the same bucket. Nothing is searched.' },
       { t: 'diagram', kind: 'cells', title: 'Separate chaining: capacity 5, a collision in bucket 2', rows: [
         { label: 'bucket 0', cells: ['-'] },
         { label: 'bucket 1', cells: ['"ravi"→21'] },
@@ -402,6 +405,7 @@ return new ArrayList<>(groups.values());` },
   return best;
 }
 console.log(longestConsecutive([100, 4, 200, 1, 3, 2]));`, output: '4', notes: [{ line: 2, text: 'Set removes duplicates and gives O(1) membership' }, { line: 5, text: 'Key insight: only start counting from the first number of a run. Without this skip it would be O(n²)' }, { line: 7, text: 'Each number is visited by at most one while-loop, so total work is O(n)' }] },
+      { t: 'hand', text: 'A `while` inside a `for` looks like O(n²). It is not, because only the **smallest** number of a run is allowed to start counting. In `1, 2, 3, 4` the 2, 3 and 4 see their left neighbour and give up at once. So the run is walked one time, not four times.' },
       { t: 'callout', kind: 'interview', title: 'Spot the hashing problem', text: 'Trigger phrases: "find a pair/triplet with...", "count occurrences", "first non-repeating", "contains duplicate", "two arrays have common elements", "subarray with sum k" (map of prefix sums). If your first idea is a nested loop searching for a partner, a hash map is probably the fix.' },
       { t: 'callout', kind: 'mistake', title: 'Pitfalls', text: '(1) Using an array `.includes` inside a loop and calling it `O(n)`. (2) Using objects as maps when keys look like numbers. (3) Forgetting that `map.get(k)` returns `undefined` for missing keys, so `if (map.get(k))` fails when the stored value is `0`. Use `has`. (4) Hashing floats or mutable objects as keys.' },
       { t: 'quiz', q: 'You need to check if any two numbers in an unsorted array sum to a target, in O(n) time. Best tool?', options: ['Sort + binary search', 'Hash set of numbers seen so far', 'Nested loop', 'Stack'], answer: 1, why: 'For each x check if (target - x) is already in the set; O(n) time, O(n) space. Sorting costs O(n log n).' },
@@ -437,6 +441,7 @@ console.log(longestConsecutive([100, 4, 200, 1, 3, 2]));`, output: '4', notes: [
         { label: 'step 4: 3+6=9 < 10', cells: [1, 3, 4, 6, 8, 11], highlight: [1, 3], pointers: [{ index: 1, label: 'L' }, { index: 3, label: 'R' }] },
         { label: 'step 5: 4+6=10 found', cells: [1, 3, 4, 6, 8, 11], highlight: [2, 3], pointers: [{ index: 2, label: 'L' }, { index: 3, label: 'R' }] },
       ], caption: 'Why it is safe to discard: when 1+11 is already too big, 11 is too big with ANY other number (everything is >= 1), so 11 can never be part of the answer.' },
+      { t: 'hand', text: 'The sorted order is doing the thinking for you. You have the smallest and the largest in hand. If together they are too big, the largest cannot work with *anyone*, so throw it away. If too small, the smallest cannot work with anyone. One number leaves at every step.' },
       { t: 'code', lang: 'js', title: 'twoSumSorted.js', code: `function twoSumSorted(nums, target) {
   let left = 0;
   let right = nums.length - 1;
@@ -562,6 +567,7 @@ console.log(lengthOfLongestSubstring('abcabcbb'));`, notes: [{ line: 7, text: 'O
 }
 console.log(minSubArrayLen(7, [2, 3, 1, 2, 4, 3]));`, output: '2', notes: [{ line: 7, text: 'while, not if: one new element may allow several shrinks' }, { line: 8, text: 'Record while the window is valid' }, { line: 13, text: 'No window qualified → return 0, not Infinity' }] },
       { t: 'callout', kind: 'remember', title: 'The variable-window template', text: 'for right in range: add nums[right] to state → while window invalid (or while still valid, for minimising): remove nums[left] from state, left++ → update answer. Each pointer only moves forward, so total work is `O(n)` even though there is a loop inside a loop.' },
+      { t: 'hand', text: 'Do not count loops, count **pointer moves**. `right` can step forward at most n times in the whole run, and so can `left`. The inner loop does not restart for each `right`; it carries on from where it stopped. At most 2n steps in total.' },
       { t: 'callout', kind: 'mistake', title: 'Where it breaks', text: 'Sliding window with shrinking needs the window property to be **monotonic** (growing the window can only push it one way, for example the sum only goes up). With **negative numbers**, adding an element can decrease the sum, so "shrink while sum >= target" fails. For those, use prefix sums + hash map (next lecture).' },
       { t: 'hand', text: 'Always keep the window state small (one sum, one map). If you rescan the whole window at every step, you are not doing a sliding window, you are doing brute force.' },
       { t: 'quiz', q: 'Longest substring with at most 2 distinct characters. Which approach fits?', options: ['Sorting', 'Variable sliding window + frequency map', 'Binary search on index', 'Recursion'], answer: 1, why: 'Contiguous substring + a condition on window contents = variable window. Track counts in a map, shrink from the left when distinct count exceeds 2.' },
@@ -600,6 +606,7 @@ const rs = new RangeSum([3, 1, 4, 1, 5, 9]);
 console.log(rs.sum(2, 4), rs.sum(0, 5));`, output: '10 23', notes: [{ line: 3, text: 'Length n+1: prefix[0] = 0 means "sum of nothing"' }, { line: 5, text: 'Each prefix entry builds on the previous one in O(1)' }, { line: 10, text: 'Every query is O(1) after O(n) preprocessing' }] },
       { t: 'h3', text: 'Prefix sum + hash map: subarray sum equals k' },
       { t: 'p', text: 'Count subarrays whose sum is exactly `k`; numbers may be negative, so sliding window fails. Idea: the sum of `nums[i+1..j]` equals `prefix[j] - prefix[i]`. We want that to be `k`, i.e. an earlier prefix equal to `prefix[j] - k`. So while scanning, keep a **map of how often each prefix sum occurred**.' },
+      { t: 'hand', text: 'Think of a distance board on a highway. You drove past the 40 km mark and you are now at the 43 km mark, so that stretch was 3 km. Same here: if the total so far is 10 and k is 3, ask "how many times was my total exactly 7 before?" Each of those moments starts one subarray that ends right here.' },
       { t: 'diagram', kind: 'cells', title: 'Dry run: nums = [1, 2, 1, 2], k = 3', rows: [
         { label: 'x', cells: [1, 2, 1, 2] },
         { label: 'running sum', cells: [1, 3, 4, 6] },
@@ -684,6 +691,7 @@ console.log(lowerBound(a, 2), lowerBound(a, 3), lowerBound(a, 9));
       { t: 'hand', text: 'The real question behind binary search: "What do I have that is first False, then True?" Finding that boundary is binary search.' },
       { t: 'h', text: 'Search on the answer' },
       { t: 'p', text: 'The most powerful upgrade: you are not searching an array, you are searching the **range of possible answers**. If you can write a function `feasible(x)` that is false for small `x` and true for large `x` (**monotonic**), binary search finds the smallest feasible `x`.' },
+      { t: 'hand', text: 'You are playing a guess-the-number game. Guess a speed in the middle and test it. Works in time? Then every faster speed works too, so look lower. Too slow? Then every slower speed fails too, so look higher. The "array" you search is just 1, 2, 3, ... and you never need to create it.' },
       { t: 'p', text: '*Koko Eating Bananas.* Piles `[3, 6, 7, 11]`, you have `h = 8` hours; each hour Koko eats up to `speed` bananas from one pile. Find the minimum integer `speed` that finishes in time. A faster speed never hurts, so feasibility is monotonic: `speed = 1..max(pile)`.' },
       { t: 'code', lang: 'js', title: 'minEatingSpeed.js', code: `function minEatingSpeed(piles, h) {
   const canFinish = (speed) => {
@@ -748,6 +756,7 @@ console.log(board.length, board[0].length, total);
 const wrong = new Array(3).fill(new Array(4).fill(0));
 wrong[0][0] = 1;
 console.log(wrong[1][0]);`, output: '3 4 7\n1', notes: [{ line: 2, text: 'The arrow function runs once per row, so every row is a separate array' }, { line: 6, text: 'Outer loop picks the row, inner loop walks across it: O(rows x cols)' }, { line: 14, text: 'All three rows are one shared array, so changing one changes all' }] },
+      { t: 'hand', text: '`fill(row)` does not photocopy the row three times. It puts three signposts that all point to **one** row. Write through any signpost and the others show the change. `Array.from` with a function builds a fresh row on every call.' },
       { t: 'table', title: 'Matrix operation costs (R rows, C columns)', head: ['Operation', 'Time', 'Note'], rows: [
         ['Read / write `grid[r][c]`', '`O(1)`', 'two array jumps'],
         ['Visit every cell', '`O(R x C)`', 'cannot do better if each cell matters'],
@@ -893,6 +902,7 @@ function rectSum(p, r1, c1, r2, c2) {
 }
 const p = buildPrefix([[1, 2, 3], [4, 5, 6], [7, 8, 9]]);
 console.log(rectSum(p, 1, 1, 2, 2), rectSum(p, 0, 0, 2, 2));`, output: '28 45', notes: [{ line: 6, text: 'Above + left counts the top-left block twice, so subtract it once' }, { line: 13, text: 'Remove the part above and the part to the left, then add back the corner removed twice' }] },
+      { t: 'hand', text: 'Draw four boxes. Take the big rectangle from the corner, cut off the strip **above** your area, cut off the strip to its **left**. The small top-left piece was inside both strips, so you cut it twice. Add it back once. That is the whole formula.' },
       { t: 'quiz', q: 'You transpose a square matrix and then reverse the ORDER of the rows (not the items inside each row). What do you get?', options: ['90 degrees clockwise', '90 degrees anticlockwise', '180 degrees', 'The original matrix'], answer: 1, why: 'Reversing inside each row gives clockwise. Reversing the order of the rows gives anticlockwise. Check with a 2 x 2 example.' },
       { t: 'qa', title: 'Practice & interview', items: [
         { q: 'Valid Sudoku: check that no row, column or 3 x 3 box repeats a digit.', a: 'Visit each filled cell once and put three keys in a Set, for example `r4-7`, `c2-7`, `b3-7`. A repeated key means invalid. The box number is `Math.floor(r / 3) * 3 + Math.floor(c / 3)`.' },
@@ -922,6 +932,7 @@ console.log(factorial(4));`, output: '24', notes: [{ line: 2, text: 'Without thi
         { label: 'factorial(3)', sub: 'waiting: 3 * factorial(2)', tone: 'violet' },
         { label: 'main', sub: 'calls factorial(3)', tone: 'gray' },
       ], caption: 'Each call gets its own stack frame holding its own n. When the base case returns, frames unwind one by one: 1 → 2 → 6. Depth n means O(n) space.' },
+      { t: 'hand', text: 'Nothing gets multiplied on the way **down**. `factorial(3)` writes "3 x ?" on a sticky note and goes to find the "?". Only when the bottom call answers 1 do the notes get filled in, newest first.' },
       { t: 'callout', kind: 'remember', title: 'The 3 questions', text: '1) What is the **smallest input** I can answer directly (base case)? 2) How do I make the input **smaller** by one step? 3) Assuming the smaller answer is correct, how do I **build** mine from it? Do not trace every call in your head; trust, then verify with a tiny example.' },
       { t: 'h', text: 'When recursion makes a tree' },
       { t: 'p', text: 'Factorial makes a single chain. Fibonacci calls itself **twice**, so the calls form a tree, and the same sub-problems appear again and again.' },
@@ -990,6 +1001,7 @@ void dfs(int[] nums, int start, List<Integer> path) {
     }
 }` },
       ] },
+      { t: 'hand', text: '`path` is one shared notepad that every call writes on. If you pencil in a 2 to explore a branch, rub it out when you come back, or the next branch starts with your leftovers. And when you find an answer, photograph the page (`[...path]`), because the page will keep changing.' },
       { t: 'p', text: 'Complexity: there are `2ⁿ` subsets and copying each costs up to `n`, so `O(n · 2ⁿ)`. That is unavoidable because the output itself has that size.' },
       { t: 'h3', text: 'Permutations' },
       { t: 'p', text: 'Here order matters, so at each position we may pick **any unused** element. We track which ones are in `path` with a `used` array.' },
@@ -1112,6 +1124,7 @@ console.log(set(x, 0), clear(x, 1), toggle(x, 3));`, output: 'true false\n11 8 2
         { label: 'n - 1 = 11', cells: [1, 0, 1, 1], highlight: [1, 2, 3] },
         { label: 'n & (n-1) = 8', cells: [1, 0, 0, 0], highlight: [1] },
       ], caption: 'The lowest 1 of 12 (position 2) is gone, everything to its left is untouched.' },
+      { t: 'hand', text: 'It is the same as borrowing in school subtraction. `1000 - 1` makes `0111`: the rightmost 1 gives itself up and everything to its right fills with 1s. AND keeps only what both numbers share, so that whole right-hand part vanishes.' },
       { t: 'code', lang: 'js', title: 'countBits.js', code: `function countOnes(n) {
   let count = 0;
   while (n !== 0) {
@@ -1146,6 +1159,7 @@ console.log(singleNumber([4, 1, 2, 1, 2]), missingNumber([3, 0, 1]));`, output: 
       { t: 'hand', text: '"Every element appears twice except one" is the clearest XOR signal there is. Say it out loud and the code is three lines.' },
       { t: 'h', text: 'Trick 3: a number as a set (bitmask)' },
       { t: 'p', text: 'With `n` items, let bit `i` mean "item `i` is included". Then every number from `0` to `2ⁿ - 1` describes a different **subset** (a selection of the items). Looping over those numbers lists all subsets, no extra technique needed.' },
+      { t: 'hand', text: 'Read the number as a **yes/no checklist**. Three items give three boxes. `000` means take nothing, `101` means take the first and third (counting from the right), `111` means take all. Counting from 0 to 7 ticks every possible combination exactly once.' },
       { t: 'diagram', kind: 'cells', title: 'items = [a, b, c]: mask 5 = binary 101', rows: [
         { label: 'item', cells: ['c', 'b', 'a'] },
         { label: 'bit', cells: [1, 0, 1], highlight: [0, 2] },
@@ -1208,6 +1222,7 @@ console.log(values.join(' -> '));`, output: '1 -> 2 -> 4', notes: [{ line: 4, te
       { t: 'hand', text: '90% of linked list bugs come from missing null checks. Before writing every `.next.next`, ask: "Could this be null?"' },
       { t: 'h', text: 'Reversing a list (the question everyone gets)' },
       { t: 'p', text: 'Walk through the list and flip each arrow to point backwards. You need **three names**: `prev` (the already-reversed part), `cur` (node being flipped) and a saved `next` — save it *before* you overwrite `cur.next`, or the rest of the list is lost.' },
+      { t: 'hand', text: 'Imagine a chain of people, each pointing at the next. Before you turn someone around to point backwards, **write down who they were pointing at**. Once their arm moves, that note is your only way to reach the rest of the chain.' },
       { t: 'diagram', kind: 'cells', title: 'Reverse 1 → 2 → 3  (first slot = null)', rows: [
         { label: 'start', cells: ['null', 1, 2, 3], pointers: [{ index: 0, label: 'prev' }, { index: 1, label: 'cur' }] },
         { label: 'after 1st flip: 1 → null', cells: ['null', 1, 2, 3], highlight: [1], pointers: [{ index: 1, label: 'prev' }, { index: 2, label: 'cur' }] },
@@ -1341,6 +1356,7 @@ console.log(isValid('{[()]}'), isValid('(]'), isValid('(('));`, output: 'true fa
       { t: 'callout', kind: 'tip', title: 'When is it a stack problem?', text: 'Anything with **nesting** or "most recent unresolved thing": brackets, undo, expression evaluation, depth-first search without recursion (graphs lecture), decode string `3[a2[c]]`, browser back button. If the current item must be matched with the latest pending one, reach for a stack.' },
       { t: 'h', text: 'The monotonic stack' },
       { t: 'p', text: 'Question: for each day, how many days until a **warmer** temperature? Brute force: for each day scan right, `O(n²)`. Better: keep a stack of days still **waiting** for a warmer day. Their temperatures are always in decreasing order from bottom to top (that is the "monotonic" part). When a new, warmer day arrives, it answers every waiting colder day on top of the stack.' },
+      { t: 'hand', text: 'The stack is a **waiting room**. Each day walks in and first checks who is waiting: "Am I warmer than you? Then your wait is over." It sends those people out, then sits down to wait itself. Nobody enters or leaves twice, which is why it stays fast.' },
       { t: 'diagram', kind: 'cells', title: 'temps = [73, 74, 75, 71, 69, 72, 76, 73]: processing i = 5 (72)', rows: [
         { label: 'temps', cells: [73, 74, 75, 71, 69, 72, 76, 73], highlight: [5], pointers: [{ index: 5, label: 'i' }] },
         { label: 'stack BEFORE (temps)', cells: [75, 71, 69], highlight: [2] },
@@ -1445,6 +1461,7 @@ console.log(insertionSort([5, 2, 4, 1]));`, output: '[1, 2, 4, 5]', notes: [{ li
         { label: '[5,2]', sub: 'merged → [2,5]', tone: 'cyan', children: [{ label: '[5]' }, { label: '[2]' }] },
         { label: '[4,1]', sub: 'merged → [1,4]', tone: 'cyan', children: [{ label: '[4]' }, { label: '[1]' }] },
       ] }, caption: 'log₂(n) levels, and every level does O(n) merge work in total → O(n log n), every time (best = worst).' },
+      { t: 'hand', text: 'Where does `n log n` come from? Look at one row of the splitting tree: together the pieces in a row hold all n items, so merging a whole row costs about n. Halving gives about log n rows. Cost per row times number of rows.' },
       { t: 'diagram', kind: 'cells', title: 'Merging [2, 5] and [1, 4]', rows: [
         { label: 'take 1 (right)', cells: [1], highlight: [0] },
         { label: 'take 2 (left)', cells: [1, 2], highlight: [1] },
@@ -1479,6 +1496,7 @@ console.log(mergeSort([5, 2, 4, 1, 9, 3]));`, output: '[1, 2, 3, 4, 5, 9]', note
         { label: 'j=2,3: 9 and 4 are not < 3', cells: [2, 7, 9, 4, 3], pointers: [{ index: 1, label: 'i' }, { index: 4, label: 'pivot' }] },
         { label: 'finish: swap pivot into a[i]', cells: [2, 3, 9, 4, 7], highlight: [1], pointers: [{ index: 1, label: 'pivot is home' }] },
       ], caption: 'Left of index 1: {2} (< 3). Right: {9, 4, 7} (>= 3). Now recurse on both sides.' },
+      { t: 'hand', text: 'Quicksort does not sort anything big in one go. It asks one question of every item: "smaller than the pivot, or not?" `i` marks where the next small item should go. At the end the pivot steps in between the two groups, and it never has to move again.' },
       { t: 'code', lang: 'js', title: 'quickSort.js', code: `function quickSort(a, lo = 0, hi = a.length - 1) {
   if (lo >= hi) return a;
   const p = partition(a, lo, hi);
@@ -1502,7 +1520,7 @@ function partition(a, lo, hi) {
   return i;
 }
 console.log(quickSort([7, 2, 9, 4, 3, 8, 1]));`, output: '[1, 2, 3, 4, 7, 8, 9]', notes: [{ line: 10, text: 'Random pivot makes the O(n²) worst case (already-sorted input with a last-element pivot) astronomically unlikely' }, { line: 13, text: 'Invariant: a[lo..i-1] are all < pivot' }, { line: 21, text: 'Drop the pivot into its final sorted position and return its index' }] },
-      { t: 'callout', kind: 'interview', title: 'Quick vs Merge', text: 'Quicksort: in place, fast in practice, but `O(n²)` worst case and **not stable**. Merge sort: guaranteed `O(n log n)`, stable, but needs `O(n)` extra space. For linked lists merge sort is the natural choice (no random access needed). Quickselect (partition only one side) finds the k-th smallest in `O(n)` average. Note: the partition below slows to `O(n²)` when most values are equal; a three-way partition (less, equal, greater) fixes that.' },
+      { t: 'callout', kind: 'interview', title: 'Quick vs Merge', text: 'Quicksort: in place, fast in practice, but `O(n²)` worst case and **not stable**. Merge sort: guaranteed `O(n log n)`, stable, but needs `O(n)` extra space. For linked lists merge sort is the natural choice (no random access needed). Quickselect (partition only one side) finds the k-th smallest in `O(n)` average. Note: the partition used in `quickSort.js` slows to `O(n²)` when most values are equal; a three-way partition (less, equal, greater) fixes that.' },
       { t: 'h3', text: 'Stability and custom comparators' },
       { t: 'p', text: 'A sort is **stable** if equal keys keep their original relative order. It matters when sorting by several fields: sort by name, then stable-sort by city, and each city stays alphabetical. JavaScript\'s `Array.prototype.sort` is guaranteed stable since ES2019 (V8 uses TimSort). Java sorts primitives with dual-pivot quicksort and objects with TimSort (stable).' },
       { t: 'codetabs', tabs: [
@@ -1653,6 +1671,7 @@ function levelOrder(root) {
 }
 console.log(inorder(root).join(' '));
 console.log(JSON.stringify(levelOrder(root)));`, output: '1 2 3 4 5 6 7\n[[4],[2,6],[1,3,5,7]]', notes: [{ line: 14, text: 'Every tree function starts with the null check, no exceptions' }, { line: 16, text: 'Move this line before/after the calls to get pre-order / post-order. That is the only difference' }, { line: 25, text: 'BFS processes one whole level per loop turn; using arrays per level avoids the O(n) shift() of a plain queue' }, { line: 32, text: 'Children of this level become the next level' }] },
+      { t: 'hand', text: 'All three depth-first orders walk the **same path** through the tree. The only difference is *when you call out the node\'s value*: on arrival (pre), after returning from the left (in), or just before leaving (post). The name tells you where the node goes.' },
       { t: 'diagram', kind: 'cells', title: 'Dry run: in-order on the tree above', rows: [
         { label: 'visited', cells: [1, 2, 3, 4, 5, 6, 7], highlight: [3], pointers: [{ index: 3, label: 'root' }] },
       ], caption: 'From 4 go left to 2, left again to 1. Visit 1, come back and visit 2, then 3, then 4, then repeat the same on the right side.' },
@@ -1718,6 +1737,7 @@ function isValidBST(node, lo = -Infinity, hi = Infinity) {
          isValidBST(node.right, node.val, hi);
 }
 console.log(searchBST(root, 5)?.val, isValidBST(root));`, output: '5 true', notes: [{ line: 3, text: 'Each step throws away one entire subtree' }, { line: 9, text: 'Return the (possibly new) subtree root and re-attach it: the standard recursive insert pattern' }, { line: 17, text: 'Each node must be inside a (lo, hi) window inherited from ALL its ancestors' }] },
+      { t: 'hand', text: '`lo` and `hi` are the **fence** a value must stay inside. At the root there is no fence. Go left and the parent becomes the upper fence; go right and it becomes the lower fence. The fences only get tighter, so a node remembers every ancestor without looking back.' },
       { t: 'diagram', kind: 'tree', title: 'Dry run: insert 8, 3, 10, 1, 6 into an empty BST', root: { label: '8', tone: 'violet', children: [
         { label: '3', children: [{ label: '1' }, { label: '6', tone: 'green' }] },
         { label: '10' },
@@ -1843,6 +1863,7 @@ console.log(heap.pop(), heap.pop(), heap.pop(), heap.pop());`, output: '1 3 5 8'
       { t: 'callout', kind: 'tip', title: 'JavaScript has no built-in heap', text: 'Python has `heapq`, Java has `PriorityQueue`, C++ has `priority_queue`. In JavaScript interviews you write a small class like the one above. Practise it until you can type it from memory.' },
       { t: 'h', text: 'Pattern: top K' },
       { t: 'p', text: 'To find the k **largest** values, keep a **min**-heap of size k. It holds the best k seen so far, and its root is the weakest of them. When a new value makes the heap too big, drop the root.' },
+      { t: 'hand', text: 'A **min**-heap to find the **largest**? Think of a team with only k seats. When someone new squeezes in, the weakest member must leave, so you need the weakest to be easy to find. A min-heap keeps exactly that person at the top.' },
       { t: 'codetabs', tabs: [
         { label: 'K-th largest', lang: 'js', code: `// uses the MinHeap class above
 function findKthLargest(nums, k) {
@@ -1888,6 +1909,7 @@ function mergeK(lists) {
 console.log(mergeK([[1, 4, 7], [2, 5], [3, 6, 8]]).join(' '));`, output: '1 2 3 4 5 6 7 8', notes: [{ line: 5, text: 'Start with the first item of every list' }, { line: 12, text: 'Replace the item we took with the next one from the same list. N items total: O(N log k)' }] },
       { t: 'h', text: 'Pattern: running median with two heaps' },
       { t: 'p', text: 'The **median** is the middle value of sorted data. For a stream of numbers, keep the smaller half in a max-heap and the larger half in a min-heap. Keep their sizes equal (or the first one bigger by 1). The median is then at the tops.' },
+      { t: 'hand', text: 'Line everyone up by value and cut the line in the middle. You only care about the two people standing at the cut: the **biggest of the left half** and the **smallest of the right half**. A max-heap hands you the first and a min-heap the second, without keeping the whole line sorted.' },
       { t: 'code', lang: 'js', title: 'runningMedian.js', code: `// uses the MinHeap class above
 class MedianFinder {
   low = new MinHeap((a, b) => b - a); // max-heap: smaller half
@@ -1943,6 +1965,7 @@ console.log(seen.join(' '));`, output: '5 3.5 5 3.5', notes: [{ line: 8, text: '
         { label: 'd', children: [{ label: 'o', sub: 'word', tone: 'green' }] },
       ] }, caption: 'Green nodes are marked "a word ends here". "ca" is a path but not a word. "car" is a word AND the prefix of "card".' },
       { t: 'p', text: 'Each node needs just two things: a map from **next letter to child node**, and a flag saying whether a word ends there.' },
+      { t: 'hand', text: 'The letter is really on the **step**, not inside the node. A node does not hold "a". Its parent holds a signpost saying "a goes this way". The node itself only knows where you can go next, and whether you may stop here.' },
       { t: 'diagram', kind: 'cells', title: 'Dry run: insert "cat" into a trie that holds "car"', rows: [
         { label: 'letters', cells: ['c', 'a', 't'], highlight: [2] },
         { label: 'child exists?', cells: ['yes', 'yes', 'no'], highlight: [2] },
@@ -2010,6 +2033,7 @@ function suggest(trie, prefix, limit = 5) {
 console.log(suggest(trie, 'ca'), suggest(trie, 'z'));`, output: "['car', 'card', 'cat'] []", notes: [{ line: 6, text: 'Stop early once we have enough suggestions' }, { line: 8, text: 'Sorting the letters gives alphabetical suggestions' }, { line: 12, text: 'An unknown prefix gives an empty list' }] },
       { t: 'h', text: 'Wildcard search' },
       { t: 'p', text: 'A common follow-up: `.` can stand for any one letter, so `c.t` should match `cat`. When you hit a `.`, try **every** child.' },
+      { t: 'hand', text: 'A normal letter means one door to open. A `.` means "I do not care which letter", so you open the doors one after another until one path reaches the end of the pattern on a real word. One success is enough.' },
       { t: 'code', lang: 'js', title: 'wildcard.js', code: `// uses the "trie" object from above
 function matches(node, pattern, i = 0) {
   if (i === pattern.length) return node.isWord;
@@ -2075,6 +2099,7 @@ console.log(g.get('A'), g.get('F'));`, output: "[ 'B', 'C' ] [ 'D', 'E' ]", note
         { label: 'pop B → add D, pop C → add E   (dist 2)', cells: ['D', 'E'], highlight: [0, 1] },
         { label: 'pop D → add F   (dist 3), E would add F but F is visited', cells: ['F'], highlight: [0] },
       ], caption: 'dist(F) = 3. Notice how nodes leave the queue in order of distance: 0, 1, 1, 2, 2, 3.' },
+      { t: 'hand', text: 'Why is the first visit the shortest? BFS finishes **everyone 1 step away** before it looks at anyone 2 steps away. So when a node first shows up, no shorter route can be hiding: all shorter distances were already fully checked.' },
       { t: 'code', lang: 'js', title: 'bfs.js', code: `function shortestPath(graph, start, goal) {
   const dist = new Map([[start, 0]]);
   const queue = [start];
@@ -2165,6 +2190,7 @@ console.log(findOrder(4, [[1, 0], [2, 0], [3, 1], [3, 2]]));
 console.log(findOrder(2, [[0, 1], [1, 0]]));`, output: '[0, 1, 2, 3]\n[]', notes: [{ line: 5, text: 'Edge direction: prerequisite → course' }, { line: 9, text: 'Start with everything that has no prerequisites' }, { line: 16, text: 'One prerequisite finished: when the count hits 0 the course is unlocked' }, { line: 19, text: 'Fewer nodes output than exist = cycle = impossible. This is "Course Schedule" in one line' }] },
       { t: 'h', text: 'Dijkstra: shortest path with weights' },
       { t: 'p', text: 'BFS counts edges, but with **weights** (km, minutes, cost) the path with fewer edges may be longer. **Dijkstra** (non-negative weights only) keeps a **priority queue** of `[distance, node]`: always settle the closest unsettled node, then try to improve its neighbours ("relax" the edges).' },
+      { t: 'hand', text: 'Every distance starts as a **guess**. "Relaxing" an edge just means: "Would going through me be cheaper than your current guess? If yes, update it." The closest unfinished node can be locked in: any detour starts from somewhere already farther away, and no road has a negative length.' },
       { t: 'diagram', kind: 'graph', title: 'Weighted graph: shortest A → D?', nodes: [
         { id: 'A', label: 'A', x: 8, y: 50, tone: 'violet' }, { id: 'B', label: 'B', x: 50, y: 18 },
         { id: 'C', label: 'C', x: 40, y: 82 }, { id: 'D', label: 'D', x: 92, y: 50, tone: 'green' },
@@ -2224,6 +2250,7 @@ console.log(Object.fromEntries(dijkstra(roads, 'A')));`, output: "{ A: 0, B: 3, 
         { label: 'union(2, 3)', cells: [0, 0, 2, 2, 4, 5], highlight: [3] },
         { label: 'union(1, 3)', cells: [0, 0, 0, 2, 4, 5], highlight: [2] },
       ], caption: 'union(1, 3) finds the roots 0 and 2, then makes 2 report to 0. Groups now: {0,1,2,3}, {4}, {5}.' },
+      { t: 'hand', text: 'Read `parent` as a list of "who do I report to?". `[0, 0, 0, 2, 4, 5]` says item 3 reports to 2, and 2 reports to 0, and 0 reports to itself, so 0 is the boss. Notice that union moved only the **boss** of the second group. Everyone below came along for free.' },
       { t: 'diagram', kind: 'tree', title: 'The big group as a tree', root: { label: '0', sub: 'root', tone: 'violet', children: [
         { label: '1' },
         { label: '2', children: [{ label: '3' }] },
@@ -2233,6 +2260,7 @@ console.log(Object.fromEntries(dijkstra(roads, 'A')));`, output: "{ A: 0, B: 3, 
         { title: 'Union by size', text: 'Always hang the **smaller** tree under the bigger one. This keeps trees short.' },
         { title: 'Path compression', text: 'While climbing to the root, re-point nodes closer to it, so the next find is shorter.' },
       ] },
+      { t: 'hand', text: 'Path compression is like saving a phone number. The first time, you ask around: your manager, their manager, up to the head. Along the way you update your contact list so that next time you can skip people. The group does not change, only the route gets shorter.' },
       { t: 'code', lang: 'js', title: 'unionFind.js', code: `class UnionFind {
   constructor(n) {
     this.parent = Array.from({ length: n }, (_, i) => i);
@@ -2381,6 +2409,7 @@ def fib(n):
       { t: 'hand', text: 'In an interview, write the memoized recursion first (the recurrence is easy to see), then say "I can convert this to bottom-up and also reduce the space." Showing both earns you extra credit.' },
       { t: 'h', text: 'Pattern 1: 1D decisions (House Robber)' },
       { t: 'p', text: 'Houses with money `[2, 7, 9, 3, 1]`; you cannot rob two adjacent houses. At house `i` you either **skip** it (keep `dp[i-1]`) or **rob** it (`dp[i-2] + nums[i]`). State: `dp[i]` = best total using houses `0..i`.' },
+      { t: 'hand', text: 'Stand at one house and ask only about **this** one. Rob it? Then take its money plus the best you had two houses back. Skip it? Then keep the best you had one house back. Pick the bigger. You never need to remember which houses you chose, only those two totals.' },
       { t: 'diagram', kind: 'cells', title: 'dp[i] = max(dp[i-1], dp[i-2] + nums[i])', rows: [
         { label: 'nums', cells: [2, 7, 9, 3, 1] },
         { label: 'dp', cells: [2, 7, 11, 11, 12], highlight: [4], pointers: [{ index: 4, label: 'answer' }] },
@@ -2435,6 +2464,7 @@ console.log(coinChange([1, 2, 5], 11), coinChange([2], 3));`, output: '3 -1', no
   return dp[capacity];
 }
 console.log(knapsack([1, 3, 4], [15, 20, 30], 4));`, output: '35', notes: [{ line: 4, text: 'Backwards: dp[w - weight] still holds the value from BEFORE this item, so each item counts once. Forwards would allow reuse (that is unbounded knapsack / coin change)' }, { line: 5, text: 'max(skip, take)' }] },
+      { t: 'hand', text: 'One array is doing the job of two: "before this item" and "after this item". Going from right to left, the cells on the left are still the **old** ones when you read them. Go left to right and you would read a cell that already took this item, and take it again.' },
       { t: 'callout', kind: 'tip', title: 'Subset-sum family', text: 'Partition Equal Subset Sum, Target Sum and Last Stone Weight II are all 0/1 knapsack with the same backwards loop. The state just becomes boolean (`dp[s]` = "can we reach sum s?") instead of a max value.' },
       { t: 'h', text: 'Grid DP: count the paths' },
       { t: 'p', text: 'A robot starts top-left and may move only **right or down**. How many paths reach the bottom-right? It can enter a cell only from above or from the left, so `paths[r][c]` is the sum of those two. The top row and left column have exactly one path each.' },
@@ -2559,6 +2589,7 @@ console.log(lcs('abcde', 'ace'), lcs('abc', 'def'));`, output: '3 0', notes: [{ 
         ['Prefix of words, autocomplete', 'Trie', '`O(word length)`', 'Tries'],
         ['"Are these connected?" while links keep arriving', 'Union-Find', 'near `O(1)` each', 'Union-Find'],
       ] },
+      { t: 'hand', text: 'Two words to read very carefully. **Subarray** or substring means neighbours with no gaps, so think window or prefix sums. **Subsequence** means you may skip items while keeping the order, so think DP. One word sends you to a completely different pattern.' },
       { t: 'diagram', kind: 'flow', title: 'Your 60-second thinking pipeline', direction: 'row', steps: [
         { label: 'Constraints', sub: 'n decides complexity', tone: 'violet' },
         { label: 'Brute force', sub: 'say it + its cost', tone: 'cyan' },
@@ -2618,6 +2649,7 @@ for (let i = 1; i <= n; i++) {
 }
 return dp[n];`, notes: [{ line: 1, text: 'INIT is Infinity for min problems, 0 or -Infinity for max / count problems' }, { line: 6, text: 'The recurrence: solve it in words first, code second' }] },
       ] },
+      { t: 'hand', text: '`isTrue` is a question whose answers look like `no no no yes yes yes` as you move right. The loop hunts for the **first yes**. To use this template on a new problem, you only have to invent the right yes/no question.' },
       { t: 'quiz', q: '"Return the length of the longest subarray with sum exactly k; the array can contain negative numbers." Best pattern?', options: ['Sliding window', 'Prefix sum + hash map (first index of each prefix)', 'Binary search', 'Two pointers on a sorted copy'], answer: 1, why: 'Negatives break the monotonic behaviour sliding windows need. Store the earliest index of each prefix sum; at each j look up prefix - k and take j - index.' },
       { t: 'h', text: 'The 30 must-do problems' },
       { t: 'p', text: 'Work them in this order. Time-box each to 25–30 minutes; if stuck, read the hint (pattern), retry, then study a solution and **re-solve it from scratch the next day**. Tick them off as you go.' },

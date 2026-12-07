@@ -32,22 +32,26 @@ export default {
   level: 'Beginner to Advanced',
   lectures: [
     {
-      id: 'how-java-runs', title: 'How Java Runs and Your First Program', minutes: 15, part: 'Part 1 · Starting out',
+      id: 'how-java-runs', title: 'How Java Runs and Your First Program', minutes: 18, part: 'Part 1 · Starting out',
       summary: 'What the compiler and the JVM do, how to install a JDK, and your first running program.',
       blocks: [
         h('What a program is'),
         p("A computer only follows very small instructions written as numbers. You write something people can read, called **source code**, and a tool turns it into something the machine can run."),
         p("**Java** is one such language. It is strict: every value has a type, and many mistakes are reported before the program ever runs. That strictness is why large banks, shopping sites and Android teams have relied on it for years."),
+        note('info', 'Computers do not guess', "Think of a program as a very exact recipe. The computer does the steps in order, from the top, and it never guesses what you meant. If you ask it to print a word and you misspell the command, it does not try to help. It stops and tells you."),
         h('Compile once, run anywhere'),
         p("A **compiler** is a program that translates source code into another form. The Java compiler, `javac`, turns your `.java` file into **bytecode**, stored in a `.class` file. Bytecode is not tied to Windows, macOS or Linux."),
         p("The **JVM** (Java Virtual Machine) reads that bytecode and runs it on your actual computer. Each operating system has its own JVM, and they all understand the same bytecode."),
         flow('From your file to a running program', [['Hello.java', 'text you write'], ['javac', 'compiles'], ['Hello.class', 'bytecode'], ['JVM', 'runs it'], ['Screen', 'your output']]),
+        hand("Two translators, not one. `javac` translates your text into bytecode once, on your desk. The JVM translates that bytecode for the real machine every time the program runs."),
+        { t: 'compare', left: { title: 'Compile time', tone: 'neutral', items: ['Happens when you run `javac`', 'Checks spelling, types and missing semicolons', 'A mistake means no `.class` file is made'] }, right: { title: 'Run time', tone: 'neutral', items: ['Happens when you run `java`', 'The program actually does its work', 'A mistake here, such as dividing a whole number by zero, stops the running program'] } },
         analogy('Sheet music', "The composer writes the music once. A pianist in Delhi and a pianist in Berlin can both play it. The sheet is the bytecode, and each pianist is a JVM."),
         table('Three names you will keep hearing', ['Name', 'What it contains', 'You need it to'], [
           ['JVM', 'The engine that runs bytecode', 'Run programs'],
           ['JRE', 'JVM plus the standard libraries', 'Run programs (no longer shipped separately by most vendors)'],
           ['JDK', 'Everything above plus `javac` and other tools', 'Write and run programs'],
         ]),
+        layers('What sits on what', [['Your program', 'Hello.class'], ['Standard library', 'ready-made code such as System and String'], ['JVM', 'reads bytecode, manages memory'], ['Operating system', 'Windows, macOS or Linux'], ['Hardware', 'processor and memory']], 'Only the lower layers differ between machines. That is why your class file does not care.'),
         h('Install a JDK'),
         p("Install a **JDK**. Pick the current long-term support (LTS) release, which is **Java 25** at the time of writing. LTS releases get fixes for years. A free build such as Eclipse Temurin from adoptium.net works on every system."),
         shell('Check the installation in a terminal', "javac -version\njava -version", [[1, 'The compiler. If this fails, you installed only a runtime or the PATH is not set.'], [2, 'The launcher that starts the JVM.']]),
@@ -69,6 +73,8 @@ export default {
           { title: '`System.out.println(...)`', text: "`System.out` is the screen output. `println` means print a line. The text inside the quotes appears exactly as written." },
           { title: 'The semicolon', text: "It ends a statement, like a full stop ends a sentence." },
         ] },
+        tree('How the pieces nest', { label: 'file Hello.java', children: [{ label: 'class Hello', sub: 'outer braces', children: [{ label: 'method main', sub: 'inner braces', children: [{ label: 'System.out.println(...);', sub: 'one statement' }] }] }] }, 'A statement lives in a method, and a method lives in a class.'),
+        hand("Do not try to understand `public static void main(String[] args)` yet. Read it as one fixed phrase that means \"start here\". Each word gets explained later, and then it will make sense."),
         h('Make it your own'),
         code('Printing more, joining text and numbers', String.raw`public class Welcome {
     public static void main(String[] args) {
@@ -79,6 +85,18 @@ export default {
         System.out.println("2 + 3 = " + 2 + 3);
     }
 }`, [[3, 'Comments are notes for people. The compiler ignores them.'], [4, '`print` stays on the same line.'], [6, 'The brackets add the numbers first.'], [7, 'Without brackets, the text joins 2 and then 3 as characters.']], 'Java is running\n2 + 3 = 5\n2 + 3 = 23'),
+        p("Look closely at the last two lines of that output. `+` has two jobs. Between two numbers it adds. As soon as one side is text, it **joins**. Java works from left to right, so the first thing it meets decides what happens next."),
+        { t: 'steps', items: [
+  { title: 'Start', text: "`\"2 + 3 = \" + 2 + 3` has two plus signs. Java does the left one first." },
+  { title: 'Text meets a number', text: "`\"2 + 3 = \" + 2` joins them and gives the text `2 + 3 = 2`." },
+  { title: 'Text meets a number again', text: "That text plus `3` gives `2 + 3 = 23`. No sum ever happened." },
+] },
+        code('One mistake, one message', String.raw`public class Broken {
+    public static void main(String[] args) {
+        System.out.println("Hi")
+    }
+}`, [[3, 'The semicolon is missing at the end of this line.']], "Broken.java:3: error: ';' expected\n        System.out.println(\"Hi\")\n                                ^\n1 error"),
+        p("An error message has three useful parts: the file and line number, what the compiler expected, and a `^` mark under the exact spot."),
         table('Errors every beginner meets', ['Message', 'Usual cause', 'Fix'], [
           ["`';' expected`", 'Missing semicolon', 'Add it at the end of the line above'],
           ['`cannot find symbol`', 'Typo, or wrong capital letter', 'Java is case sensitive: `System`, not `system`'],
@@ -96,11 +114,13 @@ export default {
       ],
     },
     {
-      id: 'variables-and-types', title: 'Variables, Types and Casting', minutes: 11, part: 'Part 1 · Starting out',
+      id: 'variables-and-types', title: 'Variables, Types and Casting', minutes: 18, part: 'Part 1 · Starting out',
       summary: 'Store values, pick the right type, and avoid the classic number traps.',
       blocks: [
         h('A variable is a named box'),
         p("A **variable** is a name for a value kept in memory. In Java you state its **type** first, which decides what it can hold. This is called static typing."),
+        p("Think of a variable as a labelled box. The label is the name, the thing inside is the value, and the shape of the box is the type. A box shaped for whole numbers cannot hold a sentence."),
+        note('remember', 'Declare and assign', "Two words get used all the time. To **declare** a variable is to create the box: `int age;`. To **assign** is to put a value in it: `age = 21;`. You can do both on one line. The single `=` means \"put the right side into the left side\", not \"is equal to\"."),
         code('Declaring variables', String.raw`int age = 21;
 double price = 499.50;
 boolean enrolled = true;
@@ -109,6 +129,7 @@ String name = "Asha";
 
 age = 22;
 var city = "Jaipur";`, [[1, 'Type, name, then value. `int` holds whole numbers.'], [4, 'A single character uses single quotes.'], [5, '`String` holds text and uses double quotes.'], [7, 'Reassigning keeps the same type. Assigning text to `age` will not compile.'], [8, '`var` (Java 10) lets the compiler infer the type. It is still a fixed `String`.']]),
+        cells('The same box over time', [{ label: 'int age = 21;', cells: ['21'] }, { label: 'age = 22;', cells: ['22'], highlight: [0] }, { label: 'age = age + 1;', cells: ['23'], highlight: [0] }], 'The right side is worked out first, then stored. The old value is gone.'),
         h('The eight primitive types'),
         p("Java has eight **primitive** types that hold the value itself. Everything else, including `String`, is a **reference type**: the variable holds a pointer to an object."),
         table('Primitives', ['Type', 'Size', 'Holds', 'Example'], [
@@ -121,8 +142,10 @@ var city = "Jaipur";`, [[1, 'Type, name, then value. `int` holds whole numbers.'
           ['`char`', '16 bits', 'one UTF-16 code unit', "`char c = 'x';`"],
           ['`boolean`', 'not specified', '`true` or `false`', '`boolean ok = false;`'],
         ]),
+        hand("Primitive or reference? Ask what is really inside the box. `int x = 5` puts the 5 itself in the box. `String s = \"hi\"` puts only an address in the box, like a slip of paper saying where the text is kept."),
         h('Converting between types'),
         p("Moving a small type into a bigger one is automatic and is called **widening**. Going the other way can lose information, so you must write a **cast**."),
+        p("`Integer.parseInt` below is a **method**: a ready-made piece of code you call by name, giving it a value in brackets and getting a result back. You will write your own two lectures from now."),
         code('Widening and narrowing', String.raw`int marks = 87;
 double exact = marks;
 
@@ -135,6 +158,7 @@ System.out.println((double) a / b);
 
 String text = "42";
 int parsed = Integer.parseInt(text);`, [[2, 'Automatic: every int fits in a double.'], [5, 'A cast cuts off the decimals. It does not round.'], [8, 'int divided by int stays an int.'], [9, 'Cast one side first to keep the decimals.'], [12, 'Text to number needs a method, not a cast.']], '3\n3.5'),
+        hand("`a / b` with two ints throws the remainder away before you ever see it. Even `double r = 7 / 2;` gives `3.0`, because the division finished as whole numbers and only then was stored."),
         h('Two number traps'),
         code('Overflow and rounding', String.raw`int max = Integer.MAX_VALUE;
 System.out.println(max + 1);
@@ -142,6 +166,15 @@ System.out.println(max + 1);
 System.out.println(0.1 + 0.2);`, [[2, 'It silently wraps around to the smallest int. Use `long` or `Math.addExact`.'], [4, 'Binary floating point cannot store 0.1 exactly.']], '-2147483648\n0.30000000000000004'),
         note('warn', 'Money', "Never store money in `double`. Use `BigDecimal` created from a string, such as `new BigDecimal(\"19.99\")`, or count the smallest unit (paise) in a `long`."),
         cells('A primitive and a reference in memory', [{ label: 'age', cells: ['21'] }, { label: 'name', cells: ['address', 'points to', '"Asha"'], highlight: [0] }]),
+        code('Money done properly', String.raw`import java.math.BigDecimal;
+
+public class Prices {
+    public static void main(String[] args) {
+        BigDecimal a = new BigDecimal("0.1");
+        BigDecimal b = new BigDecimal("0.2");
+        System.out.println(a.add(b));
+    }
+}`, [[1, 'An import line says where a ready-made class lives.'], [5, '`new` builds an object. Pass text, not a `double`, or the error comes along with it.'], [7, 'Objects use methods such as `add`, not the `+` sign.']], '0.3'),
         h('Naming rules'),
         list('Names may use letters, digits, `_` and `$`, and cannot start with a digit', 'Names are case sensitive: `total` and `Total` are different', 'Reserved words such as `int`, `class` and `for` cannot be names', 'Use `camelCase` for variables, `PascalCase` for classes and `UPPER_CASE` for constants'),
         h('Declare first, use later'),
@@ -173,6 +206,30 @@ char next = (char) (letter + 1);
 System.out.println(value);
 System.out.println(next);
 System.out.println('7' - '0');`, [[2, 'A char widens to its code number.'], [3, 'Adding produces an int, so cast it back to char.'], [7, 'A common trick to turn a digit character into its number.']], '65\nB\n7'),
+        h('Wrapper objects and the == surprise'),
+        p("A wrapper such as `Integer` is an object, so `==` between two of them asks \"are these the **same object**?\" and not \"is the number the same?\". To save memory, Java keeps ready-made `Integer` objects for -128 to 127 and hands out the same one each time."),
+        code('The wrapper cache', String.raw`Integer a = 100, b = 100;
+Integer c = 1000, d = 1000;
+
+System.out.println(a == b);
+System.out.println(c == d);
+System.out.println(c.equals(d));
+System.out.println(c.intValue() == d.intValue());`, [[1, 'Both names get the one cached object for 100.'], [5, 'Outside the cache you normally get two separate objects.'], [6, '`equals` compares the numbers. Use it for wrappers.']], 'true\nfalse\ntrue\ntrue'),
+        cells('Why one comparison is true and the other false', [{ label: 'a, b', cells: ['same object', '100'] }, { label: 'c', cells: ['object 1', '1000'] }, { label: 'd', cells: ['object 2', '1000'], highlight: [0] }]),
+        h('Reading what the user types'),
+        code('Scanner', String.raw`import java.util.Scanner;
+
+public class AskAge {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        System.out.print("Name: ");
+        String name = in.nextLine();
+        System.out.print("Age: ");
+        int age = Integer.parseInt(in.nextLine());
+        System.out.println(name + " will be " + (age + 1) + " next year");
+    }
+}`, [[5, '`System.in` is the keyboard. `Scanner` reads from it.'], [7, 'Waits until the user presses Enter and returns the whole line.'], [9, 'Everything typed arrives as text, so convert it.']], 'Name: Asha\nAge: 21\nAsha will be 22 next year'),
+        note('mistake', 'nextInt then nextLine', "`in.nextInt()` reads the number but leaves the Enter key behind. The next `nextLine()` then returns an empty string. Reading whole lines and converting them, as above, avoids this."),
         note('info', 'Try it yourself', "Store a price and a quantity, print the total, then print the total as whole rupees using a cast. Next, add 1 to `Integer.MAX_VALUE` stored in a `long` and see the difference."),
         hand("`final int LIMIT = 10;` means the variable cannot be reassigned. Use it for values that should never change."),
         quiz('What is the value of `7 / 2` when both are `int`?', ['3.5', '4', '3', 'It does not compile'], 2, 'Integer division drops the fraction, giving 3.'),
@@ -183,7 +240,7 @@ System.out.println('7' - '0');`, [[2, 'A char widens to its code number.'], [3, 
       ],
     },
     {
-      id: 'control-flow', title: 'Operators, Conditions and Loops', minutes: 11, part: 'Part 1 · Starting out',
+      id: 'control-flow', title: 'Operators, Conditions and Loops', minutes: 16, part: 'Part 1 · Starting out',
       summary: 'Make decisions and repeat work with if, switch, for and while.',
       blocks: [
         h('Operators'),
@@ -196,6 +253,21 @@ System.out.println('7' - '0');`, [[2, 'A char widens to its code number.'], [3, 
           ['Step', '`++ --`', '`i++` gives the old value, `++i` the new one'],
           ['Ternary', '`cond ? a : b`', 'A one-line if that produces a value'],
         ]),
+        p("Read a comparison as a yes or no question. `score >= 50` asks \"is the score 50 or more?\" and the answer is a `boolean`. You can store that answer in a variable like any other value."),
+        code('Conditions are values', String.raw`int n = 17;
+
+boolean odd = n % 2 != 0;
+boolean teen = n >= 13 && n <= 19;
+
+System.out.println(odd + " " + teen);
+System.out.println(!teen);`, [[3, 'A remainder that is not 0 after dividing by 2 means odd.'], [4, '`&&` needs both sides true. You cannot write `13 <= n <= 19`.'], [7, '`!` flips true to false.']], 'true true\nfalse'),
+        table('Combining two conditions', ['a', 'b', '`a && b` (and)', '`a || b` (or)'], [
+  ['true', 'true', 'true', 'true'],
+  ['true', 'false', 'false', 'true'],
+  ['false', 'true', 'false', 'true'],
+  ['false', 'false', 'false', 'false'],
+]),
+        hand("Short circuit means Java stops reading as soon as the answer is certain. With `and`, one false settles it. With `or`, one true settles it. That is why you can safely write `x != null && x.length() > 0`, where `null` means \"this variable points to no object\"."),
         h('Making decisions'),
         code('if, else if, else', String.raw`int score = 72;
 
@@ -208,6 +280,7 @@ if (score >= 80) {
 }
 
 String label = score % 2 == 0 ? "even" : "odd";`, [[3, 'Conditions are checked from the top. Only the first true branch runs.'], [5, '72 is not 80 or more, but it is 50 or more.'], [11, 'The ternary operator picks one of two values.']], 'Pass'),
+        p("When you compare **one value** against a list of fixed choices, a long `else if` chain gets noisy. `switch` says the same thing as a small lookup list."),
         code('switch expression (Java 14)', String.raw`String day = "SAT";
 
 int hours = switch (day) {
@@ -217,6 +290,17 @@ int hours = switch (day) {
 };
 
 System.out.println(hours);`, [[3, 'The switch produces a value, which is assigned to `hours`.'], [4, 'The arrow form never falls through to the next case.'], [6, '`default` covers everything else.']], '0'),
+        code('When a case needs several lines: yield', String.raw`int marks = 82;
+
+String grade = switch (marks / 10) {
+    case 10, 9 -> "A";
+    case 8 -> {
+        String base = "B";
+        yield marks % 10 >= 5 ? base + "+" : base;
+    }
+    default -> "C";
+};
+System.out.println(grade);`, [[3, '82 / 10 is 8, thanks to whole number division.'], [7, '`yield` is how a block inside a switch expression hands back its value.']], 'B'),
         note('mistake', 'The old switch falls through', "With the older `case X:` form, execution continues into the next case unless you write `break`. Prefer the arrow form."),
         h('Repeating work'),
         code('Three kinds of loop', String.raw`for (int i = 1; i <= 3; i++) {
@@ -234,7 +318,19 @@ do {
 } while (attempts < 3);
 
 System.out.println(n + " " + attempts);`, [[1, 'Start, condition, step. Use it when you know the count.'], [6, 'Checks before each round, so it may run zero times.'], [11, 'Runs the body first, so it always runs at least once.']], '1 2 3 1 3'),
+        hand("A `for` header has three parts read at three different times. The first runs once. The second is asked before every round. The third runs after every round. They sit on one line but they do not happen together."),
         flow('How a for loop runs', [['Start', 'i = 1'], ['Check', 'i <= 3 ?'], ['Body', 'print i'], ['Step', 'i++'], ['Check', 'again']]),
+        table('The same loop, round by round', ['Moment', 'i', '`i <= 3`', 'Printed so far'], [
+  ['First check', '1', 'true', '1'],
+  ['After `i++`', '2', 'true', '1 2'],
+  ['After `i++`', '3', 'true', '1 2 3'],
+  ['After `i++`', '4', 'false, loop ends', '1 2 3'],
+]),
+        table('Which loop to reach for', ['Loop', 'Condition checked', 'Use it when'], [
+  ['`for`', 'Before each round', 'You know how many rounds you want'],
+  ['`while`', 'Before each round', 'You repeat until something changes'],
+  ['`do while`', 'After each round', 'The body must run at least once, such as showing a menu'],
+]),
         p("`break` leaves the loop at once. `continue` skips to the next round."),
         analogy('A security gate', "An `if` is a guard checking one ticket. A loop is the same guard working through the whole queue."),
         h('Loops inside loops'),
@@ -251,6 +347,19 @@ System.out.println(n + " " + attempts);`, [[1, 'Start, condition, step. Use it w
     if (n > 7) break;
     System.out.print(n + " ");
 }`, [[2, 'Even numbers skip the rest of this round.'], [3, 'The first odd number above 7 ends the loop.']], '1 3 5 7'),
+        cells('Inner loop rounds in the star pattern', [{ label: 'row 1', cells: ['col 1'] }, { label: 'row 2', cells: ['col 1', 'col 2'] }, { label: 'row 3', cells: ['col 1', 'col 2', 'col 3'] }], 'Each row restarts col from 1.'),
+        code('Working through the digits of a number', String.raw`int number = 4725;
+int sum = 0;
+
+while (number > 0) {
+    sum += number % 10;
+    number /= 10;
+}
+System.out.println(sum);`, [[5, '`% 10` picks the last digit.'], [6, '`/ 10` removes the last digit, because whole number division drops the fraction.']], '18'),
+        code('i++ and ++i', String.raw`int i = 5;
+int a = i++;
+int b = ++i;
+System.out.println(a + " " + b + " " + i);`, [[2, 'Hands over the old value 5, then raises i to 6.'], [3, 'Raises i to 7 first, then hands over 7.']], '5 7 7'),
         h('Tracing a loop on paper'),
         table('sum = sum + i for i from 1 to 4', ['Round', 'i', 'sum before', 'sum after'], [
           ['1', '1', '0', '1'],
@@ -259,7 +368,7 @@ System.out.println(n + " " + attempts);`, [[1, 'Start, condition, step. Use it w
           ['4', '4', '6', '10'],
         ]),
         p("Writing a table like this is the fastest way to find a bug in a loop. Interviewers like to watch you do it."),
-        note('mistake', 'Off by one', "`i <= array.length` runs one round too many. For arrays, the condition is almost always `i < array.length`."),
+        note('mistake', 'Off by one', "An array is a row of values numbered from 0 (two lectures from now), and `array.length` is how many it holds. `i <= array.length` runs one round too many. For arrays, the condition is almost always `i < array.length`."),
         note('info', 'Try it yourself', "Print the multiplication table of 7. Then print the numbers 1 to 30, replacing multiples of 3 with `Fizz`, multiples of 5 with `Buzz` and multiples of both with `FizzBuzz`."),
         hand("If a loop never ends, check whether the thing in the condition actually changes inside the body."),
         quiz('How many times does the body run in `for (int i = 0; i < 5; i += 2)`?', ['2', '3', '5', '4'], 1, 'i takes the values 0, 2 and 4. When i becomes 6 the condition is false.'),
@@ -270,11 +379,18 @@ System.out.println(n + " " + attempts);`, [[1, 'Start, condition, step. Use it w
       ],
     },
     {
-      id: 'methods', title: 'Methods', minutes: 11, part: 'Part 1 · Starting out',
+      id: 'methods', title: 'Methods', minutes: 16, part: 'Part 1 · Starting out',
       summary: 'Package logic into reusable pieces and understand how arguments are passed.',
       blocks: [
         h('Why methods'),
         p("A **method** is a named block of code. You write it once and **call** it whenever you need it. It can accept **parameters** and give back a **return value**."),
+        p("Picture a method as a small machine with an input slot and an output slot. You put values in, it does its job, and one result comes out. The person using it does not need to see inside."),
+        table('Words that get mixed up', ['Word', 'Meaning', 'In `withTax(1000, 0.18)`'], [
+  ['Parameter', 'The name in the method declaration', '`amount`, `rate`'],
+  ['Argument', 'The actual value you pass', '`1000`, `0.18`'],
+  ['Return type', 'The type of the answer', '`double`'],
+  ['Return value', 'The actual answer', '`1180.0`'],
+]),
         code('Declaring and calling', String.raw`public class Billing {
     static double withTax(double amount, double rate) {
         return amount + amount * rate;
@@ -285,6 +401,7 @@ System.out.println(n + " " + attempts);`, [[1, 'Start, condition, step. Use it w
         System.out.println(total);
     }
 }`, [[2, 'Return type `double`, name, then the parameters. `static` lets `main` call it without creating an object.'], [3, '`return` ends the method and sends the value back.'], [7, 'The values 1000 and 0.18 are the arguments.']], '1180.0'),
+        hand("`return` is not the same as printing. Printing shows a value to a human and the program forgets it. Returning hands the value back to your code, so you can store it, add to it or test it."),
         p("A method that returns nothing uses `void`."),
         h('Overloading'),
         code('Same name, different parameters', String.raw`static int area(int side) {
@@ -302,6 +419,7 @@ static int sum(int... numbers) {
 }`, [[1, 'The compiler picks a version by the arguments you pass.'], [5, 'The return type alone is not enough to tell two methods apart.'], [9, '`int...` accepts any number of ints. Inside it is an array.'], [11, 'The for-each loop visits every element.']]),
         h('Java passes by value'),
         p("Java always copies the argument. For a primitive the copy is the value. For an object the copy is the **reference**, so both point to the same object."),
+        p("The next example uses an **array**, which is a row of numbered slots. `int[] data = { 10 };` makes a row with one slot, and `data[0]` is that first slot. Arrays get a full lecture next. All you need now is that an array is an object, so the variable holds a reference to it."),
         code('What a method can and cannot change', String.raw`static void reset(int count) {
     count = 0;
 }
@@ -319,6 +437,7 @@ public static void main(String[] args) {
     System.out.println(count + " " + data[0]);
 }`, [[2, 'Changes only the local copy.'], [6, 'Changes the shared array, so the caller sees it.'], [7, 'Points the local copy somewhere else. The caller is not affected.']], '5 99'),
         cells('Two references, one array', [{ label: 'caller data', cells: ['ref'] }, { label: 'method data', cells: ['same ref'] }, { label: 'array', cells: [99], highlight: [0] }]),
+        hand("Imagine giving a friend a photocopy of your house address. If they scribble on the copy, your house is fine. If they walk to the address and paint the door, you will see it. Changing `data[0]` paints the door. Writing `data = ...` only scribbles on the copy."),
         h('Recursion and the call stack'),
         p("A method may call itself. This is **recursion**. Each call gets its own frame on the **call stack**, so you need a case that stops."),
         code('Factorial', String.raw`static long factorial(int n) {
@@ -326,6 +445,18 @@ public static void main(String[] args) {
     return n * factorial(n - 1);
 }`, [[2, 'The base case. Without it you get StackOverflowError.'], [3, 'Each call waits for the smaller one to finish.']]),
         layers('Call stack for factorial(3)', [['factorial(1)', 'returns 1'], ['factorial(2)', 'waiting'], ['factorial(3)', 'waiting'], ['main', 'waiting']]),
+        { t: 'steps', items: [
+  { title: '`factorial(3)` starts', text: "3 is more than 1, so it needs `3 * factorial(2)`. It pauses and waits." },
+  { title: '`factorial(2)` starts', text: "It needs `2 * factorial(1)`. It pauses too." },
+  { title: '`factorial(1)` returns 1', text: "This is the base case. No further calls." },
+  { title: 'The stack unwinds', text: "`factorial(2)` becomes `2 * 1 = 2`, then `factorial(3)` becomes `3 * 2 = 6`." },
+] },
+        tree('Calls inside calls: fib(4)', { label: 'fib(4)', sub: '3', children: [{ label: 'fib(3)', sub: '2', children: [{ label: 'fib(2)', sub: '1' }, { label: 'fib(1)', sub: '1' }] }, { label: 'fib(2)', sub: '1' }] }, 'With `fib(n) = fib(n-1) + fib(n-2)` and `fib(1) = fib(2) = 1`, the same work is repeated. Here `fib(2)` is computed twice, and it gets much worse as n grows.'),
+        table('Recursion or a loop', ['', 'Recursion', 'Loop'], [
+  ['Reads well for', 'Trees, nested folders, divide and conquer', 'Counting and walking a list'],
+  ['Memory', 'One stack frame per pending call', 'A few variables'],
+  ['Very deep input', 'Can overflow the stack', 'Safe'],
+]),
         h('Anatomy of a call'),
         { t: 'steps', items: [
           { title: 'Arguments are evaluated', text: "Java works out each value in brackets, from left to right." },
@@ -348,6 +479,13 @@ static boolean isPrime(int n) {
     }
     return true;
 }`, [[2, 'Handle the odd cases first and leave.'], [5, 'Reaching this line means every earlier check failed.'], [10, 'Checking up to the square root is enough.'], [11, 'Found a divisor, so stop immediately.']]),
+        h('static for now, instance later'),
+        p("Every method so far is marked `static`, which means it belongs to the class and you can call it without building anything. Once you meet objects, most methods will drop `static` and work on one particular object's data. You have already used both kinds: `Math.max(3, 9)` is static, while `name.length()` asks one particular string."),
+        code('Helpers you do not need to write', String.raw`System.out.println(Math.max(3, 9));
+System.out.println(Math.abs(-4));
+System.out.println(Math.pow(2, 10));
+System.out.println(Math.round(2.6));
+System.out.println(Math.sqrt(81));`, [[3, '`pow` and `sqrt` always return a `double`.'], [4, '`round` gives the nearest whole number. A cast would give 2.']], '9\n4\n1024.0\n3\n9.0'),
         h('What makes a good method'),
         table('Habits that reviewers notice', ['Habit', 'Why'], [
           ['It does one thing', 'Easy to name, test and reuse'],
@@ -365,12 +503,13 @@ static boolean isPrime(int n) {
       ],
     },
     {
-      id: 'arrays-and-strings', title: 'Arrays and Strings', minutes: 10, part: 'Part 1 · Starting out',
+      id: 'arrays-and-strings', title: 'Arrays and Strings', minutes: 17, part: 'Part 1 · Starting out',
       summary: 'Fixed-size lists, immutable text, the string pool and StringBuilder.',
       blocks: [
         h('Arrays'),
         p("An **array** holds a fixed number of values of one type. Each position has an **index** that starts at 0."),
         cells('int[] marks = {72, 85, 90, 66}', [{ label: 'index', cells: [0, 1, 2, 3] }, { label: 'value', cells: [72, 85, 90, 66], highlight: [0] }]),
+        p("An array is like a row of lockers. They are numbered, they sit side by side, and the row cannot be made longer after it is built. Because they sit side by side, Java can jump straight to locker number 500 without walking past the first 499."),
         code('Working with arrays', String.raw`int[] marks = { 72, 85, 90, 66 };
 int[] empty = new int[3];
 
@@ -386,6 +525,13 @@ System.out.println(best);
 java.util.Arrays.sort(marks);
 System.out.println(java.util.Arrays.toString(marks));`, [[2, 'Creates three slots, each 0 by default.'], [4, '`length` is a field here, with no parentheses.'], [8, 'for-each reads every value in order.'], [13, 'Sorts the same array in place.'], [14, 'Printing an array directly shows a type and hash, so use `Arrays.toString`.']], '4\n72\n90\n[66, 72, 85, 90]'),
         note('warn', 'Out of bounds', "Reading `marks[4]` in an array of length 4 throws `ArrayIndexOutOfBoundsException`. The last index is `length - 1`."),
+        table('Array facts to keep straight', ['You want', 'Write', 'Note'], [
+  ['Number of slots', '`marks.length`', 'No brackets'],
+  ['First value', '`marks[0]`', 'Indexes start at 0'],
+  ['Last value', '`marks[marks.length - 1]`', 'Not `marks[marks.length]`'],
+  ['A real copy', '`marks.clone()`', '`other = marks` copies only the reference'],
+  ['A bigger array', '`Arrays.copyOf(marks, 10)`', 'Makes a new array, the old one is unchanged'],
+]),
         h('Strings are immutable'),
         p("A `String` can never change after it is created. Methods such as `toUpperCase` return a **new** string."),
         code('Common string methods', String.raw`String role = "  Java Developer ";
@@ -397,6 +543,8 @@ System.out.println(clean.substring(0, 4));
 System.out.println(clean.toUpperCase());
 System.out.println(clean.contains("Dev"));
 System.out.println(clean);`, [[3, 'Returns a new string without the outer spaces.'], [4, '`length()` is a method for strings.'], [6, 'From index 0 up to, but not including, 4.'], [9, 'Still the same: none of the calls changed it.']], '14\nJ\nJava\nJAVA DEVELOPER\ntrue\nJava Developer'),
+        hand("\"Immutable\" sounds odd when you can write `name = name + \"!\"`. You did not change the old text. Java built a new string and moved the name onto it. The old one stays as it was until nothing uses it."),
+        cells('Reassigning moves the name, not the letters', [{ label: 'before', cells: ['name', '"Asha"'] }, { label: 'after', cells: ['name', '"Asha!"'], highlight: [1] }, { label: 'left behind', cells: ['no name', '"Asha"'] }]),
         h('== and the string pool'),
         p("`==` asks whether two variables point to the **same object**. `equals` asks whether the text is the same. Literals are stored once in a shared area called the **string pool**."),
         code('The classic interview question', String.raw`String a = "hello";
@@ -408,7 +556,18 @@ System.out.println(a == c);
 System.out.println(a.equals(c));
 System.out.println(a == c.intern());`, [[2, 'Same literal, so the same pooled object.'], [3, '`new` forces a separate object outside the pool.'], [8, '`intern` returns the pooled copy.']], 'true\nfalse\ntrue\ntrue'),
         { t: 'diagram', kind: 'graph', title: 'Where the three strings point', nodes: [{ id: 'a', label: 'a', x: 12, y: 15 }, { id: 'b', label: 'b', x: 12, y: 50 }, { id: 'c', label: 'c', x: 12, y: 85 }, { id: 'pool', label: 'pool "hello"', x: 70, y: 30 }, { id: 'heap', label: 'new "hello"', x: 70, y: 85 }], edges: [{ from: 'a', to: 'pool', directed: true }, { from: 'b', to: 'pool', directed: true }, { from: 'c', to: 'heap', directed: true }] },
+        hand("`==` asks \"is this the very same object?\" and `equals` asks \"does it say the same thing?\". Two printed copies of one book are equal, but they are not the same copy."),
         h('Building strings in a loop'),
+        p("Why does a plain `+=` in a loop hurt? Each round must make a new string and copy **all the old characters** into it. The longer the text gets, the more copying each round does. A `StringBuilder` keeps one roomy array of characters and writes new ones at the end."),
+        table('Appending one letter at a time, 5 times', ['Round', '`s += "x"` copies', '`builder.append("x")` writes'], [
+  ['1', '1 character', '1'],
+  ['2', '2 characters', '1'],
+  ['3', '3 characters', '1'],
+  ['4', '4 characters', '1'],
+  ['5', '5 characters', '1'],
+  ['Total', '15', '5'],
+], ),
+        p("For 5 letters nobody cares. For 100,000 letters the first column adds up to about 5 billion character copies, while the builder does around 100,000 writes plus an occasional resize. In short: O(n squared) against O(n), meaning the first grows with the square of the length and the second in step with it."),
         code('StringBuilder', String.raw`StringBuilder out = new StringBuilder();
 for (int i = 1; i <= 3; i++) {
     out.append("item").append(i).append(';');
@@ -420,6 +579,12 @@ System.out.println(out.reverse());`, [[1, 'A text buffer that can change.'], [3,
           ['`StringBuilder`', 'Yes', 'No', 'Building text in one thread'],
           ['`StringBuffer`', 'Yes', 'Yes, with locking', 'Rare legacy cases'],
         ]),
+        code('Useful builder methods', String.raw`StringBuilder line = new StringBuilder("Java");
+line.insert(0, "Learn ");
+line.setCharAt(0, 'l');
+line.deleteCharAt(line.length() - 1);
+System.out.println(line);
+System.out.println(line.indexOf("Jav"));`, [[2, 'Insert at a position. Everything after it shifts.'], [3, 'Change one character in place, which a String cannot do.'], [4, 'Remove the last character.']], 'learn Jav\n6'),
         h('Two dimensional arrays'),
         code('A grid is an array of arrays', String.raw`int[][] grid = {
     { 1, 2, 3 },
@@ -435,6 +600,7 @@ for (int[] row : grid) {
     }
 }
 System.out.println(total);`, [[6, 'Row 1, column 2. Both start at 0.'], [9, 'Each row is itself an int array.']], '6\n21'),
+        cells('int[][] grid is a row of rows', [{ label: 'grid', cells: ['ref to row 0', 'ref to row 1'] }, { label: 'row 0', cells: [1, 2, 3] }, { label: 'row 1', cells: [4, 5, 6], highlight: [2] }], '`grid[1][2]` means: take row 1, then slot 2 inside it. Rows may even have different lengths.'),
         h('Reversing an array: the two pointer idea'),
         cells('Swap from both ends and walk inward', [{ label: 'start', cells: [1, 2, 3, 4, 5], highlight: [0, 4] }, { label: 'swap 1', cells: [5, 2, 3, 4, 1], highlight: [1, 3] }, { label: 'swap 2', cells: [5, 4, 3, 2, 1] }]),
         code('In place reverse', String.raw`static void reverse(int[] a) {
@@ -465,11 +631,12 @@ System.out.println("Java".equalsIgnoreCase("java"));`, [[2, 'Breaks the text at 
       ],
     },
     {
-      id: 'classes-and-objects', title: 'Classes, Objects and Constructors', minutes: 11, part: 'Part 2 · Object oriented Java',
+      id: 'classes-and-objects', title: 'Classes, Objects and Constructors', minutes: 17, part: 'Part 2 · Object oriented Java',
       summary: 'Model real things as objects with state and behaviour.',
       blocks: [
         h('Class versus object'),
         p("A **class** is a blueprint. An **object** is one thing built from it. A class describes **fields** (data the object remembers) and **methods** (what it can do)."),
+        p("So far your data and your code have lived apart: some variables here, some methods there. With ten students you would need ten name variables and ten mark variables. A class bundles the data that belongs together with the actions that use it, and gives the bundle a name of its own."),
         analogy('House plan', "One architect's drawing can produce many houses. Painting one house red does not change the others or the drawing."),
         code('A class and two objects', String.raw`class Account {
     String owner;
@@ -494,8 +661,29 @@ public class Bank {
     }
 }`, [[2, 'Fields: each object gets its own copy.'], [5, 'The constructor has the class name and no return type. It runs on `new`.'], [6, '`this.owner` is the field. `owner` alone is the parameter.'], [17, '`new` creates the object and returns a reference.'], [19, 'Calls the method on that one object.']], '750.0 100.0'),
         tree('One class, many objects', { label: 'Account (class)', sub: 'blueprint', children: [{ label: 'a', sub: 'Asha, 750' }, { label: 'b', sub: 'Ravi, 100' }] }),
+        cells('What the two objects hold after the deposit', [{ label: 'a', cells: ['owner: Asha', 'balance: 750.0'], highlight: [1] }, { label: 'b', cells: ['owner: Ravi', 'balance: 100.0'] }], 'Same shape, separate values.'),
+        h('this: the object in hand'),
+        p("Inside a method or constructor, `this` means **the object the code is working on right now**. When you call `a.deposit(250)`, `this` is `a`. When you call `b.deposit(10)`, the same code runs and `this` is `b`."),
+        hand("In `this.owner = owner` the two words look identical but are different boxes. `this.owner` belongs to the object and lasts as long as it does. Plain `owner` is the value someone just passed in and vanishes when the constructor ends."),
+        code('Three uses of this', String.raw`class Counter {
+    private int count;
+
+    Counter add(int count) {
+        this.count += count;
+        return this;
+    }
+
+    int total() {
+        return count;
+    }
+}
+
+Counter c = new Counter().add(2).add(5);
+System.out.println(c.total());`, [[2, '`private` means only code inside this class can touch the field.'], [5, 'Left: the field. Right: the parameter.'], [6, 'Returning the object lets calls be chained.'], [10, 'No clash here, so `count` already means `this.count`.']], '7'),
+        note('mistake', 'Forgetting this', "`Account(String owner) { owner = owner; }` compiles, but it only assigns the parameter to itself. The field stays `null`."),
         h('Constructors in detail'),
         p("If you write no constructor, Java supplies an empty **default constructor**. As soon as you write any constructor, that free one disappears."),
+        p("Two things in the next example come from later lectures. `final` on a field means it can be set once and never changed. `throw new IllegalArgumentException(...)` stops the constructor and reports that the caller passed a bad value."),
         code('Overloading and chaining', String.raw`class Course {
     private final String title;
     private final int hours;
@@ -510,6 +698,7 @@ public class Bank {
         this.hours = hours;
     }
 }`, [[2, '`final` fields must be set exactly once, in the constructor.'], [6, '`this(...)` calls another constructor of the same class.'], [10, 'Reject bad data at the door, so no invalid object can exist.']]),
+        hand("A constructor is the form you must fill in to get a new object. If the form rejects bad answers, then every object that exists is a good one, and the rest of your code never has to check again."),
         h('null and object lifetime'),
         p("A reference that points to nothing is `null`. Calling a method on it throws `NullPointerException`. Objects that nothing refers to are later removed by the **garbage collector**, so you never free memory by hand."),
         code('References', String.raw`Account first = new Account("Meera", 50);
@@ -555,6 +744,40 @@ System.out.println(book.lend());
 System.out.println(book.lend());
 book.giveBack();
 System.out.println(book.lend());`, [[3, 'A field can have a starting value.'], [10, 'The rule is enforced inside the object.'], [26, 'The second attempt is refused.']], 'true\nfalse\ntrue'),
+        h('toString and equals'),
+        p("Every class silently starts with a few methods from a built-in class called `Object`. Two of them you will almost always want to replace. `toString` decides how the object prints. `equals` decides when two objects count as the same value. Until you replace it, `equals` behaves like `==`: only the very same object is equal."),
+        code('Replacing both', String.raw`class Seat {
+    private final String row;
+    private final int number;
+
+    Seat(String row, int number) {
+        this.row = row;
+        this.number = number;
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        return other instanceof Seat s
+                && row.equals(s.row)
+                && number == s.number;
+    }
+
+    @Override
+    public int hashCode() {
+        return java.util.Objects.hash(row, number);
+    }
+
+    @Override
+    public String toString() {
+        return row + number;
+    }
+}
+
+Seat a = new Seat("B", 7);
+Seat b = new Seat("B", 7);
+System.out.println(a == b);
+System.out.println(a.equals(b));
+System.out.println(a);`, [[10, '`@Override` asks the compiler to check that you really replace an existing method.'], [12, '"Is the other thing a Seat? If so, call it `s`."'], [18, 'Whenever you write `equals`, write `hashCode` from the same fields. It is a number that map and set collections use to find the object.'], [23, 'Printing an object calls this.']], 'false\ntrue\nB7'),
         h('Printing an object'),
         p("Printing an object shows something like `Book@1b6d3586` unless the class overrides `toString`. Add `@Override public String toString()` that returns the useful fields."),
         note('info', 'Try it yourself', "Create a `Rectangle` class with `area()` and `perimeter()`, reject negative sides in the constructor, and keep an array of three rectangles. Print the largest area."),
@@ -567,7 +790,7 @@ System.out.println(book.lend());`, [[3, 'A field can have a starting value.'], [
       ],
     },
     {
-      id: 'static-final-access', title: 'Access Modifiers, static and final', minutes: 11, part: 'Part 2 · Object oriented Java',
+      id: 'static-final-access', title: 'Access Modifiers, static and final', minutes: 16, part: 'Part 2 · Object oriented Java',
       summary: 'Protect your data and understand what belongs to the class itself.',
       blocks: [
         h('Who can see what'),
@@ -579,6 +802,7 @@ System.out.println(book.lend());`, [[3, 'A field can have a starting value.'], [
           ['`public`', 'Yes', 'Yes', 'Yes', 'Yes'],
         ]),
         h('Encapsulation'),
+        p("**Encapsulation** simply means keeping the data inside and letting outsiders use it only through methods you wrote. The benefit is practical: if a balance is ever wrong, only the few methods inside that one class could have done it."),
         code('Private data, public behaviour', String.raw`public class Wallet {
     private long paise;
 
@@ -594,6 +818,7 @@ System.out.println(book.lend());`, [[3, 'A field can have a starting value.'], [
         analogy('An ATM', "You can deposit and check the balance through the buttons. You cannot reach inside and rearrange the cash."),
         h('static: belongs to the class'),
         p("A `static` field has **one copy** shared by all objects. A `static` method runs without any object, so it cannot use instance fields or `this`."),
+        p("So far every field belonged to an object. Some facts belong to the whole class instead: how many tickets have been issued is not a property of any single ticket."),
         code('Counting objects', String.raw`class Ticket {
     private static int issued = 0;
     private final int number;
@@ -620,6 +845,8 @@ public class Desk {
         System.out.println(Ticket.issued());
     }
 }`, [[2, 'Shared by every Ticket.'], [3, 'Each ticket keeps its own number.'], [10, 'A static method: call it on the class.'], [24, 'No object is needed.']], '1 2\n2'),
+        hand("Picture a classroom. Each student has their own notebook (instance field). There is one whiteboard on the wall (static field). If anyone writes on the whiteboard, everyone sees it."),
+        cells('Memory after two tickets', [{ label: 'Ticket class', cells: ['issued = 2'], highlight: [0] }, { label: 'first', cells: ['number = 1'] }, { label: 'second', cells: ['number = 2'] }]),
         h('final'),
         table('What final means in each place', ['On', 'Effect'], [
           ['Variable', 'Cannot be reassigned'],
@@ -627,6 +854,7 @@ public class Desk {
           ['Method', 'Subclasses cannot override it'],
           ['Class', 'Cannot be extended (`String` is final)'],
         ]),
+        p("The next example uses a **list**, which is like an array that can grow. `add` puts a value at the end. The collections lecture covers it fully."),
         code('final does not freeze the object', String.raw`final java.util.List<String> skills = new java.util.ArrayList<>();
 skills.add("Java");
 skills.add("SQL");
@@ -634,9 +862,34 @@ System.out.println(skills);
 // skills = new java.util.ArrayList<>();  would not compile
 
 static final int MAX_ATTEMPTS = 5;`, [[2, 'Changing the contents is allowed.'], [5, 'Pointing the variable elsewhere is not.'], [7, 'A constant: `static final` with an UPPER_CASE name, declared inside a class.']], '[Java, SQL]'),
+        hand("`final` locks the arrow, not the thing it points to. Your variable will always point to the same list, but anyone holding that list can still add to it."),
+        h('Making an object truly unchangeable'),
+        p("An **immutable** object cannot change after it is built. `String` is one. Immutable objects are safe to share: nobody can surprise you by editing them, and threads can read them freely. To change something, you create a new object."),
+        { t: 'steps', items: [
+  { title: 'Make the class `final`', text: "No subclass can add changeable behaviour." },
+  { title: 'Make fields `private final`', text: "Set once in the constructor." },
+  { title: 'Offer no setters', text: "A \"change\" method returns a new object instead." },
+  { title: 'Copy changeable inputs', text: "A list passed in could still be edited by the caller, so keep your own copy with `List.copyOf`." },
+] },
+        code('A change returns a new object', String.raw`final class Price {
+    private final long paise;
+
+    Price(long paise) { this.paise = paise; }
+
+    Price plus(long extra) {
+        return new Price(paise + extra);
+    }
+
+    long paise() { return paise; }
+}
+
+Price base = new Price(500);
+Price withTax = base.plus(90);
+System.out.println(base.paise() + " " + withTax.paise());`, [[7, 'The old object is left alone.'], [15, 'Anyone still holding `base` sees the original value.']], '500 590'),
         h('Initialisation order'),
         flow('What runs first', [['static fields and blocks', 'once, when the class loads'], ['instance fields', 'for each new object'], ['constructor body', 'after the fields']]),
         h('Packages in practice'),
+        p("Two classes can share a short name, such as `Date`, if they sit in different packages. The package is the surname that tells them apart."),
         code('Package and import lines', String.raw`package com.jobready.billing;
 
 import java.util.List;
@@ -673,11 +926,12 @@ public class Invoice {
       ],
     },
     {
-      id: 'inheritance-polymorphism', title: 'Inheritance and Polymorphism', minutes: 11, part: 'Part 2 · Object oriented Java',
+      id: 'inheritance-polymorphism', title: 'Inheritance and Polymorphism', minutes: 15, part: 'Part 2 · Object oriented Java',
       summary: 'Reuse a class, override behaviour and let objects decide what runs.',
       blocks: [
         h('Inheritance'),
         p("With `extends`, a **subclass** receives the fields and methods of a **superclass** and can add or change behaviour. It models an **is-a** relationship: a manager is an employee."),
+        p("Suppose managers and interns both have a name and a payslip. Copying that code into each class means fixing every bug several times. Instead, put the shared part in one parent class and let each child state only what is different."),
         code('extends and super', String.raw`class Employee {
     protected final String name;
 
@@ -705,13 +959,28 @@ class Manager extends Employee {
     }
 }`, [[17, 'Manager gets everything Employee has.'], [19, '`super(...)` runs the parent constructor first.'], [22, '`@Override` makes the compiler check that you really replace a parent method.'], [24, '`super.monthlyPay()` reuses the parent version.']]),
         tree('A small hierarchy', { label: 'Object', sub: 'root of all classes', children: [{ label: 'Employee', children: [{ label: 'Manager' }, { label: 'Intern' }] }, { label: 'String' }] }),
+        hand("`super` means \"my parent's side of me\". In a constructor, `super(name)` lets the parent set up its own fields first. In a method, `super.monthlyPay()` runs the parent's version so you can build on it."),
+        table('What Manager ends up with', ['Member', 'Where it comes from'], [
+  ['`name`', 'Inherited from `Employee`'],
+  ['`describe()`', 'Inherited, unchanged'],
+  ['`monthlyPay()`', 'Overridden by `Manager`'],
+  ['`Manager(String)`', 'Its own. Constructors are never inherited'],
+]),
         h('Polymorphism'),
         p("A variable of the parent type can hold any child object. When you call an overridden method, the **actual object** decides which version runs. This is **dynamic dispatch**."),
+        hand("There are two types in play. The type on the left (`Employee e`) decides what you are **allowed to call**. The object that was actually created decides **which code runs**."),
         code('One call, different results', String.raw`Employee[] team = { new Employee("Ira"), new Manager("Kabir") };
 
 for (Employee e : team) {
     System.out.println(e.describe());
 }`, [[1, 'Both fit in an Employee array.'], [4, '`describe` calls `monthlyPay`, and each object uses its own version.']], 'Ira earns 40000.0\nKabir earns 65000.0'),
+        { t: 'steps', items: [
+  { title: 'The compiler checks', text: "`e` is declared as `Employee`. Does `Employee` have `describe`? Yes, so it compiles." },
+  { title: 'The JVM looks at the object', text: "For the second element the object is a `Manager`." },
+  { title: '`describe` is inherited', text: "The parent's code runs." },
+  { title: 'It calls `monthlyPay`', text: "The search starts again at `Manager`, finds the override and returns 65000.0." },
+] },
+        flow('Finding the method to run', [['e.describe()', 'object is a Manager'], ['Manager', 'no describe here'], ['Employee', 'describe found, runs'], ['monthlyPay()', 'Manager has its own, so that one runs']]),
         analogy('A play button', "The same button plays a song, a video or a podcast. You press one thing and the item knows what to do."),
         h('Overloading versus overriding'),
         table('Do not mix them up', ['', 'Overloading', 'Overriding'], [
@@ -742,6 +1011,17 @@ if (someone instanceof Manager boss) {
     System.out.println(boss.monthlyPay());
 }`, [[3, 'Checks the type and gives you a typed variable in one step (Java 16). A wrong plain cast throws ClassCastException.']], '65000.0'),
         note('tip', 'Prefer composition', "Inherit only for a true is-a relationship. If a `Car` needs an engine, give it an `Engine` field. This is **composition**, and it is easier to change."),
+        code('Calling something only the child has', String.raw`class Dog {
+    String sound() { return "Woof"; }
+}
+
+class GuideDog extends Dog {
+    String guide() { return "Crossing now"; }
+}
+
+Dog d = new GuideDog();
+// d.guide();  does not compile: Dog has no guide()
+System.out.println(((GuideDog) d).guide());`, [[9, 'A child object stored in a parent variable. This is always safe.'], [11, 'A cast tells the compiler to treat it as the child. It fails at run time if the object is not one.']], 'Crossing now'),
         h('The order of construction'),
         code('Parents are built first', String.raw`class Base {
     Base() { System.out.println("Base"); }
@@ -794,11 +1074,13 @@ class Car {
       ],
     },
     {
-      id: 'interfaces-abstract', title: 'Interfaces and Abstract Classes', minutes: 10, part: 'Part 2 · Object oriented Java',
+      id: 'interfaces-abstract', title: 'Interfaces and Abstract Classes', minutes: 16, part: 'Part 2 · Object oriented Java',
       summary: 'Describe what something can do, and choose the right tool for shared behaviour.',
       blocks: [
         h('Interfaces are contracts'),
         p("An **interface** lists methods a class promises to provide. Code that depends on the interface works with any class that keeps the promise."),
+        p("Suppose your app must tell a new user \"welcome\". Today by SMS, next month by email, in tests not at all. If the signup code names the SMS class directly, every change means editing it. If it only asks for \"something that can send a message\", you can hand it anything that can."),
+        note('remember', 'What, not how', "An interface says **what** can be done and nothing about **how**. A class that writes `implements Notifier` is signing that contract, and the compiler refuses to build it until every promised method has a body."),
         code('Swappable implementations', String.raw`interface Notifier {
     void send(String message);
 
@@ -821,6 +1103,7 @@ class SmsNotifier implements Notifier {
 
 Notifier channel = new SmsNotifier();
 channel.sendAll("Code sent", "Welcome");`, [[2, 'No body. Implicitly public and abstract.'], [4, 'A `default` method (Java 8) has a body that classes inherit.'], [10, 'Implementations must be `public`.'], [21, 'Change this one line to switch the channel.']], 'SMS: Code sent\nSMS: Welcome'),
+        hand("You cannot write `new Notifier()`, because a promise has no code to run. But a variable can be of type `Notifier`. It means: \"I do not care what is in here, as long as it can send\"."),
         { t: 'diagram', kind: 'graph', title: 'Code depends on the contract', nodes: [{ id: 'app', label: 'SignupService', x: 12, y: 50 }, { id: 'i', label: 'Notifier', x: 50, y: 50 }, { id: 'e', label: 'EmailNotifier', x: 86, y: 18 }, { id: 's', label: 'SmsNotifier', x: 86, y: 82 }], edges: [{ from: 'app', to: 'i', label: 'uses', directed: true }, { from: 'e', to: 'i', label: 'implements', directed: true }, { from: 's', to: 'i', label: 'implements', directed: true }] },
         analogy('Wall socket', "Any appliance with the right plug works. The socket does not care whether it powers a fan or a laptop."),
         h('Abstract classes'),
@@ -854,10 +1137,44 @@ class SalesReport extends Report {
           ['How many per class', 'Many', 'One'],
           ['Best for', 'A capability: Comparable, Runnable', 'Shared state and code among close relatives'],
         ]),
+        hand("An abstract class is a half-built house: the walls and wiring are done, and each owner finishes the kitchen their own way. An interface is only the list of rooms a house must have."),
+        flow('What report.render() does', [['render()', 'written once in Report'], ['title', 'from the parent field'], ['body()', 'the child fills the gap'], ['result', 'both joined']]),
+        h('The two together'),
+        p("Interfaces and abstract classes are often used side by side: the interface is the public promise, and an abstract class saves close relatives from repeating code. Compare them in one small design."),
+        code('One promise, shared code, two relatives', String.raw`interface Payable {
+    long amountDue();
+}
+
+abstract class Staff implements Payable {
+    protected final String name;
+    Staff(String name) { this.name = name; }
+}
+
+class Salaried extends Staff {
+    Salaried(String name) { super(name); }
+    public long amountDue() { return 50_000; }
+}
+
+class Hourly extends Staff {
+    private final int hours;
+    Hourly(String name, int hours) { super(name); this.hours = hours; }
+    public long amountDue() { return hours * 300L; }
+}
+
+class Vendor implements Payable {
+    public long amountDue() { return 12_000; }
+}
+
+Payable[] bills = { new Salaried("Ira"), new Hourly("Dev", 40), new Vendor() };
+long total = 0;
+for (Payable b : bills) total += b.amountDue();
+System.out.println(total);`, [[1, 'The promise: anything payable can say what is due.'], [5, 'Shared state (`name`) lives in the abstract class, which leaves `amountDue` unwritten.'], [21, 'A vendor is not staff, yet it can still be paid.'], [27, 'The loop needs only the interface.']], '74000'),
+        tree('Who is related to whom', { label: 'Payable', sub: 'interface', children: [{ label: 'Staff', sub: 'abstract, holds name', children: [{ label: 'Salaried' }, { label: 'Hourly' }] }, { label: 'Vendor', sub: 'unrelated to staff' }] }),
         h('Functional interfaces'),
         p("An interface with exactly one abstract method is a **functional interface**. It can be written as a lambda, which you will meet in the streams lecture."),
         h('Programming to an interface'),
         p("Notice how `SignupService` below never mentions email or SMS. That is the point: it can be tested with a fake and extended with a new channel without editing it."),
+        p("`List<String>` below means a growable list of text, and `ArrayList` is the usual class that provides it. Both are covered in the collections lecture."),
         code('The service receives what it needs', String.raw`class SignupService {
     private final Notifier notifier;
 
@@ -885,12 +1202,14 @@ class RecordingNotifier implements Notifier {
           ['`AutoCloseable`', 'Can be closed by try with resources', '`close`'],
           ['`Iterable<T>`', 'Can be used in for-each', '`iterator`'],
         ]),
+        p("The example uses a `record`, a one-line way to write a class that only holds values. The `<Version>` in angle brackets says what a version can be compared with: other versions."),
         code('Natural order with Comparable', String.raw`record Version(int major, int minor) implements Comparable<Version> {
     public int compareTo(Version other) {
         int byMajor = Integer.compare(major, other.major);
         return byMajor != 0 ? byMajor : Integer.compare(minor, other.minor);
     }
 }`, [[3, 'Negative, zero or positive: smaller, equal or larger.'], [4, 'Use the minor number only to break a tie.']]),
+        p("To remember `compareTo`, read the sign as the position of `this`: negative means I come before the other one, positive means I come after, zero means we tie."),
         note('info', 'Try it yourself', "Define a `PaymentMethod` interface with `pay(int amount)`. Write two implementations and a checkout method that accepts either."),
         hand("When unsure, start with an interface. It keeps your options open."),
         quiz('Which statement about interfaces is correct?', ['A class can implement several', 'A class can implement only one', 'They can have instance fields', 'They can be created with `new` directly'], 0, 'Java supports multiple interface implementation.'),
@@ -901,11 +1220,20 @@ class RecordingNotifier implements Notifier {
       ],
     },
     {
-      id: 'exceptions', title: 'Exceptions', minutes: 10, part: 'Part 3 · Core library',
+      id: 'exceptions', title: 'Exceptions', minutes: 17, part: 'Part 3 · Core library',
       summary: 'Handle failures cleanly, know checked from unchecked, and never lose the cause.',
       blocks: [
         h('When things go wrong'),
         p("A file is missing, the network drops, a number is divided by zero. Java reports such problems by **throwing an exception**, an object that describes the failure. If nothing handles it, the thread stops and prints a **stack trace**."),
+        p("Without exceptions, every method would need a special \"it failed\" return value, and every caller would have to remember to check it. An exception cannot be forgotten like that. It interrupts the normal flow and travels upwards until someone deals with it."),
+        code('The same program with and without handling', String.raw`int[] marks = { 70, 80 };
+try {
+    System.out.println(marks[5]);
+    System.out.println("never printed");
+} catch (ArrayIndexOutOfBoundsException e) {
+    System.out.println("No such position");
+}
+System.out.println("still running");`, [[3, 'The failure happens here.'], [4, 'The rest of the `try` block is skipped.'], [5, 'Control jumps to the matching `catch`.'], [8, 'After handling, the program carries on normally.']], 'No such position\nstill running'),
         tree('The family tree', { label: 'Throwable', children: [{ label: 'Error', sub: 'serious JVM trouble', children: [{ label: 'OutOfMemoryError' }] }, { label: 'Exception', sub: 'checked', children: [{ label: 'IOException' }, { label: 'RuntimeException', sub: 'unchecked' }] }] }),
         table('Checked and unchecked', ['', 'Checked', 'Unchecked'], [
           ['Parent', '`Exception`', '`RuntimeException`'],
@@ -913,6 +1241,7 @@ class RecordingNotifier implements Notifier {
           ['Typical meaning', 'Outside world failed', 'Bug or bad argument'],
           ['Examples', '`IOException`, `SQLException`', '`NullPointerException`, `IllegalArgumentException`'],
         ]),
+        hand("Checked and unchecked is only about the compiler's attitude. For a checked exception it says \"show me your plan before I build this\". For an unchecked one it stays quiet, because the real fix is usually to correct the code."),
         h('try, catch, finally'),
         code('Handling a failure', String.raw`static int parsePort(String text) {
     try {
@@ -926,13 +1255,21 @@ class RecordingNotifier implements Notifier {
 }
 
 System.out.println(parsePort("abc"));`, [[2, 'Code that may fail.'], [4, 'Catch the specific type you can deal with.'], [7, 'Runs whether or not there was an exception, even after `return`.']], 'Not a number: abc\nchecked\n8080'),
+        table('Asking an exception what happened', ['Call', 'Gives you'], [
+  ['`e.getMessage()`', 'The short description'],
+  ['`e.getClass().getSimpleName()`', 'The type, such as `NumberFormatException`'],
+  ['`e.getCause()`', 'The exception that led to this one, or `null`'],
+  ['`e.printStackTrace()`', 'Prints the whole trail. Fine while learning, use a logger in real services'],
+]),
         h('try with resources'),
         p("Files and database connections must be closed. Declare them in the `try` brackets and Java closes them for you, in reverse order."),
+        p("In this example `Path` is the location of a file and `BufferedReader` is an object that reads text from it line by line. Both come from the standard library."),
         code('Automatic closing', String.raw`static String firstLine(Path path) throws IOException {
     try (BufferedReader reader = Files.newBufferedReader(path)) {
         return reader.readLine();
     }
 }`, [[1, '`throws` passes a checked exception to the caller.'], [2, 'The reader is closed automatically, even if reading fails.']]),
+        { t: 'compare', left: { title: 'Closing by hand', tone: 'bad', lang: 'java', code: 'BufferedReader r = Files.newBufferedReader(path);\nString line = r.readLine(); // if this throws...\nr.close();                  // ...this never runs' }, right: { title: 'try with resources', tone: 'good', lang: 'java', code: 'try (var r = Files.newBufferedReader(path)) {\n    return r.readLine();\n} // closed on every path out' } },
         h('Throwing your own'),
         code('A meaningful custom exception', String.raw`class InsufficientBalanceException extends RuntimeException {
     InsufficientBalanceException(long wanted, long available) {
@@ -953,6 +1290,8 @@ try {
         flow('How an exception travels', [['method C', 'throws'], ['method B', 'no catch'], ['method A', 'catches'], ['continue', 'program lives']]),
         note('mistake', 'The silent catch', "An empty `catch` block hides the problem and makes it far harder to find. Handle it, log it or let it go up."),
         analogy('Fire alarm', "You do not tape over a ringing alarm. You either put out the fire or call someone who can."),
+        layers('The call stack when C throws', [['C: throw', 'stops here at once'], ['B: no catch', 'also stops, passes it on'], ['A: catch', 'handles it'], ['main', 'never notices']], 'Methods below the catch carry on. Methods between the throw and the catch are abandoned.'),
+        hand("When you wrap an exception in a new one, always hand over the old one too. It is like forwarding an email with the original attached. Without it, you know loading failed but not why."),
         h('Catching more than one'),
         code('Order and multi catch', String.raw`try {
     process(file);
@@ -970,6 +1309,25 @@ try {
           ['A business rule was broken', 'Your own `RuntimeException`'],
           ['An expected outside failure the caller must plan for', 'A checked exception'],
         ]),
+        code('A checked exception of your own', String.raw`class SeatTakenException extends Exception {
+    SeatTakenException(String seat) {
+        super("Seat " + seat + " is taken");
+    }
+}
+
+static void book(String seat) throws SeatTakenException {
+    if (seat.equals("A1")) throw new SeatTakenException(seat);
+    System.out.println("Booked " + seat);
+}
+
+public static void main(String[] args) {
+    try {
+        book("B2");
+        book("A1");
+    } catch (SeatTakenException e) {
+        System.out.println(e.getMessage());
+    }
+}`, [[1, 'Extending `Exception` (not `RuntimeException`) makes it checked.'], [7, 'The method must announce it.'], [16, 'And the caller must catch it or announce it too. Leave this out and the code does not compile.']], 'Booked B2\nSeat A1 is taken'),
         h('Reading a stack trace'),
         { t: 'code', lang: 'text', title: 'A typical trace', code: `Exception in thread "main" java.lang.NullPointerException: Cannot invoke "String.length()" because "name" is null
     at com.jobready.User.initials(User.java:14)
@@ -985,11 +1343,13 @@ try {
       ],
     },
     {
-      id: 'generics', title: 'Generics', minutes: 10, part: 'Part 3 · Core library',
+      id: 'generics', title: 'Generics', minutes: 15, part: 'Part 3 · Core library',
       summary: 'Write code once for many types without losing type safety.',
       blocks: [
         h('The problem'),
         p("A box that stores `Object` accepts anything, and you only discover a wrong type when the program runs. **Generics** let you say what the box holds, so the compiler checks it."),
+        p("`T` works like a blank on a form. The class is written once with the blank left in. Whoever uses it fills the blank, and from then on the compiler reads every `T` as that type. In these examples `List<T>` means a growable list holding values of type `T`."),
+        flow('Filling in the blank', [['Box<T>', 'the template'], ['Box<String>', 'T means String'], ['get()', 'now returns String']]),
         code('A generic class and method', String.raw`class Box<T> {
     private final T value;
 
@@ -1010,6 +1370,12 @@ Box<String> label = new Box<>("fragile");
 String text = label.get();
 Box<Integer> count = new Box<>(3);`, [[1, '`T` is a placeholder for a type chosen later.'], [13, 'The method declares its own type parameter before the return type.'], [17, '`<>` lets the compiler fill in the type.'], [18, 'No cast needed.'], [19, 'Primitives are not allowed, so use `Integer`, not `int`.']]),
         compare0(),
+        hand("`<>` is not decoration. `Box<String>` is a promise: only text goes in, so what comes out needs no checking and no cast. A wrong value is now a red line in your editor instead of a crash at a customer's desk."),
+        table('The same mistake, found at different times', ['', 'Raw or `Object` box', 'Generic box'], [
+  ['Putting a number into a text box', 'Accepted', 'Compile error'],
+  ['Reading it back', 'Needs a cast', 'Already the right type'],
+  ['When you learn about the mistake', 'At run time, as `ClassCastException`', 'While writing the code'],
+]),
         h('Bounds and wildcards'),
         code('Limiting the type', String.raw`static <T extends Comparable<T>> T max(T a, T b) {
     return a.compareTo(b) >= 0 ? a : b;
@@ -1030,8 +1396,12 @@ static void addDefaults(java.util.List<? super Integer> target) {
           ['Put items in', '`? super T`', 'Add T, read only as Object'],
           ['Both', '`T`', 'Read and add'],
         ]),
+        tree('Why List<Integer> is not a List<Number>', { label: 'List<? extends Number>', sub: 'accepts all three', children: [{ label: 'List<Number>' }, { label: 'List<Integer>' }, { label: 'List<Double>' }] }, 'The three lists are siblings. None is a kind of another, even though Integer is a kind of Number.'),
+        hand("`? extends Number` means \"a list of some kind of number, I do not know which\". You can safely take a number out. You cannot put one in, because the list might really be a list of `Double` and you are holding an `Integer`."),
+        cells('What each wildcard accepts for T = Integer', [{ label: 'type', cells: ['Object', 'Number', 'Integer'] }, { label: '? super Integer', cells: ['yes', 'yes', 'yes'], highlight: [0, 1, 2] }, { label: '? extends Integer', cells: ['no', 'no', 'yes'], highlight: [2] }], '`super` looks up the family tree, `extends` looks down.'),
         h('Type erasure'),
         p("Generic types are checked at compile time and then **erased**. At run time a `List<String>` and a `List<Integer>` are the same class. That is why you cannot write `new T()` or `x instanceof List<String>`."),
+        { t: 'compare', left: { title: 'What you write', tone: 'neutral', lang: 'java', code: 'List<String> names = new ArrayList<>();\nnames.add("Asha");\nString first = names.get(0);' }, right: { title: 'Roughly what runs', tone: 'neutral', lang: 'java', code: 'List names = new ArrayList();\nnames.add("Asha");\nString first = (String) names.get(0);' } },
         analogy('Labels on jars', "The label helps you put sugar in the sugar jar. The glass itself is the same for every jar."),
         h('A generic type with two parameters'),
         code('Pair', String.raw`record Pair<K, V>(K key, V value) {}
@@ -1049,6 +1419,27 @@ System.out.println(flipped);`, [[1, 'Records can be generic too.'], [3, 'The met
           ['`K`, `V`', 'Key and value'],
           ['`R`', 'Result type'],
         ]),
+        h('Your own generic container'),
+        p("Here is the kind of class generics were made for. The storage logic is the same whatever you store, so you write it once and let the caller choose the element type."),
+        code('A small stack', String.raw`class Stack<E> {
+    private final java.util.List<E> items = new java.util.ArrayList<>();
+
+    void push(E item) {
+        items.add(item);
+    }
+
+    E pop() {
+        if (items.isEmpty()) throw new IllegalStateException("empty");
+        return items.remove(items.size() - 1);
+    }
+}
+
+Stack<String> pages = new Stack<>();
+pages.push("home");
+pages.push("cart");
+System.out.println(pages.pop());
+System.out.println(pages.pop());`, [[1, '`E` stands for the element type.'], [10, '`remove` returns the element it took out, which is already an `E`.'], [14, 'From here on, `E` means `String` for this object.']], 'cart\nhome'),
+        cells('Last in, first out', [{ label: 'push home', cells: ['home'] }, { label: 'push cart', cells: ['home', 'cart'], highlight: [1] }, { label: 'pop', cells: ['home'] }]),
         h('Where generics help every day'),
         p("You will rarely write a generic class at work, but you will read them constantly: `List<User>`, `Map<String, List<Order>>`, `Optional<Account>`. Read them from the outside in. The second one is a map from text to a list of orders."),
         note('mistake', 'Raw types', "Writing `List items` without a type argument switches the checks off. It exists only for very old code."),
@@ -1062,12 +1453,14 @@ System.out.println(flipped);`, [[1, 'Records can be generic too.'], [3, 'The met
       ],
     },
     {
-      id: 'collections', title: 'Collections and How HashMap Works', minutes: 13, part: 'Part 3 · Core library',
+      id: 'collections', title: 'Collections and How HashMap Works', minutes: 21, part: 'Part 3 · Core library',
       summary: 'Lists, sets, maps and queues, plus the internals every interviewer asks about.',
       blocks: [
         h('Why collections'),
         p("Arrays cannot grow. The **collections framework** gives you ready-made structures that do, each fast at different things."),
         tree('The main types', { label: 'Collections', children: [{ label: 'List', sub: 'ordered', children: [{ label: 'ArrayList' }, { label: 'LinkedList' }] }, { label: 'Set', sub: 'unique', children: [{ label: 'HashSet' }, { label: 'TreeSet' }] }, { label: 'Queue', sub: 'waiting line', children: [{ label: 'ArrayDeque' }, { label: 'PriorityQueue' }] }, { label: 'Map', sub: 'key to value', children: [{ label: 'HashMap' }, { label: 'TreeMap' }] }] }),
+        p("Choose by asking what you need to do. Keep things in order and reach them by position? A **list**. Keep only one of each? A **set**. Look something up by a name or id? A **map**. Handle things in turn? A **queue** or a stack."),
+        p("A few new pieces of syntax appear below. `Integer::sum` and `k -> new ArrayList<>()` are short ways to hand a small function to a method. Read the first as \"add the two numbers\" and the second as \"given a key, make a new list\". The next lecture explains them fully."),
         code('The four you will use most', String.raw`List<String> queue = new ArrayList<>();
 queue.add("Asha");
 queue.add("Ravi");
@@ -1088,6 +1481,7 @@ System.out.println(queue);
 System.out.println(unique);
 System.out.println(visits.get("Asha"));
 System.out.println(stack.pop());`, [[1, 'Declare with the interface, create the implementation.'], [6, 'Removes duplicates and keeps insertion order.'], [10, 'Insert 1 if the key is new, otherwise add 1.'], [13, 'ArrayDeque serves as both stack and queue.']], '[Asha, Ravi, Asha]\n[Asha, Ravi]\n2\n2'),
+        hand("`merge(name, 1, Integer::sum)` reads as: if this name is new, store 1. If it is already there, add 1 to what is stored. It replaces an `if` with two branches."),
         table('Choose by cost', ['Type', 'Get by index or key', 'Add', 'Keeps order'], [
           ['`ArrayList`', 'O(1) by index', 'O(1) at the end on average', 'Insertion'],
           ['`LinkedList`', 'O(n)', 'O(1) at the ends', 'Insertion'],
@@ -1099,6 +1493,7 @@ System.out.println(stack.pop());`, [[1, 'Declare with the interface, create the 
         note('info', 'What O(1) means', "It describes how cost grows with size. **O(1)** stays about the same, **O(log n)** grows very slowly and **O(n)** grows in step with the number of items."),
         h('equals and hashCode'),
         p("Hash based collections find objects with two methods from `Object`. `hashCode` returns a number used to pick a **bucket**. `equals` confirms the match inside that bucket. The rule: **equal objects must have equal hash codes**."),
+        cells('Finding a key takes two steps', [{ label: '1. hashCode', cells: ['picks bucket 3'], highlight: [0] }, { label: '2. equals', cells: ['B? no', 'C? yes'], highlight: [1] }], 'Only the entries in one bucket are compared, not the whole map.'),
         code('A correct key class', String.raw`final class UserId {
     private final String value;
 
@@ -1124,8 +1519,32 @@ System.out.println(stack.pop());`, [[1, 'Declare with the interface, create the 
         h('Inside HashMap'),
         flow('put(key, value)', [['key.hashCode()', 'a number'], ['spread bits', 'h ^ (h >>> 16)'], ['index', '(n - 1) & hash'], ['bucket', 'compare with equals'], ['store', 'insert or replace']]),
         cells('A table with 8 buckets', [{ label: 'index', cells: [0, 1, 2, 3, 4, 5, 6, 7] }, { label: 'entries', cells: ['', 'A', '', 'B, C', '', '', 'D', ''], highlight: [3] }], 'B and C collided into bucket 3 and are chained together.'),
-        list('The table starts with 16 buckets and always has a power of two size', 'When entries exceed capacity times the **load factor** (0.75), it doubles and redistributes', 'A bucket with 8 or more entries becomes a balanced tree, if the table has at least 64 buckets', 'One `null` key is allowed', 'It is not thread safe, so use `ConcurrentHashMap` across threads'),
+        list('The table starts with 16 buckets and always has a power of two size', 'When entries exceed capacity times the **load factor** (0.75), it doubles and redistributes', 'When a chain grows past 8 entries, that bucket becomes a balanced tree, if the table has at least 64 buckets', 'One `null` key is allowed', 'It is not thread safe, so use `ConcurrentHashMap` across threads'),
+        code('A key that changes gets lost', String.raw`List<String> key = new ArrayList<>();
+key.add("a");
+
+Set<List<String>> seen = new HashSet<>();
+seen.add(key);
+
+key.add("b");
+System.out.println(seen.contains(key));
+System.out.println(seen.size());`, [[5, 'Stored in the bucket chosen by the hash code at this moment.'], [7, 'Changing the list changes its hash code.'], [8, 'The search now uses the new hash and misses the entry, which is still inside.']], 'false\n1'),
+        hand("Think of the hash code as the shelf number written down when you put the book away. If the book later changes its own number, you walk to the wrong shelf and report it missing."),
+        h('Iterators'),
+        p("How does `for (String s : names)` work on a list, a set and a queue, which store things so differently? Each one can hand out an **iterator**: a small object that remembers where you are. It answers two questions: `hasNext()`, is there more? and `next()`, give me the next one."),
+        code('What for-each does for you', String.raw`List<String> names = new ArrayList<>(List.of("Asha", "Ravi", "Meera"));
+
+Iterator<String> it = names.iterator();
+while (it.hasNext()) {
+    String name = it.next();
+    if (name.startsWith("R")) {
+        it.remove();
+    }
+}
+System.out.println(names);`, [[3, 'Ask the collection for a fresh iterator.'], [5, '`next` returns one element and moves forward.'], [7, 'Remove through the iterator, so it stays in step. `names.remove` here would break it.']], '[Asha, Meera]'),
+        cells('The iterator as a bookmark between elements', [{ label: 'start', cells: ['Asha', 'Ravi', 'Meera'], pointers: [{ index: 0, label: 'next' }] }, { label: 'after next()', cells: ['Asha', 'Ravi', 'Meera'], pointers: [{ index: 1, label: 'next' }] }]),
         h('Looping and removing'),
+        p("An iterator expects the collection to stay as it was when it started. If you add or remove behind its back, it usually notices and throws `ConcurrentModificationException`. This happens even with a single thread, despite the name."),
         code('Safe removal', String.raw`List<Integer> scores = new ArrayList<>(List.of(40, 75, 30, 90));
 
 scores.removeIf(s -> s < 50);
@@ -1177,12 +1596,26 @@ while (!waiting.isEmpty()) {
       ],
     },
     {
-      id: 'lambdas-streams', title: 'Lambdas, Streams and Optional', minutes: 10, part: 'Part 4 · Modern Java',
+      id: 'lambdas-streams', title: 'Lambdas, Streams and Optional', minutes: 17, part: 'Part 4 · Modern Java',
       summary: 'Pass behaviour as a value and process data as a readable pipeline.',
       blocks: [
         h('Lambdas'),
         p("A **lambda** is a short function without a name. It works wherever a functional interface (one abstract method) is expected."),
+        p("Sometimes you want to hand a method not a value but a **rule**: sort by length, keep the ones above 50, print each one. Before Java 8 that meant writing a whole class for one line of logic. A lambda is just that line."),
+        { t: 'steps', items: [
+  { title: 'Start with a method', text: "`boolean isLong(String s) { return s.length() > 4; }`" },
+  { title: 'Drop the name and the return type', text: "The interface already says them: `(String s) -> { return s.length() > 4; }`" },
+  { title: 'Drop the parameter type', text: "The compiler can infer it: `s -> { return s.length() > 4; }`" },
+  { title: 'One expression needs no braces or return', text: "`s -> s.length() > 4`" },
+] },
         compare1(),
+        hand("Read `->` as \"gives\". On the left is what comes in, on the right is what to do with it. `s -> s.length()` is \"given s, give back its length\". Nothing runs when you write it. It runs when someone calls it."),
+        code('Storing a rule and using it later', String.raw`Predicate<Integer> passed = mark -> mark >= 40;
+Function<Integer, String> label = mark -> mark + " marks";
+
+System.out.println(passed.test(35));
+System.out.println(passed.test(70));
+System.out.println(label.apply(70));`, [[1, 'The rule is stored in a variable.'], [4, 'Each interface has its own method name: `test` here.'], [6, '`apply` for a Function.']], 'false\ntrue\n70 marks'),
         table('Built in functional interfaces', ['Interface', 'Takes', 'Gives', 'Example'], [
           ['`Predicate<T>`', 'T', 'boolean', '`s -> s.isEmpty()`'],
           ['`Function<T,R>`', 'T', 'R', '`s -> s.length()`'],
@@ -1193,6 +1626,23 @@ while (!waiting.isEmpty()) {
         h('Streams'),
         p("A **stream** moves elements through steps. Nothing happens until a **terminal operation** asks for a result."),
         flow('A pipeline', [['source', 'a list'], ['filter', 'keep some'], ['map', 'change each'], ['sorted', 'order'], ['toList', 'terminal']]),
+        table('One element at a time', ['Element', '`filter(n > 2)`', '`map(n * 10)`', 'Collected so far'], [
+  ['1', 'rejected', 'not reached', '[]'],
+  ['5', 'kept', '50', '[50]'],
+  ['2', 'rejected', 'not reached', '[50]'],
+  ['7', 'kept', '70', '[50, 70]'],
+]),
+        hand("A stream is not a list. It stores nothing. It is a description of work, and the terminal operation is the person finally pressing Start. Each element then travels down all the steps before the next one begins (`sorted` is the exception, since it must see everything first)."),
+        code('See the laziness yourself', String.raw`List<Integer> result = Stream.of(1, 5, 2, 7)
+        .filter(n -> {
+            System.out.println("filter " + n);
+            return n > 2;
+        })
+        .map(n -> n * 10)
+        .limit(1)
+        .toList();
+
+System.out.println(result);`, [[3, 'Printing inside a step is only to watch the order.'], [7, 'Once one result is collected, the stream stops. 2 and 7 are never examined.']], 'filter 1\nfilter 5\n[50]'),
         code('From orders to a result', String.raw`record Order(String city, int amount) {}
 
 List<Order> orders = List.of(
@@ -1226,6 +1676,13 @@ System.out.println(byCity);`, [[8, 'Intermediate step: lazy.'], [11, 'Terminal s
 String result = match.map(String::toUpperCase).orElse("NONE");
 System.out.println(result);`, [[3, 'There may be no match, so the result is Optional.'], [5, 'Transform if present, otherwise use the fallback. Avoid calling `get()` blindly.']], 'JAVA'),
         analogy('Assembly line', "Items move past one station at a time. Nothing moves until someone at the end is ready to pack the box."),
+        p("`Optional` is a box that is either holding one thing or empty. Instead of returning `null` and hoping the caller remembers to check, you return the box, and the caller has to open it."),
+        table('Opening an Optional', ['Method', 'If a value is there', 'If empty'], [
+  ['`orElse(x)`', 'The value', '`x`'],
+  ['`orElseThrow()`', 'The value', 'Throws `NoSuchElementException`'],
+  ['`map(f)`', '`Optional` of `f(value)`', 'Stays empty'],
+  ['`ifPresent(f)`', 'Runs `f`', 'Does nothing'],
+]),
         h('More useful operations'),
         code('flatMap, reduce and matching', String.raw`List<List<String>> teams = List.of(List.of("Asha", "Ravi"), List.of("Meera"));
 
@@ -1240,6 +1697,13 @@ String joined = everyone.stream().collect(Collectors.joining(", "));
 System.out.println(everyone);
 System.out.println(total + " " + anyLong);
 System.out.println(joined);`, [[4, 'Turns a stream of lists into a stream of names.'], [7, 'Start at 0 and keep adding.'], [9, 'Builds one string with separators.']], '[Asha, Ravi, Meera]\n30 true\nAsha, Ravi, Meera'),
+        code('Grouping and splitting', String.raw`List<String> names = List.of("Asha", "Ravi", "Anil", "Meera");
+
+Map<Boolean, List<String>> split = names.stream()
+        .collect(Collectors.partitioningBy(n -> n.startsWith("A")));
+
+System.out.println(split.get(true));
+System.out.println(split.get(false));`, [[4, '`partitioningBy` always makes exactly two groups: true and false.']], '[Asha, Anil]\n[Ravi, Meera]'),
         h('Streams of numbers'),
         code('IntStream and statistics', String.raw`int sumOfSquares = IntStream.rangeClosed(1, 4)
         .map(n -> n * n)
@@ -1265,11 +1729,12 @@ System.out.println(stats.getMax() + " " + stats.getMin());`, [[1, '1, 2, 3 and 4
       ],
     },
     {
-      id: 'records-sealed-patterns', title: 'Records, Sealed Types and Pattern Matching', minutes: 10, part: 'Part 4 · Modern Java',
+      id: 'records-sealed-patterns', title: 'Records, Sealed Types and Pattern Matching', minutes: 15, part: 'Part 4 · Modern Java',
       summary: 'Newer features that remove boilerplate and let the compiler check every case.',
       blocks: [
         h('Records (Java 16)'),
         p("A **record** is a class for plain data. From one line you get a constructor, accessors, `equals`, `hashCode` and `toString`, and the fields are final."),
+        p("Many classes exist only to carry a few values around: a point, an amount of money, a search result. Writing the constructor, getters, `equals`, `hashCode` and `toString` by hand is long and easy to get wrong, especially when you add a field and forget to update one of them."),
         code('A record with validation', String.raw`record Money(long paise, String currency) {
     Money {
         if (paise < 0) throw new IllegalArgumentException("negative");
@@ -1283,9 +1748,30 @@ System.out.println(stats.getMax() + " " + stats.getMin());`, [[1, '1, 2, 3 and 4
 Money a = new Money(500, "INR");
 System.out.println(a.plus(new Money(250, "INR")));
 System.out.println(a.equals(new Money(500, "INR")));`, [[2, 'A compact constructor: check the values before they are stored.'], [7, 'Accessors are named after the fields, with no "get".'], [13, 'Equality compares the contents.']], 'Money[paise=750, currency=INR]\ntrue'),
+        hand("The compact constructor looks strange because it has no brackets for parameters. Read it as a checkpoint: the values pass through it on their way into the fields. Reject them there and the object is never made."),
+        h('Enums: a fixed set of values'),
+        p("Before sealed types, learn their older cousin. An **enum** is a type with a fixed list of named values. Use it for things like order status or days of the week, where a plain `String` would allow typos such as `\"SHIPED\"`."),
+        code('An enum with data', String.raw`enum Size {
+    SMALL(199), MEDIUM(299), LARGE(399);
+
+    private final int price;
+
+    Size(int price) { this.price = price; }
+
+    int price() { return price; }
+}
+
+Size choice = Size.valueOf("MEDIUM");
+System.out.println(choice + " " + choice.price());
+for (Size s : Size.values()) System.out.print(s.ordinal() + " ");`, [[2, 'The only three objects of this type that will ever exist.'], [6, 'An enum constructor is private by nature.'], [11, 'Turns text into a value, and throws for an unknown name.'], [13, '`ordinal` is the position. Do not store it, because reordering changes it.']], 'MEDIUM 299\n0 1 2'),
         h('Sealed types (Java 17)'),
         p("A **sealed** interface names exactly which types may implement it. The set is closed, so the compiler knows all the possibilities."),
         h('Pattern matching in switch (Java 21)'),
+        table('Three ways to limit what a value can be', ['Tool', 'The fixed set is of', 'Each one can carry'], [
+  ['`enum`', 'Single objects', 'The same fields as the others'],
+  ['`sealed` interface', 'Types', 'Completely different fields'],
+  ['Plain interface', 'Nothing, anyone may implement it', 'Anything'],
+]),
         code('Every case, checked by the compiler', String.raw`sealed interface Payment permits Card, Upi, Cash {}
 record Card(String last4) implements Payment {}
 record Upi(String id) implements Payment {}
@@ -1302,6 +1788,8 @@ static String describe(Payment p) {
 
 System.out.println(describe(new Upi("asha@bank")));`, [[1, 'Only these three may implement Payment.'], [8, 'Match by type and get a typed variable.'], [9, 'A record pattern takes the field out, and `when` adds a condition.'], [11, 'No `default` needed: all permitted types are covered. Add a fourth type and this stops compiling until you handle it.']], 'Bank UPI asha@bank'),
         tree('A closed family', { label: 'Payment', sub: 'sealed', children: [{ label: 'Card' }, { label: 'Upi' }, { label: 'Cash' }] }),
+        flow('How the switch tries the cases', [['value', 'Upi("asha@bank")'], ['case Card', 'wrong type'], ['case Upi when', 'type fits, condition true'], ['stop', 'later cases ignored']]),
+        hand("Order matters: the guarded case with `when` must come before the plain `Upi` case. Put the wider one first and the compiler refuses, because the narrower one could never be reached."),
         h('Other conveniences'),
         table('Features by version', ['Feature', 'Since', 'What it gives you'], [
           ['`var`', '10', 'Inferred local variable types'],
@@ -1329,6 +1817,17 @@ static String shape(Object o) {
 }
 
 System.out.println(shape(new Line(new Point(1, 1), new Point(1, 5))));`, [[5, 'Checks the type and pulls out all four numbers (Java 21).'], [10, 'Anything else lands here.']], 'vertical'),
+        code('Keeping a record really unchangeable', String.raw`record Team(String name, List<String> members) {
+    Team {
+        members = List.copyOf(members);
+    }
+}
+
+List<String> source = new ArrayList<>(List.of("Asha"));
+Team team = new Team("Core", source);
+source.add("Ravi");
+System.out.println(team);`, [[3, 'In a compact constructor you may replace the parameter. The new value is what gets stored.'], [9, 'Changing the original list no longer affects the team.']], 'Team[name=Core, members=[Asha]]'),
+        cells('Without the copy, both names would share one list', [{ label: 'source', cells: ['Asha', 'Ravi'] }, { label: 'team.members', cells: ['Asha'], highlight: [0] }]),
         h('Text blocks'),
         code('Readable SQL and JSON', String.raw`String query = """
         SELECT name, city
@@ -1346,21 +1845,26 @@ System.out.println(shape(new Line(new Point(1, 1), new Point(1, 5))));`, [[5, 'C
       ],
     },
     {
-      id: 'memory-gc', title: 'Memory and Garbage Collection', minutes: 11, part: 'Part 5 · Under the hood',
+      id: 'memory-gc', title: 'Memory and Garbage Collection', minutes: 15, part: 'Part 5 · Under the hood',
       summary: 'Stack, heap, class loading, garbage collectors and how leaks still happen.',
       blocks: [
         h('Where things live'),
         p("The JVM splits memory into areas. Two matter most: each thread has a **stack** for method calls and local variables, and all threads share the **heap**, where objects live."),
         layers('JVM memory areas', [['Stack (one per thread)', 'frames, local variables, references'], ['Heap (shared)', 'all objects and arrays'], ['Metaspace', 'class information'], ['Code cache', 'machine code from the JIT']]),
+        p("You never ask for memory or give it back by hand in Java, but you still need to know where things sit. It explains why two variables can share one object, why deep recursion crashes, and why a program can run out of memory."),
         code('What goes where', String.raw`static void register() {
     int attempts = 3;
     String name = new String("Asha");
     int[] marks = new int[100];
 }`, [[2, 'The value 3 sits in this method frame on the stack.'], [3, 'The reference is on the stack, the String object on the heap.'], [4, 'The array is on the heap. When the method returns, nothing points to it.']]),
+        cells('Memory while register() is running', [{ label: 'stack frame', cells: ['attempts: 3', 'name: ref', 'marks: ref'] }, { label: 'heap', cells: ['String "Asha"', 'int[100]'], highlight: [0, 1] }], 'When the method returns, the whole top row vanishes at once. The bottom row waits for the collector.'),
         analogy('Desk and warehouse', "The stack is your desk: quick, small and cleared when the task ends. The heap is the warehouse: large, shared and cleaned by a crew now and then."),
+        hand("The rule for \"where\": whatever you make with `new` goes to the heap. The variable that points to it sits wherever the variable was declared. A local variable is on the stack, a field is inside its object on the heap."),
         h('Garbage collection'),
         p("The **garbage collector** frees objects that can no longer be reached from **GC roots**, such as local variables on a stack and static fields. Most objects die young, so the heap is split into generations."),
         flow('Life of an object', [['Eden', 'new objects'], ['Survivor', 'lived through a collection'], ['Old generation', 'long lived'], ['Reclaimed', 'when unreachable']]),
+        { t: 'diagram', kind: 'graph', title: 'Reachable or not', nodes: [{ id: 'root', label: 'stack variable', x: 10, y: 25 }, { id: 'a', label: 'User', x: 45, y: 25, tone: 'green' }, { id: 'b', label: 'Address', x: 80, y: 25, tone: 'green' }, { id: 'c', label: 'old Order', x: 45, y: 78, tone: 'red' }, { id: 'd', label: 'old Item', x: 80, y: 78, tone: 'red' }], edges: [{ from: 'root', to: 'a', directed: true }, { from: 'a', to: 'b', directed: true }, { from: 'c', to: 'd', directed: true }, { from: 'd', to: 'c', directed: true }], caption: 'The two red objects point at each other, but no path from a root reaches them, so both are collected.' },
+        hand("The collector does not hunt for rubbish. It starts from things you can still use, follows every reference, and keeps whatever it can reach. Everything left over is rubbish by definition."),
         table('Common collectors', ['Collector', 'Aim', 'Flag'], [
           ['G1 (default on server machines)', 'Balance of throughput and pause time', '`-XX:+UseG1GC`'],
           ['ZGC', 'Very short pauses on large heaps', '`-XX:+UseZGC`'],
@@ -1368,6 +1872,15 @@ System.out.println(shape(new Line(new Point(1, 1), new Point(1, 5))));`, [[5, 'C
           ['Serial', 'Small programs and containers', '`-XX:+UseSerialGC`'],
         ]),
         shell('Setting the heap size', "java -Xms512m -Xmx2g -Xlog:gc App", [[1, 'Start with 512 MB, allow up to 2 GB and log each collection.']]),
+        h('Setting a variable to null'),
+        p("You rarely need `x = null;`. A local variable disappears with its method anyway. It matters mainly for something long lived, such as a field or a slot in your own array, that would otherwise keep a large object reachable."),
+        code('One object, two names', String.raw`StringBuilder first = new StringBuilder("report");
+StringBuilder second = first;
+
+first = null;
+System.out.println(second);
+
+second = null;`, [[4, 'Not collectable: `second` still reaches the object.'], [7, 'Now nothing reaches it, so the collector may reclaim it whenever it likes.']], 'report'),
         h('Leaks in a garbage collected language'),
         p("A **memory leak** in Java means objects you no longer need are still reachable."),
         code('A cache that only grows', String.raw`class SessionCache {
@@ -1382,6 +1895,7 @@ System.out.println(shape(new Line(new Point(1, 1), new Point(1, 5))));`, [[5, 'C
     }
 }`, [[2, 'A static map lives as long as the class, so everything in it stays alive.'], [9, 'Forget to call this and the heap fills until OutOfMemoryError.']]),
         list('Static collections that are never trimmed', 'Listeners that are registered and never removed', 'Resources that are not closed', '`ThreadLocal` values left on pooled threads'),
+        { t: 'compare', left: { title: 'Leak', tone: 'bad', lang: 'java', code: 'static final List<byte[]> HISTORY = new ArrayList<>();\n\nvoid handle(byte[] request) {\n    HISTORY.add(request); // never removed\n}' }, right: { title: 'Bounded', tone: 'good', lang: 'java', code: 'private final Deque<byte[]> recent = new ArrayDeque<>();\n\nvoid handle(byte[] request) {\n    recent.addLast(request);\n    if (recent.size() > 100) recent.removeFirst();\n}' } },
         h('Class loading'),
         p("Classes are loaded when first needed. A **class loader** finds the bytecode, the JVM verifies it, and static initialisation runs once. Loaders ask their parent first, which stops your code replacing core classes."),
         h('Following one object through a program'),
@@ -1411,11 +1925,13 @@ System.out.println(shape(new Line(new Point(1, 1), new Point(1, 5))));`, [[5, 'C
       ],
     },
     {
-      id: 'concurrency', title: 'Threads, Synchronisation and Virtual Threads', minutes: 13, part: 'Part 5 · Under the hood',
+      id: 'concurrency', title: 'Threads, Synchronisation and Virtual Threads', minutes: 18, part: 'Part 5 · Under the hood',
       summary: 'Run work at the same time without corrupting data.',
       blocks: [
         h('What a thread is'),
         p("A **thread** is an independent path of execution inside a program. Several threads share the heap, which is both the benefit and the danger."),
+        p("A normal program does one thing at a time, top to bottom. With two threads, two lists of instructions move forward together. You do not control which one gets ahead: the operating system switches between them whenever it likes, even in the middle of a line."),
+        { t: 'diagram', kind: 'seq', title: 'start and join', actors: ['main', 'worker'], messages: [{ from: 0, to: 1, text: 'start(): worker begins' }, { from: 0, to: 0, text: 'join(): main waits' }, { from: 1, to: 1, text: 'prints "working"' }, { from: 1, to: 0, text: 'finished', dashed: true }, { from: 0, to: 0, text: 'prints "done"' }] },
         code('Starting a thread', String.raw`Thread worker = new Thread(() -> System.out.println("working"));
 worker.start();
 worker.join();
@@ -1423,6 +1939,7 @@ System.out.println("done");`, [[1, 'The lambda is a Runnable: the work to do.'],
         h('Race conditions'),
         p("`count++` looks like one step but is three: read, add, write. Two threads can read the same old value and one update is lost. This is a **race condition**."),
         { t: 'diagram', kind: 'seq', title: 'A lost update', actors: ['Thread A', 'count', 'Thread B'], messages: [{ from: 0, to: 1, text: 'read 5' }, { from: 2, to: 1, text: 'read 5' }, { from: 0, to: 1, text: 'write 6' }, { from: 2, to: 1, text: 'write 6' }] },
+        hand("Picture two people updating one number on a whiteboard. Both read 5, both work out 6 in their heads, both write 6. Two visits happened and the board shows one. Nobody did anything wrong alone."),
         code('Three ways to be correct', String.raw`class Counters {
     private int plain;
     private int locked;
@@ -1436,6 +1953,7 @@ System.out.println("done");`, [[1, 'The lambda is a Runnable: the work to do.'],
         atomic.incrementAndGet();
     }
 }`, [[7, 'Unsafe: updates can be lost.'], [8, 'Only one thread at a time may enter this block for the same object.'], [11, 'A lock free atomic update, ideal for a single counter.']]),
+        p("Two words appear in the table. **Atomicity** means the whole operation happens as one step that no other thread can split. **Visibility** means that when one thread writes a value, other threads actually see the new value and not an old cached copy."),
         table('Tools and what they promise', ['Tool', 'Visibility', 'Atomicity', 'Use for'], [
           ['`volatile`', 'Yes', 'No (`++` still unsafe)', 'A stop flag'],
           ['`synchronized`', 'Yes', 'Yes, for the block', 'Several related fields'],
@@ -1443,9 +1961,28 @@ System.out.println("done");`, [[1, 'The lambda is a Runnable: the work to do.'],
           ['`ReentrantLock`', 'Yes', 'Yes', 'Timeouts, interruptible locking'],
           ['`ConcurrentHashMap`', 'Yes', 'Per operation', 'Shared maps'],
         ]),
+        code('A stop flag with volatile', String.raw`class Worker implements Runnable {
+    private volatile boolean running = true;
+
+    public void run() {
+        while (running) {
+            // do one small piece of work
+        }
+        System.out.println("stopped");
+    }
+
+    void stop() {
+        running = false;
+    }
+}`, [[2, 'Without `volatile`, the looping thread might never notice the change.'], [5, 'Checked again on every round.'], [12, 'Called from a different thread. One plain write, so no lock is needed.']]),
         h('Deadlock'),
         p("A **deadlock** happens when thread A holds lock 1 and waits for lock 2, while thread B holds lock 2 and waits for lock 1. The simple cure is to always take locks in the same order."),
         flow('A circle of waiting', [['A holds lock 1', 'wants lock 2'], ['B holds lock 2', 'wants lock 1'], ['Nobody moves', 'deadlock']]),
+        { t: 'codetabs', tabs: [
+  { label: 'Can deadlock', lang: 'java', code: 'void transfer(Account from, Account to, long amount) {\n    synchronized (from) {\n        synchronized (to) {\n            from.withdraw(amount);\n            to.deposit(amount);\n        }\n    }\n}' },
+  { label: 'Same order always', lang: 'java', code: 'void transfer(Account from, Account to, long amount) {\n    Account first  = from.id() < to.id() ? from : to;\n    Account second = first == from ? to : from;\n    synchronized (first) {\n        synchronized (second) {\n            from.withdraw(amount);\n            to.deposit(amount);\n        }\n    }\n}' },
+] },
+        hand("In the first version, one thread sends A to B while another sends B to A. Each grabs its own `from` and waits for the other's. Locking by the smaller id first means both reach for the same lock first, so one simply waits its turn."),
         h('Executors'),
         p("Do not create a thread for each task by hand. An **executor** manages a pool and gives back a `Future` for each result."),
         code('A thread pool', String.raw`try (ExecutorService pool = Executors.newFixedThreadPool(4)) {
@@ -1467,7 +2004,7 @@ System.out.println("done");`, [[1, 'The lambda is a Runnable: the work to do.'],
         note('remember', 'What they do not do', "Virtual threads help work that **waits**. They do not make heavy calculation faster, and shared data still needs the same care."),
         analogy('Restaurant waiters', "A waiter does not stand in the kitchen until one dish is ready. They take other orders meanwhile. A virtual thread frees its carrier in the same way."),
         h('The life of a thread'),
-        flow('States', [['NEW', 'created'], ['RUNNABLE', 'ready or running'], ['BLOCKED', 'waiting for a lock'], ['WAITING', 'waiting for a signal'], ['TERMINATED', 'finished']]),
+        flow('States', [['NEW', 'created'], ['RUNNABLE', 'ready or running'], ['BLOCKED', 'waiting for a lock'], ['WAITING', 'waiting for a signal'], ['TIMED_WAITING', 'waiting with a time limit'], ['TERMINATED', 'finished']]),
         h('Chaining with CompletableFuture'),
         code('Two calls at once, then combine', String.raw`CompletableFuture<Integer> price = CompletableFuture.supplyAsync(() -> 450);
 CompletableFuture<Integer> shipping = CompletableFuture.supplyAsync(() -> 50);
@@ -1514,11 +2051,20 @@ consumer.start();`, [[5, '`put` waits if the queue is full.'], [8, 'Restore the 
       ],
     },
     {
-      id: 'files-build-testing', title: 'Files, Packages, Maven and Testing', minutes: 10, part: 'Part 6 · Job ready',
+      id: 'files-build-testing', title: 'Files, Packages, Maven and Testing', minutes: 15, part: 'Part 6 · Job ready',
       summary: 'Read and write files, organise a project, use a build tool and write your first tests.',
       blocks: [
         h('Files'),
         p("The `Path` and `Files` classes handle most file work in a few lines."),
+        p("A variable disappears when the program ends. A file stays. A `Path` is only the address of a file (it may not exist yet), and `Files` is the set of tools that act on that address."),
+        table('Everyday file operations', ['Call', 'What it does'], [
+  ['`Files.exists(path)`', 'Is there something at this address?'],
+  ['`Files.readString(path)`', 'The whole file as one string'],
+  ['`Files.writeString(path, text)`', 'Create or replace the file'],
+  ['`Files.writeString(path, text, StandardOpenOption.APPEND)`', 'Add to the end of an existing file'],
+  ['`Files.createDirectories(path)`', 'Make the folder and any missing parents'],
+  ['`Files.delete(path)`', 'Remove it, with an error if it is missing'],
+]),
         code('Write, read and process', String.raw`Path file = Path.of("tasks.txt");
 Files.writeString(file, "learn java\nbuild api\n");
 
@@ -1528,6 +2074,17 @@ System.out.println(lines.size());
 try (Stream<String> stream = Files.lines(file)) {
     stream.map(String::toUpperCase).forEach(System.out::println);
 }`, [[2, 'Creates or replaces the file. These calls throw IOException.'], [4, 'Loads everything into memory: fine for small files.'], [7, 'Reads lazily, line by line. Close it with try with resources.']], '2\nLEARN JAVA\nBUILD API'),
+        hand("`readAllLines` pours the whole file into memory. `Files.lines` hands you one line at a time. For a shopping list it makes no difference. For a 5 GB log, only the second one survives."),
+        code('A worked example: totalling a CSV file', String.raw`Path file = Path.of("sales.csv");
+Files.writeString(file, "pen,20\nbook,150\nbag,700\n");
+
+int total = 0;
+for (String line : Files.readAllLines(file)) {
+    String[] parts = line.split(",");
+    total += Integer.parseInt(parts[1]);
+}
+System.out.println("Total: " + total);`, [[6, '`pen,20` becomes the two parts `pen` and `20`.'], [7, 'Text from a file must be converted before you can add it.']], 'Total: 870'),
+        p("A CSV file is plain text with commas between values. Splitting on commas is fine for simple data like this. Real files can have commas inside quoted values, so use a CSV library for those."),
         h('Packages and imports'),
         p("A **package** groups related classes and matches the folder path. `import` lets you use a class by its short name."),
         tree('A standard Maven project', { label: 'my-app', children: [{ label: 'pom.xml', sub: 'build file' }, { label: 'src/main/java', sub: 'your code' }, { label: 'src/test/java', sub: 'your tests' }, { label: 'target', sub: 'generated output' }] }),
@@ -1542,8 +2099,10 @@ try (Stream<String> stream = Files.lines(file)) {
   </dependency>
 </dependencies>`, notes: [{ line: 3, text: 'Who publishes the library.' }, { line: 4, text: 'Which library.' }, { line: 6, text: 'Needed only while testing. Check for the newest version when you start a project.' }] },
         shell('Everyday Maven commands', "mvn compile\nmvn test\nmvn package", [[1, 'Compile the main code.'], [2, 'Compile and run the tests.'], [3, 'Build the jar file in target.']]),
+        flow('What mvn package does, in order', [['validate', 'is the project sound'], ['compile', 'main code'], ['test', 'compile and run tests'], ['package', 'make the jar']], 'Asking for a later step runs all the earlier ones. A failing test stops the build.'),
         h('Your first test'),
         p("A **unit test** calls a small piece of code and checks the answer automatically."),
+        p("Each test follows the same shape: **arrange** the inputs, **act** by calling the code, **assert** what you expect. Running `mvn test` runs all of them in seconds, so you find out at once if a change broke something."),
         code('PriceTest.java', String.raw`import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -1564,8 +2123,14 @@ class PriceTest {
         assertThrows(IllegalArgumentException.class, () -> discounted(1000, 150));
     }
 }`, [[11, '`@Test` marks a method for JUnit to run.'], [13, 'Expected value first, then the actual one.'], [18, 'Passes only if the call throws that exception.']]),
+        hand("A test is your manual checking written down once. Instead of running the program and squinting at the output every time, you say what the right answer is, and the computer does the squinting."),
         flow('Where Java goes next', [['Core Java', 'this topic'], ['SQL', 'store data'], ['JDBC and JPA', 'talk to a database'], ['Spring Boot', 'build APIs'], ['Docker', 'ship it']]),
         analogy('A recipe with suppliers', "The build file lists ingredients and steps. The build tool orders the ingredients and cooks the same dish every time."),
+        table('What to test', ['Kind of case', 'For `discounted(price, percent)`'], [
+  ['Normal', '1000 at 10 percent gives 900'],
+  ['Edges', '0 percent and 100 percent'],
+  ['Invalid input', '-1 and 150 are rejected'],
+]),
         h('Talking to a database with JDBC'),
         p("**JDBC** is the standard way Java talks to databases. Frameworks sit on top of it, but interviewers still ask how it works."),
         code('A safe query', String.raw`String sql = "SELECT name FROM users WHERE city = ?";
@@ -1596,7 +2161,7 @@ try (Connection db = DriverManager.getConnection(url, user, password);
       ],
     },
     {
-      id: 'interview-round', title: 'Interview Round: Puzzles and Coding Questions', minutes: 12, part: 'Part 6 · Job ready',
+      id: 'interview-round', title: 'Interview Round: Puzzles and Coding Questions', minutes: 16, part: 'Part 6 · Job ready',
       summary: 'Output puzzles, favourite coding problems and quick answers to revise before the call.',
       blocks: [
         h('How to answer'),
@@ -1608,12 +2173,14 @@ Integer c = 128, d = 128;
 System.out.println(a == b);
 System.out.println(c == d);
 System.out.println(c.equals(d));`, [[4, 'Values from -128 to 127 are cached, so these are the same object.'], [5, 'Outside that range you normally get two objects, so compare with `equals`.']], 'true\nfalse\ntrue'),
+        cells('Why 127 and 128 behave differently', [{ label: 'a, b', cells: ['one cached object (127)'], highlight: [0] }, { label: 'c', cells: ['object (128)'] }, { label: 'd', cells: ['another object (128)'] }], '`==` compares which object, not which number.'),
         code('Strings and compile time constants', String.raw`String full = "javacode";
 String part = "java";
 final String fixed = "java";
 
 System.out.println((part + "code") == full);
 System.out.println((fixed + "code") == full);`, [[5, 'Joined at run time, so a new object.'], [6, '`fixed` is a constant, so the compiler joins it into the pooled literal.']], 'false\ntrue'),
+        hand("The only question in both puzzles is when the value gets built. If the compiler can work it out while compiling, you get the shared pooled string. If it must wait until the program runs, you get a new object."),
         h('Coding problems'),
         code('First character that does not repeat', String.raw`static char firstUnique(String text) {
     Map<Character, Integer> count = new LinkedHashMap<>();
@@ -1634,6 +2201,17 @@ System.out.println((fixed + "code") == full);`, [[5, 'Joined at run time, so a n
     }
     return new int[0];
 }`, [[4, 'Have we already seen the number that completes this one?'], [6, 'Remember it for later. One pass instead of two nested loops.']]),
+        cells('twoSum([2, 11, 7, 15], 9) step by step', [{ label: 'nums', cells: [2, 11, 7, 15], highlight: [0, 2] }, { label: 'needed', cells: [7, -2, 2, ''] }, { label: 'found?', cells: ['no', 'no', 'yes', ''] }], 'At index 2 the needed value 2 is already in the map at index 0, so the answer is [0, 2].'),
+        hand("The trick in `twoSum` is to stop asking \"which pair adds to 9?\" and ask, for each number, \"have I already met my partner?\". A map answers that instantly."),
+        code('Counting words', String.raw`static Map<String, Integer> wordCount(String sentence) {
+    Map<String, Integer> count = new TreeMap<>();
+    for (String word : sentence.toLowerCase().split("\\s+")) {
+        if (!word.isEmpty()) count.merge(word, 1, Integer::sum);
+    }
+    return count;
+}
+
+System.out.println(wordCount("to be or not to be"));`, [[2, 'TreeMap prints the words in alphabetical order.'], [3, 'Split on any run of spaces.'], [4, 'A leading space would produce one empty piece.']], '{be=2, not=1, or=1, to=2}'),
         code('An immutable class', String.raw`public final class Profile {
     private final String name;
     private final List<String> skills;
@@ -1682,6 +2260,15 @@ System.out.println(test());`, [[4, 'The value 1 is saved for returning at this m
 
 new Demo();
 new Demo();`, [[2, 'Runs once, when the class is first used.'], [3, 'Runs for every object, just before the constructor body.']], 'static block\ninstance block\nconstructor\ninstance block\nconstructor'),
+        { t: 'diagram', kind: 'flow', title: 'What happens around a return with finally', steps: [{ label: 'return value', sub: '1 is copied aside' }, { label: 'finally', sub: 'value = 2' }, { label: 'leave method', sub: 'the saved 1 goes back' }] },
+        code('Overload or override?', String.raw`class Printer {
+    void show(Object o) { System.out.println("object"); }
+    void show(String s) { System.out.println("string"); }
+}
+
+Object value = "hello";
+new Printer().show(value);
+new Printer().show("hello");`, [[7, 'The overload is picked at compile time from the declared type, which is `Object`.'], [8, 'A String literal picks the more specific method.']], 'object\nstring'),
         code('Valid brackets, a stack classic', String.raw`static boolean isBalanced(String text) {
     Deque<Character> open = new ArrayDeque<>();
     for (char c : text.toCharArray()) {

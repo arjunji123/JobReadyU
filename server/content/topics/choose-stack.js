@@ -19,6 +19,7 @@ export default {
           { label: 'Database', sub: 'Permanent storage: PostgreSQL, MySQL, MongoDB; plus Redis for caching', tone: 'amber' },
           { label: 'Infrastructure', sub: 'Cloud, containers, CI/CD, monitoring (learn this later)', tone: 'gray' },
         ] },
+        { t: 'hand', text: 'Follow one tap through the layers: the screen (frontend) sends a message, the server (backend) checks it and applies the rules, the database remembers. A "stack" is just your choice of tool for each of these jobs. The jobs themselves never change.' },
         { t: 'h', text: 'The five questions that decide your stack' },
         { t: 'steps', items: [
           { title: 'Where do I want to work?', text: 'Start-ups, product companies, IT-services firms, banks, agencies, or freelancing? Different companies hire for different technologies. This single question removes half the options.' },
@@ -120,7 +121,9 @@ export default {
         ] },
         { t: 'h', text: 'Next.js' },
         { t: 'p', text: "Next.js is a framework built on React, maintained by Vercel. It adds file-based routing, server-side rendering, server components, API routes and good defaults for performance and SEO. Many start-ups and AI products use it as their main web app framework." },
+        { t: 'hand', text: '**Server-side rendering** in plain words: with plain React, the browser usually gets a nearly empty page plus JavaScript, and builds the screen itself. With server rendering, the page arrives already filled in, like a printed form instead of a blank one with instructions. People see content sooner and search engines can read it.' },
         { t: 'callout', kind: 'warn', title: 'Order matters', text: 'Next.js is not an alternative to React. It is React plus extra features. Learn plain React first, then move to Next.js. People who start with Next.js often cannot tell which behaviour belongs to React and which to Next.js.' },
+        { t: 'diagram', kind: 'layers', title: 'What sits on what', layers: [{ label: 'Next.js, Nuxt, SvelteKit', sub: 'app framework: routing, server rendering, data loading', tone: 'violet' }, { label: 'React, Vue, Svelte', sub: 'UI layer: components and state', tone: 'cyan' }, { label: 'HTML, CSS, JavaScript', sub: 'what the browser actually runs', tone: 'amber' }], caption: 'Each layer is built on the one below. Angular covers both upper layers in a single framework.' },
         { t: 'h', text: 'Angular' },
         { t: 'p', text: "Angular is a complete, opinionated framework from Google. It comes with TypeScript, routing, forms, HTTP client, dependency injection and a standard project structure. Because teams like predictability, it is common in large enterprise, banking and IT-services projects, and Google uses it for some of its own products." },
         { t: 'list', items: [
@@ -180,6 +183,7 @@ const count = ref(0);
           ['Vue', 'You need maximum job count in a city where listings are dominated by React'],
           ['Svelte', 'You are optimising for first-job odds rather than developer joy'],
         ] },
+        { t: 'quiz', q: 'You open a React project and cannot tell why a list is not updating. Which knowledge helps most?', options: ['Knowing three other frameworks', 'Solid JavaScript, especially arrays and objects', 'Memorising Next.js settings', 'A different code editor'], answer: 1, why: 'The UI libraries are thin layers over JavaScript. Most "framework bugs" a beginner meets are really bugs in how arrays, objects or async code are used.' },
         { t: 'qa', title: 'Interview angle', items: [
           { q: 'Why React and not Angular?', a: 'React is a library focused on UI with a huge ecosystem, so I can choose tools per project, and listings in my target market asked for it most often. Angular is excellent for large, structured teams, and I know the core ideas (components, services, routing) carry across both.' },
           { q: 'What is the difference between React and Next.js?', a: 'React builds the UI with components. Next.js is a framework on top of React that adds routing, server-side rendering, server components, API routes and build optimisations. React alone runs mostly in the browser unless you add those pieces yourself.' },
@@ -234,6 +238,7 @@ app.get('/health', (req, res) => {
 });
 
 app.listen(3000, () => console.log('Listening on 3000'));`, notes: [{ line: 4, text: 'Middleware that parses JSON request bodies.' }, { line: 6, text: 'A route: method, path, handler.' }, { line: 7, text: 'Respond with JSON; status 200 by default.' }, { line: 10, text: 'Start the HTTP server.' }] },
+        { t: 'hand', text: 'Read it as: "when someone asks for `/health`, run this function and send back this answer". `app.listen(3000)` means "stay awake and wait at door number 3000". Nearly every backend, in any language, is a longer version of this: an address, a function, a reply.' },
         { t: 'h', text: 'NestJS' },
         { t: 'p', text: "NestJS adds structure to Node: modules, controllers, services and dependency injection, all in TypeScript. It feels familiar to people from Angular or Spring. Teams adopt it when an Express codebase starts to sprawl. As a beginner, learn Express first so you understand what Nest is organising for you." },
         { t: 'h', text: 'Python: FastAPI, Django, Flask' },
@@ -269,6 +274,7 @@ def health():
           { from: 'py', to: 'vec', directed: true },
           { from: 'py', to: 'llm', directed: true },
         ] },
+        { t: 'hand', text: 'Why two services and not one? Each language keeps the job it is comfortable with. The web service talks to people and must answer quickly. The Python service does the slower AI work. They talk over HTTP, so neither needs to know what the other is written in.' },
         { t: 'quiz', q: 'Why might an AI start-up use both Node.js and Python?', options: ['Because one language cannot handle HTTP', 'Node suits the web app layer and streaming, Python suits the AI and data libraries', 'It is required by PostgreSQL', 'Python cannot call external APIs'], answer: 1, why: 'Each language is strong in a different area. Many teams also start with just one and add the second only when the product needs it.' },
         { t: 'h', text: 'Mapping backends to company types' },
         { t: 'table', title: 'Who commonly hires for which backend', head: ['Company type', 'Most common', 'Next most common', 'Typical first role'], rows: [
@@ -281,6 +287,7 @@ def health():
         ] },
         { t: 'h', text: 'The recommendation' },
         { t: 'callout', kind: 'tip', title: 'If you are unsure, pick Node.js with TypeScript', text: 'If you are going with React, Node.js gives you one language across the stack, a fast path to a deployed full-stack project, and strong start-up demand. Choose **Java + Spring Boot** if services, enterprise or campus placements are your target. Choose **Python + FastAPI** if AI or data work excites you most. All three are good; the mistake is trying to learn all three at once.' },
+        { t: 'quiz', q: 'Your target is campus placements with IT-services and enterprise companies. Which backend is the most sensible focus?', options: ['Whatever was released most recently', 'Go, because it is fast', 'Java with Spring Boot', 'No backend, only CSS'], answer: 2, why: 'Services and enterprise teams hire Java developers in large numbers, so it matches where you want to be hired. Fast or new does not help if few openings ask for it.' },
         { t: 'compare', left: { title: 'Pick Node.js when', tone: 'good', items: ['You already learned JavaScript', 'You want to build full-stack projects quickly', 'You target start-ups and product teams'] }, right: { title: 'Pick Java or Python when', tone: 'neutral', items: ['Java: services, banks, enterprise, campus drives', 'Python: AI, data, automation, ML-serving APIs', 'You already enjoy that language more'] } },
         { t: 'qa', title: 'Interview angle', items: [
           { q: 'Why did you choose Node.js for your backend?', a: 'I was already using JavaScript on the frontend, so one language meant faster learning and shared knowledge. Node handles many concurrent I/O-bound requests well, which suits APIs. For CPU-heavy work I would use a worker or a separate service.' },
@@ -319,6 +326,7 @@ def health():
             { label: 'order', sub: '{ user, items: [...], total }' },
           ] },
         ] } },
+        { t: 'hand', text: 'The picture to keep: a **relational** database is a set of linked spreadsheets, where each fact is written once and others point to it. A **document** database keeps one folder per thing with everything inside. Folders are quick to grab. But if a fact is copied into 500 folders, changing it means changing 500.' },
         { t: 'h', text: 'The big three compared' },
         { t: 'table', title: 'Database cheat-sheet', head: ['', 'PostgreSQL', 'MySQL', 'MongoDB'], rows: [
           ['**Type**', 'Relational (SQL)', 'Relational (SQL)', 'Document (NoSQL)'],
@@ -362,6 +370,8 @@ WHERE o.status = 'paid'
 GROUP BY u.name
 ORDER BY spent DESC
 LIMIT 5;`, notes: [{ line: 3, text: 'JOIN connects rows through the foreign key.' }, { line: 4, text: 'Filter before grouping.' }, { line: 5, text: 'One result row per customer.' }, { line: 7, text: 'LIMIT keeps the result small.' }] },
+        { t: 'hand', text: '**ACID** and "transaction" will come up soon, so here is the idea: a **transaction** groups several changes so that all of them happen or none do. Money leaves one account and reaches the other, or nothing moves. It never stops halfway.' },
+        { t: 'quiz', q: 'In the query above, what does `JOIN orders o ON o.user_id = u.id` do?', options: ['Copies all orders into the users table permanently', 'Deletes users without orders', 'Sorts the orders by date', 'Matches each order to the user who placed it'], answer: 3, why: 'A join lines up rows from two tables for this query only, using the matching id. Nothing in the stored tables changes.' },
         { t: 'h', text: 'Company-type mapping' },
         { t: 'table', head: ['Company type', 'Likely database', 'Interview emphasis'], rows: [
           ['Start-ups and SaaS', 'PostgreSQL, MongoDB, Redis', 'Schema design, joins, basic indexing'],
@@ -418,6 +428,7 @@ LIMIT 5;`, notes: [{ line: 3, text: 'JOIN connects rows through the foreign key.
           { label: 'Retrieval (RAG)', sub: 'Embeddings, pgvector', tone: 'amber' },
           { label: 'Evaluate and ship', sub: 'Costs, latency, safety', tone: 'pink' },
         ], edges: ['then', 'then', 'then', 'then'] },
+        { t: 'hand', text: 'An AI feature is an ordinary web feature with one unusual part in the middle: a model whose answer can differ each time and can be wrong. Everything around it (login, saving data, handling errors) is the full stack work you already know, which is why the base comes first.' },
         { t: 'callout', kind: 'tip', title: 'What to build (AI Full Stack)', text: '1) A chat app over your own PDFs with citations. 2) A support assistant that answers from a small knowledge base and shows its sources. 3) An AI-assisted notes app that summarises and tags entries. Show how you handle failures, cost and slow responses.' },
         { t: 'quiz', q: 'What do hiring teams usually want from an AI full stack candidate first?', options: ['A custom-trained model', 'Solid full stack skills plus the ability to build reliable features around LLM APIs', 'Only prompt writing', 'Only a research paper'], answer: 1, why: 'Most AI products use existing models through APIs. The hard parts are the product, reliability, data handling and user experience.' },
         { t: 'h', text: 'Software Developer' },
@@ -430,6 +441,7 @@ LIMIT 5;`, notes: [{ line: 3, text: 'JOIN connects rows through the foreign key.
         { t: 'callout', kind: 'tip', title: 'What to build (Software Developer)', text: '1) A library or inventory management system with a REST API and a relational database. 2) An expense tracker with reports. 3) A CLI or web tool that solves a real small problem for your college or family business.' },
         { t: 'h', text: 'Software Engineer (SDE)' },
         { t: 'p', text: 'Big tech and many top product companies hire SDEs mostly on problem solving. The stack matters less than your ability to reason about data structures, complexity and design.' },
+        { t: 'hand', text: '**Complexity** here means how the work grows as the data grows. Finding a name by checking every entry takes ten times longer with ten times more names. Looking it up in a hash map takes about the same time. Interviewers want you to notice that difference.' },
         { t: 'list', items: [
           '**Stack:** one language you know deeply (Java, C++, Python or JavaScript), plus SQL and basic networking and OS ideas.',
           '**Interview focus:** arrays, strings, hash maps, trees, graphs, recursion, dynamic programming, then system design at the right level for your experience.',
@@ -497,6 +509,7 @@ LIMIT 5;`, notes: [{ line: 3, text: 'JOIN connects rows through the foreign key.
           { title: 'Review (about 10 percent)', text: 'On weekends, redo one thing from memory without looking.' },
           { title: 'Share (about 10 percent)', text: 'Push to GitHub, deploy, or explain the concept to a friend or in a short post.' },
         ] },
+        { t: 'hand', text: 'Building gets the biggest slice for a reason. While you watch or read, someone else has already made every decision. The moment you face an empty file, you find out what you really know. That uncomfortable moment is where the learning happens.' },
         { t: 'quiz', q: 'You are in week 7 and feel behind. What is the best response?', options: ['Restart from week 1 with a new stack', 'Reduce the scope of the next project, keep the order, and keep building', 'Watch five more tutorials first', 'Skip Git and SQL entirely'], answer: 1, why: 'Order and consistency matter more than speed. Cutting scope keeps the momentum without resetting your progress.' },
         { t: 'h', text: 'Projects: three that tell a story' },
         { t: 'cards', items: [
@@ -505,6 +518,7 @@ LIMIT 5;`, notes: [{ line: 3, text: 'JOIN connects rows through the foreign key.
           { icon: '3', title: 'Project 3: Full stack', text: 'Login, a database, a deployed URL, and a README with an architecture sketch. This is the one interviewers will ask about.' },
         ] },
         { t: 'callout', kind: 'tip', title: 'What makes a project interview-ready', text: 'A live link, a clear README (problem, stack, how to run, screenshots), a few meaningful commits, handled error states, and one honest section on "what I would improve". Depth beats count.' },
+        { t: 'quiz', q: 'Which project is more useful to show in an interview?', options: ['One deployed app with error handling and a clear README that you can explain', 'Eight half-finished tutorial copies', 'A large app copied from a repository that you have not read', 'A list of project ideas you plan to build'], answer: 0, why: 'Interviewers dig into one project and ask why. A smaller app you understand fully gives better answers than a pile of unfinished or borrowed code.' },
         { t: 'h', text: 'Interview prep inside the 90 days' },
         { t: 'table', title: 'What to prepare and when', head: ['When', 'Prepare', 'How'], rows: [
           ['From week 3', 'DSA Essentials: arrays, strings, hash maps', '3 easy problems a week; explain your approach aloud'],

@@ -23,6 +23,7 @@ export default {
           ['**Output**', 'The computer shows you a result', 'Screen, speaker, printer'],
           ['**Storage**', 'Data is saved so it stays', 'A saved photo, a saved document'],
         ] },
+        { t: 'hand', text: 'Mix-up to avoid: **output** is showing, **storage** is keeping. A photo on the screen is output. It is still there tomorrow only because it was also saved. A sum you never save is gone once you close the app.' },
         { t: 'analogy', title: 'In real life', text: 'Think of a kitchen. Vegetables come in (**input**). The cook chops and cooks them (**process**). A plate of food is served (**output**). Leftovers go in the fridge (**storage**). The recipe is the set of instructions.' },
         { t: 'h', text: 'One everyday action, step by step' },
         { t: 'p', text: 'You open the calculator on your phone and type `25 + 17`. Here is what each job looks like.' },
@@ -38,6 +39,7 @@ export default {
           left: { title: 'Hardware', tone: 'neutral', items: ['The parts you can touch', 'Screen, keyboard, battery, cables', 'Breaks if you drop it'] },
           right: { title: 'Software', tone: 'neutral', items: ['The instructions the parts follow', 'You cannot touch it', 'Can be changed or updated without opening the machine'] },
         },
+        { t: 'hand', text: 'Think of a music player and a song list. The speaker and buttons are hardware. The app that decides which song plays next is software. Same machine, new software, new abilities. That is why one phone can be a torch, a map and a bank.' },
         { t: 'p', text: 'A **program** is a set of instructions written for a computer. An **app** (short for application) is a program that a person uses directly, such as a calculator, a camera or a chat tool. A **developer** is a person who writes programs. That is the job you are heading towards.' },
         { t: 'callout', kind: 'remember', title: 'The big truth about computers', text: 'A computer is very fast and very obedient, but it does not understand what you **meant**. It does exactly what the instructions say. When a program does something silly, a person wrote a silly instruction somewhere.' },
         { t: 'hand', text: 'Nobody is born knowing this. If a word feels new, that is normal. We explain each one before we use it again.' },
@@ -85,6 +87,7 @@ export default {
           { label: 'Execute', sub: 'do it', tone: 'green' },
           { label: 'Repeat', sub: 'until power off', tone: 'gray' },
         ] },
+        { t: 'hand', text: 'Picture a cook who can read only one line of a recipe at a time: pick up the line, understand it, do it, move to the next. The CPU never looks at the whole task. Big jobs happen because it gets through billions of tiny lines a second.' },
         { t: 'table', title: 'Words on a CPU label', head: ['Word', 'Plain meaning'], rows: [
           ['**GHz** (gigahertz)', 'Billions of clock ticks per second. The clock is the beat the CPU works to'],
           ['**Core**', 'One worker inside the CPU. 8 cores can work on 8 things at the same time'],
@@ -96,6 +99,7 @@ export default {
         { t: 'h', text: 'SSD: the cupboard' },
         { t: 'p', text: 'An **SSD** (solid state drive) keeps your data even when the computer is off. Your photos, apps and documents live here. This is what we meant by **storage**. Older computers use a **hard disk** (HDD), which has a spinning disc inside and is much slower.' },
         { t: 'analogy', title: 'In real life', text: 'You are studying. The **SSD** is your bookshelf: big, keeps everything, but you must get up to fetch a book. **RAM** is your desk: only the books you are using, right in front of you. The **CPU** is you, reading and writing. A bigger desk means fewer trips to the shelf.' },
+        { t: 'hand', text: 'So what does **saving** really do? While you type, your words sit on the desk (RAM). Pressing save copies them into the cupboard (SSD). And opening a file is the reverse trip: a copy comes from the cupboard onto the desk.' },
         { t: 'compare',
           left: { title: 'RAM', tone: 'neutral', items: ['Very fast', 'Smaller: often 8 to 32 GB', 'Emptied when power is off', 'Holds what you are using now'] },
           right: { title: 'SSD', tone: 'neutral', items: ['Fast, but much slower than RAM', 'Bigger: often 256 GB to 2 TB', 'Keeps data without power', 'Holds everything you saved'] },
@@ -159,6 +163,7 @@ export default {
           { label: 'worth', cells: [128, 64, 32, 16, 8, 4, 2, 1] },
           { label: 'bits', cells: [0, 0, 0, 0, 1, 1, 0, 1], highlight: [4, 5, 7] },
         ], caption: 'Add the values where the bit is 1: 8 + 4 + 1 = 13.' },
+        { t: 'hand', text: 'Read it like money. Each box is a coin worth 128, 64, 32, 16, 8, 4, 2 or 1. A `1` means "take this coin", a `0` means "leave it". For 13 you take 8, 4 and 1. Add the coins you took and you have the number.' },
         { t: 'quiz', q: 'What number is the binary pattern 101?', options: ['3', '5', '101', '6'], answer: 1, why: 'The positions are worth 4, 2 and 1. The bits 1, 0, 1 give 4 + 0 + 1 = 5.' },
         { t: 'h', text: 'Text: a number for every character' },
         { t: 'p', text: 'To store a letter, everyone agrees on a number for it. The worldwide list of these numbers is called **Unicode**. It covers English, Hindi script, Chinese and many more. The most common way to turn those numbers into bytes is called **UTF-8**.' },
@@ -173,6 +178,7 @@ export default {
           { label: 'number', cells: [72, 105] },
           { label: 'byte', cells: ['01001000', '01101001'] },
         ] },
+        { t: 'hand', text: 'Two names that sound alike: **Unicode** is the list that says which number belongs to which character. **UTF-8** is the rule for writing that number down as bytes. First look up the number, then pack it.' },
         { t: 'callout', kind: 'info', title: 'Not always one byte', text: 'In UTF-8, plain English letters take 1 byte each. Characters from many other writing systems and symbols take 2 to 4 bytes.' },
         { t: 'h', text: 'Pictures: a grid of tiny dots' },
         { t: 'p', text: 'Zoom into a photo and you see small squares. Each one is a **pixel**. A pixel usually has three numbers: how much **red**, **green** and **blue** light it has, each from 0 to 255. That is 3 bytes per pixel.' },
@@ -232,6 +238,7 @@ export default {
           ['**iOS**', 'iPhones'],
         ] },
         { t: 'h', text: 'What the OS does all day' },
+        { t: 'p', text: 'One word you will meet below: a **driver** is a small piece of software that teaches the OS how to talk to one particular device, such as your printer or graphics chip. If a new device does nothing, a missing or old driver is a likely reason.' },
         { t: 'cards', items: [
           { title: 'Runs programs', text: 'Starts them, stops them and gives each a turn on the CPU.' },
           { title: 'Shares memory', text: 'Gives each program its own part of RAM.' },
@@ -261,6 +268,7 @@ export default {
           { title: 'A process is created', text: 'A **process** is a program that is running right now, with its own memory.' },
           { title: 'The CPU runs it', text: 'The window appears. It now waits for your clicks.' },
         ] },
+        { t: 'hand', text: 'A **program** is the recipe in the book. A **process** is that recipe being cooked right now, with its own pots and counter space. Open the same app twice and you may get two lots of cooking from one recipe.' },
         { t: 'p', text: 'You may have 50 processes or several hundred running at once, with only a few CPU cores. The OS switches between them so quickly that they all appear to run together.' },
         { t: 'callout', kind: 'tip', title: 'See it yourself', text: 'Open **Task Manager** on Windows (`Ctrl + Shift + Esc`) or **Activity Monitor** on Mac (press `Cmd + Space`, type its name). You will see running processes and how much CPU and memory each uses.' },
         { t: 'callout', kind: 'info', title: 'Kinds of software', text: '**System software** keeps the computer working (the OS, drivers). **Application software** helps you do a task (browser, editor, games). A developer can build either, but most beginners build applications.' },
@@ -305,6 +313,7 @@ export default {
         ] },
         { t: 'callout', kind: 'tip', title: 'Turn on extensions now', text: 'Developers always want to see them. Windows 11: File Explorer, then View, Show, **File name extensions**. Mac: Finder, then Settings, Advanced, **Show all filename extensions**.' },
         { t: 'callout', kind: 'warn', title: 'Renaming does not convert', text: 'Changing `photo.png` to `photo.jpg` changes only the name. The bytes inside stay the same.' },
+        { t: 'hand', text: 'The extension is a label on a jar. Writing "jam" on a jar of pickle does not make jam. To really convert a file, open it in an app and use **Save as** or **Export**, which rewrites the bytes inside.' },
         { t: 'h', text: 'Paths: the address of a file' },
         { t: 'p', text: 'A **path** is the full address of a file or folder: every folder you pass through, in order. Developers type paths all the time.' },
         { t: 'codetabs', tabs: [
@@ -318,6 +327,7 @@ export default {
           { line: 3, text: 'Two dots mean the folder above: `projects`.' },
           { line: 4, text: 'Go up one level, then take `notes.txt`.' },
         ] },
+        { t: 'hand', text: 'A relative path is like directions that start with "from here, go left". They only make sense if you know where "here" is. When code says a file is missing but you can see it, check which folder the path is starting from.' },
         { t: 'quiz', q: 'You are in `/Users/asha/projects/my-site`. Where does `..` point?', options: ['/Users/asha/projects', '/Users/asha', '/', 'my-site again'], answer: 0, why: '`..` means one level up from the folder you are standing in.' },
         { t: 'h', text: 'The keys that matter' },
         { t: 'table', head: ['Windows', 'Mac', 'What it is for'], rows: [
@@ -358,7 +368,7 @@ export default {
     },
     // ───────────────────────────────────────── 6
     {
-      id: 'networks-and-internet', title: 'Networks and the internet', minutes: 12, part: 'Part 2 · Using it',
+      id: 'networks-and-internet', title: 'Networks and the internet', minutes: 13, part: 'Part 2 · Using it',
       summary: 'What really happens between typing a web address and seeing the page.',
       blocks: [
         { t: 'h', text: 'What is a network?' },
@@ -376,6 +386,7 @@ export default {
           ['**ISP**', 'Internet service provider, the company you pay for your connection'],
           ['**Packet**', 'A small chunk of data. Big things are cut into many packets and joined again at the other end'],
         ] },
+        { t: 'hand', text: 'A big file does not travel in one lump. It is cut into many small **packets**, like pages posted in separate numbered envelopes. They may take different roads, and the receiving computer puts them back in order and asks again for any that went missing.' },
         { t: 'h', text: 'Clients and servers' },
         { t: 'p', text: 'A **server** is a computer (or the program on it) that waits for requests and answers them. A **client** is the one that asks. A **browser**, such as Chrome, Safari, Firefox or Edge, is a client app that asks servers for web pages and draws them on your screen.' },
         { t: 'analogy', title: 'In real life', text: 'At a restaurant you (the client) order from the menu. The kitchen (the server) prepares it and sends it out. One kitchen serves many tables.' },
@@ -387,8 +398,10 @@ export default {
           ['Private', '`192.168.1.5`', 'Used only inside your home or office network'],
           ['This computer', '`127.0.0.1`', 'Also called `localhost`. You will use it when building websites'],
         ] },
+        { t: 'p', text: 'A **private** address works only inside your own network, like a room number inside one building. Your router has the public address that the rest of the internet sees, and it passes each reply to the right device inside your home. The name `localhost` (address `127.0.0.1`) always means "this same computer". You will use it a lot when you build websites.' },
         { t: 'h', text: 'DNS: names into numbers' },
         { t: 'p', text: 'People remember names, not numbers. A **domain name** is a readable name such as `example.com`. **DNS** (Domain Name System) is the service that looks up the IP address for a domain name, like the contact list in your phone.' },
+        { t: 'hand', text: 'DNS only answers "what is the address of this name?". It does not fetch the page. First your computer looks up the number, then it contacts that number and asks for the page. Two separate trips.' },
         { t: 'h', text: 'Reading a web address' },
         { t: 'code', lang: 'text', title: 'A URL is a web address', code: 'https://\nwww.example.com\n/courses/python\n?lang=en', notes: [
           { line: 1, text: 'The **protocol**: the agreed rules for talking. The `s` means secure.' },
@@ -449,6 +462,7 @@ export default {
           { label: '18 or more?', sub: 'a decision', tone: 'amber' },
           { label: 'Show the answer', sub: 'yes or no', tone: 'green' },
         ], caption: 'A clear list of steps that solves a problem is called an algorithm.' },
+        { t: 'p', text: 'A list of steps like this, one that is clear, finishes, and solves a problem, is called an **algorithm**. You work out the algorithm first, often on paper. Then you write it as code.' },
         { t: 'h', text: 'Machine code and programming languages' },
         { t: 'p', text: 'The CPU understands only **machine code**: instructions written as numbers, which means bits. Writing that by hand is miserable. So people made **programming languages** that humans can read, plus translator programs that turn them into something the machine can run.' },
         { t: 'diagram', kind: 'layers', title: 'From human to machine', layers: [
@@ -486,6 +500,7 @@ export default {
           ] },
         ] },
         { t: 'code', lang: 'text', title: 'What both versions show', code: 'Total to pay: 120' },
+        { t: 'hand', text: 'A **variable** is a labelled box. `price = 40` does not mean "price equals 40" as in maths. It means "put 40 in the box labelled price". Read the right side first, then put the result into the name on the left.' },
         { t: 'h', text: 'Try it right now' },
         { t: 'p', text: 'Your browser can run JavaScript. It has a panel for developers called the **console**.' },
         { t: 'steps', items: [
@@ -505,6 +520,7 @@ export default {
         { t: 'hand', text: 'Every professional sees error messages daily. Read the message slowly. It usually tells you the line and the problem.' },
         { t: 'quiz', q: 'In the program above, what prints if `quantity` is 5?', options: ['Total to pay: 45', 'Total to pay: 200', 'Total to pay: total', '120'], answer: 1, why: '40 multiplied by 5 is 200.' },
         { t: 'quiz', q: 'A program runs without complaint but shows the wrong bill. What kind of mistake is it?', options: ['Syntax error', 'Logic error', 'Network error', 'Hardware fault'], answer: 1, why: 'The writing rules were fine, so the computer ran it. The instructions themselves were wrong.' },
+        { t: 'hand', text: 'The computer can catch broken grammar, but it cannot catch a wrong idea. "Add the price to the quantity" is a perfectly valid instruction. Only you know you meant multiply. So always test with numbers where you already know the answer.' },
         { t: 'qa', title: 'Interview style', items: [
           { q: 'What is the difference between a compiler and an interpreter?', a: 'A compiler translates the whole program ahead of time. An interpreter runs the code directly without a separate build step for you. Many modern languages combine both ideas.' },
           { q: 'What is an algorithm?', a: 'A clear, finite list of steps that solves a problem.' },
@@ -555,6 +571,7 @@ export default {
           { line: 4, text: 'Change directory: step into the folder.' },
           { line: 7, text: 'Step back up one level, using `..` from the paths lecture.' },
         ] },
+        { t: 'hand', text: 'The terminal is always "standing" inside one folder, and your commands act there. It is the same place you would be looking at in File Explorer or Finder, only written as text. Lost? Type `pwd` and read where you are before doing anything else.' },
         { t: 'diagram', kind: 'tree', title: 'What those commands built', root: { label: 'home folder', children: [
           { label: 'projects', children: [{ label: 'first-page' }] },
         ] }, caption: 'Assumes you started in your home folder, where a new terminal usually opens.' },
@@ -569,6 +586,7 @@ export default {
           { line: 8, text: 'A big heading. `<h1>` opens it and `</h1>` closes it.' },
           { line: 9, text: 'A paragraph.' },
         ] },
+        { t: 'p', text: 'Words in angle brackets such as `<h1>` are called **tags**. Most come in pairs: an opening tag, the content, then a closing tag with a `/`. The `<head>` holds information about the page, and the `<body>` holds what you actually see. You will learn tags properly in the **HTML & CSS** topic.' },
         { t: 'p', text: 'Now double-click `index.html` in File Explorer or Finder. It opens in your browser. Change the heading, save, and reload the page. You just made something.' },
         { t: 'diagram', kind: 'flow', title: 'The loop you will repeat for years', direction: 'col', steps: [
           { label: 'Edit', tone: 'cyan' },
@@ -605,12 +623,14 @@ export default {
           right: { title: 'Safer', tone: 'good', items: ['Long: 15 or more characters', 'Random words or random characters', 'A different one for every account'] },
         },
         { t: 'p', text: 'Why different ones? Websites sometimes get broken into and passwords leak. Attackers then try the leaked password on your email and bank. A **password manager** is an app that creates and remembers a unique password for each site, so you only memorise one strong one.' },
+        { t: 'hand', text: 'Using one password everywhere is like one key for your house, car and office. The weakest website you ever signed up to now guards your email. A password manager gives every door its own key and carries the key ring for you.' },
         { t: 'p', text: '**Two-factor authentication** (2FA) asks for a second proof besides the password, such as a code from an app on your phone. A **passkey** replaces the password: you unlock with your fingerprint, face or device PIN, and there is no password to steal.' },
         { t: 'diagram', kind: 'flow', title: 'Login with 2FA', direction: 'col', steps: [
           { label: 'Password', sub: 'something you know', tone: 'cyan' },
           { label: 'Code on phone', sub: 'something you have', tone: 'violet' },
           { label: 'You are in', tone: 'green' },
         ], caption: 'A stolen password alone is no longer enough.' },
+        { t: 'hand', text: '2FA works because the two proofs live in different places: something you **know** (password) and something you **have** (your phone). Stealing one is not enough. So never read a login code out to anyone who calls or messages you.' },
         { t: 'callout', kind: 'tip', title: 'Secure your email first', text: 'Whoever controls your email can reset the passwords of your other accounts.' },
         { t: 'h', text: 'Updates' },
         { t: 'p', text: 'All software has mistakes, and some let attackers in. An **update** often repairs them. Turn on automatic updates for your OS, browser and apps, and restart when asked.' },

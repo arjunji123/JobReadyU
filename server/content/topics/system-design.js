@@ -52,6 +52,7 @@ createServer((req, res) => {
           { label: 'Network back', sub: '40 ms', tone: 'cyan' },
         ], caption: 'Total: 105 ms. Here the network is the biggest cost, so faster code would barely help.' },
         { t: 'p', text: "Requests do not all take the same time, so we describe latency with **percentiles**. Sort all the timings. **p50** (the median) is the value half the requests beat. **p99** is the value 99 out of 100 requests beat, so it shows what your unluckiest 1% feel." },
+      { t: 'hand', text: 'To read "p99 = 900 ms", picture 100 requests standing in a line from fastest to slowest. Walk to the 99th one. It took 900 ms, so 99 of them finished in that time or less. It is a **line you stand behind**, not an average of anything.' },
         { t: 'code', lang: 'js', title: 'percentiles.js - why the average misleads', code: `const times = [20, 22, 21, 25, 23, 24, 22, 21, 26, 900];   // ms
 
 const sorted = [...times].sort((a, b) => a - b);
@@ -66,6 +67,7 @@ console.log('p50', percentile(50), 'p99', percentile(99));`, notes: [
           { line: 6, text: 'One slow request drags the average far away from what most users saw.' },
         ], output: 'average 110.4\np50 22 p99 900' },
         { t: 'callout', kind: 'remember', title: 'A handy link between the two', text: "Requests in progress at any moment = throughput x latency (this is called **Little's law**). At 1,000 requests per second, each taking 0.2 s, about 200 requests are in flight at once. If a dependency slows to 2 s, that jumps to 2,000, which is why one slow part can drown a whole server." },
+      { t: 'hand', text: 'Little\'s law is just a coffee shop. If 2 people walk in every minute and each stays 10 minutes, you will usually find 20 people inside. Make the coffee slower so they stay 30 minutes, and now you need room for 60, with no extra customers at all.' },
         { t: 'quiz', q: 'A server completes 500 requests per second and each takes 100 ms. About how many are in progress at once?', options: ['5', '50', '500', '5,000'], answer: 1, why: '500 per second x 0.1 s = 50 requests in flight.' },
         { t: 'h', text: 'Units you will keep seeing' },
         { t: 'table', head: ['Unit', 'Size', 'Rough feel'], rows: [
@@ -154,6 +156,7 @@ console.log('p50', percentile(50), 'p99', percentile(99));`, notes: [
         { t: 'quiz', q: 'Which of these is a NON-functional requirement?', options: ['Users can upload a photo', 'p99 feed load time under 300 ms', 'Users can follow other users', 'Admin can delete a post'], answer: 1, why: 'Latency targets describe quality, not a feature. The rest are features.' },
         { t: 'h3', text: 'Step 2: Back-of-the-envelope estimation' },
         { t: 'p', text: "Estimation is not about being exact. It tells you whether one machine is enough, whether the data fits in memory, and whether you need sharding. Round aggressively: treat a day as **10^5 seconds** (it is 86,400, close enough)." },
+      { t: 'hand', text: 'The whole sum is three moves. How many **actions a day**? Divide by 100,000 to get actions **per second**. Then multiply by about 3 for the busy hour. For storage, multiply the daily writes by the size of one. That is enough to choose between one machine and many.' },
         { t: 'table', title: 'Numbers worth memorising', head: ['Item', 'Value', 'Use'], rows: [
           ['Seconds per day', '~86,400, use 10^5', 'Daily count / 10^5 = average QPS'],
           ['Peak factor', '2x to 5x average', 'Design for peak, not average'],
@@ -194,6 +197,7 @@ console.log('GB/day:', storagePerDay / 1e9,
         { t: 'callout', kind: 'tip', title: 'What to conclude from the numbers', text: "300k read QPS means a single DB is dead on arrival, so you need caching and read replicas. 60 GB per day is about 22 TB per year, or roughly 66 TB with three copies, so one machine is not the long-term home: plan to split the data. Say these conclusions aloud. The numbers are only useful if they **drive a decision**." },
         { t: 'h3', text: 'Step 3: API design' },
         { t: 'p', text: "Define the public contract before the internals. Pick REST (plain HTTP with URLs and verbs, covered in the API topic) unless you need server push (WebSocket). Between your own services, gRPC (a compact binary protocol) is a common choice. Mention **pagination** (sending results in pages; for feeds use a *cursor*, a marker meaning \"continue after this item\"), **authentication**, and **idempotency keys** (a unique ID the client sends so a retried request is not applied twice) for anything that moves money or creates resources." },
+      { t: 'hand', text: 'An idempotency key is a receipt number you choose **before** you pay. If the network drops and you press Pay again with the same number, the server says "I already did that one, here is the result" instead of charging you a second time.' },
         { t: 'code', lang: 'http', title: 'API sketch for a feed service', code: `POST /v1/posts                     -> 201 { postId }
      body: { text, mediaIds[] }
 GET  /v1/feed?cursor=abc&limit=20  -> 200 { items[], nextCursor }
@@ -258,8 +262,10 @@ POST /v1/payments                  -> 201 { paymentId }
         { t: 'hand', text: 'Practical tip: scale vertically first (cheap and simple), and go horizontal only when you hit the limit. Do not spin up 50 servers on day 1 of a startup.' },
         { t: 'h', text: 'Stateless services' },
         { t: 'p', text: "Horizontal scaling only works smoothly when any server can handle any request. That means the app server keeps **no user-specific state in its own memory**. Sessions, carts and uploads live in a shared store (Redis, DB, S3). Then servers are interchangeable: remove one, add one, nobody notices. **Redis**, used below, is a very fast in-memory key-value store that all servers can share." },
+      { t: 'hand', text: '"Stateless" does not mean the app has no data. It means the server in front of you is not **the only one who remembers** you. Think of a bank where any counter can serve you because your records are in the central system, not in one clerk\'s head.' },
         { t: 'compare', left: { title: 'Stateful server', tone: 'bad', lang: 'js', code: `const sessions = {}; // lost on restart,\n// invisible to other servers\napp.post('/login', (req, res) => {\n  sessions[req.body.user] = { loggedIn: true };\n});` }, right: { title: 'Stateless server', tone: 'good', lang: 'js', code: `app.post('/login', async (req, res) => {\n  // password already verified\n  const sid = crypto.randomUUID();\n  await redis.set('sess:' + sid,\n    req.body.user, 'EX', 3600);\n  res.cookie('sid', sid, { httpOnly: true, secure: true });\n  res.sendStatus(204);\n});` } },
         { t: 'callout', kind: 'info', title: 'JWT is the other route', text: "A **JWT** (JSON Web Token, covered in the API and Auth topic) is a signed token that carries the identity itself, so servers need no session lookup at all. Trade-off: you cannot easily revoke a token before it expires without keeping a deny-list." },
+      { t: 'quiz', q: 'Your app keeps login sessions in each server\'s memory. You add a second server behind a round robin load balancer. What will users most likely see?', options: ['Login works but pages load twice as slowly', 'The database rejects the second server', 'They appear logged out on some requests', 'Nothing changes, because memory is shared automatically'], answer: 2, why: 'A session created on one server is unknown to the other. Whenever a request lands on the other server, the user looks logged out. Keep sessions in a shared store.' },
         { t: 'h', text: 'What a load balancer does' },
         { t: 'p', text: "A load balancer (LB) sits in front of your servers, spreads requests across them, runs **health checks** and removes dead nodes. **Layer 4** LBs route on IP address and port only, without reading the content (fast, works for any protocol). **Layer 7** LBs read the HTTP request, so they can route by path, header or cookie and **terminate TLS** (decrypt HTTPS so the servers behind do not have to). The layer numbers come from the network model in CS Fundamentals. Examples: Nginx, HAProxy, AWS ALB/NLB." },
         { t: 'diagram', kind: 'graph', title: 'Redundant LBs in front of a server pool', nodes: [
@@ -342,6 +348,7 @@ async function handle(request, forward) {
           ['Run at ~60%', '12,000 / 600', '20 servers'],
           ['Survive losing 1 of 3 zones', '20 / 2 per remaining zone', '10 per zone, 30 total'],
         ] },
+      { t: 'hand', text: 'Why 30 servers when 20 are enough? You are planning for the bad day. If a whole zone goes dark, the **two zones left** must still add up to 20. So each zone needs 10, and on a normal day you simply run with spare room.' },
         { t: 'h', text: 'Scaling beyond the app tier' },
         { t: 'p', text: "App servers are the easy part. The database is the hard part because it holds state. The usual ladder is: scale up the DB, add a cache, add read replicas, split by function (users DB vs orders DB), and finally shard. We cover that in later lectures. The mental model: **stateless tiers scale by cloning, stateful tiers scale by partitioning and replicating.**" },
         { t: 'table', title: 'Scaling ladder cheat-sheet', head: ['Symptom', 'First fix', 'Next fix'], rows: [
@@ -414,6 +421,7 @@ async function updateProduct(id, data) {
         ] },
         { t: 'hand', text: 'Interview tip: the default answer is cache-aside + TTL + delete on write. You will rarely go wrong with it, and then you can discuss variations.' },
         { t: 'callout', kind: 'warn', title: 'One race still exists', text: "A reader misses and fetches the old row. Before it fills the cache, a writer updates the DB and deletes the key. The reader then stores the **old** value. It is rare, and the TTL limits the damage. That is why you should always set one." },
+      { t: 'hand', text: 'Follow the clock: you read the old price, someone changes the price and clears the cache, then you finally write your note, with the **old** price, into the now empty cache. Your note was already out of date when you stuck it up. The TTL is what eventually takes it down.' },
         { t: 'h3', text: 'Is the cache worth it? Hit ratio' },
         { t: 'table', title: 'Cache read 1 ms, DB read 20 ms extra on a miss', head: ['Hit ratio', 'Average read', 'Reads reaching the DB per 10,000'], rows: [
           ['0%', '21 ms', '10,000'],
@@ -476,6 +484,7 @@ Cache-Control: private, no-store`, notes: [
           { line: 6, text: 'no-cache does NOT mean do not cache. It means ask the origin first. With the ETag (a version tag) the origin can reply 304 Not Modified, with no body.' },
           { line: 9, text: 'private keeps CDNs from caching user-specific responses.' },
         ] },
+      { t: 'quiz', q: 'A response is sent with `Cache-Control: no-cache` and an ETag. What does a browser do with it?', options: ['It may store it, but must check with the server before reusing it', 'It must never write it to the cache', 'It reuses it for one year without asking', 'It shares it with all other users'], answer: 0, why: 'The name misleads. no-cache means "revalidate first". If the ETag still matches, the server replies 304 and the stored copy is reused. no-store is the one that forbids saving.' },
         { t: 'callout', kind: 'mistake', title: 'Classic CDN bug', text: "Caching a response that contains a user's personal data (for example a logged-in homepage) at the edge, so another user sees it. Mark such responses `private, no-store`, and do not cache requests that carry cookies or an Authorization header." },
         { t: 'h', text: 'Cache invalidation and consistency' },
         { t: 'list', items: [
@@ -486,6 +495,7 @@ Cache-Control: private, no-store`, notes: [
         ] },
         { t: 'h', text: 'Cache stampede (thundering herd)' },
         { t: 'p', text: "A hot key expires. In the same instant, 5,000 requests all miss and all hit the database to rebuild it. The database falls over, which makes the rebuilding slower, which causes more misses. This is a **cache stampede**, and it is a favourite follow-up question. One fix is a **lock** in Redis: `SET key value NX EX 10` succeeds only if the key does not exist yet, so only one request wins the job of rebuilding." },
+      { t: 'hand', text: 'Everyone reaches for the milk at the same moment, finds the fridge empty, and all 5,000 run to the shop. The fix is a note on the door: "**I have gone to get it**". The others wait a moment, or make do with yesterday\'s milk.' },
         { t: 'diagram', kind: 'seq', title: 'Stampede prevented with a lock (single flight)', actors: ['Request A', 'Request B', 'Redis', 'DB'], messages: [
           { from: 0, to: 2, text: 'GET hot:key' },
           { from: 2, to: 0, text: 'miss', dashed: true },
@@ -583,6 +593,7 @@ async function getWithSingleFlight(key, loader, ttl = 300) {
         { t: 'p', text: "The danger is **split brain**: two nodes both believe they are leader and accept different writes. Requiring a majority vote prevents it, which is why clusters usually have an odd number of voters, such as 3 or 5." },
         { t: 'h3', text: 'Quorums' },
         { t: 'p', text: "With **N** copies, say a write succeeds after **W** copies confirm it, and a read asks **R** copies. If `R + W > N`, every read touches at least one copy that has the latest confirmed write. A common choice is N=3, W=2, R=2." },
+      { t: 'hand', text: 'Try it with three friends. You tell a secret to 2 of them. Later you ask any 2 what they know. There are only 3 friends, so at least one you ask **must** be one you told. That forced overlap is all that `R + W > N` means.' },
         { t: 'diagram', kind: 'cells', title: 'N=3: the write set and read set overlap', rows: [
           { label: 'copies', cells: ['A', 'B', 'C'] },
           { label: 'write W=2', cells: ['v2', 'v2', 'v1'], highlight: [0, 1] },
@@ -763,6 +774,8 @@ console.log(ring.getNode('user:42'));`, output: 'cache-a', notes: [
           '**Consumer group**: consumers sharing work; each partition is read by one consumer in the group at a time. Different groups each get every message (**fan-out**). Kafka 4.2 also offers *share groups*, where many consumers share a partition like a task queue and give up strict ordering.',
           '**Replication**: each partition has a leader and followers on other brokers; with 3 replicas, `acks=all` (wait for all in-sync copies) plus `min.insync.replicas=2` (require at least two) protects against losing a broker.',
         ] },
+      { t: 'hand', text: 'A partition is one checkout line. People in the same line are served in order, but nobody promises anything between two lines. The key decides which line you join, so everything about **order 77** queues in the same one.' },
+      { t: 'quiz', q: 'A Kafka topic has 3 partitions and a classic consumer group with 5 consumers. What happens?', options: ['All 5 share the partitions message by message', 'Each message is processed 5 times', 'Three consumers get one partition each and two sit idle', 'Kafka creates two more partitions'], answer: 2, why: 'In a classic group a partition has only one active consumer, so the partition count caps the parallelism. The spare consumers can take over if another one fails.' },
         { t: 'h', text: 'Delivery guarantees' },
         { t: 'table', head: ['Guarantee', 'Meaning', 'How it happens', 'Use'], rows: [
           ['At-most-once', 'Never duplicated, may be lost', 'Ack/commit offset before processing', 'Metrics, non-critical logs'],
@@ -772,6 +785,7 @@ console.log(ring.getNode('user:42'));`, output: 'cache-a', notes: [
         { t: 'callout', kind: 'remember', title: 'The honest truth', text: "True end-to-end exactly-once delivery over an unreliable network is not achievable. What we build is **at-least-once delivery + idempotent processing = exactly-once effect**. Kafka transactions give exactly-once only for read-process-write within Kafka itself." },
         { t: 'h', text: 'Idempotency: making duplicates harmless' },
         { t: 'p', text: "An operation is **idempotent** if running it twice has the same effect as once. Setting `status = shipped` is idempotent; `balance = balance - 100` is not. For non-idempotent work, record a unique message or request ID and skip repeats." },
+      { t: 'hand', text: 'Compare a light switch with a doorbell. Pressing "switch to ON" five times leaves the light on, same as once: safe to repeat. Pressing a doorbell five times rings five times: not safe. Queues **will** sometimes press twice, so turn your doorbells into switches.' },
         { t: 'diagram', kind: 'seq', title: 'How a duplicate happens', actors: ['Broker', 'Consumer', 'Database'], messages: [
           { from: 0, to: 1, text: 'message m1' },
           { from: 1, to: 2, text: 'charge 100 (commits)' },
@@ -886,6 +900,7 @@ COMMIT;
           'Set a **max attempts** and an overall **deadline**; propagate the deadline downstream.',
           'Use a **retry budget** (for example retries are at most 10% of traffic) to avoid amplification across layers.',
         ] },
+      { t: 'hand', text: 'Imagine 1,000 people whose call dropped at the same second, all redialling exactly 1 second later. The line jams again, forever in step. **Backoff** makes each wait longer than the last. **Jitter** makes each person wait a slightly different time, so they stop arriving as one wave.' },
         { t: 'code', lang: 'js', title: 'retry.js - exponential backoff with full jitter', code: `const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export async function withRetry(
@@ -919,6 +934,8 @@ export async function withRetry(
           { from: 'half', to: 'closed', label: 'trial calls succeed', directed: true },
           { from: 'half', to: 'open', label: 'a trial fails', directed: true },
         ] },
+      { t: 'hand', text: 'The three states in plain words. **Closed**: things are normal, calls go through (yes, "closed" is the good one, as in a closed electric circuit). **Open**: "do not even try". **Half-open**: "send one scout and see whether it comes back".' },
+      { t: 'quiz', q: 'A circuit breaker is open and its cool-down has just ended. What does it do next?', options: ['Closes fully and sends all traffic at once', 'Stays open until someone restarts the service', 'Lets a trial call through, then closes on success or reopens on failure', 'Retries every request that was rejected while it was open'], answer: 2, why: 'That is the half-open state: a small test of whether the dependency has recovered, without flooding it.' },
         { t: 'code', lang: 'js', title: 'circuit-breaker.js', code: `class CircuitBreaker {
   constructor(fn, { failureThreshold = 5, cooldownMs = 10000 } = {}) {
     Object.assign(this, { fn, failureThreshold, cooldownMs });
@@ -1038,8 +1055,10 @@ const pay = new CircuitBreaker(callPaymentProvider);`, notes: [
         { t: 'callout', kind: 'info', title: 'REST vs gRPC', text: "REST/JSON is human-friendly and universal for public APIs. gRPC (runs on HTTP/2 and sends a binary format called Protocol Buffers) is compact, strongly typed and fast, a good fit for internal service-to-service calls. GraphQL lets clients ask for exactly the fields they need, useful for varied front-ends." },
         { t: 'h', text: 'Service discovery' },
         { t: 'p', text: "Instances come and go with autoscaling, so IPs are not stable. **Client-side discovery**: the caller asks a registry (Consul, Eureka) and picks an instance. **Server-side discovery**: the caller hits a stable address (a load balancer, or Kubernetes Service/DNS) which forwards to healthy instances. **Kubernetes** (a system that runs and restarts containers; each running unit is a *pod*) gives you the second one built in. A **service mesh** (Istio, Linkerd) moves retries, encryption between services (mutual TLS) and tracing into small proxy programs running beside each service." },
+      { t: 'hand', text: 'Service discovery is the problem of calling a friend who keeps changing numbers. Either you check the shared contact book each time and dial yourself (**client-side**), or you always ring one switchboard number that connects you (**server-side**).' },
         { t: 'h', text: 'Data consistency across services: the saga pattern' },
         { t: 'p', text: "One database transaction cannot span separate service databases. (A protocol called *two-phase commit* can, but it is slow and blocks everyone if the coordinator fails.) A **saga** breaks the business transaction into local transactions, each with a **compensating action** to undo it if a later step fails." },
+      { t: 'hand', text: 'A saga is like cancelling a holiday. You cannot "un-happen" the flight booking, you make a **second** booking action: cancel and refund. Same here: the payment really took place, and compensation is a new step that makes up for it. For a moment, others can see the half-finished state.' },
         { t: 'diagram', kind: 'seq', title: 'Order saga with compensation', actors: ['Order svc', 'Payment svc', 'Inventory svc'], messages: [
           { from: 0, to: 1, text: 'charge(order 77)' },
           { from: 1, to: 0, text: 'payment OK', dashed: true },
@@ -1049,6 +1068,7 @@ const pay = new CircuitBreaker(callPaymentProvider);`, notes: [
           { from: 1, to: 0, text: 'refunded; mark order CANCELLED', dashed: true },
         ] },
         { t: 'p', text: "Two flavours: **choreography** (services react to each other's events, no central brain, harder to follow) and **orchestration** (a coordinator tells each service what to do, easier to reason about and monitor)." },
+      { t: 'quiz', q: 'In an order saga, payment succeeds and then reserving stock fails. What should happen?', options: ['A compensating step refunds the payment', 'The database automatically rolls back both services', 'The payment stays and the order is marked complete', 'Every service is restarted'], answer: 0, why: 'Each service committed its own local transaction, so nothing rolls back by itself. The saga runs an explicit undo action for the steps that already succeeded.' },
         { t: 'quiz', q: 'Two services read and write the same database tables. What is this?', options: ['A good optimisation', 'A distributed monolith smell (tight coupling)', 'A saga', 'Event sourcing'], answer: 1, why: 'Shared tables couple services at the schema level, removing the independence that justified splitting.' },
         { t: 'analogy', title: 'In real life', text: "A monolith is a small family eatery: one kitchen, one team, everything in one place. Microservices are a food court: every stall is separate (pizza, rice bowls, tea), with its own staff and its own fridge. If one stall closes, the others keep running, but now you need a reception desk (gateway), a token system (queue) and a way to settle the bills (saga)." },
         { t: 'qa', items: [
@@ -1104,6 +1124,8 @@ GET /aZ3kP9q
           ['301 Moved Permanently', 'Target never changes', 'Caches it; later clicks skip your server', 'You want lowest load and do not need every click counted'],
           ['302 Found (or 307)', 'Temporary redirect', 'Asks your server every time', 'You need analytics, expiry or editable targets (usual choice)'],
         ] },
+      { t: 'hand', text: '301 tells the browser "this has **moved for good**, remember it". Next time the browser goes straight to the long address and never asks you. Great for your server bill, but you cannot count that click or change where it goes.' },
+      { t: 'quiz', q: 'Your product shows how many times each short link was clicked, and owners can change the target. Which redirect status should the short link return?', options: ['302, so the browser asks your server on each click', '301, so the browser caches the target', '200 with the long URL as plain text', '404 until analytics are processed'], answer: 0, why: 'A temporary redirect keeps your server in the path, so clicks are counted and a changed target takes effect.' },
         { t: 'h', text: 'Step 4: Data model' },
         { t: 'code', lang: 'sql', title: 'schema.sql', code: `CREATE TABLE urls (
   short_key   VARCHAR(32) PRIMARY KEY,   -- code or custom alias
@@ -1155,6 +1177,7 @@ CREATE INDEX idx_urls_user_long ON urls (user_id, md5(long_url));
           ['Key Generation Service (KGS)', 'Pre-generate unused keys in a DB; app servers fetch batches', 'Fast, no collision logic at request time', 'KGS is a component to run and make highly available'],
         ] },
         { t: 'p', text: "**Base62** is simply counting with 62 symbols instead of 10. One catch: a Snowflake ID is a 64-bit number, which needs up to **11** base62 characters. For 7-character keys, use ranges from a counter (or a Key Generation Service), not Snowflake IDs." },
+      { t: 'hand', text: 'Base62 is ordinary counting with more digits. After 0 to 9 comes `A` to `Z`, then `a` to `z`, and only then do you need a second place. So `10` in base62 means sixty-two, and a short string can stand for a very big number.' },
         { t: 'code', lang: 'js', title: 'base62.js - encode a unique integer', code: `const ALPHABET = '0123456789' +
   'ABCDEFGHIJKLMNOPQRSTUVWXYZ' +
   'abcdefghijklmnopqrstuvwxyz';
@@ -1335,6 +1358,7 @@ console.log(passed, 'requests allowed within 2 seconds');`, notes: [
         ], output: '10 requests allowed within 2 seconds' },
         { t: 'h3', text: 'Sliding window counter' },
         { t: 'p', text: "It fixes the boundary burst with a weighted estimate. Limit 100 per minute, 84 requests in the previous minute, 36 so far in this one, and we are 25% into this minute. So 75% of the previous minute still overlaps the last 60 seconds: `84 x 0.75 + 36 = 99`. One more request is allowed, the next is rejected. It assumes the previous requests were evenly spread, which is why it is approximate." },
+      { t: 'hand', text: 'Your "last 60 seconds" is a window sliding along the clock. A quarter of the way into this minute, it still covers three quarters of the previous one. So you count three quarters of the old total, plus everything new. No timestamps needed, just two numbers.' },
         { t: 'h3', text: 'Token bucket' },
         { t: 'diagram', kind: 'cells', title: 'Capacity 5, refill 1 token per second', rows: [
           { label: 'start: full', cells: ['T', 'T', 'T', 'T', 'T'], highlight: [0, 1, 2, 3, 4] },
@@ -1378,6 +1402,7 @@ console.log(burst(2, 4).join(' '));`, notes: [
           { from: 2, to: 1, text: 'write 0 (allow)' },
         ] },
         { t: 'p', text: "The fix is to make read, calculate and write one **atomic** step (nothing else can run in between). Redis runs a **Lua script** (a small program executed inside Redis) atomically." },
+      { t: 'hand', text: 'One ticket left, two clerks. Each looks, sees one ticket, and sells it. "Atomic" means a clerk **looks and takes in a single move**, with the other clerk made to wait. The second one then sees zero and says no.' },
         { t: 'code', lang: 'js', title: 'redis-token-bucket.js', code: `const script = \`
 local capacity = tonumber(ARGV[1])
 local rate = tonumber(ARGV[2])
@@ -1490,6 +1515,7 @@ export async function allow(key, capacity = 10, rate = 5) {
           '**Push gateway** (FCM for Android, APNs for iOS) wakes offline devices.',
           '**HTTP service tier** (stateless) for login, profile, group management and media upload links. The **message bus** (Kafka or Redis pub/sub) carries messages between chat servers.',
         ] },
+      { t: 'hand', text: 'Your phone is plugged into just **one** chat server. To reach Bob, Alice\'s server first needs to know which one he is plugged into. The session store is that seating chart: "Bob, server 7". No entry means he is offline.' },
         { t: 'h', text: 'Message flow' },
         { t: 'diagram', kind: 'seq', title: '1:1 message with delivery receipts', actors: ['Alice', 'Chat server A', 'Store / Bus', 'Chat server B', 'Bob'], messages: [
           { from: 0, to: 1, text: 'send(msgId, to=Bob, text)' },
@@ -1504,6 +1530,8 @@ export async function allow(key, capacity = 10, rate = 5) {
         ] },
         { t: 'h3', text: 'Ordering and duplicates' },
         { t: 'p', text: "Clients attach a **client-generated message ID** (a UUID, a random unique identifier) so a resend after a flaky network is deduplicated (idempotency again). For ordering, use a **per-conversation sequence number** assigned by the server, or a time-sortable ID like Snowflake, and have the client sort by it. Do not trust device clocks. Global ordering is unnecessary; ordering *within a chat* is what users see." },
+      { t: 'hand', text: 'The two numbers do different jobs. The **message ID** is made by the phone and answers "have I already received this one?". The **sequence number** is given by the server and answers "which came first?". A resend keeps the same ID, so it never gets a second place in line.' },
+      { t: 'quiz', q: 'A phone sends a message, loses the network before the ack arrives, and sends it again. What stops the chat from showing it twice?', options: ['The device clock timestamp', 'The WebSocket connection ID', 'The client-generated message ID, which is the same on the resend', 'Giving the resend a new sequence number'], answer: 2, why: 'The server recognises the ID it has already stored and returns the existing copy. A new connection or a new timestamp would make it look like a new message.' },
         { t: 'code', lang: 'js', title: 'chat-server.js - WebSocket routing (simplified)', code: `import { WebSocketServer } from 'ws';
 const wss = new WebSocketServer({ port: 8080 });
 const local = new Map();          // userId -> socket on THIS server
@@ -1635,6 +1663,7 @@ CREATE TABLE message_ids (          -- used to spot resends
           ['Inactive users', 'Skip fan-out; build feed on demand at next login', 'Saves memory and writes'],
           ['Read time', 'Merge precomputed feed + recent posts of followed celebrities', 'Bounded extra work: users follow few celebrities'],
         ] },
+      { t: 'hand', text: 'Think of a newspaper. For a normal writer, we **deliver** a copy to every subscriber\'s door. For a superstar with millions of readers, we keep one copy at the stand and each reader picks it up when they look. Your feed is the doorstep pile plus a quick visit to the stand.' },
         { t: 'diagram', kind: 'graph', title: 'News feed architecture', caption: 'The feed cache is one Redis sorted set of post IDs per user. Hydration means turning those IDs into full posts.', nodes: [
           { id: 'cli', label: 'Clients', x: 6, y: 50 },
           { id: 'post', label: 'Post service', x: 28, y: 18, tone: 'green' },
@@ -1748,6 +1777,7 @@ async function getFeed(userId, beforeTs = Date.now(), limit = 20) {
           '**Device tokens** (the address a push service uses for one installed app) are stored per user; remove those the provider reports as invalid.',
           '**Batching and rate limits** per user (max N marketing notifications per day) using the token bucket from the Rate Limiter case study.',
         ] },
+      { t: 'quiz', q: 'The email provider becomes very slow, and OTP codes sent by SMS must not be delayed. Which design choice protects them?', options: ['A separate queue and workers for each channel', 'One shared queue processed strictly in order', 'Sending all notifications synchronously from the API', 'Retrying the slow emails immediately without limit'], answer: 0, why: 'With its own queue and workers, a backlog of email cannot sit in front of SMS messages.' },
         { t: 'code', lang: 'js', title: 'notify-worker.js', code: `async function handle(job) {
   const { eventId, userId, channel, template, data, priority } = job;
   const key = ['sent', eventId, channel, userId].join(':');
@@ -1782,6 +1812,7 @@ async function getFeed(userId, beforeTs = Date.now(), limit = 20) {
           { line: 21, text: 'Mark as sent only after the provider accepts. Marking before sending would lose messages on failure.' },
           { line: 25, text: 'Release the claim and rethrow, so the queue retries with backoff and finally uses the DLQ.' },
         ] },
+      { t: 'hand', text: 'The Redis key is a sticky note on the job. **"sending"** means "I am on it, hands off for 60 seconds". **"sent"** means "done, ignore repeats". If sending fails, peel the note off so someone can try again. If a worker dies, the note falls off by itself after 60 seconds.' },
         { t: 'p', text: "A crash between sending and marking can still send twice. That is the price of at-least-once delivery; if the provider accepts an idempotency key, pass one." },
         { t: 'callout', kind: 'interview', title: 'Follow-ups', text: "How do you ensure an OTP arrives in seconds? Dedicated high-priority queue and workers, multiple providers with failover. How do you avoid sending a notification twice? Idempotency key plus at-least-once queue. How do you schedule a reminder for next Friday? A delayed job store (sorted set by due time, or a scheduler service) feeding the queue." },
         { t: 'qa', items: [

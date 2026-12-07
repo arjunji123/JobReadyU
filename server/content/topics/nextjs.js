@@ -47,6 +47,7 @@ const gettingStarted = {
       { label: 'JavaScript loads', sub: 'only what is interactive', tone: 'amber' },
       { label: 'Hydration', sub: 'buttons start working', tone: 'green' },
     ] },
+    { t: 'hand', text: '**Hydration** in plain words: the server sends a finished-looking page, like a printed picture of your app. Then the JavaScript arrives and "wires up" that picture so buttons respond. You can see the page before you can use every button on it.' },
 
     { t: 'h', text: 'What you get on top of React' },
     { t: 'table', title: 'Plain React vs Next.js', head: ['Need', 'React + Vite', 'Next.js'], rows: [
@@ -112,6 +113,7 @@ export default nextConfig;`, [
 
     { t: 'h', text: 'Your first page and layout' },
     { t: 'p', text: 'Two special file names matter on day one. `page.js` is the content of one URL. `layout.js` wraps pages with shared UI. The layout at `app/layout.js` is the **root layout**. It is required, and it must render the `<html>` and `<body>` tags.' },
+    { t: 'hand', text: '`page.js` is the painting, `layout.js` is the frame around it. Move between pages and the frame stays on the wall while only the painting is swapped. Whatever sits in the layout, such as a header, is written once.' },
     code('jsx', 'app/layout.js', `import './globals.css';
 
 export const metadata = {
@@ -193,6 +195,7 @@ export default function AboutPage() {
       ['`npm run build`', 'Creates an optimised production version', 'Before deploying'],
       ['`npm run start`', 'Serves the built version', 'In production, or to test it'],
     ] },
+    { t: 'quiz', q: 'You want to check how the app will behave for real users before releasing it. What do you run?', options: ['`npm run build`, then `npm run start`', 'Only `npm run dev`', '`npm install` again', '`node app/page.js`'], answer: 0, why: 'The dev server is tuned for fast editing. build and start run the production version, where prerendering and caching behave as they will live.' },
     { t: 'p', text: 'When you save a file in development, only the changed part updates in the browser and component state is usually kept. This is called **Fast Refresh**. The tool that bundles your files is **Turbopack**, the default since Next.js 16. A *bundler* combines your many source files into the files a browser downloads.' },
     { t: 'callout', kind: 'remember', text: '`npm run dev` is deliberately not how production behaves. Pages are rendered again on each request and some errors only appear in `npm run build`. Always build once before you call a feature finished.' },
     { t: 'h', text: 'First-day problems and fixes' },
@@ -240,6 +243,7 @@ const routing = {
       ['`app/blog/[slug]/page.js`', '`/blog/anything-here`'],
       ['`app/blog/helpers.js`', 'No URL. Only special files are routes'],
     ] },
+    { t: 'hand', text: 'Two things are needed for a screen to have a URL: a **folder** (that gives the path) and a `page.js` inside it (that makes it visitable). A folder without a page is only a hallway. You can keep other files in there without them becoming public pages.' },
 
     { t: 'h', text: 'Layouts and nesting' },
     { t: 'p', text: 'A `layout.js` wraps every page in its folder and in the folders below it. Layouts nest inside each other, so a blog section can have a sidebar while the rest of the site does not.' },
@@ -279,6 +283,7 @@ export default function BlogLayout({ children }) {
       ['async function', 'Server Components may be async. Browser components may not.'],
       ['await params', 'Required. Reading params.slug directly does not work.'],
     ]),
+    { t: 'hand', text: '`[slug]` is a blank in the address. One file serves every post: whatever the visitor typed in that spot is handed to your page as `params.slug`. Treat it as user input, because anyone can type anything there, so handle "no such post".' },
     { t: 'p', text: 'Because the value of `slug` is only known when someone visits, Next.js wants something to show while it works. Add a `loading.js` next to the page. Without it (or a `<Suspense>` boundary, below) the build stops with an error about data accessed outside `<Suspense>`.' },
     code('jsx', 'app/blog/[slug]/loading.js', `export default function Loading() {
   return <p>Loading post...</p>;
@@ -562,6 +567,7 @@ export default async function PostPage({ params }) {
 
     { t: 'h', text: "'use client' marks a boundary" },
     { t: 'p', text: 'The directive does not mean "this one component". It means "**from this file onward, we are in browser code**". Every module the file imports is pulled into the browser bundle too, so you do not repeat the directive in those files.' },
+    { t: 'hand', text: 'Think of `\'use client\'` as a doorway. Walk through it and everything **imported** from that file is on the browser side too. You write it once at the doorway, not in every file behind it. What matters is who imports whom, not which folder a file is in.' },
     { t: 'diagram', kind: 'tree', title: 'Where the boundary falls', root: { label: 'PostPage', sub: 'server', tone: 'violet', children: [
       { label: 'Article', sub: 'server', tone: 'violet' },
       { label: 'CommentBox', sub: "'use client'", tone: 'amber', children: [
@@ -616,6 +622,7 @@ export default function Theme() {
 
     { t: 'h', text: 'Server content inside a Client Component' },
     { t: 'p', text: 'A client file cannot **import** a Server Component and keep it on the server. But a Server Component can **pass** one in as `children`. The server renders it first, and the client component just places the result.' },
+    { t: 'hand', text: 'A client box can have a hole in it. The server fills the hole with already-rendered content and hands both over. The box (client) decides whether to show it, but never needs its code. Passing as `children` is allowed, importing inside the client file is not the same thing.' },
     code('jsx', 'components/Collapsible.js', `'use client';
 
 import { useState } from 'react';
@@ -791,6 +798,7 @@ const posts = await getPosts(id);` }, right: { title: 'Parallel: about 1s', tone
     getUser(id),
     getPosts(id),
   ]);` } },
+    { t: 'quiz', q: 'Two independent requests each take 1 second. Why does starting both before awaiting help?', options: ['Each request itself becomes faster', 'They wait at the same time, so the total is about 1 second', 'The second one is skipped', 'The results are cached forever'], answer: 1, why: 'Awaiting one before starting the next adds the times together. Starting both lets the waiting overlap.' },
     { t: 'p', text: 'When one part is much slower than the rest, do not make everything wait for it. Give it its own component and `<Suspense>` boundary. The fast content appears first and the slow part **streams** in later, which means the server sends the page in pieces.' },
     code('jsx', 'app/dashboard/page.js', `import { Suspense } from 'react';
 
@@ -854,6 +862,7 @@ export async function getPost(slug) {
       ['getPost(slug)', 'Arguments are part of the cache key: one entry per slug.'],
     ]),
     { t: 'p', text: 'The **cache key** is the identity of a saved result. Next.js builds it from the function, its arguments and any outer variables it uses. Different slug, different entry.' },
+    { t: 'hand', text: 'The **cache key** is the label on a stored jar. Same function, same arguments, same label, so you get the same jar. Anything that changes the answer must be part of the label, which in practice means passing it in as an argument.' },
     { t: 'h3', text: 'How long: cacheLife' },
     { t: 'p', text: 'Three timers describe freshness. **stale**: how long the browser reuses it without asking. **revalidate**: after this, the server refreshes it in the background. **expire**: after this with no visits, the old value is not served any more.' },
     { t: 'table', title: 'Built-in cacheLife profiles', head: ['Profile', 'stale', 'revalidate', 'expire'], rows: [
@@ -875,6 +884,7 @@ export async function getPost(slug) {
       ['`revalidatePath(path)`', 'Invalidates a whole route', 'You do not know the tags'],
       ['`refresh()`', 'Re-renders the page, keeps server caches', 'Only uncached data changed. Server Actions only'],
     ] },
+    { t: 'hand', text: 'Two ways to replace stale bread. `updateTag` says "throw it out now, the next customer waits for a fresh loaf". `revalidateTag(tag, \'max\')` says "keep selling this one while a new loaf bakes". Use the first when a user must see their own edit.' },
     { t: 'diagram', kind: 'flow', title: "Stale-while-revalidate with revalidateTag(tag, 'max')", direction: 'col', steps: [
       { label: 'Data changes', sub: 'tag marked stale', tone: 'amber' },
       { label: 'Visitor 1', sub: 'gets old value fast', tone: 'gray' },
@@ -1022,6 +1032,7 @@ const rendering = {
     { t: 'h', text: 'Partial Prerendering: one page, several speeds' },
     { t: 'p', text: 'Old Next.js chose static or dynamic **for a whole route**. Reading one cookie made the entire page dynamic. With Cache Components the choice is made **per component**. This is **Partial Prerendering** (PPR).' },
     { t: 'p', text: 'At build time Next.js renders as much as it can into a **static shell**: HTML that is ready to send instantly. Wherever it meets live data, it puts your Suspense fallback there and fills the hole at request time.' },
+    { t: 'hand', text: 'Picture a newspaper page printed in advance with a few empty boxes. The printed part reaches you instantly. The boxes (your cart, live stock) are filled in as they become ready. `<Suspense>` is how you draw the border of a box and say what to show meanwhile.' },
     { t: 'diagram', kind: 'layers', title: 'A product page', layers: [
       { label: 'Header and nav', sub: 'plain JSX: in the shell', tone: 'green' },
       { label: 'Product details', sub: "'use cache': in the shell", tone: 'cyan' },
@@ -1132,6 +1143,7 @@ export default async function PostPage({ params }) {
 
     { t: 'h', text: 'ISR: static speed, fresh content' },
     { t: 'p', text: 'What about a post published after the build? The first visitor gets the generic shell right away, the post streams in, and Next.js saves the finished page for the next visitor. Existing pages are refreshed on their `cacheLife` timer or when you invalidate their tag.' },
+    { t: 'hand', text: '"Stale-while-revalidate" means the first visitor after the timer runs out still gets the **old** copy, instantly, and their visit starts the rebuild. The next visitor gets the new one. So after publishing, seeing the old page once is expected, not a bug.' },
     { t: 'diagram', kind: 'seq', title: 'Time-based refresh after revalidate time passes', actors: ['Visitor', 'Cache', 'Server'], messages: [
       { from: 0, to: 1, text: 'Request /blog' },
       { from: 1, to: 0, text: 'Old page, instantly', dashed: true },
@@ -1152,6 +1164,7 @@ export default async function PostPage({ params }) {
     ], caption: 'One HTTP response, delivered in two parts.' },
     { t: 'p', text: 'A **CDN** (content delivery network) is a set of servers around the world that keep copies of files close to visitors. A static shell can be served from there. The browser swaps each fallback for real content as the chunks arrive, without any extra request from your code.' },
     { t: 'p', text: 'One consequence is worth remembering. The status code and headers are sent with the first part, so they cannot change afterwards. That is why `redirect()` or `notFound()` inside a streamed section is handled by the browser, with a 200 status already on the wire. Redirects that must be real HTTP redirects belong in proxy or config.' },
+    { t: 'quiz', q: 'Why can a page that has already started streaming not change its status code to 404?', options: ['404 only works for images', 'Streaming turns off all status codes', 'The status and headers were sent with the first piece of the response', 'The browser ignores status codes'], answer: 2, why: 'HTTP sends the status line first. Once the shell is on its way, it is too late to change it, so check for missing data early when the status matters.' },
     { t: 'h3', text: 'Worked decisions' },
     { t: 'table', head: ['Page', 'In the shell', 'Streamed'], rows: [
       ['Landing page', 'Everything', 'Nothing'],
@@ -1282,6 +1295,7 @@ export default async function TodosPage() {
       { from: 1, to: 2, text: 'Read fresh list' },
       { from: 1, to: 0, text: 'Updated UI payload', dashed: true },
     ], caption: 'No second request from the browser to refresh the list.' },
+    { t: 'hand', text: 'It looks like you call a function from the browser, but nothing of the function goes there. The browser holds a **ticket number**. Submitting sends the ticket and the form data to the server, which runs the real function and sends back the updated screen.' },
 
     { t: 'h', text: 'Actions in their own file' },
     { t: 'p', text: 'Putting `\'use server\'` at the top of a file marks **every export** as a Server Function. This is the usual layout, and the only way a Client Component can use them: it imports them, it cannot define them.' },
@@ -1325,6 +1339,7 @@ export async function createPost(prevState, formData) {
     ]),
     { t: 'p', text: '`addPost` saves one post: the temporary version from lecture 2 pushes it into an array, and a database version runs an `INSERT` (lecture 9). This action has no login check yet. The security section below shows what to add before real users arrive.' },
     { t: 'callout', kind: 'warn', title: 'redirect() and try/catch', text: '`redirect()` works by throwing a special signal. If you call it inside a `try` block, your `catch` swallows it and the redirect never happens. Call it after the `try`/`catch`.' },
+    { t: 'quiz', q: 'Where should `redirect()` go when you also use `try/catch`?', options: ['Inside the `try`, so errors are caught', 'Inside the `catch` only', 'In the client component', 'After the `try/catch`, once the work has succeeded'], answer: 3, why: 'redirect works by throwing a signal. A surrounding catch would swallow it, so call it outside the block.' },
 
     { t: 'h', text: 'Pending state and error messages' },
     { t: 'p', text: '`useActionState` (React 19) wraps an action and gives you the last returned value, a new action to put on the form, and a `pending` flag.' },
@@ -1430,6 +1445,7 @@ export default function LikeButton({ id, likes }) {
       ['addLike()', 'The number goes up immediately.'],
       ['await likePost(id)', 'The action must call refresh() or updateTag so the real likes prop updates.'],
     ]),
+    { t: 'hand', text: 'Inside `useTransition` and `useOptimistic` you are doing two different jobs. The transition tracks "is the server still busy?". The optimistic value is a temporary guess shown meanwhile. When the work ends, the guess is dropped and the real data takes over.' },
     { t: 'p', text: 'If the action fails, the optimistic value disappears and the real one returns. Also know that Next.js sends actions from one browser **one at a time**. Do not use them for loading data in parallel.' },
 
     { t: 'h', text: 'Editing existing data' },
@@ -1558,6 +1574,7 @@ const routeHandlers = {
 
     { t: 'h', text: 'Writing a Route Handler' },
     { t: 'p', text: 'Create a file named `route.js`. Export one function per HTTP method, named after it. The folder path is the URL. A folder cannot hold both `route.js` and `page.js`, so endpoints usually live under `app/api/`.' },
+    { t: 'hand', text: 'A page and a handler are two kinds of shop window. `page.js` hands a person a screen. `route.js` hands a program raw data, usually JSON. The file name `route.js` plus the exported method name is the whole routing rule.' },
     code('js', 'app/api/posts/route.js', `import { getPosts, addPost } from '@/lib/posts';
 
 export async function GET(request) {
@@ -1723,6 +1740,7 @@ export async function POST(request) {
 
     { t: 'h', text: 'Proxy: code that runs first' },
     { t: 'p', text: 'Sometimes you want to act on a request **before** any page or handler: redirect logged-out users, pick a language, add a header. This is traditionally called **middleware**. In Next.js 16 the file is `proxy.js` and the function is `proxy`. It sits in the project root, beside `app/`, and there is only one.' },
+    { t: 'hand', text: 'Proxy is the guard at the building gate: quick to glance at your badge and point you elsewhere. It does not know who may open which drawer inside. The room that holds the data must still check, because a gate check can be misconfigured or bypassed.' },
     code('js', 'proxy.js', `import { NextResponse } from 'next/server';
 
 export function proxy(request) {
@@ -1906,6 +1924,7 @@ a {
 
     { t: 'h', text: 'Images' },
     { t: 'p', text: 'Images are usually the heaviest part of a page. The `<Image>` component from `next/image` resizes them per device, serves modern formats and **lazy loads** them (only when they are about to be seen). It also reserves space, so text does not jump. That jump is called **layout shift**.' },
+    { t: 'hand', text: 'Why the fuss about width and height? The browser lays out the page before the picture arrives. If it knows the shape, it leaves a gap of the right size. If not, the text jumps down when the image lands, and the reader loses their place.' },
     code('jsx', 'Two kinds of image source', `import Image from 'next/image';
 import team from './team.jpg';
 
@@ -1987,10 +2006,12 @@ export default function RootLayout({ children }) {
       ["subsets: ['latin']", 'Download only the characters you need.'],
       ['inter.className', 'Apply it once and the whole page uses it.'],
     ]),
+    { t: 'quiz', q: 'What does `next/font` do with a Google font?', options: ['Downloads it at build time and serves it from your own site', 'Loads it from Google on every visit', 'Converts the text into images', 'Uses only fonts already on the device'], answer: 0, why: 'Self-hosting at build time avoids a request to a third party from the visitor and helps prevent layout shift.' },
     { t: 'p', text: 'For your own font files use `next/font/local`. For third-party scripts such as analytics, use `<Script>` from `next/script` with `strategy="afterInteractive"` (the default) or `"lazyOnload"`, so they do not hold up your page.' },
 
     { t: 'h', text: 'Metadata and SEO' },
     { t: 'p', text: '**Metadata** is information about a page held in its `<head>`: the tab title, the description under a search result, the picture in a shared link. Export a `metadata` object for fixed values.' },
+    { t: 'diagram', kind: 'seq', title: 'What happens when someone shares your link', actors: ['Person', 'Chat app', 'Your site'], messages: [{ from: 0, to: 1, text: 'pastes the URL' }, { from: 1, to: 2, text: 'requests the page' }, { from: 2, to: 1, text: 'HTML with title and Open Graph tags', dashed: true }, { from: 1, to: 2, text: 'requests the og:image' }, { from: 1, to: 0, text: 'shows a preview card', dashed: true }], caption: 'The preview is built from tags in your HTML, not from how the page looks on screen.' },
     code('js', 'app/layout.js (metadata part)', `export const metadata = {
   metadataBase: new URL('https://devblog.example.com'),
   title: {
@@ -2064,6 +2085,7 @@ export default async function Image({ params }) {
       ['ImageResponse', 'Turns simple JSX into a PNG.'],
       ["display: 'flex'", 'Only a subset of CSS works here, mainly flexbox.'],
     ]),
+    { t: 'hand', text: 'A **JSON-LD** block, coming up shortly, and these metadata files are notes written for machines. Visitors never see them. Search engines and chat apps read them to understand what your page is, much like the label on a parcel.' },
     code('js', 'app/robots.js', `export default function robots() {
   return {
     rules: {
@@ -2224,6 +2246,7 @@ if (process.env.NODE_ENV !== 'production') {
       ['**Authorisation**', 'Are you allowed to do this?', '403 Forbidden'],
     ] },
     { t: 'p', text: 'We will build a small version so you understand the moving parts. A password is stored as a **hash**: a one-way scramble. At login you hash the attempt and compare. bcrypt is deliberately slow, which makes guessing expensive.' },
+    { t: 'hand', text: 'A **hash** is a meat grinder: easy to go one way, no way back. At login you do not "decode" the stored value. You grind the password just typed the same way and check the results match. So even you cannot tell a user their password.' },
     { t: 'p', text: 'After login, the browser needs proof on later requests. We give it a **session** cookie containing a signed **token** (a **JWT**, JSON Web Token). *Signed* means nobody can change it without the secret. It is not encrypted, so anyone holding it can read it. Put only an ID inside.' },
     { t: 'diagram', kind: 'seq', title: 'Login and a later request', actors: ['Browser', 'Server', 'Database'], messages: [
       { from: 0, to: 1, text: 'Email + password' },
@@ -2233,6 +2256,7 @@ if (process.env.NODE_ENV !== 'production') {
       { from: 0, to: 1, text: 'GET /dashboard + cookie' },
       { from: 1, to: 2, text: 'Query that user data' },
     ] },
+    { t: 'hand', text: 'The signed cookie is a wristband with a tamper seal. Anyone can **read** what is written on it, but changing it breaks the seal and the server refuses it. So put a user id in it, never a secret.' },
     code('js', 'lib/session.js', `import 'server-only';
 import { SignJWT, jwtVerify } from 'jose';
 import { cookies } from 'next/headers';
@@ -2558,6 +2582,7 @@ export default nextConfig;`, [
       ['`DATABASE_URL`', 'At runtime, on the server', 'A restart'],
       ['`NEXT_PUBLIC_*`', 'Copied in during build', 'A new build'],
     ] },
+    { t: 'hand', text: '`NEXT_PUBLIC_` values are **printed into** the JavaScript while building, like a date stamped on a package. Changing the server setting later does not re-stamp what was already shipped, so you must build again. And anything stamped there is public.' },
     { t: 'p', text: 'Set secrets in your host\'s settings, not in files you commit. Use different values for preview and production.' },
     { t: 'callout', kind: 'info', title: 'Running several servers', text: "The default caches live in each server's memory, so servers can disagree after an update. Configure a shared cache handler, and set `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` to the same value everywhere." },
 
@@ -2568,6 +2593,7 @@ export default nextConfig;`, [
       ['**INP**', 'Delay after a user interaction', '200 ms or less'],
       ['**CLS**', 'How much the layout jumps', '0.1 or less'],
     ] },
+    { t: 'hand', text: 'Three plain questions: **LCP**, "how soon do I see the main thing?". **INP**, "when I tap, how soon does it react?". **CLS**, "does stuff jump around while I am reading?". Fix whichever question gets the worst answer first.' },
     { t: 'table', title: 'Symptom to fix', head: ['Problem', 'First things to try'], rows: [
       ['Slow first byte', 'Cache data, add Suspense, put server near the database'],
       ['Poor LCP', '`preload` the hero image, set `sizes`'],
@@ -2577,6 +2603,7 @@ export default nextConfig;`, [
     ] },
     { t: 'h', text: 'Shrinking the JavaScript' },
     { t: 'p', text: 'The cheapest code is the code you never send. Keep components on the server, and load heavy client widgets only when needed with `next/dynamic`.' },
+    { t: 'quiz', q: 'Which change usually reduces the JavaScript a visitor downloads?', options: ['Adding `\'use client\'` to the root layout', 'Keeping components on the server and moving `\'use client\'` to small leaf parts', 'Using more third-party scripts', 'Disabling image optimisation'], answer: 1, why: 'Server Component code is not sent to the browser. A client boundary high in the tree drags everything it imports into the bundle.' },
     code('jsx', 'components/Report.js', `'use client';
 
 import dynamic from 'next/dynamic';
@@ -2762,6 +2789,7 @@ const interview = {
     ] },
     { t: 'h', text: 'What changed in recent versions' },
     { t: 'p', text: 'Interviewers like this because it shows you are current. Learn the "then and now" pairs.' },
+    { t: 'hand', text: 'When an old answer and a new one differ, say both: "in Next.js 14 `fetch` was cached by default, in current versions it is not". It shows you have worked with real codebases, which are often a version or two behind.' },
     { t: 'table', head: ['Topic', 'Before', 'Next.js 16'], rows: [
       ['Request APIs', 'Synchronous (before 15)', 'Always awaited'],
       ['fetch caching', 'Cached by default (13, 14)', 'Not cached by default'],

@@ -41,6 +41,7 @@ export default {
             { label: 'It is', cells: ['program', 'action', 'option', 'value'] },
           ] },
         { t: 'p', text: 'An **option** (also called a flag) changes how a command behaves. Short options have one dash (`-m`), long ones have two (`--help`). Do not worry about what `git commit` does yet. Only notice the shape.' },
+        { t: 'hand', text: 'Read a command like a sentence: the **command** is the verb ("list"), **options** are how to do it ("including hidden things") and **arguments** are what to do it to ("this folder"). Spaces separate the words, so a file name containing a space needs quotes around it.' },
         { t: 'h', text: 'Where am I? Moving around' },
         { t: 'p', text: 'A terminal is always "standing" inside one folder, called the **current directory**. Commands act on that folder, so check where you are before doing anything important.' },
         { t: 'code', lang: 'bash', title: 'Look around and move', code: `pwd
@@ -89,6 +90,7 @@ rm todo.txt`,
           ],
           output: `Buy milk
 Call Ravi` },
+        { t: 'hand', text: '`>` and `>>` look alike and behave very differently. One arrow means "wipe the page and write this". Two arrows mean "add this at the bottom". Neither asks before doing it.' },
         { t: 'callout', kind: 'warn', title: 'Be careful with rm', text: '`rm` deletes immediately, with no undo. `rm -r folder` deletes a folder and everything inside. Never run an `rm -rf` command you found online unless you understand every part of it.' },
         { t: 'h', text: 'A code editor' },
         { t: 'p', text: 'You will edit real files in a **code editor**. Install **Visual Studio Code** (free, from `code.visualstudio.com`). Then `code .` opens the current folder in it. On macOS, if the terminal says `command not found: code`, open VS Code, press Cmd + Shift + P and run **Shell Command: Install \'code\' command in PATH**.' },
@@ -169,6 +171,7 @@ core.editor=code --wait` },
             { label: 'git add', sub: 'choose changes', tone: 'cyan' },
             { label: 'git commit', sub: 'save checkpoint', tone: 'violet' },
           ] },
+        { t: 'hand', text: '`git add` is putting items in a box, `git commit` is sealing the box and writing a label on it. Only what is in the box gets saved. If you edit a file again after adding it, that newer edit is still outside the box until you add it again.' },
         { t: 'code', lang: 'bash', title: 'Create a repo and commit once', code: `mkdir my-first-repo
 cd my-first-repo
 git init
@@ -223,6 +226,7 @@ index aef4181..f4cf1c3 100644
  1 file changed, 1 insertion(+)
 269463b Add learning note
 3261574 Add about file` },
+        { t: 'quiz', q: 'You run `git add about.txt`, then edit the file again, then `git commit`. What is saved?', options: ['The newest version with both edits', 'The version from the moment you ran `git add`', 'Nothing, the commit fails', 'An empty file'], answer: 1, why: 'Staging takes a copy of the content as it is at that moment. Later edits need another git add.' },
         { t: 'hand', text: 'Run git status between every step while you are learning. It even suggests the next command.' },
         { t: 'h', text: 'When something odd happens' },
         { t: 'table', title: 'Beginner traps', head: ['You see', 'What it means', 'Do this'], rows: [
@@ -262,6 +266,7 @@ index aef4181..f4cf1c3 100644
             { label: 'Local repository', sub: '.git history', tone: 'violet' },
             { label: 'Remote (GitHub)', sub: 'shared copy', tone: 'green' },
           ], edges: ['git add', 'git commit', 'git push'] },
+        { t: 'hand', text: 'Why a middle step at all? Because you often change three things but want them saved as separate, tidy checkpoints. The **staging area** is the tray where you choose what goes into this one. `git status` is simply a report of what sits where.' },
         { t: 'analogy', title: "In real life", text: "You are packing a parcel. All your stuff is spread out on the table (working directory). The things you want to ship go into the box (staging). You seal the box and put a label on it (commit). Handing it to the courier = push. Staging exists so you send only the **chosen** items, not the whole table." },
         { t: 'h', text: 'File states' },
         { t: 'table', title: 'Life of a file', head: ['State', 'Meaning', 'Shown in status as', 'Move on with'], rows: [
@@ -381,6 +386,7 @@ git lg`,
           notes: [{ line: 1, text: 'Now git lg does the long command. Aliases live in ~/.gitconfig.' }] },
         { t: 'h', text: 'Ignoring files with .gitignore' },
         { t: 'p', text: 'Some files must never enter history: `node_modules/`, build output, `.env` files with secrets, OS junk like `.DS_Store`. A `.env` file holds secret settings such as passwords and API keys. `node_modules/` holds downloaded JavaScript libraries. List what Git should skip in a plain text file named `.gitignore` at the top folder of the repo (create it with `code .gitignore`), then commit that file.' },
+        { t: 'quiz', q: 'Why should `node_modules/` be ignored?', options: ['Git cannot read JavaScript files', 'It contains your commit history', 'It can be recreated from the package files and is very large', 'Ignoring it makes the app run faster'], answer: 2, why: 'Anyone can rebuild it with the package manager from package.json and the lock file, so storing it only bloats the repository.' },
         { t: 'code', lang: 'text', title: '.gitignore for a Node project', code: `# dependencies
 node_modules/
 
@@ -410,6 +416,7 @@ build/
           ['`!keep.log`', 'An exception: do not ignore this one'],
         ] },
         { t: 'callout', kind: 'mistake', title: 'Ignoring after committing does nothing', text: 'If `.env` is already tracked, adding it to `.gitignore` will NOT remove it. Run `git rm --cached .env` to untrack it (the file stays on disk), commit, and **replace (rotate) any secret that was ever shared**: older commits still contain it.' },
+        { t: 'hand', text: '`.gitignore` is a "do not start watching" list. It has no say over files Git **already** watches. And untracking a file does not erase it from old commits, so a secret that was ever committed must be treated as leaked and replaced.' },
         { t: 'code', lang: 'bash', title: 'Untrack an already-committed file', code: `git rm --cached .env
 git commit -m "Stop tracking .env"
 git check-ignore -v .env`,
@@ -535,6 +542,7 @@ first commit
           ] },
         { t: 'h', text: 'Branches and HEAD are just pointers' },
         { t: 'p', text: 'This is the idea that makes Git feel simple later. A **branch** is a movable name that holds one commit hash. In the default storage format that is literally a tiny text file. Creating a branch costs almost nothing, which is why Git users branch freely.' },
+        { t: 'hand', text: 'A branch is a sticky note on a commit, not a copy of your files. That is why creating one is instant. When you commit, the note you are on peels off and moves to the new commit. HEAD is the "you are here" arrow pointing at that note.' },
         { t: 'p', text: '**HEAD** is a pointer to "where you are now". Normally it points to a branch name (which points to a commit). When you commit, Git creates the new commit with the current commit as parent, then moves the *current branch* forward.' },
         { t: 'code', lang: 'bash', title: 'Branches are files', code: `cat .git/HEAD
 cat .git/refs/heads/main
@@ -549,6 +557,7 @@ cat .git/refs/heads/feature/login`,
 07da1649431bd8c2ec8c1db75b85d28e78d6cdb2
 07da1649431bd8c2ec8c1db75b85d28e78d6cdb2` },
         { t: 'callout', kind: 'interview', title: 'Detached HEAD', text: 'You can visit an old commit with `git switch --detach 07da164` (older guides write `git checkout 07da164`). HEAD then points directly to a commit instead of a branch. That is a **detached HEAD**. New commits there belong to no branch and can be lost. To keep them, create a branch right there with `git switch -c rescue-branch`. To simply go back, run `git switch main`.' },
+        { t: 'quiz', q: 'Where does HEAD normally point?', options: ['To the very first commit', 'To the remote server', 'To the file you last edited', 'To the branch you are currently on'], answer: 3, why: 'HEAD usually names a branch, and the branch names a commit. In detached HEAD state it points straight at a commit.' },
         { t: 'quiz', q: 'What exactly is a Git branch?', options: ['A full copy of the project folder', 'A pointer (name) to a commit', 'A list of changed files', 'A separate repository'], answer: 1, why: 'A branch is just a movable label that stores one commit hash. That is why branching is instant and cheap.' },
         { t: 'hand', text: "Config has 3 levels: system, global (the .gitconfig file in your home folder) and local (.git/config, this repo only). Need a work email in one project? Run git config user.email inside it, without --global." },
         { t: 'qa', title: 'Interview corner', items: [
@@ -631,6 +640,7 @@ Deleted branch feature/add-search (was af4ecd6).` },
           ] },
         { t: 'h3', text: 'Case 2: three-way merge' },
         { t: 'p', text: 'If both branches have new commits, they have **diverged**. Git finds their **merge base** (the latest common ancestor), compares both tips against it, combines the changes, and creates a **merge commit** with two parents.' },
+        { t: 'hand', text: 'Git compares **three** versions, not two: how the file looked where the branches split, how it looks on yours, and on theirs. If only one side changed a line, that change wins silently. Only when both changed it differently does Git ask you.' },
         { t: 'diagram', kind: 'graph', title: 'Three-way merge', caption: 'M has two parents: C4 (main) and F2 (feature). The common ancestor C2 is the merge base.',
           nodes: [
             { id: 'c1', label: 'C1', x: 6, y: 50, tone: 'gray' },
@@ -694,6 +704,7 @@ Hello, world
             { line: 3, text: 'Divider between the two versions.' },
             { line: 5, text: 'End marker, labelled with the incoming branch.' },
           ] },
+        { t: 'hand', text: 'The markers are not an error message, they are real text Git typed into your file. Above `=======` is what you had, below is what is coming in. Your job is to leave the file exactly as it should be, which may be one side, both, or something new, with all three marker lines deleted.' },
         { t: 'steps', items: [
           { title: 'Run git status', text: 'Look under "Unmerged paths". Those are the files you must fix.' },
           { title: 'Open each file and decide', text: 'Keep yours, keep theirs, or combine both. Then delete ALL marker lines (<<<<<<<, =======, >>>>>>>). VS Code shows "Accept Current / Incoming / Both" buttons.' },
@@ -728,6 +739,7 @@ no changes added to commit (use "git add" and/or "git commit -a")
 * | 08fa04a Greet the team
 |/
 * f84e34c Add greeting` },
+        { t: 'quiz', q: 'A merge has stopped with conflicts and you want to go back to how things were before it. What do you run?', options: ['`git merge --abort`', '`git branch -D main`', '`git init`', '`git push --force`'], answer: 0, why: 'merge --abort cancels the merge in progress and returns you to the state before it started. The branches themselves are untouched.' },
         { t: 'hand', text: "If you commit conflict markers, \"<<<<<<< HEAD\" will show up in your live app. `git grep -n \"<<<<<<<\"` searches your tracked files for leftovers. Run it before you share your work." },
         { t: 'callout', kind: 'tip', title: 'Reduce conflicts before they happen', text: 'Merge `main` into your branch often, keep branches short-lived, avoid reformatting whole files as part of unrelated work, and talk to the teammate editing the same area. Also useful: `git config --global merge.conflictStyle zdiff3` shows the common ancestor in the markers too, which makes decisions easier.' },
         { t: 'quiz', q: 'main and feature both have new commits since they split. What does git merge feature (on main) do?', options: ['Fast-forwards main', 'Creates a merge commit with two parents', 'Deletes feature', 'Rewrites feature commits'], answer: 1, why: 'Diverged history cannot fast-forward. Git does a three-way merge using the common ancestor and records a merge commit with two parents.' },
@@ -767,6 +779,7 @@ no changes added to commit (use "git add" and/or "git commit -a")
             { from: 'remote', to: 'track', label: 'fetch', directed: true },
             { from: 'track', to: 'local', label: 'merge / rebase', directed: true },
           ] },
+        { t: 'hand', text: '`origin/main` is not the live GitHub branch. It is your **last photo** of it, taken the last time you talked to the server. `fetch` takes a new photo. `pull` takes the photo and then moves your own work to include it.' },
         { t: 'h', text: 'Create your GitHub account' },
         { t: 'p', text: 'Sign up free at `github.com`, verify your email and turn on two-factor authentication. Pick a sensible username, because recruiters will see it. Make sure the email in your `git config` is added to the account, so your commits link to your profile.' },
         { t: 'h', text: 'Authenticating with GitHub' },
@@ -841,6 +854,7 @@ git push`,
 error: failed to push some refs to 'github.com:asha-rao/todo-app.git'
 hint: Updates were rejected because the remote contains work that you do
 hint: not have locally. Integrate the remote changes (e.g. 'git pull ...')` },
+        { t: 'quiz', q: 'Your push is rejected because the remote has commits you do not have. What is the right response?', options: ['Force push over them', 'Pull the new commits into your branch, then push again', 'Delete the repository and clone again, losing your work', 'Create a second GitHub account'], answer: 1, why: 'The rejection protects your teammate\'s work. Bring their commits in first, with pull or pull --rebase, then push.' },
         { t: 'h3', text: 'Working with branches on the remote' },
         { t: 'table', title: 'Remote branch commands', head: ['Command', 'What it does'], rows: [
           ['`git switch their-branch`', 'After a fetch, creates your local copy of a teammate\'s branch'],
@@ -849,6 +863,7 @@ hint: not have locally. Integrate the remote changes (e.g. 'git pull ...')` },
         ] },
         { t: 'h', text: 'Fork and pull request: contributing to someone else\'s project' },
         { t: 'p', text: 'You usually cannot push to a project you do not own. So you **fork** it (your personal copy on GitHub), clone *your* fork, make a branch, push there, and open a **pull request (PR)** asking the owners to merge your branch into theirs. This is how almost all open source works.' },
+        { t: 'hand', text: '**Fork** happens on GitHub: your own online copy of someone\'s project. **Clone** happens on your machine: a download of a repository. For open source you usually do both, in that order. `origin` is then your fork and `upstream` is the original.' },
         { t: 'diagram', kind: 'seq', title: 'Fork + PR flow', actors: ['Upstream repo', 'Your fork', 'Your laptop'],
           messages: [
             { from: 1, to: 0, text: '1. Fork (copy on GitHub)' },
@@ -931,6 +946,7 @@ git push origin main`,
             { id: 'old', label: 'old F1, F2 (orphaned)', x: 42, y: 15, tone: 'red' },
           ],
           edges: [{ from: 'c2', to: 'c1', directed: true }, { from: 'c3', to: 'c2', directed: true }, { from: 'c4', to: 'c3', directed: true }, { from: 'f1', to: 'c4', directed: true }, { from: 'f2', to: 'f1', directed: true }, { from: 'old', to: 'c2', directed: true }] },
+        { t: 'hand', text: 'Rebase does not move your commits. It **re-makes** them: it takes each change you made and applies it again on top of the new base, producing new commits with new hashes. That is why anyone holding the old ones ends up confused.' },
         { t: 'code', lang: 'bash', title: 'Rebase your branch onto latest main', code: `git switch feature/add-search
 git fetch origin
 git rebase origin/main
@@ -988,9 +1004,11 @@ pick 3a4b5c6 Add search tests`,
           { title: 'Skip or bail out', text: '`git rebase --skip` drops the troublesome commit. `git rebase --abort` returns everything to how it was before you started.' },
         ] },
         { t: 'callout', kind: 'info', title: 'In a conflict, "ours" and "theirs" flip', text: 'During a **rebase**, "ours" is the branch you are rebasing ONTO (e.g. main) and "theirs" is YOUR commit being replayed. In a merge it is the opposite. Do not trust the words; read the diff.' },
+        { t: 'quiz', q: 'You are halfway through a rebase with conflicts and want your branch back as it was before. What do you run?', options: ['`git rebase --continue`', '`git commit --amend`', '`git rebase --abort`', '`git pull`'], answer: 2, why: 'abort cancels the whole rebase and restores the original branch. continue would carry on replaying the commits.' },
         { t: 'h', text: 'Pushing after a rebase' },
         { t: 'p', text: 'Since rebase created new commits, pushing a previously-pushed branch will be rejected. If (and only if) the branch is yours, force the push the careful way.' },
         { t: 'compare', left: { title: 'git push --force', tone: 'bad', items: ['Overwrites remote blindly', 'Destroys a teammate\'s new commits if they pushed in the meantime'] }, right: { title: 'git push --force-with-lease', tone: 'good', items: ['Refuses if the remote branch moved since your last fetch', 'Same result when you are truly alone on the branch', 'Make it your default habit'] } },
+        { t: 'hand', text: 'Plain `--force` says "replace the remote with mine, whatever is there". `--force-with-lease` says "replace it only if it still looks like the last time I checked". If a teammate pushed meanwhile, the second one refuses.' },
         { t: 'quiz', q: 'You rebased a branch that you had already pushed and a teammate was also using. What is the likely outcome?', options: ['Nothing, rebase is invisible', 'Duplicate commits and painful conflicts for the teammate', 'Git blocks the rebase', 'The remote branch auto-updates'], answer: 1, why: 'Rebase created new commits with new hashes. Your teammate still has the old ones, so their history diverges from the rewritten branch.' },
         { t: 'qa', title: 'Interview corner', items: [
           { q: 'Merge or rebase: which do you prefer?', a: 'Rebase locally to keep my own feature branch current and tidy before review; merge (or squash-merge) via the PR into shared branches. Never rewrite public history. The honest answer is "it depends on team convention".' },
@@ -1058,6 +1076,7 @@ git commit --amend --no-edit`,
             { label: '--mixed (default)', cells: ['branch moves', 'staging RESET', 'files kept'], highlight: [0, 1] },
             { label: '--hard', cells: ['branch moves', 'staging RESET', 'files RESET'], highlight: [0, 1, 2] },
           ] },
+        { t: 'hand', text: 'Imagine three places holding your work: history, staging, and your files. `--soft` rewinds history only, so changes sit ready to commit. `--mixed` (the default) also empties staging, so changes sit in your files. `--hard` rewinds all three, and your edits are gone from view.' },
         { t: 'code', lang: 'bash', title: 'Three resets, one after another', code: `git log --oneline
 git reset --soft HEAD~1
 git status -s
@@ -1081,6 +1100,7 @@ HEAD is now at 96ec523 Add README` },
         { t: 'callout', kind: 'warn', title: 'Never reset published history', text: 'Resetting a branch that others have pulled forces everybody to untangle it. For anything pushed, use **revert**.' },
         { t: 'h', text: 'revert: the safe, public undo' },
         { t: 'p', text: '`git revert` leaves history alone and adds a **new commit that applies the opposite changes**. Everyone can pull it normally, and the record shows both the mistake and the fix.' },
+        { t: 'hand', text: '**reset** is tearing pages out of a diary. **revert** is writing a new line that says "ignore what I wrote on Tuesday". If others already have a copy of your diary, only the second one keeps everyone consistent.' },
         { t: 'code', lang: 'bash', title: 'Revert a bad commit and a bad merge', code: `git revert 9d3f4a1
 git revert --no-edit HEAD
 git revert -m 1 5e6f7a8`,
@@ -1252,6 +1272,7 @@ jobs:
             { line: 18, text: 'npm ci = clean, lockfile-exact install, built for CI.' },
             { line: 20, text: 'Non-zero exit code fails the job, and the PR gets a red cross.' },
           ] },
+        { t: 'hand', text: 'Read the workflow file from the top: **when** to run (`on`), then **where** (a fresh, empty machine), then **what** (the steps). Because the machine starts empty every time, it must check out your code and install packages first. That also catches "works only on my laptop" problems.' },
         { t: 'callout', kind: 'warn', title: 'Secrets in CI', text: 'Store tokens and API keys under **Settings > Secrets and variables > Actions** and read them as `secrets.MY_KEY` in the workflow. Never write them in YAML. Also be careful: workflows from forked PRs do not get your secrets by default, and that is intentional.' },
         { t: 'h', text: 'Tags and releases' },
         { t: 'code', lang: 'bash', title: 'Mark a release', code: `git tag -a v1.2.0 -m "Release 1.2.0"
@@ -1264,6 +1285,7 @@ git switch --detach v1.1.0`,
             { line: 4, text: 'Look around at the old release (detached HEAD, read-only exploring).' },
           ] },
         { t: 'p', text: 'Name release tags with SemVer. Here `v1.2.0` is a **tag**: a fixed name for one commit. GitHub can turn a tag into a **Release** page with notes and downloadable assets.' },
+        { t: 'hand', text: 'A branch moves forward as you commit. A **tag** stays put. It is the label that says "this exact commit is what we shipped as 1.2.0", so you can return to it when a customer reports a bug in that version.' },
         { t: 'h', text: 'Disaster recovery cheat sheet' },
         { t: 'table', title: 'Screenshot this one', head: ['Disaster', 'Fix', 'Note'], rows: [
           ['Committed to the wrong branch (not pushed)', '`git switch correct-branch` then `git cherry-pick <hash>`; back on wrong branch `git reset --hard HEAD~1`', 'Or `git branch correct-branch` first, then reset the wrong one'],

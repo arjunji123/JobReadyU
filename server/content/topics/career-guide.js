@@ -26,6 +26,7 @@ export default {
         { t: 'analogy', title: 'In real life', text: 'Think of a restaurant. The dining area and menu card are the **frontend**. The kitchen, where orders are checked and cooked, is the **backend**. The store room and the order register are the **database**. The waiter carrying messages back and forth is the API, which comes next.' },
         { t: 'h', text: 'Worked example: you tap "Place order"' },
         { t: 'p', text: 'The frontend cannot walk into the database and take what it wants. It has to ask the backend. The agreed list of questions it may ask is called an **API** (Application Programming Interface). One question is a **request**, and the answer is a **response**.' },
+        { t: 'hand', text: 'An **API** is like a menu. You cannot walk into the kitchen and cook, but you can order anything listed. The menu does not show how the dish is made, and the kitchen can change its method without printing a new menu.' },
         { t: 'diagram', kind: 'seq', title: 'One order, step by step', caption: 'Solid arrows ask for something. Dashed arrows answer.', actors: ['Your phone', 'Backend', 'Database'], messages: [
           { from: 0, to: 1, text: 'Place order: 2 items' },
           { from: 1, to: 2, text: 'Get real prices' },
@@ -48,6 +49,7 @@ export default {
           { line: 4, text: 'Dish number 7, two plates.' },
           { line: 7, text: 'Notice there is no price here. The backend looks prices up itself.' },
         ] },
+        { t: 'hand', text: 'Read JSON as labels and values: `"quantity": 2` means "the box called quantity holds 2". Curly brackets `{ }` wrap one thing, such as one order. Square brackets `[ ]` wrap a list, such as the dishes in it.' },
         { t: 'callout', kind: 'remember', title: 'Never trust the frontend', text: 'Anything on your phone can be changed by a determined person. If the app sent the price, someone could send a price of 1. So important checks always happen on the backend.' },
         { t: 'quiz', q: 'Where should the final bill amount be calculated?', options: ['Only on the phone, because it is faster', 'In the backend, using prices from the database', 'By the delivery rider', 'In the design file'], answer: 1, why: 'The backend is under the company\'s control and reads the true prices. The phone may show a total, but the backend decides it.' },
         { t: 'h', text: 'The team around the code' },
@@ -89,6 +91,7 @@ export default {
         { t: 'h', text: 'What the title means' },
         { t: 'p', text: 'A **stack** is the set of technologies that together run one app. A **Full Stack Developer** can work on the whole of it: the frontend, the backend and the database from the previous lecture.' },
         { t: 'p', text: 'In plain words: give this person a feature such as "let users rate a delivery", and they can build the star buttons, write the code that receives the rating, and store it in the database.' },
+        { t: 'hand', text: 'Follow the star rating through: the stars you tap are **frontend**, the code that checks "is this a number from 1 to 5, and is this your order?" is **backend**, and the saved rating is the **database**. One small feature, three places to change.' },
         { t: 'diagram', kind: 'seq', title: 'One feature, owned end to end', caption: 'A full stack developer writes the code behind every one of these arrows.', actors: ['Screen', 'API', 'Database'], messages: [
           { from: 0, to: 1, text: 'Rate order: 5 stars' },
           { from: 1, to: 1, text: 'Is this your order?' },
@@ -117,6 +120,7 @@ export default {
           ['**Git**', 'Saves the history of your code and lets a team work together'],
           ['**DSA**', 'Data structures and algorithms: organising data and solving problems efficiently'],
         ] },
+        { t: 'p', text: 'Why two words that look alike? **JavaScript** is the language. **TypeScript** is JavaScript with labels saying what kind of value each thing is, so mistakes show up while you type. **React** helps build the screens, and **Node.js** lets JavaScript run on the server.' },
         { t: 'h', text: 'The common kinds of full stack' },
         { t: 'p', text: 'Job posts often name a particular combination. A **framework** is a ready-made structure you build your app inside, so you do not start from an empty page.' },
         { t: 'table', title: 'Four kinds you will see in job posts', head: ['Kind', 'Made of', 'In one line'], rows: [
@@ -125,6 +129,7 @@ export default {
           ['**Java full stack**', 'React or Angular, Spring Boot, SQL database', 'Common in large companies. Angular is another frontend framework'],
           ['**Python full stack**', 'React, Django or FastAPI, SQL database', 'Handy when the product is close to data or AI'],
         ] },
+        { t: 'hand', text: 'You will not study four times. Think of vehicles: once you can drive one car, another brand takes days, not months. "How does a request reach the server and the data get saved?" has the same answer in all four stacks.' },
         { t: 'callout', kind: 'tip', title: 'Do not collect all four', text: 'The ideas carry over: screens, requests, data, login. Learn one kind well. The **Choose Your Stack** topic, next on your roadmap, helps you pick.' },
         { t: 'quiz', q: 'A job post asks for "MERN". What does it mostly tell you?', options: ['You must know four programming languages', 'The team uses MongoDB, Express, React and Node.js', 'The job is only about design', 'You will train AI models'], answer: 1, why: 'MERN is the first letter of four tools. All of the code is typically JavaScript or TypeScript.' },
         { t: 'h', text: 'A typical day' },
@@ -168,6 +173,7 @@ export default {
         { t: 'h', text: 'First, a few AI words' },
         { t: 'p', text: 'A **model** is a program that has learned patterns from a very large amount of data, instead of being told every rule. A **Large Language Model**, or **LLM**, is a model that has learned from text and can write, summarise and answer.' },
         { t: 'p', text: 'The text you give it is called a **prompt**. Companies such as OpenAI, Anthropic and Google let developers use their LLMs through an API, so your backend can send a prompt and get a reply.' },
+        { t: 'hand', text: 'You are not building the brain. The model lives on another company\'s computers. Your backend writes it a message, gets a reply and decides what to do with it, much like calling any other API.' },
         { t: 'h', text: 'What the job is' },
         { t: 'p', text: 'An **AI Full Stack Developer** does the full stack job from the last lecture, and also builds features powered by AI models. In the food app, that could be a chat helper that answers "where is my order?" using your real order data.' },
         { t: 'diagram', kind: 'seq', title: 'An AI helper inside the food app', caption: 'The model does not know your order. Your backend looks it up and includes it in the prompt.', actors: ['App', 'Backend', 'Database', 'LLM'], messages: [
@@ -187,6 +193,7 @@ export default {
           ['**Evals**', 'Repeatable tests of how good the answers are', '50 sample questions checked after each change'],
           ['**Cost and safety**', 'Limiting spend, protecting private data, blocking misuse', 'A user can never see another user\'s order'],
         ] },
+        { t: 'hand', text: '**RAG** in one picture: an open-book exam. Before the model answers, your code finds the right pages (your order data or refund policy) and puts them in the prompt. The model did not memorise your company. It reads what you hand it, each time.' },
         { t: 'callout', kind: 'warn', title: 'Models can be confidently wrong', text: 'An LLM can produce an answer that sounds perfect and is false. This is often called a **hallucination**. Good products check facts, limit what the model may do, and ask a human to confirm risky actions.' },
         { t: 'quiz', q: 'The help chat invents a refund rule that does not exist. What is the most sensible fix?', options: ['Ask users not to read replies too carefully', 'Give the model the real policy text, test the answers and restrict risky actions', 'Make the chat window bigger', 'Delete the database'], answer: 1, why: 'Supplying the right information (RAG), testing with evals and limiting actions are the normal tools for this problem. They reduce errors, though they do not remove every one.' },
         { t: 'h', text: 'What it is not' },
@@ -248,6 +255,7 @@ export default {
           { label: 'Build lens', sub: 'Screen to enter a code, API to check it, table to store it', tone: 'cyan' },
           { label: 'Design lens', sub: 'What if a million people apply it at 8 pm? Can one code be used twice?', tone: 'violet' },
         ] },
+        { t: 'hand', text: 'Take "add photo upload". The developer view asks: does the button work and does the photo appear? The engineer view also asks: what if the file is huge, ten thousand people upload at once, or the upload stops halfway? Same feature, more "what ifs".' },
         { t: 'analogy', title: 'In real life', text: 'One person is asked to add a room to a house. Another is asked to check that the foundation can carry it and the wiring can take the load. In many small projects, the same person does both.' },
         { t: 'h', text: 'Short forms you will see' },
         { t: 'table', title: 'Titles decoded', head: ['Title', 'What it usually means'], rows: [
@@ -276,6 +284,7 @@ export default {
           ['JavaScript', 'Yes', 'Not listed'],
           ['System Design', 'Not listed', 'Yes'],
         ] },
+        { t: 'p', text: '**DSA** stands for data structures and algorithms: ways of organising data, and step-by-step methods for solving problems with it. Many companies test it in interviews, which is why both roadmaps include it.' },
         { t: 'callout', kind: 'tip', title: 'New to programming?', text: 'DSA Essentials and Node.js expect basic JavaScript, so read the early **JavaScript** lectures before them, even if your roadmap does not list that topic. JavaScript in turn expects a little HTML, so peek at the first lectures of **HTML & CSS** too.' },
         { t: 'quiz', q: 'Which statement is the most accurate?', options: ['Developers never think about design', 'Engineers do not write code', 'The titles overlap heavily, with engineer sometimes stressing system design', 'You must pick one title forever'], answer: 2, why: 'Both write code and both think about design. Any difference is one of emphasis and depends on the company. People move between the titles all the time.' },
         { t: 'qa', title: 'Interview angle', items: [
@@ -316,6 +325,7 @@ export default {
           ['**Cloud engineer**', 'Sets up rented servers, storage and networks on services such as AWS, Azure or Google Cloud', 'Design screens or decide features'],
           ['**Cybersecurity specialist**', 'Finds weak points, monitors for attacks, responds to incidents, with permission', 'Break into systems without permission. That is a crime'],
         ] },
+        { t: 'hand', text: 'Cloud and DevOps are easy to blur. **Cloud** is about *where* the app runs: renting and setting up servers, storage and networks. **DevOps** is about *how* new code gets there safely and often: automatic tests, releases and alerts.' },
         { t: 'analogy', title: 'In real life', text: 'Developers build the shop. Cloud engineers arrange the land, power and water. DevOps engineers set up the daily delivery system that gets stock onto shelves. Security people check the locks and watch the cameras.' },
         { t: 'quiz', q: 'The app goes down every time a new version is released. Whose skills are most directly useful?', options: ['UI/UX designer', 'Data analyst', 'DevOps engineer', 'Product manager'], answer: 2, why: 'Safe, repeatable releases are the heart of DevOps. Developers would help too, since the cause may be in the code.' },
         { t: 'h', text: 'Roles that work with data and models' },
@@ -324,6 +334,7 @@ export default {
           ['**Data scientist**', 'Uses statistics, experiments and models to predict and recommend', 'Build the app\'s screens'],
           ['**ML engineer**', 'Turns models into reliable software: data pipelines, training, serving, monitoring', 'Decide business strategy'],
         ] },
+        { t: 'hand', text: 'One question shows the difference. "How many orders were late last week?" is analyst work. "What is likely to make an order late?" is data science. "Make the app predict lateness for every order, live" is ML engineering.' },
         { t: 'diagram', kind: 'flow', direction: 'col', title: 'One question, three roles', caption: 'The food company asks about late deliveries.', steps: [
           { label: 'Data analyst', sub: '"Where and when were orders late last month?"', tone: 'cyan' },
           { label: 'Data scientist', sub: '"Which orders are likely to be late tonight?"', tone: 'violet' },
@@ -378,6 +389,7 @@ export default {
           { title: 'Talk to one person', text: 'Ask someone in the role what they did last week.' },
           { title: 'Decide for three months', text: 'Pick one and stick with it long enough to build something real.' },
         ] },
+        { t: 'hand', text: 'Make the tiny tasks concrete. Frontend: copy the look of a login screen. Backend: write rules that decide a delivery fee. Data: take a month of your own expenses and find one pattern. Notice which one you kept working on after you meant to stop.' },
         { t: 'analogy', title: 'In real life', text: 'Choosing a role is like choosing a sport. Reading about all of them tells you little. One afternoon of playing tells you a lot.' },
         { t: 'h', text: 'A simple decision path' },
         { t: 'diagram', kind: 'flow', direction: 'col', title: 'For the four roadmaps in this app', caption: 'If you cannot decide, Full Stack is a broad, flexible place to begin.', steps: [
@@ -422,8 +434,10 @@ export default {
           ['**Technical interview**', 'How you think and explain', 'Speak your reasoning aloud'],
           ['**Final / HR**', 'That you are good to work with', 'Short honest stories about your own experience'],
         ] },
+        { t: 'hand', text: 'Think of the steps as filters, each asking a different question. Resume: should we spend time on you? Test: can you solve basic problems? Interview: do you understand what you wrote? Final round: would we enjoy working with you? Prepare for each one separately.' },
         { t: 'h', text: 'Projects that count' },
         { t: 'compare', left: { title: 'Weak project', tone: 'bad', items: ['Copied from a video, unchanged', 'Runs only on your computer', 'You cannot explain why it works'] }, right: { title: 'Strong project', tone: 'good', items: ['Solves a small real problem', 'Is online with a link to try', 'Has a README (a short page explaining it) and you can defend your choices'] } },
+        { t: 'hand', text: 'The real test of a project is the second question. "I built a chat app" is easy to say. "Why that database? What happens if two messages arrive together? What broke and how did you fix it?" can only be answered by someone who built it.' },
         { t: 'callout', kind: 'mistake', title: 'Listing what you cannot explain', text: 'Every tool on your resume is an invitation for a question. Ten tools you barely know are weaker than four you can discuss with confidence.' },
         { t: 'quiz', q: 'In an interview you do not know an answer. What is the best response?', options: ['Make something up confidently', 'Stay silent', 'Say what you do know, and how you would work out the rest', 'Change the subject'], answer: 2, why: 'Interviewers value honesty and reasoning. A confident invention is easy to catch and hurts trust.' },
         { t: 'h', text: 'How to use this app' },

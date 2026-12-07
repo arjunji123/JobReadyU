@@ -53,6 +53,7 @@ tea%20%26%20coffee`, notes: [
       { line: 12, text: 'Spaces and & have special meaning in URLs, so user text must be encoded' },
     ] },
     { t: 'p', text: 'Two kinds of values travel in a URL. A **path parameter** names one specific thing (`/products/17`). A **query parameter** filters or adjusts a list (`/products?category=books`). In Express you read them as `req.params` and `req.query`.' },
+    { t: 'hand', text: 'A quick way to choose: if removing the value means you are talking about a **different thing**, it belongs in the path. If you are still talking about the same list, just narrowed or sorted, it belongs in the query.' },
     { t: 'h', text: 'What happens between the two machines' },
     { t: 'diagram', kind: 'flow', title: 'From URL to answer', direction: 'col', steps: [
       { label: 'DNS lookup', sub: 'api.shop.com becomes an IP address, the machine’s number', tone: 'cyan' },
@@ -98,6 +99,7 @@ SyntaxError`, notes: [
       { line: 13, text: 'A Date does not survive the trip. It comes back as a string' },
       { line: 16, text: 'Single quotes are not valid JSON, so parse throws' },
     ] },
+    { t: 'hand', text: 'The two programs cannot pass a live object down a wire, only text. `JSON.stringify` flattens the object into a letter, the letter travels, and `JSON.parse` rebuilds an object on the other side. It is a **copy**: changing it there changes nothing here.' },
     { t: 'h', text: 'Your first complete API call' },
     { t: 'p', text: 'Here is a server and a client in one file, so you can watch both sides. Install Express (`npm install express`), make sure `package.json` has `"type": "module"`, and run it.' },
     { t: 'code', lang: 'js', title: 'first-api.js', code: `import express from 'express';
@@ -170,6 +172,7 @@ const http = {
     { t: 'h', text: 'HTTP in one picture' },
     { t: 'p', text: 'HTTP is a **request/response** protocol. The client sends a request (**method**, the verb such as GET or POST, plus path, headers and an optional body). The server sends back a response (**status code**, headers and an optional body). Nothing more. Every REST API, every login flow, every "Login with Google" button is just this conversation repeated.' },
     { t: 'p', text: 'HTTP is **stateless**: the server does not remember you between requests. That single fact is why cookies, sessions and tokens exist — they are all tricks to smuggle "who am I" into each request.' },
+    { t: 'hand', text: '**Stateless** means every request arrives like a stranger at a counter with no memory. "I logged in a minute ago" means nothing unless the request carries proof with it. That is the whole reason cookies and tokens exist.' },
     { t: 'diagram', kind: 'seq', title: 'One HTTP exchange', actors: ['Browser', 'Server'], messages: [
       { from: 0, to: 1, text: 'POST /api/orders  (Content-Type: application/json)' },
       { from: 1, to: 0, text: '201 Created  (Location: /api/orders/42)', dashed: true },
@@ -209,6 +212,7 @@ Cache-Control: no-store
       ['`DELETE`', 'Remove', 'no', 'yes', 'rare'],
       ['`OPTIONS`', 'Ask what is allowed (CORS preflight)', 'yes', 'yes', 'no'],
     ] },
+    { t: 'hand', text: '**Idempotent** is a lift button: pressing it five times calls the lift once. "Set the address to X" is like that. "Add one more order" is not, because every press adds another. It matters because networks fail and clients retry.' },
     { t: 'callout', kind: 'interview', title: 'PUT vs PATCH vs POST', text: '`PUT /users/7` sends the **complete** user and replaces it; send it twice, same result (idempotent). `PATCH /users/7` sends only changed fields. `POST /users` creates a new one every call, so a retry can create a duplicate. That duplicate problem is why idempotency keys exist (next lecture).' },
     { t: 'quiz', q: 'A client times out on `DELETE /orders/9` and retries it. What is the right way to think about this?', options: ['Dangerous: it may delete two orders', 'Safe to retry: DELETE is idempotent, final state is the same', 'Not allowed: only GET can be retried', 'It must become a POST'], answer: 1, why: 'Idempotent means repeating leaves the same end state. The second call may return 404, but nothing extra is deleted.' },
     { t: 'h', text: 'Status codes you must know cold' },
@@ -254,6 +258,7 @@ Cache-Control: no-store
       { from: 0, to: 1, text: '(after 60s) GET ...  If-None-Match: "v7"' },
       { from: 1, to: 0, text: '304 Not Modified  (no body, tiny)', dashed: true },
     ] },
+    { t: 'quiz', q: 'The client sends `If-None-Match` with the ETag it holds, and the data has not changed. What should the server reply?', options: ['200 with the full body again', '404 Not Found', '304 Not Modified with no body', '204, and the client must delete its copy'], answer: 2, why: '304 tells the client its stored copy is still good, which saves sending the body again.' },
     { t: 'table', title: 'Cache-Control directives', head: ['Directive', 'Meaning'], rows: [
       ['`max-age=3600`', 'Fresh for 3600 seconds, no need to ask the server'],
       ['`s-maxage=600`', 'Same, but only for shared caches (CDN)'],
@@ -470,6 +475,7 @@ export default router;`, notes: [
       ['Time-based', '`?since=2026-01-01T00:00:00Z`', 'Good for sync / feeds', 'Needs a second column to break ties'],
     ] },
     { t: 'p', text: 'A **cursor** is a bookmark: "give me the rows after this one". Here the bookmark is the last row’s `(created_at, id)` pair, written as Base64 text. (SQL itself is covered in the SQL and PostgreSQL topic.)' },
+    { t: 'hand', text: 'Offset pagination says "skip 40 items". If someone adds an item while you read, everything shifts and you see one twice. A cursor says "continue after **this item**", like a bookmark in a book. New pages inserted earlier do not move your bookmark.' },
     { t: 'code', lang: 'js', title: 'Keyset pagination with PostgreSQL', code: `router.get('/', async (req, res) => {
   const asked = Number.parseInt(req.query.limit, 10) || 20;
   const limit = Math.min(Math.max(asked, 1), 100);
@@ -544,6 +550,7 @@ GET /orders?status=paid,shipped`, notes: [
       { from: 2, to: 1, text: 'yes + stored response', dashed: true },
       { from: 1, to: 0, text: '201 same body, NO second charge', dashed: true },
     ] },
+    { t: 'hand', text: 'The client makes up one ticket number for one **intention** ("pay this order") and reuses it on every retry. The server keeps a notebook: seen this ticket? Then hand back the same answer and charge nothing. A new payment gets a new ticket.' },
     { t: 'p', text: 'The key store is usually **Redis**, a fast in-memory key-value store. Its `SET` with the `NX` option writes only if the key does not exist yet, and `EX` makes the key expire after some seconds.' },
     { t: 'code', lang: 'js', title: 'Idempotency middleware (sketch)', code: `export async function idempotent(req, res, next) {
   const key = req.get('Idempotency-Key');
@@ -591,6 +598,7 @@ GET /orders?status=paid,shipped`, notes: [
       { from: 2, to: 1, text: 'PATCH If-Match: "7"' },
       { from: 1, to: 2, text: '412: reload first', dashed: true },
     ] },
+    { t: 'quiz', q: 'Ravi saves with `If-Match` holding an old version, after Asha has already saved. What should happen?', options: ['Ravi silently overwrites Asha', 'Both records are kept as duplicates', 'The server crashes', 'The server rejects it with 412 so Ravi can reload and retry'], answer: 3, why: 'The precondition no longer matches, so the update is refused. This is what stops lost updates.' },
     { t: 'h', text: 'Errors, consistently' },
     { t: 'p', text: 'Pick **one** error shape for the whole API. The standard is **Problem Details** (RFC 9457, which replaced RFC 7807) with media type `application/problem+json`. Clients can then write one error handler.' },
     { t: 'code', lang: 'json', title: 'Problem Details response', code: `{
@@ -690,6 +698,7 @@ GET /orders/42/items
 }`, notes: [{ line: 1, text: 'Client decides the shape; no over-fetching' }, { line: 4, text: 'Nested relations resolved in the same request' }] },
     ] },
     { t: 'p', text: 'On the server, a **resolver** is the function that produces one field. That creates a trap called the **N+1 problem**: 1 query fetches 50 users, then 50 more queries fetch each user’s orders. **DataLoader** collects those 50 ids and fetches them in one query.' },
+    { t: 'hand', text: 'The **N+1** trap in numbers: 1 query fetches 20 orders, then the resolver for "customer" runs once per order, making 20 more. A loader waits a moment, collects all 20 ids and asks once: "give me these customers".' },
     { t: 'code', lang: 'js', title: 'GraphQL server sketch (Apollo)', code: `import { ApolloServer } from '@apollo/server';
 import { startStandaloneServer } from '@apollo/server/standalone';
 
@@ -756,6 +765,7 @@ message Order {
       { from: 1, to: 0, text: 'frame: {"type":"msg","from":"Arjun","text":"hello"}', dashed: true },
       { from: 0, to: 1, text: 'close frame' },
     ] },
+    { t: 'quiz', q: 'What is the main thing a WebSocket gives you that ordinary request and response does not?', options: ['The server can send messages at any time on the open connection', 'Automatic database storage', 'No need for any authentication', 'Free caching on CDNs'], answer: 0, why: 'The connection stays open and both sides may speak. You still have to authenticate it, and responses are not cached like HTTP.' },
     { t: 'code', lang: 'js', title: 'Tiny chat server with ws', code: `import { WebSocketServer } from 'ws';
 
 const wss = new WebSocketServer({ port: 8080, maxPayload: 16 * 1024 });
@@ -787,6 +797,7 @@ wss.on('connection', async (socket, req) => {
     { t: 'h', text: 'Webhooks: the API calls you' },
     { t: 'p', text: 'Normally you ask a payment company "is it paid yet?" again and again (**polling**). A **webhook** flips this: you register a URL, and *their* server sends a POST to it when something happens.' },
     { t: 'p', text: 'Anyone can POST to a public URL, so the sender signs each message with **HMAC**: a hash that also mixes in a secret that only the two of you know. You recompute it and compare.' },
+    { t: 'hand', text: 'The signature is a wax seal made with a secret only you and the sender know. You make your own seal from the **exact bytes** received and compare. If you parse the JSON and write it out again first, spacing may change and the seals no longer match.' },
     { t: 'code', lang: 'js', title: 'verify-webhook.js', code: `import { createHmac, timingSafeEqual } from 'node:crypto';
 
 const SECRET = 'whsec_demo';
@@ -889,6 +900,7 @@ const authn = {
       { from: 1, to: 1, text: 'verify(password, hash) in constant time' },
       { from: 1, to: 0, text: 'session cookie or tokens', dashed: true },
     ] },
+    { t: 'hand', text: 'Hashing is not locking something in a box that a key can open. It is blending a fruit: you cannot get the fruit back. To check a login you blend the typed password the same way and compare the two results. That is why a good site can only **reset** your password, never tell you it.' },
     { t: 'h', text: 'Salt, pepper, cost' },
     { t: 'cards', items: [
       { title: 'Salt', text: 'Random bytes per user, stored next to the hash. Two users with the same password get different hashes. Libraries generate and embed it for you.' },
@@ -896,6 +908,7 @@ const authn = {
       { title: 'Cost factor', text: 'Work you force per guess. Raise it as high as your server can bear; a hash should take well under one second.' },
       { title: 'Memory hardness', text: 'Argon2/scrypt need lots of RAM per guess, which makes GPU/ASIC cracking far more expensive.' },
     ] },
+    { t: 'hand', text: 'Without a salt, two people with the password "sunshine" have the same stored hash, and an attacker cracks both at once, or looks it up in a ready-made list. A random salt per user makes every hash different. The salt is not secret. Being **unique** is its job.' },
     { t: 'table', title: 'bcrypt vs Argon2id', head: ['', 'bcrypt', 'Argon2id'], rows: [
       ['Age', '1999, battle-tested', '2015 winner of the Password Hashing Competition'],
       ['Memory hard', 'Only slightly (4 KB)', 'Yes, configurable'],
@@ -993,6 +1006,7 @@ router.post('/login', async (req, res) => {
       'Account recovery is part of auth: a weak "forgot password" flow undoes a strong hash.',
     ] },
     { t: 'h', text: 'Forgot password done safely' },
+    { t: 'quiz', q: 'A user asks for a password reset for an email that has no account. What should the page say?', options: ['"No account found with this email"', 'The same neutral message it shows for existing accounts', 'Show a server error', 'Create the account silently and log them in'], answer: 1, why: 'A different message would let anyone test which emails are registered. Say that a link was sent if the account exists.' },
     { t: 'steps', items: [
       { title: 'Request', text: 'User enters email. Always reply "if that account exists, we sent a link" so attackers cannot enumerate emails.' },
       { title: 'Generate a token', text: '32 random bytes from `crypto.randomBytes`. Store only its **SHA-256 hash**, with expiry (15-30 min) and single-use flag.' },
@@ -1102,6 +1116,7 @@ router.post('/logout', (req, res) => {
       { label: 'PAYLOAD (claims)', sub: '{ "sub": "u_7", "role": "user", "iat": 1760000000, "exp": 1760000900, "iss": "api.jobreadyu.com", "aud": "web" }', tone: 'violet' },
       { label: 'SIGNATURE', sub: 'RSASHA256( base64url(header) + "." + base64url(payload), privateKey )', tone: 'cyan' },
     ] },
+    { t: 'hand', text: 'A **session** is a cloakroom token: a meaningless number, and the cloakroom holds your coat and details. A **JWT** is a signed ID card: the details are written on it, and the guard only checks the signature. The card needs no lookup, but you cannot take it back once handed out.' },
     { t: 'p', text: 'The fields in the payload are called **claims**. You can build and attack a token with nothing but Node:' },
     { t: 'code', lang: 'js', title: 'jwt-by-hand.js', code: `import { createHmac } from 'node:crypto';
 
@@ -1182,6 +1197,7 @@ export function requireAuth(req, res, next) {
       { line: 26, text: 'Always validate iss and aud, not just the signature' },
       { line: 31, text: 'Client uses 401 + "expired" as its cue to call the refresh endpoint' },
     ] },
+    { t: 'quiz', q: 'Why should verification code name the allowed algorithm, for example `algorithms: ["HS256"]`?', options: ['To make the token smaller', 'To encrypt the payload', 'So the token cannot choose how it gets verified', 'To extend the expiry time'], answer: 2, why: 'The header is written by whoever made the token. The server must decide which algorithm it accepts and reject the rest.' },
     { t: 'diagram', kind: 'seq', title: 'Stateless JWT request', actors: ['Client', 'API (any instance)'], messages: [
       { from: 0, to: 1, text: 'GET /api/me  Authorization: Bearer eyJ...' },
       { from: 1, to: 1, text: 'verify signature, exp, iss, aud (no DB / no Redis)' },
@@ -1211,6 +1227,7 @@ export function requireAuth(req, res, next) {
       { from: 1, to: 0, text: '401, everyone must log in again', dashed: true },
     ] },
     { t: 'p', text: '**Refresh token rotation**: each refresh returns a brand-new refresh token and invalidates the old one. If an old one ever reappears, someone stole it, so you revoke the whole family. Refresh tokens are stored (hashed) in your DB, which gives you the revocation power JWTs lack.' },
+    { t: 'hand', text: 'Why replace the refresh token every time? So that a stolen copy gives itself away. Each one may be used once. If an already used one shows up again, two people are holding the same token, and you cannot tell which is the thief. So you cancel the whole family and ask for a fresh login.' },
     { t: 'p', text: 'To read the cookie, Express needs the `cookie-parser` middleware, which fills `req.cookies`.' },
     { t: 'code', lang: 'js', title: 'Refresh endpoint with rotation + reuse detection', code: `import { randomBytes, createHash } from 'node:crypto';
 
@@ -1380,7 +1397,9 @@ router.post('/otp/verify', otpLimiter, async (req, res) => {
       { from: 2, to: 1, text: 'session cookie', dashed: true },
     ] },
     { t: 'p', text: 'A fake site cannot use it, because the browser ties each passkey to the real domain. In Node, the `@simplewebauthn` libraries handle the details.' },
+    { t: 'quiz', q: 'Why can a phishing site not reuse your passkey?', options: ['Passkeys are very long passwords the user cannot copy', 'The passkey is sent by SMS each time', 'Fake sites cannot use HTTPS', 'The browser ties the passkey to the real domain, so it will not sign for the fake one'], answer: 3, why: 'The credential is bound to the website it was created for, and the private key never leaves the device to be typed or pasted anywhere.' },
     { t: 'h', text: 'OAuth 2.0: delegated authorization' },
+    { t: 'hand', text: 'OAuth is a valet key. You give the app a key that does a limited job, such as reading your calendar, not your master key (the password). You can see what it is allowed to do and take that key back later.' },
     { t: 'p', text: 'Before OAuth, "let this app read your Gmail contacts" meant giving it your Google password. **OAuth 2.0** lets you grant an app *limited, revocable access* without sharing credentials. It is an **authorization** framework. Memorise the four roles.' },
     { t: 'cards', items: [
       { title: 'Resource Owner', text: 'The user who owns the data.' },
@@ -1395,6 +1414,7 @@ router.post('/otp/verify', otpLimiter, async (req, res) => {
     { t: 'h', text: 'Authorization Code flow with PKCE (the one to use)' },
     { t: 'p', text: 'The idea: Google does not hand tokens to the browser. It hands it a short-lived **authorization code**, and your server swaps that code for tokens in a direct server-to-server call.' },
     { t: 'p', text: '**PKCE** (say "pixy") protects the swap. Your app invents a random secret (the **verifier**), sends only its hash (the **challenge**) at the start, and reveals the verifier at the swap. A thief with just the code cannot finish.' },
+    { t: 'hand', text: 'The code travels through the browser, where it might be stolen. PKCE is like tearing a ticket in half: you show a fingerprint of your secret at the start and the secret itself at the swap. A thief holding only the code cannot produce the other half.' },
     { t: 'code', lang: 'js', title: 'pkce-demo.js', code: `import { createHash } from 'node:crypto';
 
 const challengeFor = (verifier) =>
@@ -1579,6 +1599,7 @@ router.delete('/users/:id',
     ] },
     { t: 'h', text: 'Ownership checks (the part people forget)' },
     { t: 'p', text: 'A role says what *kind* of user you are. It does not say that order 43 is yours. For every endpoint that takes an id, the query itself must be scoped to the caller.' },
+    { t: 'hand', text: 'Two different questions. "May a **student** view orders at all?" is the role check. "Is order 43 **this** student\'s?" is the ownership check. Passing the first says nothing about the second. The simplest fix is to put the owner id inside the database query.' },
     { t: 'codetabs', tabs: [
       { label: 'Vulnerable (IDOR)', lang: 'js', code: `router.get('/orders/:id', requireAuth, async (req, res) => {
   const order = await orders.findById(req.params.id);
@@ -1607,6 +1628,7 @@ router.patch('/me', requireAuth, async (req, res) => {
       { line: 1, text: 'strictObject rejects unknown keys like role or isAdmin instead of silently dropping them' },
       { line: 8, text: 'Id comes from the token, never from the body or URL, for "my own profile" endpoints' },
     ] },
+    { t: 'quiz', q: 'Why validate an update with a list of allowed fields instead of passing `req.body` to the database?', options: ['So a client cannot set fields such as `role` that they should not control', 'To make the request smaller', 'Because JSON cannot hold roles', 'So the user needs no login'], answer: 0, why: 'The client decides what is in the body. Only pick the fields a user is meant to change.' },
     { t: 'h', text: 'Beyond RBAC' },
     { t: 'p', text: 'Roles are not enough when the rule depends on details such as who, which record, or when. These are the common models.' },
     { t: 'table', head: ['Model', 'Decision based on', 'Example', 'Use when'], rows: [
@@ -1618,6 +1640,7 @@ router.patch('/me', requireAuth, async (req, res) => {
     { t: 'h3', text: 'Multi-tenancy' },
     { t: 'p', text: 'A SaaS serving many companies must never leak data between them. Put `tenantId` on every row, derive it from the authenticated identity (never from a client-sent field), and enforce it centrally: ORM scopes, middleware or **Postgres Row Level Security** so even a forgotten `WHERE` cannot leak.' },
     { t: 'p', text: '**Row Level Security** (RLS) is a filter that the database adds to every query by itself.' },
+    { t: 'hand', text: 'Normally every query must remember `WHERE tenant_id = ...`, and one forgotten line leaks data. Row Level Security moves that rule into the database, which adds it itself. Test it with the same database user your app uses, because owners and superusers can bypass it.' },
     { t: 'code', lang: 'sql', title: 'Postgres Row Level Security', code: `ALTER TABLE invoices ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY tenant_isolation ON invoices
@@ -1735,6 +1758,7 @@ box.innerHTML = comment;
     { t: 'p', text: '(The header is one line on the wire. It is wrapped here to fit your screen.)' },
     { t: 'h', text: 'CSRF: Cross-Site Request Forgery' },
     { t: 'p', text: 'You are logged in to `bank.com`. You open `evil.com`, whose hidden form posts to `bank.com/transfer`. Your browser helpfully attaches your bank cookie. The bank thinks you asked. CSRF abuses the fact that browsers send cookies automatically. It affects **cookie-authenticated** apps; APIs that use only an `Authorization: Bearer` header are not exposed, because the browser never adds that header by itself.' },
+    { t: 'hand', text: 'The key detail in **CSRF**: the attacker never sees your cookie. The browser attaches it **by itself** to requests going to your bank, even if another site triggered them. So the defence is to demand something that is not sent automatically, or to stop the cookie travelling cross-site.' },
     { t: 'diagram', kind: 'seq', title: 'CSRF attack and the defence', actors: ['Victim browser', 'evil.com', 'bank.com'], messages: [
       { from: 0, to: 2, text: 'logged in earlier, cookie sid stored' },
       { from: 0, to: 1, text: 'visits evil.com' },
@@ -1781,6 +1805,7 @@ console.log([2, 2, 2].map(allow));`, output: `[ 200, 200, 200, 429 ]
       { line: 15, text: 'Four requests at second 0: a burst of 3 passes' },
       { line: 16, text: 'Two seconds later, 2 tokens are back' },
     ] },
+    { t: 'hand', text: 'Picture a jar that holds a few coins. Each request costs one coin, and coins drip back in at a steady rate. A short burst is fine while coins remain. A script hammering you empties the jar and then only gets in at the drip rate.' },
     { t: 'p', text: 'In production use a library with a shared Redis store.' },
     { t: 'code', lang: 'js', title: 'Rate limiting with express-rate-limit + Redis', code: `import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
 import { RedisStore } from 'rate-limit-redis';
@@ -1816,6 +1841,7 @@ app.post('/auth/login', loginLimiter, loginHandler);`, notes: [
       { line: 20, text: 'Only failures count against the budget' },
       { line: 21, text: 'Key by IP + account to slow credential stuffing without locking everyone behind one NAT' },
     ] },
+    { t: 'quiz', q: 'You run four API servers. Why keep rate limit counters in a shared store such as Redis?', options: ['Because Express cannot count', 'So the limit applies across all servers, not separately on each one', 'To make passwords stronger', 'So requests skip the servers'], answer: 1, why: 'With counters in each process, a caller could get roughly four times the limit by being spread across servers, and restarts would reset them.' },
     { t: 'callout', kind: 'tip', title: 'Behind a proxy?', text: 'Set `app.set("trust proxy", 1)` so `req.ip` is the real client, not the load balancer. Without it every user shares one bucket. Set it to the real number of proxies: trusting too much lets an attacker fake the `X-Forwarded-For` header.' },
     { t: 'h', text: 'Input validation' },
     { t: 'p', text: 'Validate **everything** that crosses a trust boundary: body, query, params, headers, uploaded files. Use an **allow-list** schema (zod, joi, ajv). Validate type, length, range, format; reject unknown fields; set body-size limits (`express.json({ limit: "100kb" })`). Validation is not a substitute for parameterised queries or output escaping; it is one more layer.' },
@@ -1997,6 +2023,7 @@ paths:
       { line: 28, text: 'Paths, then methods, then parameters and every status code you can return' },
       { line: 43, text: 'Document errors too, not only the happy path' },
     ] },
+    { t: 'hand', text: 'An OpenAPI file is a menu written so that machines can read it too: each path, what you may send and what comes back. From that single file you get a docs page and client code. It only helps while it matches reality, so check it in your tests or generate it from code.' },
     { t: 'p', text: 'The newest version is OpenAPI 3.2. The example uses 3.1, which tools support very widely and which upgrades easily.' },
     { t: 'h', text: 'Spec-first vs code-first' },
     { t: 'compare', left: { title: 'Spec-first (design-first)', tone: 'good', items: ['Write openapi.yaml, review it with frontend/partners', 'Generate server stubs and clients', 'Contract is the source of truth', 'Best for public/partner APIs and large teams'] }, right: { title: 'Code-first', tone: 'neutral', items: ['Annotate routes/DTOs; spec generated (NestJS Swagger, FastAPI, tsoa, zod-to-openapi)', 'Spec never drifts from the code', 'Fast for small teams', 'Risk: accidental breaking changes unnoticed'] } },
@@ -2022,6 +2049,7 @@ app.use('/docs', swaggerUi.serve, ui);`, notes: [
       ['Security', 'Dependency audit, DAST scan', 'npm audit, OWASP ZAP'],
       ['Load', 'Behaviour under traffic', 'k6, Artillery'],
     ] },
+    { t: 'quiz', q: 'Which test sends real requests through your routes, middleware and a test database?', options: ['A unit test', 'An integration test', 'A type check', 'A lint run'], answer: 1, why: 'An integration test checks the pieces working together. A unit test checks one function alone.' },
     { t: 'code', lang: 'js', title: 'Integration tests with Supertest + Vitest', code: `import request from 'supertest';
 import { describe, it, expect, beforeAll } from 'vitest';
 import { app } from '../src/app.js';

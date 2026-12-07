@@ -44,6 +44,7 @@ export default {
           { line: 6, text: 'An array of objects inside the document. We call this embedding' },
           { line: 7, text: 'Name and price are copied in, so the order still shows what was paid' },
         ] },
+        { t: 'hand', text: 'This one order shows both ways of linking data. `customerId` is only a label: to read the customer you go to `customers`. The `items` are the real details, written right inside the order. Most design choices later come down to picking one of these two.' },
         { t: 'p', text: '**MongoDB** is the most widely used document database. The shape you save is very close to the shape your JavaScript code already uses, which is a big part of why web developers like it.' },
         { t: 'analogy', title: 'Filing cabinet', text: 'A relational database is like an office that files the order form, the item list and the customer card in three different drawers, and collects them when asked. A document database staples the order form and its item list together in one folder. Reading the folder is quick. But if the same fact is photocopied into many folders, changing it means visiting every copy.' },
         { t: 'h', text: 'The words you need' },
@@ -76,6 +77,7 @@ export default {
         { t: 'callout', kind: 'warn', title: 'Flexible does not mean no design', text: 'If one part of your code writes `price` and another writes `Price` or the string `"550"`, MongoDB will happily store all three, and your queries will silently miss documents. You still design a schema. You can also make the database enforce it, which we do in the data modelling lecture.' },
         { t: 'h', text: 'JSON on the outside, BSON inside' },
         { t: 'p', text: '**JSON** is the text format for objects that you may know from web APIs. It has only a few types: string, number, boolean, null, array and object. MongoDB stores documents in **BSON** (binary JSON), a compact binary form with more types.' },
+        { t: 'hand', text: 'You never type BSON by hand. You write what looks like a JavaScript object, and the tools pack it into BSON on the way in and unpack it on the way out. It matters because types survive the trip: a date stays a date, not a piece of text.' },
         { t: 'table', title: 'BSON types you will actually meet', head: ['Type', 'Written in the shell', 'Use it for'], rows: [
           ['String', "`'Pune'`", 'Text'],
           ['Int32 / Long', '`25`, `Long(\'9000000000\')`', 'Counts, whole numbers'],
@@ -181,6 +183,7 @@ export default {
           { title: 'Allow your IP address', text: 'Atlas blocks all connections until you add your address to the **IP access list**. Add your current IP.' },
           { title: 'Copy the connection string', text: 'Press Connect, pick Shell or Drivers, and copy the string that begins with `mongodb+srv://`.' },
         ] },
+        { t: 'hand', text: 'Two logins confuse almost everyone. Your Atlas website account lets **you** manage the cluster. The database user is what your **code** and the shell sign in with. Only the second one goes into the connection string.' },
         { t: 'callout', kind: 'warn', title: 'Avoid 0.0.0.0/0', text: 'Adding `0.0.0.0/0` to the access list means "anyone on the internet may try to connect". It is tempting when your IP keeps changing. Then only your password protects the data. Never do this for a real project.' },
         { t: 'h', text: 'Option B: run it on your own machine' },
         { t: 'p', text: 'The free self-managed server is called **MongoDB Community Edition**. The current major version at the time of writing is 9.0. Check the official install page for your operating system, because supported versions change.' },
@@ -222,6 +225,7 @@ mongodb://appUser:<password>@db1:27017,db2:27017/shop?replicaSet=rs0`, notes: [
           { line: 5, text: '+srv looks up the list of servers from DNS and turns TLS (encryption) on' },
           { line: 8, text: 'Several hosts, then options after `?`, such as the replica set name' },
         ] },
+        { t: 'hand', text: 'Read the string left to right, like a postal address: how to talk (`mongodb://`), who you are (`user:password@`), where to go (host and port), which database (`/shop`), and any extra instructions after `?`.' },
         { t: 'callout', kind: 'mistake', title: 'Two classic connection errors', text: 'A password containing `@`, `:`, `/` or `#` must be URL-encoded (`@` becomes `%40`). And a "timed out" or "server selection" error with Atlas very often means your IP is not on the access list.' },
         { t: 'h', text: 'mongosh: your first session' },
         { t: 'p', text: '`mongosh` is a JavaScript shell. `db` is a built-in variable that points at the database you are using, and `db.products` means the `products` collection inside it.' },
@@ -426,6 +430,7 @@ db.products.find(
           { line: 5, text: 'Projection: `1` means include. `_id` comes unless you turn it off' },
         ] },
         { t: 'p', text: '`find` does not return an array. It returns a **cursor**: a pointer that fetches results in batches as you ask for them. The shell prints the first 20 for you; type `it` for more.' },
+        { t: 'hand', text: 'A cursor is a waiter, not a loaded tray. It has not brought everything yet; it fetches the next batch when you ask. That is why `find` on a million documents does not fill your memory, until you call `toArray()`.' },
         { t: 'h', text: 'Update: describe the change, not the whole document' },
         { t: 'p', text: 'An update has two parts: a filter (which document) and an update object made of **update operators**, which all start with `$`.' },
         { t: 'code', lang: 'js', title: 'updateOne', code: `db.products.updateOne(
@@ -525,6 +530,7 @@ db.orders.updateMany(
           { line: 12, text: '`cheap` is a name you choose for each matching element' },
           { line: 13, text: '`$lt` means "less than"' },
         ] },
+        { t: 'hand', text: 'Read `$` as "the one I just matched", `$[]` as "all of them", and `$[cheap]` as "only the ones that pass my test". The word in the brackets is a nickname you invent, and `arrayFilters` says what it must satisfy.' },
         { t: 'h', text: 'Read and change in one step' },
         { t: 'p', text: 'Two users buy the last keyboard at the same moment. If your code reads the stock, checks it, then writes it, both can pass the check. Put the condition **inside the update** so the server checks and changes in one atomic step.' },
         { t: 'diagram', kind: 'seq', title: 'The race you are avoiding', actors: ['Buyer A', 'MongoDB', 'Buyer B'], messages: [
@@ -651,6 +657,7 @@ db.products.find({ price: { $type: 'number' } })  // all six`, notes: [
           { line: 2, text: 'Matches an explicit null AND a missing field. A common surprise' },
           { line: 3, text: 'Useful for hunting documents where a number was saved as text' },
         ] },
+        { t: 'hand', text: 'Read `author: null` as "has no real author value". A T-shirt with no `author` field at all qualifies, just like a document where someone stored `null` on purpose.' },
         { t: 'callout', kind: 'warn', title: 'Types must match', text: '`{ price: \'550\' }` finds nothing, because the stored value is a number. The same goes for ids: the string `"6750a1..."` does not match an ObjectId. Convert with `ObjectId(\'...\')` first.' },
         { t: 'h', text: 'Text patterns with regular expressions' },
         { t: 'code', lang: 'js', code: `db.products.find({ name: /^c/i })      // p3, p4
@@ -700,6 +707,7 @@ db.products.find({ specs: { layout: 'TKL', switch: 'brown' } })  // none`, notes
           { label: 'productId', cells: ['p1', 'p3'], highlight: [0] },
           { label: 'qty', cells: [1, 2], highlight: [1] },
         ], caption: 'Without $elemMatch, each condition may be satisfied by a different column.' },
+        { t: 'hand', text: 'Without `$elemMatch` you ask: does **some** line have product p1, and does **some** line have quantity 2 or more? With it you ask: is there **one** line that is both? Those are two different questions.' },
         { t: 'h3', text: 'Comparing two fields' },
         { t: 'code', lang: 'js', code: `db.products.find({
   $expr: { $gt: ['$stock', { $multiply: ['$rating', 5] }] }
@@ -867,6 +875,7 @@ db.products.find({ name: 'clean code' })
           ['Shared?', 'Belongs to one parent', 'Used by many parents'],
           ['Atomic update needed?', 'Yes, comes free', 'Needs a transaction'],
         ] },
+        { t: 'hand', text: 'If that table feels like a lot, ask two things first. Do I almost always read these together? Can this list grow without limit? "Yes" then "no" means embed. If it can grow forever, reference it, whatever the first answer was.' },
         { t: 'h', text: 'Relationship shapes' },
         { t: 'table', title: 'Typical choices', head: ['Shape', 'Shop example', 'Usual design'], rows: [
           ['One to one', 'Product and its specs', 'Embed'],
@@ -885,6 +894,7 @@ db.products.find({ name: 'clean code' })
           { label: 'p1 updated', sub: 'price 3999', tone: 'green' },
           { label: 'order o1', sub: 'still 3499', tone: 'amber' },
         ], edges: ['checkout', 'later', 'unchanged'] },
+        { t: 'hand', text: 'Copying data sounds like a mistake if you have studied SQL. Here it is the whole point. A printed bill does not change when the shop raises its prices, and neither should an old order.' },
         { t: 'p', text: 'The rule of thumb: copy fields that are historical facts or that almost never change. If a copied value must stay current everywhere, you now have to update every copy.' },
         { t: 'h3', text: 'Subset' },
         { t: 'p', text: 'A product page shows five recent reviews, not fifty thousand. Keep a small recent set inside the product and all reviews in a `reviews` collection.' },
@@ -1082,6 +1092,7 @@ totalDocsExamined: 2`, notes: [
           ['c2', 'pending', '2026-11-25', 'o6'],
         ] },
         { t: 'p', text: 'All of c1 sits together, so queries on `customerId`, or `customerId` plus `status`, use this index well. A query on `status` alone does not, because "delivered" entries are scattered. This is the **prefix rule**: the leftmost fields must be used.' },
+        { t: 'hand', text: 'A phone book sorted by surname, then first name, is great for "all the Sharmas" and for "Priya Sharma". It is useless for "everyone called Priya", because they are scattered through the whole book. A compound index behaves the same way.' },
         { t: 'h3', text: 'The ESR guideline: Equality, Sort, Range' },
         { t: 'p', text: 'Order the fields as: ones you match exactly, then the one you sort by, then ones you filter with a range such as `$gt`. Consider "electronics over 500, sorted by name".' },
         { t: 'code', lang: 'js', title: 'ESR in action', code: `db.products.createIndex({ category: 1, name: 1, price: 1 })
@@ -1094,6 +1105,7 @@ db.products.find({ category: 'electronics', price: { $gt: 500 } })
           { line: 1, text: 'E = category, S = name, R = price' },
           { line: 4, text: 'The index is already in name order within electronics, so no sorting is needed' },
         ] },
+        { t: 'hand', text: 'Why sort before range? Once the category is fixed, the entries are already lined up by name, so MongoDB reads down the line and skips the cheap ones. Put price first and the matches come out in price order, so they must be sorted again.' },
         { t: 'p', text: 'It is a guideline, not a law. If the range filter removes nearly everything, putting it before the sort field can win. Test with `explain`.' },
         { t: 'h3', text: 'Covered queries' },
         { t: 'code', lang: 'js', code: `db.orders.find(
@@ -1263,6 +1275,7 @@ db.products.createIndex({ 'specs.$**': 1 })`, notes: [
           { line: 3, text: 'Add 1 per document: a count' },
           { line: 4, text: 'Add up the totals within the group' },
         ] },
+        { t: 'hand', text: '`_id` inside `$group` is not a document id. It means "make one pile for each different value of this". The `$` in `\'$customerId\'` says "look up that field". Leave it out and everything lands in one pile labelled with the word itself.' },
         { t: 'diagram', kind: 'tree', title: 'How $group buckets the five orders', root: { label: '$group by customerId', tone: 'violet', children: [
           { label: 'c1', sub: 'spent 7397', tone: 'cyan', children: [
             { label: 'o1', sub: '4599' }, { label: 'o3', sub: '1798' }, { label: 'o5', sub: '1000' },
@@ -1317,6 +1330,7 @@ db.products.createIndex({ 'specs.$**': 1 })`, notes: [
           { label: 'o1', sub: 'items: kb', tone: 'cyan' },
           { label: 'o1', sub: 'items: book', tone: 'cyan' },
         ], edges: ['$unwind', 'and'] },
+        { t: 'hand', text: '`$unwind` changes nothing in the database. While the pipeline runs, it photocopies the order once per item so `$group` can count items one by one. Careful: `total` is now on every copy, so adding it up would count it twice.' },
         { t: 'code', lang: 'js', title: 'top three products by revenue', code: `db.orders.aggregate([
   { $match: { status: { $ne: 'cancelled' } } },
   { $unwind: '$items' },
@@ -1547,6 +1561,7 @@ session.endSession();`, notes: [
           ['`w: 0`', 'Nothing', 'Fire and forget, rarely right'],
           ['`j: true`', 'Written to the on-disk journal', 'Survives a crash of that member'],
         ] },
+        { t: 'hand', text: 'Write concern asks: how many people must write this down before you tell me it is saved? One is quick, but if that person leaves, the note leaves too. A majority takes a moment longer and survives losing any one of them.' },
         { t: 'code', lang: 'js', code: `db.orders.insertOne(
   { _id: 'o8', customerId: 'c3', total: 550, status: 'pending' },
   { writeConcern: { w: 'majority', wtimeout: 5000 } }
@@ -1571,6 +1586,7 @@ session.endSession();`, notes: [
         { t: 'p', text: 'Because every change is in the oplog, your app can subscribe to changes: `db.orders.watch()`. This powers live dashboards, notifications and cache refreshes without polling. The Node lecture shows the code.' },
         { t: 'h', text: 'Sharding: when one set is not enough' },
         { t: 'p', text: 'Replication copies the **same** data. **Sharding** splits **different** data across several replica sets, each called a **shard**. It is called horizontal scaling: add machines, instead of buying a bigger one (vertical scaling).' },
+        { t: 'table', title: 'Replication vs sharding', head: ['', 'Replication', 'Sharding'], rows: [['Each server group holds', 'A full copy of the data', 'Only a slice of the data'], ['Main problem it solves', 'A server dying', 'Too much data or write load for one replica set'], ['Adds write capacity?', 'No, every copy applies every write', 'Yes, writes are divided between shards'], ['Who needs it', 'Almost every production app', 'Only large ones']] },
         { t: 'diagram', kind: 'graph', title: 'A sharded cluster', caption: 'The app talks to mongos, which uses metadata from the config servers to route requests.', nodes: [
           { id: 'app', label: 'App', x: 14, y: 12, tone: 'violet' },
           { id: 'r', label: 'mongos', x: 50, y: 40, tone: 'amber' },
@@ -1589,6 +1605,7 @@ session.endSession();`, notes: [
           ['Not always increasing', '`createdAt`', 'All new writes hit the same shard'],
           ['Used by your queries', 'a field never filtered on', 'Every query must ask every shard'],
         ] },
+        { t: 'hand', text: 'The shard key is the rule for which library branch gets which book. If every new book lands in one branch, that branch does all the work while the others sit idle. A good rule spreads new work out **and** tells you which branch to visit when you search.' },
         { t: 'p', text: 'A query that includes the shard key goes to the right shard (**targeted**). One without it is sent to all shards and merged (**scatter-gather**). You can change a key later with resharding, but it is a heavy operation, so choose carefully. Most apps never need sharding: first fix indexes and queries, then use a bigger server.' },
         { t: 'analogy', title: 'Library branches', text: 'Replication is keeping photocopies of the whole catalogue in three buildings, so a fire in one loses nothing. Sharding is putting authors A to H in one building, I to P in another. Real clusters do both: every branch has its own copies.' },
         { t: 'h', text: 'Optimistic locking: often enough without a transaction' },
@@ -1714,6 +1731,8 @@ const list = await db
   .collection('products').find().limit(20)
   .toArray();` } },
         { t: 'p', text: 'The driver connects on first use, and the pool allows up to 100 connections by default. On serverless platforms, create the client outside the handler so warm instances reuse it, and consider a smaller `maxPoolSize`.' },
+        { t: 'diagram', kind: 'graph', title: 'Many requests, one client, one pool', caption: 'Each operation borrows an open connection from the pool and hands it back when done. The client is created once, when the app starts.', nodes: [{ id: 'a', label: 'request A', x: 12, y: 15, tone: 'violet' }, { id: 'b', label: 'request B', x: 12, y: 50, tone: 'violet' }, { id: 'c', label: 'request C', x: 12, y: 85, tone: 'violet' }, { id: 'pool', label: 'MongoClient pool', x: 50, y: 50, tone: 'amber' }, { id: 'db', label: 'mongod', x: 88, y: 50, tone: 'green' }], edges: [{ from: 'a', to: 'pool', directed: true }, { from: 'b', to: 'pool', directed: true }, { from: 'c', to: 'pool', directed: true }, { from: 'pool', to: 'db', label: 'open connections', directed: true }] },
+        { t: 'hand', text: 'A pool is like taxis waiting at a stand. Opening a connection is like building a new taxi: slow. Taking one that is already waiting is quick. A new `MongoClient` in every request builds a fresh fleet for every passenger.' },
         { t: 'h', text: 'A small REST route, done carefully' },
         { t: 'code', lang: 'js', title: 'routes.js (Express 5)', code: `import express from 'express';
 import { ObjectId } from 'mongodb';
@@ -1865,6 +1884,7 @@ console.log(order.customerId);`, output: `{ _id: 'c1', name: 'Asha Verma', email
           { line: 7, text: '`ref` names the model this id points to' },
           { line: 13, text: 'Mongoose runs a second query and swaps the id for the document' },
         ] },
+        { t: 'hand', text: 'The field is still called `customerId`, but after `populate` it holds the whole customer object. The database did not change: it still stores only the id. The swap happens inside your Node process.' },
         { t: 'callout', kind: 'warn', text: '`populate` is extra queries, not a database join. Populating inside a loop leads to the **N+1 problem**: one query for the list plus one per item. Populate on the list query itself, or use `$lookup`.' },
         { t: 'table', title: 'Driver versus Mongoose', head: ['Task', 'Driver', 'Mongoose'], rows: [
           ['Insert', '`insertOne(doc)`', '`Model.create(doc)`'],
@@ -1997,6 +2017,7 @@ db.createUser({
             { line: 3, text: 'Check types at the edge. A validation library such as Zod does this well' },
           ] },
         ] },
+        { t: 'hand', text: 'You expected a piece of text and received an instruction. `{ $ne: null }` means "anything that is not empty", so "who owns this token?" quietly becomes "give me anyone who has a token". The `typeof` check shuts that door.' },
         { t: 'list', items: [
           'In Mongoose, `mongoose.set(\'sanitizeFilter\', true)` wraps such objects so they are not treated as operators.',
           'Never feed user text into `$where` or `$function`, which run JavaScript on the server.',
@@ -2006,6 +2027,7 @@ db.createUser({
         ] },
         { t: 'h', text: 'Performance: measure, then fix' },
         { t: 'p', text: 'MongoDB keeps frequently used data and indexes in memory. The portion you touch all the time is the **working set**. Speed is good while it fits in RAM and drops sharply when the server keeps going to disk.' },
+        { t: 'hand', text: 'Think of your desk and a cupboard down the hall. Papers on the desk (memory) are instant to reach. Once your daily papers no longer fit, you keep walking to the cupboard (disk), and queries that used to be quick start to drag.' },
         { t: 'code', lang: 'js', title: 'find slow operations', code: `db.setProfilingLevel(1, { slowms: 100 })
 
 db.system.profile.find()
@@ -2100,7 +2122,7 @@ mongoexport --uri="$MONGODB_URI" --db=shop \\
         ] },
         { t: 'h', text: 'Keeping an eye on a running database' },
         { t: 'code', lang: 'js', title: 'quick health checks', code: `db.serverStatus().connections
-db.orders.stats()
+db.orders.aggregate([{ $collStats: { storageStats: {} } }])
 rs.status()
 rs.printSecondaryReplicationInfo()`, notes: [
           { line: 1, text: 'Open and available connections' },
