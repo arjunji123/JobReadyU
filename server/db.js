@@ -98,6 +98,7 @@ export async function initDb() {
     );
   }
   await run(`ALTER TABLE users ADD COLUMN IF NOT EXISTS phone TEXT`);
+  await run(`ALTER TABLE users ADD COLUMN IF NOT EXISTS last_seen TIMESTAMPTZ`);
   await run(`ALTER TABLE users ADD COLUMN IF NOT EXISTS linkedin TEXT`);
   await run(`ALTER TABLE users ADD COLUMN IF NOT EXISTS details JSONB NOT NULL DEFAULT '{}'::jsonb`);
   await run(`ALTER TABLE users ADD COLUMN IF NOT EXISTS skipped JSONB NOT NULL DEFAULT '[]'::jsonb`);

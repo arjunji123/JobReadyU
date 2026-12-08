@@ -10,6 +10,7 @@ import { catalog, getLecture, lectureKeys } from './content/index.js';
 import { bank } from './practice.js';
 import { search } from './search.js';
 import projects, { roleProjects } from './content/projects.js';
+import adminRouter from './admin.js';
 
 const app = express();
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -24,6 +25,7 @@ let ready;
 app.use((req, res, next) => { ready ||= initDb(); ready.then(() => next(), (e) => { ready = null; console.error('[db init]', e.message); res.status(500).json({ error: 'Database unavailable' }); }); });
 
 app.use('/api/auth', authRouter);
+app.use('/api/admin', adminRouter);
 
 // ---- profile ----
 app.get('/api/me', requireAuth, (req, res) => res.json({ user: publicUser(req.user) }));

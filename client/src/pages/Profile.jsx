@@ -114,6 +114,7 @@ export function ProfileSheet() {
       </section>
 
       <section className="pf-sec">
+        {user.isAdmin && <Link to="/admin" className="pf-link"><div><b>Admin dashboard</b><small>Users, progress, feedback and everything in the database.</small></div><Chev size={18} /></Link>}
         <Link to="/app/feedback" className="pf-link"><div><b>Send feedback</b><small>Ask for a topic, language or role, or report a problem.</small></div><Chev size={18} /></Link>
         <button className="pf-out" onClick={logout}><Logout size={17} /> Log out</button>
       </section>

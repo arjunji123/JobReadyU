@@ -87,6 +87,7 @@ function Dashboard() {
           <span className="chip">{STATUS_L[user.status] || 'Learner'}</span>
           <span className="chip">{user.city}</span>
           {field && <span className="chip live"><TechIcon name={field.icon} size={14} /> {field.title}</span>}
+          {user.isAdmin && <Link className="chip live" to="/admin">Admin dashboard</Link>}
         </div>
         </div>
       </section>

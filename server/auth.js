@@ -11,10 +11,15 @@ if (isProd && !process.env.JWT_SECRET) console.error('[auth] JWT_SECRET is not s
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 const hash = (email, code) => crypto.createHash('sha256').update(`${email}:${code}:${SECRET}`).digest('hex');
+// Admins are named in the ADMIN_EMAILS setting. Signing in already proves who owns the address.
+const ADMINS = new Set(String(process.env.ADMIN_EMAILS || '').split(',').map((x) => x.trim().toLowerCase()).filter(Boolean));
+export const isAdmin = (email) => ADMINS.has(String(email || '').toLowerCase());
+
 const publicUser = (u) => ({
   id: u.id, email: u.email, name: u.name, status: u.status, city: u.city, goal: u.goal,
   onboarded: u.onboarded, createdAt: u.created_at,
   phone: u.phone || '', linkedin: u.linkedin || '', details: u.details || {}, skipped: u.skipped || [],
+  ...(isAdmin(u.email) && { isAdmin: true }),
 });
 
 export async function requireAuth(req, res, next) {
@@ -25,6 +30,10 @@ export async function requireAuth(req, res, next) {
     const [user] = await query('SELECT * FROM users WHERE id=$1', [uid]);
     if (!user) return res.status(401).json({ error: 'Login required' });
     req.user = user;
+    // Remember when the person was last here, writing at most once in five minutes.
+    if (!user.last_seen || Date.now() - new Date(user.last_seen).getTime() > 5 * 60 * 1000) {
+      await query('UPDATE users SET last_seen=NOW() WHERE id=$1', [user.id]).catch(() => {});
+    }
     next();
   } catch {
     res.status(401).json({ error: 'Login required' });
