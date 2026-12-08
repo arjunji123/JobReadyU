@@ -2,7 +2,7 @@ export default {
   id: 'javascript', title: 'JavaScript', icon: 'javascript', color: '#facc15', desc: 'Closures, async, the event loop and modern ES6+.', level: 'Beginner to Advanced',
   lectures: [
 {
-  id: 'getting-started', title: 'Your First Programs', minutes: 18, part: 'Part 1 · Programming Basics',
+  id: 'getting-started', title: 'Your First Programs', minutes: 21, part: 'Part 1 · Programming Basics',
   summary: 'What a program is, where to run JavaScript, printing output, variables, basic values and reading your first error.',
   blocks: [
     { t: 'h', text: 'What is programming?' },
@@ -30,6 +30,15 @@ export default {
       { line: 5, text: 'Loads app.js and runs it. Placing it at the end of body means the elements above already exist' }
     ] },
 
+    { t: 'h3', text: 'What happens when you press Enter' },
+    { t: 'diagram', kind: 'flow', title: 'From your text to a result', steps: [{ label: 'You write', sub: 'console.log(2 + 3)', tone: 'gray' }, { label: 'The engine reads it', sub: 'checks the grammar', tone: 'violet' }, { label: 'It runs it', sub: 'calculates 5', tone: 'cyan' }, { label: 'It prints', sub: '5 in the console', tone: 'green' }], caption: 'The engine is the part of the browser or of Node that runs JavaScript. Chrome and Node use one called V8.' },
+    { t: 'p', text: 'The grammar check happens for the **whole file** before the first line runs. That explains something you will see soon: one missing bracket on line 40 means not even line 1 prints. A mistake such as a misspelt name is different. It is found only when the program reaches that line, so everything above it has already run.' },
+    { t: 'code', lang: 'js', title: 'Stops at the broken line', code: `console.log('one');
+console.log('two');
+consol.log('three');
+console.log('four');`, notes: [{ line: 3, text: 'consol is not a name JavaScript knows. The program stops here, and line 4 never runs.' }], output: `one
+two
+ReferenceError: consol is not defined` },
     { t: 'h', text: 'Your first lines' },
     { t: 'code', lang: 'js', title: 'app.js: printing things', code: `console.log('Hello, world!');
 console.log(2 + 3);
@@ -76,6 +85,16 @@ console.log(playerName);`, notes: [
       'Start with `const`. Switch to `let` only when the value has to change. You may see `var` in old code; the Values lecture explains why we avoid it.'
     ] },
 
+    { t: 'h3', text: 'Walkthrough: following the values' },
+    { t: 'code', lang: 'js', title: 'A small bill', code: `const price = 120;
+let quantity = 2;
+let total = price * quantity;
+quantity = 5;
+console.log(total);
+total = price * quantity;
+console.log(total);`, notes: [{ line: 3, text: 'The sum is done now, with quantity = 2. total stores the number 240, not the formula.' }, { line: 4, text: 'Changing quantity does not touch total.' }, { line: 6, text: 'To update total you must calculate it again.' }], output: `240
+600` },
+    { t: 'diagram', kind: 'cells', title: 'The values after each line', rows: [{ label: 'line', cells: ['1', '2', '3', '4', '6'] }, { label: 'price', cells: ['120', '120', '120', '120', '120'] }, { label: 'quantity', cells: ['-', '2', '2', '5', '5'], highlight: [3] }, { label: 'total', cells: ['-', '-', '240', '240', '600'], highlight: [4] }], caption: 'A variable holds a value, not a live formula. This is the first big difference from a spreadsheet.' },
     { t: 'h', text: 'Kinds of values' },
     { t: 'p', text: "Every value has a **type**, which decides what you can do with it. These are the ones you need on day one." },
     { t: 'table', title: 'Beginner types', head: ['Type', 'What it is', 'Examples'], rows: [
@@ -105,6 +124,20 @@ console.log(nickname);`, notes: [
     { t: 'hand', text: 'Quotes decide what something is. `5` is a number you can do sums with. `\'5\'` is a piece of text that happens to look like a number, like the digits painted on a door. Joining two door numbers with `+` glues them side by side.' },
     { t: 'quiz', q: "What does `console.log('5' + '3')` print?", options: ['8', "53", 'an error'], answer: 1, why: "Both are strings (note the quotes), so + joins the text: '53'. With numbers, 5 + 3 would give 8." },
 
+    { t: 'h3', text: 'Turning text into numbers' },
+    { t: 'p', text: 'Anything a person types arrives as a **string**, even when it looks like a number. Convert it before doing sums. `Number(text)` does that. When the text is not a number you get `NaN`, short for "not a number".' },
+    { t: 'code', lang: 'js', title: 'Text in, number out', code: `const typed = '25';
+console.log(typed + 5);
+console.log(Number(typed) + 5);
+console.log(Number('25 rupees'));
+
+const total = 99.5678;
+console.log(total.toFixed(2));
+console.log(Math.round(total), Math.floor(total), Math.ceil(total));`, notes: [{ line: 2, text: 'A string plus a number joins them as text.' }, { line: 3, text: 'Converted first, so this is real addition.' }, { line: 4, text: 'The whole text must be a number.' }, { line: 7, text: 'toFixed(2) gives a string with two decimals, handy for prices.' }, { line: 8, text: 'Nearest, down, up.' }], output: `255
+30
+NaN
+99.57
+100 99 100` },
     { t: 'h', text: 'Errors are messages, not disasters' },
     { t: 'p', text: "When JavaScript cannot follow an instruction it stops and prints an **error** with a name, a message and a line number. Read it from the top. It usually tells you exactly what went wrong." },
     { t: 'table', title: 'The errors you will meet first', head: ['Error', 'Meaning', 'Typical cause'], rows: [
@@ -114,6 +147,8 @@ console.log(nickname);`, notes: [
     ] },
     { t: 'hand', text: "Type the examples yourself instead of copy-pasting. Then break them on purpose: delete a quote, misspell a name, and read what the console says. That is the fastest way to stop fearing red text." },
     { t: 'quiz', q: 'Which line causes an error?\n\n`const pin = 1234;\npin = 5678;`', options: ['Line 1', 'Line 2', 'Neither'], answer: 1, why: "A `const` cannot be assigned a new value, so line 2 throws `TypeError: Assignment to constant variable.`" },
+    { t: 'table', title: 'Symptom, cause, fix', head: ['What you see', 'Likely cause', 'Fix'], rows: [['Nothing in the console', 'the file is not loaded, or not saved', 'check the `src` spelling and the Console tab for a 404'], ['`Uncaught SyntaxError: Invalid or unexpected token`', 'a quote opened and never closed', 'match your quotes'], ['`ReferenceError: x is not defined`', 'typo or wrong capital letter', 'copy the declared name exactly'], ['`TypeError: Assignment to constant variable.`', 'you reassigned a `const`', 'use `let` if it must change'], ['Prints the name instead of the value', 'quotes around a variable: `\'city\'`', 'remove the quotes'], ['Prints `${temp}` literally', 'normal quotes used', 'use backticks']] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'In `app.js`, store your name, birth year and the current year in variables, calculate your age, and print `Meera is about 21 years old` with a template literal. Run it with `node app.js` or load it in a page. It is correct when the sentence has your values and no `${}` in it. Then misspell one variable name and find the line number in the error.' },
     { t: 'qa', title: 'Check yourself', items: [
       { q: 'What is a variable?', a: 'A name that refers to a value, so you can use or change that value later.' },
       { q: 'When do you use `let` and when `const`?', a: '`const` by default. `let` when you need to assign a new value later, such as a counter.' },
@@ -130,7 +165,7 @@ console.log(nickname);`, notes: [
   ]
 },
 {
-  id: 'operators-conditions', title: 'Operators & Conditions', minutes: 17, part: 'Part 1 · Programming Basics',
+  id: 'operators-conditions', title: 'Operators & Conditions', minutes: 20, part: 'Part 1 · Programming Basics',
   summary: 'Do maths, compare values, combine yes/no answers, and let your program choose with if, else and switch.',
   blocks: [
     { t: 'h', text: 'Arithmetic operators' },
@@ -186,6 +221,21 @@ console.log(!hasId);               // NOT: flips the answer`, notes: [
     ] },
     { t: 'hand', text: '`&&` is a strict gatekeeper: ticket **and** ID, or you stay out. `||` is an easy one: cash **or** card will do. The everyday "or" often means "one but not both", but `||` is also happy when both are true.' },
 
+    { t: 'h3', text: 'How an expression is worked out' },
+    { t: 'p', text: 'JavaScript reduces an expression one operation at a time until a single value remains. Maths goes first, then comparisons, then `&&`, then `||`. Brackets override everything, and they cost nothing, so add them whenever a reader might hesitate.' },
+    { t: 'steps', items: [{ title: 'Start', text: '`age >= 18 && marks + 5 > 60` with `age = 20`, `marks = 57`.' }, { title: 'Maths', text: '`age >= 18 && 62 > 60`' }, { title: 'Comparisons', text: '`true && true`' }, { title: 'Logic', text: '`true`' }] },
+    { t: 'callout', kind: 'info', title: 'Short-circuiting', text: '`&&` stops as soon as the left side is false, and `||` stops as soon as the left side is true. The right side is then never run. That is why `user && user.name` is safe when there is no user.' },
+    { t: 'h3', text: 'Comparing text and numbers' },
+    { t: 'p', text: 'Strings are compared character by character, like words in a dictionary, using the character codes. That has two surprises: every capital letter comes before every small one, and digits inside strings are not compared as numbers.' },
+    { t: 'code', lang: 'js', title: 'comparisons.js', code: `console.log('apple' < 'banana');
+console.log('Zebra' < 'apple');
+console.log('10' < '9');
+console.log(Number('10') < Number('9'));
+console.log('Asha'.toLowerCase() === 'ASHA'.toLowerCase());`, notes: [{ line: 2, text: 'Capital Z has a smaller code than small a.' }, { line: 3, text: 'The first characters decide: "1" comes before "9".' }, { line: 4, text: 'As numbers, 10 is not less than 9.' }, { line: 5, text: 'Lower both sides before comparing what a person typed.' }], output: `true
+true
+true
+false
+true` },
     { t: 'h', text: 'if, else if, else' },
     { t: 'p', text: "So far every line ran. A **condition** lets the program choose. The code between curly braces `{ }` is a **block**, and it runs only if the question in the brackets is true." },
     { t: 'code', lang: 'js', title: 'Grading marks', code: `const marks = 72;
@@ -210,6 +260,35 @@ if (marks >= 90) {
     { t: 'callout', kind: 'tip', title: 'Truthy and falsy, in one line', text: "A condition does not have to be a boolean. `0`, `''`, `null`, `undefined` and `NaN` (the 'not a number' result of broken maths) count as false. Most other values count as true. The Values lecture gives the full list." },
     { t: 'quiz', q: 'With `marks = 95`, how many of the three messages above are printed?', options: ['One', 'Two', 'Three'], answer: 0, why: "Only the first matching branch of an if / else if / else chain runs. The rest are skipped, even though 95 is also >= 60." },
 
+    { t: 'h3', text: 'A realistic decision' },
+    { t: 'code', lang: 'js', title: 'delivery.js', code: `const cartTotal = 450;
+const isMember = false;
+const city = 'Pune';
+
+let fee;
+if (city !== 'Pune') {
+  fee = 120;
+} else if (isMember || cartTotal >= 500) {
+  fee = 0;
+} else {
+  fee = 40;
+}
+
+console.log('Delivery fee:', fee);
+console.log('To pay:', cartTotal + fee);`, notes: [{ line: 5, text: 'Declared outside the blocks so it can be used after them.' }, { line: 6, text: 'The strictest rule first: outside Pune always pays.' }, { line: 8, text: 'Either reason is enough for free delivery.' }], output: `Delivery fee: 40
+To pay: 490` },
+    { t: 'table', title: 'Tracing it with other inputs', head: ['city', 'isMember', 'cartTotal', 'Branch taken', 'fee'], rows: [['Pune', 'false', '450', 'else', '40'], ['Pune', 'false', '500', 'else if (total)', '0'], ['Pune', 'true', '90', 'else if (member)', '0'], ['Surat', 'true', '900', 'first if', '120']] },
+    { t: 'h3', text: 'A default when a value is missing' },
+    { t: 'p', text: '`??` means "use the right side only if the left side is `null` or `undefined`". It is the safe way to supply a default. `||` also supplies one, but it replaces **every** falsy value, including a perfectly good `0`.' },
+    { t: 'code', lang: 'js', title: 'Two kinds of default', code: `const itemsInCart = 0;
+let coupon;
+
+console.log(itemsInCart || 'no data');
+console.log(itemsInCart ?? 'no data');
+console.log(coupon ?? 'none');`, notes: [{ line: 4, text: '0 is falsy, so || throws it away.' }, { line: 5, text: '0 is a real value, so ?? keeps it.' }, { line: 6, text: 'coupon is undefined, so the default is used.' }], output: `no data
+0
+none` },
+    { t: 'diagram', kind: 'cells', title: 'Which values of marks reach which branch', rows: [{ label: 'marks', cells: ['0', '59', '60', '89', '90', '100'] }, { label: 'grade', cells: ['practise', 'practise', 'B', 'B', 'A', 'A'], highlight: [2, 4] }], caption: 'The highlighted cells are the boundaries, 60 and 90. Test exactly there.' },
     { t: 'h', text: 'Ternary and switch' },
     { t: 'p', text: "Two more ways to choose. The **ternary** `condition ? a : b` picks one of two values. A **switch** compares one value against a list of cases." },
     { t: 'code', lang: 'js', title: 'Two other shapes of choice', code: `const age = 16;
@@ -236,6 +315,8 @@ switch (day) {
     { t: 'analogy', title: 'A road junction', text: "`if` is a junction with a signboard: one question, you take one road. `switch` is a lift panel: you press one floor number and go straight there." },
     { t: 'hand', text: "Test your conditions at the edges. If the rule is 'adults are 18 and above', try 17, 18 and 19. Most bugs live exactly on the boundary." },
     { t: 'quiz', q: 'What is `10 % 3`?', options: ['3', '1', '3.33'], answer: 1, why: "3 goes into 10 three times (9), leaving a remainder of 1." },
+    { t: 'table', title: 'Symptom, cause, fix', head: ['What you see', 'Likely cause', 'Fix'], rows: [['The `if` block always runs', '`if (x = 5)` assigns instead of compares', 'use `===`'], ['`day === "sat" || "sun"` is always true', '`"sun"` on its own is truthy', '`day === "sat" || day === "sun"`'], ['`18 <= age <= 30` is true for 50', 'it compares `true <= 30`', '`age >= 18 && age <= 30`'], ['The block after `if` runs even when false', 'a semicolon right after the brackets', 'delete it'], ['Two switch cases run', 'missing `break`', 'add it']] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Write a program that takes `units` of electricity and prints the bill: first 100 units at 5 each, the rest at 8 each, and a 10% discount if the bill is under 300. Test 50, 100 and 150. It is correct when you get 225, 500 and 900.' },
     { t: 'qa', title: 'Check yourself', items: [
       { q: 'How do you test whether a number `n` is even?', a: '`n % 2 === 0`' },
       { q: 'What is the difference between `&&` and `||`?', a: '`&&` needs both sides true. `||` needs at least one.' },
@@ -251,7 +332,7 @@ switch (day) {
   ]
 },
 {
-  id: 'loops', title: 'Loops: Repeating Work', minutes: 16, part: 'Part 1 · Programming Basics',
+  id: 'loops', title: 'Loops: Repeating Work', minutes: 19, part: 'Part 1 · Programming Basics',
   summary: 'for, while and for...of, traced step by step, with break, continue and the classic mistakes.',
   blocks: [
     { t: 'h', text: 'Why loops?' },
@@ -316,6 +397,20 @@ console.log(tries);`, notes: [
     ], output: '2 2250\n1' },
     { t: 'callout', kind: 'mistake', title: 'The infinite loop', text: "If the condition never becomes false (you forgot `i++`, or the step goes the wrong way) the loop never ends and the tab freezes. In a terminal, `Ctrl + C` stops it. In a browser, close the tab." },
 
+    { t: 'h3', text: 'Walkthrough: a while loop over a queue' },
+    { t: 'code', lang: 'js', title: 'Serve until the queue is empty', code: `const queue = ['Asha', 'Ravi', 'Meera'];
+let served = 0;
+
+while (queue.length > 0) {
+  const person = queue.shift();
+  served++;
+  console.log(served + '. ' + person);
+}
+console.log('Left in queue:', queue.length);`, notes: [{ line: 1, text: 'A list of values in square brackets is an array. The next lecture but one covers it.' }, { line: 4, text: 'No counter needed: repeat while anyone is waiting.' }, { line: 5, text: 'shift() removes the first item and gives it to you. This is what moves us towards stopping.' }], output: `1. Asha
+2. Ravi
+3. Meera
+Left in queue: 0` },
+    { t: 'table', title: 'The state at each check', head: ['Check', 'queue.length', 'Condition', 'Printed'], rows: [['1', '3', 'true', '1. Asha'], ['2', '2', 'true', '2. Ravi'], ['3', '1', 'true', '3. Meera'], ['4', '0', 'false', 'loop ends']] },
     { t: 'h', text: 'break and continue' },
     { t: 'code', lang: 'js', title: 'Leaving early or skipping', code: `for (let i = 1; i <= 10; i++) {
   if (i === 2) continue;
@@ -327,6 +422,19 @@ console.log(tries);`, notes: [
     ], output: '1\n3\n4' },
     { t: 'hand', text: 'Picture a queue of people at a counter. `continue` means "skip this person, next please". `break` means "the counter is closed, everyone go". In a nested loop, `break` closes only the counter you are standing at, the inner one.' },
 
+    { t: 'h3', text: 'Patterns built from a loop' },
+    { t: 'table', title: 'Four jobs you will do again and again', head: ['Job', 'Start with', 'In each iteration'], rows: [['Add up', '`let sum = 0`', '`sum += value`'], ['Count matches', '`let count = 0`', '`if (...) count++`'], ['Find the biggest', '`let best = firstValue`', '`if (value > best) best = value`'], ['Search', '`let found = false`', '`if (...) { found = true; break; }`']] },
+    { t: 'code', lang: 'js', title: 'Count and search together', code: `const word = 'banana';
+let countA = 0;
+let firstN = -1;
+
+for (let i = 0; i < word.length; i++) {
+  if (word[i] === 'a') countA++;
+  if (word[i] === 'n' && firstN === -1) firstN = i;
+}
+
+console.log(countA, firstN);`, notes: [{ line: 3, text: '-1 is the usual signal for "not found yet".' }, { line: 5, text: 'Positions start at 0, so the condition is < length, not <=.' }, { line: 6, text: 'word[i] is the character at position i.' }], output: '3 2' },
+    { t: 'diagram', kind: 'cells', title: 'banana, one position at a time', rows: [{ label: 'i', cells: ['0', '1', '2', '3', '4', '5'] }, { label: 'word[i]', cells: ['b', 'a', 'n', 'a', 'n', 'a'], highlight: [1, 3, 5] }, { label: 'countA', cells: ['0', '1', '1', '2', '2', '3'] }] },
     { t: 'h', text: 'for...of and nested loops' },
     { t: 'p', text: "`for...of` walks through the items of a collection one by one, with no counter to manage. A string is a collection of characters. You can also put a loop inside a loop: the inner one runs completely for every single round of the outer one." },
     { t: 'code', lang: 'js', title: 'Characters and a small grid', code: `for (const letter of 'JS!') {
@@ -352,6 +460,21 @@ for (let row = 1; row <= 3; row++) {
     ] },
     { t: 'hand', text: "Off-by-one errors (`<` vs `<=`) are the most common loop bug. When in doubt, trace the first and last iteration on paper." },
     { t: 'quiz', q: 'What does `continue` do inside a loop?', options: ['Ends the loop', 'Skips to the next iteration', 'Restarts the loop from the beginning'], answer: 1, why: "`continue` abandons the current iteration only. `break` is the one that ends the loop." },
+    { t: 'table', title: 'Symptom, cause, fix', head: ['What you see', 'Likely cause', 'Fix'], rows: [['Tab or terminal hangs', 'condition never becomes false', 'check the step moves towards the limit'], ['One item too many, prints `undefined`', '`<= length`', 'use `< length`'], ['Total is only the last value', '`let sum = 0` inside the loop', 'move it above'], ['Loop body never runs', 'condition false at the start, e.g. `i > 10` with `i = 0`', 'check the first test'], ['Loop runs once only', '`return` or `break` placed outside the `if`', 'move it inside']] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Print the multiplication table of 7 from 1 to 10, then print the sum of all even numbers from 1 to 100. It is correct when the last table line is `7 x 10 = 70` and the sum is 2550.' },
+    { t: 'callout', kind: 'info', title: 'for...in is not for...of', text: '`for...of` gives you the **values** of a list or string. `for...in` gives the **names** (keys) of an object, as strings. Using `for...in` on an array gives `"0"`, `"1"`, `"2"`, which surprises many beginners. For lists, use `for...of`.' },
+    { t: 'h3', text: 'Walkthrough: a loop inside a loop' },
+    { t: 'code', lang: 'js', title: 'pairs.js', code: `for (let shirt of ['red', 'blue']) {
+  for (let size of ['S', 'M', 'L']) {
+    console.log(shirt, size);
+  }
+}`, notes: [{ line: 1, text: 'The outer loop picks one shirt.' }, { line: 2, text: 'The inner loop runs completely for that shirt before the outer one moves on.' }], output: `red S
+red M
+red L
+blue S
+blue M
+blue L` },
+    { t: 'diagram', kind: 'cells', title: 'The order of the six runs', rows: [{ label: 'run', cells: ['1', '2', '3', '4', '5', '6'] }, { label: 'outer', cells: ['red', 'red', 'red', 'blue', 'blue', 'blue'] }, { label: 'inner', cells: ['S', 'M', 'L', 'S', 'M', 'L'], highlight: [0, 3] }], caption: '2 outer times 3 inner = 6 runs. With 1000 and 1000 it is a million, which is why nested loops can be slow.' },
     { t: 'qa', title: 'Check yourself', items: [
       { q: 'What are the three parts of a `for` loop header?', a: 'Initialisation (runs once), condition (checked before each iteration), and step (runs after each iteration).' },
       { q: 'What causes an infinite loop?', a: 'A condition that never becomes false, usually because nothing in the loop changes the variable it tests.' },
@@ -368,7 +491,7 @@ for (let row = 1; row <= 3; row++) {
   ]
 },
 {
-  id: 'functions-basics', title: 'Functions: First Steps', minutes: 20, part: 'Part 1 · Programming Basics',
+  id: 'functions-basics', title: 'Functions: First Steps', minutes: 23, part: 'Part 1 · Programming Basics',
   summary: 'Name a block of code, pass values in, get a result out, and meet scope, arrow functions, callbacks and try/catch.',
   blocks: [
     { t: 'h', text: 'What is a function?' },
@@ -445,6 +568,46 @@ console.log(sumOfSquares(3, 4));`, notes: [
       { label: 'main script', sub: 'waiting for sumOfSquares', tone: 'gray' }
     ] },
 
+    { t: 'h3', text: 'Walkthrough: following one call' },
+    { t: 'code', lang: 'js', title: 'Small functions, one job each', code: `function discount(price) {
+  if (price >= 1000) return price * 0.1;
+  return 0;
+}
+
+function finalPrice(price, tax = 0.18) {
+  const afterDiscount = price - discount(price);
+  return afterDiscount + afterDiscount * tax;
+}
+
+console.log(finalPrice(2000));
+console.log(finalPrice(500, 0.05));`, notes: [{ line: 2, text: 'An early return: the function ends here and the next line is skipped.' }, { line: 7, text: 'The call to discount is worked out first, then subtracted.' }, { line: 12, text: 'The second argument replaces the default tax.' }], output: `2124
+525` },
+    { t: 'diagram', kind: 'seq', title: 'finalPrice(2000)', actors: ['main script', 'finalPrice', 'discount'], messages: [{ from: 0, to: 1, text: 'price = 2000, tax = 0.18' }, { from: 1, to: 2, text: 'price = 2000' }, { from: 2, to: 1, text: 'return 200', dashed: true }, { from: 1, to: 1, text: '1800 + 1800 * 0.18' }, { from: 1, to: 0, text: 'return 2124', dashed: true }] },
+    { t: 'h3', text: 'Three ways to write the same function' },
+    { t: 'code', lang: 'js', title: 'Pick one style per job', code: `function addA(a, b) {
+  return a + b;
+}
+
+const addB = function (a, b) {
+  return a + b;
+};
+
+const addC = (a, b) => a + b;
+
+console.log(addA(1, 2), addB(1, 2), addC(1, 2));`, notes: [{ line: 1, text: 'Declaration. It can be called even from lines above it.' }, { line: 5, text: 'Expression: a function stored in a variable. Usable only after this line.' }, { line: 9, text: 'Arrow: the shortest, common for callbacks.' }], output: '3 3 3' },
+    { t: 'h3', text: 'Passing information in, not reaching out' },
+    { t: 'code', lang: 'js', title: 'Predictable and surprising', code: `let total = 0;
+function addToTotal(price) {
+  total = total + price;
+}
+
+function add(sum, price) {
+  return sum + price;
+}
+
+addToTotal(10);
+addToTotal(10);
+console.log(total, add(0, 10), add(0, 10));`, notes: [{ line: 3, text: 'This changes a variable outside the function. Calling it twice has a different effect each time.' }, { line: 7, text: 'The same inputs always give the same answer. Easier to test and to trust.' }], output: '20 10 10' },
     { t: 'h', text: 'Arrow functions and callbacks' },
     { t: 'p', text: "A function is also a **value**: you can store it in a variable or pass it to another function. The **arrow** syntax is a short way to write one. A function you hand to someone else to call is a **callback**." },
     { t: 'code', lang: 'js', title: 'Short syntax, and passing functions around', code: `const double = (n) => n * 2;
@@ -470,6 +633,22 @@ console.log('this prints first');`, notes: [
     ], output: '8 HI!\n20\nthis prints first\none second later' },
     { t: 'hand', text: '`double` and `double()` are very different. Without brackets you hand over the function itself, like giving someone your phone number. With brackets you make the call right now. A **callback** is a number you hand over so the other side can ring you later.' },
 
+    { t: 'h3', text: 'A function that calls itself' },
+    { t: 'p', text: 'A function may call itself. This is **recursion**. It needs a **base case**, a situation where it returns without calling again, or the calls pile up until the stack is full.' },
+    { t: 'code', lang: 'js', title: 'countdown.js', code: `function countdown(n) {
+  if (n === 0) {
+    console.log('Go');
+    return;
+  }
+  console.log(n);
+  countdown(n - 1);
+}
+
+countdown(3);`, notes: [{ line: 2, text: 'The base case. Without it the function never stops.' }, { line: 7, text: 'Each call gets a smaller number, so it moves towards the base case.' }], output: `3
+2
+1
+Go` },
+    { t: 'diagram', kind: 'layers', title: 'The call stack when n reaches 0', layers: [{ label: 'countdown(0)', sub: 'prints Go and returns', tone: 'pink' }, { label: 'countdown(1)', sub: 'waiting', tone: 'violet' }, { label: 'countdown(2)', sub: 'waiting', tone: 'violet' }, { label: 'countdown(3)', sub: 'waiting', tone: 'violet' }, { label: 'main script', sub: 'gray' }] },
     { t: 'h', text: 'When something goes wrong: throw and try/catch' },
     { t: 'p', text: "An error normally stops the program. You can raise one yourself with `throw`, and handle it with `try / catch`: if anything inside `try` fails, JavaScript jumps to `catch`." },
     { t: 'code', lang: 'js', title: 'Failing on purpose, recovering calmly', code: `function divide(a, b) {
@@ -498,6 +677,8 @@ try {
     ] },
     { t: 'hand', text: "A good function does one job and has a name that says which: `getDiscount`, `isAdult`, `formatDate`. If you need 'and' in the name, consider two functions." },
     { t: 'quiz', q: 'Given `const sq = n => { n * n };`, what is `sq(3)`?', options: ['9', 'undefined', '3'], answer: 1, why: "With curly braces you need `return`. Without it the arrow function returns undefined." },
+    { t: 'table', title: 'Symptom, cause, fix', head: ['What you see', 'Likely cause', 'Fix'], rows: [['Result is `undefined`', 'no `return`', 'return the value'], ['Result is `NaN`', 'an argument was not passed', 'pass it, or give a default'], ['The function body prints in the console as text', 'you wrote `console.log(add)`', 'call it: `add(2, 3)`'], ['`x is not a function`', 'the name holds a value, not a function', 'check what is stored in it'], ['Code after `return` never runs', '`return` ends the function', 'move the code above it'], ['`return` on its own line gives `undefined`', 'JavaScript inserts `;` after it', 'start the value on the same line']] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Write `isEven(n)`, `max(a, b)` and `countVowels(text)`. Each must **return**, not print. It is correct when `console.log(isEven(10), max(3, 9), countVowels("banana"))` prints `true 9 3`.' },
     { t: 'qa', title: 'Check yourself', items: [
       { q: 'What is the difference between a parameter and an argument?', a: 'The parameter is the variable name in the definition. The argument is the value you pass when calling.' },
       { q: 'Why use functions?', a: 'To avoid repeating code, to give a piece of logic a name, and to test it on its own.' },
@@ -514,7 +695,7 @@ try {
   ]
 },
 {
-  id: 'arrays-objects-basics', title: 'Arrays & Objects: First Steps', minutes: 22, part: 'Part 1 · Programming Basics',
+  id: 'arrays-objects-basics', title: 'Arrays & Objects: First Steps', minutes: 25, part: 'Part 1 · Programming Basics',
   summary: 'Lists and records: indexes, properties, looping, map and filter, copying by reference, destructuring, spread and JSON.',
   blocks: [
     { t: 'h', text: 'Arrays: an ordered list' },
@@ -546,6 +727,7 @@ for (const fruit of fruits) {
       { line: 13, text: 'for...of visits every item in order' }
     ], output: "apple 3\nkiwi\nundefined\n[ 'apple', 'banana', 'kiwi' ] grapes\ntrue 2\napple\nbanana\nkiwi" },
 
+    { t: 'analogy', title: 'In real life', text: 'An array is a row of numbered lockers: you ask for locker 2. An object is a form with labelled fields: you ask for "name" or "city". Real data is often a drawer full of such forms, which is an array of objects.' },
     { t: 'h', text: 'Objects: named values' },
     { t: 'p', text: "An **object** groups related values under names. Each name is a **key**, and a key with its value is a **property**. Use an array for 'many of the same thing' and an object for 'facts about one thing'." },
     { t: 'code', lang: 'js', title: 'Properties and methods', code: `const student = {
@@ -594,6 +776,42 @@ console.log(costly.length, bag.price, total);`, notes: [
       { line: 12, text: 'reduce: carry a running result (sum starts at 0)' }
     ], output: "Pen\nBag\nBook\n[ 'Pen', 'Bag', 'Book' ]\n2 500 710" },
 
+    { t: 'h3', text: 'Walkthrough: what filter then map do' },
+    { t: 'code', lang: 'js', title: 'Two steps, two new arrays', code: `const students = [
+  { name: 'Ira', marks: 82 },
+  { name: 'Dev', marks: 35 },
+  { name: 'Sam', marks: 64 },
+];
+
+const passed = students.filter((s) => s.marks >= 40);
+const names = passed.map((s) => s.name);
+
+console.log(names.join(', '));
+console.log(students.length, passed.length);`, notes: [{ line: 7, text: 'The callback runs once per student. true keeps it, false drops it.' }, { line: 8, text: 'map turns each object into just its name.' }, { line: 11, text: 'The original array is untouched.' }], output: `Ira, Sam
+3 2` },
+    { t: 'diagram', kind: 'flow', title: 'The data at each step', steps: [{ label: 'students', sub: 'Ira, Dev, Sam', tone: 'gray' }, { label: 'filter', sub: 'Ira, Sam', tone: 'violet' }, { label: 'map', sub: '"Ira", "Sam"', tone: 'cyan' }, { label: 'join', sub: '"Ira, Sam"', tone: 'green' }] },
+    { t: 'h3', text: 'More methods you will meet' },
+    { t: 'code', lang: 'js', title: 'slice, splice, sort and friends', code: `const nums = [40, 5, 100, 12];
+
+console.log(nums.slice(1, 3));
+console.log(nums.some((n) => n > 50), nums.every((n) => n > 50));
+console.log([...nums].sort((a, b) => a - b));
+console.log(nums);
+
+nums.splice(1, 2);
+console.log(nums);`, notes: [{ line: 3, text: 'A copy from index 1 up to, but not including, 3.' }, { line: 4, text: 'some: is at least one? every: are all?' }, { line: 5, text: 'sort changes the array it is called on, so copy first. The callback puts smaller numbers first.' }, { line: 8, text: 'splice removes 2 items starting at index 1, from the original.' }], output: `[ 5, 100 ]
+true false
+[ 5, 12, 40, 100 ]
+[ 40, 5, 100, 12 ]
+[ 40, 12 ]` },
+    { t: 'h3', text: 'Looping over an object' },
+    { t: 'code', lang: 'js', title: 'Keys and values together', code: `const stock = { pen: 12, bag: 0, book: 4 };
+
+for (const [item, count] of Object.entries(stock)) {
+  console.log(item, count > 0 ? count : 'sold out');
+}`, notes: [{ line: 3, text: 'Object.entries turns the object into [key, value] pairs, unpacked into two names.' }], output: `pen 12
+bag sold out
+book 4` },
     { t: 'h', text: 'Copying: values and references' },
     { t: 'p', text: "Numbers, strings and booleans are copied when you assign them. Arrays and objects are not: the variable holds a **reference**, a pointer to the one object in memory." },
     { t: 'code', lang: 'js', title: 'Two names, one object', code: `let a = 5;
@@ -645,6 +863,19 @@ console.log(more, older.age, user.age);`, notes: [
       { line: 8, text: 'Copy the object, then override one property' }
     ], output: 'Tara 22 4 7\n[ 4, 7, 9 ] 23 22' },
 
+    { t: 'h3', text: 'Reaching into nested data' },
+    { t: 'p', text: 'Data from a server is usually arrays and objects inside one another. Read it one step at a time. `?.` means "continue only if there is something here", so a missing part gives `undefined` instead of an error.' },
+    { t: 'code', lang: 'js', title: 'nested.js', code: `const order = {
+  customer: { name: 'Ira', address: null },
+  lines: [{ item: 'Pen', qty: 3 }],
+};
+
+console.log(order.lines[0].item);
+console.log(order.customer.address?.city);
+console.log(order.lines[1]?.item ?? 'no second item');`, notes: [{ line: 6, text: 'Object, then array position 0, then its property.' }, { line: 7, text: 'address is null, so reading stops there safely.' }, { line: 8, text: '?? supplies a fallback for the missing value.' }], output: `Pen
+undefined
+no second item` },
+    { t: 'diagram', kind: 'tree', title: 'The shape of order', root: { label: 'order', children: [{ label: 'customer', children: [{ label: 'name' }, { label: 'address: null' }] }, { label: 'lines [ ]', children: [{ label: '[0]', children: [{ label: 'item' }, { label: 'qty' }] }] }] } },
     { t: 'h', text: 'JSON: objects as text' },
     { t: 'p', text: "To send data over the internet or save it, you turn it into text. **JSON** is a text format that looks like JavaScript objects, with double quotes around keys. `JSON.stringify` makes the text; `JSON.parse` turns it back." },
     { t: 'code', lang: 'js', title: 'To text and back', code: `const order = { id: 7, items: ['tea'], paid: true };
@@ -665,6 +896,9 @@ console.log(back.items[0]);`, notes: [
     ] },
     { t: 'hand', text: "`const` on an array or object only stops you from pointing the name somewhere else. You can still push items and change properties." },
     { t: 'quiz', q: 'Which method returns a new array of the same length?', options: ['filter', 'map', 'find', 'forEach'], answer: 1, why: "map produces exactly one result per item. filter may return fewer, find returns one item, forEach returns undefined." },
+    { t: 'table', title: 'Array methods from this lecture', head: ['Method', 'Gives back', 'Changes the original?'], rows: [['`push(x)`', 'the new length', 'yes'], ['`pop()`', 'the removed item', 'yes'], ['`includes(x)`', 'true or false', 'no'], ['`indexOf(x)`', 'position or -1', 'no'], ['`map(fn)`', 'new array, same length', 'no'], ['`filter(fn)`', 'new array, maybe shorter', 'no'], ['`find(fn)`', 'first match or `undefined`', 'no'], ['`join(text)`', 'one string', 'no']] },
+    { t: 'table', title: 'Symptom, cause, fix', head: ['What you see', 'Likely cause', 'Fix'], rows: [['`Cannot read properties of undefined`', 'reading past the end, or `find` found nothing', 'check before using'], ['`map` gives `[undefined, ...]`', 'braces in the arrow without `return`', 'add `return` or drop the braces'], ['The original changed unexpectedly', 'two names for one object', 'copy with `[...a]` or `{ ...o }`'], ['`[object Object]` on screen', 'an object glued into a string', 'use a property, or `JSON.stringify`']] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Make an array of three products with `name`, `price` and `inStock`. Print the names of those in stock, the total price of all, and the first product over 100. It is correct when your hand calculation matches and `products.length` is still 3.' },
     { t: 'qa', title: 'Check yourself', items: [
       { q: 'What is the index of the first array item?', a: '0.' },
       { q: 'Why did changing `second.likes` change `first.likes`?', a: 'Both variables hold a reference to the same object. Assignment copies the reference, not the object.' },
@@ -681,7 +915,7 @@ console.log(back.items[0]);`, notes: [
   ]
 },
 {
-  id: 'values-types-coercion', title: 'Values, Types & Coercion', minutes: 22, part: 'Part 2 · Core Language',
+  id: 'values-types-coercion', title: 'Values, Types & Coercion', minutes: 23, part: 'Part 2 · Core Language',
   summary: 'var/let/const, the 8 types, why 0.1 + 0.2 is weird, and how == and + really decide what to do.',
   blocks: [
     { t: 'h', text: 'Declaring things: var, let, const' },
@@ -768,6 +1002,8 @@ console.log((priceInPaise / 100).toFixed(2)); // '199.99'`, notes: [
     ] },
     { t: 'quiz', q: 'What does `typeof null` return?', options: ["'null'", "'object'", "'undefined'", "'number'"], answer: 1, why: "It is a bug from the very first version of JavaScript that can never be fixed without breaking existing websites. Check null with `=== null`." },
 
+    { t: 'h3', text: 'Where values live' },
+    { t: 'diagram', kind: 'cells', title: 'let a = 5; let b = a; b = 6;  and then the same with an object', rows: [{ label: 'a', cells: ['5'] }, { label: 'b', cells: ['6'], highlight: [0] }, { label: 'x', cells: ['points to object #1'] }, { label: 'y = x', cells: ['points to object #1'], highlight: [0] }], caption: 'A primitive is copied. For an object, only the reference (the arrow to it) is copied, so a change through y is visible through x.' },
     { t: 'h', text: 'Truthy, falsy and the logical operators' },
     { t: 'p', text: "In an `if`, `&&`, `||`, `!` or ternary, JS converts the value to a boolean. Only a short list converts to `false`. Memorise it, everything else is truthy." },
     { t: 'cards', items: [
@@ -874,6 +1110,8 @@ line two\`;                                       // real newline, no \\n needed
       { line: 10, text: 'at(-1) counts from the end' }
     ] },
     { t: 'callout', kind: 'remember', title: 'Strings are immutable', text: "`str[0] = 'X'` does nothing. Every string method returns a **new** string. Same for all primitives." },
+    { t: 'analogy', title: 'In real life', text: 'Types are like the units on a measurement. "5" on a door, 5 kilograms and a "yes" are different kinds of thing. Coercion is a helpful assistant who silently converts units before adding. Sometimes that helps, sometimes it mails you 52 kilograms instead of 7.' },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Predict, then run in the console: `"3" * "4"`, `"3" + 4 + 5`, `3 + 4 + "5"`, `Boolean("false")`, `0 ?? 9`, `0 || 9`. Correct answers are `12`, `"345"`, `"75"`, `true`, `0`, `9`. For each one you missed, name the rule from this lecture that explains it.' },
     { t: 'qa', title: 'Interview round', items: [
       { q: 'What is the difference between == and ===?', a: "`===` checks type and value with no conversion. `==` converts types first using the abstract equality algorithm, which produces odd results like `[] == false`. Default to `===`; the accepted exception is `x == null` to test for null or undefined together." },
       { q: 'Is JavaScript statically or dynamically typed?', a: "Dynamically typed (types belong to values, not variables) and weakly typed (implicit coercion happens). TypeScript adds static checks on top, then erases them at build time." },
@@ -893,7 +1131,7 @@ line two\`;                                       // real newline, no \\n needed
   ]
 },
 {
-  id: 'functions-scope-hoisting', title: 'Functions, Scope & Hoisting', minutes: 22, part: 'Part 2 · Core Language',
+  id: 'functions-scope-hoisting', title: 'Functions, Scope & Hoisting', minutes: 23, part: 'Part 2 · Core Language',
   summary: 'Declarations vs expressions vs arrows, the scope chain, hoisting and the temporal dead zone explained properly.',
   blocks: [
     { t: 'h', text: 'Functions are values' },
@@ -1028,6 +1266,8 @@ let price = 99;`, notes: [
     { t: 'callout', kind: 'info', title: 'Temporal Dead Zone', text: "The **TDZ** is the time between entering a scope and the line where a `let`/`const`/`class` is initialised. Even `typeof x` throws inside the TDZ. Function declarations have no TDZ, which is why you can call a helper function that is written at the bottom of a file." },
     { t: 'quiz', q: "What does this print?\n\n`var x = 1; function f() { console.log(x); var x = 2; } f();`", options: ['1', '2', 'undefined', 'ReferenceError'], answer: 2, why: "Inside f, `var x` is hoisted to the top of f and starts as undefined. It shadows the outer x, so console.log sees undefined before the assignment `x = 2` runs." },
 
+    { t: 'h3', text: 'Two passes over your file' },
+    { t: 'diagram', kind: 'flow', title: 'What the engine does with one scope', direction: 'col', steps: [{ label: 'Creation pass', sub: 'register every declared name', tone: 'amber' }, { label: 'Functions', sub: 'ready to call', tone: 'green' }, { label: 'var', sub: 'holds undefined', tone: 'cyan' }, { label: 'let, const, class', sub: 'locked until their line', tone: 'red' }, { label: 'Execution pass', sub: 'run line by line', tone: 'violet' }], caption: 'The creation pass happens again for each function every time it is called.' },
     { t: 'h', text: 'More function features worth knowing' },
     { t: 'list', items: [
       '**IIFE**: `(function () { ... })();` runs immediately, used to create a private scope before modules existed.',
@@ -1060,6 +1300,8 @@ console.log(addPure(100, 50));`, notes: [
     { t: 'compare', left: { title: 'Declaration', tone: 'neutral', items: ['Hoisted with body', 'Has its own `this`', 'Good for top-level named helpers'], lang: 'js', code: 'function total(a, b) { return a + b; }' }, right: { title: 'Arrow', tone: 'neutral', items: ['Not usable before the line', 'Lexical `this`', 'Perfect for inline callbacks'], lang: 'js', code: 'const total = (a, b) => a + b;' } },
     { t: 'callout', kind: 'mistake', title: 'Arrow as object method', text: "`const user = { name: 'Neha', hi: () => this.name }` does not work: the arrow takes `this` from the surrounding scope (not `user`), so you get `undefined`. Use method shorthand `hi() { ... }`. More in the `this` lecture." },
     { t: 'quiz', q: 'Which call works even though it is written ABOVE the definition?', options: ['A function stored with `const greet = () => {}`', 'A function stored with `var greet = function () {}`', 'A function declared with `function greet() {}`', 'A class used with `new`'], answer: 2, why: 'Only a function declaration is fully ready before its line. The const version is in the temporal dead zone, the var version is still undefined, and a class cannot be used early.' },
+    { t: 'table', title: 'Symptom, cause, fix', head: ['Error or behaviour', 'Cause', 'Fix'], rows: [['`Cannot access \'x\' before initialization`', 'TDZ, often an inner `let` hiding an outer one', 'declare before use, or rename'], ['`x is not a function`', 'a function expression called before its line', 'move the call down, or use a declaration'], ['A variable is unexpectedly `undefined`', '`var` hoisting', 'use `const` or `let`'], ['`x is not defined`', 'declared inside a block or another function', 'declare it in the shared outer scope'], ['`Maximum call stack size exceeded`', 'recursion with no base case', 'add the stopping condition']] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Write `makeGreeter(greeting)` that returns a function taking a name, so `makeGreeter("Hi")("Tara")` gives `Hi, Tara`. Then predict the output of `console.log(a); var a = 1; console.log(b); let b = 2;`. It is correct if you said `undefined`, followed by a ReferenceError for `b`.' },
     { t: 'qa', title: 'Interview round', items: [
       { q: 'What is hoisting?', a: "During the creation phase the engine registers declarations before executing code. `var` is initialised to `undefined`, function declarations are available with their body, and `let`/`const`/`class` are registered but uninitialised (TDZ). Nothing physically moves." },
       { q: 'var vs let vs const in terms of scope?', a: "`var` is function-scoped (ignores blocks); `let` and `const` are block-scoped. `var` can be re-declared and is initialised to undefined; `let`/`const` cannot be accessed before declaration (TDZ)." },
@@ -1078,7 +1320,7 @@ console.log(addPure(100, 50));`, notes: [
   ]
 },
 {
-  id: 'closures', title: 'Closures (and Real Patterns)', minutes: 20, part: 'Part 3 · Functions in Depth',
+  id: 'closures', title: 'Closures (and Real Patterns)', minutes: 21, part: 'Part 3 · Functions in Depth',
   summary: 'What a closure really is, the loop trap, private state, memoize, once, debounce and throttle.',
   blocks: [
     { t: 'h', text: 'What is a closure?' },
@@ -1147,6 +1389,8 @@ console.log(acc.getBalance());   // 1500`, notes: [
     ], output: '1500\nundefined\n1500' },
 
     { t: 'quiz', q: 'After `const a = makeCounter(); a(); const b = makeCounter();`, what does `b()` return?', options: ['1', '2', '3'], answer: 0, why: "Every call to `makeCounter` creates a new scope with its own `count`, so `b` starts from zero." },
+    { t: 'h3', text: 'Walkthrough: debounce, millisecond by millisecond' },
+    { t: 'table', title: '`debounce(search, 400)` while someone types "tea"', head: ['Time', 'Event', 'What the closure does', 'timer holds'], rows: [['0 ms', 'types "t"', 'schedules search at 400', 'timer A'], ['150 ms', 'types "e"', 'cancels A, schedules at 550', 'timer B'], ['300 ms', 'types "a"', 'cancels B, schedules at 700', 'timer C'], ['700 ms', 'silence', 'C fires: `search("tea")`', '(finished)']] },
     { t: 'h', text: 'The famous loop trap' },
     { t: 'p', text: "This is asked in almost every JavaScript interview. Remember that `setTimeout(fn, ms)` runs `fn` *later*, only after the current code (including the whole loop) has finished. Read the code and predict the output before looking." },
     { t: 'codetabs', tabs: [
@@ -1266,6 +1510,8 @@ window.addEventListener('scroll', throttle(() => console.log('scrolled'), 200));
   }, { signal: ctrl.signal });
   return () => ctrl.abort();   // cleanup
 }` } },
+    { t: 'table', title: 'Symptom, cause, fix', head: ['What you see', 'Likely cause', 'Fix'], rows: [['Debounce never delays anything', 'a new debounced function is created on every event', 'create it once, outside the handler'], ['A callback shows an old value', 'it captured a copy made earlier: `const n = count`', 'read the variable inside the callback'], ['All buttons report the last index', '`var` in the loop', 'use `let`'], ['Counters share one value', 'the variable is outside the factory', 'declare it inside'], ['Memory keeps growing', 'an unbounded memo cache or listeners never removed', 'limit the cache, remove listeners']] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Write `makeLimiter(n)` that returns a function which answers `true` for the first `n` calls and `false` afterwards. It is correct when `const a = makeLimiter(2)` gives `true true false`, and a second limiter starts fresh.' },
     { t: 'qa', title: 'Interview round', items: [
       { q: 'Define closure with an example.', a: "A closure is a function plus the lexical environment it was created in. Example: `makeCounter` returns an inner function that still reads and updates `count` after `makeCounter` has returned. Uses: private state, factories, callbacks that remember context, memoization, debounce/throttle, module pattern." },
       { q: 'Does a closure copy variables?', a: "No. It keeps a live reference to the variable's binding. If the outer variable changes later, the closure sees the new value." },
@@ -1283,7 +1529,7 @@ window.addEventListener('scroll', throttle(() => console.log('scrolled'), 200));
   ]
 },
 {
-  id: 'this-call-apply-bind', title: '`this`, call, apply & bind', minutes: 19, part: 'Part 3 · Functions in Depth',
+  id: 'this-call-apply-bind', title: '`this`, call, apply & bind', minutes: 20, part: 'Part 3 · Functions in Depth',
   summary: 'The four rules that decide what `this` is, why it gets "lost", and how arrow functions and bind fix it.',
   blocks: [
     { t: 'h', text: 'The one sentence to remember' },
@@ -1363,6 +1609,8 @@ safeTick();`, notes: [{ line: 1, text: 'bind returns a NEW function with this pe
 setTimeout(new Timer().tick, 1000);`, notes: [{ line: 3, text: 'Each instance gets its own arrow function, whose this is the instance. Popular in React class components. Costs one function per instance.' }] }
     ] },
 
+    { t: 'h3', text: 'Walkthrough: one function, four values of this' },
+    { t: 'diagram', kind: 'seq', title: 'Why setTimeout(t.tick, 1000) fails', actors: ['Your code', 'Timer system', 'tick'], messages: [{ from: 0, to: 1, text: 'hand over the function t.tick (not t)' }, { from: 1, to: 1, text: 'wait 1000 ms' }, { from: 1, to: 2, text: 'call it on its own' }, { from: 2, to: 2, text: 'this is not t' }], caption: 'Only the function travels. The object to the left of the dot stays behind. (In a browser, a timer calls it with this = window.)' },
     { t: 'h', text: 'call, apply, bind' },
     { t: 'p', text: "All three exist to set `this` manually. `call` and `apply` invoke the function **immediately**. `bind` returns a **new function** to be called later." },
     { t: 'table', title: 'call vs apply vs bind', head: ['Method', 'Runs now?', 'Arguments', 'Returns'], rows: [
@@ -1442,6 +1690,8 @@ const s = new Student('Ira');
       { line: 4, text: 'The object is returned automatically' }
     ] },
     { t: 'quiz', q: 'What does `bind` give you back?', options: ['The result of running the function once', 'The original object', 'Nothing, it changes the original function', 'A new function with `this` fixed, which has not run yet'], answer: 3, why: 'bind only prepares. You call the returned function later. The original function is left as it was.' },
+    { t: 'table', title: 'Symptom, cause, fix', head: ['What you see', 'Likely cause', 'Fix'], rows: [['`Cannot read properties of undefined (reading \'name\')`', 'method detached from its object', 'wrap in an arrow, or `bind`'], ['`this.name` is `undefined` in an object method', 'method written as an arrow', 'use `name() {}` syntax'], ['`NaN` from a counter inside a timer', '`this` is `window`, which has no counter', 'arrow callback'], ['`removeEventListener` does nothing', 'each `bind` creates a new function', 'store the bound one and remove that']] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Create `const cart = { items: [10, 20], total() { ... } }`. Call it as `cart.total()`, then as `const t = cart.total; t()`, then fix the second with `bind`. It is correct when you get 30, then a TypeError (in a module or with `"use strict"`), then 30 again.' },
     { t: 'qa', title: 'Interview round', items: [
       { q: 'How is `this` determined?', a: "By how the function is called: `new` binding, explicit (`call/apply/bind`), implicit (`obj.fn()` gives `obj`), or default (undefined in strict mode, global otherwise). Arrow functions have no own `this` and use the enclosing one." },
       { q: 'Difference between call, apply and bind?', a: "`call` and `apply` invoke immediately; `call` takes arguments separately and `apply` takes an array. `bind` returns a new function with `this` (and optionally leading arguments) fixed, to be invoked later." },
@@ -1459,7 +1709,7 @@ const s = new Student('Ira');
   ]
 },
 {
-  id: 'objects-prototypes-classes', title: 'Objects, Prototypes & Classes', minutes: 24, part: 'Part 4 · Objects & Data',
+  id: 'objects-prototypes-classes', title: 'Objects, Prototypes & Classes', minutes: 25, part: 'Part 4 · Objects & Data',
   summary: 'Object basics, property descriptors, the prototype chain, how class really works, and inheritance.',
   blocks: [
     { t: 'h', text: 'Objects: the everything-container' },
@@ -1511,6 +1761,7 @@ console.log(a.tags.length);        // 2, untouched`, notes: [
     { t: 'callout', kind: 'tip', title: 'JSON trick: know its limits', text: "`JSON.parse(JSON.stringify(obj))` also deep-copies, but it drops `undefined`, functions and symbols, turns Dates into strings, and throws on circular references (an object that contains itself, directly or indirectly). Prefer `structuredClone`." },
     { t: 'quiz', q: 'After `const copy = { ...original }`, `copy.address.city = "Goa"` also changes `original.address.city`. Why?', options: ['Spread is a deep copy', 'Spread copies only the top level, nested objects are shared references', 'const makes objects shared', 'It does not change'], answer: 1, why: "Spread is shallow: `address` is an object, so only the reference is copied. Use `structuredClone` or copy the nested part too." },
 
+    { t: 'analogy', title: 'In real life', text: 'A prototype is a shared office handbook. Each employee carries their own name badge (own properties), but nobody carries a private copy of the handbook. When someone needs a procedure they do not know, they look it up in the shared copy, and fixing a page fixes it for everyone.' },
     { t: 'h', text: 'Property descriptors (what is hiding behind a property)' },
     { t: 'code', lang: 'js', title: 'Controlling properties', code: `const product = { name: 'Laptop' };
 
@@ -1646,6 +1897,10 @@ console.log(String(s), Account.bankName);
     ] },
     { t: 'callout', kind: 'warn', title: 'Composition over inheritance', text: "Deep class hierarchies get brittle fast. Many teams prefer small objects/functions combined together (`const duck = { ...canSwim, ...canQuack }`) and keep inheritance shallow (1-2 levels). React itself moved from classes to functions + hooks." },
     { t: 'quiz', q: 'Where does a method defined inside `class A { run() {} }` live?', options: ['On each instance', 'On `A.prototype`', 'On `Object.prototype`', 'On `A` itself'], answer: 1, why: "All instances share one copy via the prototype. Only `static` methods live on the class (constructor function) itself." },
+    { t: 'h3', text: 'Walkthrough: looking up rex.eat()' },
+    { t: 'diagram', kind: 'cells', title: 'Where JavaScript searches, in order', rows: [{ label: 'step', cells: ['1', '2', '3'] }, { label: 'object', cells: ['rex', 'Dog.prototype', 'Animal.prototype'] }, { label: 'has eat?', cells: ['no', 'no', 'yes'], highlight: [2] }], caption: 'The function found at step 3 is then called with this = rex, because rex is left of the dot.' },
+    { t: 'table', title: 'Symptom, cause, fix', head: ['What you see', 'Likely cause', 'Fix'], rows: [['`Class constructor X cannot be invoked without \'new\'`', 'forgot `new`', 'add it'], ['`Must call super constructor`', 'used `this` before `super()`', 'call `super()` first'], ['All instances share one array', 'array placed on the prototype', 'create it in the constructor or as a class field'], ['Changing a copy changes the original', 'shallow copy', '`structuredClone`'], ['`rex.eat is not a function`', 'prototype link set after the instance was created', 'link before `new`, or use `class`']] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Write `class Shape { area() { return 0 } describe() { return `area ${this.area()}` } }` and a `Square` that extends it. It is correct when `new Square(3).describe()` prints `area 9` although `describe` is written only in `Shape`.' },
     { t: 'qa', title: 'Interview round', items: [
       { q: 'Explain prototypal inheritance.', a: "Each object has an internal [[Prototype]] link. Property lookup walks that chain until it finds the key or hits null. Methods live once on the prototype and are shared by all instances. `class` is syntax over this mechanism." },
       { q: 'What does `new` do step by step?', a: "1) Creates an empty object whose prototype is `Constructor.prototype`. 2) Calls the constructor with `this` set to that object. 3) Returns the object, unless the constructor returns a different object." },
@@ -1665,7 +1920,7 @@ console.log(String(s), Account.bankName);
   ]
 },
 {
-  id: 'arrays-modern-js-modules', title: 'Arrays, Modern Syntax & Modules', minutes: 29, part: 'Part 4 · Objects & Data',
+  id: 'arrays-modern-js-modules', title: 'Arrays, Modern Syntax & Modules', minutes: 30, part: 'Part 4 · Objects & Data',
   summary: 'map/filter/reduce, destructuring, spread, Map/Set, immutable updates, and ES modules vs CommonJS.',
   blocks: [
     { t: 'h', text: 'Arrays under the hood' },
@@ -1742,6 +1997,8 @@ console.log(['a b', 'c'].flatMap(s => s.split(' ')));`, notes: [
     ], output: "[ 1, 10, 100, 9 ]\n[ 1, 9, 10, 100 ]\n[ 'Amy', 'Bob', 'Zed' ] Zed\n[ 'pass', 'distinction' ]\n[ 1, 2, 3, 4 ]\n[ 'a', 'b', 'c' ]" },
     { t: 'quiz', q: 'What does `["1", "2", "3"].map(parseInt)` return?', options: ['[1, 2, 3]', '[1, NaN, NaN]', '[NaN, NaN, NaN]', '["1","2","3"]'], answer: 1, why: "map passes (value, index, array), so parseInt gets the index as its radix: parseInt('1',0) is 1, parseInt('2',1) is NaN (radix 1 invalid), parseInt('3',2) is NaN ('3' is not a binary digit). Use `.map(Number)`." },
 
+    { t: 'h3', text: 'Walkthrough: the revenue pipeline' },
+    { t: 'diagram', kind: 'flow', title: 'Four orders going through filter, map, reduce', steps: [{ label: 'orders', sub: 'ids 1, 2, 3, 4', tone: 'gray' }, { label: 'filter paid', sub: 'ids 1, 3, 4', tone: 'violet' }, { label: 'map to totals', sub: '3000, 9000, 600', tone: 'cyan' }, { label: 'reduce', sub: '0, 3000, 12000, 12600', tone: 'green' }] },
     { t: 'h', text: 'Destructuring and spread/rest' },
     { t: 'p', text: "Destructuring unpacks arrays and objects into variables in one line. Spread (`...`) expands an **iterable** (anything `for...of` can loop over, such as an array or string); rest (`...`) gathers the leftovers. Same three dots, opposite directions." },
     { t: 'code', lang: 'js', title: 'Destructuring patterns you will see in every codebase', code: `const [first, , third = 0, ...others] = [10, 20, undefined, 40, 50];
@@ -1911,6 +2168,8 @@ const { default: Lazy } = await import('./heavy.js');   // dynamic import`, note
       ['Where', 'browsers, modern Node, bundlers', 'older Node packages']
     ] },
     { t: 'callout', kind: 'tip', title: 'Real-world habits', text: "Prefer named exports (better auto-import and refactoring). Always include the file extension in Node ESM (`'./math.js'`). Avoid circular imports: file A imports B which imports A leads to half-initialised bindings. Recent Node versions (20.19+, 22.12+) can also `require()` an ES module, as long as it has no top-level `await`." },
+    { t: 'analogy', title: 'In real life', text: 'map, filter and reduce are stations on an assembly line. One station paints every item, one rejects the faulty ones, and the last packs everything into a single crate. No station changes the original pile in the warehouse.' },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Given `["pear", "apple", "pear", "fig"]`, produce: the unique fruits sorted alphabetically, and a count per fruit. It is correct when you get `["apple", "fig", "pear"]` and `pear` counted twice, with your starting array unchanged.' },
     { t: 'qa', title: 'Interview round', items: [
       { q: 'map vs forEach?', a: "`map` returns a new array of the callback results and is for transformations. `forEach` returns `undefined` and is only for side effects. Neither can be stopped early with `break`; use `for...of`, `some` or `every` if you need to." },
       { q: 'How do you remove duplicates from an array?', a: "`[...new Set(arr)]` for primitives. For objects, key by an id using a `Map` or `reduce`, because objects are compared by reference." },
@@ -1930,7 +2189,7 @@ const { default: Lazy } = await import('./heavy.js');   // dynamic import`, note
   ]
 },
 {
-  id: 'iterators-generators-errors', title: 'Iterators, Generators & Error Handling', minutes: 20, part: 'Part 5 · Advanced Language',
+  id: 'iterators-generators-errors', title: 'Iterators, Generators & Error Handling', minutes: 21, part: 'Part 5 · Advanced Language',
   summary: 'How for...of really works, pausable generator functions, and writing error handling that does not hide bugs.',
   blocks: [
     { t: 'h', text: 'The iteration protocol' },
@@ -2019,6 +2278,8 @@ console.log(g.next('JS'));`, notes: [
     { t: 'callout', kind: 'info', title: 'Where generators matter in real life', text: "Lazy sequences, walking through large or endless data one piece at a time, and custom iterables. There is also an async version, shown at the end of the next lecture once you know `async` and `await`." },
     { t: 'quiz', q: 'What runs when you call a generator function, before any `next()`?', options: ['The whole body', 'Up to the first yield', 'None of the body'], answer: 2, why: "Calling it only creates the generator object. The body starts on the first `next()`." },
 
+    { t: 'h3', text: 'Walkthrough: pausing and resuming' },
+    { t: 'diagram', kind: 'seq', title: 'Two calls to next() on idGenerator', actors: ['Caller', 'Generator'], messages: [{ from: 0, to: 1, text: 'next()' }, { from: 1, to: 1, text: 'run until first yield (n becomes 2)' }, { from: 1, to: 0, text: '{ value: "ORD-1", done: false }', dashed: true }, { from: 0, to: 1, text: 'next()' }, { from: 1, to: 1, text: 'resume after yield, loop once' }, { from: 1, to: 0, text: '{ value: "ORD-2", done: false }', dashed: true }] },
     { t: 'h', text: 'Error handling' },
     { t: 'p', text: "You met `throw` and `try / catch` in Part 1. Here is the full picture. Errors will happen: bad input, network drops, `undefined.name`. Good error handling means failing **loudly in development**, **gracefully for users**, and never swallowing a problem silently." },
     { t: 'code', lang: 'js', title: 'try / catch / finally', code: `function parseConfig(text) {
@@ -2082,6 +2343,9 @@ try {
     ] },
     { t: 'callout', kind: 'mistake', title: 'The empty catch', text: "`catch (e) {}` hides bugs for months. At minimum log it. Also remember: `try/catch` only catches errors thrown **synchronously** (while the code inside it is still running). A rejected promise or a `setTimeout` callback error escapes it. Async errors are handled with `.catch()` or `try/await/catch`, covered next." },
     { t: 'hand', text: "The global safety net in the browser: `window.addEventListener('error', ...)` and `'unhandledrejection'`. In production, a tool like Sentry reports errors from here. In Node, use `process.on('uncaughtException')`." },
+    { t: 'diagram', kind: 'flow', title: 'Where a thrown error goes', direction: 'col', steps: [{ label: 'throw', sub: 'inside the deepest function', tone: 'red' }, { label: 'Is there a catch here?', sub: 'no: leave this function', tone: 'amber' }, { label: 'Check the caller', sub: 'repeat upwards', tone: 'cyan' }, { label: 'catch found', sub: 'handle it', tone: 'green' }, { label: 'none found', sub: 'uncaught error', tone: 'gray' }], caption: 'finally blocks on the way run before the function is left.' },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Write a generator `fibonacci()` that yields 0, 1, 1, 2, 3, 5 and so on forever, and take the first 8 values. It is correct when you get `[0, 1, 1, 2, 3, 5, 8, 13]` and your program ends. Then wrap `JSON.parse` in a `safeParse(text, fallback)` that returns the fallback for bad input.' },
+    { t: 'callout', kind: 'remember', title: 'Two messages for two readers', text: 'When you catch an error in a real app, tell the **user** what they can do ("Could not save. Try again.") and give the **developer** the details (`console.error` or a logging service, with the original error). Never show a stack trace to a visitor: it confuses them and can reveal how your system is built.' },
     { t: 'qa', title: 'Interview round', items: [
       { q: 'What is an iterator vs an iterable?', a: "An iterable has a `[Symbol.iterator]()` method returning an iterator. An iterator has `next()` that returns `{ value, done }`. Generators are both: calling one returns an object that is its own iterator and is also iterable." },
       { q: 'What does `yield` do?', a: "It pauses the generator, returns a value to the caller of `next()`, and keeps local state. The next `next(arg)` resumes after the `yield`, with `arg` becoming the value of the yield expression." },
@@ -2099,7 +2363,7 @@ try {
   ]
 },
 {
-  id: 'async-promises-await', title: 'Async JavaScript: Callbacks to async/await', minutes: 24, part: 'Part 6 · Async & the Browser',
+  id: 'async-promises-await', title: 'Async JavaScript: Callbacks to async/await', minutes: 25, part: 'Part 6 · Async & the Browser',
   summary: 'Why async exists, callback hell, promises and their combinators, async/await patterns, and error handling that actually works.',
   blocks: [
     { t: 'h', text: 'Why async at all?' },
@@ -2153,6 +2417,22 @@ try {
     ] },
     { t: 'callout', kind: 'warn', title: 'Inversion of control', text: "With callbacks you hand your function to code you do not control. It might call it twice, never, or too early. Promises fix this: a promise settles **once** and you attach handlers to it." },
 
+    { t: 'h3', text: 'Walkthrough: what runs while we wait' },
+    { t: 'code', lang: 'js', title: 'order.js', code: `const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function makeTea() {
+  console.log('2. water on');
+  await wait(100);
+  console.log('4. tea ready');
+}
+
+console.log('1. start');
+makeTea();
+console.log('3. doing other things');`, notes: [{ line: 4, text: 'An async function runs normally until its first await.' }, { line: 5, text: 'Here it pauses and returns to the caller.' }, { line: 10, text: 'Not awaited, so line 11 runs straight away.' }], output: `1. start
+2. water on
+3. doing other things
+4. tea ready` },
+    { t: 'diagram', kind: 'seq', title: 'The same program', actors: ['Main code', 'makeTea', 'Timer'], messages: [{ from: 0, to: 1, text: 'call' }, { from: 1, to: 2, text: 'start 100 ms timer' }, { from: 1, to: 0, text: 'return a pending promise', dashed: true }, { from: 0, to: 0, text: 'print 3' }, { from: 2, to: 1, text: 'time is up: resume', dashed: true }, { from: 1, to: 1, text: 'print 4' }] },
     { t: 'h', text: 'Promises properly' },
     { t: 'p', text: "A **Promise** is an object representing a value that is not ready yet. It is in exactly one of three states, and once it leaves *pending* it never changes again." },
     { t: 'diagram', kind: 'graph', title: 'Promise states', nodes: [
@@ -2304,6 +2584,7 @@ for await (const product of fetchAllPages('/api/products')) {
     ] },
     { t: 'quiz', q: 'What does an `async` function return when it does `return 5`?', options: ['5', 'A promise that fulfils with 5', 'undefined', 'A promise that is pending forever'], answer: 1, why: "`async` always wraps the result in a promise. A thrown error becomes a rejected promise." },
     { t: 'quiz', q: 'In `Promise.all([a, b, c])` where b rejects after 100ms and a, c take 5 seconds, when does the all-promise reject?', options: ['After 5 seconds', 'After 100ms', 'Never', 'After a and c finish'], answer: 1, why: "Promise.all rejects immediately on the first rejection. The others keep running, but their results are ignored. Use `allSettled` to wait for all." },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Write `loadAll(ids)` that uses a fake `fetchUser(id)` (resolve after 200 ms, reject for id 0) and returns the successful users only. It is correct when `loadAll([1, 0, 2])` gives two users in about 200 ms, not 600, and nothing is reported as unhandled. `Promise.allSettled` is the tool.' },
     { t: 'qa', title: 'Interview round', items: [
       { q: 'What is a promise and what are its states?', a: "An object representing the eventual result of an async operation. States: pending, then fulfilled or rejected (together called settled). Once settled it is immutable. Consumers attach `then/catch/finally`; handlers run as microtasks." },
       { q: 'Promise.all vs allSettled vs race vs any?', a: "`all`: all must succeed, rejects on first failure. `allSettled`: waits for everything, never rejects. `race`: first to settle wins. `any`: first to fulfil wins, rejects only if all reject." },
@@ -2323,7 +2604,7 @@ for await (const product of fetchAllPages('/api/products')) {
   ]
 },
 {
-  id: 'event-loop-dom-events', title: 'The Event Loop, DOM & Events', minutes: 29, part: 'Part 6 · Async & the Browser',
+  id: 'event-loop-dom-events', title: 'The Event Loop, DOM & Events', minutes: 30, part: 'Part 6 · Async & the Browser',
   summary: 'Call stack, Web APIs, microtasks vs macrotasks drawn step by step, then DOM manipulation, bubbling, delegation and rendering.',
   blocks: [
     { t: 'h', text: 'The pieces of the runtime' },
@@ -2541,6 +2822,8 @@ requestAnimationFrame(() => {
       { title: 'DocumentFragment', text: 'Build many nodes off-screen, insert once: one reflow instead of hundreds.' },
       { title: 'Web Workers', text: 'Real second thread for CPU-heavy work. Communicates by postMessage, no DOM access.' }
     ] },
+    { t: 'analogy', title: 'In real life', text: 'A single chef with one pair of hands. Ovens and timers (Web APIs) cook on their own. When one beeps, a ticket joins a queue, and the chef picks it up only after finishing the dish in hand.' },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Make an HTML page with an input, an Add button and an empty list. Add items with `textContent`, remove them with **one** delegated listener, and save the list in `localStorage`. It is correct when the items survive a reload, and typing `<b>hi</b>` shows those characters instead of bold text.' },
     { t: 'qa', title: 'Interview round', items: [
       { q: 'Explain the event loop.', a: "JS runs on one thread with a call stack. Async operations are delegated to Web APIs; when they complete, callbacks are queued. The event loop checks if the stack is empty, then runs all microtasks (promises), may render, and picks the next macrotask (timers, events). So microtasks always run before the next macrotask." },
       { q: 'Why does a promise callback run before setTimeout(fn, 0)?', a: "Promise reactions are microtasks and are drained right after the current task. setTimeout is a macrotask and waits for the next loop turn." },
@@ -2562,7 +2845,7 @@ requestAnimationFrame(() => {
   ]
 },
 {
-  id: 'interview-questions-puzzles', title: 'Interview Questions & Output Puzzles', minutes: 25, part: 'Part 7 · Interview Prep',
+  id: 'interview-questions-puzzles', title: 'Interview Questions & Output Puzzles', minutes: 26, part: 'Part 7 · Interview Prep',
   summary: 'The questions that actually get asked, a method for output prediction, 12 puzzles with explanations, and polyfills you should be able to write.',
   blocks: [
     { t: 'h', text: 'How JS interviews are structured' },
@@ -2716,6 +2999,7 @@ console.log(fns.map(f => f()));`, notes: [
       ['`new Array(3)`', 'empty slots, `map` skips them']
     ] },
 
+    { t: 'diagram', kind: 'tree', title: 'Which topic a puzzle is testing', root: { label: 'What does this print?', children: [{ label: 'Declarations early', children: [{ label: 'hoisting, TDZ' }] }, { label: 'A function inside a loop', children: [{ label: 'closures, var or let' }] }, { label: 'this in a function', children: [{ label: 'how is it called' }] }, { label: 'then, await, setTimeout', children: [{ label: 'microtasks, then tasks' }] }, { label: '== or + on mixed types', children: [{ label: 'coercion' }] }] }, caption: 'Name the topic aloud before you answer. It shows the interviewer your method.' },
     { t: 'h', text: 'Coding tasks you must be able to write' },
     { t: 'code', lang: 'js', title: 'Polyfill bind, then curry', code: `Function.prototype.myBind = function (context, ...preset) {
   const fn = this;
@@ -2778,7 +3062,10 @@ function promiseAll(promises) {
       { line: 26, text: 'Passing reject as the second argument settles the outer promise on the first failure' }
     ], output: '[ 1, 2, 3, 4 ]' },
 
+    { t: 'table', title: 'Coding tasks: the idea behind each and the edge case to mention', head: ['Task', 'Core idea', 'Edge case'], rows: [['`debounce`', 'clear and restart a timer', 'keep `this` and arguments'], ['`curry`', 'collect arguments until `fn.length`', 'defaults and rest change `length`'], ['`flatten`', 'recurse into arrays', 'depth limit'], ['`deepClone`', 'recurse into objects', 'cycles, `Map`, `Set`'], ['`promiseAll`', 'store by index, count down', 'empty input, first rejection']] },
     { t: 'h', text: 'Concept questions, rapid-fire' },
+    { t: 'analogy', title: 'In real life', text: 'An output puzzle is like tracing a train timetable. You do not guess where the train ends up: you move it one station at a time and write down each stop.' },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Close this page and write `debounce`, `once` and `promiseAll` from memory in a file, then test them with Node. You are done when `promiseAll([1, Promise.resolve(2)])` gives `[1, 2]`, `promiseAll([])` resolves immediately, and a function wrapped in `once` logs only one time.' },
     { t: 'qa', title: 'Top 15 JavaScript interview questions', items: [
       { q: '1. What is a closure? Where have you used one?', a: "A function with access to its lexical scope even after the outer function returned. Used for private state, memoize, once, debounce/throttle, event handlers remembering context, partial application." },
       { q: '2. Explain the event loop.', a: "Call stack runs sync code. Async work goes to Web APIs; callbacks queue as microtasks (promises) or macrotasks (timers, events). When the stack is empty the loop runs all microtasks, may render, then takes one macrotask. Repeat." },

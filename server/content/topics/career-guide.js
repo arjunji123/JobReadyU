@@ -3,7 +3,7 @@ export default {
   lectures: [
     // ───────────────────────────────────────── 1
     {
-      id: 'how-software-is-built', title: 'How an app is built, and who does what', minutes: 8, part: 'Part 1 · The big picture',
+      id: 'how-software-is-built', title: 'How an app is built, and who does what', minutes: 10, part: 'Part 1 · The big picture',
       summary: 'Follow one food order from your thumb to the kitchen, and meet the frontend, the backend, the database and the team around them.',
       blocks: [
         { t: 'h', text: 'Start with something you already use' },
@@ -52,6 +52,38 @@ export default {
         { t: 'hand', text: 'Read JSON as labels and values: `"quantity": 2` means "the box called quantity holds 2". Curly brackets `{ }` wrap one thing, such as one order. Square brackets `[ ]` wrap a list, such as the dishes in it.' },
         { t: 'callout', kind: 'remember', title: 'Never trust the frontend', text: 'Anything on your phone can be changed by a determined person. If the app sent the price, someone could send a price of 1. So important checks always happen on the backend.' },
         { t: 'quiz', q: 'Where should the final bill amount be calculated?', options: ['Only on the phone, because it is faster', 'In the backend, using prices from the database', 'By the delivery rider', 'In the design file'], answer: 1, why: 'The backend is under the company\'s control and reads the true prices. The phone may show a total, but the backend decides it.' },
+        { t: 'h', text: 'The same order, seen from the backend' },
+        { t: 'p', text: 'It helps to see the "kitchen" once. The backend receives the JSON above, looks up the real prices, and calculates the total itself. You do not need to understand every symbol. Read the side notes.' },
+        { t: 'code', lang: 'javascript', title: 'What the backend does with an order', code: `const prices = { 7: 180, 11: 60 };          // from the database
+const order = { items: [ { dishId: 7, quantity: 2 }, { dishId: 11, quantity: 1 } ] };
+
+let total = 0;
+for (const item of order.items) {
+  if (!(item.dishId in prices) || item.quantity < 1) {
+    throw new Error('Invalid order');
+  }
+  total += prices[item.dishId] * item.quantity;
+}
+console.log('Total:', total);`, notes: [
+          { line: 1, text: 'Prices live on the server side, where users cannot edit them.' },
+          { line: 5, text: 'Go through the dishes one at a time.' },
+          { line: 6, text: 'Refuse nonsense: an unknown dish, or zero plates.' },
+          { line: 9, text: 'Price times quantity, added to the running total.' },
+        ], output: `Total: 420` },
+        { t: 'table', title: 'Follow the values', head: ['Step', 'dishId', 'quantity', 'price', 'total'], rows: [
+          ['Start', '-', '-', '-', '0'],
+          ['First item', '7', '2', '180', '360'],
+          ['Second item', '11', '1', '60', '420'],
+        ] },
+        { t: 'h', text: 'When something goes wrong' },
+        { t: 'p', text: 'Users only see "it does not work". Teams find out **which part** is at fault. This habit alone makes you sound like a developer.' },
+        { t: 'table', title: 'Symptom and the part to look at first', head: ['What the user sees', 'Likely part', 'Why'], rows: [
+          ['A button overlaps the text on a small phone', 'Frontend', 'It is about how the screen is drawn'],
+          ['"Something went wrong" after tapping Pay', 'Backend', 'A rule or a call to the payment service failed'],
+          ['Yesterday\'s orders have vanished', 'Database', 'The remembered data is the problem'],
+          ['Nothing loads at all, for everyone', 'Servers or network', 'The app cannot be reached'],
+          ['Works for you, not for one user', 'Their data, device or connection', 'Compare what differs'],
+        ] },
         { t: 'h', text: 'The team around the code' },
         { t: 'p', text: 'Writing code is only one part of building a product. Someone has to decide what to build, someone draws it, someone checks it, and someone keeps it running.' },
         { t: 'diagram', kind: 'flow', direction: 'col', title: 'How a new feature travels', caption: 'Example feature: "schedule an order for later". Real teams loop back often.', steps: [
@@ -70,6 +102,7 @@ export default {
         ] },
         { t: 'callout', kind: 'info', title: 'Small teams, big teams', text: 'In a three-person start-up, one developer may do the frontend, backend, testing and release. In a large company, each box above can be a whole team. The work exists either way.' },
         { t: 'quiz', q: 'Your past orders are still there after you reinstall the app. Which part made that possible?', options: ['The frontend', 'The button design', 'The database', 'Your phone battery'], answer: 2, why: 'The orders are stored in the company\'s database, not only on your phone. After you sign in again, the backend reads them and sends them back.' },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Choose another app you use, such as a ticket booking or music app. Write what belongs to the frontend, the backend and the database for one action, and draw the requests as arrows. A correct result: the screen never talks to the database directly, and at least one check happens on the backend.' },
         { t: 'qa', title: 'Check yourself (also common first interview questions)', items: [
           { q: 'What is the difference between frontend and backend?', a: 'The frontend is what runs on the user\'s device and what they see. The backend runs on a server, applies the rules, protects the data and answers the frontend\'s requests.' },
           { q: 'What is an API?', a: 'An agreed set of requests one program can make to another, and the shape of the responses. In an app, it is how the frontend asks the backend for things.' },
@@ -85,7 +118,7 @@ export default {
     },
     // ───────────────────────────────────────── 2
     {
-      id: 'full-stack-developer', title: 'Full Stack Developer', minutes: 8, part: 'Part 2 · The roles in this app',
+      id: 'full-stack-developer', title: 'Full Stack Developer', minutes: 10, part: 'Part 2 · The roles in this app',
       summary: 'What the job really is, what it is not, the common kinds of full stack, a normal working day and the path to get there.',
       blocks: [
         { t: 'h', text: 'What the title means' },
@@ -121,6 +154,46 @@ export default {
           ['**DSA**', 'Data structures and algorithms: organising data and solving problems efficiently'],
         ] },
         { t: 'p', text: 'Why two words that look alike? **JavaScript** is the language. **TypeScript** is JavaScript with labels saying what kind of value each thing is, so mistakes show up while you type. **React** helps build the screens, and **Node.js** lets JavaScript run on the server.' },
+        { t: 'h', text: 'Walkthrough: the rating feature in three layers' },
+        { t: 'p', text: 'Here is the same star rating written very small, one piece per layer, so "owning a feature" becomes concrete.' },
+        { t: 'code', lang: 'html', title: 'Frontend: what the user sees and sends', code: `<button id="rate">Rate 5 stars</button>
+<script>
+  document.querySelector('#rate').onclick = () =>
+    fetch('/orders/88/rating', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ stars: 5 }),
+    });
+</script>`, notes: [
+          { line: 3, text: 'When the button is clicked, run the lines that follow.' },
+          { line: 4, text: 'fetch sends a request to the backend.' },
+          { line: 7, text: 'The data travels as JSON text.' },
+        ] },
+        { t: 'code', lang: 'javascript', title: 'Backend: check, then save (the heart of it)', code: `function rate(order, user, stars) {
+  if (order.userId !== user.id) return { status: 403, body: 'Not your order' };
+  if (!Number.isInteger(stars) || stars < 1 || stars > 5) return { status: 400, body: 'Stars must be 1 to 5' };
+  order.rating = stars;                       // a real app saves this in the database
+  return { status: 201, body: 'Thank you' };
+}
+
+const order = { id: 88, userId: 1 };
+console.log(rate(order, { id: 1 }, 5).status);
+console.log(rate(order, { id: 2 }, 5).status);
+console.log(rate(order, { id: 1 }, 9).status);`, notes: [
+          { line: 2, text: 'Is it your order? 403 means not allowed.' },
+          { line: 3, text: 'Is the value sensible? 400 means the request is wrong.' },
+        ], output: `201
+403
+400` },
+        { t: 'code', lang: 'sql', title: 'Database: what is finally remembered', code: `UPDATE orders SET rating = 5 WHERE id = 88;`, notes: [
+          { line: 1, text: 'SQL reads almost like English: in the orders table, set the rating of order 88.' },
+        ] },
+        { t: 'table', title: 'Symptom, cause, fix', head: ['Early mistake', 'What goes wrong', 'Better'], rows: [
+          ['Checking only in the browser', 'Anyone can send any value straight to the API', 'Check again on the server'],
+          ['Learning five frameworks at once', 'Nothing sticks', 'One stack, one finished project'],
+          ['Skipping SQL', 'Cannot explain your own data', 'Learn joins and indexes early'],
+          ['Never deploying', '"Works on my machine" is all you can show', 'Put one project online'],
+        ] },
         { t: 'h', text: 'The common kinds of full stack' },
         { t: 'p', text: 'Job posts often name a particular combination. A **framework** is a ready-made structure you build your app inside, so you do not start from an empty page.' },
         { t: 'table', title: 'Four kinds you will see in job posts', head: ['Kind', 'Made of', 'In one line'], rows: [
@@ -153,6 +226,7 @@ export default {
         { t: 'p', text: 'Nice to have afterwards: Next.js, MongoDB, Docker & Deployment, and CS Fundamentals. Some topics may still show "Coming soon" in the app.' },
         { t: 'callout', kind: 'warn', title: 'Reading is not enough', text: 'The roadmap tells you what to learn. Projects prove that you learned it. Plan to build two or three complete apps of your own along the way.' },
         { t: 'quiz', q: 'Which of these is normally NOT part of a full stack developer\'s job?', options: ['Writing an API', 'Creating a database table', 'Fixing a broken button', 'Training a large language model from scratch'], answer: 3, why: 'Training large models is specialised research and engineering work. A full stack developer builds the application around software, not the model itself.' },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Take the feature "let users add a note to an order". Write one line each for the screen change, the API request and the database change, plus two checks the backend must do. A correct answer includes "is this the user\'s own order?" and a limit on the note\'s length.' },
         { t: 'qa', title: 'Interview angle', items: [
           { q: 'Are you stronger in frontend or backend?', a: 'Answer honestly and give proof: "I am stronger in backend. In my project I designed the tables and the login. I can build clean screens, and I am improving my CSS." Claiming to be equally expert in everything sounds unlikely.' },
           { q: 'Explain what happens when a user submits a form in your project.', a: 'Walk through it in order: the screen checks the input, sends a request, the backend validates it again and checks who the user is, saves to the database, and returns a response that the screen shows.' },
@@ -167,7 +241,7 @@ export default {
     },
     // ───────────────────────────────────────── 3
     {
-      id: 'ai-full-stack-developer', title: 'AI Full Stack Developer', minutes: 9, part: 'Part 2 · The roles in this app',
+      id: 'ai-full-stack-developer', title: 'AI Full Stack Developer', minutes: 10, part: 'Part 2 · The roles in this app',
       summary: 'A full stack developer who builds products on top of AI models, and how that differs from an ML engineer or a data scientist.',
       blocks: [
         { t: 'h', text: 'First, a few AI words' },
@@ -196,6 +270,33 @@ export default {
         { t: 'hand', text: '**RAG** in one picture: an open-book exam. Before the model answers, your code finds the right pages (your order data or refund policy) and puts them in the prompt. The model did not memorise your company. It reads what you hand it, each time.' },
         { t: 'callout', kind: 'warn', title: 'Models can be confidently wrong', text: 'An LLM can produce an answer that sounds perfect and is false. This is often called a **hallucination**. Good products check facts, limit what the model may do, and ask a human to confirm risky actions.' },
         { t: 'quiz', q: 'The help chat invents a refund rule that does not exist. What is the most sensible fix?', options: ['Ask users not to read replies too carefully', 'Give the model the real policy text, test the answers and restrict risky actions', 'Make the chat window bigger', 'Delete the database'], answer: 1, why: 'Supplying the right information (RAG), testing with evals and limiting actions are the normal tools for this problem. They reduce errors, though they do not remove every one.' },
+        { t: 'h', text: 'What your code does around the model' },
+        { t: 'p', text: 'The model call is usually only a few lines. Most of your work is what happens before and after it. This version uses a stand-in function instead of a real model, so you can run it and see the shape.' },
+        { t: 'code', lang: 'javascript', title: 'Facts in, checked reply out', code: `const orders = { 88: { userId: 1, status: 'Picked up' } };
+
+function fakeModel(prompt) {                       // a real app calls an LLM API here
+  return prompt.includes('Picked up') ? 'Your food has been picked up.' : 'I do not know.';
+}
+
+function help(userId, orderId, question) {
+  const order = orders[orderId];
+  if (!order || order.userId !== userId) return 'I cannot find that order.';
+  const prompt = \`Order status: \${order.status}. Question: \${question}\`;
+  return fakeModel(prompt);
+}
+
+console.log(help(1, 88, 'Where is my food?'));
+console.log(help(2, 88, 'Where is my food?'));`, notes: [
+          { line: 9, text: 'Permission is checked by code, before the model sees anything.' },
+          { line: 10, text: 'Your code puts the real facts into the prompt.' },
+        ], output: `Your food has been picked up.
+I cannot find that order.` },
+        { t: 'table', title: 'Before and after the model call', head: ['Stage', 'Your code does', 'If you skip it'], rows: [
+          ['Before', 'Check who is asking, fetch only their data', 'One user sees another\'s order'],
+          ['Before', 'Keep the prompt short and relevant', 'Higher cost, slower, vaguer answers'],
+          ['After', 'Check the format and any claimed facts', 'Broken screens, invented rules'],
+          ['After', 'Log results and collect feedback', 'You never learn it is failing'],
+        ] },
         { t: 'h', text: 'What it is not' },
         { t: 'compare', left: { title: 'AI Full Stack Developer does', tone: 'good', items: ['Builds complete apps', 'Uses existing models through APIs', 'Builds chat, document search and agents', 'Tests answers and controls cost and safety'] }, right: { title: 'Usually does not', tone: 'bad', items: ['Train large models from scratch', 'Do research on new model designs', 'Replace a data scientist', 'Treat model output as always correct'] } },
         { t: 'table', title: 'Three roles people mix up', head: ['Role', 'Main question', 'Daily work'], rows: [
@@ -228,6 +329,7 @@ export default {
         { t: 'p', text: 'Nice to have: Next.js, Python, Docker & Deployment and System Design (planning how a large app stays fast and reliable).' },
         { t: 'callout', kind: 'mistake', title: 'Skipping the base', text: 'It is tempting to jump straight to AI. A demo is easy. A real product needs login, data, error handling and deployment, and that is the full stack base.' },
         { t: 'quiz', q: 'You enjoy statistics and experiments more than building screens. Which role is probably a closer match?', options: ['AI Full Stack Developer', 'Data Scientist', 'Frontend developer', 'DevOps engineer'], answer: 1, why: 'Data science is centred on data, statistics and experiments. AI full stack work is centred on building the product.' },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Think of one AI feature for an app you use. Write the question a user asks, the facts your code must fetch, who may see them, and one thing the model must never do. Then write three test questions, including one it should refuse. A correct result names a data source and a check that is done in code, not in the prompt.' },
         { t: 'qa', title: 'Interview angle', items: [
           { q: 'Did you train the model in your AI project?', a: 'If you used a model through an API, say so plainly. Then talk about what you did build: what data you sent, how you handled wrong answers, how you tested quality and kept cost under control.' },
           { q: 'What is RAG in one or two sentences?', a: 'Before asking the model, the app searches your documents for the relevant parts and puts them in the prompt. The model then answers from that material instead of from memory alone.' },
@@ -242,7 +344,7 @@ export default {
     },
     // ───────────────────────────────────────── 4
     {
-      id: 'developer-vs-engineer', title: 'Software Developer vs Software Engineer', minutes: 7, part: 'Part 2 · The roles in this app',
+      id: 'developer-vs-engineer', title: 'Software Developer vs Software Engineer', minutes: 8, part: 'Part 2 · The roles in this app',
       summary: 'The honest answer: the two titles overlap heavily. Here is what difference there is, and why this app still offers a separate roadmap for each.',
       blocks: [
         { t: 'h', text: 'The honest answer first' },
@@ -257,6 +359,38 @@ export default {
         ] },
         { t: 'hand', text: 'Take "add photo upload". The developer view asks: does the button work and does the photo appear? The engineer view also asks: what if the file is huge, ten thousand people upload at once, or the upload stops halfway? Same feature, more "what ifs".' },
         { t: 'analogy', title: 'In real life', text: 'One person is asked to add a room to a house. Another is asked to check that the foundation can carry it and the wiring can take the load. In many small projects, the same person does both.' },
+        { t: 'h', text: 'Walkthrough: the design lens on coupons' },
+        { t: 'p', text: '"Can one code be used twice?" deserves a closer look, because it shows what the extra thinking is. Two requests for the same one-time coupon arrive almost together.' },
+        { t: 'diagram', kind: 'seq', title: 'The race the design lens looks for', actors: ['Phone A', 'Phone B', 'Server', 'Database'], messages: [
+          { from: 0, to: 2, text: 'apply SAVE50' },
+          { from: 1, to: 2, text: 'apply SAVE50' },
+          { from: 2, to: 3, text: 'A: is it used?' },
+          { from: 3, to: 2, text: 'no', dashed: true },
+          { from: 2, to: 3, text: 'B: is it used?' },
+          { from: 3, to: 2, text: 'no', dashed: true },
+          { from: 2, to: 3, text: 'A: mark used, give discount' },
+          { from: 2, to: 3, text: 'B: mark used, give discount' },
+        ], caption: 'Each step looks correct on its own. Together they give the discount twice.' },
+        { t: 'code', lang: 'javascript', title: 'Check and mark in one step', code: `const used = new Set();
+
+function applyOnce(code) {
+  if (used.has(code)) return 'already used';
+  used.add(code);                    // nothing can run between these two lines here
+  return 'discount given';
+}
+
+console.log(applyOnce('SAVE50'));
+console.log(applyOnce('SAVE50'));`, notes: [
+          { line: 4, text: 'In a real app with several servers, a Set in memory is not enough. The database must do the check and the mark as one operation, for example with a unique constraint.' },
+        ], output: `discount given
+already used` },
+        { t: 'table', title: 'Questions each lens adds', head: ['Topic', 'Build question', 'Design question'], rows: [
+          ['Search', 'Does it return matching dishes?', 'Is it still fast with a hundred thousand dishes?'],
+          ['Payment', 'Does the button work?', 'What if the reply is lost after the money is taken?'],
+          ['Release', 'Does it run on my laptop?', 'How do we go back if it breaks?'],
+          ['Data', 'Is it saved?', 'Who may read it, and is there a backup?'],
+        ] },
+        { t: 'p', text: 'You can practise the design lens from your first project. Ask "what if two people do this at once, what if it is huge, what if it stops halfway?". You do not need a senior title to ask.' },
         { t: 'h', text: 'Short forms you will see' },
         { t: 'table', title: 'Titles decoded', head: ['Title', 'What it usually means'], rows: [
           ['**SDE**', 'Software Development Engineer. Developer and engineer in one title'],
@@ -267,6 +401,16 @@ export default {
         ] },
         { t: 'callout', kind: 'info', title: 'About degrees and the word "engineer"', text: 'Many companies hire software engineers without asking for a specific engineering degree, but some do set degree requirements. A few countries also regulate who may call themselves an engineer. Always check the eligibility lines of the job post.' },
         { t: 'quiz', q: 'Company A posts "Software Developer" and Company B posts "Software Engineer". What can you conclude?', options: ['B always pays more', 'A does not involve design', 'Nothing certain until you read the responsibilities and requirements', 'Only B asks coding questions'], answer: 2, why: 'Titles are set by each company. The responsibilities, required skills and interview process tell you what the job really is.' },
+        { t: 'h', text: 'How the work changes with experience' },
+        { t: 'p', text: 'Level words matter more than the choice between developer and engineer. Names differ between companies, but the direction is similar: more uncertainty, wider effect, and more responsibility for other people\'s work.' },
+        { t: 'table', title: 'A common shape of the ladder', head: ['Level', 'You are given', 'You are expected to'], rows: [
+          ['Entry (junior, SDE-1)', 'A clear task', 'Finish it well, ask early, learn the codebase'],
+          ['Mid', 'A feature', 'Plan it, build it, test it, handle surprises'],
+          ['Senior', 'A problem', 'Decide what to build, design it, review others'],
+          ['Lead or staff', 'An area with several teams', 'Set direction and remove risks'],
+        ] },
+        { t: 'diagram', kind: 'flow', title: 'Scope grows with trust', steps: [{ label: 'A task', sub: 'cyan' }, { label: 'A feature', sub: 'violet' }, { label: 'A system', sub: 'amber' }, { label: 'Several systems', sub: 'green' }] },
+        { t: 'hand', text: 'In a first job, "asks good questions early" is worth more than "never asks". A day stuck in silence helps nobody.' },
         { t: 'h', text: 'Where full stack fits' },
         { t: 'p', text: '"Software developer" is a wide family name. Full stack, frontend and backend developers are all software developers. The more specific title only says which part of the app you mostly work on.' },
         { t: 'diagram', kind: 'tree', title: 'A family, not separate worlds', root: { label: 'Developer', children: [
@@ -287,6 +431,7 @@ export default {
         { t: 'p', text: '**DSA** stands for data structures and algorithms: ways of organising data, and step-by-step methods for solving problems with it. Many companies test it in interviews, which is why both roadmaps include it.' },
         { t: 'callout', kind: 'tip', title: 'New to programming?', text: 'DSA Essentials and Node.js expect basic JavaScript, so read the early **JavaScript** lectures before them. JavaScript in turn expects a little HTML, so peek at the first lectures of **HTML & CSS** too, even if your roadmap does not require it.' },
         { t: 'quiz', q: 'Which statement is the most accurate?', options: ['Developers never think about design', 'Engineers do not write code', 'The titles overlap heavily, with engineer sometimes stressing system design', 'You must pick one title forever'], answer: 2, why: 'Both write code and both think about design. Any difference is one of emphasis and depends on the company. People move between the titles all the time.' },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Take "add a like button". Write three build tasks and three "what if" questions. Then find two job posts, one titled developer and one titled engineer, and compare their task lists. A correct result shows which lines are the same, and you will usually find that many are.' },
         { t: 'qa', title: 'Interview angle', items: [
           { q: 'What do you think a software engineer does beyond writing code?', a: 'Understands the problem, discusses trade-offs, tests, reviews others\' code, and thinks about what happens when the system is busy or something fails.' },
           { q: 'Should I apply to both "developer" and "engineer" openings?', a: 'Yes, if the requirements match your skills. Filtering by title alone would hide many suitable openings.' },
@@ -343,10 +488,44 @@ export default {
           { line: 3, text: "Never trust what the screen sends. Check it." },
           { line: 8, text: "Insert if new, update if it exists. Tapping twice does not make two favourites." },
         ] },
+        { t: 'h', text: 'Walkthrough: one tap on the heart button' },
+        { t: 'diagram', kind: 'seq', title: 'Save a favourite, end to end', actors: ['React', 'Express', 'MongoDB'], messages: [
+          { from: 0, to: 1, text: 'POST /favourites { dishId: 7 } with login token' },
+          { from: 1, to: 1, text: 'requireLogin: who is this?' },
+          { from: 1, to: 1, text: 'is dishId present?' },
+          { from: 1, to: 2, text: 'updateOne with upsert' },
+          { from: 2, to: 1, text: 'done', dashed: true },
+          { from: 1, to: 0, text: '201 { saved: true }', dashed: true },
+          { from: 0, to: 0, text: 'fill the heart' },
+        ] },
+        { t: 'table', title: 'Where each failure shows up', head: ['What went wrong', 'Server replies', 'Screen should'], rows: [
+          ['Not logged in', '`401`', 'Ask the user to sign in'],
+          ['`dishId` missing', '`400`', 'Show an error, this is usually your bug'],
+          ['Database unreachable', '`500`', 'Say it was not saved and offer retry'],
+          ['No network', 'No reply at all', 'Undo the filled heart'],
+        ] },
+        { t: 'code', lang: 'javascript', title: 'What the stored document looks like', code: `{
+  userId: 'u_501',
+  dishId: 7,
+  savedAt: '2026-03-14T10:15:00Z',
+}`, notes: [
+          { line: 2, text: 'Linking to the user by id, not copying the user\'s whole record.' },
+          { line: 3, text: 'userId and dishId together should be unique. Add a unique index so the database enforces it.' },
+        ] },
+        { t: 'p', text: 'One note on the endpoint above: in Express 5 a rejected promise from an `async` handler is passed to your error handler. In older Express 4 projects you must catch it yourself, or the request can hang. Check the version a team uses.' },
         { t: 'h', text: "What you usually do not do" },
         { t: 'compare', left: { title: "Part of the job", tone: 'good', items: ["React screens that call your own API", "APIs with Node.js and Express", "MongoDB data design and queries", "Login, deployment and bug fixing"] }, right: { title: "Usually someone else's job", tone: 'neutral', items: ["Designing the brand and visuals from scratch", "Running large server fleets", "Training machine learning models", "Building native Android or iPhone apps"] } },
         { t: 'callout', kind: 'warn', title: "Do not stop at MongoDB", text: "Many teams also use SQL databases, and many interviews ask SQL. **SQL & PostgreSQL** is marked nice to have on this roadmap. Treat it as very nice to have." },
         { t: 'quiz', q: "In the MERN stack, which tool runs JavaScript on the server?", options: ["React", "MongoDB", "Node.js", "HTML"], answer: 2, why: "Node.js runs JavaScript outside the browser. Express is a framework that works inside it, React builds the screens and MongoDB stores data." },
+        { t: 'h', text: 'Common beginner problems' },
+        { t: 'table', title: 'Symptom, cause, fix', head: ['Symptom', 'Likely cause', 'Fix'], rows: [
+          ['The browser says "blocked by CORS"', 'Screen and API run on different addresses and the server has not allowed it', 'Allow that origin on the server, or use a development proxy'],
+          ['`req.body` is `undefined`', 'The JSON reading middleware is missing', 'Add `app.use(express.json())` before the routes'],
+          ['The screen does not update after saving', 'State was not updated', 'Set new state, or fetch again'],
+          ['Passwords visible in the database', 'Stored as typed', 'Store a slow salted hash, using a library such as bcrypt'],
+          ['Works locally, fails online', 'Missing environment variables', 'Set the database address and secrets on the host'],
+        ] },
+        { t: 'p', text: '**Middleware** is a function that runs on a request before your handler, such as the login check above. **CORS** is a browser rule about which web addresses may call which servers.' },
         { t: 'h', text: "What to learn, in order" },
         { t: 'diagram', kind: 'flow', direction: 'col', title: "MERN roadmap with topic names from this app", caption: "Build something small after each stage.", steps: [
           { label: "Start here", sub: "Computer Basics, Tech Careers Explained, Choose Your Stack", tone: 'gray' },
@@ -376,6 +555,7 @@ export default {
         { t: 'analogy', title: "In real life", text: "A MERN developer is like a cook running a small cafe kitchen with one familiar set of tools. Starter, main and dessert are all within reach. A large banquet hall splits the work among specialists." },
         { t: 'hand', text: "Job posts saying MERN usually mean \"JavaScript full stack\". Read them for what else they want: TypeScript, Next.js and SQL appear often." },
         { t: 'quiz', q: "You are choosing between storing favourites only in the browser or in MongoDB. The user wants to see them on a second phone. Which is right?", options: ["In the database, through the API", "Only in the browser", "In the CSS file", "In the page title"], answer: 0, why: "Data that must follow the user between devices has to be stored on the server side." },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Design "remove a favourite". Write the method and address, the checks, the database operation and the reply. A correct answer uses `DELETE /favourites/:dishId`, requires login, deletes only the record belonging to that user, and returns a success status even if it was already removed.' },
         { t: 'qa', title: "Interview angle", items: [
           { q: "Why did you choose MERN for your project?", a: "Give a real reason: one language across the app, fast to build, and a document shape that matched your data. Mention one limit you noticed." },
           { q: "What happens when a user logs in to your app?", a: "The screen sends the details over HTTPS, the server checks them against a stored password hash, then returns a session cookie or token that later requests carry." },
@@ -430,6 +610,51 @@ export default {
           { title: "Review and release", text: "Read a teammate's code and ship together." },
         ] },
         { t: 'quiz', q: "What is the main difference between MEAN and MERN?", options: ["MEAN uses no database", "MERN does not use Node.js", "MEAN is only for mobile phones", "MEAN uses Angular for the screens, MERN uses React"], answer: 3, why: "MongoDB, Express and Node.js are shared. Only the frontend tool differs, though it changes how you write the screens a great deal." },
+        { t: 'h', text: 'A taste of Angular code' },
+        { t: 'p', text: 'Reading a little code makes the vocabulary stick. This is a small component and the service it uses, in the style of current Angular.' },
+        { t: 'code', lang: 'typescript', title: 'A service and a component', code: `@Injectable({ providedIn: 'root' })
+export class OrderService {
+  private http = inject(HttpClient);
+
+  byBranch(branch: string) {
+    return this.http.get<Order[]>('/api/orders', { params: { branch } });
+  }
+}
+
+@Component({
+  selector: 'app-orders',
+  template: \`
+    <button (click)="load('north')">North branch</button>
+    @for (order of orders(); track order.id) {
+      <p>{{ order.id }}: {{ order.total }}</p>
+    } @empty {
+      <p>No orders.</p>
+    }
+  \`,
+})
+export class OrdersComponent {
+  private service = inject(OrderService);
+  orders = signal<Order[]>([]);
+
+  load(branch: string) {
+    this.service.byBranch(branch).subscribe((list) => this.orders.set(list));
+  }
+}`, notes: [
+          { line: 1, text: 'One shared copy of this service for the whole app.' },
+          { line: 3, text: 'Dependency injection: ask for the HTTP client, do not create it.' },
+          { line: 6, text: 'Returns a stream. Nothing is sent until someone subscribes.' },
+          { line: 14, text: 'Built-in template loop, with a block for the empty case.' },
+          { line: 23, text: 'A signal. Setting it updates the screen.' },
+          { line: 26, text: 'Subscribe, then store the result.' },
+        ] },
+        { t: 'table', title: 'Walkthrough of one click', head: ['Step', 'What happens'], rows: [
+          ['Click', 'The template calls `load(\'north\')`'],
+          ['Service', 'Builds `GET /api/orders?branch=north`'],
+          ['Express', 'Checks the user may see that branch, queries MongoDB'],
+          ['Reply', 'The list arrives in `subscribe`'],
+          ['Signal', '`orders.set` and Angular redraws the list'],
+        ] },
+        { t: 'p', text: 'The file leaves out the import lines and the `Order` type to keep it short. A real component also handles errors, for example by showing a message when the request fails.' },
         { t: 'h', text: "What you usually do not do" },
         { t: 'compare', left: { title: "Part of the job", tone: 'good', items: ["Large Angular applications in TypeScript", "APIs with Node.js and Express", "MongoDB data design", "Maintaining long lived software with a team"] }, right: { title: "Not usually part of it", tone: 'neutral', items: ["Mixing several screen libraries in one app", "Skipping TypeScript", "Designing the visuals from scratch", "Running the cloud infrastructure alone"] } },
         { t: 'h', text: "What to learn, in order" },
@@ -442,6 +667,16 @@ export default {
         ] },
         { t: 'p', text: "Nice to have: **SQL & PostgreSQL**, **Docker & Deployment** and **CS Fundamentals**. Some topics may still show \"Coming soon\"." },
         { t: 'hand', text: "Do not skip TypeScript to reach Angular faster. Every Angular file is TypeScript, so you would be learning two things at once and blaming the wrong one." },
+        { t: 'h', text: 'Common beginner problems' },
+        { t: 'table', title: 'Symptom, cause, fix', head: ['Symptom', 'Likely cause', 'Fix'], rows: [
+          ['Nothing is requested when you call the service', 'An `HttpClient` stream was never subscribed to', 'Subscribe, or convert it to a signal'],
+          ['Error that no provider exists for `HttpClient`', 'In some versions and setups it must be registered', 'Add `provideHttpClient()` to the app configuration'],
+          ['Screen shows old data', 'An array was changed in place inside a signal', 'Set a new array'],
+          ['Search sends a request on every key', 'No waiting between keystrokes', 'Use RxJS `debounceTime` and `switchMap`'],
+          ['Hundreds of lines in one component', 'Logic and screen mixed', 'Move logic into services'],
+        ] },
+        { t: 'diagram', kind: 'flow', title: 'A search box done well', steps: [{ label: 'User types', sub: 'cyan' }, { label: 'Wait for a short pause', sub: 'debounceTime', tone: 'violet' }, { label: 'Cancel the older request', sub: 'switchMap', tone: 'amber' }, { label: 'Show the newest results', sub: 'green' }] },
+        { t: 'p', text: 'This little flow is a favourite interview example, because it explains why RxJS exists: it handles values that arrive **over time**.' },
         { t: 'h', text: "What interviews ask" },
         { t: 'list', items: [
           "**TypeScript:** types, interfaces, classes, generics.",
@@ -460,6 +695,7 @@ export default {
         { t: 'analogy', title: "In real life", text: "A large hospital has fixed procedures so that any trained nurse can take over a shift. Angular gives big teams the same thing: a newcomer knows where to look." },
         { t: 'callout', kind: 'tip', title: "Choosing MEAN", text: "Pick it when the openings you want list Angular. Check several job posts in your city before deciding, since demand differs by place and company." },
         { t: 'quiz', q: "A team has twenty developers on one business application and wants everyone to structure code the same way. Why might Angular suit them?", options: ["It needs no learning", "It comes with built in patterns for structure, routing and forms", "It replaces the database", "It removes the need for testing"], answer: 1, why: "A framework with agreed conventions helps large teams stay consistent. It still has to be learned and tested." },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'On paper, add a second button for the south branch and describe what appears when that branch has no orders. A correct answer reuses `load` with `\'south\'` and shows the text from the `@empty` block. Then list what the API must check so a north manager cannot read south orders.' },
         { t: 'qa', title: "Interview angle", items: [
           { q: "What is dependency injection and why use it?", a: "A class receives what it needs from outside. Angular provides the services. This makes code easier to share and to test with fake versions." },
           { q: "When would you use a signal and when RxJS?", a: "Signals suit values the screen reads, such as a selected filter. RxJS suits events and asynchronous streams where you need to combine, delay or cancel." },
@@ -529,9 +765,44 @@ public class OrderService {
           { line: 12, text: "The business rule lives on the server, where users cannot bypass it." },
         ] },
         { t: 'quiz', q: "In a layered Spring Boot application, where does a rule such as \"delivered orders cannot be cancelled\" belong?", options: ["In the service layer", "Only in the button's colour", "In the database password", "In the build tool"], answer: 0, why: "The service layer holds business rules. The screen may also hide the button, but the server must enforce the rule." },
+        { t: 'h', text: 'Walkthrough: cancelling order 88' },
+        { t: 'diagram', kind: 'seq', title: 'One cancel request', actors: ['Screen', 'Controller', 'Service', 'Repository', 'Database'], messages: [
+          { from: 0, to: 1, text: 'POST /orders/88/cancel' },
+          { from: 1, to: 2, text: 'cancel(88)' },
+          { from: 2, to: 2, text: 'transaction begins' },
+          { from: 2, to: 3, text: 'findById(88)' },
+          { from: 3, to: 4, text: 'SELECT ...' },
+          { from: 4, to: 3, text: 'status PREPARING', dashed: true },
+          { from: 2, to: 2, text: 'rule: not delivered, so allowed' },
+          { from: 2, to: 2, text: 'set status to CANCELLED' },
+          { from: 2, to: 4, text: 'commit writes the UPDATE' },
+          { from: 1, to: 0, text: 'success', dashed: true },
+        ] },
+        { t: 'p', text: 'Notice that the code never calls `save`. Inside a transaction, JPA watches the objects it loaded and writes their changes when the transaction commits. This is called **dirty checking**, and interviewers like to ask about it.' },
+        { t: 'table', title: 'What if it is delivered?', head: ['Step', 'Result'], rows: [
+          ['Rule check', 'Throws `IllegalStateException`'],
+          ['Transaction', 'Rolls back, nothing changes'],
+          ['HTTP reply', '`500` by default. Map it to `409 Conflict` with an exception handler'],
+          ['Screen', 'Shows "Delivered orders cannot be cancelled"'],
+        ] },
+        { t: 'table', title: 'Java and JavaScript', head: ['Question', 'Java', 'JavaScript'], rows: [
+          ['Types', 'Checked before running', 'Checked while running (TypeScript adds earlier checks)'],
+          ['Runs on', 'The Java Virtual Machine', 'Browsers and Node.js'],
+          ['Usual use here', 'Backend services', 'Screens, and backends with Node.js'],
+          ['Relationship', 'Different language, despite the similar name', 'The name was chosen partly for marketing'],
+        ] },
         { t: 'h', text: "What you usually do not do" },
         { t: 'compare', left: { title: "Part of the job", tone: 'good', items: ["Services and APIs with Spring Boot", "Screens with React or Angular", "Relational data and transactions", "Tests and a build pipeline"] }, right: { title: "Not required or not usual", tone: 'neutral', items: ["Mastering both React and Angular at the start", "Managing the servers alone", "Designing the visuals", "Training machine learning models"] } },
         { t: 'hand', text: "Some think Java work is all old code. There is plenty of long lived software to maintain, and plenty of new services too. Ask in the interview which you would be doing." },
+        { t: 'h', text: 'Common beginner problems' },
+        { t: 'table', title: 'Symptom, cause, fix', head: ['Symptom', 'Likely cause', 'Fix'], rows: [
+          ['`NullPointerException`', 'Used an object that was never set', 'Check inputs, use `Optional` for missing results'],
+          ['App does not start: port in use', 'Another copy is running', 'Stop it, or change `server.port`'],
+          ['`@Transactional` seems ignored', 'The method was called from inside the same class', 'Call it through the Spring-managed object'],
+          ['Many tiny queries for one page', 'The "N+1" problem with JPA relations', 'Fetch related rows in one query'],
+          ['Rollback did not happen', 'A checked exception was thrown', 'By default only unchecked exceptions roll back. Configure `rollbackFor`'],
+        ] },
+        { t: 'p', text: '**N+1** means one query for a list of orders, then one more query for each order to load its items. With a hundred orders that is 101 queries. You find it by switching on SQL logging and reading what is sent.' },
         { t: 'h', text: "What to learn, in order" },
         { t: 'diagram', kind: 'layers', title: "Java full stack roadmap, read from the top down", layers: [
           { label: "1. Start here", sub: "Computer Basics, Tech Careers Explained, Choose Your Stack", tone: 'gray' },
@@ -559,6 +830,7 @@ public class OrderService {
         ] },
         { t: 'analogy', title: "In real life", text: "A bank branch uses forms, checks and signatures. It feels formal, and that is why money does not go missing. Java's types and layers play a similar role in large systems." },
         { t: 'quiz', q: "You are a beginner aiming at Java full stack. Which order makes most sense?", options: ["Spring Boot first, Java later", "System Design first", "Java basics, then Spring Boot", "Both React and Angular before any Java"], answer: 2, why: "Spring Boot is written in Java and uses its classes, interfaces and annotations. Learn the language first." },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Describe the three layers for "change the delivery address". A correct answer: the controller validates the new address, the service refuses if the order has already left, the repository stores it, and the whole change runs in one transaction.' },
         { t: 'qa', title: "Interview angle", items: [
           { q: "What is the difference between Java and JavaScript?", a: "They are different languages with similar names. Java is statically typed and runs on the Java Virtual Machine. JavaScript is dynamically typed and runs in browsers and on Node.js." },
           { q: "Why use a transaction?", a: "So that related changes all happen or none do, which keeps data consistent when something fails halfway." },
@@ -614,6 +886,41 @@ tail -n 50 /var/log/app.log`, notes: [
           { line: 3, text: "Does the app itself answer? The log path and port here are examples." },
         ] },
         { t: 'quiz', q: "An application works on the developer's laptop but not on the server. Which tool is designed to reduce that kind of difference?", options: ["A spreadsheet", "Containers, such as Docker", "A drawing tool", "A longer password"], answer: 1, why: "A container packages the app with its dependencies so it runs much the same in different places. Settings and data can still differ." },
+        { t: 'h', text: 'A small pipeline, line by line' },
+        { t: 'p', text: 'The pipeline in the first diagram is usually a text file in the repository. This one runs on GitHub Actions for a JavaScript app. **CI** (continuous integration) means testing every change automatically. **CD** (continuous delivery or deployment) means getting a tested change released automatically or with one approval.' },
+        { t: 'code', lang: 'yaml', title: 'Test, then build a container', code: `name: ci
+on: [push]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm test
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t food-api .`, notes: [
+          { line: 2, text: 'Start on every push.' },
+          { line: 5, text: 'A fresh machine each time.' },
+          { line: 11, text: 'Install exactly the versions in the lock file.' },
+          { line: 14, text: 'Only build if the tests passed.' },
+          { line: 18, text: 'Package the app. A fuller pipeline would then push the image and deploy it.' },
+        ] },
+        { t: 'h', text: 'Walkthrough: a release goes wrong' },
+        { t: 'table', title: '"The new version is down"', head: ['Order', 'Check', 'What it tells you'], rows: [
+          ['1', 'Did something just change?', 'A release minutes ago is the first suspect'],
+          ['2', 'Roll back to the last good version', 'Users recover while you investigate'],
+          ['3', 'Application logs', 'The error message and where'],
+          ['4', 'Health check and resource graphs', 'Memory, processor, disk, connections'],
+          ['5', 'Compare settings between old and new', 'A missing environment variable is common'],
+        ] },
+        { t: 'p', text: 'Restoring service comes before understanding the cause. Say that in an interview, then say how you would find the cause afterwards.' },
         { t: 'h', text: "What you usually do not do" },
         { t: 'compare', left: { title: "Part of the job", tone: 'good', items: ["Automating build, test and release", "Running containers and cloud services", "Describing infrastructure as code", "Monitoring and incident response"] }, right: { title: "Not the job", tone: 'bad', items: ["Only pressing the deploy button", "Usually, building product features", "Memorising tool names without Linux and networking", "Being the only person who cares about reliability"] } },
         { t: 'h', text: "What to learn, in order" },
@@ -651,6 +958,7 @@ tail -n 50 /var/log/app.log`, notes: [
         ] },
         { t: 'callout', kind: 'info', title: "An honest note for freshers", text: "Many teams prefer some development or operations experience for this role. Entry openings and internships exist, but check what they ask. A project that deploys a small app with a pipeline and monitoring is strong evidence." },
         { t: 'quiz', q: "Which role is most focused on how much downtime a service can accept and how incidents are handled?", options: ["UI/UX designer", "Data analyst", "Mobile developer", "Site reliability engineer"], answer: 3, why: "Reliability targets and incident response are central to SRE work." },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'On any computer with a terminal, find your free disk space and the three busiest processes (Linux: the commands above; Mac: `df -h` and Activity Monitor). A correct result: you can say which disk has the least free space and what each of the three processes is, or how you would find out.' },
         { t: 'qa', title: "Interview angle", items: [
           { q: "What is infrastructure as code and why use it?", a: "Servers and networks are described in files kept in version control. Changes can be reviewed, repeated and undone, instead of depending on memory and clicks." },
           { q: "A release broke production. What do you do first?", a: "Reduce harm first, usually by rolling back, tell the people affected, then investigate with logs and measurements and write down how to prevent it." },
@@ -691,6 +999,23 @@ tail -n 50 /var/log/app.log`, notes: [
           { title: "Make it dependable", text: "Add checks, access control and monitoring before people rely on it." },
         ] },
         { t: 'hand', text: "Half the skill is code and half is listening. If a customer says \"we need a chatbot\", your best move is a question, not a chatbot." },
+        { t: 'h', text: 'Walkthrough: from complaint to measure' },
+        { t: 'table', title: 'One engagement, with invented numbers', head: ['Stage', 'What was said or done', 'Written down as'], rows: [
+          ['Complaint', '"Replies are slow"', 'Not yet a problem statement'],
+          ['Watching', 'Most time goes into finding the right policy', 'The slow step'],
+          ['Baseline', '20 recent tickets timed, median 11 minutes', 'The starting point'],
+          ['Goal', 'Median under 7 minutes without more wrong replies', 'Measure and guardrail'],
+          ['Slice', 'Search over the policy documents, showing the source', 'What will be built first'],
+          ['Result', 'Compare the same measure after two weeks', 'Keep, change or stop'],
+        ] },
+        { t: 'code', lang: 'python', title: 'The measure, in a few lines', code: `from statistics import median
+
+before = [9, 14, 11, 22, 8, 11, 13]
+after = [6, 7, 5, 18, 6, 7, 8]
+print(median(before), "->", median(after))`, notes: [
+          { line: 5, text: 'The median is not distorted by the one very long ticket.' },
+        ], output: `11 -> 7` },
+        { t: 'p', text: 'The longest ticket is still long (18 minutes). Do not hide it. Ask what made that one different, because it may be the next piece of work.' },
         { t: 'h', text: "What you do not do" },
         { t: 'compare', left: { title: "Part of the job", tone: 'good', items: ["Understanding a customer's real problem", "Building with APIs, data and AI models", "Connecting to existing systems", "Demonstrating, measuring and reporting back"] }, right: { title: "Not the job", tone: 'bad', items: ["Selling, although you meet customers often", "Only answering support tickets", "Waiting for a perfect written requirement", "Researching and training new models"] } },
         { t: 'table', title: "How it differs from nearby roles", head: ['Role', 'In one line'], rows: [
@@ -700,6 +1025,20 @@ tail -n 50 /var/log/app.log`, notes: [
           ["Forward deployed engineer", "Builds and ships a working result inside one customer's operation"],
         ] },
         { t: 'quiz', q: "A customer says: \"Add AI to our process.\" What should a forward deployed engineer do first?", options: ["Pick the largest model", "Send a price list", "Find out which task is painful, for whom and how often", "Wait for a detailed specification"], answer: 2, why: "A vague request is normal in this job. Understanding the problem comes before choosing any technology." },
+        { t: 'h', text: 'Where beginners go wrong' },
+        { t: 'table', title: 'Mistake and better move', head: ['Mistake', 'What happens', 'Better move'], rows: [
+          ['Building the first thing asked for', 'A tool nobody uses', 'Watch the work first'],
+          ['Promising on the spot', 'Your company cannot deliver', '"I will confirm by Friday"'],
+          ['Testing only the happy cases', 'It fails in front of users', 'Collect awkward real examples'],
+          ['No owner after the project', 'It breaks and stays broken', 'Agree who maintains it'],
+        ] },
+        { t: 'diagram', kind: 'layers', title: 'What a finished solution needs', layers: [
+          { label: 'What users see', sub: 'inside their normal tool', tone: 'cyan' },
+          { label: 'Rules and AI', sub: 'with sources and limits', tone: 'violet' },
+          { label: 'Connections to their systems', sub: 'least access needed', tone: 'amber' },
+          { label: 'Monitoring and an owner', sub: 'so it keeps working', tone: 'green' },
+        ] },
+        { t: 'p', text: 'The bottom layer is the one demos leave out. The **Forward Deployed Engineering** topic walks through each of these with one worked story.' },
         { t: 'h', text: "What to learn, in order" },
         { t: 'diagram', kind: 'layers', title: "FDE roadmap, read from the top down", layers: [
           { label: "1. Start here", sub: "Computer Basics, Tech Careers Explained", tone: 'gray' },
@@ -728,6 +1067,7 @@ tail -n 50 /var/log/app.log`, notes: [
         { t: 'callout', kind: 'warn', title: "Check the experience asked for", text: "Many openings for this role ask for several years of work, and some involve regular travel. If you are starting out, a developer role that builds your base is a sensible first step." },
         { t: 'hand', text: "You can practise now: help a real shop or club with one small problem, and write down what you asked, built and measured." },
         { t: 'quiz', q: "Which person is likely to enjoy this role most?", options: ["Someone who likes coding and also enjoys talking with users about unclear problems", "Someone who wants fixed, fully written tasks and no meetings", "Someone who wants only to design logos", "Someone who dislikes explaining their work"], answer: 0, why: "The job mixes hands-on engineering with close, frequent contact with people whose needs are not yet clear." },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Take the sentence "Our stock counts are always wrong". Write five questions you would ask before building anything. A correct set asks about a real recent example, who notices, how often, where the numbers come from and what happens when they are wrong. None of the five names a technology.' },
         { t: 'qa', title: "Interview angle", items: [
           { q: "Why do you want to work with customers?", a: "Tell a true story where talking to a user changed what you built, and what the result was." },
           { q: "Is this a sales role?", a: "No. You may support a sale by showing that something works, but the core is building and shipping software that solves the customer's problem." },
@@ -744,7 +1084,7 @@ tail -n 50 /var/log/app.log`, notes: [
     },
     // ───────────────────────────────────────── Compare
     {
-      id: 'compare-all-roles', title: "All nine roles compared: which suits me?", minutes: 11, part: "Part 2 · The roles in this app",
+      id: 'compare-all-roles', title: "All nine roles compared: which suits me?", minutes: 12, part: "Part 2 · The roles in this app",
       summary: "One table for all nine roles in this app, plain questions to narrow them down, and what they share.",
       blocks: [
         { t: 'h', text: "Nine roles, three families" },
@@ -779,6 +1119,74 @@ tail -n 50 /var/log/app.log`, notes: [
           ["\"I enjoy people as much as code\"", "Forward Deployed", "AI Full Stack"],
         ] },
         { t: 'quiz', q: "You enjoy automating repetitive work, are comfortable in a terminal and like finding why a system failed. Which role is the closest match?", options: ["MEAN Stack Developer", "UI/UX designer", "AI Full Stack Developer", "DevOps Engineer"], answer: 3, why: "Automation, Linux and troubleshooting are the centre of DevOps work." },
+        { t: 'h', text: 'The shared core, as a picture' },
+        { t: 'diagram', kind: 'layers', title: 'From shared to special', layers: [
+          { label: 'Specialist tools', sub: 'Angular, Spring, Kubernetes, LLM tools', tone: 'pink' },
+          { label: 'A server language and a database', sub: 'most roles here', tone: 'violet' },
+          { label: 'Web and programming basics', sub: 'the app-building roles', tone: 'cyan' },
+          { label: 'Computer basics, careers, Git', sub: 'all nine roles', tone: 'gray' },
+        ], caption: 'The lower a layer, the more of it you keep when you switch.' },
+        { t: 'code', lang: 'text', title: 'A comparison worth writing for yourself', code: `Role I am considering:   MERN
+A day looks like:        build screens and APIs, fix bugs, review code
+I already enjoy:         seeing a page change
+I am unsure about:       databases
+Posts near me ask for:   (copy the repeated skills here)
+Review this choice on:   (a date three months from now)
+
+@ other-tech-roles
+^ What this app covers today
+## One incident, many roles
+p Roles make most sense when you watch them work together. The app's payment page fails during a busy evening.
+seq Who does what :: Monitoring, DevOps, Backend dev, QA, Product manager
+m 0 1 alert: errors rising
+m 1 2 started after the 6 pm release, rolling back
+m 1 4 payments are recovering
+m 2 3 here is the fix, please try the odd cases
+d 3 2 passes, including a double tap
+m 2 1 ready to release again
+m 4 4 write to affected users
+tb Easy to confuse :: Pair | The difference
+r QA and SDET | QA covers test planning and exploring. SDET writes test code. Many people do both
+r UI and UX | Looks against the whole experience of getting a task done
+r Product manager and project manager | What to build and why, against schedule and coordination
+r Security and DevOps | Finding and reducing risk, against releasing and running
+
+@ how-to-choose-role
+^ Scoring your experiment
+## Walkthrough: one person's week
+p An invented example. Meena likes puzzles and also likes making things look neat. She picks two roles and tries them.
+tb Meena's week :: Day | What she did | What she noticed
+r Monday | Copied a login screen with HTML and CSS | Spent an extra hour aligning the buttons
+r Wednesday | Wrote rules for a delivery fee | Enjoyed finding the awkward cases
+r Friday | Read ten job posts | Many full stack posts asked for both
+r Sunday | Chose Full Stack for three months | Plans one small app with a fee calculator
+flow Her loop :: Try~cyan > Notice~violet > Check openings~amber > Commit for a while~green > Review~gray
+
+@ hiring-and-using-the-app
+^ Projects that count
+## Preparing for the live coding part
+tb What to do aloud, in order :: Step | Say something like
+r Restate | "So I get a list of orders and return the total per city"
+r Ask about edges | "Can the list be empty? Can a city be missing?"
+r State a plan | "I will walk the list once and keep a total in a map"
+r Code | Narrate the important choices, not every character
+r Test | "With two orders from one city I expect one line"
+code javascript The kind of answer that practice produces
+function totalByCity(orders) {
+  const totals = {};
+  for (const { city = 'unknown', amount } of orders) {
+    totals[city] = (totals[city] ?? 0) + amount;
+  }
+  return totals;
+}
+
+console.log(totalByCity([{ city: 'Pune', amount: 120 }, { city: 'Pune', amount: 80 }, { amount: 50 }]));
+console.log(totalByCity([]));`, notes: [
+          { line: 3, text: 'A missing city gets a label instead of crashing or vanishing.' },
+          { line: 4, text: '`??` means: use 0 if there is no total for this city yet.' },
+        ], output: `{ Pune: 200, unknown: 50 }
+{}` },
+        { t: 'p', text: 'You have not learned JavaScript yet if you are following the roadmap in order. Come back to this after the JavaScript lectures and try writing it without looking.' },
         { t: 'h', text: "Four questions that narrow it down" },
         { t: 'diagram', kind: 'flow', direction: 'col', title: "A quick decision path", caption: "Take the first yes. If every answer is no, start with Full Stack.", steps: [
           { label: "Drawn to running systems, not features?", sub: "Yes: DevOps Engineer", tone: 'green' },
@@ -787,6 +1195,24 @@ tail -n 50 /var/log/app.log`, notes: [
           { label: "Do target jobs name a stack?", sub: "Yes: MERN, MEAN or Java Full Stack to match. AI features: AI Full Stack", tone: 'cyan' },
         ] },
         { t: 'analogy', title: "In real life", text: "Choosing among these is like choosing a first route into a city. Several roads reach the centre. Picking one and walking is better than studying the map for a month." },
+        { t: 'h', text: 'One feature, nine viewpoints' },
+        { t: 'p', text: 'To feel the difference, give every role the same request: "add live order tracking to the food app".' },
+        { t: 'table', title: 'Who does what with the same feature', head: ['Role', 'Their part of it'], rows: [
+          ['Full Stack or MERN', 'Map screen, location API, storing positions'],
+          ['MEAN', 'The same, with an Angular screen'],
+          ['Java Full Stack', 'A Spring Boot service for locations, a screen to show them'],
+          ['AI Full Stack', 'A helper that answers "why is it late?" from real order data'],
+          ['Software Developer', 'The services and code behind positions and status changes'],
+          ['Software Engineer', 'How it copes with very many riders sending positions at once'],
+          ['DevOps', 'Releasing it safely, watching load and errors'],
+          ['Forward Deployed', 'Fitting it into one restaurant chain\'s own dispatch system'],
+        ] },
+        { t: 'diagram', kind: 'flow', title: 'The same feature moving through roles', steps: [{ label: 'Shape it', sub: 'product and design', tone: 'amber' }, { label: 'Build it', sub: 'developer roles', tone: 'violet' }, { label: 'Make it hold up', sub: 'engineer lens', tone: 'cyan' }, { label: 'Run it', sub: 'DevOps', tone: 'green' }, { label: 'Fit it to a customer', sub: 'FDE', tone: 'pink' }] },
+        { t: 'table', title: 'Mistakes when comparing', head: ['Mistake', 'Why it misleads', 'Instead'], rows: [
+          ['Choosing by the title that sounds grandest', 'Titles are used loosely', 'Read the task list'],
+          ['Comparing tools only', 'Tools change, the daily work changes less', 'Compare a typical day'],
+          ['Assuming one is entry level everywhere', 'Companies differ', 'Check what current posts ask'],
+        ] },
         { t: 'h', text: "What carries over" },
         { t: 'p', text: "All nine include **Computer Basics**, **Tech Careers Explained** and **Git & GitHub**. Beyond that, the seven app-building and software roles also share **Choose Your Stack** and **DSA Essentials**. Marked lectures stay marked if you change your goal." },
         { t: 'table', title: "Cheap and costly switches", head: ['From', 'To', 'What you add'], rows: [
@@ -800,6 +1226,7 @@ tail -n 50 /var/log/app.log`, notes: [
         { t: 'hand', text: "Switching is not starting over. A database is a database and a request is a request, whatever the badge on the job says." },
         { t: 'callout', kind: 'warn', title: "No ranking, no guarantees", text: "None of these is the best role. Demand and pay differ by place, company and year, and no roadmap guarantees a job. Check current job posts before you commit." },
         { t: 'quiz', q: "A student wants the widest base because they are not sure what they like yet. What is the most sensible choice?", options: ["Study all nine roadmaps at once", "Begin with Full Stack or Software Developer and decide on a speciality after building something", "Wait until one role feels certain", "Start with Kubernetes"], answer: 1, why: "A broad base keeps many doors open, and real building shows what you enjoy." },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Pick your top two roles from the table. For each, write one task you would enjoy and one you would dislike, then read three current job posts for each. A correct result is a short comparison in your own words, with skills copied from real posts, and a decision on which to try first.' },
         { t: 'qa', title: "Interview angle", items: [
           { q: "Why this role and not another one?", a: "Compare honestly: name what you enjoy in this role's daily work, give a project that shows it, and avoid criticising other roles." },
           { q: "You studied MERN. Can you work on a Java team?", a: "Say what transfers, such as APIs, data modelling and Git, be clear about what you would need to learn, and describe how you would learn it." },
@@ -816,7 +1243,7 @@ tail -n 50 /var/log/app.log`, notes: [
     },
     // ───────────────────────────────────────── 5
     {
-      id: 'other-tech-roles', title: 'Other tech roles: what each does and does not do', minutes: 7, part: 'Part 3 · The wider team',
+      id: 'other-tech-roles', title: 'Other tech roles: what each does and does not do', minutes: 9, part: 'Part 3 · The wider team',
       summary: 'Frontend, backend, mobile, DevOps, cloud, data, ML, security, testing, design and product, each in plain words.',
       blocks: [
         { t: 'h', text: 'A map before the list' },
@@ -855,6 +1282,46 @@ tail -n 50 /var/log/app.log`, notes: [
           { label: 'Data scientist', sub: '"Which orders are likely to be late tonight?"', tone: 'violet' },
           { label: 'ML engineer', sub: '"Run that prediction for every order, quickly and reliably"', tone: 'green' },
         ] },
+        { t: 'h', text: 'What their work looks like' },
+        { t: 'p', text: 'A title tells you little until you see the thing that person produces. Here is one small sample from each group.' },
+        { t: 'code', lang: 'sql', title: 'A data analyst answers a question', code: `SELECT city, COUNT(*) AS late_orders
+FROM orders
+WHERE delivered_at > promised_at
+GROUP BY city
+ORDER BY late_orders DESC;`, notes: [
+          { line: 1, text: 'Count rows and call the result late_orders.' },
+          { line: 3, text: 'Keep only orders that arrived after the promised time.' },
+          { line: 4, text: 'One result line per city.' },
+        ] },
+        { t: 'code', lang: 'text', title: 'A QA engineer reports a bug', code: `Title:    Coupon can be applied twice by tapping quickly
+Steps:    1. Add any dish  2. Enter SAVE50  3. Tap Apply twice fast
+Expected: Discount of 50 once
+Actual:   Discount of 100
+Device:   Android phone, app version 3.2`, notes: [
+          { line: 2, text: 'Anyone should be able to repeat it from these steps.' },
+          { line: 4, text: 'What happened, with no blame and no guessing.' },
+        ] },
+        { t: 'table', title: 'What each role hands over', head: ['Role', 'Typical output'], rows: [
+          ['Frontend or mobile developer', 'A working screen'],
+          ['Backend developer', 'An API and its data model'],
+          ['Cloud engineer', 'A network and servers described in files'],
+          ['Cybersecurity specialist', 'A finding, its risk and how to fix it'],
+          ['Data scientist', 'An analysis or a tested model'],
+          ['UI/UX designer', 'Research notes and a clickable design'],
+          ['Product manager', 'A prioritised problem and how success is judged'],
+        ] },
+        { t: 'h', text: 'Trying a role before choosing it' },
+        { t: 'p', text: 'Each of these can be sampled in an evening with free tools. The aim is not skill. It is to find out whether the work holds your attention.' },
+        { t: 'table', title: 'A first taste of each', head: ['Role', 'Try this', 'You may like it if'], rows: [
+          ['Frontend or mobile', 'Copy one screen of an app you use', 'Small visual details matter to you'],
+          ['Backend', 'Write the rules for a delivery fee, including odd cases', 'You enjoy "but what if"'],
+          ['Cloud or DevOps', 'Learn ten terminal commands and use them', 'You like making a machine do the repeating'],
+          ['Security', 'Read about one common web attack and how it is prevented, on a legal practice site only', 'You think about how things break'],
+          ['Data analyst', 'Chart a month of your own spending', 'A pattern in numbers excites you'],
+          ['QA', 'Try to break a sign-up form and write the bugs down', 'You notice what others miss'],
+          ['Designer', 'Redraw a confusing screen and watch a friend use your sketch', 'You care why people get stuck'],
+          ['Product', 'Ask three people about one problem and rank their wishes', 'Deciding what not to do feels useful'],
+        ] },
         { t: 'h', text: 'Roles that shape the product and its quality' },
         { t: 'table', title: 'QA, design, product', head: ['Role', 'What they do', 'Usually does not'], rows: [
           ['**QA engineer**', 'Plans tests, tries unusual cases, reports bugs clearly', 'Fix every bug personally'],
@@ -866,6 +1333,7 @@ tail -n 50 /var/log/app.log`, notes: [
         { t: 'quiz', q: 'You love noticing what is confusing on a screen and sketching a better version, but you do not enjoy writing code. Which role fits best?', options: ['Backend developer', 'UI/UX designer', 'Cloud engineer', 'ML engineer'], answer: 1, why: 'UI/UX design is about how people experience a product, and does not depend on writing production code.' },
         { t: 'h', text: 'What this app covers today' },
         { t: 'p', text: 'Nine roles have roadmaps: Full Stack, AI Full Stack, Software Developer, Software Engineer, MERN, MEAN, Java Full Stack, DevOps and Forward Deployed Engineer. The other roles on the **Career goal** screen are marked as coming soon. Some basics, such as Git and SQL, are still useful for many of them.' },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Take one app you use. Write a bug report for something that annoys you, in the five-line format above. Then sketch a better version of that screen. A correct report lets someone else reproduce it. Notice whether you enjoyed the reporting or the sketching more: that is a small clue.' },
         { t: 'qa', title: 'Check yourself', items: [
           { q: 'How is a data analyst different from a data scientist?', a: 'An analyst mainly explains what has happened using queries and charts. A scientist goes further into statistics, experiments and prediction. Companies sometimes mix the titles.' },
           { q: 'How is DevOps different from cloud engineering?', a: 'Cloud work focuses on the rented infrastructure itself. DevOps focuses on the process of getting code safely from a developer to users and keeping it healthy. They overlap a lot.' },
@@ -881,7 +1349,7 @@ tail -n 50 /var/log/app.log`, notes: [
     },
     // ───────────────────────────────────────── 6
     {
-      id: 'how-to-choose-role', title: 'How to choose a role', minutes: 6, part: 'Part 4 · Your plan',
+      id: 'how-to-choose-role', title: 'How to choose a role', minutes: 8, part: 'Part 4 · Your plan',
       summary: 'Match the daily work to what you enjoy, run small experiments, then commit long enough to find out.',
       blocks: [
         { t: 'h', text: 'Choose the daily work, not the title' },
@@ -910,6 +1378,55 @@ tail -n 50 /var/log/app.log`, notes: [
         ] },
         { t: 'hand', text: 'Make the tiny tasks concrete. Frontend: copy the look of a login screen. Backend: write rules that decide a delivery fee. Data: take a month of your own expenses and find one pattern. Notice which one you kept working on after you meant to stop.' },
         { t: 'analogy', title: 'In real life', text: 'Choosing a role is like choosing a sport. Reading about all of them tells you little. One afternoon of playing tells you a lot.' },
+        { t: 'h', text: 'Scoring your experiment' },
+        { t: 'p', text: 'Memory is unfair: you remember the last hour and forget the rest. Write a few numbers right after each tiny task.' },
+        { t: 'table', title: 'A score card (1 low, 5 high), example values', head: ['Question', 'Task A: web page', 'Task B: data question'], rows: [
+          ['Did I lose track of time?', '4', '2'],
+          ['When stuck, did I want to continue?', '4', '3'],
+          ['Do openings I can reach ask for it?', '4', '3'],
+          ['Can I practise it with what I have?', '5', '5'],
+        ] },
+        { t: 'code', lang: 'javascript', title: 'Add it up', code: `const scores = {
+  'web page': [4, 4, 4, 5],
+  'data question': [2, 3, 3, 5],
+};
+
+for (const [task, values] of Object.entries(scores)) {
+  console.log(task, values.reduce((sum, v) => sum + v, 0));
+}`, output: `web page 17
+data question 13` },
+        { t: 'p', text: 'The total is a prompt to think, not a verdict. If the number says one thing and your gut says another, ask yourself why. Often one question matters much more to you than the others.' },
+        { t: 'table', title: 'Where people get stuck', head: ['Stuck because', 'What helps'], rows: [
+          ['"I might choose wrong"', 'Decide for three months, then review. Much of the learning carries over'],
+          ['"I am bad at maths"', 'Many app roles need little advanced maths. Data science and ML need more'],
+          ['"I am starting late"', 'Compare with yourself last month, not with others'],
+          ['"I like two things equally"', 'Take the one with more openings you can actually apply for'],
+        ] },
+        { t: 'diagram', kind: 'layers', title: 'What a good decision rests on', layers: [
+          { label: 'The daily work you enjoy', sub: 'most important', tone: 'violet' },
+          { label: 'Openings you can realistically apply for', sub: 'check yourself', tone: 'cyan' },
+          { label: 'What you can practise now', sub: 'time and equipment', tone: 'green' },
+          { label: 'What others say is hot', sub: 'least reliable', tone: 'gray' },
+        ] },
+        { t: 'h', text: 'Reading a job post like a detective' },
+        { t: 'p', text: 'Step three of the experiment says to read real posts. This invented one shows what to look for.' },
+        { t: 'code', lang: 'text', title: 'An example post, with the useful lines marked', code: `Title: Software Engineer
+You will build screens in React and APIs in Node.js.
+Must have: JavaScript, SQL, Git.
+Good to have: Docker, AWS.
+You will join an on-call rota after six months.`, notes: [
+          { line: 1, text: 'The title says little.' },
+          { line: 2, text: 'The real job: this is full stack work.' },
+          { line: 3, text: 'What the interview is likely to test.' },
+          { line: 4, text: 'Do not delay applying because of these.' },
+          { line: 5, text: 'A condition of daily life. Ask what it involves.' },
+        ] },
+        { t: 'table', title: 'Questions to answer for each post', head: ['Question', 'Why'], rows: [
+          ['What will I make or run?', 'That is the daily work'],
+          ['Which skills are required?', 'Your study list'],
+          ['Who would teach or review me?', 'It matters greatly in a first job'],
+          ['Are there hours or travel conditions?', 'They affect your life more than the title'],
+        ] },
         { t: 'h', text: 'A simple decision path' },
         { t: 'diagram', kind: 'flow', direction: 'col', title: 'For the roadmaps in this app', caption: 'If you cannot decide, Full Stack is a broad, flexible place to begin.', steps: [
           { label: 'Want to build whole web apps?', sub: 'Yes: Full Stack. Want AI features too: AI Full Stack', tone: 'cyan' },
@@ -923,6 +1440,7 @@ tail -n 50 /var/log/app.log`, notes: [
         { t: 'compare', left: { title: 'Weak reasons', tone: 'bad', items: ['"Everyone in my class chose it"', '"A video said it is the only future"', '"It sounds impressive"'] }, right: { title: 'Better reasons', tone: 'good', items: ['"I enjoyed the small task"', '"Openings I can apply for ask for it"', '"I can see myself practising it daily"'] } },
         { t: 'callout', kind: 'warn', title: 'Be careful with promises', text: 'No role or course can guarantee a job or a salary. Demand differs by city, company and year. Check current job posts yourself instead of trusting a number from an advertisement.' },
         { t: 'quiz', q: 'Which is the best sign that a role suits you?', options: ['Its title sounds senior', 'You keep going on a small task even after hitting a problem', 'A friend picked it', 'It has the most tools to memorise'], answer: 1, why: 'Staying curious while stuck is a strong signal, because that is what much of the work feels like.' },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Do two tiny tasks this week and fill in the score card the same day for each. A correct result: two honest columns, one sentence on what surprised you, and a date three months ahead when you will review the choice.' },
         { t: 'qa', title: 'Interview angle', items: [
           { q: 'Why do you want this role?', a: 'Point to something you actually did: "I built a small order tracker and enjoyed designing the tables and the API, so I want backend work." Specific beats grand.' },
         ] },
@@ -936,7 +1454,7 @@ tail -n 50 /var/log/app.log`, notes: [
     },
     // ───────────────────────────────────────── 7
     {
-      id: 'hiring-and-using-the-app', title: 'How hiring works, and how to use this app', minutes: 7, part: 'Part 4 · Your plan',
+      id: 'hiring-and-using-the-app', title: 'How hiring works, and how to use this app', minutes: 9, part: 'Part 4 · Your plan',
       summary: 'Resume, projects, online test and interviews, then how to set your goal, track progress and skip what you already know.',
       blocks: [
         { t: 'h', text: 'What hiring usually looks like' },
@@ -956,11 +1474,49 @@ tail -n 50 /var/log/app.log`, notes: [
           ['**Final / HR**', 'That you are good to work with', 'Short honest stories about your own experience'],
         ] },
         { t: 'hand', text: 'Think of the steps as filters, each asking a different question. Resume: should we spend time on you? Test: can you solve basic problems? Interview: do you understand what you wrote? Final round: would we enjoy working with you? Prepare for each one separately.' },
+        { t: 'h', text: 'A one page resume, in order' },
+        { t: 'diagram', kind: 'tree', title: 'What a fresher resume can contain', root: { label: 'Resume', children: [{ label: 'Name and contact', sub: 'email, GitHub link, portfolio link' }, { label: 'Projects', sub: 'two or three, each with what you did and a link' }, { label: 'Skills', sub: 'only what you can discuss' }, { label: 'Education' }, { label: 'Other experience', sub: 'internships, jobs, teaching, club work' }] }, caption: 'Order can change. Put your strongest proof nearest the top.' },
+        { t: 'compare', left: { title: 'A weak project line', tone: 'bad', items: ['"Worked on a web application using many technologies."'] }, right: { title: 'A clear project line', tone: 'good', items: ['"Built a fee tracker in React and Node with a PostgreSQL database. Added a server check that stops duplicate payments. Live link and code on GitHub."'] } },
+        { t: 'p', text: 'Write only what happened. If you built it by following a tutorial, say what you changed or added yourself. Invented users, numbers or experience tend to fall apart at the second question.' },
         { t: 'h', text: 'Projects that count' },
         { t: 'compare', left: { title: 'Weak project', tone: 'bad', items: ['Copied from a video, unchanged', 'Runs only on your computer', 'You cannot explain why it works'] }, right: { title: 'Strong project', tone: 'good', items: ['Solves a small real problem', 'Is online with a link to try', 'Has a README (a short page explaining it) and you can defend your choices'] } },
         { t: 'hand', text: 'The real test of a project is the second question. "I built a chat app" is easy to say. "Why that database? What happens if two messages arrive together? What broke and how did you fix it?" can only be answered by someone who built it.' },
         { t: 'callout', kind: 'mistake', title: 'Listing what you cannot explain', text: 'Every tool on your resume is an invitation for a question. Ten tools you barely know are weaker than four you can discuss with confidence.' },
         { t: 'quiz', q: 'In an interview you do not know an answer. What is the best response?', options: ['Make something up confidently', 'Stay silent', 'Say what you do know, and how you would work out the rest', 'Change the subject'], answer: 2, why: 'Interviewers value honesty and reasoning. A confident invention is easy to catch and hurts trust.' },
+        { t: 'h', text: 'Turning a project into answers' },
+        { t: 'p', text: 'Interviewers often start with "tell me about a project". Prepare it like a short story with a beginning, a choice, a problem and a result.' },
+        { t: 'table', title: 'A two minute project story', head: ['Part', 'Say', 'Example'], rows: [
+          ['The problem', 'Who needed what', '"My club lost track of who paid fees"'],
+          ['What you built', 'One sentence', '"A web page that records payments"'],
+          ['One choice', 'And why', '"A database table with one row per payment, so history is kept"'],
+          ['One difficulty', 'What broke and how you found it', '"Double clicks saved two payments"'],
+          ['The fix and result', 'Honest', '"I blocked the duplicate on the server"'],
+          ['Next step', 'Shows judgement', '"I would add login before more people use it"'],
+        ] },
+        { t: 'code', lang: 'markdown', title: 'A README that helps a reviewer', code: `# Club Fees
+
+Records who has paid the monthly fee.
+
+## Try it
+Link to the live page, and a test login.
+
+## Run it yourself
+1. npm install
+2. npm run dev
+
+## What I would improve
+Login, and an export to a spreadsheet.`, notes: [
+          { line: 1, text: 'In Markdown, # makes a heading.' },
+          { line: 3, text: 'What it does, in one line.' },
+          { line: 9, text: 'Someone must be able to run it from these steps alone.' },
+          { line: 13, text: 'Honest limits show that you see them.' },
+        ] },
+        { t: 'table', title: 'Symptom, cause, fix', head: ['What happens', 'Likely cause', 'What to change'], rows: [
+          ['No replies to applications', 'The resume does not show proof', 'Add project links and say what you did'],
+          ['Fail the online test', 'Not enough timed practice', 'Practise problems with a clock'],
+          ['Freeze in the interview', 'Never practised aloud', 'Explain solutions to a friend or a recorder'],
+          ['"Tell me more" goes badly', 'The project was copied', 'Build a smaller one you understand fully'],
+        ] },
         { t: 'h', text: 'How to use this app' },
         { t: 'steps', items: [
           { title: 'Set your goal', text: 'Open **Career goal**, tap a role, look at its roadmap and choose **Make this my goal**.' },
@@ -987,6 +1543,7 @@ tail -n 50 /var/log/app.log`, notes: [
         { t: 'hand', text: 'Be honest with yourself. "I have heard of it" and "I can use it" are very different things.' },
         { t: 'analogy', title: 'In real life', text: 'A roadmap is like a map app. It shows a route from the beginning, but if you are already halfway there, you simply start from where you stand.' },
         { t: 'quiz', q: 'You already write HTML and CSS comfortably. What should you do?', options: ['Read every HTML & CSS lecture anyway, or the app will not let you continue', 'Check the recaps and quick checks, then skip what you truly know', 'Delete your account and start again', 'Give up on the roadmap'], answer: 1, why: 'Lectures can be opened in any order. A quick self-check protects you from hidden gaps without wasting your time.' },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Write the six-line story for something you have built or helped organise, and say it aloud with a timer. A correct result takes about two minutes, includes one real difficulty, and contains nothing you could not answer a follow-up question about.' },
         { t: 'qa', title: 'Interview angle', items: [
           { q: 'Tell me about a project you built.', a: 'Use a simple order: the problem, what you built, the parts (frontend, backend, database), one difficulty and how you solved it, and what you would improve.' },
           { q: 'How do you learn a new technology?', a: 'Describe a real habit: read the official guide, build something small, break it, fix it, then explain it to someone.' },

@@ -3,7 +3,7 @@ export default {
   lectures: [
     // ───────────────────────────────────────── 1
     {
-      id: 'devops-culture-dora', title: 'DevOps, SRE and the delivery lifecycle', minutes: 13, part: 'Part 1 · How the work flows',
+      id: 'devops-culture-dora', title: 'DevOps, SRE and the delivery lifecycle', minutes: 18, part: 'Part 1 · How the work flows',
       summary: 'What DevOps really changes, how SRE fits in, and the five DORA metrics that show whether delivery is healthy.',
       blocks: [
         { t: 'h', text: 'A way of working, then tools' },
@@ -25,6 +25,30 @@ export default {
         ] },
         { t: 'p', text: 'The key word in that picture is **artifact**: the exact thing you built, usually a container image. Build it once, then move that same image through test, staging and production. If you rebuild for each environment, you are testing one thing and shipping another.' },
         { t: 'hand', text: 'Build once, promote many times. If someone says "I rebuilt it for prod", ask what exactly was tested.' },
+        { t: 'h3', text: 'One change, followed all the way' },
+        { t: 'p', text: 'A shopper cannot apply a discount code with a space in it. Here is the loop for that one small fix.' },
+        { t: 'steps', items: [
+          { title: 'Plan', text: 'A ticket: "trim spaces from discount codes". Small and clear.' },
+          { title: 'Code', text: 'A branch with a three line change and a test. A colleague reviews it.' },
+          { title: 'Build and test', text: 'CI runs the tests and builds image `shop:8f21c0a` once.' },
+          { title: 'Release', text: 'That image goes to staging, then to 5 percent of production.' },
+          { title: 'Operate', text: 'Error rate and checkout success are watched for ten minutes.' },
+          { title: 'Learn', text: 'Rollout completes. The ticket notes that validation had no test before, and now has one.' },
+        ] },
+        { t: 'diagram', kind: 'seq', title: 'Hand-offs without a wall', caption: 'The last arrow is the point: feedback returns to the person who can act on it.', actors: ['developer', 'pipeline', 'production', 'dashboards'], messages: [
+          { from: 0, to: 1, text: 'merge the change' },
+          { from: 1, to: 1, text: 'test and build once' },
+          { from: 1, to: 2, text: 'release gradually' },
+          { from: 2, to: 3, text: 'metrics and logs' },
+          { from: 3, to: 0, text: 'the same developer sees the effect', dashed: true },
+        ] },
+        { t: 'table', title: 'Words used in this topic', head: ['Word', 'Plain meaning'], rows: [
+          ['**Pipeline**', 'A chain of automated steps from a commit to a release'],
+          ['**Environment**', 'One running copy with its own settings: test, staging, production'],
+          ['**Rollback**', 'Returning to the previous good version'],
+          ['**Feature flag**', 'A switch in settings that turns a feature on or off without a new release'],
+          ['**Incident**', 'An event that hurts users and needs a response now'],
+        ] },
         { t: 'h', text: 'Ideas that make the loop work' },
         { t: 'cards', items: [
           { title: 'Small batches', text: 'A 40 line change is reviewed properly and, if it breaks, the cause is obvious. A 4,000 line change gets a tired approval.' },
@@ -61,6 +85,16 @@ done`,
           ] },
         { t: 'hand', text: 'Never turn these into a personal score. The day a metric decides a bonus, people start gaming it: tiny empty deployments, incidents quietly renamed.' },
         { t: 'quiz', q: 'A team deploys twenty times a day, and a quarter of those deployments are urgent fixes for problems the previous ones caused. What is the fairest reading?', options: ['Delivery is excellent because frequency is high', 'Throughput is high but instability is also high, so speed alone is misleading', 'Lead time must be long', 'The team should stop measuring change fail rate'], answer: 1, why: 'DORA pairs throughput with instability for exactly this reason. A high rate of unplanned fix deployments shows rework, whatever the frequency says.' },
+        { t: 'h3', text: 'Walkthrough: the five metrics from one week' },
+        { t: 'p', text: 'A team deployed 10 times. Two of those deployments broke something and needed a fix, which took 20 and 40 minutes. One further deployment was an unplanned hotfix for one of those incidents, and the second was rolled back.' },
+        { t: 'table', title: 'The numbers, and how each was counted', head: ['Metric', 'Calculation', 'Value'], rows: [
+          ['Deployment frequency', '10 in 5 working days', '2 per day'],
+          ['Change fail rate', '2 of 10 needed a rollback or hotfix', '20%'],
+          ['Deployment rework rate', '1 of 10 was an unplanned fix', '10%'],
+          ['Recovery time', 'Median of 20 and 40 minutes', '30 minutes'],
+          ['Change lead time', 'Median hours from commit to production, here of 2, 3, 5, 6 and 70', '5 hours'],
+        ] },
+        { t: 'p', text: 'The lead times show why you report the median: the average of those five is 17 hours, dragged up by one branch that sat for three days.' },
         { t: 'h', text: 'Where to start on a struggling team' },
         { t: 'steps', items: [
           { title: 'Map the path', text: 'Write every step from commit to production and how long each one waits. Waiting usually dwarfs working.' },
@@ -70,6 +104,13 @@ done`,
         ] },
         { t: 'compare', left: { title: 'DevOps in name only', tone: 'bad', items: ['A new "DevOps team" that sits between dev and ops', 'Tickets to get a test environment', 'Releases every quarter, on a weekend', 'Postmortems that name a culprit'] }, right: { title: 'DevOps in practice', tone: 'good', items: ['Product teams own their services in production', 'Self-service environments from code', 'Small releases on ordinary weekdays', 'Reviews that end in a system change'] } },
         { t: 'quiz', q: 'Which of these is the best example of toil?', options: ['Designing a new autoscaling policy', 'Writing a postmortem after a major outage', 'Reviewing a Terraform pull request', 'Restarting the same stuck worker by hand every few days'], answer: 3, why: 'Toil is manual, repetitive, automatable and leaves no lasting value. The other three need judgement and improve the system.' },
+        { t: 'table', title: 'Adoption problems: symptom, cause, fix', head: ['Symptom', 'Cause', 'Fix'], rows: [
+          ['Deployments are rare and large', 'Releasing is painful and manual', 'Automate the most painful step first'],
+          ['The same incident repeats', 'Reviews end in "be more careful"', 'End them with a change to a test, alert or pipeline'],
+          ['Metrics look great, users are unhappy', 'Only delivery is measured', 'Add reliability targets users would feel'],
+          ['One person knows how to deploy', 'The steps live in their head', 'Write them as code in the repository'],
+        ] },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Take any project of yours and write its path from commit to running, one line per step, with the waiting time beside each. A correct result is a list where you can point to the single longest wait and name one change that would shrink it.' },
         { t: 'qa', title: 'Interview questions', items: [
           { q: 'How would you explain DevOps without naming a tool?', a: 'Shared ownership of a service from idea to production, small and frequent changes, automation of the path, and feedback from production back into planning. Tools only support those habits.' },
           { q: 'What is the difference between DevOps and SRE?', a: 'DevOps is a set of principles about collaboration and fast, safe delivery. SRE is a specific engineering practice that applies them with reliability targets, error budgets, limits on toil and structured incident response.' },
@@ -88,7 +129,7 @@ done`,
 
     // ───────────────────────────────────────── 2
     {
-      id: 'k8s-architecture-workloads', title: 'Kubernetes architecture and workloads', minutes: 17, part: 'Part 2 · Kubernetes',
+      id: 'k8s-architecture-workloads', title: 'Kubernetes architecture and workloads', minutes: 21, part: 'Part 2 · Kubernetes',
       summary: 'What each component does when you apply a file, and how to choose between Deployment, StatefulSet, DaemonSet and Job.',
       blocks: [
         { t: 'h', text: 'Inside the cluster' },
@@ -119,6 +160,11 @@ done`,
           ['kube-proxy or CNI replacement', 'Makes Service addresses route to pods', 'Service traffic breaks'],
         ] },
         { t: 'hand', text: 'A favourite interview question: the control plane is down, is the site down? Usually not at once. Existing pods and routes carry on; you just cannot change or heal anything.' },
+        { t: 'analogy', title: 'An airport control tower', text: 'The API server is the radio channel everyone must use. etcd is the flight board that records the plan. The scheduler assigns gates, the controllers notice missing or late flights, and each kubelet is the ground crew at one gate. Crews do not phone each other. They watch the board and act.' },
+        { t: 'diagram', kind: 'tree', title: 'The parts and where they run', root: { label: 'cluster', children: [
+          { label: 'control plane', sub: 'decides', children: [{ label: 'API server' }, { label: 'etcd' }, { label: 'scheduler' }, { label: 'controller manager' }] },
+          { label: 'worker node', sub: 'runs your pods', children: [{ label: 'kubelet' }, { label: 'container runtime' }, { label: 'kube-proxy or CNI' }] },
+        ] } },
         { t: 'h', text: 'What happens after apply' },
         { t: 'diagram', kind: 'seq', title: 'From a file to a running container', actors: ['You', 'API server', 'Controllers', 'Scheduler', 'kubelet'], messages: [
           { from: 0, to: 1, text: 'apply Deployment (replicas: 3)' },
@@ -180,6 +226,24 @@ spec:
             { line: 31, text: 'A specific version, never latest, so a rollback means something.' },
           ] },
         { t: 'quiz', q: 'You need a log collecting agent on every node of a cluster, including nodes added next week. Which object fits?', options: ['A DaemonSet', 'A Deployment with a high replica count', 'A StatefulSet', 'A CronJob that runs every minute'], answer: 0, why: 'A DaemonSet places one pod on each matching node and automatically covers new nodes. Replica counts in a Deployment say nothing about placement.' },
+        { t: 'h3', text: 'Walkthrough: roll orders from 1.9.0 to 1.10.0' },
+        { t: 'p', text: 'With 3 replicas, `maxSurge: 1` and `maxUnavailable: 0`, the Deployment creates a second **ReplicaSet** (the object that keeps N pods of one template) and shifts pods across one at a time.' },
+        { t: 'table', title: 'Pods per ReplicaSet', head: ['Step', 'Old (1.9.0)', 'New (1.10.0)', 'Ready'], rows: [['Start', '3', '0', '3'], ['Surge', '3', '1 starting', '3'], ['New one Ready', '2', '1', '3'], ['Repeat', '1', '2', '3'], ['Done', '0', '3', '3']] },
+        { t: 'code', lang: 'bash', title: 'Watch it, and undo it', code: `kubectl set image -n shop deployment/orders app=registry.example.com/orders:1.10.0
+kubectl rollout status -n shop deployment/orders
+kubectl get replicasets -n shop -l app=orders
+kubectl rollout undo -n shop deployment/orders`, notes: [
+          { line: 1, text: 'app is the container name from the manifest.' },
+          { line: 2, text: 'Waits until every replica runs the new version, or reports that progress stalled.' },
+          { line: 3, text: 'The old ReplicaSet stays with 0 pods. It is the rollback.' },
+          { line: 4, text: 'Scales the previous ReplicaSet up again.' },
+        ] },
+        { t: 'diagram', kind: 'flow', title: 'Why the old ReplicaSet is kept', caption: 'revisionHistoryLimit says how many old ones are kept.', steps: [
+          { label: 'undo', tone: 'violet' },
+          { label: 'old template scaled up', tone: 'cyan' },
+          { label: 'new one scaled down', tone: 'amber' },
+          { label: 'same rules as any rollout', tone: 'green' },
+        ] },
         { t: 'h', text: 'Jobs and schedules' },
         { t: 'code', lang: 'yaml', title: 'nightly-report.yaml', code: `apiVersion: batch/v1
 kind: CronJob
@@ -212,6 +276,14 @@ spec:
         { t: 'p', text: 'The scheduler first **filters** nodes that cannot run the pod (not enough requested CPU or memory, a taint it does not tolerate, a volume in another zone), then **scores** the rest. A **taint** on a node repels pods; a **toleration** on a pod allows it back. **Affinity** attracts a pod towards nodes or other pods.' },
         { t: 'callout', kind: 'mistake', title: 'Deleting the pod does not delete the app', text: 'If a Deployment owns it, a new pod appears within seconds. Change or delete the **owner**. Follow `ownerReferences`: pod, then ReplicaSet, then Deployment.' },
         { t: 'quiz', q: 'The scheduler process in a cluster has crashed. What do you expect?', options: ['All running containers stop immediately', 'The API server rejects every request', 'Newly created pods stay Pending while existing pods keep running', 'Nodes delete their pods'], answer: 2, why: 'The scheduler only assigns nodes to unscheduled pods. Pods already bound to a node are managed by that node kubelet.' },
+        { t: 'table', title: 'Workload problems: symptom, cause, fix', head: ['Symptom', 'Cause', 'Fix'], rows: [
+          ['Pod `Pending`', 'No node satisfies requests, taints or volume zone', '`kubectl describe pod` and read Events'],
+          ['Rollout never finishes', 'New pods never become Ready', 'Check logs and the readiness probe; undo'],
+          ['CronJob runs at the wrong hour', 'No `timeZone`', 'Set it'],
+          ['Many old failed Jobs pile up', 'History not limited', '`failedJobsHistoryLimit` or `ttlSecondsAfterFinished`'],
+          ['A deleted pod comes back', 'A controller owns it', 'Scale or delete the owner'],
+        ] },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'On a practice cluster run `kubectl create deployment web --image=nginx:alpine --replicas=2`, then `kubectl get pod NAME -o jsonpath="{.metadata.ownerReferences[0].kind}"`. A correct result prints `ReplicaSet`. Run the same on that ReplicaSet and it prints `Deployment`.' },
         { t: 'qa', title: 'Interview questions', items: [
           { q: 'Walk me through what happens when you apply a Kubernetes Deployment.', a: 'The API server authenticates, authorises, runs admission checks and stores the object in etcd. The Deployment controller creates a ReplicaSet, which creates pods. The scheduler assigns each pod a node. The kubelet on that node asks the runtime to pull and start containers and reports status back.' },
           { q: 'When would you use a StatefulSet instead of a Deployment?', a: 'When each replica needs a stable network name, its own persistent volume and ordered start or update, as in many databases and brokers. It gives identity, not replication: the application still has to copy data between members.' },
@@ -230,7 +302,7 @@ spec:
 
     // ───────────────────────────────────────── 3
     {
-      id: 'k8s-services-gateway', title: 'Services, Ingress and Gateway API', minutes: 15, part: 'Part 2 · Kubernetes',
+      id: 'k8s-services-gateway', title: 'Services, Ingress and Gateway API', minutes: 20, part: 'Part 2 · Kubernetes',
       summary: 'How traffic finds pods that keep changing, how it enters the cluster, and how to lock down who may talk to whom.',
       blocks: [
         { t: 'h', text: 'Pods move, names stay' },
@@ -271,6 +343,21 @@ kubectl run probe -n shop --rm -it --restart=Never --image=curlimages/curl -- cu
           ] },
         { t: 'hand', text: 'Service does not work? Check endpoints before anything else. It is the fastest fork in the road: labels and readiness on one side, network on the other.' },
         { t: 'quiz', q: 'A Service has no addresses in its EndpointSlices, although three pods show Running. What is the most likely cause?', options: ['The Service type should be NodePort', 'Cluster DNS is down', 'The pods are not Ready or their labels do not match the selector', 'The cloud load balancer is still being created'], answer: 2, why: 'Endpoints come from pods that match the selector and pass readiness. Running is not the same as Ready, and DNS has nothing to do with endpoint membership.' },
+        { t: 'analogy', title: 'A company switchboard', text: 'Staff move desks all the time. Callers dial the department number, and the switchboard connects them to whoever is at a desk and free. A Service is that department number. A Gateway is the front reception that decides which department an outside caller wants.' },
+        { t: 'h3', text: 'Walkthrough: one call from web to orders' },
+        { t: 'diagram', kind: 'seq', title: 'Inside the cluster', caption: 'The addresses are examples. The port changes from 80 to targetPort 8080 on the way.', actors: ['web pod', 'cluster DNS', 'node routing rules', 'orders pod'], messages: [
+          { from: 0, to: 1, text: 'what is orders.shop?' },
+          { from: 1, to: 0, text: 'Service address 10.96.40.7', dashed: true },
+          { from: 0, to: 2, text: 'connect to 10.96.40.7:80' },
+          { from: 2, to: 2, text: 'pick one Ready pod address' },
+          { from: 2, to: 3, text: 'connect to 10.244.2.18:8080' },
+          { from: 3, to: 0, text: 'response', dashed: true },
+        ] },
+        { t: 'table', title: 'The full DNS name and its short forms', head: ['You write', 'Works from'], rows: [
+          ['`orders`', 'Pods in the `shop` namespace'],
+          ['`orders.shop`', 'Any namespace'],
+          ['`orders.shop.svc.cluster.local`', 'Anywhere in the cluster; the full form'],
+        ] },
         { t: 'h', text: 'Getting HTTP in from outside' },
         { t: 'p', text: 'Giving every service its own cloud load balancer is costly and messy. Instead, one entry point reads the hostname and path and routes to the right Service. The older object for this is **Ingress**. It is stable but frozen: new features go to **Gateway API**.' },
         { t: 'callout', kind: 'warn', title: 'ingress-nginx is retired', text: 'The community `ingress-nginx` controller stopped receiving fixes, including security fixes, in March 2026. The Ingress API itself still works with other controllers. If you inherit a cluster running the retired controller, plan the migration; this is a realistic interview scenario.' },
@@ -327,6 +414,35 @@ spec:
             { line: 35, text: 'Built-in traffic splitting: 90 percent stable, 10 percent canary. Ingress needed vendor annotations for this.' },
           ] },
         { t: 'p', text: 'Gateway API types are **custom resource definitions** (CRDs: extra object kinds added to a cluster). A fresh cluster may not have them, so you install the CRDs and a controller. When a route does nothing, read its `status.conditions`: it says whether it was accepted and whether its backends were found.' },
+        { t: 'diagram', kind: 'graph', title: 'The path from the internet', nodes: [
+          { id: 'u', label: 'internet', x: 6, y: 50, tone: 'violet' },
+          { id: 'g', label: 'Gateway :443', x: 30, y: 50, tone: 'cyan' },
+          { id: 'r', label: 'HTTPRoute /orders', x: 54, y: 50, tone: 'amber' },
+          { id: 's', label: 'Service orders', x: 78, y: 20, tone: 'green' },
+          { id: 'c', label: 'Service canary', x: 78, y: 80, tone: 'pink' },
+        ], edges: [
+          { from: 'u', to: 'g', directed: true },
+          { from: 'g', to: 'r', directed: true },
+          { from: 'r', to: 's', label: '90%', directed: true },
+          { from: 'r', to: 'c', label: '10%', directed: true },
+        ] },
+        { t: 'h3', text: 'Redirect plain HTTP to HTTPS' },
+        { t: 'p', text: 'Visitors who type the bare name arrive on port 80. Give the Gateway a second listener named `http`, and attach a route to it that only redirects.' },
+        { t: 'code', lang: 'yaml', title: 'http-redirect.yaml', code: `apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata: { name: to-https, namespace: edge }
+spec:
+  parentRefs:
+    - name: public
+      sectionName: http
+  hostnames: ["shop.example.com"]
+  rules:
+    - filters:
+        - type: RequestRedirect
+          requestRedirect: { scheme: https, statusCode: 301 }`, notes: [
+          { line: 7, text: 'Attach to the port 80 listener only.' },
+          { line: 11, text: 'A filter changes the request or response. This one answers with a redirect, so no backend is needed.' },
+        ] },
         { t: 'h', text: 'Who may talk to whom' },
         { t: 'p', text: 'By default every pod can reach every other pod. A **NetworkPolicy** restricts that. Once a policy selects a pod for a direction, only what some policy allows gets through. The network plugin must enforce it; on a plugin that does not, your policy is silently ignored.' },
         { t: 'code', lang: 'yaml', title: 'Only the web tier may call orders', code: `apiVersion: networking.k8s.io/v1
@@ -352,6 +468,14 @@ spec:
           ] },
         { t: 'hand', text: 'The day you add a policy for outgoing traffic, remember to allow DNS. Otherwise every call fails with "could not resolve host" and the real cause hides well.' },
         { t: 'quiz', q: 'Which object in Gateway API would an application team normally edit to send 5 percent of requests for their hostname to a new version?', options: ['HTTPRoute', 'GatewayClass', 'Gateway', 'NetworkPolicy'], answer: 0, why: 'HTTPRoute holds matching rules and weighted backends. Gateway defines listeners and certificates, and GatewayClass selects the implementation.' },
+        { t: 'table', title: 'Routing problems: symptom, cause, fix', head: ['Symptom', 'Cause', 'Fix'], rows: [
+          ['`could not resolve host`', 'Wrong name or namespace, or DNS blocked by egress policy', 'Use `name.namespace`; allow port 53'],
+          ['Connection refused through the Service', '`targetPort` differs from the listening port', 'Match them'],
+          ['Timeout', 'A NetworkPolicy drops the traffic', 'Check which policies select the pod'],
+          ['Gateway answers 404', 'Hostname or path matches no route', 'Read the route `status` and the `Host` you send'],
+          ['Route not accepted', 'The Gateway `allowedRoutes` excludes the namespace', 'Adjust the selector'],
+        ] },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'On a practice cluster, create a deployment `web` from `nginx:alpine`, expose it with `kubectl expose deployment web --port=80`, and list its EndpointSlices. Then run `kubectl set selector service web app=nope` and list again. A correct result shows pod addresses first and none afterwards, with no error from Kubernetes.' },
         { t: 'qa', title: 'Interview questions', items: [
           { q: 'How does a request reach a pod from the internet?', a: 'DNS points at a cloud load balancer, which forwards to the gateway or ingress controller pods. They match hostname and path to a Service backend and send the request to one of its ready pod addresses.' },
           { q: 'Why prefer Gateway API over Ingress for new work?', a: 'It is more expressive without vendor annotations, supports weighting and header matching, separates the platform and application roles, and covers more protocols. Ingress is frozen.' },
@@ -369,7 +493,7 @@ spec:
 
     // ───────────────────────────────────────── 4
     {
-      id: 'k8s-config-secrets-storage', title: 'Configuration, secrets and storage', minutes: 15, part: 'Part 2 · Kubernetes',
+      id: 'k8s-config-secrets-storage', title: 'Configuration, secrets and storage', minutes: 20, part: 'Part 2 · Kubernetes',
       summary: 'Feed settings into pods, handle secrets honestly, and keep data alive when pods and nodes disappear.',
       blocks: [
         { t: 'h', text: 'ConfigMaps: settings outside the image' },
@@ -426,6 +550,27 @@ spec:
             { line: 39, text: 'The Secret is mounted as files, which are less likely to leak into crash reports than environment variables.' },
           ] },
         { t: 'hand', text: 'Changing a ConfigMap does not restart anything. Run kubectl rollout restart, or let Helm add a checksum annotation so the pods roll by themselves.' },
+        { t: 'analogy', title: 'Notice board, sealed envelope, storage unit', text: 'A ConfigMap is a notice board the pod can read. A Secret is an envelope: it hides nothing from someone allowed to open it. A PersistentVolume is a rented storage unit that stays when you move out of the flat.' },
+        { t: 'diagram', kind: 'flow', title: 'How a value reaches your code', steps: [
+          { label: 'ConfigMap in the API', tone: 'violet' },
+          { label: 'kubelet fetches it', sub: 'for pods on its node', tone: 'cyan' },
+          { label: 'env var', sub: 'copied once at start', tone: 'amber' },
+          { label: 'mounted file', sub: 'refreshed later', tone: 'green' },
+          { label: 'your app reads it', tone: 'pink' },
+        ] },
+        { t: 'code', lang: 'bash', title: 'Change a value and make pods see it', code: `kubectl patch configmap orders-config -n shop --type merge -p '{"data":{"LOG_LEVEL":"debug"}}'
+kubectl exec -n shop deploy/orders -- printenv LOG_LEVEL
+kubectl rollout restart -n shop deployment/orders
+kubectl rollout status -n shop deployment/orders
+kubectl exec -n shop deploy/orders -- printenv LOG_LEVEL`, output: `configmap/orders-config patched
+info
+deployment.apps/orders restarted
+deployment "orders" successfully rolled out
+debug`, notes: [
+          { line: 1, text: 'Edit one key.' },
+          { line: 2, text: 'Assumes the Deployment uses this ConfigMap for LOG_LEVEL.' },
+          { line: 3, text: 'Replaces the pods, which read the value anew.' },
+        ] },
         { t: 'h', text: 'Secrets are not encryption' },
         { t: 'p', text: 'A **Secret** looks like a ConfigMap with values in base64. Base64 is an encoding anyone can reverse. Protection comes from other things: access rules, encryption of etcd at rest, and keeping the plain value out of Git.' },
         { t: 'callout', kind: 'warn', title: 'Anyone who can create a pod can read secrets', text: 'In a namespace, a user allowed to create pods can mount any Secret there and print it. Treat that permission as access to the secrets.' },
@@ -460,6 +605,10 @@ spec:
             { line: 16, text: 'Where the value lives in the secret manager. No secret value appears in this file.' },
           ] },
         { t: 'quiz', q: 'A teammate says a password is safe in Git because it sits in a Kubernetes Secret manifest as base64. What is correct?', options: ['It is safe if the repository is private', 'Kubernetes decrypts it only inside the cluster', 'It is safe once etcd encryption is turned on', 'Base64 is reversible, so the password is effectively exposed to anyone who can read the file'], answer: 3, why: 'Base64 is encoding, not encryption. etcd encryption protects the stored copy in the cluster, not the file in Git.' },
+        { t: 'code', lang: 'bash', title: 'Prove that base64 hides nothing', code: `echo -n 's3cret-pass' | base64
+echo 'czNjcmV0LXBhc3M=' | base64 --decode`, output: `czNjcmV0LXBhc3M=
+s3cret-pass`, notes: [{ line: 1, text: 'This is what appears in a Secret manifest.' }, { line: 2, text: 'Anyone can reverse it with no key.' }] },
+        { t: 'callout', kind: 'info', title: 'Immutable config', text: 'Adding `immutable: true` to a ConfigMap or Secret forbids edits. To change a value you create a new object with a new name, such as `orders-config-v2`, and point the Deployment at it. The change then rolls out and rolls back like code.' },
         { t: 'h', text: 'Storage that outlives pods' },
         { t: 'p', text: 'A container filesystem vanishes with the container. To keep data you request it with a **PersistentVolumeClaim** (PVC). A **StorageClass** says which kind of disk to create, and a **PersistentVolume** is the disk that satisfies the claim.' },
         { t: 'diagram', kind: 'flow', title: 'Dynamic provisioning', direction: 'row', steps: [
@@ -512,6 +661,22 @@ spec:
         { t: 'hand', text: 'A volume is not a backup. Delete the claim, corrupt a table or lose the zone, and the data goes with it. Take backups elsewhere and practise restoring.' },
         { t: 'callout', kind: 'tip', title: 'Do you even need state in the cluster?', text: 'A managed database is often the better choice for a small team. Run stateful systems in Kubernetes when you have a good operator and people who can handle failover.' },
         { t: 'quiz', q: 'You edit a ConfigMap that a Deployment consumes only through environment variables. What happens to the running pods?', options: ['They restart automatically', 'They keep the old values until the pods are recreated', 'The new values appear after about a minute', 'The Deployment is rolled back'], answer: 1, why: 'Environment variables are fixed when the container starts. Trigger a rollout to create new pods.' },
+        { t: 'h3', text: 'Walkthrough: pod queue-1 dies' },
+        { t: 'diagram', kind: 'seq', title: 'The disk follows the name', actors: ['StatefulSet', 'queue-1', 'claim data-queue-1', 'disk'], messages: [
+          { from: 1, to: 3, text: 'writing' },
+          { from: 1, to: 1, text: 'pod is deleted' },
+          { from: 0, to: 1, text: 'create a new pod, same name queue-1' },
+          { from: 1, to: 2, text: 'use claim data-queue-1' },
+          { from: 2, to: 3, text: 'attach the same disk' },
+          { from: 3, to: 1, text: 'data is still there', dashed: true },
+        ] },
+        { t: 'table', title: 'Config and storage problems', head: ['Symptom', 'Cause', 'Fix'], rows: [
+          ['`CreateContainerConfigError`', 'A referenced ConfigMap, Secret or key is missing', 'Create it in the same namespace'],
+          ['PVC stays `Pending`', 'No matching StorageClass, or it waits for a pod', '`kubectl describe pvc`'],
+          ['`Multi-Attach error`', 'A ReadWriteOnce disk is still attached to another node', 'Wait for detach or recover the old node'],
+          ['The app cannot write to the volume', 'Container user does not own the files', 'Set `securityContext.fsGroup`'],
+        ] },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Create a ConfigMap with `kubectl create configmap demo --from-literal=COLOR=blue` and view it with `kubectl get configmap demo -o yaml`, then do the same with `kubectl create secret generic demo-s --from-literal=PASS=blue`. A correct result shows `COLOR: blue` in plain text and `PASS: Ymx1ZQ==`, which decodes straight back to `blue`.' },
         { t: 'qa', title: 'Interview questions', items: [
           { q: 'How would you manage secrets for a Kubernetes application?', a: 'Keep values in a cloud secret manager or Vault, sync them with an operator using workload identity, restrict access with RBAC, enable encryption at rest, never commit plain values, and plan rotation.' },
           { q: 'Explain PV, PVC and StorageClass.', a: 'The claim is the request from the application, the class describes how to provision, and the persistent volume is the actual storage bound to the claim. This lets applications stay unaware of the cloud disk details.' },
@@ -529,7 +694,7 @@ spec:
 
     // ───────────────────────────────────────── 5
     {
-      id: 'k8s-resources-probes-scaling', title: 'Resources, probes and autoscaling', minutes: 16, part: 'Part 2 · Kubernetes',
+      id: 'k8s-resources-probes-scaling', title: 'Resources, probes and autoscaling', minutes: 21, part: 'Part 2 · Kubernetes',
       summary: 'Tell the scheduler what you need, tell Kubernetes when you are healthy, and scale on the right signal.',
       blocks: [
         { t: 'h', text: 'Requests and limits' },
@@ -541,6 +706,27 @@ spec:
           ['`BestEffort`', 'Nothing is set', 'Evicted first'],
         ] },
         { t: 'hand', text: 'Common starting point: set memory request equal to limit, set a CPU request from real usage, and be cautious with CPU limits. Then measure and adjust.' },
+        { t: 'analogy', title: 'Booking tables in a restaurant', text: 'A request is a reservation: the seats are held for you whether or not you fill them, and the host will not book beyond the room. A limit is the most food your table is allowed. Asking for more CPU means waiting for your plate. Taking more memory means being shown the door.' },
+        { t: 'h3', text: 'Walkthrough: will this pod fit?' },
+        { t: 'p', text: 'A node can give pods 2000m CPU and 4000Mi memory. The scheduler adds up **requests**, not live usage.' },
+        { t: 'table', title: 'Scheduling pods that each request 500m and 384Mi', head: ['Pods placed', 'CPU requested', 'Memory requested', 'Next one fits?'], rows: [['2', '1000m', '768Mi', 'Yes'], ['3', '1500m', '1152Mi', 'Yes'], ['4', '2000m', '1536Mi', 'No: CPU is fully reserved']] },
+        { t: 'p', text: 'The fifth pod stays `Pending` even if the four are idle and the node shows 5 percent CPU use. Requests set far above real usage waste whole nodes.' },
+        { t: 'h3', text: 'Limits for a whole namespace' },
+        { t: 'table', title: 'Two guard objects', head: ['Object', 'Does', 'Stops'], rows: [
+          ['`LimitRange`', 'Gives containers default and maximum requests and limits', 'Pods with nothing set, or absurdly large ones'],
+          ['`ResourceQuota`', 'Caps the total for the namespace', 'One team using the whole cluster'],
+        ] },
+        { t: 'code', lang: 'yaml', title: 'quota.yaml', code: `apiVersion: v1
+kind: ResourceQuota
+metadata: { name: shop-quota, namespace: shop }
+spec:
+  hard:
+    requests.cpu: "4"
+    requests.memory: 8Gi
+    pods: "30"`, notes: [
+          { line: 6, text: 'All pods together may request at most 4 cores.' },
+          { line: 8, text: 'A new pod over any total is refused at creation. For a Deployment, look at the ReplicaSet events.' },
+        ] },
         { t: 'h', text: 'Three probes, three questions' },
         { t: 'table', title: 'What failing each probe does', head: ['Probe', 'Question', 'On failure'], rows: [
           ['`startupProbe`', 'Has it finished starting?', 'Restart the container. The other probes wait until it passes'],
@@ -577,6 +763,16 @@ spec:
           ] },
         { t: 'callout', kind: 'mistake', title: 'The liveness probe that causes outages', text: 'If liveness checks the database and the database slows down, Kubernetes restarts every healthy application pod at once. A small problem becomes a total one. Liveness checks the process itself only.' },
         { t: 'quiz', q: 'A database your API depends on is briefly unreachable. Which probe, if it checks the database, would restart all your API pods?', options: ['The readiness probe', 'The startup probe, even after it has passed', 'None, probes never restart containers', 'The liveness probe'], answer: 3, why: 'A failed liveness probe restarts the container. Readiness only removes it from endpoints, and the startup probe stops running after it succeeds.' },
+        { t: 'diagram', kind: 'seq', title: 'A slow start, protected', actors: ['kubelet', 'app'], messages: [
+          { from: 0, to: 1, text: 'startup probe' },
+          { from: 1, to: 0, text: 'not yet (loading data)', dashed: true },
+          { from: 0, to: 1, text: 'startup probe again' },
+          { from: 1, to: 0, text: '200: started', dashed: true },
+          { from: 0, to: 1, text: 'readiness probe' },
+          { from: 1, to: 0, text: '200: add me to the Service', dashed: true },
+          { from: 0, to: 1, text: 'liveness probe, every 10 seconds' },
+          { from: 1, to: 0, text: '200', dashed: true },
+        ] },
         { t: 'h', text: 'Horizontal Pod Autoscaler' },
         { t: 'p', text: 'The **HPA** changes the number of replicas to keep a metric near a target. For CPU, the target is a percentage of the **request**, so without requests it cannot work. It reads resource metrics from **metrics-server**.' },
         { t: 'p', text: 'The core formula is simple: desired replicas = current replicas multiplied by (current value divided by target value), rounded up. With 4 pods at 90 percent and a target of 60, you get 6.' },
@@ -635,6 +831,14 @@ spec:
         { t: 'p', text: 'Recent versions can also resize CPU and memory of a running pod **in place**, without always recreating it. It is stable from Kubernetes 1.35. Whether the application notices extra memory depends on the runtime, so test it.' },
         { t: 'callout', kind: 'tip', title: 'Scale on what users feel', text: 'CPU is a fine start. For queue workers use queue depth, and for I/O heavy APIs use requests per pod. Custom and external metrics need an adapter or KEDA.' },
         { t: 'quiz', q: 'An HPA targets 50 percent CPU. Four pods currently average 100 percent of their request. How many replicas does it aim for, assuming the maximum allows it?', options: ['5', '8', '6', '16'], answer: 1, why: 'Desired replicas = ceil(4 x 100 / 50) = 8.' },
+        { t: 'table', title: 'Resource problems: symptom, cause, fix', head: ['Symptom', 'Cause', 'Fix'], rows: [
+          ['`OOMKilled`', 'Limit below real need, or a leak', 'Measure, raise the limit, fix growth'],
+          ['Slow but never restarts', 'CPU throttling', 'Raise or remove the CPU limit'],
+          ['HPA target `<unknown>`', 'No metrics-server or no CPU request', 'Install it; set requests'],
+          ['Restart loop on start-up', 'Liveness fires before the app is ready', 'Add a startup probe'],
+          ['Node drain hangs', 'PodDisruptionBudget allows no disruption', 'Run more replicas than the budget requires'],
+        ] },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Work out the HPA result for: 5 replicas, average 30 percent, target 60, `minReplicas: 3`. A correct answer: 5 x 30 / 60 = 2.5, rounded up to 3, which also equals the minimum, and the change happens only after the scale-down window of 300 seconds.' },
         { t: 'qa', title: 'Interview questions', items: [
           { q: 'What is the difference between requests and limits?', a: 'Requests are reserved and used for scheduling and HPA percentages. Limits are enforced at runtime: CPU is throttled and memory overuse gets the process killed.' },
           { q: 'Your pod shows OOMKilled repeatedly. What do you do?', a: 'Confirm with describe and previous logs, look at memory over time, decide between a leak and a limit that is simply too small, check runtime settings such as the heap size, then fix the code or raise the limit with evidence.' },
@@ -653,7 +857,7 @@ spec:
 
     // ───────────────────────────────────────── 6
     {
-      id: 'helm-and-debugging', title: 'Helm and debugging a cluster', minutes: 16, part: 'Part 2 · Kubernetes',
+      id: 'helm-and-debugging', title: 'Helm and debugging a cluster', minutes: 21, part: 'Part 2 · Kubernetes',
       summary: 'Package your manifests once, release them to many environments, and find out why a pod is unhappy.',
       blocks: [
         { t: 'h', text: 'Why Helm' },
@@ -715,6 +919,39 @@ helm rollback orders 6 -n shop`,
           ['Apply with', '`helm upgrade --install`', '`kubectl apply -k overlays/prod`'],
         ] },
         { t: 'quiz', q: 'What does helm rollback restore?', options: ['The database to its earlier contents', 'The Git repository to an earlier commit', 'The Kubernetes objects recorded in an earlier release revision', 'The cluster to an earlier Kubernetes version'], answer: 2, why: 'Helm stores the manifests of each revision. Data, external resources and Git history are outside its control.' },
+        { t: 'analogy', title: 'A form letter and a doctor', text: 'A chart is a form letter with blanks; the values file fills them in, and a release is the copy you actually posted, kept on file. Debugging is a doctor visit: look at the patient (`get`), read the history (`describe`), then listen to them (`logs`).' },
+        { t: 'h3', text: 'From template to cluster' },
+        { t: 'diagram', kind: 'flow', title: 'What helm upgrade does', steps: [
+          { label: 'merge values', sub: 'defaults, then -f, then --set', tone: 'violet' },
+          { label: 'render templates', sub: 'plain YAML', tone: 'cyan' },
+          { label: 'send to the API server', tone: 'amber' },
+          { label: 'wait for readiness', sub: 'when asked', tone: 'green' },
+          { label: 'record a revision', sub: 'stored in the cluster', tone: 'pink' },
+        ] },
+        { t: 'code', lang: 'yaml', title: 'values.yaml and an override', code: `# values.yaml
+replicaCount: 2
+autoscaling: { enabled: false }
+image: { repository: registry.example.com/orders, tag: "" }
+resources:
+  requests: { cpu: 100m, memory: 128Mi }
+
+# values-prod.yaml
+replicaCount: 3`, notes: [
+          { line: 2, text: 'The default used everywhere unless overridden.' },
+          { line: 4, text: 'An empty tag means "use appVersion from Chart.yaml".' },
+          { line: 9, text: 'Production changes only what differs.' },
+        ] },
+        { t: 'table', title: 'Walkthrough: what gets rendered', head: ['Placeholder', 'Source that wins', 'Result'], rows: [
+          ['`.Release.Name`', 'The name in the helm command', '`orders`'],
+          ['`.Values.replicaCount`', '`values-prod.yaml`', '`3`'],
+          ['`.Values.image.tag`', '`--set image.tag=1.9.0`', '`registry.example.com/orders:1.9.0`'],
+          ['`.Values.resources`', '`values.yaml`', 'The requests block, indented 12 spaces'],
+        ] },
+        { t: 'diagram', kind: 'cells', title: 'Release revisions', caption: 'A rollback adds a new revision; history is never rewritten.', rows: [
+          { label: 'revision', cells: ['1', '2', '3', '4'], highlight: [3] },
+          { label: 'what', cells: ['install', 'upgrade 1.9.0', 'bad upgrade', 'rollback to 2'] },
+          { label: 'status', cells: ['superseded', 'superseded', 'failed', 'deployed'] },
+        ] },
         { t: 'h', text: 'Debugging: follow the states' },
         { t: 'p', text: 'Do not guess. The pod status tells you which stage failed, and each stage has its own evidence.' },
         { t: 'diagram', kind: 'flow', title: 'Where a pod can get stuck', direction: 'col', steps: [
@@ -747,6 +984,13 @@ kubectl debug -it orders-7d9f8-x2k4q -n shop --image=busybox:1.37 --target=app`,
           ['`exec format error`', 'Image built for a different CPU architecture'],
         ] },
         { t: 'hand', text: 'Restart count climbing with clean logs? Look at describe. A failing liveness probe or an out of memory kill leaves nothing in the application log.' },
+        { t: 'h3', text: 'Walkthrough: one crashing pod' },
+        { t: 'code', lang: 'bash', title: 'Read the evidence in order', code: `kubectl get pods -n shop
+kubectl logs orders-7d9f8-x2k4q -n shop --previous`, output: `NAME                 READY   STATUS             RESTARTS     AGE
+orders-7d9f8-x2k4q   0/1     CrashLoopBackOff   5 (40s ago)  4m
+
+Error: required setting DATABASE_URL is missing` },
+        { t: 'p', text: '`0/1` says the one container is not ready. Five restarts in four minutes says it dies quickly. The previous log names the cause, so the fix is in the config or Secret, not in the cluster. Kubernetes waits longer between each restart (the back-off), which is why a fixed pod can take a few minutes to try again unless you roll it.' },
         { t: 'h', text: 'Permissions problems' },
         { t: 'p', text: '**RBAC** (role based access control) decides who may do which verb on which resource. A `Role` lists permissions inside a namespace and a `RoleBinding` grants it to a user, group or **ServiceAccount**, the identity of a pod. Cluster-wide versions are `ClusterRole` and `ClusterRoleBinding`.' },
         { t: 'code', lang: 'bash', title: 'Ask the cluster', code: `kubectl auth can-i list secrets -n shop --as=system:serviceaccount:shop:orders
@@ -758,6 +1002,31 @@ kubectl rollout undo deployment/orders -n shop`,
             { line: 3, text: 'The quick way back for a Deployment you manage by hand. With Helm or GitOps, revert there instead.' },
           ] },
         { t: 'quiz', q: 'A pod is in CrashLoopBackOff. Which command most directly shows why the last attempt died?', options: ['kubectl logs POD --previous', 'kubectl get nodes', 'kubectl scale deployment orders --replicas=0', 'kubectl get service'], answer: 0, why: 'The previous flag shows output from the container instance that crashed. Combine it with describe for the exit code and reason.' },
+        { t: 'code', lang: 'yaml', title: 'A Role and its binding', code: `apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: { name: read-config, namespace: shop }
+rules:
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: { name: orders-read-config, namespace: shop }
+subjects:
+  - kind: ServiceAccount
+    name: orders
+    namespace: shop
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: read-config`, notes: [
+          { line: 5, text: 'The empty group means the core API.' },
+          { line: 7, text: 'Only reading. No create or delete.' },
+          { line: 13, text: 'Who receives the permission.' },
+          { line: 17, text: 'Which Role they receive.' },
+        ] },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Write a chart with `helm create demo`, then run `helm template demo ./demo --set replicaCount=4`. A correct result is rendered YAML on screen containing a Deployment with `replicas: 4`, and nothing installed in any cluster.' },
         { t: 'qa', title: 'Interview questions', items: [
           { q: 'A pod is stuck in Pending. How do you investigate?', a: 'Describe the pod and read scheduler events. Check requests against node capacity, taints and tolerations, selectors and affinity, unbound volume claims and their zone, and namespace quota. Check whether the node autoscaler can add a node.' },
           { q: 'What is the difference between a chart version and an app version?', a: 'The chart version tracks changes to the packaging. The app version records which application release the chart deploys by default. Either can change without the other.' },
@@ -775,7 +1044,7 @@ kubectl rollout undo deployment/orders -n shop`,
 
     // ───────────────────────────────────────── 7
     {
-      id: 'terraform-basics', title: 'Terraform basics', minutes: 15, part: 'Part 3 · Infrastructure as code',
+      id: 'terraform-basics', title: 'Terraform basics', minutes: 20, part: 'Part 3 · Infrastructure as code',
       summary: 'Describe cloud resources in text, preview every change, and let the tool work out the order.',
       blocks: [
         { t: 'h', text: 'Infrastructure as code' },
@@ -878,6 +1147,25 @@ output "queue_urls" {
         ] },
         { t: 'p', text: 'Leave `environment` without a default, as here. Forgetting it then stops the run with a question instead of silently touching the wrong copy. And keep credentials out of these files completely: the provider picks them up from your signed-in session or from the identity of the pipeline.' },
         { t: 'quiz', q: 'You create several resources from a list that will be edited often. Why prefer for_each over count?', options: ['Each instance is addressed by a stable key, so removing one item does not shift and replace the others', 'for_each applies faster in every case', 'count cannot create more than one resource', 'for_each does not use state'], answer: 0, why: 'count addresses instances by position. Removing an item from the middle renumbers the rest, which can destroy and recreate them.' },
+        { t: 'analogy', title: 'An architect drawing and a builder', text: 'Your files are the drawing of the finished house. Terraform is a builder who compares the drawing with what already stands, tells you exactly what will be added or knocked down, and waits for your signature.' },
+        { t: 'diagram', kind: 'graph', title: 'The order comes from references', caption: 'Create order follows the arrows; destroy order is the reverse.', nodes: [
+          { id: 'id', label: 'caller identity (data)', x: 12, y: 50, tone: 'violet' },
+          { id: 'b', label: 'aws_s3_bucket', x: 50, y: 50, tone: 'cyan' },
+          { id: 'a', label: 'public access block', x: 88, y: 50, tone: 'amber' },
+        ], edges: [{ from: 'id', to: 'b', label: 'account_id', directed: true }, { from: 'b', to: 'a', label: 'bucket id', directed: true }] },
+        { t: 'h3', text: 'locals, and count for on or off' },
+        { t: 'code', lang: 'hcl', title: 'Name once, switch optional parts', code: `locals {
+  name_prefix = "shop-\${var.environment}"
+  is_prod     = var.environment == "prod"
+}
+
+resource "aws_sqs_queue" "audit" {
+  count = local.is_prod ? 1 : 0
+  name  = "\${local.name_prefix}-audit"
+}`, notes: [
+          { line: 2, text: 'A local is computed once and reused.' },
+          { line: 7, text: 'count 0 creates nothing; 1 creates one. This is a good use of count. Refer to it as aws_sqs_queue.audit[0].' },
+        ] },
         { t: 'h', text: 'Read the plan' },
         { t: 'code', lang: 'bash', title: 'A safe sequence', code: `terraform init
 terraform fmt -check -recursive
@@ -901,6 +1189,45 @@ terraform apply tfplan`,
         { t: 'callout', kind: 'warn', title: 'Protect what cannot be rebuilt', text: 'Add `lifecycle { prevent_destroy = true }` to databases, and also switch on the deletion protection of the cloud itself. The first guards against a Terraform plan, the second against everyone.' },
         { t: 'hand', text: 'Before approving, search the plan for "must be replaced". Those three words have deleted more data than any attacker I have heard about.' },
         { t: 'quiz', q: 'A plan marks your production database with -/+. What does that mean?', options: ['It will be updated without downtime', 'It will be imported into state', 'It will be destroyed and a new one created, so the data is at risk', 'Nothing changes; it is only refreshed'], answer: 2, why: 'The combined symbol is a replacement. Find the attribute that forces it before doing anything.' },
+        { t: 'h3', text: 'Walkthrough: first apply, then one change' },
+        { t: 'code', lang: 'text', title: 'Plan for two queues that do not exist yet', code: `Terraform will perform the following actions:
+
+  # aws_sqs_queue.work["emails"] will be created
+  + resource "aws_sqs_queue" "work" {
+      + name = "shop-staging-emails"
+      + url  = (known after apply)
+    }
+
+  # aws_sqs_queue.work["reports"] will be created
+  ...
+
+Plan: 2 to add, 0 to change, 0 to destroy.`, notes: [
+          { line: 3, text: 'The full address of the resource.' },
+          { line: 6, text: 'Values the cloud assigns are unknown until it exists.' },
+          { line: 12, text: 'Read this line first, every time. Output is shortened.' },
+        ] },
+        { t: 'table', title: 'What the same code does on later runs', head: ['You change', 'Plan says'], rows: [
+          ['Nothing', 'No changes: the cloud already matches'],
+          ['Add `"sms"` to `queues`', '1 to add'],
+          ['Remove `"reports"`', '1 to destroy: only that queue'],
+          ['Rename the queue prefix', 'Replace both, because a queue name cannot be edited'],
+        ] },
+        { t: 'diagram', kind: 'seq', title: 'What apply talks to', actors: ['you', 'terraform', 'state', 'cloud API'], messages: [
+          { from: 0, to: 1, text: 'apply tfplan' },
+          { from: 1, to: 2, text: 'lock and read' },
+          { from: 1, to: 3, text: 'create queue' },
+          { from: 3, to: 1, text: 'id and attributes', dashed: true },
+          { from: 1, to: 2, text: 'record them' },
+          { from: 1, to: 0, text: 'Apply complete', dashed: true },
+        ] },
+        { t: 'table', title: 'Terraform errors: symptom, cause, fix', head: ['Message or symptom', 'Cause', 'Fix'], rows: [
+          ['`No valid credential sources`', 'Not signed in to the cloud', 'Sign in, then retry'],
+          ['`BucketAlreadyExists`', 'Names are shared worldwide', 'Make the name more specific'],
+          ['`Provider requirements ... init`', 'New provider or module not downloaded', '`terraform init`'],
+          ['Saved plan is stale', 'State changed after you planned', 'Plan again'],
+          ['Apply failed halfway', 'Some resources exist and are recorded', 'Fix the error and apply again; it continues'],
+        ] },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Without a cloud account, create `main.tf` containing `variable "environment" { type = string }` and `output "name" { value = "shop-" + var.environment }`, run `terraform init` and `terraform validate`, and read the error: HCL cannot add strings with `+`. Change the value to `"shop-${var.environment}"`, then `terraform plan -var="environment=dev"` shows an output of `shop-dev`.' },
         { t: 'qa', title: 'Interview questions', items: [
           { q: 'What is the difference between terraform plan and apply?', a: 'Plan compares configuration, state and real resources and shows the proposed changes. Apply executes changes. Applying a saved plan file guarantees you run exactly what was reviewed.' },
           { q: 'How is Terraform different from a shell script that calls the cloud CLI?', a: 'It is declarative. You describe the end state, it tracks what it manages, works out order and only changes differences. A script repeats steps and must handle existing resources and partial failure by itself.' },
@@ -919,7 +1246,7 @@ terraform apply tfplan`,
 
     // ───────────────────────────────────────── 8
     {
-      id: 'terraform-state-modules', title: 'Terraform state, modules and teamwork', minutes: 17, part: 'Part 3 · Infrastructure as code',
+      id: 'terraform-state-modules', title: 'Terraform state, modules and teamwork', minutes: 22, part: 'Part 3 · Infrastructure as code',
       summary: 'The file that remembers everything: where to keep it, how to lock it, and how to reuse code without fear.',
       blocks: [
         { t: 'h', text: 'What state is for' },
@@ -936,6 +1263,32 @@ terraform apply tfplan`,
           { from: 'real', to: 'plan', directed: true },
         ] },
         { t: 'p', text: 'When someone edits a resource by hand, the cloud no longer matches. That gap is **drift**. The next plan shows it and proposes to put things back, or you update the code to accept the change.' },
+        { t: 'analogy', title: 'A warehouse stock book', text: 'State is the stock book that says which shelf holds which item. Lose it and the goods are still there, but you no longer know which are yours. Locking means only one clerk writes in the book at a time.' },
+        { t: 'code', lang: 'json', title: 'A tiny piece of a state file', code: `{
+  "type": "aws_sqs_queue",
+  "name": "work",
+  "instances": [
+    {
+      "index_key": "emails",
+      "attributes": {
+        "name": "shop-staging-emails",
+        "url": "https://sqs.ap-south-1.amazonaws.com/123456789012/shop-staging-emails"
+      }
+    }
+  ]
+}`, notes: [
+          { line: 3, text: 'Together with type, this is the address in your code.' },
+          { line: 6, text: 'The for_each key.' },
+          { line: 9, text: 'The real object it maps to. Shortened: never edit this file by hand.' },
+        ] },
+        { t: 'table', title: 'How the three sides combine', head: ['In code', 'In state', 'In the cloud', 'Plan'], rows: [
+          ['yes', 'no', 'no', 'Create'],
+          ['yes', 'yes', 'yes, same', 'Nothing'],
+          ['yes', 'yes', 'yes, edited by hand', 'Update back'],
+          ['no', 'yes', 'yes', 'Destroy'],
+          ['yes', 'yes', 'deleted by hand', 'Create again'],
+          ['yes', 'no', 'yes', 'Tries to create and may fail: import it'],
+        ] },
         { t: 'h', text: 'Remote state with locking' },
         { t: 'p', text: 'State on a laptop cannot be shared and is easily lost. Teams use a **remote backend** that stores it centrally and **locks** it, so two applies never write at the same time.' },
         { t: 'code', lang: 'hcl', title: 'backend.tf', code: `terraform {
@@ -986,6 +1339,14 @@ removed {
           ['`terraform state rm ADDR`', 'Forgets an object', 'Prefer a `removed` block'],
           ['`terraform force-unlock ID`', 'Removes a stuck lock', 'Only when no run is active'],
         ] },
+        { t: 'diagram', kind: 'seq', title: 'Two people apply at once', actors: ['Asha', 'lock file', 'Ravi'], messages: [
+          { from: 0, to: 1, text: 'take the lock' },
+          { from: 1, to: 0, text: 'yours', dashed: true },
+          { from: 2, to: 1, text: 'take the lock' },
+          { from: 1, to: 2, text: 'error: held by Asha', dashed: true },
+          { from: 0, to: 1, text: 'apply done, release' },
+          { from: 2, to: 1, text: 'retry: take the lock' },
+        ] },
         { t: 'h', text: 'Modules' },
         { t: 'p', text: 'A **module** is a folder of Terraform with inputs and outputs. The folder you run is the **root module**; the ones it calls are child modules. A good module encodes your standards once: encryption on, logging on, sensible names.' },
         { t: 'code', lang: 'hcl', title: 'environments/prod/main.tf', code: `module "orders_queue" {
@@ -1021,6 +1382,35 @@ output "orders_queue_url" {
           ] },
         ] } },
         { t: 'p', text: '**Workspaces** give several states for the same configuration. They are handy for short-lived copies. For staging and production, separate folders (and ideally separate cloud accounts) make it much harder to apply to the wrong place.' },
+        { t: 'h3', text: 'Inside a module' },
+        { t: 'code', lang: 'hcl', title: 'modules/queue/main.tf', code: `variable "name" { type = string }
+variable "environment" { type = string }
+variable "max_receive_count" {
+  type    = number
+  default = 5
+}
+
+resource "aws_sqs_queue" "dead" {
+  name = "\${var.environment}-\${var.name}-dead"
+}
+
+resource "aws_sqs_queue" "this" {
+  name = "\${var.environment}-\${var.name}"
+  redrive_policy = jsonencode({
+    deadLetterTargetArn = aws_sqs_queue.dead.arn
+    maxReceiveCount     = var.max_receive_count
+  })
+}
+
+output "url" {
+  value = aws_sqs_queue.this.url
+}`, notes: [
+          { line: 1, text: 'Inputs: what a caller may choose.' },
+          { line: 9, text: 'The standard is built in: every queue gets a dead-letter queue.' },
+          { line: 14, text: 'After this many failed receives, a message moves aside.' },
+          { line: 21, text: 'The only value callers can see.' },
+        ] },
+        { t: 'p', text: 'Calling it with `name = "orders"` and `environment = "prod"` creates `prod-orders` and `prod-orders-dead`, and `module.orders_queue.url` is the first one.' },
         { t: 'h', text: 'Terraform in a team' },
         { t: 'steps', items: [
           { title: 'Open a pull request', text: 'CI runs fmt, validate, a security scanner and plan, then posts the plan for review.' },
@@ -1047,6 +1437,13 @@ output "orders_queue_url" {
           ] },
         { t: 'hand', text: 'One giant state for the whole company means every plan is slow and every mistake is large. Split by team and by how often things change.' },
         { t: 'quiz', q: 'You rename a resource in your code and the plan wants to destroy and recreate it. What is the right fix?', options: ['Run apply twice', 'Delete the state file', 'Use terraform force-unlock', 'Add a moved block from the old address to the new one'], answer: 3, why: 'A moved block updates the address in state while keeping the real object.' },
+        { t: 'table', title: 'State problems: symptom, cause, fix', head: ['Symptom', 'Cause', 'Fix'], rows: [
+          ['`Error acquiring the state lock`', 'Another run, or one that crashed', 'Confirm nobody is running, then force-unlock'],
+          ['Plan wants to create everything again', 'Wrong backend key or folder, so the state is empty', 'Check where you are; do not apply'],
+          ['Plan keeps reverting a manual change', 'Drift', 'Put the change in code'],
+          ['State lost', 'No versioning', 'Restore the bucket version, or import resources one by one'],
+        ] },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Using the built-in resource `terraform_data` (no cloud needed), create `resource "terraform_data" "a" { input = "x" }`, apply, then rename it to `"b"` and plan: you see 1 to add and 1 to destroy. Add a `moved` block from `terraform_data.a` to `terraform_data.b`. A correct result: the plan reports the move with 0 to add and 0 to destroy.' },
         { t: 'qa', title: 'Interview questions', items: [
           { q: 'What is Terraform state and how do you manage it in a team?', a: 'It maps configuration to real objects. Keep it in an encrypted, versioned remote backend with locking and tight access, split it by environment and component, and never commit it.' },
           { q: 'Someone changed a security group by hand. What happens next?', a: 'The next plan detects drift and proposes to restore the declared rules. Talk to the person, then either apply to revert or copy the change into code through review.' },
@@ -1065,7 +1462,7 @@ output "orders_queue_url" {
 
     // ───────────────────────────────────────── 9
     {
-      id: 'ansible-config-management', title: 'Configuration management with Ansible', minutes: 15, part: 'Part 3 · Infrastructure as code',
+      id: 'ansible-config-management', title: 'Configuration management with Ansible', minutes: 20, part: 'Part 3 · Infrastructure as code',
       summary: 'Terraform creates the machines. Ansible makes what is inside them correct, again and again.',
       blocks: [
         { t: 'h', text: 'Where Ansible fits' },
@@ -1142,6 +1539,32 @@ output "orders_queue_url" {
             { line: 28, text: 'Read facts through ansible_facts. The old habit of bare variables such as ansible_distribution is deprecated.' },
           ] },
         { t: 'hand', text: 'Run the same playbook twice. The second run should report changed=0. If it does not, some task is lying about its state, usually a shell command.' },
+        { t: 'analogy', title: 'A checklist for preparing hotel rooms', text: 'The list says "two towels on the rail", not "add two towels". A cleaner who finds two does nothing; one who finds none fetches two. That is why following the list twice is harmless.' },
+        { t: 'diagram', kind: 'seq', title: 'One task on one host', actors: ['control node', 'web1'], messages: [
+          { from: 0, to: 1, text: 'SSH in and copy the small module' },
+          { from: 1, to: 1, text: 'check: is nginx installed?' },
+          { from: 1, to: 1, text: 'not installed: install it' },
+          { from: 1, to: 0, text: 'result: changed', dashed: true },
+          { from: 0, to: 1, text: 'next run: same check' },
+          { from: 1, to: 0, text: 'result: ok, nothing done', dashed: true },
+        ] },
+        { t: 'h3', text: 'Reading the recap' },
+        { t: 'code', lang: 'text', title: 'First run, then second run', code: `PLAY RECAP *********************************************
+web1.shop.internal : ok=6  changed=3  unreachable=0  failed=0
+web2.shop.internal : ok=6  changed=3  unreachable=0  failed=0
+
+PLAY RECAP *********************************************
+web1.shop.internal : ok=5  changed=0  unreachable=0  failed=0
+web2.shop.internal : ok=5  changed=0  unreachable=0  failed=0`, notes: [
+          { line: 2, text: 'ok counts every successful task, including the changed ones and fact gathering.' },
+          { line: 6, text: 'One fewer: the handler did not run, because nothing changed.' },
+        ] },
+        { t: 'diagram', kind: 'flow', title: 'When a handler runs', caption: 'No change means no notification and no reload.', steps: [
+          { label: 'template task', sub: 'file differs?', tone: 'violet' },
+          { label: 'yes: changed', sub: 'notify queued', tone: 'amber' },
+          { label: 'other tasks run', tone: 'amber' },
+          { label: 'end of play', sub: 'reload once', tone: 'green' },
+        ] },
         { t: 'h', text: 'Idempotency' },
         { t: 'p', text: 'An operation is **idempotent** if doing it many times gives the same result as doing it once. Modules check before they act. `command` and `shell` cannot know what your script did, so they report a change every time unless you guide them.' },
         { t: 'codetabs', tabs: [
@@ -1185,6 +1608,25 @@ server {
             { line: 10, text: 'A built-in variable: the name of the current host as written in the inventory.' },
           ] },
         { t: 'p', text: 'The same variable can be set in many places. A useful rule of thumb: role `defaults` are the weakest and exist to be overridden, `group_vars` beat them, `host_vars` beat group values, and `-e` on the command line beats everything. Define each value in one place where you can, or you will spend an afternoon asking why a change has no effect.' },
+        { t: 'h3', text: 'The same work packaged as a role' },
+        { t: 'diagram', kind: 'tree', title: 'A role on disk', root: { label: 'roles', children: [
+          { label: 'webserver', children: [
+            { label: 'defaults', sub: 'main.yml: values meant to be overridden' },
+            { label: 'tasks', sub: 'main.yml: what to do' },
+            { label: 'handlers', sub: 'main.yml: Reload nginx' },
+            { label: 'templates', sub: 'shop.conf.j2' },
+          ] },
+        ] } },
+        { t: 'code', lang: 'yaml', title: 'site.yml', code: `- name: Configure web servers
+  hosts: web
+  become: true
+  roles:
+    - role: webserver
+      vars:
+        app_ports: [8080, 8081]`, notes: [
+          { line: 5, text: 'Ansible finds roles/webserver and runs its tasks, handlers and templates.' },
+          { line: 7, text: 'Override a default for this use. The playbook now reads like a list of what a server is.' },
+        ] },
         { t: 'h', text: 'Roles, secrets and safety' },
         { t: 'p', text: 'A **role** is a reusable folder with `tasks/`, `handlers/`, `templates/` and `defaults/`. **Collections** package roles and modules for sharing. **Ansible Vault** encrypts secret values so the file can live in Git.' },
         { t: 'code', lang: 'bash', title: 'Check before you change', code: `ansible web -i inventory.yml -m ansible.builtin.ping
@@ -1201,6 +1643,14 @@ ansible-playbook -i inventory.yml web.yml --limit web1.shop.internal --ask-vault
         { t: 'callout', kind: 'tip', title: 'Keep secrets out of logs', text: 'Add `no_log: true` to tasks that handle passwords or tokens. Verbose output is often kept in CI logs for months.' },
         { t: 'hand', text: 'Never fix a managed server by hand and walk away. The next run quietly reverts you, usually at the worst moment. Change the playbook.' },
         { t: 'quiz', q: 'Why is Ansible called agentless?', options: ['It does not need an inventory', 'It cannot change remote machines', 'It runs only inside containers', 'It connects over existing channels such as SSH and needs no permanent daemon on the managed machine'], answer: 3, why: 'The control node pushes work over SSH or WinRM. Nothing Ansible-specific stays running on the targets.' },
+        { t: 'table', title: 'Ansible problems: symptom, cause, fix', head: ['Symptom', 'Cause', 'Fix'], rows: [
+          ['`UNREACHABLE`', 'SSH fails: address, user or key', 'Try plain `ssh` with the same user'],
+          ['`Missing sudo password`', '`become` needs one', 'Add `-K` or configure sudo for the deploy user'],
+          ['A variable is undefined', 'Wrong group or file name', '`ansible-inventory --host NAME` shows what a host gets'],
+          ['The handler never ran', 'A later task failed first, or nothing changed', 'Fix the failure; `--force-handlers` if needed'],
+          ['YAML syntax error near `{{`', 'A value starting with a brace is unquoted', 'Quote the whole value'],
+        ] },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Write a playbook with `hosts: localhost` and `connection: local` that uses `ansible.builtin.copy` to write `content: "hello"` to `/tmp/ansible-demo.txt`. Run it twice. A correct result shows `changed=1` first and `changed=0` second. Delete the file and run again: `changed=1`.' },
         { t: 'qa', title: 'Interview questions', items: [
           { q: 'What is idempotency and why does it matter?', a: 'Repeating the run leaves the same end state. It makes retries safe, allows scheduled enforcement and makes the changed count a meaningful signal.' },
           { q: 'Ansible or Terraform?', a: 'They overlap but have different strengths. Terraform manages the lifecycle of cloud resources with state. Ansible configures systems and orchestrates ordered steps. Many teams use both.' },
@@ -1218,7 +1668,7 @@ ansible-playbook -i inventory.yml web.yml --limit web1.shop.internal --ask-vault
 
     // ───────────────────────────────────────── 10
     {
-      id: 'cicd-gitops-strategies', title: 'Advanced CI/CD, GitOps and release strategies', minutes: 17, part: 'Part 4 · Ship and operate',
+      id: 'cicd-gitops-strategies', title: 'Advanced CI/CD, GitOps and release strategies', minutes: 22, part: 'Part 4 · Ship and operate',
       summary: 'Short-lived credentials, one promoted artifact, a cluster that pulls from Git, and releases that fail small.',
       blocks: [
         { t: 'h', text: 'Beyond test, build, deploy' },
@@ -1274,6 +1724,15 @@ jobs:
           ['Run only what changed', 'A large repository with many services', 'Missing a hidden dependency'],
           ['Quarantine flaky tests', 'People rerun until green', 'Give each one an owner and a deadline'],
         ] },
+        { t: 'analogy', title: 'Tasting a new dish', text: 'A canary is serving the new dish to one table first and watching faces. Blue-green is a second kitchen ready to take over at a word. GitOps is a printed menu on the wall: the kitchen cooks what the menu says, and to change dinner you change the menu.' },
+        { t: 'h3', text: 'Tags move, digests do not' },
+        { t: 'code', lang: 'bash', title: 'Promote exactly what you tested', code: `REPO=123456789012.dkr.ecr.ap-south-1.amazonaws.com/orders
+docker buildx imagetools inspect "$REPO:$GIT_SHA" --format '{{.Manifest.Digest}}'
+# then reference it in production as:
+#   image: 123456789012.dkr.ecr.ap-south-1.amazonaws.com/orders@sha256:<digest>`, notes: [
+          { line: 2, text: 'Asks the registry for the content hash behind the tag.' },
+          { line: 4, text: 'An @ reference always means those exact bytes, even if someone pushes the tag again.' },
+        ] },
         { t: 'h', text: 'Release strategies' },
         { t: 'table', title: 'Choose by risk and cost', head: ['Strategy', 'How it works', 'Rollback', 'Cost or catch'], rows: [
           ['Recreate', 'Stop old, start new', 'Redeploy old', 'Downtime'],
@@ -1291,6 +1750,14 @@ jobs:
         { t: 'h3', text: 'Database changes: expand, then contract' },
         { t: 'p', text: 'During any gradual release, old and new code run against one database. So add first (a new nullable column), deploy code that writes both, copy old data, switch reads, and remove the old column in a **later** release. A rename in one step breaks whichever version does not expect it.' },
         { t: 'quiz', q: 'Which strategy lets you return to the previous version almost instantly, at the price of running two full copies during the release?', options: ['Blue-green', 'Recreate', 'Rolling update', 'A nightly batch deploy'], answer: 0, why: 'Blue-green keeps the old environment running, so switching back is a traffic change.' },
+        { t: 'h3', text: 'Walkthrough: a canary with numbers' },
+        { t: 'p', text: 'The rule: abort if the new version has an error rate above 1 percent. Traffic is 1,000 requests a minute.' },
+        { t: 'table', title: 'Five minutes at each step', head: ['Step', 'New version gets', 'Errors seen', 'Error rate', 'Decision'], rows: [
+          ['5%', '250 requests', '1', '0.4%', 'Continue'],
+          ['25%', '1,250 requests', '9', '0.7%', 'Continue'],
+          ['50%', '2,500 requests', '80', '3.2%', 'Abort: all traffic back to stable'],
+        ] },
+        { t: 'p', text: 'Two lessons: some problems appear only under more load, and a canary needs enough traffic to judge. At 10 requests a minute, 5 percent is 2 or 3 requests in five minutes, which proves nothing.' },
         { t: 'h', text: 'GitOps: the cluster pulls' },
         { t: 'p', text: 'In classic push delivery, the pipeline holds cluster credentials and runs apply. In **GitOps**, an agent inside the cluster, such as **Argo CD** or **Flux**, watches a Git repository and reconciles the cluster to match it. Deploying means merging. Rolling back means reverting.' },
         { t: 'diagram', kind: 'graph', title: 'CI builds, Git records, the cluster pulls', nodes: [
@@ -1334,6 +1801,14 @@ spec:
             { line: 18, text: 'Undo manual edits in the cluster, so Git stays the truth.' },
           ] },
         { t: 'hand', text: 'With selfHeal on, kubectl edit at 2 a.m. is silently undone. Know your team way to pause sync before you need it.' },
+        { t: 'diagram', kind: 'seq', title: 'A GitOps deploy and rollback', actors: ['CI', 'config repo', 'agent in cluster', 'cluster'], messages: [
+          { from: 0, to: 1, text: 'pull request: set new digest' },
+          { from: 1, to: 1, text: 'reviewed and merged' },
+          { from: 2, to: 1, text: 'anything new?' },
+          { from: 2, to: 3, text: 'apply the difference' },
+          { from: 1, to: 1, text: 'revert the commit' },
+          { from: 2, to: 3, text: 'apply: previous version returns' },
+        ] },
         { t: 'h', text: 'Progressive delivery' },
         { t: 'p', text: 'A plain Deployment cannot weigh traffic or judge metrics. **Argo Rollouts** or **Flagger** add that. The fragment below replaces the rolling strategy of a Rollout object.' },
         { t: 'code', lang: 'yaml', title: 'Rollout strategy fragment', code: `strategy:
@@ -1352,6 +1827,21 @@ spec:
             { line: 10, text: 'An empty pause waits for a person to promote.' },
           ] },
         { t: 'quiz', q: 'In a GitOps setup with self-healing enabled, how should you make a permanent change to production replica settings?', options: ['Edit the live object with kubectl', 'Restart the GitOps agent', 'Change the manifest in the config repository through a reviewed merge', 'Change the image registry'], answer: 2, why: 'Git is the desired state. Live edits are reverted by reconciliation.' },
+        { t: 'table', title: 'Pipeline and release problems', head: ['Symptom', 'Cause', 'Fix'], rows: [
+          [
+            '`Not authorized to perform sts:AssumeRoleWithWebIdentity`',
+            'Trust policy subject does not match, or `id-token: write` missing',
+            'Compare repository, branch and environment',
+          ],
+          [
+            'Argo CD shows `OutOfSync` forever',
+            'Something else keeps changing the object, such as an autoscaler on `replicas`',
+            'Remove the field from Git or ignore the difference',
+          ],
+          ['Rollback works but data looks wrong', 'The release changed the database', 'Expand then contract'],
+          ['A secret is needed in the config repo', 'Plain values must not be committed', 'An external secrets tool or encrypted secrets'],
+        ] },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'For a payment service with low night traffic, choose a release strategy and write how you would undo it. A strong answer picks blue-green (or a canary only in busy hours), keeps the database change backward compatible, and states the undo as "switch traffic back", with the metric that triggers it.' },
         { t: 'qa', title: 'Interview questions', items: [
           { q: 'Push-based versus pull-based deployment?', a: 'Push: the pipeline connects to the cluster and applies, so CI holds powerful credentials. Pull: an in-cluster agent fetches desired state from Git, detects drift and keeps credentials inside the cluster, at the cost of running that agent.' },
           { q: 'How would you promote a release from staging to production?', a: 'Take the exact image digest that passed staging and change the production configuration to it through a pull request or an environment approval. Do not rebuild.' },
@@ -1370,7 +1860,7 @@ spec:
 
     // ───────────────────────────────────────── 11
     {
-      id: 'monitoring-prometheus-grafana', title: 'Monitoring with Prometheus and Grafana', minutes: 17, part: 'Part 4 · Ship and operate',
+      id: 'monitoring-prometheus-grafana', title: 'Monitoring with Prometheus and Grafana', minutes: 22, part: 'Part 4 · Ship and operate',
       summary: 'Turn running software into numbers, ask good questions in PromQL, and alert only when someone must act.',
       blocks: [
         { t: 'h', text: 'How Prometheus works' },
@@ -1411,6 +1901,32 @@ http_request_duration_seconds_bucket{route="/orders",le="+Inf"} 10439`,
         { t: 'callout', kind: 'mistake', title: 'Cardinality explosion', text: 'Every unique combination of label values is a new series. A label holding a user id, email or full URL can create millions and bring Prometheus down. Labels are for small, bounded sets.' },
         { t: 'hand', text: 'Use the route template (/orders/:id) as the label, never the real path. This one habit saves a surprising number of weekends.' },
         { t: 'quiz', q: 'Which label is the most dangerous to add to a request counter?', options: ['method', 'status', 'region', 'user_id'], answer: 3, why: 'user_id is unbounded, so it creates a series per user. The others take a small, fixed set of values.' },
+        { t: 'analogy', title: 'A meter reader on a round', text: 'Prometheus walks a round every few seconds and reads each meter. A counter is the electricity meter that only climbs, so you care how fast it climbs. A gauge is the thermometer. A meter that cannot be read is itself news.' },
+        { t: 'diagram', kind: 'seq', title: 'One scrape and what follows', actors: ['Prometheus', 'app', 'Alertmanager', 'on-call'], messages: [
+          { from: 0, to: 1, text: 'GET /metrics (every 30s)' },
+          { from: 1, to: 0, text: 'current values as text', dashed: true },
+          { from: 0, to: 0, text: 'store samples with a timestamp' },
+          { from: 0, to: 0, text: 'evaluate rules' },
+          { from: 0, to: 2, text: 'alert firing' },
+          { from: 2, to: 3, text: 'one grouped notification' },
+        ] },
+        { t: 'h3', text: 'Making your app expose metrics' },
+        { t: 'code', lang: 'python', title: 'A counter and a histogram', code: `from prometheus_client import Counter, Histogram, start_http_server
+
+REQUESTS = Counter("http_requests", "Requests handled.", ["route", "status"])
+DURATION = Histogram("http_request_duration_seconds", "Request time.", ["route"])
+
+start_http_server(8000)
+
+def handle_orders():
+    with DURATION.labels(route="/orders").time():
+        REQUESTS.labels(route="/orders", status="200").inc()`, notes: [
+          { line: 1, text: 'The official Python client library. Install it with pip.' },
+          { line: 3, text: 'The library adds _total to counter names, so this appears as http_requests_total.' },
+          { line: 6, text: 'Serves /metrics on port 8000 in a background thread. A real server keeps running after this.' },
+          { line: 9, text: 'Times the block and puts it into a bucket.' },
+          { line: 10, text: 'Add one for this combination of labels.' },
+        ] },
         { t: 'h', text: 'PromQL that earns its keep' },
         { t: 'p', text: 'For services, remember **RED**: Rate, Errors, Duration. For machines and resources, **USE**: Utilisation, Saturation, Errors.' },
         { t: 'code', lang: 'promql', title: 'RED for one service', code: `sum by (route) (rate(http_requests_total{job="orders"}[5m]))
@@ -1431,6 +1947,16 @@ histogram_quantile(
             { line: 9, text: 'Keep the le label when summing, or the quantile cannot be calculated. Apply rate first, then sum.' },
           ] },
         { t: 'p', text: 'Prefer percentiles to averages. An average of 200 ms can hide one user in twenty waiting five seconds. Newer **native histograms** give finer resolution with less bucket planning; you will still meet classic buckets everywhere.' },
+        { t: 'h3', text: 'Walkthrough: what rate() actually computes' },
+        { t: 'p', text: 'Prometheus scraped a counter once a minute and saw these totals. Note the restart.' },
+        { t: 'diagram', kind: 'cells', title: 'Samples of http_requests_total', caption: 'At minute 3 the process restarted and counted from zero again.', rows: [
+          { label: 'minute', cells: ['0', '1', '2', '3', '4'] },
+          { label: 'value', cells: ['100', '160', '220', '30', '90'], highlight: [3] },
+          { label: 'increase', cells: ['-', '60', '60', '30', '60'] },
+        ] },
+        { t: 'p', text: 'A counter that goes down is treated as a reset, so the increase there is 30, not minus 190. The total increase is 60 + 60 + 30 + 60 = 210 over 240 seconds, which is about 0.9 requests per second. The real function also extrapolates to the edges of the window, so results differ slightly. This is why you never subtract counter values by hand.' },
+        { t: 'table', title: 'Reading a percentile from buckets', head: ['Bucket', 'Requests at or under', 'Share of 10439'], rows: [['`le="0.1"`', '9100', '87.2%'], ['`le="0.5"`', '10300', '98.7%'], ['`le="+Inf"`', '10439', '100%']] },
+        { t: 'p', text: 'The 95th percentile falls between 0.1 and 0.5 seconds. Prometheus estimates a point inside that bucket, here about 0.37 seconds. Put bucket edges near the targets you care about, or the estimate is coarse.' },
         { t: 'h', text: 'Alerts' },
         { t: 'code', lang: 'yaml', title: 'orders-rules.yml', code: `groups:
   - name: orders
@@ -1488,6 +2014,13 @@ spec:
           ] },
         { t: 'hand', text: 'A good Grafana dashboard answers "are users hurting?" in the top row. CPU graphs go lower down, for finding out why.' },
         { t: 'quiz', q: 'A counter named http_requests_total shows 1,200,000. Which expression gives requests per second over the last five minutes?', options: ['rate(http_requests_total[5m])', 'http_requests_total / 300', 'avg(http_requests_total)', 'sum(http_requests_total)'], answer: 0, why: 'rate() measures the per-second increase over the window and handles counter resets.' },
+        { t: 'table', title: 'Monitoring problems: symptom, cause, fix', head: ['Symptom', 'Cause', 'Fix'], rows: [
+          ['Target missing from Prometheus', 'ServiceMonitor labels or selector do not match', 'Check the Targets page and labels'],
+          ['Target `DOWN`', 'Wrong port or path, or a NetworkPolicy', 'Curl `/metrics` from inside the cluster'],
+          ['Graph is empty', 'Metric name or label typo', 'Type the bare name in the expression box first'],
+          ['Alert never fires', 'The `for` time is longer than the spike, or no data', 'Check the rule page; add `absent()`'],
+        ] },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Install `prometheus-client` in a scratch environment if you can, call `handle_orders()` three times, keep the script running with `input()`, and open `http://localhost:8000/metrics`. A correct result shows `http_requests_total{route="/orders",status="200"} 3.0` and a `_count` of 3 for the histogram.' },
         { t: 'qa', title: 'Interview questions', items: [
           { q: 'Why does Prometheus pull instead of push?', a: 'The server controls load and knows the expected targets, so a failed scrape itself signals a problem (the up metric). Short-lived batch jobs are the exception and may use the Pushgateway.' },
           { q: 'Counter or gauge for the number of active connections?', a: 'A gauge, because it rises and falls. Use a counter for things that only accumulate, such as total connections opened.' },
@@ -1506,7 +2039,7 @@ spec:
 
     // ───────────────────────────────────────── 12
     {
-      id: 'logs-traces-slos-incidents', title: 'Logs, traces, SLOs and incident response', minutes: 18, part: 'Part 4 · Ship and operate',
+      id: 'logs-traces-slos-incidents', title: 'Logs, traces, SLOs and incident response', minutes: 22, part: 'Part 4 · Ship and operate',
       summary: 'Follow one request across services, decide how reliable is reliable enough, and stay calm when it breaks.',
       blocks: [
         { t: 'h', text: 'Three signals, one story' },
@@ -1568,6 +2101,15 @@ sum by (app) (count_over_time({namespace="shop"} |= "timeout" [5m]))`,
             { line: 1, text: 'Labels in braces pick the streams, then the line is parsed as JSON and filtered by a field.' },
             { line: 3, text: 'Turns log lines into a number: how many mention timeout, per application, in five minutes.' },
           ] },
+        { t: 'analogy', title: 'Tracking a courier parcel', text: 'A metric says "deliveries are late today". A trace is the tracking page of one parcel, showing the hours it sat at each depot. A log is the note a worker wrote at the depot: "label unreadable". An error budget is the number of late parcels you have agreed you can live with this month.' },
+        { t: 'diagram', kind: 'seq', title: 'How the trace id travels', caption: 'traceparent is the standard header. Every service reports its spans with the same trace id, and the backend joins them.', actors: ['browser', 'gateway', 'orders', 'payment API'], messages: [
+          { from: 0, to: 1, text: 'POST /checkout' },
+          { from: 1, to: 2, text: 'traceparent: id abc, span 1' },
+          { from: 2, to: 3, text: 'traceparent: id abc, span 2' },
+          { from: 3, to: 2, text: 'response after 2.2 s', dashed: true },
+          { from: 2, to: 1, text: 'response', dashed: true },
+          { from: 1, to: 0, text: 'response', dashed: true },
+        ] },
         { t: 'h', text: 'SLI, SLO, SLA and the error budget' },
         { t: 'table', head: ['Term', 'Meaning', 'Example'], rows: [
           ['SLI (indicator)', 'The measured number', 'Share of checkout requests that succeed in under 1 s'],
@@ -1595,6 +2137,15 @@ sum by (app) (count_over_time({namespace="shop"} |= "timeout" [5m]))`,
             { line: 4, text: 'Both must be true. The short window makes the alert stop soon after the problem does.' },
             { line: 7, text: 'Add a slower pair (6 h and 30 m at burn rate 6) for paging, and 3 days with 6 h at rate 1 for a ticket.' },
           ] },
+        { t: 'h3', text: 'Walkthrough: one month of an error budget' },
+        { t: 'p', text: 'The checkout SLO is 99.9 percent of 3,000,000 requests, so the budget is 3,000 failures.' },
+        { t: 'table', title: 'Spending the budget', head: ['When', 'Event', 'Failures', 'Budget left', 'Policy'], rows: [
+          ['Day 3', 'Normal background errors', '300', '2,700', 'Ship as usual'],
+          ['Day 9', 'Bad release, rolled back in 10 min', '1,800', '900', 'Review the release process'],
+          ['Day 17', 'Payment provider blip', '700', '200', 'Slow down risky changes'],
+          ['Day 24', 'Another failed release', '400', '-200', 'SLO missed: reliability work first'],
+        ] },
+        { t: 'p', text: 'Now the burn rate. If 1.44 percent of requests are failing, that is 14.4 times the allowed 0.1 percent. A 30 day window has 720 hours, so at this speed the whole budget lasts 720 / 14.4 = 50 hours, and one hour uses 2 percent of it.' },
         { t: 'h', text: 'Running an incident' },
         { t: 'diagram', kind: 'flow', title: 'The path of an incident', direction: 'col', steps: [
           { label: 'Detect', sub: 'alert or user report', tone: 'red' },
@@ -1612,6 +2163,13 @@ sum by (app) (count_over_time({namespace="shop"} |= "timeout" [5m]))`,
         { t: 'hand', text: 'Stop the bleeding first, understand it second. If the deploy was ten minutes before the errors, roll it back now and investigate over coffee.' },
         { t: 'callout', kind: 'tip', title: 'A review worth reading', text: 'Include impact, timeline, how it was detected, what made it possible, what went well and a few actions with an owner and a date. "Be more careful" is not an action.' },
         { t: 'quiz', q: 'Errors spike a few minutes after a release and users cannot pay. What should happen first?', options: ['Find the exact faulty line before touching anything', 'Roll back or otherwise mitigate, keeping evidence for later analysis', 'Schedule a review meeting', 'Raise the SLO target'], answer: 1, why: 'Restoring service comes first. Logs, traces and the diff remain available for root cause analysis.' },
+        { t: 'table', title: 'Observability problems', head: ['Symptom', 'Cause', 'Fix'], rows: [
+          ['Traces are broken into pieces', 'A service does not forward the header', 'Use the OpenTelemetry libraries on every hop, including queues'],
+          ['Log search is slow or costly', 'Too much debug output or high-cardinality labels', 'Lower the level; keep ids in the line'],
+          ['No logs from a crashed pod', 'Only `kubectl logs` was used, and the pod is gone', 'Ship logs off the node'],
+          ['SLO always green while users complain', 'The indicator measures the wrong thing', 'Measure at the user-facing edge'],
+        ] },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Pick one action in a project of yours and write an SLI and SLO for it, then the budget for a month of 100,000 requests. A correct answer reads like "99.5 percent of logins succeed within 2 s over 30 days", and the budget is 500 requests.' },
         { t: 'qa', title: 'Interview questions', items: [
           { q: 'Explain SLI, SLO and error budget.', a: 'The SLI is a measurement of user experience, the SLO is the target for it over a window, and the budget is one minus the target. The budget guides how much risk the team may take.' },
           { q: 'Why not aim for 100% availability?', a: 'It is practically unreachable, each extra nine costs far more, users cannot notice beyond a point because their own network fails, and it would stop all change.' },
@@ -1630,7 +2188,7 @@ sum by (app) (count_over_time({namespace="shop"} |= "timeout" [5m]))`,
 
     // ───────────────────────────────────────── 13
     {
-      id: 'devsecops', title: 'DevSecOps: security inside the pipeline', minutes: 16, part: 'Part 5 · Secure and interview',
+      id: 'devsecops', title: 'DevSecOps: security inside the pipeline', minutes: 21, part: 'Part 5 · Secure and interview',
       summary: 'Scan early, trust nothing by default, sign what you ship and make the cluster refuse what breaks the rules.',
       blocks: [
         { t: 'h', text: 'Security is part of delivery' },
@@ -1662,6 +2220,35 @@ trivy image --format cyclonedx --output orders.sbom.json registry.example.com/or
           ] },
         { t: 'callout', kind: 'warn', title: 'A leaked secret is spent', text: 'Deleting the line or rewriting history is not enough. **Rotate** the credential first, check the access logs, then clean up.' },
         { t: 'hand', text: 'Security tools are code with access to your secrets. In March 2026 attackers moved the version tags of the Trivy GitHub Action to malicious commits. Pipelines pinned to a verified commit SHA were far better off.' },
+        { t: 'analogy', title: 'Airport security', text: 'Bags are scanned on the way in, passports checked at the gate and cameras keep watching inside. No single check is trusted alone. Signing an image is the tamper seal on a sealed bag, and admission control is the officer who turns away a bag without one.' },
+        { t: 'table', title: 'Where each check should fail the build', head: ['Finding', 'Where it is caught', 'Block?'], rows: [
+          ['A cloud key in a commit', 'Before push, and in CI', 'Always'],
+          ['SQL built by joining strings', 'SAST on the pull request', 'When new and serious'],
+          ['A vulnerable library', 'SCA', 'When serious and fixable'],
+          ['A public storage bucket in Terraform', 'IaC scan', 'Yes'],
+          ['An unsigned image', 'Admission', 'Yes, after a warning period'],
+        ] },
+        { t: 'code', lang: 'yaml', title: 'The checks as pipeline steps', code: `- name: Secrets
+  run: gitleaks git --redact .
+- name: Infrastructure
+  run: trivy config --severity HIGH,CRITICAL --exit-code 1 ./infra
+- name: Image
+  run: trivy image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 "$IMAGE"`, notes: [
+          { line: 2, text: 'Needs the full history: check out with fetch-depth: 0.' },
+          { line: 6, text: 'IMAGE is the one just built. A non-zero exit stops the job before anything is pushed or deployed. The tools must be installed in earlier steps, from pinned versions.' },
+        ] },
+        { t: 'diagram', kind: 'graph', title: 'Who can attack what you ship', nodes: [
+          { id: 'd', label: 'dependencies', x: 10, y: 20, tone: 'violet' },
+          { id: 'a', label: 'pipeline actions', x: 10, y: 80, tone: 'cyan' },
+          { id: 'b', label: 'build', x: 45, y: 50, tone: 'amber' },
+          { id: 'r', label: 'registry', x: 72, y: 50, tone: 'green' },
+          { id: 'c', label: 'cluster', x: 94, y: 50, tone: 'pink' },
+        ], edges: [
+          { from: 'd', to: 'b', label: 'pin and scan', directed: true },
+          { from: 'a', to: 'b', label: 'pin by SHA', directed: true },
+          { from: 'b', to: 'r', label: 'sign', directed: true },
+          { from: 'r', to: 'c', label: 'verify', directed: true },
+        ] },
         { t: 'h', text: 'Supply chain: prove what you ship' },
         { t: 'p', text: 'An attacker who cannot break your app may break something you build it from. Defences: pin dependencies and base images by digest, update them deliberately, keep build permissions small, and **sign** artifacts with **provenance**, a signed statement of where and how they were built.' },
         { t: 'code', lang: 'bash', title: 'Sign and verify with Sigstore cosign', code: `IMAGE="registry.example.com/orders@sha256:$DIGEST"
@@ -1680,6 +2267,21 @@ cosign verify --certificate-identity "https://github.com/acme/shop/.github/workf
           ['Serious, fix available', 'Patch within an agreed number of days'],
           ['Serious, no fix yet', 'Reduce exposure, record it, recheck on a date'],
           ['Not reachable or false positive', 'Document the reason and set an expiry on the exception'],
+        ] },
+        { t: 'h3', text: 'Walkthrough: a vulnerable library is announced' },
+        { t: 'steps', items: [
+          { title: 'Inventory', text: 'Search the stored SBOMs for the library and version. Two services match.' },
+          { title: 'Exposure', text: 'One is public, one runs a nightly job. The public one goes first.' },
+          { title: 'Fix', text: 'Update the dependency, build, scan, sign, release by canary.' },
+          { title: 'Check for abuse', text: 'Search logs since the weakness became known.' },
+          { title: 'Close', text: 'Patch the job, record the timeline, and add the check that would have flagged it.' },
+        ] },
+        { t: 'diagram', kind: 'flow', title: 'Admission: the last gate', steps: [
+          { label: 'kubectl apply', tone: 'violet' },
+          { label: 'authentication', sub: 'who are you', tone: 'cyan' },
+          { label: 'authorisation', sub: 'may you', tone: 'amber' },
+          { label: 'admission', sub: 'is this object allowed', tone: 'green' },
+          { label: 'stored', sub: 'and then run', tone: 'pink' },
         ] },
         { t: 'h', text: 'Least privilege in the cluster' },
         { t: 'code', lang: 'yaml', title: 'A hardened namespace and pod', code: `apiVersion: v1
@@ -1757,6 +2359,13 @@ spec:
           ['Data', 'Encryption at rest and in transit, tested backups'],
         ] },
         { t: 'quiz', q: 'Which setting stops a container process from gaining more privileges than its parent?', options: ['imagePullPolicy: Always', 'allowPrivilegeEscalation: false', 'restartPolicy: Never', 'revisionHistoryLimit: 0'], answer: 1, why: 'allowPrivilegeEscalation false blocks escalation, for example through setuid programs. The others are unrelated to privileges.' },
+        { t: 'table', title: 'Security gate problems', head: ['Symptom', 'Cause', 'Fix'], rows: [
+          ['Pod rejected: `violates PodSecurity`', 'A required restricted setting is missing', 'The message names the field; add it'],
+          ['App crashes with `read-only file system`', 'It writes to the container disk', 'Mount an `emptyDir` at that path'],
+          ['Teams bypass the scanner', 'Too many unfixable findings', '`--ignore-unfixed`, a baseline, expiring exceptions'],
+          ['Verification fails after renaming the workflow', 'The signer identity changed', 'Update the expected identity deliberately'],
+        ] },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'In a scratch Git repository, commit a file containing `-----BEGIN RSA PRIVATE KEY-----` followed by two or three long lines of random letters and the matching END line, delete it in a second commit, and run `gitleaks git --redact .` if gitleaks is installed. A correct result reports the finding in the first commit, which proves that deleting did not remove it. Never use a real key.' },
         { t: 'qa', title: 'Interview questions', items: [
           { q: 'How would you add security to an existing CI/CD pipeline?', a: 'Start with secret scanning and dependency updates, add image and IaC scanning with a sensible threshold, move to OIDC, pin actions, produce an SBOM and signature, then enforce at admission. Introduce gates gradually.' },
           { q: 'A critical vulnerability is announced in a popular library. What do you do?', a: 'Use SBOMs to find affected images, judge exposure, patch and rebuild, deploy through the normal pipeline, add a temporary mitigation if needed, and look for signs of exploitation.' },
@@ -1774,7 +2383,7 @@ spec:
 
     // ───────────────────────────────────────── 14
     {
-      id: 'devops-interview-scenarios', title: 'Interview and troubleshooting scenarios', minutes: 18, part: 'Part 5 · Secure and interview',
+      id: 'devops-interview-scenarios', title: 'Interview and troubleshooting scenarios', minutes: 23, part: 'Part 5 · Secure and interview',
       summary: 'A method for any broken system, worked scenarios, and the way strong candidates talk through them.',
       blocks: [
         { t: 'h', text: 'What the interviewer is scoring' },
@@ -1801,6 +2410,19 @@ kubectl get httproute orders -n shop -o yaml`,
             { line: 5, text: 'Read status.conditions: was the route accepted and the backend resolved?' },
           ] },
         { t: 'hand', text: '502 only during rollouts, then fine? Think about shutdown: the app exits before the load balancer stops sending. Handle SIGTERM and add a short preStop pause.' },
+        { t: 'analogy', title: 'A mechanic with a strange noise', text: 'A good mechanic asks when it started and what was done to the car, then listens at one place after another. They do not replace the engine to see whether the noise stops.' },
+        { t: 'h3', text: 'Scenario 1, played out' },
+        { t: 'code', lang: 'text', title: 'What the commands showed', code: `$ kubectl get pods -n shop -l app=orders
+orders-6c9d-4kq2m   1/1   Running   0   2d
+orders-6c9d-8htzn   1/1   Running   0   2d
+orders-75f4-xk7rl   0/1   Running   0   6m
+
+$ kubectl logs -n shop orders-75f4-xk7rl --tail=1
+readiness: cannot connect to postgres: password authentication failed`, notes: [
+          { line: 4, text: 'Running but 0/1: the process is alive, readiness fails. The new version.' },
+          { line: 7, text: 'The cause: a wrong or missing credential in the new release. Ask the pod by name, since deploy/orders might pick an old one.' },
+        ] },
+        { t: 'p', text: 'The two old pods still serve, because the readiness probe kept the broken one out of the Service. Roll back to clear the stuck rollout, then fix the Secret. If users had seen 503s, it would mean no old pods were left, which points at the rollout settings.' },
         { t: 'h', text: 'Scenario 2: latency climbed, nothing was deployed' },
         { t: 'table', title: 'Candidates and how to test each', head: ['Suspect', 'Evidence to look for'], rows: [
           ['Traffic growth', 'Request rate up, replicas at HPA maximum'],
@@ -1809,6 +2431,13 @@ kubectl get httproute orders -n shop -o yaml`,
           ['Connection pool exhausted', 'Waiting time for a database connection, many idle-in-transaction sessions'],
           ['Noisy neighbour or bad node', 'Only pods on one node are slow'],
           ['DNS trouble', 'Slow or failing lookups, CoreDNS errors'],
+        ] },
+        { t: 'diagram', kind: 'seq', title: 'Scenario 2, as a trace', caption: 'The database is fast. The wait is inside the app: its connection pool is exhausted.', actors: ['gateway', 'orders', 'database'], messages: [
+          { from: 0, to: 1, text: 'GET /orders' },
+          { from: 1, to: 1, text: 'waits 4.8 s for a free connection' },
+          { from: 1, to: 2, text: 'query' },
+          { from: 2, to: 1, text: '20 ms', dashed: true },
+          { from: 1, to: 0, text: 'response after 4.9 s', dashed: true },
         ] },
         { t: 'h', text: 'Scenario 3: the disk filled up' },
         { t: 'code', lang: 'bash', title: 'On the affected Linux machine', code: `df -h
@@ -1841,6 +2470,18 @@ kubectl describe certificate shop-tls -n edge`,
             { line: 3, text: 'If cert-manager issues it, the events explain why renewal failed, often a DNS or permission change.' },
           ] },
         { t: 'hand', text: 'Then add an alert for certificates expiring within a couple of weeks. The best answer to a scenario always ends with how it will not happen again.' },
+        { t: 'diagram', kind: 'tree', title: 'Which direction to look', root: { label: 'site is failing', children: [
+          { label: 'everyone, all pages', sub: 'DNS, certificate, load balancer, whole app' },
+          { label: 'one page or action', sub: 'one service or one dependency' },
+          { label: 'one zone or node', sub: 'infrastructure: drain and investigate' },
+          { label: 'started with a release', sub: 'roll back first' },
+        ] } },
+        { t: 'table', title: 'Short scenario answers', head: ['Scenario', 'First command or look', 'Likely causes'], rows: [
+          ['Node `NotReady`', '`kubectl describe node`', 'kubelet stopped, disk or memory pressure, network'],
+          ['Pipeline from 6 to 25 minutes', 'Compare step timings with an old run', 'Cache misses, new tests, slow runner'],
+          ['Memory grows until killed', 'Memory graph per pod over a day', 'A leak or an unbounded cache'],
+          ['Cluster costs too much', 'Requests compared with real usage', 'Oversized requests, idle nodes, forgotten environments'],
+        ] },
         { t: 'h', text: 'A design question you should rehearse' },
         { t: 'p', text: '"Take a repository to production." Walk through it in order and name your trade-offs.' },
         { t: 'diagram', kind: 'layers', title: 'A complete answer, layer by layer', layers: [
@@ -1852,6 +2493,7 @@ kubectl describe certificate shop-tls -n edge`,
         ] },
         { t: 'compare', left: { title: 'Weak answer', tone: 'bad', items: ['Lists tools', 'Adds a service mesh and several clusters on day one', 'Never mentions failure, cost or rollback'] }, right: { title: 'Strong answer', tone: 'good', items: ['Asks about traffic, team size and risk', 'Starts simple and says when to add more', 'Explains rollback, secrets, backups and signals'] } },
         { t: 'quiz', q: 'Only the pods on one particular node are returning slow responses. What is the sensible first move?', options: ['Cordon that node, move its pods elsewhere and investigate the node', 'Redeploy the whole application with more replicas', 'Delete the cluster', 'Increase the SLO window'], answer: 0, why: 'The pattern points at the node. Cordoning stops new pods landing there and moving work restores users while you investigate.' },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Pick one scenario above and answer it aloud in two minutes while recording yourself. A good recording starts with scope and "what changed", names a specific command and what you expect to see, offers a safe mitigation, and ends with prevention. If you listed three fixes before looking at anything, record it again.' },
         { t: 'qa', title: 'Scenario questions', items: [
           { q: 'A node shows NotReady. What do you check?', a: 'Node conditions and events, whether the machine is up and reachable, kubelet and container runtime status and logs, disk, memory or process pressure, network to the API server and certificate expiry. Meanwhile confirm workloads rescheduled elsewhere.' },
           { q: 'The pipeline suddenly takes 25 minutes instead of 6. How do you approach it?', a: 'Compare step timings with a good run, check cache hits, new dependencies or tests, runner queue time and external registries. Fix the biggest step: cache, parallelise or split.' },

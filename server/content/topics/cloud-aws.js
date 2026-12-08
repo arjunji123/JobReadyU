@@ -3,7 +3,7 @@ export default {
   lectures: [
     // ───────────────────────────────────────── 1
     {
-      id: 'what-is-cloud', title: 'What the cloud is, and where it lives', minutes: 13, part: 'Part 1 · Start safely',
+      id: 'what-is-cloud', title: 'What the cloud is, and where it lives', minutes: 19, part: 'Part 1 · Start safely',
       summary: 'Renting computers by the second, and the map of regions and zones that every later decision depends on.',
       blocks: [
         { t: 'h', text: 'Someone else\'s computers, on demand' },
@@ -27,6 +27,26 @@ export default {
           { label: 'Your own hardware', sub: 'you handle everything, including the building', tone: 'gray' },
         ] },
         { t: 'p', text: 'You will also hear **managed service**: AWS runs the software for you, including patching and often backups. A database you install yourself on a virtual machine is not managed. One that AWS operates is.' },
+        { t: 'h3', text: 'What happens when you ask for a server' },
+        { t: 'p', text: 'You never talk to a machine directly at first. You send a request to a service **API** (the list of requests it accepts), and AWS does the rest in its data centre.' },
+        { t: 'diagram', kind: 'seq', title: 'From a click to a running machine', caption: 'The last arrow is the part beginners forget: the meter runs until you remove it.', actors: ['you', 'AWS API', 'physical host', 'your new server'], messages: [
+          { from: 0, to: 1, text: 'start one small Linux machine in Mumbai' },
+          { from: 1, to: 1, text: 'check who you are and what you may do' },
+          { from: 1, to: 2, text: 'pick a host with spare room' },
+          { from: 2, to: 3, text: 'create a virtual machine, attach a disk' },
+          { from: 1, to: 0, text: 'here is its ID', dashed: true },
+          { from: 3, to: 0, text: 'ready to use, billing has started', dashed: true },
+        ] },
+        { t: 'table', title: 'The service names you meet first', head: ['You need', 'AWS service', 'Plain meaning'], rows: [
+          ['A server to control', 'EC2', 'Virtual machines'],
+          ['Somewhere to keep files', 'S3', 'Object storage'],
+          ['A database run for you', 'RDS', 'Managed relational database'],
+          ['Code that runs only when called', 'Lambda', 'Serverless functions'],
+          ['A private network', 'VPC', 'Your fenced-off part of AWS'],
+          ['Who may do what', 'IAM', 'Identities and permissions'],
+          ['Logs and alarms', 'CloudWatch', 'Monitoring'],
+          ['A name for your site', 'Route 53', 'DNS'],
+        ] },
         { t: 'h', text: 'The shared responsibility model' },
         { t: 'p', text: 'AWS secures the cloud: buildings, hardware and the underlying network. You secure what you put **in** the cloud: who can sign in, what is exposed to the internet, your data and your software. Most cloud leaks come from the customer half.' },
         { t: 'compare', left: { title: 'AWS looks after', tone: 'neutral', items: ['Physical security of data centres', 'Hardware repair and replacement', 'The software that creates virtual machines', 'The software inside managed services'] }, right: { title: 'You look after', tone: 'neutral', items: ['Accounts, passwords and permissions', 'What the internet is allowed to reach', 'Your data and whether it is backed up', 'Updates inside your own virtual machines'] } },
@@ -46,6 +66,28 @@ export default {
           ['What does it cost there?', 'Prices differ between Regions. Check the pricing page'],
         ] },
         { t: 'hand', text: 'Lost a server you made yesterday? Check the Region menu at the top right of the console. Nine times in ten you are looking at the wrong one.' },
+        { t: 'h3', text: 'Walkthrough: place a small shop on the map' },
+        { t: 'p', text: 'Your shoppers are in India, the data must stay there, and the shop must survive a data centre problem. Decide in this order.' },
+        { t: 'steps', items: [
+          { title: 'Region', text: '`ap-south-1` (Mumbai): close to users, and the data stays in the country. India also has `ap-south-2` (Hyderabad).' },
+          { title: 'Zones', text: 'Run one copy of the app in `ap-south-1a` and another in `ap-south-1b`.' },
+          { title: 'Data', text: 'A database with a standby in a second zone.' },
+          { title: 'Edge', text: 'CloudFront serves images from sites near each visitor.' },
+          { title: 'Check', text: 'If zone `a` loses power, what is left? An app copy and the standby database in other zones. The shop keeps selling.' },
+        ] },
+        { t: 'diagram', kind: 'graph', title: 'Two zones and an edge', nodes: [
+          { id: 'u', label: 'shopper', x: 6, y: 50, tone: 'violet' },
+          { id: 'e', label: 'edge location', x: 30, y: 50, tone: 'cyan' },
+          { id: 'a', label: 'app in zone a', x: 66, y: 20, tone: 'amber' },
+          { id: 'b', label: 'app in zone b', x: 66, y: 80, tone: 'green' },
+          { id: 'd', label: 'database + standby', x: 92, y: 50, tone: 'pink' },
+        ], edges: [
+          { from: 'u', to: 'e', directed: true },
+          { from: 'e', to: 'a', directed: true },
+          { from: 'e', to: 'b', directed: true },
+          { from: 'a', to: 'd', directed: true },
+          { from: 'b', to: 'd', directed: true },
+        ] },
         { t: 'h', text: 'Three ways to drive AWS' },
         { t: 'p', text: 'The **console** is the website with buttons. The **CLI** (command line interface) is a program called `aws` that you type into a terminal, a window for typed commands. **SDKs** are libraries your code calls. All three talk to the same **API** (application programming interface), the set of requests a service accepts. The commands below work once you sign in, which the next lecture sets up safely.' },
         { t: 'code', lang: 'bash', title: 'Explore the map (read-only)', code: `aws --version
@@ -61,6 +103,17 @@ aws ec2 describe-availability-zones --region ap-south-1 \\
           output: `ap-south-1a	ap-south-1b	ap-south-1c` },
         { t: 'callout', kind: 'warn', title: 'Before you create anything', text: 'Do the next lecture first. It sets a spending alert and locks down your account. Learners who skip it are the ones who write "I got a surprise bill" posts.' },
         { t: 'quiz', q: 'Why would you run copies of an app in two Availability Zones?', options: ['So it stays up if one data centre site fails', 'To halve the bill', 'Because one zone can only hold one server', 'To make the code run twice as fast'], answer: 0, why: 'Zones fail independently, so a copy in another zone keeps serving.' },
+        { t: 'table', title: 'Beginner confusions: symptom, cause, fix', head: ['Symptom', 'Cause', 'Fix'], rows: [
+          ['The server you created has vanished', 'The console shows another Region', 'Switch Region, or add `--region` to the command'],
+          ['`Unable to locate credentials`', 'The CLI is not signed in', 'Sign in as shown in the next lecture'],
+          ['`You must specify a region`', 'No default set', '`aws configure set region ap-south-1`'],
+          [
+            'A bill after "deleting everything"',
+            'Resources left in another Region, or disks and addresses left behind',
+            'Check Cost Explorer grouped by Region and service',
+          ],
+        ] },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Without creating anything, open the AWS pricing page for EC2 and compare the hourly price of one small instance type in `us-east-1` and `ap-south-1`. Then multiply by 730 (roughly the hours in a month). A correct answer is two monthly figures and one sentence on which Region you would pick for users in India, and why price alone does not decide it.' },
         { t: 'qa', title: 'Interview questions', items: [
           { q: 'What is the difference between a Region and an Availability Zone?', a: 'A Region is a separate geographic area. It contains several Availability Zones, each one or more data centres with independent power and networking. You use multiple zones for high availability and multiple Regions for disaster recovery or to be near distant users.' },
           { q: 'Explain IaaS, PaaS and SaaS with examples.', a: 'IaaS gives raw building blocks such as virtual machines (EC2). PaaS runs your code on a platform you do not administer (AWS Elastic Beanstalk is an example). SaaS is finished software you simply use, such as hosted email.' },
@@ -78,7 +131,7 @@ aws ec2 describe-availability-zones --region ap-south-1 \\
 
     // ───────────────────────────────────────── 2
     {
-      id: 'account-safety-iam', title: 'Cost alarms, account safety and IAM', minutes: 17, part: 'Part 1 · Start safely',
+      id: 'account-safety-iam', title: 'Cost alarms, account safety and IAM', minutes: 22, part: 'Part 1 · Start safely',
       summary: 'Set a spending alert first, lock the root user away, then learn how AWS decides who may do what.',
       blocks: [
         { t: 'h', text: 'Step zero: an alert on spending' },
@@ -94,6 +147,7 @@ aws ec2 describe-availability-zones --region ap-south-1 \\
         { t: 'hand', text: 'I set the budget before I even look at the services menu. Two minutes now beats a long, polite email to support later.' },
         { t: 'h', text: 'Protect the root user' },
         { t: 'p', text: 'The email and password you signed up with is the **root user**. It can do everything, including closing the account. Give it a long unique password and **MFA** (multi-factor authentication): a second proof such as a code from an app or a security key. Never create access keys for root, and stop using it for daily work.' },
+        { t: 'analogy', title: 'An office building with a reception desk', text: 'IAM is the desk that every visitor passes. A user is a staff member with a permanent badge. A group is a department. A role is a visitor badge you collect for the day and hand back. A policy is the list of doors a badge opens. A locked door is the normal state.' },
         { t: 'h', text: 'IAM: who may do what' },
         { t: 'p', text: '**IAM** (Identity and Access Management) controls every request to AWS. Learn its four words and most error messages start to make sense.' },
         { t: 'table', title: 'The building blocks', head: ['Thing', 'What it is', 'Credentials'], rows: [
@@ -131,6 +185,22 @@ aws ec2 describe-availability-zones --region ap-south-1 \\
           { label: 'Request allowed', tone: 'green' },
         ] },
         { t: 'quiz', q: 'One policy attached to a user allows deleting a file and another attached to the same user explicitly denies it. What happens?', options: ['Allowed, because Allow was granted', 'The newest policy wins', 'AWS asks the root user', 'Denied, because an explicit Deny always wins'], answer: 3, why: 'An explicit Deny overrides any number of Allows.' },
+        { t: 'h3', text: 'Walkthrough: judge three requests' },
+        { t: 'p', text: 'A user has only the `read-uploads.json` policy above. Take each request and look for a matching Allow.' },
+        { t: 'table', title: 'Request by request', head: ['Request', 'Action and resource', 'Match?', 'Result'], rows: [
+          ['Read `a.pdf`', '`s3:GetObject` on `.../shop-uploads-demo/a.pdf`', 'The `/*` statement', 'Allowed'],
+          ['List the bucket', '`s3:ListBucket` on the bucket ARN', 'The first statement', 'Allowed'],
+          ['Delete `a.pdf`', '`s3:DeleteObject`', 'None', 'Denied by default'],
+        ] },
+        { t: 'code', lang: 'text', title: 'What a refusal looks like', code: `An error occurred (AccessDenied) when calling the DeleteObject operation:
+User: arn:aws:iam::123456789012:user/asha is not authorized to perform:
+s3:DeleteObject on resource: "arn:aws:s3:::shop-uploads-demo/a.pdf"
+because no identity-based policy allows the s3:DeleteObject action`, notes: [
+          { line: 2, text: 'WHO asked.' },
+          { line: 3, text: 'WHAT action, on WHICH resource.' },
+          { line: 4, text: 'WHY. Read this part: it tells you which kind of policy to look at.' },
+        ] },
+        { t: 'p', text: 'The exact wording varies between services, but who, what and which resource are the three things to find.' },
         { t: 'h', text: 'Roles: no keys to leak' },
         { t: 'p', text: 'A program running on AWS should never have a password stored in its files. Instead you give the machine a **role**. The service behind this, **STS** (Security Token Service), hands out credentials that expire. A role has two parts: a **trust policy** saying who may borrow it, and permission policies saying what it can then do.' },
         { t: 'code', lang: 'json', title: 'trust-ec2.json', code: `{
@@ -147,6 +217,23 @@ aws ec2 describe-availability-zones --region ap-south-1 \\
             { line: 6, text: 'The principal is who is trusted: here, the virtual machine service EC2.' },
             { line: 7, text: 'Assuming a role means borrowing it and receiving temporary credentials.' },
           ] },
+        { t: 'h3', text: 'How a role hands out credentials' },
+        { t: 'diagram', kind: 'seq', title: 'An app on EC2 reads a file', caption: 'The AWS SDK does the first four steps for you and fetches fresh ones before they expire.', actors: ['app', 'instance metadata', 'STS', 'S3'], messages: [
+          { from: 0, to: 1, text: 'any credentials for me?' },
+          { from: 1, to: 2, text: 'this instance has role shop-web' },
+          { from: 2, to: 1, text: 'temporary key, secret, token and expiry', dashed: true },
+          { from: 1, to: 0, text: 'here they are', dashed: true },
+          { from: 0, to: 3, text: 'GetObject, signed with them' },
+          { from: 3, to: 0, text: 'the file', dashed: true },
+        ] },
+        { t: 'code', lang: 'python', title: 'No keys anywhere in the code', code: `import boto3
+
+s3 = boto3.client("s3")
+s3.download_file("shop-uploads-demo", "invoices/invoice.pdf", "invoice.pdf")`, notes: [
+          { line: 1, text: 'boto3 is the AWS SDK for Python.' },
+          { line: 3, text: 'No password given. The SDK looks for credentials by itself: environment, your signed-in profile, then the role of the machine.' },
+        ] },
+        { t: 'p', text: 'The same two lines work on your laptop with your own sign-in and on a server with its role. That is the reason never to type a key into code.' },
         { t: 'h', text: 'Signing in as a person' },
         { t: 'p', text: 'For your own daily use, AWS recommends **IAM Identity Center**, which gives people temporary credentials through one sign-in page. Companies use it across many accounts. Note that its organisation-wide setup uses a feature called AWS Organizations, and joining that upgrades a free plan account to paid. A solo learner on the free plan can instead create one IAM user with MFA.' },
         { t: 'code', lang: 'bash', title: 'Sign in from the terminal', code: `aws login
@@ -162,6 +249,18 @@ aws logout`,
         { t: 'hand', text: 'Grant the least access that gets the job done, then widen when something is refused. Starting with full admin and promising to tighten later never happens.' },
         { t: 'callout', kind: 'mistake', title: 'Access keys in code', text: 'An **access key** is a long-lasting ID and secret for programs. Committed to a public code repository, it can be found by automated scanners within minutes and used to start expensive machines. Prefer roles and temporary sign-ins.' },
         { t: 'quiz', q: 'An app on a virtual machine needs to read files from S3. What is the recommended way to give it access?', options: ['Put the root user password in a settings file', 'Attach an IAM role to the machine', 'Make the bucket public', 'Store an administrator access key in the code'], answer: 1, why: 'A role gives temporary, automatically renewed credentials limited to what the policy allows.' },
+        { t: 'table', title: 'Access problems: symptom, cause, fix', head: ['Symptom', 'Cause', 'Fix'], rows: [
+          [
+            '`AccessDenied` although a policy allows it',
+            'An explicit Deny, a permissions boundary or an organisation rule also applies',
+            'Read the message and every attached policy',
+          ],
+          ['Listing works, download fails', 'Only the bucket ARN is allowed', 'Add the `/*` object ARN'],
+          ['`ExpiredToken`', 'The temporary session ended', 'Sign in again'],
+          ['The wrong account gets the resource', 'Another profile is active', '`aws sts get-caller-identity`, then use `--profile`'],
+          ['`not authorized to perform: iam:PassRole`', 'Handing a role to a service needs its own permission', 'Allow `iam:PassRole` on that one role'],
+        ] },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Write a policy that lets someone upload to `shop-uploads-demo/invoices/` and do nothing else. A correct answer has one statement: `Effect` Allow, `Action` `s3:PutObject`, `Resource` `arn:aws:s3:::shop-uploads-demo/invoices/*`. There is no list or read permission, and the object ARN ends in `/*`.' },
         { t: 'qa', title: 'Interview questions', items: [
           { q: 'What is the difference between an IAM user and a role?', a: 'A user is a lasting identity with its own long-term credentials. A role has none; a trusted person or service assumes it and receives temporary credentials. Roles are preferred for services and for people signing in through a company directory.' },
           { q: 'What does least privilege mean?', a: 'Each identity gets only the actions on only the resources it needs. It limits the damage from a bug or a stolen credential.' },
@@ -179,7 +278,7 @@ aws logout`,
 
     // ───────────────────────────────────────── 3
     {
-      id: 'ec2', title: 'EC2: your virtual servers', minutes: 16, part: 'Part 2 · Compute, storage, network',
+      id: 'ec2', title: 'EC2: your virtual servers', minutes: 21, part: 'Part 2 · Compute, storage, network',
       summary: 'Launch a Linux machine, choose its size, let it in safely, and understand what keeps costing money.',
       blocks: [
         { t: 'h', text: 'A computer you can create and destroy' },
@@ -200,6 +299,16 @@ aws logout`,
         ] },
         { t: 'p', text: 'Common families: `t` for small, bursty workloads, `m` for a balance, `c` for heavy computing, `r` for lots of memory. **ARM** is a different processor design from the common x86. It often gives good value, but your software must be built for it.' },
         { t: 'hand', text: 'The t family earns credits while idle and spends them when busy. A server that is fast in the morning and crawls by noon may simply have run out.' },
+        { t: 'analogy', title: 'Hiring a furnished room', text: 'The AMI is how the room is furnished when you walk in. The instance type is the size of the room. The disk is the cupboard, the security group is the lock on the door, and the role is the pass that lets you use shared facilities. Stopping is going on holiday while still paying for the cupboard. Terminating is handing back the keys and clearing the room.' },
+        { t: 'h3', text: 'What happens at launch' },
+        { t: 'diagram', kind: 'flow', title: 'From run-instances to a web page', steps: [
+          { label: 'pending', sub: 'host chosen, disk made from the AMI', tone: 'violet' },
+          { label: 'boot', sub: 'the operating system starts', tone: 'cyan' },
+          { label: 'cloud-init', sub: 'runs your user data once', tone: 'amber' },
+          { label: 'running and checked', sub: 'status checks pass', tone: 'green' },
+          { label: 'serving', sub: 'security group lets visitors in', tone: 'pink' },
+        ] },
+        { t: 'p', text: '"Running" only means the machine is on. Your user data may still be installing software for a minute or two after that.' },
         { t: 'h', text: 'Launching from the command line' },
         { t: 'p', text: '**User data** is a script that runs once, as the administrator, the first time the instance boots. It is how a new machine sets itself up with no human logging in.' },
         { t: 'code', lang: 'bash', title: 'setup.sh (the user data)', code: `#!/bin/bash
@@ -240,6 +349,19 @@ sudo tail -n 40 /var/log/cloud-init-output.log`,
           ] },
         { t: 'callout', kind: 'mistake', title: 'Port 22 open to the world', text: 'A rule allowing SSH from `0.0.0.0/0` (every address on the internet) is probed constantly. Use Session Manager, or allow only your own address.' },
         { t: 'quiz', q: 'Your user data script did not install the web server. Where do you look first?', options: ['The billing console', 'The AMI marketplace', 'The IAM password policy', 'The instance log /var/log/cloud-init-output.log'], answer: 3, why: 'That log captures everything the first-boot script printed, including errors.' },
+        { t: 'h3', text: 'Walkthrough: find it, test it, remove it' },
+        { t: 'code', lang: 'bash', title: 'The whole life of a practice instance', code: `ID=i-0123456789abcdef0
+aws ec2 wait instance-status-ok --instance-ids "$ID"
+IP=$(aws ec2 describe-instances --instance-ids "$ID" \\
+  --query "Reservations[0].Instances[0].PublicIpAddress" --output text)
+curl "http://$IP"
+aws ec2 terminate-instances --instance-ids "$ID"`, output: 'Hello from ip-10-0-1-37.ap-south-1.compute.internal', notes: [
+          { line: 1, text: 'Use the ID printed by run-instances.' },
+          { line: 2, text: 'Block until the machine passes its health checks.' },
+          { line: 3, text: 'Pull one value, the public address, out of the long reply.' },
+          { line: 5, text: 'Works if the subnet is public, the machine has a public IP and port 80 is allowed.' },
+          { line: 6, text: 'Clean up so the bill stops.' },
+        ] },
         { t: 'h', text: 'Stop, start, terminate' },
         { t: 'diagram', kind: 'graph', title: 'The life of an instance', nodes: [
           { id: 'p', label: 'pending', x: 8, y: 40, tone: 'gray' },
@@ -260,6 +382,17 @@ sudo tail -n 40 /var/log/cloud-init-output.log`,
         ] },
         { t: 'hand', text: 'Treat servers as replaceable. If rebuilding one means remembering what you typed last spring, the recipe belongs in user data or an image.' },
         { t: 'quiz', q: 'You stop an EC2 instance for a month. Which of these can still cost money?', options: ['Its processor time', 'Its memory', 'Its EBS disk', 'Nothing at all'], answer: 2, why: 'Stopped instances have no compute charge, but the storage still exists and is billed.' },
+        { t: 'table', title: 'What is billed in each state', head: ['State', 'Compute', 'EBS disk', 'Data kept?'], rows: [
+          ['Running', 'Yes', 'Yes', 'Yes'],
+          ['Stopped', 'No', 'Yes', 'Yes, on the EBS disk'],
+          ['Terminated', 'No', 'No, if the volume is set to delete with it', 'Root volume gone by default'],
+        ] },
+        { t: 'diagram', kind: 'tree', title: 'What one instance is made of', root: { label: 'instance', children: [
+          { label: 'AMI', sub: 'operating system template' },
+          { label: 'EBS root volume', sub: 'survives a stop' },
+          { label: 'network interface', sub: 'private IP, optional public IP', children: [{ label: 'security group', sub: 'what may connect' }] },
+          { label: 'instance profile', sub: 'carries the IAM role' },
+        ] } },
         { t: 'h', text: 'Images: do not set up the same thing twice' },
         { t: 'p', text: 'User data is flexible, but installing everything at every boot is slow, and it fails if a download site is down. Once a machine is set up the way you like, you can save its disk as your own AMI and launch copies from it. Teams usually automate this: a pipeline (a chain of steps that runs on its own) builds a fresh image, tests it and publishes it. The usual split is to bake slow, stable things into the image and leave small per-environment settings to user data.' },
         { t: 'table', title: 'When an instance will not behave', head: ['Symptom', 'Look at'], rows: [
@@ -268,6 +401,7 @@ sudo tail -n 40 /var/log/cloud-init-output.log`,
           ['Failed status check', 'System check points to AWS hardware (stop and start moves it); instance check points to your operating system'],
           ['Session Manager shows nothing', 'Missing role, or no network route from the instance'],
         ] },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'On paper, choose for a small API that is idle most of the day with short bursts: the family, the payment option, and how you would log in. A strong answer is a `t` family instance, On-Demand while you learn, Session Manager with no port 22, a security group allowing only the web port, and a role instead of keys.' },
         { t: 'qa', title: 'Interview questions', items: [
           { q: 'What is the difference between stopping and terminating an instance?', a: 'Stopping shuts it down but keeps its EBS volumes so it can start again, usually on different hardware. Terminating removes the instance, and by default its root volume is deleted.' },
           { q: 'When would you use Spot instances?', a: 'For fault-tolerant work such as batch processing, test pipelines or extra stateless web capacity, where losing a machine at short notice is acceptable. Not for a single database server.' },
@@ -285,7 +419,7 @@ sudo tail -n 40 /var/log/cloud-init-output.log`,
 
     // ───────────────────────────────────────── 4
     {
-      id: 'storage-s3-ebs', title: 'Storage: S3, EBS and EFS', minutes: 16, part: 'Part 2 · Compute, storage, network',
+      id: 'storage-s3-ebs', title: 'Storage: S3, EBS and EFS', minutes: 21, part: 'Part 2 · Compute, storage, network',
       summary: 'Files that live forever, disks that belong to servers, and how to keep both private and affordable.',
       blocks: [
         { t: 'h', text: 'Three shapes of storage' },
@@ -294,6 +428,16 @@ sudo tail -n 40 /var/log/cloud-init-output.log`,
           ['Used by', 'Anything with permission', 'Usually one instance', 'Many machines at once'],
           ['Where it lives', 'A Region, across several zones', 'One Availability Zone', 'A Region (standard setup)'],
           ['Typical use', 'Uploads, backups, websites, logs', 'Operating system, databases', 'Shared content between servers'],
+        ] },
+        { t: 'analogy', title: 'Warehouse, hard drive, shared cupboard', text: 'S3 is a huge warehouse: you hand over a labelled box and ask for it back by label. EBS is the hard drive screwed into your own computer. EFS is a cupboard in the corridor that several offices open at the same time.' },
+        { t: 'h3', text: 'Why you cannot edit an S3 object in place' },
+        { t: 'p', text: 'A block disk lets a program change a few bytes in the middle of a file, which databases need. S3 works with whole objects: you PUT a complete one and GET it back (or a range of its bytes). Changing one line means uploading the object again. That is why a database lives on EBS and a photo lives in S3.' },
+        { t: 'diagram', kind: 'flow', title: 'One upload to S3', steps: [
+          { label: 'PUT request', sub: 'bucket, key, bytes', tone: 'violet' },
+          { label: 'permission check', sub: 'IAM and bucket policy', tone: 'cyan' },
+          { label: 'encrypt', sub: 'on by default', tone: 'amber' },
+          { label: 'copy across zones', sub: 'several facilities', tone: 'green' },
+          { label: '200 OK', sub: 'only now is it stored', tone: 'pink' },
         ] },
         { t: 'h', text: 'S3: buckets, objects and keys' },
         { t: 'p', text: '**S3** (Simple Storage Service) stores **objects**: a file plus some information about it. Objects sit in a **bucket**, and each has a name called its **key**, such as `invoices/2026/12/a17.pdf`. The slashes look like folders but are only part of the name. By default, a bucket name must be unique across all AWS accounts.' },
@@ -321,6 +465,19 @@ aws s3 presign s3://shop-uploads-demo/invoices/invoice.pdf --expires-in 600`,
         { t: 'callout', kind: 'mistake', title: 'Switching off the block to fix an error', text: 'An "Access Denied" is usually a missing permission in a policy. Opening the bucket to the world fixes the message and creates a data leak.' },
         { t: 'hand', text: 'Anyone holding a presigned link can use it until it expires. Treat it like a ticket, and keep the lifetime short.' },
         { t: 'quiz', q: 'You need to let a logged-in customer download one private file from S3 for a few minutes. What fits best?', options: ['Generate a presigned URL with a short expiry', 'Make the bucket public', 'Email them an access key', 'Copy the file to an EBS volume'], answer: 0, why: 'A presigned URL grants temporary access to a single object without exposing anything else.' },
+        { t: 'h3', text: 'Walkthrough: delete and bring back' },
+        { t: 'p', text: 'With versioning on, a delete does not remove anything. It adds a **delete marker** on top.' },
+        { t: 'diagram', kind: 'cells', title: 'The versions of one key', caption: 'Leftmost is the current one.', rows: [
+          { label: 'upload', cells: ['v1'] },
+          { label: 'upload again', cells: ['v2', 'v1'], highlight: [0] },
+          { label: 'delete', cells: ['marker', 'v2', 'v1'], highlight: [0] },
+          { label: 'remove the marker', cells: ['v2', 'v1'], highlight: [0] },
+        ] },
+        { t: 'code', lang: 'bash', title: 'Undo an accidental delete', code: `aws s3api list-object-versions --bucket shop-uploads-demo --prefix invoices/invoice.pdf
+aws s3api delete-object --bucket shop-uploads-demo --key invoices/invoice.pdf --version-id MARKER_ID`, notes: [
+          { line: 1, text: 'Shows Versions and DeleteMarkers with their IDs.' },
+          { line: 2, text: 'Deleting the marker itself makes the latest real version current again. Replace MARKER_ID with the ID from the list.' },
+        ] },
         { t: 'h', text: 'Versions, classes and lifecycle' },
         { t: 'p', text: 'With **versioning** on, overwriting or deleting keeps the old copy, so mistakes can be undone. Old versions still cost storage. A **storage class** trades price for access speed and retrieval fees.' },
         { t: 'table', title: 'Main S3 storage classes', head: ['Class', 'For data that is'], rows: [
@@ -374,9 +531,25 @@ sudo blkid /dev/nvme1n1`,
           ] },
         { t: 'hand', text: 'A backup you have never restored is a theory. Restore a snapshot into a test volume once and open the files.' },
         { t: 'quiz', q: 'An EBS volume is in zone ap-south-1a and you need its data in ap-south-1b. What do you do?', options: ['Drag the volume to the other zone', 'Snapshot it and create a new volume in the other zone', 'Attach it directly across zones', 'Enable Block Public Access'], answer: 1, why: 'Volumes are tied to one zone; snapshots are Regional and can seed a volume in any zone there.' },
+        { t: 'h3', text: 'Follow a file through the lifecycle rule' },
+        { t: 'table', title: 'One log object under `logs/`', head: ['Age', 'Class', 'What reading it is like'], rows: [
+          ['0 to 29 days', 'Standard', 'Immediate'],
+          ['30 to 89 days', 'Standard-IA', 'Immediate, with a retrieval fee'],
+          ['90 to 364 days', 'Glacier Flexible Retrieval', 'Restore first, then read'],
+          ['365 days', 'Expired', 'Becomes a delete marker; old versions removed 30 days later'],
+        ] },
+        { t: 'p', text: 'Small objects are a catch: by default S3 does not transition objects under 128 KB, because the move costs more than it saves.' },
         { t: 'h', text: 'Who is allowed in' },
         { t: 'p', text: 'Two kinds of policy can grant S3 access. An **identity policy** is attached to a user or role and says what that identity may do. A **bucket policy** is attached to the bucket and says who may do what to it. Within one account, either one can allow a request, and an explicit Deny in either blocks it. Across two accounts, both sides must agree. Bucket policies are also the place for rules such as "refuse any request that is not encrypted in transit".' },
         { t: 'p', text: 'S3 is also **strongly consistent**: once an upload succeeds, the next read returns the new content. For large files the CLI automatically splits the upload into parts sent in parallel, which is called a **multipart upload**. Interrupted ones can leave hidden parts behind, so add a lifecycle rule that clears incomplete uploads.' },
+        { t: 'table', title: 'Storage problems: symptom, cause, fix', head: ['Symptom', 'Cause', 'Fix'], rows: [
+          ['`403 AccessDenied` for a file that does not exist', 'Without list permission S3 will not say "not found"', 'Check the key spelling'],
+          ['`BucketAlreadyExists`', 'Someone else has the name', 'Choose a more specific one'],
+          ['Presigned link stops working early', 'It was signed with temporary credentials that expired', 'Sign with a shorter life, on demand'],
+          ['Storage bill keeps growing', 'Old versions and unfinished uploads', 'Lifecycle rules'],
+          ['The new volume is empty after reboot', 'Not listed in `/etc/fstab`', 'Add it by UUID with `nofail`'],
+        ] },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Design the storage for a photo app: originals uploaded by users, thumbnails that can be rebuilt, and a PostgreSQL database. A good answer puts originals in S3 with versioning on, thumbnails in S3 with a cheaper rule or simply regenerable, and the database on a managed service or an EBS volume with snapshots. Nothing is public; downloads use presigned URLs or CloudFront.' },
         { t: 'qa', title: 'Interview questions', items: [
           { q: 'What is the difference between S3 and EBS?', a: 'S3 is object storage accessed through an API, practically unlimited, spread across zones. EBS is block storage that an instance formats and mounts like a disk, with a fixed provisioned size, tied to one zone.' },
           { q: 'How do you protect S3 data from accidental deletion?', a: 'Enable versioning, restrict delete permissions, optionally use Object Lock for data that must not change, and replicate critical data to another bucket or account.' },
@@ -394,12 +567,30 @@ sudo blkid /dev/nvme1n1`,
 
     // ───────────────────────────────────────── 5
     {
-      id: 'vpc-networking', title: 'VPC: your private network', minutes: 17, part: 'Part 2 · Compute, storage, network',
+      id: 'vpc-networking', title: 'VPC: your private network', minutes: 22, part: 'Part 2 · Compute, storage, network',
       summary: 'Subnets, routes and firewalls, explained as the answer to one question: who can reach what?',
       blocks: [
         { t: 'h', text: 'Your own fenced-off network' },
         { t: 'p', text: 'A **VPC** (Virtual Private Cloud) is a private network inside one Region that only you control. Every machine in it gets a private **IP address**, a number identifying it on the network. Each account starts with a **default VPC** so beginners can launch things. Real projects usually design their own.' },
         { t: 'p', text: 'You describe a range of addresses with **CIDR notation**. In `10.0.0.0/16`, the `/16` says the first 16 bits are fixed, leaving 65,536 addresses. A bigger number after the slash means a smaller range: `/24` has 256.' },
+        { t: 'analogy', title: 'A gated office campus', text: 'The VPC is the fenced campus. Subnets are buildings, each standing in one part of the grounds. Route tables are the signposts. The internet gateway is the main gate, and only buildings with a signpost to it can be visited from the street. A security group is the guard at each office door.' },
+        { t: 'h3', text: 'Reading CIDR without fear' },
+        { t: 'p', text: 'An IPv4 address is 32 bits, written as four numbers of 8 bits each. The number after the slash says how many bits are fixed. The rest are free, so the range holds 2 to the power of (32 minus that number) addresses.' },
+        { t: 'diagram', kind: 'cells', title: '10.0.1.0/24', rows: [
+          { label: 'octet', cells: ['10', '0', '1', '0'] },
+          { label: 'bits', cells: ['8', '8', '8', '8'] },
+          { label: 'role', cells: ['fixed', 'fixed', 'fixed', 'free'], highlight: [3] },
+        ] },
+        { t: 'table', title: 'Ranges you will use', head: ['CIDR', 'Addresses', 'Covers'], rows: [
+          ['`/16`', '65,536', '`10.0.0.0` to `10.0.255.255`'],
+          ['`/20`', '4,096', '`10.0.16.0` to `10.0.31.255` for the block starting at 16'],
+          ['`/24`', '256 (251 usable in AWS)', '`10.0.1.0` to `10.0.1.255`'],
+          ['`/32`', '1', 'One single address'],
+          ['`0.0.0.0/0`', 'All of IPv4', 'Anywhere'],
+        ] },
+        { t: 'h3', text: 'How a route table chooses' },
+        { t: 'p', text: 'Every table has a `local` route for the VPC range, so machines inside can always find each other. When several routes match, the **most specific** one (the longest prefix) wins.' },
+        { t: 'table', title: 'A public subnet route table', head: ['Destination', 'Target', 'Used for'], rows: [['`10.0.0.0/16`', '`local`', 'Anything inside the VPC'], ['`0.0.0.0/0`', 'internet gateway', 'Everything else']] },
         { t: 'h', text: 'Subnets and route tables' },
         { t: 'p', text: 'A **subnet** is a slice of the VPC range placed in one Availability Zone. A **route table** is a list of directions: traffic for this range goes that way. An **internet gateway** is the VPC\'s door to the internet.' },
         { t: 'callout', kind: 'remember', title: 'What makes a subnet public', text: 'Not its name. A subnet is **public** if its route table sends `0.0.0.0/0` (everywhere else) to an internet gateway. Without that route it is **private**.' },
@@ -476,9 +667,33 @@ aws ec2 authorize-security-group-ingress --group-id "$DB_SG" \\
           ['On the machine', 'Is the program running and listening?'],
         ] },
         { t: 'quiz', q: 'A network ACL allows incoming web requests but the replies never leave the subnet. Why?', options: ['Network ACLs are stateless, so outgoing replies need their own allow rule', 'Security groups cannot be used with ACLs', 'The VPC range is too large', 'ACLs only work with IPv6'], answer: 0, why: 'Unlike security groups, network ACLs do not remember connections.' },
+        { t: 'h3', text: 'Walkthrough: one visitor request through the layers' },
+        { t: 'diagram', kind: 'seq', title: 'Visitor to database and back', caption: 'A load balancer shares requests among servers; a later lecture covers it. Replies need no extra rules because security groups are stateful.', actors: ['visitor', 'load balancer (public)', 'app (private)', 'database (data)'], messages: [
+          { from: 0, to: 1, text: 'HTTPS 443, allowed from anywhere' },
+          { from: 1, to: 2, text: 'port 3000, allowed from the balancer group' },
+          { from: 2, to: 3, text: 'port 5432, allowed from the app group' },
+          { from: 3, to: 2, text: 'rows', dashed: true },
+          { from: 2, to: 1, text: 'response', dashed: true },
+          { from: 1, to: 0, text: 'response', dashed: true },
+        ] },
+        { t: 'p', text: 'Now try to attack it: a stranger who knows the database address sends a packet to port 5432. The database has no public IP, its subnet has no route from the internet gateway, and its security group only trusts the app group. Three separate locks.' },
+        { t: 'h3', text: 'Connecting a VPC to other networks' },
+        { t: 'table', title: 'The usual options', head: ['You need to connect', 'Use', 'Note'], rows: [
+          ['Two VPCs', 'VPC peering', 'Not transitive: A to B and B to C does not give A to C. Ranges must not overlap'],
+          ['Many VPCs and offices', 'Transit Gateway', 'A central hub that everything attaches to once'],
+          ['An office over the internet', 'Site-to-Site VPN', 'An encrypted tunnel, quick to set up'],
+          ['An office over a private line', 'Direct Connect', 'Steadier and faster, takes weeks to order'],
+          ['One service in another VPC', 'PrivateLink', 'Exposes just that service, not the whole network'],
+        ] },
+        { t: 'diagram', kind: 'graph', title: 'Peering does not pass traffic on', caption: 'A cannot reach C through B. Peer A with C, or use a Transit Gateway.', nodes: [
+          { id: 'a', label: 'VPC A', x: 12, y: 50, tone: 'violet' },
+          { id: 'b', label: 'VPC B', x: 50, y: 50, tone: 'cyan' },
+          { id: 'c', label: 'VPC C', x: 88, y: 50, tone: 'amber' },
+        ], edges: [{ from: 'a', to: 'b', label: 'peered', directed: true }, { from: 'b', to: 'c', label: 'peered', directed: true }] },
         { t: 'h', text: 'Plan the addresses once' },
         { t: 'p', text: 'Choose ranges with the future in mind. Two networks with overlapping addresses cannot be peered, and an office network that uses the same range will clash when you connect it. Give each environment its own block, for example `10.0.0.0/16` for production and `10.1.0.0/16` for staging (the rehearsal copy). Leave unused gaps for new subnets.' },
         { t: 'p', text: 'To see what is really happening, turn on **VPC Flow Logs**. They record which addresses and ports talked, and whether the traffic was accepted or rejected. They do not record the content. A line marked `REJECT` quickly proves that a firewall rule, not your code, is the problem.' },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Work out on paper: how many addresses in `10.0.4.0/22`, and does `10.0.6.200` belong to it? Correct answers: 1,024 addresses, running from `10.0.4.0` to `10.0.7.255`, so yes. Then say which route `10.0.6.200` takes from inside a `10.0.0.0/16` VPC: the `local` one.' },
         { t: 'qa', title: 'Interview questions', items: [
           { q: 'How does an instance in a private subnet reach the internet?', a: 'Its route table sends outbound traffic to a NAT gateway in a public subnet, which forwards it through the internet gateway. Inbound connections cannot be started from outside.' },
           { q: 'What is VPC peering and when would you use a Transit Gateway?', a: 'Peering connects two VPCs privately, one to one, and is not transitive: A to B and B to C does not give A to C. A Transit Gateway is a hub that connects many VPCs and office networks.' },
@@ -496,7 +711,7 @@ aws ec2 authorize-security-group-ingress --group-id "$DB_SG" \\
 
     // ───────────────────────────────────────── 6
     {
-      id: 'load-balancing-scaling', title: 'Load balancing and auto scaling', minutes: 15, part: 'Part 3 · Scale and data',
+      id: 'load-balancing-scaling', title: 'Load balancing and auto scaling', minutes: 21, part: 'Part 3 · Scale and data',
       summary: 'Spread traffic over several servers, replace the sick ones automatically, and grow only when needed.',
       blocks: [
         { t: 'h', text: 'One server is a single point of failure' },
@@ -515,6 +730,18 @@ aws ec2 authorize-security-group-ingress --group-id "$DB_SG" \\
           { from: 'a', to: 'db', directed: true },
           { from: 'b', to: 'db', directed: true },
         ] },
+        { t: 'analogy', title: 'Queue manager at a bank', text: 'Customers join one queue at the door. A manager sends each to an open counter and skips any counter with its blind down. When the queue grows, more counters open; when the bank empties, some close. The load balancer is the manager. The Auto Scaling group decides how many counters are staffed.' },
+        { t: 'diagram', kind: 'seq', title: 'One request through the balancer', actors: ['visitor', 'ALB', 'server A', 'server B'], messages: [
+          { from: 1, to: 2, text: 'health check: GET /health' },
+          { from: 2, to: 1, text: '200', dashed: true },
+          { from: 1, to: 3, text: 'health check: GET /health' },
+          { from: 3, to: 1, text: 'no answer', dashed: true },
+          { from: 0, to: 1, text: 'GET /products' },
+          { from: 1, to: 2, text: 'forward (B is marked unhealthy)' },
+          { from: 2, to: 1, text: '200 and the page', dashed: true },
+          { from: 1, to: 0, text: '200 and the page', dashed: true },
+        ] },
+        { t: 'p', text: 'The visitor only ever sees the balancer. The balancer opens its own connection to a server, so the server sees the balancer as the caller and finds the real visitor address in the `X-Forwarded-For` header.' },
         { t: 'h', text: 'Which load balancer?' },
         { t: 'p', text: '**HTTP** is the request and response language of the web, and **TCP** is the lower-level connection it runs over. Load balancers work at one of these two levels.' },
         { t: 'table', title: 'The two you will meet', head: ['', 'Application Load Balancer (ALB)', 'Network Load Balancer (NLB)'], rows: [
@@ -542,6 +769,25 @@ aws elbv2 create-listener --load-balancer-arn "$ALB" \\
         { t: 'p', text: 'The balancer gets a long AWS hostname. To use your own domain, you point it there with **Route 53**, the AWS service for **DNS**, which translates names into addresses.' },
         { t: 'hand', text: 'Make /health cheap and honest. If it checks every downstream service, one slow database can mark all your servers dead at once.' },
         { t: 'quiz', q: 'A load balancer stops sending traffic to one server although the machine is running. What is the likeliest reason?', options: ['The server is too new', 'DNS has cached the server', 'The instance type is too large', 'The server is failing its health check'], answer: 3, why: 'Targets that fail health checks are taken out of rotation until they pass again.' },
+        { t: 'h3', text: 'Listener rules, read top to bottom' },
+        { t: 'table', title: 'How an ALB might route one domain', head: ['Priority', 'If the request', 'Then'], rows: [
+          ['10', 'path is `/api/*`', 'forward to the API target group'],
+          ['20', 'path is `/images/*`', 'forward to the image target group'],
+          ['default', 'anything else', 'forward to the web target group'],
+        ] },
+        { t: 'h3', text: 'How a target becomes healthy' },
+        { t: 'diagram', kind: 'graph', title: 'Target health states', nodes: [
+          { id: 'i', label: 'initial', x: 10, y: 50, tone: 'violet' },
+          { id: 'h', label: 'healthy', x: 48, y: 20, tone: 'cyan' },
+          { id: 'u', label: 'unhealthy', x: 48, y: 80, tone: 'amber' },
+          { id: 'd', label: 'draining', x: 90, y: 50, tone: 'green' },
+        ], edges: [
+          { from: 'i', to: 'h', label: 'enough checks pass', directed: true },
+          { from: 'i', to: 'u', label: 'checks fail', directed: true },
+          { from: 'h', to: 'u', label: 'fails in a row', directed: true },
+          { from: 'u', to: 'h', label: 'passes in a row', directed: true },
+          { from: 'h', to: 'd', label: 'being removed', directed: true },
+        ] },
         { t: 'h', text: 'Auto Scaling groups' },
         { t: 'p', text: 'First you write a **launch template**: the saved choices for a new instance (image, type, security group, role, user data). The group then creates instances from it and holds the count between a minimum and a maximum.' },
         { t: 'code', lang: 'bash', title: 'A group of 2 to 6 web servers', code: `aws autoscaling create-auto-scaling-group \\
@@ -572,6 +818,16 @@ aws elbv2 create-listener --load-balancer-arn "$ALB" \\
           ['Scheduled', 'You know the pattern, such as a sale at 10 am'],
           ['Predictive', 'Traffic repeats daily and you want capacity ready early'],
         ] },
+        { t: 'h3', text: 'Walkthrough: a busy hour with target 50 percent' },
+        { t: 'p', text: 'Target tracking aims to keep the **average** near the target. As a rough guide, the needed count is current count times current average divided by the target, rounded up.' },
+        { t: 'table', title: 'The group (min 2, max 6) through a spike', head: ['Time', 'Instances', 'Average CPU', 'What the group does'], rows: [
+          ['10:00', '2', '45%', 'Nothing'],
+          ['10:05', '2', '90%', '2 x 90 / 50 = 3.6, so scale out to 4'],
+          ['10:10', '4', '48%', 'Hold: close to the target'],
+          ['10:30', '4', '95%', '4 x 95 / 50 = 7.6, but the maximum is 6'],
+          ['12:00', '6', '15%', 'Scale in gradually towards 2'],
+        ] },
+        { t: 'p', text: 'The real service uses CloudWatch alarms with warm-up periods and scales in more cautiously than it scales out, so the exact times differ. The shape is what matters, including the ceiling at 10:30: at the maximum, users start to feel it.' },
         { t: 'h', text: 'Stateless servers' },
         { t: 'p', text: 'For this to work, any server must be able to handle any request. Nothing important may live only on one machine, because that machine can vanish. Such servers are called **stateless**.' },
         { t: 'compare', left: { title: 'Breaks when scaled', tone: 'bad', items: ['Uploads saved to the local disk', 'Login sessions kept in the app memory', 'A scheduled job running on every copy', 'Logs only on the machine'] }, right: { title: 'Scales cleanly', tone: 'good', items: ['Uploads go to S3', 'Sessions in a database or a cache (a fast in-memory store)', 'One scheduler, outside the web group', 'Logs shipped to a central service'] } },
@@ -587,6 +843,14 @@ aws elbv2 create-listener --load-balancer-arn "$ALB" \\
         { t: 'quiz', q: 'You terminate one instance by hand in an Auto Scaling group with desired capacity 3. What happens?', options: ['The group stays at 2', 'The group launches a replacement to return to 3', 'The whole group is deleted', 'The load balancer is removed'], answer: 1, why: 'The group constantly works to match the desired capacity.' },
         { t: 'h', text: 'Finishing work before leaving' },
         { t: 'p', text: 'When an instance is removed, the balancer first stops sending it new requests and waits for current ones to finish. This is called **connection draining**, set on the target group as the **deregistration delay**. Your app should cooperate: on the stop signal, finish what it is doing and then exit. Without this, every release or scale-in cuts some users off halfway.' },
+        { t: 'table', title: 'Balancer and group problems', head: ['Symptom', 'Cause', 'Fix'], rows: [
+          ['503 from the ALB', 'No registered or healthy targets', 'Check target health and its reason'],
+          ['502', 'The target closed the connection or sent a bad reply', 'App logs, port and protocol'],
+          ['504', 'The target answered too slowly', 'Speed up, or move the work to a queue'],
+          ['Instances launch and die in a loop', 'Health check starts before the app is ready, or the path is wrong', 'Raise the grace period, fix the path'],
+          ['The group never scales', 'No scaling policy, or already at the maximum', 'Add one; review `max-size`'],
+        ] },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'A group has min 2, max 10 and target 60 percent. It runs 3 instances at 90 percent average. How many should it move to? A correct answer: 3 x 90 / 60 = 4.5, rounded up to 5. Then say what happens to the average if the maximum had been 4: it stays near 68 percent, above target.' },
         { t: 'qa', title: 'Interview questions', items: [
           { q: 'What is the difference between vertical and horizontal scaling?', a: 'Vertical scaling makes one machine bigger; it is simple but has a ceiling and usually needs a restart. Horizontal scaling adds more machines behind a balancer; it needs stateless design and gives fault tolerance.' },
           { q: 'How do you make a web application highly available on AWS?', a: 'An ALB across at least two zones, an Auto Scaling group spanning those zones with a minimum of two, health checks, stateless servers and a Multi-AZ database.' },
@@ -604,7 +868,7 @@ aws elbv2 create-listener --load-balancer-arn "$ALB" \\
 
     // ───────────────────────────────────────── 7
     {
-      id: 'rds-and-dynamodb', title: 'Databases: RDS and DynamoDB', minutes: 17, part: 'Part 3 · Scale and data',
+      id: 'rds-and-dynamodb', title: 'Databases: RDS and DynamoDB', minutes: 22, part: 'Part 3 · Scale and data',
       summary: 'Let AWS operate your database, and choose between tables with SQL and a key-based store built for scale.',
       blocks: [
         { t: 'h', text: 'Why not install your own?' },
@@ -616,6 +880,7 @@ aws elbv2 create-listener --load-balancer-arn "$ALB" \\
           ['You manage', 'Instance size, storage, settings', 'Almost nothing but the data design'],
           ['Watch out for', 'Connection limits, vertical size limits', 'Questions you did not design the keys for'],
         ] },
+        { t: 'analogy', title: 'A filing office and a cloakroom', text: 'A relational database is a filing office: cabinets with fixed forms, and a clerk who can cross-reference them to answer almost any question. DynamoDB is a cloakroom: hand in your ticket number and your coat appears at once, however big the crowd. Asking the cloakroom for "all blue coats" means walking past every hanger.' },
         { t: 'h', text: 'RDS' },
         { t: 'p', text: '**RDS** (Relational Database Service) runs engines such as PostgreSQL, MySQL, MariaDB, Oracle and SQL Server. **Aurora** is AWS\'s own engine, compatible with PostgreSQL and MySQL, with a different storage design. You get a hostname to connect to; you cannot log in to the machine underneath.' },
         { t: 'code', lang: 'bash', title: 'A private PostgreSQL database', code: `aws rds create-db-instance \\
@@ -656,6 +921,17 @@ aws elbv2 create-listener --load-balancer-arn "$ALB" \\
         { t: 'p', text: 'A **Multi-AZ** standby receives every change before it is confirmed (synchronous), and takes over automatically if the primary fails. In the classic setup it serves no traffic. A **read replica** copies changes a moment later (asynchronous) to spread out reading work, so it can be slightly behind. Backups are a third thing: **point-in-time recovery** creates a **new** database as it was at a chosen moment, which saves you when someone deletes the wrong rows.' },
         { t: 'hand', text: 'A standby faithfully copies your mistake too. High availability and backup answer different bad days, and you need both.' },
         { t: 'quiz', q: 'Someone runs a bad command that deletes half a table in a Multi-AZ database. What recovers the data?', options: ['Failing over to the standby', 'Rebooting the primary', 'Adding a read replica', 'Restoring from a backup to a point before the mistake'], answer: 3, why: 'The standby has the same deletion. Only a backup or point-in-time restore goes back in time.' },
+        { t: 'h3', text: 'What happens during a Multi-AZ failover' },
+        { t: 'diagram', kind: 'seq', title: 'The primary fails', actors: ['app', 'endpoint name', 'primary', 'standby'], messages: [
+          { from: 0, to: 1, text: 'connect to shop-db endpoint' },
+          { from: 1, to: 2, text: 'points here' },
+          { from: 2, to: 3, text: 'every commit is copied before it is confirmed' },
+          { from: 2, to: 2, text: 'failure' },
+          { from: 1, to: 3, text: 'AWS repoints the name to the standby' },
+          { from: 0, to: 1, text: 'reconnect' },
+          { from: 1, to: 3, text: 'now the primary' },
+        ] },
+        { t: 'p', text: 'The application keeps using the same hostname. Open connections break, though, so your code must reconnect, and must not remember the old IP address.' },
         { t: 'h', text: 'DynamoDB' },
         { t: 'p', text: '**DynamoDB** stores **items** (like rows) in tables. Each item is found by its **primary key**. The **partition key** decides where the item is stored. An optional **sort key** orders the items that share a partition key. One item may be at most 400 KB.' },
         { t: 'diagram', kind: 'cells', title: 'An orders table', caption: 'All orders of one customer sit together, ordered by time.', rows: [
@@ -685,6 +961,21 @@ aws dynamodb query --table-name orders \\
         { t: 'p', text: 'A **scan** reads the whole table and filters afterwards, so it gets slower and costlier as data grows. To look items up by another field, add a **global secondary index** (GSI), a second copy arranged by a different key. By default reads are **eventually consistent**, meaning they may miss a write from a moment ago; you can ask for a strongly consistent read on the table itself.' },
         { t: 'hand', text: 'With SQL you design tables and invent queries later. With DynamoDB, list the queries first and design keys to serve them.' },
         { t: 'quiz', q: 'In DynamoDB, which choice makes a poor partition key for a busy orders table?', options: ['Customer ID', 'Order ID', 'A status field with only the values new and done', 'Device ID'], answer: 2, why: 'With only two values, traffic piles into very few partitions. A good partition key has many values that are used evenly.' },
+        { t: 'h3', text: 'Walkthrough: how a query uses the keys' },
+        { t: 'p', text: 'The query above asks for customer `C7` since `2026-11-01`.' },
+        { t: 'diagram', kind: 'flow', title: 'Finding the items', steps: [
+          { label: 'hash C7', sub: 'picks one partition', tone: 'violet' },
+          { label: 'go to that partition', sub: 'others are never read', tone: 'cyan' },
+          { label: 'items sorted by orderedAt', tone: 'amber' },
+          { label: 'start at 2026-11-01', sub: 'jump, not search', tone: 'green' },
+          { label: 'return 2 items', sub: '11-15 and 12-01', tone: 'pink' },
+        ] },
+        { t: 'table', title: 'Can the keys answer this?', head: ['Question', 'How', 'Cost'], rows: [
+          ['Orders of C7', 'Query on the partition key', 'Cheap'],
+          ['Orders of C7 in December', 'Query with a sort key condition', 'Cheapest'],
+          ['All orders over 1000', 'Scan, or a new index designed for it', 'Reads everything'],
+          ['The newest order of C7', 'Query, reverse order, limit 1', 'One item'],
+        ] },
         { t: 'h', text: 'Connect from the app' },
         { t: 'p', text: 'From a machine allowed by the database security group, you connect to the RDS hostname like to any server. Ask for the connection to be encrypted, and let AWS tell you the address and where the password is kept.' },
         { t: 'code', lang: 'bash', title: 'Find the address and connect', code: `aws rds describe-db-instances --db-instance-identifier shop-db \\
@@ -703,6 +994,18 @@ psql "host=$DB_HOST port=5432 dbname=postgres user=shopadmin sslmode=require"`,
           ['Storage full', 'Turn on storage autoscaling and alarm on free space'],
           ['Slow queries', 'Missing index (a lookup structure); check the database performance tools before buying a bigger server'],
         ] },
+        { t: 'h3', text: 'The same question in SQL' },
+        { t: 'code', lang: 'sql', title: 'In RDS you can ask anything later', code: `SELECT customer_id, SUM(total) AS spent
+FROM orders
+WHERE ordered_at >= '2026-11-01'
+GROUP BY customer_id
+ORDER BY spent DESC;`, notes: [
+          { line: 1, text: 'SUM adds up the totals of each group.' },
+          { line: 3, text: 'Any column may be filtered; an index makes it fast.' },
+          { line: 4, text: 'One result row per customer.' },
+        ] },
+        { t: 'p', text: 'DynamoDB has no joins or grouping of this kind. You would keep a running total as you write, or export the data to an analysis tool. That is the real trade you make for its scale.' },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'You are storing chat messages. Choose a partition key and sort key so that "the last 20 messages of a room" is one cheap query. A correct answer: partition key `roomId`, sort key `sentAt` (plus something unique to avoid collisions), query in reverse order with a limit of 20. Then name one question these keys cannot answer cheaply, such as "all messages by one user".' },
         { t: 'qa', title: 'Interview questions', items: [
           { q: 'Multi-AZ versus read replica?', a: 'Multi-AZ is for availability: synchronous copy and automatic failover. A read replica is for read scaling: asynchronous, possibly lagging, readable, and promotable by hand.' },
           { q: 'When would you choose DynamoDB over RDS?', a: 'When access patterns are known and key-based, scale or spikiness is high, and you want no servers to manage. Choose RDS when you need ad hoc queries, joins and relational integrity.' },
@@ -720,7 +1023,7 @@ psql "host=$DB_HOST port=5432 dbname=postgres user=shopadmin sslmode=require"`,
 
     // ───────────────────────────────────────── 8
     {
-      id: 'lambda-serverless', title: 'Lambda and serverless', minutes: 16, part: 'Part 4 · Modern runtimes',
+      id: 'lambda-serverless', title: 'Lambda and serverless', minutes: 21, part: 'Part 4 · Modern runtimes',
       summary: 'Run code only when something happens, with no servers to look after, and know where that model hurts.',
       blocks: [
         { t: 'h', text: 'Code that waits for events' },
@@ -769,6 +1072,26 @@ aws lambda invoke --function-name record-upload \\
         { t: 'p', text: 'To fire it on real uploads, you add an S3 **event notification** on the bucket (the console does this under the function\'s Add trigger button, and grants S3 permission to call it).' },
         { t: 'callout', kind: 'warn', title: 'The infinite loop that bills you', text: 'A function triggered by a bucket that writes a file back into the **same** bucket triggers itself again, and again. Write results to a different bucket.' },
         { t: 'hand', text: 'I always set a timeout on purpose. The default is only 3 seconds, and the symptom is a function that mysteriously stops halfway.' },
+        { t: 'analogy', title: 'A taxi rank, not a chauffeur', text: 'A server is a chauffeur you pay all day whether or not you travel. A Lambda function is a taxi: it appears when called, you pay for the ride, and if a hundred people call at once, a hundred taxis come, up to the number the city allows. The first one after a quiet night takes a moment longer to arrive.' },
+        { t: 'h3', text: 'The event your handler receives' },
+        { t: 'code', lang: 'json', title: 'test-event.json', code: `{
+  "Records": [
+    {
+      "s3": {
+        "bucket": { "name": "shop-uploads-demo" },
+        "object": { "key": "invoices/June+report.pdf", "size": 2048 }
+      }
+    }
+  ]
+}`, notes: [{ line: 3, text: 'A list, because one event may carry several records.' }, { line: 7, text: 'The space in the file name arrives as +.' }] },
+        { t: 'table', title: 'Walkthrough: values inside the handler', head: ['Variable', 'Value'], rows: [
+          ['`bucket`', '`shop-uploads-demo`'],
+          ['`key` before decoding', '`invoices/June+report.pdf`'],
+          ['`key` after `unquote_plus`', '`invoices/June report.pdf`'],
+          ['`size`', '`2048`'],
+          ['Item written', '`fileKey = shop-uploads-demo/invoices/June report.pdf`'],
+          ['Return value', '`{"processed": 1}`'],
+        ] },
         { t: 'h', text: 'Warm and cold starts' },
         { t: 'p', text: 'AWS runs your code inside an **execution environment**. Creating a new one takes extra time, called a **cold start**. The environment is then reused for a while, so later calls are fast. Each environment of a standard function handles one request at a time. The number running at once is your **concurrency**.' },
         { t: 'diagram', kind: 'seq', title: 'First call versus the next', actors: ['Caller', 'Lambda', 'Environment'], messages: [
@@ -785,6 +1108,10 @@ aws lambda invoke --function-name record-upload \\
           ['Concurrency per Region', '1,000 by default, lower for new accounts', 'A spike can be throttled (refused for now)'],
           ['Direct request and response size', '6 MB each', 'Pass large files through S3'],
         ] },
+        { t: 'h3', text: 'How much concurrency do you need?' },
+        { t: 'p', text: 'Concurrency is roughly **requests per second times seconds per request**.' },
+        { t: 'table', title: 'Same traffic, different speed', head: ['Requests per second', 'Duration', 'Concurrent environments'], rows: [['100', '0.2 s', '20'], ['100', '2 s', '200'], ['1000', '2 s', '2000, above the default limit of 1,000']] },
+        { t: 'p', text: 'So making a function faster is also how you stay under the limit. You can **reserve** concurrency for one function, which both guarantees it and caps it, protecting a small database from a flood.' },
         { t: 'h', text: 'Queues, retries and doing things twice' },
         { t: 'p', text: '**SQS** (Simple Queue Service) is a **queue**: producers add messages and workers take them when ready. Putting a queue between a busy source and a function smooths spikes. Events can be delivered more than once and failures are retried, so your code must be **idempotent**: running it twice has the same effect as once. Messages that keep failing should move to a **dead-letter queue**, a side queue for inspection.' },
         { t: 'table', title: 'Who retries?', head: ['How it was called', 'Example', 'On failure'], rows: [
@@ -797,8 +1124,26 @@ aws lambda invoke --function-name record-upload \\
         { t: 'compare', left: { title: 'Lambda fits', tone: 'good', items: ['Spiky or rare traffic', 'Reacting to events', 'Small scheduled jobs', 'Glue between services'] }, right: { title: 'Think again', tone: 'bad', items: ['Steady heavy load all day', 'Very long-running processes', 'Strict need for no cold starts without extra cost', 'Many database connections from thousands of copies (RDS Proxy helps by sharing them)'] } },
         { t: 'hand', text: 'Serverless moves the work, it does not remove it. You stop patching machines and start thinking about retries, limits and permissions.' },
         { t: 'quiz', q: 'What is a Lambda cold start?', options: ['A function failing in winter Regions', 'Extra delay while a new execution environment is prepared', 'Restarting the AWS account', 'A database being restored'], answer: 1, why: 'The first request on a new environment pays for creating it and loading the code.' },
+        { t: 'h3', text: 'A message that keeps failing' },
+        { t: 'diagram', kind: 'seq', title: 'Retry, then set aside', actors: ['producer', 'queue', 'function', 'dead-letter queue'], messages: [
+          { from: 0, to: 1, text: 'send message' },
+          { from: 1, to: 2, text: 'deliver; message is hidden' },
+          { from: 2, to: 1, text: 'error', dashed: true },
+          { from: 1, to: 1, text: 'visibility timeout passes: visible again' },
+          { from: 1, to: 2, text: 'deliver again' },
+          { from: 2, to: 1, text: 'error again', dashed: true },
+          { from: 1, to: 3, text: 'receive count over the limit: move it' },
+        ] },
         { t: 'h', text: 'Ship and observe like any other code' },
         { t: 'p', text: 'Uploading a zip by hand is fine once. After that, describe the function, its role and its triggers in files and deploy from a pipeline. AWS offers **SAM** (Serverless Application Model) and the **CDK** (Cloud Development Kit) for this, and Terraform works too. Publish **versions**, fixed snapshots of a function, and point an **alias** such as `live` at one. Rolling back then means moving the alias.' },
+        { t: 'table', title: 'Lambda problems: symptom, cause, fix', head: ['Symptom', 'Cause', 'Fix'], rows: [
+          ['`Task timed out`', 'Default 3 second timeout, or waiting on an unreachable network target', 'Raise the timeout; check VPC routes'],
+          ['`Unable to import module`', 'Wrong handler name or libraries not in the zip', 'Match `file.function`; package dependencies'],
+          ['`AccessDeniedException`', 'The execution role lacks the action', 'Add exactly that permission'],
+          ['Works once, then odd data', 'State kept in a global variable between warm calls', 'Keep only reusable clients outside the handler'],
+          ['Throttled', 'Concurrency limit', 'Queue in front, faster code, or a quota increase'],
+        ] },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Run the handler logic on your laptop without AWS: copy it into a new file without the `boto3` and `table = ...` lines, replace `table.put_item` with `print`, load `test-event.json` with the `json` module and call `handler(event, None)`. A correct result prints a line containing `June report.pdf` with no `+`, and returns `{"processed": 1}`.' },
         { t: 'qa', title: 'Interview questions', items: [
           { q: 'How do you reduce cold start delay?', a: 'Keep the package small, initialise only what is needed, give more memory, and where latency matters use provisioned concurrency (environments kept ready, at extra cost) or SnapStart on runtimes that support it.' },
           { q: 'What is the difference between the execution role and a resource policy on a function?', a: 'The execution role says what the function may do. The resource-based policy says who may invoke the function.' },
@@ -816,7 +1161,7 @@ aws lambda invoke --function-name record-upload \\
 
     // ───────────────────────────────────────── 9
     {
-      id: 'containers-ecs-eks', title: 'Containers on AWS: ECR, ECS and EKS', minutes: 17, part: 'Part 4 · Modern runtimes',
+      id: 'containers-ecs-eks', title: 'Containers on AWS: ECR, ECS and EKS', minutes: 21, part: 'Part 4 · Modern runtimes',
       summary: 'You can build a container image. Here is where to store it and the two main ways AWS runs it for you.',
       blocks: [
         { t: 'h', text: 'From your laptop to the cloud' },
@@ -827,6 +1172,7 @@ aws lambda invoke --function-name record-upload \\
           ['**EKS** (Elastic Kubernetes Service)', 'Managed Kubernetes, the widely used open-source orchestrator'],
           ['**Fargate**', 'Runs containers without you managing any instance'],
         ] },
+        { t: 'analogy', title: 'A depot and a fleet manager', text: 'ECR is the depot that stores the boxes. ECS is the fleet manager who keeps the right number of vans on the road with those boxes. Fargate means you do not own the vans at all. EKS is hiring a manager who follows an international rulebook that other companies also use.' },
         { t: 'h', text: 'Push an image to ECR' },
         { t: 'code', lang: 'bash', title: 'Build and push', code: `REGISTRY=123456789012.dkr.ecr.ap-south-1.amazonaws.com
 aws ecr create-repository --repository-name shop-api
@@ -900,6 +1246,36 @@ aws ecs wait services-stable --cluster shop --services api`,
             { line: 7, text: 'Block until the rollout settles. Useful in an automated pipeline.' },
           ] },
         { t: 'p', text: 'For a simple web app, **ECS Express Mode** creates the service, load balancer and scaling from a few inputs. You may read about **App Runner** in older tutorials; it has been closed to new customers since April 2026.' },
+        { t: 'h3', text: 'What happens when a task starts' },
+        { t: 'diagram', kind: 'seq', title: 'Starting one Fargate task', actors: ['ECS', 'ECR', 'Secrets Manager', 'task', 'ALB'], messages: [
+          { from: 0, to: 1, text: 'pull image (execution role)' },
+          { from: 0, to: 2, text: 'fetch secret (execution role)' },
+          { from: 0, to: 3, text: 'start the container with its own network address' },
+          { from: 3, to: 3, text: 'app starts on port 3000' },
+          { from: 0, to: 4, text: 'register the address as a target' },
+          { from: 4, to: 3, text: 'health check' },
+          { from: 3, to: 4, text: '200: traffic begins', dashed: true },
+        ] },
+        { t: 'table', title: 'Where each setting lives', head: ['Question', 'Answered in'], rows: [
+          ['Which image and how big?', 'Task definition'],
+          ['How many copies?', 'Service'],
+          ['Which subnets and firewall?', 'Service network configuration'],
+          ['Which public entry point?', 'The load balancer attached to the service'],
+        ] },
+        { t: 'h3', text: 'Walkthrough: release 1.5.0' },
+        { t: 'steps', items: [
+          { title: 'Push', text: 'Build and push `shop-api:1.5.0`.' },
+          { title: 'Register', text: 'Change the image line and register: ECS creates the next revision, say `shop-api:8`.' },
+          { title: 'Update', text: '`update-service` points the service at it.' },
+          { title: 'Overlap', text: 'New tasks start and pass health checks while old ones still serve.' },
+          { title: 'Drain', text: 'Old tasks stop receiving requests, finish and exit.' },
+          { title: 'Roll back if needed', text: '`update-service --task-definition shop-api:7`.' },
+        ] },
+        { t: 'diagram', kind: 'cells', title: 'Tasks during the rollout (desired 2)', rows: [
+          { label: 'before', cells: ['v1.4', 'v1.4'] },
+          { label: 'starting', cells: ['v1.4', 'v1.4', 'v1.5', 'v1.5'], highlight: [2, 3] },
+          { label: 'after', cells: ['v1.5', 'v1.5'], highlight: [0, 1] },
+        ] },
         { t: 'h', text: 'Fargate or your own instances? ECS or EKS?' },
         { t: 'table', title: 'Choosing', head: ['Option', 'You manage', 'Pick it when'], rows: [
           ['ECS on Fargate', 'Task definitions', 'You want the least operations. A good first choice'],
@@ -909,6 +1285,16 @@ aws ecs wait services-stable --cluster shop --services api`,
         { t: 'p', text: 'In **Kubernetes**, the smallest unit is a **pod** (one or more containers), a **deployment** keeps copies running and a **node** is a machine. EKS runs the **control plane**, the brain, for you. With **EKS Auto Mode** AWS also looks after the nodes. Clusters carry their own hourly charge and need regular version upgrades, so do not leave a practice one running.' },
         { t: 'hand', text: 'Do not pick Kubernetes to look serious. A two-person team with three services is usually happier with ECS.' },
         { t: 'quiz', q: 'What does an ECS service do that a single task does not?', options: ['Keeps the desired number of tasks running and replaces failed ones', 'Stores images', 'Compiles the source code', 'Manages DNS for the account'], answer: 0, why: 'A task is one run. A service maintains a count and handles rollouts and load balancer registration.' },
+        { t: 'h3', text: 'Let ECS roll back for you' },
+        { t: 'p', text: 'If a new revision keeps failing, ECS can stop the rollout and return to the last good one. This is the **deployment circuit breaker**. Without it, ECS keeps trying to start broken tasks.' },
+        { t: 'code', lang: 'bash', title: 'Switch it on', code: `aws ecs update-service --cluster shop --service api \\
+  --deployment-configuration "deploymentCircuitBreaker={enable=true,rollback=true}"`, notes: [{ line: 2, text: 'enable stops a failing rollout; rollback returns to the last revision that reached a steady state.' }] },
+        { t: 'diagram', kind: 'flow', title: 'A bad release with the breaker on', steps: [
+          { label: 'new revision', sub: 'tasks start', tone: 'violet' },
+          { label: 'tasks fail', sub: 'again and again', tone: 'cyan' },
+          { label: 'threshold reached', sub: 'rollout marked failed', tone: 'amber' },
+          { label: 'previous revision restored', sub: 'old tasks serve', tone: 'green' },
+        ] },
         { t: 'h', text: 'When a task will not stay up' },
         { t: 'p', text: 'A service that keeps starting and stopping tasks is the most common first-week problem. Read the **stopped reason** on a dead task, then the service events, then the container logs.' },
         { t: 'table', title: 'Stopped tasks', head: ['What you see', 'Likely cause'], rows: [
@@ -920,6 +1306,7 @@ aws ecs wait services-stable --cluster shop --services api`,
         ] },
         { t: 'h3', text: 'Scaling tasks' },
         { t: 'p', text: 'An ECS service can scale its task count with the same target tracking idea as an Auto Scaling group, for example holding average processor use near a chosen value or following requests per target on the load balancer. On Fargate that is all there is to scale. On EC2 you must also make sure there are enough instances to place the tasks on.' },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'On paper, write the task definition choices for a worker that reads a queue: does it need a port mapping, a load balancer, or a task role? A correct answer: no port and no load balancer, a service with a desired count that scales on queue length, a task role allowing it to receive and delete messages on that one queue, and logs sent to CloudWatch.' },
         { t: 'qa', title: 'Interview questions', items: [
           { q: 'What is Fargate?', a: 'A serverless way to run containers for ECS or EKS: you state processor and memory per task or pod and AWS provides the machine, with nothing to patch.' },
           { q: 'How do you roll back a bad ECS release?', a: 'Update the service to the previous task definition revision. Enabling the deployment circuit breaker with rollback makes ECS do this automatically when new tasks fail to become healthy.' },
@@ -937,7 +1324,7 @@ aws ecs wait services-stable --cluster shop --services api`,
 
     // ───────────────────────────────────────── 10
     {
-      id: 'cloudwatch-monitoring', title: 'Monitoring with CloudWatch', minutes: 15, part: 'Part 5 · Operate',
+      id: 'cloudwatch-monitoring', title: 'Monitoring with CloudWatch', minutes: 20, part: 'Part 5 · Operate',
       summary: 'Know your system is broken before your users tell you: metrics, logs, alarms and an audit trail.',
       blocks: [
         { t: 'h', text: 'You cannot SSH into a feeling' },
@@ -954,6 +1341,15 @@ aws ecs wait services-stable --cluster shop --services api`,
           { label: 'Alarm', sub: 'threshold crossed', tone: 'red' },
           { label: 'SNS topic', sub: 'fans out messages', tone: 'amber' },
           { label: 'You', sub: 'email, chat, phone', tone: 'green' },
+        ] },
+        { t: 'analogy', title: 'A ward in a hospital', text: 'Metrics are the monitors beside each bed, drawing lines all day. Logs are the nurse notes. Alarms are the beeps that fetch a human. CloudTrail is the visitor register at the door: who came in, when and what they signed for.' },
+        { t: 'h3', text: 'How a metric is stored' },
+        { t: 'p', text: 'A metric is identified by a **namespace**, a **name** and **dimensions**. Each measurement is a data point with a time. When you ask for it, you choose a **period** (the bucket width) and a **statistic** (how to summarise each bucket).' },
+        { t: 'table', title: 'One minute of response times: 0.1, 0.1, 0.2, 0.2, 3.4 seconds', head: ['Statistic', 'Value', 'Tells you'], rows: [
+          ['Average', '0.8', 'Looks mildly slow, hides the shape'],
+          ['p50 (median)', '0.2', 'The typical request is fine'],
+          ['Maximum', '3.4', 'One request was very slow'],
+          ['SampleCount', '5', 'How much traffic there was'],
         ] },
         { t: 'h', text: 'Metrics you get, and ones you do not' },
         { t: 'p', text: 'Many services publish metrics automatically. For EC2 you get processor use, network and disk activity, and status checks, every five minutes by default (one minute with detailed monitoring, at extra cost). You do **not** get memory use or how full the disk is, because AWS cannot see inside your operating system. Install the **CloudWatch agent**, a small program on the instance, to send those.' },
@@ -998,6 +1394,15 @@ aws cloudwatch put-metric-alarm --alarm-name shop-5xx \\
           { from: 'in', to: 'ok', label: 'data arrives', directed: true },
         ] },
         { t: 'quiz', q: 'Which of these does EC2 NOT report to CloudWatch without an agent?', options: ['CPU utilisation', 'Network traffic', 'Status check results', 'Memory utilisation'], answer: 3, why: 'Memory is only visible from inside the operating system, so the CloudWatch agent must send it.' },
+        { t: 'h3', text: 'Walkthrough: will this alarm fire?' },
+        { t: 'p', text: 'The alarm above needs 3 of the last 5 one-minute sums to be **greater than** 10.' },
+        { t: 'diagram', kind: 'cells', title: 'Errors per minute', rows: [
+          { label: 'minute', cells: ['1', '2', '3', '4', '5'] },
+          { label: 'errors', cells: ['2', '40', '3', '15', '12'], highlight: [1, 3, 4] },
+          { label: 'over 10?', cells: ['no', 'yes', 'no', 'yes', 'yes'], highlight: [1, 3, 4] },
+        ] },
+        { t: 'p', text: 'Three of the five breach, so the state becomes ALARM and SNS sends the email. With only the single spike in minute 2 it would have stayed OK.' },
+        { t: 'diagram', kind: 'tree', title: 'How logs are organised', root: { label: 'log group /ecs/shop-api', sub: 'retention is set here', children: [{ label: 'stream api/api/task-1', sub: 'one running copy' }, { label: 'stream api/api/task-2' }] } },
         { t: 'h', text: 'Logs' },
         { t: 'p', text: 'CloudWatch Logs organises lines into **log groups** (one per application) containing **log streams** (one per source, such as one task). By default a group keeps logs forever, and you pay for storage forever. Set a retention period.' },
         { t: 'code', lang: 'bash', title: 'Retention and live tail', code: `aws logs put-retention-policy --log-group-name /ecs/shop-api \\
@@ -1043,6 +1448,22 @@ aws logs tail /ecs/shop-api --since 1h --filter-pattern ERROR`,
           { title: 'Confirm with logs', text: 'Find the actual error message for that time window.' },
           { title: 'Fix and follow up', text: 'Restore service, then add the alarm or test that would have caught it earlier.' },
         ] },
+        { t: 'h3', text: 'A log line worth querying' },
+        { t: 'code', lang: 'js', title: 'One JSON object per request', code: `const entry = {
+  level: 'error', requestId: 'req-81f2', route: '/checkout',
+  status: 502, durationMs: 3012,
+};
+console.log(JSON.stringify(entry));`, output: '{"level":"error","requestId":"req-81f2","route":"/checkout","status":502,"durationMs":3012}', notes: [
+          { line: 2, text: 'The same names the query uses: route, status, durationMs.' },
+          { line: 5, text: 'Standard output is what the log driver collects.' },
+        ] },
+        { t: 'table', title: 'Monitoring problems', head: ['Symptom', 'Cause', 'Fix'], rows: [
+          ['Alarm stays `INSUFFICIENT_DATA`', 'Wrong dimension value or no data yet', 'Compare with the metric in the console'],
+          ['No email arrives', 'Subscription not confirmed', 'Click the link, or subscribe again'],
+          ['No logs from a container', 'Log group missing or role lacks permission', 'Create it; check the execution role'],
+          ['Everyone ignores alerts', 'Too many that need no action', 'Delete or retune them'],
+        ] },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Write alarm settings, in words, for "the database disk is nearly full". A correct answer: namespace `AWS/RDS`, metric `FreeStorageSpace`, dimension the database identifier, statistic Minimum over 5 minutes, comparison **less than** a byte value such as 5 GB written as `5000000000`, action the `ops-alerts` topic.' },
         { t: 'qa', title: 'Interview questions', items: [
           { q: 'CloudWatch versus CloudTrail?', a: 'CloudWatch monitors performance and behaviour with metrics, logs and alarms. CloudTrail audits account activity by recording API calls.' },
           { q: 'How do you avoid alert fatigue?', a: 'Alarm on symptoms users feel, require several breaching periods, send only actionable alarms to people, route the rest to dashboards, and review noisy alarms regularly.' },
@@ -1060,7 +1481,7 @@ aws logs tail /ecs/shop-api --since 1h --filter-pattern ERROR`,
 
     // ───────────────────────────────────────── 11
     {
-      id: 'cost-and-security', title: 'Keeping the bill and the risk low', minutes: 16, part: 'Part 5 · Operate',
+      id: 'cost-and-security', title: 'Keeping the bill and the risk low', minutes: 20, part: 'Part 5 · Operate',
       summary: 'Where money quietly leaks, a layered security checklist, and what to do when a key escapes.',
       blocks: [
         { t: 'h', text: 'What you are actually paying for' },
@@ -1090,6 +1511,17 @@ aws resourcegroupstaggingapi get-resources --tag-filters Key=project,Values=shop
             { line: 7, text: 'Everything tagged for one project. These commands check one Region at a time.' },
           ] },
         { t: 'hand', text: 'Tag everything with an owner and a project from day one. An untagged resource is one nobody dares to delete.' },
+        { t: 'analogy', title: 'A rented flat', text: 'Cost leaks are lights and taps left on in rooms you no longer visit. Security layers are the building gate, the flat door, the locked drawer and the smoke alarm. You do not skip the drawer lock because the gate exists.' },
+        { t: 'h3', text: 'Walkthrough: estimate before you build' },
+        { t: 'p', text: 'Cost is quantity times rate. The rates below are **made up to show the method**. Look up real ones for your Region.' },
+        { t: 'table', title: 'A small test setup left running for a month', head: ['Item', 'Quantity', 'Example rate', 'Monthly'], rows: [
+          ['One small instance', '730 hours', '0.01 per hour', '7.30'],
+          ['NAT gateway', '730 hours', '0.05 per hour', '36.50'],
+          ['Load balancer', '730 hours', '0.025 per hour', '18.25'],
+          ['50 GB disk', '50 GB-months', '0.10', '5.00'],
+          ['Total', '', '', '67.05'],
+        ] },
+        { t: 'p', text: 'Notice the surprise: the "small server" is the smallest line. The parts you did not think of as machines cost the most, and deleting them after practice is what saves money.' },
         { t: 'h', text: 'The habit of cost control' },
         { t: 'steps', items: [
           { title: 'See', text: 'Open **Cost Explorer**, which graphs spending, and group by service and by tag.' },
@@ -1099,6 +1531,14 @@ aws resourcegroupstaggingapi get-resources --tag-filters Key=project,Values=shop
           { title: 'Commit last', text: 'Only after the above, consider Savings Plans for the steady part.' },
         ] },
         { t: 'quiz', q: 'Which should you do first to lower the cost of a steady but oversized workload?', options: ['Buy a three-year commitment for the current size', 'Move it to another account', 'Turn off monitoring', 'Right-size it, then consider a commitment'], answer: 3, why: 'Committing first locks in the waste. Fix the size, then discount what remains.' },
+        { t: 'h3', text: 'Which way is the data going?' },
+        { t: 'table', title: 'Data transfer, cheapest to costliest in general', head: ['Path', 'Typical charge', 'Design habit'], rows: [
+          ['Into AWS from the internet', 'Usually free', '-'],
+          ['Within one zone over private addresses', 'Usually free', 'Use private addresses, not public ones'],
+          ['Between zones', 'Charged', 'Accept it for availability, avoid chatty loops'],
+          ['Between Regions', 'Charged, often more', 'Copy only what you must'],
+          ['Out to the internet', 'Charged, often the largest', 'Compress, cache with CloudFront'],
+        ] },
         { t: 'h', text: 'Security in layers' },
         { t: 'p', text: 'No single control is perfect, so stack several. If one fails, the next one limits the damage.' },
         { t: 'diagram', kind: 'layers', title: 'Defence in depth', layers: [
@@ -1118,6 +1558,18 @@ aws resourcegroupstaggingapi get-resources --tag-filters Key=project,Values=shop
           ['**IAM Access Analyzer**', 'Shows what is shared outside your account'],
         ] },
         { t: 'p', text: 'Some of these cost money once enabled. Read the pricing page before switching them on in a learning account.' },
+        { t: 'diagram', kind: 'seq', title: 'How encryption with KMS works', caption: 'The master key never leaves KMS. This is why reading an object can fail on KMS permission even when S3 allows it.', actors: ['S3', 'KMS', 'disk'], messages: [
+          { from: 0, to: 1, text: 'give me a data key' },
+          { from: 1, to: 0, text: 'key in plain form and wrapped form', dashed: true },
+          { from: 0, to: 2, text: 'store the object encrypted, with the wrapped key' },
+          { from: 0, to: 1, text: 'later: unwrap this key (permission checked, use recorded)' },
+          { from: 1, to: 0, text: 'plain key, used and then discarded', dashed: true },
+        ] },
+        { t: 'table', title: 'At rest and in transit', head: ['', 'At rest', 'In transit'], rows: [
+          ['Protects', 'Stored data: disks, objects, backups', 'Data moving across a network'],
+          ['Tool', 'KMS keys', 'TLS (HTTPS)'],
+          ['Does not protect against', 'Someone with valid permission to read', 'Someone who controls either end'],
+        ] },
         { t: 'h', text: 'When an access key leaks' },
         { t: 'p', text: 'Say a key was pushed to a public repository. Assume it was copied. Removing the file is not enough, because the history keeps it and scanners are fast.' },
         { t: 'code', lang: 'bash', title: 'First moves', code: `aws iam update-access-key --user-name ci-deploy \\
@@ -1147,6 +1599,13 @@ aws iam list-access-keys --user-name ci-deploy`,
         ] },
         { t: 'h3', text: 'Guardrails for teams' },
         { t: 'p', text: 'With more than a few people, rules that depend on memory fail. **AWS Organizations** groups many accounts under one bill, so production, testing and experiments stay apart. A **service control policy** (SCP) sets the outer limit of what any identity in those accounts can do, for instance blocking Regions you never use or stopping anyone from switching CloudTrail off. It grants nothing by itself. It only narrows.' },
+        { t: 'table', title: 'Cost and security surprises', head: ['Symptom', 'Cause', 'Fix'], rows: [
+          ['Bill continues after deleting a server', 'Disks, snapshots, addresses or a gateway remain', 'Run the leftover commands in every Region used'],
+          ['A resource comes back after deletion', 'An Auto Scaling group or service recreates it', 'Delete the group or set the count to 0'],
+          ['Large data transfer charge', 'Traffic leaving AWS or crossing zones', 'CloudFront, same-zone design, gateway endpoints'],
+          ['Unknown instances appear', 'Leaked credentials', 'Disable keys, check all Regions, contact Support'],
+        ] },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'List everything a small web app of yours would create, then mark each as "billed while idle" or "billed per use". A correct list puts instances, disks, load balancers, NAT gateways, databases and public IPv4 addresses in the first group, and Lambda requests and S3 requests in the second (S3 storage itself bills while it exists).' },
         { t: 'qa', title: 'Interview questions', items: [
           { q: 'Your AWS bill doubled this month. How do you investigate?', a: 'Cost Explorer grouped by service, then usage type, Region and tag, comparing with last month. Look for new resources, data transfer, NAT gateway traffic and log volume, check CloudTrail for who created them, then add a budget or anomaly alert.' },
           { q: 'What is encryption at rest versus in transit?', a: 'At rest protects stored data (disks, S3, databases), usually with KMS keys. In transit protects data moving over the network, using TLS, the technology behind HTTPS.' },
@@ -1164,7 +1623,7 @@ aws iam list-access-keys --user-name ci-deploy`,
 
     // ───────────────────────────────────────── 12
     {
-      id: 'azure-gcp-mapping', title: 'The same ideas on Azure and Google Cloud', minutes: 13, part: 'Part 6 · Wider view and interview',
+      id: 'azure-gcp-mapping', title: 'The same ideas on Azure and Google Cloud', minutes: 18, part: 'Part 6 · Wider view and interview',
       summary: 'Learn one cloud well and the others become a translation exercise, with a few real differences.',
       blocks: [
         { t: 'h', text: 'Same shapes, different labels' },
@@ -1193,6 +1652,22 @@ aws iam list-access-keys --user-name ci-deploy`,
           ['Infrastructure as code', 'CloudFormation', 'Bicep', 'Infrastructure Manager (runs Terraform)'],
         ] },
         { t: 'hand', text: 'Do not memorise the whole map. Know the job each row does, and you can look up the label in seconds.' },
+        { t: 'analogy', title: 'The same car in three countries', text: 'The pedals do the same jobs, but the steering wheel may be on the other side and the signs use other words. A good driver adapts in a day. The danger is assuming a rule is the same when it only looks the same.' },
+        { t: 'diagram', kind: 'layers', title: 'The same app on any of the three', layers: [
+          { label: 'Entry', sub: 'load balancer', tone: 'violet' },
+          { label: 'Compute', sub: 'containers or virtual machines', tone: 'cyan' },
+          { label: 'Data', sub: 'managed SQL plus object storage', tone: 'amber' },
+          { label: 'Network', sub: 'private network and firewall rules', tone: 'green' },
+          { label: 'Identity and monitoring', sub: 'around every layer', tone: 'gray' },
+        ] },
+        { t: 'table', title: 'Messaging and edge', head: ['Job', 'AWS', 'Azure', 'Google Cloud'], rows: [
+          ['Work queue', 'SQS', 'Service Bus, Queue Storage', 'Pub/Sub, Cloud Tasks'],
+          ['Publish to many', 'SNS, EventBridge', 'Service Bus topics, Event Grid', 'Pub/Sub, Eventarc'],
+          ['DNS', 'Route 53', 'Azure DNS', 'Cloud DNS'],
+          ['CDN', 'CloudFront', 'Front Door', 'Cloud CDN'],
+          ['Managed Redis-style cache', 'ElastiCache', 'Azure Managed Redis', 'Memorystore'],
+          ['Per-resource firewall', 'Security group', 'Network security group', 'VPC firewall rules'],
+        ] },
         { t: 'h', text: 'Differences that actually bite' },
         { t: 'p', text: 'The biggest surprise is how things are grouped and billed. AWS separates environments by **account**. Azure has **subscriptions** holding **resource groups** (folders of related resources). Google Cloud uses **projects**.' },
         { t: 'diagram', kind: 'tree', title: 'Where a server sits', root: { label: 'Your company', tone: 'gray', children: [
@@ -1228,6 +1703,22 @@ gcloud compute instances delete web1 --zone=asia-south1-a`,
             { line: 3, text: 'Delete one machine by name and zone.' },
           ] },
         { t: 'hand', text: 'The commands look different, the questions are identical: which image, what size, where, who can reach it, and who pays.' },
+        { t: 'h3', text: 'Walkthrough: translate one design' },
+        { t: 'p', text: 'A colleague describes an AWS setup. Say it in the other two languages.' },
+        { t: 'table', title: 'Photo upload service', head: ['AWS part', 'Azure', 'Google Cloud'], rows: [
+          ['ALB', 'Application Gateway', 'Application Load Balancer'],
+          ['ECS on Fargate', 'Container Apps', 'Cloud Run'],
+          ['S3 bucket', 'Blob Storage container in a storage account', 'Cloud Storage bucket'],
+          ['RDS PostgreSQL', 'Azure Database for PostgreSQL', 'Cloud SQL for PostgreSQL'],
+          ['Task role', 'Managed identity', 'Service account'],
+          ['Presigned URL', 'Shared access signature (SAS)', 'Signed URL'],
+        ] },
+        { t: 'code', lang: 'bash', title: 'Upload one file, three ways', code: `aws s3 cp photo.jpg s3://shop-photos/photo.jpg
+az storage blob upload --account-name shopphotos --container-name photos --name photo.jpg --file photo.jpg --auth-mode login
+gcloud storage cp photo.jpg gs://shop-photos/photo.jpg`, notes: [
+          { line: 2, text: 'Azure has one extra level: storage account, then container, then blob. --auth-mode login uses your sign-in, which needs a data role such as Storage Blob Data Contributor.' },
+          { line: 3, text: 'Very close to the AWS shape.' },
+        ] },
         { t: 'h', text: 'Which one should you learn?' },
         { t: 'p', text: 'Pick the one in the job adverts where you want to work. AWS is a common default, and Azure appears often in companies already built on Microsoft products. Depth in one beats a thin layer of three. **Multi-cloud** (using several providers) is real, but it adds cost and complexity, so teams should have a clear reason.' },
         { t: 'callout', kind: 'tip', title: 'Say it well in interviews', text: '"I have worked with AWS. On Azure I would expect Blob Storage to play the role of S3, and I would check how its access model differs." That is honest and shows understanding.' },
@@ -1244,6 +1735,17 @@ gcloud compute instances delete web1 --zone=asia-south1-a`,
         { t: 'h3', text: 'How permissions differ' },
         { t: 'p', text: 'On AWS you write policies listing actions and resources, and attach them to identities. In Azure and Google Cloud you more often **assign a role at a scope**: choose who, choose a named bundle of permissions, and choose the level (an organisation, a subscription or project, a group or one resource). Permissions flow down to everything beneath that level. Note that "role" therefore means something different: in AWS it is an identity you assume, while in the other two it is a bundle of permissions you grant.' },
         { t: 'p', text: 'This single difference causes most confusion for people moving across. When an interviewer mentions roles, say which cloud meaning you are using.' },
+        { t: 'table', title: 'Traps when moving between clouds', head: ['You assume', 'But', 'Do this'], rows: [
+          [
+            'A new VM is closed to the internet the same way',
+            'Defaults differ: for example `az vm create` can open SSH on a public IP',
+            'Check the firewall rules after creating',
+          ],
+          ['Deleting the VM removes all of it', 'Disks, network cards and addresses may stay', 'Delete the resource group or project used for practice'],
+          ['"Role" means the same', 'An identity in AWS, a permission bundle elsewhere', 'Name the cloud when you say it'],
+          ['Region names match', 'Each has its own names', 'Look them up: `ap-south-1`, `centralindia`, `asia-south1`'],
+        ] },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Without opening a console, write the Azure and Google Cloud partner for: EC2, S3, Lambda, IAM role, CloudTrail. Check yourself against the two tables. Four or five right is good; then explain in one sentence each how grouping differs: account, subscription with resource groups, project.' },
         { t: 'qa', title: 'Interview questions', items: [
           { q: 'What is the equivalent of S3, EC2 and Lambda on Azure and Google Cloud?', a: 'Azure: Blob Storage, Virtual Machines, Azure Functions. Google Cloud: Cloud Storage, Compute Engine, Cloud Run functions.' },
           { q: 'How would you reduce lock-in to one provider?', a: 'Use containers and open standards where reasonable, keep infrastructure in code, isolate provider-specific calls behind small modules, and keep data exportable. Accept some lock-in when a managed service saves real effort.' },
@@ -1261,7 +1763,7 @@ gcloud compute instances delete web1 --zone=asia-south1-a`,
 
     // ───────────────────────────────────────── 13
     {
-      id: 'aws-interview', title: 'AWS interview practice', minutes: 16, part: 'Part 6 · Wider view and interview',
+      id: 'aws-interview', title: 'AWS interview practice', minutes: 21, part: 'Part 6 · Wider view and interview',
       summary: 'Design questions, broken-deployment scenarios and a project that proves you have done it.',
       blocks: [
         { t: 'h', text: 'How cloud interviews work' },
@@ -1274,6 +1776,13 @@ gcloud compute instances delete web1 --zone=asia-south1-a`,
           { label: 'Trade-offs', sub: 'what you would change at 10 times the load', tone: 'green' },
         ] },
         { t: 'hand', text: 'Ask how many users before drawing anything. A design for a hundred people and one for ten million should not look alike.' },
+        { t: 'analogy', title: 'A site visit by an architect', text: 'A good architect asks who will live there and what the budget is before drawing a single wall. Then they point out what happens if the power fails. Do the same on the whiteboard.' },
+        { t: 'table', title: 'Questions to ask first, and what each changes', head: ['Ask', 'If the answer is', 'Design effect'], rows: [
+          ['How many users at the peak?', 'A few hundred', 'One service, no elaborate scaling'],
+          ['How much downtime is acceptable?', 'Minutes a year', 'Several zones, automatic failover'],
+          ['How much data can be lost?', 'None', 'Synchronous standby and point-in-time recovery'],
+          ['Reads or writes heavy?', 'Mostly reads', 'Cache, CDN, read replicas'],
+        ] },
         { t: 'h', text: 'Design 1: a web shop that must stay up' },
         { t: 'diagram', kind: 'graph', title: 'A solid first answer', nodes: [
           { id: 'u', label: 'users', x: 4, y: 50, tone: 'gray' },
@@ -1295,6 +1804,23 @@ gcloud compute instances delete web1 --zone=asia-south1-a`,
           ['Fargate containers', 'No servers to patch', 'EC2 if you want more control'],
           ['Multi-AZ database', 'Automatic failover', 'Single zone with backups for non-critical data'],
           ['SQS for slow work', 'Emails and reports do not delay checkout', 'Do it in the request while volume is low'],
+        ] },
+        { t: 'h3', text: 'Say the request path aloud' },
+        { t: 'diagram', kind: 'seq', title: 'One checkout, with the failure points', actors: ['shopper', 'CloudFront', 'ALB', 'container', 'database'], messages: [
+          { from: 0, to: 1, text: 'POST /checkout' },
+          { from: 1, to: 2, text: 'forward' },
+          { from: 2, to: 3, text: 'pick a healthy task' },
+          { from: 3, to: 4, text: 'save the order' },
+          { from: 4, to: 3, text: 'saved', dashed: true },
+          { from: 3, to: 2, text: '201', dashed: true },
+          { from: 2, to: 1, text: '201', dashed: true },
+          { from: 1, to: 0, text: '201', dashed: true },
+        ] },
+        { t: 'table', title: 'If this fails, users see', head: ['Broken part', 'Visible effect', 'What saves you'], rows: [
+          ['One container', 'Nothing, or one failed request', 'Health checks and a second copy'],
+          ['One zone', 'A short blip', 'Two zones and a standby database'],
+          ['The database', 'Errors on every checkout', 'Failover, retries, clear error page'],
+          ['A whole Region', 'Outage', 'A disaster recovery plan in another Region'],
         ] },
         { t: 'h', text: 'Debugging scenarios' },
         { t: 'table', title: 'Symptom, first checks', head: ['Symptom', 'First checks'], rows: [
@@ -1319,6 +1845,20 @@ aws ec2 describe-instance-status --instance-ids i-0123456789abcdef0`,
             { line: 6, text: 'Separates a hardware or system problem from an operating system problem.' },
           ] },
         { t: 'quiz', q: 'An application load balancer returns 503 and its target group has no healthy targets. What do you investigate?', options: ['The billing preferences', 'The S3 lifecycle rules', 'Why the targets fail their health checks', 'The DNS of your laptop'], answer: 2, why: 'With nothing healthy to send traffic to, find out why: the app, port, health path or security group.' },
+        { t: 'h3', text: 'Disaster recovery, from cheap to costly' },
+        { t: 'table', title: 'Four common strategies for losing a Region', head: ['Strategy', 'Running in the second Region', 'Recovery time', 'Cost'], rows: [
+          ['Backup and restore', 'Only copies of data and the code to rebuild', 'Hours', 'Lowest'],
+          ['Pilot light', 'Data replicating; servers off', 'Tens of minutes', 'Low'],
+          ['Warm standby', 'A small working copy', 'Minutes', 'Medium'],
+          ['Multi-site active-active', 'Full capacity serving users', 'Near zero', 'Highest'],
+        ] },
+        { t: 'diagram', kind: 'flow', title: 'More money buys less downtime', steps: [
+          { label: 'backup and restore', tone: 'violet' },
+          { label: 'pilot light', tone: 'cyan' },
+          { label: 'warm standby', tone: 'amber' },
+          { label: 'active-active', tone: 'green' },
+        ] },
+        { t: 'p', text: 'Pick from the requirement: ask for the RTO and RPO first, then name the cheapest strategy that meets them.' },
         { t: 'h', text: 'Words that need precise answers' },
         { t: 'table', title: 'Pairs interviewers love', head: ['Pair', 'The difference in one line'], rows: [
           ['High availability / disaster recovery', 'Staying up through a failure / recovering after a large one'],
@@ -1329,6 +1869,14 @@ aws ec2 describe-instance-status --instance-ids i-0123456789abcdef0`,
           ['SQS / SNS', 'A queue that workers pull from / a topic that pushes to all subscribers'],
         ] },
         { t: 'hand', text: 'If you do not know, say how you would find out. "I would check the quota page" beats an invented number every time.' },
+        { t: 'h3', text: 'Walkthrough: debug "502 after a deploy"' },
+        { t: 'steps', items: [
+          { title: 'Scope', text: 'All users, since the release ten minutes ago.' },
+          { title: 'Targets', text: '`describe-target-health` shows both targets unhealthy.' },
+          { title: 'Service', text: 'The ECS events say tasks fail health checks.' },
+          { title: 'Logs', text: 'The app says it listens on port 8080. The target group expects 3000.' },
+          { title: 'Act', text: 'Roll back to the previous task definition, then fix the port and release again.' },
+        ] },
         { t: 'h', text: 'A portfolio project' },
         { t: 'steps', items: [
           { title: 'Budget first', text: 'Set the alert and secure the account.' },
@@ -1349,6 +1897,8 @@ aws ec2 describe-instance-status --instance-ids i-0123456789abcdef0`,
           { label: 'Results', sub: 'second bucket and a status record', tone: 'green' },
         ] },
         { t: 'p', text: 'Explain why: the file never passes through your web servers, a traffic spike only makes the queue longer, a crashed worker leaves the job to be retried, and failures collect in a dead-letter queue. Mention that jobs must be safe to repeat, and that the message must stay hidden from other workers for longer than one job takes (the **visibility timeout**).' },
+        { t: 'callout', kind: 'mistake', title: 'Naming ten services for a tiny problem', text: 'It sounds like a brochure. Start with the fewest parts that meet the requirement, then say what would push you to add each next one.' },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Answer aloud in two minutes: "Host a static website on AWS with your own domain." A strong answer covers a private S3 bucket, CloudFront with access restricted to it, a certificate from ACM (issued in `us-east-1` for CloudFront), a Route 53 alias record, and a deploy step that uploads files and invalidates the cache.' },
         { t: 'qa', title: 'Rapid fire', items: [
           { q: 'How would you host a static website?', a: 'Files in a private S3 bucket, CloudFront in front with access to the bucket, a certificate from ACM, and DNS in Route 53.' },
           { q: 'How do you deploy from an automated build pipeline without long-lived keys?', a: 'Let the pipeline provider prove its identity with OpenID Connect, a standard sign-in protocol, and assume a narrowly scoped IAM role for temporary credentials.' },

@@ -808,3 +808,6 @@ html.locked body{position:fixed;left:0;right:0;overflow:hidden}
 .lg-right{display:flex;align-items:center;gap:14px}
 :root[data-theme=light] .hero h1 .h-grad{background-image:linear-gradient(100deg,#08784e 5%,#13a76c 50%,#0b8f70 95%)}
 :root[data-theme=light] .foot-giant{background-image:linear-gradient(180deg,#12a06a 0%,rgba(16,185,120,.45) 55%,rgba(16,185,120,.05) 95%)}
+.dg-title,.dg-cap{overflow-wrap:anywhere;min-width:0}
+/* long handwritten notes wrap inside the visible part of a code block, even when the code itself scrolls */
+@media(min-width:641px){.blocks .code{container-type:inline-size}.blocks .code .cn-body{position:sticky;left:46px;max-width:calc(100cqw - 90px)}}

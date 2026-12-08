@@ -3,7 +3,7 @@ export default {
   lectures: [
     // ───────────────────────────────────────── 1
     {
-      id: 'what-is-deployment', title: 'What deployment means, and how a request reaches your app', minutes: 14, part: 'Part 1 · Start here',
+      id: 'what-is-deployment', title: 'What deployment means, and how a request reaches your app', minutes: 18, part: 'Part 1 · Start here',
       summary: 'Your app works on your laptop. Here is what it takes for a stranger on the other side of the world to open it.',
       blocks: [
         { t: 'h', text: 'It works on my laptop. Now what?' },
@@ -74,6 +74,36 @@ curl http://localhost:3000/notes`,
           output: `{"message":"Notes service is up","path":"/notes"}` },
         { t: 'callout', kind: 'mistake', title: 'localhost is not a link you can share', text: 'If you send a friend `http://localhost:3000`, their browser looks for the app on **their own** computer. The word always means "me".' },
         { t: 'quiz', q: 'A friend on another network opens http://localhost:3000, which you sent them. What happens?', options: ['They see your app through the internet', 'Their browser looks for a program on their own computer', 'DNS forwards the request to your laptop', 'The request is sent to your router'], answer: 1, why: 'localhost always refers to the machine making the request.' },
+        { t: 'h3', text: 'Walkthrough: follow one request with real values' },
+        { t: 'p', text: 'A reader opens `https://notes.example.com/notes`. Here is what each participant knows and does.' },
+        { t: 'table', title: 'One request, hop by hop', head: ['Hop', 'Who acts', 'What it uses', 'What comes out'], rows: [
+          ['1', 'Browser', 'The name `notes.example.com`', 'A question to DNS'],
+          ['2', 'DNS', 'The A record', '`203.0.113.10`'],
+          ['3', 'Browser', 'IP plus port 443 (implied by `https`)', 'An encrypted connection'],
+          ['4', 'Reverse proxy', 'Path `/notes` and its settings', 'A forwarded request to `127.0.0.1:3000`'],
+          ['5', 'Your app', '`req.url` is `/notes`', 'Status 200 and JSON'],
+          ['6', 'Proxy, then browser', 'The same response', 'Text on the screen'],
+        ] },
+        { t: 'code', lang: 'bash', title: 'See hops 2, 3 and 5 yourself', code: `dig +short example.com
+curl -v https://example.com -o /dev/null`, notes: [
+          { line: 1, text: 'dig asks DNS for the address. On Windows without WSL, use nslookup.' },
+          { line: 2, text: '-v narrates the connection. -o /dev/null throws the page itself away so you see only the conversation.' },
+        ] },
+        { t: 'p', text: 'In the `curl -v` output, lines starting with `*` are notes about the connection (the address it chose, the certificate it checked), lines starting with `>` are your request, and lines starting with `<` are the response.' },
+        { t: 'diagram', kind: 'layers', title: 'What sits on one small server', layers: [
+          { label: 'Reverse proxy', sub: 'public, ports 80 and 443', tone: 'violet' },
+          { label: 'Your app', sub: 'private, port 3000', tone: 'cyan' },
+          { label: 'Database', sub: 'private, port 5432', tone: 'amber' },
+          { label: 'Linux', sub: 'runs and isolates all three', tone: 'green' },
+          { label: 'Machine in a data centre', sub: 'always on, public IP', tone: 'gray' },
+        ] },
+        { t: 'h3', text: 'Ways to get that server' },
+        { t: 'table', title: 'Who looks after what', head: ['Option', 'You manage', 'Good first choice when'], rows: [
+          ['A virtual server (a rented Linux machine)', 'Operating system, proxy, app, updates', 'You want to learn how it all works'],
+          ['A platform that runs your code or container', 'Your app and its settings', 'You want a link today'],
+          ['Static hosting', 'Only files: HTML, CSS, JavaScript', 'There is no server program at all'],
+          ['Serverless functions (code run only when a request arrives)', 'One function at a time', 'Traffic is small or comes in bursts'],
+        ] },
         { t: 'h', text: 'Environments: the same app in different places' },
         { t: 'p', text: 'Teams run more than one copy of an app. Each copy and its settings is called an **environment**. The code stays the same and the settings differ.' },
         { t: 'diagram', kind: 'flow', title: 'The usual path of a change', direction: 'row', steps: [
@@ -89,6 +119,18 @@ curl http://localhost:3000/notes`,
           ['"Connection refused"', 'The machine answered, but nothing listens on that port'],
           ['An error page with a number', 'The proxy or the app did receive you'],
         ] },
+        { t: 'h3', text: 'Settings come from outside the code' },
+        { t: 'p', text: 'Environments only work if the code reads its settings from around it. The app above already does this for `PORT`.' },
+        { t: 'code', lang: 'bash', title: 'One program, three behaviours', code: `node server.js
+PORT=4000 node server.js
+PORT=8080 node server.js`, output: `Listening on port 3000
+Listening on port 4000
+Listening on port 8080`, notes: [
+          { line: 1, text: 'No PORT given, so the code falls back to 3000.' },
+          { line: 2, text: 'Written before the command, the variable exists for that run only.' },
+          { line: 3, text: 'Same file, another setting. Nothing was edited.' },
+        ] },
+        { t: 'p', text: 'Stop each run with `Ctrl + C` before starting the next.' },
         { t: 'h', text: 'What a good deployment gives you' },
         { t: 'cards', items: [
           { title: 'Reachable', text: 'A name, an address and open ports, with HTTPS.' },
@@ -98,6 +140,18 @@ curl http://localhost:3000/notes`,
         ] },
         { t: 'p', text: 'The rest of this topic fills in those four boxes: first the Linux basics, then containers, then automation, hosting, and keeping things healthy.' },
         { t: 'quiz', q: 'What is the main job of a DNS A record?', options: ['Encrypting traffic', 'Choosing which port the app uses', 'Mapping a domain name to an IP address', 'Restarting a crashed app'], answer: 2, why: 'An A record answers "which IP address does this name point to?".' },
+        { t: 'table', title: 'First-deploy problems', head: ['Symptom', 'Cause', 'Fix'], rows: [
+          [
+            'Works with `localhost` on the server, not from outside',
+            'The app listens on `127.0.0.1` only, or a firewall blocks the port',
+            'Listen on `0.0.0.0` behind a proxy; open 80 and 443',
+          ],
+          ['`EADDRINUSE`', 'Another copy still holds the port', 'Stop it, or choose another port'],
+          ['The name still shows the old server', 'DNS answers are cached for a while', 'Wait for the record lifetime (TTL) to pass'],
+          ['It stops when you log out', 'You started it by hand', 'Run it as a service or a container with a restart policy'],
+          ['`Cannot use import statement outside a module`', '`package.json` lacks `"type": "module"`', 'Add it'],
+        ] },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Run `server.js` on port 4000 and request `/hello` with `curl -i`. A correct result has `HTTP/1.1 200 OK`, a `Content-Type: application/json` header and a body containing `"path":"/hello"`. Then stop the server and run the same `curl` again: you should see a connection failure, which is what "nothing is listening" looks like.' },
         { t: 'qa', title: 'Interview questions', items: [
           { q: 'What happens when you type a URL and press Enter? Give the short version.', a: 'The browser asks DNS for the IP address, opens a connection to that address on port 443, sets up encryption, and sends an HTTP request. A server, often a reverse proxy first, forwards it to the application, which may query a database. The response travels back and the browser draws it.' },
           { q: 'What is the difference between an IP address and a port?', a: 'The IP address identifies a machine on a network. The port identifies which program on that machine should receive the connection.' },
@@ -115,12 +169,20 @@ curl http://localhost:3000/notes`,
 
     // ───────────────────────────────────────── 2
     {
-      id: 'linux-terminal', title: 'Linux and terminal essentials', minutes: 16, part: 'Part 1 · Start here',
+      id: 'linux-terminal', title: 'Linux and terminal essentials', minutes: 21, part: 'Part 1 · Start here',
       summary: 'Most servers run Linux and have no screen. Learn to move around, read files, manage processes and log in from afar.',
       blocks: [
         { t: 'h', text: 'Why Linux?' },
         { t: 'p', text: '**Linux** is a free operating system, like Windows or macOS, and it runs most servers and almost all containers (packaged apps, explained in the next lecture). It comes in packaged flavours called **distributions**. **Ubuntu** and **Debian** are common choices for servers, and the commands here work on both.' },
         { t: 'p', text: 'You control a server through a **terminal**, a window where you type commands. The program that reads your line and runs it is the **shell** (usually `bash`). On macOS use the Terminal app. On Windows, install **WSL** (Windows Subsystem for Linux) by running `wsl --install` in an administrator PowerShell, and you get a real Ubuntu terminal.' },
+        { t: 'analogy', title: 'Remote control of a machine in another room', text: 'A server is a computer in a locked room with no screen. SSH is a speaking tube into that room, the shell is the assistant at the other end, and every command is one clear sentence you say to them. They do exactly what you said, not what you meant.' },
+        { t: 'diagram', kind: 'flow', title: 'What happens to one line you type', steps: [
+          { label: 'you press Enter', sub: 'ls -la /srv', tone: 'violet' },
+          { label: 'shell splits it', sub: 'program, options, path', tone: 'cyan' },
+          { label: 'finds ls on PATH', sub: 'the list of program folders', tone: 'amber' },
+          { label: 'kernel runs it', sub: 'checks your permissions', tone: 'green' },
+          { label: 'output and exit code', sub: '0 means success', tone: 'pink' },
+        ] },
         { t: 'h', text: 'The map of the disk' },
         { t: 'p', text: 'Linux has one tree of folders (called **directories**) starting at `/`, the **root** of the tree. There are no drive letters.' },
         { t: 'diagram', kind: 'tree', title: 'The folders you will actually visit', caption: 'A path such as /var/log/nginx reads from the top of the tree downwards.', root: { label: '/', sub: 'the root', children: [
@@ -163,6 +225,13 @@ nano .env`,
             { line: 5, text: 'Show only lines containing "error", ignoring capital letters.' },
             { line: 7, text: 'A simple editor in the terminal. Ctrl + O saves, Ctrl + X exits.' },
           ] },
+        { t: 'h3', text: 'Redirecting output' },
+        { t: 'table', title: 'Where the output goes', head: ['You type', 'Effect'], rows: [
+          ['`node server.js > app.log`', 'Normal output goes to the file, replacing it'],
+          ['`node server.js >> app.log`', 'Adds to the end'],
+          ['`node server.js >> app.log 2>&1`', 'Errors go to the file too'],
+          ['`env | sort`', 'A pipe: the output becomes input for `sort`'],
+        ] },
         { t: 'h', text: 'Users, root and permissions' },
         { t: 'p', text: 'Linux separates users. The all-powerful one is also called **root**. You normally work as an ordinary user and put `sudo` in front of a command that needs administrator rights.' },
         { t: 'p', text: 'Every file has three sets of permissions: for its **owner**, its **group** (a named set of users) and **everyone else**. Each set can allow **r**ead (4), **w**rite (2) and e**x**ecute (1). Add the numbers to get one digit per set.' },
@@ -206,6 +275,51 @@ free -h`,
           ['`sudo apt update`', 'Refresh the list of available software'],
           ['`sudo apt install nginx`', 'Install a program. A packaged program is called a **package**'],
         ] },
+        { t: 'h', text: 'Walkthrough: the app is unreachable' },
+        { t: 'p', text: 'You are on the server and the notes app does not answer. Follow the evidence.' },
+        { t: 'code', lang: 'bash', title: 'Four questions, four commands', code: `sudo ss -tlnp | grep 3000
+ps aux | grep "[s]erver.js"
+tail -n 3 app.log
+df -h /`, output: `Error: ENOSPC: no space left on device, write
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/root        39G   39G     0 100% /`, notes: [
+          { line: 1, text: 'Is anything listening on port 3000? No output means no.' },
+          { line: 2, text: 'Is the process alive? The [s] trick stops grep from matching its own line.' },
+          { line: 3, text: 'What did it say last?' },
+          { line: 4, text: 'Is there room to write?' },
+        ] },
+        { t: 'table', title: 'Reading the answers in order', head: ['Command', 'Output here', 'Meaning'], rows: [
+          ['`ss`', 'Nothing', 'No program holds port 3000'],
+          ['`ps`', 'Nothing', 'The app is not running at all'],
+          ['`tail`', '`ENOSPC`', 'It died because it could not write'],
+          ['`df`', '100%', 'The disk is the root cause: free space, then restart'],
+        ] },
+        { t: 'h3', text: 'Keeping your app running' },
+        { t: 'p', text: 'A program started by hand ends when your session ends. To make it a service you describe it in a short file that systemd reads.' },
+        { t: 'code', lang: 'ini', title: '/etc/systemd/system/notes.service', code: `[Unit]
+Description=Notes service
+
+[Service]
+User=asha
+WorkingDirectory=/srv/notes
+ExecStart=/usr/bin/node server.js
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target`, notes: [
+          { line: 5, text: 'Run as an ordinary user, never root.' },
+          { line: 7, text: 'Full path to node. Check yours with: command -v node' },
+          { line: 8, text: 'Start it again if it crashes.' },
+          { line: 11, text: 'Needed so "enable" can start it at boot.' },
+        ] },
+        { t: 'p', text: 'Then run `sudo systemctl daemon-reload` to make systemd read it, and `sudo systemctl enable --now notes` to start it now and at every boot.' },
+        { t: 'diagram', kind: 'flow', title: 'From file to a running service', steps: [
+          { label: 'write the unit file', tone: 'violet' },
+          { label: 'daemon-reload', sub: 'systemd reads it', tone: 'cyan' },
+          { label: 'enable --now', sub: 'start now and at boot', tone: 'amber' },
+          { label: 'status', sub: 'is it active?', tone: 'green' },
+          { label: 'journalctl -u notes', sub: 'what did it print?', tone: 'pink' },
+        ] },
         { t: 'h', text: 'SSH: logging in from far away' },
         { t: 'p', text: '**SSH** (Secure Shell) gives you a terminal on another computer, encrypted. Instead of a password you should use a **key pair**: a **private key** that never leaves your laptop, and a **public key** that you copy to the server.' },
         { t: 'code', lang: 'bash', title: 'Create a key and log in', code: `ssh-keygen -t ed25519 -C "asha laptop"
@@ -228,6 +342,14 @@ exit`,
         { t: 'hand', text: 'The public key is a padlock you can hand to anyone. The private key is the only thing that opens it. Never paste the private one into a chat, ever.' },
         { t: 'callout', kind: 'tip', title: 'Help is built in', text: 'Add `--help` to most commands, or run `man ls` to read the manual (press `q` to leave). Press the Tab key to complete names, and the up arrow to bring back the last command.' },
         { t: 'quiz', q: 'Your app fails to start with "address already in use" on port 3000. Which command helps most?', options: ['`df -h`', '`chmod 755 server.js`', '`ssh-keygen`', '`sudo ss -tlnp`'], answer: 3, why: '`ss -tlnp` lists listening ports and the process holding each one.' },
+        { t: 'table', title: 'Terminal problems: symptom, cause, fix', head: ['Symptom', 'Cause', 'Fix'], rows: [
+          ['`command not found`', 'Not installed or a typo', '`sudo apt install ...`, check spelling'],
+          ['`Permission denied`', 'Wrong owner or missing right', '`ls -l`, then `chown` or `chmod` narrowly'],
+          ['`Permission denied (publickey)`', 'Wrong user or key', '`ssh -v` shows which keys were offered'],
+          ['`UNPROTECTED PRIVATE KEY FILE`', 'Others can read the key', '`chmod 600 ~/.ssh/id_ed25519`'],
+          ['The terminal seems frozen', 'A program is waiting, or you pressed `Ctrl + S`', '`Ctrl + C`, or `Ctrl + Q`'],
+        ] },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Create `~/practice/app.log` with three lines, one containing the word ERROR (use `echo "..." >> app.log`). Then print only the error line, count all lines, and make the file readable by you alone. Correct results: `grep ERROR app.log` shows one line, `wc -l app.log` shows `3`, and `ls -l` starts with `-rw-------`.' },
         { t: 'qa', title: 'Interview questions', items: [
           { q: 'What is the difference between SIGTERM and SIGKILL?', a: 'SIGTERM can be caught, so the program can finish requests and close files. SIGKILL cannot be caught or ignored and ends the process at once. Always try SIGTERM first.' },
           { q: 'How would you find what is filling a server disk?', a: 'Start with `df -h` to see which disk is full, then `sudo du -sh /var/* | sort -h` to see which folders are largest. Logs and old downloads kept by tools are frequent causes.' },
@@ -245,7 +367,7 @@ exit`,
 
     // ───────────────────────────────────────── 3
     {
-      id: 'containers-images-commands', title: 'Containers, virtual machines, images and core commands', minutes: 18, part: 'Part 2 · Docker',
+      id: 'containers-images-commands', title: 'Containers, virtual machines, images and core commands', minutes: 22, part: 'Part 2 · Docker',
       summary: 'What a container really is, how it differs from a virtual machine, and the dozen commands you will use every day.',
       blocks: [
         { t: 'h', text: 'The problem: it works on my machine' },
@@ -305,6 +427,17 @@ curl http://localhost:8080`,
           { label: 'Side', cells: ['your machine', '', 'container'] },
         ] },
         { t: 'quiz', q: 'You run docker run -p 5000:3000 myapp, and the app listens on port 3000. Which address works on your machine?', options: ['http://localhost:5000', 'http://localhost:3000', 'http://myapp:3000', 'http://localhost:80'], answer: 0, why: 'The number on the left is the port on your machine. It forwards to 3000 inside.' },
+        { t: 'h3', text: 'What docker run does, step by step' },
+        { t: 'diagram', kind: 'seq', title: 'docker run -d -p 8080:80 nginx:alpine', actors: ['docker CLI', 'daemon', 'registry', 'container'], messages: [
+          { from: 0, to: 1, text: 'run this image' },
+          { from: 1, to: 1, text: 'is the image on disk?' },
+          { from: 1, to: 2, text: 'no: pull nginx:alpine' },
+          { from: 2, to: 1, text: 'layers', dashed: true },
+          { from: 1, to: 3, text: 'create: writable layer, network, port rule' },
+          { from: 1, to: 3, text: 'start the main process (nginx)' },
+          { from: 1, to: 0, text: 'prints the container ID', dashed: true },
+        ] },
+        { t: 'p', text: 'Two things follow from this. The first run is slow because of the download, and later runs are quick. And `docker run` always **creates a new** container, while `docker start` wakes an existing one with its files and settings.' },
         { t: 'h', text: 'The daily commands' },
         { t: 'code', lang: 'bash', title: 'Look, enter, stop, remove', code: `docker ps
 docker ps -a
@@ -346,6 +479,27 @@ docker rm -f web`,
           ['`docker system prune`', 'Remove stopped containers, unused networks, dangling (unnamed) images and build cache. It asks first'],
         ] },
         { t: 'hand', text: 'Treat containers like paper cups, not like your favourite mug. If one misbehaves, throw it away and pour a fresh one from the image.' },
+        { t: 'h3', text: 'Walkthrough: why did my container stop?' },
+        { t: 'code', lang: 'bash', title: 'A container that exits at once', code: `docker run -d --name job alpine echo "done"
+docker ps
+docker ps -a --filter name=job
+docker logs job
+docker inspect -f '{{.State.ExitCode}}' job`, output: `done
+0`, notes: [
+          { line: 1, text: 'The main process is echo. It prints one word and ends.' },
+          { line: 2, text: 'job is not listed: it is not running.' },
+          { line: 3, text: 'Here it is, with status Exited (0).' },
+          { line: 4, text: 'What it printed is kept.' },
+          { line: 5, text: '-f picks one value out of the JSON.' },
+        ] },
+        { t: 'table', title: 'Exit codes you will see', head: ['Code', 'Usually means', 'First check'], rows: [
+          ['0', 'The program finished normally', 'Was it meant to keep running?'],
+          ['1', 'The app reported an error', '`docker logs`'],
+          ['125', 'Docker itself could not run it', 'The error message and your flags'],
+          ['126 / 127', 'Command cannot be executed / not found', 'Spelling and the image contents'],
+          ['137', 'Killed with SIGKILL, often out of memory', '`inspect` for `OOMKilled`'],
+          ['143', 'Ended by SIGTERM', 'Someone or something stopped it'],
+        ] },
         { t: 'h', text: 'Try it: change something inside' },
         { t: 'code', lang: 'bash', title: 'Prove that containers forget', code: `docker run -d --name demo -p 8081:80 nginx:alpine
 docker exec demo sh -c 'echo "Hello from me" > /usr/share/nginx/html/index.html'
@@ -363,6 +517,22 @@ docker rm -f demo`,
           ] },
         { t: 'p', text: 'This is a feature. Because every container starts from the same image, you never inherit yesterday\'s manual fixes. When you want a change to last, you put it into the image (next lecture) or into storage outside the container.' },
         { t: 'quiz', q: 'A container stopped a moment after you started it and docker ps shows nothing. What should you do first?', options: ['Reinstall Docker', 'Run docker ps -a, then docker logs on that container', 'Pull the image again', 'Restart your computer'], answer: 1, why: 'Stopped containers still exist and keep their logs, which usually explain why the main process ended.' },
+        { t: 'table', title: 'Container problems: symptom, cause, fix', head: ['Symptom', 'Cause', 'Fix'], rows: [
+          ['`port is already allocated`', 'Another container or program uses the host port', 'Change the left number, or stop the other'],
+          ['`name is already in use`', 'A stopped container still has the name', '`docker rm name`'],
+          [
+            'The page does not load though the container runs',
+            '`-p` missing, reversed, or the app listens on 127.0.0.1 inside',
+            '`docker ps` shows the mapping; listen on 0.0.0.0',
+          ],
+          ['My change disappeared', 'The container was replaced', 'Put it in the image or a volume'],
+          [
+            '`permission denied` on the Docker socket (Linux)',
+            'Your user cannot reach the daemon',
+            'Use `sudo`, or join the `docker` group knowing it equals root access',
+          ],
+        ] },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Run two nginx containers at once on ports 8081 and 8082, change the home page of only one, and `curl` both. A correct result shows your text on one port and the standard "Welcome to nginx" page on the other, which proves each container has its own writable layer. Remove both with `docker rm -f`.' },
         { t: 'qa', title: 'Interview questions', items: [
           { q: 'How is a container different from a virtual machine?', a: 'A VM runs a full guest operating system on a hypervisor. A container is an isolated process that shares the host kernel, using namespaces for visibility and cgroups for resource limits. Containers start faster and are smaller; VMs isolate more strongly.' },
           { q: 'What is the difference between an image and a container?', a: 'An image is a read-only template. A container is an instance of it with its own writable layer and process. One image can start many containers.' },
@@ -380,7 +550,7 @@ docker rm -f demo`,
 
     // ───────────────────────────────────────── 4
     {
-      id: 'dockerfile-layers', title: 'Writing Dockerfiles: layers and caching', minutes: 16, part: 'Part 2 · Docker',
+      id: 'dockerfile-layers', title: 'Writing Dockerfiles: layers and caching', minutes: 21, part: 'Part 2 · Docker',
       summary: 'Turn your own app into an image, understand why builds are slow, and make them fast by ordering lines well.',
       blocks: [
         { t: 'h', text: 'A Dockerfile is a recipe' },
@@ -424,6 +594,23 @@ docker logs notes`,
             { line: 3, text: 'Any path works with the tiny server from the first lecture. Real apps keep a /health address for checks.' },
           ] },
         { t: 'hand', text: 'That lonely dot at the end of docker build is not decoration. Forget it and the command fails; run it from your home folder and Docker may try to send your entire life to the builder.' },
+        { t: 'analogy', title: 'A layer cake with a recipe card', text: 'Each instruction adds one layer to the cake. If you want to change the filling in the middle, you must bake everything above it again, but the layers below stay as they are. So put the filling you keep changing near the top.' },
+        { t: 'h3', text: 'What the builder does with each line' },
+        { t: 'diagram', kind: 'flow', title: 'For every instruction, in order', steps: [
+          { label: 'read the line', tone: 'violet' },
+          { label: 'seen before?', sub: 'same line, same input files, same parent', tone: 'cyan' },
+          { label: 'yes: reuse', sub: 'marked CACHED', tone: 'green' },
+          { label: 'no: run it', sub: 'in a temporary container', tone: 'amber' },
+          { label: 'save the changes', sub: 'as a new layer', tone: 'pink' },
+        ] },
+        { t: 'p', text: 'So `RUN` happens once, while building. `CMD` is only written down in the image and happens later, each time a container starts.' },
+        { t: 'diagram', kind: 'seq', title: 'Build time and run time', actors: ['you', 'builder', 'image', 'container'], messages: [
+          { from: 0, to: 1, text: 'docker build' },
+          { from: 1, to: 1, text: 'FROM, COPY, RUN npm ci' },
+          { from: 1, to: 2, text: 'save layers and the CMD note' },
+          { from: 0, to: 2, text: 'docker run' },
+          { from: 2, to: 3, text: 'new writable layer, execute CMD' },
+        ] },
         { t: 'h', text: 'The build context and .dockerignore' },
         { t: 'p', text: 'The **build context** is the set of files the builder can copy from. A `.dockerignore` file lists what to leave out. This keeps builds fast and, more importantly, keeps secrets out of your image.' },
         { t: 'code', lang: 'text', title: '.dockerignore', code: `node_modules
@@ -462,6 +649,15 @@ COPY . .` } },
         ] },
         { t: 'hand', text: 'Rule of thumb: put what changes least at the top, what changes most at the bottom. Like packing a bag: the thing you need every five minutes goes on top.' },
         { t: 'quiz', q: 'A Dockerfile copies the two package files, runs npm ci, then copies the rest of the source. Which change forces npm ci to run again?', options: ['Editing server.js', 'Adding a comment to a README', 'Adding a library, which changes package-lock.json', 'Running a new container'], answer: 2, why: 'The cache for `npm ci` depends on the files copied before it, which are the two package files.' },
+        { t: 'h3', text: 'Walkthrough: read a second build' },
+        { t: 'p', text: 'You edit one line in `server.js` and build again. This is the shape of the output, shortened.' },
+        { t: 'code', lang: 'bash', title: 'Rebuild after a code change', code: 'docker build -t notes-api:1.1 .', output: ` => [1/5] FROM docker.io/library/node:26-alpine
+ => CACHED [2/5] WORKDIR /app
+ => CACHED [3/5] COPY package.json package-lock.json ./
+ => CACHED [4/5] RUN npm ci --omit=dev
+ => [5/5] COPY . .
+ => exporting to image` },
+        { t: 'p', text: '`CACHED` appears on every step above the change. Only the copy of your source runs again, so the build takes seconds and the library layer is not stored twice.' },
         { t: 'h', text: 'Instructions worth knowing' },
         { t: 'table', head: ['Instruction', 'When it acts', 'Purpose'], rows: [
           ['`FROM`', 'Build', 'Choose the base image'],
@@ -494,6 +690,30 @@ CMD ["--help"]
           ['You want to see each step in full', 'Output is folded by default', '`docker build --progress=plain .`'],
         ] },
         { t: 'quiz', q: 'Why prefer CMD ["node", "server.js"] over CMD node server.js?', options: ['It makes the image much smaller', 'It opens the port automatically', 'It enables the build cache', 'The app receives stop signals directly'], answer: 3, why: 'Exec form starts the program itself, without a shell in between that may swallow signals.' },
+        { t: 'table', title: 'Build failures: symptom, cause, fix', head: ['Message', 'Cause', 'Fix'], rows: [
+          [
+            '`npm ci` can only install with an existing lock file',
+            '`package-lock.json` is missing or ignored',
+            'Run `npm install` once and commit the lock file',
+          ],
+          [
+            '`COPY failed` or "not found"',
+            'The file is outside the build context or listed in `.dockerignore`',
+            'Build from the project folder; check the ignore file',
+          ],
+          [
+            '`EACCES` when the app writes a file',
+            '`/app` is owned by root and the app runs as `node`',
+            'Create a data folder and `chown` it to `node` before `USER node`',
+          ],
+          ['Container exits with `Cannot find module`', 'Source or libraries never reached the image', '`docker run --rm -it image sh` and look'],
+        ] },
+        { t: 'code', lang: 'docker', title: 'A writable folder for a non-root app', code: `RUN mkdir -p /app/data && chown node:node /app/data
+USER node`, notes: [
+          { line: 1, text: 'Create and hand over the folder while the build is still root.' },
+          { line: 2, text: 'From here on, and when the container runs, the user is node.' },
+        ] },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Add a `.dockerignore` containing `.env`, create a file `.env` with `SECRET=test`, build, and run `docker run --rm notes-api:1.0 ls -a`. A correct result lists `server.js` and `node_modules` but no `.env`. Then remove the line from `.dockerignore`, rebuild, and watch the secret appear. Put the line back.' },
         { t: 'qa', title: 'Interview questions', items: [
           { q: 'How does Docker layer caching work?', a: 'Each step is reused if its instruction and inputs match a previous build. The first step that differs, and all steps after it, are rebuilt. So order from least to most frequently changing.' },
           { q: 'What is the difference between RUN, CMD and ENTRYPOINT?', a: '`RUN` executes while building and creates a layer. `CMD` and `ENTRYPOINT` describe what runs when a container starts: `ENTRYPOINT` is the fixed program, `CMD` supplies a default command or arguments that can be overridden.' },
@@ -511,12 +731,13 @@ CMD ["--help"]
 
     // ───────────────────────────────────────── 5
     {
-      id: 'multi-stage-secure-images', title: 'Multi-stage builds: small and secure images', minutes: 16, part: 'Part 2 · Docker',
+      id: 'multi-stage-secure-images', title: 'Multi-stage builds: small and secure images', minutes: 21, part: 'Part 2 · Docker',
       summary: 'Ship only what you need, run without root, stop leaking secrets and shut down politely.',
       blocks: [
         { t: 'h', text: 'Why size and contents matter' },
         { t: 'p', text: 'Every file in your image has to be stored, downloaded on each new server, and kept free of security holes. A compiler sitting in a production image does nothing for your users and helps an intruder.' },
         { t: 'p', text: 'Many apps have a **build step**: a command that turns source code into the files that actually run. For example, **TypeScript** (JavaScript with type checks) is converted into plain JavaScript in a folder such as `dist`. The converting tools are needed during the build, not afterwards.' },
+        { t: 'analogy', title: 'A workshop and a showroom', text: 'The workshop has saws, glue and offcuts. Customers only see the showroom, where the finished chair stands. A multi-stage build does the work in the workshop and carries only the chair into a clean showroom.' },
         { t: 'h', text: 'Multi-stage builds' },
         { t: 'p', text: 'A Dockerfile can have several `FROM` lines. Each starts a new **stage**. You do the heavy work in one stage and copy only the results into a clean final one. Everything else is left behind.' },
         { t: 'diagram', kind: 'flow', title: 'Only the last stage becomes your image', direction: 'row', steps: [
@@ -565,6 +786,15 @@ docker build --target build -t notes-api:debug .`,
             { line: 3, text: 'Shows each layer, its size and the instruction that made it.' },
             { line: 4, text: 'Stop at a named stage. Handy when the build step itself is failing.' },
           ] },
+        { t: 'h3', text: 'What moves between stages' },
+        { t: 'diagram', kind: 'tree', title: 'Where each folder is born, and which survive', root: { label: 'runtime', sub: 'a fresh base plus the two copies' } },
+        { t: 'p', text: 'The stages do not run in a fixed top-to-bottom order. The builder works out what the final stage needs and builds only those, running `deps` and `build` at the same time when it can. A stage that nothing refers to is skipped.' },
+        { t: 'table', title: 'Walkthrough: what each stage holds', head: ['Stage', '`node_modules`', 'Source', '`dist`', 'In the final image?'], rows: [
+          ['`base`', 'none', 'no', 'no', 'Only as the parent of the next two'],
+          ['`deps`', 'production only', 'no', 'no', 'Its `node_modules` is copied'],
+          ['`build`', 'everything', 'yes', 'yes', 'Only `dist` is copied'],
+          ['`runtime`', 'production only', 'no', 'yes', 'This is the image'],
+        ] },
         { t: 'h', text: 'Choosing a base image' },
         { t: 'table', head: ['Base', 'What is inside', 'Pick it when', 'Watch out'], rows: [
           ['`node:26`', 'Debian with many tools', 'You need compilers and want no surprises', 'Large'],
@@ -591,6 +821,12 @@ docker build --secret id=npmrc,src=$HOME/.npmrc -t notes-api:2.0 .`,
             { line: 2, text: 'The file appears only while this RUN executes. .npmrc is the file where npm keeps its access token.' },
             { line: 5, text: 'Hands your local file to the build under the id npmrc.' },
           ] },
+        { t: 'h3', text: 'What survives in a layer' },
+        { t: 'diagram', kind: 'layers', title: 'Deleting later does not remove', caption: 'Anyone with the image can unpack layer 2 and read the key.', layers: [
+          { label: 'Layer 3: RUN rm key.pem', sub: 'only marks the file as hidden', tone: 'amber' },
+          { label: 'Layer 2: COPY key.pem .', sub: 'the file is still stored here', tone: 'red' },
+          { label: 'Layer 1: base image', tone: 'gray' },
+        ] },
         { t: 'h', text: 'Shut down politely' },
         { t: 'p', text: 'When a new version is released, the old container receives SIGTERM. A good app stops taking new work, finishes what it has, closes its database connections and exits. Inside a container your app is **PID 1**, the first process, and Linux does not apply default signal behaviour to PID 1. So handle the signal yourself.' },
         { t: 'code', lang: 'js', title: 'Graceful shutdown', code: `const server = app.listen(PORT, '0.0.0.0');
@@ -610,6 +846,15 @@ process.on('SIGTERM', () => {
           ] },
         { t: 'hand', text: 'If docker stop always takes ten seconds, your app is not hearing the knock on the door. Docker is waiting, then breaking it down.' },
         { t: 'callout', kind: 'warn', title: 'Apple Silicon and Intel servers', text: 'Processors come in different designs. A recent Mac builds **arm64** images, while many servers are **amd64**. A mismatch often shows up as `exec format error`. Build for the target with `docker build --platform linux/amd64 ...`, or let your build server do it.' },
+        { t: 'h3', text: 'What docker stop does' },
+        { t: 'diagram', kind: 'seq', title: 'A polite stop, and a rude one', actors: ['docker', 'your app (PID 1)'], messages: [
+          { from: 0, to: 1, text: 'SIGTERM' },
+          { from: 1, to: 1, text: 'stop accepting, finish requests' },
+          { from: 1, to: 0, text: 'exit 0, well inside 10 seconds', dashed: true },
+          { from: 0, to: 1, text: '(if still running after 10s) SIGKILL' },
+          { from: 1, to: 0, text: 'exit 137, requests cut off', dashed: true },
+        ] },
+        { t: 'p', text: 'One detail in the shutdown code: `server.close` waits for open connections to end. Add a safety timer, for example `setTimeout(() => process.exit(1), 8000).unref()`, so one stuck request cannot hold you past the limit. If you cannot change the app, `docker run --init` puts a tiny helper in as PID 1 that passes signals on.' },
         { t: 'h', text: 'Checklist before you ship an image' },
         { t: 'table', head: ['Check', 'How to verify'], rows: [
           ['Runs as a normal user', '`docker run --rm notes-api:2.0 id` should not show `uid=0`'],
@@ -619,6 +864,17 @@ process.on('SIGTERM', () => {
           ['Known holes reviewed', 'Scan report read, base image rebuilt'],
         ] },
         { t: 'quiz', q: 'Where is it safe to put a private download token needed during a build?', options: ['ENV in the Dockerfile', 'A build secret mounted with --mount=type=secret', 'COPY it in, then delete it in a later RUN', 'ARG with a default value'], answer: 1, why: 'A secret mount is not written into any layer. Deleting a file later leaves it in the earlier layer.' },
+        { t: 'table', title: 'Image problems: symptom, cause, fix', head: ['Symptom', 'Cause', 'Fix'], rows: [
+          ['Image is over 1 GB', 'Full base image, dev libraries, or junk copied in', 'Slim base, multi-stage, `.dockerignore`'],
+          [
+            '`Cannot find module` only in the final image',
+            'Something was not copied from an earlier stage, or a runtime library is listed as a dev dependency',
+            'Copy it; move it to `dependencies`',
+          ],
+          ['`exec format error`', 'Built for another processor', '`--platform linux/amd64`'],
+          ['`docker stop` takes 10 seconds', 'Signal not handled, or shell form `CMD`', 'Handle SIGTERM, use exec form'],
+        ] },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Build one image from a single-stage Dockerfile on `node:26`, and one from the multi-stage file on `node:26-alpine`. Compare with `docker images notes-api`. A correct result shows the multi-stage image several times smaller, and `docker run --rm notes-api:2.0 id` printing `uid=1000(node)`.' },
         { t: 'qa', title: 'Interview questions', items: [
           { q: 'How would you reduce the size of an image?', a: 'Use a smaller base, use a multi-stage build so only runtime files remain, install production dependencies only, add a `.dockerignore`, and clean package caches in the same `RUN` that created them.' },
           { q: 'Why run containers as a non-root user?', a: 'It limits damage if the app is compromised, and reduces what a container escape could do on the host.' },
@@ -636,7 +892,7 @@ process.on('SIGTERM', () => {
 
     // ───────────────────────────────────────── 6
     {
-      id: 'volumes-networking', title: 'Volumes and networking', minutes: 16, part: 'Part 3 · Real applications',
+      id: 'volumes-networking', title: 'Volumes and networking', minutes: 21, part: 'Part 3 · Real applications',
       summary: 'Keep your data when containers die, and let containers find and talk to each other safely.',
       blocks: [
         { t: 'h', text: 'Containers forget' },
@@ -680,6 +936,32 @@ docker volume inspect pgdata`,
           ] },
         { t: 'callout', kind: 'warn', title: 'A volume is not a backup', text: 'It protects against a removed container, not against a deleted volume, a broken disk or a bad `DELETE` query. Back databases up with their own tool, for example `docker exec db pg_dump -U postgres postgres > backup.sql`, keep copies somewhere else, and practise restoring.' },
         { t: 'quiz', q: 'Which choice keeps database files when the container is removed and recreated?', options: ['Writing them to the container writable layer', 'Setting an environment variable', 'A named volume mounted at the data folder', 'Adding EXPOSE 5432 to the Dockerfile'], answer: 2, why: 'A named volume lives outside any single container.' },
+        { t: 'analogy', title: 'A hotel room and a locker', text: 'A container is a hotel room: clean on arrival, cleared when you leave. A volume is a locker at the station. You can change hotels as often as you like and your things are still in the locker, but nobody has made a second copy of what is inside.' },
+        { t: 'h3', text: 'What mounting does inside' },
+        { t: 'p', text: 'At the mount point, the container stops seeing its own folder and sees the storage you plugged in. Writes there go straight to that storage and skip the writable layer. One rule differs between the two kinds.' },
+        { t: 'table', title: 'Mounting over a folder that already has files', head: ['Mount', 'Storage is empty', 'Storage has files'], rows: [
+          ['Named volume', 'Docker copies the image files into the volume once', 'The volume content hides the image files'],
+          ['Bind mount', 'The folder appears empty inside the container', 'Your folder hides the image files'],
+        ] },
+        { t: 'diagram', kind: 'layers', title: 'Where a write lands', layers: [
+          { label: 'Path /var/lib/postgresql', sub: 'goes to the volume on the host disk', tone: 'green' },
+          { label: 'Any other path', sub: 'goes to the writable layer, lost on removal', tone: 'amber' },
+          { label: 'Image layers', sub: 'read-only', tone: 'gray' },
+        ] },
+        { t: 'h3', text: 'Walkthrough: prove the data survives' },
+        { t: 'code', lang: 'bash', title: 'Write, destroy, read again', code: `docker exec db psql -U postgres -c "CREATE TABLE note (body text); INSERT INTO note VALUES ('keep me');"
+docker rm -f db
+docker run -d --name db -e POSTGRES_PASSWORD=devonly -v pgdata:/var/lib/postgresql postgres:18-alpine
+docker exec db pg_isready
+docker exec db psql -U postgres -c "SELECT * FROM note;"`, output: `   body
+---------
+ keep me
+(1 row)`, notes: [
+          { line: 1, text: 'psql is the PostgreSQL command tool. This creates a table (a grid of rows) with one row.' },
+          { line: 2, text: 'The container is gone. The volume is not.' },
+          { line: 3, text: 'A brand new container, same volume.' },
+          { line: 4, text: 'Wait until it says it accepts connections.' },
+        ] },
         { t: 'h', text: 'Backing up and restoring' },
         { t: 'code', lang: 'bash', title: 'Dump, then prove the dump works', code: `docker exec db pg_dump -U postgres -d postgres > backup.sql
 
@@ -730,6 +1012,14 @@ docker run -d --name api --network notes-net \\
           ['A container', 'A program on your machine (Docker Desktop)', '`host.docker.internal`'],
           ['A container on Linux', 'A program on the host', 'Run with `--add-host=host.docker.internal:host-gateway`'],
         ] },
+        { t: 'h3', text: 'What happens when api looks up db' },
+        { t: 'diagram', kind: 'seq', title: 'Name lookup on a user-defined network', actors: ['api', 'Docker DNS', 'db'], messages: [
+          { from: 0, to: 1, text: 'where is "db"?' },
+          { from: 1, to: 0, text: '172.18.0.2', dashed: true },
+          { from: 0, to: 2, text: 'connect to 172.18.0.2:5432' },
+          { from: 2, to: 0, text: 'connection accepted', dashed: true },
+        ] },
+        { t: 'p', text: 'Docker runs a small DNS service for each user-defined network, so you never write an IP address in your settings. Addresses can change when a container is recreated, and the name still finds it. The built-in default network does not offer this, which is why you create your own. The address shown is only an example.' },
         { t: 'h', text: 'Publishing ports carefully' },
         { t: 'p', text: '`-p 5432:5432` listens on **every** network connection of the host, which on a cloud server includes the public internet. Containers on the same network do not need a published port at all.' },
         { t: 'compare', left: { title: 'Exposed to the world', tone: 'bad', lang: 'bash', code: `docker run -p 5432:5432 postgres:18-alpine` }, right: { title: 'Only from this machine', tone: 'good', lang: 'bash', code: `docker run -p 127.0.0.1:5432:5432 postgres:18-alpine` } },
@@ -753,6 +1043,21 @@ docker exec api nc -zv db 5432`,
           ['`docker volume prune`', 'Removes unused unnamed volumes. With `--all`, unused named ones too'],
         ] },
         { t: 'quiz', q: 'An API container tries to reach a database container using localhost:5432 and gets "connection refused". Why?', options: ['PostgreSQL cannot run in a container', 'The volume is missing', 'The image needs EXPOSE', 'localhost refers to the API container itself'], answer: 3, why: 'Use the database container name on a shared network.' },
+        { t: 'table', title: 'Volume and network problems', head: ['Symptom', 'Cause', 'Fix'], rows: [
+          [
+            'Data vanished after recreating the database',
+            'No volume, or mounted at the wrong path',
+            'Check the image documentation and `docker inspect` the mounts',
+          ],
+          ['`could not translate host name "db"`', 'Not on the same user-defined network', '`docker network connect`'],
+          [
+            'Password change has no effect',
+            'The variable is used only when the volume is first set up',
+            'Change it inside the database, or start with an empty volume if the data is disposable',
+          ],
+          ['`node_modules` missing with a bind mount', 'Your folder hides the one in the image', 'Add an unnamed volume at `/app/node_modules`'],
+        ] },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Create a network and two containers from `alpine` named `a` and `b`, each running `sleep 300`. Run `docker exec a ping -c 1 b`. A correct result is one reply with `0% packet loss`. Then remove both, start them again without `--network`, and the same command fails with `bad address`, because the default network has no name lookup.' },
         { t: 'qa', title: 'Interview questions', items: [
           { q: 'What is the difference between a volume and a bind mount?', a: 'A volume is created and managed by Docker and is portable between machines in how you declare it. A bind mount maps a specific host path, so it depends on the host folder layout. Use volumes for data, bind mounts mainly for development.' },
           { q: 'How do containers discover each other?', a: 'On a user-defined network, Docker runs an internal DNS so a container name (or Compose service name) resolves to its IP. The default bridge network does not offer name lookup.' },
@@ -770,7 +1075,7 @@ docker exec api nc -zv db 5432`,
 
     // ───────────────────────────────────────── 7
     {
-      id: 'docker-compose', title: 'Docker Compose: your app and database together', minutes: 16, part: 'Part 3 · Real applications',
+      id: 'docker-compose', title: 'Docker Compose: your app and database together', minutes: 21, part: 'Part 3 · Real applications',
       summary: 'Replace a pile of long commands with one file and one command that starts the whole stack.',
       blocks: [
         { t: 'h', text: 'Too many commands' },
@@ -781,6 +1086,11 @@ docker exec api nc -zv db 5432`,
           ['**Project**', 'All services in one file, named after the folder by default'],
           ['**Stack**', 'Everyday word for the whole set working together'],
         ] },
+        { t: 'analogy', title: 'A stage manager with a running order', text: 'Starting containers by hand is calling each performer on stage yourself. A compose file is the running order: who is in the show, what each needs, and who must be ready before the next walks on. The stage manager follows it the same way every night.' },
+        { t: 'diagram', kind: 'tree', title: 'How to read a compose file by indentation', root: { label: 'compose.yaml', children: [
+          { label: 'services', children: [{ label: 'api', sub: 'build, ports, environment, depends_on' }, { label: 'db', sub: 'image, environment, volumes, healthcheck' }] },
+          { label: 'volumes', children: [{ label: 'pgdata' }] },
+        ] } },
         { t: 'h', text: 'The compose file' },
         { t: 'code', lang: 'yaml', title: 'compose.yaml', code: `services:
   api:
@@ -849,6 +1159,19 @@ docker compose down -v`,
           ] },
         { t: 'callout', kind: 'mistake', title: 'The expensive letter', text: '`down -v` deletes the data. It is handy for a clean start on your laptop and a very bad day on a server.' },
         { t: 'quiz', q: 'You run docker compose down and then docker compose up -d. What happens to the database rows stored in the pgdata volume?', options: ['They are still there', 'They are deleted by down', 'They move into the api container', 'They remain only until the next build'], answer: 0, why: '`down` keeps named volumes unless you add `-v`.' },
+        { t: 'h3', text: 'What up does, in order' },
+        { t: 'diagram', kind: 'flow', title: 'docker compose up -d --build', steps: [
+          { label: 'read the files', sub: 'compose.yaml plus override', tone: 'violet' },
+          { label: 'build or pull', sub: 'one image per service', tone: 'cyan' },
+          { label: 'create network and volumes', sub: 'named after the project', tone: 'amber' },
+          { label: 'create containers', sub: 'in dependency order', tone: 'green' },
+          { label: 'start and wait', sub: 'healthchecks gate dependants', tone: 'pink' },
+        ] },
+        { t: 'code', lang: 'bash', title: 'What you see for a folder called notes', code: `docker compose up -d --build
+docker compose ps`, output: `NAME          SERVICE   STATUS                    PORTS
+notes-api-1   api       Up 8 seconds              0.0.0.0:3000->3000/tcp
+notes-db-1    db        Up 15 seconds (healthy)   5432/tcp`, notes: [{ line: 2, text: 'The project name prefixes everything: container notes-api-1, network notes_default, volume notes_pgdata.' }] },
+        { t: 'p', text: 'The output is shortened. `db` shows `5432/tcp` with no arrow, which means the port is known but not published to your machine.' },
         { t: 'h', text: 'Start order and readiness' },
         { t: 'p', text: 'A plain `depends_on: [db]` only means "start the database container first". The database inside may still need a few seconds. A **healthcheck** is a command Docker repeats to ask "are you ready?", and `service_healthy` waits for a yes.' },
         { t: 'diagram', kind: 'seq', title: 'Start-up with a health condition', actors: ['Compose', 'db', 'api'], messages: [
@@ -881,6 +1204,24 @@ docker compose down -v`,
             { line: 14, text: 'The api starts only after the migration exits without error. Merge these keys into the file above.' },
           ] },
         { t: 'hand', text: 'Keeping migrations separate from app start-up saves you later, when three copies of the app boot at once and all try to change the same table.' },
+        { t: 'h3', text: 'Healthcheck states' },
+        { t: 'diagram', kind: 'graph', title: 'The life of a health status', nodes: [
+          { id: 's', label: 'starting', x: 12, y: 50, tone: 'violet' },
+          { id: 'h', label: 'healthy', x: 55, y: 20, tone: 'cyan' },
+          { id: 'u', label: 'unhealthy', x: 55, y: 80, tone: 'amber' },
+        ], edges: [
+          { from: 's', to: 'h', label: 'first success', directed: true },
+          { from: 's', to: 'u', label: 'failed retries times', directed: true },
+          { from: 'h', to: 'u', label: 'fails repeatedly', directed: true },
+          { from: 'u', to: 'h', label: 'succeeds again', directed: true },
+        ] },
+        { t: 'table', title: 'Healthcheck settings', head: ['Key', 'Meaning', 'Example'], rows: [
+          ['`test`', 'The command; exit 0 means healthy', '`pg_isready`'],
+          ['`interval`', 'Time between checks', '`5s`'],
+          ['`timeout`', 'Longer than this counts as a failure', '`3s`'],
+          ['`retries`', 'Failures in a row before unhealthy', '`10`'],
+          ['`start_period`', 'Grace time in which failures are not counted', '`30s`'],
+        ] },
         { t: 'h', text: 'Development comforts' },
         { t: 'p', text: 'Compose automatically merges a second file called `compose.override.yaml` if it exists. Put laptop-only settings there and keep the main file close to production.' },
         { t: 'code', lang: 'yaml', title: 'compose.override.yaml', code: `services:
@@ -924,6 +1265,18 @@ docker compose down -v`,
           'Check that no other program already uses a published port.',
         ] },
         { t: 'quiz', q: 'What does condition: service_healthy add to depends_on?', options: ['It restarts the api every five seconds', 'It waits for the healthcheck to pass before starting the dependent service', 'It backs up the database', 'It publishes the database port'], answer: 1, why: 'Without the condition, Compose only controls the order in which containers start.' },
+        { t: 'table', title: 'Compose problems: symptom, cause, fix', head: ['Symptom', 'Cause', 'Fix'], rows: [
+          ['`yaml: line 7: ...`', 'A tab or wrong indentation', 'Use spaces; check with `docker compose config`'],
+          ['Code change does not appear', 'Old image reused', '`up -d --build`'],
+          ['`dependency failed to start: container is unhealthy`', 'The healthcheck never passed', '`docker compose logs db`; test the command by hand'],
+          [
+            'Renaming the folder "lost" the database',
+            'A new project name made a new volume',
+            'Set `name:` at the top of the file, or reuse the old name with `-p`',
+          ],
+          ['API says `ECONNREFUSED 127.0.0.1:5432`', 'It uses localhost', 'Use the service name `db`'],
+        ] },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Add a third service `cache` using the image `redis:8-alpine` (an in-memory data store) with no ports. Run `docker compose up -d`, then `docker compose exec cache redis-cli ping`. A correct result prints `PONG`, `docker compose ps` lists three services, and nothing new is reachable from your laptop.' },
         { t: 'qa', title: 'Interview questions', items: [
           { q: 'When would you use Docker Compose?', a: 'To define and run several related containers from one file: local development, automated tests, and small single-server deployments. It does not spread work across many machines.' },
           { q: 'How does the api service find the database?', a: 'Compose puts services on a shared network with built-in DNS, so the service name `db` resolves to the database container.' },
@@ -941,7 +1294,7 @@ docker compose down -v`,
 
     // ───────────────────────────────────────── 8
     {
-      id: 'env-and-secrets', title: 'Environment variables and secrets', minutes: 15, part: 'Part 3 · Real applications',
+      id: 'env-and-secrets', title: 'Environment variables and secrets', minutes: 20, part: 'Part 3 · Real applications',
       summary: 'One image, many environments: pass settings from outside and keep passwords out of code and images.',
       blocks: [
         { t: 'h', text: 'Config does not belong in code' },
@@ -958,6 +1311,15 @@ docker compose down -v`,
           ['`DATABASE_URL` with a password', '**Secret**', 'Your data can be read or destroyed'],
           ['Payment provider secret key', '**Secret**', 'Money can move'],
           ['Anything sent to the browser', '**Public**', 'Everyone can already read it'],
+        ] },
+        { t: 'analogy', title: 'A house key and the house plan', text: 'The code is the plan of a house and can be shown to anyone who helps build it. Settings are the street number, different for each copy. Secrets are the keys. You would never print a key onto the plan and photocopy it for everyone.' },
+        { t: 'h3', text: 'How a variable reaches your program' },
+        { t: 'p', text: 'Every process carries its own small table of `NAME=value` pairs. A child gets a **copy** of its parent table when it starts. So a container reads the values it was given at creation, and changing a file afterwards does nothing until the container is created again.' },
+        { t: 'diagram', kind: 'flow', title: 'From file to process.env', steps: [
+          { label: '.env or secret store', tone: 'violet' },
+          { label: 'compose or platform', sub: 'builds the container settings', tone: 'cyan' },
+          { label: 'container starts', sub: 'gets a copy', tone: 'amber' },
+          { label: 'process.env.DATABASE_URL', sub: 'your code reads it', tone: 'green' },
         ] },
         { t: 'h', text: 'Reading and checking settings' },
         { t: 'code', lang: 'js', title: 'config.js: fail early and loudly', code: `const required = ['DATABASE_URL', 'SESSION_SECRET'];
@@ -1013,6 +1375,17 @@ secrets/` },
           ] },
         { t: 'hand', text: 'When a value looks wrong, run docker compose config. It prints the file with every placeholder filled in. It prints secrets too, so mind who is looking at your screen.' },
         { t: 'quiz', q: 'A variable is in .env next to compose.yaml but the compose file never mentions it and has no env_file. Does the container receive it?', options: ['Yes, all .env values are injected', 'Only if the app is written in Node', 'No, that file only fills placeholders in the compose file', 'Only after docker compose down'], answer: 2, why: 'Use `environment` or `env_file` to pass values into the container.' },
+        { t: 'h3', text: 'Walkthrough: trace one compose file' },
+        { t: 'p', text: '`.env` contains `POSTGRES_PASSWORD=s3cret` and `SESSION_SECRET=abc`. `LOG_LEVEL` is set nowhere.' },
+        { t: 'table', title: 'What the container receives', head: ['In the compose file', 'Compose finds', 'Inside the container'], rows: [
+          ['`postgres://notes:${POSTGRES_PASSWORD}@db:5432/notes`', '`s3cret` from `.env`', '`DATABASE_URL=postgres://notes:s3cret@db:5432/notes`'],
+          ['`${SESSION_SECRET:?SESSION_SECRET is not set}`', '`abc`', '`SESSION_SECRET=abc`'],
+          ['`${LOG_LEVEL:-info}`', 'Nothing', '`LOG_LEVEL=info`'],
+        ] },
+        { t: 'callout', kind: 'info', title: 'Shell beats .env', text: 'If a placeholder name is also exported in your shell, the shell value is used instead of the one in `.env`. This explains many "but the file says otherwise" moments.' },
+        { t: 'code', lang: 'bash', title: 'Watch the checker refuse to start', code: `node --input-type=module -e "const missing = ['DATABASE_URL','SESSION_SECRET'].filter((n) => !process.env[n]); if (missing.length) { console.error('Missing settings: ' + missing.join(', ')); process.exit(1); }"
+echo "exit code $?"`, output: `Missing settings: DATABASE_URL, SESSION_SECRET
+exit code 1`, notes: [{ line: 1, text: 'The same check as config.js, typed on one line so you can try it anywhere Node is installed.' }] },
         { t: 'h', text: 'Where a value comes from' },
         { t: 'p', text: 'The same name can be set in several places. Knowing who wins saves a lot of staring.' },
         { t: 'table', title: 'For a Compose service, strongest first', head: ['Source', 'Typical use'], rows: [
@@ -1067,6 +1440,18 @@ secrets:
           { title: 'Revoke the old one', text: 'Only after nothing uses it.' },
         ] },
         { t: 'quiz', q: 'You pushed an API key to a public repository an hour ago. What matters most?', options: ['Delete the line and commit again', 'Make the repository private', 'Rename the variable', 'Revoke the key and issue a new one'], answer: 3, why: 'Assume it has already been copied. Only revoking it stops the misuse.' },
+        { t: 'table', title: 'Settings problems: symptom, cause, fix', head: ['Symptom', 'Cause', 'Fix'], rows: [
+          [
+            'The value is `undefined` in the app',
+            'The file only filled placeholders, or the name differs',
+            'Add it under `environment` or `env_file`; check with `printenv NAME`',
+          ],
+          ['Edited `.env`, nothing changed', 'The old container still runs', '`docker compose up -d`'],
+          ['Password is rejected only through the URL', 'Special characters such as `@` or `/`', 'URL-encode them, or use a password without them'],
+          ['`"false"` behaves as true', 'Every variable is text, and non-empty text is truthy in JavaScript', 'Compare with the string: `=== "true"`'],
+          ['A secret shows up in `docker history`', 'It was passed as `ARG` or `ENV` in the build', 'Use a build secret, then rotate'],
+        ] },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Create `.env` with `GREETING=hello` and run `node --env-file=.env -e "console.log(process.env.GREETING)"`. A correct result prints `hello`. Then run `GREETING=bye node --env-file=.env -e "console.log(process.env.GREETING)"` and it prints `bye`: a variable already in the environment wins over the file.' },
         { t: 'qa', title: 'Interview questions', items: [
           { q: 'Why keep configuration in the environment?', a: 'The same built artifact can run in every environment, config changes need no rebuild, and secrets stay out of the codebase.' },
           { q: 'What is the difference between ARG and ENV?', a: '`ARG` exists only during the build. `ENV` is stored in the image and present at run time. Neither is safe for secrets, because both can leave traces in the image.' },
@@ -1084,7 +1469,7 @@ secrets:
 
     // ───────────────────────────────────────── 9
     {
-      id: 'ci-cd-github-actions', title: 'CI/CD with GitHub Actions', minutes: 18, part: 'Part 4 · Ship it',
+      id: 'ci-cd-github-actions', title: 'CI/CD with GitHub Actions', minutes: 23, part: 'Part 4 · Ship it',
       summary: 'Let a robot test, build and release your code every time you push, the same way each time.',
       blocks: [
         { t: 'h', text: 'Releasing by hand goes wrong' },
@@ -1102,6 +1487,7 @@ secrets:
           { label: 'Publish', sub: 'to a registry', tone: 'violet' },
           { label: 'Deploy', sub: 'server pulls it', tone: 'green' },
         ] },
+        { t: 'analogy', title: 'A factory inspection line', text: 'Every part passes the same stations in the same order: check, pack, ship. A faulty part stops at its station and never reaches the truck. The workflow file is the layout of that line, and a runner is a clean workbench set up for each job and cleared afterwards.' },
         { t: 'h', text: 'The pieces of GitHub Actions' },
         { t: 'p', text: '**GitHub Actions** is the automation built into GitHub. It often uses a **token**, a temporary password for a program. You describe it in YAML files inside `.github/workflows/`.' },
         { t: 'diagram', kind: 'tree', title: 'Workflow, jobs, steps', root: { label: 'workflow', sub: 'one YAML file', tone: 'violet', children: [
@@ -1115,6 +1501,31 @@ secrets:
           ['**Step**', 'One command (`run`) or one reusable action (`uses`)'],
           ['**Action**', 'A ready-made step published by someone, such as `actions/checkout`'],
         ] },
+        { t: 'h3', text: 'What happens between your push and the green tick' },
+        { t: 'diagram', kind: 'seq', title: 'One workflow run', actors: ['you', 'GitHub', 'runner'], messages: [
+          { from: 0, to: 1, text: 'git push' },
+          { from: 1, to: 1, text: 'read .github/workflows, match "on"' },
+          { from: 1, to: 2, text: 'start a fresh machine for the job' },
+          { from: 2, to: 2, text: 'checkout, set up Node, npm ci, npm test' },
+          { from: 2, to: 1, text: 'each step reports its exit code', dashed: true },
+          { from: 1, to: 0, text: 'green tick or red cross on the commit', dashed: true },
+        ] },
+        { t: 'p', text: 'The rule inside a step is the one from any shell: exit code 0 passes, anything else fails. That is why `npm test` must exit with an error when a test fails, which test runners do by default.' },
+        { t: 'h3', text: 'Something to test' },
+        { t: 'p', text: 'The workflow runs `npm test`, so `package.json` needs a `test` script. Node has a test runner built in.' },
+        { t: 'code', lang: 'js', title: 'health.test.js', code: `import { test } from 'node:test';
+import assert from 'node:assert/strict';
+
+const buildHealth = () => ({ status: 'ok' });
+
+test('health reports ok', () => {
+  assert.deepEqual(buildHealth(), { status: 'ok' });
+});`, notes: [
+          { line: 1, text: 'Built into Node: nothing to install.' },
+          { line: 4, text: 'In a real project you would import this from your app.' },
+          { line: 7, text: 'The test fails, and so does the job, if the values differ.' },
+        ] },
+        { t: 'p', text: 'Add `"scripts": { "test": "node --test" }` to `package.json`. Run `npm test` on your laptop first. The runner only repeats what you can do yourself.' },
         { t: 'h', text: 'Step 1: test every change' },
         { t: 'code', lang: 'yaml', title: '.github/workflows/ci.yml', code: `name: CI
 on:
@@ -1229,6 +1640,18 @@ jobs:
         ] },
         { t: 'callout', kind: 'warn', title: 'Code from strangers runs with your secrets', text: 'An action is code you did not write. Use well-known ones, give the token the least permission needed, and for third-party actions pin the full commit SHA instead of a movable tag such as `@v4`.' },
         { t: 'hand', text: 'Secrets are masked in logs, but do not rely on it. Print one in a clever disguise and the mask will not recognise it.' },
+        { t: 'h3', text: 'Walkthrough: follow commit a1b2c3d to production' },
+        { t: 'table', title: 'One merge, three jobs (the SHA is shortened)', head: ['Job', 'Input', 'What it produces', 'If it fails'], rows: [
+          ['`test`', 'The code at `a1b2c3d`', 'A pass or a fail', 'Nothing else runs'],
+          ['`publish`', 'The same code', '`ghcr.io/asha/notes-api:a1b2c3d`', 'No deploy; the old version keeps serving'],
+          ['`deploy`', 'That tag', '`.env` says `IMAGE_TAG=a1b2c3d`, containers recreated', 'Read the log; set the previous tag back'],
+        ] },
+        { t: 'diagram', kind: 'flow', title: 'The same artefact all the way', caption: 'Rebuilding for production would mean shipping something you never tested.', steps: [
+          { label: 'commit a1b2c3d', tone: 'violet' },
+          { label: 'image :a1b2c3d', sub: 'built once', tone: 'cyan' },
+          { label: 'staging', sub: 'runs :a1b2c3d', tone: 'amber' },
+          { label: 'production', sub: 'runs the very same image', tone: 'green' },
+        ] },
         { t: 'h', text: 'When the pipeline fails' },
         { t: 'table', head: ['Symptom', 'Likely cause'], rows: [
           ['Workflow never starts', 'File not in `.github/workflows/`, YAML indentation error, or the branch does not match `on`'],
@@ -1238,6 +1661,8 @@ jobs:
         ] },
         { t: 'p', text: 'Open the **Actions** tab, click the failed run, then the red step. Read from the first error downwards. To protect `main`, add a rule in the repository settings that requires the `test` job to pass before a pull request can be merged.' },
         { t: 'quiz', q: 'Why tag images with the commit SHA instead of only latest?', options: ['SHA tags make images smaller', 'You know exactly which code runs and can go back to an earlier one', 'The registry rejects latest', 'It removes the need for tests'], answer: 1, why: 'A unique tag per commit makes releases traceable and rollbacks simple.' },
+        { t: 'callout', kind: 'mistake', title: 'Putting a secret straight into a run line', text: 'Writing `${{ secrets.TOKEN }}` or, worse, `${{ github.event.pull_request.title }}` inside `run` pastes the text into the script before the shell sees it. A crafted title can then run commands. Pass such values through `env` and use `"$NAME"` in the script, as the deploy job above does.' },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Add the `ci.yml` workflow to a repository with the test above (you can remove the database service for this). Push, then deliberately change the expected status to `"bad"` and push again. A correct result is a green run followed by a red one whose log points to `health reports ok`.' },
         { t: 'qa', title: 'Interview questions', items: [
           { q: 'What is the difference between continuous delivery and continuous deployment?', a: 'In delivery, every passing change is ready to release but a person decides when. In deployment, it goes to production automatically.' },
           { q: 'Why build the image once and promote it?', a: 'Staging then tests the exact bytes production will run. Rebuilding for each environment can pull different versions of things.' },
@@ -1255,7 +1680,7 @@ jobs:
 
     // ───────────────────────────────────────── 10
     {
-      id: 'deploy-to-cloud', title: 'Deploying to the cloud: managed platform or your own server', minutes: 19, part: 'Part 4 · Ship it',
+      id: 'deploy-to-cloud', title: 'Deploying to the cloud: managed platform or your own server', minutes: 23, part: 'Part 4 · Ship it',
       summary: 'Go live twice: the easy way on a managed platform, and the instructive way on a Linux server with a reverse proxy and HTTPS.',
       blocks: [
         { t: 'h', text: 'What "the cloud" is' },
@@ -1272,6 +1697,13 @@ jobs:
           ['Virtual server', 'AWS EC2, DigitalOcean, Hetzner, Azure VMs', 'Learning, control, predictable bills'],
         ] },
         { t: 'callout', kind: 'info', title: 'Check prices on the day', text: 'Free plans and prices change often. Some free services sleep when idle, so the first visit is slow. Set a spending limit or billing alert before you experiment.' },
+        { t: 'analogy', title: 'Taxi, hire car, your own car', text: 'Serverless is a taxi: you say where to go and pay per ride. A managed platform is a hire car with servicing included: you drive, someone else maintains it. Your own server is owning the car: cheapest per mile and the most to learn, and the flat tyre is yours.' },
+        { t: 'table', title: 'Who does what', head: ['Job', 'Managed platform', 'Your own server'], rows: [
+          ['Operating system updates', 'Provider', 'You'],
+          ['Restarting a crashed app', 'Provider', 'Docker restart policy, set by you'],
+          ['Certificates', 'Provider', 'Caddy or Certbot, set by you'],
+          ['Your code, settings and data', 'You', 'You'],
+        ] },
         { t: 'h', text: 'Path A: a managed platform' },
         { t: 'steps', items: [
           { title: 'Push your code to GitHub', text: 'Include the Dockerfile and `.dockerignore`.' },
@@ -1366,6 +1798,24 @@ volumes:
             { line: 17, text: 'Read from a .env file beside this one, with permission 600.' },
           ] },
         { t: 'p', text: 'Put `IMAGE_TAG` and `POSTGRES_PASSWORD` in `/srv/notes/.env`, then run `docker compose up -d`. If your image is private, first run `docker login ghcr.io` with a token that can only read packages. `curl http://127.0.0.1:3000/health` on the server confirms the app answers.' },
+        { t: 'h3', text: 'Walkthrough: first deploy on the server' },
+        { t: 'code', lang: 'bash', title: 'Start, check, read', code: `cd /srv/notes
+chmod 600 .env
+docker compose config --quiet && echo "file is valid"
+docker compose up -d --wait
+docker compose ps
+curl -i http://127.0.0.1:3000/health`, notes: [
+          { line: 2, text: 'The file holds a password.' },
+          { line: 3, text: '--quiet only reports problems, so no secrets are printed.' },
+          { line: 4, text: '--wait returns when services are running and healthy.' },
+          { line: 6, text: 'Test on the server first, before DNS and the proxy are involved.' },
+        ] },
+        { t: 'diagram', kind: 'flow', title: 'Test from the inside out', caption: 'When something fails you know exactly which new layer caused it.', steps: [
+          { label: 'app', sub: 'curl 127.0.0.1:3000', tone: 'violet' },
+          { label: 'proxy config', sub: 'nginx -t or caddy validate', tone: 'cyan' },
+          { label: 'DNS', sub: 'dig +short your name', tone: 'amber' },
+          { label: 'outside', sub: 'curl -i https://your name', tone: 'green' },
+        ] },
         { t: 'h', text: 'The reverse proxy and HTTPS' },
         { t: 'p', text: 'HTTPS uses a protocol called **TLS** for encryption, and a **certificate**: a signed file proving that the server really is allowed to speak for your domain. **Let\'s Encrypt** is a free, automated authority that issues them. First create an A record pointing your domain to the server IP.' },
         { t: 'p', text: '**Caddy** is a web server that gets and renews certificates by itself. Install it from the official instructions at `caddyserver.com/docs/install`, then give it this file.' },
@@ -1420,6 +1870,23 @@ sudo certbot renew --dry-run`,
           ['Database backups', 'Often included on paid plans', 'Yours'],
           ['Control and learning', 'Limited', 'Full'],
         ] },
+        { t: 'h3', text: 'How a certificate is issued' },
+        { t: 'diagram', kind: 'seq', title: 'The HTTP challenge', actors: ['Caddy or Certbot', 'Let\'s Encrypt', 'DNS'], messages: [
+          { from: 0, to: 1, text: 'I want a certificate for notes.example.com' },
+          { from: 1, to: 0, text: 'publish this token at a special path', dashed: true },
+          { from: 1, to: 2, text: 'where is notes.example.com?' },
+          { from: 2, to: 1, text: 'your server IP', dashed: true },
+          { from: 1, to: 0, text: 'fetch the token over port 80' },
+          { from: 1, to: 0, text: 'it matched: here is the certificate', dashed: true },
+        ] },
+        { t: 'table', title: 'Server deploy problems', head: ['Symptom', 'Cause', 'Fix'], rows: [
+          ['Certificate is not issued', 'DNS points elsewhere, or port 80 is closed', '`dig +short`, open 80 and 443'],
+          ['502 from the proxy', 'The app is down or on another port', '`docker compose ps` and `logs api`'],
+          ['`denied` or `unauthorized` on pull', 'The image is private', '`docker login ghcr.io`'],
+          ['Disk fills over weeks', 'Old images and unlimited logs', '`docker image prune` and log rotation'],
+          ['Locked out after enabling the firewall', 'SSH was not allowed first', 'Use the provider web console to add the rule'],
+        ] },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Without renting anything, run your compose file locally with `image:` replaced by `build: .`, then `docker compose up -d --wait` and `curl -i http://127.0.0.1:3000/health`. A correct result is `HTTP/1.1 200 OK`. If your app has no `/health` route, add the one shown in Path A.' },
         { t: 'qa', title: 'Interview questions', items: [
           { q: 'What does a reverse proxy do?', a: 'It receives client requests and forwards them to backend apps. It commonly handles TLS, serves several domains from one address, compresses, limits request rates and balances load across copies.' },
           { q: 'PaaS or a virtual server: how do you decide?', a: 'A platform trades money and flexibility for less operational work. A server gives control and can be cheaper at steady load, but patching, backups, monitoring and recovery become your job.' },
@@ -1437,7 +1904,7 @@ sudo certbot renew --dry-run`,
 
     // ───────────────────────────────────────── 11
     {
-      id: 'domains-dns', title: 'Domains and DNS', minutes: 15, part: 'Part 4 · Ship it',
+      id: 'domains-dns', title: 'Domains and DNS', minutes: 20, part: 'Part 4 · Ship it',
       summary: 'Buy a name, point it at your app, and stop being mystified when a change takes a while to appear.',
       blocks: [
         { t: 'h', text: 'Reading a domain name' },
@@ -1492,6 +1959,22 @@ docs        CNAME   my-docs.platform.example.  3600
           { from: 1, to: 0, text: '203.0.113.10', dashed: true },
         ] },
         { t: 'p', text: 'The **resolver** is the server that does the legwork for you, run by your internet provider or a public service such as `1.1.1.1` or `8.8.8.8`.' },
+        { t: 'diagram', kind: 'tree', title: 'Who is in charge of what', root: { label: '.', sub: 'the root', children: [
+          { label: 'com', sub: 'top-level domain', children: [{ label: 'example.com', sub: 'your name servers answer from here down', children: [{ label: 'www' }, { label: 'api' }] }] },
+        ] } },
+        { t: 'h3', text: 'Walkthrough: reading dig output' },
+        { t: 'code', lang: 'bash', title: 'The full answer, not just the short one', code: 'dig api.example.com', output: `;; ANSWER SECTION:
+api.example.com.    217    IN    A    203.0.113.10
+
+;; SERVER: 192.168.1.1#53(192.168.1.1)`, notes: [{ line: 1, text: 'Without +short you also see how long the answer may be cached.' }] },
+        { t: 'table', title: 'Taking the answer line apart', head: ['Part', 'Value', 'Meaning'], rows: [
+          ['Name', '`api.example.com.`', 'What was asked; the final dot is the root'],
+          ['TTL', '`217`', 'Seconds this cached copy has left; ask again and it counts down'],
+          ['Class', '`IN`', 'Internet, almost always'],
+          ['Type', '`A`', 'An IPv4 address record'],
+          ['Value', '`203.0.113.10`', 'The answer'],
+          ['SERVER line', '`192.168.1.1`', 'The resolver that answered you, often your router'],
+        ] },
         { t: 'h', text: 'TTL and the waiting game' },
         { t: 'p', text: 'Every answer carries a **TTL** (time to live): how many seconds it may be remembered. Remembering an answer is called **caching**. This is why a change seems to "spread slowly": people are still holding the old answer until their copy expires.' },
         { t: 'steps', items: [
@@ -1522,6 +2005,33 @@ nslookup api.example.com`,
           ['Works with `www` but not without', 'The apex record is missing'],
           ['Resolves correctly but nothing loads', 'Not a DNS problem: check the firewall, proxy and app'],
         ] },
+        { t: 'h3', text: 'One address, many sites' },
+        { t: 'p', text: 'DNS can point several names at the same IP address. The browser then says which name it wants, in the `Host` header of the request (and during the TLS handshake), and the reverse proxy uses that to choose the app.' },
+        { t: 'diagram', kind: 'graph', title: 'The proxy picks by name', nodes: [
+          { id: 'u', label: 'visitor', x: 8, y: 50, tone: 'violet' },
+          { id: 'p', label: 'proxy 203.0.113.10', x: 42, y: 50, tone: 'cyan' },
+          { id: 'a', label: 'notes app :3000', x: 86, y: 20, tone: 'amber' },
+          { id: 'b', label: 'docs app :4000', x: 86, y: 80, tone: 'green' },
+        ], edges: [
+          { from: 'u', to: 'p', label: 'Host header', directed: true },
+          { from: 'p', to: 'a', label: 'notes.example.com', directed: true },
+          { from: 'p', to: 'b', label: 'docs.example.com', directed: true },
+        ] },
+        { t: 'code', lang: 'bash', title: 'Test a new server before changing DNS', code: 'curl --resolve notes.example.com:443:203.0.113.10 https://notes.example.com/health', notes: [
+          { line: 1, text: '--resolve makes curl use that IP for this name, for this one command. Nobody else is affected. The certificate must already be valid on the new server.' },
+        ] },
+        { t: 'h3', text: 'The records that protect your email' },
+        { t: 'p', text: 'Anyone can write your domain in the "From" line of a message. Three `TXT` based records let receiving servers check it. Your email provider gives you the exact values.' },
+        { t: 'table', title: 'Email authentication', head: ['Record', 'Lives at', 'Answers'], rows: [
+          ['SPF', 'The domain itself', 'Which servers may send mail for us?'],
+          ['DKIM', 'A `selector._domainkey` subdomain', 'Is this message signed with our key and unchanged?'],
+          ['DMARC', '`_dmarc` subdomain', 'What to do when the checks fail, and where to send reports'],
+        ] },
+        { t: 'code', lang: 'text', title: 'What they look like', code: `@       TXT  "v=spf1 include:_spf.mailprovider.example -all"
+_dmarc  TXT  "v=DMARC1; p=quarantine; rua=mailto:dmarc@example.com"`, notes: [
+          { line: 1, text: '-all means: no server outside this list may send. A domain has only one SPF record.' },
+          { line: 2, text: 'quarantine sends failures to spam. Teams often start with p=none and watch the reports first.' },
+        ] },
         { t: 'h', text: 'Connecting a new domain, start to finish' },
         { t: 'steps', items: [
           { title: 'Buy the name', text: 'At any registrar. Turn on auto-renew and two-step login, because whoever controls the domain controls your site and email.' },
@@ -1544,6 +2054,8 @@ example.com {
           ] },
         { t: 'callout', kind: 'tip', title: 'Do not break email', text: 'Moving a website means changing `A` or `CNAME` records only. Leave `MX` and email `TXT` records alone. If you switch DNS providers, copy **every** record across before changing the name servers.' },
         { t: 'quiz', q: 'You changed an A record whose TTL was 86400. Some users still reach the old server two hours later. Why?', options: ['A records cannot be changed', 'Resolvers may keep the old answer for up to 24 hours', 'HTTPS blocks DNS updates', 'The domain must be bought again'], answer: 1, why: '86400 seconds is 24 hours, and caches may hold the old value until it expires.' },
+        { t: 'callout', kind: 'mistake', title: 'Editing records in the wrong place', text: 'The registrar shows a DNS page even when the name servers point to another company. Edits there are saved and ignored. Run `dig +short NS yourdomain` first and edit at whichever company that names.' },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Pick any well-known domain and run `dig +short A`, `dig +short MX` and `dig +short NS` for it. Then run `dig` twice, a few seconds apart. A correct result shows at least one address and name server, and on the second full run the TTL number is usually smaller, which is caching in action.' },
         { t: 'qa', title: 'Interview questions', items: [
           { q: 'What is the difference between an A record and a CNAME?', a: 'An A record gives an IPv4 address. A CNAME says "this name is an alias of that name", and the resolver then looks the other name up. A CNAME cannot sit beside other records on the same name.' },
           { q: 'What does TTL control?', a: 'How long resolvers may cache an answer. A low TTL makes changes take effect sooner at the cost of more lookups.' },
@@ -1561,7 +2073,7 @@ example.com {
 
     // ───────────────────────────────────────── 12
     {
-      id: 'logs-health-rollbacks', title: 'Logs, health checks, monitoring and rollbacks', minutes: 18, part: 'Part 5 · Run it well',
+      id: 'logs-health-rollbacks', title: 'Logs, health checks, monitoring and rollbacks', minutes: 23, part: 'Part 5 · Run it well',
       summary: 'Going live is the start. Learn to notice trouble before your users do, and to undo a bad release calmly.',
       blocks: [
         { t: 'h', text: 'You cannot fix what you cannot see' },
@@ -1570,6 +2082,14 @@ example.com {
           ['**Logs**', 'What happened?', '"payment failed for order 812"'],
           ['**Metrics**', 'How much, how fast?', 'Requests per second, memory used'],
           ['**Traces**', 'Where did the time go?', 'One request: 20 ms in the app, 900 ms in the database'],
+        ] },
+        { t: 'analogy', title: 'A car dashboard and a flight recorder', text: 'Metrics are the dials: speed, fuel, temperature, readable at a glance. Logs are the flight recorder: what happened, in order. A health check is the warning lamp. A rollback is the reverse gear.' },
+        { t: 'diagram', kind: 'seq', title: 'How signals reach you', caption: 'On one server you are the collector, using docker compose logs.', actors: ['your app', 'Docker', 'collector', 'you'], messages: [
+          { from: 0, to: 1, text: 'writes a line to standard output' },
+          { from: 1, to: 1, text: 'stores it in a log file' },
+          { from: 2, to: 1, text: 'reads new lines' },
+          { from: 3, to: 2, text: 'search: level is error' },
+          { from: 2, to: 3, text: 'matching lines with request ids', dashed: true },
         ] },
         { t: 'h', text: 'Good logs' },
         { t: 'p', text: 'In a container, write logs to **standard output**, the normal printing channel (`console.log` in Node). Docker collects it. Files hidden inside a container are lost with it. A **structured log** is one JSON object per line, which tools can search and filter.' },
@@ -1619,6 +2139,15 @@ docker stats --no-stream`,
             { line: 7, text: 'Keep three files of 10 MB, deleting the oldest. This is called rotation.' },
           ] },
         { t: 'hand', text: 'A server that died because its own diary filled the disk. It happens far more than anyone admits. Set rotation on day one.' },
+        { t: 'h3', text: 'Walkthrough: from complaint to cause with one id' },
+        { t: 'code', lang: 'bash', title: 'Find slow or failing requests', code: `docker compose logs --no-log-prefix api | grep '"status":500' | tail -n 1
+docker compose logs --no-log-prefix api | grep '7f3a'`, output: `{"time":"2026-12-09T09:14:02.114Z","level":"info","message":"request","requestId":"7f3a","method":"POST","path":"/orders","status":500,"ms":5021}
+{"time":"2026-12-09T09:14:02.101Z","level":"error","message":"db timeout","requestId":"7f3a"}
+{"time":"2026-12-09T09:14:02.114Z","level":"info","message":"request","requestId":"7f3a","method":"POST","path":"/orders","status":500,"ms":5021}`, notes: [
+          { line: 1, text: '--no-log-prefix removes the service name so each line is pure JSON.' },
+          { line: 2, text: 'Search for the id from the first result to collect everything about that one request. The id is shortened here.' },
+        ] },
+        { t: 'p', text: 'To get that second line, the code that catches errors must log the same `requestId`. Store it on the request (`req.id = requestId`) so every later log call can include it.' },
         { t: 'h', text: 'Health checks' },
         { t: 'p', text: 'A process can be running and still be useless, for instance frozen or cut off from its database. A **health check** asks the app a question on a schedule.' },
         { t: 'table', title: 'Two different questions', head: ['Check', 'Question', 'If it fails'], rows: [
@@ -1657,6 +2186,14 @@ app.get('/ready', async (req, res) => {
         ] },
         { t: 'p', text: 'Those four are often called the **golden signals**. Start small: an outside **uptime monitor** that visits `/health` every minute and messages you, plus an error tracker such as Sentry. Later, Prometheus (collects metrics) with Grafana (draws charts), or a hosted service.' },
         { t: 'hand', text: 'Alert only on things that need a human now. Fifty noisy messages a day teach everyone to ignore the one that matters.' },
+        { t: 'h3', text: 'Percentiles, not averages' },
+        { t: 'p', text: 'If 99 requests take 100 ms and one takes 10 seconds, the average is about 200 ms and hides the suffering user. Teams therefore report **percentiles**: `p95` is the time that 95 percent of requests are faster than.' },
+        { t: 'table', title: 'A first set of alerts', head: ['Signal', 'Example rule', 'Why a human is needed'], rows: [
+          ['Uptime', '`/health` fails 3 times in a row', 'Users cannot reach you'],
+          ['Errors', 'More than 2% of requests are 5xx for 5 minutes', 'A release or a dependency broke'],
+          ['Latency', 'p95 above 2 s for 10 minutes', 'Something is saturated'],
+          ['Disk', 'Above 80% full', 'You still have time to act'],
+        ] },
         { t: 'h', text: 'Rollbacks' },
         { t: 'p', text: 'A **rollback** is returning to the last good version. Because every image is tagged with its commit, you do not rebuild anything.' },
         { t: 'diagram', kind: 'flow', title: 'When a release goes wrong', direction: 'col', steps: [
@@ -1684,6 +2221,19 @@ curl -fsS http://127.0.0.1:3000/health`,
           ['**Canary**', 'Send a small share of users to the new version first', 'Needs good metrics'],
         ] },
         { t: 'callout', kind: 'warn', title: 'Databases do not roll back so easily', text: 'Old code must still work with the new structure. Use **expand, then contract**: first add the new column, release code that uses it, and only in a later release remove the old one. Take a backup before risky changes.' },
+        { t: 'h3', text: 'Blue-green in pictures' },
+        { t: 'diagram', kind: 'seq', title: 'Switch, then keep the old one ready', actors: ['proxy', 'blue (old)', 'green (new)'], messages: [
+          { from: 0, to: 1, text: 'all traffic' },
+          { from: 2, to: 2, text: 'start and pass health checks' },
+          { from: 0, to: 2, text: 'switch traffic' },
+          { from: 0, to: 1, text: 'if errors rise: switch back', dashed: true },
+        ] },
+        { t: 'table', title: 'Expand, then contract: renaming `name` to `full_name`', head: ['Release', 'Database', 'Code', 'Safe to roll back?'], rows: [
+          ['1', 'Add `full_name`', 'Writes both, reads `name`', 'Yes'],
+          ['2', 'Copy old rows across', 'Writes both, reads `full_name`', 'Yes'],
+          ['3', 'Nothing', 'Writes and reads only `full_name`', 'Yes, to release 2'],
+          ['4', 'Drop `name`', 'Unchanged', 'Yes, because release 3 no longer uses it'],
+        ] },
         { t: 'h', text: 'Backups and incidents' },
         { t: 'table', title: 'Decide these before you need them', head: ['Question', 'Meaning'], rows: [
           ['How much data may we lose?', 'Called the recovery point objective. It decides how often you back up'],
@@ -1692,6 +2242,13 @@ curl -fsS http://127.0.0.1:3000/health`,
           ['Where are the steps written?', 'A short runbook: how to check, roll back and restore'],
         ] },
         { t: 'quiz', q: 'Why is renaming a database column in the same release as the code change risky?', options: ['Databases cannot rename columns', 'It makes the image larger', 'It disables health checks', 'Rolling back the code would leave it looking for a column that no longer exists'], answer: 3, why: 'Make structure changes backward compatible so both versions can run.' },
+        { t: 'table', title: 'Operational problems', head: ['Symptom', 'Cause', 'Fix'], rows: [
+          ['`docker compose logs` shows nothing', 'The app writes to a file inside the container', 'Log to standard output'],
+          ['Containers restart in a loop after adding a check', 'Liveness depends on the database', 'Move the database test to readiness'],
+          ['Healthcheck always unhealthy on Alpine', 'It calls `curl`, which is absent', 'Use `wget` or a Node one-liner'],
+          ['Rollback fails to start', 'The old code cannot read the new schema', 'Expand then contract; restore only as a last resort'],
+        ] },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Add the `HEALTHCHECK` to your image but point it at `/nope` on an app that returns 404 there. After about two minutes `docker ps` should show `(unhealthy)` while the container keeps running. Fix the path, rebuild, and it becomes `(healthy)`. The tiny server from the first lecture answers 200 to every path, so use an Express app or add a 404 branch.' },
         { t: 'qa', title: 'Interview questions', items: [
           { q: 'What is the difference between liveness and readiness?', a: 'Liveness decides whether to restart. Readiness decides whether to send traffic.' },
           { q: 'Production is failing after a release. What do you do first?', a: 'Restore service by rolling back, tell the team, then investigate using logs and metrics from the bad version. Write down what happened without blaming people.' },
@@ -1709,7 +2266,7 @@ curl -fsS http://127.0.0.1:3000/health`,
 
     // ───────────────────────────────────────── 13
     {
-      id: 'kubernetes-intro', title: 'An introduction to Kubernetes', minutes: 17, part: 'Part 6 · Scale and interview',
+      id: 'kubernetes-intro', title: 'An introduction to Kubernetes', minutes: 22, part: 'Part 6 · Scale and interview',
       summary: 'What changes when one server is not enough, and the handful of objects that explain most of Kubernetes.',
       blocks: [
         { t: 'h', text: 'The problem it solves' },
@@ -1806,6 +2363,22 @@ spec:
         ] },
         { t: 'hand', text: 'Pods come and go and their addresses change with them. Never write a pod IP into anything. Talk to the Service.' },
         { t: 'quiz', q: 'Why do you need a Service when you already have a Deployment?', options: ['It gives a stable address and spreads traffic across pods that get replaced', 'It builds the image', 'It stores database files', 'It encrypts Secrets'], answer: 0, why: 'The Deployment keeps pods running; the Service lets others find them.' },
+        { t: 'h3', text: 'What happens after kubectl apply' },
+        { t: 'diagram', kind: 'seq', title: 'From file to running pods', actors: ['kubectl', 'API server', 'controllers', 'scheduler', 'kubelet'], messages: [
+          { from: 0, to: 1, text: 'apply notes.yaml' },
+          { from: 1, to: 1, text: 'check and store in etcd' },
+          { from: 2, to: 1, text: 'want 3 pods, see 0: create 3' },
+          { from: 3, to: 1, text: 'assign each pod to a node' },
+          { from: 4, to: 1, text: 'which pods are mine?' },
+          { from: 4, to: 4, text: 'pull image, start containers' },
+          { from: 4, to: 1, text: 'running, probes passing', dashed: true },
+        ] },
+        { t: 'p', text: 'Every part talks to the API server and not to each other. Each one watches for objects it cares about and does its own small job. That is why a crashed pod is replaced with nobody issuing a command.' },
+        { t: 'table', title: 'How the labels connect', head: ['Object', 'Field', 'Value', 'Finds'], rows: [
+          ['Deployment', '`selector.matchLabels`', '`app: notes-api`', 'The pods it manages'],
+          ['Pod template', '`metadata.labels`', '`app: notes-api`', 'Puts the tag on each pod'],
+          ['Service', '`selector`', '`app: notes-api`', 'The pods that receive traffic'],
+        ] },
         { t: 'h', text: 'Trying it with kubectl' },
         { t: 'p', text: '`kubectl` is the command-line tool that talks to a cluster. For practice on your laptop, use **kind**, **minikube** or the Kubernetes option in Docker Desktop. For real use, most teams rent a managed cluster (GKE, EKS, AKS).' },
         { t: 'code', lang: 'bash', title: 'Everyday kubectl', code: `kubectl create secret generic notes-secrets --from-env-file=prod.env
@@ -1835,12 +2408,34 @@ kubectl rollout undo deployment/notes-api`,
         ] },
         { t: 'h3', text: 'Scaling' },
         { t: 'p', text: '`kubectl scale deployment/notes-api --replicas=5` changes the number of copies by hand. A **HorizontalPodAutoscaler** can do it for you, adding pods when a measure such as CPU use rises. More copies only help if the app keeps its data in a database or other shared store, not in its own memory.' },
+        { t: 'h3', text: 'Walkthrough: a rolling update with 3 replicas' },
+        { t: 'p', text: 'By default a Deployment may run a little above and below the wanted number during an update (25 percent each, rounded up for extra pods and down for missing ones). With 3 replicas that means one extra pod and none missing.' },
+        { t: 'table', title: 'Old and new pods during the update', head: ['Step', 'Old running', 'New', 'Ready pods serving'], rows: [
+          ['Start', '3', '0', '3'],
+          ['Create one new pod', '3', '1 starting', '3'],
+          ['It passes readiness', '3', '1 ready', '4'],
+          ['Remove an old one', '2', '1 ready, 1 starting', '3'],
+          ['Repeat twice', '0', '3 ready', '3'],
+        ] },
+        { t: 'p', text: 'If the new image is broken, the first new pod never becomes ready, so the old three keep serving and the rollout stalls instead of taking the site down. That protection depends entirely on having a readiness probe.' },
+        { t: 'code', lang: 'bash', title: 'What a stuck rollout looks like', code: 'kubectl get pods', output: `NAME                         READY   STATUS             RESTARTS   AGE
+notes-api-6c9d8f7b5-4kq2m    1/1     Running            0          2d
+notes-api-6c9d8f7b5-8htzn    1/1     Running            0          2d
+notes-api-6c9d8f7b5-w9v6p    1/1     Running            0          2d
+notes-api-75f4b8c9d-xk7rl    0/1     CrashLoopBackOff   4          3m` },
         { t: 'h', text: 'Letting visitors in' },
         { t: 'p', text: 'For outside web traffic, the older object is **Ingress**. It still works but is no longer gaining features, and the Kubernetes project recommends the newer **Gateway API** instead. Also note that the once very popular `ingress-nginx` controller was retired in March 2026, so avoid tutorials that install it.' },
         { t: 'h', text: 'Do you need it?' },
         { t: 'compare', left: { title: 'Probably not yet', tone: 'neutral', items: ['One or a few services', 'A small team', 'A managed platform already copes', 'Nobody has time to operate a cluster'] }, right: { title: 'It starts to pay off', tone: 'good', items: ['Many services and teams', 'Several machines and high availability needs', 'Frequent releases that must not interrupt', 'People who can own the platform'] } },
         { t: 'hand', text: 'Knowing when NOT to use Kubernetes is a very good interview answer. It sounds like someone who has paid a cloud bill.' },
         { t: 'quiz', q: 'A pod shows CrashLoopBackOff. What is the most useful next step?', options: ['Delete the cluster', 'Read the logs of the previous, crashed container', 'Increase the replicas', 'Change the Service port'], answer: 1, why: '`kubectl logs --previous` shows what the app printed before it exited.' },
+        { t: 'table', title: 'Manifest mistakes: symptom, cause, fix', head: ['Symptom', 'Cause', 'Fix'], rows: [
+          ['`selector does not match template labels`', 'The two label sets differ', 'Make them identical'],
+          ['Service gives no answer', 'Its selector matches no pods, or `targetPort` is wrong', '`kubectl get endpointslices` shows the addresses behind it'],
+          ['`CreateContainerConfigError`', 'The Secret or ConfigMap does not exist', 'Create it in the same namespace'],
+          ['Pods are killed under load', 'Memory limit too low', 'Measure real use and raise it'],
+        ] },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'With kind, minikube or Docker Desktop, run `kubectl create deployment web --image=nginx:alpine --replicas=3`, then delete one pod with `kubectl delete pod NAME` and run `kubectl get pods` at once. A correct result shows three pods again within seconds, one with a new name and a young age. Clean up with `kubectl delete deployment web`.' },
         { t: 'qa', title: 'Interview questions', items: [
           { q: 'What is a pod?', a: 'The smallest deployable unit: one or more containers sharing a network address and optionally storage, scheduled together on one node.' },
           { q: 'What happens if a node fails?', a: 'The control plane notices it is unreachable, and the Deployment controller creates replacement pods that the scheduler places on healthy nodes, provided there is spare capacity.' },
@@ -1858,7 +2453,7 @@ kubectl rollout undo deployment/notes-api`,
 
     // ───────────────────────────────────────── 14
     {
-      id: 'interview-troubleshooting', title: 'Interview and troubleshooting', minutes: 18, part: 'Part 6 · Scale and interview',
+      id: 'interview-troubleshooting', title: 'Interview and troubleshooting', minutes: 22, part: 'Part 6 · Scale and interview',
       summary: 'A calm method for broken deployments, the errors you will actually meet, and the questions interviewers like.',
       blocks: [
         { t: 'h', text: 'A method beats guessing' },
@@ -1889,6 +2484,13 @@ df -h && free -h`,
             { line: 9, text: 'A full disk or no free memory causes strange failures everywhere.' },
           ] },
         { t: 'hand', text: 'Ask "what changed?" before anything else. A deploy, an edited setting, an expired certificate. Systems rarely break out of pure boredom.' },
+        { t: 'analogy', title: 'Tracing a leak', text: 'You do not replace every pipe in the house. You start at the meter and follow the water until you reach the first dry spot. The fault is between the last wet point and that one.' },
+        { t: 'table', title: 'What each check proves when it passes', head: ['Check', 'Passing proves', 'So skip'], rows: [
+          ['`dig` shows your IP', 'The name is right', 'DNS'],
+          ['`curl` gets any HTTP status', 'Network, port and certificate work', 'Firewall'],
+          ['Local `/health` is 200', 'The app runs and listens', 'Container and `CMD`'],
+          ['`pg_isready` accepts', 'The database is up', 'Database process (not the password)'],
+        ] },
         { t: 'h', text: 'Exit codes' },
         { t: 'p', text: 'When a program ends it leaves a number, the **exit code**. Zero means success. Find it with `docker ps -a`, or `docker inspect` for the details.' },
         { t: 'table', title: 'Container exit codes', head: ['Code', 'Meaning', 'Typical cause'], rows: [
@@ -1923,6 +2525,17 @@ df -h && free -h`,
         ] },
         { t: 'hand', text: 'The password one bites everybody once. You edit .env, restart, and the database shrugs. It read that variable only on its very first day.' },
         { t: 'quiz', q: 'Your site returns 502 Bad Gateway. The proxy is running. What should you check next?', options: ['The domain registrar invoice', 'The CSS files', 'Your Git history only', 'Whether the app is running and listening where the proxy forwards'], answer: 3, why: '502 means the proxy could not get a good response from the backend.' },
+        { t: 'h3', text: 'A second case: slow, not down' },
+        { t: 'diagram', kind: 'flow', title: 'Pages take 8 seconds', caption: 'An index is a lookup structure that spares the database from reading every row.', steps: [
+          { label: 'measure', sub: 'curl -w time_total', tone: 'violet' },
+          { label: 'split', sub: 'local /health fast, /orders slow', tone: 'cyan' },
+          { label: 'look', sub: 'logs show ms: 7900 on /orders', tone: 'amber' },
+          { label: 'database', sub: 'a query scans every row', tone: 'green' },
+          { label: 'fix and verify', sub: 'add an index, measure again', tone: 'pink' },
+        ] },
+        { t: 'code', lang: 'bash', title: 'Time a request from the server itself', code: `curl -s -o /dev/null -w "status %{http_code} in %{time_total}s\\n" http://127.0.0.1:3000/health
+curl -s -o /dev/null -w "status %{http_code} in %{time_total}s\\n" http://127.0.0.1:3000/orders`, output: `status 200 in 0.003s
+status 200 in 7.912s` },
         { t: 'h', text: 'Walk through a real case' },
         { t: 'steps', items: [
           { title: 'Report', text: '"The site shows 502 since the last release."' },
@@ -1938,8 +2551,23 @@ df -h && free -h`,
           { label: 'Database with a volume and backups', tone: 'amber' },
           { label: 'CI/CD, logs, health checks, rollbacks', sub: 'around everything', tone: 'gray' },
         ] },
+        { t: 'h3', text: 'Model answer: deploy a web app with a database' },
+        { t: 'steps', items: [
+          { title: 'Package', text: 'A multi-stage Dockerfile, running as a normal user, settings from the environment.' },
+          { title: 'Describe', text: 'A compose file or platform settings: the app, a database with a volume, health checks.' },
+          { title: 'Expose', text: 'A domain with an A record, a reverse proxy with HTTPS, only ports 80, 443 and SSH open.' },
+          { title: 'Automate', text: 'CI that tests, builds one image tagged with the commit, and deploys it.' },
+          { title: 'Operate', text: 'Logs, an uptime check, backups you have restored, and a rollback by tag.' },
+        ] },
+        { t: 'table', title: 'Short answers worth rehearsing', head: ['Question', 'Core of the answer'], rows: [
+          ['Why can two containers both listen on 3000?', 'Each has its own network namespace; only published host ports must differ'],
+          ['Horizontal or vertical scaling?', 'More copies, or a bigger machine. Copies need state kept outside the app'],
+          ['Zero downtime release?', 'Start new, wait for readiness, move traffic, then stop old'],
+          ['Image or container?', 'A read-only template, and a running instance of it'],
+        ] },
         { t: 'h', text: 'Interview practice' },
         { t: 'callout', kind: 'interview', title: 'How to answer', text: 'Give a one-sentence definition, then explain why it matters, then mention something you did yourself. "I cut my build time by copying the package files first" beats a memorised paragraph.' },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Break your own compose stack on purpose in three ways: a wrong password in the API settings, a typo in `CMD`, and a published port already in use. For each, write one line: what you saw, which command showed the cause, and the fix. A correct set names `password authentication failed` from the logs, exit code 127 or `Cannot find module`, and `port is already allocated`.' },
         { t: 'qa', title: 'Interview questions', items: [
           { q: 'Explain how you would deploy a web app with a database from scratch.', a: 'Write a multi-stage Dockerfile and a Compose file for local use. In CI run tests, build an image tagged with the commit and push it. Run it on a platform or a hardened server behind a reverse proxy with HTTPS, with secrets kept outside the image, a managed or backed-up database, health checks, logs and a rollback plan.' },
           { q: 'A container keeps restarting. How do you debug it?', a: 'Check `docker ps -a` and the exit code, read `docker logs`, inspect the state for an out-of-memory kill, and run the image with a shell (`docker run --rm -it --entrypoint sh image`) to look at files and settings.' },

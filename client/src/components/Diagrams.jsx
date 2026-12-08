@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { inline } from '../lib/inline.jsx';
 
 // Wide diagrams scroll sideways on small screens; say so, and offer a whole-picture view.
-function Pan({ children }) {
+function Pan({ children, center }) {
   const ref = useRef(null);
   const [wide, setWide] = useState(false);
   const [fit, setFit] = useState(false);
@@ -10,6 +10,7 @@ function Pan({ children }) {
     const el = ref.current;
     const measure = () => { if (!el.classList.contains('fit')) setWide(el.scrollWidth > el.clientWidth + 4); };
     measure();
+    if (center) el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2; // a tree starts at the middle, where its root is
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();
@@ -67,7 +68,7 @@ function Flow({ d }) {
 }
 
 function Seq({ d }) {
-  const n = d.actors.length, colW = Math.max(150, Math.min(230, 900 / n)), W = n * colW, top = 54, rowH = 52;
+  const n = d.actors.length, colW = Math.max(150, Math.min(230, 900 / n), ...d.actors.map((a) => a.length * 9 + 40)), W = n * colW, top = 54, rowH = 52;
   const H = top + d.messages.length * rowH + 24;
   const x = (i) => colW * i + colW / 2;
   return (
@@ -128,7 +129,7 @@ function Layers({ d }) {
 
 function layoutTree(node) {
   const NH = 44, GAP = 18, LV = 78;
-  const wOf = (n) => Math.max(76, String(n.label).length * 8.4 + 28);
+  const wOf = (n) => Math.max(76, String(n.label).length * 8.6 + 28, String(n.sub || '').length * 6.4 + 22);
   const measure = (n) => { n._w = wOf(n); n._kids = (n.children || []).map(measure); n._sw = n._kids.length ? Math.max(n._w, n._kids.reduce((a, k) => a + k._sw, 0) + GAP * (n._kids.length - 1)) : n._w; return n; };
   const root = measure(JSON.parse(JSON.stringify(node)));
   const nodes = [], links = [];
@@ -148,8 +149,8 @@ function Tree({ d }) {
   const { nodes, links, W, H, NH } = layoutTree(d.root);
   const cols = ['var(--dg-accent)', '#43bd86', '#38a473', '#2e8b61', '#267350'];
   return (
-    <Pan>
-      <svg viewBox={`-6 0 ${W + 12} ${H}`} style={{ minWidth: Math.min(W, 520), width: '100%', maxWidth: W + 40 }}>
+    <Pan center>
+      <svg viewBox={`-6 0 ${W + 12} ${H}`} style={{ minWidth: Math.max(Math.min(W, 520), Math.round(W * 0.75)), width: '100%', maxWidth: W + 40 }}>
         {links.map(([a, b], i) => (
           <path key={i} d={`M${a.x} ${a.y + NH / 2} C${a.x} ${a.y + NH / 2 + 24}, ${b.x} ${b.y - NH / 2 - 24}, ${b.x} ${b.y - NH / 2}`} fill="none" stroke="var(--dg-edge)" strokeWidth="1.6" />
         ))}
@@ -192,7 +193,7 @@ function Cells({ d }) {
 
 function Graph({ d }) {
   const W = 1000, H = 560, sx = (x) => x * 10, sy = (y) => y * 5.6;
-  const N = Object.fromEntries(d.nodes.map((n, i) => [n.id, { ...n, X: sx(n.x), Y: sy(n.y), w: Math.max(96, String(n.label).length * 10 + 34), h: n.sub ? 58 : 46, i }]));
+  const N = Object.fromEntries(d.nodes.map((n, i) => [n.id, { ...n, X: sx(n.x), Y: sy(n.y), w: Math.max(96, String(n.label).length * 10 + 34, String(n.sub || '').length * 7.4 + 28), h: n.sub ? 58 : 46, i }]));
   const edge = (a, b) => {
     const dx = b.X - a.X, dy = b.Y - a.Y;
     const clip = (n, sgn) => {

@@ -2,7 +2,7 @@ export default {
   id: 'html-css', title: 'HTML & CSS', icon: 'html5', color: '#fb923c', desc: 'Semantic HTML, Flexbox, Grid and responsive design.', level: 'Beginner',
   lectures: [
 {
-  id: 'first-web-page', title: 'What Is HTML? Build Your First Page', minutes: 15, part: 'Part 1 · Start Here',
+  id: 'first-web-page', title: 'What Is HTML? Build Your First Page', minutes: 19, part: 'Part 1 · Start Here',
   summary: 'Start from zero: how a web page works, your first HTML file, and what tags, elements and attributes are.',
   blocks: [
     { t: 'p', text: 'You do not need any programming experience to start here. By the end of this lecture you will have written a real web page and opened it in your browser. All you need is a computer, a browser (Chrome, Edge, Firefox or Safari) and a text editor.' },
@@ -15,6 +15,10 @@ export default {
       { from: 1, to: 0, text: 'Here are the styles', dashed: true },
     ], caption: 'The browser reads the files and draws the page on your screen.' },
     { t: 'hand', text: 'Where do these files live? On the server, far away. Your browser downloads a **copy** and draws it. That is why you can edit a page in DevTools and nobody else sees it: you scribbled on your photocopy, not the original.' },
+    { t: 'h3', text: 'Reading a URL' },
+    { t: 'p', text: 'A URL has parts, and each one answers a question. Take `https://example.com/pages/about.html`.' },
+    { t: 'diagram', kind: 'cells', title: 'One address, piece by piece', rows: [{ label: 'part', cells: ['https://', 'example.com', '/pages/', 'about.html'], highlight: [1] }, { label: 'answers', cells: ['how to talk', 'which server', 'which folder', 'which file'], highlight: [] }], caption: 'The name of the server is called the domain.' },
+    { t: 'p', text: '`https` is the set of rules for the conversation, called a **protocol**. The `s` means secure: the data is scrambled on the way so people in between cannot read it. When you double-click your own file, the address starts with `file://` instead. No server is involved: the browser reads straight from your disk.' },
     { t: 'h', text: 'The three languages of the web' },
     { t: 'table', title: 'Who does what', head: ['Language', 'Job', 'Example'], rows: [
       ['**HTML**', 'Content and structure: what is on the page', 'a heading, a paragraph, a button'],
@@ -53,6 +57,9 @@ export default {
       { line: 9, text: 'h1 is the main heading of the page.' },
       { line: 10, text: 'p is a paragraph of text.' },
     ] },
+    { t: 'h3', text: 'What the browser does with your file' },
+    { t: 'diagram', kind: 'flow', title: 'From text file to visible page', steps: [{ label: 'Read the file', sub: 'top to bottom', tone: 'gray' }, { label: 'Find the tags', sub: 'h1, p, ...', tone: 'violet' }, { label: 'Build a tree', sub: 'elements inside elements', tone: 'cyan' }, { label: 'Draw it', sub: 'pixels on screen', tone: 'green' }], caption: 'The tree the browser builds is called the DOM (Document Object Model). You will meet it often.' },
+    { t: 'table', title: 'Walkthrough: what each line of your page produces', head: ['Line in the file', 'What the browser does', 'What you see'], rows: [['`<!DOCTYPE html>`', 'switches to modern rules', 'nothing'], ['`<title>My first page</title>`', 'names the tab', 'text on the tab, not on the page'], ['`<h1>Hello, I am Asha</h1>`', 'creates a main heading', 'large bold text'], ['`<p>I am learning to build websites.</p>`', 'creates a paragraph', 'normal text below, with a gap']] },
     { t: 'h', text: 'Tags, elements and attributes' },
     { t: 'p', text: 'These three words appear in every lesson from here on, so learn them now. A **tag** is a name inside angle brackets. Most come in pairs: an opening tag `<p>` and a closing tag `</p>` with a slash. An **element** is the whole thing: opening tag, content and closing tag. An **attribute** is extra information written inside the opening tag, usually as `name="value"`.' },
     { t: 'diagram', kind: 'cells', title: 'The parts of one element', rows: [
@@ -83,9 +90,37 @@ export default {
     { t: 'callout', kind: 'info', title: 'Spaces and new lines collapse', text: 'The browser turns any run of spaces and line breaks in your text into a single space. To start a new paragraph, use another `<p>`. Indent your code so people can read it; the page will not change.' },
     { t: 'quiz', q: 'Your HTML has three words on three separate lines inside one `<p>`. What does the browser show?', options: ['Three lines, exactly as typed', 'All three on one line, separated by single spaces', 'An error message', 'Only the first word'], answer: 1, why: 'Line breaks and extra spaces in the source collapse into one space. Use separate elements, such as paragraphs or list items, when you want separate lines.' },
     { t: 'hand', text: 'The browser never shows an error for broken HTML. It guesses what you meant. So if something looks odd, check your closing tags first.' },
+    { t: 'h3', text: 'When the page looks wrong' },
+    { t: 'table', title: 'Symptom, cause, fix', head: ['What you see', 'Likely cause', 'Fix'], rows: [['Your change does not show', 'file not saved, or page not refreshed', 'save, then reload the browser'], ['The browser shows the code as plain text', 'file saved as `index.html.txt`', 'rename it; turn on file extensions in your file manager'], ['Strange characters in place of accents or symbols', 'missing `<meta charset="UTF-8">` or the file is not saved as UTF-8', 'add the meta line'], ['Everything after one point is bold', 'a missing `</strong>`', 'close the tag where the bold should stop'], ['Tiny text on a phone', 'missing viewport meta', 'add the viewport line in head'], ['The title appears as page text', '`<title>` placed in body', 'move it into head']] },
+    { t: 'h3', text: 'Elements you will use on your very first pages' },
+    { t: 'table', title: 'A starter vocabulary', head: ['Element', 'Means', 'Void?'], rows: [['`h1` to `h6`', 'headings, biggest to smallest', 'no'], ['`p`', 'paragraph', 'no'], ['`a`', 'link', 'no'], ['`img`', 'picture', 'yes'], ['`ul`, `ol`, `li`', 'lists and their items', 'no'], ['`strong`, `em`', 'important, emphasised', 'no'], ['`button`', 'something to press', 'no'], ['`br`, `hr`', 'line break, topic break', 'yes']] },
+    { t: 'p', text: 'Some attributes have no value at all. Their presence alone means yes. These are **boolean attributes**: `<button disabled>` is switched off, and removing the word switches it back on. Writing `disabled="false"` still disables it, because the attribute is there.' },
+    { t: 'code', lang: 'html', title: 'A slightly bigger page', code: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Asha | Learning web development</title>
+  </head>
+  <body>
+    <h1>Asha</h1>
+    <p>I am learning to <strong>build websites</strong>.</p>
+
+    <h2>This week</h2>
+    <ul>
+      <li>HTML elements</li>
+      <li>CSS next</li>
+    </ul>
+
+    <p><a href="https://developer.mozilla.org">Where I read the docs</a></p>
+    <button disabled>Contact me (coming soon)</button>
+  </body>
+</html>`, notes: [{ line: 6, text: 'A useful title: it appears on the tab, in bookmarks and in search results.' }, { line: 12, text: 'h2 starts a section under the h1.' }, { line: 13, text: 'A list: ul is the box, each li is one item.' }, { line: 19, text: 'A boolean attribute. No value needed.' }] },
     { t: 'h3', text: 'Your best friend: DevTools' },
     { t: 'p', text: 'Right-click anything on a page and choose **Inspect**. The **Elements** panel shows the HTML, and you can edit it live. Nothing is saved to the file, so experiment freely. (In Safari, first enable the developer features in Settings, under Advanced.)' },
     { t: 'quiz', q: 'In `<a href="home.html">Home</a>`, what is `href`?', options: ['A tag', 'An element', 'An attribute', 'A comment'], answer: 2, why: '`a` is the tag name, `href` is an attribute that gives the link its destination, and the whole line is one element.' },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Build `index.html` for yourself with: a tab title, one `h1` with your name, two paragraphs, one word marked `strong`, and one comment. It is correct when the tab shows your title (not the file name), the comment is invisible on the page, and DevTools shows `head` and `body` as two siblings inside `html`. Then delete the closing `</strong>` and refresh to see how the browser guesses.' },
+    { t: 'callout', kind: 'remember', title: 'Where to look things up', text: 'Nobody memorises every element. **MDN Web Docs** (developer.mozilla.org) is the reference that working developers use. Search for "MDN" plus the element or property name.' },
     { t: 'qa', title: 'Interview Q&A', items: [
       { q: 'What is the difference between a tag and an element?', a: 'A tag is the markup in angle brackets, such as `<p>`. An element is the opening tag, its content and the closing tag together.' },
       { q: 'What goes in head and what goes in body?', a: 'head holds information about the page (title, encoding, viewport, links to CSS). body holds the visible content.' },
@@ -100,7 +135,7 @@ export default {
   ],
 },
 {
-  id: 'text-links-images', title: 'Headings, Lists, Links and Images', minutes: 14, part: 'Part 1 · Start Here',
+  id: 'text-links-images', title: 'Headings, Lists, Links and Images', minutes: 19, part: 'Part 1 · Start Here',
   summary: 'The elements you will use on every single page, plus how file paths work.',
   blocks: [
     { t: 'p', text: 'With a handful of elements you can build most of the content on the web. All the code in this lecture goes inside `<body>`.' },
@@ -122,6 +157,21 @@ export default {
       { line: 9, text: 'To show < > or & as text, write &lt; &gt; &amp;. These codes are called entities.' },
     ] },
     { t: 'hand', text: 'Pick a heading for its level, never for its size. You will change sizes with CSS in a couple of lectures.' },
+    { t: 'h3', text: 'Headings make an outline' },
+    { t: 'p', text: 'Think of headings as the table of contents of your page. The numbers say what belongs under what, just like chapters and sections in a book.' },
+    { t: 'diagram', kind: 'tree', title: 'The outline made by the headings', root: { label: 'h1 My Cooking Blog', children: [{ label: 'h2 Today: lemon rice', children: [{ label: 'h3 Why I love it' }, { label: 'h3 Ingredients' }] }, { label: 'h2 Last week: dosa', children: [{ label: 'h3 The batter' }] }] }, caption: 'Each h3 belongs to the h2 above it. Skipping from h1 to h4 leaves holes in this outline.' },
+    { t: 'table', title: 'Text elements you will reach for', head: ['Element', 'Use for', 'Looks like'], rows: [['`p`', 'a paragraph', 'a block with space around it'], ['`strong`', 'something important', 'bold'], ['`em`', 'stress, as in speech', 'italic'], ['`code`', 'a piece of code or a file name', 'monospace font'], ['`pre`', 'text where spaces and line breaks matter', 'monospace, kept exactly'], ['`blockquote`', 'a quotation from somewhere else', 'indented block']] },
+    { t: 'code', lang: 'html', title: 'entities.html', code: `<p>5 &lt; 8 and 8 &gt; 5</p>
+<p>Fish &amp; chips</p>
+<p>&copy; 2026 Asha</p>
+<pre>
+  Step 1
+      Step 2
+</pre>`, notes: [{ line: 1, text: 'Without entities, the browser could read < as the start of a tag.' }, { line: 4, text: 'pre keeps your spacing, the one exception to the collapsing rule.' }], output: `5 < 8 and 8 > 5
+Fish & chips
+(c) 2026 Asha   (shown with the copyright sign)
+  Step 1
+      Step 2` },
     { t: 'h', text: 'Lists' },
     { t: 'p', text: 'Use `<ul>` (unordered list) for bullets and `<ol>` (ordered list) when the order matters. Each entry is an `<li>` (list item). To nest a list, put it **inside** an `<li>`.' },
     { t: 'code', lang: 'html', title: 'lists.html', code: `<h2>Ingredients</h2>
@@ -145,6 +195,18 @@ export default {
       { line: 5, text: 'A nested list lives inside the li it belongs to.' },
       { line: 13, text: 'ol: the browser numbers the items for you.' },
     ] },
+    { t: 'h3', text: 'Two more list tricks' },
+    { t: 'code', lang: 'html', title: 'ordered and description lists', code: `<ol start="4" reversed>
+  <li>Plate</li>
+  <li>Garnish</li>
+</ol>
+
+<dl>
+  <dt>Prep time</dt>
+  <dd>10 minutes</dd>
+  <dt>Serves</dt>
+  <dd>2</dd>
+</dl>`, notes: [{ line: 1, text: 'start sets the first number. reversed counts downwards: 4, then 3.' }, { line: 6, text: 'A description list holds name and value pairs.' }, { line: 7, text: 'dt is the term, dd is its description.' }] },
     { t: 'h', text: 'Links' },
     { t: 'p', text: 'The `<a>` (anchor) element makes a link. Its `href` attribute is the destination. Links are what make the web a web.' },
     { t: 'code', lang: 'html', title: 'links.html', code: `<a href="https://developer.mozilla.org">MDN docs</a>
@@ -178,6 +240,10 @@ export default {
     ] },
     { t: 'hand', text: 'A relative path is read from the folder of **the file you are writing in**, not from where you saved your project. So the same image can need `images/rice.jpg` in one page and `../images/rice.jpg` in another.' },
     { t: 'p', text: '`../` means "go up one folder". A path starting with `/` begins at the top of the website, which works once the site is on a server but not when you double-click the file.' },
+    { t: 'h3', text: 'What happens when you click a link' },
+    { t: 'diagram', kind: 'seq', title: 'Clicking a relative link', actors: ['You', 'Browser', 'Server'], messages: [{ from: 0, to: 1, text: 'click "About me"' }, { from: 1, to: 1, text: 'join href with the current address' }, { from: 1, to: 2, text: 'send me /pages/about.html' }, { from: 2, to: 1, text: 'here is the HTML', dashed: true }, { from: 1, to: 0, text: 'draw the new page', dashed: true }], caption: 'For a #link, there is no request at all. The browser only scrolls.' },
+    { t: 'table', title: 'How a relative href is resolved from https://example.com/blog/post.html', head: ['href', 'Becomes'], rows: [['`photo.jpg`', '`https://example.com/blog/photo.jpg`'], ['`images/photo.jpg`', '`https://example.com/blog/images/photo.jpg`'], ['`../about.html`', '`https://example.com/about.html`'], ['`/about.html`', '`https://example.com/about.html`'], ['`#comments`', '`https://example.com/blog/post.html#comments`'], ['`https://other.org/x`', '`https://other.org/x` (already complete)']] },
+    { t: 'callout', kind: 'tip', title: 'Link text that makes sense alone', text: 'Screen reader users often jump from link to link and hear only the link text. A page full of "click here" tells them nothing. Write `<a href="menu.pdf">Download the menu (PDF)</a>`, not `To download the menu <a href="menu.pdf">click here</a>`.' },
     { t: 'h', text: 'Images' },
     { t: 'code', lang: 'html', title: 'image.html', code: `<img src="images/rice.jpg"
      alt="A bowl of yellow lemon rice"
@@ -197,6 +263,37 @@ export default {
     { t: 'callout', kind: 'mistake', title: 'Broken image?', text: 'Check the spelling and the capital letters. `Rice.JPG` and `rice.jpg` are different files on most servers, even if your laptop treats them as the same. Use lowercase file names with hyphens and no spaces.' },
     { t: 'analogy', title: 'In real life', text: 'A relative path is "two doors down from here". An absolute URL is a full postal address that works from anywhere.' },
     { t: 'quiz', q: 'You are in `pages/about.html` and want `images/rice.jpg` from the folder tree above. Which path works?', options: ['images/rice.jpg', '../images/rice.jpg', 'pages/images/rice.jpg', './rice.jpg'], answer: 1, why: '`../` climbs from `pages/` up to `my-site/`, then you go into `images/`.' },
+    { t: 'table', title: 'Symptom, cause, fix', head: ['What you see', 'Likely cause', 'Fix'], rows: [['Broken picture icon', 'wrong path, spelling or capital letters', 'compare the path with the real folder tree'], ['Link opens a "file not found" page', 'path written from the wrong folder', 'start from the folder of the current file'], ['Link `google.com` opens a missing file', 'no `https://`, so it is read as a relative path', 'write `https://google.com`'], ['Image is huge', 'no width given, so it shows at its natural size', 'add `width`/`height`, and later CSS `max-width: 100%`'], ['Image looks stretched', 'width and height do not match its shape', 'use the real proportions'], ['`#method` link does nothing', 'no element has `id="method"`', 'add the id, spelled the same']] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Make a folder `my-site` with `index.html`, `pages/about.html` and `images/` holding any photo. Link the two pages to each other, show the photo on **both**, and add a "Jump to bottom" link that uses an id. It is correct when both links work after double-clicking the file, the photo shows on both pages (the second needs `../`), and renaming the photo makes your `alt` text appear.' },
+    { t: 'h3', text: 'Putting it together' },
+    { t: 'code', lang: 'html', title: 'A small recipe page body', code: `<h1>Lemon rice</h1>
+<p><a href="#method">Skip to the method</a></p>
+
+<img src="images/rice.jpg" alt="A bowl of lemon rice"
+     width="600" height="400">
+
+<h2>Ingredients</h2>
+<ul>
+  <li>2 cups cooked rice</li>
+  <li>1 lemon</li>
+</ul>
+
+<h2 id="method">Method</h2>
+<ol>
+  <li>Fry the spices.</li>
+  <li>Mix in the rice and lemon.</li>
+</ol>
+
+<p><a href="pages/about.html">About the cook</a></p>`, notes: [{ line: 2, text: 'An in-page link, useful on long pages.' }, { line: 4, text: 'alt describes the picture, width and height reserve its space.' }, { line: 13, text: 'The id that the link on line 2 points to.' }, { line: 19, text: 'A relative link into a sub-folder.' }] },
+    { t: 'callout', kind: 'info', title: 'Opening a new tab safely', text: 'With `target="_blank"` current browsers no longer let the new page control the old one. You will still see `rel="noopener noreferrer"` in codebases: `noopener` was the protection older browsers needed, and `noreferrer` also hides which page the visitor came from.' },
+    { t: 'h3', text: 'Keeping pictures light' },
+    { t: 'p', text: 'Pictures are usually the heaviest thing on a page. A photo straight from a phone can be several megabytes, and a visitor on mobile data waits for all of it even if you display it small.' },
+    { t: 'diagram', kind: 'flow', title: 'Preparing a photo for the web', steps: [{ label: 'Original', sub: '4000px wide, several MB', tone: 'red' }, { label: 'Resize', sub: 'about twice the display width', tone: 'amber' }, { label: 'Compress', sub: 'JPEG or WebP', tone: 'cyan' }, { label: 'Add to the page', sub: 'alt, width, height', tone: 'green' }], caption: 'Free tools such as Squoosh do the resizing and compressing in the browser.' },
+    { t: 'code', lang: 'html', title: 'caption and lazy loading', code: `<figure>
+  <img src="images/rice-1200.webp" alt="Lemon rice with peanuts"
+       width="600" height="400" loading="lazy">
+  <figcaption>Ready in 20 minutes.</figcaption>
+</figure>`, notes: [{ line: 1, text: 'figure ties a picture to its caption.' }, { line: 3, text: 'loading="lazy" delays the download until the visitor scrolls near it. Leave it off the picture at the very top.' }, { line: 4, text: 'The caption is visible to everyone. It does not replace alt.' }] },
     { t: 'qa', title: 'Interview Q&A', items: [
       { q: 'Difference between ul and ol?', a: 'ul is for items with no meaningful order; ol is for sequences, and the browser numbers them.' },
       { q: 'Relative vs absolute URL?', a: 'An absolute URL includes the protocol and domain. A relative URL is resolved from the address of the current page.' },
@@ -211,7 +308,7 @@ export default {
   ],
 },
 {
-  id: 'tables-and-grouping', title: 'Tables, div and span, Block and Inline', minutes: 12, part: 'Part 1 · Start Here',
+  id: 'tables-and-grouping', title: 'Tables, div and span, Block and Inline', minutes: 17, part: 'Part 1 · Start Here',
   summary: 'Show data in rows and columns, group content, and learn why some elements start on a new line.',
   blocks: [
     { t: 'h', text: 'Tables: for data with rows and columns' },
@@ -246,6 +343,23 @@ export default {
     { t: 'hand', text: 'Build a table the way you would dictate it: "new row: this cell, this cell, this cell. Next row". You never describe columns. A column is just whatever lines up when every row has its cells in the same order.' },
     { t: 'p', text: 'A table has no borders by default. You will add them with CSS in the next lectures.' },
     { t: 'callout', kind: 'mistake', title: 'Not for page layout', text: 'Years ago people built whole page layouts with tables. Do not. Layout is done with CSS (Flexbox and Grid, taught later).' },
+    { t: 'h3', text: 'How the browser lays out your rows' },
+    { t: 'diagram', kind: 'cells', title: 'The marks table as the browser sees it', rows: [{ label: 'header row', cells: ['Name', 'Maths', 'Science'], highlight: [0, 1, 2] }, { label: 'row 1', cells: ['Asha', '88', '92'], highlight: [0] }, { label: 'row 2', cells: ['Ravi', 'Absent', '(covered)'], highlight: [0, 1, 2] }], caption: 'colspan="2" makes "Absent" take the second and third column, so that row has only two cells in the code.' },
+    { t: 'p', text: 'The browser counts the cells in every row and lines them up into columns. A cell with `colspan` or `rowspan` counts as more than one. So the rule when you write by hand is: **every row must add up to the same number of columns**.' },
+    { t: 'code', lang: 'html', title: 'rowspan.html', code: `<table>
+  <tr><th>Day</th><th>Time</th><th>Class</th></tr>
+  <tr><th rowspan="2">Monday</th><td>9:00</td><td>HTML</td></tr>
+  <tr><td>11:00</td><td>CSS</td></tr>
+</table>`, notes: [{ line: 3, text: 'rowspan="2": the Monday cell reaches down into the next row.' }, { line: 4, text: 'This row lists only two cells. The first column is already taken by Monday.' }], output: `Day     Time    Class
+Monday  9:00    HTML
+        11:00   CSS` },
+    { t: 'table', title: 'Table elements', head: ['Element', 'What it is', 'Needed?'], rows: [['`table`', 'the whole table', 'yes'], ['`caption`', 'its title, read first by screen readers', 'recommended'], ['`thead` / `tbody` / `tfoot`', 'header, body and totals groups', 'optional (the browser adds `tbody` itself)'], ['`tr`', 'one row', 'yes'], ['`th`', 'header cell, bold by default', 'for every row or column title'], ['`td`', 'data cell', 'yes']] },
+    { t: 'h3', text: 'A first look at table borders' },
+    { t: 'p', text: 'You will learn CSS next. This is the one snippet that makes a table readable, so you can check your cells while practising. Put it inside `<head>`.' },
+    { t: 'code', lang: 'html', title: 'borders for practice', code: `<style>
+  table { border-collapse: collapse; }
+  th, td { border: 1px solid gray; padding: 6px 12px; }
+</style>`, notes: [{ line: 2, text: 'Merges neighbouring borders into one line instead of two.' }, { line: 3, text: 'A border and some inner space on every cell.' }] },
     { t: 'h', text: 'div and span: boxes with no meaning' },
     { t: 'p', text: 'Sometimes you only want to group things so you can style them. `<div>` groups larger pieces. `<span>` wraps a few words inside a line. Neither changes how the content looks until you add CSS.' },
     { t: 'code', lang: 'html', title: 'grouping.html', code: `<div class="product-card">
@@ -267,6 +381,9 @@ export default {
       ['Main use', 'styling groups', 'link targets, form labels'],
     ] },
     { t: 'quiz', q: 'You want to style three product cards the same way. What should you give them?', options: ['The same `id`', 'Three different tags', 'Nothing, CSS cannot group elements', 'The same `class`'], answer: 3, why: 'A class is meant to be shared. An id must be unique in the page, so repeating it is invalid HTML.' },
+    { t: 'h3', text: 'Grouping in a real page' },
+    { t: 'p', text: 'Here is why grouping matters. You will not style each element one by one. You wrap related things in a box, give the box a class, and style or move the whole box at once.' },
+    { t: 'diagram', kind: 'tree', title: 'The structure of grouping.html', root: { label: 'body', children: [{ label: 'div.product-card', children: [{ label: 'h2 Steel bottle' }, { label: 'p', children: [{ label: 'span.price' }] }] }, { label: 'div.product-card.sale', children: [{ label: 'h2 Lunch box' }, { label: 'p', children: [{ label: 'span.price' }] }] }] }, caption: 'The notation div.product-card means a div with class="product-card". CSS uses the same dot.' },
     { t: 'h', text: 'Block and inline' },
     { t: 'p', text: 'Every element has a default way of sitting on the page. A **block** element starts on a new line and takes the full width available. An **inline** element sits within a line of text and is only as wide as its content.' },
     { t: 'diagram', kind: 'layers', title: 'Block elements stack; inline ones sit side by side', layers: [
@@ -283,6 +400,31 @@ export default {
     { t: 'analogy', title: 'In real life', text: 'Block elements are like paragraphs in a book: each starts on its own line. Inline elements are like words you underline with a pen: they stay where they are in the sentence.' },
     { t: 'hand', text: 'Reach for a more specific element first. div and span are what you use when nothing else describes the content.' },
     { t: 'quiz', q: 'You want to colour just one word inside a sentence. Which element wraps it?', options: ['div', 'span', 'table', 'p'], answer: 1, why: '`span` is inline, so the sentence stays on one line. A `div` would break it apart.' },
+    { t: 'h3', text: 'Walkthrough: one change, step by step' },
+    { t: 'steps', items: [{ title: 'Start with plain text', text: '`<p>Price: Rs 499</p>`. CSS can style the whole paragraph, but not the price alone.' }, { title: 'Wrap the part you care about', text: '`<p>Price: <span class="price">Rs 499</span></p>`. The page looks exactly the same.' }, { title: 'Add a rule', text: '`.price { color: green; }` (CSS comes next). Only the price turns green.' }, { title: 'Reuse it', text: 'Give every other price the same class. One rule now styles them all.' }] },
+    { t: 'table', title: 'Symptom, cause, fix', head: ['What you see', 'Likely cause', 'Fix'], rows: [['Columns do not line up', 'one row has too few or too many cells', 'count cells, including colspan and rowspan'], ['Table has no lines', 'that is the default', 'add CSS borders later; nothing is broken'], ['A word jumps to its own line', 'you used `div` for part of a sentence', 'use `span`'], ['Text appears above the table', 'text placed inside `table` but outside a cell', 'move it into a `td` or a `caption`'], ['A link to `#price` always goes to the first one', 'the same id used twice', 'use a class, keep ids unique']] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Build a timetable with a caption, a header row (Day, 9:00, 11:00) and three days. Make one class fill both time slots with `colspan="2"`. Then wrap the table and a heading in `<div class="timetable">`. It is correct when all columns line up, and in DevTools every row adds up to three columns.' },
+    { t: 'h3', text: 'What may go inside what' },
+    { t: 'table', title: 'Nesting rules that matter', head: ['This', 'May contain', 'Must not contain'], rows: [['`div`', 'almost anything', ''], ['`span`', 'text and inline elements', 'blocks such as `div` or `p`'], ['`p`', 'text and inline elements', '`div`, `ul`, `table`, another `p`'], ['`ul`, `ol`', '`li`', 'text or other elements directly'], ['`a`', 'text, even a whole card', 'another link or a button'], ['`tr`', '`th`, `td`', 'loose text']] },
+    { t: 'code', lang: 'html', title: 'The browser repairs a broken rule', code: `<!-- you write -->
+<p>Offer:<div>50% off</div></p>
+
+<!-- the browser builds -->
+<p>Offer:</p>
+<div>50% off</div>
+<p></p>`, notes: [{ line: 2, text: 'A div is not allowed inside a p.' }, { line: 5, text: 'The browser closed the paragraph early.' }, { line: 7, text: 'The leftover </p> became an empty paragraph. Your styles on p now behave strangely.' }] },
+    { t: 'h3', text: 'Seeing block and inline change' },
+    { t: 'code', lang: 'html', title: 'display.html', code: `<style>
+  span, div { border: 1px solid gray; }
+  .as-block  { display: block; }
+  .as-inline { display: inline; }
+</style>
+
+<p>One <span>inline</span> and <span class="as-block">a block</span> span.</p>
+
+<div class="as-inline">first</div>
+<div class="as-inline">second</div>`, notes: [{ line: 2, text: 'Borders show you the real size of each box.' }, { line: 7, text: 'The second span jumps to its own line and stretches across.' }, { line: 9, text: 'These two divs now sit side by side, each as wide as its word.' }] },
+    { t: 'table', title: 'The three display values to know now', head: ['`display`', 'New line?', 'Width and height can be set?', 'Typical use'], rows: [['`block`', 'yes', 'yes', 'sections, cards'], ['`inline`', 'no', 'no', 'words inside text'], ['`inline-block`', 'no', 'yes', 'buttons or badges in a row']] },
     { t: 'qa', title: 'Interview Q&A', items: [
       { q: 'div vs span?', a: 'Both have no meaning. div is block-level and groups sections; span is inline and wraps part of a line.' },
       { q: 'class vs id?', a: 'A class can be reused on many elements; an id must be unique in the page.' },
@@ -297,7 +439,7 @@ export default {
   ],
 },
 {
-  id: 'css-first-steps', title: 'CSS First Steps: Rules and Selectors', minutes: 14, part: 'Part 1 · Start Here',
+  id: 'css-first-steps', title: 'CSS First Steps: Rules and Selectors', minutes: 18, part: 'Part 1 · Start Here',
   summary: 'Attach CSS to a page, write your first rules and choose exactly which elements they style.',
   blocks: [
     { t: 'p', text: 'HTML says what things are. **CSS** (Cascading Style Sheets) says how they look. Without it every page is black text on white.' },
@@ -313,6 +455,8 @@ h1 {
       { line: 5, text: 'The curly braces hold all declarations for this selector.' },
     ] },
     { t: 'hand', text: 'Read a rule as a sentence: "**find** every `h1`, then **set** its colour to dark green". The part before `{` chooses who. The lines inside say what changes. When styling fails, ask which half is wrong: did it find nothing, or set the wrong thing?' },
+    { t: 'h3', text: 'What the browser does with a rule' },
+    { t: 'diagram', kind: 'flow', title: 'How styles reach the screen', steps: [{ label: 'Read the CSS', sub: 'all rules', tone: 'violet' }, { label: 'For each element', sub: 'which selectors match?', tone: 'cyan' }, { label: 'Settle conflicts', sub: 'specificity, then order', tone: 'amber' }, { label: 'Draw', sub: 'final value for every property', tone: 'green' }], caption: 'This happens again whenever the page or its classes change.' },
     { t: 'h', text: 'Three ways to add CSS' },
     { t: 'codetabs', tabs: [
       { label: 'External (best)', lang: 'html', code: `<!-- index.html, inside <head> -->
@@ -329,6 +473,7 @@ h1 {
       ['`style` attribute', 'one element', 'rarely; hard to override'],
     ] },
     { t: 'p', text: 'To follow along: create `styles.css` next to `index.html`, add the `<link>` line to the head, save both and refresh.' },
+    { t: 'diagram', kind: 'seq', title: 'Loading an external stylesheet', actors: ['Browser', 'Server / disk'], messages: [{ from: 0, to: 1, text: 'get index.html' }, { from: 1, to: 0, text: 'HTML containing <link href="styles.css">', dashed: true }, { from: 0, to: 1, text: 'get styles.css' }, { from: 1, to: 0, text: 'the rules', dashed: true }], caption: 'If the second request fails, the page still shows, just without styles.' },
     { t: 'h', text: 'Basic selectors' },
     { t: 'code', lang: 'html', title: 'index.html (body)', code: `<h1 id="page-title">Menu</h1>
 <ul class="menu">
@@ -362,6 +507,22 @@ li.special { background-color: gold; }`, notes: [
 a:hover { color: darkorange; }`, notes: [
       { line: 3, text: 'Applies only while the pointer is over the link.' },
     ] },
+    { t: 'h3', text: 'Walkthrough: which elements does each rule hit?' },
+    { t: 'table', title: 'Applied to the index.html above', head: ['Selector', 'Matches', 'Visible result'], rows: [['`p`', 'the one paragraph', '"Prices in rupees." turns gray'], ['`.price`', 'both spans', '20 and 40 turn bold'], ['`#page-title`', 'the h1', '"Menu" is centred'], ['`h1, p`', 'the heading and the paragraph', 'both use Arial'], ['`.menu li`', 'both list items', 'each gets 4px of inner space'], ['`li.special`', 'only the Coffee item', 'gold background']] },
+    { t: 'h3', text: 'Watching one conflict being settled' },
+    { t: 'code', lang: 'css', title: 'conflict.css', code: `p { color: black; }
+.note { color: blue; }
+p { color: red; }
+#warning { color: orange; }
+.note { color: green; }`, notes: [{ line: 1, text: 'Element selector: the weakest.' }, { line: 3, text: 'Same strength as line 1 and later, so it beats line 1 only.' }, { line: 5, text: 'Same strength as line 2 and later, so it beats line 2.' }] },
+    { t: 'table', title: 'The colour each paragraph ends up with', head: ['HTML', 'Rules that match (lines)', 'Winner'], rows: [['`<p>Hi</p>`', '1, 3', 'red (later of two equals)'], ['`<p class="note">Hi</p>`', '1, 2, 3, 5', 'green (class beats element, later class wins)'], ['`<p class="note" id="warning">Hi</p>`', '1 to 5', 'orange (id beats class)']] },
+    { t: 'h3', text: 'What the browser does with mistakes' },
+    { t: 'p', text: 'CSS never stops with an error message. A declaration the browser does not understand is skipped, and it carries on with the next one. That is forgiving, and it also means typos fail silently.' },
+    { t: 'code', lang: 'css', title: 'silent failures', code: `.card {
+  colour: red;
+  font-size: 20 px;
+  padding: 12px;
+}`, notes: [{ line: 2, text: 'Misspelt: the property is color. Ignored.' }, { line: 3, text: 'No space is allowed between number and unit. Ignored.' }, { line: 4, text: 'This one still works.' }] },
     { t: 'h', text: 'When two rules disagree' },
     { t: 'p', text: 'The "cascading" in CSS is the system that picks a winner. For now remember two simple ideas: a **more specific** selector wins (id beats class, class beats element), and between equally specific rules the **later** one wins. The full rules come in the Box Model lecture.' },
     { t: 'hand', text: '**Specificity** is about how precisely you pointed. "All paragraphs" is vague, "everything with class note" is narrower, "the one element with this id" is exact. The more exact instruction wins, even if it was written earlier in the file.' },
@@ -377,6 +538,14 @@ a:hover { color: darkorange; }`, notes: [
     { t: 'analogy', title: 'In real life', text: 'A school dress code says "everyone wears blue" (element rule). Your class has a green day (class rule). One student has a medical exception (id rule). The more specific instruction wins.' },
     { t: 'callout', kind: 'tip', title: 'Style not working?', text: 'Right-click the element and choose Inspect. The **Styles** panel lists every rule that matched. A crossed-out line was beaten by another rule. If your rule is missing, check the file name in `<link>` and the spelling of the selector.' },
     { t: 'quiz', q: 'Which selector targets every element with `class="note"`?', options: ['note', '#note', '.note', '*note'], answer: 2, why: 'A dot selects by class, `#` selects by id, and a bare word selects an element name.' },
+    { t: 'table', title: 'Symptom, cause, fix', head: ['What you see', 'Likely cause', 'Fix'], rows: [['No styles at all', 'wrong `href` in `<link>`, or file not saved', 'check the Network tab in DevTools for a failed styles.css'], ['One rule and everything after it is ignored', 'a missing `}`', 'close the block'], ['One line is ignored', 'a missing `;` on the line before, or a misspelt property', 'DevTools marks the invalid line'], ['`.menu` rule does nothing', 'HTML says `class="Menu"`', 'class names are case-sensitive'], ['A rule loses although it is last', 'an earlier selector is more specific', 'compare selectors, not only order']] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Style the menu page: a gray paragraph, bold prices, a centred title, and a gold background on one item that turns orange while the mouse is over it (`li.special:hover`). Then add `color: red` to `.price` and `color: blue` to `span` **below** it. It is correct if the prices stay red: class beats element even when the element rule comes later.' },
+    { t: 'h3', text: 'Where your default styles come from' },
+    { t: 'p', text: 'A page with no CSS of yours still has large headings and blue underlined links. Every browser ships its own small stylesheet. Your rules are layered on top of it.' },
+    { t: 'diagram', kind: 'layers', title: 'Who styles an element, strongest first', layers: [{ label: 'Your rules', sub: 'external, style block, inline', tone: 'violet' }, { label: 'Inherited from the parent', sub: 'only for some properties', tone: 'cyan' }, { label: 'Browser default stylesheet', sub: 'h1 is big, links are blue', tone: 'gray' }], caption: 'An inherited value is weak: any rule that targets the element itself beats it, even the browser default. That is why links stay blue when you colour the body.' },
+    { t: 'h3', text: 'Walkthrough: fixing a style with DevTools' },
+    { t: 'steps', items: [{ title: 'Inspect', text: 'Right-click the price that looks wrong and choose Inspect.' }, { title: 'Read the Styles panel', text: 'Rules are listed strongest first. Each shows its file name and line number.' }, { title: 'Find the struck line', text: 'A crossed-out `font-weight` means another rule above replaced it.' }, { title: 'Experiment', text: 'Click a value and type a new one. Add a declaration by clicking inside the braces.' }, { title: 'Copy it back', text: 'DevTools changes vanish on reload, so paste what worked into `styles.css`.' }] },
+    { t: 'callout', kind: 'tip', title: 'Name classes by meaning', text: '`.price` and `.warning` survive a redesign. `.red-big-text` becomes a lie the day the design turns it blue.' },
     { t: 'qa', title: 'Interview Q&A', items: [
       { q: 'What are the three ways to add CSS?', a: 'External stylesheet via link, a style element, and the style attribute. External is preferred because it is reusable and cacheable.' },
       { q: 'What does "cascading" mean?', a: 'Several rules can apply to one element, and the browser resolves conflicts by importance, specificity and order.' },
@@ -391,7 +560,7 @@ a:hover { color: darkorange; }`, notes: [
   ],
 },
 {
-  id: 'colors-units-text', title: 'Colours, Units, Text and Spacing', minutes: 17, part: 'Part 1 · Start Here',
+  id: 'colors-units-text', title: 'Colours, Units, Text and Spacing', minutes: 21, part: 'Part 1 · Start Here',
   summary: 'The everyday properties that make a plain page look designed.',
   blocks: [
     { t: 'p', text: 'You can choose elements. Now learn the values you will give them. These few properties cover most day-to-day styling.' },
@@ -426,6 +595,17 @@ a:hover { color: darkorange; }`, notes: [
       { line: 15, text: 'cover scales the picture to fill the box, cropping if needed.' },
     ] },
     { t: 'callout', kind: 'tip', title: 'Readable colours', text: 'Light grey text on white looks elegant and is hard to read. Keep strong contrast. DevTools shows a contrast ratio when you click a colour swatch; aim for 4.5 or higher for normal text.' },
+    { t: 'h3', text: 'Reading a hex colour' },
+    { t: 'diagram', kind: 'cells', title: '#ffa500 split into its three parts', rows: [{ label: 'digits', cells: ['#', 'ff', 'a5', '00'], highlight: [1, 2, 3] }, { label: 'channel', cells: ['', 'red', 'green', 'blue'], highlight: [] }, { label: '0 to 255', cells: ['', '255', '165', '0'], highlight: [] }], caption: 'Hex counts in base 16: digits 0 to 9, then a to f. ff is the maximum, 255. Full red, medium green, no blue gives orange.' },
+    { t: 'p', text: 'Shortcuts you will see: `#fff` is white (`#ffffff` with each digit doubled), `#000` is black, and equal red, green and blue always give a shade of gray. An extra pair at the end, as in `#ffa50080`, sets opacity.' },
+    { t: 'h3', text: 'Making shades with HSL' },
+    { t: 'p', text: 'HSL is the friendliest format for building a set of colours by hand. Keep the hue, which is the colour itself, and change only the lightness. You get matching shades for backgrounds, borders and text.' },
+    { t: 'diagram', kind: 'cells', title: 'One blue, five jobs: hsl(220 80% L)', rows: [{ label: 'lightness', cells: ['96%', '85%', '55%', '40%', '20%'] }, { label: 'use', cells: ['background', 'border', 'button', 'hover', 'text'], highlight: [2] }] },
+    { t: 'code', lang: 'css', title: 'a small palette', code: `.notice {
+  background-color: hsl(220 80% 96%);
+  border: 1px solid hsl(220 80% 85%);
+  color: hsl(220 80% 20%);
+}`, notes: [{ line: 2, text: 'Very light, so dark text stays readable.' }, { line: 4, text: 'The same hue, very dark: strong contrast with the background.' }] },
     { t: 'h', text: 'Units' },
     { t: 'table', title: 'The units you need first', head: ['Unit', 'Means', 'Use for'], rows: [
       ['`px`', 'one CSS pixel, a fixed size', 'borders, small details'],
@@ -439,6 +619,15 @@ a:hover { color: darkorange; }`, notes: [
       { label: 'rem', cells: ['0.5', '1', '1.5', '2'] },
       { label: 'pixels', cells: ['8px', '16px', '24px', '32px'], highlight: [1] },
     ], caption: 'If a visitor sets a larger default font in the browser, rem sizes grow with it. px sizes do not.' },
+    { t: 'h3', text: 'Walkthrough: em and rem side by side' },
+    { t: 'code', lang: 'css', title: 'em-vs-rem.css', code: `html { font-size: 16px; }
+.card { font-size: 20px; }
+.card h2 { font-size: 1.5em; }
+.card button {
+  font-size: 1rem;
+  padding: 0.5em 1em;
+}`, notes: [{ line: 1, text: 'Shown only to make the sums clear. In real projects leave the root size alone.' }, { line: 3, text: 'em on font-size multiplies the parent text size.' }, { line: 6, text: 'em on padding multiplies the size of the element itself.' }] },
+    { t: 'table', title: 'The pixel values the browser calculates', head: ['Declaration', 'Sum', 'Result'], rows: [['`h2` `1.5em`', '1.5 × 20 (card)', '30px'], ['`button` `1rem`', '1 × 16 (root)', '16px'], ['`button` padding `0.5em`', '0.5 × 16 (button)', '8px'], ['`button` padding `1em`', '1 × 16 (button)', '16px']] },
     { t: 'h', text: 'Text styling' },
     { t: 'code', lang: 'css', title: 'text.css', code: `body {
   font-family: system-ui, Arial, sans-serif;
@@ -477,6 +666,8 @@ body { font-family: "Brand Sans", system-ui, sans-serif; }`, notes: [
       { line: 4, text: 'Show text in a fallback font at once, then swap when the font arrives.' },
       { line: 7, text: 'Use the name you declared, with fallbacks after it.' },
     ] },
+    { t: 'h3', text: 'Text and background properties at a glance' },
+    { t: 'table', title: 'The ones you will type every day', head: ['Property', 'Common values', 'Effect'], rows: [['`font-weight`', '`400`, `600`, `700`', 'how heavy the letters are'], ['`line-height`', '`1.5`', 'room between lines'], ['`text-align`', '`left`, `center`, `right`', 'where lines sit in the box'], ['`text-decoration`', '`none`, `underline`', 'lines on text'], ['`background-size`', '`cover`, `contain`', 'fill and crop, or fit entirely'], ['`background-repeat`', '`no-repeat`', 'stop a picture tiling'], ['`opacity`', '`0` to `1`', 'fades the whole element, text included']] },
     { t: 'h', text: 'Size, space and borders' },
     { t: 'p', text: 'Every element is a rectangle. **Padding** is space inside it, between content and edge. **Border** is the edge. **Margin** is space outside, pushing neighbours away. The Box Model lecture goes deeper.' },
     { t: 'diagram', kind: 'cells', title: 'A slice through one box, left to right', rows: [
@@ -507,6 +698,24 @@ body { font-family: "Brand Sans", system-ui, sans-serif; }`, notes: [
     { t: 'hand', text: 'Pick a small spacing scale such as 4, 8, 16, 24, 32 and stick to it. Your pages will look tidier immediately.' },
     { t: 'analogy', title: 'In real life', text: 'A framed photo: the picture is the content, the white border card inside the frame is padding, the frame is the border, and the gap to the next frame on the wall is margin.' },
     { t: 'quiz', q: 'The root font size is 16px. How big is `1.5rem`?', options: ['15px', '24px', '17.5px', '32px'], answer: 1, why: '1.5 × 16 = 24 pixels.' },
+    { t: 'h3', text: 'Units and values that go wrong' },
+    { t: 'table', title: 'Symptom, cause, fix', head: ['What you see', 'Likely cause', 'Fix'], rows: [['A declaration is ignored', 'missing unit: `width: 300`', 'write `300px` (only `0` and a few properties such as `line-height` take bare numbers)'], ['`margin: 0 auto` does not centre', 'the box has no width, or is inline', 'give it a width and make it a block'], ['Nested text gets bigger and bigger', '`em` font sizes multiply at each level', 'use `rem` for font size'], ['Text spills out of a box', 'a fixed `height`', 'use `min-height` or no height'], ['Web font never appears', 'wrong path in `url()`', 'paths in CSS start from the CSS file, not the HTML file'], ['`height: 50%` does nothing', 'the parent has no set height', 'use `vh` or let content decide']] },
+    { t: 'diagram', kind: 'flow', title: 'Choosing a unit', direction: 'col', steps: [{ label: 'Is it text or spacing?', sub: 'yes: rem', tone: 'violet' }, { label: 'Should it follow the parent width?', sub: 'yes: %', tone: 'cyan' }, { label: 'Should it follow the window?', sub: 'yes: vw or vh', tone: 'amber' }, { label: 'A hairline or shadow?', sub: 'yes: px', tone: 'gray' }], caption: 'Ask the questions in order and stop at the first yes.' },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Build a profile card: 300px wide, centred, 16px padding, a 1px border, rounded corners, a `2rem` name and gray description with line height 1.6. Then open your browser settings and raise the default font size to 20px. It is correct if the text grows while the 1px border stays thin.' },
+    { t: 'code', lang: 'css', title: 'Realistic: a readable article', code: `body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  line-height: 1.6;
+  color: #1f2937;
+}
+
+article {
+  max-width: 65ch;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+article h1 { font-size: 2rem; line-height: 1.2; }`, notes: [{ line: 1, text: 'Set text styles once on body; children inherit them.' }, { line: 9, text: 'ch is the width of the "0" character. About 65 per line is comfortable to read.' }, { line: 10, text: 'auto left and right centres the column.' }, { line: 14, text: 'Large text needs less line spacing than body text.' }] },
     { t: 'qa', title: 'Interview Q&A', items: [
       { q: 'px vs rem?', a: 'px is a fixed CSS pixel. rem is relative to the root font size, so it respects the user font-size setting.' },
       { q: 'Padding vs margin?', a: 'Padding is inside the border and shows the element background; margin is outside the border and is transparent.' },
@@ -521,7 +730,7 @@ body { font-family: "Brand Sans", system-ui, sans-serif; }`, notes: [
   ],
 },
 {
-  id: 'semantic-html', title: 'Semantic HTML & Document Structure', minutes: 17, part: 'Part 2 · HTML In Depth',
+  id: 'semantic-html', title: 'Semantic HTML & Document Structure', minutes: 19, part: 'Part 2 · HTML In Depth',
   summary: 'Pick the right element for the job: better accessibility, SEO and maintainable code without a single extra class.',
   blocks: [
     { t: 'p', text: 'HTML is not about how things look. It is about what things **mean**. This is called **semantic** HTML (semantic = about meaning). Choosing the right tag is the cheapest quality upgrade you will ever make.' },
@@ -549,6 +758,7 @@ body { font-family: "Brand Sans", system-ui, sans-serif; }`, notes: [
     { t: 'p', text: 'The right side gives you free landmarks for screen-reader users ("jump to main"), a clearer page for search engines to read, and code that explains itself without reading class names.' },
     { t: 'p', text: 'A **landmark** is a major region of the page that screen reader users can jump to directly. In the code above, `...` just means "more content goes here".' },
     { t: 'hand', text: 'To a screen reader, a page built only from `div`s is a building with no signs on any door. `<nav>`, `<main>` and the rest are the signs. Sighted users read the layout with their eyes, others read it from your tags.' },
+    { t: 'analogy', title: 'In real life', text: 'A newspaper has a masthead, a section index, articles with headlines and a column of side notes. You find things without reading every word, because each region has a recognisable job. Semantic elements give software the same map.' },
     { t: 'h', text: 'Page structure elements' },
     { t: 'diagram', kind: 'layers', title: 'A typical page skeleton (top to bottom)', layers: [
       { label: '<header>', sub: 'logo, site title, <nav> with main links', tone: 'violet' },
@@ -646,6 +856,9 @@ body { font-family: "Brand Sans", system-ui, sans-serif; }`, notes: [
     ] },
     { t: 'hand', text: 'You are not telling the browser which file to use for sure. You are handing it a menu. It looks at its own screen and the formats it understands, then picks. The `<img>` at the end is the fallback and the element that actually shows the picture.' },
     { t: 'quiz', q: 'You need a clickable control that opens a menu. Which is right?', options: ['<div onclick="open()">', '<span class="btn">', '<button type="button">', '<a> with no href'], answer: 2, why: 'Button gives you focus, keyboard activation (Enter/Space) and the right role for free. Use `<a href>` only for navigation.' },
+    { t: 'h3', text: 'Walkthrough: what a screen reader user gets from your tags' },
+    { t: 'steps', items: [{ title: 'Open the page', text: 'The reader announces the `title`, then the user asks for a list of landmarks: banner (`header`), navigation (`nav`), main, complementary (`aside`), contentinfo (`footer`).' }, { title: 'Jump to main', text: 'One key press skips the logo and menu. With only `div`s there is nothing to jump to.' }, { title: 'List the headings', text: 'The `h1` and `h2` text appears as a table of contents.' }, { title: 'Reach a control', text: 'A `button` is announced as "Add to cart, button". A clickable `div` is read as plain text.' }] },
+    { t: 'diagram', kind: 'tree', title: 'Roles the browser derives automatically', root: { label: 'body', children: [{ label: 'header', sub: 'banner' }, { label: 'nav', sub: 'navigation' }, { label: 'main', sub: 'main', children: [{ label: 'article', sub: 'article' }, { label: 'aside', sub: 'complementary' }] }, { label: 'footer', sub: 'contentinfo' }] }, caption: 'header and footer count as page landmarks only when they are not inside an article, section, aside, nav or main.' },
     { t: 'h', text: 'Meta tags, SEO and sharing' },
     { t: 'p', text: '**SEO** (search engine optimisation) means helping search engines understand and list your page. Much of it happens in `<head>`.' },
     { t: 'code', lang: 'html', title: 'head essentials', code: `<head>
@@ -664,6 +877,8 @@ body { font-family: "Brand Sans", system-ui, sans-serif; }`, notes: [
       { line: 7, text: 'Open Graph tags control the preview card on WhatsApp, LinkedIn, Slack.' },
     ] },
     { t: 'callout', kind: 'mistake', title: 'Common beginner mistakes', text: 'Using headings for styling, `<br>` for spacing, tables for layout, missing `alt`, multiple `<main>`, clickable `<div>`s, and putting block elements (`<div>`) inside `<p>` (the browser auto-closes the paragraph, giving surprise results).' },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Take any page made of `div`s (your product cards will do) and rebuild it with `header`, `nav`, `main`, `article` and `footer`. In Chrome DevTools open Elements, then the Accessibility pane, and turn on the full-page accessibility tree. It is correct when you see one `main`, a `navigation` region, headings in order with no skipped level, and no clickable `generic` elements.' },
+    { t: 'table', title: 'Symptom, cause, fix', head: ['What you notice', 'Likely cause', 'Fix'], rows: [['Keyboard users cannot reach a control', 'a clickable `div` or `span`', 'use `button` or a link'], ['Screen reader offers no landmarks', 'everything is `div`', 'use `header`, `nav`, `main`, `footer`'], ['Heading list jumps from 1 to 4', 'levels chosen for size', 'fix the levels, style with CSS'], ['Shared link has no preview picture', 'missing Open Graph tags', 'add `og:title` and `og:image`']] },
     { t: 'qa', title: 'Interview Q&A', items: [
       { q: 'What is semantic HTML and why does it matter?', a: 'Using elements for their meaning rather than appearance. Benefits: accessibility (landmarks, roles for free), SEO, readability, and built-in browser behaviour (keyboard, focus).' },
       { q: 'Difference between block, inline and inline-block?', a: 'Block takes the full line and respects width/height/margins (div, p). Inline flows within text, ignores width/height and vertical margins (span, a). Inline-block flows inline but accepts width/height.' },
@@ -681,7 +896,7 @@ body { font-family: "Brand Sans", system-ui, sans-serif; }`, notes: [
   ],
 },
 {
-  id: 'forms-accessibility', title: 'Forms & Accessibility Basics', minutes: 18, part: 'Part 2 · HTML In Depth',
+  id: 'forms-accessibility', title: 'Forms & Accessibility Basics', minutes: 20, part: 'Part 2 · HTML In Depth',
   summary: 'Build forms that validate themselves, work with a keyboard and screen reader, and do not frustrate users.',
   blocks: [
     { t: 'p', text: 'Forms are how users give your app data: login, signup, checkout, search. Get them right and you get native validation, mobile keyboards, autofill and accessibility almost for free. Get them wrong and you lose users silently.' },
@@ -698,6 +913,10 @@ body { font-family: "Brand Sans", system-ui, sans-serif; }`, notes: [
     ] },
     { t: 'hand', text: 'The `name` is the label on the envelope. When the form is sent, the browser posts pairs like `q=dosa`. A field with no `name` is simply **not sent**, with no error anywhere. `id` is for the page itself (such as linking a label), `name` is for whoever receives the data.' },
     { t: 'p', text: 'Receiving the data needs a server program, covered in the Node.js topic. Opened from your computer, this form will not find `/search`, and that is expected.' },
+    { t: 'analogy', title: 'In real life', text: 'A paper application form at a counter. Each box has a printed caption (`label`), related boxes sit under one heading (`fieldset` and `legend`), and the clerk checks it again even though you filled it carefully (server validation).' },
+    { t: 'h3', text: 'What actually gets sent' },
+    { t: 'diagram', kind: 'seq', title: 'Submitting the search form', actors: ['User', 'Browser', 'Server'], messages: [{ from: 0, to: 1, text: 'types "lemon rice", presses Enter' }, { from: 1, to: 1, text: 'run built-in validation' }, { from: 1, to: 2, text: 'GET /search?q=lemon+rice' }, { from: 2, to: 1, text: 'results page', dashed: true }, { from: 1, to: 0, text: 'load and draw it', dashed: true }], caption: 'With method="post" the same pairs travel in the request body instead of the URL.' },
+    { t: 'table', title: 'Which controls end up in the data', head: ['Control', 'Sent as', 'When nothing is chosen'], rows: [['text `input name="q"`', '`q=rice`', '`q=` (empty)'], ['checkbox `name="terms"` (no value)', '`terms=on`', 'not sent at all'], ['radio group `name="shift"`', '`shift=night`', 'not sent'], ['`select name="role"`', '`role=Student`', '`role=` (the empty option)'], ['any `disabled` field', 'never sent', 'never sent'], ['any field without `name`', 'never sent', 'never sent']] },
     { t: 'h', text: 'Anatomy of a good form' },
     { t: 'code', lang: 'html', title: 'signup.html', code: `<form action="/signup" method="post">
   <fieldset>
@@ -853,6 +1072,8 @@ form.addEventListener('submit', (event) => {
     ] },
     { t: 'quiz', q: 'Which gives a text input an accessible name in the best way?', options: ['placeholder="Email"', 'A nearby <span>Email</span>', '<label for="email">Email</label>', 'title="Email"'], answer: 2, why: 'A programmatically associated label is the most robust. Placeholder disappears and has weak support; a span has no link to the input.' },
     { t: 'callout', kind: 'tip', title: 'Test fast', text: 'Run Lighthouse (DevTools) or the axe extension for automatic checks (they catch ~30–40% of issues). Then Tab through your page and turn on a screen reader (NVDA on Windows is free, VoiceOver on Mac/iOS) for 5 minutes.' },
+    { t: 'table', title: 'Symptom, cause, fix', head: ['What you see', 'Likely cause', 'Fix'], rows: [['Clicking the label does nothing', '`for` does not match the input `id`', 'make them identical'], ['A field is missing on the server', 'no `name`, or it is `disabled`', 'add `name`, or use `readonly`'], ['Pressing a "Show password" button submits the form', 'buttons default to `submit`', 'add `type="button"`'], ['The form can never be submitted', '`setCustomValidity` message was not cleared', 'set it to an empty string when valid'], ['Page reloads and typed data vanishes', 'JavaScript did not call `preventDefault()`', 'call it first in the submit handler']] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Build a feedback form: name (required), email (required), a rating as three radio buttons in a `fieldset`, a comment `textarea` and a Send button, using `method="get"` and `action=""`. It is correct when submitting an empty form is blocked by the browser, and after a valid submit the address bar shows `?name=...&email=...&rating=...`. Then do the whole thing with the keyboard only.' },
     { t: 'qa', title: 'Interview Q&A', items: [
       { q: 'How do you make a form accessible?', a: 'Visible labels bound with for/id, fieldset+legend for groups, correct input types, autocomplete, clear error messages linked with aria-describedby, logical tab order, visible focus, sufficient contrast.' },
       { q: 'What is the difference between disabled and readonly?', a: 'Disabled inputs cannot be focused or edited and are not submitted. Readonly inputs can be focused and are submitted but not edited.' },
@@ -870,7 +1091,7 @@ form.addEventListener('submit', (event) => {
   ],
 },
 {
-  id: 'box-model-selectors', title: 'Box Model, Selectors, Specificity & Cascade', minutes: 22, part: 'Part 3 · CSS Core',
+  id: 'box-model-selectors', title: 'Box Model, Selectors, Specificity & Cascade', minutes: 24, part: 'Part 3 · CSS Core',
   summary: 'Everything is a box. Learn how sizes add up, which selector wins, and why your style "does not work".',
   blocks: [
     { t: 'p', text: 'You met padding, border, margin and basic selectors in Part 1. This lecture makes them precise, so you can predict sizes and know why one rule beats another.' },
@@ -926,6 +1147,15 @@ input, button, textarea, select { font: inherit; }`, notes: [
       ['`flex` / `grid`', 'yes (block-level container)', 'yes', 'yes'],
     ] },
     { t: 'quiz', q: 'You set `width: 200px` on a `<span>` and nothing changes. Why?', options: ['An inline element ignores width and height', 'Spans cannot be styled', 'The value must be in rem', 'Width works only on images'], answer: 0, why: 'Inline boxes are sized by their text. Use `display: inline-block` or `block` if you need to set a width.' },
+    { t: 'h3', text: 'Walkthrough: how wide is this box on screen?' },
+    { t: 'code', lang: 'css', title: 'size.css', code: `.box {
+  width: 200px;
+  padding: 20px;
+  border: 5px solid;
+  margin: 10px;
+}`, notes: [{ line: 2, text: 'Content width under content-box.' }, { line: 5, text: 'Margin is never part of the box size, but it takes up room around it.' }] },
+    { t: 'diagram', kind: 'cells', title: 'Horizontal pixels, left to right (content-box)', rows: [{ label: 'part', cells: ['margin', 'border', 'padding', 'content', 'padding', 'border', 'margin'], highlight: [3] }, { label: 'px', cells: ['10', '5', '20', '200', '20', '5', '10'] }], caption: 'The visible box is 250px. The space it occupies in the line is 270px. With box-sizing: border-box the visible box is 200px and the content 150px.' },
+    { t: 'analogy', title: 'In real life', text: 'Specificity is how an address is matched. "Everyone on this street" is weak, "the family in the blue house" is stronger, "the person with this ID card" is strongest. A louder, longer instruction does not win; a more precise one does.' },
     { t: 'h', text: 'Selectors' },
     { t: 'p', text: 'A selector describes *which elements* a rule applies to. You need to be fluent with these, since they appear in every codebase and every interview.' },
     { t: 'table', title: 'Selector cheat-sheet', head: ['Selector', 'Example', 'Matches'], rows: [
@@ -1009,6 +1239,8 @@ label:has(+ input:required)::after { content: " *"; color: crimson; }
       { line: 10, text: 'The * adds nothing to the score; only .card counts.' },
     ] },
     { t: 'callout', kind: 'mistake', title: '!important spiral', text: 'Using `!important` to win one fight starts an arms race and makes later overrides need `!important` too. Legit uses: utility classes (`.hidden`), overriding third-party inline styles, user-preference overrides. Otherwise restructure the selectors or use `@layer`.' },
+    { t: 'table', title: 'Symptom, cause, fix', head: ['What you see', 'Likely cause', 'Fix'], rows: [['A `width: 100%` box causes sideways scrolling', 'padding and border added on top', '`box-sizing: border-box`'], ['Gap between two blocks is smaller than the margins add up to', 'margin collapsing', 'expected; use one margin, or flex with `gap`'], ['Parent moves down when you push the child', 'margin passed through the parent', 'padding on the parent or `display: flow-root`'], ['Your rule is struck through in DevTools', 'a more specific or later rule', 'match its specificity or use layers'], ['Small gap under an image', 'images are inline and sit on the text baseline', '`display: block`']] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Make two boxes with `width: 300px; padding: 24px; border: 4px solid`, one with `box-sizing: border-box`. Inspect both. It is correct when DevTools reports total widths of 356px and 300px. Then colour a link with `.nav a` and try to override it with `a.active`; predict the winner before refreshing (both score 0,1,1, so the later rule wins).' },
     { t: 'qa', title: 'Interview Q&A', items: [
       { q: 'Explain the box model.', a: 'Content, padding, border, margin. Total width depends on box-sizing: content-box adds padding+border to width; border-box includes them.' },
       { q: 'How is specificity calculated?', a: 'Inline style > IDs > classes/attributes/pseudo-classes > types/pseudo-elements. Compared column-wise left to right. Ties resolved by order. !important flips priority.' },
@@ -1027,7 +1259,7 @@ label:has(+ input:required)::after { content: " *"; color: crimson; }
   ],
 },
 {
-  id: 'positioning-stacking', title: 'Positioning, Z-index & Stacking Contexts', minutes: 15, part: 'Part 3 · CSS Core',
+  id: 'positioning-stacking', title: 'Positioning, Z-index & Stacking Contexts', minutes: 17, part: 'Part 3 · CSS Core',
   summary: 'static, relative, absolute, fixed, sticky — and why z-index: 9999 sometimes does nothing.',
   blocks: [
     { t: 'p', text: '**Normal flow** is the default arrangement: blocks stack top to bottom and inline content runs left to right. The `position` property lets you step outside that flow, for badges, dropdowns, sticky headers, modals. It is powerful and easy to abuse. Today most page layout belongs to Flexbox and Grid; positioning is for *overlays and pinning*.' },
@@ -1075,6 +1307,8 @@ label:has(+ input:required)::after { content: " *"; color: crimson; }
       { line: 20, text: 'inset: 0 + margin: auto + a size centres the box on both axes.' },
     ] },
     { t: 'hand', text: "Before you reach for absolute, ask yourself: can Flexbox or Grid do this? In about 90% of layouts, yes. Keep absolute for overlays and badges." },
+    { t: 'analogy', title: 'In real life', text: 'Normal flow is people standing in a queue. `relative` is leaning to one side while keeping your place. `absolute` is stepping out of the queue to stand at a spot measured from a particular wall. `fixed` is a sticker on the window glass. `sticky` walks with the queue until it reaches the doorway, then holds on to the frame.' },
+    { t: 'diagram', kind: 'cells', title: 'Three boxes A, B, C when B changes position', rows: [{ label: 'static', cells: ['A', 'B', 'C'], highlight: [1] }, { label: 'relative, top: 20px', cells: ['A', '(B space kept)', 'C'], highlight: [1] }, { label: 'absolute', cells: ['A', 'C moves up', ''], highlight: [1] }], caption: 'Read each row top to bottom on screen. Only absolute and fixed give up the space.' },
     { t: 'h', text: 'Transform: move without disturbing neighbours' },
     { t: 'p', text: 'The `transform` property changes how a box is **drawn** without changing the space it takes in the layout. It pairs naturally with positioning, and later you will animate it.' },
     { t: 'table', title: 'Common transforms', head: ['Value', 'Effect'], rows: [
@@ -1123,6 +1357,20 @@ thead th {
       { line: 12, text: 'isolation: isolate creates a context with no other side effects.' },
     ] },
     { t: 'quiz', q: 'A tooltip with z-index: 9999 still hides behind a sibling section. Most likely cause?', options: ['z-index max is 999', 'The tooltip is in a different, lower stacking context', 'z-index only accepts even numbers', 'Tooltip has display: block'], answer: 1, why: 'An ancestor created a stacking context (e.g. opacity, transform, z-index on a positioned parent), so 9999 is only compared inside it.' },
+    { t: 'h3', text: 'Let the browser handle dialogs and popovers' },
+    { t: 'p', text: 'Hand-built popups are where most z-index fights happen. Two built-in features draw in a special **top layer** above everything else, so stacking contexts and `overflow` cannot trap them.' },
+    { t: 'code', lang: 'html', title: 'popover and dialog', code: `<button popovertarget="help">Help</button>
+<div id="help" popover>
+  Delivery takes two days.
+</div>
+
+<dialog id="confirm">
+  <p>Delete this item?</p>
+  <form method="dialog">
+    <button>Cancel</button>
+  </form>
+</dialog>
+<button onclick="document.querySelector('#confirm').showModal()">Delete</button>`, notes: [{ line: 1, text: 'The button toggles the popover. No JavaScript.' }, { line: 2, text: 'Closes when you click outside or press Escape.' }, { line: 8, text: 'A form with method="dialog" closes the dialog.' }, { line: 12, text: 'showModal blocks the rest of the page. This one line of JavaScript is all it needs.' }] },
     { t: 'h3', text: 'Floats, overflow and the old tricks' },
     { t: 'list', items: [
       '`float` pushes an element to one side so that text wraps around it. It was abused for page layouts until Flexbox. Use it only for text wrapping (`float: left; shape-outside: circle()`), and clear with `display: flow-root` on the parent.',
@@ -1130,6 +1378,8 @@ thead th {
       '`display: none` removes; `visibility: hidden` hides but keeps space; the `hidden` attribute is `display: none`.',
       '`aspect-ratio: 16 / 9` replaces the old padding-hack for fixed-ratio boxes.',
     ] },
+    { t: 'table', title: 'Symptom, cause, fix', head: ['What you see', 'Likely cause', 'Fix'], rows: [['Badge sits in the page corner', 'no positioned ancestor', '`position: relative` on the card'], ['Absolute box covers the content below', 'it left the flow', 'reserve room with padding, or use grid/flex'], ['`z-index` has no effect', 'element is `static`', 'add `position: relative`'], ['Fixed popup scrolls with the page', 'an ancestor has `transform` or `filter`', 'move the popup out of it, or use `dialog`'], ['Dropdown is cut off', 'an ancestor has `overflow: hidden`', 'change the overflow, or place the dropdown elsewhere']] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Build a product card with a "Sale" badge on its top-right corner, a table with a sticky header inside a box of `max-height: 200px`, and two overlapping boxes. Add `opacity: 0.99` to one parent and give its child `z-index: 9999`. It is correct when the badge stays on the card as you resize, the header stays visible while rows scroll, and you can explain why 9999 still loses.' },
     { t: 'qa', title: 'Interview Q&A', items: [
       { q: 'Difference between relative and absolute?', a: 'Relative stays in flow and offsets from its own place; absolute is removed from flow and offsets from the nearest positioned ancestor.' },
       { q: 'fixed vs sticky?', a: 'Fixed is always relative to the viewport and out of flow. Sticky is in flow and acts relative until a scroll threshold is reached, then sticks within its container.' },
@@ -1145,20 +1395,20 @@ thead th {
   ],
 },
 {
-  id: 'flexbox', title: 'Flexbox In Depth', minutes: 24, part: 'Part 4 · Layout',
+  id: 'flexbox', title: 'Flexbox In Depth', minutes: 26, part: 'Part 4 · Layout',
   summary: 'One-dimensional layout done right: axes, alignment, grow/shrink/basis, wrapping and real patterns.',
   blocks: [
     { t: 'p', text: 'Flexbox lays items out in **one dimension**: a row *or* a column. It replaced floats and hacks for navbars, card rows, centring, toolbars and form rows. The key to mastering it is one mental model: **two axes**.' },
     { t: 'h', text: 'The two axes' },
     { t: 'p', text: 'Turn on flex with `display: flex` on the **container**; its direct children become **flex items**. The **main axis** is the direction items flow (set by `flex-direction`). The **cross axis** is perpendicular. `justify-content` works on the main axis; `align-items` works on the cross axis.' },
     { t: 'diagram', kind: 'graph', title: 'flex-direction: row (default)', nodes: [
-      { id: 's', label: 'main start', x: 6, y: 50, tone: 'gray' },
-      { id: 'a', label: 'Item 1', x: 28, y: 50, tone: 'violet' },
-      { id: 'b', label: 'Item 2', x: 50, y: 50, tone: 'violet' },
-      { id: 'c', label: 'Item 3', x: 72, y: 50, tone: 'violet' },
-      { id: 'e', label: 'main end', x: 94, y: 50, tone: 'gray' },
-      { id: 'cs', label: 'cross start', x: 50, y: 10, tone: 'amber' },
-      { id: 'ce', label: 'cross end', x: 50, y: 90, tone: 'amber' },
+      { id: 's', label: 'main start', x: 10, y: 14, tone: 'gray' },
+      { id: 'a', label: 'Item 1', x: 36, y: 58, tone: 'violet' },
+      { id: 'b', label: 'Item 2', x: 58, y: 58, tone: 'violet' },
+      { id: 'c', label: 'Item 3', x: 80, y: 58, tone: 'violet' },
+      { id: 'e', label: 'main end', x: 90, y: 14, tone: 'gray' },
+      { id: 'cs', label: 'cross start', x: 10, y: 44, tone: 'amber' },
+      { id: 'ce', label: 'cross end', x: 10, y: 92, tone: 'amber' },
     ], edges: [{ from: 's', to: 'e', label: 'MAIN axis: justify-content', directed: true }, { from: 'cs', to: 'ce', label: 'CROSS: align-items', directed: true }] },
     { t: 'diagram', kind: 'graph', title: 'flex-direction: column (axes swap!)', nodes: [
       { id: 's', label: 'main start', x: 20, y: 8, tone: 'gray' },
@@ -1170,6 +1420,7 @@ thead th {
       { id: 'ce', label: 'cross end', x: 90, y: 50, tone: 'amber' },
     ], edges: [{ from: 's', to: 'e', directed: true }, { from: 'cs', to: 'ce', label: 'justify-content now vertical', directed: true }], caption: 'In column direction justify-content controls vertical, align-items controls horizontal. This confuses everyone once.' },
     { t: 'hand', text: "Remember: justify = MAIN axis, align = CROSS axis. When the direction changes, the meaning of both flips. This is the most common mistake." },
+    { t: 'analogy', title: 'In real life', text: 'A flex container is a shelf. `justify-content` decides how the books are spread along the shelf, `align-items` whether they stand on the bottom, hang from the top or sit in the middle, and `flex-grow` which books are elastic enough to fill the empty space.' },
     { t: 'h', text: 'Container properties' },
     { t: 'table', title: 'Properties on the flex container', head: ['Property', 'Values', 'What it does'], rows: [
       ['`flex-direction`', '`row` `row-reverse` `column` `column-reverse`', 'Sets the main axis'],
@@ -1243,6 +1494,13 @@ thead th {
     ] },
     { t: 'callout', kind: 'mistake', title: 'The min-width: 0 gotcha', text: 'Text with a very long unbroken string, a `<pre>` (preformatted text, which never wraps), or an image inside a `flex: 1` item will push the layout wider than the screen. The item will not shrink below its content by default. Add `min-width: 0` (or `overflow: hidden`) to the flex item.' },
     { t: 'quiz', q: 'Three items, each `flex: 1`. Item 2 has a very long button label. What happens to widths?', options: ['Always equal, 33% each', 'Equal flex-basis of 0, so equal unless min-content forces more', 'Item 2 gets no more room', 'Flex ignores content'], answer: 1, why: '`flex: 1` sets basis 0 and grows equally, but an item cannot shrink below its min-content size (the narrowest it can be without breaking a word) by default, so a very long label may stretch its column. `min-width: 0` lets them stay equal.' },
+    { t: 'h3', text: 'Walkthrough: the grow and shrink sums' },
+    { t: 'code', lang: 'css', title: 'sums.css', code: `.row  { display: flex; width: 600px; }
+.a    { flex: 1 1 100px; }
+.b    { flex: 2 1 200px; }`, notes: [{ line: 1, text: 'No gap, to keep the sums simple.' }, { line: 2, text: 'Starts at 100px, takes 1 share of any extra.' }, { line: 3, text: 'Starts at 200px, takes 2 shares.' }] },
+    { t: 'table', title: 'Growing: container is 600px', head: ['Item', 'Basis', 'Share of the free 300px', 'Final'], rows: [['`.a`', '100', '1/3 = 100', '200px'], ['`.b`', '200', '2/3 = 200', '400px']] },
+    { t: 'table', title: 'Shrinking: container is 240px, 60px short', head: ['Item', 'shrink × basis', 'Gives back', 'Final'], rows: [['`.a`', '1 × 100 = 100', '100/300 of 60 = 20', '80px'], ['`.b`', '1 × 200 = 200', '200/300 of 60 = 40', '160px']] },
+    { t: 'diagram', kind: 'flow', title: 'How flexbox decides a size', steps: [{ label: 'Take flex-basis', sub: 'or width', tone: 'gray' }, { label: 'Add up items and gaps', sub: 'compare with container', tone: 'violet' }, { label: 'Free space: grow', sub: 'short: shrink', tone: 'cyan' }, { label: 'Clamp', sub: 'min-width and max-width', tone: 'amber' }], caption: 'If an item hits a limit, it is frozen there and the rest share again.' },
     { t: 'h', text: 'Wrapping and a responsive card row' },
     { t: 'code', lang: 'css', title: 'card-row.css', code: `.cards {
   display: flex;
@@ -1292,6 +1550,7 @@ main { flex: 1; }` },
       ['Navbars, toolbars, button groups, small components', 'Page layout, dashboards, galleries, anything aligned in both directions'],
       ['Item alignment inside a component', 'Placing items in named regions'],
     ] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Build a navbar: logo on the left, three links, and a Login button pushed to the far right with `margin-left: auto`. Under it put six cards with `flex: 1 1 220px` and `gap: 1rem`. It is correct when the cards move onto new rows as you narrow the window and nothing causes sideways scrolling. Switch the navbar to `flex-direction: column` and explain what `align-items` now controls.' },
     { t: 'qa', title: 'Interview Q&A', items: [
       { q: 'Explain justify-content vs align-items vs align-content.', a: 'justify-content distributes items along the main axis. align-items aligns items on the cross axis within a line. align-content distributes multiple lines on the cross axis (needs wrap and spare height).' },
       { q: 'What does flex: 1 mean?', a: 'flex-grow 1, flex-shrink 1, flex-basis 0%. The item takes an equal share of free space.' },
@@ -1310,7 +1569,7 @@ main { flex: 1; }` },
   ],
 },
 {
-  id: 'css-grid', title: 'CSS Grid In Depth', minutes: 24, part: 'Part 4 · Layout',
+  id: 'css-grid', title: 'CSS Grid In Depth', minutes: 26, part: 'Part 4 · Layout',
   summary: 'Two-dimensional layout: tracks, fr, areas, auto-fit, minmax, subgrid and alignment.',
   blocks: [
     { t: 'p', text: 'Flexbox lines things up in one direction. **Grid** controls rows and columns at the same time, so you can design the whole page (or a dashboard, a gallery, a form) as a table of cells and drop items into it. It is supported in every modern browser.' },
@@ -1330,6 +1589,7 @@ main { flex: 1; }` },
       ['Explicit grid', 'Tracks you defined with `grid-template-*`'],
       ['Implicit grid', 'Extra tracks the browser auto-creates for overflow items (sized by `grid-auto-rows/columns`)'],
     ] },
+    { t: 'analogy', title: 'In real life', text: 'Grid is a floor plan drawn before the furniture arrives. You rule the lines first, then say which piece goes between which lines. With flexbox the furniture arrives first and arranges itself.' },
     { t: 'h', text: 'Defining tracks' },
     { t: 'code', lang: 'css', title: 'basic-grid.css', code: `.layout {
   display: grid;
@@ -1377,6 +1637,10 @@ main { flex: 1; }` },
       { line: 8, text: 'dense changes visual order, which has accessibility implications.' },
     ] },
     { t: 'quiz', q: 'A grid has 3 columns. What does `grid-column: 1 / -1` do?', options: ['Places it in the first column only', 'Moves it outside the grid on the left', 'Reverses the column order', 'Stretches the item across all columns'], answer: 3, why: 'Negative line numbers count from the end, so -1 is the last line of the explicit grid.' },
+    { t: 'h3', text: 'Walkthrough: how the browser sizes fr columns' },
+    { t: 'p', text: 'Take a 1000px container with `grid-template-columns: 200px 1fr 3fr` and `gap: 20px`.' },
+    { t: 'steps', items: [{ title: 'Subtract the fixed tracks', text: '1000 - 200 = 800px.' }, { title: 'Subtract the gaps', text: 'Three columns have two gaps: 800 - 40 = 760px.' }, { title: 'Count the fractions', text: '1fr + 3fr = 4 shares. One share is 190px.' }, { title: 'Result', text: 'Columns are 200px, 190px and 570px.' }] },
+    { t: 'diagram', kind: 'flow', title: 'Auto-placement of items', direction: 'col', steps: [{ label: 'Take the next item', sub: 'in HTML order', tone: 'gray' }, { label: 'Explicitly placed?', sub: 'put it on its lines', tone: 'violet' }, { label: 'Otherwise', sub: 'next free cell, left to right', tone: 'cyan' }, { label: 'No cell left?', sub: 'create an implicit row', tone: 'amber' }], caption: 'Simplified: explicitly placed items are in fact positioned first, and the others fill around them.' },
     { t: 'h', text: 'Named areas: layout you can read' },
     { t: 'p', text: 'You can draw the layout with names. The `@media` block at the end swaps in a one-column drawing on narrow screens.' },
     { t: 'code', lang: 'css', title: 'page-areas.css', code: `.page {
@@ -1472,6 +1736,8 @@ footer  { grid-area: footer; }
 form label { grid-column: 1; }
 form input { grid-column: 2; }` },
     ] },
+    { t: 'table', title: 'Symptom, cause, fix', head: ['What you see', 'Likely cause', 'Fix'], rows: [['Nothing becomes a grid cell', '`display: grid` is on the wrong element', 'put it on the direct parent'], ['Whole `grid-template-areas` is ignored', 'rows have different cell counts, or an area is not a rectangle', 'fix the picture'], ['One column is much wider', 'long content under `1fr`', '`minmax(0, 1fr)`'], ['Extra items form squashed rows', 'implicit rows are `auto`', 'set `grid-auto-rows`'], ['Page overflows on small phones', '`minmax(300px, 1fr)` is wider than the screen', '`minmax(min(100%, 300px), 1fr)`']] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Build a dashboard with named areas: header across the top, sidebar, main and footer, then four stat boxes inside main using `repeat(auto-fit, minmax(160px, 1fr))`. It is correct when the stats drop from four columns to two to one as the window narrows, and below 700px the sidebar moves under main without any change to the HTML. Turn on the grid overlay in DevTools (the `grid` badge next to the element) to see your lines.' },
     { t: 'qa', title: 'Interview Q&A', items: [
       { q: 'Grid vs Flexbox?', a: 'Flexbox is 1D and content-driven; Grid is 2D and layout-driven. Use Grid for page structure and aligned galleries, Flexbox for components. They combine well.' },
       { q: 'What is the fr unit?', a: 'A fraction of remaining free space in the grid container after fixed tracks and gaps. 1fr minimum is auto, so use minmax(0,1fr) to prevent blow-out.' },
@@ -1490,11 +1756,12 @@ form input { grid-column: 2; }` },
   ],
 },
 {
-  id: 'responsive-design', title: 'Responsive Design: Units, Media & Container Queries', minutes: 20, part: 'Part 5 · Responsive and Beyond',
+  id: 'responsive-design', title: 'Responsive Design: Units, Media & Container Queries', minutes: 22, part: 'Part 5 · Responsive and Beyond',
   summary: 'Mobile-first thinking, relative units, clamp() fluid type, media queries and the new container queries.',
   blocks: [
     { t: 'p', text: 'In India, most web traffic comes from phones, and your page also has to work on a 1920px monitor, a tablet and a foldable. **Responsive design** means one codebase that adapts. It stands on three legs: a **fluid layout** (flex, grid, percentages), **flexible media** (images that never exceed their box, `max-width: 100%`), and **conditional rules** called media and container queries.' },
     { t: 'callout', kind: 'remember', title: 'Do not forget', text: 'Without `<meta name="viewport" content="width=device-width, initial-scale=1">` mobile browsers render a ~980px virtual page and shrink it. All your media queries will look broken.' },
+    { t: 'analogy', title: 'In real life', text: 'Water takes the shape of its glass. A fluid layout does the same with the screen, and breakpoints are the few moments where you decide to use a different glass altogether.' },
     { t: 'h', text: 'CSS units, the full list' },
     { t: 'table', title: 'Units cheat-sheet', head: ['Unit', 'Relative to', 'Use for'], rows: [
       ['`px`', 'CSS pixel (fixed)', 'borders, shadows, tiny details'],
@@ -1586,6 +1853,14 @@ img { max-width: 100%; height: auto; }`, notes: [
       ['`max(a, b)`', 'the larger (acts as a minimum)', '`padding: max(1rem, 3vw)`'],
       ['`clamp(lo, mid, hi)`', '`max(lo, min(mid, hi))`', '`font-size: clamp(1rem, 2.5vw, 2rem)`'],
     ] },
+    { t: 'h3', text: 'Images that fit a fixed shape' },
+    { t: 'code', lang: 'css', title: 'cover without stretching', code: `.thumb {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  object-position: center;
+}`, notes: [{ line: 3, text: 'The box keeps this shape at every width.' }, { line: 4, text: 'The picture fills the box and is cropped, never squashed.' }, { line: 5, text: 'Which part stays visible when cropping.' }] },
+    { t: 'diagram', kind: 'tree', title: 'One card component, two places, one window', root: { label: '1400px window', children: [{ label: 'sidebar 300px ', sub: ' card-wrap is narrow', children: [{ label: 'card ', sub: ' stacked layout' }] }, { label: 'main 1000px ', sub: ' card-wrap is wide', children: [{ label: 'card ', sub: ' image beside text' }] }] }, caption: 'A media query would give both cards the same layout. A container query lets each follow its own wrapper.' },
     { t: 'h', text: 'Container queries: components that respond to their parent' },
     { t: 'p', text: 'A media query only knows the **viewport**. A card in a narrow sidebar and the same card in a wide main area can both sit in a 1400px viewport, so a media query cannot tell them apart. **Container queries** (baseline in all major browsers since 2023) let a component respond to the size of the *container it is in*.' },
     { t: 'code', lang: 'css', title: 'container-query.css', code: `.card-wrap {
@@ -1610,6 +1885,8 @@ img { max-width: 100%; height: auto; }`, notes: [
     { t: 'hand', text: 'A media query asks "how wide is the **window**?". A container query asks "how wide is **the spot I have been put in**?". The same card can then be tall in a narrow sidebar and wide in the main area, on the very same screen.' },
     { t: 'callout', kind: 'info', title: 'The query targets an ANCESTOR', text: 'You cannot style the container itself from its own container query; you style its descendants. That is why the wrapper (`.card-wrap`) and the card are different elements. **Style queries** (`@container style(--theme: dark)`) ask about a variable value instead of size. They reached all major browsers in 2026, so older devices may not have them.' },
     { t: 'compare', left: { title: 'Media query', tone: 'neutral', items: ['Asks about the viewport / user preferences', 'Page-level layout changes', 'Component depends on where it is placed'] }, right: { title: 'Container query', tone: 'good', items: ['Asks about a parent component', 'Reusable components that adapt anywhere', 'Same card in sidebar, grid or modal'] } },
+    { t: 'h3', text: 'Walkthrough: clamp() at three screen widths' },
+    { t: 'table', title: '`clamp(1.75rem, 1.2rem + 2.5vw, 3.5rem)` with a 16px root', head: ['Window', 'Preferred value', 'Result'], rows: [['320px', '19.2 + 8 = 27.2px', '28px (the minimum)'], ['800px', '19.2 + 20 = 39.2px', '39.2px'], ['1600px', '19.2 + 40 = 59.2px', '56px (the maximum)']] },
     { t: 'h', text: 'Making everything else responsive' },
     { t: 'list', items: [
       '**Images**: `max-width: 100%; height: auto`, `srcset/sizes`, and `object-fit: cover` to crop to a box without distortion.',
@@ -1619,6 +1896,8 @@ img { max-width: 100%; height: auto; }`, notes: [
       '**Test**: Chrome DevTools device toolbar, throttle the network, and test on a real cheap Android phone.',
     ] },
     { t: 'quiz', q: 'Which approach gives smooth font scaling with a safe floor and ceiling?', options: ['font-size: 3vw', 'font-size: clamp(1rem, 0.8rem + 1vw, 2rem)', 'font-size: calc(100% + 2px)', 'font-size: max(1vw, 8px)'], answer: 1, why: 'Plain vw ignores user zoom and has no limits; clamp provides min, fluid middle, and max, and mixing rem keeps zoom accessible.' },
+    { t: 'table', title: 'Symptom, cause, fix', head: ['What you see', 'Likely cause', 'Fix'], rows: [['Phone shows a tiny desktop page', 'no viewport meta', 'add it'], ['Page scrolls sideways', 'a fixed width, long word, wide table or image', '`max-width: 100%`, `overflow-x: auto`, `overflow-wrap: anywhere`'], ['A media query never applies', 'a later, unconditional rule overrides it', 'put queries after the base rules'], ['Container query does nothing', 'no `container-type` on an ancestor', 'add `container-type: inline-size` to the wrapper'], ['Bottom button hidden behind the phone toolbar', '`100vh`', 'use `100dvh`']] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Make a product list that has one column on a phone, two from 640px and three from 1024px, with a heading sized by `clamp()`. Test with the DevTools device toolbar at 360px, 768px and 1280px. It is correct when there is no sideways scrollbar at any width and, with the browser font size raised to 20px, text grows and nothing overlaps.' },
     { t: 'qa', title: 'Interview Q&A', items: [
       { q: 'What is mobile-first design?', a: 'Writing base styles for small screens, then enhancing with min-width media queries. Results in leaner CSS and good performance on phones.' },
       { q: 'rem vs em vs px?', a: 'px is absolute. rem scales from the root font size, ideal for typography and spacing. em scales from the current element/parent font size, good for components but compounds when nested.' },
@@ -1637,7 +1916,7 @@ img { max-width: 100%; height: auto; }`, notes: [
   ],
 },
 {
-  id: 'how-browser-renders', title: 'How the Browser Turns HTML into Pixels', minutes: 16, part: 'Part 5 · Responsive and Beyond',
+  id: 'how-browser-renders', title: 'How the Browser Turns HTML into Pixels', minutes: 17, part: 'Part 5 · Responsive and Beyond',
   summary: 'DOM, CSSOM, render tree, layout, paint, composite — the pipeline behind every page you will ever build.',
   blocks: [
     { t: 'p', text: 'You have written HTML and CSS and watched the browser draw them. Now look inside that step. Many performance bugs, "why is my layout jumping" bugs and interview questions come down to one thing: **the rendering pipeline**.' },
@@ -1734,6 +2013,9 @@ cards.forEach((c, i) => { c.style.width = widths[i] + 10 + 'px'; });`, notes: [
     { t: 'quiz', q: 'Why is mixing reads such as `offsetWidth` with style writes inside a loop slow?', options: ['Reading a width deletes the element', 'Each read after a write forces the browser to recalculate layout immediately', 'Loops cannot change styles', 'The browser reloads the page each time'], answer: 1, why: 'The browser prefers to batch changes. Asking for a size after changing one forces it to redo layout right then, again and again.' },
     { t: 'hand', text: "Animate with transform/opacity, not left/top/width. This one line helps in interviews, and it saves you from real jank too." },
     { t: 'callout', kind: 'tip', title: 'See it yourself', text: 'Chrome DevTools → **Performance** tab → record while scrolling. You will see coloured blocks for style recalculation, layout and paint. The **Rendering** drawer (⋮ → More tools) can flash paint areas live.' },
+    { t: 'h3', text: 'Walkthrough: loading the Chai Corner page' },
+    { t: 'diagram', kind: 'seq', title: 'What happens in what order', actors: ['Parser', 'Network', 'Screen'], messages: [{ from: 0, to: 1, text: 'meets <link>: fetch styles.css' }, { from: 0, to: 0, text: 'keeps building the DOM' }, { from: 0, to: 1, text: 'meets <script defer>: fetch app.js' }, { from: 1, to: 0, text: 'styles.css arrives: CSSOM built', dashed: true }, { from: 0, to: 2, text: 'DOM + CSSOM: first paint possible' }, { from: 1, to: 0, text: 'app.js arrives', dashed: true }, { from: 0, to: 0, text: 'parsing done, run app.js, DOMContentLoaded' }], caption: 'A deferred script and the first paint can happen in either order, depending on what arrives first.' },
+    { t: 'table', title: 'Symptom, cause, fix', head: ['What you see', 'Likely cause', 'Fix'], rows: [['Blank white page for seconds', 'large or slow CSS and scripts in head', 'trim CSS, add `defer`'], ['`querySelector` returns `null`', 'script ran before the element was parsed', '`defer` or `type="module"`'], ['Content jumps as images load', 'no `width` and `height`', 'set both attributes'], ['Animation stutters', 'animating `left` or `width`', 'use `transform`'], ['Text is invisible, then appears', 'web font still loading', '`font-display: swap`']] },
     { t: 'h', text: 'Other terms worth knowing' },
     { t: 'cards', items: [
       { title: 'FOUC', text: 'Flash of unstyled content — page paints before CSS arrives. Prevented by render-blocking CSS in the head.' },
@@ -1742,6 +2024,7 @@ cards.forEach((c, i) => { c.style.width = widths[i] + 10 + 'px'; });`, notes: [
       { title: 'LCP', text: 'Largest Contentful Paint — when the biggest hero image or text block shows. Target 2.5 s or less.' },
       { title: 'INP', text: 'Interaction to Next Paint: how quickly the page responds visibly to clicks and key presses. Target 200 ms or less.' },
     ] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Open any page you built, then DevTools, Network tab, and set throttling to a slow profile and reload. Note which file arrives first and when the page first paints. Then move your `script` into `head` without `defer` and have it read an element. It is correct if you see `null` in the console without `defer` and the element with it.' },
     { t: 'qa', title: 'Interview Q&A', items: [
       { q: 'What is the difference between DOM and CSSOM?', a: 'DOM is the tree representation of HTML structure and content; CSSOM is the tree of all style rules and computed styles. They are combined into the render tree.' },
       { q: 'What is the difference between reflow and repaint?', a: 'Reflow (layout) recalculates sizes and positions and is expensive since it can affect other elements. Repaint redraws pixels when only appearance changes (colour), without geometry change. Every reflow causes a repaint, not vice versa.' },
@@ -1758,7 +2041,7 @@ cards.forEach((c, i) => { c.style.width = widths[i] + 10 + 'px'; });`, notes: [
   ],
 },
 {
-  id: 'modern-css-architecture', title: 'Variables, Motion, Modern CSS & Architecture', minutes: 28, part: 'Part 5 · Responsive and Beyond',
+  id: 'modern-css-architecture', title: 'Variables, Motion, Modern CSS & Architecture', minutes: 29, part: 'Part 5 · Responsive and Beyond',
   summary: 'Custom properties, transitions and animations, :has(), nesting, @layer, BEM and the interview round-up.',
   blocks: [
     { t: 'p', text: 'This lecture covers the tools that keep real projects themeable, lively and maintainable. A few snippets use JavaScript; skim those until you have done that topic.' },
@@ -1811,6 +2094,9 @@ body {
   color: light-dark(#0f172a, #e5e7eb);
 }` },
     ] },
+    { t: 'analogy', title: 'In real life', text: 'A design token is the paint code a company writes down once. Every sign refers to the code, not to a tin of paint, so rebranding means changing one line.' },
+    { t: 'h3', text: 'Walkthrough: which colour does the button get?' },
+    { t: 'diagram', kind: 'flow', title: 'Resolving var(--btn-bg, var(--brand)) on .btn.danger', steps: [{ label: '.btn rule', sub: 'background: var(...)', tone: 'gray' }, { label: 'Is --btn-bg set here?', sub: '.btn.danger sets crimson', tone: 'violet' }, { label: 'Use it', sub: 'fallback ignored', tone: 'cyan' }, { label: 'Paint', sub: 'crimson', tone: 'green' }], caption: 'On a plain .btn, --btn-bg is not set anywhere above, so the fallback --brand is used.' },
     { t: 'h', text: 'Transitions' },
     { t: 'p', text: 'A **transition** smooths a property change between two states (e.g. normal to hover). You declare *what* animates, *how long*, *which easing* and *delay*; the browser draws the in-between frames. **Easing** is how the speed changes along the way (for example, slow at the start and end).' },
     { t: 'code', lang: 'css', title: 'transitions.css', code: `.btn {
@@ -1960,6 +2246,8 @@ h1, h2, h3 { text-wrap: balance; }
     { t: 'quiz', q: 'With `@layer base, components;` an unlayered `.btn { color: red }` conflicts with `@layer components { #app .btn { color: blue } }`. Who wins?', options: ['blue, higher specificity', 'red, unlayered beats layered', 'Whichever is later', 'Error'], answer: 1, why: 'For normal declarations unlayered styles always beat layered ones, regardless of specificity. Layer order is checked before specificity in the cascade.' },
     { t: 'h', text: 'Publish your page' },
     { t: 'p', text: 'A site made of HTML, CSS and JavaScript files is a **static site**, and hosting one is often free. GitHub Pages, Netlify, Vercel and Cloudflare Pages can all publish your folder and give you a URL. Keep the home page named `index.html`. The Git and GitHub topic shows how to upload your code.' },
+    { t: 'table', title: 'Symptom, cause, fix', head: ['What you see', 'Likely cause', 'Fix'], rows: [['`var(--x)` has no effect', 'variable defined on a sibling or child, not an ancestor', 'define it on the element or above'], ['Transition never plays', 'changing `display`, or `height: auto`', 'animate `opacity` and `transform`'], ['Card disappears after its animation', 'no fill mode and a hidden base style', 'use `both` or `forwards`'], ['Unlayered old CSS beats your layers', 'unlayered wins', 'put the old CSS into the first layer']] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Give your card page a dark theme with variables and a button that toggles `data-theme`, then add a 200ms hover lift with `transform`. It is correct when every colour changes from one attribute, no hex colour appears outside `:root` and the dark block, and with "reduce motion" emulated in the DevTools Rendering panel the button no longer moves smoothly.' },
     { t: 'qa', title: 'Rapid-fire interview round', items: [
       { q: 'CSS variables vs Sass variables?', a: 'Sass variables are compile-time and static. CSS custom properties are runtime: they cascade, inherit, can be scoped and changed with JS, and power theming.' },
       { q: 'Transition vs animation?', a: 'Transitions interpolate between two states on a trigger. Animations use @keyframes with multiple steps, loops and more control.' },
@@ -1980,7 +2268,7 @@ h1, h2, h3 { text-wrap: balance; }
   ],
 },
 {
-  id: 'tailwind-css', title: 'Tailwind CSS: Utility-First Styling', minutes: 14, part: 'Part 5 · Responsive and Beyond',
+  id: 'tailwind-css', title: 'Tailwind CSS: Utility-First Styling', minutes: 18, part: 'Part 5 · Responsive and Beyond',
   summary: 'The utility class approach many React teams use, built on the CSS you already know.',
   blocks: [
     { t: 'p', text: "**Tailwind CSS** gives you thousands of tiny classes, each doing one thing: `p-4` adds padding, `flex` sets `display: flex`. You style by combining them in your markup. It appears in many frontend job posts. It does not replace CSS knowledge: every class is a CSS declaration you have already learnt." },
@@ -2004,6 +2292,16 @@ h1, h2, h3 { text-wrap: balance; }
       { label: 'One small CSS file', sub: 'shipped to the browser', tone: 'green' },
     ] },
 
+    { t: 'p', text: 'You need two tools first. **npm** downloads packages (it comes with Node.js), and **Vite** is a tool that runs a development server and bundles your files. The JavaScript and React topics cover both, so on a first pass it is enough to know that Tailwind runs during the build, not in the browser.' },
+    { t: 'h3', text: 'From a CSS rule to classes, one declaration at a time' },
+    { t: 'table', title: 'Walkthrough: translating a button', head: ['The CSS you would write', 'The utility', 'Why that number'], rows: [['`padding: 0.5rem 1rem`', '`py-2 px-4`', '1 step = 0.25rem'], ['`border-radius: 0.375rem`', '`rounded-md`', 'named size'], ['`background: #4f46e5` (indigo)', '`bg-indigo-600`', 'colour name and shade'], ['`color: white`', '`text-white`', ''], ['`font-weight: 600`', '`font-semibold`', ''], ['`:hover { background: #6366f1 }`', '`hover:bg-indigo-500`', 'prefix = when it applies']] },
+    { t: 'code', lang: 'css', title: 'What gets generated (simplified)', code: `.p-4 { padding: calc(var(--spacing) * 4); }
+.flex { display: flex; }
+.hover\\:bg-indigo-500 {
+  &:hover {
+    @media (hover: hover) { background-color: var(--color-indigo-500); }
+  }
+}`, notes: [{ line: 1, text: '--spacing is 0.25rem by default, so this is 1rem.' }, { line: 3, text: 'The class name really contains a colon. CSS escapes it with a backslash.' }, { line: 5, text: 'Version 4 applies hover styles only on devices that can hover.' }] },
     { t: 'h', text: 'Setup with Vite (version 4)' },
     { t: 'code', lang: 'js', title: 'Install, configure, import', code: `// terminal:  npm install tailwindcss @tailwindcss/vite
 
@@ -2030,6 +2328,9 @@ export default defineConfig({
       ['`w-[347px]`', 'width: 347px', 'Square brackets for a one-off value'],
     ] },
 
+    { t: 'h3', text: 'Reading a long class list' },
+    { t: 'p', text: 'Do not read it left to right as one blur. Sort the classes into groups in your head.' },
+    { t: 'table', title: '`flex items-center gap-3 rounded-lg border bg-white p-4 text-sm md:p-6`', head: ['Group', 'Classes', 'Meaning'], rows: [['Layout', '`flex items-center gap-3`', 'a row, centred vertically, 0.75rem apart'], ['Box', '`rounded-lg border p-4`', 'rounded, bordered, 1rem padding'], ['Colour and text', '`bg-white text-sm`', 'white background, small text'], ['Responsive', '`md:p-6`', '1.5rem padding from 48rem up']] },
     { t: 'h', text: 'Variants: responsive, hover, dark' },
     { t: 'p', text: "A prefix applies a class only in some situation. Tailwind is **mobile first**: a class with no prefix applies everywhere, and `md:` applies from the medium breakpoint **and up**." },
     { t: 'code', lang: 'html', title: 'A responsive product grid', code: `<ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -2051,6 +2352,15 @@ export default defineConfig({
     { t: 'callout', kind: 'info', title: 'Container queries are built in', text: "Put `@container` on a parent, then use `@md:flex-row` on a child. The child now responds to the width of its box, not of the window." },
     { t: 'quiz', q: 'An element has the classes `hidden md:block`. When is it visible?', options: ['Only on small screens', 'From the medium breakpoint upwards', 'Only at exactly the medium width', 'Never, the two classes cancel out'], answer: 1, why: 'hidden applies everywhere. md:block overrides it from the medium breakpoint and up, because Tailwind is mobile first.' },
 
+    { t: 'h3', text: 'How the prefixes stack up' },
+    { t: 'diagram', kind: 'cells', title: 'class="grid-cols-1 sm:grid-cols-2 lg:grid-cols-4" at four widths', rows: [{ label: 'window', cells: ['400px', '700px', '900px', '1100px'] }, { label: 'columns', cells: ['1', '2', '2', '4'], highlight: [3] }], caption: 'Default breakpoints: sm 40rem (640px), md 48rem (768px), lg 64rem (1024px), xl 80rem (1280px).' },
+    { t: 'h3', text: 'More variants you will meet in job code' },
+    { t: 'table', title: 'Prefixes', head: ['Prefix', 'Applies when'], rows: [['`hover:` `focus-visible:` `active:`', 'the element is in that state'], ['`disabled:` `checked:` `invalid:`', 'a form control is in that state'], ['`first:` `last:` `odd:` `even:`', 'position among siblings'], ['`group-hover:`', 'a parent marked `group` is hovered'], ['`peer-checked:`', 'an earlier sibling marked `peer` is checked'], ['`sm:` `md:` `lg:`', 'the window is at least that wide'], ['`dark:`', 'dark mode'], ['`motion-reduce:`', 'the visitor asked for less motion']] },
+    { t: 'code', lang: 'html', title: 'Style a child when the parent is hovered', code: `<a href="/orders/1042" class="group block rounded-lg border p-4
+                           hover:border-indigo-500">
+  <h3 class="font-semibold group-hover:text-indigo-600">Order 1042</h3>
+  <p class="text-sm text-slate-600">Out for delivery</p>
+</a>`, notes: [{ line: 1, text: 'group marks the parent. block makes the link a full box.' }, { line: 3, text: 'The title changes colour when anywhere on the card is hovered.' }] },
     { t: 'h', text: 'Your own design tokens' },
     { t: 'p', text: "A **design token** is a named design value such as your brand colour. In version 4 you declare tokens in CSS with `@theme`, and matching classes appear automatically." },
     { t: 'code', lang: 'css', title: 'src/index.css', code: `@import "tailwindcss";
@@ -2096,6 +2406,9 @@ export function Button({ variant = 'primary', className = '', ...props }) {
     ] },
     { t: 'hand', text: "In interviews, show that you know what a class does underneath. 'items-center is align-items: center on the cross axis' beats reciting class names." },
     { t: 'quiz', q: 'Why does `"text-" + tone + "-600"` often produce an unstyled element in a Tailwind project?', options: ['Tailwind bans string concatenation at runtime', 'React removes unknown classes', 'The 600 shade does not exist', 'The class scanner never sees the complete class name in your source'], answer: 3, why: 'CSS is generated from class names found as plain text at build time. Write complete names and choose between them.' },
+    { t: 'table', title: 'Symptom, cause, fix', head: ['What you see', 'Likely cause', 'Fix'], rows: [['No classes work at all', 'CSS file lacks `@import "tailwindcss";` or is never imported', 'add it and import the CSS in your entry file'], ['One class has no effect', 'typo, or a class built from pieces', 'check the spelling in the docs; write the full name'], ['`sm:` styles do not show on a phone', '`sm:` means "640px and up"', 'put phone styles with no prefix'], ['Two conflicting classes, wrong one wins', 'order in the generated CSS decides, not order in the string', 'pass only one of them'], ['Borders look darker or lighter than a v3 tutorial', 'v4 default border colour is `currentColor`', 'add a colour class such as `border-slate-200`']] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Rebuild the profile card from the colours lecture with utilities only: fixed maximum width, centred, padded, bordered, rounded, large name, gray description, and a button that changes shade on hover. Stack avatar and text on narrow screens and put them side by side from `sm:` up. It is correct when resizing the window flips the layout and Tab shows a visible focus ring on the button. For a quick test without a project, Tailwind offers an online playground.' },
+    { t: 'callout', kind: 'info', title: 'Version 3 versus version 4', text: 'Many existing projects use version 3. You can tell by `tailwind.config.js` and the lines `@tailwind base; @tailwind components; @tailwind utilities;`. Version 4 moves configuration into CSS with `@theme`. Use the documentation that matches the version in `package.json`.' },
     { t: 'qa', title: 'Interview questions', items: [
       { q: 'What does utility-first mean?', a: 'You compose a design from small single-purpose classes in the markup instead of writing a custom class for each element.' },
       { q: 'How is Tailwind different from inline styles?', a: 'Utilities come from a fixed design scale and support hover, focus, media and dark variants, which inline styles cannot express.' },

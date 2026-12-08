@@ -2,7 +2,7 @@
 const py = String.raw;
 
 const httpAndVenv = {
-  id: 'http-and-virtual-environments', title: 'HTTP and Virtual Environments', minutes: 15, part: 'Part 1 · Web Foundations',
+  id: 'http-and-virtual-environments', title: 'HTTP and Virtual Environments', minutes: 18, part: 'Part 1 · Web Foundations',
   summary: "What a web server really does, what travels over the wire, and how to give each project its own packages.",
   blocks: [
     { t: 'h', text: "From script to server" },
@@ -91,6 +91,21 @@ HTTPServer(("127.0.0.1", 8000), Handler).serve_forever()`, notes: [
       { label: 'Operating system', sub: 'network sockets and ports', tone: 'gray' },
     ] },
     { t: 'p', text: "**WSGI** is the older interface and handles one request per worker thread. **ASGI** is the newer one and supports `async` code and long-lived connections. FastAPI is ASGI. Django supports both." },
+    { t: 'h3', text: 'Walkthrough: what the server does with one request' },
+    { t: 'steps', items: [
+      { title: 'The client opens a connection', text: 'The browser looks up the host name to get an IP address and connects to a **port**, a number that picks one program on that machine. Port 8000 here, 443 for HTTPS.' },
+      { title: 'It sends text', text: 'The first line is `GET /health HTTP/1.1`, followed by headers and an empty line. A `GET` usually has no body.' },
+      { title: 'Your code is picked', text: 'The server reads the method and path. `do_GET` runs, and `self.path` is `"/health"`.' },
+      { title: 'You build the answer', text: 'Status 200, a `Content-Type` header saying the body is JSON, and a `Content-Length` header saying how many bytes follow.' },
+      { title: 'The client reads it', text: 'It checks the status first, then parses the body according to the content type. The server goes back to waiting.' }
+    ] },
+    { t: 'table', title: 'The parts of a URL', head: ['Part of `https://api.example.com:443/tickets/7?full=true`', 'Name', 'Used for'], rows: [
+      ['`https`', 'scheme', 'Which protocol, and whether it is encrypted'],
+      ['`api.example.com`', 'host', 'Which machine'],
+      ['`443`', 'port', 'Which program on that machine (usually left out)'],
+      ['`/tickets/7`', 'path', 'Which thing you want'],
+      ['`full=true`', 'query string', 'Options, as `name=value` pairs joined by `&`']
+    ] },
     { t: 'h', text: "Virtual environments" },
     { t: 'p', text: "Frameworks are third-party packages. If you install them all globally, project A and project B end up fighting over versions. A **virtual environment** is a private folder of packages for one project." },
     { t: 'code', lang: 'bash', title: "Option 1: venv and pip, which come with Python", code: py`mkdir helpdesk && cd helpdesk
@@ -141,6 +156,7 @@ for path in ["/health", "/missing"]:
       { q: "Difference between WSGI and ASGI?", a: "WSGI is a synchronous interface: a worker handles one request at a time per thread. ASGI is asynchronous, so one process can wait on many slow operations together, and it supports streaming and WebSockets." },
       { q: "What does a virtual environment contain?", a: "A link to or copy of a Python interpreter and a separate site-packages directory. Activating it changes your PATH so that `python` and `pip` use it." },
     ] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: "Add a `GET /time` path to `raw_server.py` that returns `{\"now\": \"...\"}` using `datetime.now().isoformat()`, restart it, and call it with `curl -i http://127.0.0.1:8000/time`. A correct result shows `200 OK`, `Content-Type: application/json` and your JSON. `curl -i .../nope` must still show `404`." },
     { t: 'keypoints', items: [
       "A server waits for requests and answers each one. The client speaks first.",
       "A request has a method, path, headers and optional body. A response has a status code, headers and optional body.",
@@ -152,7 +168,7 @@ for path in ["/health", "/missing"]:
 };
 
 const firstApp = {
-  id: 'first-fastapi-app', title: 'Your First FastAPI App', minutes: 14, part: 'Part 1 · Web Foundations',
+  id: 'first-fastapi-app', title: 'Your First FastAPI App', minutes: 16, part: 'Part 1 · Web Foundations',
   summary: "Install FastAPI, write two endpoints, run the dev server and get interactive docs for free.",
   blocks: [
     { t: 'h', text: "Why FastAPI" },
@@ -213,6 +229,30 @@ content-length: 15
     ] },
     { t: 'p', text: "In `main:app`, the part before the colon is the module (the file `main.py`) and the part after it is the variable inside that module." },
     { t: 'quiz', q: "What does `uvicorn shop.api:application` start?", options: ['A file called application in the folder shop.api', 'The variable `application` inside the module `shop/api.py`', 'A function called shop that returns api', 'Two servers, shop and application'], answer: 1, why: "The text before the colon is an importable module path, and the text after it is the object inside that module." },
+    { t: 'analogy', title: 'A reception desk with a directory', text: "Your `app` object is a reception desk. Each decorator adds one line to the directory: \"requests for `GET /tickets` go to `list_tickets`\". Uvicorn is the front door that lets visitors in. The desk looks up the directory and sends each visitor to the right function, or says 404 if nobody is listed." },
+    { t: 'code', lang: 'python', title: 'The registration idea, in plain Python', code: py`routes = {}
+
+def get(path):
+    def register(function):
+        routes[("GET", path)] = function
+        return function
+    return register
+
+@get("/health")
+def health():
+    return {"status": "ok"}
+
+def handle(method, path):
+    function = routes.get((method, path))
+    return (200, function()) if function else (404, {"detail": "Not Found"})
+
+print(handle("GET", "/health"))
+print(handle("GET", "/nope"))`, output: "(200, {'status': 'ok'})\n(404, {'detail': 'Not Found'})", notes: [
+      { line: 5, text: 'Remember which function answers this method and path' },
+      { line: 9, text: 'Runs once, when the file is imported' },
+      { line: 13, text: 'Runs for every request' }
+    ] },
+    { t: 'p', text: "FastAPI does far more (path variables, validation, documentation), but this is the core of what `@app.get` means." },
     { t: 'h', text: "Free interactive documentation" },
     { t: 'p', text: "With the server running, open `http://127.0.0.1:8000/docs`. You get every endpoint, its inputs and its response, with a **Try it out** button. `/redoc` shows a read-only layout, and `/openapi.json` is the machine-readable description behind both." },
     { t: 'diagram', kind: 'flow', title: "Where the docs come from", steps: [
@@ -304,6 +344,7 @@ pip install --upgrade "fastapi[standard]"`, notes: [
       { q: "How does FastAPI generate documentation?", a: "It builds an OpenAPI schema from your routes, parameters, type hints and Pydantic models, then serves Swagger UI and ReDoc that read the schema." },
       { q: "Why use APIRouter?", a: "To split a large app into modules with shared prefixes, tags and dependencies, so each feature stays in one place." },
     ] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: "Add `GET /tickets/open` to `main.py` that returns only the tickets whose `open` is true. Correct result: `curl http://127.0.0.1:8000/tickets/open` shows a list holding only the printer ticket, and the new route appears in `/docs` without any extra work." },
     { t: 'keypoints', items: [
       "An endpoint is a method plus a path, linked to a function by a decorator.",
       "Use `fastapi dev` while coding and `fastapi run` in production.",
@@ -492,6 +533,28 @@ def create_company(
       { line: 22, text: "Underscores become hyphens: this reads the X-Request-Id header" },
       { line: 24, text: "Nested values are real objects, not dicts" },
     ] },
+    { t: 'h3', text: 'Walkthrough: one request, field by field' },
+    { t: 'p', text: "Send `POST /tickets` with the body `{\"title\": \"  VPN down  \", \"priority\": \"2\"}` to the model above and follow what happens to each field." },
+    { t: 'table', title: 'From raw JSON to a TicketCreate object', head: ['Field', 'Arrives as', 'What Pydantic does', 'Your function sees'], rows: [
+      ['`title`', '`"  VPN down  "`', 'Checks length, then your validator strips spaces', '`"VPN down"`'],
+      ['`priority`', '`"2"` (text)', 'Converts to int, checks 1 to 5', '`2`'],
+      ['`tags`', 'missing', 'Calls `default_factory`', '`[]`'],
+      ['`due_in_days`', 'missing', 'Uses the default', '`None`'],
+      ['`colour` (if sent)', '`"red"`', 'Rejected because of `extra="forbid"`', 'nothing: reply is 422']
+    ] },
+    { t: 'diagram', kind: 'tree', title: 'Reading an error location such as body, contacts, 1, email', root: { label: 'body', tone: 'violet', children: [
+      { label: 'name' },
+      { label: 'contacts', tone: 'cyan', children: [
+        { label: '0', children: [{ label: 'name' }, { label: 'email' }] },
+        { label: '1', tone: 'amber', children: [{ label: 'name' }, { label: 'email', tone: 'red' }] }
+      ] }
+    ] }, caption: 'The `loc` list is a path down the JSON tree. Positions in lists count from 0.' },
+    { t: 'table', title: 'Symptom, cause, fix', head: ['Symptom', 'Cause', 'Fix'], rows: [
+      ['422 with `"loc": ["body"]` and "Field required"', 'No body was sent, or fields are at the wrong level', 'Send JSON matching the model, with `Content-Type: application/json`'],
+      ['422 with `"loc": ["query", "ticket"]`', 'A body parameter was typed as a simple type', 'Use a Pydantic model'],
+      ['A PATCH wipes other fields', '`model_dump()` included the defaults', '`model_dump(exclude_unset=True)`'],
+      ['A list parameter is read as a body', '`list[str]` without `Query()`', '`Annotated[list[str] | None, Query()]`']
+    ] },
     { t: 'h', text: "Types that save you work" },
     { t: 'p', text: "Pydantic understands far more than `int` and `str`. Choosing a precise type is the cheapest validation there is: you write no checking code, the docs describe the format, and your function receives a ready-made Python object instead of a string you must parse." },
     { t: 'table', title: "Useful field types", head: ["Type", "Accepts", "You get"], rows: [
@@ -509,6 +572,7 @@ def create_company(
       { q: "Why does `/users/me` sometimes return a validation error?", a: "A route such as `/users/{user_id}` with an integer type was declared first, so `me` is matched as the ID. Declare the fixed route before the parameterised one." },
       { q: "Why keep separate models for create, update and output?", a: "They have different rules. A client must not set the ID or owner on create, every field is optional on update, and output must not expose internal fields such as a password hash." },
     ] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: "Create a `Booking` model with `room` (`Literal[\"small\", \"large\"]`), `start` (`date`) and `nights` (int from 1 to 14), and a `POST /bookings` endpoint. Correct behaviour in `/docs`: a valid body returns 201, while `nights: 0`, `room: \"huge\"` and `start: \"tomorrow\"` each return 422 naming that field." },
     { t: 'keypoints', items: [
       "Path says which thing, query adjusts the request, body carries content.",
       "Type hints convert and validate. Invalid input gets a 422 before your code runs.",
@@ -520,7 +584,7 @@ def create_company(
 };
 
 const errors = {
-  id: 'errors-and-response-models', title: 'Errors and Response Models', minutes: 14, part: 'Part 1 · Web Foundations',
+  id: 'errors-and-response-models', title: 'Errors and Response Models', minutes: 16, part: 'Part 1 · Web Foundations',
   summary: "Fail clearly with the right status code, and control exactly which fields leave your server.",
   blocks: [
     { t: 'h', text: "An API is judged by its failures" },
@@ -650,6 +714,19 @@ class TicketPage(BaseModel):
     ] },
     { t: 'callout', kind: 'interview', title: "A question you will get", text: "\"How do you stop sensitive fields leaking from an API?\" Answer: separate output models listing only public fields, declared as the response model, plus a test that asserts the secret field is absent. An allow-list is safer than remembering to delete keys." },
     { t: 'analogy', title: "The mail room", text: "A response model is a mail room that only posts the pages on its checklist. Even if someone leaves a salary sheet in the envelope tray, it does not go out." },
+    { t: 'h3', text: 'Walkthrough: three calls to the close endpoint' },
+    { t: 'table', title: 'POST /tickets/{id}/close, starting with ticket 1 open', head: ['Call', 'Line that decides', 'Status', 'Body'], rows: [
+      ['`/tickets/1/close`', 'Both checks pass', '200', '`{"id": 1, "title": "Printer offline", "open": false}`'],
+      ['`/tickets/1/close` again', '`not ticket["open"]`', '409', '`{"detail": "Ticket is already closed"}`'],
+      ['`/tickets/9/close`', '`ticket is None`', '404', '`{"detail": "Ticket not found"}`']
+    ] },
+    { t: 'p', text: "Note that `raise` ends the function at once, like `return`, so no `else` is needed after it." },
+    { t: 'table', title: 'Symptom, cause, fix', head: ['Symptom', 'Cause', 'Fix'], rows: [
+      ['Client says "it succeeded" but nothing happened', 'The error was returned with status 200', '`raise HTTPException`'],
+      ['500 with `ResponseValidationError` in the log', 'Your data does not fit the response model', 'Fix the data or the model'],
+      ['A field is missing from the reply', 'It is not declared on the response model', 'Add it, if it is safe to show'],
+      ['A custom handler never runs', 'The exception was caught earlier by a broad `except`', 'Let it travel up, or `raise` it again']
+    ] },
     { t: 'h', text: "Reshaping validation errors" },
     { t: 'p', text: "FastAPI's 422 body is detailed. If your company has one agreed error format, override the handler for `RequestValidationError` so that validation failures look like all your other errors." },
     { t: 'code', lang: 'python', title: "One error shape everywhere", code: py`from fastapi import FastAPI, Request
@@ -691,6 +768,7 @@ def validation_handler(request: Request, exc: RequestValidationError):
       { q: "How do you handle errors consistently across many endpoints?", a: "Raise domain exceptions in the business layer and register exception handlers that map each one to a status code and a fixed JSON shape. Log details server side." },
       { q: "What happens if the returned data does not match the response model?", a: "FastAPI raises a server-side validation error and the client gets a 500. It is treated as a bug in the API, not a client mistake." },
     ] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: "Add `POST /users` that keeps users in a dict and answers **409** when the email is already used. Return a `UserOut`. Correct behaviour: first call 201 with only `id` and `email`; the same email again gives 409; a 5 character password gives 422." },
     { t: 'keypoints', items: [
       "Use real status codes. Never report failure with 200.",
       "`raise HTTPException` for expected errors; custom handlers for domain exceptions.",
@@ -879,6 +957,13 @@ async def dashboard():
       { line: 20, text: "Three seconds is the longest a partner may hold you up" },
       { line: 25, text: "A missing section is better than a broken page, if the data is optional" },
     ] },
+    { t: 'h3', text: 'Walkthrough: two requests that each wait 2 seconds' },
+    { t: 'table', title: 'When does the second caller get an answer?', head: ['Endpoint', 'Where it runs', 'What request 2 does meanwhile', 'Request 2 finishes at about'], rows: [
+      ['`/good-async` (`await asyncio.sleep`)', 'Event loop', 'Starts at once; request 1 stepped aside', '2 s'],
+      ['`/good-sync` (`def`, `time.sleep`)', 'A worker thread each', 'Starts at once on another thread', '2 s'],
+      ['`/bad` (`async def`, `time.sleep`)', 'Event loop', 'Waits: the loop is stuck in request 1', '4 s']
+    ] },
+    { t: 'p', text: "The thread pool is not endless (40 threads by default). If many `def` endpoints are stuck waiting, new ones queue behind them, which is one more reason to set timeouts." },
     { t: 'h', text: "Finding the blocking call" },
     { t: 'p', text: "A blocked event loop has a tell-tale sign: everything gets slow together, even endpoints that do nothing. Test it by calling `/health` while your suspect endpoint is running. If health hangs too, something on the loop is not awaiting. Starting Python with the environment variable `PYTHONASYNCIODEBUG=1` also makes asyncio warn about steps that run for too long." },
     { t: 'table', title: "Blocking calls and their async friends", head: ["Blocks the loop", "Use inside `async def`"], rows: [
@@ -896,6 +981,7 @@ async def dashboard():
       { q: "When would async not help?", a: "When the work is CPU bound, or the libraries are blocking. Async only helps when there are awaitable waits." },
       { q: "How do you protect a service that calls a slow third party?", a: "Set timeouts, limit concurrency with a semaphore or connection pool, retry only safe operations with backoff, and return a clear error or fallback." },
     ] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: "Run the three endpoints, then fire two requests together: `for i in 1 2; do curl -s -w ' %{time_total}s\\n' http://127.0.0.1:8000/bad & done; wait`. A correct experiment shows about 2 s and 4 s for `/bad`, and about 2 s twice for `/good-async`. (Browsers may queue identical requests, so use curl.)" },
     { t: 'keypoints', items: [
       "Async lets one thread wait on many things at once.",
       "`await` is the only point where a task gives up control.",
@@ -1038,6 +1124,26 @@ def list_tickets(session: SessionDep, limit: int = 20):
     ] },
     { t: 'callout', kind: 'warn', title: "SQL injection", text: "Never build SQL by gluing user text into a string with f-strings. The ORM sends values as **parameters**. If you write raw SQL, use `text(\"... WHERE email = :email\")` and pass the value separately." },
     { t: 'quiz', q: "Why should each web request get its own SQLAlchemy session?", options: ['A session tracks one unit of work and is not safe to share between concurrent requests', 'Sessions are the same as tables', 'It makes queries run in parallel automatically', 'The database allows only one session per day'], answer: 0, why: "A session holds pending changes and a transaction. Sharing it mixes up different users' work." },
+    { t: 'analogy', title: 'A shopping basket', text: "A session is a shopping basket. `add` puts things in the basket. Nothing is paid for yet. `commit` goes through the till: everything is recorded together, or the payment fails and nothing is. `rollback` empties the basket. Closing the session returns the basket to the stack for the next customer." },
+    { t: 'h3', text: 'Walkthrough: what happens on session.add and commit' },
+    { t: 'diagram', kind: 'flow', title: 'The life of one new Ticket object', steps: [
+      { label: 'Ticket(...)', sub: 'plain object, no id', tone: 'gray' },
+      { label: 'session.add', sub: 'pending, nothing sent', tone: 'violet' },
+      { label: 'flush', sub: 'INSERT runs, id assigned', tone: 'amber' },
+      { label: 'commit', sub: 'change made permanent', tone: 'green' }
+    ], caption: '`commit` flushes first. A query in the same session also flushes by default, so you can read your own pending rows.' },
+    { t: 'code', lang: 'sql', title: 'The SQL SQLAlchemy writes for you (shortened)', code: py`INSERT INTO tickets (title, is_open, owner_id) VALUES (?, ?, ?) RETURNING id, created_at;
+
+SELECT tickets.id, tickets.title, tickets.is_open, tickets.created_at, tickets.owner_id
+FROM tickets ORDER BY tickets.id DESC LIMIT ?;`, notes: [
+      { line: 1, text: 'The ? marks are parameters: values travel separately from the SQL text' }
+    ] },
+    { t: 'p', text: "To watch the real statements, pass `echo=True` to `create_engine`. Do this early and often: it is the fastest way to understand an ORM and to catch N+1 queries." },
+    { t: 'table', title: 'N+1 in numbers, for 50 tickets with different owners', head: ['Loading style', 'Queries', 'What they fetch'], rows: [
+      ['Default (lazy)', '1 + 50', 'The list, then one owner each time you touch `ticket.owner`'],
+      ['`selectinload`', '2', 'The list, then all owners with `WHERE id IN (...)`'],
+      ['`joinedload`', '1', 'One join returning ticket and owner columns together']
+    ] },
     { t: 'h', text: "The N+1 query problem" },
     { t: 'p', text: "Load 50 tickets, then read `ticket.owner.email` for each, and the ORM may run 1 query for the list plus 50 more. It is invisible on your laptop and painful in production. Ask for related rows up front." },
     { t: 'code', lang: 'python', title: "Load owners in one extra query", code: py`from sqlalchemy import select
@@ -1109,6 +1215,13 @@ def create_user(session: Session, email: str, password_hash: str) -> User:
       { q: "Why use migrations instead of editing tables by hand?", a: "They are versioned, reviewable and repeatable, so every environment reaches the same schema in the same order, and deployment can apply them automatically." },
       { q: "Is checking for a duplicate email in Python enough?", a: "No. Two requests can both pass the check at the same moment. Add a unique constraint and handle the integrity error." },
     ] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: "Add `GET /tickets/{ticket_id}` (404 if missing) and `DELETE /tickets/{ticket_id}` (204). Turn on `echo=True`. Correct result: after creating and deleting a ticket, restart the server and it is still gone, and the terminal shows one `INSERT`, a `SELECT` and one `DELETE`." },
+    { t: 'table', title: 'Symptom, cause, fix', head: ['Symptom', 'Cause', 'Fix'], rows: [
+      ['`no such table: tickets`', 'Migrations were not applied, or the URL points at another file', '`alembic upgrade head`; check the URL'],
+      ['Data is missing after the request', 'No `commit`', 'Commit before returning'],
+      ['`PendingRollbackError`', 'A failed flush was not rolled back', '`session.rollback()` in the `except`'],
+      ['`DetachedInstanceError`', 'A lazy relation was read after the session closed', 'Load it up front with `selectinload`']
+    ] },
     { t: 'keypoints', items: [
       "One engine per app, one session per request.",
       "`Mapped` and `mapped_column` describe tables; Pydantic schemas describe the API.",
@@ -1120,7 +1233,7 @@ def create_user(session: Session, email: str, password_hash: str) -> User:
 };
 
 const auth = {
-  id: 'auth-passwords-jwt', title: 'Authentication: Password Hashing and JWT', minutes: 18, part: 'Part 2 · Real APIs',
+  id: 'auth-passwords-jwt', title: 'Authentication: Password Hashing and JWT', minutes: 19, part: 'Part 2 · Real APIs',
   summary: "Store passwords safely, issue signed tokens, protect routes and check that users touch only their own data.",
   blocks: [
     { t: 'h', text: "Two different questions" },
@@ -1190,6 +1303,34 @@ def read_token(token: str) -> int:
       { from: 1, to: 0, text: "200 with the user's data", dashed: true },
     ] },
     { t: 'quiz', q: "Which statement about a signed JWT is true?", options: ['Its contents are hidden from everyone except the server', 'It can be revoked instantly with no extra storage', 'It replaces the need for HTTPS', 'Anyone holding it can read the claims, but cannot change them without breaking the signature'], answer: 3, why: "A signature protects integrity, not secrecy. Revocation needs a denylist or short lifetimes." },
+    { t: 'analogy', title: 'A wristband at an event', text: "At the gate, staff check your ticket and ID once (login) and give you a wristband (token). Inside, guards only look at the band: is it genuine and still valid for today? They do not check your ID again. Anyone who takes your band gets in, which is why bands expire quickly." },
+    { t: 'h3', text: 'See the signature catch a forgery' },
+    { t: 'code', lang: 'python', title: 'tamper.py (needs only pyjwt)', code: py`import base64
+import json
+import jwt
+
+KEY = "demo-secret-key-that-is-at-least-32-bytes"
+token = jwt.encode({"sub": "7"}, KEY, algorithm="HS256")
+
+header, claims, signature = token.split(".")
+print(base64.urlsafe_b64decode(claims + "=="))
+
+forged = base64.urlsafe_b64encode(json.dumps({"sub": "1"}).encode()).decode().rstrip("=")
+try:
+    jwt.decode(f"{header}.{forged}.{signature}", KEY, algorithms=["HS256"])
+except jwt.InvalidSignatureError:
+    print("forged token rejected")`, output: 'b\'{"sub":"7"}\'\nforged token rejected', notes: [
+      { line: 9, text: 'No key needed to read the claims: base64 is not encryption' },
+      { line: 11, text: 'An attacker rewrites "user 7" as "user 1"' },
+      { line: 13, text: 'The old signature no longer matches the new claims' }
+    ] },
+    { t: 'table', title: 'What the server does on a protected request', head: ['Check', 'If it fails'], rows: [
+      ['Is there an `Authorization: Bearer ...` header?', '401'],
+      ['Does the signature match our key and allowed algorithm?', '401'],
+      ['Is `exp` still in the future?', '401'],
+      ['Does the user in `sub` still exist and is active?', '401'],
+      ['Does this user own the thing they ask for?', '404 or 403']
+    ] },
     { t: 'h', text: "Wire it into FastAPI" },
     { t: 'code', lang: 'python', title: 'app/auth.py', code: py`from typing import Annotated
 
@@ -1334,6 +1475,7 @@ def stats():
       { q: "Difference between 401 and 403?", a: "401 means authentication is missing or invalid. 403 means the identity is known but lacks permission." },
       { q: "How would you stop users reading each other's records?", a: "Authorize per object on the server: include the owner or tenant in the query, never trust IDs from the client, and test with two accounts." },
     ] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: "Register two users, log in as each in `/docs` with the Authorize button, and create a ticket as user A. Correct behaviour: A reads it with 200, B gets 404 for the same id, no token gets 401, and no response anywhere contains `password_hash`." },
     { t: 'keypoints', items: [
       "Hash passwords with Argon2 through a trusted library.",
       "A JWT is signed, readable and valid until it expires.",
@@ -1489,6 +1631,30 @@ while (true) {
     ] },
     { t: 'analogy', title: "Live commentary", text: "A normal response is reading the match report after the game ends. Streaming is listening to live commentary. The match is not shorter, but you are never left wondering whether anything is happening." },
     { t: 'callout', kind: 'tip', title: "Database sessions and streams", text: "A dependency with `yield` normally stays open until the response has been sent, which for a stream can be a long time. Read what you need, close the session, then start streaming. Open a new session to save the result." },
+    { t: 'h3', text: 'Walkthrough: the bytes of a stream' },
+    { t: 'p', text: "An SSE response is plain text that arrives in pieces. Each event is a few `name: value` lines, and an **empty line** marks the end of the event. For the answer \"Restart the client\" the browser receives something like this." },
+    { t: 'code', lang: 'http', title: 'What travels over the connection', code: py`HTTP/1.1 200 OK
+Content-Type: text/event-stream
+
+event: token
+data: "Restart"
+
+event: token
+data: " the client"
+
+event: done
+data: "end_turn"`, notes: [
+      { line: 2, text: 'This content type tells the client to expect events' },
+      { line: 5, text: 'The data is JSON, so spaces and newlines survive' },
+      { line: 11, text: 'Without a final event, the client cannot tell "finished" from "cut off"' }
+    ] },
+    { t: 'table', title: 'Symptom, cause, fix', head: ['Symptom', 'Cause', 'Fix'], rows: [
+      ['The whole answer appears at once', 'A proxy or the client is buffering', 'Disable proxy buffering; read the body as a stream'],
+      ['Words go missing now and then', 'An event was split across two network chunks', 'Keep a buffer and split on the blank line'],
+      ['Quotes around every word', 'The data was not parsed', '`JSON.parse(data)`'],
+      ['Answer stops mid sentence', '`stop_reason` is `max_tokens`', 'Tell the user, or raise the limit'],
+      ['401 from the provider', 'Key missing in this environment', 'Set the variable where the server runs']
+    ] },
     { t: 'h', text: "Conversations are your job" },
     { t: 'p', text: "The model API is **stateless**: it does not remember the previous question. To hold a conversation, you store the turns and send them again each time, with roles alternating between `user` and `assistant`. Longer history means more input tokens, so you pay for memory." },
     { t: 'code', lang: 'python', title: "Building the message list", code: py`def build_messages(history: list[dict], question: str, keep: int = 10) -> list[dict]:
@@ -1515,6 +1681,7 @@ print(len(build_messages(history, "The built-in one on Windows.")))`, output: py
       { q: "How do you control cost in an LLM feature?", a: "Authenticate and rate limit, cap input and output, choose a model that fits the task, cache repeated context or answers where safe, and monitor token usage per feature and user." },
       { q: "How would you test this without paying for model calls?", a: "Inject the client as a dependency and replace it with a fake that returns fixed text, including error cases. Run a small separate evaluation set against the real model." },
     ] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: "Without spending any money, write an `async def fake_stream()` that yields three words with `await asyncio.sleep(0.5)` between them and send it through your streaming endpoint instead of the model. Correct behaviour: `curl -N` shows the three `token` events arriving half a second apart, followed by `done`." },
     { t: 'keypoints', items: [
       "The API key lives on the server only.",
       "Use the async client, set timeouts and map provider errors to your own status codes.",
@@ -1576,6 +1743,14 @@ def create_ticket(data: TicketIn, tasks: BackgroundTasks):
       ['A nightly report', 'Scheduler or cron starting a job'],
     ] },
     { t: 'quiz', q: "You must send an invoice after every payment, and it must not be lost if the server restarts. What should you use?", options: ['BackgroundTasks, because it is built in', 'A durable job queue processed by a worker', 'A global Python list', 'A longer request timeout'], answer: 1, why: "In-process background tasks vanish on restart. A queue stores the job and can retry it." },
+    { t: 'analogy', title: 'A cafe and a laundry', text: "A background task is the barista who hands you your coffee and then wipes the counter. If the cafe closes suddenly, the wiping is simply forgotten. A job queue is a laundry ticket: the request is written down, a separate worker does it, and it is still on the list tomorrow if something goes wrong." },
+    { t: 'table', title: 'What can happen to a job in a queue', head: ['State', 'Meaning', 'You should'], rows: [
+      ['queued', 'Written down, waiting for a worker', 'Alert if the queue keeps growing'],
+      ['running', 'A worker has taken it', 'Set a time limit'],
+      ['done', 'Finished', 'Store the result'],
+      ['retrying', 'Failed, will run again', 'Make the job **idempotent**: running it twice must not charge or email twice'],
+      ['dead', 'Failed too many times', 'Park it and tell a human']
+    ] },
     { t: 'h', text: "File uploads" },
     { t: 'p', text: "Files arrive as `multipart/form-data`, not JSON. FastAPI gives you an `UploadFile`, which keeps small files in memory and spills large ones to disk. It needs the `python-multipart` package, included in `fastapi[standard]`." },
     { t: 'code', lang: 'python', title: "Accept a file carefully", code: py`from pathlib import Path
@@ -1698,6 +1873,7 @@ def download(name: str):
       { q: "What is a preflight request?", a: "An automatic OPTIONS request the browser sends before certain cross-origin calls, such as ones with a JSON content type or an Authorization header, to ask if the real request is permitted." },
       { q: "How would you make file upload safe?", a: "Limit size at the proxy and in code, allow-list types and verify content, generate your own file names, store outside the web root or in object storage, scan if needed, and require authentication." },
     ] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: "Run the upload endpoint and send three files with `curl -F \"file=@notes.txt\" http://127.0.0.1:8000/documents`, then a `.exe` file and a 6 MB `.txt`. Correct behaviour: 201 with a random stored name, then 415, then 413. The stored name must never be the name you sent." },
     { t: 'keypoints', items: [
       "`BackgroundTasks` is for small, losable chores; use a queue for important or heavy work.",
       "Never trust a file name, type or size from the client.",
@@ -1764,6 +1940,17 @@ def test_short_title_is_rejected():
     ] },
     { t: 'hand', text: "Name a test after the behaviour: `test_user_cannot_read_another_users_ticket`. When it fails at 6 pm, the name alone tells you what broke." },
     { t: 'p', text: "Each test follows three moves, often called **arrange, act, assert**: set up the data, make one call, check what came back." },
+    { t: 'analogy', title: 'A flight simulator', text: "Pilots practise engine failures in a simulator, not with passengers on board. The simulator has the same controls, and the dangerous parts are replaced by safe ones that behave predictably. `TestClient` plus dependency overrides is that simulator: same routes, same validation, fake database and fake model." },
+    { t: 'h3', text: 'Walkthrough: what one test does with fixtures' },
+    { t: 'diagram', kind: 'seq', title: 'test_created_ticket_is_saved', actors: ['pytest', 'session fixture', 'client fixture', 'your app'], messages: [
+      { from: 0, to: 1, text: 'build a fresh in-memory database' },
+      { from: 0, to: 2, text: 'override get_session' },
+      { from: 0, to: 3, text: 'POST /tickets' },
+      { from: 3, to: 1, text: 'INSERT into the test database' },
+      { from: 3, to: 0, text: '201 and the new id', dashed: true },
+      { from: 0, to: 1, text: 'check the row exists, then dispose' }
+    ] },
+    { t: 'p', text: "Each test gets its own copy of this sequence. That is why `test_list_is_empty_at_first` passes even if another test just created a ticket." },
     { t: 'h', text: "A throwaway database" },
     { t: 'p', text: "Tests must not touch real data, and one test must not depend on another. Because your session comes from a dependency, you can replace it. `app.dependency_overrides` maps an original dependency to a substitute." },
     { t: 'code', lang: 'python', title: 'tests/conftest.py', code: py`import pytest
@@ -1938,6 +2125,7 @@ def test_bad_titles_are_rejected(title):
       { q: "How do you keep tests independent?", a: "Give each test fresh state, such as a new database or a rolled back transaction, clear overrides, and never rely on execution order." },
       { q: "How do you test an LLM feature?", a: "Test the plumbing with a fake: prompts built correctly, errors handled, output parsed. Test quality with a separate evaluation set scored by rules or graders, run on prompt or model changes." },
     ] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: "Write `test_unknown_ticket_returns_404` and `test_title_is_required`. Correct result: `pytest -q` shows them passing. Then break the endpoint on purpose (return 200 for a missing ticket) and check that exactly the 404 test fails." },
     { t: 'keypoints', items: [
       "`TestClient` calls your app with no server running.",
       "Assert status, body and the stored effect.",
@@ -2019,6 +2207,21 @@ docker run --env-file .env -p 8000:8000 helpdesk-api`, notes: [
       { line: 2, text: "Secrets are passed at run time, never baked into the image" },
     ] },
     { t: 'callout', kind: 'warn', title: "Keep secrets out of the image", text: "Add `.env`, `.venv`, `.git` and local database files to `.dockerignore`. Anyone who gets an image can read every file inside it, including ones you deleted in a later layer." },
+    { t: 'analogy', title: 'A food stall becomes a restaurant', text: "At home you cook and watch the pan yourself. A restaurant needs the same recipe, plus things that work when you are not looking: a fixed kitchen layout (the image), keys kept in a safe (environment secrets), a manager who replaces a sick cook (the platform restarting containers) and an order book (logs)." },
+    { t: 'h3', text: 'Walkthrough: what happens when the container starts' },
+    { t: 'steps', items: [
+      { title: 'The platform pulls the image', text: 'The same bytes your CI built and tested.' },
+      { title: 'It sets environment variables', text: '`DATABASE_URL`, `SECRET_KEY` and the rest come from the platform, not the image.' },
+      { title: 'CMD runs', text: '`fastapi run` imports your app. `Settings()` validates the variables and stops here if one is missing.' },
+      { title: 'Readiness is checked', text: 'The platform calls `/health/ready`. Until it answers 200, no users are sent to this copy.' },
+      { title: 'Traffic moves over', text: 'New copies take requests, then old copies are told to stop and finish what they are doing.' }
+    ] },
+    { t: 'table', title: 'The connection sum, worked', head: ['Containers', 'Workers each', 'Pool size + overflow', 'Possible connections'], rows: [
+      ['1', '1', '5 + 10', '15'],
+      ['2', '4', '5 + 10', '120'],
+      ['6', '1', '5 + 10', '90']
+    ] },
+    { t: 'p', text: "PostgreSQL allows 100 connections by default, so the middle row already fails under load. Lower the pool, run fewer processes, or put a **connection pooler** (a small program that shares a few real connections among many clients, such as PgBouncer) in front of the database." },
     { t: 'h', text: "Workers and scaling" },
     { t: 'p', text: "One Python process uses mostly one CPU core. To use more, run several **worker processes**, or several containers. On a single server, `fastapi run --workers 4` is reasonable. On a platform that runs containers for you, use one process per container and add containers." },
     { t: 'table', title: "Where to host", head: ['Option', 'Examples', 'You manage', 'Fits'], rows: [
@@ -2111,6 +2314,7 @@ async def log_requests(request: Request, call_next):
       { q: "How do you deploy a schema change with no downtime?", a: "Expand and contract: add the new column in a backward compatible way, deploy code that writes both, backfill, switch reads, then drop the old column in a later release." },
       { q: "Your API is slow in production. Where do you look?", a: "Request logs and traces to find the slow endpoint, then database queries and indexes, blocking calls on the event loop, external service latency, pool exhaustion and CPU or memory limits." },
     ] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: "Build the image and run it with `SECRET_KEY` deliberately missing. Correct behaviour: the container stops at once and `docker logs` names the missing field. Add it back: `curl http://127.0.0.1:8000/health/live` returns `{\"status\":\"ok\"}`." },
     { t: 'keypoints', items: [
       "One build, many environments: configuration comes from outside.",
       "A slim container, a non-root user and no secrets inside.",
@@ -2217,6 +2421,28 @@ Ticket.objects.filter(pk=7).update(is_open=False)`, notes: [
     ] },
     { t: 'hand', text: "`select_related` follows a foreign key with a join. `prefetch_related` handles many-to-many and reverse relations with a second query. Interviewers love this one." },
     { t: 'quiz', q: "In Django, what do `makemigrations` and `migrate` do?", options: ['Both apply changes to the database', 'makemigrations writes migration files from model changes; migrate applies them', 'makemigrations copies data; migrate deletes it', 'migrate creates models from the database'], answer: 1, why: "One generates the versioned scripts, the other runs them against the database." },
+    { t: 'h3', text: 'Walkthrough: counting queries' },
+    { t: 'p', text: "A QuerySet is **lazy**: writing `Ticket.objects.filter(...)` sends nothing. SQL runs only when you loop over it, print it or call `len`. Here is what three orders from two customers cost." },
+    { t: 'table', title: 'Looping and reading order.customer.name', head: ['Code', 'SQL queries', 'Why'], rows: [
+      ['`Order.objects.all()`', '4', '1 for the orders, then 1 per order for its customer'],
+      ['`Order.objects.select_related("customer")`', '1', 'A join brings each customer with its order'],
+      ['`Order.objects.prefetch_related("customer")`', '2', 'Orders, then all needed customers at once']
+    ] },
+    { t: 'code', lang: 'sql', title: 'The one query behind select_related', code: py`SELECT "shop_order"."id", "shop_order"."total", "shop_order"."customer_id",
+       "shop_customer"."id", "shop_customer"."name"
+FROM "shop_order"
+INNER JOIN "shop_customer"
+  ON ("shop_order"."customer_id" = "shop_customer"."id")`, notes: [
+      { line: 4, text: 'See any QuerySet\'s SQL with print(queryset.query)' }
+    ] },
+    { t: 'table', title: 'ORM lookups you will use daily', head: ['Lookup', 'Meaning'], rows: [
+      ['`filter(priority=2)`', 'equals'],
+      ['`filter(priority__gte=2)`', 'greater than or equal'],
+      ['`filter(title__icontains="vpn")`', 'contains, ignoring case'],
+      ['`filter(owner__username="asha")`', 'follow a relation (a join)'],
+      ['`get(pk=7)`', 'exactly one row, or an error'],
+      ['`annotate(n=Count("tickets"))`', 'add a count per row (a GROUP BY)']
+    ] },
     { t: 'h', text: "The admin" },
     { t: 'p', text: "Register a model and Django gives your team a working screen to search, filter, create and edit records. For internal tools, this alone can save weeks." },
     { t: 'code', lang: 'python', title: 'tickets/admin.py', code: py`from django.contrib import admin
@@ -2348,6 +2574,14 @@ def ticket_create(request):
       { q: "What is CSRF and how does Django handle it?", a: "A malicious site makes a logged-in user's browser submit a request using their cookies. Django requires a secret token in unsafe requests, added to forms with the `csrf_token` tag and checked by middleware." },
       { q: "When would you choose Django over FastAPI?", a: "When the product needs a database-driven site, user management and an admin panel quickly. FastAPI fits lean APIs, async-heavy work and model serving. Teams sometimes run both." },
     ] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: "Add a `Comment` model with a foreign key to `Ticket` (`related_name=\"comments\"`), migrate, register it in the admin and add three comments there. Then in the shell print `Ticket.objects.first().comments.count()`. A correct result is `3` if all three went to that ticket, and your new migration file appears in `tickets/migrations/`." },
+    { t: 'table', title: 'Symptom, cause, fix', head: ['Symptom', 'Cause', 'Fix'], rows: [
+      ['`no such table` or `relation does not exist`', 'Migrations not made or not applied', '`makemigrations`, then `migrate`'],
+      ['`makemigrations` says no changes', 'The app is not in `INSTALLED_APPS`', 'Add it'],
+      ['`TemplateDoesNotExist`', 'Wrong folder', 'Use `app/templates/app/name.html`'],
+      ['403 CSRF verification failed', 'The form has no token', 'Add the `csrf_token` tag inside the form'],
+      ['`DisallowedHost`', 'The domain is not listed', 'Add it to `ALLOWED_HOSTS`']
+    ] },
     { t: 'keypoints', items: [
       "Django includes ORM, migrations, auth, admin and security by default.",
       "Models define tables; `makemigrations` then `migrate`.",
@@ -2389,6 +2623,15 @@ const interview = {
       { from: 1, to: 0, text: "ready", dashed: true },
     ] },
     { t: 'p', text: "Then name the risks yourself: documents leaking between teams (filter retrieval by permission, not only the final answer), invented answers (show sources and say when nothing was found), instructions hidden inside documents (the model gets no power to act on them) and cost (limits and usage logs)." },
+    { t: 'h3', text: 'Walkthrough: one request, told in order' },
+    { t: 'diagram', kind: 'layers', title: 'What to narrate for "what happens when a user asks a question?"', layers: [
+      { label: 'Browser', sub: 'sends HTTPS request with a token', tone: 'violet' },
+      { label: 'Proxy or load balancer', sub: 'TLS, size limit, picks a copy', tone: 'cyan' },
+      { label: 'Uvicorn and middleware', sub: 'request ID, CORS, logging', tone: 'amber' },
+      { label: 'Dependencies and validation', sub: 'who is it, is the input valid', tone: 'pink' },
+      { label: 'Your endpoint', sub: 'permission-filtered search, model call', tone: 'green' },
+      { label: 'Database and model API', sub: 'with timeouts', tone: 'gray' }
+    ] },
     { t: 'h', text: "A coding task to practise" },
     { t: 'p', text: "A frequent exercise: \"limit each user to N requests per minute.\" Here is a clear single-process version." },
     { t: 'code', lang: 'python', title: 'rate_limit.py: a sliding window', code: py`import time
@@ -2427,6 +2670,14 @@ True`, notes: [
     { t: 'p', text: "Now say what is wrong with it before they do. The counts live in one process, so with four copies a user gets four times the limit. They vanish on restart, and idle users stay in the dictionary. In production you would keep the counters in a shared store such as Redis, or use the limiter in your API gateway." },
     { t: 'callout', kind: 'interview', title: "Say the trade-off out loud", text: "\"I would start with this because it is simple and correct for one server. It breaks when we add a second one, and then I would move the state to Redis.\" That sentence shows more seniority than a complicated first answer." },
     { t: 'quiz', q: "An in-memory rate limiter allows 10 requests per minute. The service runs 3 independent processes behind a load balancer. What can one user get?", options: ['Exactly 10 per minute', 'Up to about 30 per minute', 'Zero, because processes conflict', '10 per second'], answer: 1, why: "Each process counts separately. A shared store such as Redis gives one common count." },
+    { t: 'h3', text: 'Tracing the limiter' },
+    { t: 'table', title: 'limit=2, window=60', head: ['Time', 'Stored hits before', 'Action', 'allow returns'], rows: [
+      ['0', '`[]`', 'add 0', 'True'],
+      ['0', '`[0]`', 'add 0', 'True'],
+      ['0', '`[0, 0]`', 'full', 'False'],
+      ['61', '`[0, 0]`', 'drop both (61 seconds old), add 61', 'True']
+    ] },
+    { t: 'p', text: "Notice that the rejected call is not recorded. If it were, a client that kept hammering would never get back in, which may or may not be what the product wants. Raising that question is a good sign." },
     { t: 'h', text: "Debugging questions" },
     { t: 'table', title: "Symptom, first suspects", head: ['Symptom', 'Look at'], rows: [
       ['All requests slow at once', 'Blocking call inside `async def`, exhausted pool, CPU saturated'],
@@ -2450,6 +2701,13 @@ async def search(term: str, results=results_cache):
       { line: 5, text: "A mutable default keeps growing, and no login is required" },
       { line: 6, text: "SQL injection, plus a blocking call on the event loop" },
       { line: 9, text: "Returns whole rows, including password hashes, with no limit" },
+    ] },
+    { t: 'table', title: 'Answer to the review snippet', head: ['Problem', 'Effect', 'Fix'], rows: [
+      ['f-string builds the SQL', 'SQL injection', 'Pass `term` as a parameter'],
+      ['`results=results_cache` is a shared list', 'It grows for ever and users see each other\'s rows', 'Create the list inside the function'],
+      ['Blocking `db.execute` inside `async def`', 'Every request stalls', 'Use plain `def` or an async driver'],
+      ['`SELECT *` on users', 'Password hashes can leak', 'Select named columns and use a response model'],
+      ['No login, no limit, no page size', 'Anyone can dump the table', 'Add a dependency and `LIMIT`']
     ] },
     { t: 'h', text: "For customer-facing roles" },
     { t: 'cards', items: [
@@ -2486,6 +2744,7 @@ async def search(term: str, results=results_cache):
       { q: "How do you add caching safely?", a: "Cache what is read often and changes rarely, include the user or tenant in the key when data is private, set an expiry and decide how updates invalidate it." },
       { q: "An LLM endpoint must return structured data. What do you do?", a: "Ask for output that follows a schema using the provider's structured output feature, validate it with Pydantic, and handle failure, truncation and refusal explicitly." },
     ] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: "Record yourself answering \"design an API for uploading CSV files and reporting bad rows\" in five minutes. A good recording asks about file size and who may upload, names at least three endpoints with status codes, moves slow work to a worker, and states two things that can fail and how you would notice." },
     { t: 'keypoints', items: [
       "Clarify, then data, endpoints, failures and operations.",
       "State limits and trade-offs of your own solution first.",

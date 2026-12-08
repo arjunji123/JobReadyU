@@ -3,7 +3,7 @@ export default {
   lectures: [
     // ───────────────────────────────────────── 1
     {
-      id: 'terminal-and-filesystem', title: 'The terminal and the filesystem', minutes: 13, part: 'Part 1 · Finding your way',
+      id: 'terminal-and-filesystem', title: 'The terminal and the filesystem', minutes: 18, part: 'Part 1 · Finding your way',
       summary: 'What happens when you type a command, and how to never get lost on a machine with no mouse.',
       blocks: [
         { t: 'h', text: 'Four words that people mix up' },
@@ -17,6 +17,7 @@ export default {
           { label: 'Hardware', sub: 'processor, disk, network card', tone: 'gray' },
         ] },
         { t: 'hand', text: 'The terminal is the window. The shell is who you are talking to. Swap bash for another shell and the window stays the same.' },
+        { t: 'analogy', title: 'A waiter in a restaurant', text: 'The terminal is the table where you sit. The shell is the waiter who takes your order, checks that it makes sense and walks it to the kitchen. The programs are the cooks. The kernel owns the kitchen itself: the stoves, the fridge and the rule about who may touch them. You never walk into the kitchen. You ask.' },
         { t: 'h', text: 'Anatomy of a command' },
         { t: 'p', text: 'When the shell is ready it shows a **prompt**, such as `asha@web1:~$`. It reads as user `asha`, on the machine `web1`, currently in `~` (your own folder). The `$` means you are an ordinary user. A `#` there usually means you are the administrator, so slow down.' },
         { t: 'p', text: 'A command is a program name followed by **options** (switches that change behaviour, starting with `-`) and **arguments** (the things to work on). Spaces separate them, and capital letters matter.' },
@@ -35,6 +36,56 @@ ls --help`,
             { line: 5, text: 'Single-letter options can be joined. Same as the line before.' },
             { line: 6, text: 'The manual page. Scroll with arrows, search with /, leave with q.' },
           ] },
+        { t: 'h', text: 'What happens when you press Enter' },
+        { t: 'p', text: 'Knowing these steps turns most "why did that not work?" moments into obvious ones. Suppose you type `ls -l ~/shop` and press Enter.' },
+        { t: 'steps', items: [
+          { title: 'Split', text: 'The shell cuts the line at spaces into words: `ls`, `-l`, `~/shop`.' },
+          { title: 'Expand', text: 'It rewrites special characters before any program runs. `~` becomes `/home/asha`.' },
+          { title: 'Find', text: 'The first word is the command. The shell looks for a file with that name in a list of folders.' },
+          { title: 'Start', text: 'It asks the kernel to start that program and hands it the remaining words as arguments.' },
+          { title: 'Wait', text: 'The program prints its results to your screen. The shell waits until it finishes.' },
+          { title: 'Report', text: 'The program leaves behind a number called the **exit status**. Then the prompt returns.' },
+        ] },
+        { t: 'diagram', kind: 'seq', title: 'One command, start to finish', actors: ['You', 'Shell', 'Kernel', 'ls'], messages: [
+          { from: 0, to: 1, text: 'ls -l ~/shop' },
+          { from: 1, to: 1, text: 'split words, expand ~' },
+          { from: 1, to: 2, text: 'start /usr/bin/ls' },
+          { from: 2, to: 3, text: 'run with -l and /home/asha/shop' },
+          { from: 3, to: 0, text: 'prints the listing', dashed: true },
+          { from: 3, to: 1, text: 'exits with status 0', dashed: true },
+          { from: 1, to: 0, text: 'shows the prompt again', dashed: true },
+        ] },
+        { t: 'p', text: 'The list of folders searched in step 3 is kept in a setting called **PATH**. A named setting the shell remembers like this is a **variable**, and you read one by putting `$` in front of its name.' },
+        { t: 'code', lang: 'bash', title: 'How the shell finds a program', code: `echo "$PATH"
+type ls
+type cd
+type python3
+ls /nothing
+echo $?
+lss`, output: `/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+ls is /usr/bin/ls
+cd is a shell builtin
+python3 is /usr/bin/python3
+ls: cannot access '/nothing': No such file or directory
+2
+bash: lss: command not found`, notes: [
+          { line: 1, text: 'echo prints its arguments. PATH is a list of folders separated by colons, searched left to right.' },
+          { line: 2, text: 'type tells you what the shell would run for a name.' },
+          { line: 3, text: 'cd is a builtin: part of the shell itself. A separate program could not change the folder your shell is in.' },
+          { line: 6, text: '$? holds the exit status of the previous command. 0 means success, anything else means failure.' },
+          { line: 7, text: 'A typo. The shell searched every folder in PATH and found nothing.' },
+        ] },
+        { t: 'p', text: 'This is why a program you wrote yourself, sitting in your current folder, does not start by name. The current folder is not on PATH, for safety. You say where it is: `./backup.sh`, which reads as "the file backup.sh, right here".' },
+        { t: 'h3', text: 'Spaces and quotes' },
+        { t: 'p', text: 'Because the shell splits on spaces, quoting is how you keep words together. There are two kinds of quote and they behave differently.' },
+        { t: 'table', title: 'Quoting in the shell', head: ['You type', 'The program receives', 'Why'], rows: [
+          ['`echo My   Notes`', '`My` and `Notes`, printed with one space', 'Two separate words; extra spaces are lost'],
+          ['`echo "My   Notes"`', '`My   Notes`', 'One word, spaces kept'],
+          ['`echo "Home is $HOME"`', '`Home is /home/asha`', 'Double quotes still expand `$` variables'],
+          ['`echo \'Home is $HOME\'`', '`Home is $HOME`', 'Single quotes keep every character as typed'],
+          ['`ls *.txt`', 'The matching file names', 'The star is expanded by the shell'],
+          ['`ls \'*.txt\'`', 'The literal text `*.txt`', 'Quotes switch expansion off'],
+        ] },
         { t: 'h', text: 'One tree, no drive letters' },
         { t: 'p', text: 'Folders are called **directories**. All of them hang from a single directory written `/`, called the **root**. A second disk does not get a new letter. It is attached, or **mounted**, at some directory inside the same tree.' },
         { t: 'diagram', kind: 'tree', title: 'The standard directories', caption: 'Every distribution follows roughly this layout.', root: { label: '/', sub: 'root of the tree', children: [
@@ -87,6 +138,19 @@ rm -r ~/shop-copy`,
           ] },
         { t: 'callout', kind: 'mistake', title: 'The space that deletes everything', text: '`rm -rf /srv/app /logs` is not the same as `rm -rf /srv/app/logs`. One stray space gives `rm` two targets. `-f` means "do not ask", so read the line twice before pressing Enter.' },
         { t: 'hand', text: 'My habit: type ls with the same path first. If the list shows what I expect, I press the up arrow and change ls to rm.' },
+        { t: 'h', text: 'Walkthrough: follow yourself around the tree' },
+        { t: 'p', text: 'Start in your home folder as `asha` and watch what "current directory" holds after every line. Relative paths only make sense when you know this value.' },
+        { t: 'table', title: 'Where am I after each line?', head: ['Command', 'Current directory afterwards', 'What happened'], rows: [
+          ['`cd`', '`/home/asha`', 'Plain cd goes home'],
+          ['`mkdir -p shop/logs`', '`/home/asha`', 'Creates folders, you do not move'],
+          ['`cd shop`', '`/home/asha/shop`', 'Relative: starts from where you are'],
+          ['`touch logs/app.log`', '`/home/asha/shop`', 'The file is `/home/asha/shop/logs/app.log`'],
+          ['`cd logs`', '`/home/asha/shop/logs`', 'One level deeper'],
+          ['`ls ../..`', '`/home/asha/shop/logs`', 'Lists `/home/asha`; ls does not move you'],
+          ['`cd /etc`', '`/etc`', 'Absolute: where you were does not matter'],
+          ['`cd -`', '`/home/asha/shop/logs`', 'Back to the previous place'],
+        ] },
+        { t: 'diagram', kind: 'tree', title: 'What those lines built', root: { label: '/home/asha', sub: 'you started here', children: [{ label: 'shop', children: [{ label: 'logs', children: [{ label: 'app.log', sub: 'created by touch' }] }] }] } },
         { t: 'h', text: 'Wildcards and speed' },
         { t: 'p', text: 'The shell expands patterns before the program runs. `*` stands for any run of characters and `?` for exactly one. So `ls *.log` becomes `ls app.log db.log`, and `ls` never sees the star. This expansion is called **globbing**.' },
         { t: 'table', title: 'Keys that save hours', head: ['Key', 'What it does'], rows: [
@@ -98,6 +162,16 @@ rm -r ~/shop-copy`,
           ['`Ctrl + A` / `Ctrl + E`', 'Jump to the start or end of the line'],
         ] },
         { t: 'quiz', q: 'A directory holds a.txt, b.txt and notes.md. What does the program `rm` receive when you run `rm *.txt` there?', options: ['The two names a.txt and b.txt', 'The literal text *.txt', 'All three files', 'The name of the directory'], answer: 0, why: 'The shell expands the pattern into matching names before starting rm.' },
+        { t: 'h', text: 'Errors you will meet in the first week' },
+        { t: 'table', title: 'Symptom, cause, fix', head: ['Message', 'Cause', 'Fix'], rows: [
+          ['`command not found`', 'Typo, program not installed, or not on PATH', 'Check spelling; use `./name` for a file in this folder'],
+          ['`No such file or directory`', 'The path is wrong from where you stand', 'Run `pwd` and `ls`, then use Tab completion'],
+          ['`Permission denied`', 'Your user may not do this', 'Check ownership before reaching for `sudo`'],
+          ['`Is a directory`', 'You used a file command on a folder', 'Add `-r` for `cp` and `rm`, or name a file'],
+          ['`Directory not empty`', '`rmdir` only removes empty folders', 'Use `rm -r` after listing the contents'],
+          ['The prompt changes to `>` and nothing happens', 'A quote was opened and never closed', 'Press `Ctrl + C` and retype'],
+        ] },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'In your home folder create `practice/reports` and `practice/images` with one command. Inside `reports` create `jan.txt` and `feb.txt`. Move into `images` and, without leaving it, list the two reports using a relative path. A correct run: `ls ../reports` shows `feb.txt` and `jan.txt`, and `pwd` still ends in `/practice/images`.' },
         { t: 'qa', title: 'Interview questions', items: [
           { q: 'What is the difference between a terminal, a shell and a kernel?', a: 'The terminal is the window that shows text and takes keys. The shell is the program that interprets what you type and launches other programs. The kernel is the core of the operating system that controls hardware and that all programs ask for files, memory and network access.' },
           { q: 'What is the difference between an absolute and a relative path?', a: 'An absolute path starts at `/` and points to the same place from anywhere. A relative path is resolved from the current directory. Scripts should usually use absolute paths because you cannot be sure where they will be started from.' },
@@ -115,7 +189,7 @@ rm -r ~/shop-copy`,
 
     // ───────────────────────────────────────── 2
     {
-      id: 'files-and-text-tools', title: 'Reading files and slicing text', minutes: 15, part: 'Part 1 · Finding your way',
+      id: 'files-and-text-tools', title: 'Reading files and slicing text', minutes: 20, part: 'Part 1 · Finding your way',
       summary: 'Logs and settings are plain text. Learn the small tools that, chained together, answer real questions in one line.',
       blocks: [
         { t: 'h', text: 'Look without opening an editor' },
@@ -133,6 +207,8 @@ tail -F access.log`,
             { line: 5, text: 'Keep following new lines. Capital F also copes with the file being replaced by a fresh one. Ctrl + C stops.' },
           ] },
         { t: 'p', text: 'Some files need your administrator rights to read. If you see "Permission denied", put `sudo` in front, which runs one command as the administrator. The next lecture explains it properly. To edit, `nano file` is the gentle choice: `Ctrl + O` saves and `Ctrl + X` exits. If you land in the editor `vim` by accident, press `Esc`, type `:q!` and press Enter to leave without saving.' },
+        { t: 'analogy', title: 'Water pipes in a house', text: 'Each program is a fitting with one inlet and two outlets. The main outlet carries results, the second carries complaints. Redirection points an outlet into a bucket (a file). A pipe screws the outlet of one fitting straight into the inlet of the next.' },
+        { t: 'p', text: 'Why separate readers instead of always opening an editor? Many editors load the whole file into memory. `less`, `head` and `tail` read only the part they show, so they open a 20 GB log on a small server without trouble.' },
         { t: 'h', text: 'Streams, redirection and pipes' },
         { t: 'p', text: 'Every program gets three channels. **Standard input** (number 0) is what it reads. **Standard output** (1) is its normal results. **Standard error** (2) is its complaints. By default all three are connected to your terminal, and you can reconnect them.' },
         { t: 'diagram', kind: 'flow', title: 'A pipe connects output to input', caption: 'Error messages do not travel through a plain pipe. They still go to your screen.', direction: 'row', steps: [
@@ -151,6 +227,37 @@ tail -F access.log`,
         ] },
         { t: 'hand', text: 'One > wipes, two >> appends. I have seen a settings file emptied by a single missing character.' },
         { t: 'quiz', q: 'You run `./build.sh > build.log` and error messages still appear on screen. Why?', options: ['The file is read-only', 'The redirect only works with pipes', 'The log file is full', 'Errors go to standard error, which was not redirected'], answer: 3, why: '> redirects only standard output. Add 2>&1 after it to capture errors too.' },
+        { t: 'h3', text: 'What happens inside a pipe' },
+        { t: 'p', text: 'The shell starts all the programs of a pipeline **at the same time** and connects them through a small buffer that the kernel keeps in memory. Nothing is written to disk. When the buffer is full the writer pauses, and when it is empty the reader waits. That is why `tail -F app.log | grep ERROR` works on a log that never ends.' },
+        { t: 'diagram', kind: 'seq', title: 'A pipeline runs as a team', actors: ['cat', 'pipe buffer', 'grep', 'screen'], messages: [
+          { from: 0, to: 1, text: 'write a chunk of lines' },
+          { from: 2, to: 1, text: 'read the chunk' },
+          { from: 2, to: 3, text: 'print matching lines' },
+          { from: 0, to: 1, text: 'write the next chunk' },
+          { from: 2, to: 1, text: 'read the next chunk' },
+          { from: 0, to: 1, text: 'end of file: close', dashed: true },
+          { from: 1, to: 2, text: 'nothing left: grep finishes', dashed: true },
+        ] },
+        { t: 'code', lang: 'bash', title: 'Redirection, one step at a time', code: `printf 'one\\ntwo\\n' > list.txt
+echo three >> list.txt
+cat list.txt
+ls list.txt missing.txt > out.txt 2> err.txt
+cat out.txt
+cat err.txt
+sort list.txt > list.txt
+wc -l list.txt`, output: `one
+two
+three
+list.txt
+ls: cannot access 'missing.txt': No such file or directory
+0 list.txt`, notes: [
+          { line: 1, text: 'printf writes two lines; \\n means a new line. The file is created.' },
+          { line: 2, text: '>> adds a third line.' },
+          { line: 4, text: 'One command, two destinations: results to out.txt, the complaint to err.txt.' },
+          { line: 7, text: 'A classic trap. The shell empties list.txt for writing BEFORE sort starts to read it.' },
+          { line: 8, text: 'The data is gone. Write to a second file, or use sort -o list.txt list.txt.' },
+        ] },
+        { t: 'p', text: 'One more detail that surprises people: order matters in `cmd > all.txt 2>&1`. Read it left to right. First, output goes to the file. Then errors go to wherever output points now. Written the other way round, `2>&1 > all.txt`, errors still land on your screen.' },
         { t: 'h', text: 'grep: find the lines that matter' },
         { t: 'p', text: '`grep` prints the lines that match a pattern. The pattern can be plain text or a **regular expression**, a small language for describing shapes of text: `^` means start of line, `$` end of line, `.` any character and `[0-9]` any digit.' },
         { t: 'code', lang: 'bash', title: 'Searching', code: `grep "ERROR" app.log
@@ -181,6 +288,17 @@ find /tmp -type f -mtime +7 -delete`,
             { line: 4, text: 'Same search, now deleting. -delete must come last.' },
           ] },
         { t: 'callout', kind: 'warn', title: 'Order matters in find', text: 'Conditions are checked left to right. If `-delete` comes before `-name`, files are removed before the name is ever checked.' },
+        { t: 'h3', text: 'Regular expressions you will actually use' },
+        { t: 'table', title: 'Patterns for grep -E', head: ['Pattern', 'Matches', 'Example hit'], rows: [
+          ['`^ERROR`', 'ERROR at the start of a line', '`ERROR disk full`'],
+          ['`failed$`', 'failed at the end of a line', '`login failed`'],
+          ['`a.c`', 'a, any one character, c', '`abc`, `a-c`'],
+          ['`[0-9]+`', 'One or more digits', '`4821`'],
+          ['`colou?r`', 'The u is optional', '`color`, `colour`'],
+          ['`(GET|POST) /orders`', 'Either word, then the path', '`POST /orders`'],
+          ['`10\\.0\\.`', 'A real dot, because of the backslash', '`10.0.1.5`'],
+        ] },
+        { t: 'callout', kind: 'mistake', title: 'A wildcard is not a regular expression', text: 'In the shell, `*.log` means "anything ending in .log". In a regular expression, `*` means "repeat the thing before me", and "any text" is written `.*`. Quote your grep patterns so the shell leaves them alone.' },
         { t: 'h', text: 'The text toolbox' },
         { t: 'table', title: 'Small tools, one job each', head: ['Tool', 'Job', 'Example'], rows: [
           ['`wc -l`', 'Count lines', '`wc -l users.csv`'],
@@ -211,6 +329,35 @@ find /tmp -type f -mtime +7 -delete`,
         { t: 'hand', text: 'Build pipelines one step at a time. Run the first command, look, add the next. Nobody writes the whole thing correctly in one go.' },
         { t: 'callout', kind: 'tip', title: 'sed edits a copy unless you say otherwise', text: '`sed` prints the result and leaves the file alone. `sed -i.bak` edits the file in place and keeps the original with `.bak` added to its name. Keep the backup.' },
         { t: 'quiz', q: 'Why is `sort` usually run before `uniq -c`?', options: ['uniq cannot read from a file', 'uniq only merges identical lines that are next to each other', 'sort removes empty lines', 'uniq needs numbers as input'], answer: 1, why: 'uniq compares neighbouring lines, so equal lines must be adjacent first.' },
+        { t: 'h', text: 'Walkthrough: trace the top-visitors pipeline' },
+        { t: 'p', text: 'Six visits are enough to see what each stage passes to the next.' },
+        { t: 'diagram', kind: 'cells', title: 'Data at every stage', caption: 'Letters stand in for addresses.', rows: [
+          { label: 'input addresses', cells: ['A', 'B', 'A', 'C', 'A', 'B'] },
+          { label: 'after sort', cells: ['A', 'A', 'A', 'B', 'B', 'C'] },
+          { label: 'after uniq -c', cells: ['3 A', '2 B', '1 C'] },
+          { label: 'after sort -nr', cells: ['3 A', '2 B', '1 C'], highlight: [0] },
+          { label: 'after head -n 2', cells: ['3 A', '2 B'] },
+        ] },
+        { t: 'p', text: 'Now the same method on a different question: **which pages returned a server error, and how often?** In the common web log format, split on spaces, column 7 is the path and column 9 is the status code.' },
+        { t: 'code', lang: 'bash', title: 'From raw log to an answer', code: `cat > access.log <<'END'
+203.0.113.44 - - [07/Dec/2026:09:10:01 +0000] "GET /home HTTP/1.1" 200 512
+203.0.113.44 - - [07/Dec/2026:09:10:02 +0000] "GET /pay HTTP/1.1" 500 87
+198.51.100.7 - - [07/Dec/2026:09:10:03 +0000] "POST /pay HTTP/1.1" 502 90
+198.51.100.7 - - [07/Dec/2026:09:10:04 +0000] "GET /pay HTTP/1.1" 500 87
+END
+awk '$9 >= 500 {print $7, $9}' access.log | sort | uniq -c | sort -nr`, output: `   2 /pay 500
+   1 /pay 502`, notes: [
+          { line: 1, text: 'A here-document: everything up to the line END becomes the file. Handy for making test data.' },
+          { line: 7, text: 'awk keeps only rows whose 9th column is 500 or more, then prints the path and the status.' },
+        ] },
+        { t: 'table', title: 'When a text command misbehaves', head: ['Symptom', 'Cause', 'Fix'], rows: [
+          ['`grep` prints nothing though the word is there', 'Capital letters differ', 'Add `-i`'],
+          ['`uniq -c` shows the same line several times', 'Input was not sorted', '`sort` first'],
+          ['`sort` puts 100 before 9', 'Sorting as text', '`sort -n`'],
+          ['`find` says "paths must precede expression"', 'An unquoted `*` was expanded by the shell', 'Quote it: `-name "*.log"`'],
+          ['The file is empty after `cmd file > file`', 'The shell truncated it first', 'Write to a new file, then `mv` it'],
+        ] },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Create the `access.log` above and answer two questions with one line each: how many requests used GET, and which address made the most requests? Correct results: `grep -c \'"GET\' access.log` prints `3`; ranking with `awk`, `sort` and `uniq -c` shows the two addresses tied at 2 each.' },
         { t: 'qa', title: 'Interview questions', items: [
           { q: 'How would you count the number of lines containing "ERROR" in all `.log` files of a directory?', a: '`grep -h "ERROR" *.log | wc -l` gives one total. `grep -c "ERROR" *.log` gives a count per file. `-h` hides file names in the output.' },
           { q: 'What does `2>&1` mean?', a: 'Send stream 2, standard error, to wherever stream 1, standard output, currently points. Order matters: `> file 2>&1` captures both, while `2>&1 > file` leaves errors on the screen.' },
@@ -228,7 +375,7 @@ find /tmp -type f -mtime +7 -delete`,
 
     // ───────────────────────────────────────── 3
     {
-      id: 'users-and-permissions', title: 'Users, groups and permissions', minutes: 15, part: 'Part 2 · Running a system',
+      id: 'users-and-permissions', title: 'Users, groups and permissions', minutes: 20, part: 'Part 2 · Running a system',
       summary: 'Why you see "Permission denied", and how to fix it without opening the door to everyone.',
       blocks: [
         { t: 'h', text: 'Every action has an owner' },
@@ -257,6 +404,16 @@ sudo systemctl restart nginx`,
           { from: 'o', to: 'g', label: 'no', directed: true },
           { from: 'g', to: 'x', label: 'no', directed: true },
         ] },
+        { t: 'analogy', title: 'Keys in an office building', text: 'Every room has one named owner and one team that shares it; everyone else is a visitor. The sign on the door says what each of the three may do. Root holds the master key. `sudo` is borrowing that key for one door, and signing the log book when you do.' },
+        { t: 'h3', text: 'What the kernel actually checks' },
+        { t: 'p', text: 'Names are for people. The kernel works with numbers: each user has a **UID** and each group a **GID**. A file stores those two numbers and its permission bits. When a program asks to open a file, the kernel compares the numbers.' },
+        { t: 'steps', items: [
+          { title: 'Is it root?', text: 'UID 0 skips the ordinary read and write checks.' },
+          { title: 'Same user?', text: 'If the process UID equals the file owner, only the **owner** bits count.' },
+          { title: 'Shared group?', text: 'Otherwise, if one of the process groups matches the file group, only the **group** bits count.' },
+          { title: 'Everyone else', text: 'Otherwise the **others** bits count.' },
+        ] },
+        { t: 'p', text: 'Only one set is used. They are never added together. A file with mode `044` that you own cannot be read by you, even though everybody else can.' },
         { t: 'h', text: 'Reading the permission string' },
         { t: 'p', text: '`ls -l` shows lines such as `-rwxr-x--- 1 asha deploy 812 Dec 7 09:10 release.sh`. The first character is the type: `-` for a file, `d` for a directory, `l` for a **symbolic link** (a pointer to another path). The next nine come in three groups of three: owner, group, others.' },
         { t: 'diagram', kind: 'cells', title: 'Taking -rwxr-x--- apart', rows: [
@@ -295,6 +452,43 @@ chmod -R u=rwX,g=rX,o= /srv/shop/public`,
           ['`755`', 'Directories and programs everyone may use'],
         ] },
         { t: 'callout', kind: 'mistake', title: 'chmod 777 is not a fix', text: 'It lets every account on the machine, including a hacked web program, change the file. Find out which user needs access (`ls -l`, plus `ps` from the next lecture, will tell you) and grant only that.' },
+        { t: 'code', lang: 'bash', title: 'Watch the string change', code: `touch release.sh
+ls -l release.sh
+chmod u+x release.sh
+ls -l release.sh
+chmod 750 release.sh
+ls -l release.sh
+stat -c '%a %U %G %n' release.sh`, output: `-rw-r--r-- 1 asha asha 0 Dec  7 09:10 release.sh
+-rwxr--r-- 1 asha asha 0 Dec  7 09:10 release.sh
+-rwxr-x--- 1 asha asha 0 Dec  7 09:10 release.sh
+750 asha asha release.sh`, notes: [
+          { line: 1, text: 'A new file, filtered by the umask.' },
+          { line: 3, text: 'Add execute for the owner only.' },
+          { line: 5, text: 'Set all nine bits at once: 7 = rwx, 5 = r-x, 0 = nothing.' },
+          { line: 7, text: 'stat prints the numeric mode directly. This -c form is the Linux version of stat.' },
+        ] },
+        { t: 'diagram', kind: 'cells', title: 'How 750 becomes letters', rows: [
+          { label: 'class', cells: ['owner', 'group', 'others'] },
+          { label: 'digit', cells: ['7', '5', '0'] },
+          { label: 'bits r w x', cells: ['111', '101', '000'] },
+          { label: 'letters', cells: ['rwx', 'r-x', '---'] },
+        ] },
+        { t: 'h3', text: 'Walkthrough: can the web server read the file?' },
+        { t: 'p', text: 'The web server runs as `www-data`. It wants `/home/asha/site/index.html`. It must pass **every** directory on the way, needing `x` on each, and then needs `r` on the file.' },
+        { t: 'code', lang: 'bash', title: 'Walk the whole path', code: 'namei -l /home/asha/site/index.html', output: `f: /home/asha/site/index.html
+drwxr-xr-x root root   /
+drwxr-xr-x root root   home
+drwxr-x--- asha asha   asha
+drwxr-xr-x asha asha   site
+-rw-r--r-- asha asha   index.html`, notes: [{ line: 1, text: 'namei prints one line per step of the path, with its permissions and owner.' }] },
+        { t: 'diagram', kind: 'flow', title: 'The check stops at the first no', steps: [
+          { label: '/', sub: 'others have x: pass', tone: 'green' },
+          { label: 'home', sub: 'others have x: pass', tone: 'green' },
+          { label: 'asha', sub: 'others have nothing: STOP', tone: 'red' },
+          { label: 'index.html', sub: 'never reached', tone: 'gray' },
+        ] },
+        { t: 'p', text: 'The file itself is readable by everyone, yet the answer is "Permission denied". The fix is not `chmod 777`. Either move the site to a shared place such as `/srv`, or let that one account through the home folder with the smallest grant that works.' },
+        { t: 'callout', kind: 'info', title: 'When owner, group and others are not enough', text: 'An **ACL** (access control list) adds a rule for one extra user: `setfacl -m u:www-data:x /home/asha` lets only the web server pass through. `getfacl` shows the rules, and `ls -l` marks such a file with a `+` after the permissions. The tools may need the `acl` package.' },
         { t: 'h', text: 'Creating users and groups' },
         { t: 'p', text: 'Each person and each application should get its own account. A **service account** is a user made for a program, with no password and no login shell, so a break-in is limited to that program\'s files.' },
         { t: 'code', lang: 'bash', title: 'Set up a teammate and an app account', code: `sudo adduser ravi
@@ -314,6 +508,20 @@ sudo chmod 2775 /srv/shop`,
         { t: 'p', text: 'New files get permissions filtered by the **umask**, a mask of bits to remove. With the common value `022`, new files start as `644` and new directories as `755`. Two more bits appear in the wild. The **sticky bit** on `/tmp` stops users deleting each other\'s files in a shared directory. The **setuid** bit makes a program run as its owner, which is how `passwd` can update a root-owned file. Treat unexpected setuid files as suspicious.' },
         { t: 'hand', text: 'Fix permissions from the top down. One directory missing x anywhere along the path blocks everything under it. The command namei -l /full/path shows every step.' },
         { t: 'quiz', q: 'You run `sudo usermod -G docker asha` (without -a). What happens?', options: ['asha is added to docker and keeps other groups', 'The command fails with an error', 'asha is removed from other extra groups and put only in docker', 'A new user called docker is created'], answer: 2, why: '-G sets the list of extra groups. Only -a together with -G appends.' },
+        { t: 'h', text: 'Permission problems and their fixes' },
+        { t: 'table', title: 'Symptom, cause, fix', head: ['Symptom', 'Cause', 'Fix'], rows: [
+          ['`./job.sh: Permission denied`', 'No execute bit', '`chmod u+x job.sh`'],
+          ['Permissions on the file look right, still denied', 'A directory above lacks `x`', '`namei -l /full/path`'],
+          ['`sudo echo hi > /etc/x` is denied', 'The redirect is done by your shell, not by sudo', '`echo hi | sudo tee /etc/x`'],
+          ['New group has no effect', 'Groups are read at login', 'Log in again, check with `id`'],
+          ['App cannot write uploads after a deploy', 'Files are now owned by the deploying user', '`chown -R` to the app account, on that folder only'],
+          [
+            '`asha is not in the sudoers file`',
+            'The user was never granted sudo',
+            'An administrator adds the user to the `sudo` group (`wheel` on the RHEL family)',
+          ],
+        ] },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Make a folder `vault` with a file `secret.txt` inside. Run `chmod 600 vault` (read and write, no x), then try `cat vault/secret.txt`. As an ordinary user you should get "Permission denied" although the file itself is readable. Restore with `chmod 700 vault` and `cat` works again. You have just seen what `x` means on a directory.' },
         { t: 'qa', title: 'Interview questions', items: [
           { q: 'Explain the permission `750` on a directory.', a: 'The owner can list, create and enter. The group can list and enter but not create or delete. Others have no access at all.' },
           { q: 'Why use `sudo` instead of logging in as root?', a: 'You get elevated rights only for the command that needs them, every use is logged against your own name, and access can be limited to certain commands and removed per person.' },
@@ -331,7 +539,7 @@ sudo chmod 2775 /srv/shop`,
 
     // ───────────────────────────────────────── 4
     {
-      id: 'processes-and-services', title: 'Processes, signals and services', minutes: 15, part: 'Part 2 · Running a system',
+      id: 'processes-and-services', title: 'Processes, signals and services', minutes: 20, part: 'Part 2 · Running a system',
       summary: 'See what is running, stop it politely, and make your app survive crashes and reboots.',
       blocks: [
         { t: 'h', text: 'A program in motion' },
@@ -341,6 +549,19 @@ sudo chmod 2775 /srv/shop`,
           { label: 'nginx', sub: 'web server', children: [{ label: 'nginx worker' }, { label: 'nginx worker' }] },
           { label: 'cron', sub: 'runs scheduled jobs' },
         ] } },
+        { t: 'analogy', title: 'A recipe and a cooking session', text: 'A program is a recipe printed in a book. A process is one cook following it right now, with their own bowls and their own place on the page. Two cooks can follow the same recipe at once without mixing their ingredients. systemd is the head chef who hires cooks at opening time and replaces anyone who faints.' },
+        { t: 'h3', text: 'How a process is born and dies' },
+        { t: 'p', text: 'A process is never created from nothing. An existing one asks the kernel to make a copy of itself (**fork**), and the copy then replaces its program with a new one (**exec**). That is why every process has a parent. When it ends, it leaves its exit status for the parent to collect (**wait**).' },
+        { t: 'diagram', kind: 'seq', title: 'Your shell runs a command', actors: ['bash (parent)', 'kernel', 'child'], messages: [
+          { from: 0, to: 1, text: 'fork: copy me' },
+          { from: 1, to: 2, text: 'a new PID is created' },
+          { from: 2, to: 1, text: 'exec: become ls' },
+          { from: 2, to: 2, text: 'ls does its work' },
+          { from: 2, to: 1, text: 'exit with status 0' },
+          { from: 0, to: 1, text: 'wait: how did it go?' },
+          { from: 1, to: 0, text: 'status 0', dashed: true },
+        ] },
+        { t: 'p', text: 'Between `exit` and `wait` the child is the **zombie** from the state table below: no memory, no code running, only a line in the kernel list holding the result.' },
         { t: 'h', text: 'Looking at processes' },
         { t: 'code', lang: 'bash', title: 'Who is running, and how hungry?', code: `ps aux
 ps aux --sort=-%mem | head -n 6
@@ -360,6 +581,17 @@ top`,
           ['`D`', 'Uninterruptible sleep', 'Stuck waiting on disk or network storage. Cannot be killed until it returns'],
           ['`T`', 'Stopped', 'Paused, for example with `Ctrl + Z`'],
           ['`Z`', 'Zombie', 'Finished, but the parent has not collected the result'],
+        ] },
+        { t: 'code', lang: 'bash', title: 'Read one process list', code: 'ps -eo pid,ppid,user,stat,%cpu,%mem,cmd --sort=-%cpu | head -n 4', output: `    PID    PPID USER     STAT %CPU %MEM CMD
+   4821       1 shopapp  Rsl  96.4  3.1 /usr/bin/node server.js
+    911       1 www-data S     1.2  0.4 nginx: worker process
+   2203    2180 asha     Ss    0.0  0.1 -bash`, notes: [{ line: 1, text: '-e means every process, -o chooses the columns. ppid is the parent PID.' }] },
+        { t: 'table', title: 'Reading those columns', head: ['Column', 'Tells you', 'In the example'], rows: [
+          ['`PID`', 'The number you act on', '4821 is the busy one'],
+          ['`PPID`', 'Who started it', '1, so systemd manages it'],
+          ['`USER`', 'What it is allowed to touch', 'The service account `shopapp`'],
+          ['`STAT`', 'State, plus extra letters', '`R` running; `s` and `l` mean session leader and multi-threaded'],
+          ['`%CPU`', 'Share of one processor core', '96 percent: one core is full'],
         ] },
         { t: 'h', text: 'Signals: how to ask a process to stop' },
         { t: 'p', text: 'A **signal** is a short message the kernel delivers to a process. The `kill` command sends one, despite its dramatic name.' },
@@ -381,6 +613,20 @@ pkill -f "node server.js"`,
           ] },
         { t: 'hand', text: 'Reaching for kill -9 first is like pulling the plug to close a document. Give the program a chance to say goodbye.' },
         { t: 'quiz', q: 'Which signal can a program neither catch nor ignore?', options: ['SIGKILL', 'SIGTERM', 'SIGINT', 'SIGHUP'], answer: 0, why: 'The kernel ends the process itself on SIGKILL, so the program gets no chance to react.' },
+        { t: 'h3', text: 'Handling a signal in your own program' },
+        { t: 'p', text: 'SIGTERM is only useful if the program listens. A **graceful shutdown** stops taking new work, finishes what is in hand and then exits. This tiny script does it, so you can watch.' },
+        { t: 'code', lang: 'bash', title: 'worker.sh', code: `#!/usr/bin/env bash
+trap 'echo "got TERM, finishing the current job"; exit 0' TERM
+echo "worker running as PID $$"
+while true; do
+  sleep 1
+done`, notes: [
+          { line: 1, text: 'This first line says which program should run the file.' },
+          { line: 2, text: 'trap registers what to do when a signal arrives.' },
+          { line: 3, text: '$$ is the PID of this script.' },
+          { line: 5, text: 'The signal is handled once the current sleep ends.' },
+        ] },
+        { t: 'p', text: 'Run it with `bash worker.sh &`, then send `kill` with the PID it printed. It says goodbye and stops. Send `kill -9` instead and you see no message at all: the program never got a turn.' },
         { t: 'h', text: 'Foreground and background' },
         { t: 'p', text: 'A command normally holds your terminal until it ends. Add `&` to run it in the **background**. `Ctrl + Z` pauses the current one, `bg` resumes it in the background, `fg` brings it back and `jobs` lists them. Background jobs are still tied to your session. `nohup cmd &` lets one survive logging out, and the tool `tmux` keeps a whole terminal session alive that you can rejoin later. Neither restarts a crashed program. For that you want a service.' },
         { t: 'h', text: 'Services and systemd' },
@@ -431,8 +677,37 @@ sudo systemctl restart shop`,
         ] },
         { t: 'hand', text: 'enable and start are different things. Forget enable and everything looks fine until the first reboot at 3 am.' },
         { t: 'quiz', q: 'A service runs fine today but is not running after the server reboots. What was most likely missed?', options: ['`systemctl status`', '`systemctl enable`', '`journalctl -f`', '`chmod 755` on the unit file'], answer: 1, why: 'start affects only the current boot. enable registers the service to start at boot.' },
+        { t: 'h', text: 'Walkthrough: a service that will not start' },
+        { t: 'p', text: 'You edited the unit file and now the app is down. Three commands tell the story.' },
+        { t: 'code', lang: 'bash', title: 'Status first, then the journal', code: `systemctl status shop
+journalctl -u shop -n 5 --no-pager`, output: `x shop.service - Shop web app
+     Loaded: loaded (/etc/systemd/system/shop.service; enabled)
+     Active: activating (auto-restart) (Result: exit-code)
+    Process: 5102 ExecStart=/usr/bin/node server.js (code=exited, status=1/FAILURE)
+
+Error: listen EADDRINUSE: address already in use :::3000
+shop.service: Main process exited, code=exited, status=1/FAILURE
+shop.service: Scheduled restart job, restart counter is at 7.`, notes: [
+          { line: 1, text: 'The summary: state, how it exited and the last few messages.' },
+          { line: 2, text: '--no-pager prints straight to the screen instead of opening less.' },
+        ] },
+        { t: 'diagram', kind: 'flow', title: 'How to read it', steps: [
+          { label: 'activating (auto-restart)', sub: 'it starts, dies, repeats', tone: 'amber' },
+          { label: 'status=1', sub: 'the program itself reported failure', tone: 'red' },
+          { label: 'EADDRINUSE', sub: 'port 3000 is taken', tone: 'red' },
+          { label: 'ss -tlnp', sub: 'find who holds it and stop that', tone: 'green' },
+        ] },
+        { t: 'table', title: 'Unit failures: symptom, cause, fix', head: ['What the journal says', 'Cause', 'Fix'], rows: [
+          ['`status=203/EXEC`', 'The ExecStart path is wrong or not executable', 'Use the full path from `command -v`'],
+          ['`status=217/USER`', 'The `User=` account does not exist', 'Create the service account'],
+          ['`status=200/CHDIR`', '`WorkingDirectory` is missing or closed to that user', 'Fix the path or permissions'],
+          ['Works by hand, fails as a service', 'A different user and a nearly empty environment', 'Put settings in `EnvironmentFile`; check file ownership'],
+          ['`start request repeated too quickly`', 'It crashed many times in a few seconds', 'Fix the cause, then `systemctl reset-failed shop`'],
+        ] },
         { t: 'h', text: 'Priority and limits' },
         { t: 'p', text: 'Not every job is equally urgent. Each process has a **niceness** from -20 (greedy) to 19 (very polite). Start a heavy report or compression job with `nice -n 10 command`, and the processor favours your web app when both want to run. For one already running, `renice -n 10 -p PID` does the same. A unit file can also cap a service with lines such as `MemoryMax=500M`, so one leaking app cannot starve the whole machine.' },
+        { t: 'callout', kind: 'mistake', title: 'Editing a unit file and only restarting', text: 'systemd keeps the old copy in memory until you run `sudo systemctl daemon-reload`. Reload first, then `restart`. Also, run your app in the foreground inside the unit. If the command puts itself in the background and returns, systemd thinks the service has ended.' },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Start `sleep 300 &`. Find its PID with `pgrep -af sleep`, check its parent with `ps -o pid,ppid,cmd -p PID`, then stop it with `kill PID`. A correct run: the parent PID equals the output of `echo $$` (your shell), and after `kill` the command `jobs` reports the job as `Terminated`.' },
         { t: 'qa', title: 'Interview questions', items: [
           { q: 'What is a zombie process and how do you remove it?', a: 'A process that has exited but whose parent has not yet read its exit status. It uses no memory or CPU, only a slot in the process table. You cannot kill it because it is already dead. Fix or restart the parent; if the parent exits, PID 1 adopts and cleans up the zombie.' },
           { q: 'What is the difference between a process and a thread?', a: 'A process has its own memory space. Threads are paths of execution inside one process that share its memory, so they communicate easily but can also corrupt each other\'s data.' },
@@ -450,7 +725,7 @@ sudo systemctl restart shop`,
 
     // ───────────────────────────────────────── 5
     {
-      id: 'networking-tools', title: 'Networking from the command line', minutes: 15, part: 'Part 2 · Running a system',
+      id: 'networking-tools', title: 'Networking from the command line', minutes: 20, part: 'Part 2 · Running a system',
       summary: 'Addresses, ports, DNS and the handful of commands that tell you exactly where a connection breaks.',
       blocks: [
         { t: 'h', text: 'The vocabulary first' },
@@ -472,6 +747,28 @@ resolvectl status`,
             { line: 3, text: 'A local list of names that is checked before DNS on a normal setup.' },
             { line: 4, text: 'Which DNS servers are in use, on systems with systemd-resolved.' },
           ] },
+        { t: 'analogy', title: 'Posting a parcel', text: 'The IP address is the street address of a building. The port is the flat number inside it. DNS is the contact list that turns "Aunt Mira" into a street address. The gateway is your local post office: you do not need to know the whole route, only where to hand the parcel over.' },
+        { t: 'h3', text: 'What happens when one machine talks to another' },
+        { t: 'p', text: 'Say your app on `10.0.1.25` connects to a database name, `db.internal`, port 5432. First the name becomes an address. Then TCP agrees to talk with three short messages, the **handshake**, before any data moves.' },
+        { t: 'diagram', kind: 'seq', title: 'Name lookup, then the TCP handshake', actors: ['App', 'DNS server', 'Database host'], messages: [
+          { from: 0, to: 1, text: 'address of db.internal?' },
+          { from: 1, to: 0, text: '10.0.2.15', dashed: true },
+          { from: 0, to: 2, text: 'SYN: may I connect to 5432?' },
+          { from: 2, to: 0, text: 'SYN-ACK: yes', dashed: true },
+          { from: 0, to: 2, text: 'ACK: good, we are connected' },
+          { from: 0, to: 2, text: 'data' },
+        ] },
+        { t: 'p', text: 'Now the failure messages make sense. "Refused" means the host answered the SYN with a firm no. "Timed out" means the SYN went out and nothing ever came back.' },
+        { t: 'diagram', kind: 'graph', title: 'Two private networks of machines and the way out', nodes: [
+          { id: 'app', label: 'app 10.0.1.25', x: 15, y: 25, tone: 'violet' },
+          { id: 'db', label: 'db 10.0.2.15', x: 15, y: 75, tone: 'cyan' },
+          { id: 'gw', label: 'gateway', x: 55, y: 50, tone: 'amber' },
+          { id: 'net', label: 'internet', x: 88, y: 50, tone: 'green' },
+        ], edges: [
+          { from: 'app', to: 'gw', label: 'not local: send to gateway', directed: true },
+          { from: 'gw', to: 'db', label: 'private traffic', directed: true },
+          { from: 'gw', to: 'net', label: 'public traffic', directed: true },
+        ] },
         { t: 'h', text: 'Test a connection in layers' },
         { t: 'p', text: 'When something cannot connect, do not guess. Walk up the layers and stop at the first one that fails.' },
         { t: 'diagram', kind: 'flow', title: 'The order of checks', direction: 'col', steps: [
@@ -532,6 +829,31 @@ curl -sS -X POST -H "Content-Type: application/json" -d '{"qty":2}' http://local
           { from: 0, to: 2, text: 'GET / HTTP request' },
           { from: 2, to: 0, text: '200 OK and the page', dashed: true },
         ] },
+        { t: 'h3', text: 'Status codes in groups' },
+        { t: 'table', title: 'Reading an HTTP status code', head: ['Code', 'Meaning', 'First thing to check'], rows: [
+          ['200, 201', 'It worked; 201 means something was created', 'Nothing'],
+          ['301, 302', 'Moved: look at the `Location` header', 'Add `-L` so curl follows'],
+          ['400', 'The request was badly formed', 'Your JSON and headers'],
+          ['401 / 403', 'Not logged in / not allowed', 'Token or permissions'],
+          ['404', 'No such path', 'The URL, and whether it was deployed'],
+          ['500', 'The application crashed while handling it', 'The application log'],
+          ['502 / 503 / 504', 'A middle server got a bad answer, none, or waited too long', 'Is the app behind the web server running?'],
+        ] },
+        { t: 'code', lang: 'bash', title: 'Practise with no server of your own', code: `python3 -m http.server 8000 --bind 127.0.0.1 &
+sleep 1
+curl -sS -o /dev/null -w "%{http_code}\\n" http://127.0.0.1:8000/
+curl -sS -o /dev/null -w "%{http_code}\\n" http://127.0.0.1:8000/nope
+kill %1
+curl -sS http://127.0.0.1:8000/`, output: `200
+404
+curl: (7) Failed to connect to 127.0.0.1 port 8000 after 0 ms: Couldn't connect to server`, notes: [
+          { line: 1, text: 'Python ships a tiny web server that serves the current folder. & keeps your prompt free.' },
+          { line: 3, text: 'The folder listing exists.' },
+          { line: 4, text: 'This path does not.' },
+          { line: 5, text: '%1 means background job number 1.' },
+          { line: 6, text: 'Nothing listens any more.' },
+        ] },
+        { t: 'p', text: 'The server also prints one log line per request in the same terminal. The exact wording of the last error differs a little between curl versions.' },
         { t: 'h', text: 'The firewall' },
         { t: 'p', text: 'A **firewall** decides which connections are allowed. Ubuntu offers a simple front end called `ufw`. The safe starting rule is: refuse everything coming in, then open only what you serve. Remote login uses a protocol called **SSH** on port 22, covered in the next lecture.' },
         { t: 'code', lang: 'bash', title: 'A minimal web server firewall', code: `sudo ufw default deny incoming
@@ -549,6 +871,22 @@ sudo ufw status verbose`,
         { t: 'quiz', q: 'An app works with `curl localhost:3000` on the server, but not from your laptop. It listens on 127.0.0.1:3000. Why?', options: ['The loopback address only accepts connections from the same machine', 'curl cannot reach ports above 1024', 'DNS must be restarted', 'The app needs to run as root'], answer: 0, why: 'A program bound to 127.0.0.1 is invisible from outside. Listen on 0.0.0.0, or put a front-end web server before it.' },
         { t: 'h', text: 'Address ranges in one minute' },
         { t: 'p', text: 'You will often see an address followed by a slash, such as `10.0.1.0/24`. This is **CIDR notation**. The number says how many of the 32 bits are fixed. `/24` fixes the first three parts, leaving 256 addresses. `/32` is exactly one address, and `0.0.0.0/0` means every address there is. Firewall rules use it: `sudo ufw allow from 10.0.1.0/24 to any port 5432 proto tcp` opens the database to one internal range only.' },
+        { t: 'h', text: 'Walkthrough: "the site is down"' },
+        { t: 'p', text: 'A user reports that `shop.example.com` does not load. Follow one real order of checks and notice that each result rules something out.' },
+        { t: 'steps', items: [
+          { title: 'Name', text: '`dig +short shop.example.com` returns `203.0.113.10`. DNS is fine.' },
+          { title: 'Port from outside', text: '`nc -zv 203.0.113.10 443` says it succeeded. The network and firewall are fine.' },
+          { title: 'Application', text: '`curl -sS -o /dev/null -w "%{http_code}" https://shop.example.com` prints `502`. The web server is up, the thing behind it is not.' },
+          { title: 'On the server', text: '`sudo ss -tlnp` shows nginx on 443 but nothing on 3000.' },
+          { title: 'Cause', text: '`journalctl -u shop -n 50` shows the app exited. Restart it and read why it stopped.' },
+        ] },
+        { t: 'diagram', kind: 'layers', title: 'Stop at the first layer that fails', caption: 'Check from the bottom up.', layers: [
+          { label: 'Application', sub: 'curl: status code and body', tone: 'violet' },
+          { label: 'Port', sub: 'ss, nc: is anything listening and allowed', tone: 'cyan' },
+          { label: 'Route', sub: 'ping, tracepath, ip route', tone: 'amber' },
+          { label: 'Name', sub: 'dig, /etc/hosts', tone: 'green' },
+        ] },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Run the practice server above. In a second terminal use `ss -tlnp` (on macOS: `lsof -iTCP:8000 -sTCP:LISTEN`) to find the process on port 8000, then request it with `curl -v`. A correct result shows the line `Connected to 127.0.0.1`, your `GET /` request marked with `>`, and the `200` response marked with `<`.' },
         { t: 'qa', title: 'Interview questions', items: [
           { q: 'A website is not loading. Walk me through your checks.', a: 'Resolve the name with `dig`. Test reachability and the port with `nc -zv host 443`. Request it with `curl -v` to see the certificate and status code. On the server, check `ss -tlnp`, the service status, its logs and the firewall rules.' },
           { q: 'What is the difference between TCP and UDP?', a: 'TCP opens a connection, delivers data in order and resends what is lost. UDP sends independent packets with no guarantee, which suits uses such as video calls and DNS lookups where speed matters more.' },
@@ -566,7 +904,7 @@ sudo ufw status verbose`,
 
     // ───────────────────────────────────────── 6
     {
-      id: 'packages-and-ssh', title: 'Installing software and logging in with SSH', minutes: 14, part: 'Part 2 · Running a system',
+      id: 'packages-and-ssh', title: 'Installing software and logging in with SSH', minutes: 19, part: 'Part 2 · Running a system',
       summary: 'Install and update software safely, then reach your servers with keys instead of passwords.',
       blocks: [
         { t: 'h', text: 'Packages and repositories' },
@@ -594,6 +932,22 @@ systemctl status nginx`,
         { t: 'callout', kind: 'warn', title: 'Be wary of "curl something | sudo bash"', text: 'That line downloads a script and runs it as the administrator without you reading it. Prefer the repository. If a vendor offers only a script, save it, read it, then run it.' },
         { t: 'hand', text: 'apt update, then apt install. Skip the first and you may get "unable to locate package" on a freshly created server.' },
         { t: 'quiz', q: 'What does `sudo apt update` do?', options: ['Upgrades every installed package', 'Updates the Linux distribution to its next release', 'Removes packages that are no longer needed', 'Refreshes the list of available packages and versions'], answer: 3, why: 'It only downloads fresh package lists. `apt upgrade` installs newer versions.' },
+        { t: 'analogy', title: 'A padlock and its only key', text: 'Your public key is a padlock you can hand out to anyone. Your private key is the one key that opens it. A server fits your padlock to its door (`authorized_keys`). When you arrive you prove you can open it without ever handing over the key.' },
+        { t: 'h3', text: 'What apt does when you install' },
+        { t: 'p', text: 'The "catalogue" is a set of index files downloaded from each repository listed under `/etc/apt/`. They are signed, so a tampered copy is rejected.' },
+        { t: 'diagram', kind: 'flow', title: 'apt install nginx, step by step', steps: [
+          { label: 'read the index', sub: 'which versions exist', tone: 'violet' },
+          { label: 'resolve', sub: 'which dependencies are missing', tone: 'cyan' },
+          { label: 'download', sub: '.deb files into a cache', tone: 'amber' },
+          { label: 'verify', sub: 'checksums from the signed index', tone: 'green' },
+          { label: 'unpack and configure', sub: 'files placed, service set up', tone: 'pink' },
+        ] },
+        { t: 'table', title: 'remove, purge and friends', head: ['Command', 'Program', 'Its settings in /etc', 'Unused dependencies'], rows: [
+          ['`apt remove nginx`', 'Removed', 'Kept', 'Kept'],
+          ['`apt purge nginx`', 'Removed', 'Removed', 'Kept'],
+          ['`apt autoremove`', 'Only orphaned packages', 'Kept', 'Removed'],
+          ['`apt-mark hold nginx`', 'Stays at its version', 'Kept', 'Kept'],
+        ] },
         { t: 'h', text: 'SSH: a terminal on another machine' },
         { t: 'p', text: '**SSH** (Secure Shell) gives you an encrypted terminal on a remote computer. The program accepting logins on the server is `sshd`. The safe way to prove who you are is a **key pair**: a **private key** that stays on your laptop and a matching **public key** that you place on the server.' },
         { t: 'diagram', kind: 'seq', title: 'Two checks happen on every login', actors: ['Your laptop', 'Server'], messages: [
@@ -617,6 +971,15 @@ rsync -avz --dry-run ./site/ asha@203.0.113.10:/srv/site/`,
             { line: 6, text: 'rsync sends only what changed. --dry-run shows the plan without doing it.' },
           ] },
         { t: 'p', text: 'The first time you connect, SSH shows the server\'s fingerprint and asks whether to trust it. Later, a warning that the host key **changed** means either the server was rebuilt or someone is impersonating it. Find out which before removing the old entry with `ssh-keygen -R address`.' },
+        { t: 'h3', text: 'Why the private key never travels' },
+        { t: 'p', text: 'The server does not ask you to send a secret. It checks a **signature**: a value only the private key can produce for this particular session, and which the public key can verify. A copy captured on the wire is useless for the next login.' },
+        { t: 'diagram', kind: 'flow', title: 'Proof without sharing', steps: [
+          { label: 'session data', sub: 'unique to this connection', tone: 'violet' },
+          { label: 'sign', sub: 'your laptop uses the private key', tone: 'cyan' },
+          { label: 'send signature', sub: 'across the encrypted link', tone: 'amber' },
+          { label: 'verify', sub: 'server uses your public key', tone: 'green' },
+          { label: 'shell', sub: 'you are in', tone: 'pink' },
+        ] },
         { t: 'h', text: 'Make it convenient' },
         { t: 'code', lang: 'text', title: '~/.ssh/config', code: `Host web1
   HostName 203.0.113.10
@@ -664,6 +1027,30 @@ sudo sshd -T | grep -Ei "passwordauth|permitrootlogin"`,
           ['Permission denied (publickey)', 'Wrong user name, wrong key, or your public key is not in `authorized_keys`'],
           ['Unprotected private key file', 'The key is readable by others: `chmod 600` it'],
         ] },
+        { t: 'h', text: 'Walkthrough: first login to a new server' },
+        { t: 'p', text: 'The cloud provider gives you an address and has already placed your public key for the user `ubuntu`. Here is the whole first session.' },
+        { t: 'code', lang: 'bash', title: 'First ten minutes', code: `ssh ubuntu@203.0.113.10
+sudo apt update && sudo apt upgrade -y
+sudo adduser asha
+sudo usermod -aG sudo asha
+sudo install -d -m 700 -o asha -g asha /home/asha/.ssh
+sudo install -m 600 -o asha -g asha ~/.ssh/authorized_keys /home/asha/.ssh/
+exit
+ssh asha@203.0.113.10 "id"`, notes: [
+          { line: 1, text: 'Say yes to the fingerprint after comparing it with the one your provider shows.' },
+          { line: 2, text: '&& runs the upgrade only if the update worked.' },
+          { line: 5, text: 'install -d creates a folder with the owner and mode set in one go.' },
+          { line: 6, text: 'Copy the allowed public keys to the new account.' },
+          { line: 8, text: 'Prove the new login works BEFORE you disable anything.' },
+        ] },
+        { t: 'table', title: 'Package problems', head: ['Message', 'Cause', 'Fix'], rows: [
+          ['`Unable to locate package`', 'Index is old, or the name differs', '`sudo apt update`, then `apt search`'],
+          ['`Could not get lock /var/lib/dpkg/lock-frontend`', 'Another install is running, often automatic updates', 'Wait; do not delete the lock file'],
+          ['`E: You have held broken packages`', 'Conflicting versions requested', 'Install without pinning versions, check `apt-cache policy`'],
+          ['`Permission denied` on apt', 'Forgot sudo', 'Run with `sudo`'],
+        ] },
+        { t: 'callout', kind: 'mistake', title: 'One key for everything, with no passphrase', text: 'A stolen laptop then opens every server. Set a passphrase, use `ssh-agent` so you type it once, and remove the public key from `authorized_keys` when a laptop is lost or a person leaves.' },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'On your own machine run `ssh-keygen -t ed25519 -f ./practice_key -N ""` in an empty folder, then `ls -l` and `cat practice_key.pub`. You should see two files, the private one with mode `-rw-------`, and a public key that is a single line starting with `ssh-ed25519`. Delete both afterwards. A real key should have a passphrase.' },
         { t: 'qa', title: 'Interview questions', items: [
           { q: 'How does SSH key authentication work?', a: 'The server holds your public key. At login your client signs data tied to this session with the private key, and the server verifies the signature with the public key. The private key is never sent.' },
           { q: 'What is the difference between `apt remove` and `apt purge`?', a: '`remove` uninstalls the program but keeps its configuration files. `purge` removes the configuration too.' },
@@ -681,7 +1068,7 @@ sudo sshd -T | grep -Ei "passwordauth|permitrootlogin"`,
 
     // ───────────────────────────────────────── 7
     {
-      id: 'shell-scripting-basics', title: 'Shell scripting basics', minutes: 16, part: 'Part 3 · Automation',
+      id: 'shell-scripting-basics', title: 'Shell scripting basics', minutes: 21, part: 'Part 3 · Automation',
       summary: 'Turn the commands you keep retyping into a program: variables, quoting, decisions, loops and functions.',
       blocks: [
         { t: 'h', text: 'A script is a saved conversation' },
@@ -706,6 +1093,32 @@ bash hello.sh`,
           ],
           output: `Hello, Meera. You are on web1.
 Hello, friend. You are on web1.` },
+        { t: 'analogy', title: 'A recipe card', text: 'Typing commands is cooking from memory. A script is the recipe written on a card: the same steps in the same order, and a colleague can follow it. Variables are the blanks on the card, such as "serves ___ people", filled in each time you cook.' },
+        { t: 'h3', text: 'What the shebang actually does' },
+        { t: 'p', text: 'When you run `./hello.sh`, the kernel opens the file and reads the first two characters. If they are `#!`, it starts the program named after them and gives it your file to read. That program runs the lines one at a time.' },
+        { t: 'diagram', kind: 'flow', title: 'From ./hello.sh to output', steps: [
+          { label: './hello.sh Meera', sub: 'needs the execute bit', tone: 'violet' },
+          { label: 'kernel reads line 1', sub: '#!/usr/bin/env bash', tone: 'cyan' },
+          { label: 'env finds bash', sub: 'searches PATH', tone: 'amber' },
+          { label: 'bash reads the file', sub: '$1 is Meera', tone: 'green' },
+          { label: 'exit code', sub: 'of the last command run', tone: 'pink' },
+        ] },
+        { t: 'table', title: 'Special variables in a script', head: ['Variable', 'Holds', 'With `./deploy.sh web 3`'], rows: [
+          ['`$0`', 'The script name as typed', '`./deploy.sh`'],
+          ['`$1`, `$2`', 'The first and second argument', '`web`, `3`'],
+          ['`$#`', 'How many arguments', '`2`'],
+          ['`"$@"`', 'All arguments, each kept whole', '`web` `3`'],
+          ['`$?`', 'Exit code of the last command', '`0` if it worked'],
+          ['`$$`', 'PID of the script', 'For example `5102`'],
+        ] },
+        { t: 'code', lang: 'bash', title: 'args.sh: see exactly what arrived', code: `#!/usr/bin/env bash
+echo "script: $0, count: $#"
+for arg in "$@"; do
+  echo "[$arg]"
+done`, output: `$ ./args.sh "June report" 3
+script: ./args.sh, count: 2
+[June report]
+[3]`, notes: [{ line: 3, text: 'The quotes around $@ keep "June report" as one item.' }, { line: 4, text: 'Square brackets make stray spaces visible.' }] },
         { t: 'h', text: 'Quoting: the number one source of bugs' },
         { t: 'p', text: 'When the shell replaces `$file` with its value, it then splits an unquoted result at spaces and expands any `*` in it. Quotes stop that.' },
         { t: 'compare', left: { title: 'Unquoted: breaks on spaces', tone: 'bad', lang: 'bash', code: `file="June report.txt"
@@ -800,9 +1213,42 @@ esac`,
           ] },
         { t: 'hand', text: 'A return value in bash is only a number for success or failure. To hand back text, echo it and capture it with $( ).' },
         { t: 'quiz', q: 'In a shell script, what does an exit code of 0 mean?', options: ['The command failed', 'The command printed nothing', 'The command succeeded', 'The command is still running'], answer: 2, why: 'By convention 0 is success and every other value signals some kind of failure.' },
+        { t: 'h3', text: 'Walkthrough: the health check with one bad address' },
+        { t: 'p', text: 'Suppose the second address in the loop is down. Follow `failures` through the run.' },
+        { t: 'table', title: 'Trace of check_site', head: ['Step', 'url', 'curl exit code', 'Function returns', 'failures'], rows: [
+          ['Start', '-', '-', '-', '0'],
+          ['First pass', '`https://example.com`', '0', '0, so the part after `||` is skipped', '0'],
+          ['Second pass', '`https://example.org`', 'not 0', '1, so the part after `||` runs', '1'],
+          ['After the loop', '-', '-', '-', '1'],
+        ] },
+        { t: 'callout', kind: 'info', title: 'Capturing an answer', text: 'To get text back from a function, print it and wrap the call: `today=$(date +%F)`. To get yes or no back, use the exit code: `if check_site "$url"; then`. Do not try `return "hello"`; return only accepts a number from 0 to 255.' },
+        { t: 'h3', text: 'Parent and child' },
+        { t: 'diagram', kind: 'seq', title: 'What a child program inherits', caption: 'The environment is copied downward, never back up.', actors: ['your shell', 'script (child)'], messages: [
+          { from: 0, to: 0, text: 'NAME=asha (not exported)' },
+          { from: 0, to: 0, text: 'export PORT=4000' },
+          { from: 0, to: 1, text: 'start the script with a copy of PORT' },
+          { from: 1, to: 1, text: 'PORT is 4000, NAME is empty' },
+          { from: 1, to: 1, text: 'PORT=9999 changes only the copy' },
+          { from: 1, to: 0, text: 'exit: the shell still has PORT=4000', dashed: true },
+        ] },
+        { t: 'p', text: 'That last arrow explains a puzzle: a script that runs `cd /tmp` or sets a variable leaves your own shell unchanged. If you want the change to stay, **source** the file with `source settings.sh`, which runs its lines inside your current shell.' },
         { t: 'h', text: 'Variables that other programs can see' },
         { t: 'p', text: 'A variable you set stays inside your shell. Programs you start do not see it unless you **export** it, which puts it in their **environment**, the set of named settings a program inherits from whoever started it. `export PORT=4000` affects everything you start afterwards. Writing `PORT=4000 node server.js` sets it for that one command only. Capital letters are the habit for environment variables, and small letters for the ones private to your script.' },
         { t: 'p', text: 'One variable matters more than the rest. `PATH` is a colon-separated list of directories that the shell searches for commands. If your new script is "not found" by name, its directory is not on that list.' },
+        { t: 'h', text: 'Errors beginners hit' },
+        { t: 'table', title: 'Symptom, cause, fix', head: ['You see', 'Cause', 'Fix'], rows: [
+          ['`name: command not found` after `name = "x"`', 'Spaces around `=` make `name` a command', 'Write `name="x"`'],
+          [
+            '`/usr/bin/env: \'bash\\r\': No such file or directory`',
+            'The file has Windows line endings',
+            'Save with LF endings, or run `sed -i \'s/\\r$//\' file`',
+          ],
+          ['`[[: command not found` or `[[x: command not found`', 'Run with `sh`, or a missing space after `[[`', 'Use bash and keep the spaces'],
+          ['`unary operator expected`', '`[ $x = y ]` with an empty `x`', 'Use `[[ ]]` and quote'],
+          ['`syntax error: unexpected end of file`', 'A missing `fi`, `done` or quote', '`bash -n script.sh` and look above the reported line'],
+          ['The script runs but nothing changes in your shell', 'It ran in a child process', '`source` it'],
+        ] },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Write `backup-name.sh` that takes a project name as its first argument and prints `NAME-YYYY-MM-DD.tar.gz` for today. With no argument it should print a usage line on standard error and exit with code 2. A correct run: `./backup-name.sh shop` prints something like `shop-2026-12-09.tar.gz`, and `./backup-name.sh; echo $?` shows the usage line followed by `2`.' },
         { t: 'qa', title: 'Interview questions', items: [
           { q: 'What is the difference between `$@` and `$*`?', a: 'Inside double quotes, `"$@"` expands to each argument as a separate word, preserving spaces. `"$*"` joins all arguments into a single word. Use `"$@"` to forward arguments.' },
           { q: 'What is the shebang line and why use `/usr/bin/env bash`?', a: 'It names the interpreter for the file. Using `env` finds bash through `PATH`, which works on systems where bash lives somewhere other than `/bin/bash`.' },
@@ -820,7 +1266,7 @@ esac`,
 
     // ───────────────────────────────────────── 8
     {
-      id: 'robust-scripts', title: 'Writing scripts you can trust', minutes: 16, part: 'Part 3 · Automation',
+      id: 'robust-scripts', title: 'Writing scripts you can trust', minutes: 21, part: 'Part 3 · Automation',
       summary: 'A script that fails loudly, cleans up after itself and is safe to run twice. The difference between a hack and a tool.',
       blocks: [
         { t: 'h', text: 'Bash carries on after errors' },
@@ -840,6 +1286,22 @@ rm -rf ./*
         { t: 'callout', kind: 'warn', title: '-e has blind spots', text: 'It does not stop on failures inside an `if` test, or on the left side of `&&` and `||`. Treat it as a safety net, not as error handling. For steps that matter, check them yourself and print a clear message.' },
         { t: 'hand', text: 'rm -rf "$dir/"* with an empty dir turns into rm -rf /*. The -u option is what stands between a typo and that.' },
         { t: 'quiz', q: 'A script has `set -e` but not `pipefail`. The line is `pg_dump shop | gzip > backup.gz` (pg_dump exports a database) and pg_dump fails while gzip succeeds. What happens?', options: ['The script continues as if the backup worked', 'The script stops at once', 'gzip also fails', 'Bash retries pg_dump'], answer: 0, why: 'Without pipefail the pipeline reports the exit code of its last command, gzip, which succeeded.' },
+        { t: 'analogy', title: 'A pilot and the checklist', text: 'A pilot does not carry on taxiing when a warning light comes on. `set -e` stops at the warning, `-u` refuses to fly with a blank field on the form, and `trap` is the ground crew who tidies up whatever happened to the flight.' },
+        { t: 'code', lang: 'bash', title: 'See the three options fire', code: `bash -c 'false; echo "still running"'
+bash -c 'set -e; false; echo "never printed"'; echo "exit $?"
+bash -c 'set -u; echo "$typo"'
+bash -c 'false | true; echo "pipe $?"'
+bash -c 'set -o pipefail; false | true; echo "pipe $?"'`, output: `still running
+exit 1
+bash: line 1: typo: unbound variable
+pipe 0
+pipe 1`, notes: [
+          { line: 1, text: 'false is a command that always fails. bash carries on.' },
+          { line: 2, text: 'With -e the script ends at the failure.' },
+          { line: 3, text: '-u turns an unset variable into an error.' },
+          { line: 4, text: 'A pipeline reports only its last command.' },
+          { line: 5, text: 'pipefail reports the failure.' },
+        ] },
         { t: 'h', text: 'A backup script, done properly' },
         { t: 'p', text: 'Here is a complete script that compresses a directory, keeps a week of copies and refuses to run twice at once. Read it slowly. Every line earns its place.' },
         { t: 'code', lang: 'bash', title: 'backup.sh', code: `#!/usr/bin/env bash
@@ -883,6 +1345,24 @@ log "done: $target"`,
           { label: 'Succeeded?', sub: 'if not, trap removes it', tone: 'amber' },
           { label: 'Rename', sub: 'instant on the same disk', tone: 'green' },
         ] },
+        { t: 'h3', text: 'Walkthrough: two runs and one failure' },
+        { t: 'p', text: 'Follow the files in the destination folder. The names are shortened.' },
+        { t: 'table', title: 'What exists, moment by moment', head: ['Moment', 'Lock', 'Files in DEST_DIR', 'Result'], rows: [
+          ['Run A starts tar', 'Held by A', '`.partial.a1`', 'Working'],
+          ['Run B starts meanwhile', 'B cannot take it', '`.partial.a1`', 'B exits with an error and touches nothing'],
+          ['A finishes tar and renames', 'Held until A exits', '`backup-0230.tar.gz`', 'Success'],
+          ['Next night tar fails (disk full)', 'Held, then released', 'yesterday only', '`set -e` stops, `trap` removes the partial file'],
+        ] },
+        { t: 'p', text: 'The lock needs no cleanup. It belongs to the open file number 9, so the kernel releases it when the script ends, even if the script is killed. The `.lock` file staying on disk is normal.' },
+        { t: 'h3', text: 'Trying it, including the restore' },
+        { t: 'code', lang: 'bash', title: 'A backup you have not restored is not proven', code: `./backup.sh /srv/shop /var/backups/shop
+ls /var/backups/shop
+mkdir /tmp/restore-test
+tar -xzf /var/backups/shop/backup-20261209-023000.tar.gz -C /tmp/restore-test
+diff -r /srv/shop /tmp/restore-test && echo "restore matches"`, notes: [
+          { line: 4, text: '-x extracts, -C chooses where. Use the name ls showed you.' },
+          { line: 5, text: 'diff -r compares two folders. No differences means it prints nothing and succeeds.' },
+        ] },
         { t: 'h', text: 'Safe to run twice' },
         { t: 'p', text: 'A step is **idempotent** if running it again changes nothing further. Automation gets retried, so aim for this everywhere.' },
         { t: 'table', title: 'Fragile and idempotent versions', head: ['Fragile', 'Idempotent'], rows: [
@@ -891,6 +1371,13 @@ log "done: $target"`,
           ['`echo "$line" >> file`', '`grep -qxF "$line" file || echo "$line" >> file`'],
           ['`ln -s new current`', '`ln -sfn new current`'],
           ['`rm old.log`', '`rm -f old.log`'],
+        ] },
+        { t: 'diagram', kind: 'seq', title: 'Two runs at the same time', caption: 'The lock is what stops a slow backup from being trampled by the next one.', actors: ['run A', 'lock file', 'run B'], messages: [
+          { from: 0, to: 1, text: 'flock: take the lock' },
+          { from: 1, to: 0, text: 'granted', dashed: true },
+          { from: 2, to: 1, text: 'flock -n: take the lock' },
+          { from: 1, to: 2, text: 'busy: B exits with an error', dashed: true },
+          { from: 0, to: 1, text: 'script ends, lock released' },
         ] },
         { t: 'h', text: 'Arrays, options and dry runs' },
         { t: 'p', text: 'An **array** is a variable holding a list. It is the correct way to build a command with a changing set of arguments, because each item stays whole even with spaces. A **dry run** mode, which prints what would happen without doing it, earns trust quickly.' },
@@ -920,6 +1407,21 @@ fi`,
             { line: 16, text: '"\${args[@]}" expands each item as its own word.' },
           ] },
         { t: 'hand', text: 'Anything that deletes gets a -n flag from me. Run it dry, read the list, then run it for real.' },
+        { t: 'h3', text: 'Reading -x output' },
+        { t: 'code', lang: 'bash', title: 'What a trace looks like', code: 'bash -x clean.sh -n -d 30', output: `+ set -euo pipefail
++ dry_run=false
++ days=14
++ getopts nd: opt
++ case "$opt" in
++ dry_run=true
++ getopts nd: opt
++ case "$opt" in
++ days=30
++ getopts nd: opt
++ args=(/var/tmp/shop -type f -mtime "+$days")
++ [[ true == true ]]
++ find /var/tmp/shop -type f -mtime +30 -print` },
+        { t: 'p', text: 'Each `+` line is a command with its values already filled in. When a script does something strange, this shows the exact words each program received. Add `set -x` and `set +x` around a section to trace only that part.' },
         { t: 'h', text: 'Check and debug' },
         { t: 'code', lang: 'bash', title: 'Tools before you trust it', code: `bash -n backup.sh
 shellcheck backup.sh
@@ -932,6 +1434,14 @@ bash -x backup.sh /srv/shop /var/backups/shop`,
         { t: 'callout', kind: 'tip', title: 'Know when to leave bash', text: 'Bash is great for gluing commands together. Once you need nested data, real error handling or more than a hundred or so lines, a language such as Python will be easier to read and test.' },
         { t: 'callout', kind: 'mistake', title: 'Secrets in scripts', text: 'Never write passwords into a script. Files get copied and shared. Read them from a file with mode `600` or from a secret manager (a service that stores passwords and hands them to approved programs), and do not run `-x` on lines that contain them.' },
         { t: 'quiz', q: 'What is `trap \'rm -f "$tmp"\' EXIT` for?', options: ['It stops the user from pressing Ctrl + C', 'It removes the temporary file whenever the script ends, even after an error', 'It deletes the script after running', 'It prevents two copies from running'], answer: 1, why: 'An EXIT trap runs on normal completion and on failures, so cleanup is not skipped.' },
+        { t: 'table', title: 'Script failures: symptom, cause, fix', head: ['Symptom', 'Cause', 'Fix'], rows: [
+          ['The script stops with no message', '`-e` ended it at a failing command', 'Run with `bash -x` to see which one'],
+          ['It stops at `grep` when nothing matches', '`grep` returns 1 for "no match"', '`grep pattern file || true`, or test it with `if`'],
+          ['`unbound variable` for `$1`', '`-u` and no argument given', 'Use `"${1:-}"` or `"${1:?usage...}"`'],
+          ['It stops at `((count++))` when count is 0', 'The expression is 0, which counts as failure', 'Use `count=$((count + 1))`'],
+          ['Two copies corrupt the output', 'No lock', '`flock -n`'],
+        ] },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Write `safe-clean.sh` that deletes `*.tmp` files in a folder given as the first argument, with a `-n` dry-run option. Test it on a scratch folder containing `a.tmp`, `my notes.tmp` and `keep.txt`. A correct dry run lists both `.tmp` files, including the one with a space, as two lines and deletes nothing. A real run leaves only `keep.txt`.' },
         { t: 'qa', title: 'Interview questions', items: [
           { q: 'What does `set -euo pipefail` do?', a: '`-e` exits on a failing command, `-u` treats unset variables as errors and `pipefail` makes a pipeline fail if any stage fails. `-e` has exceptions, such as commands used as conditions, so important steps still need explicit checks.' },
           { q: 'How do you stop a cron job from overlapping with itself?', a: 'Take a lock, for example with `flock -n`, so a second run exits at once while the first still holds it. The lock is released automatically when the process ends.' },
@@ -949,7 +1459,7 @@ bash -x backup.sh /srv/shop /var/backups/shop`,
 
     // ───────────────────────────────────────── 9
     {
-      id: 'cron-and-logs', title: 'Scheduling with cron and reading logs', minutes: 14, part: 'Part 3 · Automation',
+      id: 'cron-and-logs', title: 'Scheduling with cron and reading logs', minutes: 19, part: 'Part 3 · Automation',
       summary: 'Run jobs while you sleep, and make sure they leave a trail you can read in the morning.',
       blocks: [
         { t: 'h', text: 'cron: the clock that runs commands' },
@@ -977,6 +1487,21 @@ timedatectl`,
             { line: 3, text: 'See another user\'s jobs.' },
             { line: 4, text: 'Which time zone is this machine in? cron follows it, and servers are often set to UTC, the world reference time.' },
           ] },
+        { t: 'analogy', title: 'An alarm clock with no memory of you', text: 'cron is an alarm clock that wakes a stranger and hands them a note. The stranger does not know where you keep things, has not read your settings and starts in the hallway. So the note must say exactly where everything is and where to write down what happened.' },
+        { t: 'h3', text: 'What cron does every minute' },
+        { t: 'diagram', kind: 'flow', title: 'The cron loop', steps: [
+          { label: 'minute ticks', sub: 'for example 02:30', tone: 'violet' },
+          { label: 'read every crontab', sub: 'compare the five fields', tone: 'cyan' },
+          { label: 'match?', sub: 'all fields must fit', tone: 'amber' },
+          { label: 'start /bin/sh', sub: 'runs your command line', tone: 'green' },
+          { label: 'collect output', sub: 'mail it, or drop it', tone: 'pink' },
+        ] },
+        { t: 'p', text: 'Note that the line is run by `/bin/sh`, not bash. A bash-only feature such as `[[` fails there unless it lives inside a script with its own bash shebang. One more rule catches people: if **both** day of month and day of week are restricted, the job runs when **either** matches. `0 0 1 * 1` means the 1st of the month and also every Monday.' },
+        { t: 'code', lang: 'bash', title: 'Capture what cron really gives your job', code: '* * * * * env > /tmp/cron-env.txt 2>&1', output: `HOME=/home/asha
+LOGNAME=asha
+PATH=/usr/bin:/bin
+SHELL=/bin/sh
+PWD=/home/asha`, notes: [{ line: 1, text: 'A temporary crontab line. Wait a minute, read the file, then remove the line.' }] },
         { t: 'h', text: 'Why "it works by hand but not in cron"' },
         { t: 'p', text: 'cron runs your job with a very small **environment**, the set of named settings a program inherits. `PATH`, the list of places searched for programs, is short. Your login settings are not loaded and the working directory is your home.' },
         { t: 'code', lang: 'bash', title: 'A crontab that behaves', code: `PATH=/usr/local/bin:/usr/bin:/bin
@@ -1018,6 +1543,21 @@ Persistent=true
 WantedBy=timers.target` },
         ] },
         { t: 'p', text: 'Put both in `/etc/systemd/system/`, run `sudo systemctl daemon-reload`, then `sudo systemctl enable --now backup.timer`. `systemctl list-timers` shows when each runs next.' },
+        { t: 'h3', text: 'How a timer fires' },
+        { t: 'diagram', kind: 'seq', title: 'systemd timer to journal', actors: ['systemd', 'backup.timer', 'backup.service', 'journal'], messages: [
+          { from: 0, to: 1, text: 'enable: start waiting' },
+          { from: 1, to: 1, text: 'the clock reaches 02:30' },
+          { from: 1, to: 2, text: 'start the service with the same name' },
+          { from: 2, to: 3, text: 'everything it prints is stored' },
+          { from: 2, to: 0, text: 'exit code 0 or failed', dashed: true },
+        ] },
+        { t: 'table', title: 'cron or systemd timer?', head: ['Question', 'cron', 'systemd timer'], rows: [
+          ['Setup', 'One line', 'Two files'],
+          ['Output', 'You redirect it yourself', 'Goes to the journal automatically'],
+          ['Machine was off at the time', 'Run is skipped', '`Persistent=true` runs it at next boot'],
+          ['Previous run still going', 'Starts another', 'Does not start a second copy'],
+          ['See next run', 'Work it out', '`systemctl list-timers`'],
+        ] },
         { t: 'h', text: 'Where logs live' },
         { t: 'table', title: 'The usual places', head: ['Source', 'Where', 'Notes'], rows: [
           ['Services', '`journalctl -u name`', 'The systemd journal'],
@@ -1061,8 +1601,28 @@ journalctl --disk-usage`,
         ] },
         { t: 'hand', text: 'Test with logrotate -d on your config file. It explains what it would do and touches nothing.' },
         { t: 'quiz', q: 'A script runs fine in your terminal but cron reports "command not found" for one program it calls. What is the likeliest reason?', options: ['cron uses a much shorter PATH than your login shell', 'cron cannot run programs written by other people', 'The program only works during the day', 'cron removes the execute permission'], answer: 0, why: 'cron does not load your login settings. Use full paths or set PATH in the crontab.' },
+        { t: 'h3', text: 'Walkthrough: "did the backup run last night?"' },
+        { t: 'steps', items: [
+          { title: 'Is it scheduled?', text: '`sudo crontab -u shopapp -l` shows the line `30 2 * * *`.' },
+          { title: 'Did cron start it?', text: '`journalctl -u cron --since "02:29" --until "02:35"` shows a `CMD (...)` line at 02:30. On the RHEL family the unit is `crond`.' },
+          { title: 'What did it say?', text: '`tail -n 5 /var/log/shop/backup.log` ends with `ERROR: no such directory: /srv/shop`.' },
+          { title: 'Why?', text: 'A deploy moved the folder. The schedule was fine; the command was not.' },
+          { title: 'Prevent it', text: 'Update the path and add a check that alerts when the newest backup is older than a day.' },
+        ] },
+        { t: 'code', lang: 'bash', title: 'A heartbeat in one line', code: '30 2 * * * /usr/local/bin/backup.sh /srv/shop /var/backups/shop >> /var/log/shop/backup.log 2>&1 && curl -fsS --max-time 10 https://monitor.example.com/ping/backup > /dev/null', notes: [
+          { line: 1, text: '&& pings the monitor only when the backup succeeded. The address is a placeholder: use the one your monitoring service gives you. It alerts when no ping arrives.' },
+        ] },
         { t: 'h', text: 'Knowing that a job failed' },
         { t: 'p', text: 'The worst scheduled job is the one that stopped working months ago without anyone noticing. A log helps only if somebody reads it. Have the job report success somewhere that complains when the report does not arrive: this is often called a **heartbeat** or dead man\'s switch. At the very least, check the age of the newest backup from a separate monitor, and practise restoring from it now and then. An untested backup is only a hope.' },
+        { t: 'table', title: 'Scheduled job problems', head: ['Symptom', 'Cause', 'Fix'], rows: [
+          ['Never runs', 'cron service stopped or not installed', '`systemctl status cron`'],
+          ['Runs at the wrong hour', 'Server clock is UTC', '`timedatectl`, convert the time'],
+          ['Works by hand only', 'Short PATH, other folder, other shell', 'Full paths; put logic in a script with a shebang'],
+          ['Command is cut off', 'A bare `%`', 'Write `\\%`'],
+          ['The last line is ignored', 'No newline at the end of a file in `/etc/cron.d`', 'Add one'],
+          ['`/etc/cron.d` line does nothing', 'Those files need a user name after the five fields', '`30 2 * * * shopapp /usr/local/bin/job.sh`'],
+        ] },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Write schedules for: every 10 minutes during office hours on weekdays, and 23:45 on Sundays. Correct answers are `*/10 9-17 * * 1-5` (which includes 17:50) and `45 23 * * 0`. Then add a one-minute test job that appends `date` to a file in your home folder, watch two lines appear, and remove it with `crontab -e`.' },
         { t: 'qa', title: 'Interview questions', items: [
           { q: 'A scheduled job did not run. How do you investigate?', a: 'Check the cron service is running, the entry is in the right user\'s crontab, the schedule and time zone, and cron\'s own messages in the journal or syslog. Then run the command with a minimal environment and read the job\'s log.' },
           { q: 'When would you choose a systemd timer over cron?', a: 'When you want logs in the journal, dependencies on other services, resource limits, no overlapping runs, or catching up a missed run with `Persistent=true`.' },
@@ -1080,7 +1640,7 @@ journalctl --disk-usage`,
 
     // ───────────────────────────────────────── 10
     {
-      id: 'troubleshooting', title: 'Troubleshooting a sick server', minutes: 16, part: 'Part 4 · On the job',
+      id: 'troubleshooting', title: 'Troubleshooting a sick server', minutes: 21, part: 'Part 4 · On the job',
       summary: 'A calm, repeatable method for "the site is down", with the commands for disk, memory, CPU and network.',
       blocks: [
         { t: 'h', text: 'Method beats memory' },
@@ -1091,6 +1651,27 @@ journalctl --disk-usage`,
           { label: 'Check resources and logs', sub: 'disk, memory, CPU, network', tone: 'amber' },
           { label: 'Test one idea', sub: 'change one thing', tone: 'amber' },
           { label: 'Confirm and write it down', sub: 'so it does not repeat', tone: 'green' },
+        ] },
+        { t: 'analogy', title: 'A doctor in an emergency room', text: 'A good doctor does not hand out medicine at the door. First vital signs, then "what changed?", then one test at a time. `uptime`, `df` and `free` are pulse, temperature and blood pressure.' },
+        { t: 'diagram', kind: 'layers', title: 'Where a server can be sick', layers: [
+          { label: 'Application', sub: 'crashes, bugs, bad settings: app logs', tone: 'violet' },
+          { label: 'Services', sub: 'not running, wrong order: systemctl', tone: 'cyan' },
+          { label: 'Resources', sub: 'CPU, memory, disk: uptime, free, df', tone: 'amber' },
+          { label: 'Network', sub: 'names, ports, firewall: dig, ss, curl', tone: 'green' },
+          { label: 'Kernel and hardware', sub: 'OOM kills, disk errors: journalctl -k', tone: 'gray' },
+        ] },
+        { t: 'code', lang: 'bash', title: 'Reading the sweep', code: `uptime
+df -h /
+free -h`, output: ` 09:14:02 up 41 days,  3:12,  1 user,  load average: 0.42, 0.61, 0.55
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/root        39G   38G  210M 100% /
+               total        used        free      shared  buff/cache   available
+Mem:           3.8Gi       1.9Gi       180Mi        12Mi       1.7Gi       1.6Gi
+Swap:             0B          0B          0B` },
+        { t: 'table', title: 'What that output says', head: ['Reading', 'Verdict', 'Reason'], rows: [
+          ['Load 0.42, 0.61, 0.55', 'Healthy', 'Well below the number of cores'],
+          ['`/` at 100%', 'This is the problem', 'Programs cannot write'],
+          ['`free` is only 180Mi', 'Fine', '`available` is 1.6Gi; the cache is given back when needed'],
         ] },
         { t: 'h', text: 'The first minute' },
         { t: 'code', lang: 'bash', title: 'A quick health sweep', code: `uptime
@@ -1119,6 +1700,19 @@ sudo lsof +L1`,
             { line: 4, text: 'Files already deleted but still held open by a process. Their space is freed only when that process closes them. Install lsof if missing.' },
           ] },
         { t: 'quiz', q: 'You deleted a 20 GB log file, but `df` still shows the disk full. What is the most likely reason?', options: ['The disk needs to be formatted', 'df only updates once a day', 'The file moved to a recycle bin', 'A running process still has the deleted file open'], answer: 3, why: 'The space stays reserved until the last process holding the file closes it, usually by restarting or reloading the service.' },
+        { t: 'h3', text: 'Walkthrough: clearing the full disk' },
+        { t: 'steps', items: [
+          { title: 'Confirm', text: '`df -h /` shows 100 percent.' },
+          { title: 'Descend', text: '`sudo du -xh --max-depth=1 / | sort -h` shows `/var` at 31G. Repeat inside `/var`, then inside `/var/log`.' },
+          { title: 'Find the file', text: '`/var/log/shop/app.log` is 29G. Nobody set up rotation.' },
+          { title: 'Free space safely', text: '`sudo truncate -s 0 /var/log/shop/app.log` empties it without deleting it, so the running app keeps a valid file. Copy the tail elsewhere first if you need the evidence.' },
+          { title: 'Prevent', text: 'Add a logrotate file and a disk alert at 80 percent.' },
+        ] },
+        { t: 'diagram', kind: 'flow', title: 'Why truncate and not rm', steps: [
+          { label: 'app holds the file open', sub: '29 GB', tone: 'violet' },
+          { label: 'rm', sub: 'name gone, space still used', tone: 'red' },
+          { label: 'truncate', sub: 'same file, size 0, space back', tone: 'green' },
+        ] },
         { t: 'h', text: 'Memory and CPU' },
         { t: 'table', title: 'Symptoms to causes', head: ['What you see', 'Command', 'Likely cause'], rows: [
           ['A process vanished with no error', '`journalctl -k | grep -i "killed process"`', 'The **OOM killer**: the kernel ends a process when memory runs out'],
@@ -1156,6 +1750,13 @@ sudo nginx -t`,
           ['503', 'Service unavailable: overloaded or in maintenance'],
           ['504', 'The app took too long to answer'],
         ] },
+        { t: 'h3', text: '504, 502 or 500?' },
+        { t: 'table', title: 'One test per suspect', head: ['Test', 'Result', 'Conclusion'], rows: [
+          ['`curl -i http://127.0.0.1:3000/health`', 'Connection refused', 'The app is down or on another port'],
+          ['The same', '200, but the site still 502s', 'The proxy points to the wrong place'],
+          ['`curl -w "%{time_total}\\n" http://127.0.0.1:3000/orders`', 'Takes 75 seconds', '504: the app is slow, often a database query'],
+          ['App log', 'Stack trace for each request', '500: a bug or missing setting'],
+        ] },
         { t: 'h', text: 'Looking deeper' },
         { t: 'p', text: 'Sometimes logs are silent. `lsof -p PID` lists what a process has open. `strace -p PID` shows each request it makes to the kernel, which reveals a missing file or a hung connection. It slows the process down, so use it briefly. `last` shows recent logins, useful for asking who was here just before things broke.' },
         { t: 'hand', text: 'Write down every change you make during an incident, with the time. Half an hour later you will not remember, and your team will ask.' },
@@ -1163,6 +1764,8 @@ sudo nginx -t`,
         { t: 'quiz', q: 'A server has 2 processor cores and a 15-minute load average of 12. What does that suggest?', options: ['The machine is mostly idle', 'Work is queuing: far more tasks want to run or are waiting on disk than the machine can handle', 'Twelve users are logged in', 'The disk is 12 percent full'], answer: 1, why: 'A sustained load well above the core count means tasks are waiting. Check CPU use and disk waiting next.' },
         { t: 'h', text: 'The quiet culprits' },
         { t: 'p', text: 'Some failures arrive on a calendar and not with a change. An expired HTTPS certificate breaks every visitor at once: `curl -vI https://yoursite` prints its expiry date. A wrong system clock makes valid certificates and login tokens look invalid, so check `timedatectl`. And a DNS record that was changed hours ago may still be remembered, or **cached**, by some visitors, which explains "it works for me but not for them".' },
+        { t: 'callout', kind: 'mistake', title: 'Changing three things at once', text: 'If the site recovers, you do not know which change did it, and one of the other two may cause the next outage. Change one thing, test, and undo it if it made no difference.' },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'On any Linux machine you may use, collect a one-screen health report: cores (`nproc`), load (`uptime`), the fullest filesystem (`df -h`), available memory (`free -h`) and failed services. A correct report ends with one sentence such as "healthy: load 0.3 on 2 cores, disk 41 percent, 2.1 GiB available, no failed units". Writing that sentence is the skill.' },
         { t: 'qa', title: 'Interview questions', items: [
           { q: 'The server is slow. What do you check first?', a: '`uptime` against `nproc` for load, `top` for CPU and memory hogs, `free -h` for available memory, `df -h` for disk space, `vmstat 1` for swapping and disk waits, then recent errors and recent changes.' },
           { q: 'What is the OOM killer?', a: 'When the system cannot free enough memory, the kernel picks a process, usually a large one, and kills it to stay alive. The kernel log records it. Fix the leak, limit the process or add memory.' },
@@ -1180,7 +1783,7 @@ sudo nginx -t`,
 
     // ───────────────────────────────────────── 11
     {
-      id: 'linux-interview', title: 'Linux and shell interview practice', minutes: 15, part: 'Part 4 · On the job',
+      id: 'linux-interview', title: 'Linux and shell interview practice', minutes: 21, part: 'Part 4 · On the job',
       summary: 'How interviewers test Linux, with worked scenarios, one-liners and the traps that catch beginners.',
       blocks: [
         { t: 'h', text: 'What they are really testing' },
@@ -1192,6 +1795,14 @@ sudo nginx -t`,
           { label: 'Fix and prevent', sub: 'alert, automate, document', tone: 'green' },
         ] },
         { t: 'hand', text: 'It is fine to say "I would check the manual for the exact flag." It is not fine to guess a destructive command with confidence.' },
+        { t: 'analogy', title: 'Showing your working in a maths exam', text: 'An examiner gives marks for the method even when the last number is off. An interviewer does the same. A silent correct command earns less than "I suspect X, this command would show it, and if it does not I will look at Y".' },
+        { t: 'table', title: 'Areas and the question behind them', head: ['Area', 'Typical question', 'What they want to hear'], rows: [
+          ['Files and text', '"Find errors in a large log"', 'Pipelines, not opening it in an editor'],
+          ['Permissions', '"Why is this denied?"', 'Owner, group, others, and every folder on the path'],
+          ['Processes', '"How do you stop it?"', 'SIGTERM before SIGKILL, and why'],
+          ['Networking', '"It will not connect"', 'Layered checks, refused versus timeout'],
+          ['Scripting', '"Automate this"', 'Quoting, exit codes, safety options'],
+        ] },
         { t: 'h', text: 'Scenario 1: users cannot reach the app' },
         { t: 'steps', items: [
           { title: 'Clarify', text: 'Everyone or some users? An error code, a timeout or a name error?' },
@@ -1227,6 +1838,9 @@ exit "$status"`,
           ] },
         { t: 'callout', kind: 'interview', title: 'The follow-up you should expect', text: '"Why not pipe df into while?" In bash each part of a pipeline runs in a **subshell**, a child copy of the shell. Variables changed there, such as `status`, are lost when it ends.' },
         { t: 'quiz', q: 'In bash, `count=0; cat list.txt | while read -r l; do count=$((count+1)); done; echo "$count"` prints 0 for a file with 5 lines. Why?', options: ['read cannot count lines', 'cat removes the newlines', 'count must be declared as a number first', 'The loop runs in a subshell, so its changes to count are lost'], answer: 3, why: 'The right side of a pipe runs in a child process. Redirect the file into the loop instead: done < list.txt.' },
+        { t: 'h3', text: 'Dry run of the disk check' },
+        { t: 'p', text: 'Say `df -P` reports two filesystems, `/` at 63 percent and `/data` at 91 percent. Walk the interviewer through it.' },
+        { t: 'table', title: 'Trace with LIMIT=80', head: ['Pass', 'Line read', 'used after stripping %', 'used > 80?', 'status'], rows: [['1', '`63% /`', '63', 'No', '0'], ['2', '`91% /data`', '91', 'Yes, print a warning', '1'], ['End', 'No more lines', '-', '-', '`exit 1`']] },
         { t: 'h', text: 'One-liners worth practising' },
         { t: 'table', title: 'Question to command', head: ['Task', 'Command'], rows: [
           ['10 largest files under /var', '`sudo find /var -type f -printf "%s %p\\n" | sort -nr | head`'],
@@ -1235,6 +1849,13 @@ exit "$status"`,
           ['Processes using the most memory', '`ps aux --sort=-%mem | head`'],
           ['Files changed in the last 10 minutes', '`find /etc -type f -mmin -10`'],
           ['Failed SSH logins', '`journalctl -u ssh | grep "Failed password"`'],
+        ] },
+        { t: 'h3', text: 'xargs: turn output into arguments' },
+        { t: 'p', text: 'A pipe feeds a program its **input**. Many commands, such as `rm` and `chmod`, want **arguments** instead. `xargs` reads lines or words from input and puts them on a command line. File names with spaces would be split, so pair `find -print0` with `xargs -0`, which separate names by an invisible zero byte.' },
+        { t: 'code', lang: 'bash', title: 'Delete old temporary files, safely', code: `find . -name "*.tmp" -mtime +7 -print0 | xargs -0 ls -l
+find . -name "*.tmp" -mtime +7 -print0 | xargs -0 rm -f`, notes: [
+          { line: 1, text: 'First list what would be affected.' },
+          { line: 2, text: 'The same search, now deleting. find has -delete too; xargs works with any command.' },
         ] },
         { t: 'h', text: 'Concept questions with a twist' },
         { t: 'p', text: 'Links come up often. A **hard link** is a second name for the same file data. A **symbolic link** is a small file that stores a path to another name.' },
@@ -1264,9 +1885,27 @@ cat soft.txt`,
         ] },
         { t: 'hand', text: 'Practise on a throwaway virtual machine, which is a pretend computer inside your computer. Break it, fix it, delete it. That is where confidence comes from.' },
         { t: 'quiz', q: 'You delete the original file that both a hard link and a symbolic link referred to. Which still gives you the data?', options: ['The symbolic link only', 'Both of them', 'The hard link only', 'Neither of them'], answer: 2, why: 'A hard link is another name for the same data. A symbolic link only stored the old path.' },
+        { t: 'h3', text: 'Scenario 3: a process keeps dying' },
+        { t: 'diagram', kind: 'flow', title: 'Narrow it down', caption: 'Each answer picks the next command.', steps: [
+          { label: 'dies every few hours', sub: 'no crash message', tone: 'violet' },
+          { label: 'journalctl -k', sub: '"Killed process"?', tone: 'cyan' },
+          { label: 'yes: out of memory', sub: 'find the growth with ps over time', tone: 'amber' },
+          { label: 'no: journalctl -u', sub: 'read the exit status and last lines', tone: 'green' },
+        ] },
+        { t: 'p', text: 'A strong close: "If it is a memory leak I would restart it on a limit with `MemoryMax=` to protect the machine, and still fix the leak, because the limit only contains the damage."' },
         { t: 'h', text: 'Boot, in four sentences' },
         { t: 'p', text: 'Firmware built into the machine starts and finds a **boot loader**, usually GRUB. The boot loader loads the Linux kernel into memory. The kernel detects hardware, mounts the root filesystem and starts the first process, systemd. systemd then starts services in dependency order until the machine reaches its target state, where you can log in.' },
         { t: 'callout', kind: 'tip', title: 'A study plan that works', text: 'For one week, do everything you can from the terminal. Write three scripts you would really use: a backup, a health check and a log summary. Then explain each line aloud, as you would to an interviewer.' },
+        { t: 'table', title: 'Quick contrasts to have ready', head: ['Pair', 'One-line difference'], rows: [
+          ['Process and thread', 'Processes have separate memory; threads of one process share it'],
+          ['`>` and `>>`', 'Replace; append'],
+          ['Hard and symbolic link', 'Second name for the data; pointer to a name'],
+          ['`su` and `sudo`', 'Become another user; run one command as that user'],
+          ['`apt update` and `apt upgrade`', 'Refresh the list; install newer versions'],
+          ['`.` and `source`', 'The same thing: run a file in the current shell'],
+        ] },
+        { t: 'callout', kind: 'mistake', title: 'Jumping to a restart or chmod 777', text: 'Both answers end the interview badly. One destroys evidence, the other opens a hole. Name what you would look at first.' },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Set a timer for three minutes and answer aloud: "A script works for me but fails under cron." A good answer names the short PATH, the different working directory and shell, permissions of the job user, and says you would redirect both streams to a log and read it.' },
         { t: 'qa', title: 'Rapid fire', items: [
           { q: 'What happens between typing `ls` and seeing output?', a: 'The shell parses the line and expands patterns and variables, finds `ls` using PATH (or an alias or built-in), creates a child process, which replaces itself with the ls program. ls asks the kernel for the directory entries, writes to standard output, and exits with a code that the shell records.' },
           { q: 'What is the difference between `kill`, `pkill` and `killall`?', a: '`kill` signals a PID. `pkill` signals processes matching a pattern. `killall` signals processes with an exact name on Linux.' },

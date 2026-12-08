@@ -1,6 +1,6 @@
 // REST APIs & Auth — in-depth notes
 const basics = {
-  id: 'api-basics', title: 'APIs, Clients, Servers, URLs & JSON', minutes: 18, part: 'Part 1 · The Web Contract',
+  id: 'api-basics', title: 'APIs, Clients, Servers, URLs & JSON', minutes: 22, part: 'Part 1 · The Web Contract',
   summary: 'Start here: what an API is, who talks to whom, how to read a URL, and the JSON format they exchange.',
   blocks: [
     { t: 'h', text: 'What is an API?' },
@@ -135,6 +135,67 @@ const server = app.listen(3000, async () => {
       { title: 'Postman / Bruno', text: 'Graphical apps to build requests, save them and share them with your team.' },
       { title: 'Browser DevTools', text: 'The Network tab shows every request a page makes. Your best debugging friend.' },
     ] },
+    { t: 'h', text: 'Sending data: your first POST' },
+    { t: 'p', text: '`GET` only asks. To create something, the client sends **data** along. A POST request has three things to get right: the **method**, a `Content-Type` header that says what format the data is in, and the **body**, the data itself as text.' },
+    { t: 'diagram', kind: 'layers', title: 'What the request is made of', layers: [
+      { label: 'POST /products HTTP/1.1', sub: 'method + path: what you want to do', tone: 'violet' },
+      { label: 'Content-Type: application/json', sub: 'headers: facts about this request', tone: 'cyan' },
+      { label: '(empty line)', sub: 'marks the end of the headers', tone: 'gray' },
+      { label: '{"name":"Pen","price":10}', sub: 'body: the JSON text', tone: 'green' },
+    ] },
+    { t: 'code', lang: 'js', title: 'post-api.js', code: `import express from 'express';
+
+const app = express();
+app.use(express.json());
+const products = [{ id: 1, name: 'Notebook', price: 60 }];
+
+app.post('/products', (req, res) => {
+  const { name, price } = req.body ?? {};
+  if (typeof name !== 'string' || typeof price !== 'number') {
+    return res.status(400).json({ error: 'name and price are required' });
+  }
+  const product = { id: products.length + 1, name, price };
+  products.push(product);
+  res.status(201).json(product);
+});
+
+const server = app.listen(3000, async () => {
+  const send = async (body, headers) => {
+    const res = await fetch('http://localhost:3000/products', {
+      method: 'POST', headers, body,
+    });
+    console.log(res.status, await res.json());
+  };
+  const json = { 'Content-Type': 'application/json' };
+
+  await send(JSON.stringify({ name: 'Pen', price: 10 }), json);
+  await send(JSON.stringify({ name: 'Pen', price: '10' }), json);
+  await send(JSON.stringify({ name: 'Pen', price: 10 }));
+  server.close();
+});`, output: `201 { id: 2, name: 'Pen', price: 10 }
+400 { error: 'name and price are required' }
+400 { error: 'name and price are required' }`, notes: [
+      { line: 4, text: 'Turns a JSON body into req.body. It only acts when Content-Type says JSON' },
+      { line: 9, text: 'The server checks every value. The client can send anything' },
+      { line: 14, text: '201 means something new was created' },
+      { line: 27, text: 'Price sent as text, so the check refuses it' },
+      { line: 28, text: 'No Content-Type: the body is never parsed, so both fields look missing' },
+    ] },
+    { t: 'steps', items: [
+      { title: 'The client builds text', text: '`JSON.stringify` turns the object into `{"name":"Pen","price":10}`.' },
+      { title: 'It travels', text: 'fetch sends the method, headers and that text over the network to port 3000.' },
+      { title: 'Middleware parses', text: '`express.json()` sees the JSON content type and puts a real object in `req.body`.' },
+      { title: 'The handler checks and saves', text: 'Types are verified, an id is given, the product is added to the array.' },
+      { title: 'The server answers', text: '`res.status(201).json(product)` turns the object back into text, which the client parses with `res.json()`.' },
+    ] },
+    { t: 'table', title: 'First-API problems', head: ['Symptom', 'Likely cause', 'Fix'], rows: [
+      ['`req.body` is `undefined`', 'No `express.json()`, or no JSON `Content-Type`', 'Add both'],
+      ['`ECONNREFUSED`', 'The server is not running, or the port is wrong', 'Start it and check the port'],
+      ['`Unexpected token \'<\'`', 'You got an HTML page (often a 404) and parsed it as JSON', 'Print `res.status` and `await res.text()` first'],
+      ['404 with a URL that looks right', 'Method or path differs from the route', 'Compare both exactly, including `/v1`'],
+      ['The browser blocks the call but curl works', 'CORS (covered in the security lecture)', 'Allow your front end’s origin on the server'],
+    ] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Add `GET /products?maxPrice=50` that returns only cheaper products, and `DELETE /products/:id` that replies **204** (success, no body). Correct result: after adding the pen, `?maxPrice=50` returns only the pen, the first delete gives 204 and deleting the same id again gives 404. Remember that query values arrive as strings.' },
     { t: 'h', text: 'Words you will meet often' },
     { t: 'table', title: 'Plain-words glossary', head: ['Word', 'Meaning'], rows: [
       ['**Endpoint**', 'One method + path your API answers, such as `GET /products/:id`'],
@@ -166,7 +227,7 @@ const server = app.listen(3000, async () => {
 };
 
 const http = {
-  id: 'http-deep-dive', title: 'HTTP Deep Dive', minutes: 25, part: 'Part 1 · The Web Contract',
+  id: 'http-deep-dive', title: 'HTTP Deep Dive', minutes: 27, part: 'Part 1 · The Web Contract',
   summary: 'Methods, status codes, headers, caching, cookies and CORS — the protocol every API sits on.',
   blocks: [
     { t: 'h', text: 'HTTP in one picture' },
@@ -201,6 +262,7 @@ Cache-Control: no-store
       { line: 11, text: 'Location points at the newly created resource' },
     ] },
     { t: 'p', text: 'Read it top to bottom: request line, headers, one **blank line**, body. The response has the same shape. `Authorization: Bearer ...` carries a **token**, a string that proves who is calling. How tokens are made comes in Part 2.' },
+    { t: 'analogy', title: 'A posted letter', text: 'The method and path are what you want and from which department. Headers are what is written on the envelope. The body is the letter inside. The status code is the stamp on the reply: done, not found, or we made a mistake.' },
     { t: 'h', text: 'Methods: meaning, safety, idempotency' },
     { t: 'p', text: 'A method tells the server your *intent*. Two properties matter in interviews. **Safe** means the request does not change server state (read-only). **Idempotent** means doing it once or ten times leaves the server in the same final state.' },
     { t: 'table', title: 'HTTP methods cheat-sheet', head: ['Method', 'Typical use', 'Safe', 'Idempotent', 'Body'], rows: [
@@ -375,6 +437,7 @@ app.use(cors({
       ['HTTP/3', 'Same semantics over QUIC (UDP), TLS 1.3 built in', 'Faster handshakes, no TCP head-of-line blocking, survives network switches'],
     ] },
     { t: 'p', text: '**HTTPS** is HTTP inside **TLS** (Transport Layer Security). TLS gives you encryption (nobody can read), integrity (nobody can change) and server identity (via certificates). Auth tokens over plain HTTP are readable by anyone on the café Wi-Fi, so in production everything is HTTPS, with the `Strict-Transport-Security` (**HSTS**) header telling browsers never to even try HTTP.' },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Run `curl -i` against any public site twice, the second time sending `-H "If-None-Match: <the ETag you got>"`. Correct result: the first reply is 200 with headers you can name, the second is **304** with no body if the server supports ETags. Not every server does, so try another if needed.' },
     { t: 'qa', title: 'Interview round', items: [
       { q: 'What happens when you type a URL and press Enter (API angle)?', a: 'DNS resolves the host, the client opens a TCP (or QUIC) connection, does the TLS handshake, sends the HTTP request, the server (often behind a load balancer/CDN) routes it to app code, hits cache/DB, and returns a response with status, headers and body, which the browser renders or hands to JavaScript.' },
       { q: 'Difference between 401 and 403?', a: '401: not authenticated (missing/invalid credentials, ideally with `WWW-Authenticate`). 403: authenticated but lacks permission. Some APIs return 404 instead of 403 to avoid revealing that a resource exists.' },
@@ -393,7 +456,7 @@ app.use(cors({
 };
 
 const rest = {
-  id: 'rest-design', title: 'REST API Design', minutes: 25, part: 'Part 1 · The Web Contract',
+  id: 'rest-design', title: 'REST API Design', minutes: 28, part: 'Part 1 · The Web Contract',
   summary: 'Resources, naming, pagination, filtering, versioning, idempotency keys and a consistent error format.',
   blocks: [
     { t: 'h', text: 'What REST actually is' },
@@ -518,6 +581,28 @@ function decodeCursor(text) {
       { line: 14, text: 'Fetch one extra row to learn whether another page exists' },
       { line: 34, text: 'A tampered cursor is the client’s mistake: answer 400, not 500' },
     ] },
+    { t: 'h3', text: 'Watch offset pagination go wrong' },
+{ t: 'p', text: 'You can see the difference without a database. Posts are listed newest first, two per page. While you read page 1, somebody publishes a new post.' },
+{ t: 'code', lang: 'js', title: 'pages.js', code: `// newest first. A new post arrives between page 1 and page 2
+let posts = [50, 40, 30, 20, 10].map((id) => ({ id }));
+const ids = (list) => list.map((p) => p.id);
+
+const byOffset = (offset) => ids(posts.slice(offset, offset + 2));
+const after = (cursor) =>
+  ids(posts.filter((p) => p.id < cursor).slice(0, 2));
+
+const first = byOffset(0);
+console.log('page 1       ', first);
+posts = [{ id: 60 }, ...posts];
+console.log('offset page 2', byOffset(2));
+console.log('cursor page 2', after(first.at(-1)));`, output: `page 1        [ 50, 40 ]
+offset page 2 [ 40, 30 ]
+cursor page 2 [ 30, 20 ]`, notes: [{ line: 5, text: 'Offset counts positions, and positions move when rows are added' }, { line: 7, text: 'The cursor compares values, which do not move' }] },
+{ t: 'table', title: 'The list before and after the new post', head: ['Position', '0', '1', '2', '3', '4', '5'], rows: [
+  ['While reading page 1', '50', '40', '30', '20', '10', ''],
+  ['After post 60 arrives', '60', '50', '40', '30', '20', '10'],
+] },
+{ t: 'p', text: '"Skip 2" now skips 60 and 50, so post 40 appears a second time. A deletion does the opposite: a post slides up into the page you already read, and you never see it.' },
     { t: 'h', text: 'Filtering, sorting, searching, field selection' },
     { t: 'code', lang: 'http', title: 'Query-string conventions', code: `GET /orders?status=paid&createdAfter=2026-01-01
 GET /products?sort=-price,name&limit=20
@@ -639,6 +724,7 @@ app.use((err, req, res, next) => {
     { t: 'quiz', q: 'A user submits a signup form with an email already registered. Best status?', options: ['200 with error:true', '409 Conflict', '500', '404'], answer: 1, why: '409 signals a conflict with current state. (Some teams use 422 here too; what matters is consistency. Also consider user-enumeration risk on login/reset flows.)' },
     { t: 'h', text: 'HATEOAS and Richardson levels, briefly' },
     { t: 'p', text: 'Leonard Richardson’s maturity model: **L0** one endpoint (RPC over HTTP), **L1** resources, **L2** proper HTTP verbs and status codes, **L3** hypermedia links in responses (HATEOAS). Nearly every real API stops at L2. Know L3 exists, and that "true REST" requires it, but do not feel guilty skipping it.' },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Design the endpoints for a library: books, members and loans. Include list filtering, pagination, returning a book and the error body. Correct result: nouns in paths, no `/getBooks`, borrowing is `POST /loans`, a double borrow gives 409, and every error has the same shape.' },
     { t: 'qa', title: 'Interview round', items: [
       { q: 'What makes an API RESTful?', a: 'Resource-based URLs, uniform use of HTTP methods and status codes, statelessness, cacheability, client-server separation, and (strictly) hypermedia. Most "REST" APIs are really L2: resources + verbs + status codes.' },
       { q: 'Offset vs cursor pagination?', a: 'Offset is simple but slow on deep pages and unstable under inserts/deletes. Cursor (keyset) uses an indexed column as a bookmark: constant-time, stable, but only next/prev navigation.' },
@@ -658,7 +744,7 @@ app.use((err, req, res, next) => {
 };
 
 const styles = {
-  id: 'rest-graphql-grpc-ws', title: 'REST vs GraphQL vs gRPC vs WebSockets', minutes: 20, part: 'Part 1 · The Web Contract',
+  id: 'rest-graphql-grpc-ws', title: 'REST vs GraphQL vs gRPC vs WebSockets', minutes: 24, part: 'Part 1 · The Web Contract',
   summary: 'Four ways services talk. What each is good at, where each hurts, and how to answer "which would you pick?".',
   blocks: [
     { t: 'h', text: 'There is no best protocol, only trade-offs' },
@@ -678,6 +764,7 @@ const styles = {
       { from: 'gw', to: 'o', label: 'gRPC', directed: true },
       { from: 'o', to: 'p', label: 'gRPC', directed: true },
     ] },
+    { t: 'analogy', title: 'Four ways to get food', text: 'REST is a fixed menu: order dish number 4. GraphQL is a buffet: fill your plate with exactly what you want. gRPC is the pass between two chefs: short, exact calls. A WebSocket is a phone line left open to the kitchen.' },
     { t: 'h', text: 'GraphQL' },
     { t: 'p', text: 'GraphQL (Facebook, open-sourced 2015) exposes **one endpoint**, usually `POST /graphql`, and a typed schema. The client writes a query describing exactly the shape of data it wants, and the server returns exactly that. This avoids **over-fetching** (receiving fields you do not need) and **under-fetching** (needing more calls to get the rest).' },
     { t: 'codetabs', tabs: [
@@ -731,6 +818,32 @@ await startStandaloneServer(server, {
       { line: 18, text: 'Authorization lives in resolvers; do it per field/object, not only at the endpoint' },
     ] },
     { t: 'callout', kind: 'warn', title: 'GraphQL gotchas', text: 'Most responses are `200 OK`, even failed ones (look for the `errors` array), HTTP caching is harder (POST), the **N+1 problem** needs batching, and a malicious client can send a deeply nested expensive query. Add depth/complexity limits, persisted queries and disable introspection in production if the API is private.' },
+    { t: 'h3', text: 'What actually goes over the wire' },
+    { t: 'p', text: 'A GraphQL call is an ordinary POST whose JSON body holds the query text and its **variables** (the values, kept separate so the query itself never changes). The reply has up to two keys: `data` and `errors`. Reading is a `query`; changing something is a `mutation`.' },
+    { t: 'codetabs', tabs: [
+      { label: 'Request', lang: 'http', code: `POST /graphql
+Content-Type: application/json
+
+{
+  "query": "mutation Rename($id: ID!, $name: String!) { renameUser(id: $id, name: $name) { id name } }",
+  "variables": { "id": "7", "name": "Asha" }
+}` },
+      { label: 'Success', lang: 'json', code: `{
+  "data": { "renameUser": { "id": "7", "name": "Asha" } }
+}` },
+      { label: 'Failure (often still 200)', lang: 'json', code: `{
+  "data": { "renameUser": null },
+  "errors": [
+    { "message": "Forbidden", "path": ["renameUser"] }
+  ]
+}` },
+    ] },
+    { t: 'diagram', kind: 'tree', title: 'One resolver per field, run from the top down', root: { label: 'Query.user(id: 7)', sub: '1 database call', tone: 'violet', children: [
+      { label: 'User.name', sub: 'read from the object', tone: 'gray' },
+      { label: 'User.orders', sub: '1 call', tone: 'cyan', children: [
+        { label: 'Order.items', sub: 'once per order: batch it', tone: 'red' },
+      ] },
+    ] } },
     { t: 'h', text: 'gRPC' },
     { t: 'p', text: '**RPC** (remote procedure call) means calling a function that runs on another machine. gRPC (Google) uses **Protocol Buffers** (compact binary, schema-first) over **HTTP/2**. You write a `.proto` file; code generators produce typed clients and servers in Go, Java, Python, Node and more. It supports unary calls and **streaming** in either direction.' },
     { t: 'code', lang: 'protobuf', title: 'orders.proto', code: `syntax = "proto3";
@@ -755,6 +868,13 @@ message Order {
       { line: 13, text: 'Money as integer paise: no floating-point surprises' },
     ] },
     { t: 'p', text: 'gRPC is brilliant between backend services (small, fast, strongly typed). Browsers cannot speak raw gRPC, so a public web client needs gRPC-Web or a REST gateway.' },
+    { t: 'steps', items: [
+      { title: 'Write the contract', text: '`orders.proto` lists the methods and the shape of each message. Both teams share this file.' },
+      { title: 'Generate or load code', text: 'A tool reads the file and gives each language a **stub**: a local object whose methods look like normal functions.' },
+      { title: 'Call it', text: '`client.getOrder({ id: "42" })`. The stub packs the message into compact bytes (field number + value, no key names).' },
+      { title: 'Send over HTTP/2', text: 'Many calls share one open connection at the same time, so there is no new handshake per call.' },
+      { title: 'Run it', text: 'The server unpacks the bytes, runs your `GetOrder` function and sends back an `Order`, or a gRPC status such as `NOT_FOUND` or `DEADLINE_EXCEEDED`.' },
+    ] },
     { t: 'h', text: 'WebSockets (and friends)' },
     { t: 'p', text: 'HTTP is request/response: the server cannot talk first. A **WebSocket** starts as a normal HTTP request with `Upgrade: websocket`; after a `101 Switching Protocols`, the TCP connection stays open and either side can send messages any time. Perfect for chat, live scores, collaborative editing, trading tickers, multiplayer games.' },
     { t: 'diagram', kind: 'seq', title: 'WebSocket lifecycle', actors: ['Browser', 'Server'], messages: [
@@ -794,6 +914,15 @@ wss.on('connection', async (socket, req) => {
       { line: 19, text: '1 means open. Skip sockets that are closing' },
     ] },
     { t: 'callout', kind: 'info', title: 'SSE: the underrated cousin', text: '**Server-Sent Events** are plain HTTP streaming (`text/event-stream`), one-way server to client, auto-reconnect built in. For notifications, progress bars and LLM token streaming, SSE is simpler than WebSockets. Use WebSockets only when the client also needs to push frequently.' },
+    { t: 'diagram', kind: 'seq', title: 'Three ways to learn that something changed', actors: ['Browser', 'Server'], messages: [
+      { from: 0, to: 1, text: 'Polling: anything new?' },
+      { from: 1, to: 0, text: 'no (repeat every few seconds)', dashed: true },
+      { from: 0, to: 1, text: 'Long polling: tell me when there is' },
+      { from: 1, to: 0, text: '...held open, then: message 18', dashed: true },
+      { from: 0, to: 1, text: 'SSE: open one stream' },
+      { from: 1, to: 0, text: 'data: 19', dashed: true },
+      { from: 1, to: 0, text: 'data: 20', dashed: true },
+    ] },
     { t: 'h', text: 'Webhooks: the API calls you' },
     { t: 'p', text: 'Normally you ask a payment company "is it paid yet?" again and again (**polling**). A **webhook** flips this: you register a URL, and *their* server sends a POST to it when something happens.' },
     { t: 'p', text: 'Anyone can POST to a public URL, so the sender signs each message with **HMAC**: a hash that also mixes in a secret that only the two of you know. You recompute it and compare.' },
@@ -841,6 +970,13 @@ too old`, notes: [
     { t: 'hand', text: 'When the interviewer asks "which would you pick?", here is a safe answer: "Default to REST. GraphQL when many clients need flexible data. gRPC between internal services. WebSocket/SSE only where you need real-time push." Then give your reasoning.' },
     { t: 'h3', text: 'Scaling WebSockets' },
     { t: 'p', text: 'Each connection is stateful and pinned to one server. With 3 servers, a message to user A on server 1 must reach user B on server 3, so servers publish through a shared bus (Redis pub/sub, NATS, Kafka). Load balancers need sticky routing or you handle reconnects gracefully with message ids so clients can resume.' },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Pick a style for each and write one sentence of reasoning: (1) a public weather API for outside developers, (2) a mobile home screen mixing profile, orders and offers, (3) a progress bar for a video export, (4) a payment company telling you a charge succeeded, (5) two internal services exchanging stock levels thousands of times a second. A sensible answer: REST, GraphQL, SSE, webhook, gRPC. Another choice is fine if your reason names a real need.' },
+    { t: 'table', title: 'Real-time symptoms', head: ['Symptom', 'Likely cause', 'Fix'], rows: [
+      ['Socket closes after about a minute of silence', 'A proxy drops idle connections', 'Send ping messages (heartbeats) and reconnect'],
+      ['Some users miss messages when you add a second server', 'Each server only knows its own sockets', 'Publish through a shared bus such as Redis'],
+      ['Webhook handled twice', 'The sender retried', 'Store event ids and skip ones already seen'],
+      ['Signature never matches', 'You verified re-serialised JSON', 'Verify the raw body bytes'],
+    ] },
     { t: 'qa', title: 'Interview round', items: [
       { q: 'When would you not choose GraphQL?', a: 'Simple CRUD with one client, heavy HTTP/CDN caching needs, file-upload-heavy APIs, or small teams who do not want to manage schema, resolvers, N+1 and query-cost protection.' },
       { q: 'What is the N+1 problem?', a: 'Fetching a list (1 query) then querying related data once per item (N queries). Fix with batching (DataLoader, SQL joins, `IN` queries) or eager loading.' },
@@ -858,7 +994,7 @@ too old`, notes: [
 };
 
 const authn = {
-  id: 'authn-passwords', title: 'Authentication, Authorization & Passwords', minutes: 23, part: 'Part 2 · Authentication',
+  id: 'authn-passwords', title: 'Authentication, Authorization & Passwords', minutes: 26, part: 'Part 2 · Authentication',
   summary: 'AuthN vs AuthZ, why plain-text and fast hashes fail, and how to store passwords with bcrypt or Argon2.',
   blocks: [
     { t: 'h', text: 'Authentication vs Authorization' },
@@ -997,6 +1133,50 @@ router.post('/login', async (req, res) => {
     { t: 'callout', kind: 'info', title: 'The signup trade-off', text: 'Saying "Email already registered" tells an attacker that the account exists. Many apps accept that for usability, with rate limits. Stricter apps always reply "Check your email" and send the right message there.' },
     { t: 'callout', kind: 'mistake', title: 'Hashing is heavy: protect the login route', text: 'The `argon2` package hashes on Node’s thread pool (4 threads by default), and each hash takes memory. A flood of login attempts can slow other work. Rate-limit logins (shown in the security lecture).' },
     { t: 'quiz', q: 'Why is SHA-256 alone a bad choice for passwords?', options: ['It is broken cryptographically', 'It is too slow', 'It is extremely fast, so attackers can test billions of guesses per second', 'It cannot be salted'], answer: 2, why: 'SHA-256 is a fine general hash but built for speed. Password hashing needs deliberate slowness (and memory hardness).' },
+    { t: 'h', text: 'See hashing and salting run' },
+    { t: 'p', text: 'You can try the whole idea with nothing but Node. This uses **scrypt** from `node:crypto`, so there is nothing to install.' },
+    { t: 'code', lang: 'js', title: 'pw.js', code: `import { randomBytes, scryptSync, timingSafeEqual, createHash } from 'node:crypto';
+
+const COST = { N: 2 ** 17, r: 8, p: 1, maxmem: 256 * 1024 * 1024 };
+
+function hashPassword(password) {
+  const salt = randomBytes(16);
+  const key = scryptSync(password, salt, 32, COST);
+  return salt.toString('hex') + ':' + key.toString('hex');
+}
+
+function verifyPassword(stored, attempt) {
+  const [saltHex, keyHex] = stored.split(':');
+  const key = scryptSync(attempt, Buffer.from(saltHex, 'hex'), 32, COST);
+  return timingSafeEqual(key, Buffer.from(keyHex, 'hex'));
+}
+
+const fast = (text) => createHash('sha256').update(text).digest('hex');
+console.log(fast('sunshine') === fast('sunshine'));
+
+const asha = hashPassword('sunshine');
+const ravi = hashPassword('sunshine');
+console.log(asha === ravi);
+console.log(verifyPassword(asha, 'sunshine'));
+console.log(verifyPassword(asha, 'Sunshine'));`, output: `true
+false
+true
+false`, notes: [
+      { line: 3, text: 'The work factor. maxmem is raised because N=2^17 needs 128 MB' },
+      { line: 8, text: 'Store the salt next to the hash. It is not a secret' },
+      { line: 13, text: 'Same password + same salt + same settings gives the same key' },
+      { line: 18, text: 'Unsalted: equal passwords give equal hashes, so one crack reveals all' },
+      { line: 22, text: 'Salted: equal passwords look completely different' },
+    ] },
+    { t: 'callout', kind: 'warn', title: 'Sync is for this demo only', text: 'In a server use the async `scrypt` (or the `argon2` calls shown above). `scryptSync` freezes every other request while it works.' },
+    { t: 'table', title: 'Password mistakes found in code reviews', head: ['Mistake', 'What goes wrong', 'Fix'], rows: [
+      ['`hash(input) === user.hash` with a salted algorithm', 'A new salt gives a new hash, so login always fails', 'Use the library’s `verify` / `compare`'],
+      ['Logging `req.body` on the login route', 'Plain passwords sit in log files', 'Never log bodies of auth routes'],
+      ['Returning the whole user row', 'The hash reaches the browser', 'Select only the fields you need'],
+      ['One shared "salt" constant', 'Equal passwords match again', 'Let the library make a random salt per user'],
+      ['Trimming or lowercasing the password', 'Weakens it, and differs between signup and login', 'Hash exactly what was typed (normalise emails, not passwords)'],
+    ] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Change `pw.js` to store `scrypt$N$salt$hash`, so the cost travels with each hash, as real libraries do. Then raise N for new users only. Correct result: an old stored string still verifies with its own N, a new one verifies with the new N, and you can detect "this hash is old, re-hash it after a successful login".' },
     { t: 'h', text: 'Password policy that is actually good (2025 view)' },
     { t: 'list', items: [
       '**Length over complexity**: require at least 15 characters if the password is the only factor (8 if combined with MFA) and allow at least 64, spaces and Unicode included. NIST SP 800-63B forbids forced symbol rules and forced periodic changes.',
@@ -1033,11 +1213,12 @@ router.post('/login', async (req, res) => {
 };
 
 const sessionsJwt = {
-  id: 'sessions-vs-jwt', title: 'Sessions vs JWT: Full Flows', minutes: 28, part: 'Part 2 · Authentication',
+  id: 'sessions-vs-jwt', title: 'Sessions vs JWT: Full Flows', minutes: 30, part: 'Part 2 · Authentication',
   summary: 'Server-side sessions, JWT anatomy, access + refresh tokens with rotation, and exactly where to store them.',
   blocks: [
     { t: 'h', text: 'The core problem: remembering a logged-in user' },
     { t: 'p', text: 'HTTP is stateless, yet after login the user expects every request to be "them". There are two families of solutions. **Stateful**: the server keeps a record and gives the client an opaque ID (**session**). **Stateless**: the server gives the client a signed, self-contained proof that it can verify without any lookup (**JWT**).' },
+    { t: 'analogy', title: 'Cloakroom ticket or stamped pass', text: 'A session is a cloakroom ticket: a bare number, and the details stay behind the counter, so the counter can cancel it. A JWT is a stamped pass with your details written on it: any guard can read and trust the stamp, but nobody can take it back before it expires.' },
     { t: 'h', text: 'Session-based auth' },
     { t: 'diagram', kind: 'seq', title: 'Session login flow', actors: ['Browser', 'API', 'Session store (Redis)'], messages: [
       { from: 0, to: 1, text: 'POST /login {email, password}' },
@@ -1290,6 +1471,7 @@ router.post('/refresh', async (req, res) => {
     ] },
     { t: 'callout', kind: 'interview', title: 'The mature answer', text: '"JWTs are not better than sessions; they trade revocation for statelessness. If I need instant logout, I keep sessions. If services must verify identity without calling an auth service, I use short-lived JWTs with refresh tokens."' },
     { t: 'quiz', q: 'An access token is valid for 15 minutes. A user’s account is banned at minute 2. What happens with a pure stateless JWT check?', options: ['Request fails immediately', 'The token still works until it expires', 'The server emails the user', 'The refresh token is auto-invalidated and blocks API calls'], answer: 1, why: 'Stateless verification only checks the signature and expiry. Ban takes effect at next refresh (or via a denylist check).' },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Paste a test JWT (never a real one) into a script and decode its middle part with `Buffer.from(part, "base64url").toString()`. Correct result: you can read every claim without any secret, and changing one character makes your server\'s verify call fail.' },
     { t: 'qa', title: 'Interview round', items: [
       { q: 'What is session fixation?', a: 'An attacker plants a known session id in the victim’s browser, the victim logs in, and the attacker now shares the authenticated session. Fix: issue a new session id on login (`regenerate`).' },
       { q: 'What is the `alg: none` attack?', a: 'Old libraries accepted tokens whose header says no signature. Attackers forged any payload. Mitigate by whitelisting algorithms at verify time and using up-to-date libraries.' },
@@ -1309,7 +1491,7 @@ router.post('/refresh', async (req, res) => {
 };
 
 const passwordless = {
-  id: 'otp-magic-oauth', title: 'OTP, Magic Links, OAuth2 & OIDC', minutes: 28, part: 'Part 2 · Authentication',
+  id: 'otp-magic-oauth', title: 'OTP, Magic Links, OAuth2 & OIDC', minutes: 33, part: 'Part 2 · Authentication',
   summary: 'Passwordless logins, "Login with Google" step by step, PKCE, scopes, and the OAuth vs OIDC difference.',
   blocks: [
     { t: 'h', text: 'Passwordless: OTP and magic links' },
@@ -1386,6 +1568,55 @@ router.post('/otp/verify', otpLimiter, async (req, res) => {
       ['Passkey / WebAuthn / FIDO2', '**No**', 'Public-key crypto bound to the real domain; the future'],
     ] },
     { t: 'p', text: '**TOTP** (time-based one-time password) needs no SMS. At setup, your server and the authenticator app share a secret through a QR code. Both then compute a code from *secret + current time*, so they match without talking.' },
+    { t: 'h3', text: 'A magic link and a TOTP code, in a few lines' },
+{ t: 'p', text: 'The magic link needs two operations: create a token, and consume it **once**. A `Map` stands in for the database.' },
+{ t: 'code', lang: 'js', title: 'magic.js', code: `import { randomBytes, createHash } from 'node:crypto';
+
+const links = new Map();                  // stands in for a database table
+const sha256 = (s) => createHash('sha256').update(s).digest('hex');
+
+function createLink(email, now) {
+  const token = randomBytes(32).toString('base64url');
+  links.set(sha256(token), { email, expires: now + 15 * 60_000 });
+  return token;                           // goes into the emailed URL
+}
+
+function consume(token, now) {
+  const key = sha256(token);
+  const row = links.get(key);
+  links.delete(key);                      // single use
+  if (!row || row.expires < now) return null;
+  return row.email;
+}
+
+const t = createLink('asha@example.com', 0);
+console.log(consume('guessed-token', 1000));
+console.log(consume(t, 1000));
+console.log(consume(t, 2000));
+const late = createLink('ravi@example.com', 0);
+console.log(consume(late, 16 * 60_000));`, output: `null
+asha@example.com
+null
+null`, notes: [{ line: 8, text: 'Only the hash is stored, so a leaked table cannot be used to log in' }, { line: 15, text: 'In a database, delete and read in one statement so two clicks cannot both win' }] },
+{ t: 'p', text: 'The four lines of output are: a guessed token, the real token, the same token a second time, and a token opened after it expired.' },
+{ t: 'p', text: 'TOTP is just as small. Time is cut into 30 second steps, the step number is signed with the shared secret, and a few digits are taken from the result. This uses the published test values from **RFC 6238**, so you can check it.' },
+{ t: 'code', lang: 'js', title: 'totp.js', code: `import { createHmac } from 'node:crypto';
+
+function totp(secret, seconds, digits = 6) {
+  const counter = Buffer.alloc(8);
+  counter.writeBigUInt64BE(BigInt(Math.floor(seconds / 30)));
+  const mac = createHmac('sha1', secret).update(counter).digest();
+
+  const start = mac[mac.length - 1] & 0x0f;
+  const number = mac.readUInt32BE(start) & 0x7fffffff;
+  return String(number % 10 ** digits).padStart(digits, '0');
+}
+
+const secret = '12345678901234567890';
+console.log(totp(secret, 59, 8));
+console.log(totp(secret, 60), totp(secret, 89), totp(secret, 90));`, output: `94287082
+359152 359152 969429`, notes: [{ line: 5, text: 'Which 30 second step are we in?' }, { line: 8, text: 'The last 4 bits of the MAC choose where to read the number from' }] },
+{ t: 'p', text: 'Seconds 60 and 89 fall in the same step and give the same code; second 90 starts a new one. A server usually also accepts the previous step, to forgive small clock differences, and refuses a code that was already used. For real apps use a maintained library.' },
     { t: 'h3', text: 'Passkeys: login without a shared secret' },
     { t: 'p', text: 'A **passkey** is a key pair made by the user’s device for one website. The **private key** stays on the device (or its synced keychain). Your server stores only the **public key**. The browser standard is called **WebAuthn**.' },
     { t: 'diagram', kind: 'seq', title: 'Signing in with a passkey', actors: ['User', 'Device + browser', 'Server'], messages: [
@@ -1398,6 +1629,7 @@ router.post('/otp/verify', otpLimiter, async (req, res) => {
     ] },
     { t: 'p', text: 'A fake site cannot use it, because the browser ties each passkey to the real domain. In Node, the `@simplewebauthn` libraries handle the details.' },
     { t: 'quiz', q: 'Why can a phishing site not reuse your passkey?', options: ['Passkeys are very long passwords the user cannot copy', 'The passkey is sent by SMS each time', 'Fake sites cannot use HTTPS', 'The browser ties the passkey to the real domain, so it will not sign for the fake one'], answer: 3, why: 'The credential is bound to the website it was created for, and the private key never leaves the device to be typed or pasted anywhere.' },
+    { t: 'analogy', title: 'A valet key', text: 'OAuth is giving a parking attendant a key that starts the car but does not open the boot. The app gets limited access to your account elsewhere, you never hand over your password, and you can take that key back.' },
     { t: 'h', text: 'OAuth 2.0: delegated authorization' },
     { t: 'hand', text: 'OAuth is a valet key. You give the app a key that does a limited job, such as reading your calendar, not your master key (the password). You can see what it is allowed to do and take that key back later.' },
     { t: 'p', text: 'Before OAuth, "let this app read your Gmail contacts" meant giving it your Google password. **OAuth 2.0** lets you grant an app *limited, revocable access* without sharing credentials. It is an **authorization** framework. Memorise the four roles.' },
@@ -1529,8 +1761,17 @@ router.get('/auth/google/callback', async (req, res) => {
     { t: 'hand', text: 'Common confusion: do not mistake an access token for an ID token. The ID token is for your app (who logged in). The access token is for the API (what access is granted). Never accept an ID token in your own API.' },
     { t: 'quiz', q: 'What is the main job of the `state` parameter in the OAuth redirect?', options: ['Tells Google which country the user is in', 'Encrypts the authorization code', 'Binds the callback to the browser that started the flow, preventing login CSRF', 'Selects scopes'], answer: 2, why: 'Your app stores a random state before redirecting and compares it on callback. A mismatch means the callback was not initiated by this browser.' },
     { t: 'callout', kind: 'warn', title: 'Linking accounts', text: 'Someone signs up with a password using *your* email before you do. Later you click "Login with Google". If the app merges the two just because the emails match, the attacker keeps their password to your account. Link only when the existing account has proved it owns that email, or after the user signs in to it.' },
+    { t: 'h3', text: 'Single sign-on at work: SSO and SAML' },
+    { t: 'p', text: '**Single sign-on** (SSO) means one login opens many apps. A company keeps its staff in an **identity provider** (such as Okta or Microsoft Entra ID), and your app asks it who the visitor is. Two standards do this. **OpenID Connect** is the newer, JSON-based one described above. **SAML** is the older, XML-based one that many large companies still require.' },
+    { t: 'table', title: 'OpenID Connect or SAML', head: ['', 'OpenID Connect', 'SAML 2.0'], rows: [
+      ['Format of the proof', 'ID token (a JWT)', 'Signed XML "assertion"'],
+      ['Typical user', 'Consumer apps, mobile, new business apps', 'Existing enterprise systems'],
+      ['Mobile friendly', 'Yes', 'Poorly'],
+      ['Advice', 'Choose this for new work', 'Support it when a customer needs it, through a proven library or service'],
+    ] },
     { t: 'h', text: 'Do you build auth yourself?' },
     { t: 'p', text: 'For real products, consider managed or battle-tested options: **Auth.js**, **Passport.js**, **Clerk**, **Auth0**, **Firebase Auth**, **Supabase Auth**, **Keycloak** (self-hosted). Rolling your own crypto and token logic is how bugs happen. But you must understand the flows to configure and debug any of them, which is exactly why interviewers ask.' },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Draw the Authorization Code flow with PKCE from memory, labelling where `state`, `code_verifier` and `code_challenge` appear. Correct result: the challenge goes in the first redirect, the verifier only in the back channel token request, and `state` is compared when the user returns.' },
     { t: 'qa', title: 'Interview round', items: [
       { q: 'OAuth vs OIDC?', a: 'OAuth 2.0 is for delegated authorization (access tokens for APIs). OIDC is an identity layer on top that adds the ID token and standard user claims, so it handles authentication ("Login with Google").' },
       { q: 'Why PKCE?', a: 'It binds the authorization code to a secret generated by the client. Even if an attacker intercepts the code (for example via a malicious app on the device or a leaked redirect), they cannot exchange it without the verifier.' },
@@ -1549,7 +1790,7 @@ router.get('/auth/google/callback', async (req, res) => {
 };
 
 const rbac = {
-  id: 'authorization-rbac', title: 'Authorization: RBAC, Permissions & Ownership', minutes: 16, part: 'Part 3 · Authorization & Security',
+  id: 'authorization-rbac', title: 'Authorization: RBAC, Permissions & Ownership', minutes: 22, part: 'Part 3 · Authorization & Security',
   summary: 'Roles, permissions, ownership checks, ABAC, multi-tenancy, and the number-one API bug: broken access control.',
   blocks: [
     { t: 'h', text: 'Authorization is where most real breaches happen' },
@@ -1559,6 +1800,17 @@ const rbac = {
       { label: 'Role / permission?', sub: 'may this user type do this action?', tone: 'amber' },
       { label: 'Owns this object?', sub: 'is it THEIR order / tenant?', tone: 'pink' },
     ], edges: ['401 if no', '403 if no'] },
+    { t: 'p', text: 'In plain words: **authentication** found out who is calling. **Authorization** now decides whether this caller may do *this action* on *this record*. Nothing does that for you. If you write a route and forget the check, the route simply works for everyone.' },
+    { t: 'analogy', title: 'A hotel key card', text: 'Reception checks your ID once and hands you a card (authentication). Every door then reads the card again. Guests open the gym and their own room, cleaners open rooms on their floor, the manager opens everything. A guest card does not open room 43 just because the guest is a real guest.' },
+    { t: 'diagram', kind: 'seq', title: 'One request, three questions, in this order', actors: ['Client', 'requireAuth', 'requirePermission', 'Handler', 'Database'], messages: [
+      { from: 0, to: 1, text: 'GET /orders/43 + cookie or token' },
+      { from: 1, to: 2, text: 'who: req.user = { id: 1, role: "student" } (else 401)' },
+      { from: 2, to: 3, text: 'may students read orders? yes (else 403)' },
+      { from: 3, to: 4, text: 'find order 43 WHERE user_id = 1' },
+      { from: 4, to: 3, text: 'no row', dashed: true },
+      { from: 3, to: 0, text: '404 Not Found', dashed: true },
+    ] },
+    { t: 'p', text: '`req.user` does not appear by magic. `requireAuth` is a middleware you write: it checks the session cookie or token (previous lectures), then stores the identity on `req.user` and calls `next()`. Every check after it reads from there, never from anything the client typed into the body or URL.' },
     { t: 'h', text: 'RBAC: Role-Based Access Control' },
     { t: 'p', text: 'Users get **roles**; roles map to **permissions**. You check permissions, not role names, in code, so adding a new role needs no code change.' },
     { t: 'table', title: 'Roles to permissions matrix', head: ['Permission', 'student', 'mentor', 'admin'], rows: [
@@ -1629,6 +1881,83 @@ router.patch('/me', requireAuth, async (req, res) => {
       { line: 8, text: 'Id comes from the token, never from the body or URL, for "my own profile" endpoints' },
     ] },
     { t: 'quiz', q: 'Why validate an update with a list of allowed fields instead of passing `req.body` to the database?', options: ['So a client cannot set fields such as `role` that they should not control', 'To make the request smaller', 'Because JSON cannot hold roles', 'So the user needs no login'], answer: 0, why: 'The client decides what is in the body. Only pick the fields a user is meant to change.' },
+    { t: 'h', text: 'Watch the decisions happen' },
+    { t: 'p', text: 'This small script has no server at all, so you can see the rules alone. Run it with `node authz.js`.' },
+    { t: 'code', lang: 'js', title: 'authz.js', code: `const ROLE_PERMISSIONS = {
+  student: ['course:read', 'submission:create', 'order:read'],
+  admin: ['*'],
+};
+const orders = [
+  { id: 42, userId: 1, total: 499 },
+  { id: 43, userId: 2, total: 999 },
+];
+
+function getOrder(user, id) {
+  if (!user) return 401;
+  const perms = ROLE_PERMISSIONS[user.role] ?? [];
+  if (!perms.includes('*') && !perms.includes('order:read')) return 403;
+  const order = orders.find((o) =>
+    o.id === id && (user.role === 'admin' || o.userId === user.id));
+  return order ? 200 : 404;
+}
+
+const asha = { id: 1, role: 'student' };
+console.log('no login      ', getOrder(null, 42));
+console.log('unknown role  ', getOrder({ id: 9, role: 'guest' }, 42));
+console.log('own order     ', getOrder(asha, 42));
+console.log('someone else  ', getOrder(asha, 43));
+console.log('admin         ', getOrder({ id: 7, role: 'admin' }, 43));`, output: `no login       401
+unknown role   403
+own order      200
+someone else   404
+admin          200`, notes: [
+      { line: 11, text: 'Question 1: do we know who you are?' },
+      { line: 13, text: 'Question 2: may your role do this kind of thing?' },
+      { line: 15, text: 'Question 3: is this record yours? Admins are the stated exception' },
+    ] },
+    { t: 'table', title: 'The same five calls, traced', head: ['Caller and target', 'Logged in?', 'Has `order:read`?', 'Row matches?', 'Reply'], rows: [
+      ['Nobody, order 42', 'No', 'Not asked', 'Not asked', '401'],
+      ['Guest, order 42', 'Yes', 'No', 'Not asked', '403'],
+      ['Asha, order 42', 'Yes', 'Yes', 'Yes, hers', '200'],
+      ['Asha, order 43', 'Yes', 'Yes', 'No', '404'],
+      ['Admin, order 43', 'Yes', 'Yes', 'Admin rule', '200'],
+    ] },
+    { t: 'callout', kind: 'info', title: '403 or 404 for someone else’s record?', text: '403 says "it exists, but it is not yours", which tells an attacker that order 43 is real. Many APIs answer **404** for records the caller cannot see. Keep 403 for actions the whole role may not do, such as a student calling the delete-user route.' },
+    { t: 'h', text: 'Storing roles and attacks to expect' },
+    { t: 'p', text: 'A hard-coded object is fine to start. When admins must create or edit roles without a deploy, move it into tables. A user has roles, and a role has permissions. Both links are many-to-many, so each needs a join table.' },
+    { t: 'diagram', kind: 'flow', direction: 'row', title: 'From a user to a yes or no', steps: [
+      { label: 'users', sub: 'id, email', tone: 'cyan' },
+      { label: 'user_roles', sub: 'user_id, role_id', tone: 'gray' },
+      { label: 'roles', sub: 'id, name', tone: 'violet' },
+      { label: 'role_permissions', sub: 'role_id, permission', tone: 'gray' },
+      { label: 'permission set', sub: 'cached per user', tone: 'green' },
+    ] },
+    { t: 'table', title: 'Privilege escalation: gaining rights you were not given', head: ['Kind', 'What the attacker does', 'Defence'], rows: [
+      ['**Horizontal**', 'Reaches another user with the same role: changes `/orders/42` to `/orders/43`', 'Owner or tenant id inside every query'],
+      ['**Vertical**', 'Reaches a higher role: calls `/admin/users`, or sends `{"role":"admin"}`', 'Permission middleware on every route, allow-list of writable fields'],
+      ['Forgotten route', 'Finds `/export` or an old `/v1` path with no check', 'Deny by default: apply auth to the whole router, then open public routes on purpose'],
+      ['Stale rights', 'Keeps using a token after being demoted', 'Short token life, or re-read the role for sensitive actions'],
+    ] },
+    { t: 'code', lang: 'js', title: 'Test the refusals, not only the success', code: `import test from 'node:test';
+import assert from 'node:assert/strict';
+import request from 'supertest';
+import { createApp } from '../src/app.js';
+import { tokenFor } from './helpers.js';
+
+const app = createApp();
+
+test('a student cannot read another student\\'s order', async () => {
+  const res = await request(app)
+    .get('/orders/43')
+    .set('Authorization', 'Bearer ' + tokenFor({ id: 1, role: 'student' }));
+
+  assert.equal(res.status, 404);
+});`, notes: [
+      { line: 3, text: 'supertest sends requests to your app without opening a port' },
+      { line: 5, text: 'Your own helper that makes a test login' },
+      { line: 14, text: 'Write one such test for every route that takes an id' },
+    ] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'In `authz.js`, add a `support` role that may read **any** order but must not create submissions. Add a log line for support reading another user’s order. Correct result: support gets 200 for orders 42 and 43, `guest` still gets 403, Asha still gets 404 for order 43, and only the support reads appear in the log (this log is the start of an **audit trail**).' },
     { t: 'h', text: 'Beyond RBAC' },
     { t: 'p', text: 'Roles are not enough when the rule depends on details such as who, which record, or when. These are the common models.' },
     { t: 'table', head: ['Model', 'Decision based on', 'Example', 'Use when'], rows: [
@@ -1673,9 +2002,10 @@ CREATE POLICY tenant_isolation ON invoices
 };
 
 const security = {
-  id: 'api-security', title: 'API Security: OWASP Essentials', minutes: 28, part: 'Part 3 · Authorization & Security',
+  id: 'api-security', title: 'API Security: OWASP Essentials', minutes: 32, part: 'Part 3 · Authorization & Security',
   summary: 'Injection, XSS, CSRF, rate limiting, input validation, secrets, headers and the OWASP lists you should be able to recite.',
   blocks: [
+    { t: 'analogy', title: 'Securing a house', text: 'No single lock is enough. You have a fence, a door lock, a safe and an alarm, so that one failure does not give away everything. This layered idea is called **defence in depth**, and each section below is one layer.' },
     { t: 'h', text: 'The OWASP lists' },
     { t: 'p', text: 'OWASP publishes two lists interviewers cite. The latest **Top 10 (web)** is the 2025 edition; the latest **API Security Top 10** is from 2023. You do not need to memorise numbering, but know the themes. Rows are in rank order, A01 to A10.' },
     { t: 'table', title: 'OWASP Top 10 (2025 edition) themes', head: ['Risk', 'One-line meaning', 'Your defence'], rows: [
@@ -1875,6 +2205,21 @@ app.get('/posts', validate(listPosts), listPostsHandler);`, notes: [
       { line: 19, text: 'coerce turns "20" into 20; max stops resource abuse' },
       { line: 20, text: 'Enum allow-list for sort keys: no user text reaches ORDER BY' },
     ] },
+    { t: 'h3', text: 'Mass assignment: the field nobody was meant to send' },
+{ t: 'p', text: 'A profile form sends `name`. An attacker adds `role` to the same request. If your code copies the whole body into the record, they have just made themselves an admin.' },
+{ t: 'code', lang: 'js', title: 'mass-assignment.js', code: `const user = { id: 7, name: 'Asha', role: 'user' };
+const body = JSON.parse('{"name":"Asha K","role":"admin"}');
+
+const unsafe = { ...user, ...body };
+console.log(unsafe);
+
+const ALLOWED = ['name'];
+const changes = Object.fromEntries(
+  Object.entries(body).filter(([key]) => ALLOWED.includes(key)),
+);
+console.log({ ...user, ...changes });`, output: `{ id: 7, name: 'Asha K', role: 'admin' }
+{ id: 7, name: 'Asha K', role: 'user' }`, notes: [{ line: 4, text: 'Everything the client sent wins, including role' }, { line: 7, text: 'Name what may be changed. A zod object schema does the same, dropping unknown keys' }] },
+{ t: 'p', text: 'The same rule applies on the way out: choose the fields you return, so that `passwordHash` or internal notes never reach the client.' },
     { t: 'h', text: 'Secrets and configuration' },
     { t: 'list', items: [
       'Never commit secrets (API keys, DB URLs, JWT secrets). Use env vars locally (`.env` in `.gitignore`), and a secret manager (AWS Secrets Manager, GCP Secret Manager, Vault, Doppler) in production.',
@@ -1889,6 +2234,40 @@ app.get('/posts', validate(listPosts), listPostsHandler);`, notes: [
       ['`X-Content-Type-Options: nosniff`', 'Do not guess the content type'],
       ['`Referrer-Policy`', 'Limit how much of your URL is sent to other sites'],
     ] },
+    { t: 'h3', text: 'When the caller is a program' },
+    { t: 'p', text: 'Machines do not type passwords. A simple option is an **API key**: a long random string, shown once, stored as a hash, limited to certain scopes and easy to revoke. Larger systems use the OAuth **client credentials** flow, where a service swaps its own id and secret for a short-lived access token. Highly sensitive links add **mTLS** (mutual TLS), where both sides present a certificate, not only the server.' },
+    { t: 'diagram', kind: 'flow', direction: 'col', title: 'Layers a request must pass', steps: [
+      { label: 'HTTPS', sub: 'nobody can read or change it on the way', tone: 'gray' },
+      { label: 'Rate limit and body size limit', tone: 'amber' },
+      { label: 'Authentication', sub: 'who is calling', tone: 'cyan' },
+      { label: 'Validation', sub: 'is the input the right shape', tone: 'violet' },
+      { label: 'Authorization', sub: 'may they touch this record', tone: 'pink' },
+      { label: 'Parameterised query', sub: 'input never becomes code', tone: 'green' },
+    ] },
+    { t: 'h3', text: 'SSRF: checking a URL before your server fetches it' },
+{ t: 'p', text: 'Suppose users may paste an image URL and your server downloads it. Your server can reach places the user cannot, such as internal admin pages. So allow only hosts you expect.' },
+{ t: 'code', lang: 'js', title: 'check-url.js', code: `const ALLOWED_HOSTS = new Set(['images.example.com']);
+
+function checkUrl(text) {
+  let url;
+  try {
+    url = new URL(text);
+  } catch {
+    return 'rejected: not a URL';
+  }
+  if (url.protocol !== 'https:') return 'rejected: not https';
+  if (!ALLOWED_HOSTS.has(url.hostname)) {
+    return 'rejected: host ' + url.hostname;
+  }
+  return 'ok';
+}
+
+console.log(checkUrl('https://images.example.com/cat.png'));
+console.log(checkUrl('http://169.254.169.254/latest/meta-data/'));
+console.log(checkUrl('https://images.example.com@evil.test/x'));`, output: `ok
+rejected: not https
+rejected: host evil.test`, notes: [{ line: 6, text: 'Let the URL parser find the host. Never use includes() or startsWith() on the text' }, { line: 19, text: 'Looks like the allowed site, but the part before @ is a user name' }] },
+{ t: 'p', text: 'Also fetch with `redirect: \'error\'` (or check every redirect target), otherwise an allowed address can bounce your server to a forbidden one.' },
     { t: 'h', text: 'A secure-by-default Express baseline' },
     { t: 'code', lang: 'js', title: 'app.js hardening', code: `import express from 'express';
 import helmet from 'helmet';
@@ -1935,6 +2314,7 @@ app.use(errorHandler);`, notes: [
     ] },
     { t: 'quiz', q: 'Your SPA calls the API with `Authorization: Bearer <token>` from memory (no cookies). Which attack is largely NOT applicable?', options: ['XSS', 'CSRF', 'SQL injection', 'Brute force'], answer: 1, why: 'CSRF relies on the browser auto-attaching credentials (cookies). A header the attacker’s page cannot set is not auto-sent. XSS can still steal an in-memory token while the page runs.' },
     { t: 'hand', text: 'Interview tip: whenever you name an attack, state the defence right away. "XSS happens when ..., and the fix is output escaping + CSP + HttpOnly cookies." A definition alone is not enough.' },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Attack your own practice API: send `{"role":"admin"}` in an update, request another user\'s id, post a 5 MB body and call login 50 times in a loop. Correct result: the role is rejected or ignored, you get 404, then 413, then 429. Only ever test systems you own.' },
     { t: 'qa', title: 'Interview round', items: [
       { q: 'How do you prevent SQL injection?', a: 'Parameterised queries / prepared statements or an ORM that uses them, least-privilege DB accounts, input validation, and never concatenating user input into SQL (including ORDER BY, which needs an allow-list).' },
       { q: 'XSS vs CSRF?', a: 'XSS runs attacker JS inside your site (exploits the user’s trust in the site). CSRF makes the victim’s browser send an unwanted authenticated request (exploits the site’s trust in the browser). XSS can also defeat CSRF tokens.' },
@@ -1954,7 +2334,7 @@ app.use(errorHandler);`, notes: [
 };
 
 const docs = {
-  id: 'openapi-interview', title: 'API Docs, Testing & Interview Playbook', minutes: 20, part: 'Part 4 · Ship & Interview',
+  id: 'openapi-interview', title: 'API Docs, Testing & Interview Playbook', minutes: 23, part: 'Part 4 · Ship & Interview',
   summary: 'OpenAPI/Swagger, testing APIs, observability, and a rapid-fire interview section covering the whole topic.',
   blocks: [
     { t: 'h', text: 'Why documentation is part of the API' },
@@ -2025,6 +2405,44 @@ paths:
     ] },
     { t: 'hand', text: 'An OpenAPI file is a menu written so that machines can read it too: each path, what you may send and what comes back. From that single file you get a docs page and client code. It only helps while it matches reality, so check it in your tests or generate it from code.' },
     { t: 'p', text: 'The newest version is OpenAPI 3.2. The example uses 3.1, which tools support very widely and which upgrades easily.' },
+    { t: 'h3', text: 'Describing a request body' },
+{ t: 'p', text: 'A `POST` needs one more key, `requestBody`: what the client must send. Add this under `paths`, next to `/orders/{id}`.' },
+{ t: 'code', lang: 'yaml', title: 'openapi.yaml: creating an order', code: `  /orders:
+    post:
+      summary: Create an order
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [productId, qty]
+              additionalProperties: false
+              properties:
+                productId: { type: string }
+                qty: { type: integer, minimum: 1, maximum: 100 }
+            example: { productId: p_17, qty: 2 }
+      responses:
+        '201':
+          description: Created
+          headers:
+            Location:
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Order' }
+        '422':
+          description: Validation failed
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }`, notes: [{ line: 5, text: 'A request without a body is invalid' }, { line: 11, text: 'Unknown fields are rejected, which also blocks mass assignment' }, { line: 15, text: 'The docs page pre-fills its test box with this' }, { line: 24, text: 'Reuses the Order schema declared once under components' }] },
+{ t: 'table', title: 'Where each part of a request is described', head: ['Part of the request', 'OpenAPI key'], rows: [
+  ['`/orders/{id}`, the id', '`parameters` with `in: path`'],
+  ['`?status=paid`', '`parameters` with `in: query`'],
+  ['A header such as `Idempotency-Key`', '`parameters` with `in: header`'],
+  ['The JSON body', '`requestBody`'],
+  ['The token', '`security` and `securitySchemes`'],
+] },
     { t: 'h', text: 'Spec-first vs code-first' },
     { t: 'compare', left: { title: 'Spec-first (design-first)', tone: 'good', items: ['Write openapi.yaml, review it with frontend/partners', 'Generate server stubs and clients', 'Contract is the source of truth', 'Best for public/partner APIs and large teams'] }, right: { title: 'Code-first', tone: 'neutral', items: ['Annotate routes/DTOs; spec generated (NestJS Swagger, FastAPI, tsoa, zod-to-openapi)', 'Spec never drifts from the code', 'Fast for small teams', 'Risk: accidental breaking changes unnoticed'] } },
     { t: 'code', lang: 'js', title: 'Serving docs from Express', code: `import swaggerUi from 'swagger-ui-express';
@@ -2039,6 +2457,13 @@ app.use('/docs', swaggerUi.serve, ui);`, notes: [
       { line: 7, text: 'Interactive "Try it out" docs. Protect or disable in production for private APIs' },
     ] },
     { t: 'callout', kind: 'tip', title: 'Docs that people actually like', text: 'Show a copy-pasteable curl for each endpoint, a real example response, every error code, auth steps, rate limits, pagination rules and a changelog. Postman collections and a sandbox environment beat any amount of prose.' },
+    { t: 'analogy', title: 'A product manual', text: 'An API without documentation is an appliance with unlabelled buttons. The OpenAPI file is the manual, written so that both people and tools can read it.' },
+    { t: 'diagram', kind: 'flow', direction: 'row', title: 'What one spec file gives you', steps: [
+      { label: 'openapi.yaml', sub: 'the single description', tone: 'violet' },
+      { label: 'Docs page', sub: 'try calls in the browser', tone: 'cyan' },
+      { label: 'Client code', sub: 'generated types and functions', tone: 'amber' },
+      { label: 'Checks in CI', sub: 'fail on breaking changes', tone: 'green' },
+    ] },
     { t: 'h', text: 'Testing an API' },
     { t: 'p', text: 'Test small pieces often and whole journeys less often. An **integration test** sends real requests through your routes; a **contract test** checks that responses still match the spec.' },
     { t: 'table', title: 'The API test pyramid', head: ['Level', 'What', 'Tools'], rows: [
@@ -2126,6 +2551,7 @@ describe('GET /api/v1/orders/:id', () => {
       { q: 'How do you handle logout everywhere / password change?', a: 'Store a per-user token version or revoke all refresh tokens/sessions for the user; access tokens die within minutes (or check version on sensitive routes).' },
       { q: 'What is the difference between encoding, encryption and hashing?', a: 'Encoding (Base64) is reversible formatting, not security. Encryption is reversible with a key (confidentiality). Hashing is one-way (integrity, password storage). JWT payloads are encoded and signed, not encrypted.' },
     ] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Write an OpenAPI description for `GET /products/{id}` and `POST /products`, including 400 and 404 replies, and open it in an OpenAPI viewer such as Swagger Editor. Correct result: no validation errors, and a teammate could call the API without asking you anything.' },
     { t: 'qa', title: 'Design and scenario', items: [
       { q: 'Users complain "Login with Google" works but they get logged in as a different account. Cause?', a: 'Likely matching accounts by email without checking `email_verified`, or keying by a mutable field. Key by (provider, sub) and link accounts only through a verified-email flow.' },
       { q: 'Your API gets hammered by one client. What do you do?', a: 'Rate limit by key/IP with 429 + Retry-After, add caching, enforce pagination limits, queue heavy work, consider quotas per plan and an API gateway/WAF; investigate whether it is abuse or a buggy retry loop (exponential backoff + jitter on clients).' },

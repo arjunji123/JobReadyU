@@ -3,7 +3,7 @@ export default {
   lectures: [
     // ───────────────────────── 1
     {
-      id: 'what-is-a-document-database', title: 'What is a document database?', minutes: 14, part: 'Part 1 · Foundations',
+      id: 'what-is-a-document-database', title: 'What is a document database?', minutes: 15, part: 'Part 1 · Foundations',
       summary: 'Databases from zero, tables versus documents, BSON, `_id`, and the small shop we will use in every lecture.',
       blocks: [
         { t: 'h', text: 'First, why do we need a database at all?' },
@@ -139,6 +139,7 @@ export default {
         { t: 'p', text: '**NoSQL** is the umbrella name for databases that are not organised primarily around SQL tables. It includes document stores (MongoDB), key-value stores (Redis), wide-column stores (Cassandra) and graph databases (Neo4j). They solve different problems.' },
         { t: 'quiz', q: 'In MongoDB, what is the closest match for a relational table?', options: ['Database', 'Collection', 'Document', 'Field'], answer: 1, why: 'A collection groups documents, the way a table groups rows. A document matches a row and a field matches a column.' },
         { t: 'quiz', q: 'Two documents in one collection have different fields. What happens by default?', options: ['The second insert is rejected', 'The missing fields are filled with null', 'Both are stored as they are', 'A new collection is created'], answer: 2, why: 'Collections do not force a fixed set of fields unless you add schema validation.' },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Design one document for a blog post with its author, tags and comments. Mark each part as embedded or referenced and say why. Correct result: tags are embedded, the author is an id plus a copied display name, and comments are not an ever-growing array inside the post.' },
         { t: 'qa', title: 'Interview warm-up', items: [
           { q: 'What is a document database?', a: 'A database that stores records as self-contained, JSON-like documents which can hold nested objects and arrays, grouped into collections, instead of rows in fixed tables.' },
           { q: 'What is the difference between JSON and BSON?', a: 'JSON is a text format with few types. BSON is the binary format MongoDB stores and sends. It adds types such as Date, ObjectId, Decimal128 and distinct integer types, and records lengths so the server can skip over fields quickly.' },
@@ -155,7 +156,7 @@ export default {
     },
     // ───────────────────────── 2
     {
-      id: 'setup-and-tools', title: 'Setup: Atlas, local server, mongosh and Compass', minutes: 14, part: 'Part 1 · Foundations',
+      id: 'setup-and-tools', title: 'Setup: Atlas, local server, mongosh and Compass', minutes: 16, part: 'Part 1 · Foundations',
       summary: 'Get a running MongoDB, learn the connection string, meet the shell and the GUI, and load the sample shop.',
       blocks: [
         { t: 'h', text: 'Four pieces, four jobs' },
@@ -211,6 +212,12 @@ mongosh "mongodb://localhost:27017/?directConnection=true"`, notes: [
           ] },
         ] },
         { t: 'callout', kind: 'info', title: 'Why "replica set" matters later', text: 'A plain single local server (called a **standalone**) cannot run transactions or change streams. Those need a **replica set**, which is a group of servers keeping copies of the same data. Atlas and the Docker image above already are one. On a manual install, add `replication.replSetName: rs0` to the `mongod.conf` file, restart, and run `rs.initiate()` once in the shell. Both features are explained in the consistency lecture.' },
+        { t: 'diagram', kind: 'layers', title: 'What you type into and what answers', layers: [
+      { label: 'mongosh, Compass or your app', sub: 'clients', tone: 'cyan' },
+      { label: 'Connection string', sub: 'address, user, password, options', tone: 'amber' },
+      { label: 'mongod', sub: 'the server process (Atlas runs it for you)', tone: 'violet' },
+      { label: 'Databases, collections, documents', sub: 'stored on disk', tone: 'green' },
+    ] },
         { t: 'h', text: 'The connection string' },
         { t: 'p', text: 'Every client needs to know where the server is and how to log in. It is all packed into one URI (a web-address style string).' },
         { t: 'code', lang: 'bash', title: 'two forms', code: `# local, no login
@@ -363,6 +370,7 @@ mongoimport --uri="mongodb://localhost:27017/shop" \\
         { t: 'p', text: 'Whatever you pick, only the connection string changes. Every command and every line of code in this course works the same way against all three.' },
         { t: 'quiz', q: 'You run `use inventory` and then `show dbs`, but `inventory` is not listed. Why?', options: ['`use` failed silently', 'A database appears only after it holds data', 'You need `create database` first', 'Only Atlas can list databases'], answer: 1, why: 'MongoDB creates the database and collection lazily, on the first write.' },
         { t: 'quiz', q: 'Which of these is the database server process?', options: ['mongosh', 'Compass', 'mongod', 'Mongoose'], answer: 2, why: '`mongod` is the server. mongosh and Compass are clients, and Mongoose is a Node library.' },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Connect with `mongosh`, create a database `practice`, insert one document and open the same data in Compass. Correct result: `show dbs` lists `practice` only after the insert, and both tools show the same `_id`.' },
         { t: 'qa', items: [
           { q: 'What is the difference between mongod and mongosh?', a: 'mongod is the server that stores data and answers requests. mongosh is an interactive JavaScript client that connects to it.' },
           { q: 'What does `mongodb+srv://` do differently from `mongodb://`?', a: 'It uses a DNS record to discover the hosts of the cluster, so you give one name instead of a list, and it enables TLS by default.' },
@@ -378,7 +386,7 @@ mongoimport --uri="mongodb://localhost:27017/shop" \\
     },
     // ───────────────────────── 3
     {
-      id: 'crud-operations', title: 'CRUD: insert, read, update, delete', minutes: 17, part: 'Part 1 · Foundations',
+      id: 'crud-operations', title: 'CRUD: insert, read, update, delete', minutes: 19, part: 'Part 1 · Foundations',
       summary: 'The everyday operations, update operators, array updates, upserts and what the results really tell you.',
       blocks: [
         { t: 'h', text: 'The four things you do with data' },
@@ -480,6 +488,10 @@ db.products.replaceOne(
           { line: 6, text: '`replaceOne` swaps the entire body. Only `_id` survives, so `tags` and `sizes` are gone' },
         ] },
         { t: 'callout', kind: 'mistake', title: 'Forgetting $set', text: '`db.products.updateOne({ _id: \'p1\' }, { price: 1 })` throws `Update document requires atomic operators`. That error protects you from replacing the whole document by accident.' },
+        { t: 'diagram', kind: 'cells', title: 'updateOne changes only what you name', rows: [
+      { label: 'before', cells: ['name: Mouse', 'price: 899', 'stock: 5'] },
+      { label: '$set price 799, $inc stock -1', cells: ['name: Mouse', 'price: 799', 'stock: 4'], highlight: [1, 2] },
+    ] },
         { t: 'h', text: 'Upsert: update, or insert if missing' },
         { t: 'code', lang: 'js', title: 'upsert', code: `db.products.updateOne(
   { _id: 'p8' },
@@ -605,6 +617,7 @@ if (result.matchedCount === 0) {
         ] },
         { t: 'quiz', q: '`updateOne` returns `matchedCount: 1, modifiedCount: 0`. What happened?', options: ['The write failed', 'A document matched but already had those values', 'No document matched', 'The update needs `upsert: true`'], answer: 1, why: 'The filter found a document, but applying the update changed nothing.' },
         { t: 'quiz', q: 'Which operator adds a tag only if it is not already in the array?', options: ['`$push`', '`$set`', '`$addToSet`', '`$inc`'], answer: 2, why: '`$addToSet` treats the array like a set. `$push` would add duplicates.' },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'On the sample shop, add a product, raise its price by 10 with `$inc`, add a tag twice with `$addToSet`, then delete it. Correct result: the price rose by exactly 10, the tag appears once, and the final delete reports `deletedCount: 1`.' },
         { t: 'qa', items: [
           { q: 'updateOne versus replaceOne?', a: '`updateOne` applies operators such as `$set` to specific fields. `replaceOne` swaps the whole document except `_id` for the new one.' },
           { q: 'What is an upsert?', a: 'An update with `upsert: true`: if no document matches the filter, one is inserted from the equality fields of the filter plus the update.' },
@@ -621,7 +634,7 @@ if (result.matchedCount === 0) {
     },
     // ───────────────────────── 4
     {
-      id: 'querying-in-depth', title: 'Queries: operators, projection, sorting and pagination', minutes: 17, part: 'Part 1 · Foundations',
+      id: 'querying-in-depth', title: 'Queries: operators, projection, sorting and pagination', minutes: 18, part: 'Part 1 · Foundations',
       summary: 'Ask precise questions: comparisons, logic, nested fields, arrays, missing values, and paging that stays fast.',
       blocks: [
         { t: 'h', text: 'A filter is a description' },
@@ -809,6 +822,13 @@ db.products.find({ name: 'clean code' })
           { from: 1, to: 0, text: 'next batch', dashed: true },
         ], caption: 'The first batch is 101 documents by default (or less, if they are large).' },
         { t: 'p', text: 'An idle cursor is eventually closed by the server (after 10 minutes by default), so do not park one while waiting for a user to click.' },
+        { t: 'table', title: 'The query returns something unexpected', head: ['Symptom', 'Cause', 'Fix'], rows: [
+      ['Every document comes back', 'The filter went in the second argument, or a field in it was `undefined` and got dropped', 'Check that the first argument is what you think; reject missing inputs'],
+      ['Results repeat across pages', 'Sorting on a field with ties and no tiebreaker', 'Add `_id` as the last sort key'],
+      ['A date range finds nothing', 'Dates stored as strings, or compared with strings', 'Store `Date` values and compare with `new Date(...)`'],
+      ['A range on an array field matches too much', 'Different elements satisfied different conditions', '`$elemMatch`'],
+    ] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'On the sample shop, write one query for: books or clothing under 600, names and prices only, cheapest first. Then fetch it in pages of 1 using keyset pagination. Correct result: page by page you see each matching product exactly once, in the same order as the unpaged query, with no `skip` anywhere.' },
         { t: 'h', text: 'Practice: say it as a filter' },
         { t: 'qa', title: 'Try each one before opening it', items: [
           { q: 'Electronics that are in stock and rated 4.5 or more.', a: "`db.products.find({ category: 'electronics', stock: { $gt: 0 }, rating: { $gte: 4.5 } })` returns p1 and p5." },
@@ -834,7 +854,7 @@ db.products.find({ name: 'clean code' })
     },
     // ───────────────────────── 5
     {
-      id: 'data-modelling-and-validation', title: 'Data modelling and schema validation', minutes: 20, part: 'Part 2 · Design and speed',
+      id: 'data-modelling-and-validation', title: 'Data modelling and schema validation', minutes: 22, part: 'Part 2 · Design and speed',
       summary: 'Embed or reference, the patterns worth knowing, the traps that kill performance, and rules the database enforces.',
       blocks: [
         { t: 'h', text: 'The one question that drives design' },
@@ -845,6 +865,16 @@ db.products.find({ name: 'clean code' })
           { title: 'Estimate how big', text: 'An order has a few items. A popular product may collect 50,000 reviews.' },
           { title: 'Choose embed or reference', text: 'Decide per relationship, then add indexes for the common reads.' },
         ] },
+        { t: 'h3', text: 'Estimating size, with numbers' },
+{ t: 'p', text: '"How big can it get?" sounds vague until you do the sum once. Measure one child, then see how many fit in the 16 MB limit. This is plain JavaScript, run with `node`.' },
+{ t: 'code', lang: 'js', title: 'size.js', code: `const review = { by: 'c1', stars: 5, text: 'x'.repeat(200) };
+const bytes = Buffer.byteLength(JSON.stringify(review));
+const limit = 16 * 1024 * 1024;
+
+console.log(bytes, 'bytes per review');
+console.log(Math.floor(limit / bytes), 'reviews would fill one document');`, output: `231 bytes per review
+72628 reviews would fill one document`, notes: [{ line: 2, text: 'JSON size is only an estimate of the BSON size, which is close enough here' }] },
+{ t: 'p', text: 'So a popular product with 50,000 reviews would hold about 11 MB in **one document**, sent over the network every time someone opens the product page. It would still be inside the limit and already far too slow. That is why the answer is "reference", long before the limit is reached.' },
         { t: 'h', text: 'Two tools: embed and reference' },
         { t: 'codetabs', tabs: [
           { label: 'Embed', lang: 'js', code: `// customers
@@ -1026,6 +1056,7 @@ db.pageViews.insertOne({ at: new Date(), productId: 'p1', ms: 120 })`, notes: [
         { t: 'p', text: 'For files such as images or PDFs, store them in object storage (for example Amazon S3) and keep only the URL in the document. MongoDB has **GridFS** for splitting large files into chunks when they must live in the database.' },
         { t: 'quiz', q: 'A blog post can receive unlimited comments. Where should comments go?', options: ['Embedded array inside the post', 'Their own collection with a `postId`', 'Inside the author document', 'In a string field on the post'], answer: 1, why: 'Unbounded growth calls for referencing. You can still keep a few recent comments inside the post.' },
         { t: 'quiz', q: 'Why does an order copy the product price instead of only the productId?', options: ['To avoid using indexes', 'Because references are not supported', 'The order must keep the price paid, even if the product changes', 'To make documents bigger'], answer: 2, why: 'The price at purchase time is a historical fact of the order.' },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Write a `$jsonSchema` validator for a `reviews` collection: `productId`, `rating` from 1 to 5 as an integer, and `createdAt` as a date. Correct result: a rating of 6 or `"5"` is rejected with a validation error, a valid review is accepted.' },
         { t: 'qa', title: 'Interview favourites', items: [
           { q: 'When would you embed and when would you reference?', a: 'Embed when the child belongs to one parent, is bounded in size and is read with it. Reference when the child is large or unbounded, shared, or queried and updated on its own.' },
           { q: 'Does MongoDB support joins and foreign keys?', a: 'It supports left outer joins through the `$lookup` aggregation stage. It has no foreign key constraints, so referential integrity is handled by the application, possibly with transactions.' },
@@ -1043,7 +1074,7 @@ db.pageViews.insertOne({ at: new Date(), productId: 'p1', ms: 120 })`, notes: [
     },
     // ───────────────────────── 6
     {
-      id: 'indexes-and-explain', title: 'Indexes and explain()', minutes: 19, part: 'Part 2 · Design and speed',
+      id: 'indexes-and-explain', title: 'Indexes and explain()', minutes: 20, part: 'Part 2 · Design and speed',
       summary: 'Why queries get slow, how a B-tree fixes it, compound index order, index types, and reading query plans.',
       blocks: [
         { t: 'h', text: 'Without an index, MongoDB reads everything' },
@@ -1175,6 +1206,10 @@ db.orders.dropIndex('createdAt_1')`, notes: [
           { line: 3, text: 'The planner ignores it, but it stays up to date: a safe trial before dropping' },
         ] },
         { t: 'hand', text: 'Index for the queries you actually run, not for every field you can see.' },
+        { t: 'diagram', kind: 'cells', title: 'Looking for c2 in a sorted index: 6 entries, one jump and a short walk', rows: [
+      { label: 'index keys', cells: ['c1', 'c1', 'c1', 'c2', 'c2', 'c2'], highlight: [3, 4, 5], pointers: [{ index: 3, label: 'jump here' }, { index: 5, label: 'stop after' }] },
+      { label: 'points to', cells: ['o5', 'o1', 'o3', 'o4', 'o2', 'o6'], highlight: [3, 4, 5] },
+    ] },
         { t: 'h', text: 'How MongoDB chooses an index' },
         { t: 'p', text: 'When several indexes could serve a query, the **query planner** tries the candidates briefly, picks the one that produces results with the least work, and caches that choice for queries of the same shape. `explain` lists the losers under `rejectedPlans`.' },
         { t: 'diagram', kind: 'flow', title: 'From query to plan', direction: 'col', steps: [
@@ -1215,6 +1250,7 @@ db.products.createIndex({ 'specs.$**': 1 })`, notes: [
         { t: 'p', text: 'In `indexBounds`, `[MinKey, MaxKey]` means "every value": the index did not narrow that field at all. Tight bounds such as `["c1", "c1"]` are what you want on the leading fields.' },
         { t: 'quiz', q: 'With the index `{ category: 1, price: 1 }`, which query benefits least?', options: ['Filter by category', 'Filter by category and price', 'Filter by price only', 'Filter by category and sort by price'], answer: 2, why: 'Price is not a prefix of the index, so its values are not in one sorted run.' },
         { t: 'quiz', q: '`explain` shows nReturned 5 and totalDocsExamined 80000. What is the best next step?', options: ['Add more RAM', 'Create or improve an index for this query', 'Use `skip`', 'Switch off validation'], answer: 1, why: 'The server does far more work than the result needs, which an appropriate index fixes.' },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Reseed, then run `db.products.find({ category: "books" }).sort({ price: 1 }).explain("executionStats")`, create the index you think fits, and run it again. Correct result: before, you see `COLLSCAN` and `SORT`. After `{ category: 1, price: 1 }`, you see `IXSCAN`, no `SORT`, and documents examined equal to documents returned.' },
         { t: 'qa', title: 'Interview favourites', items: [
           { q: 'What is a covered query?', a: 'One where the filter and the returned fields are all in the index, so no documents are fetched (`totalDocsExamined: 0`).' },
           { q: 'Explain the ESR rule.', a: 'In a compound index put equality fields first, then sort fields, then range fields. This narrows the scan and lets the index supply the sort order.' },
@@ -1232,7 +1268,7 @@ db.products.createIndex({ 'specs.$**': 1 })`, notes: [
     },
     // ───────────────────────── 7
     {
-      id: 'aggregation-pipeline', title: 'The aggregation pipeline', minutes: 22, part: 'Part 3 · Beyond simple queries',
+      id: 'aggregation-pipeline', title: 'The aggregation pipeline', minutes: 23, part: 'Part 3 · Beyond simple queries',
       summary: 'Reports and analytics step by step: match, group, sort, unwind, lookup, facets, window functions and tuning.',
       blocks: [
         { t: 'h', text: 'When find() is not enough' },
@@ -1479,6 +1515,7 @@ total: [ { n: 6 } ]`, notes: [
         ] },
         { t: 'quiz', q: 'Which stage should usually come first for performance?', options: ['`$group`', '`$match`', '`$project`', '`$lookup`'], answer: 1, why: 'Filtering early shrinks the data and lets MongoDB use an index.' },
         { t: 'quiz', q: 'An order has 3 elements in `items`. How many documents does `$unwind: \'$items\'` produce for it?', options: ['1', '2', '3', '0'], answer: 2, why: 'One output document per array element.' },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Compute revenue per category from delivered orders: `$match`, `$unwind` the items, `$lookup` the product, `$group`, `$sort`. Correct result: the category totals add up to the total of `price * qty` over all delivered items. Add stages one at a time and inspect the output after each.' },
         { t: 'qa', title: 'Interview favourites', items: [
           { q: 'What is the aggregation pipeline?', a: 'A sequence of stages where each transforms the documents from the previous one, used for filtering, grouping, joining and reshaping inside the database.' },
           { q: '$project versus $set (or $addFields)?', a: '`$project` defines the output shape, keeping only what you include (or removing what you exclude). `$set` and `$addFields` add or overwrite fields and keep everything else.' },
@@ -1496,7 +1533,7 @@ total: [ { n: 6 } ]`, notes: [
     },
     // ───────────────────────── 8
     {
-      id: 'transactions-replication-sharding', title: 'Transactions, replica sets and sharding', minutes: 20, part: 'Part 3 · Beyond simple queries',
+      id: 'transactions-replication-sharding', title: 'Transactions, replica sets and sharding', minutes: 22, part: 'Part 3 · Beyond simple queries',
       summary: 'All-or-nothing writes, copies for survival, what "consistent" means, and splitting data across servers.',
       blocks: [
         { t: 'h', text: 'Atomicity: all or nothing' },
@@ -1568,6 +1605,15 @@ session.endSession();`, notes: [
 )`, notes: [
           { line: 3, text: '`wtimeout` limits the wait in milliseconds. A timeout does not undo the write; it only means confirmation did not arrive in time' },
         ] },
+        { t: 'h3', text: 'Trace: how a confirmed write can disappear' },
+{ t: 'p', text: 'A three-member set: P is the primary, S1 and S2 are secondaries. Your app inserts order o8 and the network to P fails just afterwards.' },
+{ t: 'table', title: 'The same failure with two write concerns', head: ['Moment', 'With `w: 1`', 'With `w: \'majority\'`'], rows: [
+  ['P stores o8', 'P replies "saved" at once', 'P waits before replying'],
+  ['Copy to S1', 'Has not happened yet', 'S1 has o8, so 2 of 3 have it. Now P replies "saved"'],
+  ['P becomes unreachable', 'S1 and S2 elect a new primary without o8', 'S1 or S2 elect a new primary that has o8'],
+  ['P returns', 'It rolls o8 back. The user was told it was saved, and it is gone', 'Nothing is lost'],
+] },
+{ t: 'p', text: 'A member can only win the election if it is as up to date as a majority, which is why a write held by a majority survives.' },
         { t: 'h', text: 'What can a read see? Read concern and read preference' },
         { t: 'table', head: ['Read concern', 'Returns'], rows: [
           ["`'local'`", 'Default. Latest data on that member, which might still be rolled back'],
@@ -1644,6 +1690,7 @@ db.products.updateOne(
         { t: 'callout', kind: 'info', title: 'Other member types', text: 'An **arbiter** votes but holds no data; it saves money and weakens safety, so prefer a real third member. A **hidden** or delayed member serves backups or analytics. In sharded clusters, **zones** can pin ranges of data to shards in a chosen region.' },
         { t: 'quiz', q: 'What happens when the primary of a three-member replica set fails?', options: ['The database is gone', 'A secondary is elected as the new primary', 'All members become writable', 'Writes go to the config server'], answer: 1, why: 'The two remaining members form a majority and elect a new primary.' },
         { t: 'quiz', q: 'Which is the weakest shard key for an orders collection with heavy inserts?', options: ['`customerId` hashed', 'A hashed `_id`', '`createdAt` ranged', '`{ customerId: 1, createdAt: 1 }`'], answer: 2, why: 'An ever-increasing ranged key sends all new inserts to one shard.' },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Pick a shard key for an orders collection used mostly as "orders of one customer, newest first". Compare `{ createdAt: 1 }`, `{ customerId: "hashed" }` and `{ customerId: 1, createdAt: 1 }`. Correct result: you reject the first because all new writes hit one shard, and you can explain which of the others targets your query and what a very large customer does to it.' },
         { t: 'qa', title: 'Interview favourites', items: [
           { q: 'Does MongoDB support ACID transactions?', a: 'Yes. Single-document writes are always atomic, and multi-document ACID transactions work on replica sets and sharded clusters.' },
           { q: 'Replication versus sharding?', a: 'Replication keeps copies of the same data for availability and durability. Sharding partitions data across servers to scale storage and throughput. Each shard is itself a replica set.' },
@@ -1661,7 +1708,7 @@ db.products.updateOne(
     },
     // ───────────────────────── 9
     {
-      id: 'mongodb-with-nodejs', title: 'Using MongoDB from Node.js: driver and Mongoose', minutes: 20, part: 'Part 4 · Real applications',
+      id: 'mongodb-with-nodejs', title: 'Using MongoDB from Node.js: driver and Mongoose', minutes: 23, part: 'Part 4 · Real applications',
       summary: 'Connect once, query safely with the official driver, then add schemas, validation and populate with Mongoose.',
       blocks: [
         { t: 'h', text: 'Two ways to talk to MongoDB' },
@@ -1677,6 +1724,7 @@ node --env-file=.env app.js`, notes: [
           { line: 5, text: 'Keep the connection string out of your code, and add `.env` to `.gitignore`' },
           { line: 6, text: 'Node loads the file into `process.env`' },
         ] },
+        { t: 'analogy', title: 'Driving or taking a chauffeured car', text: 'The official driver is driving yourself: direct, and every choice is yours. Mongoose is a chauffeur with a rule book: it checks your luggage and follows house rules, at the price of one more person between you and the road.' },
         { t: 'h', text: 'The official driver' },
         { t: 'code', lang: 'js', title: 'app.js', code: `import { MongoClient } from 'mongodb';
 
@@ -1755,6 +1803,13 @@ router.get('/reviews/:id', async (req, res) => {
           { line: 14, text: 'No match is `null`, not an error' },
         ] },
         { t: 'p', text: 'This example uses a `reviews` collection because its ids are ObjectIds. Express 5 passes a rejected promise from a handler to the error handler for you.' },
+        { t: 'diagram', kind: 'seq', title: 'One shared client, many requests', actors: ['Request A', 'Request B', 'MongoClient pool', 'MongoDB'], messages: [
+      { from: 0, to: 2, text: 'findOne: borrow connection 1' },
+      { from: 1, to: 2, text: 'insertOne: borrow connection 2' },
+      { from: 2, to: 3, text: 'both run at the same time' },
+      { from: 2, to: 0, text: 'document (connection 1 returned)', dashed: true },
+      { from: 2, to: 1, text: 'acknowledged (connection 2 returned)', dashed: true },
+    ] },
         { t: 'h3', text: 'Errors, safe updates and transactions' },
         { t: 'code', lang: 'js', code: `import { MongoServerError } from 'mongodb';
 
@@ -1918,6 +1973,15 @@ console.log(order.customerId);`, output: `{ _id: 'c1', name: 'Asha Verma', email
           { line: 11, text: 'Sorting by the same field we filter on. Index `{ customerId: 1, _id: 1 }`' },
           { line: 15, text: '`next` is what the client sends back as `after`' },
         ] },
+        { t: 'h3', text: 'Following the pages' },
+{ t: 'p', text: 'With the freshly seeded shop, customer c1 has the orders o1, o3 and o5. Watch `after` and `next` as the client walks through them with a page size of 2.' },
+{ t: 'table', title: 'GET /customers/c1/orders', head: ['Query string', 'Filter used', 'Items', '`next`'], rows: [
+  ['`?limit=2`', '`customerId: c1`', 'o1, o3', '`o3`'],
+  ['`?limit=2&after=o3`', '`customerId: c1`, `_id > o3`', 'o5', '`null`: fewer than the limit, so this is the end'],
+  ['`?limit=3`', '`customerId: c1`', 'o1, o3, o5', '`o5`'],
+  ['`?limit=3&after=o5`', '`customerId: c1`, `_id > o5`', 'none', '`null`'],
+] },
+{ t: 'p', text: 'The last two rows show a harmless edge: when the final page is exactly full, the client makes one more request and gets an empty list. To avoid it, ask the database for `limit + 1` documents and return only `limit`; the extra one tells you whether more exist.' },
         { t: 'h3', text: 'Shutting down cleanly' },
         { t: 'code', lang: 'js', code: `process.on('SIGTERM', async () => {
   server.close();
@@ -1950,6 +2014,13 @@ const perCategory = await Product.aggregate([
         ] },
         { t: 'quiz', q: 'Where should you create the MongoClient in an Express app?', options: ['Inside every route handler', 'Once, in a shared module', 'In the browser', 'Inside every transaction'], answer: 1, why: 'One client holds a connection pool that all requests share.' },
         { t: 'quiz', q: 'What does `.lean()` do in Mongoose?', options: ['Adds an index', 'Returns plain JavaScript objects instead of Mongoose documents', 'Removes validation from the schema', 'Limits results to one'], answer: 1, why: 'It skips building full document objects, which suits read-only responses.' },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Write `GET /products/:id` with the driver where ids are ObjectIds. Correct result: a valid existing id gives 200, a valid but unknown id 404, `abc` gives 400 instead of a crash, and the log shows only one client being created however many requests you send.' },
+        { t: 'table', title: 'Connection and query symptoms', head: ['Symptom', 'Likely cause', 'Fix'], rows: [
+      ['`MongoServerSelectionError`', 'Wrong URI, server down, or your IP not allowed in Atlas', 'Check the string and the network access list'],
+      ['`Authentication failed`', 'Wrong password, or special characters not encoded', 'URL-encode the password'],
+      ['Find by id returns `null`', 'You compared a string with an ObjectId', 'Wrap with `new ObjectId(id)` after checking `ObjectId.isValid`'],
+      ['The app slows and connections pile up', 'A new client per request', 'Create one client at startup'],
+    ] },
         { t: 'qa', items: [
           { q: 'What is the difference between the driver and Mongoose?', a: 'The driver is the official low-level client. Mongoose is an ODM on top of it adding schemas, casting, validation, middleware and populate, at the cost of some overhead.' },
           { q: 'Why can a query by id return nothing even though the document exists?', a: 'The id was passed as a string while `_id` is an ObjectId. The driver does not convert; Mongoose casts it according to the schema.' },
@@ -1966,7 +2037,7 @@ const perCategory = await Product.aggregate([
     },
     // ───────────────────────── 10
     {
-      id: 'mongoose-in-express', title: 'Mongoose in a real Express API', minutes: 18, part: 'Part 4 · Real applications',
+      id: 'mongoose-in-express', title: 'Mongoose in a real Express API', minutes: 22, part: 'Part 4 · Real applications',
       summary: 'Subdocuments, middleware, error handling and transactions: the Mongoose that MERN and MEAN jobs expect.',
       blocks: [
         { t: 'p', text: "You have seen schemas, models and `populate`. A real API needs more: nested data, secret fields that must not leak, database errors turned into clear HTTP replies, and writes that succeed or fail together. This lecture builds a small order system that does all of it, using Mongoose 9." },
@@ -1978,6 +2049,22 @@ const perCategory = await Product.aggregate([
           { label: 'MongoDB', sub: 'unique index, final say', tone: 'green' },
         ], caption: 'This is the order for save(): validation runs first, then your other pre save hooks. Update queries follow a different, shorter path.' },
 
+        { t: 'p', text: 'Think of Mongoose as a gatekeeper inside your Node process. Your route hands it a plain object. It converts types, checks rules, runs your hooks, and only then talks to MongoDB.' },
+    { t: 'diagram', kind: 'seq', title: 'Order.create on its way in', actors: ['Route', 'Mongoose', 'MongoDB'], messages: [
+      { from: 0, to: 1, text: '{ userId: "665f...", lines: [{ qty: "2" }] }' },
+      { from: 1, to: 1, text: 'cast: "2" to 2, string to ObjectId' },
+      { from: 1, to: 1, text: 'defaults: status = "placed"; validate' },
+      { from: 1, to: 2, text: 'insert' },
+      { from: 2, to: 1, text: 'saved, or E11000 duplicate key', dashed: true },
+      { from: 1, to: 0, text: 'document, or an error to catch', dashed: true },
+    ] },
+    { t: 'table', title: 'The files in this small order system', head: ['File', 'Holds'], rows: [
+      ['`db.js`', 'One `mongoose.connect(env.MONGODB_URI)`, awaited before `app.listen`'],
+      ['`models/`', 'Schemas, indexes, hooks. One file per model'],
+      ['`routes/`', 'Reads the request, calls a model or service, replies'],
+      ['`services/`', 'Work that spans several models, such as placing an order'],
+      ['`middleware/`', 'Login check and the error handler'],
+    ] },
         { t: 'h', text: 'Subdocuments, secrets and clean JSON' },
         { t: 'p', text: "A **subdocument** is a schema nested inside another. Use it for data that belongs to its parent and is read with it, such as the lines of an order." },
         { t: 'code', lang: 'js', title: 'models/user.js and models/order.js', code: `import mongoose, { Schema } from 'mongoose';
@@ -2108,6 +2195,42 @@ router.patch('/:id', requireAuth, async (req, res) => {
         ] },
         { t: 'analogy', title: 'A bank transfer slip', text: "A transaction is a slip with several lines: take stock, create the order. The teller either processes the whole slip or tears it up. Nobody ever sees half of it done." },
 
+        { t: 'h3', text: 'Create and delete' },
+    { t: 'code', lang: 'js', title: 'routes/orders.js, the other two verbs', code: `router.post('/', requireAuth, async (req, res) => {
+  const { lines } = req.body;
+  const priced = await priceLines(lines);
+  const order = await Order.create({ userId: req.user.id, lines: priced });
+  res.status(201).json(order);
+});
+
+router.delete('/:id', requireAuth, async (req, res) => {
+  const result = await Order.deleteOne({
+    _id: req.params.id,
+    userId: req.user.id,
+    status: 'placed',
+  });
+  if (result.deletedCount === 0) {
+    return res.status(404).json({ error: 'No cancellable order found' });
+  }
+  res.status(204).end();
+});
+
+async function priceLines(lines = []) {
+  const ids = lines.map((l) => l.productId);
+  const products = await Product.find({ _id: { $in: ids } }).lean();
+  const byId = new Map(products.map((p) => [String(p._id), p]));
+
+  return lines.map(({ productId, qty }) => {
+    const p = byId.get(String(productId));
+    if (!p) throw Object.assign(new Error('Unknown product'), { status: 400 });
+    return { productId, qty, name: p.name, price: p.price };
+  });
+}`, notes: [
+      { line: 3, text: 'Never accept a price from the client. Look it up yourself' },
+      { line: 12, text: 'The business rule sits in the filter: shipped orders cannot be deleted' },
+      { line: 22, text: 'One query for all the products, not one per line' },
+      { line: 28, text: 'Copy the current name and price into the order (the snapshot)' },
+    ] },
         { t: 'h', text: 'Transactions with Mongoose' },
         { t: 'p', text: "Transactions need a replica set. Atlas gives you one; a plain single local server does not. Use `connection.transaction()`, and pass the **session** to every operation inside it." },
         { t: 'code', lang: 'js', title: 'services/placeOrder.js', code: `export async function placeOrder(userId, productId, qty) {
@@ -2147,6 +2270,14 @@ router.patch('/:id', requireAuth, async (req, res) => {
         ] },
         { t: 'hand', text: "A good review question to ask yourself: which user id does this query trust? If the answer is one the client typed, fix it before anything else." },
         { t: 'quiz', q: 'Inside `pre("findOneAndUpdate")`, what does `this` refer to?', options: ['The query being run', 'The updated document', 'The model class', 'The HTTP request'], answer: 0, why: 'It is query middleware. No document is loaded, so use this.getFilter() and this.getUpdate().' },
+        { t: 'table', title: 'Symptoms and fixes', head: ['Symptom', 'Likely cause', 'Fix'], rows: [
+      ['`buffering timed out after 10000ms`', 'Queries ran but the connection never opened', 'Await `mongoose.connect`, check the URI and the Atlas IP list'],
+      ['Duplicates saved despite `unique: true`', 'The index was never built, often because duplicates already existed', 'Clean the data, then create the index'],
+      ['A field you send is silently missing', 'It is not in the schema, so strict mode drops it', 'Add it to the schema'],
+      ['`OverwriteModelError`', 'The same model compiled twice', 'Define each model in one module and import it'],
+      ['`Transaction numbers are only allowed on a replica set member or mongos`', 'A standalone local server', 'Use Atlas, or start a one-node replica set'],
+    ] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Create the order API and call it with: no lines, a made-up product id of the right shape, `/orders/abc` on PATCH, and another user’s order id. Correct result: **400** (validation), **400** (unknown product), **400** (cast error) and **404**. None of them should produce a 500 or show a raw database message.' },
         { t: 'qa', title: 'Interview questions', items: [
           { q: 'Embed or reference order lines?', a: 'Embed. They belong to one order, are read with it and have a bounded size. Reference things that are shared, large or grow without limit.' },
           { q: 'What does lean() do?', a: 'It returns plain JavaScript objects instead of full Mongoose documents. It is faster and lighter, but there is no save(), no virtuals and no document methods.' },
@@ -2164,7 +2295,7 @@ router.patch('/:id', requireAuth, async (req, res) => {
       ],
     },
     {
-      id: 'production-and-interviews', title: 'Security, performance, backups and interview prep', minutes: 21, part: 'Part 4 · Real applications',
+      id: 'production-and-interviews', title: 'Security, performance, backups and interview prep', minutes: 23, part: 'Part 4 · Real applications',
       summary: 'Lock the database down, find slow queries, recover from disasters, choose between MongoDB and SQL, and rehearse.',
       blocks: [
         { t: 'h', text: 'Security: assume someone is scanning for you' },
@@ -2248,6 +2379,12 @@ db.setProfilingLevel(0)`, notes: [
           ['Many small queries', 'N+1 pattern', '`$in`, `$lookup` or populate once'],
         ] },
         { t: 'callout', kind: 'tip', text: 'Set a time limit on user-facing queries with `maxTimeMS` (for example `.maxTimeMS(2000)`) so one bad query cannot run forever. Atlas also offers a Performance Advisor that suggests indexes from real traffic.' },
+        { t: 'diagram', kind: 'flow', direction: 'row', title: 'Finding and fixing a slow query', steps: [
+      { label: 'Notice', sub: 'slow query log or profiler', tone: 'red' },
+      { label: 'Explain', sub: 'COLLSCAN? examined vs returned', tone: 'amber' },
+      { label: 'Change', sub: 'index, query or model', tone: 'cyan' },
+      { label: 'Measure again', sub: 'keep it only if it helped', tone: 'green' },
+    ] },
         { t: 'h', text: 'Backups' },
         { t: 'p', text: 'A replica set is **not** a backup. If someone runs `deleteMany({})`, every copy deletes the data within moments. A backup is a separate copy from an earlier time.' },
         { t: 'code', lang: 'bash', title: 'logical backup with the Database Tools', code: `mongodump --uri="$MONGODB_URI" --db=shop --archive=shop.gz --gzip
@@ -2313,6 +2450,7 @@ mongoexport --uri="$MONGODB_URI" --db=shop \\
           { q: 'Is a replica set a backup?', a: 'No. Deletes and corruption replicate too. Backups are separate, older copies.' },
           { q: 'How would you choose a shard key?', a: 'High cardinality (many distinct values), even distribution, not monotonically increasing, and present in the most frequent queries.' },
         ] },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Send `{"email":"a@b.com","password":{"$ne":null}}` to your own practice login. Correct result: it is rejected with 400 because the password is not a string. If it logs you in, you have found NoSQL injection: validate types before building the filter.' },
         { t: 'qa', title: 'Scenario questions', items: [
           { q: 'Two users buy the last item at once. How do you stay correct?', a: 'Conditional atomic update on the product (`stock: { $gte: qty }` with `$inc`). If the order must be created together with it, put both in a transaction.' },
           { q: 'Your documents are approaching 16 MB. Why, and what now?', a: 'Almost always an unbounded array. Move the elements to their own collection referencing the parent, or bucket them. GridFS exists for large files, though object storage is usually better.' },

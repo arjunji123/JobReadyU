@@ -3,7 +3,7 @@ export default {
   lectures: [
     // =====================================================================
     {
-      id: 'node-getting-started', title: 'Your first server with Node.js', minutes: 20, part: 'Part 1 · Getting Started',
+      id: 'node-getting-started', title: 'Your first server with Node.js', minutes: 23, part: 'Part 1 · Getting Started',
       summary: 'What a server is, how request and response work, installing Node, your first script and your first HTTP server.',
       blocks: [
         { t: 'h', text: 'What is a server?' },
@@ -127,6 +127,63 @@ curl -i http://localhost:3000/nope
           ['Browser keeps loading forever', 'No `res.end()` on that path', 'Every request needs a response'],
         ] },
         { t: 'hand', text: "Ctrl+C stops a running server. You will press it a hundred times a day." },
+        { t: 'h', text: 'Reading what the client sends' },
+    { t: 'p', text: 'So far the server only looked at the path. A real one also checks the **method** and reads the **body**. The body does not arrive all at once: Node hands it to you in pieces called **chunks**, and you join them before parsing.' },
+    { t: 'code', lang: 'js', title: 'notes-server.js', code: `import { createServer } from 'node:http';
+
+const notes = [];
+
+const server = createServer(async (req, res) => {
+  const url = new URL(req.url, 'http://localhost');
+  const send = (status, data) => {
+    res.writeHead(status, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify(data));
+  };
+
+  if (req.method === 'GET' && url.pathname === '/api/notes') {
+    return send(200, notes);
+  }
+
+  if (req.method === 'POST' && url.pathname === '/api/notes') {
+    let text = '';
+    for await (const chunk of req) text += chunk;
+    try {
+      const { title } = JSON.parse(text);
+      if (!title) return send(400, { error: 'title is required' });
+      const note = { id: notes.length + 1, title };
+      notes.push(note);
+      return send(201, note);
+    } catch {
+      return send(400, { error: 'body must be JSON' });
+    }
+  }
+
+  send(404, { error: 'not found' });
+});
+
+server.listen(3000, () => console.log('Open http://localhost:3000'));`, notes: [
+      { line: 6, text: 'req.url is only the path and query. URL splits them, so ?page=1 does not break matching' },
+      { line: 12, text: 'A route is a method plus a path' },
+      { line: 18, text: 'Collect the body chunk by chunk. async on line 5 allows await here' },
+      { line: 20, text: 'JSON.parse throws on bad text, so it sits inside try' },
+      { line: 31, text: 'The fallback for everything else' },
+    ] },
+    { t: 'code', lang: 'bash', title: 'Try it from a second terminal', code: `curl -i -X POST http://localhost:3000/api/notes -d '{"title":"Learn Node"}'
+curl -X POST http://localhost:3000/api/notes -d 'oops'
+curl 'http://localhost:3000/api/notes?page=1'`, output: `HTTP/1.1 201 Created
+...
+{"id":1,"title":"Learn Node"}
+{"error":"body must be JSON"}
+[{"id":1,"title":"Learn Node"}]` },
+    { t: 'diagram', kind: 'flow', direction: 'col', title: 'The path of one POST request', steps: [
+      { label: 'Operating system', sub: 'data arrives for port 3000', tone: 'gray' },
+      { label: 'Node HTTP module', sub: 'reads the first line and headers, builds req and res', tone: 'cyan' },
+      { label: 'Your callback runs', sub: 'checks method and path', tone: 'violet' },
+      { label: 'Body chunks arrive', sub: 'for await joins them', tone: 'amber' },
+      { label: 'res.end()', sub: 'the response is sent', tone: 'green' },
+    ] },
+    { t: 'p', text: 'Notice how much of that code is plumbing: matching routes, joining chunks, setting headers, catching bad JSON. It is worth writing once so you know what happens. In real projects a framework called **Express** does it for you, and you will meet it soon.' },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Add `DELETE /api/notes/1` to this server. Take the id from `url.pathname.split(\'/\')`. Correct result: **204** for an existing note, **404** the second time, and `GET /api/notes` no longer lists it. Then restart the server and see the notes vanish: memory is not a database.' },
         { t: 'h', text: 'Commands worth knowing' },
         { t: 'table', title: 'Day-to-day CLI cheat-sheet', head: ['Command', 'What it does'], rows: [
           ['`node app.js`', 'Runs a file'],
@@ -153,7 +210,7 @@ curl -i http://localhost:3000/nope
     },
     // =====================================================================
     {
-      id: 'how-node-works', title: 'How Node.js actually works', minutes: 22, part: 'Part 2 · Runtime Internals',
+      id: 'how-node-works', title: 'How Node.js actually works', minutes: 26, part: 'Part 2 · Runtime Internals',
       summary: 'V8, libuv, the single thread and the event loop phases — the stuff every interviewer asks.',
       blocks: [
         { t: 'h', text: 'Blocking and non-blocking' },
@@ -284,6 +341,43 @@ hash 5 done after 914 ms
 hash 6 done after 1032 ms` },
         { t: 'p', text: "Your numbers and order will differ, but the shape stays: four finish together, the last two arrive roughly one round later because they had to wait for a free thread." },
         { t: 'hand', text: "Thread pool size = 4 by default. Change with the env var UV_THREADPOOL_SIZE (max 1024). 5 simultaneous pbkdf2 calls? The 5th waits. This 'trick' often comes up as an interview demo." },
+        { t: 'h', text: 'Follow three requests through one thread' },
+{ t: 'p', text: 'Here is the whole idea in one small program. Three requests arrive together. Each needs the database for a different length of time, which a timer stands in for.' },
+{ t: 'code', lang: 'js', title: 'three.mjs', code: `import { setTimeout as sleep } from 'node:timers/promises';
+
+const t0 = Date.now();
+const log = (message) => {
+  const ms = Math.round((Date.now() - t0) / 100) * 100;
+  console.log(ms + ' ms', message);
+};
+
+async function handle(name, dbTime) {
+  log(name + ' arrives, asks the database');
+  await sleep(dbTime);              // stands in for a database query
+  log(name + ' answered');
+}
+
+handle('A', 300);
+handle('B', 100);
+handle('C', 200);
+log('main code finished, the loop now waits');
+process.on('exit', () => log('nothing left to wait for: process ends'));`, output: `0 ms A arrives, asks the database
+0 ms B arrives, asks the database
+0 ms C arrives, asks the database
+0 ms main code finished, the loop now waits
+100 ms B answered
+200 ms C answered
+300 ms A answered
+300 ms nothing left to wait for: process ends`, notes: [{ line: 11, text: 'await pauses only this call of handle. The thread is free for the next one' }, { line: 15, text: 'No await here, so all three start at once' }] },
+{ t: 'table', title: 'What the single thread is doing', head: ['Time', 'The thread', 'Waiting elsewhere'], rows: [
+  ['0 ms', 'Starts A, B and C, one after another', 'A, B, C'],
+  ['1 to 99 ms', 'Idle. It could serve more requests', 'A, B, C'],
+  ['100 ms', 'Runs the rest of B', 'A, C'],
+  ['200 ms', 'Runs the rest of C', 'A'],
+  ['300 ms', 'Runs the rest of A. Nothing is left, so the process exits', 'nothing'],
+] },
+{ t: 'p', text: 'The total is 300 ms, not 600 ms, because the three waits **overlap**. Nothing ran at the same instant in JavaScript: the thread did a tiny piece of work for each request and spent the rest of the time free.' },
+{ t: 'callout', kind: 'info', title: 'When does a Node program end?', text: 'The loop keeps turning while something is still expected: a pending timer, an open server, a running file read or network request. When nothing is left, the process exits by itself. That is why a script that only prints a line stops at once, while a server keeps running until you press Ctrl+C.' },
         { t: 'h', text: 'Blocking the loop: the one sin in Node' },
         { t: 'p', text: "If your code holds the main thread for 500 ms, **every** other request waits 500 ms — health checks, logins, everything. A **handler** is your function that deals with one request. Typical culprits are `JSON.parse` of a 50 MB body, a sync `fs.readFileSync` in a request handler, nested loops over big arrays, a regular expression that backtracks for seconds on a crafted string, and `hashSync` from the popular bcrypt password library." },
         { t: 'codetabs', tabs: [
@@ -309,6 +403,7 @@ createServer(async (req, res) => {
 }).listen(3000);`, notes: [{ line: 6, text: 'Waiting is free; only computing costs the loop' }] },
         ] },
         { t: 'quiz', q: 'One request runs a 2 second loop of pure JavaScript on the main thread. What happens to a second request that arrives meanwhile?', options: ['It runs at once on another thread', 'It waits until the loop finishes', 'It is rejected with an error', 'Node starts a second process for it'], answer: 1, why: 'Your JavaScript runs on one thread, so nothing else can be handled until that loop gives control back.' },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Predict, then run: a file that logs `1`, schedules `setTimeout` (logs `2`), a resolved promise (logs `3`) and `process.nextTick` (logs `4`), then logs `5`. Correct result in a CommonJS file: `1 5 4 3 2`. Then add a 2 second `while` loop before the end and watch the timer run late.' },
         { t: 'qa', title: 'Interview round', items: [
           { q: 'What is the event loop?', a: "A loop provided by libuv that picks up completed async work and runs its callbacks on the single JS thread. It cycles through phases (timers, pending, poll, check, close) and drains nextTick/microtask queues between callbacks, so async operations never need extra JS threads." },
           { q: 'What is the difference between process.nextTick and setImmediate?', a: "Confusing names. `nextTick` runs **before** the loop continues - right after the current operation, ahead of promise callbacks (except at the top level of an ES module, where promise jobs are already running). `setImmediate` runs in the **check** phase of the *next* part of the loop, after I/O polling. Overusing nextTick recursively can starve I/O." },
@@ -327,7 +422,7 @@ createServer(async (req, res) => {
     },
     // =====================================================================
     {
-      id: 'modules-core-apis', title: 'Modules and core APIs', minutes: 25, part: 'Part 2 · Runtime Internals',
+      id: 'modules-core-apis', title: 'Modules and core APIs', minutes: 28, part: 'Part 2 · Runtime Internals',
       summary: 'ESM vs CommonJS, plus the core modules you will use daily: fs, path, events, buffers, streams and a raw http server.',
       blocks: [
         { t: 'h', text: 'ESM vs CommonJS' },
@@ -540,6 +635,36 @@ await pipeline(Readable.from(['hello ', 'streams\\n']), shout, process.stdout);`
           { line: 6, text: 'First argument is an error (null = fine), second is the output chunk' },
           { line: 10, text: 'process.stdout is a Writable: your terminal' },
         ], output: `HELLO STREAMS` },
+        { t: 'diagram', kind: 'flow', direction: 'row', title: 'A stream pipeline holds only one chunk at a time', steps: [
+      { label: 'Read file', sub: '64 KB chunk', tone: 'cyan' },
+      { label: 'Gzip', sub: 'compresses the chunk', tone: 'violet' },
+      { label: 'Write file', sub: 'if slow, reading pauses (backpressure)', tone: 'amber' },
+    ] },
+        { t: 'h', text: 'Reading a big file line by line' },
+{ t: 'p', text: 'A stream hands you chunks, and a chunk can end in the middle of a line. When you care about lines, as with log files and CSV files, use the built-in `readline` module. It sits on top of a stream and gives you one complete line at a time, so memory stays small whatever the file size.' },
+{ t: 'code', lang: 'js', title: 'warnings.js', code: `import { createReadStream, writeFileSync } from 'node:fs';
+import { createInterface } from 'node:readline';
+
+writeFileSync('app.log',
+  'INFO start\\nWARN disk 81%\\nINFO request\\nWARN disk 93%\\n');
+
+const lines = createInterface({
+  input: createReadStream('app.log'),
+  crlfDelay: Infinity,
+});
+
+let number = 0;
+let warnings = 0;
+for await (const line of lines) {
+  number++;
+  if (line.startsWith('WARN')) {
+    warnings++;
+    console.log(\`line \${number}: \${line}\`);
+  }
+}
+console.log(\`\${warnings} warnings in \${number} lines\`);`, output: `line 2: WARN disk 81%
+line 4: WARN disk 93%
+2 warnings in 4 lines`, notes: [{ line: 4, text: 'Only to make a small file to read. A real log already exists' }, { line: 9, text: 'Treats the Windows line ending \\r\\n as one break' }, { line: 14, text: 'for await takes the next line when it is ready. Only the current line is held' }] },
         { t: 'h', text: 'http: a server with zero frameworks' },
         { t: 'p', text: "You built a basic server in the first lecture. Now add the part it was missing: reading a request body. **Express**, the framework you meet soon, is a thin layer over exactly this, so the raw version lets you answer 'what does Express do for me?'" },
         { t: 'code', lang: 'js', title: 'raw-server.js', code: `import { createServer } from 'node:http';
@@ -571,6 +696,7 @@ server.listen(3000, () => console.log('http://localhost:3000'));`, notes: [
         ] },
         { t: 'callout', kind: 'tip', title: 'Built-in fetch', text: "To call *other* servers from Node, use the global `fetch` you know from the browser (built on a library called undici). Also global: `AbortController`, `URL`, `structuredClone`, `crypto.randomUUID()` and `Blob`. You rarely need extra HTTP client packages for simple calls." },
         { t: 'quiz', q: 'You must copy a 4 GB video from one folder to another in a server. Best approach?', options: ['fs.readFileSync then writeFileSync', 'fs.promises.readFile then writeFile', 'stream.pipeline(createReadStream, createWriteStream)', 'Read it with JSON.parse'], answer: 2, why: 'Streaming keeps memory constant and handles backpressure. The other options load the entire file into memory (or block the loop).' },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Write a script that streams a text file line by line (use `node:readline`) and counts lines containing `ERROR`, writing the number to `report.txt`. Correct result: it works on a file larger than you would want in memory, and a missing input file prints a clear message and exits with code 1.' },
         { t: 'qa', items: [
           { q: 'require vs import - what are the real differences?', a: "`require` is synchronous, dynamic and returns whatever `module.exports` holds. `import` is statically analysed, asynchronous and gives live bindings; it supports top-level await and tree-shaking. ESM needs explicit file extensions and has no `__dirname`." },
           { q: 'What is a Buffer?', a: "A fixed-length block of raw memory outside the V8 heap, exposed as a Uint8Array subclass. Used for binary data: files, sockets, crypto. It converts to and from strings via encodings like utf8, base64 and hex." },
@@ -590,7 +716,7 @@ server.listen(3000, () => console.log('http://localhost:3000'));`, notes: [
     },
     // =====================================================================
     {
-      id: 'npm-package-json', title: 'npm, package.json and semver', minutes: 19, part: 'Part 3 · Tooling & Express',
+      id: 'npm-package-json', title: 'npm, package.json and semver', minutes: 23, part: 'Part 3 · Tooling & Express',
       summary: 'Dependencies, lockfiles, scripts and version ranges, so you stop copy-pasting npm commands blindly.',
       blocks: [
         { t: 'h', text: 'What npm gives you' },
@@ -638,6 +764,35 @@ server.listen(3000, () => console.log('http://localhost:3000'));`, notes: [
           { line: 14, text: 'dependencies ship to production' },
           { line: 19, text: 'devDependencies are only for building/testing (tests, linters, types)' },
         ] },
+        { t: 'h', text: 'What happens when you install and import' },
+    { t: 'analogy', title: 'Ordering parts for a bike', text: 'You write "one chain, one brake set" on an order. The shop knows each part needs smaller parts, finds versions that fit together, delivers the boxes and hands you a receipt. `package.json` is the order, the registry is the warehouse, `node_modules` is the delivered boxes and the lockfile is the receipt.' },
+    { t: 'diagram', kind: 'flow', direction: 'col', title: 'npm install express, step by step', steps: [
+      { label: 'Read package.json and the lockfile', sub: 'what is wanted, what was chosen before', tone: 'cyan' },
+      { label: 'Ask the registry', sub: 'which versions exist, what does each need?', tone: 'violet' },
+      { label: 'Build the dependency tree', sub: 'pick versions that satisfy every range', tone: 'amber' },
+      { label: 'Download and unpack', sub: 'into node_modules, checked against a stored fingerprint', tone: 'gray' },
+      { label: 'Run install scripts, write the lockfile', sub: 'and update dependencies in package.json', tone: 'green' },
+    ] },
+    { t: 'p', text: 'When your code says `import express from \'express\'`, there is no path, so Node searches. It looks for `node_modules/express` in the file’s folder, then the parent folder, and so on up to the top. Inside the package, its own `package.json` says which file to load (the `exports` or `main` field).' },
+    { t: 'table', title: 'How Node reads an import string', head: ['You write', 'Node treats it as', 'Where it looks'], rows: [
+      ["`'./db.js'` or `'../db.js'`", 'Your own file', 'Relative to the current file. In ESM the extension is required'],
+      ["`'node:fs'`", 'Built into Node', 'Nowhere on disk to install'],
+      ["`'express'`", 'A package', '`node_modules`, walking up the folders'],
+      ["`'date-fns/format'`", 'A part of a package', 'Whatever the package’s `exports` field allows'],
+    ] },
+    { t: 'code', lang: 'json', title: 'One entry inside package-lock.json (trimmed)', code: `"node_modules/express": {
+  "version": "5.1.0",
+  "resolved": "https://registry.npmjs.org/express/-/express-5.1.0.tgz",
+  "integrity": "sha512-...",
+  "dependencies": {
+    "accepts": "^2.0.0",
+    "body-parser": "^2.2.0"
+  }
+}`, notes: [
+      { line: 2, text: 'The exact version chosen, not a range' },
+      { line: 3, text: 'Where it was downloaded from' },
+      { line: 4, text: 'A fingerprint of the file. If the download differs, the install fails' },
+    ] },
         { t: 'h', text: 'Semantic versioning' },
         { t: 'p', text: "A version looks like `MAJOR.MINOR.PATCH`, e.g. `5.1.2`. This scheme is called **semver** (semantic versioning). Patch = bug fix, minor = new feature that keeps working code working, major = breaking change. The symbols in front of the version tell npm which upgrades are acceptable." },
         { t: 'table', title: 'Version range cheat-sheet', head: ['Range', 'Meaning', 'Matches (from 1.4.2)'], rows: [
@@ -676,7 +831,8 @@ node --run dev           # Node 22+: run a script without npm`, notes: [
           { line: 4, text: 'Without the -- npm would keep the flag for itself' },
           { line: 5, text: 'Faster, but skips pre and post hooks' },
         ] },
-        { t: 'p', text: "npm also runs **hooks** by name: if you define `pretest`, it runs before `test`, and `posttest` runs after. And remember that `.env` and `node_modules` belong in `.gitignore`, the file that tells Git what not to track (see the Git and GitHub topic)." },        { t: 'h', text: 'Local, global and one-off tools' },
+        { t: 'p', text: "npm also runs **hooks** by name: if you define `pretest`, it runs before `test`, and `posttest` runs after. And remember that `.env` and `node_modules` belong in `.gitignore`, the file that tells Git what not to track (see the Git and GitHub topic)." },
+        { t: 'h', text: 'Local, global and one-off tools' },
         { t: 'table', title: 'Where a tool gets installed', head: ['Way', 'Command', 'Use when'], rows: [
           ['Local (default)', '`npm i -D eslint`', 'The project needs it: version is shared with the team'],
           ['One-off', '`npx create-vite@latest`', 'Run once, for example a project generator'],
@@ -690,7 +846,18 @@ node --run dev           # Node 22+: run a script without npm`, notes: [
           { title: 'Major upgrades', text: 'Read the changelog or migration guide, then `npm install express@5` on a separate branch. Do one major at a time.' },
           { title: 'Fix a deep dependency', text: 'If a transitive package has a bug, the `overrides` field in `package.json` can force a fixed version until the parent updates.' },
         ] },
-        { t: 'callout', kind: 'mistake', title: 'Merge conflict in package-lock.json', text: "Do not edit the lockfile by hand. Resolve `package.json` first, then run `npm install`: npm rebuilds a consistent lockfile for you." },        { t: 'h', text: 'Other package managers' },
+        { t: 'callout', kind: 'mistake', title: 'Merge conflict in package-lock.json', text: "Do not edit the lockfile by hand. Resolve `package.json` first, then run `npm install`: npm rebuilds a consistent lockfile for you." },
+        { t: 'h', text: 'When installs go wrong' },
+    { t: 'table', title: 'Common npm errors', head: ['Symptom', 'Likely cause', 'Fix'], rows: [
+      ["`Cannot find package 'express'`", 'Never installed here, or you ran from another project', '`npm install` in the folder that has `package.json`'],
+      ['`ERESOLVE unable to resolve dependency tree`', 'Two packages ask for versions of a **peer dependency** that cannot both be true', 'Upgrade the lagging package. `--legacy-peer-deps` only hides the problem'],
+      ['`EACCES` on a global install', 'Writing to a system folder', 'Use a version manager such as nvm. Avoid `sudo npm`'],
+      ['`npm ci` fails: lockfile out of sync', '`package.json` was edited by hand', 'Run `npm install` locally and commit the new lockfile'],
+      ['Works locally, missing in production', 'A runtime package sits in `devDependencies`', '`npm install <pkg>` without `-D`'],
+    ] },
+    { t: 'p', text: 'A **peer dependency** is a package that a library expects *you* to install, so that there is only one copy. A React component library lists `react` as a peer: it must use your React, not bring its own.' },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'In an empty folder run `npm init -y`, then `npm install express`, then `npm ls --all`. Correct result: `package.json` shows `"express": "^5..."`, the tree lists many packages you never asked for, and after deleting `node_modules` the command `npm ci` brings back exactly the same versions.' },
+        { t: 'h', text: 'Other package managers' },
         { t: 'p', text: "**pnpm** stores each package once on disk and links it, so installs are fast and disk-light and it blocks phantom dependencies. **Yarn** is the older alternative. **Bun** is a separate runtime with its own installer. Concepts (lockfile, semver, scripts) are identical, so what you learn here transfers. **Corepack**, a helper that pins the package manager version per project, shipped with Node up to version 24. From Node 25 it is no longer included, so install it with `npm i -g corepack` if you need it." },
         { t: 'quiz', q: 'package.json has "lodash": "^4.17.20". Which version can npm install?', options: ['5.0.0', '4.18.1', '3.9.0', 'Only 4.17.20'], answer: 1, why: 'Caret allows any minor/patch update that does not change the major version (4.x.x, at least 4.17.20).' },
         { t: 'qa', items: [
@@ -709,7 +876,7 @@ node --run dev           # Node 22+: run a script without npm`, notes: [
     },
     // =====================================================================
     {
-      id: 'express-fundamentals', title: 'Express fundamentals', minutes: 25, part: 'Part 3 · Tooling & Express',
+      id: 'express-fundamentals', title: 'Express fundamentals', minutes: 31, part: 'Part 3 · Tooling & Express',
       summary: 'Routing, the middleware chain, built-in parsers, error handling and the Express 5 changes.',
       blocks: [
         { t: 'h', text: 'Why Express' },
@@ -784,6 +951,7 @@ curl -X DELETE -i http://localhost:3000/api/notes/1`, notes: [
           { line: 5, text: '-d is the request body' },
         ] },
         { t: 'callout', kind: 'info', title: 'This data is temporary', text: "The `notes` array lives in the server's memory. Restart the server and your changes are gone. A database fixes that, two lectures from now. Also note that `notes.length + 1` can repeat an id after a delete; a database generates ids properly." },
+        { t: 'analogy', title: 'An airport', text: 'A request is a passenger. Middleware are the stations in order: ticket check, security, passport. The route is the gate. Any station can turn the passenger back, and the error handler is the help desk everyone with a problem is sent to.' },
         { t: 'h', text: 'Routing in depth' },
         { t: 'table', title: 'Where the request data lives', head: ['Source', 'Property', 'Example URL / request', 'Value'], rows: [
           ['Path params', '`req.params`', '`/users/42` with route `/users/:id`', '`{ id: "42" }`'],
@@ -934,6 +1102,90 @@ app.use((err, req, res, next) => {
           { line: 25, text: 'Never leak stack traces or DB messages to clients on 5xx' },
         ] },
         { t: 'callout', kind: 'mistake', title: 'Express 4 projects', text: "If you maintain Express 4 code, an error thrown in an `async` handler is not caught: it becomes an unhandled promise rejection, which by default stops the whole process. Wrap them (`const wrap = (fn) => (req, res, next) => fn(req, res, next).catch(next)`) or use the `express-async-errors` package. In Express 5 this wrapper is unnecessary." },
+        { t: 'h', text: 'One small app, five requests, traced' },
+{ t: 'p', text: 'Now put the pieces together and watch where each request goes. This file is complete. It sends its own test requests, so you can run it with `node app.js` and compare.' },
+{ t: 'code', lang: 'js', title: 'app.js', code: `import express from 'express';
+
+const app = express();
+
+// 1. logger: runs first for every request
+app.use((req, res, next) => {
+  res.on('finish', () =>
+    console.log(req.method, req.originalUrl, res.statusCode));
+  next();
+});
+
+// 2. body reader: fills req.body from JSON
+app.use(express.json());
+
+const notes = [{ id: 1, title: 'Learn Node' }];
+
+app.post('/api/notes', (req, res) => {
+  const title = req.body?.title;
+  if (typeof title !== 'string' || title.trim() === '') {
+    return res.status(400).json({ error: 'title is required' });
+  }
+  const note = { id: notes.length + 1, title: title.trim() };
+  notes.push(note);
+  res.status(201).json(note);
+});
+
+app.get('/api/notes/:id', (req, res) => {
+  const note = notes.find((n) => n.id === Number(req.params.id));
+  if (!note) return res.status(404).json({ error: 'Note not found' });
+  res.json(note);
+});
+
+app.get('/api/boom', () => {
+  throw new Error('database password is wrong');
+});
+
+// 3. nothing matched
+app.use((req, res) => res.status(404).json({ error: 'Route not found' }));
+
+// 4. error handler: four parameters, registered last
+app.use((err, req, res, next) => {
+  const status = err.status ?? 500;
+  if (status >= 500) console.error(err.message);
+  res.status(status).json({
+    error: status >= 500 ? 'Internal server error' : 'Bad request',
+  });
+});
+
+const server = app.listen(3000, async () => {
+  const send = async (method, path, body) => {
+    const res = await fetch('http://localhost:3000' + path, {
+      method,
+      headers: body ? { 'Content-Type': 'application/json' } : {},
+      body,
+    });
+    console.log('  ->', res.status, await res.text());
+  };
+  await send('POST', '/api/notes', '{"title":"Practise"}');
+  await send('POST', '/api/notes', '{}');
+  await send('POST', '/api/notes', '{oops');
+  await send('GET', '/api/notes/99');
+  await send('GET', '/api/boom');
+  server.close();
+});`, output: `POST /api/notes 201
+  -> 201 {"id":2,"title":"Practise"}
+POST /api/notes 400
+  -> 400 {"error":"title is required"}
+POST /api/notes 400
+  -> 400 {"error":"Bad request"}
+GET /api/notes/99 404
+  -> 404 {"error":"Note not found"}
+database password is wrong
+GET /api/boom 500
+  -> 500 {"error":"Internal server error"}`, notes: [{ line: 19, text: 'Validation: never trust that the client sent what you expect' }, { line: 34, text: 'A bug or a failed database call looks like this' }, { line: 42, text: 'Errors from express.json() carry status 400' }, { line: 43, text: 'The real reason goes to your log, not to the client' }] },
+{ t: 'table', title: 'The path of each request', head: ['Request', 'Passed through', 'Who answered'], rows: [
+  ['Good POST', 'logger, json, POST route', 'The route: 201'],
+  ['POST `{}`', 'logger, json, POST route', 'The route: 400, because `title` is missing'],
+  ['POST `{oops`', 'logger, json (fails to parse), error handler', 'The error handler: 400. The route never ran'],
+  ['GET `/api/notes/99`', 'logger, json (no body, skips), GET route', 'The route: 404'],
+  ['GET `/api/boom`', 'logger, json, route throws, error handler', 'The error handler: 500'],
+] },
+{ t: 'p', text: 'As an app grows, one handler is usually split in two. The **controller** is the part that deals with `req` and `res`. The **service** holds the actual rules (for example "a free user may keep 100 notes") and knows nothing about HTTP. The diagram below uses those two words, and a later lecture builds the folders.' },
         { t: 'h', text: 'Request lifecycle end to end' },
         { t: 'diagram', kind: 'flow', title: 'What happens when a user calls POST /api/notes', direction: 'col', steps: [
           { label: 'TCP + HTTP parsed', sub: 'llhttp builds req / res objects', tone: 'gray' },
@@ -944,6 +1196,7 @@ app.use((err, req, res, next) => {
           { label: 'res.status(201).json(...)', sub: 'serialize and send', tone: 'pink' },
         ], edges: ['', '', '', '', ''] },
         { t: 'hand', text: "Status codes to remember: 200 OK, 201 Created, 204 No Content, 400 Bad Request, 401 Unauthenticated, 403 Forbidden, 404 Not Found, 409 Conflict, 422 Unprocessable, 429 Too Many Requests, 500 Server Error." },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Build `GET`, `POST` and `DELETE` for `/api/notes` with a logger middleware and an error handler. Correct result: every request is logged once, a missing title gives 400, an unknown id 404, and a thrown error gives a 500 JSON reply without a stack trace.' },
         { t: 'qa', items: [
           { q: 'What is middleware in Express?', a: "A function with access to req, res and next. It runs in the order registered; it can modify the request/response, end the cycle, or call next(). Examples: logging, auth, body parsing, CORS." },
           { q: 'How does Express recognise an error-handling middleware?', a: "By having exactly four parameters (err, req, res, next). It must be registered after the routes it should handle errors for." },
@@ -962,7 +1215,7 @@ app.use((err, req, res, next) => {
     },
     // =====================================================================
     {
-      id: 'structure-config-validation', title: 'Project structure, config and validation', minutes: 20, part: 'Part 4 · Building Real APIs',
+      id: 'structure-config-validation', title: 'Project structure, config and validation', minutes: 23, part: 'Part 4 · Building Real APIs',
       summary: 'Routes, controllers, services, env config and zod validation: how a clean Node API is laid out.',
       blocks: [
         { t: 'h', text: 'From one file to layers' },
@@ -1043,7 +1296,7 @@ process.on('SIGTERM', () => server.close(() => process.exit(0)));`, notes: [
 import * as notesService from '../services/notes.service.js';
 
 export async function createNote(req, res) {
-  const note = await notesService.create(req.user.id, req.body); // body already validated
+  const note = await notesService.create(req.user.id, req.valid.body); // the validated copy
   res.status(201).json(note);
 }
 
@@ -1060,6 +1313,54 @@ export async function create(userId, data) {
           { line: 13, text: 'Services know nothing about req/res, so they are easy to unit-test and reuse (CLI, queue worker)' },
         ] },
         { t: 'hand', text: 'The test for the split: could this function run without a web request at all, say from a script? If yes, it belongs in the **service**. Anything that touches `req` or `res` stays in the controller.' },
+        { t: 'p', text: 'Two layers have not been shown yet: the route file, which maps URLs to controller functions, and the repository, the only file that knows the database. With them, every arrow in the folder picture is real code.' },
+    { t: 'codetabs', tabs: [
+      { label: 'routes/notes.routes.js', lang: 'js', code: `import { Router } from 'express';
+import { requireAuth } from '../middleware/auth.js';
+import { validate } from '../middleware/validate.js';
+import { createNoteBody } from '../schemas/note.schema.js';
+import { createNote } from '../controllers/notes.controller.js';
+
+const router = Router();
+router.post('/', requireAuth, validate({ body: createNoteBody }), createNote);
+
+export default router;` },
+      { label: 'repositories/notes.repo.js', lang: 'js', code: `import { pool } from '../config/db.js';
+
+export async function countByUser(userId) {
+  const { rows } = await pool.query(
+    'SELECT count(*)::int AS total FROM notes WHERE user_id = $1',
+    [userId],
+  );
+  return rows[0].total;
+}
+
+export async function insert({ userId, title, tags }) {
+  const { rows } = await pool.query(
+    'INSERT INTO notes (user_id, title, tags) VALUES ($1, $2, $3) RETURNING *',
+    [userId, title, tags],
+  );
+  return rows[0];
+}` },
+    ] },
+    { t: 'callout', kind: 'info', title: 'Reading those two files', text: 'Because the route runs `validate`, the controller passes on `req.valid.body`, the checked copy, never the raw `req.body`. `pool` is the database connection from the PostgreSQL lecture, and `$1`, `$2` are placeholders that keep user input out of the SQL text.' },
+    { t: 'diagram', kind: 'seq', title: 'POST /api/notes through the layers', actors: ['Route', 'Controller', 'Service', 'Repository', 'Database'], messages: [
+      { from: 0, to: 1, text: 'auth and validation passed' },
+      { from: 1, to: 2, text: 'create(7, { title: "Milk", tags: [] })' },
+      { from: 2, to: 3, text: 'countByUser(7)' },
+      { from: 3, to: 4, text: 'SELECT count(*)' },
+      { from: 3, to: 2, text: '12 (under the limit of 100)', dashed: true },
+      { from: 2, to: 3, text: 'insert(...)' },
+      { from: 3, to: 4, text: 'INSERT ... RETURNING *' },
+      { from: 1, to: 0, text: '201 + the new note', dashed: true },
+    ] },
+    { t: 'table', title: 'Where does this line of code belong?', head: ['Line of code', 'Layer', 'Why'], rows: [
+      ['`res.status(201).json(note)`', 'Controller', 'It speaks HTTP'],
+      ['"Free users may keep 100 notes"', 'Service', 'A business rule, true for any caller'],
+      ['`SELECT ... WHERE user_id = $1`', 'Repository', 'Knows the database'],
+      ['`router.post("/", ...)`', 'Route', 'Maps method and path'],
+      ['"title must be 1 to 120 characters"', 'Schema', 'Shape of the input'],
+    ] },
         { t: 'h', text: 'Configuration and environment variables' },
         { t: 'p', text: "The **12-factor** rule: config that changes between environments (ports, DB URLs, API keys) lives in **environment variables**, not in code. Read them via `process.env`; every value is a **string** (or undefined). ('12-factor' is a well-known list of guidelines for web apps.) A **secret** is any value that grants access, such as a password or API key. `JWT_SECRET` below is the key used to sign login tokens." },
         { t: 'codetabs', tabs: [
@@ -1165,6 +1466,13 @@ router.post('/', validate({ body: createNoteBody }), async (req, res) => {
         { t: 'quiz', q: 'A request fails validation. Which status code fits best?', options: ['500, the server crashed', '200, with an error message inside', '400, the client sent bad input', '404, the route is missing'], answer: 2, why: '4xx says the problem is in the request. A 500 would suggest a fault in your server and would mislead whoever is debugging.' },
         { t: 'quiz', q: 'Why validate `process.env` at startup instead of reading it ad hoc?', options: ['It makes Node faster', 'process.env values are strings and may be missing; failing fast gives clear errors and typed values', 'zod encrypts secrets', 'Node requires it'], answer: 1, why: 'Environment variables are untyped strings. A schema converts and checks them once, so the rest of the code can rely on correct values.' },
         { t: 'hand', text: "Rule of thumb: validate at the edge (HTTP, env, queue messages), trust inside. There is no need to re-validate in every function." },
+        { t: 'table', title: 'Setup mistakes', head: ['Symptom', 'Likely cause', 'Fix'], rows: [
+      ['`env.PORT + 1` gives `40001`', 'The value is still the string "4000"', '`z.coerce.number()`'],
+      ['Variables are `undefined`', '`.env` was never loaded, or you started from another folder', '`node --env-file=.env ...` from the project root'],
+      ['`process.env.DEBUG = "false"` still turns debugging on', 'Any non-empty string is truthy', 'Compare with `=== "true"`, or use `z.stringbool()`'],
+      ['`req.body` is `undefined` in validation', '`express.json()` is registered after the router', 'Register it first'],
+    ] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Split your notes server into these folders, with an in-memory array behind the repository. Start it without `JWT_SECRET`. Correct result: it refuses to start and names the missing variable. With it set, `POST /api/notes` with `{"title":"   "}` gives **400** listing the `title` field, and a valid body gives **201**. Later, swapping the array for a database changes only the repository file.' },
         { t: 'qa', items: [
           { q: 'Why split controller and service?', a: "Separation of concerns. Controllers deal with HTTP (parse, status codes), services hold business logic independent of transport. This makes logic testable without HTTP and reusable from jobs or CLIs." },
           { q: 'Why separate app.js and server.js?', a: "So tests can import the app and make requests (supertest) without binding a port, and so the listening/shutdown logic stays in one place." },
@@ -1181,7 +1489,7 @@ router.post('/', validate({ body: createNoteBody }), async (req, res) => {
     },
     // =====================================================================
     {
-      id: 'postgres-with-node', title: 'Working with PostgreSQL', minutes: 24, part: 'Part 4 · Building Real APIs',
+      id: 'postgres-with-node', title: 'Working with PostgreSQL', minutes: 31, part: 'Part 4 · Building Real APIs',
       summary: 'The pg driver, connection pools, parameterised queries, transactions, and when an ORM helps.',
       blocks: [
         { t: 'h', text: 'Just enough SQL to follow along' },
@@ -1215,7 +1523,8 @@ CREATE TABLE accounts (
           { title: 'Note the connection string', text: '`postgres://user:password@host:5432/dbname`. This is your `DATABASE_URL`.' },
           { title: 'Create the tables', text: 'Create a database (`createdb notes`, or from your provider\'s dashboard), then run `psql "$DATABASE_URL" -f schema.sql`.' },
           { title: 'Add the driver', text: '`npm install pg`. A **driver** is the library that speaks the database\'s network protocol.' },
-        ] },        { t: 'h', text: 'Three ways to talk to Postgres' },
+        ] },
+        { t: 'h', text: 'Three ways to talk to Postgres' },
         { t: 'table', title: 'Driver vs query builder vs ORM', head: ['Level', 'Examples', 'You write', 'Good for'], rows: [
           ['Driver', '`pg` (node-postgres), `postgres`', 'Raw SQL strings', 'Learning, full control, performance-critical queries'],
           ['Query builder', 'Knex, Kysely', 'JS chain that produces SQL', 'Dynamic filters, type safety (Kysely)'],
@@ -1223,6 +1532,7 @@ CREATE TABLE accounts (
         ] },
         { t: 'p', text: "**ORM** means Object-Relational Mapper: you work with JavaScript objects and it writes the SQL. A **migration** is a file describing one change to the table structure." },
         { t: 'p', text: "Start with the `pg` driver so you understand what happens under every ORM. ORMs still send SQL to a connection pool; they just write it for you." },
+        { t: 'analogy', title: 'A taxi stand', text: 'Opening a database connection is buying a new car for each trip. A pool is a stand with a few taxis: take one, make the trip, bring it back. Forget to bring it back and soon the stand is empty and everyone waits.' },
         { t: 'h', text: 'Connection pool: never open a connection per request' },
         { t: 'p', text: "Opening a Postgres connection costs a TCP handshake, auth and a new server process on the database side. A `Pool` keeps a handful of connections open and lends them out. Create **one pool per process** and share it." },
         { t: 'diagram', kind: 'graph', title: 'Pool between Node and Postgres', nodes: [
@@ -1298,6 +1608,27 @@ export async function remove(userId, id) {
           { line: 26, text: 'Check ownership in the WHERE clause: authorisation lives in the query' },
         ] },
         { t: 'callout', kind: 'tip', title: 'Types gotcha', text: "`BIGINT` and `NUMERIC` come back as **strings** (JS numbers cannot hold 64-bit ints safely). `TIMESTAMPTZ` becomes a JS `Date`. (A `bigint` column is a very large whole number.) `COUNT(*)` is a bigint, so you get `'42'`: cast with `::int` in SQL or `Number()` in JS." },
+        { t: 'h3', text: 'What the injection actually does' },
+{ t: 'p', text: 'Follow the attack once, with the text the database receives. The attacker types `\' OR \'1\'=\'1` into the email box.' },
+{ t: 'table', title: 'Same input, two very different queries', head: ['Method', 'SQL text sent', 'Result'], rows: [
+  ['String joining', '`SELECT * FROM users WHERE email = \'\' OR \'1\'=\'1\'`', 'The condition is always true: **every user** is returned'],
+  ['`$1` placeholder', '`SELECT * FROM users WHERE email = $1` plus the value, separately', 'Looks for a user whose email is literally that odd text: no rows'],
+] },
+{ t: 'p', text: 'In the first case the quote typed by the attacker closed your string early, and the rest of their input became part of the command.' },
+{ t: 'h3', text: 'A sort order from the user: use an allow-list' },
+{ t: 'code', lang: 'js', title: 'safe ORDER BY', code: `const SORTS = {
+  newest: 'created_at DESC',
+  title: 'title ASC',
+};
+
+export function listSql(sort) {
+  const order = Object.hasOwn(SORTS, sort) ? SORTS[sort] : SORTS.newest;
+  return \`SELECT id, title FROM notes WHERE user_id = $1 ORDER BY \${order}\`;
+}
+
+console.log(listSql('title'));
+console.log(listSql('title; DROP TABLE notes'));`, output: `SELECT id, title FROM notes WHERE user_id = $1 ORDER BY title ASC
+SELECT id, title FROM notes WHERE user_id = $1 ORDER BY created_at DESC`, notes: [{ line: 7, text: 'The user only picks a key. The SQL words are always your own' }] },
         { t: 'h', text: 'Turning database errors into HTTP responses' },
         { t: 'p', text: "Postgres rejects bad data with an error that carries a five-character `code`. Translate the ones you expect into helpful statuses, and let the rest become a 500." },
         { t: 'code', lang: 'js', title: 'services/users.service.js', code: `import { query } from '../db/pool.js';
@@ -1321,7 +1652,8 @@ export async function register(email) {
           { line: 12, text: '23505 = unique_violation. 23503 = foreign_key_violation' },
           { line: 15, text: 'Unknown errors keep travelling to the central handler' },
         ] },
-        { t: 'p', text: "Notice that we did not first run a SELECT to see whether the email exists. Two requests could both pass that check at the same moment. The unique rule in the database cannot be raced." },        { t: 'h', text: 'Transactions: all or nothing' },
+        { t: 'p', text: "Notice that we did not first run a SELECT to see whether the email exists. Two requests could both pass that check at the same moment. The unique rule in the database cannot be raced." },
+        { t: 'h', text: 'Transactions: all or nothing' },
         { t: 'p', text: "A **transaction** is a group of statements that all succeed or all get undone: `BEGIN` starts it, `COMMIT` saves it, `ROLLBACK` cancels it. Pool queries may use different connections each time, so a transaction needs **one dedicated client** checked out of the pool. Always release it in `finally`." },
         { t: 'hand', text: 'All statements in a transaction must go through the **same borrowed connection**. `pool.query` may pick a different line each time, so your `BEGIN` and your update could happen in separate conversations. Take one `client`, use it for everything, then release it.' },
         { t: 'code', lang: 'js', title: 'transfer-credits.js', code: `import { pool } from './db/pool.js';
@@ -1354,6 +1686,14 @@ export async function transferCredits(fromId, toId, amount) {
           { line: 20, text: 'Any failure rolls back both updates' },
           { line: 22, text: 'Forgetting release() leaks connections until the pool is exhausted and the app freezes' },
         ] },
+        { t: 'diagram', kind: 'seq', title: 'A transaction that fails half way', actors: ['App', 'One pooled client', 'Postgres'], messages: [
+      { from: 0, to: 1, text: 'pool.connect()' },
+      { from: 1, to: 2, text: 'BEGIN' },
+      { from: 1, to: 2, text: 'UPDATE: take money from A' },
+      { from: 1, to: 2, text: 'UPDATE: give money to B (fails)' },
+      { from: 1, to: 2, text: 'ROLLBACK: A is unchanged again' },
+      { from: 0, to: 1, text: 'client.release()' },
+    ] },
         { t: 'h', text: 'Migrations and ORMs' },
         { t: 'p', text: "Schema changes should be **versioned files** applied in order (migrations), never manual edits in production. Tools: `node-pg-migrate`, Knex migrations, Prisma Migrate, Drizzle Kit. An ORM adds models and typed results; the trade-off is hidden SQL, so learn to read the queries it generates. The classic trap is the **N+1 problem**: one query for a list, then one more query for every item in it." },
         { t: 'codetabs', tabs: [
@@ -1390,6 +1730,54 @@ const rows = await db.select().from(notes)
         ] },
         { t: 'hand', text: "Interview tip: the answer to 'ORM vs raw SQL?' is 'both, depending on the situation'. ORM for 90% CRUD, raw SQL for reports and tuned queries. Explain the trade-offs rather than picking a side." },
         { t: 'quiz', q: 'Your API hangs under load and logs show no errors. Pool max is 10. A likely cause?', options: ['Postgres is down', 'A code path calls pool.connect() and never calls client.release()', 'SELECT queries are too fast', 'Missing semicolons'], answer: 1, why: 'Leaked clients are never returned, so after 10 leaks every new query waits forever for a free connection.' },
+        { t: 'h', text: 'The N+1 problem, counted' },
+{ t: 'p', text: 'You want a list of notes with each author\'s name. The obvious loop asks the database once for the list and once more **per note**. Here a fake database counts the queries, so you can run it without Postgres.' },
+{ t: 'code', lang: 'js', title: 'nplus1.js', code: `const users = [{ id: 1, name: 'Asha' }, { id: 2, name: 'Ravi' }];
+const notes = [
+  { id: 10, userId: 1, title: 'Milk' },
+  { id: 11, userId: 2, title: 'Rent' },
+  { id: 12, userId: 1, title: 'Gym' },
+];
+let count = 0;
+const db = {
+  allNotes: async () => { count++; return notes; },
+  userById: async (id) => { count++; return users.find((u) => u.id === id); },
+  usersByIds: async (ids) => {
+    count++;
+    return users.filter((u) => ids.includes(u.id));
+  },
+};
+
+// N+1: one query for the list, then one more for every note
+for (const note of await db.allNotes()) {
+  await db.userById(note.userId);
+}
+console.log('loop version:', count, 'queries');
+
+// Fixed: one query for the list, one for all the authors together
+count = 0;
+const list = await db.allNotes();
+const ids = [...new Set(list.map((n) => n.userId))];
+const found = await db.usersByIds(ids);
+const byId = new Map(found.map((u) => [u.id, u]));
+console.log('batch version:', count, 'queries');
+console.log(list.map((n) => n.title + ' by ' + byId.get(n.userId).name));`, output: `loop version: 4 queries
+batch version: 2 queries
+[ 'Milk by Asha', 'Rent by Ravi', 'Gym by Asha' ]`, notes: [{ line: 19, text: 'This line runs once per note' }, { line: 26, text: 'Set removes repeated ids' }, { line: 28, text: 'A Map from id to user makes joining the two lists cheap' }] },
+{ t: 'p', text: 'With 3 notes the difference is 4 against 2. With 500 notes it is 501 against 2, and every query is a round trip over the network. In real SQL, the second query is `SELECT id, name FROM users WHERE id = ANY($1)`, or you fetch both together with a `JOIN`.' },
+{ t: 'h', text: 'A migration file, concretely' },
+{ t: 'p', text: 'Your app is live and notes need a `done` flag. You do not type the change into the production database by hand. You add a numbered file to the project, so every copy of the database (yours, your teammate\'s, the live one) receives the same change in the same order.' },
+{ t: 'code', lang: 'sql', title: 'migrations/002_add_done_to_notes.sql', code: `-- up: apply the change
+ALTER TABLE notes ADD COLUMN done boolean NOT NULL DEFAULT false;
+
+-- down (usually a separate file): undo it
+-- ALTER TABLE notes DROP COLUMN done;`, notes: [{ line: 2, text: 'The default fills existing rows, so NOT NULL does not fail' }] },
+{ t: 'steps', items: [
+  { title: 'Write the file', text: 'Give it the next number. Never edit a migration that has already run somewhere: write a new one.' },
+  { title: 'Run the tool', text: 'It reads a small table in your database that lists which migrations have run.' },
+  { title: 'Apply the missing ones', text: 'In order, then record them in that table. Running the tool twice does nothing the second time.' },
+] },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Write `transfer(fromId, toId, amount)` using one client and `BEGIN` / `COMMIT` / `ROLLBACK`, with a `CHECK (credits >= 0)` on the table. Correct result: a valid transfer changes both rows, an overdraft changes neither, and the client is released in `finally` both times.' },
         { t: 'qa', items: [
           { q: 'Why use a connection pool?', a: "Creating connections is expensive. A pool reuses a bounded number of them, which cuts latency and protects the database from connection storms. Requests beyond the limit queue instead of overloading Postgres." },
           { q: 'How do you prevent SQL injection?', a: "Use parameterised queries ($1, $2) or an ORM/query builder that does so; never concatenate user input. Whitelist dynamic identifiers like column names for ORDER BY. Add least-privilege DB users." },
@@ -1406,7 +1794,7 @@ const rows = await db.select().from(notes)
     },
     // =====================================================================
     {
-      id: 'redis-with-node', title: 'Redis: caching and shared state', minutes: 18, part: 'Part 4 · Building Real APIs',
+      id: 'redis-with-node', title: 'Redis: caching and shared state', minutes: 22, part: 'Part 4 · Building Real APIs',
       summary: 'The in-memory store behind caches, sessions, rate limits and queues, used properly from Node.',
       blocks: [
         { t: 'p', text: "**Redis** is a server that keeps data in memory and answers in well under a millisecond on a local network. You talk to it with short commands. It shows up in backend job posts because one tool solves several problems: caching, sessions, rate limits, queues and live leaderboards." },
@@ -1422,6 +1810,15 @@ const rows = await db.select().from(notes)
         ], caption: 'A Map inside one Node process is invisible to the others. Redis is memory that every instance shares.' },
         { t: 'analogy', title: 'The whiteboard next to the filing room', text: "The database is the filing room: complete and safe, but a walk away. Redis is the whiteboard by your desks: tiny, instant, shared by the team, and things on it get wiped. Keep copies and short-lived notes there, not your only record." },
 
+        { t: 'h', text: 'How Redis works inside' },
+    { t: 'p', text: 'A normal database keeps data on disk and reads pieces into memory when needed. Redis keeps **all** of it in memory. One main thread takes commands from every client and runs them one at a time. Each command is tiny, so a queue of them clears extremely fast, and no two commands can ever interfere.' },
+    { t: 'diagram', kind: 'flow', direction: 'row', title: 'Many clients, one line', steps: [
+      { label: 'App servers', sub: 'send commands over TCP, port 6379', tone: 'cyan' },
+      { label: 'Command queue', sub: 'first come, first served', tone: 'amber' },
+      { label: 'Main thread', sub: 'runs one command fully', tone: 'violet' },
+      { label: 'Data in RAM', sub: 'optionally saved to disk', tone: 'green' },
+    ] },
+    { t: 'p', text: 'To try it, install Redis from redis.io (on Windows use WSL or a hosted free instance), start `redis-server` in one terminal and `redis-cli` in another. Typing `PING` should answer `PONG`. The one catch of the single thread: a slow command makes **everyone** wait.' },
         { t: 'h', text: 'Keys, values and expiry' },
         { t: 'p', text: "Every item has a **key**, often named with colons such as `user:42:cart`. A **TTL** (time to live) makes the key delete itself. Try these in `redis-cli`, the command line client." },
         { t: 'code', lang: 'bash', title: 'redis-cli', code: `SET product:p1 '{"name":"Mouse","price":799}' EX 300
@@ -1510,6 +1907,49 @@ app.get('/api/products/:id', async (req, res) => {
         { t: 'callout', kind: 'warn', title: 'If Redis is down', text: "By default the client queues commands while it reconnects, so a request can wait. Set timeouts, or check `redis.isReady` and skip the cache when it is false." },
         { t: 'hand', text: "Include everything that changes the answer in the key: user id, page, language. A shared key for private data shows one user another user's screen." },
 
+        { t: 'h', text: 'Cache-aside, request by request' },
+    { t: 'p', text: 'The `cached` function above follows a pattern called **cache-aside**: the app looks in the cache first and fills it itself on a miss. Redis knows nothing about your database.' },
+    { t: 'diagram', kind: 'seq', title: 'Miss, hit, then an update', actors: ['App', 'Redis', 'Database'], messages: [
+      { from: 0, to: 1, text: 'GET product:p1' },
+      { from: 1, to: 0, text: 'nil (miss)', dashed: true },
+      { from: 0, to: 2, text: 'SELECT product p1' },
+      { from: 0, to: 1, text: 'SET product:p1 ... EX 300' },
+      { from: 0, to: 1, text: 'next request: GET product:p1' },
+      { from: 1, to: 0, text: 'cached JSON (database not touched)', dashed: true },
+      { from: 0, to: 2, text: 'price changes: UPDATE' },
+      { from: 0, to: 1, text: 'DEL product:p1' },
+    ] },
+    { t: 'table', title: 'Three cache problems interviewers ask about', head: ['Name', 'What happens', 'Fix'], rows: [
+      ['**Stale data**', 'The database changed but the old copy is still served', 'Delete the key after writing, and keep a TTL as a safety net'],
+      ['**Cache stampede**', 'A popular key expires and hundreds of requests hit the database together', 'Let one request rebuild it (a `SET ... NX` lock), or add random seconds to TTLs'],
+      ['**Cache penetration**', 'Requests for ids that do not exist miss every time', 'Cache the "not found" answer briefly, and validate ids first'],
+    ] },
+    { t: 'h3', text: 'Sessions that every server can read' },
+    { t: 'code', lang: 'js', title: 'session-store.js (uses the redis client from above)', code: `import { randomBytes } from 'node:crypto';
+import { redis } from './redis.js';
+
+const TTL = 60 * 30; // 30 minutes
+
+export async function createSession(userId) {
+  const id = randomBytes(32).toString('hex');
+  await redis.set('session:' + id, String(userId), {
+    expiration: { type: 'EX', value: TTL },
+  });
+  return id; // send this to the browser in an httpOnly cookie
+}
+
+export async function readSession(id) {
+  const userId = await redis.get('session:' + id);
+  if (userId !== null) await redis.expire('session:' + id, TTL);
+  return userId;
+}
+
+export const endSession = (id) => redis.del('session:' + id);`, notes: [
+      { line: 7, text: 'Long random ids cannot be guessed' },
+      { line: 9, text: 'Abandoned sessions clean themselves up' },
+      { line: 16, text: 'Each visit pushes the expiry forward (a sliding session)' },
+      { line: 20, text: 'Logout is real: the id stops working on every server at once' },
+    ] },
         { t: 'h', text: 'Atomic work: more than one command' },
         { t: 'p', text: "Redis runs commands one at a time, so a single command is atomic. Two commands are not: another client can slip in between. Group them with `multi()`, a transaction that runs them back to back." },
         { t: 'code', lang: 'js', title: 'A fixed window rate limiter', code: `export function rateLimit({ limit, windowSeconds }) {
@@ -1545,6 +1985,13 @@ app.use('/api/auth', rateLimit({ limit: 20, windowSeconds: 900 }));`, notes: [
         ] },
         { t: 'hand', text: "Ask one question before putting data here: if Redis lost this right now, what would the user notice? 'A slower page' is fine. 'Their order disappeared' means it belongs in the database." },
         { t: 'quiz', q: 'An app reads a counter with GET, adds one in JavaScript and writes it with SET. Under load the count is too low. What fixes it?', options: ['A longer TTL on the key', 'Using the INCR command', 'Storing the number as JSON', 'Connecting a new client per request'], answer: 1, why: 'Two requests can read the same old number. INCR reads and writes in one atomic step inside Redis.' },
+        { t: 'table', title: 'When Redis misbehaves', head: ['Symptom', 'Likely cause', 'Fix'], rows: [
+      ['`ECONNREFUSED 127.0.0.1:6379`', 'The server is not running or the URL is wrong', 'Start `redis-server`, check `REDIS_URL`'],
+      ['`WRONGTYPE` error', 'The key holds another type, such as `GET` on a hash', 'Use the matching command, and one naming pattern per type'],
+      ['Memory keeps growing', 'Keys written without a TTL', 'Set expiry on every cache key'],
+      ['Users see each other’s data', 'The key does not include the user', '`cart:42`, never just `cart`'],
+    ] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Wrap one slow route with `cached(...)` and make the loader wait one second with `setTimeout`. Correct result: the first request takes about a second, the next ones are almost instant, `TTL product:p1` counts down in `redis-cli`, and after you stop `redis-server` the route still answers (slowly). If it hangs instead, add the `redis.isReady` check described above.' },
         { t: 'qa', title: 'Interview questions', items: [
           { q: 'Why is Redis fast?', a: 'Data is held in memory, the data structures are efficient, and command execution is single-threaded, so there is no lock contention between commands. One slow command therefore delays everyone.' },
           { q: 'Explain cache-aside.', a: 'Read the cache; on a miss read the database and store the result with a TTL. On writes, update the database and delete the key.' },
@@ -1561,9 +2008,10 @@ app.use('/api/auth', rateLimit({ limit: 20, windowSeconds: 900 }));`, notes: [
       ],
     },
     {
-      id: 'uploads-jobs-realtime', title: 'File uploads, background jobs and live updates', minutes: 18, part: 'Part 4 · Building Real APIs',
+      id: 'uploads-jobs-realtime', title: 'File uploads, background jobs and live updates', minutes: 21, part: 'Part 4 · Building Real APIs',
       summary: 'Features every real product needs: accepting files, doing slow work later, and pushing updates to the browser.',
       blocks: [
+        { t: 'p', text: 'Three jobs show up in almost every real app: receiving a file, doing slow work later, and telling the browser when something changes. One example ties them together: a user uploads a video, a worker processes it, and the page shows progress.' },
         { t: 'h', text: 'Uploading files' },
         { t: 'p', text: "A form with a file does not send JSON. It uses a format called `multipart/form-data`, which `express.json()` cannot read. The common middleware for it is **multer** (`npm i multer`)." },
         { t: 'code', lang: 'js', title: 'upload.js (an Express app is already set up)', code: `import multer from 'multer';
@@ -1603,6 +2051,30 @@ app.use((err, req, res, next) => {
           { from: 0, to: 1, text: 'done, here is the file key' },
         ] },
         { t: 'quiz', q: 'In the direct upload flow, why does your server issue a short-lived signed URL?', options: ['So the file goes straight to storage without passing through your server, with limited permission', 'So anyone can upload forever', 'To compress the file automatically', 'So the database stores the whole file'], answer: 0, why: 'The URL grants one narrow, temporary permission. Your server stays free of the heavy transfer and never hands out its storage keys.' },
+        { t: 'h3', text: 'What a multipart request looks like' },
+    { t: 'p', text: 'The body is split into parts by a random **boundary** line. Each part has its own headers, so text fields and raw file bytes travel together. multer reads them one by one: text goes to `req.body`, the file goes to `req.file`.' },
+    { t: 'code', lang: 'http', title: 'On the wire (shortened)', code: `POST /api/avatar HTTP/1.1
+Content-Type: multipart/form-data; boundary=----x7Yq
+
+------x7Yq
+Content-Disposition: form-data; name="caption"
+
+My new photo
+------x7Yq
+Content-Disposition: form-data; name="avatar"; filename="me.png"
+Content-Type: image/png
+
+(raw file bytes)
+------x7Yq--` },
+    { t: 'code', lang: 'js', title: 'Sending it from the browser', code: `const form = new FormData();
+form.append('caption', 'My new photo');
+form.append('avatar', fileInput.files[0]);
+
+const res = await fetch('/api/avatar', { method: 'POST', body: form });
+console.log(res.status);`, notes: [
+      { line: 3, text: 'The name must match upload.single("avatar")' },
+      { line: 5, text: 'Do not set Content-Type yourself. The browser must add the boundary' },
+    ] },
         { t: 'h', text: 'Background jobs' },
         { t: 'p', text: "Sending an email or generating a PDF can take seconds. Do not make the user wait. Write down the task in a **queue** (a waiting list), reply at once, and let a separate **worker** process do it. A popular choice is **BullMQ**, which keeps the queue in **Redis**, a very fast in-memory data store." },
         { t: 'diagram', kind: 'flow', title: 'Queue and worker', direction: 'row', steps: [
@@ -1635,6 +2107,20 @@ new Worker('emails', async (job) => {
           { line: 11, text: '202 Accepted: received, not finished yet' },
           { line: 18, text: 'A job may run twice after a crash, so make it safe to repeat' },
         ] },
+        { t: 'diagram', kind: 'graph', title: 'Life of one job', nodes: [
+      { id: 'w', label: 'waiting', x: 8, y: 50, tone: 'gray' },
+      { id: 'a', label: 'active', x: 40, y: 50, tone: 'cyan' },
+      { id: 'c', label: 'completed', x: 80, y: 20, tone: 'green' },
+      { id: 'd', label: 'delayed', x: 40, y: 90, tone: 'amber' },
+      { id: 'f', label: 'failed', x: 80, y: 80, tone: 'red' },
+    ], edges: [
+      { from: 'w', to: 'a', label: 'worker takes it', directed: true },
+      { from: 'a', to: 'c', label: 'success', directed: true },
+      { from: 'a', to: 'd', label: 'error, retry', directed: true },
+      { from: 'd', to: 'w', label: 'after backoff', directed: true },
+      { from: 'a', to: 'f', label: 'no attempts left', directed: true },
+    ] },
+    { t: 'p', text: 'With `attempts: 3` and exponential backoff of 1000 ms, a job that keeps failing runs, waits 1 second, runs again, waits 2 seconds, runs a third time, then lands in **failed** for you to inspect. A job that must not take effect twice, such as a payment, is made **idempotent**: before acting, it checks a stored record such as "email for order 42 already sent".' },
         { t: 'h', text: 'Live updates' },
         { t: 'p', text: "HTTP is client-asks, server-answers. For chat or notifications the server needs to speak first. You have two main tools." },
         { t: 'table', title: 'Pushing data to the browser', head: ['Approach', 'Direction', 'Good for'], rows: [
@@ -1742,6 +2228,14 @@ export function Chat({ roomId }) {
         { t: 'callout', kind: 'info', title: 'More than one server', text: "Rooms live in one process. With several instances, add the Redis adapter (`@socket.io/redis-adapter`) so a message reaches members connected elsewhere, and keep sticky sessions if HTTP long-polling is enabled. Messages sent while a client was offline are not replayed for you: save them in the database and load the missed ones after reconnecting." },
         { t: 'hand', text: "Rule of thumb: if a user would stare at a spinner for more than a couple of seconds, think about a background job." },
         { t: 'quiz', q: 'A signup route takes 6 seconds because it sends a welcome email before replying. What is the best fix?', options: ['Remove the await and ignore errors', 'Queue an email job and reply immediately', 'Increase the client timeout', 'Use readFileSync'], answer: 1, why: 'A queue keeps the response fast and still retries failures. Dropping the await loses error handling and the job vanishes if the process restarts.' },
+        { t: 'table', title: 'When it does not work', head: ['Symptom', 'Likely cause', 'Fix'], rows: [
+      ['`req.file` is undefined', 'Field name differs, or the form is not multipart', 'Match the name; send `FormData`'],
+      ['`MulterError: Unexpected field`', 'The client used another field name', 'Same string in `form.append` and `upload.single`'],
+      ['Jobs stay in waiting', 'No worker process is running', 'Start `node worker.js` as its own process'],
+      ['SSE messages arrive in one big lump', 'A proxy or compression is buffering the stream', 'Turn buffering and compression off for that route'],
+      ['Chat messages appear twice', 'Listeners added again without removing them', 'Return a cleanup that calls `socket.off`'],
+    ] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Build `/api/avatar` with a 2 MB limit and test three files with `curl -F "avatar=@photo.png" http://localhost:3000/api/avatar`. Correct result: a small PNG gives **201** and appears in `uploads/` under a random name, a PDF gives **400**, and a 5 MB image gives **413**.' },
         { t: 'qa', items: [
           { q: 'How do you handle file uploads safely?', a: "Limit size and count, check the type (ideally by content), generate your own file names, store outside the code folder or in object storage, and stream instead of buffering in memory." },
           { q: 'Why use a job queue?', a: "To move slow or unreliable work out of the request: faster responses, retries, controlled concurrency, and jobs that survive a restart of the API." },
@@ -1757,7 +2251,7 @@ export function Chat({ roomId }) {
     },
     // =====================================================================
     {
-      id: 'async-concurrency-logging', title: 'Async patterns, parallelism, logging and debugging', minutes: 24, part: 'Part 5 · Production Skills',
+      id: 'async-concurrency-logging', title: 'Async patterns, parallelism, logging and debugging', minutes: 28, part: 'Part 5 · Production Skills',
       summary: 'Promise patterns, worker threads vs cluster vs child processes, structured logging and the debugger.',
       blocks: [
         { t: 'h', text: 'Async patterns you need to know cold' },
@@ -1818,6 +2312,29 @@ export async function fetchJson(url, { retries = 3, timeoutMs = 4000 } = {}) {
           { line: 7, text: 'fetch does NOT reject on 404/500, so check res.ok yourself' },
           { line: 11, text: 'Back off between retries so you do not hammer a struggling service' },
         ] },
+        { t: 'h3', text: 'Limiting how many run at once' },
+{ t: 'p', text: '`Promise.all` over 1000 items starts 1000 calls together, which can exhaust your database pool or get you blocked by another service. The simplest limit is **batches**: take a few, wait for them, take the next few.' },
+{ t: 'code', lang: 'js', title: 'batches.js', code: `import { setTimeout as sleep } from 'node:timers/promises';
+
+async function save(n) {
+  await sleep(100);                 // stands in for a database insert
+  return n;
+}
+
+async function inBatches(items, size, task) {
+  const results = [];
+  for (let i = 0; i < items.length; i += size) {
+    const batch = items.slice(i, i + size);
+    results.push(...await Promise.all(batch.map((x) => task(x))));
+    console.log('done', results.length, 'of', items.length);
+  }
+  return results;
+}
+
+await inBatches([1, 2, 3, 4, 5, 6, 7], 3, save);`, output: `done 3 of 7
+done 6 of 7
+done 7 of 7`, notes: [{ line: 11, text: 'slice never goes past the end, so the last batch may be smaller' }, { line: 12, text: 'Parallel inside a batch, one batch after another' }] },
+{ t: 'p', text: 'Seven inserts of 100 ms take about 700 ms one by one, 100 ms all at once, and 300 ms in batches of 3. A batch waits for its slowest member; libraries such as `p-limit` start a new task as soon as any one finishes, which wastes less time.' },
         { t: 'h', text: 'Two kinds of errors' },
         { t: 'compare', left: { title: 'Operational errors', tone: 'neutral', items: ['Expected in real life: bad input, record not found, network timeout', 'Handle them: return a 4xx/5xx, retry, show a message', 'The process is still healthy'] }, right: { title: 'Programmer errors', tone: 'bad', items: ['Bugs: reading a property of `undefined`, wrong argument', 'Cannot be handled meaningfully; fix the code', 'If one escapes all handlers, log it and restart'] } },
         { t: 'h', text: 'Unhandled errors and graceful shutdown' },
@@ -1847,6 +2364,13 @@ function shutdown(code) {
           { line: 19, text: 'Safety net so a stuck connection cannot block deploys forever; unref lets the process exit earlier if possible' },
         ] },
         { t: 'hand', text: 'A graceful shutdown is a shop at closing time: lock the front door so no new customers enter, finish serving those inside, switch off the lights. Set a timeout too, so one customer who never leaves cannot keep the shop open for ever.' },
+        { t: 'analogy', title: 'A restaurant closing for the night', text: 'Graceful shutdown means locking the front door to new guests, letting seated guests finish, washing up, then switching off the lights. Killing the process is cutting the power in the middle of dinner.' },
+    { t: 'diagram', kind: 'flow', direction: 'col', title: 'Graceful shutdown order', steps: [
+      { label: 'SIGTERM arrives', sub: 'start a safety timer', tone: 'red' },
+      { label: 'server.close()', sub: 'no new connections; current requests finish', tone: 'amber' },
+      { label: 'Close database and queue connections', tone: 'cyan' },
+      { label: 'process exits', sub: 'forced only if the timer fires first', tone: 'green' },
+    ] },
         { t: 'h', text: 'Using more than one core' },
         { t: 'p', text: "A CPU has several **cores**, each able to run code at the same time. One Node process uses one core for your JS. An 8-core server running one process wastes 7 cores. Three tools exist and interviewers love to compare them. A **process** is a running program with its own memory; **threads** live inside a process. **IPC** means inter-process communication." },
         { t: 'table', title: 'worker_threads vs cluster vs child_process', head: ['', '`worker_threads`', '`cluster`', '`child_process`'], rows: [
@@ -1925,7 +2449,8 @@ setInterval(() => {
 }, 10_000).unref();`, notes: [
           { line: 7, text: 'p99: 99% of samples were at or below this. Values arrive in nanoseconds' },
           { line: 10, text: 'unref: this timer alone will not keep the program running' },
-        ] },        { t: 'h', text: 'Logging that helps at 3 AM' },
+        ] },
+        { t: 'h', text: 'Logging that helps at 3 AM' },
         { t: 'p', text: "`console.log` is fine for learning. In **production** (the live system real users hit) you want **structured logs** (JSON, one object per line) with levels and a **request id**, so tools like Loki, Datadog or CloudWatch can filter them. **pino** is the fast, popular choice (`npm i pino pino-http`); winston is the other common one." },
         { t: 'code', lang: 'js', title: 'logger.js', code: `import pino from 'pino';
 import pinoHttp from 'pino-http';
@@ -1968,6 +2493,7 @@ export const httpLogger = pinoHttp({
           { title: 'Reproduce with a small request', text: 'Use curl or an API client such as Postman. Add a log with the request id, not a thousand console.logs.' },
           { title: 'Profile if slow', text: '`node --cpu-prof` writes a .cpuprofile you can open in DevTools; `--heap-prof` for memory; `clinic.js` or `0x` for flame graphs.' },
         ] },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Fetch 20 URLs (or 20 fake delays) three ways: one by one, all with `Promise.all`, and at most 5 at a time. Log the total time. Correct result: sequential is about the sum of all delays, `Promise.all` about the longest one, and the limited version sits between.' },
         { t: 'qa', items: [
           { q: 'cluster vs worker_threads?', a: "Cluster forks full processes sharing a server port, mainly to use all cores for an HTTP server; memory is not shared. worker_threads runs JS in threads within one process, ideal for CPU-heavy tasks, and can share memory via SharedArrayBuffer. Neither is needed for I/O-bound waiting." },
           { q: 'What happens on an unhandled promise rejection?', a: "Since Node 15 the default mode is `throw`: it becomes an uncaught exception and terminates the process with exit code 1, unless an `unhandledRejection` handler is registered." },
@@ -1985,7 +2511,7 @@ export const httpLogger = pinoHttp({
     },
     // =====================================================================
     {
-      id: 'testing-performance-production', title: 'Testing, performance and production readiness', minutes: 24, part: 'Part 5 · Production Skills',
+      id: 'testing-performance-production', title: 'Testing, performance and production readiness', minutes: 30, part: 'Part 5 · Production Skills',
       summary: 'node:test, vitest, supertest, then caching, compression, security headers, health checks and deployment checklists.',
       blocks: [
         { t: 'h', text: 'Why tests matter for backends' },
@@ -2082,6 +2608,26 @@ describe('POST /api/notes', () => {
         ] },
         { t: 'callout', kind: 'tip', title: 'What to mock', text: "Mock things you do not own and that are slow or paid: email providers, payment gateways, third-party APIs (MSW or `nock`). Do **not** mock your own database in integration tests; run a real Postgres (Docker or Testcontainers) so SQL bugs show up." },
         { t: 'quiz', q: 'Why does the test setup import createApp() instead of server.js?', options: ['Faster JavaScript', 'It avoids listening on a fixed port and lets supertest manage requests', 'It disables middleware', 'Required by vitest'], answer: 1, why: 'Splitting app creation from listen() prevents port clashes in parallel tests and keeps tests isolated.' },
+        { t: 'analogy', title: 'A fire drill', text: 'A test is a drill you run before the real fire. It is cheap, you can repeat it every day, and it shows which door is stuck while nobody is in danger.' },
+        { t: 'h3', text: 'Reading a test run' },
+{ t: 'p', text: 'Most tests have three parts: **arrange** (set up the input), **act** (call the code) and **assert** (compare with the expected answer). When all is well the runner prints a tick per test. When something is wrong it shows both values, which usually tells you the bug.' },
+{ t: 'code', lang: 'js', title: 'broken.test.js', code: `import { it } from 'node:test';
+import assert from 'node:assert/strict';
+
+// bug: takes 10 rupees off instead of 10 percent
+const applyDiscount = (price) => price - 10;
+
+it('takes 10 percent off', () => {
+  const price = 1000;                    // arrange
+  const total = applyDiscount(price);    // act
+  assert.equal(total, 900);              // assert
+});`, notes: [{ line: 10, text: 'Fails with: 990 !== 900' }] },
+{ t: 'table', title: 'From the failure back to the cause', head: ['You read', 'It tells you'], rows: [
+  ['The test name', 'Which promise of your code is broken'],
+  ['`990 !== 900`', 'What came out, then what was expected'],
+  ['The file and line', 'Which assertion failed'],
+  ['`pass 0`, `fail 1` at the end', 'The summary that CI uses: any failure stops the build'],
+] },
         { t: 'h', text: 'Performance: measure first' },
         { t: 'p', text: "Premature optimisation wastes weeks. First **measure** with a load tool, which fires many requests at once (`autocannon`, `k6`, `wrk`), and a profiler, then fix the real bottleneck. In API services that is almost always the database, not Node." },
         { t: 'table', title: 'High-impact optimisations, in the order they usually pay off', head: ['Area', 'What to do'], rows: [
@@ -2112,6 +2658,21 @@ const top = await getCached('top-notes', 30_000, () => notesRepo.findTrending())
         ] },
         { t: 'hand', text: '**Cache-aside** works like this: look on your own shelf first. If it is there and still fresh, use it. If not, fetch it from the store room and leave a copy on the shelf with an expiry time. The hard part is remembering to remove the copy when the original changes.' },
         { t: 'callout', kind: 'interview', title: 'How do you find a memory leak?', text: "Watch `process.memoryUsage().heapUsed` grow over time, take heap snapshots in Chrome DevTools (`--inspect`) at two moments and compare retained objects. Typical sources: global arrays/Maps that only grow, forgotten event listeners, closures holding large objects, un-cleared timers." },
+        { t: 'h3', text: 'Reading a load test: why p99 matters' },
+{ t: 'p', text: 'A load tool reports **percentiles**. "p99 = 800 ms" means 99 out of 100 requests finished within 800 ms and 1 took longer. An average hides that slow one, as this shows.' },
+{ t: 'code', lang: 'js', title: 'percentile.js', code: `// 98 fast requests and 2 very slow ones, times in milliseconds
+const times = [...Array(98).fill(20), 3000, 3000];
+
+const sorted = [...times].sort((a, b) => a - b);
+const percentile = (p) => sorted[Math.ceil((p / 100) * sorted.length) - 1];
+const average = times.reduce((sum, t) => sum + t, 0) / times.length;
+
+console.log('average', average);
+console.log('p50', percentile(50));
+console.log('p99', percentile(99));`, output: `average 79.6
+p50 20
+p99 3000`, notes: [{ line: 5, text: 'Sort the times, then read the value at that position' }] },
+{ t: 'p', text: 'An average of 80 ms looks healthy, yet two users in every hundred waited three seconds. Compare p99 before and after a change to know whether it helped. A typical command is `npx autocannon -c 50 -d 20 http://localhost:3000/api/notes`: 50 connections for 20 seconds, against your own server only.' },
         { t: 'h', text: 'Production readiness checklist' },
         { t: 'p', text: "**Deploying** means putting your app on a server others can reach. **Docker** packs the app and everything it needs into an **image**; a running copy of it is a **container**. **nginx** is a popular **reverse proxy**: a server that stands in front of yours, handles HTTPS (**TLS**) and forwards requests." },
         { t: 'quiz', q: 'Why copy `package*.json` and install before copying the rest of the code in a Dockerfile?', options: ['Node requires files in alphabetical order', 'Docker can reuse the cached install step when only your code changed', 'It makes the app handle more requests', 'It hides the source code'], answer: 1, why: 'Each step is cached. If the package files have not changed, the slow install is skipped on the next build.' },
@@ -2145,6 +2706,32 @@ CMD ["node", "src/server.js"]`, notes: [
           { line: 9, text: 'CMD uses node directly (not npm start) so SIGTERM reaches your process' },
         ] },
         { t: 'callout', kind: 'remember', title: 'Rate limiting example', text: "`app.use('/api/auth', rateLimit({ windowMs: 15 * 60 * 1000, limit: 20 }))` : brute-force protection on login routes in 1 line (`express-rate-limit`). Behind a proxy, set `trust proxy` first or every user shares one IP." },
+        { t: 'h3', text: 'Health checks and the pipeline, in code' },
+{ t: 'code', lang: 'js', title: 'health routes', code: `app.get('/health', (req, res) => res.json({ ok: true }));
+
+app.get('/ready', async (req, res) => {
+  try {
+    await pool.query('SELECT 1');
+    res.json({ ready: true });
+  } catch {
+    res.status(503).json({ ready: false });
+  }
+});`, notes: [{ line: 1, text: 'Alive? If not, the platform restarts the container' }, { line: 5, text: 'The cheapest possible query: can we reach the database?' }, { line: 8, text: '503 means do not send traffic here for now' }] },
+{ t: 'code', lang: 'yaml', title: '.github/workflows/test.yml', code: `name: test
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test`, notes: [{ line: 2, text: 'Run on every push and pull request' }, { line: 12, text: 'Exact versions from the lockfile' }, { line: 13, text: 'A failing test marks the commit red' }] },
+{ t: 'p', text: '**CI** (continuous integration) means a server runs these steps for you on every change, so broken code is noticed before it reaches users. To try the container locally: `docker build -t notes-api .` then `docker run -p 3000:3000 --env-file .env notes-api`.' },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Test your notes app with `node --test` and supertest: one success and two failure cases per route. Correct result: `npm test` passes, no port is opened, and deliberately breaking the validation makes exactly the related test fail.' },
         { t: 'qa', items: [
           { q: 'How would you test an Express endpoint?', a: "Export a createApp() factory, use supertest to send requests without listening on a port, run against a test database reset in beforeEach, and assert status, body and side effects. Cover happy path, validation errors, auth failures and not-found." },
           { q: 'What is the difference between unit and integration tests?', a: "Unit tests check one function/module in isolation with dependencies faked. Integration tests exercise several real parts together (route, middleware, service, database). Use many unit tests and fewer, targeted integration tests." },
@@ -2161,9 +2748,19 @@ CMD ["node", "src/server.js"]`, notes: [
     },
     // =====================================================================
     {
-      id: 'node-interview-prep', title: 'Node.js interview Q&A and mini-project plan', minutes: 18, part: 'Part 6 · Interview Ready',
+      id: 'node-interview-prep', title: 'Node.js interview Q&A and mini-project plan', minutes: 23, part: 'Part 6 · Interview Ready',
       summary: 'Rapid-fire answers, tricky output questions, common bugs and a portfolio project outline.',
       blocks: [
+        { t: 'p', text: 'A Node interview usually moves from how the runtime works, to Express and databases, to a small coding task, and then to your project. This lecture is practice for each part. Cover the answer, say yours **aloud**, then compare.' },
+{ t: 'analogy', text: 'Preparing for an interview is like rehearsing as the single waiter you met earlier: you know the menu (the facts), but what is judged is how calmly you explain what happens when the kitchen is slow or an order goes wrong.' },
+{ t: 'table', title: 'What each round checks', head: ['Round', 'Typical question', 'A strong answer includes'], rows: [
+  ['Fundamentals', 'Is Node single-threaded?', 'JavaScript is; libuv threads and the OS do the waiting'],
+  ['Output puzzle', 'What prints, in what order?', 'Sorting lines into sync, nextTick, microtasks, loop phases'],
+  ['Express and data', 'Review this route', 'Missing return, validation, ownership check, error handling'],
+  ['Coding', 'Write a rate limiter', 'Working code first, then its limits and how to fix them'],
+  ['Scenario', 'The API got slow', 'Measure first, name what you would look at, then act'],
+  ['Project', 'Tell me about something you built', 'A decision you made and why, and one thing you would change'],
+] },
         { t: 'h', text: 'Rapid-fire fundamentals' },
         { t: 'qa', title: 'Round 1: concepts', items: [
           { q: 'Explain Node.js architecture in 30 seconds.', a: "Node runs JavaScript on V8. A single main thread executes JS and runs the event loop provided by libuv. Async operations are delegated: network I/O to the OS (epoll/kqueue/IOCP), file/DNS/crypto to a libuv thread pool of 4. When they finish, callbacks are queued and the loop runs them in phases: timers, pending, poll, check, close, with microtasks drained between callbacks." },
@@ -2204,6 +2801,30 @@ B` },
           { line: 4, text: 'Second response throws ERR_HTTP_HEADERS_SENT ("Cannot set headers after they are sent")' },
         ] },
         { t: 'hand', text: '`async` does not make errors disappear, and it does not handle them either. When you review route code, ask three questions: what if the thing is not found, what if the call throws, and is anything sensitive being sent back?' },
+        { t: 'table', title: 'Puzzle 1, one box at a time', head: ['Step', 'Runs', 'Printed so far', 'Waiting afterwards'], rows: [
+  ['1', 'Main code', 'A E G', 'timer B, promise C, tick D, rest of the async function (F)'],
+  ['2', 'nextTick queue', 'A E G D', 'timer B, C, F'],
+  ['3', 'Promise microtasks, oldest first', 'A E G D C F', 'timer B'],
+  ['4', 'Timers phase', 'A E G D C F B', 'nothing'],
+] },
+{ t: 'code', lang: 'js', title: 'puzzle 2, fixed', code: `app.get('/users/:id', requireAuth, async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) {
+    return res.status(400).json({ error: 'bad id' });
+  }
+  const user = await db.findUser(id);
+  if (!user) return res.status(404).json({ error: 'not found' });
+  res.json({ id: user.id, name: user.name });
+});`, notes: [{ line: 7, text: 'return stops the function after the first response' }, { line: 8, text: 'Pick the fields. Sending the whole row can leak the password hash' }] },
+{ t: 'code', lang: 'js', title: 'puzzle 3: await inside forEach (save as p3.mjs)', code: `const save = async (n) => {
+  await null;
+  console.log('saved', n);
+};
+
+[1, 2].forEach(async (n) => await save(n));
+console.log('all done?');`, output: `all done?
+saved 1
+saved 2`, notes: [{ line: 6, text: 'forEach ignores the returned promises, so it waits for nothing' }, { line: 7, text: 'Fix: await Promise.all([1, 2].map(save)) before this line' }] },
         { t: 'h', text: 'Common bugs checklist' },
         { t: 'table', title: 'Symptom to cause', head: ['Symptom', 'Likely cause', 'Fix'], rows: [
           ['Request hangs forever', 'Middleware without `next()` / response; await never resolves', 'Always respond or call next; add timeouts'],
@@ -2308,6 +2929,23 @@ console.log(out);`, notes: [
           { line: 7, text: 'No race: only one piece of JS runs at a time' },
           { line: 12, text: 'Start limit workers that share one position counter' },
         ], output: `[ 10, 20, 30, 40, 50 ]` },
+        { t: 'h3', text: 'Say how it fails, not only how it works' },
+{ t: 'p', text: 'Interviewers often take one request and ask "and if this step fails?". Practise answering along the whole path.' },
+{ t: 'diagram', kind: 'seq', title: 'POST /api/notes, with the answer for each failure', actors: ['Client', 'Express', 'Service', 'Database'], messages: [
+  { from: 0, to: 1, text: 'POST (no token: 401)' },
+  { from: 1, to: 1, text: 'validate body (bad: 400)' },
+  { from: 1, to: 2, text: 'createNote(user, input)' },
+  { from: 2, to: 3, text: 'INSERT with $1, $2' },
+  { from: 3, to: 2, text: 'row (duplicate: 409)' },
+  { from: 2, to: 1, text: 'note (unexpected error: 500)' },
+  { from: 1, to: 0, text: '201 + JSON' },
+] },
+{ t: 'table', title: 'Follow-up questions to expect', head: ['They ask', 'Short answer'], rows: [
+  ['Your limiter runs on three servers. Now what?', 'Keep the counter in Redis with `INCR` and `EXPIRE`, so all share it'],
+  ['What is wrong with a fixed window?', 'A client can use the full limit at the end of one window and again at the start of the next'],
+  ['Does your `mapLimit` stop if one task fails?', 'The returned promise rejects, but the other workers carry on with remaining items. Catch inside the task if that matters'],
+  ['Why remove the `once` wrapper before calling `fn`?', 'If `fn` emits the same event again, it must not run a second time'],
+] },
         { t: 'h', text: 'Portfolio project that proves you can do this' },
         { t: 'steps', items: [
           { title: 'Notes / Tasks API with auth', text: 'Express 5 + Postgres (`pg`) + zod validation + JWT or session login. Layered folders: routes, controllers, services, repositories.' },
@@ -2317,6 +2955,7 @@ console.log(out);`, notes: [
           { title: 'Stretch', text: 'Pagination, file upload with streams, a BullMQ job for email, Redis cache for hot reads.' },
         ] },
         { t: 'callout', kind: 'interview', title: 'How to talk about it', text: "Do not say 'I built a CRUD app'. Say: 'I built a REST API with a layered architecture, validated input with zod, handled errors centrally, covered it with integration tests, and deployed it in Docker with health checks.' Same project, very different impression." },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Build a rate limiter middleware from memory in 20 minutes: 5 requests per minute per IP, stored in a `Map`. Correct result: the sixth request gets 429 with a `Retry-After` header, it recovers after the window, and you can explain why a `Map` is not enough with several servers.' },
         { t: 'qa', title: 'Round 2: scenario questions', items: [
           { q: 'Your API gets slow only during peak hours. How do you investigate?', a: "Check metrics first: event loop lag, CPU, memory, DB pool wait time, slow-query logs. Reproduce with autocannon/k6. Profile (`--cpu-prof`), look for sync work, N+1 queries, missing indexes, saturated pool. Fix the bottleneck, add caching or scale horizontally." },
           { q: 'How would you design file upload for 1 GB videos?', a: "Do not buffer in memory. Stream to disk/object storage (multer disk storage, busboy) or better: issue a pre-signed S3 URL so the client uploads directly, then store metadata. Validate type and size, scan if needed, process in a background worker." },

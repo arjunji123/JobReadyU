@@ -21,7 +21,7 @@ function code(lang, title, source, notes = [], output) {
 const gettingStarted = {
   id: 'getting-started',
   title: 'Why Next.js and Your First Project',
-  minutes: 14,
+  minutes: 15,
   part: 'Part 1 · Foundations',
   summary: 'What plain React leaves out, what Next.js adds, and how a project is laid out.',
   blocks: [
@@ -210,6 +210,7 @@ export default function AboutPage() {
     { t: 'callout', kind: 'tip', title: 'Docs that match your version', text: 'The `next` package ships its own documentation in `node_modules/next/dist/docs/`, so it always matches the version you installed. The `AGENTS.md` file the setup can create points AI coding assistants there too.' },
 
     { t: 'quiz', q: 'You add `console.log` inside `app/page.js` (no other changes to the setup). Where do you see it first?', options: ['Only in the browser console', 'In the terminal running the dev server', 'In public/log.txt', 'Nowhere, pages cannot log'], answer: 1, why: 'Pages are Server Components by default, so their code runs on the server. In development, Next.js may also replay server logs in the browser console, marked as coming from the server.' },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Create `app/about/page.js` and add a link to it in the root layout. Correct result: `/about` loads, clicking the link changes the page without a full reload, and the layout around it stays.' },
     { t: 'qa', title: 'Interview warm-up', items: [
       { q: 'What is Next.js, in one or two sentences?', a: 'A React framework that adds file-based routing, server rendering, data caching, backend endpoints and build optimisations. You write React components and it decides how and where they run.' },
       { q: 'What is hydration?', a: 'React attaching event handlers and state to HTML that was already rendered on the server, so the page becomes interactive without drawing it again from scratch.' },
@@ -228,7 +229,7 @@ export default function AboutPage() {
 const routing = {
   id: 'routing',
   title: 'Routing, Layouts and Navigation',
-  minutes: 18,
+  minutes: 20,
   part: 'Part 1 · Foundations',
   summary: 'Folders become URLs, layouts stay put, and special files handle loading and errors.',
   blocks: [
@@ -245,6 +246,7 @@ const routing = {
     ] },
     { t: 'hand', text: 'Two things are needed for a screen to have a URL: a **folder** (that gives the path) and a `page.js` inside it (that makes it visitable). A folder without a page is only a hallway. You can keep other files in there without them becoming public pages.' },
 
+    { t: 'analogy', title: 'Folders in a filing cabinet', text: 'Each folder in `app` is one step of the address. A `page` file is the sheet you actually read. A `layout` file is the folder cover that stays around every sheet inside it.' },
     { t: 'h', text: 'Layouts and nesting' },
     { t: 'p', text: 'A `layout.js` wraps every page in its folder and in the folders below it. Layouts nest inside each other, so a blog section can have a sidebar while the rest of the site does not.' },
     code('jsx', 'app/blog/layout.js', `import Link from 'next/link';
@@ -414,6 +416,24 @@ export default async function PostPage({ params }) {
     ] },
     { t: 'p', text: 'Route groups are the useful ones early on. `app/(marketing)/pricing/page.js` is still `/pricing`, but the group can have its own layout, separate from `app/(app)/dashboard`. The last two rows are advanced; know they exist for things like a photo that opens in a modal but has its own shareable URL. A parallel slot needs a `default.js` file as its fallback.' },
     { t: 'callout', kind: 'info', title: 'Your page state is remembered', text: 'With Cache Components on, Next.js hides a page you leave instead of destroying it (using React `<Activity>`). Go back and your half-typed input is still there. If a dropdown stays open after navigating, this is why: close it in an effect cleanup or on link click.' },
+    { t: 'h3', text: 'More than one language' },
+    { t: 'p', text: 'Showing the site in several languages is called **internationalisation** (i18n). In the App Router the usual design puts the language in the URL: move your routes under `app/[lang]/`, load that language’s text on the server, and let the proxy (a file you meet in lecture 7) send a visitor from `/about` to `/en/about` or `/hi/about`. Libraries such as `next-intl` handle plurals and date formats.' },
+    { t: 'code', lang: 'js', title: 'app/[lang]/page.js', code: `import { notFound } from 'next/navigation';
+
+const text = {
+  en: { hello: 'Welcome' },
+  fr: { hello: 'Bienvenue' },
+};
+
+export default async function Home({ params }) {
+  const { lang } = await params;
+  if (!(lang in text)) notFound();
+
+  return <h1>{text[lang].hello}</h1>;
+}`, notes: [
+      { line: 9, text: 'The language is just a dynamic segment' },
+      { line: 10, text: 'An unsupported code such as /xx gives a 404' },
+    ] },
     { t: 'h', text: 'Putting it together: a blog index' },
     code('jsx', 'app/blog/page.js', `import Link from 'next/link';
 import { getPosts } from '@/lib/posts';
@@ -469,6 +489,7 @@ export async function addPost(post) {
 
     { t: 'quiz', q: 'Which file path produces the URL `/pricing`?', options: ['app/(marketing)/pricing/page.js', 'app/pricing.js', 'app/_pricing/page.js', 'app/marketing/pricing/page.js'], answer: 0, why: 'Parentheses create a route group that is left out of the URL. A private folder (underscore) is not routable, and only page.js creates a page.' },
     { t: 'quiz', q: 'A user types in a search box inside `app/blog/layout.js`, then clicks to another blog page. What happens to the text?', options: ['It is cleared', 'It stays, because the layout is not recreated', 'The app reloads', 'It moves into the URL'], answer: 1, why: 'Shared layouts keep their state across navigations between the pages inside them.' },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Build `/blog` and `/blog/[slug]` with a `not-found.js`. Correct result: a known slug shows its post, an unknown slug that calls `notFound()` shows your not-found page, and `loading.js` appears if you add a one second delay to the data function.' },
     { t: 'qa', title: 'Routing questions', items: [
       { q: 'Layout vs template?', a: 'A layout persists across navigations and keeps state. A template gets a new instance on each navigation, so state resets and effects run again.' },
       { q: 'How do you build a dynamic route and read its value?', a: 'Name the folder `[id]`, then `const { id } = await params` inside the page. `params` is a Promise in current versions.' },
@@ -488,7 +509,7 @@ export async function addPost(post) {
 const serverClient = {
   id: 'server-client-components',
   title: 'Server and Client Components',
-  minutes: 17,
+  minutes: 18,
   part: 'Part 2 · How Next.js Renders',
   summary: 'The most important idea in the App Router: which code runs where, and why.',
   blocks: [
@@ -718,6 +739,7 @@ export default function SaveButton({ label }) {
 
     { t: 'quiz', q: 'A page needs to list products from a database and each product has an "Add to cart" button. What is the best design?', options: ["Mark the whole page 'use client' and fetch in useEffect", 'Server Component page that fetches, with a small client AddToCart component', 'Put the database query inside the button', 'Use only Client Components with context'], answer: 1, why: 'The server fetches and renders the list; only the button needs browser code.' },
     { t: 'quiz', q: "Does a component marked 'use client' run on the server at all?", options: ['No, never', 'Yes, it is pre-rendered to HTML on first load', 'Only in development', 'Only if it is async'], answer: 1, why: 'Client Components are rendered on the server for the initial HTML and then hydrated in the browser.' },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'On a product page, keep the product details in a Server Component and make only an "Add to cart" button a Client Component. Add `console.log` to both. Correct result: the server log appears in the terminal, the button\'s click log appears in the browser, and the details file has no `use client`.' },
     { t: 'qa', title: 'The questions you will almost surely get', items: [
       { q: 'Server Components vs server-side rendering (SSR)?', a: 'SSR means producing HTML on the server; the component code still ships to the browser and hydrates. Server Components never ship their code and never hydrate. The two work together.' },
       { q: "What does 'use client' do?", a: 'It marks the boundary between server and client module graphs. That module and everything it imports go into the browser bundle.' },
@@ -737,7 +759,7 @@ export default function SaveButton({ label }) {
 const dataCaching = {
   id: 'data-fetching-caching',
   title: 'Data Fetching and Caching',
-  minutes: 19,
+  minutes: 21,
   part: 'Part 2 · How Next.js Renders',
   summary: 'Fetch on the server, avoid waterfalls, and decide what to reuse and for how long.',
   blocks: [
@@ -773,6 +795,7 @@ export default async function ReposPage() {
     { t: 'p', text: 'Add a `loading.js` beside it, because by default `fetch` is **not cached**: the request happens again on every visit and the page has to wait for it.' },
     { t: 'callout', kind: 'tip', title: 'Skip the middleman', text: 'A Server Component should call the database or service directly. Do not call your own API endpoint from it. That adds a pointless network round trip and can fail during the build, when your server is not running yet.' },
 
+    { t: 'analogy', title: 'A bakery', text: 'Uncached data is bread baked when you order. A cached result is the tray baked this morning. `cacheLife` says how long the tray may be sold, and throwing a tag away is binning it because the recipe changed.' },
     { t: 'h', text: 'Fetch where you need it' },
     { t: 'p', text: 'If the header and the page both need the current post, let both ask for it. Identical `fetch` calls during one render are automatically combined into one. This is **request memoization**. For database queries, wrap the function in React `cache()` to get the same effect.' },
     code('js', 'lib/posts.js', `import { cache } from 'react';
@@ -946,6 +969,15 @@ export default async function PopularPosts({ limit }) {
       ['Personal inbox', 'No shared cache'],
     ] },
 
+    { t: 'diagram', kind: 'seq', title: 'First request, repeat request, update', actors: ['Visitor', 'Next.js', 'Cache', 'Database'], messages: [
+      { from: 0, to: 1, text: 'open /products' },
+      { from: 1, to: 2, text: 'getProducts() cached?' },
+      { from: 1, to: 3, text: 'no: run the query, then store the result' },
+      { from: 0, to: 1, text: 'open /products again' },
+      { from: 2, to: 1, text: 'yes: return it, no query', dashed: true },
+      { from: 0, to: 1, text: 'Server Action saves a product' },
+      { from: 1, to: 2, text: 'updateTag("products"): entry expired' },
+    ] },
     { t: 'h', text: 'Projects without Cache Components' },
     { t: 'p', text: 'Many existing apps use the earlier model. You should recognise it.' },
     { t: 'table', title: 'Old model to new model', head: ['Without Cache Components', 'With Cache Components'], rows: [
@@ -993,6 +1025,7 @@ export default function Comments({ commentsPromise }) {
 
     { t: 'hand', text: 'Ask one question per piece of data: "how wrong is it to show a value from five minutes ago?"' },
     { t: 'quiz', q: 'An admin saves a new product in a Server Action and must see it in the list immediately. Which call fits best?', options: ["revalidateTag('products', 'max')", "updateTag('products')", 'cacheLife("seconds")', 'router.back()'], answer: 1, why: 'updateTag expires the entry at once, giving read-your-own-writes. revalidateTag with max may still show the old list.' },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Show the current time from a function marked `use cache` with `cacheLife("minutes")`, next to a second component inside `Suspense` that calls `await connection()` and then shows the time. Run `next build` then `next start` (with `cacheComponents` enabled). Correct result: refreshing changes the uncached time every time, while the cached one stays the same for a while.' },
     { t: 'qa', title: 'Caching questions', items: [
       { q: 'Is fetch cached by default in Next.js?', a: 'No, not since version 15. Cache with `use cache` (Cache Components) or `cache: "force-cache"` in the older model.' },
       { q: 'Request memoization vs caching?', a: 'Memoization removes duplicate calls within one request and is then forgotten. Caching keeps results across requests and users.' },
@@ -1012,7 +1045,7 @@ export default function Comments({ commentsPromise }) {
 const rendering = {
   id: 'rendering-strategies',
   title: 'Static, Dynamic, Streaming and ISR',
-  minutes: 17,
+  minutes: 18,
   part: 'Part 2 · How Next.js Renders',
   summary: 'When HTML gets built, and how one page can mix ready-made and live content.',
   blocks: [
@@ -1231,6 +1264,7 @@ Ways to fix this:
 
     { t: 'hand', text: 'Do not memorise acronyms. Ask "who sees this, and how fresh must it be?" and the strategy picks itself.' },
     { t: 'quiz', q: 'A blog post page changes a few times a month and gets heavy traffic. What fits best?', options: ['Render on every request', 'Client-side rendering', 'Cached and prerendered, invalidated by tag when edited', 'A new deploy for every edit only'], answer: 2, why: 'Visitors get static speed, and tag invalidation updates the page after an edit without a deploy.' },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Take a shop home page, a product page and an account page and write down which parts are static, cached or per request. Then check against the `next build` route summary. Correct result: nothing that reads cookies is in the static shell, and you can say why for each part.' },
     { t: 'qa', title: 'Rendering questions', items: [
       { q: 'SSR vs SSG vs ISR?', a: 'SSR renders per request. SSG renders once at build time. ISR serves a prerendered page and regenerates it in the background after a time limit or on demand.' },
       { q: 'What is Partial Prerendering?', a: 'One route with a prerendered static shell and Suspense holes that are streamed at request time. It is the default behaviour with Cache Components.' },
@@ -1250,7 +1284,7 @@ Ways to fix this:
 const serverActions = {
   id: 'server-actions-forms',
   title: 'Server Actions and Forms',
-  minutes: 18,
+  minutes: 20,
   part: 'Part 3 · Building a Full App',
   summary: 'Change data from a form without writing an API, with validation and safety.',
   blocks: [
@@ -1283,7 +1317,7 @@ export default async function TodosPage() {
 }`, [
       ["'use server'", 'This function runs on the server only.'],
       ["formData.get('title')", 'FormData is the standard object holding the form fields.'],
-      ['revalidatePath', 'Tell Next.js the page data changed.'],
+      ['revalidatePath(', 'Tell Next.js the page data changed.'],
       ['action={create}', 'Pass the function itself. No onSubmit, no preventDefault.'],
       ['name="title"', 'Without a name attribute the field is not sent.'],
     ]),
@@ -1297,6 +1331,7 @@ export default async function TodosPage() {
     ], caption: 'No second request from the browser to refresh the list.' },
     { t: 'hand', text: 'It looks like you call a function from the browser, but nothing of the function goes there. The browser holds a **ticket number**. Submitting sends the ticket and the form data to the server, which runs the real function and sends back the updated screen.' },
 
+    { t: 'analogy', title: 'A drop box at the office', text: 'A Server Action is a labelled slot in the office wall. You post a form from outside and the work happens inside. Because the slot faces the street, anyone can push paper into it, so the clerk must check who sent it.' },
     { t: 'h', text: 'Actions in their own file' },
     { t: 'p', text: 'Putting `\'use server\'` at the top of a file marks **every export** as a Server Function. This is the usual layout, and the only way a Client Component can use them: it imports them, it cannot define them.' },
     { t: 'p', text: 'Input from users can never be trusted, so check it on the server. We use **Zod**, a small library for describing what valid data looks like. Install it with `npm install zod`.' },
@@ -1441,13 +1476,20 @@ export default function LikeButton({ id, likes }) {
     </button>
   );
 }`, [
-      ['useOptimistic', 'A temporary value shown while the action runs.'],
+      ['useOptimistic(', 'A temporary value shown while the action runs.'],
       ['addLike()', 'The number goes up immediately.'],
       ['await likePost(id)', 'The action must call refresh() or updateTag so the real likes prop updates.'],
     ]),
     { t: 'hand', text: 'Inside `useTransition` and `useOptimistic` you are doing two different jobs. The transition tracks "is the server still busy?". The optimistic value is a temporary guess shown meanwhile. When the work ends, the guess is dropped and the real data takes over.' },
     { t: 'p', text: 'If the action fails, the optimistic value disappears and the real one returns. Also know that Next.js sends actions from one browser **one at a time**. Do not use them for loading data in parallel.' },
 
+    { t: 'diagram', kind: 'flow', direction: 'row', title: 'Inside a safe action', steps: [
+      { label: 'Check the user', sub: 'session', tone: 'red' },
+      { label: 'Validate input', sub: 'schema', tone: 'amber' },
+      { label: 'Check ownership and write', sub: 'database', tone: 'cyan' },
+      { label: 'Refresh cached data', sub: 'updateTag or revalidatePath', tone: 'violet' },
+      { label: 'Return or redirect', sub: 'errors as values', tone: 'green' },
+    ] },
     { t: 'h', text: 'Editing existing data' },
     { t: 'p', text: 'An edit form is a create form with starting values. The Server Component loads the record, binds its ID to the action and fills `defaultValue`.' },
     code('jsx', 'app/blog/[slug]/edit/page.js', `import { notFound } from 'next/navigation';
@@ -1536,6 +1578,7 @@ export async function deletePost(id) {
 
     { t: 'hand', text: 'Read every action as if a stranger wrote the arguments by hand. Sometimes a stranger does.' },
     { t: 'quiz', q: 'Your delete button only appears for admins. Does the delete action still need an admin check?', options: ['No, hidden buttons cannot be clicked', 'Yes, the action can be called with a direct request', 'Only in development', 'Only if it uses GET'], answer: 1, why: 'The action is a public endpoint. UI visibility is not a security boundary.' },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Write a "new note" action that validates with zod, returns field errors and revalidates the list. Correct result: an empty title shows an error without losing the page, a valid one appears in the list, and the action refuses when no user is logged in, even if called without your form.' },
     { t: 'qa', title: 'Server Action questions', items: [
       { q: 'What is the difference between a Server Function and a Server Action?', a: 'Server Function is any function marked `use server`. It is called a Server Action when used for a form submission or mutation.' },
       { q: 'How do you show validation errors?', a: 'Return them from the action and read them through useActionState.' },
@@ -1555,7 +1598,7 @@ export async function deletePost(id) {
 const routeHandlers = {
   id: 'route-handlers-proxy',
   title: 'Route Handlers and Proxy (Middleware)',
-  minutes: 16,
+  minutes: 18,
   part: 'Part 3 · Building a Full App',
   summary: 'Build HTTP endpoints, receive webhooks, and run code before a request reaches a page.',
   blocks: [
@@ -1572,6 +1615,7 @@ const routeHandlers = {
       ['Missing thing', '', '404 Not Found'],
     ] },
 
+    { t: 'analogy', title: 'A reception desk', text: 'The proxy is the guard at the building door who sees everyone first and can send them elsewhere. A Route Handler is a specific counter inside that takes a request and hands back data rather than a page.' },
     { t: 'h', text: 'Writing a Route Handler' },
     { t: 'p', text: 'Create a file named `route.js`. Export one function per HTTP method, named after it. The folder path is the URL. A folder cannot hold both `route.js` and `page.js`, so endpoints usually live under `app/api/`.' },
     { t: 'hand', text: 'A page and a handler are two kinds of shop window. `page.js` hands a person a screen. `route.js` hands a program raw data, usually JSON. The file name `route.js` plus the exported method name is the whole routing rule.' },
@@ -1822,6 +1866,13 @@ export async function POST(request) {
       ['status: 201', 'The client gets this without waiting for the log.'],
     ]),
     { t: 'hand', text: 'If you find yourself writing business logic in proxy.js, stop and move it closer to the data.' },
+    { t: 'diagram', kind: 'seq', title: 'A payment webhook', actors: ['Payment company', 'Route Handler', 'Database'], messages: [
+      { from: 0, to: 1, text: 'POST /api/webhooks/payment + signature' },
+      { from: 1, to: 1, text: 'verify the signature over the raw body' },
+      { from: 1, to: 2, text: 'event id already handled? if not, save it' },
+      { from: 1, to: 0, text: '200 quickly', dashed: true },
+      { from: 1, to: 2, text: 'after(): do the slow work' },
+    ] },
     { t: 'h', text: 'Checklist for a solid endpoint' },
     { t: 'steps', items: [
       { title: 'Identify the caller', text: 'Session cookie for your own site, or an API key in a header for other programs.' },
@@ -1834,6 +1885,7 @@ export async function POST(request) {
 
     { t: 'quiz', q: 'In a Next.js 16 project, where do you write request-time redirect logic?', options: ['pages/_middleware.js', 'app/proxy/page.js', 'proxy.js in the project root', 'next.config.mjs only'], answer: 2, why: 'The middleware convention was renamed to proxy.js in Next.js 16.' },
     { t: 'quiz', q: 'A partner company needs to fetch your product list over HTTP. What do you build?', options: ['A Server Action', 'A Route Handler', 'A layout', 'A loading.js file'], answer: 1, why: 'Route Handlers give a stable HTTP endpoint for outside consumers.' },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Create `app/api/notes/route.js` with `GET` and `POST`, and test it with `curl -i`. Correct result: `GET` gives 200 with an array, a bad body gives 400, a good one 201, and `curl -X DELETE` gives 405 because you did not export that method.' },
     { t: 'qa', title: 'API and proxy questions', items: [
       { q: 'What are Route Handlers?', a: 'Functions in route.js files, named after HTTP methods, that take a web Request and return a Response.' },
       { q: 'What happened to middleware?', a: 'It was renamed to proxy in Next.js 16. The file is proxy.js, the export is proxy, and it runs on the Node.js runtime.' },
@@ -1853,7 +1905,7 @@ export async function POST(request) {
 const stylingSeo = {
   id: 'styling-images-fonts-seo',
   title: 'Styling, Images, Fonts and SEO',
-  minutes: 16,
+  minutes: 18,
   part: 'Part 3 · Building a Full App',
   summary: 'Make it look good, load fast and show up properly in search and link previews.',
   blocks: [
@@ -1922,6 +1974,7 @@ a {
     ]),
     { t: 'callout', kind: 'tip', text: 'Pick one main approach per project. Mixing three styling systems is the quickest way to make a codebase hard to change.' },
 
+    { t: 'analogy', title: 'A tailor', text: 'A plain `img` hands every visitor the same giant suit. `next/image` measures the visitor and sends one that fits, and reserves the space on the hanger so nothing jumps when it arrives.' },
     { t: 'h', text: 'Images' },
     { t: 'p', text: 'Images are usually the heaviest part of a page. The `<Image>` component from `next/image` resizes them per device, serves modern formats and **lazy loads** them (only when they are about to be seen). It also reserves space, so text does not jump. That jump is called **layout shift**.' },
     { t: 'hand', text: 'Why the fuss about width and height? The browser lays out the page before the picture arrives. If it knows the shape, it leaves a gap of the right size. If not, the text jumps down when the image lands, and the reader loses their place.' },
@@ -2009,6 +2062,12 @@ export default function RootLayout({ children }) {
     { t: 'quiz', q: 'What does `next/font` do with a Google font?', options: ['Downloads it at build time and serves it from your own site', 'Loads it from Google on every visit', 'Converts the text into images', 'Uses only fonts already on the device'], answer: 0, why: 'Self-hosting at build time avoids a request to a third party from the visitor and helps prevent layout shift.' },
     { t: 'p', text: 'For your own font files use `next/font/local`. For third-party scripts such as analytics, use `<Script>` from `next/script` with `strategy="afterInteractive"` (the default) or `"lazyOnload"`, so they do not hold up your page.' },
 
+    { t: 'diagram', kind: 'flow', direction: 'row', title: 'What happens to one image request', steps: [
+      { label: 'Browser', sub: 'picks a width from srcset', tone: 'cyan' },
+      { label: '/_next/image', sub: 'asks for that width and quality', tone: 'violet' },
+      { label: 'Optimiser', sub: 'resizes and converts, once', tone: 'amber' },
+      { label: 'Cache', sub: 'next visitor gets it at once', tone: 'green' },
+    ] },
     { t: 'h', text: 'Metadata and SEO' },
     { t: 'p', text: '**Metadata** is information about a page held in its `<head>`: the tab title, the description under a search result, the picture in a shared link. Export a `metadata` object for fixed values.' },
     { t: 'diagram', kind: 'seq', title: 'What happens when someone shares your link', actors: ['Person', 'Chat app', 'Your site'], messages: [{ from: 0, to: 1, text: 'pastes the URL' }, { from: 1, to: 2, text: 'requests the page' }, { from: 2, to: 1, text: 'HTML with title and Open Graph tags', dashed: true }, { from: 1, to: 2, text: 'requests the og:image' }, { from: 1, to: 0, text: 'shows a preview card', dashed: true }], caption: 'The preview is built from tags in your HTML, not from how the page looks on screen.' },
@@ -2173,6 +2232,7 @@ export default function Analytics() {
     { t: 'p', text: 'Run Lighthouse on the production build, not the dev server. Treat its score as a list of hints. A fast page that real people can read and use matters more than a perfect number.' },
 
     { t: 'quiz', q: 'Why does `<Image>` need width and height for a string source?', options: ['To rotate the image', 'To reserve space and prevent layout shift', 'Because CSS cannot size images', 'To pick the file name'], answer: 1, why: 'The browser can lay out the page before the image arrives, so nothing jumps.' },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Add a `next/image` hero, a `next/font` font and `generateMetadata` to one page. Correct result: the text does not jump while loading, the image request in the Network tab is resized for your screen, and "View source" shows the page\'s own title and description.' },
     { t: 'qa', title: 'Frontend polish questions', items: [
       { q: 'What does next/image optimise?', a: 'File size per device, modern formats, lazy loading and reserved space against layout shift.' },
       { q: 'How do you set a dynamic page title?', a: 'Export generateMetadata and return an object with title, using the route params.' },
@@ -2191,7 +2251,7 @@ export default function Analytics() {
 const authDatabase = {
   id: 'auth-database',
   title: 'Database Access and Authentication',
-  minutes: 21,
+  minutes: 23,
   part: 'Part 4 · Production',
   summary: 'Connect PostgreSQL safely, sign users up, keep them logged in and protect their data.',
   blocks: [
@@ -2296,11 +2356,11 @@ export async function deleteSession() {
   const store = await cookies();
   store.delete('session');
 }`, [
-      ['SignJWT', 'Creates the signed token.'],
+      ['new SignJWT', 'Creates the signed token.'],
       ['httpOnly', 'JavaScript in the page cannot read the cookie.'],
       ['secure:', 'Sent over HTTPS only in production.'],
       ['sameSite', 'Not sent with most requests started by other sites.'],
-      ['jwtVerify', 'Rejects edited or expired tokens.'],
+      ['await jwtVerify', 'Rejects edited or expired tokens.'],
     ]),
     code('js', 'app/(auth)/actions.js', `'use server';
 
@@ -2359,6 +2419,12 @@ export async function logout() {
     ]),
     { t: 'p', text: 'The login form is the same shape as the form in lecture 6: `useActionState(login, null)`, two inputs with `name="email"` and `name="password"`, and `state?.message` for errors.' },
 
+    { t: 'diagram', kind: 'layers', title: 'Where the checks sit', layers: [
+      { label: 'Proxy', sub: 'quick redirect if there is no cookie: convenience only', tone: 'gray' },
+      { label: 'Page or action', sub: 'calls the shared check', tone: 'cyan' },
+      { label: 'Data access function', sub: 'verifies the session and filters by owner: the real guard', tone: 'violet' },
+      { label: 'Database', sub: 'returns only that user’s rows', tone: 'green' },
+    ] },
     { t: 'h', text: 'One place that checks the user' },
     { t: 'p', text: 'Do not repeat cookie code everywhere. Write one function and call it wherever private data is touched. A folder of such functions is often called a **Data Access Layer** (DAL).' },
     code('js', 'lib/auth.js', `import 'server-only';
@@ -2376,7 +2442,7 @@ export const requireUser = cache(async () => {
   return { id: session.userId };
 });`, [
       ['cache(', 'Several components can call it, but it runs once per page render.'],
-      ['readSession', 'Verifies the signature, not just that a cookie exists.'],
+      ['await readSession', 'Verifies the signature, not just that a cookie exists.'],
       ["redirect('/login')", 'Code after this line only runs for signed-in users.'],
     ]),
     code('jsx', 'app/dashboard/page.js', `import { Suspense } from 'react';
@@ -2488,6 +2554,7 @@ export default function LogoutButton() {
     { t: 'hand', text: 'Test with two accounts. Try to open and delete user A data while logged in as user B.' },
     { t: 'quiz', q: 'Why is checking auth only in `app/dashboard/layout.js` risky?', options: ['Layouts cannot read cookies', 'Layouts do not re-run on every navigation and do not guard actions or data', 'It makes CSS fail', 'Layouts run in the browser'], answer: 1, why: 'The check must sit next to the data and inside every action.' },
     { t: 'quiz', q: 'What does signing a JWT guarantee?', options: ['Nobody can read it', 'It cannot be changed without the secret', 'It never expires', 'It is stored in the database'], answer: 1, why: 'A signature protects integrity. The contents remain readable.' },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Protect `/dashboard` and a "delete note" action with the same session check. Correct result: logged out, the page redirects to login and the action fails; logged in as user A, deleting user B\'s note id changes nothing.' },
     { t: 'qa', title: 'Auth and data questions', items: [
       { q: 'Why hash passwords instead of encrypting them?', a: 'Encryption can be reversed with the key. A password hash cannot be reversed, so a leaked database does not reveal passwords directly.' },
       { q: 'Why HttpOnly cookies instead of localStorage?', a: 'Page scripts cannot read an HttpOnly cookie, so an injected script cannot steal the token.' },
@@ -2507,7 +2574,7 @@ export default function LogoutButton() {
 const deployment = {
   id: 'deployment-performance',
   title: 'Deployment and Performance',
-  minutes: 16,
+  minutes: 19,
   part: 'Part 4 · Production',
   summary: 'Build, ship, configure secrets and keep the app fast for real users.',
   blocks: [
@@ -2518,6 +2585,7 @@ const deployment = {
       { title: 'Try it', text: '`npm run start` and click through the app as a user.' },
       { title: 'Commit', text: 'Push to GitHub. Confirm `.env` files are ignored.' },
     ] },
+    { t: 'analogy', title: 'Opening a shop', text: 'Development is cooking in your own kitchen. The build is preparing and packing everything in advance. Hosting is the shop that stays open. Measuring is watching real customers to see where they wait.' },
     { t: 'h', text: 'Where to host' },
     { t: 'table', head: ['Option', 'Features', 'Choose it when'], rows: [
       ['Vercel', 'All', 'You want the least setup'],
@@ -2706,6 +2774,31 @@ jobs:
     ]),
     { t: 'p', text: 'This is **CI** (continuous integration): a service runs your checks automatically. If your build reads a database for prerendered pages, give the job a test database and the matching variables.' },
 
+    { t: 'h3', text: 'Testing a Next.js app' },
+    { t: 'p', text: 'A build proves the code compiles, not that it works. Two kinds of test are common. **Vitest** or Jest runs small checks on functions and on Client or synchronous Server Components. **Playwright** drives a real browser against the running app, which is the recommended way to check `async` Server Components and whole flows.' },
+    { t: 'codetabs', tabs: [
+      { label: 'Unit (Vitest)', lang: 'js', code: `// lib/slug.test.js
+import { expect, test } from 'vitest';
+import { slugify } from './slug';
+
+test('makes a URL friendly slug', () => {
+  expect(slugify('Hello, World!')).toBe('hello-world');
+});` },
+      { label: 'End to end (Playwright)', lang: 'js', code: `// e2e/notes.spec.js
+import { expect, test } from '@playwright/test';
+
+test('a visitor can add a note', async ({ page }) => {
+  await page.goto('http://localhost:3000/notes');
+  await page.getByLabel('Title').fill('Buy milk');
+  await page.getByRole('button', { name: 'Add' }).click();
+  await expect(page.getByText('Buy milk')).toBeVisible();
+});` },
+    ] },
+    { t: 'diagram', kind: 'layers', title: 'How many of each', layers: [
+      { label: 'A few end-to-end tests', sub: 'login, checkout: the flows that must never break', tone: 'red' },
+      { label: 'Some component tests', sub: 'forms and interactive widgets', tone: 'amber' },
+      { label: 'Many unit tests', sub: 'validation, prices, formatting', tone: 'green' },
+    ] },
     { t: 'h', text: 'After launch' },
     { t: 'list', items: [
       '**Logs and errors**: use an error tracking service. Match the `digest` on the error screen with server logs.',
@@ -2736,6 +2829,7 @@ jobs:
 
     { t: 'hand', text: 'Deploy on day one, even if the app only says hello. Fixing deployment problems early is far calmer.' },
     { t: 'quiz', q: 'You change `NEXT_PUBLIC_API_URL` on the server and restart, but the browser still uses the old value. Why?', options: ['Browser cache only', 'The value was inlined at build time', 'Restarting is not allowed', 'NEXT_PUBLIC_ variables are server-only'], answer: 1, why: 'Public variables are written into the JavaScript during next build, so you must rebuild.' },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Run `next build` and `next start` locally, then measure one page with Lighthouse. Fix the largest problem it reports and measure again. Correct result: you can name the metric that improved, by how much, and the change that did it. That sentence is a good interview answer.' },
     { t: 'qa', title: 'Production questions', items: [
       { q: 'Can you deploy Next.js outside Vercel?', a: 'Yes. A Node.js server or Docker container supports all features. Static export works for sites that need no server.' },
       { q: 'How would you debug a slow page?', a: 'Measure first: Web Vitals and server timings. Then check the build output, waterfalls, uncached queries, image sizes and client bundle size.' },
@@ -2754,7 +2848,7 @@ jobs:
 const interview = {
   id: 'interview-qa',
   title: 'Next.js Interview Playbook',
-  minutes: 18,
+  minutes: 23,
   part: 'Part 4 · Production',
   summary: 'The questions freshers actually get, scenario practice and a last-day revision sheet.',
   blocks: [
@@ -2787,6 +2881,16 @@ const interview = {
       { label: 'Personal or live?', sub: 'Suspense and stream', tone: 'violet' },
       { label: 'No data at all?', sub: 'static automatically', tone: 'green' },
     ] },
+    { t: 'diagram', kind: 'seq', title: '"What happens when a user opens a page?" in one picture', actors: ['Browser', 'Proxy', 'Next server', 'Data'], messages: [
+      { from: 0, to: 1, text: 'GET /products' },
+      { from: 1, to: 2, text: 'redirect, rewrite or continue' },
+      { from: 2, to: 0, text: 'static shell, with fallbacks', dashed: true },
+      { from: 2, to: 3, text: 'run the per-request parts' },
+      { from: 3, to: 2, text: 'cart, stock', dashed: true },
+      { from: 2, to: 0, text: 'stream the remaining HTML + RSC payload', dashed: true },
+      { from: 0, to: 0, text: 'load client JavaScript and hydrate' },
+    ] },
+    { t: 'p', text: 'Say it in that order and add one sentence per arrow. The shell was made ahead of time, so it arrives at once. The slow parts stream into their `<Suspense>` holes in the same response. Only Client Components are hydrated, so only they cost browser JavaScript.' },
     { t: 'h', text: 'What changed in recent versions' },
     { t: 'p', text: 'Interviewers like this because it shows you are current. Learn the "then and now" pairs.' },
     { t: 'hand', text: 'When an old answer and a new one differ, say both: "in Next.js 14 `fetch` was cached by default, in current versions it is not". It shows you have worked with real codebases, which are often a version or two behind.' },
@@ -2865,7 +2969,53 @@ export async function save(formData) {
       ["'use server'", 'No authentication or validation: anyone can call this.'],
       ["redirect('/posts')", 'Inside try, so catch swallows the redirect signal. Move it after the block.'],
     ]),
+    { t: 'h3', text: 'The puzzles, fixed' },
+    { t: 'codetabs', tabs: [
+      { label: '1: server page', lang: 'js', code: `import { db } from '@/lib/db';
+import { requireUser } from '@/lib/auth';
+
+export default async function Profile() {
+  const { id } = await requireUser();
+  const user = await db.user.find(id);
+  return <h1>{user.name}</h1>;
+}
+// Add loading.js, because this is per-request data` },
+      { label: '2: awaited params', lang: 'js', code: `import { notFound } from 'next/navigation';
+import { getPost } from '@/lib/posts';
+
+export default async function Page({ params }) {
+  const { slug } = await params;
+  const post = await getPost(slug);
+  if (!post) notFound();
+  return <h1>{post.title}</h1>;
+}` },
+      { label: '3: safe action', lang: 'js', code: `'use server';
+import { redirect } from 'next/navigation';
+import { requireUser } from '@/lib/auth';
+import { db } from '@/lib/db';
+
+export async function save(formData) {
+  const user = await requireUser();
+  const title = String(formData.get('title') ?? '').trim();
+  if (!title) return { message: 'Title is required' };
+
+  try {
+    await db.insert({ title, authorId: user.id });
+  } catch {
+    return { message: 'Failed' };
+  }
+  redirect('/posts'); // outside try
+}` },
+    ] },
+    { t: 'table', title: 'A method for any "what is wrong here?" question', head: ['Ask, in this order', 'Typical finding'], rows: [
+      ['Where does this file run?', 'Database or secret used in client code'],
+      ['Is every request value awaited?', '`params`, `searchParams`, `cookies()` read directly'],
+      ['Who is allowed to call this?', 'Action or handler with no session check'],
+      ['What if the data is missing or bad?', 'No `notFound()`, no validation'],
+      ['What is cached, and for whom?', 'Personal data under a shared cache key'],
+    ] },
     { t: 'h', text: 'Scenario questions' },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Record yourself explaining, in two minutes, what happens from typing a URL to seeing a Next.js page that is partly static and partly per request. Correct result: you mention the prerendered shell, streaming of `Suspense` parts, the RSC payload and hydration of Client Components, in that order.' },
     { t: 'qa', title: 'Think out loud', items: [
       { q: 'Design the rendering for an e-commerce product page.', a: 'Name, images and description cached and prerendered with a product tag. Price and stock either cached briefly or streamed. Cart and recommendations personal, inside Suspense. generateStaticParams for popular products, and updateTag when an admin edits.' },
       { q: 'A page takes five seconds to appear. What do you do?', a: 'Find the slow part from server logs or timings. Run independent queries in parallel, cache shared data, wrap slow sections in Suspense, and add database indexes.' },
@@ -2937,6 +3087,39 @@ async function NoteList() {
     ]),
     { t: 'p', text: 'Say your reasoning as you go: "the list is a Server Component because it only reads data, and the form is a Client Component because it shows pending and error states". That commentary is often worth more than the code.' },
 
+    { t: 'p', text: 'The screen above imports two files. Here they are, so the whole answer runs.' },
+    { t: 'codetabs', tabs: [
+      { label: 'lib/notes.js', lang: 'js', code: `import { connection } from 'next/server';
+
+const notes = [];
+
+export async function getNotes() {
+  await connection(); // read on every request, not at build time
+  return notes;
+}
+
+export async function addNote(text) {
+  notes.push({ id: crypto.randomUUID(), text });
+}` },
+      { label: 'app/notes/NoteForm.js', lang: 'js', code: `'use client';
+
+import { useActionState } from 'react';
+import { createNote } from './actions';
+
+export default function NoteForm() {
+  const [state, formAction, pending] =
+    useActionState(createNote, { error: null });
+
+  return (
+    <form action={formAction}>
+      <input name="text" aria-label="New note" />
+      <button disabled={pending}>{pending ? 'Adding...' : 'Add'}</button>
+      {state.error && <p role="alert">{state.error}</p>}
+    </form>
+  );
+}` },
+    ] },
+    { t: 'callout', kind: 'warn', title: 'Say the limits out loud', text: 'An array in memory is emptied on every restart and is not shared between servers, and this action has no login check. Naming both before the interviewer does is worth more than hiding them.' },
     { t: 'h', text: 'Show a project' },
     { t: 'p', text: 'A small finished app beats a long list of buzzwords. A blog or expense tracker is enough if you can explain every choice.' },
     { t: 'list', items: [

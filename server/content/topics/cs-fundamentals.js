@@ -2,7 +2,7 @@ export default {
   id: 'cs-fundamentals', title: 'CS Fundamentals', icon: 'cpu', color: '#f87171', desc: 'Operating systems, networks, DBMS and OOP.', level: 'Beginner to Intermediate',
   lectures: [
 {
-  id: 'how-computers-work', title: 'Start Here: How a Computer Works', minutes: 14, part: 'Part 0 · Start Here',
+  id: 'how-computers-work', title: 'Start Here: How a Computer Works', minutes: 18, part: 'Part 0 · Start Here',
   summary: 'CPU, memory, disk, bits and bytes, and how to read the small code samples used in this topic.',
   blocks: [
     { t: 'h', text: 'What this topic covers' },
@@ -12,12 +12,27 @@ export default {
     { t: 'analogy', title: 'In real life', text: "Picture a cook. The cook is the CPU, the kitchen counter is RAM, the storeroom down the corridor is the disk, and the delivery person at the door is I/O. Cooking from the counter is quick. Walking to the storeroom for every pinch of salt would be a disaster, and a lot of computer science is about avoiding that walk." },
     { t: 'diagram', kind: 'layers', title: 'The memory hierarchy (rough, typical figures)', caption: 'Higher is faster, smaller and costlier. A cache is a small fast store that keeps copies of recently used data.', layers: [{ label: 'CPU registers', sub: 'under 1 ns, a few hundred bytes', tone: 'violet' }, { label: 'CPU caches (L1, L2, L3)', sub: 'about 1 to 40 ns, KB to MB', tone: 'cyan' }, { label: 'RAM', sub: 'about 100 ns, several GB', tone: 'green' }, { label: 'SSD', sub: 'about 100 microseconds, hundreds of GB', tone: 'amber' }, { label: 'Hard disk (HDD)', sub: 'about 10 ms, TB', tone: 'pink' }] },
     { t: 'table', title: 'Time units you will meet', head: ['Unit', 'Size', 'Typical thing that takes this long'], rows: [['1 nanosecond (ns)', 'a billionth of a second', 'One simple CPU step (even less)'], ['1 microsecond (µs)', '1,000 ns', 'A fast SSD or local network operation (tens to hundreds of µs)'], ['1 millisecond (ms)', '1,000 µs', 'A hard disk seek, a request to a nearby server'], ['1 second (s)', '1,000 ms', 'A very slow web page']] },
+    { t: 'h', text: 'Inside the CPU: fetch, decode, execute' },
+    { t: 'p', text: "A program in memory is a list of very small instructions. The CPU also has a few storage slots of its own, called **registers**. One of them, the **program counter (PC)**, holds the address of the next instruction. The CPU then repeats three steps, billions of times a second." },
+    { t: 'diagram', kind: 'flow', title: 'The instruction cycle', direction: 'row', caption: 'After executing, the CPU goes back to fetch. An instruction can change the PC itself, which is how loops and if statements work.', steps: [{ label: 'Fetch', sub: 'read the instruction at the PC address', tone: 'violet' }, { label: 'Decode', sub: 'work out what it asks for', tone: 'cyan' }, { label: 'Execute', sub: 'calculate, load or store', tone: 'green' }, { label: 'Next', sub: 'move the PC forward', tone: 'amber' }], edges: ['instruction', 'operation', 'result'] },
+    { t: 'p', text: "Here is the line `total = price + tax` as the CPU might see it. The instruction names are simplified; real machine code differs between processor families." },
+    { t: 'table', title: 'Tracing three-and-a-bit instructions (price = 100 at address 500, tax = 18 at 504)', head: ['PC', 'Instruction', 'Register R1', 'Register R2', 'Memory address 508 (total)'], rows: [['1', 'LOAD R1 from 500', '100', 'empty', 'old value'], ['2', 'LOAD R2 from 504', '100', '18', 'old value'], ['3', 'ADD R1, R2', '**118**', '18', 'old value'], ['4', 'STORE R1 to 508', '118', '18', '**118**']] },
+    { t: 'p', text: "Remember this picture. When the operating system pauses a program, it must save the PC and the registers, so the program can later continue as if nothing happened." },
     { t: 'h', text: 'Bits, bytes and binary' },
     { t: 'p', text: "Hardware stores everything as **bits**: 0 or 1. Eight bits make a **byte**, which can hold 2⁸ = 256 different values (0 to 255). With n bits you get 2ⁿ values. Remember that one rule: you will use it for memory pages and for IP addresses." },
       { t: 'hand', text: 'Count it with light switches. One switch has 2 settings: off, on. Add a second switch and you get those 2 settings twice, so 4. A third makes 8. **Every extra bit doubles** the number of patterns. That is all that 2ⁿ says.' },
     { t: 'diagram', kind: 'cells', title: 'Reading the byte 00100101', caption: 'Add the place values wherever the bit is 1: 32 + 4 + 1 = 37.', rows: [{ label: 'value', cells: [128, 64, 32, 16, 8, 4, 2, 1] }, { label: 'bit', cells: [0, 0, 1, 0, 0, 1, 0, 1], highlight: [2, 5, 7] }] },
     { t: 'table', title: 'Size words', head: ['Name', 'Exact size', 'Power of two'], rows: [['1 KB', '1,024 bytes', '2¹⁰'], ['1 MB', '1,024 KB', '2²⁰'], ['1 GB', '1,024 MB', '2³⁰'], ['4 KB', '4,096 bytes', '2¹²']] },
     { t: 'p', text: "Strictly, the 1,024-based units are written KiB, MiB and GiB, but OS textbooks and interviews usually say KB, MB and GB. Long binary numbers are often written in **hexadecimal** (base 16, digits 0-9 then A-F), where one digit stands for exactly 4 bits. So `0xFF` is `11111111`, which is 255." },
+    { t: 'h3', text: 'Converting numbers, and storing text' },
+    { t: 'p', text: "To turn a decimal number into binary, keep dividing by 2 and write down the remainders, then read them from the last to the first. For 13: 13 gives remainder **1**, then 6 gives **0**, then 3 gives **1**, then 1 gives **1**. Read upwards: `1101`, which is 8 + 4 + 1 = 13." },
+    { t: 'p', text: "Text is numbers too. A **character encoding** is the agreed table from characters to numbers. **ASCII** covers English letters and symbols (`A` is 65). **Unicode** covers practically every writing system, and **UTF-8** is the most common way to store it, using 1 to 4 bytes per character." },
+    { t: 'code', lang: 'python', title: 'bits_and_text.py', code: `print(bin(13))                    # decimal to binary
+print(int("00100101", 2))         # binary to decimal
+print(hex(255))                   # decimal to hexadecimal
+print(ord("A"), chr(66))          # character <-> number
+print(len("A".encode("utf-8")))   # bytes needed for one letter
+print(len("₹".encode("utf-8")))   # the rupee sign needs more`, notes: [{ line: 1, text: '0b is just a prefix meaning "this is binary"' }, { line: 2, text: 'The second argument is the base' }, { line: 5, text: 'encode turns text into the bytes that are actually stored' }], output: '0b1101\n37\n0xff\n65 B\n1\n3' },
     { t: 'h', text: 'Addresses: every byte has a number' },
     { t: 'p', text: "Think of RAM as a very long row of boxes, one byte each. The number of a box is its **address**. A **pointer** is simply a value that holds an address: it tells you where something is, not what it is." },
       { t: 'hand', text: 'An address is like a house number written on a slip of paper. The slip is not the house. You can copy the slip, hand it to a friend, and you both reach the **same** house. If your friend paints the door, you will see the new colour too.' },
@@ -44,6 +59,9 @@ else:
     print("small")`, notes: [{ line: 1, text: 'Text after # is a comment for humans' }, { line: 3, text: 'def defines a function; the indented lines belong to it' }, { line: 9, text: 'Calling the function with real data' }, { line: 12, text: 'print shows text on the screen' }], output: 'big: 9' },
     { t: 'p', text: "Later you will also see Java, JavaScript and SQL. In Java and JavaScript, curly braces `{ }` group lines instead of indentation, and `//` starts a comment. SQL is a language for asking a database questions, and it gets its own lecture before we use it seriously." },
     { t: 'hand', text: "Do not try to memorise syntax here. In every sample, read the notes on the side and ask one question: what is this line doing to the machine?" },
+    { t: 'h', text: 'Mistakes beginners make here' },
+    { t: 'table', title: 'Mix-up, why it is wrong, what to say instead', head: ['Mix-up', 'Why it is wrong', 'Say this instead'], rows: [['"My laptop has 512 GB of memory"', 'That is disk space. Memory usually means RAM', 'It has, say, 16 GB of RAM and a 512 GB SSD'], ['Treating Mb and MB as the same', 'b is bit and B is byte, an 8 times difference', 'A 100 Mbps link moves at most 12.5 MB per second'], ['"More cores make every program faster"', 'A program with one thread uses one core at a time', 'Extra cores help work that can be split up'], ['"A pointer is the value"', 'A pointer is only the address of the value', 'Follow the pointer to reach the value']] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: "On paper, convert 45 to binary and `10010110` to decimal. Then check with `bin(45)` and `int('10010110', 2)` in Python. You should get `0b101101` and `150`. If you have no Python yet, add up the place values 128, 64, 32, 16, 8, 4, 2, 1 to check." },
     { t: 'quiz', q: 'How many different values can 6 bits represent?', options: ['6', '12', '36', '64'], answer: 3, why: 'n bits give 2ⁿ values, so 6 bits give 2⁶ = 64 values (0 to 63).' },
     { t: 'qa', title: 'Warm-up questions', items: [
       { q: 'What is the difference between RAM and disk?', a: 'RAM is fast, smaller and volatile (loses data without power); it holds running programs. Disk is slower, larger and persistent; it holds files.' },
@@ -53,7 +71,7 @@ else:
   ],
 },
 {
-  id: 'processes-threads', title: 'Processes, Threads & Memory Layout', minutes: 24, part: 'Part 1 · Operating Systems',
+  id: 'processes-threads', title: 'Processes, Threads & Memory Layout', minutes: 28, part: 'Part 1 · Operating Systems',
   summary: 'What an OS actually does, how a program becomes a process, and why threads are cheaper but riskier.',
   blocks: [
     { t: 'h', text: 'What does an operating system actually do?' },
@@ -94,6 +112,9 @@ else:
     os.waitpid(pid, 0)   # block until child exits
     print(f"parent pid={os.getpid()} reaped child {pid}")`, notes: [{ line: 3, text: 'flush=True writes the text out now, before the copy is made' }, { line: 5, text: 'One call, two returns — once in parent, once in child' }, { line: 7, text: 'fork returns 0 in the child' }, { line: 10, text: 'exec REPLACES the child\'s code; nothing after this runs' }, { line: 13, text: 'waitpid() collects the exit status. Skip it and the child becomes a zombie' }], output: 'before fork, pid=4120\nchild  pid=4121 parent=4120\nhello from a brand new program\nparent pid=4120 reaped child 4121' },
       { t: 'hand', text: '`fork()` feels strange because one call gives two answers. Picture a photocopier that copies you in the middle of a sentence. Now there are two of you, both waiting for the same line to finish. The only difference is the note each one receives: the copy reads **0**, the original reads **the copy\'s ID**. The `if` uses that note to give them different jobs.' },
+    { t: 'h3', text: 'The fork counting puzzle' },
+    { t: 'p', text: "A favourite written-test question: how many processes exist after three `fork()` calls in a row? Every process that reaches a fork runs it, including the children made earlier. So the count **doubles** each time." },
+    { t: 'diagram', kind: 'tree', title: 'Who creates whom with three forks', caption: 'Eight processes in total: the original plus 7 new ones. With n forks in a row there are 2ⁿ processes.', root: { label: 'P (original)', sub: 'runs forks 1, 2, 3', children: [{ label: 'C1', sub: 'born at fork 1', children: [{ label: 'C4', sub: 'born at fork 2', children: [{ label: 'C7', sub: 'born at fork 3' }] }, { label: 'C5', sub: 'born at fork 3' }] }, { label: 'C2', sub: 'born at fork 2', children: [{ label: 'C6', sub: 'born at fork 3' }] }, { label: 'C3', sub: 'born at fork 3' }] } },
     { t: 'table', title: 'Zombie vs orphan', head: ['Term', 'What happened', 'Fix'], rows: [['**Zombie**', 'Child finished, parent has not called `wait()` yet. Only its PCB entry lingers.', 'Parent calls `wait()`; or kill the parent so init reaps it'], ['**Orphan**', 'Parent died first while child still runs. `init`/`systemd` (PID 1) adopts it.', 'Nothing needed — it is adopted automatically']] },
       { t: 'quiz', q: 'A parent has `x = 1` and calls `fork()`. The child then sets `x = 2` and exits. After waiting for the child, what value of `x` does the parent see?', options: ['1, because the child changed only its own copy', '2, because they share the same memory', '0, because fork resets variables', 'The program crashes'], answer: 0, why: 'Copy-on-write shares memory only until someone writes. The write gives the child its own copy, so the parent is untouched. Threads would behave differently, because they do share memory.' },
     { t: 'h', text: 'Threads: many workers, one house' },
@@ -125,6 +146,26 @@ print(balance)   # you would expect 400`, notes: [{ line: 8, text: 'Several thre
     { t: 'p', text: "Kernel threads are scheduled by the OS and can run on different cores truly in parallel. Old-style *user-level* threads were managed by a library; the kernel saw one thread, so one blocking call froze all of them. Modern Linux, Windows and macOS use a **1:1 model**: each language thread maps to a kernel thread. Go's goroutines and Java's virtual threads (Java 21+) are M:N: many cheap tasks managed by the language share a few kernel threads." },
     { t: 'table', title: 'Concurrency vs parallelism', head: ['', 'Concurrency', 'Parallelism'], rows: [['Idea', 'Dealing with many things at once (interleaving)', 'Doing many things at the same instant'], ['Needs multiple cores?', 'No — one core can time-slice', 'Yes'], ['Example', 'One core switching between thousands of waiting network requests', 'Video encoder splitting frames across 8 cores']] },
     { t: 'callout', kind: 'interview', title: 'IPC — how do processes talk?', text: "Since processes do not share memory, they use **IPC**: pipes (parent-child byte stream), named pipes/FIFOs, message queues, **shared memory** (fastest, but you must coordinate access yourself), sockets (network connections; they work across machines too) and signals (tiny notifications like SIGTERM, a polite request to stop). A *pipe* is what `ls | grep txt` uses: the output of one process flows into the input of the next." },
+    { t: 'h3', text: 'A pipe in code' },
+    { t: 'p', text: "A **pipe** is a one-way channel kept by the kernel: bytes written into one end come out of the other. Because `fork()` copies the open file numbers, the parent and child can both reach the same pipe. This works on Linux and macOS." },
+    { t: 'code', lang: 'python', title: 'pipe_demo.py (Linux/macOS)', code: `import os
+
+read_end, write_end = os.pipe()      # create the channel first
+
+pid = os.fork()
+if pid == 0:                         # child: the sender
+    os.close(read_end)
+    os.write(write_end, b"report ready")
+    os.close(write_end)
+    os._exit(0)
+
+os.close(write_end)                  # parent: the receiver
+message = os.read(read_end, 100)     # sleeps until data arrives
+os.waitpid(pid, 0)
+print("parent received:", message.decode())`, notes: [{ line: 3, text: 'Make the pipe before fork so both processes have it' }, { line: 7, text: 'Each side closes the end it does not use' }, { line: 10, text: 'Leave the child here so it never runs the parent code' }, { line: 13, text: 'Blocking read: the OS moves the parent to Waiting' }], output: 'parent received: report ready' },
+    { t: 'h', text: 'Common mistakes' },
+    { t: 'table', title: 'Symptom, cause, fix', head: ['Symptom', 'Likely cause', 'Fix'], rows: [['Many processes marked `Z` or `defunct` in `ps`', 'The parent never calls `wait()`', 'Reap each child, or handle the child-finished signal (`SIGCHLD`)'], ['A total is sometimes too small', 'Threads update shared data without a lock', 'Protect the update with a lock'], ['Four threads are no faster for heavy maths in Python', 'Standard CPython has a **global interpreter lock (GIL)**: only one thread runs Python code at a time', 'Use several processes for CPU-heavy work; threads still help when waiting on I/O'], ['Memory grows until the program is killed', 'Objects stay referenced, or `malloc` without `free`', 'Drop references you no longer need; free what you allocate']] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: "On Linux or macOS, save a script that does `os.fork()` twice and then prints `os.getpid()`. Before running it, write down how many lines you expect. A correct run prints **4 lines** with 4 different numbers. Their order may change from run to run, which shows that the scheduler decides who goes first." },
     { t: 'qa', title: 'Interview round: processes & threads', items: [
       { q: 'Process vs thread — give the difference in one breath.', a: 'A process is an independent program in execution with its own address space; threads are lightweight execution paths inside one process that share its code, heap and files but have separate stacks and registers. Thread creation and switching is cheaper, but shared memory means you need synchronisation.' },
       { q: 'What is a context switch and why is it costly?', a: 'Saving the state (registers, PC, stack pointer) of the running task in its PCB and restoring another task\'s state. No useful work is done during it, plus caches and TLB entries become cold for the new task. Thread switches within a process are cheaper because the address space does not change.' },
@@ -136,7 +177,7 @@ print(balance)   # you would expect 400`, notes: [{ line: 8, text: 'Several thre
   ],
 },
 {
-  id: 'cpu-scheduling', title: 'CPU Scheduling Algorithms', minutes: 25, part: 'Part 1 · Operating Systems',
+  id: 'cpu-scheduling', title: 'CPU Scheduling Algorithms', minutes: 28, part: 'Part 1 · Operating Systems',
   summary: 'FCFS, SJF, SRTF, Round Robin, Priority and MLFQ — worked on one example with real Gantt charts.',
   blocks: [
     { t: 'h', text: 'The problem: one CPU, many ready processes' },
@@ -145,6 +186,7 @@ print(balance)   # you would expect 400`, notes: [{ line: 8, text: 'Several thre
     { t: 'table', title: 'Terms you must know cold', head: ['Term', 'Meaning', 'Formula'], rows: [['Arrival time (AT)', 'When process enters the ready queue', '—'], ['Burst time (BT)', 'CPU time it needs', '—'], ['Completion time (CT)', 'When it finishes', '—'], ['Turnaround time (TAT)', 'Total time from arrival to finish', '`CT − AT`'], ['Waiting time (WT)', 'Time spent sitting in ready queue', '`TAT − BT`'], ['Response time (RT)', 'Delay until it first gets the CPU', '`first run − AT`'], ['Throughput', 'Processes finished per unit time', '—']] },
       { t: 'hand', text: 'Think of a bank visit. **Turnaround** is everything from walking in to walking out. **Burst** is the time the clerk actually spends on you. **Waiting** is the rest: all the sitting around. **Response** is only the wait until a clerk first says hello.' },
     { t: 'callout', kind: 'remember', title: 'Preemptive vs non-preemptive', text: "**Non-preemptive**: once a process gets the CPU it keeps it until it finishes or blocks. **Preemptive**: the OS can take the CPU away (timer interrupt, higher-priority arrival). Every modern desktop/server OS is preemptive." },
+    { t: 'analogy', title: 'In real life', text: "A single doctor and a waiting room. FCFS sees patients in the order they walked in. SJF takes the quick prescription renewal before the long check-up. Priority takes the person with chest pain first. Round Robin gives everyone five minutes and sends them back to their seat if more is needed." },
     { t: 'h', text: 'Our running example' },
     { t: 'table', title: 'Four processes', head: ['Process', 'Arrival', 'Burst'], rows: [['P1', '0', '5'], ['P2', '1', '3'], ['P3', '2', '1'], ['P4', '3', '2']] },
     { t: 'p', text: "Total CPU work = 11 units, so every algorithm below finishes at t = 11. What changes is *who waits*. Each cell in the charts is one time unit: the first cell is time 0 to 1, the last is 10 to 11." },
@@ -169,6 +211,10 @@ print(balance)   # you would expect 400`, notes: [{ line: 8, text: 'Several thre
     { t: 'p', text: "Switches are not free. If each one costs 0.1 ms and the quantum is 1 ms, about 0.1 / 1.1 = **9%** of the CPU is wasted. With a 10 ms quantum it drops to about 1%." },
     { t: 'quiz', q: 'In Round Robin, what happens if the quantum is made extremely large?', options: ['It becomes SJF', 'It behaves like FCFS', 'It becomes priority scheduling', 'Context switches increase'], answer: 1, why: 'If the quantum exceeds every burst time, no process is ever preempted, so processes run to completion in arrival order, which is FCFS. Making it too tiny does the opposite: constant context switching.' },
     { t: 'table', title: 'Side by side on our example', head: ['Algorithm', 'Preemptive?', 'Avg WT / Avg TAT', 'Starvation?'], rows: [['FCFS', 'No', '4.00 / 6.75', 'No'], ['SJF', 'No', '3.25 / 6.00', 'Yes (long jobs)'], ['SRTF', 'Yes', '**2.25** / **5.00**', 'Yes (long jobs)'], ['Round Robin (q=2)', 'Yes', '4.50 / 7.25', 'No'], ['Priority (below)', 'Yes', '3.50 / 6.25', 'Yes (low priority)']] },
+    { t: 'h3', text: 'HRRN: shortest job first without starvation' },
+    { t: 'p', text: "**Highest response ratio next** is non-preemptive. Each time the CPU becomes free it computes, for every ready process, `ratio = (waiting time + burst) / burst`, and runs the highest. A short job starts with an advantage, but the ratio of a long job keeps growing while it waits." },
+    { t: 'table', title: 'HRRN on our four processes', head: ['CPU free at', 'Ratios of ready processes', 'Runs'], rows: [['0', 'only P1 is here', 'P1 (0 to 5)'], ['5', 'P2 = (4+3)/3 = 2.33, P3 = (3+1)/1 = **4.0**, P4 = (2+2)/2 = 2.0', 'P3 (5 to 6)'], ['6', 'P2 = (5+3)/3 = **2.67**, P4 = (3+2)/2 = 2.5', 'P2 (6 to 9)'], ['9', 'only P4 is left', 'P4 (9 to 11)']] },
+    { t: 'p', text: "Waiting times are 0, 5, 3, 6, so the average is **3.5**: between SJF (3.25) and FCFS (4.0), with no starvation." },
     { t: 'h', text: 'Priority scheduling, starvation and aging' },
     { t: 'p', text: "Each process has a priority number and the highest priority runs first. Check which way the numbers go: here, as in many textbooks, **a smaller number means higher priority**. Give P1 to P4 priorities 3, 1, 4, 2 and preempt on arrival: P1 runs 0 to 1, P2 1 to 4, P4 4 to 6, P1 6 to 10, P3 10 to 11. WT = 5, 0, 8, 1, average 3.5. Low-priority work can starve. The fix is **aging**: the longer a process waits, the more its priority is bumped up, so eventually even the lowest gets a turn. A **lock** is a flag that only one task can hold at a time (the next lecture covers it properly). The Mars Pathfinder bug (1997) was a famous *priority inversion*: a low-priority task held a lock the high-priority task needed, and a medium task kept preempting the low one. The fix was **priority inheritance**." },
       { t: 'diagram', kind: 'seq', title: 'Priority inversion, step by step', actors: ['Low task', 'Medium task', 'High task'], messages: [{ from: 0, to: 0, text: 'takes the lock' }, { from: 2, to: 0, text: 'needs the same lock, must wait' }, { from: 1, to: 0, text: 'preempts Low (no lock needed)' }, { from: 1, to: 1, text: 'runs on and on while High is stuck' }], caption: 'High is effectively waiting for Medium. Priority inheritance lets Low borrow High\'s priority, finish its work and release the lock.' },
@@ -176,6 +222,27 @@ print(balance)   # you would expect 400`, notes: [{ line: 8, text: 'Several thre
     { t: 'h', text: 'Multilevel Feedback Queue — what real OSes approximate' },
     { t: 'p', text: "MLFQ keeps several queues with different priorities and quanta. A new process starts at the top (short quantum). If it burns its whole quantum it is demoted — it looks CPU-bound. If it blocks early for I/O it stays high — it looks interactive. So interactive programs feel snappy and compute jobs still make progress; periodic boosts prevent starvation. Windows and macOS use priority queues with feedback in this spirit. Linux takes a different route, **fair scheduling**: its current scheduler, **EEVDF** (which replaced CFS from kernel 6.6), tracks how much CPU each task has received and favours those that are owed more." },
     { t: 'diagram', kind: 'layers', title: 'MLFQ idea', layers: [{ label: 'Queue 0 — quantum 8 ms', sub: 'new & interactive tasks start here', tone: 'green' }, { label: 'Queue 1 — quantum 16 ms', sub: 'used its full slice once → demoted', tone: 'cyan' }, { label: 'Queue 2 — FCFS', sub: 'long CPU-bound jobs, lowest priority', tone: 'amber' }] },
+    { t: 'h3', text: 'Multilevel queue (no feedback)' },
+    { t: 'p', text: "Do not mix this up with MLFQ. A plain **multilevel queue** sorts processes into fixed classes, for example system, interactive and batch. Each class has its own queue and its own algorithm, and **a process never moves** to another queue. The higher queue usually wins, so batch work can starve unless each queue is given a share of CPU time." },
+    { t: 'h', text: 'Checking your own Gantt charts' },
+    { t: 'p', text: "Once you know when each process finished, the rest is subtraction. This program takes a chart written as one letter per time unit and prints the averages, so you can check any practice question." },
+    { t: 'code', lang: 'python', title: 'metrics.py', code: `arrival = {"A": 0, "B": 1, "C": 2, "D": 3}
+burst   = {"A": 5, "B": 3, "C": 1, "D": 2}
+
+def averages(chart):                     # one letter per time unit
+    tat, wt, rt = [], [], []
+    for p in arrival:
+        completion = chart.rindex(p) + 1
+        turnaround = completion - arrival[p]
+        tat.append(turnaround)
+        wt.append(turnaround - burst[p])
+        rt.append(chart.index(p) - arrival[p])
+    return [sum(x) / len(x) for x in (tat, wt, rt)]
+
+for name, chart in [("FCFS", "AAAAABBBCDD"),
+                    ("SRTF", "ABCBBDDAAAA"),
+                    ("RR 2", "AABBCAADDBA")]:
+    print(name, "TAT %.2f  WT %.2f  RT %.2f" % tuple(averages(chart)))`, notes: [{ line: 1, text: 'A, B, C, D are P1 to P4 from the running example' }, { line: 7, text: 'Last position of the letter gives the completion time' }, { line: 11, text: 'First position gives the response time' }], output: 'FCFS TAT 6.75  WT 4.00  RT 4.00\nSRTF TAT 5.00  WT 2.25  RT 0.50\nRR 2 TAT 7.25  WT 4.50  RT 1.75' },
     { t: 'code', lang: 'python', title: 'round_robin.py — simulate it yourself', code: `from collections import deque
 
 def round_robin(procs, quantum):
@@ -202,7 +269,10 @@ def round_robin(procs, quantum):
             ready.append(name)             # ...then the preempted one
     return timeline
 
-print(round_robin([("P1",0,5),("P2",1,3),("P3",2,1),("P4",3,2)], 2))`, notes: [{ line: 5, text: 'Track remaining burst per process' }, { line: 12, text: 'Handle idle CPU: jump to next arrival' }, { line: 16, text: 'Run for min(quantum, what is left)' }, { line: 21, text: 'Tie-break rule: newcomers enter queue before the preempted process' }], output: "['P1','P1','P2','P2','P3','P1','P1','P4','P4','P2','P1']" },
+print(round_robin([("P1",0,5),("P2",1,3),("P3",2,1),("P4",3,2)], 2))`, notes: [{ line: 5, text: 'Track remaining burst per process' }, { line: 12, text: 'Handle idle CPU: jump to next arrival' }, { line: 16, text: 'Run for min(quantum, what is left)' }, { line: 21, text: 'Tie-break rule: newcomers enter queue before the preempted process' }], output: "['P1', 'P1', 'P2', 'P2', 'P3', 'P1', 'P1', 'P4', 'P4', 'P2', 'P1']" },
+    { t: 'h', text: 'Common mistakes' },
+    { t: 'table', title: 'Where marks are lost', head: ['Mistake', 'Why it gives a wrong answer', 'Fix'], rows: [['Writing waiting time as completion minus burst', 'It forgets that the process arrived late', 'Find TAT = CT − AT first, then WT = TAT − BT'], ['Picking a job in SJF that has not arrived', 'The scheduler cannot see the future', 'List the ready processes at each decision time'], ['Comparing full burst times in SRTF', 'SRTF compares what is **left**', 'Keep a remaining-time column'], ['In Round Robin, putting the preempted process ahead of a new arrival', 'The usual textbook rule is the opposite', 'State your tie rule, and add arrivals first'], ['Starting the clock at the first process even when nothing has arrived', 'The CPU can be idle', 'Draw an idle block in the chart']] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: "Three processes all arrive at time 0 with bursts P1 = 8, P2 = 4, P3 = 1. Draw FCFS (in that order) and SJF. Correct averages of waiting time: FCFS = (0 + 8 + 12) / 3 = **6.67**, SJF = (0 + 1 + 5) / 3 = **2.0**. Then try Round Robin with quantum 2: you should get waiting times 5, 5 and 4." },
     { t: 'qa', title: 'Interview round: scheduling', items: [
       { q: 'Which scheduling algorithm gives minimum average waiting time?', a: 'SJF (and its preemptive version SRTF) is provably optimal for average waiting time, but it needs burst-time knowledge and can starve long processes.' },
       { q: 'What is the convoy effect?', a: 'In FCFS, a long CPU-bound process delays many short ones queued behind it, hurting average waiting time and keeping I/O devices idle.' },
@@ -214,7 +284,7 @@ print(round_robin([("P1",0,5),("P2",1,3),("P3",2,1),("P4",3,2)], 2))`, notes: [{
   ],
 },
 {
-  id: 'synchronization-deadlocks', title: 'Synchronization, Deadlocks & Classic Problems', minutes: 25, part: 'Part 1 · Operating Systems',
+  id: 'synchronization-deadlocks', title: 'Synchronization, Deadlocks & Classic Problems', minutes: 32, part: 'Part 1 · Operating Systems',
   summary: 'Race conditions, mutex vs semaphore, producer-consumer, dining philosophers and the four deadlock conditions.',
   blocks: [
     { t: 'h', text: 'The critical section problem' },
@@ -251,6 +321,37 @@ for t in threads: t.join()
 print(balance)`, notes: [{ line: 9, text: 'The with-block is the critical section. Keep it as SMALL as possible' }, { line: 10, text: 'with guarantees release even if an exception is thrown — never use bare acquire() without try/finally' }], output: '4000000' },
     { t: 'callout', kind: 'tip', title: 'Locks are slow if you hold them long', text: "Do I/O, network calls or sleeping *outside* the critical section. Lock only around the few lines that touch shared data. Better still, avoid sharing: message passing, immutable data, thread-local state." },
       { t: 'quiz', q: 'A counting semaphore starts at 2. Three threads each call `wait` and none of them calls `signal`. What happens?', options: ['Two threads continue and the third sleeps until someone signals', 'All three continue and the count becomes -1 permanently', 'All three sleep', 'Only one thread continues'], answer: 0, why: 'Each successful wait takes one unit. After two the count is 0, so the third thread sleeps until a unit is given back.' },
+    { t: 'h3', text: 'What happens inside a lock' },
+    { t: 'p', text: "Why can you not build a lock from an ordinary variable? `if (locked == 0) locked = 1;` is two steps, and another thread can slip in between them. The hardware solves this with **test-and-set**: in one atomic step, write `true` and get back the old value. If the old value was `false`, the lock is yours. If not, try again. A lock that keeps retrying like this is a **spinlock**." },
+    { t: 'code', lang: 'c', title: 'spinlock.c', code: `#include <stdio.h>
+#include <stdatomic.h>
+#include <pthread.h>
+
+atomic_flag busy = ATOMIC_FLAG_INIT;
+long counter = 0;
+
+void *add_many(void *arg) {
+    for (int i = 0; i < 100000; i++) {
+        while (atomic_flag_test_and_set(&busy))
+            ;                          /* someone is inside: spin */
+        counter++;                     /* critical section */
+        atomic_flag_clear(&busy);      /* unlock */
+    }
+    return NULL;
+}
+
+int main(void) {
+    pthread_t a, b;
+    pthread_create(&a, NULL, add_many, NULL);
+    pthread_create(&b, NULL, add_many, NULL);
+    pthread_join(a, NULL);
+    pthread_join(b, NULL);
+    printf("%ld\\n", counter);
+    return 0;
+}`, notes: [{ line: 5, text: 'A flag that supports an atomic test-and-set' }, { line: 10, text: 'Returns the OLD value and sets the flag in one step' }, { line: 13, text: 'Forgetting this leaves every other thread spinning forever' }], output: '200000' },
+    { t: 'p', text: "Spinning burns CPU, so it only suits very short waits. For longer waits the lock should put the thread to **sleep**. That is how a blocking semaphore works: the OS keeps a queue of sleepers next to the counter." },
+    { t: 'diagram', kind: 'seq', title: 'A mutex with sleeping waiters', actors: ['Thread A', 'Lock (kept by the OS or library)', 'Thread B'], messages: [{ from: 0, to: 1, text: 'lock(): free, A is the owner' }, { from: 2, to: 1, text: 'lock(): taken' }, { from: 1, to: 2, text: 'sleep in the wait queue, no CPU used', dashed: true }, { from: 0, to: 1, text: 'unlock()' }, { from: 1, to: 2, text: 'wake up, you may take it now', dashed: true }] },
+    { t: 'table', title: 'Spinlock vs blocking lock', head: ['', 'Spinlock', 'Blocking mutex'], rows: [['While waiting', 'Loops on the CPU', 'Sleeps; the CPU does other work'], ['Cost paid', 'Wasted cycles', 'Two context switches'], ['Choose it when', 'The wait is shorter than a switch and there are several cores', 'The wait may be long, which is the normal case']] },
     { t: 'h3', text: 'Waiting for something to happen' },
     { t: 'p', text: "A lock keeps others out. Often you also need to *sleep until a condition is true*, such as until there is an item to take. That is the condition variable's job." },
     { t: 'code', lang: 'python', title: 'condition.py', code: `import threading
@@ -356,6 +457,25 @@ synchronized (accountA) {        synchronized (accountB) {
     { t: 'quiz', q: 'Which single change makes the two-thread lock deadlock impossible?', options: ['Add more threads', 'Always acquire locks in the same global order', 'Use a bigger CPU', 'Make threads sleep randomly'], answer: 1, why: 'A fixed acquisition order removes the circular-wait condition, so the cycle in the wait-for graph can never form. Sleeping only makes it rarer, not impossible.' },
     { t: 'h', text: 'Handling deadlocks in general' },
     { t: 'cards', items: [{ title: 'Prevention', text: 'Design so one Coffman condition can never hold (lock ordering, request all at once).' }, { title: 'Avoidance', text: "Banker's algorithm: grant a request only if the system stays in a **safe state** where some order lets everyone finish. Needs max needs known in advance." }, { title: 'Detection & recovery', text: 'Let it happen, find cycles in the wait-for graph (who is waiting for whom), then kill or roll back a victim. Databases do this.' }, { title: 'Ostrich algorithm', text: 'Ignore it. Linux and Windows mostly do for user processes — deadlocks are rare and checking is expensive.' }] },
+    { t: 'h3', text: 'Detecting a deadlock: look for a cycle' },
+    { t: 'p', text: "When each resource has only one copy, draw an arrow from each waiting process to the process it waits for. This is the **wait-for graph**, and a cycle in it **is** a deadlock. Finding the cycle is simple: follow the arrows and see whether you come back to somewhere you have already been." },
+    { t: 'code', lang: 'python', title: 'find_deadlock.py', code: `waits_for = {"T1": "T2", "T2": "T3", "T3": "T1", "T4": "T1"}
+
+def find_cycle(graph):
+    for start in graph:
+        path = [start]
+        while path[-1] in graph:          # that thread is waiting too
+            nxt = graph[path[-1]]
+            if nxt in path:               # back where we have been
+                return path[path.index(nxt):]
+            path.append(nxt)
+    return None
+
+print("deadlocked:", find_cycle(waits_for))
+
+del waits_for["T3"]                       # kill the victim's wait
+print("deadlocked:", find_cycle(waits_for))`, notes: [{ line: 1, text: 'T4 waits for the cycle but is not part of it' }, { line: 8, text: 'Seeing a node twice proves there is a cycle' }, { line: 15, text: 'Recovery: abort one member and the cycle breaks' }], output: "deadlocked: ['T1', 'T2', 'T3']\ndeadlocked: None" },
+    { t: 'p', text: "**Recovery** means picking a **victim**: abort one process, or take a resource back and roll that process to an earlier point. Sensible choices are the one that has done the least work or holds the least. Always picking the same victim would starve it." },
     { t: 'h', text: "Banker's algorithm, worked" },
     { t: 'p', text: "Five processes share three resource types A, B, C with **10, 5 and 7** units in total. Each declared its **maximum** need. **Need = Max − Allocation**. Right now **Available = (3, 3, 2)**." },
     { t: 'table', title: 'Current state (A, B, C)', head: ['Process', 'Allocation', 'Max', 'Need'], rows: [['P0', '0 1 0', '7 5 3', '7 4 3'], ['P1', '2 0 0', '3 2 2', '1 2 2'], ['P2', '3 0 2', '9 0 2', '6 0 0'], ['P3', '2 1 1', '2 2 2', '0 1 1'], ['P4', '0 0 2', '4 3 3', '4 3 1']] },
@@ -365,6 +485,9 @@ synchronized (accountA) {        synchronized (accountB) {
     { t: 'list', items: ["Safe sequence: **P1, P3, P4, P0, P2**. Other safe sequences exist too.", "P1 now asks for (1, 0, 2): it is within its Need and within Available, and the new state is still safe, so **grant** it. Available becomes (2, 3, 0).", "Next P0 asks for (0, 2, 0): resources are free, but afterwards Available is (2, 1, 0) and nobody can finish. The state is **unsafe**, so P0 must wait."] },
     { t: 'p', text: "Unsafe does not mean deadlocked already. It means the system can no longer *guarantee* that deadlock will be avoided. With one instance of each resource, a cycle in the resource graph means deadlock; with several instances, a cycle only means deadlock is possible." },
     { t: 'callout', kind: 'info', title: 'Deadlock vs livelock vs starvation', text: "**Deadlock**: nobody moves, everyone blocked. **Livelock**: everyone keeps moving (retrying, backing off) but makes no progress, like two people sidestepping in a corridor. **Starvation**: one thread never gets the resource while others do fine." },
+    { t: 'h', text: 'Common mistakes' },
+    { t: 'table', title: 'Symptom, cause, fix', head: ['Symptom', 'Cause', 'Fix'], rows: [['Program freezes with CPU near zero', 'Deadlock: threads asleep, waiting on each other', 'Lock in one global order; use timeouts to find the pair'], ['Program freezes with CPU at 100%', 'Livelock, or a spin loop that never ends', 'Add a random delay before retrying; check that the unlock runs'], ['Wrong totals, only under load', 'A shared variable is read or written outside the lock', 'Guard **every** access with the same lock'], ['Lock never released after an error', 'The exception skipped the unlock line', 'Use `with` in Python, `try/finally` elsewhere'], ['Consumer crashes on an empty queue after waking', 'Used `if` around `wait()`', 'Use `while` and re-check']] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: "In `producer_consumer.py`, change `N` to 1 and run it. A correct result strictly alternates: produced 0, consumed 0, produced 1, consumed 1, and so on, because there is only one slot. Then, on purpose, move `full.acquire()` inside the `with mutex:` block of the consumer. If the consumer gets there first, the program hangs. Stop it with Ctrl+C and explain which thread holds what." },
     { t: 'qa', title: 'Interview round: synchronisation', items: [
       { q: 'Mutex vs binary semaphore?', a: 'A mutex has ownership: only the thread that locked it may unlock it, and it is meant for mutual exclusion. A binary semaphore has no owner, so any thread can signal it, which makes it suited to signalling between threads. Mutexes may also support priority inheritance.' },
       { q: 'What are the four necessary conditions for deadlock?', a: 'Mutual exclusion, hold and wait, no preemption and circular wait — all four must hold at once.' },
@@ -376,12 +499,13 @@ synchronized (accountA) {        synchronized (accountB) {
   ],
 },
 {
-  id: 'virtual-memory', title: 'Virtual Memory, Paging & Page Replacement', minutes: 25, part: 'Part 1 · Operating Systems',
+  id: 'virtual-memory', title: 'Virtual Memory, Paging & Page Replacement', minutes: 29, part: 'Part 1 · Operating Systems',
   summary: 'How every process gets its own private address space: page tables, TLB, page faults, FIFO/LRU/Optimal and thrashing.',
   blocks: [
     { t: 'h', text: 'Why virtual memory exists' },
     { t: 'p', text: "Early computers gave programs raw physical addresses. One bad pointer could overwrite another program, and a program had to fit entirely in RAM, in one contiguous chunk. **Virtual memory** fixes all this with one trick: every process sees its own private, giant, contiguous address space, and hardware plus the OS translate those **virtual addresses** into **physical addresses** on every access." },
     { t: 'cards', items: [{ title: 'Isolation', text: 'Process A literally cannot name an address in B. A bad access crashes that process (a segmentation fault) instead of corrupting others.' }, { title: 'Run bigger than RAM', text: 'Only the pages in use need to be in RAM; the rest wait on disk.' }, { title: 'Sharing', text: 'The C standard library is loaded once; many processes share the same physical memory read-only.' }, { title: 'Copy-on-write', text: 'fork() is cheap: parent and child share pages until one writes.' }] },
+    { t: 'analogy', title: 'In real life', text: "A student has a small desk (RAM) and a large bookshelf (disk). Only the open books sit on the desk. When a book is needed that is not there, the student gets up and fetches it (a page fault), and may have to put another book back first (page replacement). If the desk is so small that every sentence needs a trip to the shelf, no studying happens (thrashing)." },
     { t: 'h', text: 'Paging: chopping memory into equal pieces' },
     { t: 'p', text: "Virtual memory is split into fixed-size **pages** (typically 4 KB); physical RAM into same-size **frames**. Any page can sit in any frame, so there is **no external fragmentation**. A per-process **page table** records which frame holds each page. A virtual address is split into `page number | offset`." },
     { t: 'diagram', kind: 'cells', title: 'Page table for one process', caption: 'Page 2 is on disk (valid bit = 0). Touching it triggers a page fault.', rows: [{ label: 'page #', cells: [0, 1, 2, 3, 4] }, { label: 'frame #', cells: [5, 9, '—', 7, 2], highlight: [3] }, { label: 'valid', cells: [1, 1, 0, 1, 1], highlight: [2] }] },
@@ -392,6 +516,7 @@ synchronized (accountA) {        synchronized (accountB) {
       { title: 'Access RAM', text: 'The MMU (memory management unit) does all of this in hardware on every load/store.' }] },
       { t: 'hand', text: 'It works like a page number in a book. "Position 13000" becomes "page 3, 712 characters in". Moving the book to another shelf changes **where page 3 is kept**, never the 712. So the hardware only has to translate the page part and copy the offset across unchanged.' },
     { t: 'callout', kind: 'remember', title: 'Internal fragmentation', text: "Paging wastes space only *inside* the last page of an allocation: ask for 4097 bytes and you consume 2 pages (8192 B), wasting up to a page. Variable-size schemes such as segmentation (next lecture) have the opposite problem: external fragmentation." },
+    { t: 'table', title: 'What one page table entry holds', head: ['Field', 'Meaning'], rows: [['Frame number', 'Where the page sits in RAM'], ['Valid (present) bit', 'Is the page in RAM right now?'], ['Protection bits', 'May the process read, write or execute it?'], ['Dirty bit', 'Was it changed since it was loaded?'], ['Reference bit', 'Was it used recently?']] },
     { t: 'h', text: 'The speed problem: TLB' },
     { t: 'p', text: "A page table lives in RAM, so naively every memory access costs **two** accesses (table, then data). CPUs therefore keep a small, very fast cache of recent translations: the **TLB** (translation lookaside buffer). A hit skips the table; a miss means walking the table first." },
     { t: 'diagram', kind: 'flow', title: 'Address translation path', direction: 'row', steps: [{ label: 'CPU', sub: 'virtual addr', tone: 'violet' }, { label: 'TLB', sub: 'hit? ~1 cycle', tone: 'cyan' }, { label: 'Page table walk', sub: 'on TLB miss', tone: 'amber' }, { label: 'Physical RAM', sub: 'data', tone: 'green' }], edges: ['page #', 'miss', 'frame #'] },
@@ -414,6 +539,7 @@ synchronized (accountA) {        synchronized (accountB) {
     { t: 'p', text: "At the 4th access (page 2), LRU evicts 7 because it was used longest ago. At the 6th (page 3) it evicts 1, and at the 8th (page 4) it evicts 2." },
       { t: 'quiz', q: 'Three frames hold pages 1, 2 and 3, loaded in that order. Page 1 is used again, then page 4 is requested. Which page does LRU evict?', options: ['2', '1', '3', '4'], answer: 0, why: 'LRU looks at last use, not load time. Page 1 was just used, so the one unused for longest is 2. FIFO would have evicted 1.' },
     { t: 'diagram', kind: 'cells', title: 'The same 8 accesses under Optimal', caption: 'At page 2, OPT evicts 7 (not needed again for a long time). Frames are shown in slot order.', rows: [{ label: 'access', cells: [7, 0, 1, 2, 0, 3, 0, 4] }, { label: 'fault?', cells: ['F', 'F', 'F', 'F', '-', 'F', '-', 'F'] }, { label: 'frames', cells: ['7', '7 0', '7 0 1', '2 0 1', '2 0 1', '2 0 3', '2 0 3', '2 4 3'] }] },
+    { t: 'p', text: "Two more names are worth knowing. **LFU** (least frequently used) evicts the page with the smallest use count, so an old page that was once popular can linger. **MFU** (most frequently used) does the opposite and is rarely useful. On our string with 3 frames, LFU gives 13 faults when ties go to the page loaded earliest." },
     { t: 'h3', text: 'Clock (second chance)' },
     { t: 'p', text: "Real kernels approximate LRU cheaply. Each frame has a **reference bit** that is set to 1 when the page is used. A hand moves round the frames: if the bit is 1, clear it and move on (second chance); if 0, evict that page." },
       { t: 'hand', text: 'The reference bit is a "have you used me lately?" tick. The clock hand walks round asking each page. Ticked pages are spared but lose their tick. A page that has not earned a new tick by the next visit is the one to go.' },
@@ -445,9 +571,47 @@ def lru(refs, frames):
 
 refs = [7,0,1,2,0,3,0,4,2,3,0,3,2,1,2,0,1,7,0,1]
 print("FIFO", fifo(refs, 3), "LRU", lru(refs, 3))`, notes: [{ line: 9, text: 'FIFO ignores whether a page is still hot' }, { line: 17, text: 'A hit REFRESHES recency — the key difference from FIFO' }, { line: 21, text: 'OrderedDict keeps order; the first item is the LRU victim' }], output: 'FIFO 15 LRU 12' },
+    { t: 'h3', text: "Seeing Belady's anomaly happen" },
+    { t: 'code', lang: 'python', title: 'belady.py', code: `from collections import deque
+
+def fifo_faults(refs, size):
+    frames, faults = deque(), 0
+    for page in refs:
+        if page not in frames:
+            faults += 1
+            if len(frames) == size:
+                frames.popleft()          # oldest goes
+            frames.append(page)
+    return faults
+
+def optimal_faults(refs, size):
+    frames, faults = [], 0
+    for i, page in enumerate(refs):
+        if page in frames:
+            continue
+        faults += 1
+        if len(frames) == size:
+            rest = refs[i + 1:]
+            victim = max(frames, key=lambda p:
+                         rest.index(p) if p in rest else len(rest))
+            frames.remove(victim)
+        frames.append(page)
+    return faults
+
+refs = [1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5]
+for size in (3, 4):
+    print(size, "frames: FIFO", fifo_faults(refs, size),
+          " OPT", optimal_faults(refs, size))`, notes: [{ line: 9, text: 'FIFO removes the page that entered first' }, { line: 21, text: 'OPT looks ahead: evict the page used farthest away, or never' }, { line: 27, text: 'The classic Belady string' }], output: '3 frames: FIFO 9  OPT 7\n4 frames: FIFO 10  OPT 6' },
+    { t: 'h3', text: 'Handing out frames' },
+    { t: 'table', title: 'Allocation choices (62 frames, process A needs 10 pages, B needs 127)', head: ['Choice', 'Idea', 'Result'], rows: [['**Equal allocation**', 'Same share each', '31 and 31'], ['**Proportional allocation**', 'Share by size: size / total × frames', 'A gets about 4, B about 57'], ['**Local replacement**', 'A process may evict only its own pages', 'One greedy process cannot hurt others'], ['**Global replacement**', 'Any page may be evicted', 'Better overall use, less predictable']] },
     { t: 'h', text: 'Thrashing and the working set' },
     { t: 'p', text: "The **degree of multiprogramming** is how many processes are in memory. If processes do not get enough frames for their **working set** (the pages they are actively using), they fault constantly, spend all their time swapping, and CPU utilisation collapses — **thrashing**. A naive OS sees low CPU use and starts *more* processes, making it worse. Cures: reduce multiprogramming, track and guarantee each process its working set, use page-fault-frequency control, or buy more RAM." },
+    { t: 'p', text: "The **working set** is the set of different pages used in the last *k* accesses, where *k* is called the **window**. Take the accesses `1 2 1 3 4 4 4 3 4 4` with a window of 4." },
+    { t: 'diagram', kind: 'cells', title: 'The working set shrinks when the program settles into a loop', caption: 'After the 4th access the last four are 1 2 1 3, so 3 pages are needed. After the 10th they are 4 3 4 4, so 2 frames are enough.', rows: [{ label: 'access', cells: [1, 2, 1, 3, 4, 4, 4, 3, 4, 4], highlight: [6, 7, 8, 9] }, { label: 'set size', cells: [1, 2, 2, 3, 4, 3, 2, 2, 2, 2] }] },
     { t: 'table', title: 'Memory-management cheat-sheet', head: ['Concept', 'One-liner'], rows: [['Page / frame', 'Fixed-size block of virtual / physical memory'], ['Page table', 'Per-process map page → frame'], ['TLB', 'Cache of recent translations'], ['Page fault', 'Access to a page not in RAM → OS loads it'], ['Swap', 'Disk area holding evicted pages'], ['Thrashing', 'More time paging than executing'], ['Dirty bit', 'Page was modified; write it back before reuse'], ['Copy-on-write', 'Share until written, then copy the page']] },
+    { t: 'h', text: 'Common mistakes' },
+    { t: 'table', title: 'Where learners slip', head: ['Mistake', 'Correction'], rows: [['Translating the offset', 'Only the page number is translated; the offset is copied'], ['"A TLB miss is a page fault"', 'A TLB miss only means the translation is not cached. The page may well be in RAM'], ['"A page fault means the program is broken"', 'Most faults are normal demand loading. An illegal access is what kills the program'], ['Forgetting the first loads when counting faults', 'Filling empty frames counts as faults too'], ['"Virtual memory is the swap file"', 'Swap is one part. Virtual memory is the whole scheme of private addresses and translation']] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: "With 3 empty frames, run `2 3 2 1 5 2 4 5 3 2 5 2` by hand under FIFO, LRU and Optimal. Correct fault counts are **FIFO 9, LRU 7, Optimal 6**. Then check by adding the string to `page_replacement.py`." },
     { t: 'qa', title: 'Interview round: memory', items: [
       { q: 'What is virtual memory and why do we need it?', a: 'An abstraction giving each process its own large contiguous address space that the MMU maps to physical frames, with unused pages kept on disk. It gives isolation, lets programs exceed RAM, enables sharing and simplifies loading.' },
       { q: 'Paging vs segmentation?', a: 'Paging uses fixed-size blocks invisible to the programmer, causing internal fragmentation only. Segmentation uses variable-size logical segments (code, data, stack), matching the programmer view but suffering external fragmentation. Many systems combine them.' },
@@ -459,7 +623,7 @@ print("FIFO", fifo(refs, 3), "LRU", lru(refs, 3))`, notes: [{ line: 9, text: 'FI
   ],
 },
 {
-  id: 'memory-allocation-files-disks', title: 'Memory Allocation, File Systems & Disk Scheduling', minutes: 20, part: 'Part 1 · Operating Systems',
+  id: 'memory-allocation-files-disks', title: 'Memory Allocation, File Systems & Disk Scheduling', minutes: 25, part: 'Part 1 · Operating Systems',
   summary: 'First fit vs best fit, inodes and file descriptors, hard and soft links, and the SCAN family worked on one request queue.',
   blocks: [
     { t: 'h', text: 'Before paging: giving each process one block' },
@@ -470,6 +634,10 @@ print("FIFO", fifo(refs, 3), "LRU", lru(refs, 3))`, notes: [{ line: 9, text: 'FI
     { t: 'p', text: "Best fit wins on this input, but that is not a rule. Notice why the last request fails under the other two: plenty of memory is free in total, but no single hole is large enough. That is **external fragmentation**." },
     { t: 'diagram', kind: 'cells', title: 'External fragmentation and compaction', caption: 'Compaction slides processes together so the holes merge. It works but costs a lot of copying. Paging avoids the problem altogether.', rows: [{ label: 'before', cells: ['A', 'free', 'B', 'free', 'C', 'free'], highlight: [1, 3, 5] }, { label: 'after', cells: ['A', 'B', 'C', 'free', 'free', 'free'], highlight: [3, 4, 5] }] },
     { t: 'callout', kind: 'remember', title: 'Internal vs external fragmentation', text: "**Internal**: space wasted *inside* a block you were given (you asked for 5 KB and got two 4 KB pages). **External**: free space *between* blocks that is too scattered to use." },
+    { t: 'analogy', title: 'In real life', text: "Parking a row of vehicles along a kerb. A bus needs one long empty stretch. Ten gaps, each the size of a bicycle, add up to plenty of space but are useless to the bus: that is external fragmentation. Marked bays of one size avoid it, but a bicycle in a car bay wastes the rest: internal fragmentation." },
+    { t: 'h3', text: 'Two more allocators' },
+    { t: 'p', text: "**Next fit** works like first fit, but starts searching where the last search stopped, so it does not keep chopping up the front of memory. The **buddy system** hands out only power-of-two blocks: it halves a big block until the next halving would be too small. When both halves (**buddies**) are free, they merge back instantly. The Linux kernel manages whole pages this way." },
+    { t: 'diagram', kind: 'tree', title: 'Buddy system: a 70 KB request in a 1024 KB block', caption: '70 KB gets a 128 KB block, wasting 58 KB inside it (internal fragmentation).', root: { label: '1024 KB', sub: 'split', children: [{ label: '512 KB', sub: 'split', children: [{ label: '256 KB', sub: 'split', children: [{ label: '128 KB', sub: 'given out', tone: 'green' }, { label: '128 KB', sub: 'free' }] }, { label: '256 KB', sub: 'free' }] }, { label: '512 KB', sub: 'free' }] } },
     { t: 'h', text: 'Segmentation' },
     { t: 'p', text: "**Segmentation** splits a program by meaning: a code segment, a data segment, a stack segment, each a different size. An address is written as (segment number, offset). A **segment table** stores a **base** (where the segment starts) and a **limit** (its length). If the offset is not smaller than the limit, the hardware stops the program with a **segmentation fault**." },
     { t: 'table', title: 'Segment table example', head: ['Segment', 'Base', 'Limit', 'Address (segment, 100)'], rows: [['0 code', '4000', '1000', '4000 + 100 = 4100'], ['1 data', '6300', '400', '6300 + 100 = 6400'], ['2 stack', '1400', '80', 'Fault: 100 is past limit 80']] },
@@ -500,15 +668,51 @@ print("soft link works:", os.path.exists("soft.txt"))`, notes: [{ line: 4, text:
     { t: 'table', title: 'File permissions: rwx for owner, group, others', head: ['Number', 'Letters', 'Meaning'], rows: [['`7`', '`rwx`', 'Read, write, execute (4 + 2 + 1)'], ['`6`', '`rw-`', 'Read and write'], ['`5`', '`r-x`', 'Read and execute'], ['`4`', '`r--`', 'Read only']] },
       { t: 'quiz', q: '`a.txt` has a hard link `h` and a symbolic link `s` pointing to `a.txt`. You delete the name `a.txt`. What can you still read through?', options: ['Only h', 'Only s', 'Both h and s', 'Neither of them'], answer: 0, why: 'The hard link is another name for the same inode, so the data stays. The symbolic link only stores the path a.txt, which no longer exists.' },
     { t: 'table', title: 'How a file system can place file blocks', head: ['Method', 'Idea', 'Good', 'Bad'], rows: [['**Contiguous**', 'One run of neighbouring blocks', 'Fast sequential and random access', 'External fragmentation; hard to grow'], ['**Linked**', 'Each block points to the next (FAT keeps the links in a table)', 'No external fragmentation', 'Slow random access'], ['**Indexed**', 'An index lists all blocks (inodes do this)', 'Direct access, easy growth', 'Extra space for the index']] },
+    { t: 'h3', text: 'How big can a file get? The inode pointers' },
+    { t: 'p', text: "A classic Unix inode has 12 **direct** pointers to data blocks, then one **single indirect** pointer (to a block full of pointers), one **double indirect** and one **triple indirect**. Take 4 KB blocks and 4-byte pointers, so one block holds 4096 / 4 = **1024** pointers." },
+    { t: 'table', title: 'Reach of each pointer type', head: ['Pointer', 'Data blocks reached', 'Size'], rows: [['12 direct', '12', '48 KB'], ['Single indirect', '1024', '4 MB'], ['Double indirect', '1024²', '4 GB'], ['Triple indirect', '1024³', '4 TB']] },
+    { t: 'p', text: "Small files, which are most files, need no extra lookups. The total is a little over 4 TB. This is the textbook design; modern file systems such as ext4 usually record **extents** instead (start block plus length)." },
+    { t: 'table', title: 'Keeping track of free blocks', head: ['Method', 'How', 'Trade-off'], rows: [['**Bitmap**', 'One bit per block: used or free', 'Easy to find neighbouring free blocks; a 1 TB disk of 4 KB blocks needs a 32 MB map'], ['**Linked list**', 'Each free block points to the next free one', 'Almost no extra space, slow to find a run']] },
     { t: 'callout', kind: 'info', title: 'Journaling', text: "If power fails halfway through creating a file, the file system can be left inconsistent. A **journaling** file system (ext4, NTFS) first writes what it is about to change into a log, then makes the change. After a crash it replays the log. Databases use the same trick, as you will see with the write-ahead log." },
     { t: 'h', text: 'Disk scheduling' },
     { t: 'p', text: "A **hard disk** has spinning platters and a moving head. The circles on a platter are numbered as **cylinders** (or tracks), and moving the head between them (**seek time**) is the slow part. When many requests wait, the order matters. SSDs have no moving head, so these algorithms matter mainly for HDDs and for exams." },
+    { t: 'h3', text: 'Where the time goes in one disk read' },
+    { t: 'p', text: "Access time is **seek time** (move the head) + **rotational latency** (wait for the sector to spin under it) + **transfer time**. At 7200 rpm one turn takes 60,000 / 7200 = 8.33 ms, so the average wait is half a turn: **4.17 ms**. With a 9 ms seek and 4 KB moved at 100 MB per second (0.04 ms), one random read costs about **13.2 ms**, or only about 75 reads per second. Reading neighbouring blocks skips the first two costs, which is why sequential access is so much faster." },
     { t: 'p', text: "Worked example: cylinders 0 to 199, head at **53**, request queue **98, 183, 37, 122, 14, 124, 65, 67**. We count total head movement." },
     { t: 'table', title: 'Same queue, different orders', head: ['Algorithm', 'Order served', 'Movement'], rows: [['**FCFS**', '98, 183, 37, 122, 14, 124, 65, 67', '640'], ['**SSTF** (nearest next)', '65, 67, 37, 14, 98, 122, 124, 183', '236'], ['**SCAN** (head going down)', '37, 14, (0), 65, 67, 98, 122, 124, 183', '236'], ['**C-SCAN** (going up)', '65, 67, 98, 122, 124, 183, (199), (0), 14, 37', '382'], ['**LOOK** (going down)', '37, 14, 65, 67, 98, 122, 124, 183', '208'], ['**C-LOOK** (going up)', '65, 67, 98, 122, 124, 183, 14, 37', '322']] },
     { t: 'list', items: ["**SSTF** (shortest seek time first) is greedy and can starve a far-away request.", "**SCAN** is the elevator: sweep to one end serving requests, then turn back.", "**C-SCAN** serves in one direction only, jumps back to the start and sweeps again, so waiting times are more even. Textbooks differ on whether to count the return jump; here it is counted, so say what you assumed.", "**LOOK** and **C-LOOK** are the same ideas, but turn around at the last request instead of the disk edge."] },
     { t: 'hand', text: "In an exam, always write the head direction first. The same queue gives a different SCAN answer going up (331) and going down (236)." },
+    { t: 'code', lang: 'python', title: 'disk_scheduling.py', code: `queue = [98, 183, 37, 122, 14, 124, 65, 67]
+head = 53
+
+def movement(order):
+    position, total = head, 0
+    for cylinder in order:
+        total += abs(cylinder - position)
+        position = cylinder
+    return total
+
+def sstf(pending):
+    pending, position, order = list(pending), head, []
+    while pending:
+        nearest = min(pending, key=lambda c: abs(c - position))
+        pending.remove(nearest)
+        order.append(nearest)
+        position = nearest
+    return order
+
+below = sorted((c for c in queue if c < head), reverse=True)
+above = sorted(c for c in queue if c >= head)
+
+print("FCFS", movement(queue))
+print("SSTF", movement(sstf(queue)))
+print("SCAN", movement(below + [0] + above))
+print("LOOK", movement(below + above))`, notes: [{ line: 14, text: 'SSTF is greedy: always the closest next' }, { line: 20, text: 'Requests below the head, nearest first' }, { line: 25, text: 'SCAN touches cylinder 0 before turning' }, { line: 26, text: 'LOOK turns at the last request' }], output: 'FCFS 640\nSSTF 236\nSCAN 236\nLOOK 208' },
     { t: 'table', title: 'RAID: several disks acting as one', head: ['Level', 'Idea', 'Survives'], rows: [['RAID 0', 'Striping: split data across disks', 'No failure at all'], ['RAID 1', 'Mirroring: full copy on each disk', 'One disk of a pair'], ['RAID 5', 'Striping plus parity (recovery data) spread around', 'Any one disk'], ['RAID 10', 'Mirrored pairs, then striped', 'One disk per pair']] },
     { t: 'quiz', q: 'Holes of 100, 500 and 200 KB exist in that order. Where does best fit put a 150 KB request?', options: ['In the 100 KB hole', 'In the 500 KB hole', 'In the 200 KB hole', 'It must wait'], answer: 2, why: 'Best fit picks the smallest hole that is large enough: 200 KB, leaving 50 KB. First fit would have chosen the 500 KB hole.' },
+    { t: 'h', text: 'Common mistakes' },
+    { t: 'table', title: 'Symptom, cause, fix', head: ['Symptom', 'Cause', 'Fix'], rows: [['"No space left" although the disk shows free space', 'All inodes are used up by millions of tiny files', 'Check with `df -i` and delete or pack the small files'], ['Deleted a huge log file but space did not come back', 'A running program still has it open', 'Restart or signal the program so it closes the file'], ['A symbolic link stopped working', 'Its target was moved or renamed', 'Recreate the link with the new path'], ['"Permission denied" when running a script', 'The execute bit is missing', '`chmod u+x script.sh`'], ['A server stops accepting connections, "too many open files"', 'File descriptors are never closed', 'Close them, using `with` or `finally`']] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: "In an empty practice folder on Linux or macOS, run `echo hi > a.txt`, then `ln a.txt h.txt`, then `ln -s a.txt s.txt`, then `ls -li`. A correct result shows the **same inode number** for `a.txt` and `h.txt` with a link count of 2, and a different number for `s.txt`, shown as `s.txt -> a.txt`." },
     { t: 'qa', title: 'Interview round: files and storage', items: [
       { q: 'Hard link vs soft link?', a: 'A hard link is another directory entry pointing to the same inode, so the data survives until the last link is removed; it usually cannot cross file systems or point to directories. A soft link is a separate file containing a path; it can cross file systems but dangles if the target is removed.' },
       { q: 'What is stored in an inode?', a: 'File type, size, owner, group, permissions, timestamps, link count and the locations of data blocks. Not the file name.' },
@@ -518,12 +722,13 @@ print("soft link works:", os.path.exists("soft.txt"))`, notes: [{ line: 4, text:
   ],
 },
 {
-  id: 'osi-ip-addressing', title: 'OSI vs TCP/IP, IP Addressing, Subnetting & NAT', minutes: 25, part: 'Part 2 · Computer Networks',
+  id: 'osi-ip-addressing', title: 'OSI vs TCP/IP, IP Addressing, Subnetting & NAT', minutes: 29, part: 'Part 2 · Computer Networks',
   summary: 'The layered model, who does what at each layer, and how IP addresses, subnets and NAT actually work.',
   blocks: [
     { t: 'h', text: 'Network words first' },
     { t: 'p', text: "A **network** is a set of devices that can exchange data. A **host** is any device on it. A **client** asks for something and a **server** answers. Data travels as small chunks called **packets**, each carrying its destination, so many conversations can share the same wires (**packet switching**). A **protocol** is an agreed set of rules for talking." },
     { t: 'table', title: 'Basic vocabulary', head: ['Term', 'Meaning'], rows: [['**LAN / WAN**', 'Local network (home, office) / network across cities or countries'], ['**Bandwidth**', 'How much data per second the link can carry (width of the pipe)'], ['**Latency**', 'How long one piece takes to arrive (length of the pipe)'], ['**RTT**', 'Round-trip time: there and back'], ['**ISP**', 'Internet service provider, the company that connects you']] },
+    { t: 'analogy', title: 'In real life', text: "Posting a parcel abroad. You write a letter (application). The courier puts it in a numbered box so lost boxes can be noticed (transport). The box gets the full destination address (network). Each van, plane and truck along the way adds its own label for just the next leg (link). The address on the box never changes; the leg labels change all the time." },
     { t: 'h', text: 'Why networks are built in layers' },
     { t: 'p', text: "Sending an email involves wires, radio, routing across continents, reliable delivery and a text format. Nobody designs that as one blob. Networks are split into **layers**: each layer solves one problem, uses only the layer below it, and offers a clean service to the one above. Wi-Fi can be swapped for Ethernet and your browser does not care." },
     { t: 'diagram', kind: 'layers', title: 'OSI model (7 layers) vs TCP/IP (4 layers)', caption: 'OSI is the teaching model; TCP/IP is what the internet actually runs. Interviewers want both.', layers: [{ label: '7 · Application', sub: 'HTTP, DNS, SMTP, FTP — what the user program speaks', tone: 'violet' }, { label: '6 · Presentation', sub: 'encoding, compression, encryption (TLS is often placed here)', tone: 'violet' }, { label: '5 · Session', sub: 'opens, maintains, closes dialogues', tone: 'violet' }, { label: '4 · Transport', sub: 'TCP / UDP — ports, reliability, flow control. Unit: segment / datagram', tone: 'cyan' }, { label: '3 · Network', sub: 'IP, routers — logical addressing & routing. Unit: packet', tone: 'pink' }, { label: '2 · Data Link', sub: 'Ethernet, Wi-Fi, MAC addresses, switches. Unit: frame', tone: 'amber' }, { label: '1 · Physical', sub: 'cables, radio, voltage, light. Unit: bits', tone: 'green' }] },
@@ -534,9 +739,16 @@ print("soft link works:", os.path.exists("soft.txt"))`, notes: [{ line: 4, text:
     { t: 'p', text: "As data goes down the stack, each layer wraps it with its own **header**, a few bytes of control information (Ethernet adds a trailer too). At the receiver, each layer peels its header and passes the payload up." },
     { t: 'diagram', kind: 'flow', title: 'Encapsulation of an HTTP request', direction: 'row', steps: [{ label: 'HTTP data', sub: 'GET /index', tone: 'violet' }, { label: 'TCP segment', sub: '+ ports, seq #', tone: 'cyan' }, { label: 'IP packet', sub: '+ src/dst IP, TTL', tone: 'pink' }, { label: 'Ethernet frame', sub: '+ MAC addrs, CRC', tone: 'amber' }], edges: ['add TCP header', 'add IP header', 'add frame header'] },
     { t: 'p', text: "Two items in that picture need a word. **TTL** (time to live) is a counter that every router reduces by 1; at 0 the packet is dropped, so loops cannot run forever. **CRC** (cyclic redundancy check) is a number computed from the frame's bits; the receiver recomputes it, and a mismatch means the frame was damaged and is thrown away. Simpler checks are the **parity bit** (catches any single flipped bit) and the **checksum**." },
+    { t: 'h3', text: 'Detecting damaged bits' },
+    { t: 'p', text: "With **even parity**, one extra bit is added so that the total number of 1s is even. The data `1011001` has four 1s, so the parity bit is 0. Flip any one bit and the count becomes odd, which the receiver notices. Flip two bits and the count is even again, so the damage slips through. **CRC** is much stronger: the sender divides the bits by an agreed pattern and sends the remainder, which catches bursts of errors." },
     { t: 'table', title: 'The three addresses: which layer owns what', head: ['Address', 'Layer and example', 'Identifies', 'Changes at each hop?'], rows: [['**MAC**', '2: `3C:22:FB:9A:11:0E`', 'A network card on the local link', '**Yes**, rewritten by each router'], ['**IP**', '3: `192.168.1.7`', 'A host, end to end', 'No (except NAT)'], ['**Port**', '4: `443`', 'A program on the host', 'No (except NAT)']] },
     { t: 'callout', kind: 'interview', title: 'Switch vs router', text: "A **hub** blindly repeats everything to every port. A **switch** (L2) learns which MAC sits on which port and forwards frames only there, inside one LAN. A **router** (L3) forwards packets using IP addresses between networks. ARP is the glue: 'who has 192.168.1.1? tell me its MAC'." },
       { t: 'quiz', q: 'A packet travels from your laptop through two routers to a server, with no NAT on the way. Which addresses stay the same for the whole journey?', options: ['Only the MAC addresses', 'Both MAC and IP addresses', 'The source and destination IP addresses', 'Neither, every router rewrites both'], answer: 2, why: 'IP addresses name the two ends. MAC addresses only name the next hop on the current link, so each router writes new ones.' },
+    { t: 'h3', text: 'Walkthrough: your first packet to a distant server' },
+    { t: 'p', text: "Your laptop is `192.168.1.9` with subnet mask `255.255.255.0` (so `192.168.1` is the network part), the router is `192.168.1.1`, and the server is `203.0.113.10`. The laptop compares network parts, sees that the server is **not** on its own subnet, and decides to send the packet to the router. It therefore needs the router's MAC address, not the server's." },
+    { t: 'diagram', kind: 'seq', title: 'ARP, then one hop to the router, then onwards', actors: ['Laptop', 'Router (gateway)', 'Server'], messages: [{ from: 0, to: 1, text: 'ARP broadcast: who has 192.168.1.1?' }, { from: 1, to: 0, text: 'ARP reply: it is at my MAC', dashed: true }, { from: 0, to: 1, text: 'frame to router MAC, IP to 203.0.113.10' }, { from: 1, to: 2, text: 'new frame, TTL reduced by 1, NAT changes source' }, { from: 2, to: 1, text: 'reply to the public IP', dashed: true }, { from: 1, to: 0, text: 'NAT restores 192.168.1.9', dashed: true }] },
+    { t: 'table', title: 'What is on the wire at each leg', head: ['Leg', 'Source MAC to destination MAC', 'Source IP to destination IP'], rows: [['Laptop to router', 'laptop to router (home side)', '192.168.1.9 to 203.0.113.10'], ['Router to next router', 'router (internet side) to next hop', 'router public IP to 203.0.113.10'], ['Last router to server', 'last router to server', 'router public IP to 203.0.113.10']] },
+    { t: 'table', title: 'Collision and broadcast domains', head: ['Device', 'Splits collision domains?', 'Splits broadcast domains?'], rows: [['Hub', 'No: everyone shares one', 'No'], ['Switch', 'Yes: one per port', 'No (unless divided into VLANs, virtual LANs)'], ['Router', 'Yes', '**Yes**']] },
     { t: 'h', text: 'IP addressing: IPv4 in 60 seconds' },
     { t: 'p', text: "An IPv4 address is 32 bits, written as four decimal bytes: `192.168.10.37`. It has a **network part** and a **host part**; the **subnet mask** (or CIDR prefix) says where the split is. `/26` means the first 26 bits are the network, leaving 6 bits for hosts. This slash style is called **CIDR** (classless inter-domain routing). A **subnet** is one such block of addresses. (Bits and binary are explained in the first lecture.)" },
     { t: 'diagram', kind: 'cells', title: '192.168.10.37/26 in binary', caption: 'First 26 bits = network. Last 6 bits = host. AND means: keep a bit only where both the address and the mask have a 1. That gives the network address.', rows: [{ label: 'address', cells: ['11000000', '10101000', '00001010', '00100101'] }, { label: 'mask /26', cells: ['11111111', '11111111', '11111111', '11000000'], highlight: [3] }, { label: 'network', cells: ['192', '168', '10', '0'], highlight: [3] }] },
@@ -561,10 +773,31 @@ print(ip in ipaddress.ip_network("192.168.10.0/26"))
 print(ip.is_private)`, notes: [{ line: 6, text: 'subnets() splits one block into smaller ones' }, { line: 7, text: 'hosts() excludes network and broadcast addresses' }, { line: 12, text: 'Membership test is exactly the mask-and-compare the router does' }], output: '192.168.10.0/26 -> 192.168.10.1 … 192.168.10.62 | broadcast 192.168.10.63\n192.168.10.64/26 -> 192.168.10.65 … 192.168.10.126 | broadcast 192.168.10.127\n192.168.10.128/26 -> 192.168.10.129 … 192.168.10.190 | broadcast 192.168.10.191\n192.168.10.192/26 -> 192.168.10.193 … 192.168.10.254 | broadcast 192.168.10.255\nTrue\nTrue' },
     { t: 'h3', text: 'Second example: the split is in the third octet' },
     { t: 'p', text: "Find the subnet of `172.16.45.14/20`. A /20 mask is `255.255.240.0`. The block size in the third octet is 256 − 240 = **16**, so blocks start at 0, 16, 32, 48. The value 45 falls in the 32 block. Network = **172.16.32.0**, broadcast = **172.16.47.255**, usable hosts = 2¹² − 2 = **4094**." },
+    { t: 'p', text: "The mask-and-compare is only a few lines of code. Writing it yourself shows that nothing magical happens: an address is one 32-bit number, and AND keeps the network bits." },
+    { t: 'code', lang: 'python', title: 'mask_by_hand.py', code: `def to_number(ip):
+    a, b, c, d = map(int, ip.split("."))
+    return (a << 24) | (b << 16) | (c << 8) | d
+
+def to_text(n):
+    return ".".join(str((n >> s) & 255) for s in (24, 16, 8, 0))
+
+def describe(ip, prefix):
+    mask = (0xFFFFFFFF << (32 - prefix)) & 0xFFFFFFFF
+    network = to_number(ip) & mask
+    broadcast = network | (~mask & 0xFFFFFFFF)
+    print(to_text(mask), to_text(network), to_text(broadcast),
+          2 ** (32 - prefix) - 2)
+
+describe("192.168.10.37", 26)
+describe("172.16.45.14", 20)`, notes: [{ line: 3, text: 'Four bytes packed into one number' }, { line: 9, text: 'prefix ones followed by zeros' }, { line: 10, text: 'AND keeps only the network bits' }, { line: 11, text: 'Set every host bit to 1 for the broadcast address' }], output: '255.255.255.192 192.168.10.0 192.168.10.63 62\n255.255.240.0 172.16.32.0 172.16.47.255 4094' },
     { t: 'h3', text: 'VLSM: different sizes from one block' },
     { t: 'p', text: "**Variable-length subnet masking** gives each department only what it needs. Split `192.168.10.0/24` for teams of 100, 50, 25 hosts and one link between two routers. Allocate the **largest first**." },
     { t: 'table', title: 'VLSM plan', head: ['Need', 'Subnet', 'Usable range', 'Broadcast'], rows: [['100 hosts', '`.0/25`', '.1 to .126', '.127'], ['50 hosts', '`.128/26`', '.129 to .190', '.191'], ['25 hosts', '`.192/27`', '.193 to .222', '.223'], ['2 (router link)', '`.224/30`', '.225 to .226', '.227']] },
     { t: 'quiz', q: 'How many usable host addresses does a /27 subnet have?', options: ['32', '30', '62', '28'], answer: 1, why: '/27 leaves 5 host bits: 2^5 = 32 addresses, minus network and broadcast = 30 usable.' },
+    { t: 'h3', text: 'Address classes (old, but still asked)' },
+    { t: 'p', text: "Before CIDR, the first byte decided the size of the network. This **classful** scheme wasted huge numbers of addresses and is no longer used for routing, yet interviewers still ask for the ranges." },
+    { t: 'table', title: 'IPv4 classes', head: ['Class', 'First octet', 'Default mask', 'Meant for'], rows: [['A', '1 to 126', '/8', 'Very large networks'], ['B', '128 to 191', '/16', 'Medium networks'], ['C', '192 to 223', '/24', 'Small networks'], ['D', '224 to 239', 'none', 'Multicast (one sender, a chosen group)'], ['E', '240 to 255', 'none', 'Reserved']] },
+    { t: 'table', title: 'Special addresses you will meet', head: ['Address', 'Meaning'], rows: [['`127.0.0.1` (all of `127.0.0.0/8`)', 'Loopback: this same machine, also called localhost'], ['`0.0.0.0`', 'In a server: listen on all of my addresses. In routing, `0.0.0.0/0` means "everything"'], ['`255.255.255.255`', 'Broadcast to everyone on the local link'], ['`169.254.x.x`', 'Self-assigned: the machine asked DHCP and got no answer']] },
     { t: 'h', text: 'Getting an address and finding the way' },
     { t: 'p', text: "Your laptop usually receives its address automatically from **DHCP** (Dynamic Host Configuration Protocol), which runs in your router at home. Along with the IP it gets the subnet mask, the **default gateway** (the router to use for anything outside the subnet) and a DNS server." },
     { t: 'diagram', kind: 'seq', title: 'DHCP: the four messages (DORA)', actors: ['Laptop', 'DHCP server'], messages: [{ from: 0, to: 1, text: 'Discover (broadcast)' }, { from: 1, to: 0, text: 'Offer: use 192.168.1.9', dashed: true }, { from: 0, to: 1, text: 'Request that address' }, { from: 1, to: 0, text: 'Acknowledge, with lease time', dashed: true }] },
@@ -577,6 +810,10 @@ print(ip.is_private)`, notes: [{ line: 6, text: 'subnets() splits one block into
     { t: 'diagram', kind: 'graph', title: 'NAT (PAT) at your home router', caption: 'Many private devices share one public IP; the router keeps a table mapping (private IP:port) to (public IP:port).', nodes: [{ id: 'ph', label: 'Phone 192.168.1.5:50001', x: 14, y: 20, tone: 'cyan' }, { id: 'lp', label: 'Laptop 192.168.1.9:50001', x: 14, y: 80, tone: 'cyan' }, { id: 'r', label: 'Router NAT 103.21.4.8', x: 52, y: 50, tone: 'amber' }, { id: 's', label: 'Server 142.250.x.x:443', x: 90, y: 50, tone: 'green' }], edges: [{ from: 'ph', to: 'r', label: 'src port 50001', directed: true }, { from: 'lp', to: 'r', label: 'src port 50001', directed: true }, { from: 'r', to: 's', label: '103.21.4.8:40001 / :40002', directed: true }] },
     { t: 'callout', kind: 'info', title: 'IPv6', text: "128-bit addresses (`2001:db8::1`), no NAT needed, no broadcast (multicast instead), simplified header. Adoption is well over 40% of Google traffic and in India, mobile carriers like Jio are overwhelmingly IPv6. Dual-stack (both at once) is the common transition." },
     { t: 'hand', text: "NAT gives you some security as a side effect (nobody outside can connect straight in), but NAT is not a firewall. With port forwarding you can punch holes in it yourself." },
+    { t: 'h', text: 'Troubleshooting from the bottom up' },
+    { t: 'table', title: 'Symptom, likely cause, check', head: ['Symptom', 'Likely cause', 'Check'], rows: [['Address starts with `169.254`', 'No DHCP answer', 'Cable or Wi-Fi, restart the router; `ipconfig` (Windows) or `ip addr` (Linux)'], ['Cannot ping the gateway', 'Local link problem or wrong subnet mask', 'Compare your address and mask with the router'], ['`ping 8.8.8.8` works but names do not open', 'DNS problem', '`nslookup example.com`'], ['One site is slow or unreachable', 'Trouble somewhere on the path', '`traceroute` (`tracert` on Windows)'], ['Ping fails but the website opens', 'A firewall blocks ICMP', 'Test the actual port, for example with `curl -v`']] },
+    { t: 'callout', kind: 'mistake', title: 'Subnetting slips', text: "Do not forget to subtract 2 for usable hosts, and do not choose a block that is exactly the number of hosts: 30 hosts fit a /27, but 31 or 32 need a /26. Also remember the router itself uses one of the usable addresses." },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: "For `10.20.30.200/28`, find the mask, network address, broadcast address and usable range. A correct answer is: mask `255.255.255.240`, network `10.20.30.192`, broadcast `10.20.30.207`, usable `.193` to `.206` (14 hosts). Confirm it with `describe('10.20.30.200', 28)`." },
     { t: 'qa', title: 'Interview round: layers and addressing', items: [
       { q: 'Difference between OSI and TCP/IP models?', a: 'OSI is a 7-layer reference model (application, presentation, session, transport, network, data link, physical) used for teaching; TCP/IP is the 4-layer practical model the internet uses (application, transport, internet, link), merging OSI layers 5-7 and 1-2. TCP/IP protocols came first and the model describes them.' },
       { q: 'At which layer do routers, switches and hubs work?', a: 'Routers at layer 3, switches at layer 2 (multilayer ones also at 3), hubs at layer 1.' },
@@ -588,22 +825,28 @@ print(ip.is_private)`, notes: [{ line: 6, text: 'subnets() splits one block into
   ],
 },
 {
-  id: 'tcp-udp-load-balancing', title: 'TCP vs UDP, Handshakes, Congestion & Load Balancers', minutes: 25, part: 'Part 2 · Computer Networks',
+  id: 'tcp-udp-load-balancing', title: 'TCP vs UDP, Handshakes, Congestion & Load Balancers', minutes: 28, part: 'Part 2 · Computer Networks',
   summary: 'How TCP makes an unreliable network reliable, when UDP wins, and how L4/L7 load balancers spread traffic.',
   blocks: [
     { t: 'h', text: 'Two transport protocols, two philosophies' },
     { t: 'p', text: "IP only promises best-effort delivery: packets may be lost, duplicated or reordered. The transport layer decides what to do about it, and uses **port numbers** to pick the right program on the machine (443 for HTTPS, 53 for DNS, 22 for SSH). An **ACK** (acknowledgement) is the receiver saying what has arrived. **TCP** adds reliability, ordering and flow/congestion control. **UDP** adds almost nothing — just ports and a checksum — and lets the application decide." },
     { t: 'table', title: 'TCP vs UDP', head: ['', 'TCP', 'UDP'], rows: [['Connection', 'Connection-oriented (handshake first)', 'Connectionless'], ['Reliability', 'ACKs, retransmission, in-order delivery', 'None — fire and forget'], ['Unit', 'Byte stream (no message boundaries)', 'Datagrams (boundaries preserved)'], ['Header', '20+ bytes', '8 bytes'], ['Flow / congestion control', 'Yes', 'No'], ['Speed / overhead', 'Slower, more overhead', 'Faster, lightweight'], ['Used by', 'HTTP/1.1 & 2, HTTPS, SSH, SMTP, databases', 'DNS, VoIP, video calls, online games, **QUIC / HTTP-3**']] },
     { t: 'analogy', title: 'In real life', text: "TCP is registered post with delivery confirmation: every parcel gets a receipt, a lost one is sent again, and everything arrives in order. UDP is dropping a postcard in a letter box: fast and cheap, but no guarantee it arrives. That is fine for a live cricket score and not fine for a bank transfer." },
+    { t: 'table', title: 'Ports worth knowing', head: ['Port', 'Service', 'Transport'], rows: [['20, 21', 'FTP data and control', 'TCP'], ['22', 'SSH', 'TCP'], ['23', 'Telnet (unencrypted, avoid)', 'TCP'], ['25', 'SMTP (mail between servers)', 'TCP'], ['53', 'DNS', 'UDP and TCP'], ['67, 68', 'DHCP server and client', 'UDP'], ['80 / 443', 'HTTP / HTTPS', 'TCP (443 also UDP for HTTP/3)'], ['3306 / 5432 / 6379', 'MySQL / PostgreSQL / Redis', 'TCP']] },
+    { t: 'p', text: "A connection is identified by four values: **source IP, source port, destination IP, destination port**. That is how one server port 443 can hold thousands of connections at once. The client side uses a temporary (**ephemeral**) port chosen by its OS." },
+    { t: 'table', title: 'The TCP header fields interviewers name', head: ['Field', 'Job'], rows: [['Source and destination port', 'Which programs are talking'], ['Sequence number', 'Position of the first data byte in this segment'], ['Acknowledgement number', 'Next byte expected from the other side'], ['Flags', '`SYN` open, `ACK` acknowledge, `FIN` close, `RST` abort, `PSH` deliver now'], ['Window size', 'Free space at the receiver (flow control)'], ['Checksum', 'Detects damage']] },
     { t: 'h', text: 'The three-way handshake' },
     { t: 'p', text: "Before any data flows, both sides agree on **initial sequence numbers** (ISNs) so they can number bytes and detect loss." },
     { t: 'diagram', kind: 'seq', title: 'TCP connection setup', actors: ['Client', 'Server'], messages: [{ from: 0, to: 1, text: 'SYN  seq=x' }, { from: 1, to: 0, text: 'SYN+ACK  seq=y, ack=x+1', dashed: true }, { from: 0, to: 1, text: 'ACK  ack=y+1' }, { from: 0, to: 1, text: 'data (GET / HTTP/1.1)' }] },
     { t: 'list', items: ["Why three and not two? The server must be sure the *client* can receive too, and stale duplicate SYNs from old connections must be rejected.", "A flood of SYNs that never complete the third step is a **SYN flood**, a denial-of-service attack; the defence is SYN cookies (the server stores nothing until the third step arrives).", "Cost: one extra **RTT** before data. HTTPS adds the encryption (TLS) handshake from the next lecture on top, which is why connection reuse (keep-alive) matters."] },
     { t: 'diagram', kind: 'seq', title: 'Connection teardown (four-way)', actors: ['Client', 'Server'], messages: [{ from: 0, to: 1, text: 'FIN' }, { from: 1, to: 0, text: 'ACK', dashed: true }, { from: 1, to: 0, text: 'FIN (after it is done sending)' }, { from: 0, to: 1, text: 'ACK → client sits in TIME_WAIT (~2×MSL)', dashed: true }] },
     { t: 'callout', kind: 'tip', title: 'Why TIME_WAIT?', text: "The side that closes first waits (60 s on Linux) so that the final ACK can be retransmitted if lost, and old delayed packets of this connection die out before the same port pair is reused. Thousands of TIME_WAIT sockets on a busy server are normal, not a leak." },
+    { t: 'diagram', kind: 'graph', title: 'The TCP states you see in netstat or ss', caption: 'Simplified. The client takes the upper path; the server starts in LISTEN. Many CLOSE_WAIT sockets mean your program is not closing them.', nodes: [{ id: 'cl', label: 'CLOSED', x: 8, y: 50, tone: 'gray' }, { id: 'ss', label: 'SYN_SENT', x: 35, y: 15, tone: 'cyan' }, { id: 'li', label: 'LISTEN', x: 22, y: 85, tone: 'violet' }, { id: 'sr', label: 'SYN_RECEIVED', x: 50, y: 85, tone: 'violet' }, { id: 'es', label: 'ESTABLISHED', x: 55, y: 50, tone: 'green' }, { id: 'tw', label: 'FIN_WAIT then TIME_WAIT', x: 85, y: 15, tone: 'amber' }, { id: 'cw', label: 'CLOSE_WAIT then LAST_ACK', x: 85, y: 85, tone: 'pink' }], edges: [{ from: 'cl', to: 'ss', label: 'send SYN', directed: true }, { from: 'cl', to: 'li', label: 'listen()', directed: true }, { from: 'ss', to: 'es', label: 'get SYN+ACK', directed: true }, { from: 'li', to: 'sr', label: 'get SYN', directed: true }, { from: 'sr', to: 'es', label: 'get ACK', directed: true }, { from: 'es', to: 'tw', label: 'close first', directed: true }, { from: 'es', to: 'cw', label: 'peer closed', directed: true }] },
     { t: 'h', text: 'How TCP achieves reliability' },
     { t: 'cards', items: [{ title: 'Sequence numbers', text: 'Every byte is numbered; the receiver reorders and drops duplicates.' }, { title: 'Cumulative ACKs', text: 'ACK n means "I have everything up to n-1, send n next".' }, { title: 'Retransmission', text: 'No ACK before the timeout (RTO), or 3 duplicate ACKs (fast retransmit) → resend.' }, { title: 'Sliding window', text: 'Sender may have many unacknowledged bytes in flight, not stop-and-wait.' }] },
       { t: 'hand', text: '"ACK 101" does **not** mean "I got byte 101". It means "I have everything before 101, send me 101 next". If one piece goes missing, the receiver keeps repeating the same number, however much arrives after the gap. That repetition is how the sender notices.' },
+    { t: 'h3', text: 'Walkthrough: one lost segment, byte by byte' },
+    { t: 'table', title: 'Client sends 500 bytes as five segments of 100; the second is lost', head: ['Step', 'Client sends', 'Server holds', 'Server replies'], rows: [['1', 'seq 1 (bytes 1-100)', '1-100', 'ACK 101'], ['2', 'seq 101: **lost**', '1-100', 'nothing arrives'], ['3', 'seq 201', '1-100, 201-300', 'ACK 101 (duplicate 1)'], ['4', 'seq 301', '1-100, 201-400', 'ACK 101 (duplicate 2)'], ['5', 'seq 401', '1-100, 201-500', 'ACK 101 (duplicate 3)'], ['6', '**resends seq 101**', '1-500', '**ACK 501**']] },
     { t: 'h3', text: 'Why a window: the ARQ family' },
     { t: 'p', text: "**ARQ** (automatic repeat request) is the general idea of resending until acknowledged. The simplest form, **stop-and-wait**, sends one packet and waits. If sending takes 1 ms and the RTT is 20 ms, the link is busy only 1 / 21 = **about 5%** of the time. Sending a **window** of several packets before waiting fixes this." },
     { t: 'table', title: 'Three ARQ schemes (packet 3 of 1 to 6 is lost)', head: ['Scheme', 'Receiver keeps later packets?', 'Sender resends'], rows: [['**Stop-and-wait**', 'Nothing later was sent', '3'], ['**Go-Back-N**', 'No, discards 4, 5, 6', '3, 4, 5, 6'], ['**Selective repeat**', 'Yes, buffers them', '3 only']] },
@@ -617,6 +860,7 @@ print(ip.is_private)`, notes: [{ line: 6, text: 'subnets() splits one block into
     { t: 'table', title: 'Congestion control phases (Reno-style)', head: ['Phase', 'Behaviour', 'Triggered by'], rows: [['Slow start', 'cwnd doubles every RTT (exponential despite the name)', 'Connection start, or after timeout'], ['Congestion avoidance', 'cwnd += 1 segment per RTT (additive increase)', 'cwnd ≥ ssthresh'], ['Fast retransmit / recovery', 'Resend lost segment after 3 dup ACKs; cwnd halved (multiplicative decrease)', '3 duplicate ACKs'], ['Timeout', 'ssthresh = cwnd/2, cwnd back to 1, slow start again', 'RTO expiry (severe congestion)']] },
     { t: 'callout', kind: 'info', title: 'AIMD, CUBIC, BBR', text: "The pattern 'add a little, halve on loss' is **AIMD** and it makes flows share bandwidth fairly. Modern Linux defaults to **CUBIC**; Google's **BBR** models bandwidth and RTT instead of reacting mainly to loss and is popular for long, high-bandwidth links." },
     { t: 'quiz', q: 'A TCP sender receives three duplicate ACKs for the same sequence number. What does it do?', options: ['Waits for timeout', 'Closes the connection', 'Fast retransmits the missing segment and halves cwnd', 'Resets cwnd to 1 and starts slow start'], answer: 2, why: 'Three duplicate ACKs signal a single lost segment while later ones are arriving, so TCP retransmits immediately without waiting for the RTO and halves cwnd (fast recovery). A full timeout is the more severe case that resets cwnd to 1.' },
+    { t: 'p', text: "The window also limits speed. At most one window of data can be in flight per round trip, so **throughput is at most window / RTT**. A 64 KB window with a 100 ms RTT allows only about 640 KB per second, however fast the link is. Modern TCP uses the **window scale** option to allow much larger windows." },
     { t: 'h', text: 'Sockets in code' },
     { t: 'p', text: "A **socket** is a program's handle to one end of a network connection. A server binds a socket to a port and waits. An *echo* server just sends back what it receives (upper-cased here)." },
     { t: 'codetabs', tabs: [
@@ -641,6 +885,35 @@ while True:
     data, addr = srv.recvfrom(2048)   # one datagram = one message
     srv.sendto(data.upper(), addr)    # no connection, reply to sender`, notes: [{ line: 3, text: 'SOCK_DGRAM = UDP: no listen/accept' }, { line: 7, text: 'Each recvfrom returns one whole datagram; a lost one simply never arrives' }] }] },
     { t: 'hand', text: "Interview trap: 'UDP is unreliable, so why use it?' The answer is latency. In a video call it is better to skip a frame that is 200 ms old than to retransmit it. And QUIC (HTTP/3) builds its own reliability on top of UDP." },
+    { t: 'p', text: "To see a whole conversation in one run, this program starts a server in a background thread and connects to it from the same machine (`127.0.0.1`). It also shows the stream trap: **one `recv` is not one message**, so the receiver reads until the other side finishes." },
+    { t: 'code', lang: 'python', title: 'client_and_server.py', code: `import socket, threading
+
+def read_all(sock):
+    chunks = []
+    while True:
+        chunk = sock.recv(4)          # tiny on purpose
+        if not chunk:                 # empty = peer finished sending
+            return b"".join(chunks)
+        chunks.append(chunk)
+
+def serve(listener):
+    conn, _ = listener.accept()
+    with conn:
+        request = read_all(conn)
+        conn.sendall(b"got " + request)
+
+listener = socket.socket()            # TCP by default
+listener.bind(("127.0.0.1", 0))       # 0 = pick any free port
+listener.listen()
+threading.Thread(target=serve, args=(listener,)).start()
+
+client = socket.create_connection(listener.getsockname())
+client.sendall(b"hello ")
+client.sendall(b"network")
+client.shutdown(socket.SHUT_WR)       # sends FIN: no more data
+print(read_all(client).decode())
+client.close()
+listener.close()`, notes: [{ line: 6, text: 'Reads at most 4 bytes at a time, so one message takes many reads' }, { line: 22, text: 'The three-way handshake happens inside this call' }, { line: 24, text: 'Two sends, yet the server sees one continuous stream' }, { line: 25, text: 'Half-close: we can still receive the reply' }], output: 'got hello network' },
     { t: 'h', text: 'Load balancers: L4 vs L7' },
     { t: 'p', text: "One server cannot handle a popular site, so traffic is spread across many using a **load balancer** (LB) that also health-checks backends and removes dead ones. Where it sits in the stack decides what it can see." },
     { t: 'diagram', kind: 'graph', title: 'A typical setup', nodes: [{ id: 'c', label: 'Clients', x: 8, y: 50, tone: 'cyan' }, { id: 'lb', label: 'Load balancer', x: 40, y: 50, tone: 'amber' }, { id: 's1', label: 'App server 1', x: 78, y: 15, tone: 'green' }, { id: 's2', label: 'App server 2', x: 78, y: 50, tone: 'green' }, { id: 's3', label: 'App server 3 (unhealthy)', x: 78, y: 85, tone: 'red' }], edges: [{ from: 'c', to: 'lb', directed: true }, { from: 'lb', to: 's1', directed: true }, { from: 'lb', to: 's2', directed: true }, { from: 'lb', to: 's3', label: 'removed', directed: false }] },
@@ -648,6 +921,9 @@ while True:
     { t: 'table', title: 'Balancing algorithms', head: ['Algorithm', 'How', 'Best when'], rows: [['Round robin', 'Next server in turn', 'Equal servers, similar requests'], ['Weighted round robin', 'More turns for bigger servers', 'Mixed hardware'], ['Least connections', 'Pick the server with fewest active connections', 'Long-lived or uneven requests'], ['IP hash', 'hash(client IP) → same server', 'Cheap session stickiness'], ['Consistent hashing', 'Ring; adding a node moves few keys', 'Caches, sharded backends']] },
     { t: 'callout', kind: 'info', title: 'Forward proxy vs reverse proxy', text: "A **forward proxy** sits in front of *clients* and makes requests on their behalf (an office web filter). A **reverse proxy** sits in front of *servers* and receives requests for them (Nginx). An L7 load balancer is a reverse proxy. A **VPN** creates an encrypted tunnel so your traffic appears to come from another network." },
     { t: 'p', text: "**Sticky sessions** mean the same user keeps reaching the same server. **Consistent hashing** places servers and keys on a ring, and each key belongs to the next server clockwise, so adding a server moves only the keys next to it." },
+    { t: 'h', text: 'Common mistakes' },
+    { t: 'table', title: 'Symptom, cause, fix', head: ['Symptom', 'Cause', 'Fix'], rows: [['`Connection refused`', 'Nothing is listening on that port', 'Start the server; check the port and the address it bound to'], ['Connection **times out**', 'A firewall drops the packets, or the host is unreachable', 'Check firewall and security rules, routing'], ['`Address already in use`', 'Another process has the port, or old connections are in TIME_WAIT', 'Stop the other process; set `SO_REUSEADDR`'], ['Messages arrive glued together or cut in half', 'Assuming one send equals one recv', 'Add a length prefix or a delimiter'], ['Users are logged out at random behind a load balancer', 'The session lives in one server\'s memory', 'Keep sessions in a shared store, or use sticky sessions']] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: "Run the TCP echo server in one terminal. In another, run `python3 -c \"import socket; s = socket.create_connection(('127.0.0.1', 9000)); s.sendall(b'hello'); print(s.recv(1024))\"`. You should see `b'HELLO'`. Stop the server and run the client again: you should get `ConnectionRefusedError`." },
     { t: 'qa', title: 'Interview round: transport & load balancing', items: [
       { q: 'Explain the TCP three-way handshake.', a: 'Client sends SYN with its initial sequence number; server replies SYN+ACK with its own ISN and acknowledges the client\'s +1; client sends ACK. Both sides now agree on sequence numbers and the connection is established; data may follow (even in the third packet).' },
       { q: 'Flow control vs congestion control?', a: 'Flow control stops a fast sender from overwhelming a slow receiver using the receiver\'s advertised window. Congestion control stops senders from overloading the network using cwnd, slow start and AIMD. Effective window = min(rwnd, cwnd).' },
@@ -659,13 +935,15 @@ while True:
   ],
 },
 {
-  id: 'dns-http-tls', title: 'DNS, HTTP, HTTPS/TLS & the URL Journey', minutes: 25, part: 'Part 2 · Computer Networks',
+  id: 'dns-http-tls', title: 'DNS, HTTP, HTTPS/TLS & the URL Journey', minutes: 28, part: 'Part 2 · Computer Networks',
   summary: 'DNS resolution, HTTP versions and methods, the TLS handshake, and the classic "what happens when you type a URL" answer.',
   blocks: [
     { t: 'h', text: 'DNS: the internet\'s phone book' },
     { t: 'p', text: "Computers route by IP, humans remember names. **DNS** (Domain Name System) translates `www.example.com` into an IP address such as `203.0.113.10` (an address reserved for examples). It is a globally distributed, hierarchical, heavily cached database — which is why it usually answers in a few milliseconds." },
     { t: 'p', text: "Your machine asks one **recursive resolver** to do all the work. The resolver then asks a chain of servers: a **root** server, the server for the ending such as `.com` (the **TLD**, top-level domain), and finally the **authoritative** server that holds the real records for the domain." },
     { t: 'diagram', kind: 'seq', title: 'Recursive resolution of www.example.com (cold cache)', actors: ['Browser / OS', 'Recursive resolver (ISP / 1.1.1.1)', 'Root server', '.com TLD server', 'example.com auth server'], messages: [{ from: 0, to: 1, text: 'A record for www.example.com?' }, { from: 1, to: 2, text: 'www.example.com?' }, { from: 2, to: 1, text: 'ask the .com servers', dashed: true }, { from: 1, to: 3, text: 'www.example.com?' }, { from: 3, to: 1, text: 'ask ns1.example.com', dashed: true }, { from: 1, to: 4, text: 'www.example.com?' }, { from: 4, to: 1, text: '203.0.113.10 (TTL 3600)', dashed: true }, { from: 1, to: 0, text: '203.0.113.10', dashed: true }] },
+    { t: 'analogy', title: 'In real life', text: "You ask a librarian for a book (the recursive resolver). The librarian does not know it, but knows which floor covers the subject (root), the floor desk knows the right shelf (TLD), and the shelf has the book (authoritative server). You only spoke to one person." },
+    { t: 'table', title: 'Recursive vs iterative query', head: ['', 'Recursive', 'Iterative'], rows: [['The question means', '"Get me the final answer"', '"Tell me what you know, or whom to ask next"'], ['Used between', 'Your device and its resolver', 'The resolver and the root, TLD and authoritative servers']] },
     { t: 'table', title: 'DNS record types you must know', head: ['Type', 'Maps', 'Example'], rows: [['`A`', 'name → IPv4', '`example.com → 203.0.113.10`'], ['`AAAA`', 'name → IPv6', '`example.com → 2001:db8::10`'], ['`CNAME`', 'alias → canonical name', '`www → example.com` (not allowed at the zone apex)'], ['`MX`', 'mail servers + priority', '`10 mail.example.com`'], ['`NS`', 'authoritative name servers', '`ns1.example.com`'], ['`TXT`', 'free text (SPF, domain verification)', '`v=spf1 include:_spf.google.com ~all`']] },
     { t: 'callout', kind: 'remember', title: 'Caching and TTL', text: "Every answer carries a **TTL**. Browser, OS, router and resolver all cache it. Lowering TTL *before* a migration lets you switch servers quickly; that is why 'DNS propagation takes time' — it is really caches expiring." },
       { t: 'quiz', q: 'A DNS record has a TTL of 86400 seconds. You change the IP address, but an hour later some users still reach the old server. What is the most likely reason?', options: ['The root servers are down', 'Resolvers and devices are still using the cached old answer', 'DNS records cannot be changed once created', 'Their browsers are using the wrong port'], answer: 1, why: '86400 seconds is one day. Anything that cached the old answer may keep using it until that time runs out. Lower the TTL well before a planned move.' },
@@ -689,6 +967,34 @@ Content-Length: 40
     { t: 'table', title: 'Status codes worth memorising', head: ['Code', 'Meaning', 'When'], rows: [['200 / 201 / 204', 'OK / Created / No content', 'Success variants'], ['301 / 302 / 304', 'Moved permanently / found (temporary) / not modified', 'Redirects, cache validation'], ['400 / 401 / 403 / 404 / 429', 'Bad request / unauthenticated / forbidden / not found / too many requests', 'Client errors'], ['500 / 502 / 503 / 504', 'Server error / bad gateway / unavailable / gateway timeout', 'Server or proxy trouble']] },
     { t: 'table', title: 'HTTP/1.1 vs HTTP/2 vs HTTP/3', head: ['', 'HTTP/1.1', 'HTTP/2', 'HTTP/3'], rows: [['Transport', 'TCP', 'TCP', '**QUIC (UDP)**'], ['Format', 'Text', 'Binary frames', 'Binary frames'], ['Multiplexing', 'No — 6 parallel connections per host as a workaround', 'Yes — many streams on one connection', 'Yes, with independent streams'], ['Head-of-line blocking', 'At HTTP level', 'Gone at HTTP level, still at TCP level', 'Gone'], ['Handshake', 'TCP + TLS (2–3 RTT)', 'TCP + TLS', '1 RTT (0-RTT resumption), TLS 1.3 built in']] },
     { t: 'quiz', q: 'Which HTTP method is NOT idempotent?', options: ['PUT', 'DELETE', 'POST', 'GET'], answer: 2, why: 'Calling POST /orders twice typically creates two orders. PUT, DELETE and GET leave the server in the same state however many times you repeat them.' },
+    { t: 'h3', text: 'HTTP caching: do not send what the browser already has' },
+    { t: 'p', text: "`Cache-Control: max-age=60` means: reuse this copy for 60 seconds without asking. After that the browser asks again, but cheaply. The server had labelled the content with an **ETag** (a version tag). The browser sends it back in `If-None-Match`, and if nothing changed the server answers `304 Not Modified` with no body." },
+    { t: 'diagram', kind: 'seq', title: 'Revalidation with an ETag', actors: ['Browser', 'Server'], messages: [{ from: 0, to: 1, text: 'GET /price' }, { from: 1, to: 0, text: '200, ETag "v1", body', dashed: true }, { from: 0, to: 1, text: 'GET /price, If-None-Match "v1"' }, { from: 1, to: 0, text: '304 Not Modified, no body', dashed: true }] },
+    { t: 'code', lang: 'javascript', title: 'etag-server.mjs', code: `import http from 'node:http';
+
+const body = 'price list v1';
+const tag = '"v1"';
+
+const server = http.createServer((req, res) => {
+  const headers = { ETag: tag, 'Cache-Control': 'no-cache' };
+  if (req.headers['if-none-match'] === tag) {
+    res.writeHead(304, headers).end();
+  } else {
+    res.writeHead(200, headers).end(body);
+  }
+});
+
+server.listen(0, async () => {
+  const url = 'http://127.0.0.1:' + server.address().port + '/price';
+  const first = await fetch(url);
+  console.log(first.status, await first.text());
+
+  const etag = first.headers.get('etag');
+  const second = await fetch(url, { headers: { 'If-None-Match': etag } });
+  console.log(second.status, JSON.stringify(await second.text()));
+  server.close();
+});`, notes: [{ line: 7, text: 'no-cache means: you may store it, but check with me before reusing' }, { line: 9, text: 'Same version: send only headers' }, { line: 21, text: 'The browser does this step for you automatically' }], output: '200 price list v1\n304 ""' },
+    { t: 'table', title: 'Cache-Control values', head: ['Value', 'Meaning', 'Typical use'], rows: [['`max-age=31536000, immutable`', 'Keep for a year, never recheck', 'Files with a version in the name'], ['`no-cache`', 'Store, but revalidate before use', 'HTML pages'], ['`no-store`', 'Do not keep a copy at all', 'Bank statements, private data'], ['`private`', 'Only the browser may cache it, not a CDN', 'Personalised responses']] },
     { t: 'h3', text: 'Remembering you: cookies, sessions and tokens' },
     { t: 'diagram', kind: 'seq', title: 'Session cookie login', actors: ['Browser', 'Server'], messages: [{ from: 0, to: 1, text: 'POST /login (name, password)' }, { from: 1, to: 0, text: 'Set-Cookie: sid=abc123', dashed: true }, { from: 0, to: 1, text: 'GET /orders, Cookie: sid=abc123' }, { from: 1, to: 0, text: 'your orders', dashed: true }] },
     { t: 'table', title: 'Ways to stay logged in', head: ['Mechanism', 'Where the data lives', 'Note'], rows: [['**Cookie**', 'Browser; sent back automatically', 'Mark it `HttpOnly`, `Secure`, `SameSite`'], ['**Session**', 'Server; the cookie holds only an id', 'Easy to revoke'], ['**Token** (e.g. JWT)', 'Signed data held by the client', 'No lookup needed; harder to revoke']] },
@@ -734,6 +1040,9 @@ socket.once('data', (d) => {
   console.log(d.toString().split('\\r\\n')[0]);
   socket.end();
 });`, notes: [{ line: 7, text: 'Phase 1: DNS lookup returns an IP' }, { line: 11, text: 'servername sets SNI so the right certificate is picked on shared IPs' }, { line: 14, text: 'After the handshake, which version and cipher won?' }, { line: 17, text: 'Hand-written HTTP over the encrypted socket' }], output: 'dns: 12ms\ntcp+tls: 58ms\nprotocol: TLSv1.3\ncipher  : TLS_AES_256_GCM_SHA384\ncert CN : example.com\nHTTP/1.1 200 OK' },
+    { t: 'h', text: 'When a page does not load' },
+    { t: 'table', title: 'Symptom, likely cause, command', head: ['You see', 'Likely cause', 'Try'], rows: [['"Could not resolve host"', 'DNS name wrong or resolver down', '`dig example.com +short` or `nslookup example.com`'], ['Certificate warning', 'Expired certificate, wrong name, or wrong clock on your device', '`curl -v https://example.com` and read the certificate lines'], ['401', 'Not logged in or token expired', 'Check the `Authorization` header or cookie'], ['403', 'Logged in, but not allowed', 'Check permissions'], ['502 or 504', 'The proxy could not get a good or timely answer from the app', 'Check whether the app server is running and how long it takes'], ['CORS error in the browser console, but `curl` works', 'The server did not allow this origin', 'Fix the CORS headers on the **server**']] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: "Run `curl -sI https://example.com` (headers only), then `dig example.com +short` (or `nslookup example.com`). A correct result: a status line with `200`, a `content-type` of `text/html`, and one or more IP addresses from the DNS command. Add `-v` to curl and find the line that names the TLS version." },
     { t: 'qa', title: 'Interview round: application layer', items: [
       { q: 'What happens when you type a URL in the browser and press Enter?', a: 'Browser parses the URL and checks caches and its HSTS list; DNS resolves the hostname to an IP (browser, OS, resolver caches, then root/TLD/authoritative); a TCP (or QUIC) connection is established; for HTTPS a TLS handshake negotiates keys and validates the certificate; the browser sends the HTTP request, possibly through CDN/load balancer; the server processes it (cache/DB) and responds; the browser parses HTML, builds DOM and CSSOM, fetches sub-resources and renders.' },
       { q: 'What is the difference between HTTP and HTTPS?', a: 'HTTPS is HTTP carried over TLS: traffic is encrypted, integrity-protected and the server is authenticated via a certificate. Port 443 instead of 80.' },
@@ -745,17 +1054,45 @@ socket.once('data', (d) => {
   ],
 },
 {
-  id: 'tables-sql-joins', title: 'DBMS Basics: Tables, SQL, Joins & ER Models', minutes: 22, part: 'Part 3 · DBMS',
+  id: 'tables-sql-joins', title: 'DBMS Basics: Tables, SQL, Joins & ER Models', minutes: 24, part: 'Part 3 · DBMS',
   summary: 'What a database management system does, the SQL you are asked to write in interviews, every join type, and ER modelling.',
   blocks: [
     { t: 'h', text: 'Why use a DBMS instead of files?' },
     { t: 'p', text: "Store marks in a plain text file and soon you have duplicate data, half-finished updates after a crash, two people overwriting each other and no way to say 'only admins may see this'. A **database management system** (DBMS) such as PostgreSQL or MySQL gives you structured storage, a query language, safe sharing between many users, crash recovery, security and integrity rules." },
+    { t: 'analogy', title: 'In real life', text: "A notebook of marks that anyone can scribble in, versus the college records office. At the office there is one official register, a clerk checks every entry, two people cannot change the same line at once, and not everyone may look. The office is the DBMS." },
+    { t: 'h3', text: 'Three levels of a database' },
+    { t: 'p', text: "Textbooks describe a database in three layers, so that a change in one does not force changes in the others. This is a very common first interview question in DBMS." },
+    { t: 'diagram', kind: 'layers', title: 'Three-schema architecture', layers: [{ label: 'External level (views)', sub: 'what one kind of user sees: a student sees only their own marks', tone: 'violet' }, { label: 'Conceptual (logical) level', sub: 'all tables, columns, relationships and rules', tone: 'cyan' }, { label: 'Internal (physical) level', sub: 'files, pages and indexes on disk', tone: 'amber' }] },
+    { t: 'table', title: 'Data independence', head: ['Kind', 'You can change', 'Without changing'], rows: [['**Physical**', 'Indexes, file layout, disks', 'Tables or queries'], ['**Logical** (harder)', 'Tables, for example adding a column or splitting one', 'What applications see, often by using views']] },
     { t: 'h', text: 'The relational model' },
     { t: 'p', text: "A **relational** database stores data in **tables**. Each **row** is one record, each **column** is one fact with a fixed **type** (number, text, date). The list of tables, columns and rules is the **schema**. A **primary key** is the column that identifies each row; the next lecture studies keys properly. **SQL** (Structured Query Language) is how you talk to the database." },
     { t: 'table', title: 'employees', head: ['id', 'name', 'salary', 'dept_id'], rows: [['1', 'Asha', '90000', '1'], ['2', 'Ravi', '70000', '1'], ['3', 'Meera', '60000', '2'], ['4', 'John', '50000', 'NULL']] },
     { t: 'table', title: 'departments', head: ['id', 'name'], rows: [['1', 'Engineering'], ['2', 'Sales'], ['3', 'Legal']] },
     { t: 'p', text: "`NULL` means *unknown or missing*. It is not zero and not empty text. `dept_id` in employees refers to `id` in departments: John has no department, and Legal has no employees. Keep both facts in mind for joins." },
     { t: 'table', title: 'SQL command families', head: ['Family', 'Commands', 'What they change'], rows: [['**DDL** (definition)', '`CREATE`, `ALTER`, `DROP`, `TRUNCATE`', 'Structure of tables'], ['**DML** (manipulation)', '`SELECT`, `INSERT`, `UPDATE`, `DELETE`', 'Rows (some books call SELECT "DQL")'], ['**DCL** (control)', '`GRANT`, `REVOKE`', 'Who is allowed to do what'], ['**TCL** (transactions)', '`COMMIT`, `ROLLBACK`, `SAVEPOINT`', 'Whether changes are kept']] },
+    { t: 'h3', text: 'Build the sample tables yourself' },
+    { t: 'p', text: "Every query in this lecture runs on these two tables. Paste the script into any SQL playground or the `sqlite3` command line. The **constraints** (the words after each type) are rules the database enforces for you." },
+    { t: 'code', lang: 'sql', title: 'setup.sql', code: `CREATE TABLE departments (
+  id   INTEGER PRIMARY KEY,
+  name TEXT NOT NULL UNIQUE
+);
+CREATE TABLE employees (
+  id      INTEGER PRIMARY KEY,
+  name    TEXT NOT NULL,
+  salary  INTEGER CHECK (salary > 0),
+  dept_id INTEGER REFERENCES departments(id)
+);
+
+INSERT INTO departments VALUES (1,'Engineering'), (2,'Sales'), (3,'Legal');
+INSERT INTO employees VALUES
+  (1,'Asha', 90000,1), (2,'Ravi',70000,1),
+  (3,'Meera',60000,2), (4,'John',50000,NULL);
+
+UPDATE employees SET name = 'John' WHERE id = 4;       -- change rows
+DELETE FROM employees WHERE id = 99;                    -- remove rows
+
+SELECT COUNT(*), COUNT(dept_id), SUM(salary) FROM employees;`, notes: [{ line: 3, text: 'NOT NULL: required. UNIQUE: no repeats' }, { line: 8, text: 'CHECK rejects values that break the rule' }, { line: 9, text: 'Foreign key. SQLite enforces it only after PRAGMA foreign_keys = ON' }, { line: 17, text: 'Without WHERE, UPDATE and DELETE hit every row' }], output: '4|3|270000' },
+    { t: 'table', title: 'Filtering words you will use daily', head: ['Clause', 'Example', 'Meaning'], rows: [['`IN`', '`dept_id IN (1, 2)`', 'Any value in the list'], ['`BETWEEN`', '`salary BETWEEN 60000 AND 70000`', 'A range, both ends included'], ['`LIKE`', "`name LIKE 'A%'`", '`%` any run of characters, `_` exactly one'], ['`DISTINCT`', '`SELECT DISTINCT dept_id`', 'Remove repeated result rows'], ['`LIMIT`', '`ORDER BY salary DESC LIMIT 3`', 'Only the first few (SQL Server uses `TOP`)']] },
     { t: 'h', text: 'Reading data: SELECT' },
     { t: 'code', lang: 'sql', title: 'queries.sql', code: `SELECT name, salary
 FROM employees
@@ -811,6 +1148,34 @@ FROM (
 ) ranked
 WHERE pos = 2;
 -- Ravi 70000`, notes: [{ line: 3, text: 'Inner query runs: highest is 90000' }, { line: 9, text: 'Rank rows; equal salaries share a rank, no gaps' }, { line: 12, text: 'Change 2 to N for the Nth highest' }] },
+    { t: 'h3', text: 'Four queries interviewers love' },
+    { t: 'p', text: "A **correlated subquery** refers to the row of the outer query, so logically it is worked out again for each row. A **CTE** (`WITH name AS (...)`) gives a subquery a name so the main query reads top to bottom." },
+    { t: 'code', lang: 'sql', title: 'classics.sql', code: `CREATE TABLE emp (name TEXT, dept TEXT, salary INTEGER);
+INSERT INTO emp VALUES ('Asha','Eng',90000), ('Ravi','Eng',70000),
+  ('Kiran','Eng',90000), ('Meera','Sales',60000), ('Dev','Sales',40000);
+
+-- 1. earns more than the average of their own department
+SELECT name FROM emp e
+WHERE salary > (SELECT AVG(salary) FROM emp WHERE dept = e.dept);
+
+-- 2. top earner(s) in each department
+WITH ranked AS (
+  SELECT dept, name,
+         RANK() OVER (PARTITION BY dept ORDER BY salary DESC) AS pos
+  FROM emp
+)
+SELECT dept, name FROM ranked WHERE pos = 1 ORDER BY dept, name;
+
+-- 3. salaries that appear more than once
+SELECT salary, COUNT(*) FROM emp GROUP BY salary HAVING COUNT(*) > 1;
+
+-- 4. the three ranking functions side by side
+SELECT name, salary,
+       ROW_NUMBER() OVER (ORDER BY salary DESC, name),
+       RANK()       OVER (ORDER BY salary DESC),
+       DENSE_RANK() OVER (ORDER BY salary DESC)
+FROM emp ORDER BY salary DESC, name;`, notes: [{ line: 7, text: 'e.dept comes from the outer row: that is the correlation' }, { line: 12, text: 'PARTITION BY restarts the ranking for each department' }, { line: 18, text: 'The standard way to find duplicates' }], output: 'Asha\nKiran\nMeera\nEng|Asha\nEng|Kiran\nSales|Meera\n90000|2\nAsha|90000|1|1|1\nKiran|90000|2|1|1\nRavi|70000|3|3|2\nMeera|60000|4|4|3\nDev|40000|5|5|4' },
+    { t: 'table', title: 'Ranking a tie', head: ['Function', 'Equal values get', 'Next number'], rows: [['`ROW_NUMBER`', 'Different numbers', 'Continues: 1, 2, 3'], ['`RANK`', 'The same number', 'Skips: 1, 1, 3'], ['`DENSE_RANK`', 'The same number', 'No gap: 1, 1, 2']] },
     { t: 'table', title: 'DELETE vs TRUNCATE vs DROP', head: ['', 'DELETE', 'TRUNCATE', 'DROP'], rows: [['Removes', 'Chosen rows (`WHERE`)', 'All rows', 'Rows and the table itself'], ['Speed on big tables', 'Slower, row by row', 'Very fast', 'Very fast'], ['Family', 'DML', 'DDL', 'DDL'], ['Undo', 'Rollback before commit', 'Depends on the database (Postgres yes, MySQL no)', 'Same as TRUNCATE']] },
     { t: 'table', title: 'Other objects interviewers mention', head: ['Object', 'What it is'], rows: [['**View**', 'A saved query that behaves like a virtual table'], ['**Materialized view**', 'A view whose result is stored and must be refreshed'], ['**Stored procedure**', 'Code saved inside the database and called by name'], ['**Trigger**', 'Code that runs automatically on insert, update or delete']] },
     { t: 'h', text: 'ER modelling: design before tables' },
@@ -822,6 +1187,9 @@ WHERE pos = 2;
       { title: 'Many-to-many becomes its own table', text: 'An `enrollments` table holds one row per (student, course) pair, plus facts about the pairing such as grade.' }] },
     { t: 'hand', text: "When you are asked to design a schema, say the nouns out loud first. Nouns usually become tables, and verbs between them become relationships." },
     { t: 'quiz', q: 'Which query lists departments that have no employees?', options: ['SELECT d.name FROM departments d JOIN employees e ON e.dept_id = d.id WHERE e.id IS NULL', 'SELECT d.name FROM departments d LEFT JOIN employees e ON e.dept_id = d.id WHERE e.id IS NULL', 'SELECT d.name FROM departments d CROSS JOIN employees e', 'SELECT name FROM departments WHERE id = NULL'], answer: 1, why: 'LEFT JOIN keeps every department; those with no match have NULL in the employee columns. An inner join would have dropped them already.' },
+    { t: 'h', text: 'Common mistakes' },
+    { t: 'table', title: 'Symptom, cause, fix', head: ['Symptom', 'Cause', 'Fix'], rows: [['Far too many rows after a join', 'Missing or incomplete `ON` condition', 'Join on the full key; check the row count'], ['A `LEFT JOIN` behaves like an inner join', '`WHERE` filters a right-table column and removes the NULL rows', 'Move that condition into `ON`'], ['"Column must appear in GROUP BY"', 'Selecting a column that has many values per group', 'Group by it, or wrap it in an aggregate'], ['`NOT IN (subquery)` returns nothing', 'The subquery produced a NULL', 'Use `NOT EXISTS`, or exclude NULLs'], ['Every row changed or deleted', '`WHERE` was forgotten', 'Run it as a `SELECT` first, and use a transaction']] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: "Using `setup.sql`, list **every** department with its number of employees, including empty ones. Hint: `LEFT JOIN` from departments, `GROUP BY` the department, and count `e.id`. A correct result is Engineering 2, Sales 1, Legal **0**. If Legal shows 1, you wrote `COUNT(*)`, which counts the row full of NULLs." },
     { t: 'qa', title: 'Interview round: SQL basics', items: [
       { q: 'WHERE vs HAVING?', a: 'WHERE filters rows before grouping and cannot use aggregate functions. HAVING filters groups after GROUP BY and can.' },
       { q: 'UNION vs UNION ALL?', a: 'Both stack the results of two queries with matching columns. UNION removes duplicate rows, which costs extra work; UNION ALL keeps everything and is faster.' },
@@ -836,6 +1204,7 @@ WHERE pos = 2;
   blocks: [
     { t: 'h', text: 'From tables to good tables' },
     { t: 'p', text: "The previous lecture showed what tables and joins are. Now we *design* them well. An **attribute** is a column, and a **tuple** is a row; textbooks use both pairs of words." },
+    { t: 'analogy', title: 'In real life', text: "A phone contact list. If you write a friend's address in every note about them, one house move means hunting down every note. Write the address once in the contact card and let the notes just name the friend. That is normalization, and the name you use to point at the card is the foreign key." },
     { t: 'h', text: 'Keys: how rows are identified' },
     { t: 'table', title: 'The key family, using Student(RollNo, Email, Aadhaar, Name, Phone)', head: ['Key', 'Definition', 'Example'], rows: [['**Super key**', 'Any set of columns that uniquely identifies a row (may contain extras)', '{RollNo}, {RollNo, Name}'], ['**Candidate key**', 'A *minimal* super key: drop any column and uniqueness is lost', '{RollNo}, {Email}, {Aadhaar}'], ['**Primary key**', 'The candidate key you choose; unique and never NULL', '{RollNo}'], ['**Alternate key**', 'Candidate keys not chosen as primary', '{Email}, {Aadhaar}'], ['**Composite key**', 'Key made of 2 or more columns', '{StudentID, CourseID} in Enrollment'], ['**Foreign key**', 'Column(s) pointing to a key in another table; the database rejects values that do not exist there (**referential integrity**)', 'Enrollment.StudentID → Student.RollNo'], ['**Surrogate key**', 'Meaningless generated id (auto-number or UUID)', '`id BIGINT`']] },
     { t: 'diagram', kind: 'tree', title: 'Keys nest inside each other', root: { label: 'Super keys', sub: 'all uniquely identifying sets', children: [{ label: 'Candidate keys', sub: 'minimal super keys', children: [{ label: 'Primary key', sub: 'the chosen one' }, { label: 'Alternate keys', sub: 'the rest' }] }, { label: 'Non-minimal super keys', sub: 'RollNo + Name…' }] } },
@@ -867,11 +1236,27 @@ CREATE TABLE enrollments (          -- many-to-many bridge table
     { t: 'h', text: 'Functional dependencies: the engine of normalization' },
     { t: 'p', text: "`A → B` means: if two rows agree on A, they must agree on B. Here `CustomerID → CustomerName, CustomerCity` and `ProductID → ProductName`. The left side is called the **determinant**. A **prime attribute** is one that belongs to some candidate key. A **partial dependency** is a non-key attribute depending on *part* of a composite key. A **transitive dependency** is a non-key attribute depending on another non-key attribute (`A → B → C`)." },
       { t: 'hand', text: 'Read `A → B` as "**tell me A and I can tell you B**". Tell me the product ID and I know the product name. The other way round is not promised: two products could share a name. The arrow is a rule about the real world, so you cannot prove it just by looking at a few rows.' },
+    { t: 'table', title: "Armstrong's axioms: the rules behind every derivation", head: ['Rule', 'Says', 'Example'], rows: [['**Reflexivity**', 'A set determines its own parts', '{RollNo, Name} → Name'], ['**Augmentation**', 'Add the same column to both sides', 'If A → B then AC → BC'], ['**Transitivity**', 'Chain two rules', 'If A → B and B → C then A → C'], ['Union (derived)', 'Join right sides', 'A → B and A → C give A → BC'], ['Decomposition (derived)', 'Split a right side', 'A → BC gives A → B and A → C']] },
     { t: 'h3', text: 'Finding candidate keys with attribute closure' },
     { t: 'p', text: "The **closure** of a set of columns, written X+, is everything you can derive from X using the dependencies. If X+ contains every column, X is a super key. Take R(A, B, C, D, E) with `A → B`, `B → C` and `CD → E`." },
       { t: 'hand', text: 'Closure is a collecting game. Start with the columns in your hand. Look for any rule whose left side you already hold, and pick up its right side. Keep going until nothing new turns up. If you end up holding every column, your starting hand was enough to identify a row.' },
     { t: 'table', title: 'Computing (AD)+', head: ['Use', 'Closure so far'], rows: [['Start', 'A, D'], ['A → B', 'A, B, D'], ['B → C', 'A, B, C, D'], ['CD → E', 'A, B, C, D, E (everything)']] },
     { t: 'p', text: "So AD is a super key. A+ is only {A, B, C} and D+ only {D}, so neither part works alone: **AD is a candidate key**. A and D never appear on a right-hand side, so every key must contain them." },
+    { t: 'code', lang: 'python', title: 'closure.py', code: `rules = [("A", "B"), ("B", "C"), ("CD", "E")]
+
+def closure(start):
+    have = set(start)
+    changed = True
+    while changed:
+        changed = False
+        for left, right in rules:
+            if set(left) <= have and not set(right) <= have:
+                have |= set(right)
+                changed = True
+    return "".join(sorted(have))
+
+for columns in ["A", "D", "AD"]:
+    print(columns + "+ =", closure(columns))`, notes: [{ line: 9, text: 'Use a rule only when we already hold its whole left side' }, { line: 11, text: 'Go round again: a new column may unlock another rule' }], output: 'A+ = ABC\nD+ = D\nAD+ = ABCDE' },
     { t: 'diagram', kind: 'flow', title: 'Normalization ladder', direction: 'row', steps: [{ label: '1NF', sub: 'atomic values, no repeating groups', tone: 'cyan' }, { label: '2NF', sub: 'no partial dependency', tone: 'green' }, { label: '3NF', sub: 'no transitive dependency', tone: 'amber' }, { label: 'BCNF', sub: 'every determinant is a candidate key', tone: 'pink' }], edges: ['remove partial deps', 'remove transitive deps', 'fix odd determinants'] },
     { t: 'steps', items: [
       { title: '1NF — atomic cells', text: "Each cell holds one value; no lists like `phones = '9876, 9123'` and no repeating columns (`phone1, phone2`). Split into rows or a child table. Every row must be uniquely identifiable." },
@@ -882,9 +1267,26 @@ CREATE TABLE enrollments (          -- many-to-many bridge table
       { t: 'quiz', q: 'A table is `Employee(EmpID, Name, DeptID, DeptName)` with EmpID as the key, and DeptID decides DeptName. Which normal form does it break first?', options: ['1NF', '2NF', '3NF', 'It breaks none'], answer: 2, why: 'EmpID → DeptID → DeptName is a transitive dependency: a non-key column depends on another non-key column. 2NF is fine because the key is a single column.' },
     { t: 'diagram', kind: 'graph', title: 'Result: Orders_flat decomposed to 3NF', nodes: [{ id: 'c', label: 'Customers (CustomerID PK, Name, City)', x: 18, y: 15, tone: 'cyan' }, { id: 'o', label: 'Orders (OrderID PK, CustomerID FK)', x: 50, y: 50, tone: 'violet' }, { id: 'i', label: 'OrderItems (OrderID, ProductID, Qty)', x: 80, y: 85, tone: 'amber' }, { id: 'p', label: 'Products (ProductID PK, Name)', x: 22, y: 85, tone: 'green' }], edges: [{ from: 'o', to: 'c', label: 'customer', directed: true }, { from: 'i', to: 'o', label: 'order', directed: true }, { from: 'i', to: 'p', label: 'product', directed: true }] },
     { t: 'p', text: "Splitting must be **lossless**: joining the pieces must give back exactly the original rows, no more and no fewer. For a split into two tables, this holds when the shared columns are a key of at least one of them. It is also nice if the split is **dependency preserving**, so each rule can be checked inside one table. Higher forms (4NF, 5NF) deal with multi-valued facts and are rarely asked." },
+    { t: 'p', text: "A bad split can invent rows. Below, a table of who teaches what in which room is cut on `teacher`, which is a key of neither piece." },
+    { t: 'code', lang: 'sql', title: 'lossy_split.sql', code: `CREATE TABLE teaching (course TEXT, teacher TEXT, room TEXT);
+INSERT INTO teaching VALUES ('DBMS','Rao','R1'), ('OS','Rao','R2');
+
+CREATE TABLE who   AS SELECT course, teacher FROM teaching;
+CREATE TABLE place AS SELECT teacher, room   FROM teaching;
+
+SELECT course, teacher, room
+FROM who JOIN place USING (teacher)
+ORDER BY course, room;`, notes: [{ line: 4, text: 'Split one: which teacher takes which course' }, { line: 5, text: 'Split two: which rooms a teacher uses' }, { line: 8, text: 'Joining pairs every course with every room of that teacher' }], output: 'DBMS|Rao|R1\nDBMS|Rao|R2\nOS|Rao|R1\nOS|Rao|R2' },
+    { t: 'p', text: "Two rows went in and four came out. You lost the knowledge of which room each course uses, which is why this is called a **lossy** split even though there are more rows." },
     { t: 'quiz', q: 'A table has key {StudentID, CourseID} and a column CourseName that depends only on CourseID. Which normal form is violated?', options: ['1NF', '2NF', '3NF', 'BCNF only'], answer: 1, why: 'CourseName depends on part of the composite key (CourseID): a partial dependency, which violates 2NF.' },
+    { t: 'h3', text: 'One step further: 4NF' },
+    { t: 'p', text: "Suppose a student has several skills and several languages, and the two have nothing to do with each other. One table `(Student, Skill, Language)` must then store every combination: 3 skills and 2 languages need 6 rows. This is a **multi-valued dependency**. **4NF** splits it into `(Student, Skill)` and `(Student, Language)`, needing 3 + 2 = 5 rows with no forced combinations." },
+    { t: 'table', title: 'Normal forms on one page', head: ['Form', 'Problem it removes', 'Test to apply'], rows: [['1NF', 'Lists or repeating columns', 'Is every cell a single value?'], ['2NF', 'Partial dependency', 'Does a non-prime column depend on part of a candidate key?'], ['3NF', 'Transitive dependency', 'For each X → A: is X a super key, or A prime?'], ['BCNF', 'Remaining odd determinants', 'For each X → Y: is X a super key?'], ['4NF', 'Independent multi-valued facts', 'Are two unrelated lists crossed in one table?']] },
     { t: 'callout', kind: 'warn', title: 'Normalization is not a religion', text: "More tables means more JOINs. Read-heavy analytics, reporting and some NoSQL designs **denormalise on purpose**: duplicate a column, keep a pre-computed total. Do it deliberately, after measuring, and own the job of keeping copies in sync." },
     { t: 'hand', text: "Interview shortcut: 1NF = atomic values, 2NF = depends on the whole key, 3NF = depends on nothing but the key, BCNF = every determinant is a key. 'Key, whole key, nothing but the key — so help me Codd.'" },
+    { t: 'h', text: 'Common mistakes' },
+    { t: 'table', title: 'Design smell and the fix', head: ['Smell', 'Why it hurts', 'Fix'], rows: [['`tags = "a,b,c"` in one cell', 'Cannot search, join or constrain single values', 'A child table with one row per tag'], ['`item1`, `item2`, `item3` columns', 'Fixed limit, awkward queries', 'One row per item'], ['No foreign key "for speed"', 'Orphan rows pile up', 'Declare it, and index the column'], ['Copying the price from Products into queries of old orders', 'Old bills change when the price changes', 'Store the price **at the time of sale** on the order item; it is a different fact'], ['Guessing dependencies from sample data', 'Today\'s rows may not show a future duplicate', 'Ask what the business rule is']] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: "Normalise `Enrolment(StudentID, CourseID, StudentName, CourseName, TeacherID, TeacherName, Grade)`, where each course has one teacher. A correct 3NF result is: `Students(StudentID, StudentName)`, `Teachers(TeacherID, TeacherName)`, `Courses(CourseID, CourseName, TeacherID)` and `Enrolments(StudentID, CourseID, Grade)`." },
     { t: 'qa', title: 'Interview round: keys & normalization', items: [
       { q: 'Primary key vs unique key?', a: 'Both enforce uniqueness. A table has only one primary key and it can never be NULL; a table may have many unique constraints, and they typically allow NULL (behaviour on multiple NULLs varies by DB).' },
       { q: 'What is a foreign key and what happens on delete?', a: 'A column referencing another table\'s key to enforce referential integrity. ON DELETE options: RESTRICT/NO ACTION (block), CASCADE (delete children), SET NULL, SET DEFAULT.' },
@@ -896,7 +1298,7 @@ CREATE TABLE enrollments (          -- many-to-many bridge table
   ],
 },
 {
-  id: 'acid-transactions-concurrency', title: 'ACID, Transactions & Concurrency Control', minutes: 25, part: 'Part 3 · DBMS',
+  id: 'acid-transactions-concurrency', title: 'ACID, Transactions & Concurrency Control', minutes: 26, part: 'Part 3 · DBMS',
   summary: 'Why transfers do not lose money: atomicity, isolation levels, anomalies, locking, MVCC and deadlocks in databases.',
   blocks: [
     { t: 'h', text: 'What is a transaction?' },
@@ -911,12 +1313,28 @@ UPDATE accounts SET balance = balance + 500 WHERE id = 2;
 
 COMMIT;     -- both changes become permanent together
 -- ROLLBACK;   -- or undo everything since BEGIN`, notes: [{ line: 1, text: 'Start of the unit of work' }, { line: 4, text: 'The balance check lives INSIDE the same atomic statement' }, { line: 9, text: 'Only at COMMIT do changes become durable and visible to others' }] },
+    { t: 'analogy', title: 'In real life', text: "Buying a flat. The money and the ownership papers change hands together or not at all (atomicity), the registry rules are obeyed (consistency), another buyer cannot slip in halfway (isolation), and once it is stamped and recorded, a power cut does not undo it (durability)." },
+    { t: 'h3', text: 'Savepoints: undo part of a transaction' },
+    { t: 'code', lang: 'sql', title: 'savepoint.sql', code: `CREATE TABLE orders (item TEXT);
+
+BEGIN;
+INSERT INTO orders VALUES ('keyboard');
+SAVEPOINT before_gift;
+INSERT INTO orders VALUES ('gift wrap');
+ROLLBACK TO before_gift;
+INSERT INTO orders VALUES ('mouse');
+COMMIT;
+
+SELECT item FROM orders;`, notes: [{ line: 5, text: 'A bookmark inside the transaction' }, { line: 7, text: 'Undoes only what came after the bookmark; the transaction stays open' }], output: 'keyboard\nmouse' },
     { t: 'h', text: 'ACID' },
     { t: 'cards', items: [{ title: 'Atomicity', text: 'All or nothing. Implemented with an undo log or by keeping old row versions.' }, { title: 'Consistency', text: 'A transaction moves the DB from one valid state to another — constraints, foreign keys, triggers hold. (Partly the app\'s job too.)' }, { title: 'Isolation', text: 'Concurrent transactions do not see each other\'s half-done work, as if they ran one by one.' }, { title: 'Durability', text: 'Once committed, it survives a crash. Implemented with a write-ahead log (WAL) flushed to disk.' }] },
     { t: 'diagram', kind: 'graph', title: 'Transaction state diagram', nodes: [{ id: 'a', label: 'Active', x: 10, y: 50, tone: 'cyan' }, { id: 'pc', label: 'Partially committed', x: 40, y: 22, tone: 'amber' }, { id: 'c', label: 'Committed', x: 80, y: 22, tone: 'green' }, { id: 'f', label: 'Failed', x: 40, y: 80, tone: 'red' }, { id: 'ab', label: 'Aborted', x: 80, y: 80, tone: 'red' }], edges: [{ from: 'a', to: 'pc', label: 'last statement done', directed: true }, { from: 'pc', to: 'c', label: 'log flushed', directed: true }, { from: 'a', to: 'f', label: 'error', directed: true }, { from: 'pc', to: 'f', label: 'crash', directed: true }, { from: 'f', to: 'ab', label: 'rollback', directed: true }] },
     { t: 'p', text: "**Partially committed** means the last statement has run but the commit is not yet safely recorded. A **checkpoint** is a periodic moment when changed pages are written to disk, so recovery only needs to start from there." },
     { t: 'callout', kind: 'remember', title: 'Write-ahead logging (WAL)', text: "Before changing a data page, the database appends the change to a sequential log and flushes it. A **page** is the fixed-size block the database reads and writes. After a crash it **redoes** changes from the log and makes sure uncommitted ones are undone or ignored (MySQL uses undo logs; Postgres simply treats those row versions as invisible). Sequential log writes are cheap, which is how Postgres/MySQL are both durable and fast." },
       { t: 'quiz', q: 'A transfer debits one account, and the server loses power before the credit and before `COMMIT`. What do you find after the database recovers?', options: ['Neither change: the unfinished transaction is rolled back or ignored', 'Only the debit, because it had already run', 'Both changes, because recovery finishes the transaction', 'The whole accounts table is empty'], answer: 0, why: 'Atomicity: without a COMMIT the transaction never happened. Recovery does not guess the missing steps.' },
+    { t: 'h3', text: 'Walkthrough: recovering after a crash' },
+    { t: 'p', text: "Accounts start with A = 1000 and B = 200. Each **log record** notes the transaction, the item, the old value and the new value. The server crashes after the last line." },
+    { t: 'table', title: 'The log on disk and what recovery does', head: ['Log record', 'Meaning', 'At recovery'], rows: [['`<T1 start>`', 'T1 begins', ''], ['`<T1, A, 1000, 700>`', 'A goes from 1000 to 700', '**Redo**: set A = 700'], ['`<T1, B, 200, 500>`', 'B goes from 200 to 500', '**Redo**: set B = 500'], ['`<T1 commit>`', 'T1 is permanent', 'T1 counts as done'], ['`<T2 start>`', 'T2 begins', ''], ['`<T2, A, 700, 600>`', 'A goes from 700 to 600', '**Undo**: set A back to 700'], ['(crash)', 'No commit record for T2', 'Final state: A = 700, B = 500']] },
     { t: 'h', text: 'What goes wrong without isolation' },
     { t: 'table', title: 'Concurrency anomalies', head: ['Anomaly', 'What happens', 'Example'], rows: [['**Dirty read**', 'Read data another transaction has not committed (and may roll back)', 'T2 sees T1\'s uncommitted +₹500, T1 rolls back'], ['**Non-repeatable read**', 'Same row read twice gives different values', 'T1 reads balance 1000; T2 commits update; T1 reads 500'], ['**Phantom read**', 'Same query returns different *set of rows*', 'T1 counts 5 orders; T2 inserts one; T1 counts 6'], ['**Lost update**', 'Two read-modify-write cycles overwrite each other', 'Both read stock = 10, both write 9; one sale vanished'], ['**Write skew**', 'Two transactions read overlapping data and write disjoint rows, breaking an invariant', 'Two doctors both go off-call because each saw the other on-call']] },
       { t: 'hand', text: 'Three of these sound alike, so ask **what changed under your feet**. Dirty read: you saw a draft that was never saved. Non-repeatable read: a row you already read was edited. Phantom: a row that was not there before has appeared in your search results.' },
@@ -930,6 +1348,10 @@ COMMIT;     -- both changes become permanent together
     { t: 'p', text: "Two steps **conflict** if they belong to different transactions, touch the same item and at least one writes. Draw an arrow T1 → T2 whenever a T1 step comes before a conflicting T2 step. This is the **precedence graph**: no cycle means the schedule is **conflict serializable**." },
     { t: 'table', title: 'Schedule: R1(X), R2(X), W1(X), W2(X)', head: ['Conflicting pair', 'Arrow'], rows: [['R1(X) before W2(X)', 'T1 → T2'], ['R2(X) before W1(X)', 'T2 → T1'], ['W1(X) before W2(X)', 'T1 → T2']] },
     { t: 'diagram', kind: 'graph', title: 'Precedence graph with a cycle: not serializable', nodes: [{ id: 't1', label: 'T1', x: 20, y: 50, tone: 'cyan' }, { id: 't2', label: 'T2', x: 80, y: 50, tone: 'amber' }], edges: [{ from: 't1', to: 't2', directed: true }, { from: 't2', to: 't1', directed: true }] },
+    { t: 'h3', text: 'Recoverable and cascadeless schedules' },
+    { t: 'p', text: "Serializability is not enough: you must also be able to undo safely. If T2 reads a value written by T1, and T2 commits before T1, then a later rollback of T1 leaves T2 permanently built on data that never existed." },
+    { t: 'table', title: 'From weakest to strongest (T2 reads what T1 wrote)', head: ['Property', 'Rule', 'Protects against'], rows: [['**Recoverable**', 'T2 commits only after T1 commits', 'An impossible undo'], ['**Cascadeless**', 'T2 reads only committed data', 'One rollback forcing a chain of rollbacks'], ['**Strict**', 'No read or overwrite until T1 ends', 'Complicated undo of overwritten values']] },
+    { t: 'p', text: "You may also hear of **view serializability**, a looser test than conflict serializability that is expensive to check, and of **timestamp ordering**, which uses no locks: each transaction gets a number when it starts, and an operation that arrives too late for that order causes its transaction to restart." },
     { t: 'h', text: 'How databases enforce isolation' },
     { t: 'compare', left: { title: 'Pessimistic: locks (2PL)', tone: 'neutral', items: ['Shared (S) lock to read, exclusive (X) lock to write', '**Two-phase locking**: grow phase (acquire) then shrink phase (release, usually at commit) → guarantees serializability', 'Readers block writers and vice versa', 'Risk: deadlocks, waiting'] }, right: { title: 'MVCC (what Postgres/InnoDB use)', tone: 'good', items: ['Each write creates a **new version** of the row stamped with a transaction ID', 'A reader sees a consistent **snapshot**, ignoring newer versions', '**Readers never block writers and writers never block readers**', 'Cost: old versions need cleanup (VACUUM in Postgres), write-write conflicts still lock'] } },
       { t: 'hand', text: 'MVCC is like a shared document where nobody erases. A writer adds a new copy of the line beside the old one. You, the reader, keep looking at the copy that was current when you started. That is why you never have to wait for the writer.' },
@@ -950,6 +1372,26 @@ UPDATE products
 SET stock = stock - 1, version = version + 1
 WHERE id = 7 AND version = 12;
 -- 0 rows updated => someone else changed it, retry` }] },
+    { t: 'h3', text: 'See isolation with two connections' },
+    { t: 'code', lang: 'python', title: 'two_connections.py', code: `import sqlite3, tempfile, os
+
+path = os.path.join(tempfile.mkdtemp(), "shop.db")
+writer = sqlite3.connect(path, isolation_level=None)
+reader = sqlite3.connect(path, isolation_level=None)
+writer.execute("PRAGMA journal_mode=WAL")
+writer.execute("CREATE TABLE product(stock INTEGER)")
+writer.execute("INSERT INTO product VALUES (10)")
+
+def seen_by(connection):
+    return connection.execute("SELECT stock FROM product").fetchone()[0]
+
+writer.execute("BEGIN")
+writer.execute("UPDATE product SET stock = 9")
+print("writer sees", seen_by(writer))
+print("reader sees", seen_by(reader))
+
+writer.execute("COMMIT")
+print("after commit, reader sees", seen_by(reader))`, notes: [{ line: 4, text: 'isolation_level=None lets us write BEGIN and COMMIT ourselves' }, { line: 6, text: 'WAL mode lets readers carry on while a writer works' }, { line: 16, text: 'No dirty read: the reader gets the last committed value' }], output: 'writer sees 9\nreader sees 10\nafter commit, reader sees 9' },
     { t: 'h', text: 'Deadlocks in databases' },
     { t: 'p', text: "Transaction A locks row 1 and wants row 2; B locks row 2 and wants row 1. The database keeps a **wait-for graph**, detects the cycle, and aborts one transaction (the **victim**) with an error such as `deadlock detected`. Your code must catch it and **retry**. Reduce them by touching rows in a consistent order, keeping transactions short, and indexing the columns you filter on (an index, covered next lecture, lets the database lock fewer rows)." },
     { t: 'code', lang: 'python', title: 'transfer_atomic.py — sqlite3 demo of rollback', code: `import sqlite3
@@ -976,6 +1418,9 @@ def transfer(src, dst, amount):
 transfer(1, 2, 300)    # ok
 transfer(2, 1, 9999)   # CHECK fails on debit -> nothing changes
 print(con.execute("SELECT * FROM accounts").fetchall())`, notes: [{ line: 6, text: 'Constraint = the Consistency in ACID' }, { line: 15, text: 'The with-block is the transaction boundary' }, { line: 23, text: 'Debit violates CHECK, exception triggers rollback of the whole block' }], output: 'ok\nfailed, rolled back: CHECK constraint failed: balance >= 0\n[(1, 700), (2, 500)]' },
+    { t: 'h', text: 'Common mistakes' },
+    { t: 'table', title: 'Symptom, cause, fix', head: ['Symptom', 'Cause', 'Fix'], rows: [['Stock goes negative or sales are lost', 'Read, calculate in the app, then write', 'One atomic `UPDATE`, a row lock, or a version column'], ['Other requests hang', 'A transaction stays open while calling an API or waiting for a user', 'Do slow work outside; keep transactions short'], ['Occasional "deadlock detected"', 'Rows locked in different orders', 'Lock in one order and retry the whole transaction'], ['Half of an operation is saved', 'Each statement was committed on its own (**autocommit**)', 'Wrap them in `BEGIN ... COMMIT`'], ['"Could not serialize access"', 'Normal under strict isolation', 'Catch it and retry']] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: "Write the precedence graph for the schedule `R1(X), W1(X), R2(X), W2(X), R1(Y), W1(Y)`. A correct answer has only arrows from T1 to T2 (on X). There is no cycle, so it is conflict serializable and equal to running **T1 then T2**." },
     { t: 'qa', title: 'Interview round: transactions', items: [
       { q: 'Explain ACID with an example.', a: 'In a bank transfer: Atomicity - debit and credit both happen or neither. Consistency - total money and constraints (no negative balance) hold before and after. Isolation - another transfer does not see a half-finished one. Durability - once commit returns, a crash will not undo it.' },
       { q: 'What are isolation levels and which is the default in Postgres and MySQL?', a: 'They trade performance for protection against anomalies: read uncommitted, read committed, repeatable read, serializable. PostgreSQL defaults to read committed; MySQL InnoDB defaults to repeatable read.' },
@@ -987,7 +1432,7 @@ print(con.execute("SELECT * FROM accounts").fetchall())`, notes: [{ line: 6, tex
   ],
 },
 {
-  id: 'indexing-sql-nosql-cap', title: 'Indexing, B+ Trees, SQL vs NoSQL & CAP', minutes: 26, part: 'Part 3 · DBMS',
+  id: 'indexing-sql-nosql-cap', title: 'Indexing, B+ Trees, SQL vs NoSQL & CAP', minutes: 29, part: 'Part 3 · DBMS',
   summary: 'Why indexes make queries fast, how a B+ tree is laid out on disk, and how to choose between SQL and NoSQL using CAP.',
   blocks: [
     { t: 'h', text: 'The problem indexes solve' },
@@ -1003,6 +1448,8 @@ print(con.execute("SELECT * FROM accounts").fetchall())`, notes: [{ line: 6, tex
       { title: 'Range scan', text: 'Find the first key with a tree search, then follow the leaf links until the upper bound.' }] },
     { t: 'h3', text: 'Watching a split happen' },
     { t: 'diagram', kind: 'cells', title: 'Insert 17 into a leaf that already holds 10 and 15 (max 2 keys)', caption: 'The leaf would hold three keys, so it splits. The first key of the new right leaf (15) is copied up into the parent as a separator.', rows: [{ label: 'full', cells: [10, 15] }, { label: 'overflow', cells: [10, 15, 17], highlight: [2] }, { label: 'left', cells: [10] }, { label: 'right', cells: [15, 17] }] },
+    { t: 'table', title: 'Dense vs sparse index', head: ['', 'Dense', 'Sparse'], rows: [['Entries', 'One per row (or per search value)', 'One per data page'], ['Needs the table sorted by this column?', 'No', '**Yes**'], ['Size', 'Larger', 'Much smaller'], ['Lookup', 'Go straight to the row', 'Find the right page, then search inside it']] },
+    { t: 'p', text: "A secondary index must be dense, because the table is not ordered by its column. The upper levels of a B+ tree act like a sparse index over the level below." },
     { t: 'h', text: 'Clustered, non-clustered, composite, covering' },
     { t: 'table', title: 'Index flavours', head: ['Kind', 'Idea', 'Remember'], rows: [['**Clustered**', 'The table rows themselves are stored in key order (leaf = row). InnoDB primary key; SQL Server clustered index', 'Only **one** per table. Random UUID keys cause page splits'], ['**Non-clustered (secondary)**', 'Separate tree whose leaves store the key + a pointer (or the primary key in InnoDB)', 'Lookup = index seek + extra row fetch'], ['**Composite**', 'Index on `(a, b, c)`', '**Leftmost-prefix rule**: usable for `a`, `a,b`, `a,b,c`, not for `b` alone'], ['**Covering**', 'Index contains every column the query needs', 'Query is answered from the index alone (index-only scan)'], ['**Unique / partial / hash**', 'Enforce uniqueness / index a subset / equality only', 'Hash: about one step for equality, no ranges']] },
       { t: 'hand', text: 'In an index on `(country, city)`, think of an old phone book sorted by surname, then first name. Finding "Sharma" is easy, and "Sharma, Asha" is easier still. Finding everyone called Asha means reading the whole book, because the Ashas are scattered under every surname.' },
@@ -1026,22 +1473,56 @@ SELECT * FROM orders WHERE status = 'PAID';
 -- Function on the column defeats the index
 SELECT * FROM users WHERE LOWER(email) = 'asha@x.com'; -- needs expression index
 SELECT * FROM users WHERE name LIKE '%sha';  -- leading % = scan`, notes: [{ line: 2, text: 'ALWAYS check the plan with EXPLAIN ANALYZE' }, { line: 6, text: 'Equality column first, then the range/sort column — usually' }, { line: 15, text: 'status is not the leftmost column' }, { line: 18, text: 'Wrapping the column in a function hides it from the index' }] },
+    { t: 'p', text: "You can watch a planner make these choices on your own machine, with no server, using Python's built-in SQLite. `EXPLAIN QUERY PLAN` is SQLite's short form: **SCAN** means reading everything, **SEARCH** means jumping in through an index." },
+    { t: 'code', lang: 'python', title: 'query_plan.py', code: `import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE users(id INTEGER PRIMARY KEY,"
+           " city TEXT, email TEXT, name TEXT)")
+
+def plan(sql):
+    for row in db.execute("EXPLAIN QUERY PLAN " + sql):
+        print(row[3])                       # the readable part
+
+query = "SELECT * FROM users WHERE email = 'asha@x.com'"
+plan(query)
+
+db.execute("CREATE INDEX idx_email ON users(email)")
+plan(query)
+
+plan("SELECT email FROM users WHERE email = 'asha@x.com'")
+plan("SELECT * FROM users WHERE lower(email) = 'asha@x.com'")
+plan("SELECT * FROM users WHERE id = 42")`, notes: [{ line: 12, text: 'No index on email yet' }, { line: 15, text: 'Same query, now with an index' }, { line: 17, text: 'Only email is needed, so the table is never touched' }, { line: 18, text: 'The function hides the column from the index' }, { line: 19, text: 'The primary key is already the way rows are stored' }], output: 'SCAN users\nSEARCH users USING INDEX idx_email (email=?)\nSEARCH users USING COVERING INDEX idx_email (email=?)\nSCAN users\nSEARCH users USING INTEGER PRIMARY KEY (rowid=?)' },
     { t: 'callout', kind: 'info', title: 'Skip scan', text: "Some databases (MySQL 8, PostgreSQL 18) can sometimes use a composite index without the first column, by jumping through each distinct value of that column. It helps only when there are few such values, so keep designing around the leftmost-prefix rule." },
     { t: 'callout', kind: 'warn', title: 'Indexes are not free', text: "Every INSERT/UPDATE/DELETE must also update every index on that table, and indexes eat disk and RAM. Over-indexing slows writes. Index columns used in WHERE, JOIN, ORDER BY — and columns with very few distinct values (**low cardinality**, such as a true/false flag) alone are usually not worth it." },
     { t: 'quiz', q: 'You have a composite index on (country, city, pincode). Which query can NOT use it efficiently?', options: ['WHERE country = \'IN\'', 'WHERE country = \'IN\' AND city = \'Pune\'', 'WHERE city = \'Pune\'', 'WHERE country = \'IN\' AND city = \'Pune\' AND pincode = \'411001\''], answer: 2, why: 'Leftmost-prefix rule: the index is sorted by country first, so filtering only by city cannot seek into it.' },
     { t: 'h', text: 'SQL vs NoSQL' },
     { t: 'table', title: 'Choosing a database family', head: ['', 'SQL (relational)', 'NoSQL'], rows: [['Model', 'Tables, rows, fixed schema, JOINs', 'Document (MongoDB), key-value (Redis, DynamoDB), wide-column (Cassandra), graph (Neo4j)'], ['Schema', 'Strict, migrations', 'Flexible / schema-on-read'], ['Transactions', 'Full ACID, multi-row', 'Varies; many offer single-document or limited multi-doc ACID'], ['Scaling', 'Vertical first; replicas, sharding is harder', 'Designed for horizontal scale / sharding'], ['Queries', 'Powerful ad-hoc SQL, aggregations', 'Fast on the access patterns you model for'], ['Best for', 'Money, orders, anything with relationships and integrity', 'Huge scale, caching, sessions, event/log data, flexible content']] },
     { t: 'hand', text: "'NoSQL scales, SQL does not' is only half true. Postgres handles hundreds of thousands of QPS with the right design. Make Postgres your default choice, and reach for NoSQL when you have a specific need (scale, data shape, latency)." },
+    { t: 'table', title: 'The four NoSQL families, one user stored each way', head: ['Family', 'Shape of the data', 'Natural question'], rows: [['**Key-value**', '`session:abc` → a blob', 'Give me the value for this key'], ['**Document**', '`{ id: 1, name: "Asha", addresses: [ ... ] }`', 'Give me this whole object, or filter on its fields'], ['**Wide-column**', 'Rows grouped by a partition key, each with its own columns', 'All events for user 1, newest first'], ['**Graph**', 'Nodes and edges', 'Friends of friends who like cricket']] },
     { t: 'h', text: 'Scaling out: replication and sharding' },
     { t: 'p', text: "**Vertical scaling** means a bigger machine. **Horizontal scaling** means more machines. **Replication** keeps copies of the same data on several machines. **Sharding** (horizontal partitioning) splits the data so each machine holds a part." },
     { t: 'table', title: 'Replication vs sharding', head: ['', 'Replication', 'Sharding'], rows: [['Each machine holds', 'A full copy', 'A slice, e.g. users A to M'], ['Helps with', 'Read load, surviving failures', 'Write load, data too big for one machine'], ['New problem', 'Replicas can lag behind', 'Queries and transactions across shards are hard']] },
+    { t: 'h3', text: 'How to decide which shard' },
+    { t: 'p', text: "The column used to decide is the **shard key**. Choose one that spreads traffic evenly and appears in most queries. A bad key creates a **hot shard** that does most of the work." },
+    { t: 'table', title: 'Sharding strategies', head: ['Strategy', 'Rule', 'Good', 'Bad'], rows: [['**Range**', 'Users 1 to 1M on shard A, the next on B', 'Range queries stay together', 'Newest ids all hit one shard'], ['**Hash**', '`hash(key) % number_of_shards`', 'Even spread', 'Changing the number of shards moves most keys'], ['**Consistent hashing**', 'Keys and shards on a ring', 'Adding a shard moves few keys', 'Range queries touch many shards'], ['**Directory**', 'A lookup table says where each key is', 'Fully flexible', 'The lookup must be fast and highly available']] },
+    { t: 'code', lang: 'python', title: 'resharding.py', code: `keys = range(1, 1001)
+
+moved = sum(1 for k in keys if k % 4 != k % 5)
+print(f"{moved} of 1000 keys move when going from 4 to 5 shards")`, notes: [{ line: 3, text: 'A key stays only if both formulas give the same shard' }], output: '800 of 1000 keys move when going from 4 to 5 shards' },
     { t: 'h', text: 'CAP theorem' },
     { t: 'p', text: "A **distributed** data store runs on several machines that talk over a network. In such a store, when a **network partition** (P) happens — nodes cannot talk to each other — you must choose between **Consistency** (every read sees the latest write, or an error) and **Availability** (every request gets a non-error response, maybe stale data). Partitions are a fact of life, so the real choice is CP or AP *during a partition*. When there is no partition you can have both." },
       { t: 'hand', text: 'Two bank branches, and the phone line between them is cut. A customer walks into one. You can **refuse** because you cannot check with the other branch (consistent), or **serve them anyway** and sort out the books later (available). There is no third answer until the line is fixed.' },
     { t: 'diagram', kind: 'graph', title: 'CAP triangle: pick two... but P is not optional', nodes: [{ id: 'c', label: 'C: Consistency', x: 50, y: 10, tone: 'violet' }, { id: 'a', label: 'A: Availability', x: 12, y: 85, tone: 'cyan' }, { id: 'p', label: 'P: Partition tolerance', x: 88, y: 85, tone: 'amber' }], edges: [{ from: 'c', to: 'a', label: 'CA: single node only' }, { from: 'c', to: 'p', label: 'CP: HBase, MongoDB (default), etcd' }, { from: 'a', to: 'p', label: 'AP: Cassandra, DynamoDB (eventual)' }] },
     { t: 'compare', left: { title: 'CP choice', tone: 'neutral', items: ['During a partition, reject or block writes on the minority side', 'Everyone who gets an answer gets the correct one', 'Banking ledgers, inventory, leader election'] }, right: { title: 'AP choice', tone: 'neutral', items: ['Keep serving requests on both sides; reconcile later', '**Eventual consistency** — replicas converge when the partition heals', 'Shopping carts, likes counters, feeds, DNS'] } },
       { t: 'quiz', q: 'A network partition cuts one replica off from the majority. The system makes that replica reject writes until the link returns. Which choice has it made?', options: ['Consistency over availability (CP)', 'Availability over consistency (AP)', 'Both, with no trade-off', 'Neither, it dropped partition tolerance'], answer: 0, why: 'It gives up answering some requests so that the two sides can never accept conflicting data.' },
+    { t: 'h3', text: 'Tuning consistency with quorums' },
+    { t: 'p', text: "Many replicated stores let you choose, per request, how many copies must answer. With **N** copies, **W** that must confirm a write and **R** that are asked on a read, if **R + W > N** the two groups share at least one copy, so a read can see the latest successful write." },
+    { t: 'diagram', kind: 'cells', title: 'N = 3, W = 2, R = 2', caption: 'The write reached replicas 1 and 2. A read that asks replicas 2 and 3 still meets the new value on replica 2 and uses the newer version.', rows: [{ label: 'replica', cells: [1, 2, 3] }, { label: 'after write', cells: ['new', 'new', 'old'], highlight: [0, 1] }, { label: 'read asks', cells: ['', 'yes', 'yes'], highlight: [1] }] },
     { t: 'callout', kind: 'info', title: 'BASE and PACELC', text: "NoSQL systems often describe themselves as **BASE**: Basically Available, Soft state, Eventually consistent — the counterpart of ACID. **PACELC** extends CAP: if Partition, choose A or C; **E**lse (normal operation), choose between **L**atency and **C**onsistency. Replication always costs something." },
+    { t: 'h', text: 'Common mistakes' },
+    { t: 'table', title: 'Symptom, cause, fix', head: ['Symptom', 'Cause', 'Fix'], rows: [['A query is slow only as the table grows', 'Full scan: no suitable index', 'Read the plan, add an index for the filter and sort'], ['An index exists but is ignored', 'Function or type conversion on the column, leading `%`, or most rows match anyway', 'Rewrite the condition, or build an expression index'], ['Inserts became slow', 'Too many indexes', 'Drop the unused ones'], ['Page 5000 of a list is slow', '`OFFSET` still reads all the skipped rows', 'Continue after the last seen key: `WHERE id > ? ORDER BY id LIMIT 20`'], ['A user does not see their own change', 'The read went to a replica that lags', 'Read from the primary right after a write']] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: "Extend `query_plan.py`: add `CREATE INDEX idx_city_name ON users(city, name)`, then plan one query with `WHERE city = 'Pune'` and one with `WHERE name = 'Asha'`. A correct result shows `SEARCH` using `idx_city_name` for the city query and a `SCAN` for the name query: the leftmost-prefix rule in action." },
     { t: 'qa', title: 'Interview round: indexing and database choice', items: [
       { q: 'Why do databases use B+ trees instead of binary search trees or hash tables?', a: 'B+ trees have very high fan-out, so they are shallow and minimise disk page reads; they are balanced, support range queries and ordering through linked leaves, and handle inserts and deletes with local splits and merges. Hashes only support equality.' },
       { q: 'Clustered vs non-clustered index?', a: 'A clustered index determines the physical order of the rows (leaf level holds the actual row), so a table has only one. A non-clustered index is a separate structure with pointers to rows; a table may have many.' },
@@ -1053,7 +1534,7 @@ SELECT * FROM users WHERE name LIKE '%sha';  -- leading % = scan`, notes: [{ lin
   ],
 },
 {
-  id: 'classes-objects-basics', title: 'Classes & Objects from Zero', minutes: 16, part: 'Part 4 · OOP & Design',
+  id: 'classes-objects-basics', title: 'Classes & Objects from Zero', minutes: 19, part: 'Part 4 · OOP & Design',
   summary: 'Class, object, constructor, self and this, static members, references and your first inheritance, one small step at a time.',
   blocks: [
     { t: 'h', text: 'The problem objects solve' },
@@ -1087,6 +1568,36 @@ print(asha.marks)`, notes: [{ line: 1, text: 'The class: a blueprint, no student
     { t: 'diagram', kind: 'graph', title: 'Two names, one object', nodes: [{ id: 'a', label: 'asha', x: 12, y: 25, tone: 'violet' }, { id: 's', label: 'same', x: 12, y: 75, tone: 'violet' }, { id: 'o', label: 'Student: Asha, 90', x: 75, y: 50, tone: 'green' }], edges: [{ from: 'a', to: 'o', directed: true }, { from: 's', to: 'o', directed: true }] },
     { t: 'p', text: "In Java, JavaScript and Python, an object that no variable can reach any more is cleaned up automatically by the **garbage collector**. In C++ you control this yourself, and a **destructor** runs when an object is destroyed." },
       { t: 'quiz', q: 'In Python, you run `a = Student("Asha", 82)`, then `b = a`, then `b = Student("Ravi", 35)`. What is `a.name` now?', options: ['"Ravi"', 'None, because b was reassigned', '"Asha"', 'An error, because the object was replaced'], answer: 2, why: 'Reassigning b only points that name at a different object. The first object is untouched and a still refers to it.' },
+    { t: 'h3', text: 'Copying an object: shallow and deep' },
+    { t: 'p', text: "If assignment does not copy, how do you get a real second object? A **shallow copy** makes a new outer object but keeps pointing at the same inner objects. A **deep copy** copies the inner ones as well." },
+    { t: 'code', lang: 'python', title: 'copies.py', code: `import copy
+
+class Student:
+    def __init__(self, name, subjects):
+        self.name = name
+        self.subjects = subjects            # a list: an inner object
+
+asha = Student("Asha", ["Maths"])
+shallow = copy.copy(asha)
+deep = copy.deepcopy(asha)
+
+asha.subjects.append("Physics")             # change the inner list
+shallow.name = "Meera"                      # rebind on the copy only
+
+print(asha.name, asha.subjects)
+print(shallow.name, shallow.subjects)
+print(deep.name, deep.subjects)`, notes: [{ line: 9, text: 'New object, same list inside' }, { line: 10, text: 'New object and a new list' }, { line: 12, text: 'The shallow copy sees this change, the deep copy does not' }], output: "Asha ['Maths', 'Physics']\nMeera ['Maths', 'Physics']\nAsha ['Maths']" },
+    { t: 'diagram', kind: 'graph', title: 'Who points at which list', nodes: [{ id: 'a', label: 'asha', x: 12, y: 15, tone: 'violet' }, { id: 's', label: 'shallow', x: 12, y: 50, tone: 'violet' }, { id: 'd', label: 'deep', x: 12, y: 85, tone: 'violet' }, { id: 'l1', label: "list: Maths, Physics", x: 80, y: 30, tone: 'green' }, { id: 'l2', label: 'list: Maths', x: 80, y: 85, tone: 'amber' }], edges: [{ from: 'a', to: 'l1', label: 'subjects', directed: true }, { from: 's', to: 'l1', label: 'subjects', directed: true }, { from: 'd', to: 'l2', label: 'subjects', directed: true }] },
+    { t: 'h3', text: 'Passing objects to functions' },
+    { t: 'p', text: "Java, Python and JavaScript pass the **reference by value**: the function gets its own copy of the reference. Changing the object through it is visible to the caller. Pointing the parameter at a new object is not." },
+    { t: 'code', lang: 'javascript', title: 'passing.js', code: `function add10(student)  { student.marks += 10; }
+function replace(student) { student = { marks: 0 }; }
+
+const ravi = { marks: 35 };
+add10(ravi);
+console.log(ravi.marks);
+replace(ravi);
+console.log(ravi.marks);`, notes: [{ line: 1, text: 'Reaches the same object and changes it' }, { line: 2, text: 'Only rebinds the local name' }], output: '45\n45' },
     { t: 'h', text: 'The same class in Java and JavaScript' },
     { t: 'codetabs', tabs: [
       { label: 'Java', lang: 'java', code: `class Student {
@@ -1118,6 +1629,29 @@ print(asha.marks)`, notes: [{ line: 1, text: 'The class: a blueprint, no student
 }
 // const asha = new Student('Asha', 82);` }] },
     { t: 'callout', kind: 'remember', title: 'Static members', text: "A **static** field or method belongs to the class itself, not to any one object. There is one shared copy, and you reach it through the class name (`Student.college`). A static method has no `this`, so it cannot use instance fields directly." },
+    { t: 'table', title: 'Kinds of constructor', head: ['Kind', 'Takes', 'Used for'], rows: [['**Default**', 'Nothing', 'Supplied by Java and C++ only if you write no constructor'], ['**Parameterised**', 'Values', 'The usual case: `new Student("Asha", 82)`'], ['**Copy**', 'Another object of the same class', 'Making a duplicate; common in C++']] },
+    { t: 'h3', text: 'Three kinds of method' },
+    { t: 'code', lang: 'python', title: 'method_kinds.py', code: `class Student:
+    count = 0
+
+    def __init__(self, name):
+        self.name = name
+        Student.count += 1
+
+    def greet(self):                 # instance method: needs an object
+        return "Hi " + self.name
+
+    @classmethod
+    def from_csv(cls, line):         # receives the class itself
+        return cls(line.split(",")[0])
+
+    @staticmethod
+    def is_pass(marks):              # receives neither
+        return marks >= 40
+
+a = Student("Asha")
+b = Student.from_csv("Ravi,35")
+print(b.greet(), "|", Student.count, "|", Student.is_pass(35))`, notes: [{ line: 6, text: 'One shared counter, updated through the class name' }, { line: 11, text: 'Often used as an alternative constructor' }, { line: 15, text: 'A plain function that lives in the class for tidiness' }], output: 'Hi Ravi | 2 | False' },
     { t: 'h', text: 'Inheritance: building on an existing class' },
     { t: 'p', text: "**Inheritance** lets a new class start with everything an existing class has. The original is the **parent** (base, superclass) and the new one is the **child** (derived, subclass). The child can add things, or **override** a method, which means replacing the parent's version with its own." },
     { t: 'code', lang: 'python', title: 'accounts.py', code: `class Account:
@@ -1146,6 +1680,9 @@ for account in accounts:
     { t: 'table', title: 'Access modifiers (Java)', head: ['Modifier', 'Same class', 'Subclass', 'Everyone'], rows: [['`private`', 'Yes', 'No', 'No'], ['*(none)*', 'Yes', 'Same package only', 'Same package only'], ['`protected`', 'Yes', 'Yes', 'Same package only'], ['`public`', 'Yes', 'Yes', 'Yes']] },
     { t: 'hand', text: "A package in Java is a named folder of related classes. You do not need more than that to read the table." },
     { t: 'quiz', q: 'In the Python example, why does Ravi print an interest of 60 although describe() is written only in Account?', options: ['describe() was copied and edited', 'self is the SavingsAccount object, so its own monthly_interest runs', 'Account.monthly_interest returns 60', 'super() runs for every method'], answer: 1, why: 'The method is looked up on the actual object at run time. This is polymorphism, which the next lecture explores.' },
+    { t: 'h', text: 'Common mistakes' },
+    { t: 'table', title: 'Symptom, cause, fix', head: ['Symptom', 'Cause', 'Fix'], rows: [['All objects share one list', 'The list was defined in the class body, not in `__init__`', 'Create it as `self.items = []` in the constructor'], ['`TypeError: ... takes 0 positional arguments but 1 was given`', 'The method is missing `self`', 'Make `self` the first parameter'], ['Java: constructor never runs', 'You wrote `void Student()`, which is an ordinary method', 'A constructor has no return type'], ['Java: two equal-looking objects are not `==`', '`==` compares references', 'Override `equals` (and `hashCode`) and call `equals`'], ['`Cannot read properties of undefined` inside a JavaScript method', 'The method was passed around and lost its `this`', 'Use `obj.method.bind(obj)` or an arrow function']] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: "Write a `Counter` class with a constructor that sets `value` to 0 and a method `tick()` that adds 1. Make two counters, tick the first twice and the second once. A correct result prints 2 and 1. If you get 3 for both, you stored the number on the class instead of on `self`." },
     { t: 'qa', title: 'Interview round: class basics', items: [
       { q: 'Class vs object?', a: 'A class is the definition of fields and methods; an object is a specific instance created from it with its own state in memory.' },
       { q: 'What is a constructor?', a: 'A special method that initialises a new object. In Java it has the class name and no return type; if you write none, a default no-argument one is provided.' },
@@ -1155,12 +1692,13 @@ for account in accounts:
   ],
 },
 {
-  id: 'oop-pillars-solid', title: 'OOP Pillars & SOLID Principles', minutes: 27, part: 'Part 4 · OOP & Design',
+  id: 'oop-pillars-solid', title: 'OOP Pillars & SOLID Principles', minutes: 31, part: 'Part 4 · OOP & Design',
   summary: 'Encapsulation, abstraction, inheritance, polymorphism in real code, then SOLID with a bad version and a good version of each.',
   blocks: [
     { t: 'h', text: 'Objects: bundling data with behaviour' },
     { t: 'p', text: "You now know classes, objects and inheritance from the previous lecture. OOP is usually summarised as four ideas, called pillars. The aim is not to use classes everywhere. It is to manage complexity by giving each piece of data one clear owner." },
     { t: 'cards', items: [{ title: 'Encapsulation', text: 'Hide state, expose a small safe interface.' }, { title: 'Abstraction', text: 'Show *what* it does, hide *how*.' }, { title: 'Inheritance', text: 'Reuse and specialise an existing type (is-a).' }, { title: 'Polymorphism', text: 'Same call, different behaviour depending on the object.' }] },
+    { t: 'analogy', title: 'In real life', text: "An ATM. The cash and the ledger are locked inside (encapsulation). You see four or five buttons, not the machinery (abstraction). A newer model starts from the older design and adds deposit (inheritance). Press Withdraw on any bank's machine and each does it its own way (polymorphism)." },
     { t: 'h', text: 'Encapsulation' },
     { t: 'p', text: "Protect an object's **invariants**, the rules that must always be true (a balance is never negative). If `balance` is a public field anyone can set it to −1,000,000. Make it private, and let only methods that enforce the rules change it." },
     { t: 'codetabs', tabs: [
@@ -1239,6 +1777,51 @@ public class Checkout {
     int add(int a, int b, int c)    { return a + b + c; }
     double add(double a, double b)  { return a + b; }
 }`, notes: [{ line: 2, text: 'Same name, chosen by the arguments you pass' }, { line: 4, text: 'The compiler decides, before the program runs' }] },
+    { t: 'h3', text: 'The same idea in C++: the virtual keyword' },
+    { t: 'p', text: "In Java and Python, overridden methods are chosen by the real object automatically. In C++ you must mark the parent method **virtual**. Without it, the choice is made from the type of the pointer." },
+    { t: 'code', lang: 'cpp', title: 'virtual_demo.cpp', code: `#include <iostream>
+
+struct Animal {
+    virtual const char* sound() const { return "..."; }
+    const char* kind() const          { return "animal"; }
+    virtual ~Animal() = default;
+};
+struct Dog : Animal {
+    const char* sound() const override { return "Woof"; }
+    const char* kind() const           { return "dog"; }
+};
+
+int main() {
+    Dog dog;
+    Animal* pet = &dog;
+    std::cout << pet->sound() << "\\n";
+    std::cout << pet->kind() << "\\n";
+}`, notes: [{ line: 4, text: 'virtual: decide at run time from the real object' }, { line: 6, text: 'A base class used this way needs a virtual destructor' }, { line: 9, text: 'override asks the compiler to check that something is really overridden' }, { line: 17, text: 'Not virtual, so the pointer type (Animal) wins' }], output: 'Woof\nanimal' },
+    { t: 'diagram', kind: 'flow', title: 'How pet->sound() finds Dog', direction: 'row', caption: 'The usual implementation: each object with virtual methods carries a hidden pointer to its class table (the vtable).', steps: [{ label: 'pet', sub: 'type Animal*', tone: 'violet' }, { label: 'Dog object', sub: 'hidden vtable pointer', tone: 'cyan' }, { label: 'Dog vtable', sub: 'entry for sound()', tone: 'amber' }, { label: 'Dog::sound', sub: 'runs, returns Woof', tone: 'green' }], edges: ['points to', 'follow', 'call'] },
+    { t: 'h3', text: 'Abstract classes and the diamond in Python' },
+    { t: 'code', lang: 'python', title: 'abstract_and_mro.py', code: `from abc import ABC, abstractmethod
+
+class Device(ABC):
+    @abstractmethod
+    def start(self): ...
+
+class Printer(Device):
+    def start(self): return "printer warming up"
+
+class Scanner(Device):
+    def start(self): return "scanner calibrating"
+
+class AllInOne(Printer, Scanner):       # the diamond
+    pass
+
+try:
+    Device()
+except TypeError:
+    print("cannot create an abstract class")
+
+print(AllInOne().start())
+print([c.__name__ for c in AllInOne.__mro__])`, notes: [{ line: 4, text: 'Every concrete child must supply this method' }, { line: 13, text: 'Two parents that share a grandparent' }, { line: 22, text: 'The method resolution order: Python searches left to right' }], output: "cannot create an abstract class\nprinter warming up\n['AllInOne', 'Printer', 'Scanner', 'Device', 'ABC', 'object']" },
+    { t: 'table', title: 'What can and cannot be overridden (Java)', head: ['Member', 'Overridden?', 'Why'], rows: [['Ordinary instance method', 'Yes', 'Chosen by the object at run time'], ['`static` method', 'No, only **hidden**', 'It belongs to the class, so the reference type decides'], ['`private` method', 'No', 'The child cannot see it'], ['`final` method', 'No', 'Declared as not changeable'], ['Constructor', 'No', 'Not inherited; the child calls it with `super(...)`'], ['Field', 'No, only hidden', 'Fields are not dispatched at run time']] },
     { t: 'h3', text: 'Composition: build from parts' },
     { t: 'code', lang: 'javascript', title: 'composition.js', code: `class Engine   { start() { return 'petrol engine on'; } }
 class Electric { start() { return 'motor on'; } }
@@ -1377,6 +1960,9 @@ const sent = [];
 new SignupService({ send: (to, msg) => sent.push({ to, msg }) });` }] },
       { t: 'diagram', kind: 'graph', title: 'Dependency inversion: both sides point at the contract', nodes: [{ id: 's', label: 'SignupService', x: 12, y: 50, tone: 'violet' }, { id: 'm', label: 'Mailer contract: send()', x: 50, y: 50, tone: 'amber' }, { id: 'r', label: 'SmtpClient (production)', x: 86, y: 15, tone: 'green' }, { id: 'f', label: 'Fake mailer (tests)', x: 86, y: 85, tone: 'cyan' }], edges: [{ from: 's', to: 'm', label: 'uses', directed: true }, { from: 'r', to: 'm', label: 'fulfils', directed: true }, { from: 'f', to: 'm', directed: true }], caption: 'SignupService never names a concrete mailer. In JavaScript the contract is simply "an object with send()".' },
     { t: 'table', title: 'SOLID one-page summary', head: ['Letter', 'Rule', 'Smell it fixes', 'One-liner'], rows: [['**S**', 'Single Responsibility', 'God classes', 'One reason to change'], ['**O**', 'Open/Closed', 'Giant if/else on type', 'Extend by adding, not editing'], ['**L**', 'Liskov Substitution', 'Subclass that throws or surprises', 'Children must honour the parent contract'], ['**I**', 'Interface Segregation', 'Empty / throwing methods', 'Small focused interfaces'], ['**D**', 'Dependency Inversion', '`new` everywhere, untestable code', 'Depend on abstractions, inject details']] },
+    { t: 'h', text: 'Common mistakes' },
+    { t: 'table', title: 'Smell, why it hurts, fix', head: ['Smell', 'Why it hurts', 'Fix'], rows: [['A getter and setter for every field', 'The data is as exposed as before', 'Offer actions (`withdraw`) with rules'], ['Inheriting only to reuse two methods', 'The child gets everything else too, and is not really an "is-a"', 'Hold the other object and delegate'], ['Hierarchy five levels deep', 'One change ripples everywhere', 'Flatten it; compose'], ['`if type == ...` chains next to subclasses', 'Polymorphism is being bypassed', 'Move the behaviour into the classes'], ['An interface for every single class', 'Extra files with no benefit', 'Add one when there is a second implementation, or a test needs a fake']] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: "Write a `Shape` base with an `area()` method, plus `Rectangle` and `Circle`. Loop over a list holding one of each and add up the areas. A correct solution for a 3 by 4 rectangle and a circle of radius 1 prints about **15.14**, and adding a `Triangle` class requires **no change** to the loop." },
     { t: 'qa', title: 'Interview round: OOP and SOLID', items: [
       { q: 'Explain the four pillars of OOP with one example each.', a: 'Encapsulation: a BankAccount hides its balance behind validated methods. Abstraction: a PaymentMethod interface hides how payment happens. Inheritance: SavingsAccount extends Account to reuse its code. Polymorphism: calling pay() on a PaymentMethod runs UPI or card logic depending on the real object.' },
       { q: 'Abstraction vs encapsulation?', a: 'Abstraction is about design: exposing only what is relevant and hiding complexity (interfaces, abstract classes). Encapsulation is about implementation: hiding data and protecting invariants behind access control.' },
@@ -1388,12 +1974,13 @@ new SignupService({ send: (to, msg) => sent.push({ to, msg }) });` }] },
   ],
 },
 {
-  id: 'design-patterns', title: 'Design Patterns: Singleton, Factory, Observer, Strategy', minutes: 25, part: 'Part 4 · OOP & Design',
+  id: 'design-patterns', title: 'Design Patterns: Singleton, Factory, Observer, Strategy', minutes: 27, part: 'Part 4 · OOP & Design',
   summary: 'Four patterns you will actually meet in code and interviews, with working implementations and when not to use them.',
   blocks: [
     { t: 'h', text: 'What is a design pattern?' },
     { t: 'p', text: "A design pattern is a **named, reusable solution to a recurring design problem** — not a library you import, but a shape you recognise. The 1994 book by the 'Gang of Four' catalogued 23 of them in three families. Knowing the names gives your team a shared vocabulary: 'make that a Strategy' replaces a ten-minute explanation." },
     { t: 'cards', items: [{ title: 'Creational', text: 'How objects get created: Singleton, Factory, Builder, Prototype.' }, { title: 'Structural', text: 'How objects are composed: Adapter, Decorator, Facade, Proxy.' }, { title: 'Behavioural', text: 'How objects talk and share work: Observer, Strategy, Command, State, Iterator.' }] },
+    { t: 'analogy', title: 'In real life', text: "Chess openings have names. Saying 'we are playing the Sicilian' tells a player the shape of the position in one word, and they still have to play the moves well. Design patterns are named shapes of the same kind." },
     { t: 'h', text: 'Singleton: exactly one instance' },
     { t: 'p', text: "Guarantee a class has only one instance and give a global access point: a config object, a logger, a connection pool. The trick is a private constructor (so outsiders cannot use `new`) plus a static method that returns the one instance. *Thread-safe* means it still works when several threads call it at once." },
     { t: 'codetabs', tabs: [
@@ -1434,6 +2021,7 @@ a, b = Settings(), Settings()
 print(a is b)   # True`, notes: [{ line: 4, text: '__new__ runs before __init__ and controls object creation' }], output: 'True' }] },
       { t: 'hand', text: 'Why check twice? The first check is the quick glance: "is it already built? then take it". The second is for two threads that both glanced at an empty shelf at the same time. They enter the locked room one after the other, and the second must look again, or it would build a second copy.' },
     { t: 'callout', kind: 'warn', title: 'Singleton is the most over-used pattern', text: "It is a global variable in a suit: hidden dependencies, hard to test (state leaks between tests), problematic with multiple threads or processes. Prefer creating one object at startup and **injecting** it. Use a true singleton only for things that are genuinely unique, such as a connection pool or logger." },
+    { t: 'diagram', kind: 'flow', title: 'Double-checked locking with two threads', direction: 'col', steps: [{ label: 'A and B both see no instance', sub: 'first check, no lock', tone: 'violet' }, { label: 'A takes the lock', sub: 'B waits outside', tone: 'cyan' }, { label: 'A checks again and creates it', sub: 'then releases the lock', tone: 'green' }, { label: 'B takes the lock and checks again', sub: 'instance exists, creates nothing', tone: 'amber' }, { label: 'Both return the same object', sub: 'later callers never lock', tone: 'green' }] },
     { t: 'h', text: 'Factory: let one place decide which class to create' },
     { t: 'p', text: "Callers ask for *something that does X*; the factory decides the concrete class. This removes `new ConcreteClass()` (and its imports) from business logic and gives you one place to add new types." },
     { t: 'code', lang: 'javascript', title: 'notifier-factory.js', code: `class EmailNotifier { send(to, m) { console.log('email ->', to, m); } }
@@ -1551,9 +2139,41 @@ const gateway = {
 };
 
 console.log(gateway.pay(49900));`, notes: [{ line: 6, text: 'Translate the name and the unit, nothing else' }], output: 'paid Rs 499' },
+    { t: 'h3', text: 'Proxy and Facade' },
+    { t: 'p', text: "A **proxy** stands in for an object, with the same interface, and decides whether or when the real one is called. A **facade** offers one simple method in front of several parts that would otherwise need calling in the right order." },
+    { t: 'code', lang: 'javascript', title: 'proxy_and_facade.js', code: `const slowRepo = {
+  find(id) { console.log('  database query for', id); return 'user' + id; },
+};
+
+function cached(repo) {                       // proxy: same interface
+  const memory = new Map();
+  return {
+    find(id) {
+      if (!memory.has(id)) memory.set(id, repo.find(id));
+      return memory.get(id);
+    },
+  };
+}
+
+const repo = cached(slowRepo);
+console.log(repo.find(7));
+console.log(repo.find(7));
+
+const stock = { reserve: () => 'stock reserved' };
+const bank  = { charge:  () => 'card charged' };
+const ship  = { book:    () => 'courier booked' };
+
+const checkout = {                            // facade: one simple door
+  placeOrder: () => [stock.reserve(), bank.charge(), ship.book()],
+};
+console.log(checkout.placeOrder().join(', '));`, notes: [{ line: 9, text: 'Only call the real object when needed' }, { line: 17, text: 'Second call is served from memory: no query line is printed' }, { line: 24, text: 'The caller no longer needs to know the three parts or their order' }], output: '  database query for 7\nuser7\nuser7\nstock reserved, card charged, courier booked' },
+    { t: 'table', title: 'Names you may also be asked', head: ['Pattern', 'One line', 'Example'], rows: [['**Command**', 'Wrap a request as an object, so it can be queued or undone', 'Undo and redo in an editor'], ['**State**', 'Behaviour changes with an internal state object', 'Order: placed, paid, shipped'], ['**Iterator**', 'Walk a collection without knowing how it is stored', '`for ... of`'], ['**Template Method**', 'Parent fixes the steps; children fill some in', 'A report that always loads, formats, sends'], ['**MVC** (architectural)', 'Model holds data, View displays, Controller handles input', 'Many web frameworks']] },
     { t: 'table', title: 'Look-alikes', head: ['Pattern', 'Interface seen by caller', 'Purpose'], rows: [['**Adapter**', 'Changes it', 'Compatibility'], ['**Decorator**', 'Keeps it', 'Add behaviour'], ['**Proxy**', 'Keeps it', 'Control access (cache, lazy load, permissions)'], ['**Facade**', 'New, simpler one', 'Hide a complicated subsystem']] },
     { t: 'table', title: 'Pattern chooser', head: ['Problem you have', 'Pattern', 'Real-world example'], rows: [['Need exactly one shared instance', 'Singleton (or DI)', 'Logger, connection pool, config'], ['Object type depends on input; callers should not care', 'Factory', 'Payment gateway selector, parser per file type'], ['Many parties must react to one change', 'Observer', 'DOM events, EventEmitter, Redux, stock tickers'], ['Several interchangeable ways to do one job', 'Strategy', 'Sorting comparator, pricing rules, login methods (Google, password)'], ['Add behaviour without subclassing', 'Decorator', 'Java I/O streams, logging or retry wrappers'], ['Make an incompatible API fit', 'Adapter', 'Wrapping a third-party SDK']] },
     { t: 'callout', kind: 'tip', title: 'Do not pattern-hunt', text: "Start with the simplest code. When you notice the *pain* (a switch growing each sprint, a class impossible to test), reach for the pattern that cures it. Patterns applied up-front to a 50-line script are over-engineering, and over-engineering is also a design smell." },
+    { t: 'h', text: 'Common mistakes' },
+    { t: 'table', title: 'Symptom, cause, fix', head: ['Symptom', 'Cause', 'Fix'], rows: [['Tests pass alone but fail together', 'A singleton keeps state between tests', 'Inject the object; make a fresh one per test'], ['An event handler runs twice, then three times', 'Subscribed again without unsubscribing', 'Keep the unsubscribe function and call it'], ['A factory with a long `switch` that everyone edits', 'Creation rules are not registered', 'Use a map from name to creator'], ['Five layers of wrappers and nobody knows what runs', 'Too many decorators', 'Keep the stack short and build it in one place'], ['A class named `...Strategy` with only one implementation', 'Pattern used before the need', 'Write the plain function until a second variant appears']] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: "Add a `member` rule (5% off) to `strategy.py` and apply it to the cart of 800 and 450. A correct result prints `1187.5`, and the `ShoppingCart` class is not edited at all. If you had to touch the class, the algorithm has leaked into the context." },
     { t: 'qa', title: 'Interview round: design patterns', items: [
       { q: 'Name the three categories of GoF patterns with examples.', a: 'Creational (Singleton, Factory, Builder), Structural (Adapter, Decorator, Facade), Behavioural (Observer, Strategy, Command).' },
       { q: 'How do you make a Singleton thread-safe?', a: 'Eager initialisation (static field created at class load), the initialisation-on-demand holder idiom, an enum singleton in Java, or double-checked locking with a volatile field. In JS/Python, module-level instances are already created once.' },

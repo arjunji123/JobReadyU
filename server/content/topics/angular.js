@@ -2,7 +2,7 @@ export default {
   id: 'angular', title: 'Angular', icon: 'angular', color: '#b83a2e', desc: 'The batteries-included framework used across enterprises.', level: 'Beginner to Advanced',
   lectures: [
 {
-  id: 'setup-and-cli', title: 'Setup and the Angular CLI', minutes: 13, part: 'Part 1 · Getting started',
+  id: 'setup-and-cli', title: 'Setup and the Angular CLI', minutes: 15, part: 'Part 1 · Getting started',
   summary: 'What Angular gives you, how to create a project, and what every generated file is for.',
   blocks: [
     { t: 'h', text: 'What is Angular?' },
@@ -45,6 +45,26 @@ export const appConfig: ApplicationConfig = {
 };`, notes: [{ line: 6, text: "providers is the list of features and shared objects the whole app can use" }, { line: 7, text: "Reports errors that nothing else caught to Angular's error handler" }, { line: 8, text: "Turns on page navigation. The routes array starts empty." }] },
     { t: 'diagram', kind: 'flow', title: 'What happens on page load', direction: 'row', steps: [{ label: 'index.html', sub: '<app-root>', tone: 'amber' }, { label: 'main.ts', sub: 'bootstrap', tone: 'red' }, { label: 'appConfig', sub: 'providers', tone: 'gray' }, { label: 'App', sub: 'template drawn', tone: 'green' }], edges: ['loads', 'reads', 'creates'] },
 
+    { t: 'h3', text: 'Your first change, traced' },
+    { t: 'p', text: 'Open `src/app/app.ts` and replace the generated component with this small one. `ng new` writes a long welcome page in `app.html`, which you can delete. Then watch the browser while you save.' },
+    { t: 'code', lang: 'ts', title: 'src/app/app.ts', code: `import { Component, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  template: \`
+    <h1>{{ title() }}</h1>
+    <button (click)="rename()">Rename</button>
+  \`,
+})
+export class App {
+  protected readonly title = signal('shop-app');
+
+  protected rename() {
+    this.title.set('My first shop');
+  }
+}`, notes: [{ line: 4, text: 'The tag that appears in index.html.' }, { line: 6, text: 'Double braces show a value from the class.' }, { line: 7, text: '(click) runs a method when the button is pressed.' }, { line: 11, text: 'A signal is a value Angular watches. Read it as title(). It has its own lecture.' }, { line: 14, text: 'Changing it redraws the heading.' }] },
+    { t: 'diagram', kind: 'seq', title: 'What happens when you save the file', actors: ['Editor', 'ng serve', 'Browser'], messages: [{ from: 0, to: 1, text: 'file changed' }, { from: 1, to: 1, text: 'compile TypeScript and template' }, { from: 1, to: 2, text: 'send the new code', dashed: true }, { from: 2, to: 2, text: 'update or reload the page' }], caption: 'If compiling fails, nothing is sent. The terminal shows the error and the browser keeps the old version or shows an error overlay.' },
+    { t: 'table', title: 'The three settings files', head: ['File', 'You change it when', 'Example'], rows: [['`package.json`', 'adding a package or a script', '`npm start` runs `ng serve`'], ['`angular.json`', 'changing how the app is built or served', 'global styles, size budgets, dev proxy'], ['`tsconfig.json`', 'changing TypeScript rules', 'strictness settings, on by default']] },
     { t: 'h', text: 'Let the CLI write the boilerplate' },
     { t: 'p', text: "**Boilerplate** means the repeated starter code every new file needs. `ng generate` (short: `ng g`) writes it for you with the right names." },
     { t: 'code', lang: 'bash', title: 'Commands you will use daily', code: `ng g component product-card
@@ -55,12 +75,16 @@ ng test
 ng build`, notes: [{ line: 1, text: "Creates product-card/ with .ts, .html, .css and .spec.ts. The class is ProductCard." }, { line: 2, text: "A service holds logic shared between components. You will learn it later." }, { line: 4, text: "--dry-run prints what would be created and writes nothing" }, { line: 5, text: "Runs the unit tests" }, { line: 6, text: "Produces optimized files for release in dist/" }] },
     { t: 'callout', kind: 'info', title: 'File names changed in recent versions', text: "New projects use short names such as `app.ts` and `product-card.ts`. Older projects use `app.component.ts` and classes like `AppComponent`. Both work. At work, follow whatever the codebase already does." },
     { t: 'hand', text: "Use ng g even when copying a file looks faster. Hand-copied components carry old selectors and half-edited names." },
+    { t: 'h3', text: 'Development and production are different runs' },
+    { t: 'table', title: 'serve against build', head: ['', '`ng serve`', '`ng build`'], rows: [['Output', 'kept in memory', 'files in `dist/`'], ['Optimised', 'no, quick to rebuild', 'yes, small files'], ['Reloads on save', 'yes', 'no'], ['Used by', 'you, while coding', 'real visitors']] },
+    { t: 'p', text: 'To add a library that knows about Angular, use `ng add`, for example `ng add @angular/material`. It installs the package and also edits the settings files for you. A plain `npm install` only downloads.' },
     {"t":"h","text":"When setup goes wrong"},
     {"t":"p","text":"Almost every first-day problem is about versions, folders or ports, not about Angular itself. Read the first error line in the terminal, because the later lines are usually consequences of it. Then match it against this list."},
     {"t":"table","title":"First-day problems","head":["What you see","Likely cause","What to do"],"rows":[["`ng: command not found`","The CLI is not installed globally, or the terminal was opened before installing","Open a new terminal, or run `npx @angular/cli` inside the project"],["A message that your Node version is not supported","Node is older than Angular 22 allows","Install a supported LTS (long-term support) release of Node"],["Port 4200 is already in use","Another `ng serve` is still running","Stop it, or run `ng serve --port 4300`"],["`ng` says you are not in a workspace","You are outside the project folder","`cd` into the folder that holds `angular.json`"],["The page does not change after saving","A compile error stopped the rebuild","Look at the terminal, not only the browser"]]},
     {"t":"p","text":"One habit helps a lot: run `ng version` inside the project. It prints the versions that project really uses, which may differ from your global CLI. Share that output when you ask a teammate for help."},
     { t: 'quiz', q: "In an Angular project, which file starts the application by calling bootstrapApplication?", options: ['`angular.json`', '`app.routes.ts`', '`main.ts`', '`styles.css`'], answer: 2, why: "`main.ts` calls `bootstrapApplication` with the root component and the app configuration. `angular.json` only holds tool settings." },
     { t: 'quiz', q: "What does `ng serve` do in an Angular project?", options: ['Builds the app and runs a local development server that reloads on changes', 'Publishes the app to a hosting provider', 'Runs the unit tests once', 'Upgrades Angular to the newest version'], answer: 0, why: "`ng serve` is for development. Release files come from `ng build`, tests from `ng test`, upgrades from `ng update`." },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Create a project, change the heading as above, then run `ng g component product-card` and show `<app-product-card />` under the button (you must import `ProductCard` in `app.ts`; the next lecture explains why). It is correct when the page shows your heading, the button renames it without a reload, and the text "product-card works!" appears.' },
     { t: 'qa', items: [
       { q: "How is a framework like Angular different from a UI library?", a: "A library is called by your code and usually solves one problem. A framework sets the structure and calls your code. Angular ships page navigation, forms, server requests and testing support as one versioned set, so teams do not have to choose and combine them." },
       { q: "What is the Angular CLI used for?", a: "Creating projects (`ng new`), generating components and services (`ng g`), running the development server (`ng serve`), testing (`ng test`), building (`ng build`) and upgrading (`ng update`)." },
@@ -70,7 +94,7 @@ ng build`, notes: [{ line: 1, text: "Creates product-card/ with .ts, .html, .css
   ],
 },
 {
-  id: 'components-templates', title: 'Components and Templates', minutes: 13, part: 'Part 2 · Components',
+  id: 'components-templates', title: 'Components and Templates', minutes: 16, part: 'Part 2 · Components',
   summary: 'The building block of every Angular screen: a class, a template, styles and a list of what it uses.',
   blocks: [
     { t: 'h', text: 'Anatomy of a component' },
@@ -93,6 +117,9 @@ export class ProductCard {
     { t: 'diagram', kind: 'flow', title: 'One component, three files', direction: 'row', steps: [{ label: 'Class', sub: 'name, price', tone: 'red' }, { label: 'Template', sub: '{{ name }}', tone: 'amber' }, { label: 'DOM', sub: '<h2>...</h2>', tone: 'green' }], edges: ['data read by', 'Angular renders'] },
     { t: 'hand', text: "Read the template as a view of the class. If a name appears in curly braces, you should be able to point at it in the class." },
 
+    { t: 'h3', text: 'What Angular does with a template' },
+    { t: 'p', text: 'Your HTML is never handed to the browser as it is. At build time the Angular compiler turns each template into JavaScript instructions. That is why a typo in a field name fails the build instead of showing a blank spot.' },
+    { t: 'diagram', kind: 'flow', title: 'The two jobs of a compiled template', steps: [{ label: 'Create (once)', sub: 'make the h2 and p elements', tone: 'gray' }, { label: 'Fill', sub: 'write name and price into them', tone: 'violet' }, { label: 'Something changes', sub: 'Angular is notified', tone: 'amber' }, { label: 'Update', sub: 'rewrite only the text that differs', tone: 'green' }], caption: 'The elements are not rebuilt on every change. Only the changed values are written.' },
     { t: 'h', text: 'Using one component inside another' },
     { t: 'p', text: "Writing `<app-product-card />` in another template is not enough. The other component must list `ProductCard` in its `imports`. Components that declare their own dependencies like this are called **standalone**, and it is the default in current Angular. Older apps grouped components into **NgModules** instead, and you will still meet them in legacy code." },
     { t: 'code', lang: 'ts', title: 'src/app/app.ts', code: `import { Component } from '@angular/core';
@@ -124,6 +151,19 @@ export class App {}`, notes: [{ line: 2, text: "The normal TypeScript import bri
   padding: 1rem;
 }`, notes: [{ line: 1, text: ":host means the app-product-card element itself" }, { line: 2, text: "Custom tags are inline by default, which surprises people during layout" }, { line: 5, text: "Another component's .card is not touched" }] },
 
+    { t: 'h3', text: 'Settings on the component tag itself' },
+    { t: 'p', text: 'Sometimes the class or attribute belongs on the outer tag, such as `app-stock-badge`, not on something inside the template. The `host` property of `@Component` sets it.' },
+    { t: 'code', lang: 'ts', title: 'host bindings', code: `@Component({
+  selector: 'app-alert',
+  template: \`<ng-content />\`,
+  host: {
+    role: 'alert',
+    '[class.urgent]': 'urgent()',
+  },
+})
+export class Alert {
+  readonly urgent = input(false);
+}`, notes: [{ line: 3, text: 'ng-content shows whatever the parent puts between the tags. Covered in the communication lecture.' }, { line: 5, text: 'A fixed attribute on <app-alert>.' }, { line: 6, text: 'A class that follows a value, on the host element.' }] },
     { t: 'h', text: 'Pipes: format at the last moment' },
     { t: 'p', text: "A **pipe** transforms a value for display using the `|` character. The data stays unchanged. Pipes also go in the `imports` array." },
     { t: 'code', lang: 'ts', title: 'invoice-line.ts', code: `import { CurrencyPipe, DatePipe, UpperCasePipe } from '@angular/common';
@@ -144,12 +184,37 @@ export class InvoiceLine {
   protected paidOn = new Date(2026, 11, 7);
 }`, notes: [{ line: 6, text: "Each pipe is imported like a component" }, { line: 9, text: "Text after the colon is an argument to the pipe" }, { line: 16, text: "Months start at 0, so 11 is December" }], output: "INV-104\n₹2,499.00\n7 Dec 2026" },
     { t: 'hand', text: "Format in the template, store raw values in the class. A price saved as a formatted string cannot be added up later." },
+    { t: 'h3', text: 'A card with a little behaviour' },
+    { t: 'code', lang: 'ts', title: 'stock-badge.ts', code: `import { Component, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-stock-badge',
+  template: \`
+    <p [class.low]="left() < 3">{{ message() }}</p>
+    <button (click)="sell()">Sell one</button>
+  \`,
+  styles: \`.low { color: crimson; }\`,
+})
+export class StockBadge {
+  protected readonly left = signal(4);
+
+  protected message() {
+    return this.left() === 0 ? 'Sold out' : this.left() + ' left';
+  }
+
+  protected sell() {
+    this.left.update((n) => Math.max(0, n - 1));
+  }
+}`, notes: [{ line: 6, text: 'Adds the class "low" while fewer than 3 remain. Binding syntax is the next lecture.' }, { line: 9, text: 'Small styles can live beside the template.' }, { line: 12, text: 'The data. signal makes changes visible to Angular.' }, { line: 20, text: 'update calculates the new value from the old one; it never goes below 0.' }] },
+    { t: 'table', title: 'Walkthrough: three clicks', head: ['Click', 'left()', 'Text', 'Red?'], rows: [['start', '4', '4 left', 'no'], ['1', '3', '3 left', 'no'], ['2', '2', '2 left', 'yes'], ['4', '0', 'Sold out', 'yes']] },
     {"t":"h","text":"Deciding where one component ends"},
     {"t":"p","text":"Beginners often put a whole page into one component. It works, and then the file reaches four hundred lines and nobody wants to touch it. Split when a part of the screen repeats, when it has its own state or behaviour, or when you can give it a clear name such as `OrderSummary`. Do not split every heading and paragraph, because each extra component is another file to open while reading."},
     {"t":"table","title":"Signs to split or keep together","head":["Situation","Choice"],"rows":[["The same card appears in three places","Make a component"],["A block has its own button logic and data","Make a component"],["The template needs scrolling to understand","Split by screen area"],["Two lines of markup used once","Keep them inline"],["Only the formatting of a value repeats","Use a pipe, not a component"]]},
     {"t":"p","text":"Name components after what they show in the business, not after how they look. `InvoiceTable` stays correct after a redesign. `BlueBox` does not. Keep each feature in its own folder, so the component, its template, styles and test sit side by side."},
     { t: 'quiz', q: "An Angular template uses `<app-user-badge />` and the build says it is not a known element. What is the usual fix?", options: ['Rename the selector to a single word', 'Add the UserBadge class to the `imports` array of the component using it', 'Add the tag to `index.html`', 'Move the styles to `styles.css`'], answer: 1, why: "A standalone component can only use what is listed in its own `imports`. A TypeScript import at the top of the file alone is not enough." },
     { t: 'quiz', q: "A style `h2 { color: red; }` is written in one Angular component's own CSS file. Which headings turn red with default settings?", options: ['Every `h2` in the application', 'The `h2` elements in all child components too', 'No headings, because tag selectors are not allowed', "Only the `h2` elements in that component's own template"], answer: 3, why: "View encapsulation scopes component styles to that component's template. Child components have their own scope." },
+    { t: 'table', title: 'Symptom, cause, fix', head: ['What you see', 'Likely cause', 'Fix'], rows: [['`Property \'nme\' does not exist`', 'typo in the template', 'match the class field'], ['`{{ price | currency }}` fails to build', '`CurrencyPipe` not in `imports`', 'add it'], ['The tag shows nothing at all', 'template path or selector wrong', 'check `templateUrl` and the tag name'], ['Width on the component tag has no effect', 'custom elements are inline', '`:host { display: block; }`'], ['Styles do not reach a child component', 'view encapsulation', 'style inside the child, or pass a CSS variable']] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Make a `ProfileCard` with a name, a role and a joining date shown with the `date` pipe, and use it three times in `App`. It is correct when three cards appear, a `border` rule in the card CSS affects only the cards, and DevTools shows an `app-profile-card` element wrapping each one.' },
     { t: 'qa', items: [
       { q: "What is a standalone component in Angular?", a: "A component that declares its own template dependencies in its `imports` array instead of being declared in an NgModule. It is the default in current Angular, and you no longer need to write `standalone: true`." },
       { q: "How does Angular keep component styles from leaking?", a: "By default it uses emulated view encapsulation. It adds unique attributes to the component's elements and rewrites the CSS selectors to include them. `ViewEncapsulation.None` turns it off, and `ShadowDom` uses the browser's native isolation." },
@@ -159,7 +224,7 @@ export class InvoiceLine {
   ],
 },
 {
-  id: 'data-binding-control-flow', title: 'Data Binding and Control Flow', minutes: 14, part: 'Part 2 · Components',
+  id: 'data-binding-control-flow', title: 'Data Binding and Control Flow', minutes: 16, part: 'Part 2 · Components',
   summary: 'Connect the class and the template in both directions, then show, hide and repeat with @if, @for and @switch.',
   blocks: [
     { t: 'h', text: 'Binding: the wiring between class and template' },
@@ -198,6 +263,24 @@ export class CartLine {
     { t: 'callout', kind: 'warn', title: 'Plain fields have a limit', text: "Changing a normal field works when the change starts from a template event. A change made later by a timer or a server reply will **not** redraw the screen by itself in current Angular. **Signals** solve this, and they have their own lecture soon." },
     { t: 'p', text: "Two-way binding on form inputs uses `ngModel`, which you get by adding `FormsModule` to `imports`. `[(ngModel)]=\"note\"` shows the value in the box and writes typing back into `note`." },
 
+    { t: 'h3', text: 'Walkthrough: one keystroke, there and back' },
+    { t: 'code', lang: 'ts', title: 'greeting.ts', code: `import { Component, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+
+@Component({
+  selector: 'app-greeting',
+  imports: [FormsModule],
+  template: \`
+    <input [(ngModel)]="name" />
+    <p>Hello, {{ name() || 'stranger' }}</p>
+    <button [disabled]="!name()" (click)="name.set('')">Clear</button>
+  \`,
+})
+export class Greeting {
+  protected readonly name = signal('');
+}`, notes: [{ line: 6, text: 'ngModel lives in FormsModule.' }, { line: 8, text: 'Two-way binding works directly with a signal. Do not call it here: write name, not name().' }, { line: 9, text: 'Shows the fallback while the box is empty.' }, { line: 10, text: 'Disabled while there is nothing to clear.' }] },
+    { t: 'diagram', kind: 'seq', title: 'Typing the letter A', actors: ['User', 'input element', 'name signal', 'Screen'], messages: [{ from: 0, to: 1, text: 'types A' }, { from: 1, to: 2, text: 'event: set("A")' }, { from: 2, to: 3, text: 'value changed, redraw', dashed: true }, { from: 3, to: 3, text: 'paragraph and button updated' }] },
+    { t: 'table', title: 'Binding classes and styles', head: ['Write', 'Effect'], rows: [['`[class.active]="isOn()"`', 'add or remove one class'], ['`[class]="cssClasses()"`', 'add the classes from a string, array or object'], ['`[style.width.px]="size()"`', 'set one style with a unit'], ['`[style.color]="isLate() ? \'red\' : null"`', '`null` removes the style']] },
     { t: 'h', text: 'Built-in control flow' },
     { t: 'p', text: "Templates have their own blocks, starting with `@`, for decisions and loops. Together they are called **control flow**. You do not import anything for them." },
     { t: 'code', lang: 'html', title: 'order-list.html', code: `@if (orders.length > 10) {
@@ -222,6 +305,13 @@ export class CartLine {
   }
 </ul>`, notes: [{ line: 1, text: "Elements inside a false branch are not in the DOM at all" }, { line: 10, text: "track is required. It names what makes each item unique." }, { line: 11, text: "$index is built in, along with $first, $last, $even, $odd and $count" }, { line: 12, text: "No break statements. Only the matching case is drawn." }, { line: 18, text: "@empty shows when the list has no items" }] },
 
+    { t: 'h3', text: 'Reading an element without two-way binding' },
+    { t: 'code', lang: 'html', title: 'template reference', code: `<input #qty type="number" value="1" />
+<button (click)="addToCart(qty.valueAsNumber)">Add</button>
+
+<form (keydown.control.enter)="send()">
+  <textarea></textarea>
+</form>`, notes: [{ line: 1, text: '#qty names this element for use elsewhere in the same template.' }, { line: 2, text: 'Pass the value straight to the method. No $event casting needed.' }, { line: 4, text: 'Key events can name combinations. This one means Ctrl + Enter.' }] },
     { t: 'h', text: 'Why track matters' },
     { t: 'p', text: "When the list changes, Angular must decide which existing elements belong to which items. With a stable id it moves and keeps them. Tracking by position makes rows look new whenever something is inserted at the top." },
     { t: 'diagram', kind: 'cells', title: 'Insert Asha at the start of the list', rows: [{ label: 'before', cells: ['Ravi', 'Meena'] }, { label: 'after', cells: ['Asha', 'Ravi', 'Meena'], highlight: [0] }] },
@@ -244,6 +334,7 @@ export class CartLine {
     {"t":"p","text":"The `?.` form is called the **safe navigation operator**. It stops reading as soon as a value is missing. Inside `@if (user)`, you do not need it, because the compiler already knows the user exists."},
     { t: 'quiz', q: "In an Angular template, which syntax sets a button's disabled property from a class field named `isSaving`?", options: ['`[disabled]="isSaving"`', '`(disabled)="isSaving"`', '`disabled="isSaving"`', '`#disabled="isSaving"`'], answer: 0, why: "Square brackets bind a property to an expression. Without them the text `isSaving` is a plain string, which still disables the button." },
     { t: 'quiz', q: "Why does Angular's `@for` block require a `track` expression?", options: ['To sort the list before drawing it', 'To limit how many items are drawn', 'To identify items so existing DOM elements can be reused when the list changes', 'To make the list read-only'], answer: 2, why: "The track value is the identity of each row. It lets Angular move, keep or remove the right elements." },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Build a to-do list: an input with two-way binding, an Add button, `@for` with `track`, a Delete button per row and `@empty` text. Store the list in a signal and add with `update((list) => [...list, item])`. It is correct when Add is disabled for an empty box, deleting the middle item removes that item only, and the empty message returns after the last delete.' },
     { t: 'qa', items: [
       { q: "What are the main kinds of data binding in Angular?", a: "Interpolation `{{ }}` and property binding `[x]` move data from class to view. Event binding `(x)` moves events from view to class. Two-way binding `[(x)]` combines a property binding with an event binding." },
       { q: "What is the difference between an attribute and a property binding?", a: "A property belongs to the DOM object in memory, such as `input.value`. An attribute is written in the HTML. `[x]` sets properties. For things that have no property, such as many `aria-` values or `colspan`, use `[attr.x]`." },
@@ -253,7 +344,7 @@ export class CartLine {
   ],
 },
 {
-  id: 'component-communication', title: 'Component Communication', minutes: 13, part: 'Part 2 · Components',
+  id: 'component-communication', title: 'Component Communication', minutes: 15, part: 'Part 2 · Components',
   summary: 'Pass data down with inputs, send events up with outputs, project content, and reach a child element.',
   blocks: [
     { t: 'h', text: 'Data down, events up' },
@@ -308,6 +399,20 @@ export class ProductList {
     { t: 'hand', text: "A child that edits the cart itself works on one page only. A child that just says it was clicked works on every page." },
     { t: 'callout', kind: 'remember', title: 'Inputs are read-only for the child', text: "A signal input has no `set` method. If the child needs a changed version, it tells the parent through an output, or uses `model()` below." },
 
+    { t: 'h3', text: 'Walkthrough: one click on "Add to cart"' },
+    { t: 'steps', items: [{ title: 'The user clicks', text: 'The `(click)` handler in the card runs `added.emit(product())`.' }, { title: 'The card is done', text: 'It does not know who is listening, or whether anyone is.' }, { title: 'The parent receives it', text: '`(added)="addToCart($event)"` calls the parent method. `$event` is the product.' }, { title: 'The parent changes its data', text: '`cartCount` goes from 0 to 1.' }, { title: 'Angular redraws', text: 'The click started in a template, so Angular knows to refresh and shows "In cart: 1".' }] },
+    { t: 'code', lang: 'ts', title: 'Converting what the parent passes', code: `import { Component, booleanAttribute, input, numberAttribute } from '@angular/core';
+
+@Component({
+  selector: 'app-rating',
+  template: \`<p>{{ stars() }} out of 5 {{ compact() ? '' : 'stars' }}</p>\`,
+})
+export class Rating {
+  readonly stars = input(0, { transform: numberAttribute });
+  readonly compact = input(false, { transform: booleanAttribute });
+}
+
+// parent template:  <app-rating stars="4" compact />`, notes: [{ line: 8, text: 'A plain attribute is a string. numberAttribute turns "4" into 4.' }, { line: 9, text: 'booleanAttribute makes the bare word compact mean true.' }, { line: 12, text: 'No square brackets: these are fixed text values.' }] },
     { t: 'h', text: 'Two-way with model()' },
     { t: 'p', text: "Some controls, such as a quantity stepper, both receive a value and change it. `model()` creates a writable input and a matching output named after it with `Change` added." },
     { t: 'code', lang: 'ts', title: 'stepper.ts', code: `import { Component, model } from '@angular/core';
@@ -330,6 +435,7 @@ export class Stepper {
 
 // parent template:  <app-stepper [(value)]="quantity" />`, notes: [{ line: 12, text: "Parents may bind [value], listen to (valueChange), or use [(value)] for both" }, { line: 15, text: "update computes the new value from the old one and notifies the parent" }, { line: 19, text: "Banana in a box keeps the parent's quantity and the stepper in step" }] },
 
+    { t: 'diagram', kind: 'tree', title: 'Who talks to whom', root: { label: 'ProductList ', sub: ' owns products and cartCount', children: [{ label: 'ProductCard ', sub: ' input down, output up', children: [{ label: 'Stepper ', sub: ' model: both ways' }] }, { label: 'ProductCard ', sub: ' a second, separate instance' }] }, caption: 'Every arrow in this tree is between a parent and its direct child.' },
     { t: 'h', text: 'Content projection' },
     { t: 'p', text: "Sometimes the parent wants to pass **markup**, not a value. The child marks a hole with `<ng-content />`, and whatever sits between the child's tags appears there. This is **content projection**." },
     { t: 'code', lang: 'html', title: 'A reusable card', code: `<!-- card.html (child) -->
@@ -367,12 +473,21 @@ export class SearchBox {
 }`, notes: [{ line: 6, text: "#box names this element inside this template" }, { line: 11, text: "viewChild is a signal too. It can also find a child component by its class." }, { line: 14, text: "ElementRef wraps the real DOM element" }] },
     { t: 'table', title: 'Pick the right tool', head: ['Need', 'Use'], rows: [['Give a child some data', '`input()`'], ['Tell the parent something happened', '`output()`'], ['Value edited on both sides', '`model()`'], ['Pass markup into a child', '`<ng-content>`'], ['Touch an element or child directly', '`viewChild()`'], ['Components far apart', 'A shared service (later lecture)']] },
     { t: 'hand', text: "You will see @Input() and @Output() decorators in older code. Same idea, older spelling. Do not mix both styles inside one component." },
+    { t: 'h3', text: 'Siblings talk through the parent' },
+    { t: 'diagram', kind: 'seq', title: 'The list tells the details panel what was picked', actors: ['ProductList', 'Page (parent)', 'ProductDetails'], messages: [{ from: 0, to: 1, text: 'output: picked(product)' }, { from: 1, to: 1, text: 'selected.set(product)' }, { from: 1, to: 2, text: 'input: product', dashed: true }], caption: 'Two children never call each other directly. The nearest shared parent holds the value.' },
+    { t: 'code', lang: 'html', title: 'page.html', code: `<app-product-list (picked)="selected.set($event)" />
+
+@if (selected(); as product) {
+  <app-product-details [product]="product" />
+}`, notes: [{ line: 1, text: 'The event updates a signal in the parent.' }, { line: 3, text: '"as product" names the value, and the block runs only when something is selected.' }] },
     {"t":"h","text":"Smart and presentational components"},
     {"t":"p","text":"A pattern you will hear about splits components into two kinds. A **container** (or smart) component fetches data and decides what actions mean. A **presentational** component only receives inputs and emits outputs. The product list and product card in this lecture are exactly that pair."},
     {"t":"table","title":"The two roles","head":["","Container","Presentational"],"rows":[["Knows where data comes from","Yes","No"],["Typical members","Services, handlers","`input()`, `output()`"],["Reused elsewhere","Rarely","Often"],["Testing","Needs fake services","Set inputs, check the screen"]]},
     {"t":"p","text":"This is a guideline, not a law. If you find yourself passing the same value through three levels that do not use it, stop passing it down. That is the moment to move the data into a shared service, which two lectures from now will show you."},
     { t: 'quiz', q: "An Angular child component needs to tell its parent that the user pressed Delete. Which tool fits?", options: ['`input()`', '`viewChild()`', '`<ng-content>`', '`output()`'], answer: 3, why: "Outputs are custom events from child to parent. The parent listens with `(deleted)=\"...\"` and decides what to do." },
     { t: 'quiz', q: "In Angular, a component declares `readonly rating = model(0)`. What can a parent write to keep its own `stars` value and the child in step both ways?", options: ['`[rating]="stars"`', '`[(rating)]="stars"`', '`(rating)="stars"`', '`{{ rating = stars }}`'], answer: 1, why: "`model()` creates the `rating` input and the `ratingChange` output, which is what two-way binding needs." },
+    { t: 'table', title: 'Symptom, cause, fix', head: ['What you see', 'Likely cause', 'Fix'], rows: [['`Can\'t bind to \'product\' since it isn\'t a known property`', 'child not imported, or no input of that name', 'add to `imports`, check spelling'], ['`NG0950`: a required input has no value yet', 'reading it in the constructor', 'read it in `computed`, the template or `ngOnInit`'], ['The parent never reacts', 'handler bound to the wrong name', '`(added)` must match the output'], ['The child shows a function or `[object]`', 'forgot the brackets when reading: `{{ product.name }}`', '`product().name`'], ['`[(value)]` does nothing', 'the child used `input()`', 'use `model()`']] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Add a `ProductCard` list where each card has a Stepper using `model()`, and the parent shows the total number of items. It is correct when pressing + on any card changes the parent total at once, the count never drops below 1, and the card itself holds no cart logic.' },
     { t: 'qa', items: [
       { q: "How do parent and child components communicate in Angular?", a: "Parent to child through inputs (`input()` or `@Input`). Child to parent through outputs (`output()` or `@Output`). Two-way with `model()`. A parent can also query a child with `viewChild()`. Unrelated components usually share a service." },
       { q: "What are the advantages of signal inputs over the `@Input` decorator?", a: "They are read-only inside the child, can be marked required with correct types, work directly with `computed()` and `effect()`, and update the view without extra code to notice changes." },
@@ -382,7 +497,7 @@ export class SearchBox {
   ],
 },
 {
-  id: 'signals', title: 'Signals: Angular State', minutes: 13, part: 'Part 3 · State and services',
+  id: 'signals', title: 'Signals: Angular State', minutes: 15, part: 'Part 3 · State and services',
   summary: 'signal, computed, effect and linkedSignal: how Angular knows exactly what changed.',
   blocks: [
     { t: 'h', text: 'The problem signals solve' },
@@ -410,6 +525,29 @@ export class Counter {
     { t: 'analogy', title: 'In real life', text: "A spreadsheet. You type into cells A1 and B1, and the total cell updates itself. You never write code that says: now refresh the total. Signals are the cells, computed values are the formulas." },
     { t: 'hand', text: "Forgetting the brackets is the classic slip. count is the box. count() is what is inside it." },
 
+    { t: 'h3', text: 'How an update travels' },
+    { t: 'p', text: 'Signals work in two moves. When you `set` a value, only a note travels: "you are out of date". Nothing is calculated yet. Later, when the screen or your code **reads** a computed value, it recalculates then.' },
+    { t: 'diagram', kind: 'seq', title: 'count.set(3)', actors: ['count', 'total (computed)', 'Template'], messages: [{ from: 0, to: 1, text: 'you are stale' }, { from: 1, to: 2, text: 'refresh needed' }, { from: 2, to: 1, text: 'read total()' }, { from: 1, to: 0, text: 'read count(), price()' }, { from: 1, to: 2, text: '750', dashed: true }], caption: 'Because work happens on reading, a computed nobody reads costs nothing.' },
+    { t: 'code', lang: 'ts', title: 'Watch it happen', code: `const price = signal(100);
+const qty = signal(1);
+const total = computed(() => {
+  console.log('calculating');
+  return price() * qty();
+});
+
+console.log('A');
+console.log(total());
+console.log(total());
+qty.set(2);
+qty.set(3);
+console.log('B');
+console.log(total());`, notes: [{ line: 3, text: 'Defining a computed runs nothing.' }, { line: 9, text: 'First read: calculates.' }, { line: 10, text: 'Second read: the cached value.' }, { line: 12, text: 'Two changes, still no calculation.' }, { line: 14, text: 'Only now, and only once.' }], output: `A
+calculating
+100
+100
+B
+calculating
+300` },
     { t: 'h', text: 'Objects and arrays: make a new one' },
     { t: 'p', text: "A signal compares old and new values by reference, meaning whether it is the same object in memory. If you change an array in place, it is still the same array, so nobody is told." },
     { t: 'codetabs', tabs: [{ label: 'Broken', lang: 'ts', code: `const items = signal<string[]>(['Pen']);
@@ -464,12 +602,27 @@ console.log(selected());          // Express
 options.set(['Pickup', 'Courier']);
 console.log(selected());          // Pickup`, notes: [{ line: 2, text: "Import linkedSignal from @angular/core, like signal" }, { line: 5, text: "Allowed, unlike a computed" }, { line: 8, text: "The source changed, so the old choice is replaced by a fresh default" }] },
     { t: 'table', title: 'Which one do I need?', head: ['API', 'Writable', 'Recalculates', 'Typical use'], rows: [['`signal`', 'Yes', 'No', 'A value you set'], ['`computed`', 'No', 'When sources change', 'Totals, filtered lists'], ['`linkedSignal`', 'Yes', 'When sources change', 'Selection with a default'], ['`effect`', 'Not a value', 'Runs again on change', 'Storage, logging, external libraries']] },
+    { t: 'h3', text: 'A small store in a service' },
+    { t: 'code', lang: 'ts', title: 'todo-store.ts', code: `@Service()
+export class TodoStore {
+  private readonly list = signal<{ id: number; text: string; done: boolean }[]>([]);
+  readonly todos = this.list.asReadonly();
+  readonly remaining = computed(() => this.list().filter((t) => !t.done).length);
+
+  toggle(id: number) {
+    this.list.update((all) =>
+      all.map((t) => (t.id === id ? { ...t, done: !t.done } : t)),
+    );
+  }
+}`, notes: [{ line: 1, text: 'Services get their own lecture next. Here it is simply a class many components share.' }, { line: 4, text: 'Others may read, not write.' }, { line: 9, text: 'A new array, and a new object only for the item that changed.' }] },
     {"t":"h","text":"Subtle points that show up in real code"},
     {"t":"p","text":"Signals are small, but a few details cause confusing bugs. A computed value or effect only depends on what it **actually read** during its last run. If a condition skips a read, changes to that signal are ignored until the condition changes. That is correct behaviour, though it surprises people while debugging."},
     {"t":"table","title":"Signal details worth remembering","head":["Situation","What to know"],"rows":[["Setting the same number again","No notification, because the value is equal"],["Reading after `await` inside an effect","Not tracked. Read signals before the `await`."],["Need a value without depending on it","Wrap the read in `untracked(() => ...)`"],["Timers or subscriptions inside an effect","Register cleanup with the `onCleanup` argument"],["Sharing a signal from a service","Expose `asReadonly()` so others cannot write"]]},
     {"t":"code","lang":"ts","title":"Effect with cleanup","code":"effect((onCleanup) => {\n  const seconds = this.refreshSeconds();\n  const id = setInterval(() => this.reload(), seconds * 1000);\n\n  onCleanup(() => clearInterval(id));\n});","notes":[{"line":2,"text":"Reading this makes the effect run again when the setting changes"},{"line":5,"text":"Runs before the next run and when the owner is destroyed, so timers never pile up"}]},
     { t: 'quiz', q: "An Angular signal holds an array. Why might `list().push(x)` fail to update the screen?", options: ['Arrays cannot be stored in signals', '`push` is blocked by TypeScript on signals', 'The array reference is unchanged, so the signal does not notify anyone', 'The template can only read strings from signals'], answer: 2, why: "Signals notify when the value is replaced. Use `update` and return a new array, such as `[...list, x]`." },
     { t: 'quiz', q: "In Angular, which API is the right choice for a cart total that is always calculated from the cart items?", options: ['`computed`', '`effect`', 'A second `signal` updated by hand', '`viewChild`'], answer: 0, why: "A calculated value belongs in `computed`. It cannot drift out of step and is cached until its inputs change." },
+    { t: 'table', title: 'Symptom, cause, fix', head: ['What you see', 'Likely cause', 'Fix'], rows: [['Screen shows `[Signal: ...]` or code text', 'missing `()`', 'call the signal'], ['List changed but screen did not', 'mutated in place', 'return a new array'], ['Effect runs too often', 'it reads more signals than you meant', 'use `untracked` for those'], ['Effect never reruns', 'the read happens after `await` or inside a skipped branch', 'read at the top'], ['Error `NG0600` about writing to a signal', '`set` inside `computed`', 'computed must only calculate']] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Build a cart component: a signal array of items, a `computed` total and a `computed` count of items over 500, and an effect that saves the array to `localStorage`. It is correct when adding an item updates both numbers, the saved text changes in DevTools under Application, and no code anywhere sets the total by hand.' },
     { t: 'qa', items: [
       { q: "What is a signal in Angular?", a: "A reactive wrapper around a value. You read it by calling it and change it with `set` or `update`. Angular records which templates, computed values and effects read it, and refreshes only those when it changes." },
       { q: "What is the difference between `computed` and `effect`?", a: "`computed` returns a read-only derived signal, is lazy and cached, and should change nothing else. `effect` returns no value, runs in response to changes, and is for side effects such as storage or logging." },
@@ -479,7 +632,7 @@ console.log(selected());          // Pickup`, notes: [{ line: 2, text: "Import l
   ],
 },
 {
-  id: 'services-dependency-injection', title: 'Services and Dependency Injection', minutes: 13, part: 'Part 3 · State and services',
+  id: 'services-dependency-injection', title: 'Services and Dependency Injection', minutes: 15, part: 'Part 3 · State and services',
   summary: 'Move shared logic out of components, and understand how Angular decides which instance you get.',
   blocks: [
     { t: 'h', text: 'Components should be thin' },
@@ -523,6 +676,32 @@ export class CartBadge {
     { t: 'hand', text: "inject() only works while Angular is creating the object: in a field initializer or constructor, not later inside a click handler. That window is called the injection context." },
     { t: 'p', text: "Older code asks through the constructor, as in `constructor(private cart: Cart) {}`. It works with `@Injectable`. A class marked `@Service` must use `inject()`." },
 
+    { t: 'h3', text: 'Walkthrough: what inject(Cart) does' },
+    { t: 'diagram', kind: 'flow', title: 'The first and second request', steps: [{ label: 'ProductCard asks', sub: 'inject(Cart)', tone: 'amber' }, { label: 'Look up the injector tree', sub: 'found at root', tone: 'gray' }, { label: 'No instance yet', sub: 'create Cart, store it', tone: 'red' }, { label: 'CartBadge asks', sub: 'same instance returned', tone: 'green' }], caption: 'An instance is created on first use, then reused by everyone who reaches the same injector.' },
+    { t: 'code', lang: 'ts', title: 'Services can use services', code: `import { HttpClient } from '@angular/common/http';
+import { Service, inject } from '@angular/core';
+import { Cart } from './cart';
+
+@Service()
+export class Checkout {
+  private readonly cart = inject(Cart);
+  private readonly http = inject(HttpClient);
+
+  placeOrder() {
+    return this.http.post('/api/orders', { items: this.cart.items() });
+  }
+}`, notes: [{ line: 7, text: 'The same shared cart the components use.' }, { line: 8, text: 'HttpClient is covered in the HTTP lecture.' }, { line: 11, text: 'The component only calls placeOrder and subscribes. The rule lives here.' }] },
+    { t: 'code', lang: 'ts', title: 'Optional dependencies and factories', code: `// in a component or service
+private readonly tracker = inject(Analytics, { optional: true });
+
+// in app.config.ts providers
+{
+  provide: Logger,
+  useFactory: () => {
+    const url = inject(API_URL);
+    return url === '/api' ? new ConsoleLogger() : new SilentLogger();
+  },
+}`, notes: [{ line: 2, text: 'null instead of an error when nothing provides Analytics. Call it as this.tracker?.track().' }, { line: 7, text: 'The function decides at runtime what to supply. inject works inside it.' }] },
     { t: 'h', text: 'Providers and the injector tree' },
     { t: 'p', text: "An **injector** is the object that creates and stores instances. A **provider** is the instruction that tells it how. Injectors form a tree. When a component asks for something, Angular looks nearby first and then upwards." },
     { t: 'diagram', kind: 'layers', title: 'Lookup order, from nearest to farthest', layers: [{ label: "The component's own providers", sub: 'then each parent element', tone: 'green' }, { label: "The route's providers", sub: 'for a section of pages', tone: 'amber' }, { label: 'Root', sub: '@Service, app.config.ts', tone: 'red' }, { label: 'Nothing found', sub: 'error NG0201: no provider', tone: 'gray' }] },
@@ -566,12 +745,15 @@ export const sharedProviders = [
 // private readonly apiUrl = inject(API_URL);`, notes: [{ line: 3, text: "The type argument tells TypeScript what inject will return" }, { line: 5, text: "An abstract class can serve as both the contract and the key" }, { line: 15, text: "useValue supplies a ready value" }, { line: 16, text: "Whoever asks for Logger receives a ConsoleLogger" }] },
     { t: 'table', title: 'Provider recipes', head: ['Recipe', 'Means'], rows: [['`useClass`', 'Create this class instead'], ['`useValue`', 'Hand over this exact value'], ['`useFactory`', 'Call this function to build it'], ['`useExisting`', 'Same instance as another key']] },
     { t: 'hand', text: "The payoff shows up in tests. Provide a fake Cart or a fake API and the component never knows the difference." },
+    { t: 'h3', text: 'Choosing a recipe' },
+    { t: 'diagram', kind: 'flow', title: 'Which provider do I need?', direction: 'col', steps: [{ label: 'A class of your own, one for the app?', sub: '@Service()', tone: 'green' }, { label: 'A fixed value or settings object?', sub: 'useValue', tone: 'cyan' }, { label: 'A different class for the same job?', sub: 'useClass', tone: 'amber' }, { label: 'Must be decided at runtime?', sub: 'useFactory', tone: 'violet' }], caption: 'Go down the questions and stop at the first yes.' },
     {"t":"h","text":"What belongs in a service"},
     {"t":"p","text":"A useful test: would this code still make sense if the screen were redesigned? Rules about prices, calls to the server and the signed-in user survive a redesign, so they belong in services. Which tab is open or whether a dropdown is expanded belongs to the component."},
     {"t":"table","title":"Component or service?","head":["Code","Home"],"rows":[["Calculating tax on an order","Service"],["Requests to the server","Service"],["Whether a menu is open","Component"],["The current user and their role","Service"],["Moving focus to an input","Component"]]},
     {"t":"p","text":"Keep services focused. A class called `DataService` that handles users, orders and themes soon becomes a dumping ground. Prefer `OrderApi`, `Session` and `Theme`. Services may inject other services, but two that inject each other cause a **circular dependency** error. Move the shared part into a third one."},
     { t: 'quiz', q: "An Angular service is marked `@Service()` with no options, and no component lists it in `providers`. How many instances will a running app normally have?", options: ['One per component that injects it', 'One per template file', 'One for the whole application', 'None, because it must be listed in `providers`'], answer: 2, why: "It is provided at the root automatically, so every `inject` call receives the same instance." },
     { t: 'quiz', q: "A component adds `providers: [Cart]`, although Cart is already an app-wide Angular service. What happens?", options: ['The component and its children get a separate new Cart instance', 'The build fails because of a duplicate provider', 'The app-wide Cart is deleted', 'Nothing changes'], answer: 0, why: "Angular resolves from the nearest injector. A component-level provider hides the root instance for that part of the tree." },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Write a `Cart` service, an Add button in one component and a badge in another that is not its parent or child. Then add `providers: [Cart]` to the button component and watch the badge stop updating. It is correct when removing that line makes them share again and you can explain why in one sentence: the nearest provider wins.' },
     { t: 'qa', items: [
       { q: "What is dependency injection and why does Angular use it?", a: "A class declares what it needs and an injector supplies it, instead of the class constructing it. This shares instances, decouples code from concrete implementations and makes testing easy because fakes can be provided." },
       { q: "How does Angular resolve a dependency?", a: "It starts at the element injector of the requesting component, walks up the parent elements, then checks the wider injectors for the route and the root. The first provider found wins. If none is found it throws, unless the injection is marked `optional`." },
@@ -581,7 +763,7 @@ export const sharedProviders = [
   ],
 },
 {
-  id: 'routing-guards-lazy-loading', title: 'Routing, Guards and Lazy Loading', minutes: 14, part: 'Part 4 · Pages and input',
+  id: 'routing-guards-lazy-loading', title: 'Routing, Guards and Lazy Loading', minutes: 16, part: 'Part 4 · Pages and input',
   summary: 'Give each screen a URL, read values from it, protect pages and load code only when needed.',
   blocks: [
     { t: 'h', text: 'Routes map URLs to components' },
@@ -619,6 +801,17 @@ export class App {}`, notes: [{ line: 9, text: "Use routerLink, not href. A plai
     { t: 'diagram', kind: 'flow', title: 'What happens on navigation', direction: 'row', steps: [{ label: 'URL changes', tone: 'gray' }, { label: 'Match route', tone: 'amber' }, { label: 'Run guards', sub: 'allowed?', tone: 'red' }, { label: 'Load code', sub: 'if lazy', tone: 'cyan' }, { label: 'Render', sub: 'in outlet', tone: 'green' }] },
     { t: 'hand', text: "The outlet is just a marked spot. Everything around it, like the menu, stays put while pages change underneath." },
 
+    { t: 'h3', text: 'Walkthrough: how a URL finds its route' },
+    { t: 'table', title: 'Matching against the routes above, top to bottom', head: ['Address', 'Tried', 'Result'], rows: [['`/`', '`\'\'` matches', 'Home'], ['`/products/7`', '`\'\'` no, `products/:id` yes', 'ProductDetail with id "7"'], ['`/old-home`', 'third entry', 'redirected to `/`, Home'], ['`/products`', 'no entry has just `products`', '`**`: NotFound']] },
+    { t: 'code', lang: 'ts', title: 'Moving from code', code: `private readonly router = inject(Router);
+
+protected openProduct(id: number) {
+  this.router.navigate(['/products', id]);
+}
+
+protected finishLogin(returnUrl = '/') {
+  this.router.navigateByUrl(returnUrl);
+}`, notes: [{ line: 4, text: 'navigate takes the path as an array of parts.' }, { line: 8, text: 'navigateByUrl takes a whole address string, which suits a saved returnUrl.' }] },
     { t: 'h', text: 'Reading values from the URL' },
     { t: 'p', text: "The `:id` part is a **route parameter**. What follows `?` is the **query string**, such as `?tab=reviews`. Turn on component input binding, and both arrive as ordinary inputs with matching names." },
     { t: 'code', lang: 'ts', title: 'app.config.ts and product-detail.ts', code: `// app.config.ts
@@ -688,12 +881,24 @@ export const adminRoutes: Routes = [
 ];`, notes: [{ line: 4, text: "If this returns false, the router skips the route and does not even download it" }, { line: 6, text: "import() creates a separate JavaScript file at build time" }, { line: 11, text: "Matches /admin" }, { line: 12, text: "Matches /admin/users" }] },
     { t: 'diagram', kind: 'tree', title: 'What gets downloaded when', root: { label: 'main bundle', sub: 'on first visit', tone: 'red', children: [{ label: 'App, Home', tone: 'gray' }, { label: 'product-detail chunk', sub: 'on /products/:id', tone: 'amber' }, { label: 'admin chunk', sub: 'on /admin', tone: 'amber', children: [{ label: 'Dashboard' }, { label: 'UserList' }] }] } },
     { t: 'hand', text: "A lazy import is undone if the same file is also imported normally somewhere else. Check the build output to confirm the chunk really exists." },
+    { t: 'h3', text: 'Nested outlets, pictured' },
+    { t: 'diagram', kind: 'tree', title: 'What is on screen at /account/profile', root: { label: 'App', sub: 'nav and the first router-outlet', children: [{ label: 'AccountLayout', sub: 'side menu and a second router-outlet', children: [{ label: 'Profile', sub: 'the page itself' }] }] }, caption: 'Moving to another account page replaces only the innermost component.' },
     {"t":"h","text":"Child routes and stopping people from leaving"},
     {"t":"p","text":"A section often has a shared frame, such as account settings with a side menu. Give the parent route a component with its own `<router-outlet />`, and list the inner pages under `children`. A guard on leaving can protect a half-filled form."},
     {"t":"table","title":"Router tools at a glance","head":["Need","Tool"],"rows":[["Shared frame around several pages","`children` with a nested outlet"],["Warn about unsaved work","`canDeactivate`"],["Fetch data before showing a page","`resolve`"],["Keep search or page number on refresh","Query parameters"],["Scroll to the top on new pages","`withInMemoryScrolling`"]]},
     {"t":"code","lang":"ts","title":"Nested route with a leave guard","code":"{\n  path: 'account',\n  component: AccountLayout,\n  children: [\n    {\n      path: 'profile',\n      component: Profile,\n      canDeactivate: [(page: Profile) =>\n        !page.hasChanges() || confirm('Leave without saving?')],\n    },\n  ],\n}","notes":[{"line":3,"text":"The frame: its template contains another router-outlet"},{"line":6,"text":"The full address is /account/profile"},{"line":8,"text":"The guard receives the component being left, so it can ask it"}]},
     { t: 'quiz', q: "An Angular app has the route `{ path: '**', component: NotFound }`. Where should it go in the routes array?", options: ['At the start, so errors are caught early', 'At the end, because the router uses the first route that matches', 'Anywhere, since order is ignored', 'Only inside a lazy-loaded file'], answer: 1, why: "`**` matches every URL. Placed earlier, it would swallow the routes after it." },
     { t: 'quiz', q: "An Angular route guard blocks non-admins from `/admin`. Is the admin data now secure?", options: ['Yes, the browser can never reach the page', 'Yes, if the route is also lazy loaded', 'No, the server must still check permissions on every request', 'No, unless `canDeactivate` is added'], answer: 2, why: "Browser code can be inspected and changed, and the API can be called directly. Real authorization lives on the server." },
+    { t: 'h3', text: 'Loading data before the page appears' },
+    { t: 'code', lang: 'ts', title: 'A resolver', code: `export const productResolver: ResolveFn<Product> = (route) =>
+  inject(HttpClient).get<Product>('/api/products/' + route.paramMap.get('id'));
+
+// route:     { path: 'products/:id', component: ProductDetail,
+//              resolve: { product: productResolver } }
+// component: readonly product = input.required<Product>();`, notes: [{ line: 1, text: 'The router waits for the result before showing the page.' }, { line: 6, text: 'With component input binding, resolved data arrives as an input of the same name.' }] },
+    { t: 'callout', kind: 'info', title: 'Resolve or load inside the page?', text: 'A resolver delays navigation, so a slow server feels like a dead click. Showing the page at once with a loading state is usually friendlier. Use a resolver when the page makes no sense without the data.' },
+    { t: 'table', title: 'Symptom, cause, fix', head: ['What you see', 'Likely cause', 'Fix'], rows: [['Blank area where the page should be', 'no `<router-outlet />`', 'add it and import `RouterOutlet`'], ['Link reloads the whole app', '`href` used', '`routerLink` and import `RouterLink`'], ['Every address shows NotFound', '`**` placed first', 'move it last'], ['Input for `:id` stays empty', '`withComponentInputBinding()` missing', 'add it']] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Create Home, ProductDetail, Login and NotFound pages, protect an Orders page with a guard that checks a boolean signal in an `Auth` service, and lazy load ProductDetail. It is correct when visiting `/orders` signed out lands on `/login?returnUrl=%2Forders`, a nonsense address shows NotFound, and the Network tab fetches a new file the first time you open a product.' },
     { t: 'qa', items: [
       { q: "How does lazy loading work in Angular routing?", a: "A route uses `loadComponent` or `loadChildren` with a dynamic `import()`. The build tool puts that code in a separate file, called a chunk, which is downloaded when the route is first matched. It reduces the initial bundle and speeds up the first load." },
       { q: "What is the difference between `canActivate` and `canMatch`?", a: "`canActivate` runs after a route has matched and decides whether to enter it. `canMatch` decides whether the route is a match at all. If it returns false, the router tries later routes, and lazy code for that route is not loaded." },
@@ -703,13 +908,14 @@ export const adminRoutes: Routes = [
   ],
 },
 {
-  id: 'forms', title: 'Forms: Template-driven, Reactive and Signal', minutes: 15, part: 'Part 4 · Pages and input',
+  id: 'forms', title: 'Forms: Template-driven, Reactive and Signal', minutes: 17, part: 'Part 4 · Pages and input',
   summary: 'Collect input, validate it, and know which of Angular three form styles to use.',
   blocks: [
     { t: 'h', text: 'What a form library does for you' },
     { t: 'p', text: "A form needs the current values, rules that say what is acceptable (**validation**), and knowledge of what the user has done. Angular tracks that for each field, so you do not write it by hand." },
     { t: 'table', title: 'Field state words', head: ['State', 'True when', 'Used for'], rows: [['`valid` / `invalid`', 'Rules pass or fail', 'Enable submit, show errors'], ['`touched`', 'The user has focused and left the field', 'Show errors at a polite moment'], ['`dirty`', 'The user changed the value', 'Unsaved changes warning'], ['`pending`', 'A server check is still running', 'Show a spinner']] },
 
+    { t: 'analogy', title: 'In real life', text: 'A form library is a careful clerk. For every box on the paper the clerk notes what is written, whether it passes the rules, whether you have visited it and whether you changed it, so you only ask questions instead of keeping notes.' },
     { t: 'h', text: 'Template-driven forms' },
     { t: 'p', text: "In a **template-driven** form, the HTML describes the form: `ngModel` binds each field and ordinary attributes set the rules. It suits small forms." },
     { t: 'code', lang: 'ts', title: 'subscribe-form.ts', code: `import { Component } from '@angular/core';
@@ -796,6 +1002,16 @@ export class OrderForm {
   <button>Place order</button>
 </form>`, notes: [{ line: 1, text: "Connect the form element to the group in the class" }, { line: 2, text: "Match the key used in the group" }, { line: 8, text: "Track by the control object itself" }, { line: 9, text: "Each row is a group, addressed by its position" }, { line: 16, text: "type=button, or this would submit the form" }] },
 
+    { t: 'h3', text: 'Walkthrough: the state of one field while you type' },
+    { t: 'table', title: '`customer` with `required` and `minLength(3)`', head: ['Action', 'value', 'errors', 'touched', 'dirty'], rows: [['page opens', '""', 'required', 'false', 'false'], ['click into the box', '""', 'required', 'false', 'false'], ['type "Al"', '"Al"', 'minlength', 'false', 'true'], ['tab away', '"Al"', 'minlength', 'true', 'true'], ['type "i"', '"Ali"', 'none', 'true', 'true']] },
+    { t: 'diagram', kind: 'flow', title: 'Where a keystroke goes', steps: [{ label: 'Input element', sub: 'gray' }, { label: 'FormControl', sub: 'value updated', tone: 'amber' }, { label: 'Validators run', sub: 'errors set', tone: 'red' }, { label: 'valueChanges emits', sub: 'for your own code', tone: 'cyan' }, { label: 'Template shows state', sub: 'green' }] },
+    { t: 'code', lang: 'ts', title: 'Reading and writing the model from code', code: `this.form.controls.customer.setValue('Asha');
+this.form.patchValue({ customer: 'Ravi' });
+this.form.reset();
+this.form.controls.customer.disable();
+
+this.form.value;         // leaves out disabled controls
+this.form.getRawValue(); // includes them`, notes: [{ line: 1, text: 'setValue on one control. On a whole group, setValue demands every key.' }, { line: 2, text: 'patchValue updates only the keys you give.' }, { line: 3, text: 'Back to the start values, and clears touched and dirty.' }] },
     { t: 'h', text: 'Your own validators' },
     { t: 'p', text: "A validator is a function that receives a control and returns `null` when fine, or an object describing the problem. Put it on a group to compare two fields." },
     { t: 'code', lang: 'ts', title: 'password-match.ts', code: `import { ValidatorFn } from '@angular/forms';
@@ -810,6 +1026,20 @@ export const passwordsMatch: ValidatorFn = (group) => {
 //               { validators: passwordsMatch });`, notes: [{ line: 3, text: "group is the whole FormGroup, so both fields are visible" }, { line: 6, text: "null means valid. The key mismatch is what you check with hasError." }, { line: 10, text: "Attach it to the group, not to one field" }] },
     { t: 'callout', kind: 'warn', title: 'Filling a form from the server', text: "`patchValue` updates the inputs, but form state is not made of signals. After filling a form from a late reply, other template parts that read `form.invalid` may not redraw until something else triggers it. Keep the loaded data in a signal, or mark the component for checking (see the change detection lecture)." },
 
+    { t: 'h3', text: 'Rules that need the server' },
+    { t: 'p', text: '"Is this username taken?" cannot be answered in the browser. An **async validator** returns an Observable (or Promise) instead of an answer, and the control is `pending` while it waits.' },
+    { t: 'code', lang: 'ts', title: 'username-taken.ts', code: `export function usernameFree(api: UserApi): AsyncValidatorFn {
+  return (control) =>
+    timer(400).pipe(
+      switchMap(() => api.exists(control.value)),
+      map((taken) => (taken ? { taken: true } : null)),
+      catchError(() => of(null)),
+    );
+}
+
+// username: ['', { validators: Validators.required,
+//                  asyncValidators: usernameFree(this.api),
+//                  updateOn: 'blur' }]`, notes: [{ line: 3, text: 'A short wait. A newer value cancels this check before the request goes out.' }, { line: 5, text: 'null means valid, as with ordinary validators.' }, { line: 6, text: 'If the check itself fails, do not block the user. The server checks again on submit.' }, { line: 12, text: 'Check when the user leaves the field, not on every key.' }] },
     { t: 'h', text: 'Signal forms' },
     { t: 'p', text: "Angular 22 made **signal forms** stable. Your data lives in a signal, `form()` wraps it, and rules are declared in one function. They fit new code well. Most existing jobs still use reactive forms, so learn those too." },
     { t: 'code', lang: 'ts', title: 'login-form.ts', code: `import { Component, signal } from '@angular/core';
@@ -851,6 +1081,8 @@ export class LoginForm {
     {"t":"code","lang":"ts","title":"Showing a server error on a reactive field","code":"this.api.register(this.form.getRawValue()).subscribe({\n  error: () => {\n    this.form.controls.email.setErrors({ taken: true });\n    this.cdr.markForCheck();\n  },\n});","notes":[{"line":1,"text":"subscribe starts the request. The HTTP lecture explains it."},{"line":3,"text":"Marks the control invalid with your own error key"},{"line":4,"text":"cdr is inject(ChangeDetectorRef). It asks Angular to redraw after this late change."}]},
     { t: 'quiz', q: "In an Angular reactive form, where is the structure of the form defined?", options: ['In the TypeScript class, using form groups and controls', 'Only in HTML attributes', 'In `angular.json`', 'In the route configuration'], answer: 0, why: "Reactive forms are built in code. The template connects inputs to that model with `formGroup` and `formControlName`." },
     { t: 'quiz', q: "What should a custom Angular reactive-form validator return when the value is acceptable?", options: ['`true`', '`false`', 'An empty string', '`null`'], answer: 3, why: "`null` means no error. Any error object, such as `{ mismatch: true }`, marks the control invalid." },
+    { t: 'table', title: 'Symptom, cause, fix', head: ['What you see', 'Likely cause', 'Fix'], rows: [['`Can\'t bind to \'formGroup\'`', '`ReactiveFormsModule` not imported', 'add it to `imports`'], ['`ngModel` error about a missing name', 'field inside a form without `name`', 'add `name`'], ['`Cannot find control with name`', 'template name differs from the group key', 'make them match'], ['Page reloads on submit', 'no form directive handling submit', 'use `(ngSubmit)` with the module imported'], ['Number field gives a string', 'input type is not `number`', 'set `type="number"`']] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Build a signup form with name, email, password and confirm, using the `passwordsMatch` validator. It is correct when no error shows on first load, pressing submit on an empty form shows all of them, mismatched passwords block submission, and the logged object contains your four values.' },
     { t: 'qa', items: [
       { q: "Compare template-driven and reactive forms in Angular.", a: "Template-driven forms declare the model through `ngModel` in HTML and suit simple cases. Reactive forms build an explicit, typed model in TypeScript, which makes dynamic fields, cross-field validation and unit testing easier." },
       { q: "How do you validate two fields against each other?", a: "Write a validator for the parent `FormGroup` that reads both controls and returns an error object or `null`. Attach it through the group's `validators` option and show the message with `form.hasError('key')`." },
@@ -860,7 +1092,7 @@ export class LoginForm {
   ],
 },
 {
-  id: 'httpclient-interceptors', title: 'HttpClient, Interceptors and Your API', minutes: 15, part: 'Part 5 · Talking to the server',
+  id: 'httpclient-interceptors', title: 'HttpClient, Interceptors and Your API', minutes: 17, part: 'Part 5 · Talking to the server',
   summary: 'Call a Node or Spring backend, show loading and errors, and add a token to every request in one place.',
   blocks: [
     { t: 'h', text: 'The two sides' },
@@ -910,6 +1142,8 @@ record Product(int id, String name, int price) {}`, notes: [{ line: 2, text: "Th
 }`, notes: [{ line: 2, text: "Forward every address under /api" }, { line: 3, text: "Use port 8080 for a default Spring Boot app" }, { line: 4, text: "Do not demand a valid HTTPS certificate from the local target" }] },
     { t: 'p', text: "Point to this file in `angular.json` with `\"proxyConfig\": \"src/proxy.conf.json\"` under `serve` then `options`, and restart `ng serve`." },
 
+    { t: 'analogy', title: 'In real life', text: 'An interceptor is the mail room of a company. Every outgoing letter passes through and gets a stamp (the token), and every returned letter is checked there first, so no employee has to remember either job.' },
+    { t: 'diagram', kind: 'flow', title: 'Where your request goes in development', steps: [{ label: 'Angular in the browser', sub: 'localhost:4200', tone: 'amber' }, { label: 'Dev server proxy', sub: 'sees /api', tone: 'gray' }, { label: 'Express or Spring', sub: 'localhost:3000 or 8080', tone: 'red' }, { label: 'JSON reply', sub: 'back the same way', tone: 'green' }], caption: 'To the browser it all comes from port 4200, so CORS never applies.' },
     { t: 'h', text: 'Calling the API' },
     { t: 'p', text: "`HttpClient` is Angular's service for requests. Its methods return an **Observable**: a description of a value that will arrive later. Nothing is sent until you **subscribe**, which means: start, and call my function when the result comes." },
     { t: 'code', lang: 'ts', title: 'product-api.ts', code: `import { HttpClient, HttpParams } from '@angular/common/http';
@@ -951,6 +1185,21 @@ export class ProductApi {
 }`, notes: [{ line: 8, text: "Without subscribe, no request leaves the browser" }, { line: 9, text: "next receives the response body" }, { line: 10, text: "Signals, so the screen redraws when the late reply arrives" }, { line: 13, text: "error runs for network failures and error status codes" }] },
     { t: 'hand', text: "If the Network tab shows no request at all, check for a missing subscribe before you blame the server." },
 
+    { t: 'h3', text: 'Update, delete and retry' },
+    { t: 'code', lang: 'ts', title: 'More methods on ProductApi', code: `update(id: number, changes: Partial<Product>) {
+  return this.http.patch<Product>('/api/products/' + id, changes);
+}
+
+remove(id: number) {
+  return this.http.delete<void>('/api/products/' + id);
+}
+
+listWithRetry() {
+  return this.http.get<Product[]>('/api/products').pipe(
+    retry({ count: 2, delay: 1000 }),
+  );
+}`, notes: [{ line: 1, text: 'Partial means any subset of the fields.' }, { line: 2, text: 'PATCH changes some fields. PUT replaces the whole record.' }, { line: 11, text: 'retry comes from rxjs. Retry reads, not payments or orders: repeating a write can do it twice.' }] },
+    { t: 'table', title: 'Methods and what they mean', head: ['Method', 'Used to', 'Has a body', 'Safe to repeat?'], rows: [['GET', 'read', 'no', 'yes'], ['POST', 'create', 'yes', 'no'], ['PUT', 'replace', 'yes', 'yes'], ['PATCH', 'change part', 'yes', 'depends on the change'], ['DELETE', 'remove', 'usually no', 'yes']] },
     { t: 'h', text: 'Loading data with httpResource' },
     { t: 'p', text: "For reading data, `httpResource` is simpler. You give it a function that returns the address. It sends the request, exposes the result as signals, and sends again when a signal used in the address changes." },
     { t: 'code', lang: 'ts', title: 'product-search.ts', code: `import { httpResource } from '@angular/common/http';
@@ -977,6 +1226,8 @@ export class ProductSearch {
 }`, notes: [{ line: 7, text: "change fires when the user presses Enter or leaves the box" }, { line: 8, text: "Handle all three states: loading, error and data" }, { line: 12, text: "hasValue guards the read. Reading value after an error throws." }, { line: 20, text: "Reading query() here means a new query sends a new request" }] },
     { t: 'callout', kind: 'tip', title: 'Read with resource, write with HttpClient', text: "Use `httpResource` to fetch. Use `HttpClient` methods to create, update and delete, because those should happen only when you ask." },
 
+    { t: 'h3', text: 'Walkthrough: typing "mo" in the search box' },
+    { t: 'steps', items: [{ title: 'The page opens', text: '`query` is empty, so one request goes to `/api/products?q=` and `isLoading()` is true.' }, { title: 'The reply arrives', text: '`value()` holds the list, `isLoading()` becomes false and the template switches to the `@for`.' }, { title: 'The user types mo and presses Enter', text: '`query.set("mo")` runs.' }, { title: 'The resource notices', text: 'It read `query()`, so it cancels anything still pending and requests `?q=mo`.' }, { title: 'It fails', text: '`error()` is set and the Retry button appears. `reload()` sends the same request again.' }] },
     { t: 'h', text: 'Interceptors' },
     { t: 'p', text: "An **interceptor** is a function every request passes through on the way out, and every response on the way back. It is the one place for tokens, logging and shared error handling. A **token** is the text the server gives at login to prove who you are." },
     { t: 'diagram', kind: 'seq', title: 'A request with two interceptors', actors: ['Component', 'authInterceptor', 'errorInterceptor', 'API'], messages: [{ from: 0, to: 1, text: 'GET /api/orders' }, { from: 1, to: 2, text: 'with Authorization header' }, { from: 2, to: 3, text: 'sent' }, { from: 3, to: 2, text: '401 Unauthorized', dashed: true }, { from: 2, to: 0, text: 'go to login, pass error on', dashed: true }] },
@@ -1013,6 +1264,8 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
     { t: 'hand', text: "Design the loading and error screens with the data screen. Users meet them more often than you expect." },
     { t: 'quiz', q: "In Angular, `http.post('/api/orders', order)` is called but nothing is subscribed to the result. What happens?", options: ['The request is sent and the reply is ignored', 'The request is sent twice', 'No request is sent', 'Angular throws a compile error'], answer: 2, why: "HttpClient Observables are lazy. The request starts only on subscription." },
     { t: 'quiz', q: "What is the best place in an Angular app to attach an authorization header to every API request?", options: ['An HTTP interceptor', 'Each component that makes a request', 'A route guard', 'The `index.html` file'], answer: 0, why: "An interceptor sees every HttpClient request, so the rule lives in one place." },
+    { t: 'table', title: 'Symptom, cause, fix', head: ['What you see', 'Likely cause', 'Fix'], rows: [['404 from `localhost:4200/api/...`', 'proxy not configured or server not restarted', 'check `proxyConfig`, restart `ng serve`'], ['CORS error in the console', 'calling `http://localhost:3000` directly', 'call `/api/...` through the proxy'], ['Response is HTML instead of JSON', 'wrong URL reached `index.html`', 'fix the path'], ['Interceptor never runs', 'not listed in `withInterceptors`, or the call uses `fetch`', 'register it, use `HttpClient`'], ['Two identical requests', 'two subscriptions to one Observable', 'subscribe once']] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Run the Express server above and an Angular page that lists products with `httpResource` and adds one with a button. It is correct when the Network tab shows a GET on load and a POST with status 201 on click, calling `reload()` afterwards shows the new row, and stopping the server shows your error state instead of a blank page.' },
     { t: 'qa', items: [
       { q: "What is an HTTP interceptor in Angular?", a: "A function in the HttpClient request chain that can inspect or change requests and responses. Typical uses are authentication headers, logging, retries, loading indicators and global error handling. Register with `provideHttpClient(withInterceptors([...]))`." },
       { q: "What is CORS and how do you handle it in Angular development?", a: "Browsers block a page from reading responses of another origin unless that server sends permitting headers. In development, proxy `/api` through `ng serve`. In production, serve both from one origin or configure CORS on the server. Angular code cannot switch it off." },
@@ -1022,7 +1275,7 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
   ],
 },
 {
-  id: 'rxjs-essentials', title: 'RxJS Essentials', minutes: 14, part: 'Part 5 · Talking to the server',
+  id: 'rxjs-essentials', title: 'RxJS Essentials', minutes: 16, part: 'Part 5 · Talking to the server',
   summary: 'Observables, the handful of operators Angular teams use, and how streams meet signals.',
   blocks: [
     { t: 'h', text: 'Streams of values over time' },
@@ -1047,6 +1300,7 @@ const subscription = countdown$.subscribe({
   complete: () => console.log('Go'),
 });`, notes: [{ line: 3, text: "The $ suffix is a common habit that marks an Observable" }, { line: 6, text: "next pushes a value to the subscriber" }, { line: 10, text: "Cleanup, run on complete, error or unsubscribe" }, { line: 13, text: "Keep the Subscription if you may need to stop early" }], output: "3\n2\n1\nGo" },
 
+    { t: 'analogy', title: 'In real life', text: 'An Observable is a water pipe. Nothing flows until a tap is opened (subscribe). Operators are fittings along the pipe: a filter, a valve that waits, a junction. Closing the tap (unsubscribe) stops the flow.' },
     { t: 'h', text: 'Operators' },
     { t: 'p', text: "An **operator** is a function that takes an Observable and returns a new one. You chain them inside `pipe`." },
     { t: 'table', title: 'The ones worth knowing first', head: ['Operator', 'Does'], rows: [['`map`', 'Transform each value'], ['`filter`', 'Let through only some values'], ['`tap`', 'Look without changing, for logging'], ['`debounceTime`', 'Wait for a quiet gap'], ['`distinctUntilChanged`', 'Skip repeats of the previous value'], ['`catchError`', 'Replace a failure with something else'], ['`combineLatest`', 'Combine the latest value of several streams'], ['`forkJoin`', 'Wait for all to complete, like Promise.all']] },
@@ -1079,6 +1333,32 @@ const subscription = countdown$.subscribe({
   <p>{{ product.name }}</p>
 }`, notes: [{ line: 1, text: "Binds the input to the single control" }, { line: 3, text: "async handles subscribe and unsubscribe for you" }] },
 
+    { t: 'h3', text: 'Walkthrough: switchMap against mergeMap' },
+    { t: 'p', text: 'A user searches "a", then "ab" 100 ms later. The server is slow for "a" (500 ms) and fast for "ab" (200 ms).' },
+    { t: 'diagram', kind: 'cells', title: 'Time in steps of 100 ms', rows: [{ label: 'typed', cells: ['a', 'ab', '', '', '', ''] }, { label: 'mergeMap shows', cells: ['', '', '', 'ab', '', 'a'], highlight: [5] }, { label: 'switchMap shows', cells: ['', '', '', 'ab', '', ''], highlight: [3] }], caption: 'mergeMap ends up showing the old results for "a" under the text "ab". switchMap cancelled that request.' },
+    { t: 'code', lang: 'ts', title: 'Try it without a server', code: `import { delay, mergeMap, of, switchMap, concatMap, from } from 'rxjs';
+
+const fake = (term: string) =>
+  of('results for ' + term).pipe(delay(term === 'a' ? 500 : 200));
+
+from(['a', 'ab']).pipe(switchMap(fake)).subscribe((x) => console.log('switch:', x));
+from(['a', 'ab']).pipe(mergeMap(fake)).subscribe((x) => console.log('merge:', x));
+from(['a', 'ab']).pipe(concatMap(fake)).subscribe((x) => console.log('concat:', x));`, notes: [{ line: 4, text: 'delay makes the shorter term the slower one.' }, { line: 6, text: 'from emits both terms immediately, one after the other.' }, { line: 8, text: 'concatMap keeps the original order, even though it takes longest.' }], output: `switch: results for ab        (200 ms)
+merge: results for ab         (200 ms)
+merge: results for a          (500 ms)
+concat: results for a         (500 ms)
+concat: results for ab        (700 ms)` },
+    { t: 'h3', text: 'Subject and BehaviorSubject side by side' },
+    { t: 'code', lang: 'ts', title: 'subjects.ts', code: `const plain = new Subject<number>();
+plain.next(1);
+plain.subscribe((v) => console.log('plain got', v));
+plain.next(2);
+
+const current = new BehaviorSubject<number>(1);
+current.subscribe((v) => console.log('behavior got', v));
+current.next(2);`, notes: [{ line: 2, text: 'Nobody is listening yet, so this value is lost.' }, { line: 6, text: 'It must start with a value.' }, { line: 7, text: 'A new subscriber receives the current value at once.' }], output: `plain got 2
+behavior got 1
+behavior got 2` },
     { t: 'h', text: 'Subjects and leaks' },
     { t: 'p', text: "A **Subject** is an Observable you can push values into yourself with `next`. A **BehaviorSubject** also remembers the latest value and gives it to new subscribers. Older codebases keep shared state in BehaviorSubjects, where new code often uses signals." },
     { t: 'p', text: "A subscription to a stream that never completes keeps running after the component is gone. That is a **memory leak**." },
@@ -1112,6 +1392,8 @@ const subscription = countdown$.subscribe({
     {"t":"p","text":"When a pipeline misbehaves, add `tap((value) => console.log(value))` between two operators. You will see exactly where values stop, which is much faster than staring at the chain."},
     { t: 'quiz', q: "An Angular search box sends a request per term, and only the answer for the newest term matters. Which operator fits?", options: ['`mergeMap`', '`concatMap`', '`exhaustMap`', '`switchMap`'], answer: 3, why: "`switchMap` unsubscribes from the previous request when a new term arrives, so late old results cannot appear." },
     { t: 'quiz', q: "Why use the `async` pipe in an Angular template instead of subscribing by hand?", options: ['It subscribes and also unsubscribes automatically when the view is destroyed', 'It makes the server respond faster', 'It turns an Observable into a Promise permanently', 'It caches the data across page reloads'], answer: 0, why: "The pipe manages the subscription and marks the component for checking when values arrive." },
+    { t: 'callout', kind: 'info', title: 'Sharing one request', text: 'Each subscription to an HTTP Observable sends its own request. To let several readers share one result, add `shareReplay({ bufferSize: 1, refCount: true })` to the pipe: it keeps the latest value and gives it to late subscribers.' },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Build a search box using the pipeline above against a fake function with `delay`, and add `tap` before and after `debounceTime`. It is correct when typing five letters quickly logs five values before the debounce and only one after it.' },
     { t: 'qa', items: [
       { q: "Explain `switchMap`, `mergeMap`, `concatMap` and `exhaustMap`.", a: "All map a value to an inner Observable. `switchMap` cancels the previous one, `mergeMap` runs them concurrently, `concatMap` queues them in order, and `exhaustMap` ignores new values while one is active." },
       { q: "How do you avoid memory leaks from subscriptions in Angular?", a: "Use the `async` pipe or `toSignal`, which clean up automatically, or add `takeUntilDestroyed()` to manual subscriptions. Streams that complete on their own, like a single HTTP request, are less of a risk, though cancelling on destroy still avoids late work." },
@@ -1121,7 +1403,7 @@ const subscription = countdown$.subscribe({
   ],
 },
 {
-  id: 'lifecycle-change-detection-performance', title: 'Lifecycle, Change Detection and Performance', minutes: 14, part: 'Part 6 · Production ready',
+  id: 'lifecycle-change-detection-performance', title: 'Lifecycle, Change Detection and Performance', minutes: 15, part: 'Part 6 · Production ready',
   summary: 'When your code runs, how Angular decides what to redraw, and how to keep screens fast.',
   blocks: [
     { t: 'h', text: 'The life of a component' },
@@ -1151,6 +1433,27 @@ const subscription = countdown$.subscribe({
     { t: 'p', text: "With signal inputs you rarely need `ngOnChanges`. A `computed` that reads the input updates by itself." },
     { t: 'hand', text: "Whenever you write something that starts, write the line that stops it before moving on." },
 
+    { t: 'h3', text: 'Walkthrough: watch the order yourself' },
+    { t: 'code', lang: 'ts', title: 'life.ts', code: `import { Component, DestroyRef, OnInit, inject, input } from '@angular/core';
+
+@Component({ selector: 'app-life', template: \`<p>{{ name() }}</p>\` })
+export class Life implements OnInit {
+  readonly name = input('guest');
+
+  constructor() {
+    console.log('constructor sees', this.name());
+    inject(DestroyRef).onDestroy(() => console.log('destroyed'));
+  }
+
+  ngOnInit() {
+    console.log('ngOnInit sees', this.name());
+  }
+}
+
+// parent template:
+// @if (show()) { <app-life name="Asha" /> }`, notes: [{ line: 8, text: 'The parent value has not arrived yet, so this shows the default. (A required input would throw here.)' }, { line: 9, text: 'Register cleanup where you set things up.' }, { line: 13, text: 'Inputs are set by now.' }, { line: 18, text: 'Turning show off removes the component and fires onDestroy.' }], output: `constructor sees guest
+ngOnInit sees Asha
+destroyed                  (after show becomes false)` },
     { t: 'h', text: 'Change detection' },
     { t: 'p', text: "**Change detection** is Angular's pass that compares template values with what is on screen and updates the DOM. Two questions matter: what **starts** a pass, and which components get **checked** in it." },
     { t: 'p', text: "Older Angular used a library called **Zone.js** that noticed every timer, click and network reply, and started a pass just in case. Since Angular 21, new apps are **zoneless**: Angular starts a pass only when it is told something changed." },
@@ -1194,12 +1497,14 @@ const subscription = countdown$.subscribe({
 <img ngSrc="mouse.jpg" width="300" height="300" alt="Mouse" />`, notes: [{ line: 1, text: "Add NgOptimizedImage to imports. priority is for the biggest image visible at once." }, { line: 2, text: "Lazy loaded by default. width and height stop the page from jumping." }] },
     { t: 'table', title: 'Performance checklist', head: ['Symptom', 'Try'], rows: [['Slow first load', 'Lazy routes, `@defer`, check bundle size'], ['List flickers or lags', 'Correct `track`, paginate, virtual scrolling (draw only visible rows)'], ['Typing feels slow', 'Replace template method calls with `computed`'], ['Images load late or jump', '`ngSrc` with sizes'], ['Memory grows', 'Clean up timers and subscriptions']] },
     { t: 'hand', text: "Measure first. The Angular DevTools browser extension shows which components take time. Guessing usually optimises the wrong thing." },
+    { t: 'table', title: '@defer triggers', head: ['Trigger', 'Loads when', 'Good for'], rows: [['`on idle` (default)', 'the browser is free', 'widgets needed soon'], ['`on viewport`', 'the placeholder scrolls into view', 'charts further down'], ['`on interaction`', 'the user clicks or types on it', 'comment boxes'], ['`on hover`', 'the pointer is over it', 'rich previews'], ['`on timer(2s)`', 'after the delay', 'low priority extras'], ['`when ready()`', 'your condition becomes true', 'feature switches']] },
     {"t":"h","text":"Older hooks you will still read"},
     {"t":"p","text":"Existing projects lean heavily on hooks, so you should be able to read them even if new code uses signals more. A class declares them by writing the method, usually with a matching interface such as `implements OnInit` so TypeScript checks the spelling."},
     {"t":"table","title":"Old habit, newer option","head":["Existing code","Newer option"],"rows":[["`ngOnChanges` to recalculate","`computed` from the input"],["`ngOnInit` to fetch by id","`httpResource` reading the input"],["`ngOnDestroy` to unsubscribe","`takeUntilDestroyed` or `DestroyRef`"],["`ngAfterViewInit` to use an element","`afterNextRender`"],["`markForCheck` after async work","Keep the value in a signal"]]},
     {"t":"p","text":"Do not rewrite working code just to look modern. Convert a component when you are already changing it, and run its tests before and after."},
     { t: 'quiz', q: "In a zoneless Angular app, a plain class field is changed inside `setTimeout`. What is the usual result?", options: ['The screen updates immediately', 'The screen may not update, because nothing notified Angular', 'Angular throws a compile error', 'The whole page reloads'], answer: 1, why: "Zoneless Angular redraws on notifications such as signal changes and template events. Use a signal." },
     { t: 'quiz', q: "What does an Angular `@defer (on viewport)` block do?", options: ['Hides content on small screens', 'Runs the block on the server only', 'Delays drawing all the page until scrolling stops', 'Loads and renders its content when the area scrolls into view'], answer: 3, why: "The deferred component's code is split out and fetched only when the trigger fires, with a placeholder until then." },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Add the `Life` component behind a toggle button, then add a `setInterval` that logs every second without clearing it. Toggle three times and watch the logs multiply. It is correct when, after you register `clearInterval` with `DestroyRef`, only one timer logs while visible and none while hidden.' },
     { t: 'qa', items: [
       { q: "What is the difference between OnPush and Eager change detection?", a: "Eager components are checked on every change detection pass. OnPush components are checked only when an input reference changes, an event fires in their subtree, a signal read by the template changes, `async` receives a value, or they are marked for check. OnPush is the default from Angular 22." },
       { q: "What is zoneless change detection?", a: "Angular schedules change detection from its own notifications, mainly signals and template events, instead of using Zone.js to patch browser APIs. It gives smaller bundles, clearer stack traces and fewer unnecessary passes. It is the default since Angular 21." },
@@ -1209,7 +1514,7 @@ const subscription = countdown$.subscribe({
   ],
 },
 {
-  id: 'testing', title: 'Testing Angular Apps', minutes: 13, part: 'Part 6 · Production ready',
+  id: 'testing', title: 'Testing Angular Apps', minutes: 15, part: 'Part 6 · Production ready',
   summary: 'Unit test services, components and HTTP calls with Vitest and TestBed.',
   blocks: [
     { t: 'h', text: 'What to test, and with what' },
@@ -1217,6 +1522,8 @@ const subscription = countdown$.subscribe({
     { t: 'diagram', kind: 'layers', title: 'Levels of testing', layers: [{ label: 'End to end', sub: 'real browser, few, slow (Playwright, Cypress)', tone: 'red' }, { label: 'Component', sub: 'template and class together', tone: 'amber' }, { label: 'Service and function', sub: 'many, fast', tone: 'green' }] },
     { t: 'table', title: 'Test vocabulary', head: ['Word', 'Meaning'], rows: [['`describe`', 'A group of tests'], ['`it`', 'One test case'], ['`expect`', 'A claim that must be true'], ['`TestBed`', 'Angular tool that builds a small app for the test'], ['`fixture`', 'The wrapper around the created component'], ['fake / mock', 'A stand-in for a real dependency'], ['`vi.fn()`', 'A fake function that records its calls']] },
 
+    { t: 'h3', text: 'What TestBed does for one test' },
+    { t: 'diagram', kind: 'flow', title: 'One test, start to finish', steps: [{ label: 'Fresh TestBed', sub: 'empty injector', tone: 'gray' }, { label: 'Add fakes', sub: 'providers', tone: 'amber' }, { label: 'Create or inject', sub: 'component or service', tone: 'violet' }, { label: 'Act and expect', sub: 'red' }, { label: 'Tear down', sub: 'everything destroyed', tone: 'green' }], caption: 'Nothing carries over to the next test, so tests can run in any order.' },
     { t: 'h', text: 'Testing a service' },
     { t: 'code', lang: 'ts', title: 'cart.spec.ts', code: `import { TestBed } from '@angular/core/testing';
 import { Cart } from './cart';
@@ -1268,6 +1575,19 @@ describe('ProductCard', () => {
     { t: 'diagram', kind: 'flow', title: 'Shape of a component test', direction: 'row', steps: [{ label: 'Arrange', sub: 'create, set inputs', tone: 'gray' }, { label: 'Wait', sub: 'whenStable', tone: 'amber' }, { label: 'Act', sub: 'click, type', tone: 'red' }, { label: 'Assert', sub: 'expect', tone: 'green' }] },
     { t: 'callout', kind: 'tip', title: 'Prefer whenStable', text: "Older tests call `fixture.detectChanges()` to force a redraw. `await fixture.whenStable()` lets Angular behave as in the real app, so a missing signal shows up as a failing test." },
 
+    { t: 'h3', text: 'Typing into a field' },
+    { t: 'code', lang: 'ts', title: 'greeting.spec.ts', code: `it('greets what you type', async () => {
+  const fixture = TestBed.createComponent(Greeting);
+  await fixture.whenStable();
+  const page: HTMLElement = fixture.nativeElement;
+
+  const box = page.querySelector('input')!;
+  box.value = 'Asha';
+  box.dispatchEvent(new Event('input'));
+  await fixture.whenStable();
+
+  expect(page.querySelector('p')?.textContent).toContain('Hello, Asha');
+});`, notes: [{ line: 7, text: 'Setting value from code fires no event.' }, { line: 8, text: 'So send the input event yourself, as a real keystroke would.' }, { line: 9, text: 'Let Angular redraw before checking.' }] },
     { t: 'h', text: 'Faking dependencies and HTTP' },
     { t: 'p', text: "Tests should not call a real server. Provide a fake service, or use Angular's testing backend, which catches requests and lets you answer them." },
     { t: 'code', lang: 'ts', title: 'product-api.spec.ts', code: `import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
@@ -1309,12 +1629,37 @@ const result = TestBed.runInInjectionContext(() =>
 expect(String(result)).toBe('/login?returnUrl=%2Forders');`, notes: [{ line: 4, text: "Whoever injects Auth gets the fake" }, { line: 7, text: "Lets inject() work while you call the guard like a function" }, { line: 11, text: "The returned UrlTree prints as the redirect address" }] },
     { t: 'analogy', title: 'In real life', text: "A pilot practises engine failure in a simulator, not in a real plane. A fake server lets you practise the 500 error whenever you like." },
     { t: 'hand', text: "Always write the failure case too. Flush an error status and check the user sees a message." },
+    { t: 'h3', text: 'A component with a fake service' },
+    { t: 'code', lang: 'ts', title: 'cart-badge.spec.ts', code: `import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { Cart } from './cart';
+import { CartBadge } from './cart-badge';
+
+it('shows the count and total from the cart', async () => {
+  const fakeCart = {
+    items: signal([{ id: 1, name: 'Mouse', price: 699 }]),
+    total: signal(699),
+  };
+  TestBed.configureTestingModule({
+    providers: [{ provide: Cart, useValue: fakeCart }],
+  });
+
+  const fixture = TestBed.createComponent(CartBadge);
+  await fixture.whenStable();
+  expect(fixture.nativeElement.textContent).toContain('1 items, 699 rupees');
+
+  fakeCart.total.set(1000);
+  await fixture.whenStable();
+  expect(fixture.nativeElement.textContent).toContain('1000 rupees');
+});`, notes: [{ line: 7, text: 'The fake offers only what the template reads.' }, { line: 12, text: 'Whoever injects Cart now gets the fake.' }, { line: 19, text: 'Changing a signal in the test proves the screen follows it.' }] },
     {"t":"h","text":"Writing tests that stay useful"},
     {"t":"p","text":"A test should fail when behaviour breaks and stay green when you only reorganise code. Tests that check private fields or exact HTML structure fail after harmless edits, and teams soon stop trusting them. Look for what a user or a caller can observe."},
     {"t":"table","title":"Brittle and sturdy","head":["Brittle","Sturdy"],"rows":[["Checks that a private method was called","Checks the result on screen"],["Selects `div > div:nth-child(2)`","Selects a `data-testid` attribute or a button"],["Waits with a fixed `setTimeout`","Awaits `whenStable` or uses fake timers"],["One huge test for the whole page","One behaviour per test"],["Shares data between tests","Builds fresh data each time"]]},
     {"t":"code","lang":"ts","title":"Controlling time with fake timers","code":"it('hides the toast after 3 seconds', () => {\n  vi.useFakeTimers();\n  const toast = TestBed.inject(Toast);\n\n  toast.show('Saved');\n  vi.advanceTimersByTime(3000);\n\n  expect(toast.message()).toBe('');\n  vi.useRealTimers();\n});","notes":[{"line":2,"text":"Replaces the real clock for this test"},{"line":6,"text":"Jumps forward instantly, so the test stays fast"},{"line":9,"text":"Put the real clock back for other tests"}]},
     { t: 'quiz', q: "In an Angular test, what is `HttpTestingController` used for?", options: ['Starting a real backend server', 'Measuring request speed', 'Catching requests made by HttpClient and answering them with test data', 'Testing route navigation'], answer: 2, why: "With `provideHttpClientTesting()`, no real network is used. You expect a request and `flush` a response." },
     { t: 'quiz', q: "How do you give a value to a signal input of a component created with `TestBed.createComponent`?", options: ["`fixture.componentRef.setInput('name', value)`", 'Assign `fixture.componentInstance.name = value`', 'Add it to `angular.json`', "Call `TestBed.inject('name')`"], answer: 0, why: "Signal inputs are read-only from outside through assignment. `setInput` sets them the way a parent binding would." },
+    { t: 'table', title: 'Symptom, cause, fix', head: ['What you see', 'Likely cause', 'Fix'], rows: [['`NG0201: No provider for ...`', 'a dependency was not provided', 'add it or a fake to `providers`'], ['Text is empty in the assertion', 'checked before rendering', '`await fixture.whenStable()`'], ['`Expected one matching request, found none`', 'never subscribed, or URL differs', 'subscribe; include the query string'], ['A test passes but should fail', '`expect` inside a callback that never ran', 'assert after, on a captured value'], ['`NG0950` in a component test', 'required input not set', '`setInput` before waiting']] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Write tests for `Cart.remove`: removing an existing id lowers the total, removing an unknown id changes nothing. Then break `remove` on purpose. It is correct when both pass with the right code and at least one fails with the broken code. A test you have never seen fail has proved nothing.' },
     { t: 'qa', items: [
       { q: "What is TestBed?", a: "Angular's testing utility that creates a small test application, where you can configure providers and imports, create components and inject services." },
       { q: "How do you test a component that depends on a service?", a: "Provide a fake in the test with `{ provide: RealService, useValue: fake }`, create the component, wait for stability, then assert on the rendered DOM and on the calls the fake received." },
@@ -1324,7 +1669,7 @@ expect(String(result)).toBe('/login?returnUrl=%2Forders');`, notes: [{ line: 4, 
   ],
 },
 {
-  id: 'build-and-deploy', title: 'Building and Deploying', minutes: 13, part: 'Part 6 · Production ready',
+  id: 'build-and-deploy', title: 'Building and Deploying', minutes: 16, part: 'Part 6 · Production ready',
   summary: 'Produce release files, configure environments, serve routes correctly and keep Angular up to date.',
   blocks: [
     { t: 'h', text: 'ng build' },
@@ -1336,6 +1681,8 @@ ls dist/shop-app/browser
 ng build --configuration development`, notes: [{ line: 1, text: "Uses the production configuration by default" }, { line: 2, text: "index.html, main-*.js, styles-*.css and one chunk per lazy part" }, { line: 3, text: "Readable output for debugging a build problem" }] },
     { t: 'p', text: "The build also checks **budgets**: size limits set in `angular.json`. It warns or fails when the first download grows too large. Treat a warning as a question, not as a number to raise." },
 
+    { t: 'h3', text: 'Finding what makes the bundle big' },
+    { t: 'steps', items: [{ title: 'Read the build output', text: '`ng build` lists each file with its raw and estimated transfer size, split into initial and lazy.' }, { title: 'Ask for details', text: '`ng build --stats-json` writes a description of what went into each file.' }, { title: 'Look inside', text: 'Load that file into an analyser such as the esbuild bundle analyzer. Large libraries stand out.' }, { title: 'Move or replace', text: 'Lazy load the page that needs the library, wrap the part in `@defer`, or use something smaller.' }] },
     { t: 'h', text: 'Environments' },
     { t: 'p', text: "Development and production often need different settings, such as the API address. Run `ng generate environments` to create the files and the replacement rules." },
     { t: 'code', lang: 'ts', title: 'src/environments/', code: `// environment.ts  (used by production builds)
@@ -1353,6 +1700,9 @@ export const environment = {
     { t: 'callout', kind: 'warn', title: 'Nothing in the browser is secret', text: "Everything in these files ships to every visitor. Never put database passwords or private API keys there. Keep secrets on the server." },
     { t: 'hand', text: "Open the built files and search for your API key once. If you can find it, so can anyone." },
 
+    { t: 'h3', text: 'Why the file names have codes in them' },
+    { t: 'diagram', kind: 'seq', title: 'A returning visitor after a new release', actors: ['Browser', 'Web server'], messages: [{ from: 0, to: 1, text: 'GET /index.html (always ask)' }, { from: 1, to: 0, text: 'new index.html naming main-B7.js', dashed: true }, { from: 0, to: 0, text: 'main-A3.js is cached but no longer named' }, { from: 0, to: 1, text: 'GET /main-B7.js' }, { from: 1, to: 0, text: 'new code, cache for a year', dashed: true }], caption: 'The file names here are shortened. Unchanged chunks keep their names and are not downloaded again.' },
+    { t: 'table', title: 'Caching rules for the output', head: ['File', 'Cache-Control', 'Why'], rows: [['`index.html`', '`no-cache`', 'it must be checked each time, because it names the other files'], ['`main-*.js`, `chunk-*.js`, `styles-*.css`', '`max-age=31536000, immutable`', 'a changed file gets a new name'], ['images in `public/` without a code', 'a short time', 'the name stays the same when the content changes']] },
     { t: 'h', text: 'The refresh problem' },
     { t: 'p', text: "Clicking to `/orders` works, but refreshing there gives 404. The server looks for a file called `orders`, which does not exist. It must send `index.html` for unknown paths and let the Angular router take over. This is the **SPA fallback**." },
     { t: 'diagram', kind: 'seq', title: 'Refreshing a deep link', actors: ['Browser', 'Web server', 'Angular router'], messages: [{ from: 0, to: 1, text: 'GET /orders' }, { from: 1, to: 0, text: 'no such file, send index.html', dashed: true }, { from: 0, to: 2, text: 'app starts' }, { from: 2, to: 0, text: 'draws Orders page', dashed: true }] },
@@ -1414,6 +1764,27 @@ ng update @angular/core@22 @angular/cli@22`, notes: [{ line: 1, text: "Lists wha
     {"t":"p","text":"A **CI pipeline** is a script that a server runs on every change: install with `npm ci`, test, build, then publish. Let it run these steps, so releases do not depend on one person remembering them."},
     { t: 'quiz', q: "A deployed Angular app works when you click to `/profile`, but refreshing that page shows 404. What is the fix?", options: ['Rebuild with the development configuration', 'Configure the server to return `index.html` for unknown paths', 'Remove the Angular router', 'Add a route guard'], answer: 1, why: "The server has no file named `profile`. With the fallback, the app loads and the router handles the path." },
     { t: 'quiz', q: "Is it safe to put a private payment secret key in an Angular environment file?", options: ['Yes, the build encrypts it', 'Yes, if the build is minified', 'Yes, in the production file only', 'No, everything in it is shipped to the browser'], answer: 3, why: "Anyone can read the downloaded JavaScript. Secrets must stay on the server." },
+    { t: 'h3', text: 'Settings that change without rebuilding' },
+    { t: 'p', text: 'Environment files are baked into the build. If one build must run in testing and then in production, load a small JSON file at startup instead.' },
+    { t: 'code', lang: 'ts', title: 'app.config.ts', code: `export const appConfig: ApplicationConfig = {
+  providers: [
+    provideHttpClient(),
+    provideAppInitializer(() => inject(AppSettings).load()),
+  ],
+};
+
+@Service()
+export class AppSettings {
+  private readonly http = inject(HttpClient);
+  apiUrl = '';
+
+  load() {
+    return this.http.get<{ apiUrl: string }>('/config.json')
+      .pipe(tap((c) => (this.apiUrl = c.apiUrl)));
+  }
+}`, notes: [{ line: 4, text: 'Angular waits for this to finish before drawing the app. It accepts an Observable or a Promise.' }, { line: 14, text: 'config.json sits in public/ and each server can have its own copy. It is public, so no secrets.' }] },
+    { t: 'table', title: 'Symptom, cause, fix', head: ['What you see', 'Likely cause', 'Fix'], rows: [['Blank page, 404 for `main-*.js`', 'app served from a sub-folder', 'build with `--base-href /shop/`'], ['nginx shows its welcome page', 'copied the wrong folder', 'copy `dist/<name>/browser`'], ['API calls return HTML', 'the fallback caught `/api`', 'define the `/api` rule'], ['Users still see the old app', '`index.html` cached', '`Cache-Control: no-cache` on it'], ['`window is not defined`', 'browser API used during server rendering', 'move into `afterNextRender`']] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Run `ng build`, serve the output folder with any static server, then open a deep link and refresh. It is correct when you first see a 404 without the fallback, and the page loads once the fallback is configured.' },
     { t: 'qa', items: [
       { q: "What is AOT compilation?", a: "Ahead-of-time compilation turns Angular templates into JavaScript during the build. The browser does less work, bundles are smaller since the compiler is not shipped, and template errors are caught early." },
       { q: "How do you manage different settings per environment?", a: "Use environment files with `fileReplacements` in `angular.json`, created by `ng generate environments`. For settings that must change without rebuilding, load a config file at startup. Never store secrets in either." },
@@ -1423,7 +1794,7 @@ ng update @angular/core@22 @angular/cli@22`, notes: [{ line: 1, text: "Lists wha
   ],
 },
 {
-  id: 'interview-round', title: 'The Angular Interview Round', minutes: 13, part: 'Part 7 · Interview',
+  id: 'interview-round', title: 'The Angular Interview Round', minutes: 15, part: 'Part 7 · Interview',
   summary: 'How to answer the common questions, spot bugs on the spot, and design a feature out loud.',
   blocks: [
     { t: 'h', text: 'What interviewers are checking' },
@@ -1472,6 +1843,7 @@ ng update @angular/core@22 @angular/cli@22`, notes: [{ line: 1, text: "Lists wha
   }
 }`, notes: [{ line: 2, text: "Signals for data, loading and error, with no manual subscribe" }, { line: 7, text: "Cached until the orders change" }, { line: 8, text: "Safe even when the request failed" }, { line: 15, text: "Start and stop written together" }] },
 
+    { t: 'table', title: 'Spot-the-bug patterns', head: ['Clue in the code', 'Likely problem'], rows: [['`.subscribe(` with no cleanup on `interval` or `valueChanges`', 'memory leak'], ['A method call in `{{ }}` that loops', 'repeated work: use `computed`'], ['`.push(` on a signal value', 'screen does not update'], ['`providers: [SomeService]` on a component', 'a second, separate instance'], ['Plain field set in a `setTimeout` or HTTP reply', 'no redraw in zoneless apps'], ['`@for` with `track $index` on a sortable list', 'rows lose their state']] },
     { t: 'h', text: 'Design a feature out loud' },
     { t: 'p', text: "A typical task: build a product admin page with search, edit and role based access. Walk through the layers in order and name your choices." },
     { t: 'steps', items: [{ title: 'Routes', text: 'A lazy `admin` section with `canMatch` for the role. State clearly that the API checks the role too.' }, { title: 'Components', text: 'A page component that loads data, and small presentational ones (table, row, edit form) that only take inputs and emit outputs.' }, { title: 'Data', text: 'An API service for HTTP. `httpResource` for reads, `HttpClient` for writes.' }, { title: 'Search', text: 'Debounce the typing and cancel stale requests with `switchMap`. Keep the term in the URL.' }, { title: 'Form', text: 'A reactive form with validators, and server errors shown next to fields.' }, { title: 'Cross-cutting', text: 'Interceptors for the token and for 401. Loading, empty and error states.' }, { title: 'Tests', text: 'Service with the HTTP testing backend, components through the DOM.' }] },
@@ -1496,12 +1868,14 @@ export class Highlight {
 }
 
 // usage: <p appHighlight="#bbf7d0">Hover me</p>`, notes: [{ line: 2, text: "Square brackets: applies to any element with this attribute" }, { line: 3, text: "host wires events and bindings on that element" }, { line: 10, text: "alias lets the attribute itself carry the value" }] },
+    { t: 'qa', items: [{ q: 'What happens between clicking a button and the screen changing?', a: 'The template listener runs your method, the method sets a signal, the signal notifies the views that read it, Angular schedules change detection, and only the changed text or attributes in the DOM are updated.' }, { q: 'Why must `@for` have `track`?', a: 'It tells Angular which element belongs to which item, so it can move and keep elements instead of rebuilding them, which preserves focus and typed values.' }, { q: 'A component needs data by route id. How would you load it?', a: 'Take the id as an input through component input binding and pass it to `httpResource`, so a change of id loads again without manual subscriptions.' }] },
     {"t":"h","text":"The coding task"},
     {"t":"p","text":"Some companies give a small live task: a todo list, a searchable table or a form with validation. They watch how you work more than how fast you type. Say your plan first, build the smallest working version, then improve it."},
     {"t":"table","title":"What reviewers notice","head":["Good sign","Warning sign"],"rows":[["Types for the data","`any` everywhere"],["`track` by id","Tracking position on a list that changes"],["Loading, empty and error states","Only the happy path"],["State in signals or services","Direct DOM edits with `document`"],["Small components with clear names","One giant component"]]},
     {"t":"p","text":"Practise one task end to end before the interview, from `ng new` to a passing test, without looking things up. The gaps you find that evening are the ones that would have cost you the round."},
     { t: 'quiz', q: "In Angular, what is the main difference between a component and a directive?", options: ['A directive cannot use dependency injection', 'A component has its own template, a directive adds behaviour to an existing element', 'A component cannot have inputs', 'A directive only works inside forms'], answer: 1, why: "A component is a directive with a template. Plain directives attach behaviour or styling to elements." },
     { t: 'quiz', q: "An Angular template calls `{{ expensiveTotal() }}`, where this is an ordinary method that loops over thousands of rows. What is the best improvement?", options: ['Make it a `computed` signal based on signal data', 'Call the method twice and compare', 'Move the loop into `index.html`', 'Switch the component to the Eager strategy'], answer: 0, why: "`computed` caches the result until its source signals change, while a method runs again on every check of the component." },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Set a 45 minute timer and build a searchable product table from `ng new`: a service, `httpResource` or a fake list, a search signal, a `computed` filtered list, loading and empty states, and one test. Explain each choice aloud as you go. It is correct when the app runs, `ng test --no-watch` passes, and you can give the trade-off for at least three decisions.' },
     { t: 'qa', title: 'Mixed round', items: [
       { q: "How would you improve a slow Angular application?", a: "Measure first with browser and Angular DevTools. Then lazy load routes and `@defer` heavy parts, fix `track`, replace template method calls with `computed`, use signals with OnPush, paginate or virtualise long lists, optimise images and check bundle budgets." },
       { q: "How do you share state between unrelated components?", a: "A service holding private signals with read-only views and methods that update them. For very large apps a state library such as NgRx may help with structure and tooling, but a service is enough for most cases." },

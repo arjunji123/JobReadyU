@@ -3,7 +3,7 @@ export default {
   lectures: [
     // ───────────────────────────────────────── 1
     {
-      id: 'what-is-a-computer', title: 'What is a computer?', minutes: 8, part: 'Part 1 · The machine',
+      id: 'what-is-a-computer', title: 'What is a computer?', minutes: 11, part: 'Part 1 · The machine',
       summary: 'Four simple jobs explain every computer on earth: take in, work on it, show the result, keep it.',
       blocks: [
         { t: 'h', text: 'Start from zero' },
@@ -33,6 +33,39 @@ export default {
           { title: 'Output', text: 'The screen shows `42`.' },
           { title: 'Storage', text: 'The calculator may keep this sum in its history so you can see it tomorrow.' },
         ] },
+        { t: 'h', text: 'What happens inside between input and output' },
+        { t: 'p', text: 'Input and output are the parts you can see. The interesting part is hidden in the middle. When you tap `=`, your sum is first held in the **memory** of the machine (its short-term working space). The **processor** (the part that does the work) reads the numbers from there, adds them, and puts the answer back. Only then does the screen draw it.' },
+        { t: 'diagram', kind: 'flow', title: 'Where 25 + 17 travels', steps: [{ label: 'Screen glass', sub: 'you tap the keys', tone: 'cyan' }, { label: 'Memory', sub: 'holds 25, 17 and +', tone: 'amber' }, { label: 'Processor', sub: 'adds them', tone: 'violet' }, { label: 'Memory', sub: 'now holds 42', tone: 'amber' }, { label: 'Screen', sub: 'draws 42', tone: 'green' }] },
+        { t: 'table', title: 'What is held at each moment', head: ['Moment', 'Memory holds', 'Screen shows'], rows: [
+          ['You tap `2` then `5`', '`25`', '`25`'],
+          ['You tap `+`', '`25` and "add is waiting"', '`25 +`'],
+          ['You tap `1` then `7`', '`25`, add, `17`', '`25 + 17`'],
+          ['You tap `=`', '`42`', '`42`'],
+          ['You close the app without history', 'Nothing about this sum', 'Home screen'],
+        ] },
+        { t: 'hand', text: 'Notice that the processor never "sees" a calculator. It sees numbers and one instruction: add these two. The nice buttons are there for you, not for the machine.' },
+        { t: 'h', text: 'What an instruction looks like' },
+        { t: 'p', text: 'A program is a list of instructions, followed from top to bottom. Here is a cash machine written in plain English. It is not real code yet, but real code has the same shape.' },
+        { t: 'code', lang: 'text', title: 'A program in plain words', code: `1. Wait for a card.
+2. Ask for the PIN.
+3. If the PIN is wrong, say so and stop.
+4. Ask how much money is wanted.
+5. If the balance is too low, say so and stop.
+6. Take the amount away from the balance.
+7. Save the new balance.
+8. Push out the cash.`, notes: [
+          { line: 1, text: 'Input: the machine waits for something from you.' },
+          { line: 3, text: 'Process: a decision. The path changes depending on the data.' },
+          { line: 7, text: 'Storage: the new balance must survive a power cut.' },
+          { line: 8, text: 'Output: something comes out into the real world.' },
+        ] },
+        { t: 'p', text: 'The order matters. Swap lines 6 and 8, and a power cut at the wrong moment could hand out cash without ever writing it down. A large part of a developer\'s work is exactly this: choosing the right steps, in the right order, and thinking about what happens when one of them fails.' },
+        { t: 'table', title: 'The same four jobs in other machines', head: ['Machine', 'Input', 'Process', 'Output', 'Storage'], rows: [
+          ['Cash machine', 'Card, PIN, amount', 'Check PIN and balance', 'Cash, receipt', 'Transaction record'],
+          ['Washing machine', 'Dial and Start button, water sensor', 'Pick timings', 'Motor spins, beep', 'Last used programme'],
+          ['Fitness band', 'Movement and heartbeat sensors', 'Count steps', 'Small screen, buzz', 'Daily history'],
+          ['Video call', 'Camera, microphone, incoming data', 'Shrink and unpack picture and sound', 'Screen, speaker', 'Usually only chat messages'],
+        ] },
         { t: 'h', text: 'Hardware and software' },
         { t: 'p', text: 'A computer has two sides. You need both, and neither is useful alone.' },
         { t: 'compare',
@@ -43,6 +76,37 @@ export default {
         { t: 'p', text: 'A **program** is a set of instructions written for a computer. An **app** (short for application) is a program that a person uses directly, such as a calculator, a camera or a chat tool. A **developer** is a person who writes programs. That is the job you are heading towards.' },
         { t: 'callout', kind: 'remember', title: 'The big truth about computers', text: 'A computer is very fast and very obedient, but it does not understand what you **meant**. It does exactly what the instructions say. When a program does something silly, a person wrote a silly instruction somewhere.' },
         { t: 'hand', text: 'Nobody is born knowing this. If a word feels new, that is normal. We explain each one before we use it again.' },
+        { t: 'h', text: 'Why computers feel clever' },
+        { t: 'p', text: 'Each single step a computer takes is simple. The power comes from three things: speed, memory that does not forget while the machine is on, and the ability to repeat without getting bored.' },
+        { t: 'table', title: 'Person against computer', head: ['Task', 'A person', 'A computer'], rows: [
+          ['Add 1,000 prices', 'An hour, with mistakes likely', 'Far less than a second'],
+          ['Do the same check a million times', 'Gives up', 'No difference between the first and the last'],
+          ['Understand "tidy this up a bit"', 'Easy', 'Needs exact rules, or a very large trained program that guesses'],
+          ['Notice that a result makes no sense', 'Usually quick to notice', 'Carries on unless told to check'],
+        ] },
+        { t: 'table', title: 'Common beginner mix-ups', head: ['What people say', 'What is actually true', 'Better way to say it'], rows: [
+          ['"The screen is the computer"', 'The screen is only an output device', '"The computer is the processor, memory and storage behind it"'],
+          ['"The internet is inside my laptop"', 'Your laptop asks other computers over a connection', '"My laptop is connected to the internet"'],
+          ['"The computer made a mistake"', 'It followed its instructions, or a part failed', '"The program or the data was wrong"'],
+          ['"App and hardware are the same"', 'The app is instructions running on the parts', '"The camera app uses the camera"'],
+        ] },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Pick one thing you did today on a phone, such as sending a message. Write four lines: input, process, output, storage. A correct answer names something real in each line, for example: input is the letters you typed, process is preparing the message for sending, output is the bubble on the screen, storage is the saved chat. Then add one sentence on what should happen if there is no signal.' },
+        { t: 'h', text: 'Your device, or a computer far away?' },
+        { t: 'p', text: 'Many things you do are not done only by the machine in your hand. A **server** is a computer, usually in a large building somewhere else, that answers requests from other computers. When you search the web, your phone does input and output, and servers do most of the processing and storage.' },
+        { t: 'diagram', kind: 'seq', title: 'One search, two computers', actors: ['You', 'Your phone', 'A server'], messages: [
+          { from: 0, to: 1, text: 'type "bus times" and press search' },
+          { from: 1, to: 2, text: 'send the question over the internet' },
+          { from: 2, to: 2, text: 'look through its stored data' },
+          { from: 2, to: 1, text: 'send back a list of results', dashed: true },
+          { from: 1, to: 0, text: 'draw the list on the screen', dashed: true },
+        ] },
+        { t: 'table', title: 'Where does the work happen?', head: ['Action', 'Your device alone?', 'Works with no internet?'], rows: [
+          ['Calculator', 'Yes', 'Yes'],
+          ['Taking a photo', 'Yes', 'Yes'],
+          ['Sending a chat message', 'No, a server passes it on', 'It waits and sends later'],
+          ['Watching a video online', 'No, the video lives on a server', 'Only if it was downloaded first'],
+        ] },
+        { t: 'hand', text: 'A quick test for "where is this really happening?": switch on airplane mode and see what still works.' },
         { t: 'h', text: 'Computers come in many shapes' },
         { t: 'table', head: ['Kind', 'Where you meet it', 'What it is good at'], rows: [
           ['Desktop', 'On a desk, plugged into the wall', 'Power and easy repair'],
@@ -68,7 +132,7 @@ export default {
     },
     // ───────────────────────────────────────── 2
     {
-      id: 'inside-the-computer', title: 'The parts inside and how they work together', minutes: 11, part: 'Part 1 · The machine',
+      id: 'inside-the-computer', title: 'The parts inside and how they work together', minutes: 12, part: 'Part 1 · The machine',
       summary: 'CPU, RAM, SSD, motherboard and devices: what each one does and why the machine needs all of them.',
       blocks: [
         { t: 'h', text: 'The map first' },
@@ -106,6 +170,25 @@ export default {
         },
         { t: 'p', text: 'GB (gigabyte) and TB (terabyte) are units of size. The next lecture explains them properly. For now: 1 TB is about 1000 GB.' },
         { t: 'quiz', q: 'You typed a page and did not save it. The power fails. Why is the text likely gone?', options: ['The CPU deleted it', 'It was only in RAM, which empties without power', 'The SSD forgets every night', 'The screen was storing it'], answer: 1, why: 'Unsaved work usually lives in RAM. Saving copies it to the SSD. Some apps save automatically to protect you.' },
+        { t: 'h', text: 'Why there are two kinds of memory' },
+        { t: 'p', text: 'Why not make everything RAM? Because very fast memory is expensive and forgets without power. Why not make everything SSD? Because the CPU would spend most of its time waiting. So computers stack several kinds, small and fast near the CPU, big and slow further away.' },
+        { t: 'diagram', kind: 'layers', title: 'The memory ladder: fastest at the top', layers: [
+          { label: 'CPU registers', sub: 'a handful of values being worked on right now', tone: 'violet' },
+          { label: 'CPU cache', sub: 'a few MB, extremely fast', tone: 'violet' },
+          { label: 'RAM', sub: 'several GB, very fast, empties without power', tone: 'cyan' },
+          { label: 'SSD', sub: 'hundreds of GB, keeps data', tone: 'amber' },
+          { label: 'Internet and cloud', sub: 'almost endless, far away and slowest', tone: 'gray' },
+        ] },
+        { t: 'table', title: 'Rough sense of speed', head: ['Fetching from', 'Very roughly', 'If one CPU cache read took 1 second'], rows: [
+          ['Cache', 'A few billionths of a second', '1 second'],
+          ['RAM', 'About 100 billionths of a second', 'Around a minute'],
+          ['SSD', 'About 100 millionths of a second', 'Around a day'],
+          ['A server in another country', 'About a tenth of a second or more', 'Years'],
+        ] },
+        { t: 'hand', text: 'Do not memorise the numbers. Remember the order and the size of the gaps. This one idea explains why programs "load" things, why caching exists everywhere and why a slow app is often waiting, not thinking.' },
+        { t: 'h', text: 'What happens when RAM runs out' },
+        { t: 'p', text: 'The OS (operating system, the main program that manages the machine) does not simply stop. It moves things that have not been used for a while out of RAM onto the SSD, in an area called **swap** or the **page file**. When you click back to that app, its data has to be copied back. That is the pause you feel.' },
+        { t: 'diagram', kind: 'flow', title: 'Why switching apps becomes slow', direction: 'col', steps: [{ label: 'RAM is nearly full', sub: 'many tabs and apps', tone: 'amber' }, { label: 'You open one more', sub: 'it needs space', tone: 'cyan' }, { label: 'OS moves an idle app to SSD', sub: 'called swapping', tone: 'violet' }, { label: 'You click that idle app', sub: 'gray' }, { label: 'It is copied back from SSD', sub: 'you wait', tone: 'red' }] },
         { t: 'h', text: 'Motherboard and devices' },
         { t: 'p', text: 'The **motherboard** is the main circuit board. It connects all the parts and carries data between them, like roads between buildings. A **device** (or peripheral) is anything used for input or output.' },
         { t: 'table', head: ['Part', 'Job', 'Type'], rows: [
@@ -115,6 +198,39 @@ export default {
           ['Touchscreen', 'Shows and senses touch', 'Both'],
           ['**GPU** (graphics processor)', 'Draws what you see, good at huge amounts of similar maths', 'Processing'],
           ['Battery and power supply', 'Give electricity', 'Power'],
+        ] },
+        { t: 'h', text: 'Trace it: typing a note and saving it' },
+        { t: 'table', title: 'Follow the sentence "Buy milk"', head: ['Step', 'CPU does', 'RAM holds', 'SSD holds'], rows: [
+          ['Open the notes app', 'Starts the app', 'The app itself', 'The app file, your old notes'],
+          ['Type "Buy milk"', 'Handles each key press', 'The new text', 'Nothing new yet'],
+          ['Press save', 'Asks to write the text', 'The text', 'The text, now safe'],
+          ['Close the app', 'Ends the app', 'Space is freed', 'The text'],
+          ['Power off and on', 'Boots the machine', 'Empty, then filled again', 'The text is still there'],
+        ] },
+        { t: 'h', text: 'Check your own computer' },
+        { t: 'steps', items: [
+          { title: 'Windows', text: 'Open **Settings**, then **System**, then **About**. Read the processor name and the installed RAM. For free storage, open **Settings**, **System**, **Storage**.' },
+          { title: 'Mac', text: 'Click the Apple menu at the top left, then **About This Mac**. Read the chip and memory. For free storage, open **System Settings**, **General**, **Storage**.' },
+          { title: 'Watch it live', text: 'Windows: press `Ctrl + Shift + Esc` and open the **Performance** page. Mac: open **Activity Monitor** and click the **Memory** tab.' },
+        ] },
+        { t: 'table', title: 'Symptom, likely cause, what to try', head: ['Symptom', 'Likely cause', 'What to try'], rows: [
+          ['Slow only when many things are open', 'RAM is full', 'Close unused tabs and apps'],
+          ['Everything is slow, including starting up', 'Old hard disk, or storage almost full', 'Free some space. An SSD upgrade helps old machines a lot'],
+          ['Fan is loud and the machine is hot', 'The CPU is working hard', 'Find the busy process in Task Manager or Activity Monitor'],
+          ['"Not enough space" when saving', 'Storage is full, not RAM', 'Delete or move large files, empty the Recycle Bin or Trash'],
+          ['Battery drains fast', 'Screen brightness or a busy program', 'Lower brightness, close the busy program'],
+        ] },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Open Task Manager or Activity Monitor and note how much memory is in use. Open five more browser tabs and a video, then look again. A correct result: memory in use goes up, the CPU number jumps while pages load and then falls back, and free storage on the SSD stays about the same.' },
+        { t: 'h', text: 'GPU, power and heat' },
+        { t: 'p', text: 'The **GPU** deserves a word. A CPU has a few strong cores that are good at doing different things one after another. A GPU has a very large number of simple cores that do the same sum on many pieces of data at once. Colouring millions of dots on a screen is exactly that kind of work, and so is the maths behind AI.' },
+        { t: 'compare', left: { title: 'CPU', tone: 'neutral', items: ['A few powerful cores', 'Good at decisions and varied steps', 'Runs your apps and the OS'] }, right: { title: 'GPU', tone: 'neutral', items: ['Thousands of small cores in a strong one', 'Good at the same maths repeated', 'Graphics, video, AI'] } },
+        { t: 'p', text: 'Electricity doing work makes heat. A thin laptop has little room to get rid of it, so when it gets too hot it deliberately slows the CPU down. This is called **thermal throttling**. Keep the air vents clear, and do not run heavy work with the laptop on a blanket.' },
+        { t: 'table', title: 'Sockets on the side of a laptop', head: ['Port', 'Looks like', 'Used for'], rows: [
+          ['**USB-A**', 'Flat rectangle', 'Mouse, keyboard, older drives'],
+          ['**USB-C**', 'Small oval, plugs in either way up', 'Charging, data, screens, depending on what that port supports'],
+          ['**HDMI**', 'Wide with slanted corners', 'A monitor or TV'],
+          ['**Ethernet**', 'Like a wide phone plug', 'Wired network'],
+          ['**Audio jack**', 'Small round hole', 'Headphones'],
         ] },
         { t: 'h', text: 'All together: opening a photo' },
         { t: 'diagram', kind: 'seq', title: 'You double-click a photo', actors: ['You', 'CPU', 'SSD', 'RAM', 'Screen'], messages: [
@@ -165,6 +281,26 @@ export default {
         ], caption: 'Add the values where the bit is 1: 8 + 4 + 1 = 13.' },
         { t: 'hand', text: 'Read it like money. Each box is a coin worth 128, 64, 32, 16, 8, 4, 2 or 1. A `1` means "take this coin", a `0` means "leave it". For 13 you take 8, 4 and 1. Add the coins you took and you have the number.' },
         { t: 'quiz', q: 'What number is the binary pattern 101?', options: ['3', '5', '101', '6'], answer: 1, why: 'The positions are worth 4, 2 and 1. The bits 1, 0, 1 give 4 + 0 + 1 = 5.' },
+        { t: 'h', text: 'Turning a number into binary, step by step' },
+        { t: 'p', text: 'To go the other way, from decimal to binary, walk along the position values from left to right and ask one question each time: does this value still fit into what is left?' },
+        { t: 'table', title: 'Writing 45 as a byte', head: ['Value', 'Fits into what is left?', 'Bit', 'Left over'], rows: [
+          ['128', 'No', '`0`', '45'],
+          ['64', 'No', '`0`', '45'],
+          ['32', 'Yes', '`1`', '13'],
+          ['16', 'No', '`0`', '13'],
+          ['8', 'Yes', '`1`', '5'],
+          ['4', 'Yes', '`1`', '1'],
+          ['2', 'No', '`0`', '1'],
+          ['1', 'Yes', '`1`', '0'],
+        ] },
+        { t: 'p', text: 'Read the bit column from top to bottom: `00101101`. Check it: 32 + 8 + 4 + 1 = 45. The largest number in one byte is all ones, which is 255. To count higher you simply use more bytes: 2 bytes reach 65,535 and 4 bytes reach a little over 4 billion.' },
+        { t: 'h', text: 'Hexadecimal: a shorter way to write bytes' },
+        { t: 'p', text: 'Long rows of zeros and ones are hard to read, so developers often write them in **hexadecimal** (hex for short). Hex counts with 16 digits: `0` to `9`, then `A` to `F` for ten to fifteen. One hex digit stands for exactly 4 bits, so one byte is always two hex digits.' },
+        { t: 'diagram', kind: 'cells', title: 'One byte, three ways', rows: [
+          { label: 'bits', cells: ['1', '1', '1', '1', '1', '0', '1', '0'] },
+          { label: 'hex digit', cells: ['F', 'F', 'F', 'F', 'A', 'A', 'A', 'A'] },
+        ], caption: 'The left four bits make F (15). The right four make A (10). So the byte is FA in hex and 250 in decimal.' },
+        { t: 'p', text: 'You have already seen hex if you have ever seen a colour code on a website. `#FF0000` is three bytes: red `FF` (255), green `00`, blue `00`.' },
         { t: 'h', text: 'Text: a number for every character' },
         { t: 'p', text: 'To store a letter, everyone agrees on a number for it. The worldwide list of these numbers is called **Unicode**. It covers English, Hindi script, Chinese and many more. The most common way to turn those numbers into bytes is called **UTF-8**.' },
         { t: 'table', head: ['Character', 'Number', 'Byte'], rows: [
@@ -180,6 +316,24 @@ export default {
         ] },
         { t: 'hand', text: 'Two names that sound alike: **Unicode** is the list that says which number belongs to which character. **UTF-8** is the rule for writing that number down as bytes. First look up the number, then pack it.' },
         { t: 'callout', kind: 'info', title: 'Not always one byte', text: 'In UTF-8, plain English letters take 1 byte each. Characters from many other writing systems and symbols take 2 to 4 bytes.' },
+        { t: 'h', text: 'Ask the computer yourself' },
+        { t: 'p', text: 'Your browser can do these conversions. Open its console (Chrome on Windows: `Ctrl + Shift + J`, Mac: `Cmd + Option + J`). A console is a panel where you type one line of the JavaScript language and see the answer. Type each line and press Enter.' },
+        { t: 'code', lang: 'javascript', title: 'Binary, hex and character numbers', code: `(13).toString(2)
+parseInt('1101', 2)
+(250).toString(16)
+'A'.charCodeAt(0)
+String.fromCharCode(97)
+new TextEncoder().encode('Hi')`, notes: [
+          { line: 1, text: 'Show 13 written in base 2 (binary).' },
+          { line: 2, text: 'Read the text 1101 as a binary number.' },
+          { line: 4, text: 'Which number does the letter A have?' },
+          { line: 6, text: 'The actual UTF-8 bytes of the text, shown as decimal numbers.' },
+        ], output: `'1101'
+13
+'fa'
+65
+'a'
+Uint8Array(2) [72, 105]` },
         { t: 'h', text: 'Pictures: a grid of tiny dots' },
         { t: 'p', text: 'Zoom into a photo and you see small squares. Each one is a **pixel**. A pixel usually has three numbers: how much **red**, **green** and **blue** light it has, each from 0 to 255. That is 3 bytes per pixel.' },
         { t: 'table', head: ['Colour', 'Red', 'Green', 'Blue'], rows: [
@@ -190,6 +344,21 @@ export default {
         ] },
         { t: 'p', text: 'A 1920 by 1080 picture has about 2 million pixels, so about 6 million bytes before any shrinking. **Compression** means storing the same thing in fewer bytes. JPEG shrinks photos by throwing away detail your eye barely notices. PNG shrinks without losing any detail.' },
         { t: 'p', text: 'Sound works in a similar way. The computer measures the sound wave thousands of times per second and stores each measurement as a number. Video is many pictures shown quickly, plus sound.' },
+        { t: 'h', text: 'The same bytes, different meanings' },
+        { t: 'p', text: 'A computer does not store a note saying "this is text" next to each byte. The file type and the program reading it decide the meaning.' },
+        { t: 'diagram', kind: 'cells', title: 'Two bytes, three readings', rows: [
+          { label: 'bytes', cells: ['01001000', '01101001'] },
+          { label: 'as text', cells: ['H', 'i'] },
+          { label: 'as numbers', cells: ['72', '105'] },
+          { label: 'as red and green', cells: ['72 red', '105 green'] },
+        ] },
+        { t: 'table', title: 'Symptom, cause, fix', head: ['Symptom', 'Cause', 'Fix'], rows: [
+          ['Text shows as strange symbols such as `Ã¼`', 'Saved as UTF-8 but read with another rule', 'Open and save the file as UTF-8'],
+          ['Empty boxes instead of characters', 'The font has no picture for that character', 'Use a font that supports that script'],
+          ['A photo looks blocky', 'JPEG saved with very strong compression', 'Export again from the original with higher quality'],
+          ['A program says `0.1 + 0.2` is `0.30000000000000004`', 'Most fractions cannot be written exactly in binary', 'Expected behaviour. For money, count in the smallest unit, such as paise or cents'],
+        ] },
+        { t: 'hand', text: 'That last row surprises almost everyone, and interviewers like it. It is the same problem as writing one third in decimal: 0.333 and so on never ends.' },
         { t: 'h', text: 'Units: KB, MB, GB, TB' },
         { t: 'table', title: 'Size cheat sheet', head: ['Unit', 'Roughly', 'Example'], rows: [
           ['1 byte', '8 bits', 'One English letter'],
@@ -202,6 +371,17 @@ export default {
         { t: 'callout', kind: 'mistake', title: 'Small b and big B', text: '**B** is byte, **b** is bit. Internet speed is usually in **Mbps** (megabits per second). A 100 Mbps line downloads at most about 12.5 **MB** per second.' },
         { t: 'hand', text: 'The same bytes can mean a letter, a number or a colour. The program reading them decides which. Remember this, it explains many strange bugs.' },
         { t: 'quiz', q: 'About how long does a 100 MB file take on an ideal 100 Mbps connection?', options: ['1 second', '8 seconds', '100 seconds', '800 seconds'], answer: 1, why: '100 megabytes is 800 megabits. At 100 megabits per second that is 8 seconds. Real downloads are often a bit slower.' },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'On paper, write your first initial as a byte. Find its number in the console with `\'R\'.charCodeAt(0)` (use your own letter), then convert that number using the 128, 64, 32 method. A correct result: your row of eight bits matches what `(82).toString(2)` prints for your number, apart from a leading zero that the console leaves out.' },
+        { t: 'h', text: 'Working out sizes yourself' },
+        { t: 'p', text: 'You can estimate the size of raw data with multiplication. It also shows why compression matters so much.' },
+        { t: 'table', title: 'Size before any compression', head: ['Thing', 'Calculation', 'Result'], rows: [
+          ['A 2,000 character English note', '2,000 x 1 byte', 'about 2 KB'],
+          ['One 1920 x 1080 picture', '1920 x 1080 x 3 bytes', 'about 6 MB'],
+          ['One minute of CD quality stereo sound', '44,100 samples x 2 bytes x 2 channels x 60', 'about 10.6 MB'],
+          ['One second of 1080p video at 30 pictures a second', '6 MB x 30', 'about 187 MB'],
+        ] },
+        { t: 'p', text: 'No one could stream 187 MB every second at home. Video formats store mostly the **changes** between one picture and the next, which is why a whole film fits in a few GB.' },
+        { t: 'diagram', kind: 'flow', title: 'Two kinds of compression', steps: [{ label: 'Original data', sub: 'cyan' }, { label: 'Lossless: every bit comes back', sub: 'ZIP, PNG', tone: 'green' }, { label: 'Lossy: some detail is gone for good', sub: 'JPEG, MP3, most video', tone: 'amber' }], caption: 'These are two options, not two steps. Use lossless for text, code and diagrams. Lossy is fine for photos and music.' },
         { t: 'qa', title: 'Interview style', items: [
           { q: 'What is the difference between a bit and a byte?', a: 'A bit is a single 0 or 1. A byte is 8 bits and can show 256 different values.' },
           { q: 'How is text stored?', a: 'Each character has a number in Unicode, and an encoding such as UTF-8 turns that number into bytes.' },
@@ -246,6 +426,31 @@ export default {
           { title: 'Handles devices', text: 'Uses **drivers**, small programs that know how to talk to one device.' },
           { title: 'Protects you', text: 'Checks who you are and what each app is allowed to touch.' },
         ] },
+        { t: 'h', text: 'How an app asks the OS for something' },
+        { t: 'p', text: 'An app is not allowed to touch the drive or the screen directly. It makes a request to the OS, called a **system call**. The OS checks whether the app is allowed, does the work through a driver, and reports back.' },
+        { t: 'diagram', kind: 'seq', title: 'A notes app saves a file', actors: ['Notes app', 'OS kernel', 'Driver', 'SSD'], messages: [
+          { from: 0, to: 1, text: 'Please write this text to notes.txt' },
+          { from: 1, to: 1, text: 'Is this app allowed to write there?' },
+          { from: 1, to: 2, text: 'Write these bytes' },
+          { from: 2, to: 3, text: 'Store them' },
+          { from: 3, to: 2, text: 'Done', dashed: true },
+          { from: 2, to: 1, text: 'Done', dashed: true },
+          { from: 1, to: 0, text: 'Saved', dashed: true },
+        ] },
+        { t: 'p', text: 'This one rule gives you most of the safety you take for granted. A crashing app usually takes down only itself, because it never had direct control of the machine. The core of the OS that has full control is the **kernel**. Everything else runs with limits.' },
+        { t: 'h', text: 'How one CPU does many things' },
+        { t: 'p', text: 'A CPU core runs one stream of instructions at a time (some chips run two per core). The OS gives each program a very short turn, a few thousandths of a second, then switches. This is called **scheduling**.' },
+        { t: 'diagram', kind: 'cells', title: 'One core, over a fraction of a second', rows: [
+          { label: 'time slice', cells: ['1', '2', '3', '4', '5', '6'] },
+          { label: 'running', cells: ['Music', 'Editor', 'Browser', 'Music', 'Editor', 'Music'] },
+        ], caption: 'Music gets regular turns, so you hear no gap. A program that is only waiting, for a key press or a download, is skipped and costs almost nothing.' },
+        { t: 'table', title: 'Words you will hear again', head: ['Word', 'Meaning'], rows: [
+          ['**Program**', 'Instructions saved as files, not doing anything yet'],
+          ['**Process**', 'A program that is running, with its own memory'],
+          ['**Thread**', 'One line of work inside a process. A process can have several'],
+          ['**Scheduler**', 'The part of the OS that decides who runs next'],
+          ['**Background process**', 'A process with no window, such as a sync tool or update checker'],
+        ] },
         { t: 'h', text: 'What happens when you press power' },
         { t: 'p', text: 'Starting a computer is called **booting**. RAM is empty at this moment, so the machine has to load itself step by step.' },
         { t: 'diagram', kind: 'flow', title: 'Booting', direction: 'col', steps: [
@@ -275,6 +480,31 @@ export default {
         { t: 'hand', text: 'When an app freezes, closing it ends its process. That is all "force quit" really means.' },
         { t: 'quiz', q: 'What is a process?', options: ['A file saved on the SSD', 'A program that is running right now', 'A kind of cable', 'The login screen'], answer: 1, why: 'A program is the stored instructions. When it is loaded and running, it is a process.' },
         { t: 'quiz', q: 'Why does restarting often fix strange problems?', options: ['It makes the SSD bigger', 'It clears RAM and starts all programs fresh', 'It changes the CPU', 'It deletes your files'], answer: 1, why: 'Restarting throws away whatever bad state the running programs had built up. Saved files stay.' },
+        { t: 'h', text: 'Users and permissions' },
+        { t: 'p', text: 'The OS also knows **who** you are. Each user account has its own home folder and settings. An **administrator** account may change the system, for example install software for everyone. That is why you are sometimes asked to type your password before installing something.' },
+        { t: 'diagram', kind: 'flow', title: 'When something asks for administrator rights', direction: 'col', steps: [{ label: 'A program asks to change the system', sub: 'cyan' }, { label: 'The OS shows a prompt', sub: 'pause here', tone: 'amber' }, { label: 'Did you start this yourself, from a source you trust?', sub: 'violet' }, { label: 'Yes: allow it', sub: 'green' }, { label: 'No: cancel', sub: 'red' }] },
+        { t: 'table', title: 'Symptom, cause, fix', head: ['Symptom', 'Likely cause', 'What to try'], rows: [
+          ['One app is frozen, others work', 'That process is stuck', 'Force quit it. Windows: Task Manager, End task. Mac: `Cmd + Option + Esc`'],
+          ['Whole machine is crawling', 'Too many processes or too little free RAM', 'Check which process uses the most, close it'],
+          ['"Permission denied"', 'Your account or this app may not touch that file', 'Save somewhere inside your home folder'],
+          ['New printer or webcam does nothing', 'Driver missing or old', 'Install system updates, then the maker\'s official driver'],
+          ['App will not install', 'Made for a different OS or chip', 'Download the version that matches your computer'],
+        ] },
+        { t: 'analogy', title: 'Another picture', text: 'The scheduler is a teacher with one pair of eyes and thirty students. Each gets a few seconds of attention in turn. Done fast enough, every student feels watched.' },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Open Task Manager or Activity Monitor. Count roughly how many processes are running and find the three using the most memory. Then open the calculator app and find its process in the list, close the calculator and watch the line disappear. A correct result: you saw a process appear when you opened the program and vanish when you quit it.' },
+        { t: 'h', text: 'Two ways to give the OS orders' },
+        { t: 'p', text: 'You can ask the OS for things by clicking, or by typing. The first is a **GUI** (graphical user interface): windows, icons and menus. The second is a **CLI** (command line interface): you type a line of text and read the reply. Both end up making the same kind of requests to the kernel.' },
+        { t: 'diagram', kind: 'layers', title: 'Two doors into the same OS', layers: [
+          { label: 'You', sub: 'gray' },
+          { label: 'GUI: windows and icons, or CLI: typed commands', sub: 'two ways to ask', tone: 'cyan' },
+          { label: 'Operating system and kernel', sub: 'violet' },
+          { label: 'Hardware', sub: 'amber' },
+        ] },
+        { t: 'table', title: 'GUI and CLI', head: ['Question', 'GUI', 'CLI'], rows: [
+          ['Easy to start', 'Yes, you can look around', 'No, you must know the command'],
+          ['Repeating 100 times', 'Tiring', 'One line or a small script'],
+          ['Common on servers', 'Often not installed', 'The normal way'],
+        ] },
         { t: 'qa', title: 'Interview style', items: [
           { q: 'What is an operating system?', a: 'Software that manages the hardware and gives apps a safe, common way to use it.' },
           { q: 'Program or process: what is the difference?', a: 'A program is instructions stored on disk. A process is that program running in memory. One program can have several processes.' },
@@ -301,6 +531,16 @@ export default {
           { label: 'projects', children: [{ label: 'my-site', children: [{ label: 'index.html' }] }] },
         ] } },
         { t: 'p', text: 'Your **home folder** is the folder that belongs to your user account. Documents, Downloads and Desktop sit inside it.' },
+        { t: 'h', text: 'What the computer keeps about a file' },
+        { t: 'p', text: 'A file is more than its contents. The OS also keeps some facts **about** it, called **metadata**: the name, the size, when it was last changed and who may open it. When you sort a folder by date, you are sorting by metadata.' },
+        { t: 'table', title: 'What each action really does', head: ['Action', 'What happens', 'Safe to undo?'], rows: [
+          ['Open', 'A copy is loaded into RAM. The saved file is untouched', 'Nothing to undo'],
+          ['Save', 'The saved file is replaced with what is on your screen', 'Only if the app keeps versions'],
+          ['Save as', 'A new file is written. The old one stays', 'Yes, the old file is still there'],
+          ['Copy then paste', 'Two separate files. Editing one does not change the other', 'Yes'],
+          ['Move (cut then paste)', 'One file, new address', 'Move it back'],
+          ['Delete', 'Goes to the Recycle Bin or Trash on your own drive', 'Yes, until you empty it'],
+        ] },
         { t: 'h', text: 'File extensions' },
         { t: 'p', text: 'The part after the last dot, such as `.pdf`, is the **extension**. It hints at what is inside, so the OS knows which app should open it.' },
         { t: 'table', head: ['Extension', 'Holds', 'Opens with'], rows: [
@@ -329,6 +569,25 @@ export default {
         ] },
         { t: 'hand', text: 'A relative path is like directions that start with "from here, go left". They only make sense if you know where "here" is. When code says a file is missing but you can see it, check which folder the path is starting from.' },
         { t: 'quiz', q: 'You are in `/Users/asha/projects/my-site`. Where does `..` point?', options: ['/Users/asha/projects', '/Users/asha', '/', 'my-site again'], answer: 0, why: '`..` means one level up from the folder you are standing in.' },
+        { t: 'h', text: 'Walkthrough: following a relative path' },
+        { t: 'p', text: 'Imagine you stand in `my-site` and a program asks for `../../Documents/resume.pdf`. Read it one piece at a time.' },
+        { t: 'table', title: 'Reading ../../Documents/resume.pdf', head: ['Piece', 'Meaning', 'You are now in'], rows: [
+          ['start', 'where you stand', '`/Users/asha/projects/my-site`'],
+          ['`..`', 'go up one', '`/Users/asha/projects`'],
+          ['`..`', 'go up one more', '`/Users/asha`'],
+          ['`Documents`', 'step into it', '`/Users/asha/Documents`'],
+          ['`resume.pdf`', 'the file you wanted', 'found'],
+        ] },
+        { t: 'diagram', kind: 'flow', title: 'The same walk as a picture', steps: [{ label: 'my-site', sub: 'start', tone: 'cyan' }, { label: 'projects', sub: 'after first ..', tone: 'violet' }, { label: 'asha', sub: 'after second ..', tone: 'violet' }, { label: 'Documents', sub: 'step in', tone: 'amber' }, { label: 'resume.pdf', sub: 'found', tone: 'green' }] },
+        { t: 'table', title: 'Short signs used in paths', head: ['Sign', 'Means', 'Example'], rows: [
+          ['`.`', 'This folder', '`./index.html`'],
+          ['`..`', 'The folder above', '`../notes.txt`'],
+          ['`~`', 'Your home folder (in a terminal)', '`~/Documents`'],
+          ['`/` at the very start', 'Begin from the top (Mac, Linux)', '`/Users/asha`'],
+          ['`C:\\`', 'Begin at the top of drive C (Windows)', '`C:\\Users\\Asha`'],
+        ] },
+        { t: 'p', text: 'Names that start with a dot, such as `.env` or `.gitignore`, are **hidden files**. File apps do not show them unless you ask. Mac Finder: press `Cmd + Shift + .`. Windows File Explorer: View, Show, **Hidden items** (Windows also has its own "hidden" mark that is separate from the dot).' },
+        { t: 'callout', kind: 'warn', title: 'Capital letters can matter', text: 'Windows and the usual Mac setup treat `Logo.png` and `logo.png` as the same name. Linux, which runs most web servers, treats them as two different files. A picture that shows on your laptop but not on the live website is very often this.' },
         { t: 'h', text: 'The keys that matter' },
         { t: 'table', head: ['Windows', 'Mac', 'What it is for'], rows: [
           ['`Ctrl`', '`Cmd` (Command)', 'Main shortcut key'],
@@ -354,6 +613,30 @@ export default {
         { t: 'analogy', title: 'In real life', text: 'A path is like a postal address: country, city, street, house. Skip one part and the letter does not arrive.' },
         { t: 'callout', kind: 'tip', title: 'Habits that save you later', text: 'Keep all code in one `projects` folder. Use short lowercase names with hyphens, like `weather-app`. Spaces in names make typing commands awkward.' },
         { t: 'quiz', q: 'You deleted a paragraph by mistake. What should you press first?', options: ['Undo (Ctrl+Z or Cmd+Z)', 'Save', 'The power button', 'Select all'], answer: 0, why: 'Undo reverses your last action. Saving first could keep the mistake.' },
+        { t: 'h', text: 'Compressed files' },
+        { t: 'p', text: 'A `.zip` file is many files packed into one and usually made smaller. You must **extract** (unpack) it before working inside. On Windows, right-click and choose **Extract All**. On Mac, double-click it. Editing a file while looking inside a zip without extracting it is a classic way to lose work.' },
+        { t: 'table', title: 'Symptom, cause, fix', head: ['Symptom', 'Likely cause', 'Fix'], rows: [
+          ['"File not found", but you can see it', 'The program is standing in a different folder', 'Check where it starts from, or use the full path'],
+          ['A file shows as `notes.txt.txt`', 'Extensions were hidden when you renamed it', 'Show extensions, rename it'],
+          ['Cannot find a saved file', 'It went to the app\'s default folder', 'Use search, then check Downloads and Documents'],
+          ['Two copies, and your edit is missing', 'You edited the other copy', 'Check the full path in the editor'],
+        ] },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Make a folder `projects`, inside it a folder `practice`, and inside that a text file `hello.txt`. Then write its absolute path on paper. Now imagine standing in `projects` and write the relative path. A correct result: the relative path is `practice/hello.txt` (with `\\` on Windows) and the absolute one starts with `C:\\Users\\` or `/Users/` and ends the same way.' },
+        { t: 'h', text: 'Names of the symbols you will type' },
+        { t: 'p', text: 'Code is full of symbols that you may never have typed, and people will say their names out loud. Learn them now so that "add a curly brace" makes sense.' },
+        { t: 'table', title: 'Symbol names', head: ['Symbol', 'Name', 'You will see it in'], rows: [
+          ['`( )`', 'Parentheses, or round brackets', 'Almost every language'],
+          ['`[ ]`', 'Square brackets', 'Lists'],
+          ['`{ }`', 'Curly braces', 'Groups of code, data'],
+          ['`< >`', 'Angle brackets', 'HTML tags'],
+          ['`/` and `\\`', 'Slash and backslash', 'Paths, web addresses'],
+          ['`|`', 'Pipe', 'Terminal commands'],
+          ['`_` and `-`', 'Underscore and hyphen (dash)', 'Names'],
+          ['backtick (top left, under `Esc` on many keyboards)', 'Backtick', 'Code snippets, JavaScript text'],
+          ['`"` and `\'`', 'Double and single quotes', 'Text in code'],
+          ['`#`', 'Hash', 'Comments in Python and shell'],
+        ] },
+        { t: 'hand', text: 'Typing code uses these constantly. Looking down at the keyboard for them at first is completely normal.' },
         { t: 'qa', title: 'Interview style', items: [
           { q: 'What is the difference between an absolute and a relative path?', a: 'An absolute path starts at the top of the drive and works from anywhere. A relative path starts at the current folder.' },
         ] },
@@ -402,6 +685,29 @@ export default {
         { t: 'h', text: 'DNS: names into numbers' },
         { t: 'p', text: 'People remember names, not numbers. A **domain name** is a readable name such as `example.com`. **DNS** (Domain Name System) is the service that looks up the IP address for a domain name, like the contact list in your phone.' },
         { t: 'hand', text: 'DNS only answers "what is the address of this name?". It does not fetch the page. First your computer looks up the number, then it contacts that number and asks for the page. Two separate trips.' },
+        { t: 'h', text: 'Ports: which program on that computer?' },
+        { t: 'p', text: 'An IP address gets the data to the right computer. But one computer can run many servers at once. A **port** is a number that says which program should receive the data. Think of the IP address as a building and the port as a flat number.' },
+        { t: 'table', title: 'Ports you will meet', head: ['Port', 'Used for'], rows: [
+          ['`80`', 'HTTP, ordinary web'],
+          ['`443`', 'HTTPS, secure web'],
+          ['`22`', 'SSH, controlling a server remotely'],
+          ['`3000`, `5173`, `8000`, `8080`', 'Common choices while building on your own computer'],
+        ] },
+        { t: 'p', text: 'You rarely see `80` or `443` because the browser assumes them. When you build a website, you will type something like `http://localhost:3000`: "talk to this same computer, to the program waiting at port 3000".' },
+        { t: 'diagram', kind: 'cells', title: 'Reading http://localhost:3000/cart', rows: [
+          { label: 'part', cells: ['http', 'localhost', '3000', '/cart'] },
+          { label: 'says', cells: ['rules to use', 'which computer', 'which program', 'which page'] },
+        ] },
+        { t: 'h', text: 'How the data stays whole and in order' },
+        { t: 'p', text: 'Different jobs are handled by different layers of rules. Each layer does one thing and trusts the one below.' },
+        { t: 'diagram', kind: 'layers', title: 'The layers under one web request', layers: [
+          { label: 'HTTP', sub: 'what you are asking for: GET this page', tone: 'cyan' },
+          { label: 'TLS', sub: 'encryption, the S in HTTPS', tone: 'violet' },
+          { label: 'TCP', sub: 'delivers everything, in order, resending what got lost', tone: 'amber' },
+          { label: 'IP', sub: 'moves each packet towards the right address', tone: 'gray' },
+          { label: 'Wi-Fi or cable', sub: 'carries the actual signals', tone: 'gray' },
+        ] },
+        { t: 'p', text: 'Newer web connections (HTTP/3) use a protocol called QUIC in place of TCP, but the idea is the same: one layer takes care of reliable, private delivery so that the page request does not have to.' },
         { t: 'h', text: 'Reading a web address' },
         { t: 'code', lang: 'text', title: 'A URL is a web address', code: 'https://\nwww.example.com\n/courses/python\n?lang=en', notes: [
           { line: 1, text: 'The **protocol**: the agreed rules for talking. The `s` means secure.' },
@@ -410,6 +716,11 @@ export default {
           { line: 4, text: 'Extra details sent along with the request.' },
         ] },
         { t: 'p', text: 'In real use these four parts are written together on one line. **HTTP** is the set of rules browsers and servers use to talk. **HTTPS** is HTTP with **encryption**, which scrambles the data so others on the way cannot read it.' },
+        { t: 'h', text: 'How DNS finds the answer' },
+        { t: 'p', text: 'Your computer does not hold a list of every name on earth. It asks a helper called a **DNS resolver** (usually run by your ISP or a public service), which either remembers the answer or goes and finds it.' },
+        { t: 'diagram', kind: 'tree', title: 'A domain name is read from right to left', root: { label: 'the root', sub: 'the starting point', children: [{ label: 'com', sub: 'ending', children: [{ label: 'example', sub: 'the registered name', children: [{ label: 'www', sub: 'a name inside it' }, { label: 'shop', sub: 'another one' }] }] }] } },
+        { t: 'diagram', kind: 'flow', title: 'Looking up www.example.com', direction: 'col', steps: [{ label: 'Your computer: do I remember it?', sub: 'cyan' }, { label: 'Resolver: do I remember it?', sub: 'violet' }, { label: 'Ask the root: who handles com?', sub: 'amber' }, { label: 'Ask com: who handles example.com?', sub: 'amber' }, { label: 'Ask that server: what is the IP of www?', sub: 'green' }] },
+        { t: 'p', text: 'Remembering an answer for a while is called **caching**. Each answer comes with a time limit, which is why a change to a website address can take a little while to reach everyone.' },
         { t: 'h', text: 'What happens when you open a website' },
         { t: 'diagram', kind: 'seq', title: 'Opening example.com', actors: ['Browser', 'DNS', 'Server'], messages: [
           { from: 0, to: 1, text: 'IP of example.com?' },
@@ -426,6 +737,45 @@ export default {
           ['`404`', 'Not found: no page at that path'],
           ['`500`', 'The server itself hit an error'],
         ] },
+        { t: 'h', text: 'What the two sides actually say' },
+        { t: 'p', text: 'An HTTP conversation is plain, readable text before it is encrypted. This is a shortened example.' },
+        { t: 'code', lang: 'http', title: 'A request and its response', code: `GET /courses/python HTTP/1.1
+Host: www.example.com
+
+HTTP/1.1 200 OK
+Content-Type: text/html; charset=utf-8
+
+<!doctype html> ...`, notes: [
+          { line: 1, text: 'The method (GET), the path and the version of the rules.' },
+          { line: 2, text: 'Which website is wanted, since one server may host many.' },
+          { line: 4, text: 'The reply starts with the status code.' },
+          { line: 5, text: 'What kind of data follows.' },
+          { line: 7, text: 'The body: the page itself.' },
+        ] },
+        { t: 'table', title: 'The families of status codes', head: ['Starts with', 'Meaning', 'Common ones'], rows: [
+          ['`2xx`', 'It worked', '`200` OK, `201` something was created'],
+          ['`3xx`', 'Look somewhere else', '`301` moved for good'],
+          ['`4xx`', 'The request was the problem', '`401` log in first, `403` not allowed, `404` not found'],
+          ['`5xx`', 'The server was the problem', '`500` crashed, `503` too busy or down'],
+        ] },
+        { t: 'steps', items: [
+          { title: 'See it for real', text: 'In Chrome, press `F12` (Mac: `Cmd + Option + I`) to open the developer tools and click the **Network** tab.' },
+          { title: 'Reload the page', text: 'A list appears. Every row is one request your browser made. A single page often needs dozens.' },
+          { title: 'Click the first row', text: 'Read the request address, the method and the status code.' },
+        ] },
+        { t: 'h', text: 'Speed has two parts' },
+        { t: 'table', title: 'Bandwidth and latency', head: ['Word', 'Meaning', 'Matters most for'], rows: [
+          ['**Bandwidth**', 'How much data per second, in Mbps', 'Big downloads, high quality video'],
+          ['**Latency**', 'How long one round trip takes, in milliseconds', 'Video calls, games, pages with many small requests'],
+        ] },
+        { t: 'table', title: 'When "the internet is not working"', head: ['What you see', 'Likely cause', 'What to check'], rows: [
+          ['No site loads on any device', 'Router or ISP problem', 'Router lights, restart the router'],
+          ['Other devices work, yours does not', 'Your device is not on the network', 'Wi-Fi switched on, right network, airplane mode off'],
+          ['"Server not found" for one name', 'DNS could not find that name', 'Spelling of the address, try again later'],
+          ['One site shows `500` or `503`', 'That server has a problem', 'Nothing on your side. Wait'],
+          ['`localhost` refuses to connect', 'Your own server program is not running', 'Start it, and check the port number'],
+        ] },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Open the developer tools, go to Network, and load any news website. A correct result: you can point to the first request, say its status code (usually `200`, sometimes a `301` first), and count that the page needed many more requests for images, styles and scripts.' },
         { t: 'h', text: 'What the server sends' },
         { t: 'table', head: ['File type', 'Job'], rows: [
           ['**HTML**', 'The content and structure of the page'],
@@ -510,6 +860,76 @@ export default {
           { title: 'Play', text: 'Reload the page, type it again with a new price, and see the total change.' },
         ] },
         { t: 'callout', kind: 'warn', title: 'Never paste code from a stranger', text: 'Code in the console can act as **you** on that website. If a message says "paste this here to unlock a prize", it is a scam.' },
+        { t: 'h', text: 'The four building blocks of every program' },
+        { t: 'p', text: 'Languages look different, but almost everything you write is made of four ideas. Learn them once and every new language becomes mostly new spelling.' },
+        { t: 'table', title: 'The four building blocks', head: ['Block', 'What it does', 'Everyday version'], rows: [
+          ['**Variable**', 'Remembers a value under a name', 'Writing the bill total on a slip'],
+          ['**Decision** (`if`)', 'Chooses a path', 'If it rains, take an umbrella'],
+          ['**Loop** (`for`, `while`)', 'Repeats steps', 'Wash each plate in the stack'],
+          ['**Function**', 'Names a group of steps so you can reuse it', 'A recipe you can call "dough" and use again'],
+        ] },
+        { t: 'diagram', kind: 'flow', title: 'How a loop runs', direction: 'col', steps: [{ label: 'Start with total = 0', sub: 'cyan' }, { label: 'Any price left in the list?', sub: 'a decision', tone: 'amber' }, { label: 'Yes: add it to total, then go back and ask again', sub: 'violet' }, { label: 'No: show total', sub: 'green' }] },
+        { t: 'code', lang: 'javascript', title: 'All four blocks in one small program', code: `function billTotal(prices) {
+  let total = 0;
+  for (const price of prices) {
+    total = total + price;
+  }
+  if (total >= 500) {
+    total = total - 50;
+  }
+  return total;
+}
+
+console.log(billTotal([200, 150, 300]));`, notes: [
+          { line: 1, text: 'A function named billTotal. It is given a list of prices.' },
+          { line: 2, text: 'A variable. `let` means its value may change later.' },
+          { line: 3, text: 'A loop: run the lines inside once for each price.' },
+          { line: 6, text: 'A decision: only big bills get 50 off.' },
+          { line: 9, text: 'Hand the result back to whoever asked.' },
+          { line: 12, text: 'Use the function with three prices, and print what comes back.' },
+        ], output: `600` },
+        { t: 'table', title: 'Trace it line by line', head: ['Moment', 'price', 'total'], rows: [
+          ['Before the loop', 'none yet', '0'],
+          ['First time round', '200', '200'],
+          ['Second time round', '150', '350'],
+          ['Third time round', '300', '650'],
+          ['The `if`: is 650 at least 500? Yes', '-', '600'],
+          ['`return`', '-', '600 is printed'],
+        ] },
+        { t: 'hand', text: 'This table is called a **trace**. When your code does something odd, make one by hand. It is slow, and it finds the bug almost every time.' },
+        { t: 'h', text: 'Kinds of values' },
+        { t: 'table', title: 'Basic data types', head: ['Type', 'Examples', 'Watch out'], rows: [
+          ['**Number**', '`40`, `3.5`', 'Fractions can be very slightly off'],
+          ['**Text** (called a **string**)', '`\'Asha\'`, `\'42\'`', '`\'42\'` is text, not a number'],
+          ['**True or false** (called a **boolean**)', '`true`, `false`', 'Python writes them `True`, `False`'],
+          ['**List**', '`[200, 150, 300]`', 'Counting positions starts at 0'],
+        ] },
+        { t: 'p', text: 'The type changes what an operation means. In JavaScript `2 + 2` is `4`, but `\'2\' + \'2\'` is `\'22\'`, because adding two pieces of text sticks them together. Input typed by a person usually arrives as text, so you convert it before doing maths.' },
+        { t: 'h', text: 'From a problem to code' },
+        { t: 'p', text: 'Beginners often stare at an empty file. Do not start with code. Start with the problem and shrink it.' },
+        { t: 'steps', items: [
+          { title: 'Say it in one sentence', text: '"Split a restaurant bill equally and show what each person pays."' },
+          { title: 'Write one example with the answer', text: 'Bill 900, three people: each pays 300.' },
+          { title: 'List input and output', text: 'Input: bill, number of people. Output: one amount.' },
+          { title: 'Write the steps in plain words', text: 'Read both numbers. Stop if people is 0. Divide. Show the result.' },
+          { title: 'Think of awkward cases', text: 'Zero people, a negative bill, 100 split three ways.' },
+          { title: 'Now write the code', text: 'One plain step becomes one or a few lines. Test with your example.' },
+        ] },
+        { t: 'code', lang: 'javascript', title: 'The steps turned into code', code: `function share(bill, people) {
+  if (people < 1) {
+    return 'Need at least one person';
+  }
+  return (bill / people).toFixed(2);
+}
+
+console.log(share(900, 3));
+console.log(share(100, 3));
+console.log(share(500, 0));`, notes: [
+          { line: 2, text: 'The awkward case is handled first.' },
+          { line: 5, text: '`toFixed(2)` turns the number into text with two decimal places.' },
+        ], output: `300.00
+33.33
+Need at least one person` },
         { t: 'h', text: 'Errors are normal' },
         { t: 'p', text: 'A **bug** is a mistake in a program. Finding and fixing it is **debugging**.' },
         { t: 'table', head: ['Kind of mistake', 'Example', 'What you see'], rows: [
@@ -521,6 +941,24 @@ export default {
         { t: 'quiz', q: 'In the program above, what prints if `quantity` is 5?', options: ['Total to pay: 45', 'Total to pay: 200', 'Total to pay: total', '120'], answer: 1, why: '40 multiplied by 5 is 200.' },
         { t: 'quiz', q: 'A program runs without complaint but shows the wrong bill. What kind of mistake is it?', options: ['Syntax error', 'Logic error', 'Network error', 'Hardware fault'], answer: 1, why: 'The writing rules were fine, so the computer ran it. The instructions themselves were wrong.' },
         { t: 'hand', text: 'The computer can catch broken grammar, but it cannot catch a wrong idea. "Add the price to the quantity" is a perfectly valid instruction. Only you know you meant multiply. So always test with numbers where you already know the answer.' },
+        { t: 'h', text: 'Reading an error message' },
+        { t: 'p', text: 'Here is a real one. The program has a spelling slip on its last line.' },
+        { t: 'code', lang: 'python', title: 'bill.py with a mistake', code: `price = 40
+quantity = 3
+total = price * quantity
+print('Total to pay:', totl)`, notes: [
+          { line: 4, text: '`totl` should be `total`.' },
+        ], output: `Traceback (most recent call last):
+  File "bill.py", line 4, in <module>
+    print('Total to pay:', totl)
+                           ^^^^
+NameError: name 'totl' is not defined. Did you mean: 'total'?` },
+        { t: 'steps', items: [
+          { title: 'Read the last line first', text: '`NameError`: Python met a name it does not know. It even suggests the right one.' },
+          { title: 'Find where', text: '`File "bill.py", line 4`. Go to that exact line.' },
+          { title: 'Fix one thing, run again', text: 'Change only that, so you know what solved it.' },
+        ] },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'In the browser console, paste your own typed copy of the `billTotal` function (type it, do not paste code from strangers) and call it with `[100, 100]` and then `[400, 200]`. A correct result: `200` for the first, because it is under 500, and `550` for the second. Then change the rule to give 100 off and check your new answers.' },
         { t: 'qa', title: 'Interview style', items: [
           { q: 'What is the difference between a compiler and an interpreter?', a: 'A compiler translates the whole program ahead of time. An interpreter runs the code directly without a separate build step for you. Many modern languages combine both ideas.' },
           { q: 'What is an algorithm?', a: 'A clear, finite list of steps that solves a problem.' },
@@ -577,6 +1015,45 @@ export default {
         ] }, caption: 'Assumes you started in your home folder, where a new terminal usually opens.' },
         { t: 'callout', kind: 'tip', title: 'Two time savers', text: 'Press `Tab` to finish a half-typed folder name. Press the **up arrow** to bring back the previous command.' },
         { t: 'callout', kind: 'warn', title: 'Treat delete commands with care', text: 'Commands that delete, such as `rm`, usually skip the Recycle Bin or Trash. Do not run a command you do not understand.' },
+        { t: 'h', text: 'How a command is built' },
+        { t: 'p', text: 'Before you type more commands, look at what one is made of. When the terminal is ready it shows a **prompt**: some text ending in `$`, `%` or `>`. That symbol means "your turn". You do not type it.' },
+        { t: 'diagram', kind: 'cells', title: 'Reading one line in a terminal', rows: [
+          { label: 'you see', cells: ['$', 'ls', '-l', 'projects'] },
+          { label: 'it is', cells: ['prompt', 'command', 'option', 'argument'] },
+        ], caption: 'The command says what to do, an option changes how, an argument says what to do it to. Spaces separate them. (The `-l` option works on Mac and Linux, not in PowerShell.)' },
+        { t: 'diagram', kind: 'seq', title: 'What happens when you press Enter', actors: ['You', 'Terminal window', 'Shell', 'Operating system'], messages: [
+          { from: 0, to: 1, text: 'type mkdir projects, press Enter' },
+          { from: 1, to: 2, text: 'here is the line' },
+          { from: 2, to: 3, text: 'please create this folder' },
+          { from: 3, to: 2, text: 'done', dashed: true },
+          { from: 2, to: 1, text: 'new prompt', dashed: true },
+          { from: 1, to: 0, text: 'ready for the next command', dashed: true },
+        ] },
+        { t: 'p', text: 'The **terminal** is the window. The **shell** is the program inside it that reads your line and carries it out. On Mac the usual shell is called `zsh`. On Windows it is PowerShell. People often use the two words loosely, and that is fine.' },
+        { t: 'p', text: 'Many commands print nothing when they succeed. Silence is good news. Here is the earlier session again on a Mac, showing what comes back.' },
+        { t: 'code', lang: 'bash', title: 'A first session, with replies', code: `$ pwd
+/Users/asha
+$ mkdir projects
+$ cd projects
+$ mkdir first-page
+$ ls
+first-page
+$ cd frist-page
+cd: no such file or directory: frist-page`, notes: [
+          { line: 2, text: 'The reply to `pwd`: you are in your home folder.' },
+          { line: 3, text: 'No reply means the folder was made.' },
+          { line: 8, text: 'A deliberate typing mistake.' },
+          { line: 9, text: 'The shell tells you what it could not find. Nothing is broken.' },
+        ] },
+        { t: 'table', title: 'Messages you will meet', head: ['Message', 'What it means', 'What to do'], rows: [
+          ['`command not found` (or "is not recognized")', 'Misspelled command, or the tool is not installed', 'Check spelling, then install the tool'],
+          ['`no such file or directory` (or "cannot find path")', 'You are not where you think, or the name is wrong', 'Run `pwd` and `ls`, press `Tab` to complete names'],
+          ['`already exists`', 'You made it before', 'Nothing, carry on'],
+          ['`permission denied`', 'You may not change that place', 'Work inside your home folder'],
+          ['The prompt does not come back', 'A program is still running', 'Press `Ctrl + C` to stop it (`Ctrl`, also on Mac)'],
+        ] },
+        { t: 'callout', kind: 'warn', title: 'Copy and paste in a terminal', text: '`Ctrl + C` in a terminal usually means **stop the running program**, not copy. To copy and paste: Mac uses `Cmd + C` and `Cmd + V` as normal. In Windows Terminal, select text and press `Ctrl + C` to copy it (it only stops a program when nothing is selected), and `Ctrl + V` pastes.' },
+        { t: 'p', text: 'One way to open a terminal already standing in the right folder: in VS Code, open the folder first, then choose **Terminal**, **New Terminal**. You will do this every day.' },
         { t: 'h', text: 'Build your first web page' },
         { t: 'p', text: 'Open the `first-page` folder in VS Code. Create a file named `index.html`, type this and save with `Ctrl+S` or `Cmd+S`.' },
         { t: 'code', lang: 'html', title: 'index.html', code: '<!doctype html>\n<html lang="en">\n  <head>\n    <meta charset="utf-8">\n    <title>My first page</title>\n  </head>\n  <body>\n    <h1>Hello, I am learning to code</h1>\n    <p>This page lives on my computer.</p>\n  </body>\n</html>', notes: [
@@ -599,6 +1076,27 @@ export default {
         { t: 'callout', kind: 'info', title: 'What comes later', text: 'You will install more tools when you need them, such as **Node.js** (runs JavaScript outside the browser), **Python** or **Git** (keeps the history of your code). No need to install everything today.' },
         { t: 'quiz', q: 'Which command moves you into a folder named projects?', options: ['pwd projects', 'cd projects', 'ls projects', 'mkdir projects'], answer: 1, why: '`cd` changes the current directory. `mkdir` only creates a folder and `ls` only lists.' },
         { t: 'quiz', q: 'Why write code in a code editor and not a word processor?', options: ['Word processors cannot save', 'Code must be plain text without hidden styling', 'Editors need no keyboard', 'Browsers forbid word processors'], answer: 1, why: 'Hidden formatting and changed quote marks break code.' },
+        { t: 'h', text: 'Look inside your page' },
+        { t: 'p', text: 'Your browser can show you the page it understood. Right-click the heading and choose **Inspect**. A panel opens with the **Elements** view, where the heading is highlighted. Double-click the text there and change it. The screen changes at once, but your file does not: reload, and the old text returns. The developer tools edit only the browser\'s temporary copy.' },
+        { t: 'diagram', kind: 'flow', title: 'Where your change lives', steps: [{ label: 'index.html on SSD', sub: 'permanent', tone: 'amber' }, { label: 'Browser reads it', sub: 'builds a copy in RAM', tone: 'cyan' }, { label: 'Inspect edits the copy', sub: 'lost on reload', tone: 'red' }] },
+        { t: 'table', title: 'Symptom, cause, fix', head: ['Symptom', 'Likely cause', 'Fix'], rows: [
+          ['My change does not appear', 'File not saved', 'Save, then reload. A dot on the editor tab means unsaved'],
+          ['The browser shows the code, not the page', 'File is not really `.html`, for example `index.html.txt`', 'Show extensions and rename'],
+          ['Strange symbols on the page', 'Encoding is not UTF-8', 'Keep the `meta charset` line and save as UTF-8'],
+          ['Everything below one point looks big and bold', 'A closing tag is missing', 'Check that `<h1>` has its `</h1>`'],
+        ] },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Using only the terminal, create `projects/about-me` (skip `mkdir projects` if you already have it). Open that folder in VS Code, make `index.html` with a heading holding your first name and two paragraphs, and open it in the browser. A correct result: `ls` inside `about-me` prints `index.html`, and the browser tab shows the title you wrote.' },
+        { t: 'h', text: 'Make the editor work for you' },
+        { t: 'table', title: 'VS Code moves worth learning early', head: ['Action', 'Windows', 'Mac'], rows: [
+          ['Save', '`Ctrl+S`', '`Cmd+S`'],
+          ['Open a file by name', '`Ctrl+P`', '`Cmd+P`'],
+          ['Search every command', '`Ctrl+Shift+P`', '`Cmd+Shift+P`'],
+          ['Turn a line into a comment (a note the computer ignores)', '`Ctrl+/`', '`Cmd+/`'],
+          ['Show or hide the terminal', '`Ctrl` + backtick', '`Ctrl` + backtick'],
+          ['Search the whole folder', '`Ctrl+Shift+F`', '`Cmd+Shift+F`'],
+        ] },
+        { t: 'p', text: 'Open the **folder** of your project, not just one file. The editor can then show all files, search across them, and open a terminal in the right place. VS Code may ask whether you trust the authors of a folder. For your own folders say yes. For code you downloaded from a stranger, stay in restricted mode until you have read it.' },
+        { t: 'hand', text: 'Extensions (add-ons) are tempting. Install very few at first, and only popular ones from a publisher you recognise, because an extension can read your files.' },
         { t: 'qa', title: 'Check yourself', items: [
           { q: 'What is a terminal?', a: 'A window where you control the computer by typing text commands.' },
         ] },
@@ -612,7 +1110,7 @@ export default {
     },
     // ───────────────────────────────────────── 9
     {
-      id: 'staying-safe', title: 'Staying safe: passwords, updates, backups and scams', minutes: 10, part: 'Part 3 · Towards coding',
+      id: 'staying-safe', title: 'Staying safe: passwords, updates, backups and scams', minutes: 11, part: 'Part 3 · Towards coding',
       summary: 'A few habits that protect your accounts, your files and your money.',
       blocks: [
         { t: 'h', text: 'Why this matters to you' },
@@ -632,6 +1130,16 @@ export default {
         ], caption: 'A stolen password alone is no longer enough.' },
         { t: 'hand', text: '2FA works because the two proofs live in different places: something you **know** (password) and something you **have** (your phone). Stealing one is not enough. So never read a login code out to anyone who calls or messages you.' },
         { t: 'callout', kind: 'tip', title: 'Secure your email first', text: 'Whoever controls your email can reset the passwords of your other accounts.' },
+        { t: 'h', text: 'Why length beats cleverness' },
+        { t: 'p', text: 'Attackers do not sit and guess by hand. After a website leaks its stored passwords, programs try billions of guesses per second against the copy. Each extra character multiplies the number of possibilities.' },
+        { t: 'table', title: 'Random lowercase letters, at 10 billion guesses per second', head: ['Length', 'Possibilities', 'Time to try them all'], rows: [
+          ['8 letters', 'about 209 billion', 'about 21 seconds'],
+          ['12 letters', 'about 95 million billion', 'about 110 days'],
+          ['15 letters', 'about 1.7 thousand billion billion', 'about 5,300 years'],
+        ] },
+        { t: 'p', text: 'These figures assume truly random letters and one particular guessing speed, which varies enormously with how the site stored the password. A real word or a birthday falls far faster, because attackers try those first.' },
+        { t: 'p', text: 'A well-built website never stores your password itself. It stores a scrambled fingerprint of it, called a **hash**, which cannot be turned back. You will learn to do this when you build login pages.' },
+        { t: 'diagram', kind: 'flow', title: 'How a good site checks a password', steps: [{ label: 'You type it', sub: 'cyan' }, { label: 'Server hashes it', sub: 'one-way scramble', tone: 'violet' }, { label: 'Compare with the saved hash', sub: 'amber' }, { label: 'Match: you are in', sub: 'green' }] },
         { t: 'h', text: 'Updates' },
         { t: 'p', text: 'All software has mistakes, and some let attackers in. An **update** often repairs them. Turn on automatic updates for your OS, browser and apps, and restart when asked.' },
         { t: 'callout', kind: 'warn', title: 'Old systems', text: 'An OS that no longer gets security updates is risky to use online. Regular support for Windows 10 ended in October 2025, so check what your computer is running.' },
@@ -643,6 +1151,13 @@ export default {
           { label: 'Cloud', sub: 'away from home' },
         ] }, caption: '3 copies, on 2 kinds of storage, with 1 kept somewhere else.' },
         { t: 'p', text: 'Mac has **Time Machine** and Windows has **File History** or **Windows Backup** to help. A synced cloud folder is handy, but a deletion there may be copied everywhere, so know how to restore old versions.' },
+        { t: 'h', text: 'Which kind of second step?' },
+        { t: 'table', title: 'Ways to prove it is you', head: ['Method', 'How good', 'Weak point'], rows: [
+          ['Code by text message', 'Better than nothing', 'Can be tricked out of you, and phone numbers can be hijacked'],
+          ['Code from an authenticator app', 'Better', 'You can still type it into a fake site'],
+          ['Passkey or security key', 'Best', 'Tied to the real website, so a look-alike gets nothing'],
+        ] },
+        { t: 'callout', kind: 'warn', title: 'Keep a way back in', text: 'When you turn on 2FA, the site usually offers **recovery codes**. Save them in your password manager or print them. Without them, a lost phone can lock you out of your own account.' },
         { t: 'h', text: 'Scams and harmful software' },
         { t: 'p', text: '**Malware** is software made to harm you: steal data, spy, or lock your files for money. **Phishing** is a fake message or website that pretends to be someone you trust so you hand over a password or money.' },
         { t: 'table', title: 'Warning signs', head: ['Sign', 'Example'], rows: [
@@ -662,6 +1177,40 @@ export default {
         { t: 'hand', text: 'Being fooled can happen to smart people on a tired day. Report it quickly. Speed matters more than embarrassment.' },
         { t: 'quiz', q: 'A message says your bank account will be blocked today and gives a link. What is the best move?', options: ['Click and log in quickly', 'Open your bank app yourself and check there', 'Reply with your PIN', 'Forward it to friends so they can try it'], answer: 1, why: 'Going to the official app yourself avoids the fake link completely.' },
         { t: 'quiz', q: 'Which is the best backup?', options: ['A second folder on the same laptop', 'A copy on an external drive and another in the cloud', 'A screenshot of the file list', 'Remembering what you wrote'], answer: 1, why: 'A copy on the same laptop is lost together with the laptop. Keep copies elsewhere.' },
+        { t: 'h', text: 'Walkthrough: how a phishing attack plays out' },
+        { t: 'diagram', kind: 'seq', title: 'A fake delivery message', actors: ['You', 'Fake site', 'Attacker', 'Real service'], messages: [
+          { from: 1, to: 0, text: '"Parcel on hold, pay a small fee" with a link' },
+          { from: 0, to: 1, text: 'you type your login or card' },
+          { from: 1, to: 2, text: 'your details arrive instantly' },
+          { from: 2, to: 3, text: 'logs in as you' },
+          { from: 3, to: 0, text: 'real one-time code arrives', dashed: true },
+          { from: 0, to: 1, text: 'you type the code into the fake page' },
+          { from: 1, to: 2, text: 'attacker uses it within seconds' },
+        ], caption: 'The code was real. The page asking for it was not.' },
+        { t: 'p', text: 'The weak link is the moment you follow someone else\'s link. Learn to read the domain, which is the part just before the first single `/`. What counts is its **ending**.' },
+        { t: 'table', title: 'Who owns this address?', head: ['Address', 'Real owner of the page', 'Verdict'], rows: [
+          ['`https://yourbank.com/login`', '`yourbank.com`', 'Matches'],
+          ['`https://login.yourbank.com`', '`yourbank.com`', 'Fine: a section of the bank\'s own domain'],
+          ['`https://yourbank.com.secure-check.net`', '`secure-check.net`', 'Fake'],
+          ['`https://secure-check.net/yourbank.com`', '`secure-check.net`', 'Fake: the bank name is only a folder name'],
+        ] },
+        { t: 'table', title: 'Something went wrong: what to do', head: ['What happened', 'First move', 'Then'], rows: [
+          ['Typed a password into a suspicious page', 'Change it on the real site', 'Change it anywhere you reused it, turn on 2FA'],
+          ['Shared card or bank details', 'Call the bank', 'Watch statements, report it'],
+          ['Installed something a caller asked for', 'Disconnect from the internet', 'Remove it, run a security scan, change passwords from another device'],
+          ['Laptop lost or stolen', 'Sign out other sessions, change email password', 'Use Find My (Mac) or Find my device (Windows)'],
+        ] },
+        { t: 'p', text: 'Two habits protect a lost laptop. Set a login password and let the screen lock itself, and keep **disk encryption** on (FileVault on Mac, Device Encryption or BitLocker on Windows), so that someone who takes the drive out reads only scrambled data. Store the recovery key somewhere safe.' },
+        { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Spend fifteen minutes on your main email account. Turn on 2FA or add a passkey, save the recovery codes, and check the list of signed-in devices. A correct result: signing in from a new browser now asks for something beyond the password, and every device in the list is one you recognise.' },
+        { t: 'h', text: 'Newer tricks and everyday habits' },
+        { t: 'p', text: 'Scam messages used to be easy to spot by their bad spelling. AI tools now write fluent text and can imitate a familiar voice. So do not judge by how well something is written or how real it sounds. Judge by what it asks you to do, and confirm through a number or app you already had.' },
+        { t: 'table', title: 'Everyday habits', head: ['Situation', 'Safe habit'], rows: [
+          ['Public Wi-Fi in a cafe', 'Avoid it for banking, or use your phone connection. Never ignore a browser certificate warning'],
+          ['A USB stick you found', 'Do not plug it in'],
+          ['An app asks for contacts, camera or location', 'Allow only what the app needs to do its job'],
+          ['A "recruiter" asks for a registration fee or your one-time code', 'Stop. Check on the company\'s official site'],
+          ['A coding "test" asks you to run a downloaded project', 'Be wary: this is a known way to infect developers. Read before you run'],
+        ] },
         { t: 'qa', title: 'Interview style', items: [
           { q: 'What is two-factor authentication?', a: 'Logging in with two different kinds of proof, for example a password plus a code from your phone.' },
           { q: 'What is phishing?', a: 'A trick where a fake message or site pretends to be trusted in order to steal information or money.' },

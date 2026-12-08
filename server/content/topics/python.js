@@ -5,7 +5,7 @@ export default {
   id: 'python', title: 'Python', icon: 'python', color: '#3776ab', desc: 'The favourite language for AI, data and automation.', level: 'Beginner',
   lectures: [
 {
-  id: 'getting-started', title: 'Your First Program: Setup, Variables, Input & Output', minutes: 20, part: 'Part 1 · Foundations',
+  id: 'getting-started', title: 'Your First Program: Setup, Variables, Input & Output', minutes: 23, part: 'Part 1 · Foundations',
   summary: 'Install Python, run your first file, store values in variables and talk to the user.',
   blocks: [
     { t: 'h', text: 'What programming actually is' },
@@ -154,6 +154,20 @@ NameError: name 'agee' is not defined. Did you mean: 'age'?`, notes: [
       ['`ValueError`', 'Right type, bad value, such as `int("five")`']
     ] },
     { t: 'hand', text: "Type the examples yourself instead of copying them. Your fingers learn the syntax, and your mistakes teach you more than my correct code ever will." },
+    { t: 'h3', text: 'What the interpreter does with three lines' },
+    { t: 'steps', items: [
+      { title: 'Line 1: age_text = input("Age: ")', text: 'Python prints `Age: ` and stops. You type `20` and press Enter. The name `age_text` now points to the string `"20"`.' },
+      { title: 'Line 2: age = int(age_text)', text: 'The right side runs first. `int` reads the characters `2` and `0` and builds the number `20`. The name `age` points to it. `age_text` is still the string.' },
+      { title: 'Line 3: print(age + 1)', text: 'Python looks up `age` (20), adds 1 to get 21, then hands 21 to `print`, which shows it. The value 21 is not stored anywhere, so `age` is still 20.' }
+    ] },
+    { t: 'table', title: 'Which tool when you want to...', head: ['You want to', 'Use', 'Small example'], rows: [
+      ['Show something', '`print`', '`print("Total:", total)`'],
+      ['Ask for something', '`input`', '`name = input("Name: ")`'],
+      ['Check what a value is', '`type`', '`type("5")` is `str`'],
+      ['Turn text into a number', '`int` or `float`', '`float("99.5")`'],
+      ['Round a number for a calculation', '`round`', '`round(3.14159, 2)` is `3.14`'],
+      ['Read the built-in manual', '`help`', '`help(print)` in the REPL']
+    ] },
     { t: 'h', text: 'Put it together: a bill splitter' },
     { t: 'p', text: "Here is a complete, useful program built only from what you have seen. Before reading the notes, try to say what each line does. Then type it, run it and change it." },
     { t: 'code', lang: 'python', title: 'split_bill.py', code: py`# Split a restaurant bill between friends
@@ -201,6 +215,7 @@ print(f"Each person pays {share:.2f}")`, notes: [
       { q: 'Is Python compiled or interpreted?', a: 'Both, in a sense. The standard implementation (CPython) first compiles source to bytecode, then a virtual machine interprets that bytecode. There is no separate build step for you.' },
       { q: 'What does dynamically typed mean? Is Python weakly typed?', a: 'Types belong to values and are checked while the program runs; names can be re-pointed to any type. Python is still **strongly** typed: `"5" + 1` raises `TypeError` instead of guessing.' }
     ] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: "Write `trip.py` that asks for a distance in km, the km your bike runs per litre, and the petrol price per litre. Print the fuel needed and the cost, both with 2 decimals. A correct run with `150`, `45` and `105` prints `Fuel: 3.33 L` and `Cost: 350.00`. If you get a `TypeError`, you forgot to convert one of the inputs." },
     { t: 'keypoints', items: [
       'The interpreter runs your `.py` file line by line; the REPL runs one line at a time.',
       'A variable is a name pointing at a value; `=` assigns.',
@@ -379,6 +394,30 @@ print("You entered", int(text))`, notes: [
     ], caption: 'When a loop surprises you, write this table on paper, one column per round.' },
     { t: 'analogy', title: 'for vs while', text: "`for` is washing each plate in a stack: you stop when the stack is done. `while` is stirring until the sugar dissolves: you do not know how many stirs, only the condition to check." },
     { t: 'hand', text: "Off-by-one errors are the classic loop bug. When in doubt, print the first and last value your range produces." },
+    { t: 'h3', text: 'Walkthrough: one pass at a time' },
+    { t: 'p', text: "A loop with a condition inside is where beginners lose track. The cure is a **trace**: a table with one row per pass, showing every variable. Take this code, which adds up only the even prices." },
+    { t: 'code', lang: 'python', title: 'Add up the even prices', code: py`total = 0
+for price in [15, 20, 7, 40]:
+    if price % 2 == 0:
+        total += price
+print(total)`, output: '60', notes: [
+      { line: 1, text: 'Start the running total before the loop, not inside it' },
+      { line: 3, text: 'Remainder 0 after dividing by 2 means even' },
+      { line: 5, text: 'No indent, so this runs once, after the loop ends' }
+    ] },
+    { t: 'table', title: 'The trace', head: ['Pass', 'price', 'price % 2 == 0', 'total after the pass'], rows: [
+      ['1', '15', 'False', '0'],
+      ['2', '20', 'True', '20'],
+      ['3', '7', 'False', '20'],
+      ['4', '40', 'True', '60']
+    ] },
+    { t: 'table', title: 'Symptom, cause, fix', head: ['Symptom', 'Usual cause', 'Fix'], rows: [
+      ['`SyntaxError` on an `if` line', 'Missing `:` or `=` used instead of `==`', 'Add the colon; compare with `==`'],
+      ['`IndentationError`', 'A block is not indented, or tabs and spaces are mixed', 'Use 4 spaces everywhere'],
+      ['The total is only the last item', '`total = 0` sits inside the loop', 'Move it above the loop'],
+      ['The loop never ends', 'Nothing inside changes the `while` condition', 'Update the variable, or `break`'],
+      ['The last number is missing', '`range` stops before its end', 'Use `range(1, n + 1)`']
+    ] },
     { t: 'h', text: 'Operator order and membership' },
     { t: 'p', text: "When one line has several operators, Python follows a fixed order called **precedence**. You do not need to memorise the full list. Learn the top of it and use brackets whenever a reader might hesitate." },
     { t: 'table', title: 'Precedence, strongest first', head: ['Level', 'Operators'], rows: [
@@ -475,6 +514,7 @@ print("Highest:", highest)`, notes: [
       { q: 'What is the difference between `==` and `is`?', a: '`==` compares values. `is` checks whether two names refer to the very same object. Use `is` mainly with `None`: `if result is None`.' },
       { q: 'When does the `else` of a loop run?', a: 'When the loop ends normally (items run out or the `while` condition turns false). It is skipped if you leave through `break`.' }
     ] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: "Write an ATM menu with `while True`: options `1` show balance, `2` withdraw, `3` quit. Start with a balance of 1000. Refuse a withdrawal that is zero or larger than the balance. Correct behaviour: withdraw 300, show balance prints `700`, withdraw 900 prints a refusal and the balance stays `700`, and `3` ends the program." },
     { t: 'keypoints', items: [
       '`//` and `%` give the quotient and remainder.',
       '`==` compares; `=` assigns.',
@@ -486,7 +526,7 @@ print("Highest:", highest)`, notes: [
   ]
 },
 {
-  id: 'strings', title: 'Strings: Working with Text', minutes: 17, part: 'Part 2 · Data',
+  id: 'strings', title: 'Strings: Working with Text', minutes: 18, part: 'Part 2 · Data',
   summary: 'Indexing, slicing, the methods you use daily, f-string formatting and why text never changes in place.',
   blocks: [
     { t: 'h', text: 'Creating strings' },
@@ -595,6 +635,32 @@ print("example" in email)`, notes: [
       { label: '.split(",")', sub: "['hi', 'you']", tone: 'green' }
     ] },
 
+    { t: 'h3', text: 'Walkthrough: pulling data out of one line' },
+    { t: 'p', text: "Real work is often a line of text that holds several facts. Here is a line from a server log. We want the level, the user and the time taken as a number." },
+    { t: 'code', lang: 'python', title: 'Parse a log line', code: py`line = "ERROR user=asha ms=1250\n"
+
+parts = line.split()
+print(parts)
+
+level = parts[0]
+user = parts[1].split("=")[1]
+ms = int(parts[2].split("=")[1])
+print(level, user, ms / 1000)`, output: "['ERROR', 'user=asha', 'ms=1250']\nERROR asha 1.25", notes: [
+      { line: 3, text: 'split() with no argument cuts on any run of spaces and drops the newline' },
+      { line: 7, text: '"user=asha" becomes ["user", "asha"]; index 1 is the value' },
+      { line: 8, text: 'Text must become int before you can do maths' }
+    ] },
+    { t: 'table', title: 'split() and split(" ") are not the same', head: ['Input', '`.split()`', '`.split(" ")`'], rows: [
+      ['`"a  b"` (two spaces)', "`['a', 'b']`", "`['a', '', 'b']`"],
+      ['`" a "`', "`['a']`", "`['', 'a', '']`"],
+      ['`""`', '`[]`', "`['']`"]
+    ] },
+    { t: 'table', title: 'Symptom, cause, fix', head: ['Symptom', 'Cause', 'Fix'], rows: [
+      ['`TypeError: can only concatenate str (not "int") to str`', 'Joining text and a number with `+`', 'Use an f-string'],
+      ['`TypeError: \'str\' object does not support item assignment`', 'Writing `s[0] = "A"`', 'Build a new string: `"A" + s[1:]`'],
+      ['Two equal-looking strings are not equal', 'Hidden spaces, newline or different case', '`.strip().casefold()` on both; print with `repr()` to see them'],
+      ['`ValueError: not enough values to unpack`', '`split` found no separator', 'Check with `in` first, or use `.partition()`']
+    ] },
     { t: 'h', text: 'f-strings in depth' },
     { t: 'p', text: "You met **f-strings** in the first lecture. After the value you can add a `:` and a **format specification** to control width, alignment and decimals." },
     { t: 'code', lang: 'python', title: 'A neat receipt', code: py`items = [("Pen", 10, 3), ("Notebook", 55.5, 2)]
@@ -701,6 +767,7 @@ print(name, ext)`, notes: [
       { q: 'Why are strings immutable?', a: 'It makes them safe to share, lets Python cache their hash so they work as dictionary keys, and allows some memory reuse. The cost is that each change creates a new object.' },
       { q: 'Difference between `str` and `bytes`?', a: '`str` is a sequence of Unicode characters. `bytes` is a sequence of raw numbers 0 to 255. `encode` and `decode` convert between them.' }
     ] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: "Given `raw = \"  PUNE, mumbai ,Delhi  \"`, produce the string `Delhi | Mumbai | Pune`. You need `split`, `strip`, `title`, `sorted` and `join`. If your result starts with a space, you stripped the whole line but not each piece." },
     { t: 'keypoints', items: [
       'Indexes start at 0; `-1` is the last character.',
       '`s[a:b:c]` slices; `b` is excluded; `s[::-1]` reverses.',
@@ -909,6 +976,33 @@ print(merged)`, notes: [
     ] },
     { t: 'p', text: "**O(1)** means the time stays about the same however big the collection is. **O(n)** means it grows in step with the size. The DSA Essentials topic covers this notation properly." },
     { t: 'hand', text: "If you catch yourself doing `if x in big_list` inside a loop, turn that list into a set first. It is often the difference between seconds and hours." },
+    { t: 'h3', text: 'Walkthrough: counting with a dictionary' },
+    { t: 'p', text: "The line `counts[word] = counts.get(word, 0) + 1` appears in countless programs and interviews, so trace it once for the words `tea, chai, tea`." },
+    { t: 'table', title: 'One pass per word', head: ['word', '`counts.get(word, 0)`', 'counts after the line'], rows: [
+      ['`"tea"`', '`0` (not there yet)', "`{'tea': 1}`"],
+      ['`"chai"`', '`0` (not there yet)', "`{'tea': 1, 'chai': 1}`"],
+      ['`"tea"`', '`1` (found)', "`{'tea': 2, 'chai': 1}`"]
+    ] },
+    { t: 'code', lang: 'python', title: 'Removing and merging dictionaries', code: py`defaults = {"theme": "light", "size": 12}
+chosen = {"size": 16}
+
+settings = defaults | chosen
+print(settings)
+
+removed = settings.pop("theme")
+print(removed, settings)
+print(settings.pop("missing", "nothing there"))`, output: "{'theme': 'light', 'size': 16}\nlight {'size': 16}\nnothing there", notes: [
+      { line: 4, text: '| builds a new dict; on a clash the right side wins (3.9+)' },
+      { line: 7, text: 'pop removes the key and hands back its value' },
+      { line: 9, text: 'A second argument avoids KeyError' }
+    ] },
+    { t: 'table', title: 'Symptom, cause, fix', head: ['Symptom', 'Cause', 'Fix'], rows: [
+      ['`KeyError`', 'Reading a key that is not there', '`.get(key)` or check `if key in d`'],
+      ['`IndexError: list index out of range`', 'Position beyond the end', 'Loop over items, or check `len`'],
+      ['A variable is suddenly `None`', '`x = items.sort()` or `items.append(...)`', 'Those change in place; do not assign them'],
+      ['`TypeError: unhashable type: \'list\'`', 'A list used as a key or set item', 'Convert it with `tuple(...)`'],
+      ['`{}` does not behave like a set', '`{}` is an empty dict', 'Write `set()`']
+    ] },
     { t: 'h', text: 'Combining containers' },
     { t: 'p', text: "Containers can hold other containers. A **list of dictionaries** is the most common shape of data you will meet: it is what a database or web service usually returns. Each dictionary is one record." },
     { t: 'code', lang: 'python', title: 'A small gradebook', code: py`students = [
@@ -977,6 +1071,7 @@ print(odd)`, notes: [
       { q: 'Are dictionaries ordered?', a: 'Yes. Since Python 3.7 the language guarantees that a dict keeps insertion order. Sets have no guaranteed order.' },
       { q: 'Shallow vs deep copy?', a: 'A shallow copy makes a new outer container that refers to the same inner objects. A deep copy (`copy.deepcopy`) copies the inner objects too.' }
     ] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: "From `orders = [(\"asha\", 250), (\"ravi\", 100), (\"asha\", 50)]` build a dictionary of total spend per person, then print the biggest spender. Correct result: `{'asha': 300, 'ravi': 100}` and `asha`." },
     { t: 'keypoints', items: [
       'list: ordered and changeable; tuple: ordered and fixed.',
       'set: unique values with fast membership tests.',
@@ -1169,6 +1264,24 @@ print(factorial(5))`, notes: [
     ], output: '120' },
     { t: 'p', text: "Python limits how deep recursion can go (about 1000 calls by default) and raises `RecursionError` beyond it. For long chains, use a loop." },
     { t: 'hand', text: "A good function does one thing and its name says what. If you need the word 'and' in the name, it probably wants to be two functions." },
+    { t: 'h3', text: 'Walkthrough: what factorial(3) does in memory' },
+    { t: 'p', text: "Each call gets its own **frame**: a small private area holding its local names. The frames pile up on the **call stack** and are removed in reverse order." },
+    { t: 'table', title: 'The call stack for factorial(3)', head: ['Step', 'What happens', 'Frames on the stack (newest last)'], rows: [
+      ['1', '`factorial(3)` starts and needs `factorial(2)`', '`n=3`'],
+      ['2', '`factorial(2)` starts and needs `factorial(1)`', '`n=3`, `n=2`'],
+      ['3', '`factorial(1)` hits the base case and returns 1', '`n=3`, `n=2`, `n=1`'],
+      ['4', '`factorial(2)` computes `2 * 1` and returns 2', '`n=3`, `n=2`'],
+      ['5', '`factorial(3)` computes `3 * 2` and returns 6', '`n=3`'],
+      ['6', 'The caller receives 6', 'empty']
+    ] },
+    { t: 'p', text: "A traceback is this same stack printed out. The top lines are the oldest callers and the bottom line is where it failed, which is why you read from the bottom." },
+    { t: 'table', title: 'Symptom, cause, fix', head: ['Symptom', 'Cause', 'Fix'], rows: [
+      ['The result prints as `None`', 'The function prints but does not `return`', 'Return the value, print at the call site'],
+      ['`<function greet at 0x...>` on screen', 'Brackets missing, so nothing was called', 'Write `greet("Asha")`'],
+      ['`UnboundLocalError`', 'You assign to an outer name inside the function, so Python treats it as local', 'Pass it in and return the new value'],
+      ['`TypeError: missing 1 required positional argument`', 'Fewer arguments than parameters', 'Pass it, or give the parameter a default'],
+      ['Old items appear in a new call', 'A list or dict used as a default', 'Default to `None` and create inside']
+    ] },
     { t: 'h', text: 'Writing functions people enjoy using' },
     { t: 'h3', text: 'Return several values, and return early' },
     { t: 'code', lang: 'python', title: 'Tuples and guard clauses', code: py`def summarise(marks):
@@ -1234,6 +1347,7 @@ print(numbers, cheap)`, notes: [
       { q: 'Explain the mutable default argument problem.', a: 'Defaults are evaluated once at definition time, so a default list is shared by every call. Use `None` and create the list inside.' },
       { q: 'What is a closure?', a: 'A function together with the variables it captured from its enclosing scope. It keeps them alive and is used in factories and decorators.' }
     ] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: "Write `grade(score, *, passing=40)` returning `\"pass\"` or `\"fail\"`, and raising `ValueError` for scores outside 0 to 100. Correct behaviour: `grade(55)` is `pass`, `grade(55, passing=60)` is `fail`, `grade(55, 60)` is a `TypeError` because `passing` must be named, and `grade(120)` raises your error." },
     { t: 'keypoints', items: [
       '`def` defines, brackets call, `return` hands back a value.',
       'Arguments can be positional or keyword; defaults make them optional.',
@@ -1358,6 +1472,23 @@ uv sync`, notes: [
     ] },
     { t: 'callout', kind: 'tip', title: 'Check the package name', text: "Anyone can publish to PyPI, and fake packages with look-alike names exist. Copy the exact name from the library's official documentation before installing." },
     { t: 'hand', text: "Strange 'ModuleNotFoundError' although you installed it? Nine times out of ten you installed into one Python and ran another. Check which environment is active." },
+    { t: 'h3', text: 'Walkthrough: how Python finds what you import' },
+    { t: 'p', text: "When it reaches `import requests`, Python works through a short checklist. Knowing it turns most import errors from a mystery into a two-minute fix." },
+    { t: 'steps', items: [
+      { title: 'Already imported?', text: 'Python looks in `sys.modules`, its cache. If the module is there, it is reused and its file does not run again.' },
+      { title: 'Search the path', text: 'Otherwise it checks built-in modules, then each folder in `sys.path` in order. The folder of the script you ran comes first, then the standard library, then `site-packages`, where pip installs.' },
+      { title: 'Run it once', text: 'The first match is executed from top to bottom and stored in the cache.' },
+      { title: 'Bind the name', text: 'The name `requests` now refers to that module object in your file. No match at any step means `ModuleNotFoundError`.' }
+    ] },
+    { t: 'code', lang: 'python', title: 'See it for yourself', code: py`import sys
+import json
+
+print("json" in sys.modules)
+print(json.__name__)
+print(json.__file__.endswith("__init__.py"))`, output: 'True\njson\nTrue', notes: [
+      { line: 4, text: 'The import placed json in the cache' },
+      { line: 6, text: '__file__ tells you which file was really loaded. Print it when an import behaves oddly' }
+    ] },
     { t: 'h', text: 'A project layout that scales' },
     { t: 'p', text: "There is no single required layout, but this one keeps code, tests and settings apart and works well for learning projects." },
     { t: 'diagram', kind: 'tree', title: 'A typical project folder', root: { label: 'expense-app/', children: [
@@ -1414,6 +1545,7 @@ if __name__ == "__main__":
       { q: 'What is a circular import?', a: 'Two modules that import each other, so one is used before it finishes loading. Fix it by moving shared code to a third module, or restructuring.' },
       { q: 'How do you make a build reproducible?', a: 'Use an isolated environment and pin exact versions with a lock file (`uv.lock`) or a frozen requirements file.' }
     ] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: "Create `shapes.py` with `area(width, height)` and a `__main__` check that prints a test value. Create `app.py` that imports it and prints `area(3, 4)`. Correct result: `python3 shapes.py` prints your test, while `python3 app.py` prints only `12`. If the test also appears, the guard is missing." },
     { t: 'keypoints', items: [
       'A module is a file, a package is a folder of modules.',
       '`if __name__ == "__main__":` guards code that should run only directly.',
@@ -1599,6 +1731,32 @@ except ConfigError as error:
         { label: 'ValueError' }
       ] }
     ] } },
+    { t: 'h3', text: 'Walkthrough: following one failure upwards' },
+    { t: 'code', lang: 'python', title: 'Where is the exception caught?', code: py`def read_age(record):
+    return int(record["age"])
+
+def load(records):
+    ages = []
+    for record in records:
+        try:
+            ages.append(read_age(record))
+        except (KeyError, ValueError) as error:
+            print("skipped:", type(error).__name__, error)
+    return ages
+
+print(load([{"age": "31"}, {"age": "old"}, {}]))`, output: "skipped: ValueError invalid literal for int() with base 10: 'old'\nskipped: KeyError 'age'\n[31]", notes: [
+      { line: 2, text: 'No try here: this function cannot decide what to do with bad data' },
+      { line: 7, text: 'The try is inside the loop, so one bad record does not stop the rest' },
+      { line: 9, text: 'Only the two failures we expect' }
+    ] },
+    { t: 'p', text: "For the second record, `int(\"old\")` raises inside `read_age`. That function has no handler, so Python leaves it and looks in the caller, `load`. The `try` there matches `ValueError`, runs the `except` block and continues with the next record." },
+    { t: 'table', title: 'Symptom, cause, fix', head: ['Symptom', 'Cause', 'Fix'], rows: [
+      ['`FileNotFoundError` although the file is next to the script', 'The terminal is in another folder', 'Build the path from `Path(__file__).parent`'],
+      ['The file is empty after reading', 'Opened with `"w"`, which erases first', 'Use `"r"` to read'],
+      ['Second `f.read()` returns `""`', 'The read position is at the end', 'Keep the first result, or `f.seek(0)`'],
+      ['`UnicodeDecodeError`', 'File is not the encoding you stated', 'Find the real encoding, often `utf-8-sig` or `cp1252`'],
+      ['`TypeError: Object of type datetime is not JSON serializable`', 'JSON has no date type', 'Store `value.isoformat()`']
+    ] },
     { t: 'h', text: 'Mini project: a to-do list that remembers' },
     { t: 'p', text: "This program joins files, JSON and exception handling. It loads existing tasks, adds one and saves them again, and it behaves well on the very first run or if the file is damaged." },
     { t: 'code', lang: 'python', title: 'todo.py', code: py`import json
@@ -1660,6 +1818,7 @@ with section("report"):
       { q: '`except Exception` vs bare `except`?', a: 'A bare `except` also catches `KeyboardInterrupt` and `SystemExit`. `except Exception` leaves those alone, but still should be used sparingly.' },
       { q: 'How do you read a very large file?', a: 'Loop over the file object line by line (or read in chunks) so the whole file is never loaded into memory.' }
     ] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: "Write a script that counts the lines, words and characters of a text file whose name you type, like the Unix `wc` command. Correct behaviour: a file containing `hi there` and a newline gives 1 line, 2 words, 9 characters, and a wrong file name prints a friendly message instead of a traceback." },
     { t: 'keypoints', items: [
       'Use `with open(...)` and state `encoding="utf-8"`.',
       '`"w"` erases, `"a"` appends.',
@@ -1894,6 +2053,38 @@ except TypeError:
       { line: 19, text: 'Receives neither: a plain function grouped here' }
     ], output: '16 False\nShape cannot be created directly' },
 
+    { t: 'h3', text: 'Walkthrough: how Python finds asha.deposit' },
+    { t: 'p', text: "An object stores its **data** itself, but its **methods** live once, on the class. So what happens when you write `asha.deposit(100)`?" },
+    { t: 'diagram', kind: 'flow', title: 'Attribute lookup', steps: [
+      { label: 'asha.__dict__', sub: 'owner, balance', tone: 'violet' },
+      { label: 'Account', sub: 'deposit found here', tone: 'green' },
+      { label: 'parents in MRO', sub: 'checked if not found', tone: 'cyan' },
+      { label: 'AttributeError', sub: 'nothing matched', tone: 'red' }
+    ], caption: 'The search stops at the first match. Properties are a special case: a property on the class is consulted before the instance dictionary.' },
+    { t: 'code', lang: 'python', title: 'The same call written the long way', code: py`class Account:
+    def __init__(self, owner):
+        self.owner = owner
+        self.balance = 0
+
+    def deposit(self, amount):
+        self.balance += amount
+
+asha = Account("Asha")
+print(asha.__dict__)
+asha.deposit(100)
+Account.deposit(asha, 50)
+print(asha.balance)
+print("deposit" in asha.__dict__, "deposit" in Account.__dict__)`, output: "{'owner': 'Asha', 'balance': 0}\n150\nFalse True", notes: [
+      { line: 10, text: '__dict__ shows what this object itself stores' },
+      { line: 11, text: 'Python turns this into the form on the next line' },
+      { line: 12, text: 'Same function, with the object passed by hand as self' }
+    ] },
+    { t: 'table', title: 'Symptom, cause, fix', head: ['Symptom', 'Cause', 'Fix'], rows: [
+      ['`takes 1 positional argument but 2 were given`', 'Method defined without `self`', 'Add `self` as the first parameter'],
+      ['`AttributeError: object has no attribute`', 'Child `__init__` never called `super().__init__()`', 'Call it first'],
+      ['One object changes and all of them change', 'A mutable class attribute', 'Create the list in `__init__`'],
+      ['`RecursionError` in a property', 'The setter assigns to `self.price`, calling itself', 'Store in `self._price`']
+    ] },
     { t: 'h', text: 'Composition over inheritance' },
     { t: 'compare', left: { title: 'Inheritance: "is a"', tone: 'neutral', items: ['A Manager is an Employee', 'Child is tightly tied to parent internals', 'Deep chains become hard to follow'] }, right: { title: 'Composition: "has a"', tone: 'good', items: ['A Car has an Engine', 'Swap the part without changing the whole', 'Easy to test with a fake part'] } },
     { t: 'p', text: "**Composition** means an object holds other objects and delegates work to them. Prefer it unless there is a genuine \"is a\" relationship. And do not force a class where a function and a dict are enough." },
@@ -1982,6 +2173,7 @@ print(Version(3, 15) > Version(3, 9))`, notes: [
       { q: 'What is the MRO?', a: 'The order Python searches classes for an attribute, computed by the C3 linearisation algorithm and visible as `Class.__mro__`.' },
       { q: '`__new__` vs `__init__`?', a: '`__new__` creates and returns the object; `__init__` then initialises it. You rarely override `__new__`.' }
     ] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: "Model a `Stack` class with `push`, `pop`, `peek` and `__len__`, keeping a list inside (composition, not `class Stack(list)`). Correct behaviour: after `push(1)` and `push(2)`, `len(s)` is 2, `s.pop()` is 2, `s.peek()` is 1, and popping an empty stack raises an error with a message you wrote." },
     { t: 'keypoints', items: [
       'A class is a blueprint; instances hold their own attributes.',
       'Put mutable data in `__init__`, not on the class.',
@@ -2200,6 +2392,36 @@ print(fib(80))`, notes: [
       { line: 3, text: 'Each value of n is computed only once' }
     ], output: '23416728348467685' },
     { t: 'hand', text: "If a decorator confuses you, delete the @ line in your head and write the `name = decorator(name)` version. It becomes ordinary code again." },
+    { t: 'h3', text: 'Walkthrough: a lazy pipeline pulls one item at a time' },
+    { t: 'code', lang: 'python', title: 'Print at every stage to see the order', code: py`def numbers():
+    for n in [1, 2, 3]:
+        print("produce", n)
+        yield n
+
+def doubled(source):
+    for n in source:
+        print("double", n)
+        yield n * 2
+
+for value in doubled(numbers()):
+    print("use", value)`, output: 'produce 1\ndouble 1\nuse 2\nproduce 2\ndouble 2\nuse 4\nproduce 3\ndouble 3\nuse 6', notes: [
+      { line: 11, text: 'Building the pipeline runs nothing; the for loop starts pulling' },
+      { line: 7, text: 'Asks the stage before for exactly one item' }
+    ] },
+    { t: 'p', text: "Notice that item 1 travels all the way through before item 2 is even produced. With lists you would see all three `produce` lines first. That is why a generator pipeline can process a file larger than your memory." },
+    { t: 'table', title: 'List, generator expression or generator function', head: ['', 'List comprehension', 'Generator expression', 'Generator function'], rows: [
+      ['Written', '`[x for x in a]`', '`(x for x in a)`', '`def` with `yield`'],
+      ['Values are built', 'All at once', 'When asked', 'When asked'],
+      ['Loop twice?', 'Yes', 'No', 'No (call it again)'],
+      ['`len` and indexing', 'Yes', 'No', 'No'],
+      ['Best for', 'Small results you reuse', 'Feeding `sum`, `any`, `join`', 'Logic with several steps']
+    ] },
+    { t: 'table', title: 'Symptom, cause, fix', head: ['Symptom', 'Cause', 'Fix'], rows: [
+      ['Second loop over a generator does nothing', 'It is used up', 'Make a list, or create a new generator'],
+      ['Decorated function returns `None`', 'The wrapper forgot `return func(...)`', 'Return the result'],
+      ['`TypeError: wrapper() takes 0 positional arguments`', 'Wrapper does not accept the arguments', 'Use `*args, **kwargs`'],
+      ['`help()` shows `wrapper`', 'No `functools.wraps`', 'Add `@functools.wraps(func)`']
+    ] },
     { t: 'h', text: 'Going one level deeper' },
     { t: 'h3', text: 'An iterator written as a class' },
     { t: 'p', text: "To see what a generator saves you from, here is the same idea built by hand with the two methods of the **iterator protocol**: `__iter__` returns the iterator and `__next__` returns the next item." },
@@ -2268,6 +2490,7 @@ print(title())`, notes: [
       { q: 'Why use a generator?', a: 'It computes lazily, so memory stays small even for huge or endless sequences, and results start arriving immediately.' },
       { q: 'Why `functools.wraps`?', a: 'Without it the decorated function reports the wrapper\'s name and docstring, which hurts debugging and tools that inspect functions.' }
     ] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: "Write a decorator `count_calls` that stores the number of calls in `wrapper.calls`. Decorate `add(a, b)` and call it three times. Correct result: `add.calls` is `3`, `add(2, 3)` still returns `5`, and `add.__name__` is still `add`." },
     { t: 'keypoints', items: [
       'Comprehensions build lists, dicts and sets concisely.',
       '`for` uses `iter()` and `next()` under the hood.',
@@ -2434,6 +2657,26 @@ def test_welcome_without_network():
     { t: 'p', text: "The style guide most Python code follows is called **PEP 8**. A **PEP** is a design document for Python. A formatter applies most of PEP 8 for you." },
     { t: 'analogy', title: 'Seat belts', text: "Type hints and tests do not make you a worse driver for needing them. They are there for the day you swerve, usually during a late change you were sure was harmless." },
     { t: 'hand', text: "Found a bug? Write a failing test for it first, then fix it. That bug can never sneak back unnoticed." },
+    { t: 'h3', text: 'Walkthrough: what pytest does when you run it' },
+    { t: 'diagram', kind: 'flow', title: 'One test run', steps: [
+      { label: 'Collect', sub: 'test_*.py, test_*', tone: 'violet' },
+      { label: 'Set up', sub: 'build fixtures', tone: 'cyan' },
+      { label: 'Call', sub: 'run the test body', tone: 'amber' },
+      { label: 'Judge', sub: 'assert or exception', tone: 'pink' },
+      { label: 'Report', sub: '. F or E', tone: 'green' }
+    ], caption: '`F` means your test ran and failed. `E` usually means the error happened around it, for example in a fixture.' },
+    { t: 'steps', items: [
+      { title: 'Arrange', text: 'Build the inputs: `prices = [10, 20.5]`.' },
+      { title: 'Act', text: 'Call the code once: `total = cart_total(prices, 0.1)`.' },
+      { title: 'Assert', text: 'Compare with a value you worked out by hand: `assert total == 27.45`. Never compute the expected value with the same formula as the code, or the test repeats the bug.' }
+    ] },
+    { t: 'table', title: 'Symptom, cause, fix', head: ['Symptom', 'Cause', 'Fix'], rows: [
+      ['`collected 0 items`', 'File or function name does not start with `test_`', 'Rename it'],
+      ['`ModuleNotFoundError` for your own code', 'Run from the wrong folder', 'Run `python -m pytest` from the project root'],
+      ['`fixture not found`', 'Parameter name does not match any fixture', 'Check spelling, or move it to `conftest.py`'],
+      ['Float comparison fails: `0.30000000000000004 == 0.3`', 'Binary rounding', '`assert x == pytest.approx(0.3)`'],
+      ['Tests pass alone and fail together', 'Shared state between tests', 'Create fresh data in a fixture']
+    ] },
     { t: 'h', text: 'Enums: a fixed set of choices' },
     { t: 'p', text: "Status values written as plain strings invite typos such as `\"payed\"`. An **enum** (enumeration) lists the allowed values once, so a misspelling fails loudly and your editor can autocomplete them." },
     { t: 'code', lang: 'python', title: 'An enum', code: py`from enum import Enum
@@ -2507,6 +2750,7 @@ uv run pytest -x`, notes: [
       { q: 'Unit test vs integration test?', a: 'A unit test checks one small piece in isolation. An integration test checks that pieces, such as code and a database, work together.' },
       { q: 'What is a pytest fixture?', a: 'A function that provides setup (and optionally teardown with `yield`) to tests that request it by parameter name.' }
     ] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: "Write `slugify(title: str) -> str` that turns `\"  Hello Big World \"` into `hello-big-world`, then three tests: a normal title, extra spaces, and an empty string. Correct result: `3 passed`. Now change the code to use `split(\" \")` and watch the spaces test fail: that proves the test is worth keeping." },
     { t: 'keypoints', items: [
       'Hints look like `def f(a: int) -> str` and are not enforced at runtime.',
       'Check them with mypy or pyright.',
@@ -2684,6 +2928,36 @@ asyncio.run(main())`, notes: [
     ], output: '[2, 4, 6]\n42' },
     { t: 'p', text: "For CPU-heavy work use `ProcessPoolExecutor` with the same interface. Put the code that starts it under `if __name__ == \"__main__\":`, because new processes may import your file again." },
     { t: 'hand', text: "Async is not a speed button. It only helps when your program spends its time waiting. For one slow calculation it changes nothing." },
+    { t: 'h3', text: 'Walkthrough: the event loop, second by second' },
+    { t: 'p', text: "The **event loop** is the scheduler inside `asyncio`. It keeps a list of tasks and always runs one that is ready. A task gives up control only at an `await` that has to wait." },
+    { t: 'code', lang: 'python', title: 'Who runs when', code: py`import asyncio
+
+async def cook(dish, seconds):
+    print("start", dish)
+    await asyncio.sleep(seconds)
+    print("done", dish)
+
+async def main():
+    await asyncio.gather(cook("rice", 0.2), cook("dal", 0.1))
+
+asyncio.run(main())`, output: 'start rice\nstart dal\ndone dal\ndone rice', notes: [
+      { line: 5, text: 'Here the task steps aside and the loop runs another one' },
+      { line: 9, text: 'gather starts both and waits for both' },
+      { line: 11, text: 'Creates the loop, runs main, closes the loop' }
+    ] },
+    { t: 'table', title: 'Timeline of those two tasks', head: ['Time', 'rice task', 'dal task'], rows: [
+      ['0.0 s', 'prints start, then waits', 'not started yet'],
+      ['0.0 s', 'waiting', 'prints start, then waits'],
+      ['0.1 s', 'waiting', 'wakes, prints done'],
+      ['0.2 s', 'wakes, prints done', 'finished']
+    ] },
+    { t: 'table', title: 'Symptom, cause, fix', head: ['Symptom', 'Cause', 'Fix'], rows: [
+      ['`RuntimeWarning: coroutine ... was never awaited`', 'Called an `async def` without `await`', 'Await it or wrap it in a task'],
+      ['Async code is as slow as sequential', 'Awaiting one call after another', 'Use `gather` or `TaskGroup`'],
+      ['Everything freezes for a moment', 'A blocking call inside the loop', '`await asyncio.to_thread(func)`'],
+      ['`asyncio.run() cannot be called from a running event loop`', 'Notebooks and web servers already run a loop', 'Just `await main()`'],
+      ['A counter is lower than expected', 'Threads updating without a lock', 'Guard the update with `Lock`']
+    ] },
     { t: 'h', text: 'Two more tools you will reach for' },
     { t: 'h3', text: 'A real command-line tool with argparse' },
     { t: 'code', lang: 'python', title: 'tip.py', code: py`import argparse
@@ -2753,6 +3027,7 @@ print(total)`, notes: [
       { q: 'Concurrency vs parallelism?', a: 'Concurrency is making progress on several tasks by switching between them. Parallelism is running them at the same instant on several cores.' },
       { q: 'Does having a GIL make code thread-safe?', a: 'No. A thread can be switched out between reading and writing a shared value. Protect shared data with `threading.Lock`.' }
     ] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: "Write three fake downloads with `asyncio.sleep(1)`, run them one after another and then with `gather`, timing both with `time.perf_counter()`. Correct result: about 3 seconds, then about 1 second. Replace one sleep with `time.sleep(1)` and explain why the total grows." },
     { t: 'keypoints', items: [
       'Check the standard library before installing.',
       'I/O-bound: async or threads. CPU-bound: processes.',
@@ -2934,6 +3209,23 @@ def test_missing_note():
       { line: 7, text: 'json= sends a JSON body' },
       { line: 13, text: 'The min_length rule rejects it for you' }
     ] },
+    { t: 'h3', text: 'Walkthrough: one bad request and one good one' },
+    { t: 'p', text: "Follow `POST /notes` through the notes API twice. The point to see is that your function only ever runs with data that already passed every rule." },
+    { t: 'table', title: 'Two requests, step by step', head: ['Step', 'Body `{"title": "Buy milk"}`', 'Body `{"title": ""}`'], rows: [
+      ['Uvicorn reads the bytes', 'A request object is built', 'Same'],
+      ['FastAPI matches method and path', '`POST /notes` found', 'Same'],
+      ['Pydantic checks `NoteIn`', 'Passes; `body` gets its default `""`', 'Fails `min_length=1`'],
+      ['Your function', 'Runs and creates the note', '**Never runs**'],
+      ['Response', '`201` with the note as JSON', '`422` with the field and reason']
+    ] },
+    { t: 'table', title: 'Symptom, cause, fix', head: ['Symptom', 'Cause', 'Fix'], rows: [
+      ['`404 Not Found` for a route you wrote', 'Path or prefix differs, or the server runs another file', 'Compare with the list at `/docs`'],
+      ['`405 Method Not Allowed`', 'Right path, wrong method', 'A browser address bar only sends `GET`'],
+      ['`422` on every POST', 'Body is not JSON or a field name differs', 'Read `detail[0].loc` in the reply'],
+      ['`Address already in use`', 'Another server holds port 8000', 'Stop it, or add `--port 8001`'],
+      ['Data disappears after saving a file', 'Auto-reload restarted the process', 'Expected with in-memory data; use a database']
+    ] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: "Add `DELETE /notes/{note_id}` that returns status `204` and raises `404` for an unknown id. Correct behaviour in `/docs`: create a note, delete it (204, empty body), delete it again (404)." },
     { t: 'h', text: 'Before real users' },
     { t: 'list', items: [
       '**Database**: replace the dict. Data in memory vanishes, and several server processes would not share it. See the PostgreSQL topic.',
@@ -3015,7 +3307,7 @@ print(database_url.split(":")[0])`, notes: [
   ]
 },
 {
-  id: 'pandas-load-inspect', title: 'pandas: Load, Inspect & Filter Data', minutes: 18, part: 'Part 6 · Build & Interview',
+  id: 'pandas-load-inspect', title: 'pandas: Load, Inspect & Filter Data', minutes: 22, part: 'Part 6 · Build & Interview',
   summary: 'Read CSV, Excel and JSON into tables, look before you trust them, and pull out exactly the rows you need.',
   blocks: [
     { t: 'h', text: 'Why pandas?' },
@@ -3159,6 +3451,29 @@ print(orders.duplicated().sum())`, notes: [
     { t: 'p', text: "Two more help on bigger tables: `orders.info()` shows types, non-missing counts and memory use, and `orders.describe()` summarises the numeric columns (smallest, largest, average and so on)." },
     { t: 'hand', text: "Notice that `order_date` shows zero missing values, yet two rows say \"not known\". pandas only counts what it recognises as missing. Always read some actual values with your own eyes." },
 
+    { t: 'h3', text: 'Walkthrough: from the file to one answer' },
+    { t: 'p', text: "Question: how much is each paid order worth, even though the amounts arrived as text such as `\"1,200\"`? Watch one column change type." },
+    { t: 'code', lang: 'python', title: 'Text first, number second', code: py`from io import StringIO
+import pandas as pd
+
+csv = StringIO('id,amount\n1,"1,200"\n2,450\n3,N/A\n')
+raw = pd.read_csv(csv)
+print(raw["amount"].tolist())
+
+csv.seek(0)
+fixed = pd.read_csv(csv, thousands=",")
+print(fixed["amount"].tolist())
+print(fixed["amount"].sum(), fixed["amount"].count(), len(fixed))`, output: "['1,200', '450', nan]\n[1200.0, 450.0, nan]\n1650.0 2 3", notes: [
+      { line: 6, text: 'One comma made the whole column text; N/A was recognised as missing' },
+      { line: 9, text: 'thousands tells the reader what the comma means' },
+      { line: 11, text: 'sum and count skip missing values; len counts every row' }
+    ] },
+    { t: 'table', title: 'Symptom, cause, fix', head: ['Symptom', 'Cause', 'Fix'], rows: [
+      ['`KeyError: \'amount\'`', 'The header has spaces or another spelling', 'Print `df.columns.tolist()`; strip with `df.columns.str.strip()`'],
+      ['`sum()` glues text together', 'The column is `str`, not numeric', 'Convert with `pd.to_numeric`'],
+      ['`The truth value of a Series is ambiguous`', 'Used `and` / `or` between masks', 'Use `&` / `|` with brackets'],
+      ['`FileNotFoundError`', 'Script run from another folder', 'Run from the project folder or build the path']
+    ] },
     { t: 'h', text: 'Selecting columns and rows' },
     { t: 'p', text: "Square brackets with a name pick a column. For rows and columns together use `.loc` (by **label**) or `.iloc` (by **position**, counting from 0). Both take rows first, then columns." },
     { t: 'code', lang: 'python', title: 'Brackets, loc and iloc', code: py`import pandas as pd
@@ -3242,6 +3557,7 @@ print(stock["qty"].tolist())  # [10, 5]`, notes: [
       { q: 'What is Copy-on-Write in pandas 3?', a: 'Any selection or method result behaves as a separate copy, so changing it never changes the original. pandas delays the real copying until a write happens. Chained assignment therefore no longer works.' },
       { q: 'You receive an unknown file. What do you check first?', a: 'Shape, a sample of rows, column types, missing values per column, distinct values in category columns and duplicates, before changing anything.' }
     ] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: "Using `orders.csv`, load it with `customer_id` as text, then print only the rows whose status is `paid` in any letter case, showing just `order_id` and `city`. Hint: `.str.strip().str.lower()`. A correct result includes orders 1001 and 1002, and no refunded order." },
     { t: 'keypoints', items: [
       'Install in a venv: `python -m pip install pandas openpyxl`.',
       'A Series is a column; a DataFrame is a table with a shared index.',
@@ -3253,7 +3569,7 @@ print(stock["qty"].tolist())  # [10, 5]`, notes: [
   ]
 },
 {
-  id: 'pandas-clean-combine', title: 'pandas: Clean, Combine & Export', minutes: 18, part: 'Part 6 · Build & Interview',
+  id: 'pandas-clean-combine', title: 'pandas: Clean, Combine & Export', minutes: 20, part: 'Part 6 · Build & Interview',
   summary: 'Fix text, types, duplicates and gaps, then group, merge and export, and know when SQL is the better tool.',
   blocks: [
     { t: 'h', text: 'A cleaning order that works' },
@@ -3410,6 +3726,35 @@ with open("city_summary.csv", encoding="utf-8") as f:
     ] },
     { t: 'callout', kind: 'tip', title: 'Garbled characters in Excel', text: "If a customer opens your CSV in Excel and names with accents or non-Latin letters look broken, export with `encoding=\"utf-8-sig\"`. It adds a small marker that tells Excel the file is UTF-8." },
 
+    { t: 'h3', text: 'Walkthrough: a merge that doubles your money' },
+    { t: 'p', text: "This is the most expensive pandas mistake, so see it once on tiny data. The customer table accidentally holds the same ID twice." },
+    { t: 'code', lang: 'python', title: 'Rows multiply on a repeated key', code: py`import pandas as pd
+
+orders = pd.DataFrame({"order": [1, 2], "cust": ["007", "012"], "amount": [100, 200]})
+customers = pd.DataFrame({"cust": ["007", "007", "012"], "name": ["Asha", "Asha K", "Ravi"]})
+
+joined = orders.merge(customers, on="cust", how="left")
+print(len(orders), len(joined))
+print(orders["amount"].sum(), joined["amount"].sum())
+
+try:
+    orders.merge(customers, on="cust", how="left", validate="many_to_one")
+except pd.errors.MergeError as error:
+    print("MergeError")`, output: '2 3\n300 400\nMergeError', notes: [
+      { line: 6, text: 'Order 1 matches two customer rows, so it appears twice' },
+      { line: 11, text: 'validate states your assumption and stops when it is false' }
+    ] },
+    { t: 'diagram', kind: 'graph', title: 'One order, two matches', nodes: [
+      { id: 'o1', label: 'order 1 (007)', x: 18, y: 25, tone: 'violet' },
+      { id: 'o2', label: 'order 2 (012)', x: 18, y: 75, tone: 'violet' },
+      { id: 'a', label: '007 Asha', x: 80, y: 12, tone: 'red' },
+      { id: 'b', label: '007 Asha K', x: 80, y: 42, tone: 'red' },
+      { id: 'c', label: '012 Ravi', x: 80, y: 75, tone: 'green' }
+    ], edges: [
+      { from: 'o1', to: 'a', directed: true },
+      { from: 'o1', to: 'b', directed: true },
+      { from: 'o2', to: 'c', directed: true }
+    ], caption: 'Every arrow becomes one output row: three rows from two orders.' },
     { t: 'h', text: 'pandas or SQL?' },
     { t: 'p', text: "pandas normally holds the whole table **in memory**. A database keeps data on disk, uses indexes, and lets many users and programs work safely at once. If the data already lives in a database, filter and summarise there, then bring only the result into pandas." },
     { t: 'table', title: 'Choosing the tool', head: ['Situation', 'Reach for'], rows: [
@@ -3449,6 +3794,7 @@ db.close()`, notes: [
       { q: '`groupby` `agg` vs `transform`?', a: '`agg` returns one row per group. `transform` returns one value per original row, which is handy for adding a "city total" column next to each order.' },
       { q: 'Why is looping with `iterrows` usually a bad idea?', a: 'It handles one row at a time in Python, which is slow on large tables, and a row mixing types can lose the column dtypes. Prefer column operations.' }
     ] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: "Extend `clean.py` to produce revenue per month from the paid orders (hint: `dt.to_period(\"M\")` on the date, then `groupby`). A correct result has one row per month, and its total equals `paid[\"amount\"].sum()` minus any paid rows whose date is missing. Explain any gap." },
     { t: 'keypoints', items: [
       'Tidy text, fix types, remove duplicates, then decide on missing values.',
       '`errors="coerce"` is useful, but count what it removed.',
@@ -3531,6 +3877,26 @@ print(add(1), add(2))`, notes: [
       { line: 9, text: 'The same set is reused across calls' }
     ], output: 'finally\ntry\n1 2' },
 
+    { t: 'h3', text: 'Walkthrough: tracing two sum aloud' },
+    { t: 'p', text: "Interviewers love a candidate who can run code in their head. Trace `two_sum([2, 11, 7, 15], 9)` from the function below like this." },
+    { t: 'table', title: 'two_sum, one pass per number', head: ['index', 'number', 'need = 9 - number', 'seen before the check', 'Result'], rows: [
+      ['0', '2', '7', '`{}`', 'not found, store `2: 0`'],
+      ['1', '11', '-2', '`{2: 0}`', 'not found, store `11: 1`'],
+      ['2', '7', '2', '`{2: 0, 11: 1}`', 'found: return `(0, 2)`']
+    ] },
+    { t: 'diagram', kind: 'flow', title: 'The shape of a coding answer', steps: [
+      { label: 'Restate', sub: 'inputs, outputs', tone: 'violet' },
+      { label: 'Example', sub: 'plus an edge case', tone: 'cyan' },
+      { label: 'Simple way', sub: 'say its cost', tone: 'amber' },
+      { label: 'Better way', sub: 'dict or set', tone: 'pink' },
+      { label: 'Test', sub: 'trace by hand', tone: 'green' }
+    ] },
+    { t: 'table', title: 'Mistakes that cost offers', head: ['What goes wrong', 'Why it hurts', 'Do instead'], rows: [
+      ['Typing in silence', 'The interviewer cannot give credit for thinking', 'Narrate your plan'],
+      ['Skipping the empty input', 'The commonest bug in real code', 'Say what happens for `[]` and `""`'],
+      ['Claiming O(n) while using `in` on a list inside a loop', 'It is O(n squared)', 'Use a set or dict'],
+      ['Changing a list while looping over it', 'Items get skipped', 'Build a new list']
+    ] },
     { t: 'h', text: 'Coding patterns to have ready' },
     { t: 'code', lang: 'python', title: 'Reverse words, anagram, palindrome', code: py`from collections import Counter
 
@@ -3689,6 +4055,7 @@ print(group_anagrams(["eat", "tea", "tan", "ate", "nat"]))`, notes: [
     ] },
     { t: 'quiz', q: 'What does `print(type([]) is list, [] == [], [] is [])` show?', options: ['`True True True`', '`True True False`', '`False True False`', '`True False False`'], answer: 1, why: 'The two empty lists are equal in value but are separate objects.' },
     { t: 'quiz', q: 'Which is the best structure for removing items from the front often?', options: ['`list`', '`tuple`', '`collections.deque`', '`str`'], answer: 2, why: '`popleft` on a deque is O(1); `pop(0)` on a list is O(n).' },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: "Set a 15 minute timer and write `group_anagrams(words)` without looking anything up, explaining aloud. For `[\"eat\", \"tea\", \"tan\", \"ate\", \"nat\"]` a correct result is `[[\"eat\", \"tea\", \"ate\"], [\"tan\", \"nat\"]]`. Then state the time cost: sorting each word of length k makes it O(n k log k)." },
     { t: 'keypoints', items: [
       'Explain: definition, example, trade-off.',
       'Know mutability, references, default arguments and late binding.',

@@ -2,7 +2,7 @@ export default {
   id: 'react', title: 'React', icon: 'react', color: '#22d3ee', desc: 'Components, hooks, state, performance and patterns.', level: 'Beginner to Advanced',
   lectures: [
 {
-  id: 'react-first-steps', title: 'Your First React App', minutes: 25, part: 'Part 1 · Foundations',
+  id: 'react-first-steps', title: 'Your First React App', minutes: 26, part: 'Part 1 · Foundations',
   summary: 'Why React exists, setup with Vite, then components, JSX, props, events, state, lists and conditions, one small step at a time.',
   blocks: [
     { t: 'h', text: 'Why React?' },
@@ -195,6 +195,7 @@ export default function App() {
   );
 }`, notes: [{ line: 10, text: "A NEW array with one more item. Never push into state." }, { line: 11, text: "Clears the input, because the input shows whatever text holds" }, { line: 15, text: "filter returns a new array without that item" }, { line: 21, text: "Controlled input: state in, changes out" }, { line: 25, text: "Conditional rendering for the empty list" }, { line: 29, text: "A stable, unique key per item" }] },
     { t: 'callout', kind: 'tip', title: 'Install React DevTools', text: "Add the **React Developer Tools** browser extension. Its Components tab shows your component tree with the live props and state of each one. It is the fastest way to see what is going on." },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Give each to-do a `done` flag and a checkbox, then add a "Clear done" button and a "2 of 5 done" line. Correct result: the count is calculated during render (no new state), clearing removes only ticked items, and the console shows no `key` warning.' },
     { t: 'qa', title: 'Interview check', items: [
       { q: 'What is React?', a: "A JavaScript library for building user interfaces from components. You describe the UI for the current data and React updates the DOM." },
       { q: 'What is a component?', a: "A function with a capitalised name that returns JSX. You can reuse it and combine it with others." },
@@ -205,7 +206,7 @@ export default function App() {
   ],
 },
 {
-  id: 'thinking-in-react', title: 'Thinking in React: JSX, Components & Props', minutes: 24, part: 'Part 1 · Foundations',
+  id: 'thinking-in-react', title: 'Thinking in React: JSX, Components & Props', minutes: 26, part: 'Part 1 · Foundations',
   summary: 'What JSX really becomes, pure components, composition, lifting state up, styling, and how to design a screen.',
   blocks: [
     { t: 'h', text: 'What is React, and what is it not?' },
@@ -214,6 +215,7 @@ export default function App() {
     { t: 'hand', text: "Interview tip: after you say \"React is a library, Angular is a framework\", expect *why*. Answer: React handles the view; you choose the router, data fetching and form tools yourself." },
     { t: 'callout', kind: 'info', title: 'What about Create React App?', text: "Old tutorials use `create-react-app`. It was officially deprecated in February 2025. Use Vite for a client-side app, or a framework such as Next.js when you need server rendering and routing out of the box." },
 
+    { t: 'analogy', title: 'Building blocks', text: 'A component is a toy brick with its own shape and job. Props are the colour and text you choose when you pick one up. A screen is bricks snapped into bigger bricks, and the same brick can be used many times.' },
     { t: 'h', text: 'JSX: not HTML, not a string' },
     { t: 'p', text: "JSX looks like HTML inside JavaScript, but it is shorthand for function calls. The build tool rewrites it. Since React 17 the tool adds the import itself, so you do not need `import React` in every file." },
     { t: 'code', lang: 'jsx', title: 'What JSX compiles to (simplified)', code: `// You write:
@@ -357,6 +359,14 @@ export function Tag({ label, active }) {
 }`, notes: [{ line: 1, text: "Vite turns each class in this file into a unique name" }, { line: 5, text: "A className is just a string, so build it with normal JavaScript" }] },
     { t: 'quiz', q: "Which of these is a valid component name?", options: ['productCard', 'product-card', 'ProductCard', 'product_card'], answer: 2, why: "JSX treats lowercase tags as built-in HTML elements. Components must start with a capital letter." },
     { t: 'callout', kind: 'mistake', title: 'Defining components inside components', text: "Declaring `function Row() {}` inside another component's body creates a **new component type on every render**. React throws away the old one and builds a fresh one, losing its state and input focus. Always define components at the top level of a file." },
+    { t: 'table', title: 'Errors beginners hit with JSX', head: ['Symptom', 'Cause', 'Fix'], rows: [
+      ['A stray `0` appears on screen', '`{items.length && <List />}` renders the number when it is 0', '`{items.length > 0 && <List />}`'],
+      ['`Objects are not valid as a React child`', 'You wrote `{user}` where `user` is an object', 'Show a field: `{user.name}`'],
+      ['`Each child in a list should have a unique "key"`', '`map` without a key', '`key={item.id}` on the outer element'],
+      ['`Adjacent JSX elements must be wrapped`', 'A component returns two siblings', 'Wrap them in `<>...</>`'],
+      ['The handler runs while rendering', '`onClick={remove(id)}` calls it at once', '`onClick={() => remove(id)}`'],
+    ] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Extend the `Shop` example with an "in stock only" checkbox. Decide first which component owns it. Correct result: the boolean lives in `Shop`, the checkbox gets `checked` and a change callback, the filtered list is still calculated during render, and typing plus ticking the box narrow the list together.' },
     { t: 'qa', title: 'Interview check', items: [
       { q: 'What is JSX and does the browser understand it?', a: "A syntax extension that looks like HTML. Browsers do not understand it. A build tool turns it into jsx() calls that return plain element objects." },
       { q: 'Why can a component return only one root element?', a: "A function returns one value, and one JSX tag is one function call. Wrap siblings in a Fragment if you do not want an extra DOM node." },
@@ -367,7 +377,7 @@ export function Tag({ label, active }) {
   ],
 },
 {
-  id: 'state-and-rendering', title: 'State & How React Actually Renders', minutes: 24, part: 'Part 2 · State & Rendering',
+  id: 'state-and-rendering', title: 'State & How React Actually Renders', minutes: 25, part: 'Part 2 · State & Rendering',
   summary: 'useState, snapshots, batching, then the render → reconcile → commit pipeline, fiber and keys.',
   blocks: [
     { t: 'h', text: 'State: memory that survives re-renders' },
@@ -417,6 +427,7 @@ export function Tag({ label, active }) {
     { t: 'callout', kind: 'tip', title: 'Key as a reset button', text: "Changing a component's `key` makes React treat it as a brand new instance. `<ProfileForm key={userId} />` resets all its internal state when the user changes." },
     { t: 'code', lang: 'jsx', title: 'State is tied to position in the tree', code: "function App() {\n  const [isAlice, setIsAlice] = useState(true);\n  return (\n    <>\n      {isAlice ? <Chat to=\"Alice\" /> : <Chat to=\"Bob\" />}\n      <button onClick={() => setIsAlice(!isAlice)}>Switch</button>\n    </>\n  );\n}\n// Same type, same spot -> Chat is reused: the draft text typed for Alice\n// is still in the input after switching to Bob.\n// Fix: <Chat key=\"alice\" .../> and <Chat key=\"bob\" .../>", notes: [{ line: 5, text: "Both branches are <Chat> at the same position: React keeps the instance" }, { line: 12, text: "Distinct keys tell React these are different instances" }] },
     { t: 'hand', text: "Interview favourite: \"Why do we need keys?\" Short answer: stable identity for list items so React can match old and new elements and keep the right state." },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'In a counter, call `setCount(count + 1)` three times in one click, then change it to `setCount((c) => c + 1)`. Predict first. Correct result: the first version goes up by 1 per click, the second by 3, because each updater receives the latest pending value.' },
     { t: 'qa', title: 'Interview check', items: [
       { q: 'Explain the virtual DOM.', a: "A tree of lightweight JS objects (React elements) describing the UI. On update React builds a new tree, diffs it against the previous one, and applies only the differences to the real DOM. The gain is not that it beats hand-tuned DOM code, but that you get declarative code with reasonably minimal DOM work." },
       { q: 'What is reconciliation?', a: "The diffing process: same type at same position updates in place; different type unmounts and remounts; keys identify children across renders." },
@@ -428,7 +439,7 @@ export function Tag({ label, active }) {
   ],
 },
 {
-  id: 'use-effect', title: 'useEffect: Syncing with the Outside World', minutes: 22, part: 'Part 3 · Effects & Refs',
+  id: 'use-effect', title: 'useEffect: Syncing with the Outside World', minutes: 24, part: 'Part 3 · Effects & Refs',
   summary: 'Dependency arrays, cleanup, the classic bugs, and the crucial skill of knowing when NOT to use an effect.',
   blocks: [
     { t: 'h', text: 'What an effect is really for' },
@@ -465,11 +476,18 @@ export function Tag({ label, active }) {
 
     { t: 'h', text: 'You Might Not Need an Effect' },
     { t: 'p', text: "Most effect bugs come from using one where none is needed. Effects are for talking to the outside. If you are just transforming your own data, do it in render or in an event handler." },
-    { t: 'table', title: 'Effect smells and their fixes', head: ['You wrote', 'Why it is wrong', 'Do this instead'], rows: [['`useEffect(() => setFull(first + " " + last), [first, last])`', 'Extra render, derived state', '`const full = first + " " + last` during render'], ['Effect filters a list into another state', 'Same: derived state + an extra render pass', 'Compute in render; cache with `useMemo` (next lecture) only if measured slow'], ['Effect that reacts to `submitted` state and then POSTs', 'Logic belongs to the user action', 'Call the API inside the `onSubmit` handler'], ['Effect resets state when a prop changes', 'Flash of stale UI, extra render', 'Give the component a `key={prop}`'], ['Effect calls `onChange(value)` of parent after setState', 'Chain of renders', 'Call parent callback in the same event handler'], ['Effect for one-time app init (analytics, token read)', 'Runs twice in dev strict mode', 'Module-level code, or guard once-only logic outside components'], ['Subscribing to an external store manually', 'Tearing risks with concurrent rendering', '`useSyncExternalStore`']] },
+    { t: 'table', title: 'Effect smells and their fixes', head: ['You wrote', 'Why it is wrong', 'Do this instead'], rows: [['`useEffect(() => setFull(first + " " + last), [first, last])`', 'Extra render, derived state', '`const full = first + " " + last` during render'], ['Effect filters a list into another state', 'Same: derived state + an extra render pass', 'Compute in render; cache with `useMemo` (next lecture) only if measured slow'], ['Effect that reacts to `submitted` state and then POSTs', 'Logic belongs to the user action', 'Call the API inside the `onSubmit` handler'], ['Effect resets state when a prop changes', 'Flash of stale UI, extra render', 'Give the component a `key={prop}`'], ['Effect calls `onChange(value)` of parent after setState', 'Chain of renders', 'Call parent callback in the same event handler'], ['Effect for one-time app init (analytics, token read)', 'Runs twice in dev strict mode', 'Module-level code, or guard once-only logic outside components'], ['Subscribing to an external store manually', 'Risk of "tearing": parts of one screen showing different values', '`useSyncExternalStore`']] },
     { t: 'compare', left: { title: 'Effect chain (anti-pattern)', tone: 'bad', lang: 'jsx', code: "const [items, setItems] = useState([]);\nconst [count, setCount] = useState(0);\n\nuseEffect(() => {\n  setCount(items.length);\n}, [items]);" }, right: { title: 'Derive during render', tone: 'good', lang: 'jsx', code: "const [items, setItems] = useState([]);\n\nconst count = items.length;\n// always in sync, zero extra renders" } },
     { t: 'h3', text: 'Rule: events vs effects' },
     { t: 'p', text: "Ask: **why does this code run?** If it runs *because the user did something specific* (click, submit, type), put it in the event handler. If it runs *because the component is on screen and needs to stay in sync* (a connection for roomId, a title for the current page), use an effect." },
     { t: 'hand', text: "Remember this rule: *the user did something = event handler. The component is on screen and must stay in sync = effect.*" },
+    { t: 'analogy', title: 'Subscribing and unsubscribing', text: 'An effect is like subscribing to a newspaper for your current address. When you move (a dependency changes), you cancel the old delivery first (cleanup) and then start a new one (the effect runs again).' },
+    { t: 'diagram', kind: 'flow', direction: 'col', title: 'Effect with [roomId]', steps: [
+      { label: 'Mount with roomId = "a"', sub: 'render, paint, then connect to a', tone: 'cyan' },
+      { label: 'Unrelated state changes', sub: 'render, roomId same: effect skipped', tone: 'gray' },
+      { label: 'roomId becomes "b"', sub: 'disconnect a, then connect b', tone: 'amber' },
+      { label: 'Unmount', sub: 'disconnect b', tone: 'red' },
+    ] },
     { t: 'h', text: 'Other effect hooks and tools' },
     { t: 'table', head: ['Hook', 'Timing', 'Use'], rows: [['`useEffect`', 'After paint (async to the browser)', 'Default choice: fetch, subscriptions, logging'], ['`useLayoutEffect`', 'After DOM update, **before** paint', 'Measure DOM (tooltip position) and re-render without flicker. Blocks painting, use sparingly.'], ['`useInsertionEffect`', 'Before DOM mutations', 'CSS-in-JS library authors only'], ['`useSyncExternalStore`', 'During render/commit', 'Subscribe to external stores safely (Redux, Zustand use it)'], ['`useEffectEvent` (React 19.2)', 'n/a (a function wrapper)', 'Read latest props/state inside an effect without making them dependencies. Only call it from inside effects.']] },
     { t: 'code', lang: 'jsx', title: 'useEffectEvent (React 19.2): non-reactive logic inside an effect', code: "import { useEffect, useEffectEvent } from 'react';\n\nfunction ChatRoom({ roomId, theme }) {\n  const onConnected = useEffectEvent(() => {\n    showToast('Connected', theme);\n  });\n\n  useEffect(() => {\n    const conn = createConnection(roomId);\n    conn.on('connected', () => onConnected());\n    conn.connect();\n    return () => conn.disconnect();\n  }, [roomId]);\n}", notes: [{ line: 4, text: "Always sees the latest theme, but is not reactive" }, { line: 13, text: "Changing theme will NOT reconnect the chat. Only roomId should." }] },
@@ -489,6 +507,7 @@ export function useOnline() {
   return useSyncExternalStore(subscribe, () => navigator.onLine);
 }`, notes: [{ line: 3, text: "Tell React how to listen for changes, and how to stop" }, { line: 13, text: "Second argument reads the current value. React re-renders when it changes." }] },
     { t: 'quiz', q: "Which is the best place to POST a form to the server?", options: ['useEffect watching a submitted flag', 'The onSubmit event handler', 'During render', 'useLayoutEffect'], answer: 1, why: "It happens because the user submitted. Event handlers are the right home for user-triggered side effects." },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Build a component that fetches a user for `userId` and switch ids quickly with "Slow 3G" set in the Network tab. Correct result: with an `AbortController` cleanup, the screen never shows a user that does not match the current id, and the older requests appear as cancelled.' },
     { t: 'qa', title: 'Interview check', items: [
       { q: 'What does an empty dependency array mean?', a: "The effect runs once after the first commit (twice in dev StrictMode) and cleans up on unmount. It never re-syncs, so it must not read any reactive values." },
       { q: 'useEffect vs useLayoutEffect?', a: "useEffect runs after the browser paints; useLayoutEffect runs synchronously after DOM mutations but before paint. Use layout effect only to measure/adjust layout to avoid flicker." },
@@ -500,7 +519,7 @@ export function useOnline() {
   ],
 },
 {
-  id: 'refs-and-performance', title: 'Refs, Memoization & Real Performance', minutes: 22, part: 'Part 3 · Effects & Refs',
+  id: 'refs-and-performance', title: 'Refs, Memoization & Real Performance', minutes: 24, part: 'Part 3 · Effects & Refs',
   summary: 'useRef, useMemo, useCallback, React.memo, transitions and the React Compiler: what helps and what is cargo cult.',
   blocks: [
     { t: 'h', text: 'useRef: a box that does not trigger renders' },
@@ -518,6 +537,7 @@ export function useOnline() {
     { t: 'callout', kind: 'warn', title: 'Do not poke the DOM that React owns', text: "Use refs for focus, scroll, measuring and media playback. Don't use them to set text or classes by hand; React will overwrite you on the next render. Don't read or write `ref.current` during rendering." },
     { t: 'quiz', q: "You store a click counter in useRef and show it in JSX. What happens when you click?", options: ['UI updates immediately', 'Value changes but UI does not re-render', 'React throws', 'Value resets to 0'], answer: 1, why: "Mutating ref.current never schedules a render. The UI would show a stale number until something else re-renders." },
 
+    { t: 'analogy', title: 'A sticky note and a notice board', text: 'State is the notice board: change it and everyone is called to read it again. A ref is a sticky note in your pocket: you can rewrite it all day and nobody is interrupted. Use the board for what people must see.' },
     { t: 'h', text: 'First, what makes React slow?' },
     { t: 'p', text: "Two words first. To **memoize** is to remember a result and reuse it while the inputs stay the same. A **bundle** is the JavaScript file (or files) your build produces and the browser downloads." },
     { t: 'p', text: "Re-rendering is cheap when components are small. Real slowness comes from a handful of causes. Know them before you reach for `useMemo` everywhere." },
@@ -574,6 +594,7 @@ export default defineConfig({
     { t: 'code', lang: 'jsx', title: 'lazy + Suspense', code: "import { lazy, Suspense } from 'react';\n\nconst Reports = lazy(() => import('./Reports'));\n\nfunction App() {\n  return (\n    <Suspense fallback={<p>Loading reports...</p>}>\n      {showReports && <Reports />}\n    </Suspense>\n  );\n}", notes: [{ line: 3, text: "Reports lives in its own JS chunk, downloaded on first use" }, { line: 7, text: "Fallback shows while the chunk loads" }] },
     { t: 'diagram', kind: 'flow', title: 'Performance decision path', direction: 'row', steps: [{ label: 'Feels slow?', sub: 'user reports or measured', tone: 'red' }, { label: 'Profile', sub: 'React DevTools Profiler', tone: 'amber' }, { label: 'Restructure', sub: 'move state down, split components', tone: 'violet' }, { label: 'Memoize / defer / virtualise', sub: 'only the hot spot', tone: 'cyan' }, { label: 'Re-measure', tone: 'green' }], edges: ['record', 'find hot component', 'if still slow', 'verify win'] },
     { t: 'quiz', q: "You wrap <Row> in React.memo but pass onDelete={() => remove(id)} inline. Does memo help?", options: ['Yes, always', 'No, the inline function is new each render so props differ', 'Only in production', 'Only if Row has state'], answer: 1, why: "A new function reference each render fails the shallow prop comparison. Use useCallback or let the React Compiler handle it." },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Make a list of 5,000 rows with a search box. Record typing with the React DevTools Profiler, then wrap the filtered query in `useDeferredValue` and the list in `memo`. Correct result: letters appear immediately, and the list updates just after. (If the React Compiler is on, you need less manual memoising.)' },
     { t: 'qa', title: 'Interview check', items: [
       { q: 'useMemo vs useCallback?', a: "useMemo caches the result of a function call (a value); useCallback caches the function itself. useCallback(fn, d) equals useMemo(() => fn, d)." },
       { q: 'When does React.memo not help?', a: "When props change every render (new object/array/function references), or the component is cheap anyway, or its state/context changes (memo only guards against parent-driven re-renders)." },
@@ -585,7 +606,7 @@ export default defineConfig({
   ],
 },
 {
-  id: 'reducer-context-state', title: 'useReducer, Context & Choosing State Management', minutes: 21, part: 'Part 4 · State Architecture',
+  id: 'reducer-context-state', title: 'useReducer, Context & Choosing State Management', minutes: 24, part: 'Part 4 · State Architecture',
   summary: 'Reducers for complex transitions, Context without the perf traps, and when Zustand, Redux or TanStack Query is the right tool.',
   blocks: [
     { t: 'h', text: 'Where should state live?' },
@@ -601,6 +622,32 @@ export default defineConfig({
     { t: 'table', title: 'useState vs useReducer', head: ['', 'useState', 'useReducer'], rows: [['Best when', 'Independent, simple values', 'Several related fields, many transitions'], ['Logic lives in', 'Event handlers', 'One reducer function (testable in isolation)'], ['Debugging', 'Harder to trace', 'Log every action; replay'], ['Boilerplate', 'Minimal', 'More code up front']] },
     { t: 'quiz', q: "Why must a reducer be pure?", options: ['Because JavaScript requires it', 'React may call it twice (StrictMode) and expects the same output for the same input', 'To make it shorter', 'So it can use async/await'], answer: 1, why: "React may re-run reducers (dev double-invoke, concurrent rendering). Side effects or mutation would produce inconsistent results." },
 
+    { t: 'h3', text: 'Trace the reducer by hand' },
+    { t: 'p', text: 'Because a reducer is a plain function, you can run it with no React at all. This loop does what React does on each `dispatch`: call the reducer with the current state, then keep what it returns.' },
+    { t: 'code', lang: 'js', title: 'trace.js (cartReducer from above, copied into the file)', code: `const mouse = { id: 1, name: 'Mouse', price: 799 };
+const actions = [
+  { type: 'added', product: mouse },
+  { type: 'added', product: mouse },
+  { type: 'removed', id: 1 },
+];
+
+let state = [];
+for (const action of actions) {
+  const next = cartReducer(state, action);
+  console.log(action.type, '->', next.map((i) => i.qty), next !== state);
+  state = next;
+}`, output: `added -> [ 1 ] true
+added -> [ 2 ] true
+removed -> [] true`, notes: [
+      { line: 11, text: 'The last value shows a NEW array each time. React compares references to decide whether to render' },
+    ] },
+    { t: 'table', title: 'Reducer mistakes', head: ['Symptom', 'Cause', 'Fix'], rows: [
+      ['Dispatch runs but the screen does not change', '`state.push(...)` then `return state`: same array', 'Return a new array or object'],
+      ['State becomes `undefined`', 'A `case` without `return`', 'Return in every branch'],
+      ['Items added twice in development', 'The reducer mutates, and Strict Mode calls it twice to expose that', 'Keep it pure'],
+      ['Reading `items` right after `dispatch` shows the old value', 'The new state arrives on the next render', 'Calculate from the action, or react in the next render'],
+    ] },
+    { t: 'callout', kind: 'tip', title: 'Where side effects go', text: 'Need to save to the server when something is added? Call the API in the **event handler**, then `dispatch` the result. The reducer only turns old state plus action into new state.' },
     { t: 'h', text: 'Context: skipping the prop-drilling' },
     { t: 'p', text: "Passing `user` through six components that don't use it is called **prop drilling**. **Context** lets any descendant read a value from the nearest provider above it. It is a delivery mechanism for values that are needed all over the tree: theme, locale, current user, auth." },
     { t: 'diagram', kind: 'tree', title: 'Context skips intermediate components', root: { label: '<ThemeContext.Provider value="dark">', tone: 'violet', children: [{ label: '<Layout />', sub: 'knows nothing about theme', children: [{ label: '<Sidebar />', children: [{ label: '<ThemeToggle />', sub: 'useContext(ThemeContext)', tone: 'green' }] }] }, { label: '<Page />', children: [{ label: '<Card />', sub: 'useContext(ThemeContext)', tone: 'green' }] }] } },
@@ -609,6 +656,7 @@ export default defineConfig({
     { t: 'code', lang: 'jsx', title: 'State + dispatch contexts (reducer + context combo)', code: "const CartStateContext = createContext(null);\nconst CartDispatchContext = createContext(null);\n\nexport function CartProvider({ children }) {\n  const [items, dispatch] = useReducer(cartReducer, []);\n  return (\n    <CartDispatchContext value={dispatch}>\n      <CartStateContext value={items}>{children}</CartStateContext>\n    </CartDispatchContext>\n  );\n}", notes: [{ line: 2, text: "dispatch is stable forever, so components that only dispatch never re-render when items change" }, { line: 8, text: "Two providers = two subscriptions with different update frequency" }] },
     { t: 'hand', text: "Context is not a state management tool, it is a *transport*. The state still lives in useState/useReducer; Context just carries it down the tree." },
 
+    { t: 'analogy', title: 'A building announcement system', text: 'Props are handing a note from desk to desk. Context is a speaker system: anyone in the building who is listening hears it directly. The catch is that every announcement reaches every listener, even if only one of them cares.' },
     { t: 'h', text: 'When Context is not enough' },
     { t: 'p', text: "A **store** is an object outside your components that holds shared state and lets them subscribe to it. These are the usual choices. Install one only when you need it (for example `npm install zustand`)." },
     { t: 'table', title: 'State-management options', head: ['Tool', 'Best for', 'Trade-off'], rows: [['`useState` + lifting', 'Most apps, most of the time', 'Prop drilling if tree is deep'], ['Context + `useReducer`', 'Low-frequency global values: theme, auth, locale', 'All consumers re-render; no selectors'], ['**Zustand**', 'Shared client state with tiny API, selectors, no providers', 'Another dependency; discipline needed on store shape'], ['**Redux Toolkit**', 'Large teams, complex client state, strict patterns, great DevTools', 'More setup code and more concepts to learn'], ['**Jotai** (small units of state called atoms)', 'Fine-grained derived state', 'Different mental model'], ['**TanStack Query / SWR**', '**Server state**: caching, refetching, mutations', 'Not for pure client state'], ['URL / router state', 'Filters, pagination, tabs', 'Only serialisable values']] },
@@ -616,6 +664,7 @@ export default defineConfig({
     { t: 'callout', kind: 'interview', title: 'How to answer "Redux or Context?"', text: "Say: \"First I separate server state (TanStack Query) from client state. For client state I start with local state and lifting. Context for low-churn globals like theme and auth. If many components share fast-changing state, I reach for Zustand or Redux Toolkit because of selectors and tooling.\" That shows judgement, not tribal loyalty." },
     { t: 'compare', left: { title: 'Everything in global store', tone: 'bad', items: ['API responses copied into Redux', 'Hand-written isLoading/isError flags', 'Manual cache invalidation', 'Form field values in global state'] }, right: { title: 'Right tool per kind', tone: 'good', items: ['Server data via TanStack Query', 'Form state local to the form', 'Filters in the URL', 'Only truly global client state in a store'] } },
     { t: 'quiz', q: "A Context provider passes value={{ user, setUser }} inline. What is the issue?", options: ['Nothing', 'New object every render, so all consumers re-render whenever the provider renders', 'Context cannot hold objects', 'setUser becomes undefined'], answer: 1, why: "Object identity changes each render. Consumers compare by reference, so they all re-render. Memoize the value or split the context." },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Build a `ThemeProvider` with `theme` and `toggle`, read it in a button deep in the tree, and put `console.log` in that button and in a middle component. Correct result: toggling logs the button (a consumer) but not a middle component wrapped in `memo`. Then render the button outside the provider and check that your custom hook throws the helpful message.' },
     { t: 'qa', title: 'Interview check', items: [
       { q: 'What is prop drilling and how do you avoid it?', a: "Passing props through components that don't use them just to reach a deep child. Avoid via composition (children/slots), Context, or a state library." },
       { q: 'When do you choose useReducer over useState?', a: "When state is an object with related fields, next state depends on previous in complex ways, or there are many named transitions. Also for testable, centralised logic." },
@@ -626,7 +675,7 @@ export default defineConfig({
   ],
 },
 {
-  id: 'redux-toolkit-zustand', title: 'Shared State with Redux Toolkit and Zustand', minutes: 18, part: 'Part 4 · State Architecture',
+  id: 'redux-toolkit-zustand', title: 'Shared State with Redux Toolkit and Zustand', minutes: 20, part: 'Part 4 · State Architecture',
   summary: 'Build one cart store two ways, load data in it, and know which tool to name in an interview.',
   blocks: [
     { t: 'p', text: "You already know `useState`, `useReducer` and Context. This lecture is for the next step: state that many far-apart components read and change often. Many job posts name **Redux Toolkit** (RTK), and many newer projects use **Zustand**. Both keep a **store**: an object that lives outside your components." },
@@ -713,6 +762,18 @@ export function Cart() {
     { t: 'callout', kind: 'mistake', title: 'A selector that returns a new object every time', text: "`useSelector((s) => s.cart.items.map((i) => i.name))` creates a new array on every check, so the component re-renders after **every** action. Select the stored value and derive during render, or memoise with `createSelector`." },
     { t: 'quiz', q: "Inside a `createSlice` reducer you write `state.items.push(product)`. Why is this safe?", options: ['Immer records the change on a draft and produces a new state object', 'Redux Toolkit allows direct mutation of the real state', 'React re-renders on every push by itself', 'The array is copied by the Provider'], answer: 0, why: 'Immer gives the reducer a draft. Your edits are turned into an immutable update. Outside a slice reducer, mutating state is still a bug.' },
 
+    { t: 'h3', text: 'Follow one click through the loop' },
+    { t: 'steps', items: [
+      { title: 'Click "Add mouse"', text: '`added({ id: "m1", price: 799 })` builds `{ type: "cart/added", payload: {...} }`.' },
+      { title: 'dispatch', text: 'The store passes the current state and the action to every slice reducer. Only the cart slice knows `cart/added`.' },
+      { title: 'New state', text: 'Immer turns your draft edits into a new object: `{ cart: { items: [{ id: "m1", price: 799, qty: 1 }] } }`.' },
+      { title: 'Selectors run', text: '`selectTotal` returns 799 instead of 0. The value changed, so `Cart` renders again. Components whose selected value is the same do not.' },
+    ] },
+    { t: 'table', title: 'The same click, three times', head: ['Click', 'Item found?', 'Reducer does', '`selectTotal`'], rows: [
+      ['1', 'No', 'push with `qty: 1`', '799'],
+      ['2', 'Yes', '`qty += 1`', '1598'],
+      ['3', 'Yes', '`qty += 1`', '2397'],
+    ] },
     { t: 'h', text: 'Loading data: createAsyncThunk' },
     { t: 'p', text: "Reducers must be pure, so a network call cannot live in them. A **thunk** is a function that does the async work and dispatches actions as it goes. `createAsyncThunk` dispatches three for you: **pending**, **fulfilled** and **rejected**." },
     { t: 'code', lang: 'js', title: 'productsSlice.js', code: `import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
@@ -750,6 +811,17 @@ export default productsSlice.reducer;
       { line: 13, text: 'extraReducers reacts to actions created outside this slice' },
       { line: 20, text: 'Whatever the thunk returned arrives as action.payload' },
       { line: 25, text: 'action.error is a plain copy of the thrown error' },
+    ] },
+    { t: 'diagram', kind: 'graph', title: 'The status field over time', nodes: [
+      { id: 'i', label: 'idle', x: 8, y: 50, tone: 'gray' },
+      { id: 'l', label: 'loading', x: 45, y: 50, tone: 'amber' },
+      { id: 'd', label: 'done', x: 85, y: 20, tone: 'green' },
+      { id: 'f', label: 'failed', x: 85, y: 80, tone: 'red' },
+    ], edges: [
+      { from: 'i', to: 'l', label: 'pending', directed: true },
+      { from: 'l', to: 'd', label: 'fulfilled', directed: true },
+      { from: 'l', to: 'f', label: 'rejected', directed: true },
+      { from: 'f', to: 'l', label: 'retry', directed: true },
     ] },
     { t: 'h', text: 'RTK Query: the built-in data layer' },
     { t: 'p', text: "Writing loading flags by hand for every endpoint gets old quickly. **RTK Query** ships inside Redux Toolkit and does for Redux apps what TanStack Query does elsewhere: caching, removing duplicate requests and refetching after a change." },
@@ -822,6 +894,13 @@ const ids = useCart(useShallow((s) => s.items.map((i) => i.id)));`, notes: [
     { t: 'callout', kind: 'tip', title: 'Keep the store small', text: "Open/closed menus and input text stay in `useState`. Filters and page numbers stay in the URL. Only put in the store what several distant parts of the app truly share." },
     { t: 'quiz', q: 'In RTK Query, a product list should refetch after a new product is saved. What do you configure?', options: ['A setInterval inside the component', 'A second Redux store', 'providesTags on the query and invalidatesTags on the mutation', 'A manual page reload after the mutation'], answer: 2, why: 'Tags connect them. The mutation marks the Product tag stale, and queries that provide that tag are fetched again.' },
     { t: 'hand', text: "Project idea that interviews well: a cart with RTK or Zustand for client state and a query library for products. Then explain why the two live apart." },
+    { t: 'table', title: 'Store problems', head: ['Symptom', 'Likely cause', 'Fix'], rows: [
+      ['`could not find react-redux context value`', 'Component rendered outside `<Provider>`', 'Wrap the app (and your test renders)'],
+      ['`state.cart is undefined`', 'The slice reducer was not added to `configureStore`', 'Add `cart: cartReducer`'],
+      ['`A non-serializable value was detected`', 'A Date, class instance or function put into the state', 'Store strings, numbers and plain objects'],
+      ['Zustand component renders endlessly or errors', 'The selector returns a new object or array every time', 'Select single values, or wrap with `useShallow`'],
+    ] },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Add a `quantityChanged` reducer that takes `{ id, qty }` and removes the line when `qty` is 0. Test it without React: `cartReducer(startState, quantityChanged({ id: "m1", qty: 0 }))`. Correct result: the returned `items` is empty and `startState` still has the mouse, which proves Immer did not change the original.' },
     { t: 'qa', title: 'Interview questions', items: [
       { q: 'Name the three core ideas of Redux.', a: 'One store holds shared state, state changes only by dispatching actions, and reducers are pure functions that compute the next state from the current state and the action.' },
       { q: 'What does Redux Toolkit add over plain Redux?', a: 'configureStore with sensible defaults, createSlice to generate actions and reducers, Immer for simple updates, createAsyncThunk for async work and RTK Query for server data. It is the officially recommended way to write Redux.' },
@@ -839,7 +918,7 @@ const ids = useCart(useShallow((s) => s.items.map((i) => i.id)));`, notes: [
   ],
 },
 {
-  id: 'custom-hooks-forms', title: 'Custom Hooks & Forms', minutes: 21, part: 'Part 4 · State Architecture',
+  id: 'custom-hooks-forms', title: 'Custom Hooks & Forms', minutes: 22, part: 'Part 4 · State Architecture',
   summary: 'Rules of hooks, extracting reusable logic, controlled vs uncontrolled inputs, validation and form libraries.',
   blocks: [
     { t: 'h', text: 'The Rules of Hooks' },
@@ -907,6 +986,7 @@ export function PlanPicker() {
     { t: 'p', text: "Hand-rolled forms get long fast. **React Hook Form** uses uncontrolled inputs under the hood (few re-renders) and pairs with **Zod**, where you describe the valid shape of your data once (a **schema**). Install with `npm install react-hook-form zod @hookform/resolvers`. React 19 also adds form Actions, covered in the React 19 lecture." },
     { t: 'code', lang: 'jsx', title: 'React Hook Form + Zod', code: "import { useForm } from 'react-hook-form';\nimport { zodResolver } from '@hookform/resolvers/zod';\nimport { z } from 'zod';\n\nconst schema = z.object({\n  email: z.email('Enter a valid email'),\n  password: z.string().min(8, 'Min 8 characters'),\n});\n\nfunction Signup() {\n  const { register, handleSubmit, formState: { errors, isSubmitting } } =\n    useForm({ resolver: zodResolver(schema) });\n\n  return (\n    <form onSubmit={handleSubmit(async (data) => { await api.signup(data); })}>\n      <input {...register('email')} />\n      {errors.email && <p>{errors.email.message}</p>}\n      <input type=\"password\" {...register('password')} />\n      {errors.password && <p>{errors.password.message}</p>}\n      <button disabled={isSubmitting}>Sign up</button>\n    </form>\n  );\n}", notes: [{ line: 5, text: "One schema holds all the rules. TypeScript users also get the types from it." }, { line: 12, text: "zodResolver plugs the schema into the form" }, { line: 16, text: "register wires name, ref and onChange. No useState per field." }] },
     { t: 'callout', kind: 'warn', title: 'Client validation is UX, not security', text: "Users can bypass your React code with curl. Always validate again on the server." },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Without looking back, write `useLocalStorage(key, initial)` and use it for a signup form\'s draft. Correct result: reloading keeps the typed name, two different keys do not affect each other, and a broken value placed in DevTools falls back to `initial` instead of crashing. Do not store the password.' },
     { t: 'qa', title: 'Interview check', items: [
       { q: 'Why can\'t hooks be called conditionally?', a: "React identifies each hook by its call order within a render. A conditional hook shifts the order between renders, so React would attach state to the wrong hook." },
       { q: 'Controlled vs uncontrolled components?', a: "Controlled: input value comes from React state via value+onChange. Uncontrolled: the DOM keeps the value and you read it via a ref or FormData; use defaultValue for initial." },
@@ -917,7 +997,7 @@ export function PlanPicker() {
   ],
 },
 {
-  id: 'data-and-routing', title: 'Data Fetching & Routing', minutes: 23, part: 'Part 5 · Real Apps',
+  id: 'data-and-routing', title: 'Data Fetching & Routing', minutes: 25, part: 'Part 5 · Real Apps',
   summary: 'Loading and error states, TanStack Query, error boundaries, and React Router v6/v7 basics.',
   blocks: [
     { t: 'h', text: 'Every fetch has four states' },
@@ -960,6 +1040,7 @@ function Users() {
   return <ul>{data.map((u) => <li key={u.id}>{u.name}</li>)}</ul>;
 }`, notes: [{ line: 4, text: "Remember WHICH url the stored result belongs to" }, { line: 11, text: "fetch does NOT reject on 404 or 500. Check res.ok yourself." }, { line: 16, text: "Aborted requests are not real errors" }, { line: 20, text: "Cancel the old request when url changes or the component unmounts" }, { line: 23, text: "Loading is derived: no result for this url yet. No setState at the top of the effect." }, { line: 32, text: "Early returns handle each state and keep the happy path clean" }] },
     { t: 'callout', kind: 'mistake', title: 'fetch does not throw on HTTP errors', text: "A 404 or 500 response is a *successful* network call as far as `fetch` is concerned. It only rejects on network failure. Always check `res.ok` (the axios library, by contrast, rejects any status outside 200 to 299)." },
+    { t: 'analogy', title: 'A library desk', text: 'Fetching by hand is walking to the shelf every time someone asks for the same book. A query library is a desk that keeps recent books, hands them over at once and quietly checks for a newer edition.' },
     { t: 'h3', text: 'Waterfalls and the cost of doing it by hand' },
     { t: 'p', text: "A **waterfall** is when requests run one after another because each component starts fetching only after its parent has finished. Hand-rolled fetching also has no cache (navigate away and back = refetch and spinner again), no dedupe (two components ask for the same URL = two requests), no retry, no background refresh, no pagination helpers. That's why **TanStack Query** (formerly React Query) is now the default for server state in client-rendered apps." },
 
@@ -1044,6 +1125,7 @@ function ProductFilters() {
     { t: 'p', text: "A **loader** is a function attached to a route. The router runs it first and hands the result to the page. Its partner, **action**, receives form submissions for that route." },
     { t: 'code', lang: 'jsx', title: 'Loader: fetch before the route renders', code: "{\n  path: 'products/:id',\n  loader: async ({ params }) => {\n    const res = await fetch('/api/products/' + params.id);\n    if (!res.ok) throw new Response('Not found', { status: 404 });\n    return res.json();\n  },\n  element: <ProductDetail />,\n  errorElement: <ProductError />,\n}\n\nfunction ProductDetail() {\n  const product = useLoaderData();\n  return <h2>{product.name}</h2>;\n}", notes: [{ line: 3, text: "Runs on navigation, in parallel with other loaders. No render-then-fetch waterfall." }, { line: 5, text: "Throwing renders errorElement" }, { line: 14, text: "Data is ready by the time the component renders" }] },
     { t: 'quiz', q: "Why use <Link> instead of <a href> for internal navigation?", options: ['Links are faster to type', '<a> does a full page reload and loses app state; <Link> uses the History API', '<a> is deprecated', 'Link adds SEO'], answer: 1, why: "A plain anchor makes the browser request a new document. Link intercepts the click and updates the URL and UI client-side." },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Add `/products` and `/products/:id` routes with a `?q=` search kept in the URL. Correct result: the Back button restores the earlier search, a copied link opens the same view, and a wrong id shows a "not found" message, not a blank screen.' },
     { t: 'qa', title: 'Interview check', items: [
       { q: 'How do you prevent a race condition when fetching in useEffect?', a: "Abort in cleanup (AbortController) or use an ignore flag; or use TanStack Query which dedupes and handles it." },
       { q: 'Why TanStack Query over useEffect + fetch?', a: "It manages server state: caching, dedupe, background refetch, retries, loading/error state, invalidation and optimistic updates." },
@@ -1055,7 +1137,7 @@ function ProductFilters() {
   ],
 },
 {
-  id: 'connect-react-to-api', title: 'Connecting React to Your Own API', minutes: 16, part: 'Part 5 · Real Apps',
+  id: 'connect-react-to-api', title: 'Connecting React to Your Own API', minutes: 23, part: 'Part 5 · Real Apps',
   summary: 'The glue of a full stack app: dev proxy, one API client, login that survives refresh, and deployment.',
   blocks: [
     { t: 'p', text: "You can build a React screen and you can build an API. Joining them is where most first projects get stuck: CORS errors, a login that vanishes on refresh, and a deployed app that gets 404 on every request. Here is the whole path, once, done properly." },
@@ -1070,6 +1152,14 @@ function ProductFilters() {
       { from: 'b', to: 'p', label: 'production', directed: true },
     ], caption: 'In both setups the browser sees one origin, so requests to /api need no CORS rules and cookies just work.' },
 
+    { t: 'p', text: 'In plain words: React runs in the visitor’s browser. Your API runs on a server. The only link between them is HTTP requests carrying JSON. React never touches the database, and the server never touches your components.' },
+    { t: 'diagram', kind: 'flow', direction: 'row', title: 'One screen of data, end to end', steps: [
+      { label: 'Component', sub: 'asks for todos', tone: 'cyan' },
+      { label: 'fetch /api/todos', sub: 'with the cookie', tone: 'violet' },
+      { label: 'Express route', sub: 'checks who you are', tone: 'amber' },
+      { label: 'Database', sub: 'your rows only', tone: 'green' },
+      { label: 'JSON back', sub: 'state updates, screen redraws', tone: 'pink' },
+    ] },
     { t: 'h', text: 'Step 1: the development proxy' },
     { t: 'p', text: "In development you run two servers on two ports, which the browser treats as two **origins**. Tell Vite to forward anything starting with `/api` to your backend, and always use relative URLs in React." },
     { t: 'code', lang: 'js', title: 'vite.config.js', code: `import { defineConfig } from 'vite';
@@ -1092,6 +1182,24 @@ export default defineConfig({
     ] },
     { t: 'callout', kind: 'info', title: 'When the API lives on another domain', text: "Then CORS is needed. The server must allow your exact origin and set `credentials: true`, and React must send `credentials: 'include'`. A wildcard `*` origin is rejected by browsers when credentials are included." },
 
+    { t: 'h3', text: 'What CORS actually checks' },
+    { t: 'p', text: 'An **origin** is scheme + host + port. A browser will not let a page on one origin read replies from another unless that other server says it may, using response headers. For a request such as a JSON `POST`, the browser first sends a **preflight**: an `OPTIONS` request that asks for permission.' },
+    { t: 'diagram', kind: 'seq', title: 'Preflight, then the real request', actors: ['Page on app.com', 'API on api.app.com'], messages: [
+      { from: 0, to: 1, text: 'OPTIONS /todos (Origin: https://app.com)' },
+      { from: 1, to: 0, text: 'Allow-Origin: https://app.com, Allow-Credentials: true', dashed: true },
+      { from: 0, to: 1, text: 'POST /todos + cookie' },
+      { from: 1, to: 0, text: '201 (same Allow-Origin headers)', dashed: true },
+    ] },
+    { t: 'code', lang: 'js', title: 'Server side, only for the two-domain setup (npm i cors)', code: `import cors from 'cors';
+
+app.use(cors({
+  origin: 'https://app.example.com',
+  credentials: true,
+}));`, notes: [
+      { line: 3, text: 'Register before your routes, so preflights are answered' },
+      { line: 4, text: 'One exact origin: no trailing slash, never * with cookies' },
+      { line: 5, text: 'Allows the browser to send and accept cookies' },
+    ] },
     { t: 'h', text: 'Step 2: one API client' },
     { t: 'p', text: "Do not repeat headers and error handling in twenty components. Write one small function and let every feature use it." },
     { t: 'code', lang: 'js', title: 'src/lib/api.js', code: `export class ApiError extends Error {
@@ -1131,6 +1239,49 @@ export async function api(path, { body, headers, ...options } = {}) {
     { t: 'hand', text: "Many teams use axios with interceptors for this. The idea is identical: one place for base URL, credentials and errors." },
     { t: 'quiz', q: 'Your React app calls `fetch("http://localhost:3000/api/users")`. It works on your laptop but not after deployment. Why?', options: ['fetch cannot be used in production builds', 'The build step removes network calls', 'Express blocks all deployed requests', 'In the visitor\'s browser, localhost means the visitor\'s own computer'], answer: 3, why: 'The code runs in the visitor\'s browser. Use a relative URL such as /api/users, or a configured public API address.' },
 
+    { t: 'h3', text: 'A screen that reads and writes' },
+    { t: 'code', lang: 'jsx', title: 'Todos.jsx', code: `import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { api } from './lib/api';
+
+export function Todos() {
+  const qc = useQueryClient();
+  const todos = useQuery({ queryKey: ['todos'], queryFn: () => api('/todos') });
+  const add = useMutation({
+    mutationFn: (title) => api('/todos', { method: 'POST', body: { title } }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['todos'] }),
+  });
+
+  function handleSubmit(formData) {
+    add.mutate(formData.get('title'));
+  }
+
+  if (todos.isPending) return <p>Loading...</p>;
+  if (todos.isError) return <p role="alert">{todos.error.message}</p>;
+
+  return (
+    <>
+      <form action={handleSubmit}>
+        <input name="title" required />
+        <button disabled={add.isPending}>Add</button>
+      </form>
+      {add.isError && <p role="alert">{add.error.message}</p>}
+      <ul>
+        {todos.data.map((t) => <li key={t.id}>{t.title}</li>)}
+      </ul>
+    </>
+  );
+}`, notes: [
+      { line: 6, text: 'The key names this data in the cache' },
+      { line: 9, text: 'After saving, fetch the list again' },
+      { line: 16, text: 'Every request has three outcomes: waiting, failed, done. Render all three' },
+      { line: 23, text: 'Blocks a double click while saving' },
+    ] },
+    { t: 'steps', items: [
+      { title: 'Type "Milk" and press Add', text: 'The form calls `handleSubmit` with the field values.' },
+      { title: 'Mutation starts', text: '`add.isPending` is true, so the button is disabled. `POST /api/todos` with `{"title":"Milk"}` goes out.' },
+      { title: 'Server answers 201', text: '`onSuccess` marks `["todos"]` as out of date.' },
+      { title: 'List is fetched again', text: '`GET /api/todos` returns the new row, React draws it, the button is enabled.' },
+    ] },
     { t: 'h', text: 'Step 3: login that survives a refresh' },
     { t: 'p', text: "React state is wiped on every reload. With a session or token in an **httpOnly cookie**, the browser still has the proof of login, so when the app starts you simply ask the server: who am I?" },
     { t: 'diagram', kind: 'seq', title: 'Login, then reload', actors: ['React', 'API'], messages: [
@@ -1177,6 +1328,55 @@ export function ProtectedRoutes() {
     { t: 'callout', kind: 'warn', title: 'Hiding a button is not security', text: "`ProtectedRoutes` improves the experience. Anyone can still call your API directly, so every endpoint must check the user and their permissions on the **server**." },
     { t: 'analogy', title: 'A wristband at an event', text: "The cookie is a wristband you cannot read or edit. The browser wears it on every visit to the same site. Your React app does not hold the wristband; it only asks the gate, \"what name is on it?\"" },
 
+    { t: 'h3', text: 'The server side of that login' },
+    { t: 'p', text: 'The three endpoints React relies on are short. This version uses `express-session`, which keeps the session on the server and gives the browser only an id.' },
+    { t: 'code', lang: 'js', title: 'routes/auth.js', code: `import { Router } from 'express';
+import session from 'express-session';
+import bcrypt from 'bcrypt';
+
+const router = Router();
+router.use(session({
+  secret: process.env.SESSION_SECRET,
+  resave: false,
+  saveUninitialized: false,
+  cookie: { httpOnly: true, sameSite: 'lax',
+            secure: process.env.NODE_ENV === 'production' },
+}));
+
+router.post('/auth/login', async (req, res, next) => {
+  const user = await users.findByEmail(req.body.email);
+  const ok = user && await bcrypt.compare(req.body.password, user.passwordHash);
+  if (!ok) return res.status(401).json({ error: 'Wrong email or password' });
+  req.session.regenerate((err) => {
+    if (err) return next(err);
+    req.session.userId = user.id;
+    res.status(204).end();
+  });
+});
+
+router.get('/auth/me', async (req, res) => {
+  if (!req.session.userId) return res.status(401).json({ error: 'Not logged in' });
+  const user = await users.findById(req.session.userId);
+  res.json({ id: user.id, name: user.name });
+});
+
+router.post('/auth/logout', (req, res) => {
+  req.session.destroy(() => res.status(204).end());
+});
+
+export default router;`, notes: [
+      { line: 10, text: 'httpOnly: page JavaScript cannot read the cookie' },
+      { line: 18, text: 'A fresh session id at login stops an attacker planting one in advance' },
+      { line: 20, text: 'This is the login. express-session sends the cookie by itself' },
+      { line: 28, text: 'Return only what the screen needs, never the password hash' },
+    ] },
+    { t: 'callout', kind: 'warn', title: 'Before real users', text: 'Your todo routes need the session too, so in a full app move `app.use(session(...))` into `server.js`, above the API router. The default session store lives in memory: logins vanish on restart and do not work across several servers. Use a Redis or database store. `users` stands for your own data code. Also add rate limiting, and behind a hosting proxy set `app.set("trust proxy", 1)` or the secure cookie is never sent. After logout, call `qc.clear()` so the next person on this browser does not see cached data.' },
+    { t: 'table', title: 'Cookie settings and what they protect', head: ['Setting', 'Effect', 'Guards against'], rows: [
+      ['`httpOnly`', 'JavaScript cannot read the cookie', 'Token theft through XSS'],
+      ['`secure`', 'Sent only over HTTPS', 'Sniffing on the network'],
+      ['`sameSite: "lax"`', 'Not sent with cross-site POST requests', 'Most CSRF attacks'],
+      ['`maxAge`', 'The browser deletes it after this time', 'A login that lasts forever on a shared computer'],
+    ] },
     { t: 'h', text: 'Step 4: ship it as one app' },
     { t: 'p', text: "`npm run build` turns React into static files in `dist`. The simplest deployment lets Express serve them next to the API." },
     { t: 'code', lang: 'js', title: 'server.js: serve the build and the API', code: `import express from 'express';
@@ -1209,6 +1409,7 @@ app.listen(process.env.PORT ?? 3000);`, notes: [
     ] },
     { t: 'hand', text: "Open the Network tab before you change code. Method, URL, status, request body: those four facts solve most of these in a minute." },
     { t: 'quiz', q: 'After a page refresh, your app briefly shows the login screen to a logged-in user, then they stay there. What is the usual cause?', options: ['The cookie expires on every reload', 'The route guard redirects before the "who am I" request has finished', 'React Router cannot read cookies', 'The proxy deletes cookies on reload'], answer: 1, why: 'While the request is pending, the user is unknown, not logged out. Show a loading state and redirect only once you have an answer.' },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Join your todo API to a Vite app. Correct result: in the Network tab every request goes to `localhost:5173/api/...` with no CORS error; adding a todo shows a `POST` followed by a `GET`; refreshing keeps you logged in; and stopping the API shows your error message, not a blank page.' },
     { t: 'qa', title: 'Interview questions', items: [
       { q: 'How does your React app talk to your backend in development and in production?', a: 'In development the Vite proxy forwards /api to the Express server. In production either Express serves the built files and the API from one origin, or the two are on separate domains with CORS configured for the exact frontend origin.' },
       { q: 'How do you keep a user logged in after a refresh?', a: 'The server sets an httpOnly cookie. On startup the app requests the current user, shows a loading state, then renders either the protected screens or the login page.' },
@@ -1224,13 +1425,14 @@ app.listen(process.env.PORT ?? 3000);`, notes: [
   ],
 },
 {
-  id: 'react-19', title: 'React 19: Actions, use() & Server Components', minutes: 25, part: 'Part 6 · Modern React',
+  id: 'react-19', title: 'React 19: Actions, use() & Server Components', minutes: 27, part: 'Part 6 · Modern React',
   summary: 'Actions, useActionState, useFormStatus, useOptimistic, use(), document metadata, and what Server Components really are.',
   blocks: [
     { t: 'h', text: "What's new in React 19 (and 19.2)" },
     { t: 'p', text: "React 19 became stable in December 2024. Then came 19.1 and 19.2 in 2025, and 19.3 in September 2026. The big theme: **saving data and other async work** get built-in support, so you stop hand-writing pending, error and optimistic state." },
     { t: 'table', title: 'React 19 at a glance', head: ['Feature', 'What it solves'], rows: [['**Actions** (`<form action={fn}>`)', 'Async functions as form handlers, with pending tracking and form reset'], ['`useActionState`', 'State returned by an action (result, validation errors) plus pending flag'], ['`useFormStatus`', 'Child components read the parent form\'s pending state (from `react-dom`)'], ['`useOptimistic`', 'Show the expected result instantly while the request is in flight'], ['`use(promise or context)`', 'Read a promise (with Suspense) or context, even after conditions'], ['`ref` as a prop', 'No more `forwardRef`; ref cleanup functions'], ['`<Context value>`', 'Context itself is the provider'], ['Metadata tags', '`<title>`, `<meta>`, `<link>` rendered anywhere get hoisted to `<head>`'], ['Stylesheet and script support', '`<link rel="stylesheet" precedence>` ordering, async scripts dedupe'], ['Better errors and hydration messages', 'One clear diff instead of walls of warnings'], ['Server Components and Server Functions', 'Stable for frameworks to build on (Next.js App Router, etc.)'], ['`<Activity>`, `useEffectEvent` (19.2)', 'Hide UI while keeping its state; non-reactive effect logic'], ['`<ViewTransition>`, Fragment refs (19.3)', 'Animate UI changes; get a ref to a group of elements without a wrapper']] },
 
+    { t: 'analogy', title: 'A waiter who keeps you informed', text: 'Before Actions you tracked "order sent", "still cooking" and "kitchen error" yourself with three pieces of state. An Action is a waiter who does that tracking and just tells you the current status.' },
     { t: 'h', text: 'Actions and useActionState' },
     { t: 'p', text: "An **Action** is a function, usually async, that runs inside a transition (the non-urgent updates from the performance lecture). Passing a function to `<form action={...}>` does that automatically: React calls it with the form's `FormData` and resets the form afterwards. `useActionState` keeps the result in state and tells you when it is pending." },
     { t: 'code', lang: 'jsx', title: 'Signup with an Action', code: "import { useActionState } from 'react';\nimport { useFormStatus } from 'react-dom';\n\nasync function signupAction(prevState, formData) {\n  const email = formData.get('email');\n  const res = await fetch('/api/signup', {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json' },\n    body: JSON.stringify({ email }),\n  });\n  if (!res.ok) return { error: 'Email already used' };\n  return { error: null, done: true };\n}\n\nfunction SubmitButton() {\n  const { pending } = useFormStatus();\n  return <button disabled={pending}>{pending ? 'Saving...' : 'Sign up'}</button>;\n}\n\nexport default function Signup() {\n  const [state, formAction, isPending] = useActionState(signupAction, { error: null });\n\n  return (\n    <form action={formAction}>\n      <input name=\"email\" type=\"email\" required />\n      <SubmitButton />\n      {state.error && <p role=\"alert\">{state.error}</p>}\n      {state.done && <p>Check your inbox!</p>}\n    </form>\n  );\n}", notes: [{ line: 4, text: "Receives the previous state first, then FormData. No e.preventDefault, no useState per field." }, { line: 11, text: "Return the new state: errors become data, not exceptions" }, { line: 16, text: "Must be rendered INSIDE the <form>: it reads the nearest parent form's status" }, { line: 21, text: "[state, wrappedAction, pending]. Uncontrolled inputs, values read from FormData." }, { line: 24, text: "Pass the wrapped action to the form" }] },
@@ -1349,6 +1551,7 @@ export async function createTodo(formData) {
     { t: 'callout', kind: 'info', title: 'SSR vs RSC, not the same thing', text: "**SSR** renders HTML on the server, then the full component code ships and hydrates in the browser. **RSC** components never hydrate or ship at all. A real app typically combines both: RSC for data-heavy static parts, Client Components for interactivity, SSR for fast first paint." },
     { t: 'quiz', q: "Which component can read process.env.DB_PASSWORD safely?", options: ['Client Component with useEffect', "A component marked 'use client'", 'A Server Component', 'Any component using useMemo'], answer: 2, why: "Server Components run only on the server and are never sent to the browser. Anything in a client component can leak into the bundle." },
     { t: 'quiz', q: "What does useOptimistic do when the async action fails?", options: ['Keeps showing the optimistic value forever', 'Reverts to the real state when the transition ends', 'Throws and crashes the app', 'Retries automatically'], answer: 1, why: "The optimistic value only lives while the action is pending. After it settles, React shows the actual state, so a failure naturally reverts." },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Rebuild a "post comment" form with `useActionState` and `useOptimistic`. Make the fake server wait one second and fail when the text is empty. Correct result: the comment appears at once in a faded style, the button is disabled while sending, and a failure shows the message and removes the temporary comment.' },
     { t: 'qa', title: 'Interview check', items: [
       { q: "What's new in React 19?", a: "Actions and useActionState/useFormStatus/useOptimistic, the use() API, ref as a prop, Context as provider, document metadata and resource hoisting, better error reporting, and stable Server Components and Server Functions." },
       { q: 'What is a Server Component?', a: "A component that renders only on the server, can be async and access backend resources directly, and sends no JS to the client. It cannot use state, effects or event handlers." },
@@ -1360,7 +1563,7 @@ export async function createTodo(formData) {
   ],
 },
 {
-  id: 'structure-patterns-testing', title: 'Project Structure, Patterns & Testing', minutes: 28, part: 'Part 7 · Shipping',
+  id: 'structure-patterns-testing', title: 'Project Structure, Patterns & Testing', minutes: 30, part: 'Part 7 · Shipping',
   summary: 'Folder structure, patterns, portals, TypeScript basics, accessibility, testing, and building for production.',
   blocks: [
     { t: 'h', text: 'Structuring a React project' },
@@ -1369,6 +1572,7 @@ export async function createTodo(formData) {
     { t: 'table', title: 'Where should this go?', head: ['Code', 'Place'], rows: [['Used by one component only', 'Same file or sibling file. Don\'t extract early.'], ['Used across one feature', 'Inside that feature folder'], ['Generic UI (Button, Modal)', '`shared/ui`'], ['API calls', 'A `featureApi.ts` that returns data; components never write raw `fetch` URLs'], ['Constants, types', 'Next to the code that owns them'], ['Global providers (Router, QueryClient, Auth)', '`app/providers`']] },
     { t: 'hand', text: "Rule of three: move something into a shared folder only when it is used in three places. Copying first is fine; a wrong abstraction is expensive." },
 
+    { t: 'analogy', title: 'A tidy workshop', text: 'Organising by file type is one drawer for all screws and another for all manuals. Organising by feature is one box per project with its screws and manual together. When you work on the cart, everything about the cart is in one place.' },
     { t: 'h', text: 'Patterns that keep components clean' },
     { t: 'cards', items: [
       { title: 'Container / presentational', text: "Split data logic from visuals. Today a custom hook usually plays the container role, and the component just renders." },
@@ -1479,6 +1683,7 @@ npm run preview
 # VITE_API_URL=https://api.example.com
 # read it in code: import.meta.env.VITE_API_URL`, notes: [{ line: 1, text: "Creates the optimised dist/ folder" }, { line: 2, text: "Serve that folder locally to check it" }, { line: 5, text: "Only names starting with VITE_ reach your code" }] },
     { t: 'callout', kind: 'warn', title: 'No secrets in a React app', text: "Everything in the bundle can be read by anyone, including `VITE_` variables. API secret keys belong on a server. Also, with client-side routing, set your host to return `index.html` for unknown paths, or refreshing `/products/5` gives a 404." },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Write a test with React Testing Library for a counter: find the button by its role and name, click it with `userEvent`, and check the text. Correct result: the test passes, and it still passes after you rename internal state variables, because it only uses what a user sees.' },
     { t: 'qa', title: 'Interview check', items: [
       { q: 'How do you structure a large React codebase?', a: "By feature: each folder has its UI, hooks, API and tests. A small shared layer for common UI and utilities. Providers/router at app level. Avoid cross-feature internal imports." },
       { q: 'What is a compound component?', a: "A group of components that share state through Context and are composed by the consumer, e.g. Tabs, Tabs.Tab, Tabs.Panel. It gives flexible APIs without prop explosion." },
@@ -1490,7 +1695,7 @@ npm run preview
   ],
 },
 {
-  id: 'interview-qa', title: 'React Interview Playbook', minutes: 25, part: 'Part 8 · Interview',
+  id: 'interview-qa', title: 'React Interview Playbook', minutes: 31, part: 'Part 8 · Interview',
   summary: 'The questions that actually get asked: concepts, output-prediction puzzles, bug hunts and a machine-coding checklist.',
   blocks: [
     { t: 'h', text: 'How React interviews are structured' },
@@ -1502,6 +1707,13 @@ npm run preview
     ] },
     { t: 'hand', text: "One rule: start your answer with the *definition*, then *why it exists*, then a short *example*, all in about 3 lines. If the interviewer digs deeper, add more." },
 
+    { t: 'analogy', title: 'A cooking exam', text: 'An examiner does not only taste the dish. They watch whether you read the order, keep the bench clean and notice when something is burning. A React interviewer does the same: a working screen matters, and so does how you think about state, edge cases and mistakes.' },
+    { t: 'table', title: 'What each round is really testing', head: ['Round', 'They want to see', 'Common way to fail'], rows: [
+      ['Concepts', 'You can explain why, not just what', 'Reciting a definition with no example'],
+      ['Output and bugs', 'You can trace renders, snapshots and effects', 'Guessing instead of walking through one render'],
+      ['Machine coding', 'Working software, sensible state, edge cases', 'Spending half the time on styling'],
+      ['Design', 'Trade-offs and reasons', 'Naming libraries without saying what problem they solve'],
+    ] },
     { t: 'h', text: 'Core concepts, rapid-fire' },
     { t: 'qa', title: 'Fundamentals', items: [
       { q: 'What is React and why use it?', a: "A JavaScript library for building UIs from components. Declarative rendering (UI = f(state)), component reuse, one-way data flow, a huge ecosystem, and efficient updates through reconciliation." },
@@ -1538,6 +1750,49 @@ npm run preview
     { t: 'code', lang: 'jsx', title: 'Puzzle 4: why does this loop forever?', code: "function Profile({ userId }) {\n  const [user, setUser] = useState(null);\n  const options = { headers: { 'X-User': userId } };\n\n  useEffect(() => {\n    fetch('/api/user', options).then((r) => r.json()).then(setUser);\n  }, [options]);\n\n  return <p>{user?.name}</p>;\n}", notes: [{ line: 3, text: "New object identity every render" }, { line: 7, text: "options changes each render → effect runs → setUser → render → ..." }], output: "Infinite fetch loop. Fix: move options inside the effect, or depend on [userId]." },
     { t: 'quiz', q: "Puzzle 5: <Item key={Math.random()} /> inside a list. What is the effect?", options: ['Nothing, random keys are fine', 'Every render remounts every Item, losing state and hurting performance', 'React throws an error', 'Only the first item remounts'], answer: 1, why: "Keys must be stable. A new key means a new identity, so React unmounts the old item and mounts a fresh one on every render." },
 
+    { t: 'h3', text: 'Puzzle 1, traced the way to say it aloud' },
+    { t: 'p', text: 'Interviewers care more about the trace than the number. For puzzle 1, say: "In this render `n` is 0. Each call adds an item to a queue. React works through the queue before the next render."' },
+    { t: 'table', head: ['Queued by', 'Item in the queue', 'Value after applying it'], rows: [
+      ['`setN(n + 1)`', 'replace with 1', '1'],
+      ['`setN(n + 1)`', 'replace with 1', '1'],
+      ['`setN((x) => x + 1)`', 'run the function on the current value', '2'],
+    ] },
+    { t: 'code', lang: 'jsx', title: 'Puzzle 6: you switch tabs. What happens to the typed text?', code: `function Panel({ label }) {
+  const [draft, setDraft] = useState('');
+  return (
+    <label>
+      {label}
+      <input value={draft} onChange={(e) => setDraft(e.target.value)} />
+    </label>
+  );
+}
+
+function Tabs() {
+  const [tab, setTab] = useState('home');
+  return (
+    <>
+      <button onClick={() => setTab('home')}>Home</button>
+      <button onClick={() => setTab('work')}>Work</button>
+      {tab === 'home'
+        ? <Panel label="Home address" />
+        : <Panel label="Work address" />}
+    </>
+  );
+}`, notes: [
+      { line: 18, text: 'Same component type in the same position, so React keeps the instance and its state' },
+      { line: 19, text: 'The label changes, but the typed text carries over. Add key="home" and key="work" to separate them' },
+    ] },
+    { t: 'diagram', kind: 'tree', title: 'Say where each piece of state lives', root: { label: 'Is it a copy of server data?', tone: 'violet', children: [
+      { label: 'Yes: a query library', sub: 'TanStack Query', tone: 'green' },
+      { label: 'No: should a link or refresh keep it?', tone: 'violet', children: [
+        { label: 'Yes: the URL', sub: 'filters, page, tab', tone: 'cyan' },
+        { label: 'No: who needs it?', tone: 'violet', children: [
+          { label: 'One component: useState', tone: 'amber' },
+          { label: 'A few neighbours: lift it up', tone: 'amber' },
+          { label: 'Far apart: context or a store', tone: 'pink' },
+        ] },
+      ] },
+    ] } },
     { t: 'h', text: 'Debugging checklist (bug-hunt round)' },
     { t: 'table', title: 'Symptom → likely cause', head: ['Symptom', 'Look for'], rows: [['UI doesn\'t update after setState', 'Mutated state (push/assign) so same reference; or updating a copy'], ['State "one step behind"', 'Reading state right after setter; need updater or effect'], ['Infinite re-render', 'setState during render, or object/array/function in deps recreated each render'], ['Effect runs twice', 'StrictMode dev check; missing cleanup'], ['Input loses focus on each keystroke', 'Component defined inside another component, or changing key'], ['Old data after fast navigation', 'Race condition in fetch effect; missing abort'], ['"Each child needs a unique key"', 'No key, or duplicates'], ['Input value stuck', 'value without onChange'], ['Hydration mismatch', 'Date.now(), Math.random(), window checks in render on SSR'], ['Memo not working', 'Unstable prop references']] },
 
@@ -1597,7 +1852,50 @@ npm run preview
 }`, notes: [{ line: 4, text: "Debounce (from the Custom Hooks lecture): wait for a pause in typing" }, { line: 7, text: "Empty query: send nothing" }, { line: 9, text: "Always encode user input that goes into a URL" }, { line: 22, text: "Cancel the previous request, so old answers never win" }, { line: 25, text: "Status is derived, so it can never contradict the data" }] },
     { t: 'p', text: "In a full solution, add keyboard support (arrow keys, Enter, Esc) and the ARIA combobox pattern, or say that you would use an accessible UI library." },
 
+    { t: 'h3', text: 'A second common ask: pagination' },
+    { t: 'p', text: 'Build the logic first and the buttons second. The only state is the page number. Everything else, including the rows to show, is calculated from it.' },
+    { t: 'code', lang: 'jsx', title: 'PagedList.jsx', code: `import { useState } from 'react';
+
+const PAGE_SIZE = 5;
+
+export function PagedList({ items }) {
+  const [page, setPage] = useState(1);
+
+  const pageCount = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
+  const current = Math.min(page, pageCount);
+  const start = (current - 1) * PAGE_SIZE;
+  const visible = items.slice(start, start + PAGE_SIZE);
+
+  if (items.length === 0) return <p>Nothing to show.</p>;
+
+  return (
+    <>
+      <ul>
+        {visible.map((item) => <li key={item.id}>{item.name}</li>)}
+      </ul>
+      <button disabled={current === 1} onClick={() => setPage(current - 1)}>
+        Previous
+      </button>
+      <span> Page {current} of {pageCount} </span>
+      <button disabled={current === pageCount} onClick={() => setPage(current + 1)}>
+        Next
+      </button>
+    </>
+  );
+}`, notes: [
+      { line: 8, text: 'At least one page, so an empty list never says "of 0"' },
+      { line: 9, text: 'If the list shrinks while you are on page 4, clamp instead of showing nothing. No effect needed' },
+      { line: 11, text: 'Derived during render: never stored in state' },
+      { line: 20, text: 'Disabled buttons at the ends are the edge case interviewers look for' },
+    ] },
+    { t: 'table', title: 'Follow-up questions and a good direction', head: ['They ask', 'Say'], rows: [
+      ['"There are a million rows"', 'Page on the server: send `?page=` or a cursor, and keep the page in the URL'],
+      ['"Page flashes empty when I click Next"', 'Keep showing the previous page while loading (TanStack Query `placeholderData: keepPreviousData`)'],
+      ['"Search resets are wrong"', 'Set the page back to 1 in the search `onChange` handler, not in an effect'],
+      ['"How would you test it?"', 'Render 12 items, check 5 rows, click Next twice, expect 2 rows and Next disabled'],
+    ] },
     { t: 'h', text: 'Senior-level and system questions' },
+    { t: 'callout', kind: 'tip', title: 'Try it yourself', text: 'Set a 45 minute timer and build a searchable, paginated list from a public or fake API without looking anything up. Correct result: loading, error and empty states exist, typing does not fire a request per letter, and you can explain every hook you used out loud.' },
     { t: 'qa', title: 'Be ready for these', items: [
       { q: 'How would you design state management for a large app?', a: "Separate server state (TanStack Query) from client state. Keep UI state local, lift only when needed, use URL for filters/pagination, Context for low-churn globals (auth, theme), Zustand/Redux Toolkit for shared fast-changing client state. Avoid duplicating server data." },
       { q: 'How would you improve performance of a slow React page?', a: "Profile with React DevTools and the browser performance tab. Fix structure first (colocate state, split components), then memoization, virtualisation, code-splitting, deferring heavy work, reducing bundle size, and optimising images and network." },

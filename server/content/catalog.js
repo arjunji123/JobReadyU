@@ -63,7 +63,7 @@ export const fields = [
       interview: ['JavaScript and React', 'Node.js, REST and authentication', 'SQL and schema design', 'A coding round with DSA', 'A walkthrough of your own project'],
     },
     topics: ['computer-basics', 'career-guide', 'choose-stack', 'html-css', 'javascript', 'git-github', 'typescript', 'react', 'nodejs', 'api-auth', 'sql-postgres', 'dsa-essentials'],
-    bonus: ['nextjs', 'mongodb', 'mysql', 'docker-deploy', 'cs-fundamentals'],
+    bonus: ['nextjs', 'nestjs', 'mongodb', 'mysql', 'docker-deploy', 'cs-fundamentals'],
     readyNote: 'Finish up to here and you are ready for junior and fresher Full Stack roles.',
   },
   {
@@ -133,7 +133,7 @@ export const fields = [
       interview: ['TypeScript types and classes', 'Angular components, dependency injection, RxJS and signals', 'Routing, forms and change detection', 'Node.js, Express and MongoDB', 'JavaScript fundamentals'],
     },
     topics: ['computer-basics', 'career-guide', 'choose-stack', 'html-css', 'javascript', 'git-github', 'typescript', 'angular', 'nodejs', 'mongodb', 'api-auth', 'dsa-essentials'],
-    bonus: ['sql-postgres', 'docker-deploy', 'cs-fundamentals'],
+    bonus: ['nestjs', 'sql-postgres', 'docker-deploy', 'cs-fundamentals'],
     readyNote: 'You can build and maintain an enterprise style MEAN application.',
   },
   {

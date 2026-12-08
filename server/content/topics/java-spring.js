@@ -32,6 +32,7 @@ const flow = (title, items, caption, direction) => ({ t: 'diagram', kind: 'flow'
 const layers = (title, rows, caption) => ({ t: 'diagram', kind: 'layers', title, caption, layers: rows.map(([label, sub, tone]) => ({ label, sub, tone })) });
 const seq = (title, actors, messages, caption) => ({ t: 'diagram', kind: 'seq', title, caption, actors, messages: messages.map(([from, to, text, dashed]) => ({ from, to, text, ...(dashed ? { dashed: true } : {}) })) });
 const tree = (title, root, caption) => ({ t: 'diagram', kind: 'tree', title, caption, root });
+const cells = (title, rows, caption) => ({ t: 'diagram', kind: 'cells', title, caption, rows });
 const node = (label, sub, ...children) => ({ label, sub, ...(children.length ? { children } : {}) });
 const graph = (title, nodes, edges, caption) => ({ t: 'diagram', kind: 'graph', title, caption, nodes: nodes.map(([id, label, x, y, tone]) => ({ id, label, x, y, tone })), edges: edges.map(([from, to, label]) => ({ from, to, label, directed: true })) });
 // Moves the right option to a different position in each quiz, so the answer cannot be guessed by place.
@@ -55,7 +56,7 @@ const lectures = [];
 
 // ---------------------------------------------------------------- 1
 lectures.push({
-  id: 'web-and-http', title: 'How Web Applications and HTTP Work', minutes: 13, part: PART1,
+  id: 'web-and-http', title: 'How Web Applications and HTTP Work', minutes: 21, part: PART1,
   summary: 'Servers, ports, requests, responses and status codes, with a tiny web server in plain Java.',
   blocks: [
     h('From a program that ends to a program that waits'),
@@ -99,6 +100,27 @@ Content-Type: application/json
     ]),
     p("**JSON** is a text format for data: objects in curly braces, lists in square brackets, and keys in double quotes. It is popular because every language can read and write it. A server that answers other programs with data like this is called a **web API**."),
     hand("An HTTP request is only text. Once that clicks, a web framework stops looking like magic. It reads text, calls your method, and writes text back."),
+        h3('What travels before the request does'),
+        p("Several things happen between pressing Enter and your server seeing the request. You do not write code for them, but each can fail with its own error message."),
+        seq('Opening a connection for https://shop.example/books', ['Client', 'DNS', 'Server'], [
+          [0, 1, 'where is shop.example?'], [1, 0, 'an IP address', true], [0, 2, 'open a TCP connection on port 443'], [0, 2, 'agree encryption (TLS) and check the certificate'], [0, 2, 'GET /books'], [2, 0, '200 and the data', true],
+        ], 'DNS is the phone book of the internet. TCP delivers bytes reliably and in order. TLS encrypts them, and HTTP over TLS is called HTTPS.'),
+        table('Which step failed?', ['Error you see', 'Failing step', 'Check'], [
+          ['`Could not resolve host`', 'DNS', 'Spelling of the host name'],
+          ['`Connection refused`', 'TCP', 'Is the server running, and on that port?'],
+          ['`Connection timed out`', 'TCP', 'Firewall or wrong address'],
+          ['Certificate warning', 'TLS', 'Expired or wrong certificate'],
+          ['A status code such as 404 or 500', 'None, HTTP worked', 'Your application'],
+        ]),
+        h3('Reading and writing JSON'),
+        http('JSON building blocks', String.raw`{
+  "id": 7,
+  "title": "Clean Code",
+  "available": true,
+  "discount": null,
+  "tags": ["java", "design"],
+  "author": { "name": "Robert Martin" }
+}`, [['"id": 7', 'Numbers have no quotes.'], ['"discount": null', 'null means no value.'], ['"tags"', 'Square brackets hold a list.'], ['"author"', 'An object can sit inside another object.']]),
     h('Methods and status codes'),
     table('The five methods you will use', ['Method', 'Meaning', 'Has a body?', 'Safe to repeat?'], [
       ['`GET`', 'Read something', 'No', 'Yes, and it changes nothing'],
@@ -165,6 +187,21 @@ curl -i http://localhost:8080/books`, [
     ]),
     p("Now imagine fifty endpoints (an **endpoint** is one method plus one path). You would need to read path values, convert JSON to objects, check input, report errors, open database connections and check logins, in every single handler. That repeated work is what a framework takes over."),
     hand("Do this exercise for real: change the path, break the Content-Type, and watch what curl shows. Ten minutes here saves hours of guessing later."),
+        h('One request, traced through MiniShop'),
+        steps(
+          ['curl connects', "It opens a connection to `localhost` on port 8080, which your program claimed."],
+          ['curl sends text', "`GET /books HTTP/1.1`, a `Host` header and a blank line."],
+          ['The server matches', "The path starts with `/books`, so your lambda is called with an `exchange` object that holds this one request and its response."],
+          ['Your code answers', "It checks the method, builds the bytes, sets `Content-Type`, sends status 200 and writes the body."],
+          ['The server goes back to waiting', "The program has not ended. Press Ctrl+C to stop it."],
+        ),
+        table('curl options you will use daily', ['Option', 'Meaning'], [
+          ['`-i`', 'Show status line and headers with the body'],
+          ['`-v`', 'Show everything sent and received'],
+          ['`-X POST`', 'Choose the method'],
+          ['`-H "Name: value"`', 'Add a header'],
+          ['`-d \'{...}\'`', 'Send a body'],
+        ]),
     h('Headers and remembering who is calling'),
     p("Headers carry information **about** a message. HTTP also forgets everything between two requests, which is called being **stateless**. If the server must know who you are, the request has to say so every single time, usually in a header."),
     table('Headers you will meet again', ['Header', 'Sent by', 'Says'], [
@@ -183,6 +220,13 @@ curl -i http://localhost:8080/books`, [
       ['Responses go back', 'each to its own caller', 'green'],
     ]),
     p("Keep this picture. It explains why an ordinary `HashMap` shared by handlers is unsafe, and why web applications avoid storing one caller's data in shared fields."),
+        table('Common beginner mistakes', ['Symptom', 'Cause', 'Fix'], [
+          ['`Address already in use`', 'An earlier run still holds the port', 'Stop it, or choose another port'],
+          ['The browser can only send GET', 'The address bar has no other method', 'Use curl or an API client for POST and DELETE'],
+          ['A `&` in a curl URL cuts the command', 'The shell reads it as its own symbol', 'Put the URL in quotes'],
+          ['Errors returned with status 200', 'Only the body says it failed', 'Choose the status code that tells the truth'],
+        ]),
+        note('tip', 'Try it yourself', "Add a second path `/health` to MiniShop that answers `ok` as `text/plain`. A correct result: `curl -i http://localhost:8080/health` shows status 200, your content type and the word ok, while `/nothing` shows 404 without you writing any code for it."),
     quiz('Which HTTP method is NOT idempotent, so that blindly retrying it can create duplicates?', ['GET', 'PUT', 'DELETE', 'POST'], 3, 'Two identical POST requests can create two records. GET, PUT and DELETE leave the server in the same state however many times you send them.'),
     qa(
       ['What happens when you type a URL and press Enter?', 'The host name is turned into an IP address (DNS), a connection is opened to that address and port, encryption is set up for `https`, an HTTP request is sent, the server processes it and returns a response, and the browser renders it.'],
@@ -195,7 +239,7 @@ curl -i http://localhost:8080/books`, [
 
 // ---------------------------------------------------------------- 2
 lectures.push({
-  id: 'spring-boot-setup', title: 'Why Spring Boot, and Your First Project', minutes: 13, part: PART1,
+  id: 'spring-boot-setup', title: 'Why Spring Boot, and Your First Project', minutes: 18, part: PART1,
   summary: 'What Spring and Spring Boot are, how a project is laid out, and your first endpoint.',
   blocks: [
     h('What Spring is'),
@@ -218,6 +262,16 @@ lectures.push({
     h('Versions used in these notes'),
     p("Everything here uses **Spring Boot 4.2** (released November 2026), which runs on **Spring Framework 7.1**. Boot 4 needs at least Java 17. We use **Java 25**, the current long-term support release from the Java topic."),
     note('warn', 'Old tutorials online', "Many articles show Spring Boot 2 or 3. In Boot 2 the standard packages started with `javax.`, and from Boot 3 they start with `jakarta.`. Boot 4 also renamed some dependencies, for example `spring-boot-starter-web` became `spring-boot-starter-webmvc`. When copied code does not compile, check which version it was written for."),
+        h3('Words used from here on'),
+        table('The vocabulary of a Spring project', ['Word', 'Plain meaning'], [
+          ['Dependency', 'A library your project needs, listed in `pom.xml`'],
+          ['Starter', 'One dependency that pulls in a group for one job'],
+          ['Annotation', 'A label starting with `@` that Spring reads'],
+          ['Application context', 'The object that creates and holds your objects'],
+          ['Controller', 'A class whose methods answer web requests'],
+          ['Endpoint', 'One method plus one path, such as `GET /hello`'],
+        ]),
+        p("Do not memorise these now. Each one appears in the code below, and the next lecture explains how the application context works."),
     h('Generate the project'),
     p("Open **start.spring.io**, a small site that builds an empty project for you. Choose Maven, Java, Spring Boot 4.2, Java 25, group `com.jobreadyu`, artifact `bookstore`, and add **Spring Web**. Download, unzip and open it in your editor."),
     p("We will grow this one project, a **Bookstore API**, through the whole topic. Maven is the build tool you met earlier: it downloads libraries, compiles, tests and packages."),
@@ -272,6 +326,16 @@ public class BookstoreApplication {
       ['@SpringBootApplication', 'Marks the main class: turn on Boot\'s automatic setup and look for your classes in this package and below.'],
       ['SpringApplication.run', 'Starts Spring, which creates objects and starts the web server.'],
     ]),
+        h3('What run actually does'),
+        steps(
+          ['Read settings', "Command line arguments, environment variables and `application.yaml` are collected."],
+          ['Create the container', "Spring builds the object that will hold your application's objects, called the **application context**."],
+          ['Find your classes', "It searches the main class package and below for annotated classes."],
+          ['Apply auto-configuration', "Because the web starter is present, it prepares a web server and JSON support."],
+          ['Create the objects', "Your `HelloController` is constructed once and its paths are registered."],
+          ['Start listening', "Tomcat opens port 8080. `main` has returned from nothing: the server threads keep the program alive."],
+        ),
+        tree('What one web starter brings in', node('spring-boot-starter-webmvc', 'the one line you wrote', node('Spring MVC', 'request handling'), node('Embedded Tomcat', 'web server'), node('Jackson', 'JSON'), node('Logging', 'log output')), '`./mvnw dependency:tree` prints the full list.'),
     h('Your first endpoint'),
     java('HelloController.java', String.raw`package com.jobreadyu.bookstore;
 
@@ -296,10 +360,19 @@ curl -i http://localhost:8080/hello`, [
       ['./mvnw', 'On Windows use mvnw.cmd. The first run downloads the libraries.'],
       ['curl', 'Run this in a second terminal. Port 8080 is the default.'],
     ], 'HTTP/1.1 200\nContent-Type: application/json\n\n{"message":"Welcome to the bookstore"}'),
+        seq('What happens for GET /hello', ['curl', 'Tomcat', 'Spring MVC', 'HelloController'], [
+          [0, 1, 'GET /hello'], [1, 2, 'pass the request on'], [2, 3, 'call hello()'], [3, 2, 'a Map', true], [2, 1, 'converted to JSON', true], [1, 0, '200 and the body', true],
+        ], 'Your method is a few lines in the middle. Everything around it came with the starter.'),
     p("Compare this with the hand-written server of the previous lecture. No port setup, no method check, no byte arrays and no headers. You wrote the part that is specific to your bookshop."),
     note('mistake', 'The 404 that wastes an afternoon', "Spring searches only the package of the main class and the packages **below** it. A controller placed in `com.jobreadyu.web` is never found when the main class is in `com.jobreadyu.bookstore`. There is no error, only 404."),
     hand("Keep the main class at the top of your package tree and everything else underneath. Then you never think about this again."),
     quiz('What is a Spring Boot starter?', ['The class with the main method', 'A single dependency that brings in a matched group of libraries for one job', 'A script that installs Java', 'A special web server you run separately'], 1, 'A starter such as `spring-boot-starter-webmvc` pulls in the web framework, JSON support and an embedded server together.'),
+        h3('A second endpoint with input'),
+        java('Add to HelloController', String.raw`@GetMapping("/greet/{name}")
+public Map<String, String> greet(@PathVariable String name) {
+    return Map.of("message", "Hello, " + name);
+}`, [['{name}', 'A placeholder in the path.'], ['@PathVariable', 'Copies that part of the path into the parameter. It needs one more import.']]),
+        shell('Call it after restarting', String.raw`curl http://localhost:8080/greet/Asha`, [['curl', 'Restart the app first: running code does not change when you save a file.']], '{"message":"Hello, Asha"}'),
     h('Reading the startup output'),
     p("When the app starts, it prints **log** lines, which are messages about what it is doing. Read them once properly. They tell you most of what can go wrong on day one."),
     { t: 'code', lang: 'text', title: 'Startup lines (shortened)', code: String.raw`:: Spring Boot ::                (v4.2.0)
@@ -317,6 +390,7 @@ Started BookstoreApplication in 1.4 seconds`, notes: [
       ['`release version 25 not supported`', 'Maven is using an older JDK', 'Point `JAVA_HOME` at JDK 25'],
       ['Whitelabel Error Page, status 404', 'The app runs, but no method matches that path', 'Check the path and the package'],
     ]),
+        note('tip', 'Try it yourself', "Change the port to 8081 by adding `server.port=8081` to `application.properties` (or the YAML form), restart, and add a `/time` endpoint returning the current time. Correct result: the startup log says port 8081 and `curl http://localhost:8081/time` returns JSON."),
     p("A stack trace from Spring is long. Scroll to the **last** line that begins with `Caused by`, and also look for a block titled `APPLICATION FAILED TO START`, which describes the problem and often suggests the fix."),
     quiz('A new controller returns 404 although the code compiles. The main class is in `com.shop.app` and the controller is in `com.shop.api`. Why?', ['The controller is outside the packages Spring scans', 'GET is disabled by default', 'JSON support is missing', 'The port must be declared in the controller'], 0, 'Scanning starts at the main class package and goes downwards. `com.shop.api` is a sibling, not a child.'),
     qa(
@@ -330,7 +404,7 @@ Started BookstoreApplication in 1.4 seconds`, notes: [
 
 // ---------------------------------------------------------------- 3
 lectures.push({
-  id: 'ioc-and-di', title: 'Inversion of Control, Beans and Dependency Injection', minutes: 14, part: PART1,
+  id: 'ioc-and-di', title: 'Inversion of Control, Beans and Dependency Injection', minutes: 20, part: PART1,
   summary: 'The one idea the whole of Spring is built on: stop writing new and let the container connect your objects.',
   blocks: [
     h('The problem with new'),
@@ -422,6 +496,17 @@ public class BookService {
       ['public BookService(', 'Constructor injection. With a single constructor you need no extra annotation.'],
     ]),
     hand("Read a constructor and you know everything a class depends on. If it takes nine things, that class is doing too much."),
+        h3('How the container decides what to pass'),
+        steps(
+          ['Look at the constructor', "`BookService(BookRepository repository)` asks for one thing of type `BookRepository`."],
+          ['Search by type', "Which beans are a `BookRepository`? Only `InMemoryBookRepository`."],
+          ['Create that first', "A bean is built before anything that needs it."],
+          ['Call the constructor', "Spring passes the repository in, and stores the finished service."],
+          ['Fail loudly if it cannot', "No match gives `NoSuchBeanDefinitionException` at startup."],
+        ),
+        graph('The wiring Spring builds', [['c', 'BookController', 10, 50, 'cyan'], ['s', 'BookService', 40, 50, 'green'], ['i', 'BookRepository (interface)', 70, 20, 'gray'], ['m', 'InMemoryBookRepository', 70, 80, 'violet']], [['c', 's', 'needs'], ['s', 'i', 'needs'], ['m', 'i', 'implements']], 'The controller comes in a later lecture. Arrows show who asks for whom, so creation runs from right to left.'),
+        java('The same wiring done by hand', String.raw`BookRepository repository = new InMemoryBookRepository();
+BookService service = new BookService(repository);`, [['new InMemoryBookRepository', 'Dependencies first.'], ['new BookService', 'This is all the container does, repeated for every bean. It is also how a unit test builds the service.']]),
     h('The annotations that create beans'),
     table('Ways to make a bean', ['Annotation', 'Put it on', 'Meaning'], [
       ['`@Component`', 'A class', 'A general bean'],
@@ -462,6 +547,27 @@ public class ReportService {
       ['@Qualifier', 'Ask for one specific bean. This wins over @Primary.'],
     ]),
     note('info', 'These class bodies are shortened', "The two repository classes are shown empty to keep the focus on the annotations. Real ones must implement all three methods."),
+        h3('Asking for all of them'),
+        p("Sometimes you want every implementation. Ask for a `List` of the interface and Spring fills it with all matching beans. Adding a new discount rule then needs only a new class."),
+        java('Collecting every rule', String.raw`public interface DiscountRule {
+    BigDecimal apply(BigDecimal price);
+}
+
+@Service
+public class PriceService {
+    private final List<DiscountRule> rules;
+
+    public PriceService(List<DiscountRule> rules) {
+        this.rules = rules;
+    }
+
+    public BigDecimal finalPrice(BigDecimal price) {
+        for (DiscountRule rule : rules) {
+            price = rule.apply(price);
+        }
+        return price;
+    }
+}`, [['List<DiscountRule> rules', 'Every bean that implements the interface. Use @Order on the rules if their order matters.'], ['price = rule.apply', 'Each rule works on the result of the one before.']]),
     h('Scope: how many copies?'),
     p("By default a bean is a **singleton**: the container creates one object and everybody shares it. A web server handles many requests at the same time on many threads, so they all call that one object together."),
     graph('Three requests, one shared service', [
@@ -513,6 +619,13 @@ public class CatalogueCache {
       ['In use', 'for the whole run', 'green'],
       ['@PreDestroy', 'tidy up', 'amber'],
     ]),
+        table('Startup errors about beans', ['Message', 'Cause', 'Fix'], [
+          ['`NoSuchBeanDefinitionException`', 'No annotation, or the class is outside the scanned packages', 'Annotate it and check the package'],
+          ['`NoUniqueBeanDefinitionException`', 'Two beans of the same type', '`@Primary` or `@Qualifier`'],
+          ['`BeanCurrentlyInCreationException`', 'Two beans need each other', 'Move the shared part into a third class'],
+          ['`NullPointerException` on a dependency', 'You created the object with `new` yourself, so nothing was injected into its fields', 'Inject it, and use constructor injection'],
+        ]),
+        note('tip', 'Try it yourself', "Create an interface `Greeter` with an English and a formal implementation, both beans, and inject `Greeter` into a service. Correct result: the app refuses to start and names both classes. Add `@Primary` to one and it starts."),
     quiz('Why is constructor injection preferred over field injection?', ['It makes requests faster', 'Dependencies are visible, can be final, and tests can pass them with plain new', 'Field injection does not work in Spring Boot 4', 'It avoids the need for interfaces'], 1, 'Field injection still works, but it hides dependencies and forces tests to use reflection or a container.'),
     qa(
       ['Explain inversion of control and dependency injection.', 'IoC means the framework controls object creation and lifecycle instead of your code. DI is the technique: an object receives its dependencies from outside, usually through its constructor.'],
@@ -525,7 +638,7 @@ public class CatalogueCache {
 
 // ---------------------------------------------------------------- 4
 lectures.push({
-  id: 'autoconfig-and-profiles', title: 'Auto-configuration, Properties and Profiles', minutes: 13, part: PART1,
+  id: 'autoconfig-and-profiles', title: 'Auto-configuration, Properties and Profiles', minutes: 18, part: PART1,
   summary: 'How Boot sets things up for you, and how one jar behaves differently on your laptop and in production.',
   blocks: [
     h('How does it know?'),
@@ -564,6 +677,26 @@ public class MailAutoSetup {
     analogy('A hotel room', "You walk in and the lights, towels and water are ready, because most guests want them. Bring your own pillow and the hotel does not argue. It simply uses yours."),
     hand("When something appears \"by magic\", do not guess. Run with `--debug` and read the report. The answer is written there."),
     quiz('You define your own bean of a type that Boot would normally auto-configure. What usually happens?', ['Startup fails with two beans', 'Boot backs off and your bean is used', 'Boot silently replaces yours', 'Both are used in turn'], 1, 'Auto-configured beans are normally guarded by `@ConditionalOnMissingBean`, so yours wins.'),
+        h3('Overriding a default: a worked case'),
+        p("Suppose you want JSON dates, and every other JSON rule, to behave your way. There are three levels of change, from smallest to largest. Always take the smallest one that works."),
+        table('Three ways to change what Boot set up', ['Level', 'How', 'Example'], [
+          ['Property', 'A line in `application.yaml`', '`server.port: 9000`'],
+          ['Customiser bean', 'A small bean that adjusts the default object', 'A JSON builder customiser'],
+          ['Replace the bean', 'Define your own bean of that type', 'Your own `PasswordEncoder` or `Clock`'],
+          ['Switch it off', '`@SpringBootApplication(exclude = SomeAutoConfiguration.class)`', 'Rarely needed'],
+        ]),
+        yaml('A property switching your own bean on', String.raw`bookstore:
+  email:
+    enabled: true`, [['enabled', 'Read by the condition in the class below.']]),
+        java('Your own conditional bean', String.raw`@Configuration
+public class EmailConfig {
+
+    @Bean
+    @ConditionalOnProperty(name = "bookstore.email.enabled", havingValue = "true")
+    CommandLineRunner announceEmail() {
+        return args -> System.out.println("Email sending is on");
+    }
+}`, [['@ConditionalOnProperty', 'The same tool Boot uses. If the property is missing or false, the bean does not exist.']]),
     h('Settings live outside the code'),
     p("A port number or a database password must not be hard coded. Boot reads settings, called **properties**, from `src/main/resources/application.yaml`. **YAML** is a text format where indentation shows nesting. The same setting can also be written as one dotted line in `application.properties`."),
     yaml('application.yaml', String.raw`server:
@@ -612,6 +745,20 @@ public class StockAlertService {
       ['@ConfigurationPropertiesScan', 'Find the properties records and make them beans.'],
       ['public StockAlertService(', 'Settings are injected like any other bean.'],
     ]),
+        java('Injecting one value', String.raw`@Service
+public class ReceiptService {
+    private final String currency;
+
+    public ReceiptService(@Value("${'$'}{bookstore.currency:INR}") String currency) {
+        this.currency = currency;
+    }
+}`, [['@Value', 'The text after the colon is the default used when the key is missing.']]),
+        java('Refusing to start with bad settings', String.raw`@Validated
+@ConfigurationProperties(prefix = "bookstore")
+public record ShopProperties(
+        @NotBlank String currency,
+        @Min(0) int lowStockThreshold,
+        @Email String supportEmail) {}`, [['@Validated', 'Check the rules when the settings are bound. Needs the validation starter, added in a later lecture.'], ['@Min(0)', 'A negative threshold now stops startup with a clear message, instead of misbehaving at night.']]),
     h('Where values come from'),
     p("The same key can be set in several places. The one with higher priority wins. This is how you change behaviour without rebuilding."),
     layers('Priority, strongest at the top', [
@@ -660,6 +807,15 @@ public class DemoDataConfig {
       ['CommandLineRunner', 'A bean whose code runs once, right after startup.'],
     ]),
     hand("Keep the differences between environments in settings, not in `if (isProduction)` checks. The code you tested should be the code you ship."),
+        h3('Walkthrough: which value wins?'),
+        table('The key `server.port` with the prod profile active', ['Source', 'Says', 'Result'], [
+          ['`application.yaml`', '8080', 'Overridden by the next row'],
+          ['`application-prod.yaml`', '`${PORT:8080}` with `PORT=7000`', '7000, unless something stronger exists'],
+          ['Environment variable `SERVER_PORT`', '9000', '9000 beats both files'],
+          ['`--server.port=9100`', '9100', '**9100 is used**'],
+        ]),
+        p("Priority works key by key. A profile file does not replace `application.yaml`; it only overrides the keys it mentions, and everything else still comes from the base file."),
+        flow('How a setting reaches your code', [['Sources', 'files, environment, arguments', 'gray'], ['Environment object', 'merged by priority', 'cyan'], ['Binding', 'text to Duration, int, List', 'violet'], ['Your record', 'injected like a bean', 'green']]),
     h('Richer setting types'),
     p("Settings are text in the file, but Boot converts them to the type you declare. Durations, sizes and lists work without any parsing code from you."),
     yaml('More settings', String.raw`bookstore:
@@ -685,6 +841,13 @@ public record CartProperties(
       ['Why was this bean created?', 'Run with `--debug`'],
       ['Why is my value ignored?', 'Check spelling, YAML indentation and any higher priority source'],
     ]),
+        table('Common mistakes', ['Symptom', 'Cause', 'Fix'], [
+          ['`@ConfigurationProperties` bean not found', 'Nothing registered it', 'Add `@ConfigurationPropertiesScan`'],
+          ['A value is `null` or 0', 'Wrong prefix or indentation', 'Compare the full dotted name with the record'],
+          ['Profile file ignored', 'Profile not active, or file name misspelt', 'Check the startup line about active profiles'],
+          ['`Could not resolve placeholder`', 'A `${NAME}` with no value and no default', 'Set the variable or add `:default`'],
+        ]),
+        note('tip', 'Try it yourself', "Add `bookstore.greeting` to `application.yaml` and a different value to `application-dev.yaml`, and return it from `/hello`. Correct result: the base value without a profile, the dev value with `-Dspring-boot.run.profiles=dev`, and your own value when you set the environment variable `BOOKSTORE_GREETING`."),
     quiz('`application.yaml` says port 8080, and the environment has `SERVER_PORT=9090`. Which port is used?', ['8080', '9090', 'Both ports', 'Startup fails'], 1, 'Environment variables have higher priority than files packaged with the application.'),
     qa(
       ['How does auto-configuration work internally?', '`@EnableAutoConfiguration` loads the class names listed in `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports` files inside the jars. Each class has conditions, and only those that pass create beans.'],
@@ -697,7 +860,7 @@ public record CartProperties(
 
 // ---------------------------------------------------------------- 5
 lectures.push({
-  id: 'rest-controllers', title: 'REST Controllers', minutes: 14, part: PART2,
+  id: 'rest-controllers', title: 'REST Controllers', minutes: 16, part: PART2,
   summary: 'Design clean URLs, read input from requests and send the right status codes back.',
   blocks: [
     h('What REST asks of you'),
@@ -793,6 +956,16 @@ public void delete(Long id) {
       ['deleteById', 'Add this method to the repository interface and call books.remove(id) in the in-memory class.'],
     ]),
     p("Notice what the controller does **not** do. It holds no business rules. It translates between HTTP and Java, and passes the work to the service."),
+        h3('Walkthrough: one POST from bytes to bytes'),
+        seq('POST /api/books', ['Client', 'DispatcherServlet', 'Jackson', 'BookController', 'BookService'], [
+          [0, 1, 'POST with a JSON body'], [1, 2, 'read the body as Book'], [2, 1, 'a Java object', true], [1, 3, 'create(request)'], [3, 4, 'add(request)'], [4, 3, 'saved Book with id', true], [3, 1, 'ResponseEntity 201', true], [1, 2, 'write the Book as JSON'], [1, 0, '201, Location, body', true],
+        ]),
+        table('What the object holds at each step', ['Step', 'id', 'title'], [
+          ['JSON sent by the client', 'not sent', '"Clean Code"'],
+          ['`request` in the controller', '`null`', '"Clean Code"'],
+          ['`saved` returned by the service', '1', '"Clean Code"'],
+          ['`Location` header', '`.../api/books/1`', '-'],
+        ]),
     h('Choosing where input goes'),
     table('Four places a client can put data', ['Source', 'Annotation', 'Example', 'Good for'], [
       ['Path', '`@PathVariable`', '`/books/7`', 'Identifying one thing'],
@@ -801,6 +974,23 @@ public void delete(Long id) {
       ['Header', '`@RequestHeader`', '`Accept-Language: en`', 'Information about the request itself'],
     ]),
     note('warn', 'Never put secrets in the URL', "Paths and query strings end up in server logs and browser history. Passwords and tokens belong in the body or a header."),
+        h3('Building responses'),
+        table('ResponseEntity shortcuts', ['Code', 'Status', 'Use it for'], [
+          ['`ResponseEntity.ok(body)`', '200', 'A successful read or update'],
+          ['`ResponseEntity.created(uri).body(x)`', '201', 'A new resource'],
+          ['`ResponseEntity.noContent().build()`', '204', 'Success with nothing to say'],
+          ['`ResponseEntity.notFound().build()`', '404', 'No such resource'],
+          ['`ResponseEntity.status(HttpStatus.CONFLICT).body(x)`', '409', 'Any other status'],
+        ]),
+        java('Reading a header and setting one', String.raw`@GetMapping("/count")
+public ResponseEntity<Map<String, Integer>> count(
+        @RequestHeader(name = "X-Client", defaultValue = "unknown") String client) {
+    int total = service.search("").size();
+    return ResponseEntity.ok()
+            .header("Cache-Control", "max-age=30")
+            .body(Map.of("total", total));
+}`, [['@RequestHeader', 'Reads a request header. The default makes it optional; the value is available for logging.'], ['.header(', 'Tells clients they may reuse this answer for 30 seconds.']]),
+        p("`/count` and `/{id}` can both match the same shape of URL. Spring prefers the more specific literal path, so `/api/books/count` calls this method and `/api/books/7` still reaches `one`."),
     shell('Try the endpoints', String.raw`curl -i -X POST http://localhost:8080/api/books \
   -H "Content-Type: application/json" \
   -d '{"isbn":"9780132350884","title":"Clean Code","price":499,"stock":5}'
@@ -812,6 +1002,14 @@ curl -i http://localhost:8080/api/books/99`, [
       ['books/99', 'No such book, so the answer is 404.'],
     ]),
     p("The JSON conversion is done by **Jackson**, a library that comes with the web starter. Spring Boot 4 uses Jackson 3. It matches JSON keys to record component names and ignores keys it does not know."),
+        h3('How JSON becomes your object'),
+        steps(
+          ['Check the header', "`Content-Type: application/json` tells Spring which converter to use."],
+          ['Parse the text', "Jackson reads the braces, keys and values. Broken text stops here with 400."],
+          ['Match names', "The key `title` fills the record component `title`. Unknown keys are ignored by default."],
+          ['Convert types', "`499` becomes a `BigDecimal`. Text such as `\"abc\"` for a number is a 400."],
+          ['Call your method', "It receives a ready object. A key that was not sent usually arrives as `null`, or as 0 for a primitive, so validate it (next lecture)."],
+        ),
     quiz('Which annotation reads the `42` from the path `/api/books/42`?', ['@RequestParam', '@RequestBody', '@PathVariable', '@RequestHeader'], 2, '`@PathVariable` binds a part of the path. `@RequestParam` reads values after the question mark.'),
     h('Errors you will meet'),
     table('What the status is telling you', ['You see', 'Likely cause'], [
@@ -822,6 +1020,14 @@ curl -i http://localhost:8080/api/books/99`, [
       ['An empty object `{}` or a 500 while writing JSON', 'The returned class has no getters (a record avoids this)'],
     ]),
     hand("For one request, 80 percent of debugging is reading the status code properly. Check it before you open the debugger."),
+        h3('Choosing resource paths'),
+        table('Designing URLs', ['Need', 'Good path', 'Avoid'], [
+          ['All books of one author', '`GET /api/authors/3/books`', '`/api/getBooksByAuthor?a=3`'],
+          ['Filter a list', '`GET /api/books?search=java`', '`/api/books/search/java`'],
+          ['One order of a user', '`GET /api/orders/57`', '`/api/users/9/orders/57/details`'],
+          ['An action that is not plain CRUD', '`POST /api/orders/57/cancel`', '`GET /api/cancelOrder?id=57`'],
+        ]),
+        p("**CRUD** means create, read, update and delete, the four basic things done to data. Use plural nouns, keep nesting to one level where you can, and be consistent. A client developer should be able to guess your next URL."),
     note('tip', 'Version your API', "Starting paths with `/api` keeps your API apart from web pages. When a breaking change is unavoidable, publish it as a new version, for example `/api/v2/books`, so old apps keep working. Spring Framework 7 also has built-in API versioning if you need it."),
     h('Updating a book'),
     p("One endpoint from our table is still missing. A `PUT` takes the id from the path and the complete new version from the body."),
@@ -849,6 +1055,7 @@ public Optional<Book> replace(Long id, Book changes) {
       [0, 1, 'PUT /api/books/1 price 450 (retry)'],
       [1, 0, '200, price is still 450', true],
     ], 'This is idempotency in practice.'),
+        note('tip', 'Try it yourself', "Add `GET /api/books/priciest` that returns the book with the highest price. Correct result: 200 with one book when books exist, and 404 when the list is empty. Check both with `curl -i`."),
     quiz('A client creates a new book successfully. Which response is the most correct?', ['200 with no headers', '201 with a Location header for the new book', '204 with the book in the body', '202 with an error list'], 1, '201 Created says something new exists, and Location says where. A 204 response has no body.'),
     qa(
       ['What is the difference between `@Controller` and `@RestController`?', '`@RestController` is `@Controller` plus `@ResponseBody`. Return values are written directly into the response body. A plain `@Controller` normally returns the name of an HTML view.'],
@@ -861,7 +1068,7 @@ public Optional<Book> replace(Long id, Book changes) {
 
 // ---------------------------------------------------------------- 6
 lectures.push({
-  id: 'validation-and-errors', title: 'Request Validation and Error Handling', minutes: 14, part: PART2,
+  id: 'validation-and-errors', title: 'Request Validation and Error Handling', minutes: 18, part: PART2,
   summary: 'Reject bad input early and answer every failure with a clear, consistent message.',
   blocks: [
     h('Never trust the client'),
@@ -918,6 +1125,39 @@ public ResponseEntity<Book> create(@Valid @RequestBody CreateBookRequest request
       ['throw new', 'A rule that needs stored data cannot be an annotation, so the service checks it.'],
     ]),
     quiz('A field is annotated only with `@Size(max = 50)` and the client sends no value. What happens?', ['Validation fails', 'It passes, because null is considered valid by this constraint', 'The application crashes at startup', 'Spring inserts an empty string'], 1, '`@Size` ignores null. Add `@NotNull` or `@NotBlank` when the value is required.'),
+        h3('Nested objects and lists'),
+        p("Validation does not walk into other objects unless you ask. Put `@Valid` on the field, or inside the angle brackets for the elements of a list."),
+        java('Checking the inside too', String.raw`public record AddressRequest(@NotBlank String city, @NotBlank String pin) {}
+
+public record ShipmentRequest(
+        @NotNull @Valid AddressRequest address,
+        @NotEmpty List<@NotBlank String> notes) {}`, [['@Valid AddressRequest', 'Without it, an address with a blank city would pass.'], ['List<@NotBlank String>', 'The rule applies to every item; @NotEmpty applies to the list itself.']]),
+        h3('Writing your own rule'),
+        p("When no built-in annotation fits, make one. It has two parts: the annotation itself, and a validator class that answers yes or no. Here an ISBN-13 check digit is verified, which a regular expression cannot do."),
+        java('ValidIsbn.java and IsbnValidator.java (two files)', String.raw`@Target({ ElementType.FIELD, ElementType.PARAMETER, ElementType.RECORD_COMPONENT })
+@Retention(RetentionPolicy.RUNTIME)
+@Constraint(validatedBy = IsbnValidator.class)
+public @interface ValidIsbn {
+    String message() default "is not a valid ISBN-13";
+    Class<?>[] groups() default {};
+    Class<? extends Payload>[] payload() default {};
+}
+
+public class IsbnValidator implements ConstraintValidator<ValidIsbn, String> {
+
+    @Override
+    public boolean isValid(String value, ConstraintValidatorContext context) {
+        if (value == null) return true;
+        if (!value.matches("\\d{13}")) return false;
+        int sum = 0;
+        for (int i = 0; i < 13; i++) {
+            int digit = value.charAt(i) - '0';
+            sum += (i % 2 == 0) ? digit : digit * 3;
+        }
+        return sum % 10 == 0;
+    }
+}`, [['@Constraint', 'Links the annotation to the class that does the check.'], ['groups()', 'groups and payload are required by the standard even when unused.'], ['value == null', 'Follow the convention: let @NotNull handle missing values.'], ['sum % 10', 'The ISBN-13 rule: weights 1 and 3 alternate and the total must divide by 10.']]),
+        p("Use it like any other: `@NotBlank @ValidIsbn String isbn`."),
     h('One place for all errors'),
     p("Without help, each controller would need its own try and catch blocks, and clients would get differently shaped errors. Instead, **throw** an exception where the problem is found, and translate it into a response in one class."),
     java('Your own exceptions', String.raw`public class BookNotFoundException extends RuntimeException {
@@ -990,6 +1230,7 @@ Content-Type: application/problem+json
       ['Duplicate, or the data changed under you', '409'],
       ['Unexpected bug', '500, with a generic message'],
     ]),
+        flow('Where each failure is turned into a response', [['Read JSON', 'broken JSON: 400', 'cyan'], ['@Valid', 'rule broken: 400', 'violet'], ['Controller and service', 'your exceptions: 404, 409', 'green'], ['Anything else', 'catch-all: 500', 'red']], 'Each stage runs only if the one before it succeeded.'),
     h('Rules on path and query values, and a safety net'),
     p("Constraints can go directly on method parameters too. Spring then reports a `HandlerMethodValidationException`, which your base class already turns into a 400."),
     java('Parameter rules and a last-resort handler', String.raw`// in a controller
@@ -1015,6 +1256,14 @@ ProblemDetail unexpected(Exception ex) {
     ]),
     p("Spring always picks the most specific handler first, so this one does not steal the 404 or 409 cases."),
     quiz('Where should the rule "ISBN must be unique" be checked?', ['Only in the mobile app', 'In the service, backed by a unique constraint in the database', 'With @NotBlank', 'In the main method'], 1, 'It depends on stored data. The service gives a friendly message, and the database guarantees it even when two requests arrive together.'),
+        table('Common mistakes', ['Symptom', 'Cause', 'Fix'], [
+          ['Invalid data is accepted', '`@Valid` missing, or no validation starter', 'Add both'],
+          ['400 with no useful detail', 'The default handler gives only a general message', 'Add your `errors` property as above'],
+          ['`UnexpectedTypeException`', 'A constraint on the wrong type, such as `@NotBlank` on a number', 'Use `@NotNull` or `@Positive`'],
+          ['`stock` silently becomes 0', 'A primitive `int` with a missing value, depending on JSON settings', 'Use `Integer` with `@NotNull`'],
+          ['Your 404 turns into 500', 'The exception is thrown outside a controller call, or the advice is not scanned', 'Check the package of the advice class'],
+        ]),
+        note('tip', 'Try it yourself', "Send a book with a blank title and price 0 in one request. A correct result is a single 400 whose `errors` object names both `title` and `price`. Then send the same ISBN twice and expect 409 the second time."),
     qa(
       ['How do you handle exceptions globally in Spring Boot?', 'A `@RestControllerAdvice` class with `@ExceptionHandler` methods, usually extending `ResponseEntityExceptionHandler`, and returning `ProblemDetail`.'],
       ['`@Valid` or `@Validated`?', '`@Valid` is the Jakarta standard and triggers validation, including of nested objects. `@Validated` is Spring\'s variant that also supports validation groups and can be put on a class.'],
@@ -1026,7 +1275,7 @@ ProblemDetail unexpected(Exception ex) {
 
 // ---------------------------------------------------------------- 7
 lectures.push({
-  id: 'layers-and-dtos', title: 'Layered Design and DTOs', minutes: 13, part: PART2,
+  id: 'layers-and-dtos', title: 'Layered Design and DTOs', minutes: 16, part: PART2,
   summary: 'Give every class one job, and never let your storage model leak into your public API.',
   blocks: [
     h('Three layers'),
@@ -1067,6 +1316,14 @@ lectures.push({
       ['static BookResponse from', 'One place that converts storage form to public form.'],
     ]),
     hand("Records are perfect DTOs: short, immutable and clear. One line per field, and you can see your public contract at a glance."),
+        h3('Walkthrough: where each check happens'),
+        table('One bad request after another', ['The client sends', 'Stopped by', 'Layer', 'Status'], [
+          ['A title of spaces', '`@NotBlank` on the request DTO', 'Controller boundary', '400'],
+          ['An ISBN that already exists', '`existsByIsbn` check', 'Service', '409'],
+          ['An id that does not exist', '`orElseThrow`', 'Service', '404'],
+          ['An extra field `"id": 99`', 'The DTO has no such field, so it is ignored', 'Controller boundary', 'No error, no effect'],
+        ]),
+        p("Each kind of problem has exactly one home. When a bug report arrives, the status code already tells you which file to open."),
     h('The service with a clear contract'),
     java('BookService.java', String.raw`@Service
 public class BookService {
@@ -1110,6 +1367,32 @@ public ResponseEntity<BookResponse> create(@Valid @RequestBody CreateBookRequest
       ['return service.findById', 'No ifs, no try blocks. The not-found case is handled by the exception handler.'],
       ['ResponseEntity.created', 'Only HTTP decisions remain here.'],
     ]),
+        h3('Updating through its own DTO'),
+        java('UpdateBookRequest and the service method', String.raw`public record UpdateBookRequest(
+        @NotBlank @Size(max = 200) String title,
+        @NotNull @Positive BigDecimal price,
+        @NotNull @PositiveOrZero Integer stock) {}
+
+// in BookService
+public BookResponse update(Long id, UpdateBookRequest request) {
+    Book existing = repository.findById(id)
+            .orElseThrow(() -> new BookNotFoundException(id));
+    Book changed = new Book(id, existing.isbn(), request.title(),
+            request.price(), request.stock());
+    return BookResponse.from(repository.save(changed));
+}`, [['record UpdateBookRequest', 'No id and no isbn: those can never be changed, so the client cannot even send them.'], ['existing.isbn()', 'Taken from storage, not from the client.']]),
+        p("This version works with the `Book` record we have now. When `Book` becomes a database entity in the next lecture, an update changes the loaded object instead of building a new one."),
+        h3('One book, three shapes'),
+        table('Follow one book through the layers', ['Where', 'Fields present'], [
+          ['Request JSON', 'isbn, title, price, stock'],
+          ['Stored `Book`', 'id, isbn, title, price, stock'],
+          ['Response JSON', 'id, isbn, title, price, inStock'],
+        ]),
+        http('In and out', String.raw`POST /api/books
+{"isbn":"9780132350884","title":"Clean Code","price":499,"stock":5}
+
+201 Created
+{"id":1,"isbn":"9780132350884","title":"Clean Code","price":499,"inStock":true}`, [['"stock":5', 'The client supplies the count.'], ['"inStock":true', 'Only a yes or no comes back.']]),
     quiz('Why should an API usually not return its database object directly?', ['Java cannot convert it to JSON', 'It ties the public contract to storage and can expose private fields', 'It makes the database slower', 'Records are not allowed in controllers'], 1, 'A DTO lets storage and the public API change independently, and publishes only what you choose.'),
     h('The path of one request, layer by layer'),
     seq('Adding a book', ['Client', 'Controller', 'Service', 'Repository'], [
@@ -1163,6 +1446,15 @@ public ResponseEntity<BookResponse> create(@Valid @RequestBody CreateBookRequest
       ['JSON out', 'text to the client', 'gray'],
     ]),
     quiz('The rule "a customer cannot order more copies than are in stock" belongs in which layer?', ['Controller', 'Service', 'Repository', 'DTO'], 1, 'It is a business rule. It must apply whether the order arrives through HTTP, a scheduled job or a message queue.'),
+        h3('Why the layers pay off'),
+        p("The service never mentions HTTP, so a scheduled job or a message listener can call it and get the same rules. And because it receives its repository in the constructor, you can test every rule with a fake repository and no web server."),
+        table('Smells that show a layer is wrong', ['You see', 'Problem', 'Move it to'], [
+          ['`ResponseEntity` in a service', 'HTTP leaked downwards', 'Controller'],
+          ['An `if` about stock in a controller', 'A rule other callers will skip', 'Service'],
+          ['A repository returning DTOs full of formatting', 'Presentation in the data layer', 'Service or DTO'],
+          ['A service that only forwards calls', 'Fine for now, do not invent work', 'Leave it'],
+        ]),
+        note('tip', 'Try it yourself', "Add a hidden field `costPrice` to `Book` and set it when saving. A correct result: `GET /api/books/1` shows exactly the same JSON as before, because the response DTO never listed it."),
     qa(
       ['Explain the controller, service and repository layers.', 'Controllers handle HTTP and delegate. Services hold business logic and transaction boundaries. Repositories handle persistence. The separation makes each part testable and replaceable.'],
       ['What is the difference between an entity and a DTO?', 'An entity represents a stored record and is tied to the database mapping. A DTO is shaped for one request or response and has no persistence behaviour.'],
@@ -1174,7 +1466,7 @@ public ResponseEntity<BookResponse> create(@Valid @RequestBody CreateBookRequest
 
 // ---------------------------------------------------------------- 8
 lectures.push({
-  id: 'jpa-entities-repositories', title: 'Spring Data JPA: Entities and Repositories', minutes: 15, part: PART3,
+  id: 'jpa-entities-repositories', title: 'Spring Data JPA: Entities and Repositories', minutes: 19, part: PART3,
   summary: 'Move the bookshop into PostgreSQL and get most data access code for free.',
   blocks: [
     h('Why a database'),
@@ -1229,6 +1521,26 @@ logging:
     hand("Watch the SQL log from day one. ORM hides the SQL, and what you cannot see you cannot fix."),
     h('Turning a class into an entity'),
     p("An **entity** is a class whose objects are stored as rows. The `Book` record cannot be one, because Hibernate needs to create an empty object, fill it, and notice later changes. So it becomes a normal class."),
+        h3('What ORM saves you from writing'),
+        java('Finding one book with plain JDBC', String.raw`String text = "select id, isbn, title, price, stock from books where id = ?";
+try (Connection db = dataSource.getConnection();
+     PreparedStatement query = db.prepareStatement(text)) {
+    query.setLong(1, id);
+    try (ResultSet row = query.executeQuery()) {
+        if (row.next()) {
+            String title = row.getString("title");
+            BigDecimal price = row.getBigDecimal("price");
+        }
+    }
+}`, [['select', 'SQL written by hand.'], ['setLong', 'Each parameter set by position.'], ['getString', 'Each column copied one at a time. JPA does all of this from one findById call.']]),
+        table('The mapping at a glance', ['Java', 'Database'], [
+          ['Class `Book`', 'Table `books`'],
+          ['One object', 'One row'],
+          ['Field `title`', 'Column `title`'],
+          ['`@Id Long id`', 'Primary key'],
+          ['`int` / `Long`', '`integer` / `bigint`'],
+          ['`BigDecimal`', '`numeric(10,2)`'],
+        ]),
     java('Book.java', String.raw`import jakarta.persistence.*;
 
 @Entity
@@ -1349,6 +1661,18 @@ update books set price = ?, stock = ?, title = ?, isbn = ? where id = ?;`, notes
     ] },
     note('mistake', 'The surprise update', "Changing a managed entity just for display, for example upper-casing a title before returning it, will be **saved**. Change the DTO, not the entity."),
     quiz('What does the method name `findByTitleContainingIgnoreCase` give you?', ['Nothing until you write the SQL', 'A query Spring Data derives from the name, matching part of the title regardless of case', 'An exact match on title', 'A full text search engine'], 1, 'Spring Data parses the method name into a query. No implementation code is needed.'),
+        h3('Walkthrough: save, then read'),
+        seq('repository.save(book) then findById(1)', ['Service', 'Repository', 'Hibernate', 'PostgreSQL'], [
+          [0, 1, 'save(new Book(...))'], [1, 2, 'persist'], [2, 3, 'insert into books ...'], [3, 2, 'generated id 1', true], [2, 0, 'same object, id now set', true], [0, 1, 'findById(1)'], [2, 3, 'select ... where id = 1'], [3, 2, 'one row', true], [2, 0, 'Optional with a Book', true],
+        ], 'This shows two separate transactions. Inside a single one, the second read is answered from memory and no select is sent.'),
+        table('Common mistakes', ['Symptom', 'Cause', 'Fix'], [
+          ['`No default constructor for entity`', 'The protected no-argument constructor is missing', 'Add it'],
+          ['`No property \'titel\' found for type \'Book\'`', 'Typo in a derived method name', 'Match the field name exactly'],
+          ['Startup cannot connect', 'Database not running, or wrong URL or password', 'Check `docker ps` and the datasource settings'],
+          ['`duplicate key value violates unique constraint`', 'The same ISBN saved twice', 'Check first and answer 409'],
+          ['The `price` change is lost', 'The entity was detached', 'Change it inside a `@Transactional` method'],
+        ]),
+        note('tip', 'Try it yourself', "Add `findByPriceBetween(BigDecimal low, BigDecimal high)` to the repository and call it from a temporary endpoint. Correct result: the SQL log shows `price between ? and ?` and you wrote no SQL."),
     qa(
       ['What is the difference between JPA, Hibernate and Spring Data JPA?', 'JPA is a specification. Hibernate is an implementation of it. Spring Data JPA is a layer that generates repository implementations and queries on top of JPA.'],
       ['What is the persistence context?', 'A per-transaction set of managed entities. It guarantees one object per row within that context, acts as a first level cache, and tracks changes for dirty checking.'],
@@ -1360,7 +1684,7 @@ update books set price = ?, stock = ?, title = ?, isbn = ? where id = ?;`, notes
 
 // ---------------------------------------------------------------- 9
 lectures.push({
-  id: 'relationships-transactions-n-plus-one', title: 'Relationships, Transactions and the N+1 Problem', minutes: 17, part: PART3,
+  id: 'relationships-transactions-n-plus-one', title: 'Relationships, Transactions and the N+1 Problem', minutes: 20, part: PART3,
   summary: 'Connect tables, keep money and stock consistent, and fix the most common performance bug in JPA.',
   blocks: [
     h('Tables point at each other'),
@@ -1442,6 +1766,9 @@ public class OrderItem {
       ['book.getPrice()', 'Copy the price at the time of sale. Old orders must not change when prices do.'],
     ]),
     hand("Copying the price into the order item looks like duplication. It is history. Without it, a price change rewrites every old invoice."),
+        h3('Who owns the relationship'),
+        p("A link can be navigable from both sides: `order.getItems()` and `item.getOrder()`. Only one side is stored, the one with the foreign key column, called the **owning side**. `mappedBy = \"order\"` on the list says \"I am the mirror; look at the field named order\". That is why `addItem` passes `this` to the new item. Add to the list without setting the item's `order` and the row has no parent."),
+        graph('Two Java fields, one database column', [['o', 'Order.items', 12, 30, 'cyan'], ['i', 'OrderItem.order', 55, 30, 'green'], ['c', 'order_items.order_id', 90, 70, 'amber']], [['o', 'i', 'mappedBy: mirror'], ['i', 'c', 'owner: written']]),
     h('Transactions: all or nothing'),
     p("Placing an order changes several rows: stock goes down for each book and a new order appears. If the second book is out of stock, the first change must be undone. A **transaction** guarantees that: either everything is **committed** (made permanent) or everything is **rolled back** (undone)."),
     java('OrderService.java', String.raw`public record OrderLine(@NotNull Long bookId, @Positive int quantity) {}
@@ -1479,6 +1806,15 @@ public class OrderService {
       [0, 0, 'OutOfStockException'],
       [1, 2, 'ROLLBACK', true],
     ]),
+        h3('Walkthrough: the SQL behind one order'),
+        table('placeOrder with one line for book 1, quantity 2, stock 5', ['Moment', 'Statement', 'Stock in the database'], [
+          ['Method starts', 'begin', '5'],
+          ['`findById`', 'select the book', '5'],
+          ['`removeStock(2)`', 'nothing yet, only the object changes to 3', '5'],
+          ['`orders.save(order)`', 'insert into orders, insert into order_items', '5'],
+          ['Method returns', 'update books set stock=3, version=version+1, then commit', '3'],
+        ]),
+        p("The exact order of statements can vary. With identity ids the inserts are sent early, while changes to existing rows wait for the **flush**, the moment Hibernate sends pending SQL, which happens before commit. Nothing is visible to other transactions until the commit."),
     analogy('A bank transfer', "Money leaves your account and enters your friend's. Nobody accepts a system that does the first half and then loses power. Both happen, or neither does."),
     table('Traps with @Transactional', ['Trap', 'What happens', 'Fix'], [
       ['Calling a transactional method from the same class', 'The annotation is ignored', 'Put it on the method called from outside, or move it to another bean'],
@@ -1513,6 +1849,16 @@ Page<Book> findByTitleContainingIgnoreCase(String text, Pageable pageable);`, [
     ] },
     note('warn', 'Paging and collections', "Join fetching a **collection** such as `order.items` together with paging forces Hibernate to page in memory. Fetch the page first, then load the collections in batches with `spring.jpa.properties.hibernate.default_batch_fetch_size: 50`."),
     hand("`LazyInitializationException` means you touched lazy data after the transaction ended. Load what you need inside the service and return DTOs. Do not switch everything to eager."),
+        h3('Settings on @Transactional'),
+        table('Options worth knowing', ['Option', 'Meaning'], [
+          ['`readOnly = true`', 'A hint for read methods: Hibernate skips change detection'],
+          ['`rollbackFor = Exception.class`', 'Roll back for checked exceptions too'],
+          ['`propagation = REQUIRES_NEW`', 'Always use a separate transaction'],
+          ['`isolation = Isolation.SERIALIZABLE`', 'Behave as if transactions ran one at a time, at a cost'],
+          ['`timeout = 5`', 'Give up after 5 seconds'],
+        ]),
+        p("**Isolation** says how much one running transaction can see of another. PostgreSQL defaults to **read committed**: you never see uncommitted changes, but reading the same row twice may give two answers if someone committed in between. `@Version` is what protects your read-then-write."),
+        note('tip', 'Try it yourself', "Order two books in one request where the second line asks for more than the stock. A correct result: 409, no new row in `orders`, and the stock of the first book unchanged. Remove `@Transactional`, repeat, and watch what is left behind."),
     h('Telling the client what went wrong'),
     p("A rollback protects the data, but the buyer still needs a clear answer. Define the exception and map both failure cases in your handler class."),
     java('Order failures as 409 responses', String.raw`public class OutOfStockException extends RuntimeException {
@@ -1548,7 +1894,7 @@ ProblemDetail changedMeanwhile(ObjectOptimisticLockingFailureException ex) {
 
 // ---------------------------------------------------------------- 10
 lectures.push({
-  id: 'database-migrations', title: 'Database Migrations with Flyway', minutes: 12, part: PART3,
+  id: 'database-migrations', title: 'Database Migrations with Flyway', minutes: 18, part: PART3,
   summary: 'Change your tables safely, in the same order on every machine, with the history in Git.',
   blocks: [
     h('The problem with ddl-auto'),
@@ -1634,12 +1980,27 @@ create index idx_items_order on order_items(order_id);`, [
     ]),
     hand("Delete your local database once and start the app. If it builds itself cleanly from the scripts, your teammate's first day will go well too."),
     quiz('Which file name will Flyway treat as version 4 of the schema?', ['V4_add_rating.sql', 'V4__add_rating.sql', 'add_rating_v4.sql', '4-add-rating.sql'], 1, 'The pattern is V, version, two underscores, description, then .sql.'),
+        h3('The history table'),
+        table('`flyway_schema_history` after two scripts (main columns)', ['installed_rank', 'version', 'description', 'success'], [
+          ['1', '1', 'create authors and books', 'true'],
+          ['2', '2', 'create orders', 'true'],
+        ]),
+        p("On the next start Flyway sees both versions recorded and runs nothing. Add `V3__...` and only that file runs. Each row also stores the checksum and the time it was applied."),
+        sql('Look for yourself', String.raw`select version, description, success
+from   flyway_schema_history
+order  by installed_rank;`, [['flyway_schema_history', 'An ordinary table that you can read. Do not edit it by hand.']]),
+        shell('Open a SQL prompt in the Docker database', String.raw`docker exec -it bookstore-db psql -U postgres -d bookstore`, [['psql', 'The PostgreSQL command line client. Type \\dt to list tables and \\q to leave.']]),
     h('The golden rule'),
     p("Once a migration has run anywhere beyond your own machine, **never edit it**. Flyway stores a **checksum** (a fingerprint of the file contents) and refuses to start if it changes. To fix a mistake, write a new migration."),
     block('text')('The startup failure you will see', String.raw`Migration checksum mismatch for migration version 1
 -> Applied to database : 1183442901
 -> Resolved locally    : -902355120`, [['checksum mismatch', 'Someone edited a script that was already applied. Restore the file and add a new version instead.']]),
     note('mistake', 'Two developers, same number', "Two branches both add `V3__...`. After merging, Flyway reports a duplicate version. Many teams use timestamps such as `V20261207_1015__add_rating.sql` to avoid the clash."),
+        h3('What happens on a failed script'),
+        p("PostgreSQL can run table changes inside a transaction, so when a script fails there, its statements are rolled back and the application refuses to start. Fix the file (it never succeeded, so editing it is fine) and start again. Some databases, MySQL among them, commit each structure change at once. There a half-applied script must be cleaned up by hand and Flyway's `repair` command used to remove the failed record."),
+        seq('A start with one bad script', ['App', 'Flyway', 'PostgreSQL'], [
+          [0, 1, 'starting'], [1, 2, 'which versions are applied?'], [2, 1, '1 and 2', true], [1, 2, 'run V3 in a transaction'], [2, 1, 'syntax error', true], [1, 2, 'rollback'], [1, 0, 'stop the startup', true],
+        ]),
     h('Changing a live system without downtime'),
     p("During a release, old and new copies of your app often run **at the same time** against one database. A migration that renames a column breaks the old copy immediately. Split such changes into steps. This is called **expand and contract**."),
     steps(
@@ -1663,6 +2024,14 @@ where  description is null;`, [
       ['Boot starter', '`spring-boot-starter-flyway`', '`spring-boot-starter-liquibase`'],
     ]),
     hand("A migration can lock a big table and freeze your shop. Test it against a copy with realistic data before you trust it."),
+        h3('Walkthrough: adding one field to the app'),
+        steps(
+          ['Write the script', "`V3__add_book_description.sql` adds the column."],
+          ['Update the entity', "Add `private String description;` with a getter. With `validate`, a type that disagrees with the column stops startup."],
+          ['Update the DTOs', "Only if clients should send or see it."],
+          ['Start the app', "Flyway applies V3, then Hibernate validates."],
+          ['Commit together', "Script and code travel in the same commit, so any checkout of the code has a matching schema."],
+        ),
     h('Reference data and existing databases'),
     p("Some rows belong to the application itself, such as a list of categories. Put them in a versioned migration, so every environment gets them. Demo books for your laptop do **not** belong there."),
     sql('V4__add_categories.sql', String.raw`create table categories (
@@ -1682,6 +2051,13 @@ insert into categories (code, name) values
       ['`spring.flyway.baseline-on-migrate`', 'First run on a non-empty database', 'Adopting Flyway on an existing system'],
     ]),
     note('warn', 'Baseline with care', "Turning on baselining tells Flyway to trust that the existing tables are already correct. Check that they really match before you do it, and turn the setting off afterwards."),
+        table('Common mistakes', ['Symptom', 'Cause', 'Fix'], [
+          ['Script never runs', 'Wrong folder, or one underscore', '`db/migration` and `V3__name.sql`'],
+          ['`Schema-validation: missing column`', 'Entity field with no migration', 'Add the script'],
+          ['`column ... contains null values`', 'Added a `not null` column to a table with rows', 'Give a default, or add nullable, backfill, then constrain'],
+          ['Tables exist but history is empty', 'Created earlier by `ddl-auto`', 'Start from an empty database, or baseline deliberately'],
+        ]),
+        note('tip', 'Try it yourself', "Write a migration adding a `published_year` integer to `books` with a check that it is above 1400. Correct result: the app starts, the history table shows your version, and an insert with year 100 is refused by the database."),
     quiz('You find a typo in a migration that already ran in production. What should you do?', ['Edit the file and redeploy', 'Add a new migration that corrects it', 'Delete the history table', 'Set ddl-auto to create'], 1, 'Applied migrations are history. Editing one breaks the checksum, and the other options risk your data.'),
     qa(
       ['Why use a migration tool instead of Hibernate auto DDL?', 'Changes are explicit, reviewed, versioned, repeatable across environments and able to move data. Auto DDL is unpredictable and cannot rename or transform safely.'],
@@ -1694,7 +2070,7 @@ insert into categories (code, name) values
 
 // ---------------------------------------------------------------- 11
 lectures.push({
-  id: 'spring-security-jwt', title: 'Spring Security, Password Hashing and JWT', minutes: 18, part: PART4,
+  id: 'spring-security-jwt', title: 'Spring Security, Password Hashing and JWT', minutes: 23, part: PART4,
   summary: 'Register users safely, issue signed tokens and allow each person only what they should do.',
   blocks: [
     h('Two different questions'),
@@ -1746,6 +2122,9 @@ public void register(RegisterRequest request) {
     ]),
     p("`AppUser` is an entity with `id`, a unique `email`, `passwordHash` and `role`, plus a migration `V5__create_users.sql`. `RegisterRequest` validates the email and requires a password of reasonable length. Bcrypt cannot use more than 72 bytes, and current Spring Security rejects longer input, so also set a maximum."),
     hand("If a system can email you your old password, it is storing it. Run away, and never build one."),
+        h3('What a stored hash looks like'),
+        cells('The parts of a bcrypt value', [{ label: 'piece', cells: ['{bcrypt}', '$2a$', '10$', '22 characters', '31 characters'] }, { label: 'meaning', cells: ['algorithm id', 'bcrypt version', 'cost', 'salt', 'hash'] }], 'Cost 10 means 2 to the power 10 rounds. Raising it by one doubles the work for you and for an attacker.'),
+        p("The salt is stored in the open next to the hash. It does not need to be secret: its job is to make every hash unique, so an attacker cannot crack all accounts with one precomputed list."),
     h('What a JWT is'),
     p("After login the client must prove who it is on each request, because HTTP remembers nothing. A **JWT** (JSON Web Token) is a signed piece of text with three parts separated by dots: a header, a payload of **claims** (facts such as the user and expiry time) and a signature."),
     { t: 'diagram', kind: 'cells', title: 'The three parts of a JWT', rows: [{ cells: ['header: HS256', 'claims: sub, roles, exp', 'signature'], highlight: [2] }], caption: 'The first two parts are only encoded, not encrypted. Anyone can read them.' },
@@ -1832,6 +2211,9 @@ public class SecurityConfig {
       ['createDefaultWithIssuer', 'Reject expired tokens and tokens issued by someone else.'],
       ['setAuthoritiesClaimName', 'Read the roles claim and turn each value into ROLE_something.'],
     ]),
+        h3('401 or 403: how the chain decides'),
+        tree('For each request', node('Is the path permitAll?', 'rules checked top to bottom', node('Yes', 'goes to the controller'), node('No', 'is there a valid token?', node('No token or bad token', '401'), node('Valid token', 'has the role?', node('No', '403'), node('Yes', 'controller'))))),
+        p("A bad or expired token is rejected with 401 even on a public path, because the resource server tries to verify any bearer token it is given. A client holding a stale token should drop it and not send it."),
     quiz('Why is bcrypt preferred over SHA-256 for storing passwords?', ['Its output is shorter', 'It is deliberately slow and salted, which makes guessing very expensive', 'It can be decrypted by admins', 'SHA-256 cannot hash text'], 1, 'Speed helps attackers. Password hashing functions let you set how costly each guess is.'),
     h('Login and using the identity'),
     java('AuthService login', String.raw`public String login(LoginRequest request) {
@@ -1878,6 +2260,32 @@ public ResponseEntity<Map<String, Long>> place(
     ]),
     note('tip', 'In larger systems', "Teams often let a dedicated identity provider (Keycloak, Auth0, a cloud service) handle login with the OAuth2 and OpenID Connect standards. Your API then only verifies tokens, using the provider's public key. Refresh tokens, covered in the REST APIs and Auth topic, keep users logged in."),
     note('info', 'CORS', "If a web page on another address calls your API, the browser blocks it unless your server allows that origin. This is **CORS**. Allow the exact origins you own in the filter chain with `.cors(...)`, never every origin together with credentials."),
+        h3('Ownership and method rules'),
+        p("URL rules say which **kind** of user may call a path. They cannot say \"only your own order\". That check belongs in the query."),
+        java('Only the owner sees an order', String.raw`// in OrderRepository
+Optional<Order> findByIdAndCustomerEmail(Long id, String customerEmail);
+
+// in the order controller
+@GetMapping("/api/orders/{id}")
+public ResponseEntity<Map<String, Object>> one(
+        @PathVariable Long id, @AuthenticationPrincipal Jwt jwt) {
+    return orders.findByIdAndCustomerEmail(id, jwt.getSubject())
+            .map(o -> ResponseEntity.ok(Map.<String, Object>of("id", o.getId())))
+            .orElse(ResponseEntity.notFound().build());
+}`, [['findByIdAndCustomerEmail', 'The owner is part of the question, so another person\'s order is simply not found.'], ['jwt.getSubject()', 'The identity comes from the verified token.'], ['notFound', '404 rather than 403, so ids that exist are not revealed.']]),
+        java('A rule on a service method', String.raw`@Configuration
+@EnableMethodSecurity
+class MethodSecurityConfig {}
+
+@Service
+class CatalogueAdmin {
+
+    @PreAuthorize("hasRole('ADMIN')")
+    public void removeBook(Long id) {
+        // delete the book
+    }
+}`, [['@EnableMethodSecurity', 'Without it the annotation below is silently ignored.'], ['@PreAuthorize', 'Checked by a proxy before the method runs, however the call arrived. Like @Transactional, a call from inside the same class skips it.']]),
+        p("The first admin has to come from somewhere other than the public register endpoint, which always creates a CUSTOMER. A common way is to change the role of one account directly in the database, or to create it with a one-off migration or startup task whose password comes from the environment."),
     h('The two auth endpoints'),
     java('AuthController.java', String.raw`@RestController
 @RequestMapping("/api/auth")
@@ -1917,6 +2325,13 @@ curl -i -X POST http://localhost:8080/api/orders \
     ]),
     note('warn', 'Slow down guessing', "Limit repeated login failures per account and per address, at the gateway or in your app. A strong hash protects a stolen database, but not a login form that accepts unlimited attempts."),
     quiz('A logged in customer calls an endpoint that requires the ADMIN role. Which status is returned?', ['401', '403', '404', '500'], 1, 'The identity is known, so it is not 401. The caller lacks permission, which is 403.'),
+        table('Common mistakes', ['Symptom', 'Cause', 'Fix'], [
+          ['Everything returns 401', 'No token, or header not written as `Bearer <token>`', 'Check the header and expiry'],
+          ['Admin gets 403', 'Roles claim not mapped, or `ROLE_` prefix missing', 'Check the authentication converter'],
+          ['A public path returns 401 on failure', '`/error` not permitted', 'Permit `/error`'],
+          ['Tokens stop working after restart', 'The secret was generated randomly at startup', 'Supply a fixed secret from the environment'],
+        ]),
+        note('tip', 'Try it yourself', "With curl, call `POST /api/books` three ways: no token, a customer token, an admin token. Correct results are 401, 403 and 201. Then paste a token into a JWT decoder on your own machine, or Base64 decode the middle part, and read your claims."),
     qa(
       ['What is the SecurityFilterChain?', 'A bean that defines which security filters apply and the access rules. Requests pass through it before reaching the DispatcherServlet.'],
       ['How do you secure individual methods?', 'Add `@EnableMethodSecurity`, then use `@PreAuthorize("hasRole(\'ADMIN\')")` on service methods. It protects the operation however it is reached.'],
@@ -1928,7 +2343,7 @@ curl -i -X POST http://localhost:8080/api/orders \
 
 // ---------------------------------------------------------------- 12
 lectures.push({
-  id: 'testing-spring', title: 'Testing: Unit, MockMvc and Integration', minutes: 15, part: PART4,
+  id: 'testing-spring', title: 'Testing: Unit, MockMvc and Integration', minutes: 16, part: PART4,
   summary: 'Prove the shop works, from one rule in milliseconds to the whole app with a real database.',
   blocks: [
     h('Three levels of tests'),
@@ -1945,6 +2360,12 @@ lectures.push({
       ['Does everything work together?', '`@SpringBootTest`', 'Yes, all of it'],
     ]),
     p("**JUnit** runs tests (Boot 4 ships JUnit 6, with the same Jupiter style you already saw). **AssertJ** writes readable checks with `assertThat`. **Mockito** creates **mocks**: fake objects whose answers you decide."),
+        table('What each level can and cannot catch', ['Bug', 'Unit', 'Web slice', 'Integration'], [
+          ['Wrong stock arithmetic', 'Yes', 'No, the service is a mock', 'Yes'],
+          ['Typo in a path', 'No', 'Yes', 'Yes'],
+          ['Query that is wrong in SQL', 'No', 'No', 'Yes'],
+          ['Bean that cannot be created', 'No', 'Only in its slice', 'Yes'],
+        ]),
     h('Unit test: no Spring at all'),
     java('OrderServiceTest.java', String.raw`@ExtendWith(MockitoExtension.class)
 class OrderServiceTest {
@@ -1974,6 +2395,28 @@ class OrderServiceTest {
       ['assertThatThrownBy', 'The rule we care about.'],
       ['never()).save', 'Also prove that nothing was saved.'],
     ]),
+        h3('The shape of every test'),
+        flow('Arrange, act, assert', [['Arrange', 'build objects and script mocks', 'cyan'], ['Act', 'call the one thing', 'violet'], ['Assert', 'check result and side effects', 'green']]),
+        table('Mockito calls you will use', ['Call', 'Meaning'], [
+          ['`when(x.find(1L)).thenReturn(v)`', 'Answer with v'],
+          ['`when(...).thenThrow(new ...)`', 'Simulate a failure'],
+          ['`given(...).willReturn(v)`', 'The same thing, in BDD wording'],
+          ['`verify(x).save(any())`', 'Was it called once?'],
+          ['`verify(x, never()).save(any())`', 'Was it never called?'],
+        ]),
+        java('The happy path of the same service', String.raw`@Test
+void sellingReducesStock() {
+    Book book = new Book("9780132350884", "Clean Code",
+            new Author("Robert Martin"), new BigDecimal("499.00"), 5);
+    when(books.findById(1L)).thenReturn(Optional.of(book));
+    when(orders.save(any())).thenAnswer(call -> call.getArgument(0));
+
+    service.placeOrder("asha@example.com", List.of(new OrderLine(1L, 2)));
+
+    assertThat(book.getStock()).isEqualTo(3);
+    verify(orders).save(any(Order.class));
+}`, [['thenAnswer', 'Hand back the object that was passed in, as a real save would. Its id stays null here.'], ['isEqualTo(3)', 'The decision your code made: 5 minus 2.'], ['verify(orders)', 'The order was actually saved.']]),
+        p("Add this method inside `OrderServiceTest`. The static imports come from `org.mockito.Mockito`, `org.mockito.ArgumentMatchers` and `org.assertj.core.api.Assertions`."),
     p("This is the reward for constructor injection. The test needs no framework startup and runs in milliseconds."),
     hand("Name tests after behaviour, such as `refusesToSellMoreThanInStock`. A failing name should tell you what broke without opening the file."),
     h('Web slice: MockMvc'),
@@ -2014,6 +2457,27 @@ class BookControllerTest {
       ['FORBIDDEN', 'Test the rules that say no. They matter most.'],
     ]),
     note('info', 'Where the imports come from in Boot 4', "`WebMvcTest` is in `org.springframework.boot.webmvc.test.autoconfigure`, `DataJpaTest` in `org.springframework.boot.data.jpa.test.autoconfigure`, `MockitoBean` in `org.springframework.test.context.bean.override.mockito`, and `jwt()` in `SecurityMockMvcRequestPostProcessors`. Older tutorials show different packages."),
+        java('Two more cases for the web slice', String.raw`@Test
+void unknownBookIs404() {
+    given(service.findById(99L)).willThrow(new BookNotFoundException(99L));
+
+    assertThat(mvc.get().uri("/api/books/99"))
+        .hasStatus(HttpStatus.NOT_FOUND);
+}
+
+@Test
+void invalidBookIs400() {
+    assertThat(mvc.post().uri("/api/books")
+            .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_ADMIN")))
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("{}"))
+        .hasStatus(HttpStatus.BAD_REQUEST);
+}`, [['willThrow', 'Checks that your exception handler turns it into 404.'], ['ROLE_ADMIN', 'Allowed in, so the request reaches validation.'], ['content("{}")', 'An empty object breaks the required rules.']]),
+        table('What a request passes in this slice', ['Case', 'Security', 'Validation', 'Service mock', 'Status'], [
+          ['Customer posts `{}`', 'refused', 'not reached', 'not reached', '403'],
+          ['Admin posts `{}`', 'passes', 'refused', 'not reached', '400'],
+          ['Anyone gets id 99', 'public', 'none', 'throws', '404'],
+        ]),
     quiz('In a `@WebMvcTest`, how do you replace the real service bean with a fake?', ['@Mock alone', '@MockitoBean', '@InjectMocks', '@Service on the test'], 1, '`@Mock` creates a mock Spring knows nothing about. `@MockitoBean` places it in the application context.'),
     h('Integration test with a real PostgreSQL'),
     p("An in-memory database behaves differently from PostgreSQL. **Testcontainers** is a library that starts a real one in Docker for the test run and throws it away afterwards."),
@@ -2078,6 +2542,13 @@ class AuthFlowTest {
     hand("A test that passes alone but fails with others is almost always sharing data. Create what each test needs, and do not depend on order."),
     shell('Run them', String.raw`./mvnw test
 ./mvnw test -Dtest=OrderServiceTest`, [['./mvnw test', 'Runs every test. Docker must be running for Testcontainers.'], ['-Dtest=', 'Run one class while you work on it.']]),
+        table('Common mistakes', ['Symptom', 'Cause', 'Fix'], [
+          ['`NoSuchBeanDefinitionException` in `@WebMvcTest`', 'The controller needs a bean the slice does not load', '`@MockitoBean` it, or `@Import` it'],
+          ['401 or 403 where you expected 200', 'Your security rules are not imported, or the test has no user', 'Import the config and add `jwt()`'],
+          ['`UnnecessaryStubbingException`', 'A scripted answer was never used', 'Delete it, or check why the code did not call it'],
+          ['`Could not find a valid Docker environment`', 'Docker is not running', 'Start Docker'],
+        ]),
+        note('tip', 'Try it yourself', "Write a unit test proving that ordering an unknown book id throws `BookNotFoundException` and saves nothing. Correct result: it passes in well under a second, and it fails if you remove the `orElseThrow` line."),
     note('mistake', 'Testing the mock', "If a test only checks that a mock returned what you told it to return, it proves nothing. Assert on decisions your code made."),
     java('BookRepositoryTest.java', String.raw`@DataJpaTest(properties = "app.jwt.secret=test-secret-test-secret-test-secret-1234")
 @Testcontainers
@@ -2118,7 +2589,7 @@ class BookRepositoryTest {
 
 // ---------------------------------------------------------------- 13
 lectures.push({
-  id: 'production-readiness', title: 'Logging, Actuator and Packaging for Production', minutes: 15, part: PART5,
+  id: 'production-readiness', title: 'Logging, Actuator and Packaging for Production', minutes: 19, part: PART5,
   summary: 'See what your running app is doing, check its health and ship it as a jar or a container image.',
   blocks: [
     h('Production is a different world'),
@@ -2149,6 +2620,13 @@ public class OrderService {
     ]),
     note('mistake', 'What never goes into a log', "Passwords, tokens, card numbers and full personal records. Logs are copied to many places and read by many people."),
     hand("Write the log line you would want to read at 3 in the morning. \"Error occurred\" helps nobody. Say what, for which id, and why."),
+        h3('Turning detail up and down'),
+        yaml('Levels per package', String.raw`logging:
+  level:
+    root: INFO
+    com.jobreadyu.bookstore: DEBUG
+    org.hibernate.SQL: WARN`, [['root', 'The default for every library.'], ['com.jobreadyu.bookstore', 'More detail for your own code only.']]),
+        http('One line of normal output', String.raw`2026-12-07T10:15:42.118+05:30  INFO 4120 --- [bookstore] [nio-8080-exec-3] c.j.bookstore.order.OrderService : Order 57 placed with 2 lines`, [['OrderService', 'Reading left to right: time, level, process id, app name, thread, logger and your message.']]),
     p("To follow one request through many lines, a small filter can give it an id and store it in the **MDC** (a per-thread label bag that the logger can print)."),
     java('A request id on every log line', String.raw`@Component
 public class RequestIdFilter extends OncePerRequestFilter {
@@ -2201,6 +2679,21 @@ logging:
     ]),
     note('warn', 'Actuator and Spring Security', "Your filter chain from the security lecture applies here too. Permit the health paths for your platform's checks, and require an admin for everything else."),
     p("**Metrics** are numbers over time, such as requests per second, response time and memory used. Boot collects them through a library called **Micrometer**, and a monitoring system such as Prometheus can store and graph them."),
+        http('What the health endpoint returns', String.raw`GET /actuator/health   ->  503 Service Unavailable
+{
+  "status": "DOWN",
+  "components": {
+    "db": { "status": "DOWN" },
+    "diskSpace": { "status": "UP" }
+  }
+}`, [['503', 'The status code lets a platform react without reading the body.'], ['components', 'Shown only to callers allowed to see details.']]),
+        yaml('How a platform such as Kubernetes uses the probes', String.raw`livenessProbe:
+  httpGet: { path: /actuator/health/liveness, port: 9090 }
+  periodSeconds: 10
+readinessProbe:
+  httpGet: { path: /actuator/health/readiness, port: 9090 }
+  periodSeconds: 5`, [['livenessProbe', 'Repeated failures restart the container.'], ['readinessProbe', 'Failures take it out of traffic without restarting.']]),
+        p("Keep the database out of the liveness check. If the database is down, restarting every copy of your app will not bring it back, and Boot's liveness group does not include it by default."),
     quiz('What is the difference between liveness and readiness?', ['They are the same', 'Liveness asks whether to restart the app, readiness whether to send it traffic', 'Liveness is for databases only', 'Readiness checks the source code'], 1, 'An app that is starting up or overloaded may be alive but not ready. Restarting it would make things worse.'),
     h('Package it'),
     shell('Build and run one jar', String.raw`./mvnw clean package
@@ -2230,6 +2723,15 @@ ENTRYPOINT ["java", "-jar", "application.jar"]`, [
       ['application/', 'Your code changes often, so it comes last.'],
     ]),
     p("Boot can also build an image without any Dockerfile: `./mvnw spring-boot:build-image`."),
+        h3('Same build everywhere'),
+        shell('Build the image once, configure it per environment', String.raw`docker build -t bookstore:1.4.0 .
+docker run -p 8080:8080 \
+  -e SPRING_PROFILES_ACTIVE=prod \
+  -e SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/bookstore \
+  -e DB_PASSWORD \
+  -e JWT_SECRET \
+  bookstore:1.4.0`, [['docker build', 'Run ./mvnw clean package first, because the Dockerfile copies the jar from target.'], ['-e DB_PASSWORD', 'With no value, Docker passes the variable from your shell, so the secret is not written in the command.']]),
+        p("The host name `db` stands for wherever your database runs. The image that passed testing is the image that goes live; only the environment around it differs."),
     flow('From commit to running service', [
       ['Push to Git', 'your change', 'gray'],
       ['CI build', 'compile and test automatically', 'cyan'],
@@ -2267,6 +2769,16 @@ public class OrderMetrics {
       ['Counter.builder', 'A counter only goes up. Monitoring tools turn it into a rate.'],
       ['recordOrder', 'Call this after an order has been saved successfully.'],
     ]),
+        seq('A safe release', ['Platform', 'New copy', 'Old copy'], [
+          [0, 1, 'start'], [1, 1, 'migrate and warm up'], [0, 1, 'readiness?'], [1, 0, 'UP', true], [0, 2, 'stop, please'], [2, 2, 'finish current requests'], [2, 0, 'exited', true],
+        ], 'At no moment are there zero copies able to answer.'),
+        table('Symptom, likely cause, first step', ['Symptom', 'Likely cause', 'First step'], [
+          ['Container restarts in a loop', 'Startup slower than the liveness probe allows, or a crash', 'Read the logs of the previous run'],
+          ['Killed with exit code 137', 'Often out of memory for the container', 'Check the limit and `MaxRAMPercentage`'],
+          ['`Connection is not available, request timed out`', 'Database pool exhausted', 'Find slow queries and long transactions'],
+          ['Works locally, fails in the image', 'A missing environment variable or file', 'Compare settings, read the startup error'],
+        ]),
+        note('tip', 'Try it yourself', "Add Actuator, start the app, then stop the database. Correct result: health turns to `DOWN` with status 503 while `/actuator/health/liveness` stays `UP`."),
     table('Three signals', ['Signal', 'Answers', 'Example'], [
       ['Logs', 'What happened in this case?', 'Order 57 failed: card declined'],
       ['Metrics', 'How much and how fast, over time?', 'Error rate rose to 4 percent'],
@@ -2284,7 +2796,7 @@ public class OrderMetrics {
 
 // ---------------------------------------------------------------- 14
 lectures.push({
-  id: 'microservices-ideas', title: 'Microservices Ideas', minutes: 15, part: PART5,
+  id: 'microservices-ideas', title: 'Microservices Ideas', minutes: 18, part: PART5,
   summary: 'When to split an application, how services talk, and what breaks when the network is in between.',
   blocks: [
     h('One application or many'),
@@ -2308,6 +2820,14 @@ lectures.push({
     analogy('Food stalls and one kitchen', "One kitchen is simple: shout across the room and you are heard. A row of separate stalls can grow and close independently, but now every message needs a runner, and runners get lost."),
     hand("Split because teams or scaling needs force you to, not because it looks good on a resume. A badly split system has all the pain of both styles."),
     quiz('What becomes harder when you split a monolith into microservices?', ['Deploying one part alone', 'Keeping data consistent across several operations', 'Assigning teams to areas', 'Scaling a single busy part'], 1, 'One database transaction can no longer cover everything, so you need patterns such as sagas and outboxes.'),
+        h3('Deciding where to cut'),
+        table('Signs of a good and a bad boundary', ['Good', 'Bad'], [
+          ['Named after a business area: orders, inventory', 'Named after a layer: database service, validation service'],
+          ['Owns its data', 'Shares tables with another service'],
+          ['Most requests finish inside it', 'Every request calls four others'],
+          ['One team can change and release it alone', 'Releases must be coordinated'],
+        ]),
+        p("Each network hop also adds up. If a page needs five services one after another and each takes 50 ms, the user waits a quarter of a second before any other work, and the page fails if **any** of the five is down. Five parts that are each up 99.9 percent of the time give about 99.5 percent together."),
     h('Calling another service'),
     p("Spring lets you describe a remote API as a Java interface, and it writes the HTTP code for you. Add `spring-boot-starter-restclient`."),
     java('A client for the inventory service', String.raw`@HttpExchange("/api/stock")
@@ -2355,6 +2875,14 @@ class ClientsConfig {}`, [
       ['Concurrency limit', 'Allow only so many calls at once'],
       ['Fallback', 'Show something reduced, such as "stock unknown"'],
     ]),
+        h3('Inside a circuit breaker'),
+        graph('Three states', [['c', 'CLOSED: calls pass', 12, 50, 'green'], ['o', 'OPEN: fail at once', 80, 15, 'red'], ['h', 'HALF OPEN: a few trials', 80, 85, 'amber']], [['c', 'o', 'too many failures'], ['o', 'h', 'after a wait'], ['h', 'c', 'trials succeed'], ['h', 'o', 'trials fail']], 'Like the fuse in a house: it cuts the circuit to stop the damage spreading.'),
+        table('The same slow inventory service, with and without defences', ['', 'No defences', 'Timeout and breaker'], [
+          ['A request thread waits', 'As long as inventory takes', 'At most the timeout, then not at all'],
+          ['Order service threads', 'All stuck', 'Free for other work'],
+          ['What the user sees', 'A spinner, then an error', 'A quick "stock unknown, try again"'],
+          ['Inventory service', 'Keeps receiving load', 'Gets room to recover'],
+        ]),
     java('Retries built into Spring Framework 7', String.raw`@Configuration
 @EnableResilientMethods
 class ResilienceConfig {}
@@ -2393,6 +2921,9 @@ public void reserve(String key, ReservationRequest request) {
       ['saveAndFlush', 'Insert now. If two copies race, the unique key makes one of them fail and roll back.'],
       ['stock.reduce', 'Runs in the same transaction, so the key and the effect are saved together or not at all.'],
     ]),
+        seq('A lost reply, then a safe retry', ['Order service', 'Inventory service'], [
+          [0, 1, 'reserve, key abc'], [1, 1, 'reduce stock, remember abc'], [1, 0, 'reply lost, caller times out', true], [0, 1, 'reserve, key abc (retry)'], [1, 1, 'abc already handled'], [1, 0, 'OK, nothing changed twice', true],
+        ]),
     p("`ProcessedRequest` is an entity holding just the key. If it uses a key you assign yourself, make sure saving it performs an insert and not an update, for example by implementing Spring Data's `Persistable` interface."),
     quiz('Which call is safe to retry automatically without extra protection?', ['Charging a card', 'Creating a new order', 'Reading the stock level', 'Sending an email'], 2, 'A read changes nothing. The others could happen twice unless the receiver can recognise a repeat.'),
     h('Messages instead of calls'),
@@ -2405,6 +2936,14 @@ public void reserve(String key, ReservationRequest request) {
       [2, 1, 'mark as sent'],
     ], 'A message may be sent twice, so consumers must be idempotent.'),
     p("When a business action spans several services, a **saga** performs local steps one by one. If a later step fails, earlier ones are undone by **compensating actions**, such as releasing reserved stock or refunding a payment."),
+        h3('A saga, step by step'),
+        table('Placing an order across three services', ['Step', 'Local transaction', 'Undo if a later step fails'], [
+          ['1', 'Order service: create order as PENDING', 'Mark it CANCELLED'],
+          ['2', 'Inventory service: reserve stock', 'Release the stock'],
+          ['3', 'Payment service: charge the card', 'Refund'],
+          ['4', 'Order service: mark CONFIRMED', '-'],
+        ]),
+        p("If step 3 fails, run the undo of step 2 and then of step 1. For a moment other users saw reserved stock that was never sold. That temporary disagreement is **eventual consistency**: the system becomes correct, just not instantly."),
     h('Other pieces you will hear about'),
     table('Vocabulary', ['Term', 'Meaning'], [
       ['Service discovery', 'Finding the current address of a service'],
@@ -2413,6 +2952,7 @@ public void reserve(String key, ReservationRequest request) {
       ['Kubernetes', 'A platform that runs, restarts and scales containers'],
       ['Spring Cloud', 'Spring projects for many of these; pick the release train that matches your Boot version'],
     ]),
+        note('tip', 'Try it yourself', "Point `INVENTORY_URL` at a port where nothing listens and call a method that uses `StockLookup`. Correct result: the log shows the attempts, the call fails within a couple of seconds, and your service stays responsive for other requests."),
     note('remember', 'Database per service', "If two services read and write the same tables, they are still one system, just harder to change. Each service owns its data and others ask through its API or events."),
     qa(
       ['When would you choose microservices?', 'When independent teams need to deploy separately, or parts need very different scaling or reliability, and the organisation can run the extra infrastructure. Otherwise start with a modular monolith.'],
@@ -2425,7 +2965,7 @@ public void reserve(String key, ReservationRequest request) {
 
 // ---------------------------------------------------------------- 15
 lectures.push({
-  id: 'spring-interview-round', title: 'Interview Round: Revise and Practise', minutes: 14, part: PART5,
+  id: 'spring-interview-round', title: 'Interview Round: Revise and Practise', minutes: 16, part: PART5,
   summary: 'The whole topic on one page, scenario questions and the traps interviewers love.',
   blocks: [
     h('Explain your project in one minute'),
@@ -2461,6 +3001,17 @@ lectures.push({
       ['HTTP client', '`RestTemplate`', '`RestClient` and HTTP interfaces'],
       ['JSON library', 'Jackson 2', 'Jackson 3'],
     ]),
+        h3('Draw the request path from memory'),
+        seq('POST /api/orders, end to end', ['Client', 'Filters', 'Controller', 'Service', 'Database'], [
+          [0, 1, 'request with token'], [1, 2, 'identity verified'], [2, 2, 'bind and validate'], [2, 3, 'placeOrder'], [3, 4, 'begin, select, insert, update'], [4, 3, 'commit', true], [3, 2, 'order id', true], [2, 0, '201 Created', true],
+        ]),
+        table('"What can go wrong here?" for each hop', ['Hop', 'Failure', 'Answer sent'], [
+          ['Filters', 'Missing or expired token', '401'],
+          ['Binding and validation', 'Bad JSON or broken rule', '400'],
+          ['Service', 'Unknown book', '404'],
+          ['Service', 'Out of stock, or version conflict', '409'],
+          ['Database', 'Unreachable', '500, logged with the request id'],
+        ]),
     h('Scenario 1: the list page is slow'),
     steps(
       ['Measure', 'Check response time and turn on SQL logging.'],
@@ -2526,6 +3077,17 @@ public class CouponService {
       [1, 2, '0 rows: conflict, answer 409', true],
     ]),
     analogy('The last concert ticket', "Two people reach for the same ticket. The counter checks that it is still on the table at the moment of handing it over, not when each person first saw it."),
+        h3('Compare pairs out loud'),
+        table('Pairs interviewers like', ['Pair', 'The difference in one line'], [
+          ['`@Component` or `@Bean`', 'On your own class, or on a method that builds an object'],
+          ['`@RequestParam` or `@PathVariable`', 'A filter after `?`, or part of the path'],
+          ['Singleton or prototype scope', 'One shared object, or a new one each time it is asked for'],
+          ['Lazy or eager loading', 'Fetched when touched, or fetched with its owner'],
+          ['`@Mock` or `@MockitoBean`', 'Plain Mockito, or a replacement inside the Spring context'],
+          ['`save` or dirty checking', 'Explicit for new objects, automatic for managed ones in a transaction'],
+        ]),
+        h3('Answer in three parts'),
+        flow('A shape that works for almost any question', [['What', 'one sentence definition', 'cyan'], ['How', 'what happens inside', 'violet'], ['Trade-off', 'when it hurts', 'amber'], ['Your example', 'from the bookshop', 'green']], 'For @Transactional: all or nothing; a proxy begins and commits; self calls skip it; I used it when placing orders.'),
     h('Questions from the Java side'),
     p("Spring interviews almost always dip back into core Java. Revise the `HashMap` internals, `equals` and `hashCode`, checked versus unchecked exceptions, streams, records and thread safety from the Java topic."),
     table('How Spring uses core Java ideas', ['Java idea', 'Where Spring uses it'], [
@@ -2536,6 +3098,22 @@ public class CouponService {
       ['Unchecked exceptions', 'Rollback and central error handling'],
     ]),
     hand("If you do not know an answer, say what you do know and how you would find out. Guessing confidently is the one thing interviewers remember badly."),
+        h3('A short coding drill'),
+        p("A typical live task: add one small endpoint while talking. Practise this one: return how many books are low on stock."),
+        java('An answer that shows the layers', String.raw`// repository
+long countByStockLessThanEqual(int limit);
+
+// service
+public long lowStockCount() {
+    return repository.countByStockLessThanEqual(shop.lowStockThreshold());
+}
+
+// controller
+@GetMapping("/api/books/low-stock/count")
+public Map<String, Long> lowStockCount() {
+    return Map.of("count", service.lowStockCount());
+}`, [['countByStockLessThanEqual', 'A derived query: the database counts, so no rows are loaded.'], ['shop.lowStockThreshold()', 'The limit comes from configuration, not a magic number.']]),
+        p("Then raise the point yourself: with the security rule from earlier, every GET under `/api/books/**` is public. If stock levels are private, this path needs its own rule placed **above** that line. Noticing this is worth more than the code."),
     h('Error messages and what they mean'),
     table('Say the cause and the fix', ['Message or symptom', 'Cause', 'Fix'], [
       ['`NoSuchBeanDefinitionException`', 'Nothing of that type is registered or scanned', 'Add the annotation, check the package'],
@@ -2552,6 +3130,7 @@ public class CouponService {
       node('Port problem', 'already in use'),
     )),
     quiz('A method annotated `@Transactional` throws a checked `IOException`. With default settings, what happens to the database changes?', ['They are rolled back', 'They are committed', 'The application stops', 'They are retried'], 1, 'By default only unchecked exceptions and errors trigger rollback. Use `rollbackFor` for checked ones.'),
+        note('tip', 'Try it yourself', "Record yourself answering \"what happens when a POST arrives?\" in two minutes. A good answer names the filter chain, binding and validation, the service transaction, the repository and the status code, and mentions at least two failures."),
     qa(
       ['Walk me through what happens when a Spring Boot application starts.', '`SpringApplication.run` prepares the environment from properties and profiles, creates the application context, scans for components, applies auto-configuration, creates and wires singleton beans, starts the embedded server and runs any `CommandLineRunner` beans.'],
       ['Why does Spring use proxies, and what limits do they have?', 'Proxies add behaviour such as transactions or security around method calls without changing your code. They apply only to calls that pass through the proxy, so self calls and private methods are not intercepted.'],
