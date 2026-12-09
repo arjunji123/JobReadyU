@@ -5,6 +5,7 @@
   "crons": [{ "path": "/api/cron/reminders", "schedule": "30 13 * * *" }],
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api" },
+    { "source": "/c/:id", "destination": "/api" },
     { "source": "/((?!assets/).*)", "destination": "/index.html" }
   ]
 }

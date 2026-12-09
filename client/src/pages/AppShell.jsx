@@ -5,7 +5,8 @@ import { api } from '../lib/api.js';
 import TechIcon from '../components/TechIcon.jsx';
 import { headingId } from '../components/Blocks.jsx';
 import Dock, { useDockSide } from '../components/Dock.jsx';
-import { Target, Search, X, Bolt, Play, Check, Clock, Chev, Flag, Bulb } from '../components/Icons.jsx';
+import { Target, Search, X, Bolt, Play, Check, Clock, Chev, Flag, Bulb, Lock, Cup } from '../components/Icons.jsx';
+import { roleProgress } from '../lib/certificate.js';
 import ThemeToggle from '../components/ThemeToggle.jsx';
 import StreakCard from '../components/Streak.jsx';
 
@@ -69,6 +70,7 @@ function Dashboard() {
   const totalL = pathAvail.reduce((a, t) => a + t.lectures.length, 0);
   const doneL = pathAvail.reduce((a, t) => a + topicProgress(t.id).done, 0);
   const pct = totalL ? Math.round((doneL / totalL) * 100) : 0;
+  const cert = roleProgress(field, topicById, done);
 
   const nextUp = useMemo(() => {
     for (const t of pathAvail) { const l = t.lectures.find((x) => !done.has(`${t.id}/${x.id}`)); if (l) return { t, l }; }
@@ -150,6 +152,11 @@ function Dashboard() {
         <Link to="/app/projects" className="door">
           <span><TechIcon name="code" size={22} /></span>
           <div><b>Projects</b><small>Build step by step, from easy to hard</small></div>
+          <Chev size={17} />
+        </Link>
+        <Link to="/app/certificate" className={'door' + (cert.complete ? ' unlocked' : '')}>
+          <span>{cert.complete ? <Cup size={22} /> : <Lock size={20} />}</span>
+          <div><b>Certificate</b><small>{!field ? 'Pick a role, finish its roadmap, share it on LinkedIn' : cert.complete ? 'Unlocked. Put your name on it and share it' : `Locked: ${cert.done} of ${cert.total} lectures done`}</small></div>
           <Chev size={17} />
         </Link>
         <Link to="/app/interview" className="door wide">

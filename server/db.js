@@ -129,6 +129,16 @@ export async function initDb() {
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
   )`);
   await run(`CREATE INDEX IF NOT EXISTS interview_events_user ON interview_events (user_id)`);
+  await run(`CREATE TABLE IF NOT EXISTS certificates (
+    id TEXT PRIMARY KEY,
+    user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    field_id TEXT NOT NULL,
+    name TEXT NOT NULL,
+    lectures INT NOT NULL,
+    topics INT NOT NULL,
+    issued_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    UNIQUE (user_id, field_id)
+  )`);
   await run(`CREATE TABLE IF NOT EXISTS feedback (
     id SERIAL PRIMARY KEY,
     user_id INT REFERENCES users(id) ON DELETE SET NULL,

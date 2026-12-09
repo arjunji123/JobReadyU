@@ -36,3 +36,7 @@ Hosted on Vercel. Every push to `main` deploys to production automatically.
 Questions live in `server/content/interview/questions/*.js` (format in `server/content/interview/FORMAT.md`), grouped by company tier (Big Tech, top product, service, startup). Each has a 30-second answer, deep answer blocks (diagrams, code), follow-ups and tags for company, topic, lecture, level and round. They are compiled from commonly reported interview patterns, not verified leaks.
 
 Check content after editing: `node server/content/interview/validate.js` (or pass file names). `npm test` also loads every file.
+
+## Certificates
+
+Finishing every lecture of a role's required topics unlocks a certificate (`server/certificate.js`). The server checks completion, the learner types their name, and the certificate gets a public code (`JRU-XXXXXXXXXX`). The shared link `/c/<code>` serves social preview tags and opens `/verify/<code>`, which anyone can use to verify it. The artwork is `client/src/lib/certificate.js` (one SVG, also used for the PNG download); the preview card image is `client/public/og-certificate.png`.

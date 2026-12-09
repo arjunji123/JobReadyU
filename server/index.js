@@ -13,6 +13,7 @@ import projects, { roleProjects } from './content/projects.js';
 import adminRouter from './admin.js';
 import habitRouter from './habit.js';
 import interviewRouter from './interview.js';
+import certRouter, { certPage } from './certificate.js';
 import { habitFor } from './streak.js';
 
 const app = express();
@@ -31,6 +32,8 @@ app.use('/api/auth', authRouter);
 app.use('/api/admin', adminRouter);
 app.use('/api', habitRouter);
 app.use('/api/interview', interviewRouter);
+app.use('/api/certificates', certRouter);
+app.get(['/c/:id', '/api/c/:id'], certPage);
 
 // ---- profile ----
 app.get('/api/me', requireAuth, (req, res) => res.json({ user: publicUser(req.user) }));
