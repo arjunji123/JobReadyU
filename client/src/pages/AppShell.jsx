@@ -5,8 +5,9 @@ import { api } from '../lib/api.js';
 import TechIcon from '../components/TechIcon.jsx';
 import { headingId } from '../components/Blocks.jsx';
 import Dock, { useDockSide } from '../components/Dock.jsx';
-import { Target, Search, X, Flame, Play, Check, Clock, Chev, Flag, Bulb } from '../components/Icons.jsx';
+import { Target, Search, X, Bolt, Play, Check, Clock, Chev, Flag, Bulb } from '../components/Icons.jsx';
 import ThemeToggle from '../components/ThemeToggle.jsx';
+import StreakCard from '../components/Streak.jsx';
 
 const STATUS_L = { student: 'Student', fresher: 'Fresher', professional: 'Working professional', switcher: 'Career switcher' };
 const greet = () => { const h = new Date().getHours(); return h < 5 ? 'Working late' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; };
@@ -58,7 +59,7 @@ function DailyCards() {
 }
 
 function Dashboard() {
-  const { user, catalog, progress, done, topicById, topicProgress } = useStore();
+  const { user, catalog, progress, done, topicById, topicProgress, habit } = useStore();
   const nav = useNavigate();
   const field = catalog?.fields.find((f) => f.id === user.goal);
 
@@ -134,9 +135,11 @@ function Dashboard() {
           )}
         </section>
 
-        <section className="card stat"><Flame size={20} /><b>{progress.streak}</b><span>day streak</span></section>
+        <section className="card stat"><Bolt size={20} /><b>{habit?.totalDays ?? 0}</b><span>days studied</span></section>
         <section className="card stat"><Check size={20} /><b>{progress.done.length}</b><span>lectures completed</span></section>
       </div>
+
+      <StreakCard />
 
       <div className="doors">
         <Link to="/app/practice" className="door">

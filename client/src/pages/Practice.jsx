@@ -61,6 +61,7 @@ export function PracticeSheet() {
 }
 
 function Quiz({ tid, topic, bank }) {
+  const { loadHabit } = useStore();
   const [run, setRun] = useState(null); // { list, at, pick, score, weak, saved }
 
   const start = (size) => setRun({ list: shuffle(bank).slice(0, size), at: 0, pick: null, score: 0, weak: [], finished: false, saveError: false });
@@ -108,7 +109,7 @@ function Quiz({ tid, topic, bank }) {
   const next = () => {
     if (run.at + 1 < total) return setRun({ ...run, at: run.at + 1, pick: null });
     setRun({ ...run, finished: true });
-    api.post(`/api/practice/${tid}`, { score: run.score, total, weak: run.weak }).catch(() => setRun((r) => r && { ...r, saveError: true }));
+    api.post(`/api/practice/${tid}`, { score: run.score, total, weak: run.weak }).then(() => loadHabit(true)).catch(() => setRun((r) => r && { ...r, saveError: true }));
   };
 
   return (

@@ -21,7 +21,7 @@ const PRIVACY = {
       '~~We do not know what you had for breakfast, and we would like to keep it that way.~~',
     ]],
     ['Why we collect it', [
-      'To send your login code, show your dashboard, remember where you stopped and decide what to build next.',
+      'To send your login code, show your dashboard, remember where you stopped, work out your study streak and decide what to build next. If study reminders are on, we also use your time zone and study days to send you at most one reminder email a day. Every reminder has an ==unsubscribe link==, and you can switch them off in your profile.',
       '==We do not sell your data and we do not show ads.== ~~No uncle is going to call you about a loan because you learned closures.~~',
     ]],
     ['Who can see it', [

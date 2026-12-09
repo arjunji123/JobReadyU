@@ -4,7 +4,7 @@ import Logo from '../components/Logo.jsx';
 import SiteNav from '../components/SiteNav.jsx';
 import TechIcon from '../components/TechIcon.jsx';
 import { Block } from '../components/Blocks.jsx';
-import { Arrow, Check, Search } from '../components/Icons.jsx';
+import { Arrow, Check, Search, Cup, Flame } from '../components/Icons.jsx';
 import { useStore } from '../lib/store.jsx';
 import { useScrollFx } from '../lib/scrollfx.js';
 
@@ -154,6 +154,16 @@ export default function Landing() {
             <div className="m-art m-daily" aria-hidden><span>One thought.</span><span>One study tip.</span></div>
             <h3>Something new daily</h3>
             <p>A fresh line of encouragement and a study tip on your dashboard each day.</p>
+          </article>
+          <article className="m-streak" data-reveal>
+            <div className="m-art m-week" aria-hidden>
+              <div className="mw-days">{['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => <span key={i} className={i < 3 ? 'd' : i === 3 ? 'r' : i === 4 ? 't' : ''} style={{ '--k': i }}><em>{d}</em><i>{i < 3 ? <Check size={14} /> : i === 3 ? <Cup size={14} /> : null}</i></span>)}</div>
+              <b><Flame size={15} /> 5 day streak</b>
+            </div>
+            <div className="ms-text">
+              <h3>A streak you can keep</h3>
+              <p>Study a little each day and watch your streak and weekly goal grow. Miss a day? Every week comes with a Rest day pass, so life can happen. And a friendly evening email nudges you only when you need it.</p>
+            </div>
           </article>
         </div>
         <p className="roles-soon" data-reveal><b>Coming soon:</b> LinkedIn connect · Resume builder</p>

@@ -1,11 +1,11 @@
-import { useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { api } from '../lib/api.js';
 import { useStore } from '../lib/store.jsx';
 import { Sheet } from './AppShell.jsx';
 import { STATUS, CITIES } from './Onboarding.jsx';
 import TechIcon from '../components/TechIcon.jsx';
-import { Check, Chev, Logout, Pen, Sun, Moon } from '../components/Icons.jsx';
+import { Check, Chev, Logout, Pen, Sun, Moon, Mail, Cup } from '../components/Icons.jsx';
 import { setTheme, useTheme } from '../lib/theme.js';
 
 // Questions asked below the basics depend on what the person says they are.
@@ -24,6 +24,58 @@ function Field({ label, optional, ...props }) {
       <span>{label}{optional && <em> optional</em>}</span>
       <input type="text" {...props} />
     </label>
+  );
+}
+
+// Weekly goal, reminder switch and a sample email. Every change saves at once.
+function HabitSection() {
+  const { habit, saveHabit } = useStore();
+  const { hash } = useLocation();
+  const [note, setNote] = useState({ text: '', bad: false });
+  const [sending, setSending] = useState(false);
+  useEffect(() => { if (hash === '#reminders') setTimeout(() => document.getElementById('reminders')?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 250); }, [hash]);
+
+  const change = async (patch) => {
+    setNote({ text: '', bad: false });
+    try { await saveHabit(patch); setNote({ text: 'Saved', bad: false }); }
+    catch (e) { setNote({ text: e.message, bad: true }); }
+  };
+  const sample = async () => {
+    setSending(true); setNote({ text: '', bad: false });
+    try {
+      const r = await api.post('/api/habit/test');
+      setNote({ text: r.dev ? 'Email is not connected in this environment, so it was printed in the server terminal.' : 'Sent. Check your inbox (and spam, just this once).', bad: false });
+    } catch (e) { setNote({ text: e.message, bad: true }); }
+    setSending(false);
+  };
+  if (!habit) return null;
+
+  return (
+    <section className="pf-sec" id="reminders">
+      <h3>Study habit</h3>
+      <p className="hb-sub">A little every day beats a lot once in a while. Pick a goal you can actually keep.</p>
+
+      <p className="hb-label">Weekly goal</p>
+      <div className="hb-goal" role="radiogroup" aria-label="Study days per week">
+        {[1, 2, 3, 4, 5, 6, 7].map((n) => (
+          <button key={n} type="button" role="radio" aria-checked={habit.weeklyGoal === n} className={habit.weeklyGoal === n ? 'on' : ''} onClick={() => change({ weeklyGoal: n })}><b>{n}</b><small>{n === 1 ? 'day' : 'days'}</small></button>
+        ))}
+      </div>
+      <p className="hb-hint"><Cup size={14} /> You also get one Rest day pass every week, so a single missed day never breaks your streak.</p>
+
+      <div className="hb-row">
+        <div>
+          <b>Evening email reminder</b>
+          <small>One friendly email around 7 pm, only on days you have not studied yet. On Sundays you get a short recap of your week. Never more than one a day.</small>
+        </div>
+        <button type="button" role="switch" aria-checked={habit.remind} aria-label="Evening email reminder" className={`sw ${habit.remind ? 'on' : ''}`} onClick={() => change({ remind: !habit.remind })}><i /></button>
+      </div>
+
+      <div className="hb-actions">
+        <button type="button" className="btn ghost" onClick={sample} disabled={sending}><Mail size={16} /> {sending ? 'Sending...' : 'Send me a sample email'}</button>
+        {note.text && <span className={note.bad ? 'err' : 'pf-ok'} role="status">{!note.bad && <Check size={15} />} {note.text}</span>}
+      </div>
+    </section>
   );
 }
 
@@ -87,6 +139,8 @@ export function ProfileSheet() {
           {state.error && <span className="err" role="alert">{state.error}</span>}
         </div>
       </form>
+
+      <HabitSection />
 
       <section className="pf-sec">
         <h3>Career tools</h3>

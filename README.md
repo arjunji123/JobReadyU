@@ -20,6 +20,13 @@ npm run dev              # web: http://localhost:5173  api: :4000
 One file per topic in `server/content/topics/<id>.js`. Format: `server/content/FORMAT.md`. Validate: `node server/content/validate.js <id>`.
 Topics/fields/roadmap order: `server/content/catalog.js`.
 
+## Study streak and reminders
+- A *study day* is any day (in the learner's own time zone) with a finished lecture, quiz or project step. Every Monday to Sunday week has one Rest day pass that covers a single missed day. Logic and tests: `server/streak.js`, `server/test/`.
+- Reminder emails (`server/reminders.js`, templates in `server/mailTemplate.js`): one evening email at most per day, only to people who have not studied yet; a weekly recap on Sundays; gentle comeback emails after 2, 4, 7 and 14 quiet days, then silence. Every email has an unsubscribe link and `List-Unsubscribe` headers.
+- A Vercel cron (`vercel.json`) calls `/api/cron/reminders` daily at 13:30 UTC (7:00 pm IST). It only emails people whose own clock says 5 to 10 pm, so on the free once-a-day cron this reaches India. An hourly cron (Vercel Pro) reaches every time zone with no code change.
+- Set `CRON_SECRET` (and `APP_URL`) in the Vercel environment. Locally: `GET /api/cron/reminders?dry=1&force=1` lists who would get what, without sending.
+- Preview every email as HTML: `node server/scripts/preview-emails.js out-folder`. Run the tests with `npm test`.
+
 ## Deployment
 
 Hosted on Vercel. Every push to `main` deploys to production automatically.

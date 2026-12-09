@@ -12,6 +12,7 @@ export const Star = (p) => <P {...p} d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l
 export const Arrow = (p) => <P {...p}><path d="M5 12h14M13 6l6 6-6 6" /></P>;
 export const Back = (p) => <P {...p}><path d="M19 12H5M11 6l-6 6 6 6" /></P>;
 export const X = (p) => <P {...p} d="M6 6l12 12M18 6 6 18" />;
+export const Cup = (p) => <P {...p}><path d="M5 9h11v5.500a4.500 4.500 0 0 1-4.500 4.500h-2A4.500 4.500 0 0 1 5 14.500z" /><path d="M16 10.500h1.500a2.500 2.500 0 0 1 0 5H16M8 3.500c0 1.200 1 1.500 1 2.700M12 3.500c0 1.200 1 1.500 1 2.700" /></P>;
 export const Flame = (p) => <P {...p} d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .3 1.5 1 2 2 2 0-3-1-5 1-8z" />;
 export const Pen = (p) => <P {...p}><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z" /><path d="m13.5 6.5 4 4" /></P>;
 export const Logout = (p) => <P {...p}><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4" /><path d="M16 8l4 4-4 4M20 12H9" /></P>;

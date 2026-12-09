@@ -11,6 +11,8 @@ import { bank } from './practice.js';
 import { search } from './search.js';
 import projects, { roleProjects } from './content/projects.js';
 import adminRouter from './admin.js';
+import habitRouter from './habit.js';
+import { habitFor } from './streak.js';
 
 const app = express();
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -26,6 +28,7 @@ app.use((req, res, next) => { ready ||= initDb(); ready.then(() => next(), (e) =
 
 app.use('/api/auth', authRouter);
 app.use('/api/admin', adminRouter);
+app.use('/api', habitRouter);
 
 // ---- profile ----
 app.get('/api/me', requireAuth, (req, res) => res.json({ user: publicUser(req.user) }));
@@ -120,11 +123,7 @@ app.get('/api/progress', requireAuth, async (req, res) => {
   ]);
   const valid = new Set(lectureKeys());
   const doneKeys = done.map((r) => `${r.topic_id}/${r.lecture_id}`).filter((k) => valid.has(k));
-  // streak: consecutive days with completion (UTC-day based, ends today or yesterday)
-  const days = new Set(done.map((r) => new Date(r.completed_at).toISOString().slice(0, 10)));
-  let streak = 0; const d = new Date();
-  if (!days.has(d.toISOString().slice(0, 10))) d.setUTCDate(d.getUTCDate() - 1);
-  while (days.has(d.toISOString().slice(0, 10))) { streak++; d.setUTCDate(d.getUTCDate() - 1); }
+  const { streak } = await habitFor(req.user); // study days in the person's own time zone, with the weekly Rest day pass
   res.json({
     done: doneKeys,
     bookmarks: marks.map((r) => `${r.topic_id}/${r.lecture_id}`),

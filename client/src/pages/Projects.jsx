@@ -59,7 +59,7 @@ export function ProjectsSheet() {
 
 export function ProjectSheet() {
   const { pid } = useParams();
-  const { topicById } = useStore();
+  const { topicById, loadHabit } = useStore();
   const [project, setProject] = useState(null);
   const [done, setDone] = useState(new Set());
   const [open, setOpen] = useState(0);
@@ -81,7 +81,7 @@ export function ProjectSheet() {
     setSaveError('');
     setDone((s) => flip(s, i, on));
     if (on) setOpen(i + 1 < project.steps.length ? i + 1 : -1);
-    try { await api.post(`/api/projects/${pid}`, { step: i, done: on }); }
+    try { await api.post(`/api/projects/${pid}`, { step: i, done: on }); loadHabit(on); }
     catch { setDone((s) => flip(s, i, !on)); setSaveError('That step could not be saved. Check your connection and try again.'); }
   };
   const copy = () => navigator.clipboard?.writeText(project.resume).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1600); }).catch(() => {});

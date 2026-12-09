@@ -13,8 +13,10 @@ const gmail = GMAIL_USER && GMAIL_PASS
   ? nodemailer.createTransport({ service: 'gmail', auth: { user: GMAIL_USER, pass: GMAIL_PASS }, connectionTimeout: 8000, greetingTimeout: 8000, socketTimeout: 12000 })
   : null;
 
-export async function sendOtpEmail(email, code) {
-  const message = { to: email, ...otpEmail(code) };
+export const mailConfigured = !!(gmail || resend);
+
+/** Sends one email. `message` is { to, subject, html, text, headers? }. Resolves { dev: true } when nothing real was sent. */
+export async function sendMail(message) {
   const replyTo = process.env.MAIL_REPLY_TO;
   if (gmail) {
     try {
@@ -25,7 +27,7 @@ export async function sendOtpEmail(email, code) {
     return { dev: false };
   }
   if (!resend) {
-    console.log(`\n  [DEV] OTP for ${email}: ${code}\n  (RESEND_API_KEY is not set, so no email was sent)\n`);
+    console.log(`\n  [DEV] "${message.subject}" to ${message.to}\n  (no GMAIL or RESEND key is set, so no email was sent)\n`);
     return { dev: true };
   }
   const { error } = await resend.emails.send({ ...message, from: FROM, ...(replyTo ? { replyTo } : {}) });
@@ -39,4 +41,10 @@ export async function sendOtpEmail(email, code) {
     throw Object.assign(new Error(error.message || 'Email send failed'), { notSent: true });
   }
   return { dev: false };
+}
+
+export async function sendOtpEmail(email, code) {
+  const r = await sendMail({ to: email, ...otpEmail(code) });
+  if (r.dev) console.log(`  [DEV] OTP for ${email}: ${code}`);
+  return r;
 }

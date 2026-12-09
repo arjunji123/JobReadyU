@@ -19,10 +19,14 @@ if (process.env.DATABASE_URL) {
 } else if (process.env.VERCEL) {
   run = async () => { throw new Error('DATABASE_URL missing'); };
 } else {
-  const dataDir = path.join(here, '.data', 'pglite');
-  fs.mkdirSync(dataDir, { recursive: true });
   const { PGlite } = await import('@electric-sql/pglite');
-  const lite = new PGlite(dataDir);
+  let lite;
+  if (process.env.PGLITE_DIR === 'memory') lite = new PGlite(); // tests: a throwaway database
+  else {
+    const dataDir = path.join(here, '.data', 'pglite');
+    fs.mkdirSync(dataDir, { recursive: true });
+    lite = new PGlite(dataDir);
+  }
   run = async (text, params = []) => (await lite.query(text, params)).rows;
   console.log('[db] DATABASE_URL not set -> using embedded PGlite (dev only)');
 }
@@ -102,6 +106,12 @@ export async function initDb() {
   await run(`ALTER TABLE users ADD COLUMN IF NOT EXISTS linkedin TEXT`);
   await run(`ALTER TABLE users ADD COLUMN IF NOT EXISTS details JSONB NOT NULL DEFAULT '{}'::jsonb`);
   await run(`ALTER TABLE users ADD COLUMN IF NOT EXISTS skipped JSONB NOT NULL DEFAULT '[]'::jsonb`);
+  // study habit: time zone (sent by the browser), reminder switch, weekly goal in study days, and the last reminder sent
+  await run(`ALTER TABLE users ADD COLUMN IF NOT EXISTS tz TEXT`);
+  await run(`ALTER TABLE users ADD COLUMN IF NOT EXISTS remind BOOLEAN NOT NULL DEFAULT TRUE`);
+  await run(`ALTER TABLE users ADD COLUMN IF NOT EXISTS weekly_goal INT NOT NULL DEFAULT 4`);
+  await run(`ALTER TABLE users ADD COLUMN IF NOT EXISTS last_reminder_on TEXT`);
+  await run(`ALTER TABLE users ADD COLUMN IF NOT EXISTS last_reminder_kind TEXT`);
   await run(`CREATE TABLE IF NOT EXISTS feedback (
     id SERIAL PRIMARY KEY,
     user_id INT REFERENCES users(id) ON DELETE SET NULL,

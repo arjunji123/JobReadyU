@@ -5,7 +5,7 @@ import rateLimit from 'express-rate-limit';
 import { query } from './db.js';
 import { sendOtpEmail } from './mail.js';
 
-const SECRET = process.env.JWT_SECRET || 'dev-secret-change-me';
+export const SECRET = process.env.JWT_SECRET || 'dev-secret-change-me';
 const isProd = process.env.NODE_ENV === 'production' || !!process.env.VERCEL;
 if (isProd && !process.env.JWT_SECRET) console.error('[auth] JWT_SECRET is not set!');
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
