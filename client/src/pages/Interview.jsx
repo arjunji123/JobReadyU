@@ -299,6 +299,7 @@ export function InterviewSheet() {
       <div className="iv">
         <div className="iv-top">
           <div className="iv-prog"><b>{counts.nailed}</b><span>of {counts.all} nailed</span><div className="bar"><i style={{ width: `${(counts.nailed / counts.all) * 100}%` }} /></div></div>
+          <p className="iv-fine"><Link to="/app/hr" className="linkish">Preparing for the HR round? Open the HR and referral guide <Chev size={13} /></Link></p>
           <p className="iv-fine">Compiled from the rounds each company is known to run and from interview experiences shared publicly. Treat it as practice, not a leak. Companies change their process often.</p>
         </div>
 

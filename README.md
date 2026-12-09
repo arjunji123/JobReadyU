@@ -40,3 +40,7 @@ Check content after editing: `node server/content/interview/validate.js` (or pas
 ## Certificates
 
 Finishing every lecture of a role's required topics unlocks a certificate (`server/certificate.js`). The server checks completion, the learner types their name, and the certificate gets a public code (`JRU-XXXXXXXXXX`). The shared link `/c/<code>` serves social preview tags and opens `/verify/<code>`, which anyone can use to verify it. The artwork is `client/src/lib/certificate.js` (one SVG, also used for the PNG download); the preview card image is `client/public/og-certificate.png`.
+
+## HR round and referral guide
+
+Chapters and copy-ready message templates live in `server/content/hr/parts/*.js` (format in `server/content/hr/FORMAT.md`, check with `node server/content/hr/validate.js`). The HR questions are the `behavioural` topic of the company interview bank, grouped into themes by `server/content/hr/themes.js`. Marking a chapter read counts as a study day.

@@ -159,6 +159,11 @@ function Dashboard() {
           <div><b>Certificate</b><small>{!field ? 'Pick a role, finish its roadmap, share it on LinkedIn' : cert.complete ? 'Unlocked. Put your name on it and share it' : `Locked: ${cert.done} of ${cert.total} lectures done`}</small></div>
           <Chev size={17} />
         </Link>
+        <Link to="/app/hr" className="door">
+          <span><TechIcon name="user" size={22} /></span>
+          <div><b>HR round and referrals</b><small>Tell me about yourself, salary talks and how to ask for a referral</small></div>
+          <Chev size={17} />
+        </Link>
         <Link to="/app/interview" className="door wide">
           <span><TechIcon name="briefcase" size={22} /></span>
           <div><b>Company interviews</b><small>Questions with answers, from Big Tech and top product companies to service firms and startups</small></div>

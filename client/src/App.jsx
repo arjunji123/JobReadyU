@@ -12,6 +12,7 @@ import { PracticeSheet, PracticeTopicSheet } from './pages/Practice.jsx';
 import { ProjectsSheet, ProjectSheet } from './pages/Projects.jsx';
 import { InterviewSheet } from './pages/Interview.jsx';
 import { CertificateSheet, VerifyPage } from './pages/Certificate.jsx';
+import { HrSheet } from './pages/HrGuide.jsx';
 import Admin from './pages/Admin.jsx';
 
 // Only admins ever download this page.
@@ -46,6 +47,8 @@ export default function App() {
         <Route path="practice/:tid" element={<PracticeTopicSheet />} />
         <Route path="interview" element={<InterviewSheet />} />
         <Route path="certificate" element={<CertificateSheet />} />
+        <Route path="hr" element={<HrSheet />} />
+        <Route path="hr/:cid" element={<HrSheet />} />
         <Route path="projects" element={<ProjectsSheet />} />
         <Route path="projects/:pid" element={<ProjectSheet />} />
         <Route path="profile" element={<ProfileSheet />} />

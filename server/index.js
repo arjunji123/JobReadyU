@@ -14,6 +14,7 @@ import adminRouter from './admin.js';
 import habitRouter from './habit.js';
 import interviewRouter from './interview.js';
 import certRouter, { certPage } from './certificate.js';
+import hrRouter from './hr.js';
 import { habitFor } from './streak.js';
 
 const app = express();
@@ -33,6 +34,7 @@ app.use('/api/admin', adminRouter);
 app.use('/api', habitRouter);
 app.use('/api/interview', interviewRouter);
 app.use('/api/certificates', certRouter);
+app.use('/api/hr', hrRouter);
 app.get(['/c/:id', '/api/c/:id'], certPage);
 
 // ---- profile ----

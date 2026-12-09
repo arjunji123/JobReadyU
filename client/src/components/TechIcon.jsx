@@ -30,6 +30,13 @@ const LINE = {
   shield: L(<><path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6z" /></>),
   pen: L(<><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z" /></>),
   check: L(<><path d="m5 12.5 4.5 4.5L19 7.5" /></>),
+  user: L(<><circle cx="12" cy="8.2" r="4.2" /><path d="M4.5 20.5c.7-3.8 3.7-6 7.5-6s6.8 2.2 7.5 6" /></>),
+  target: L(<><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1.2" fill="currentColor" /></>),
+  bulb: L(<><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z" /></>),
+  flag: L(<><path d="M5 21V4M5 4h11l-2 4 2 4H5" /></>),
+  mail: L(<><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="m4 7.5 8 6 8-6" /></>),
+  clock: L(<><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>),
+  star: L(<><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" /></>),
   cloud: L(<><path d="M7 18a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 9.5 4 4 0 0 1 17 18z" /></>),
 };
 

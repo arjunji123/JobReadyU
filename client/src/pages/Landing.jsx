@@ -48,7 +48,8 @@ export default function Landing() {
   const live = fields.filter((f) => f.active), soon = fields.filter((f) => !f.active);
   const root = useRef(null);
   const [ov, setOv] = useState(null);
-  useEffect(() => { api.get('/api/interview/overview').then(setOv).catch(() => {}); }, []);
+  const [hr, setHr] = useState(null);
+  useEffect(() => { api.get('/api/interview/overview').then(setOv).catch(() => {}); api.get('/api/hr/overview').then(setHr).catch(() => {}); }, []);
   useScrollFx(root, [live.length]); // the roles arrive after the first render
   const words = stackIntro.split(' ');
 
@@ -195,6 +196,18 @@ export default function Landing() {
             <div className="iv-short"><span><Bolt size={13} /> Say it in 30 seconds</span><p>Slide a window over the string and keep a map of the last position of each character. When a repeat appears inside the window, move the left edge past it. One pass, O(n).</p></div>
             <div className="ivl-code"><i>let left = 0, best = 0; const last = new Map();</i><i>for (let right = 0; right &lt; s.length; right++) &#123;</i><i className="hl">  if (last.get(s[right]) &gt;= left) left = last.get(s[right]) + 1;</i><i>  last.set(s[right], right); best = Math.max(best, right - left + 1);</i><i>&#125;</i></div>
           </div>
+        </div>
+        <div className="ivl-hr" data-reveal>
+          <div>
+            <p className="eyebrow">The HR round, too</p>
+            <h3>Not every round is code.</h3>
+            <p>A step by step guide to the rounds people skip: how to answer "tell me about yourself", how to talk about salary without fear, and how to ask for a referral so that people actually reply.</p>
+          </div>
+          <ul>
+            <li><b>{hr?.chapters || 11} chapters</b><span>HR round, behavioural stories, salary, offers and notice period</span></li>
+            <li><b>{hr?.templates || 15} copy-ready messages</b><span>Referral requests, salary replies and follow-ups</span></li>
+            <li><b>{hr?.questions || 80}+ HR questions</b><span>With a 30-second answer and a full worked answer</span></li>
+          </ul>
         </div>
         <p className="roles-soon" data-reveal>Filter by company, topic, level and round. Mark questions as nailed or for revision. Try a mock round. Each mark counts towards your study streak.</p>
       </section>
