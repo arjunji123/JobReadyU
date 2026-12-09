@@ -45,7 +45,7 @@
       // Safety net: if the page stays blank or stuck on the loader, say why instead of showing nothing.
       (function () {
         var last = '';
-        function stuck() { var r = document.getElementById('root'); return !!r && (!r.innerText.trim() || (!!r.querySelector('.loader') && r.children.length === 1)); }
+        function stuck() { var r = document.getElementById('root'); return !!r && (!r.innerText.trim() || (r.children.length === 1 && r.firstElementChild.classList.contains('loader'))); }
         function show(why) {
           if (!stuck() || document.getElementById('jru-fail')) return;
           var d = document.createElement('div'); d.id = 'jru-fail'; d.setAttribute('role', 'alert');

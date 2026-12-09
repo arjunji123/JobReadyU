@@ -48,16 +48,24 @@ function useData(url) {
   useEffect(() => {
     let live = true;
     setState((s) => (s.url === url ? s : {}));
-    api.get(url).then((data) => live && setState({ url, data })).catch((e) => live && setState({ url, error: e.message }));
+    const timer = setTimeout(() => live && setState({ url, error: 'The server did not answer in 25 seconds. Check your connection and try again.' }), 25000);
+    api.get(url).then((data) => live && setState({ url, data })).catch((e) => live && setState({ url, error: e.message })).finally(() => clearTimeout(timer));
     return () => { live = false; };
   }, [url, round]);
   return { ...(state.url === url ? state : {}), reload: () => setRound((n) => n + 1) };
 }
 
+// A loading bar, which also says what it is waiting for if the wait gets long.
+function Slow({ url }) {
+  const [long, setLong] = useState(false);
+  useEffect(() => { const t = setTimeout(() => setLong(true), 5000); return () => clearTimeout(t); }, []);
+  return <><Loader small label="Loading" />{long && <p className="ad-empty">Still waiting for the server to answer {url}.</p>}</>;
+}
+
 function Load({ url, children }) {
   const { data, error, reload } = useData(url);
   if (error) return <div className="ad-card ad-empty"><p>{error}</p><button className="btn sm" onClick={reload}>Try again</button></div>;
-  if (!data) return <Loader small label="Loading" />;
+  if (!data) return <Slow url={url} />;
   return children(data);
 }
 
