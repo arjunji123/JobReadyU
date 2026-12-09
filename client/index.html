@@ -41,6 +41,24 @@
         <div class="ld-track"><i></i></div>
       </div>
     </div>
+        <script>
+      // Safety net: if the page stays blank or stuck on the loader, say why instead of showing nothing.
+      (function () {
+        var last = '';
+        function stuck() { var r = document.getElementById('root'); return !!r && (!r.innerText.trim() || (!!r.querySelector('.loader') && r.children.length === 1)); }
+        function show(why) {
+          if (!stuck() || document.getElementById('jru-fail')) return;
+          var d = document.createElement('div'); d.id = 'jru-fail'; d.setAttribute('role', 'alert');
+          d.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;max-width:560px;margin:0 auto;padding:16px;border-radius:14px;background:#0f1512;color:#eafff5;border:1px solid #2c4a3d;font:14px/1.5 system-ui,sans-serif;z-index:99999;word-break:break-word';
+          d.innerHTML = '<b>This page could not be shown.</b><br>' + why + '<br><br><button style="padding:9px 16px;border-radius:10px;border:0;background:#34c184;color:#03140c;font:600 14px system-ui" onclick="location.reload()">Reload</button>';
+          document.body.appendChild(d);
+        }
+        function esc(t) { return String(t).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }).slice(0, 300); }
+        window.addEventListener('error', function (e) { last = (e.message || 'Script error') + (e.filename ? ' (' + e.filename.split('/').pop() + ':' + e.lineno + ')' : ''); setTimeout(function () { show(esc(last)); }, 400); }, true);
+        window.addEventListener('unhandledrejection', function (e) { last = (e.reason && e.reason.message) || String(e.reason); setTimeout(function () { show(esc(last)); }, 400); });
+        setTimeout(function () { show(last ? esc(last) : 'It is taking too long to load. Check your connection, or turn off any ad blocker for this site, then reload.'); }, 12000);
+      })();
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
