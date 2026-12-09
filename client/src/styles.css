@@ -1089,5 +1089,9 @@ html.locked body{position:fixed;left:0;right:0;overflow:hidden}
 .ivl-code{display:grid;padding:14px 16px;border-radius:14px;background:var(--kb-4-8-6-p6);border:1px solid var(--line);font-family:var(--mono);font-size:12.5px;line-height:1.75;color:var(--kt-dfeee6);overflow-x:auto}.ivl-code i{font-style:normal;white-space:pre}.ivl-code .hl{background:var(--accent-soft);margin:0 -16px;padding:0 16px;border-left:3px solid var(--accent);padding-left:13px}
 @media(max-width:900px){.ivl{grid-template-columns:1fr}}
 @media(max-width:520px){.ivl-tiers{grid-template-columns:1fr}}
-.co-tile.logo{position:relative;box-sizing:border-box;background:#fff;box-shadow:0 0 0 2px color-mix(in srgb,var(--ac) 70%,transparent),0 2px 8px -2px rgba(0,0,0,.4);overflow:hidden}
-.co-tile.logo img{position:absolute;inset:13%;width:74%;height:74%;max-width:none;object-fit:contain}
+.co-tile.logo{position:relative;box-sizing:border-box;overflow:hidden;background:#fff;box-shadow:0 0 0 2px color-mix(in srgb,var(--ac) 70%,transparent),0 2px 8px -2px rgba(0,0,0,.4)}
+.co-tile.logo img{position:absolute;left:15%;top:15%;width:70%;height:70%;max-width:none;object-fit:contain}
+.co-tile.logo.multi img{width:38%;height:38%}
+.co-tile.logo.multi img:nth-child(1){left:9%;top:9%}.co-tile.logo.multi img:nth-child(2){left:53%;top:9%}
+.co-tile.logo.multi img:nth-child(3){left:9%;top:53%}.co-tile.logo.multi img:nth-child(4){left:53%;top:53%}
+.ivl-names span{display:inline-flex;align-items:center;gap:6px}.ivl-names span:has(.co-tile){padding-left:4px}

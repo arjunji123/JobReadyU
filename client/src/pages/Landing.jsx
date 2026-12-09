@@ -183,7 +183,7 @@ export default function Landing() {
               <div key={t.id} className="ivl-tier" data-reveal style={{ '--ac': TIER_COLOR[t.id], '--i': i }}>
                 <h3>{t.title}</h3>
                 <p>{t.short}</p>
-                <div className="ivl-names">{t.companies.slice(0, 6).map((n) => <span key={n}>{n}</span>)}{t.companies.length > 6 && <span>+{t.companies.length - 6}</span>}</div>
+                <div className="ivl-names">{(t.id === 'startup' ? ['OpenAI', 'Zepto', 'Notion', 'Supabase', 'Postman', 'Anthropic'] : t.companies.slice(0, 6)).map((n) => <span key={n}><CoTile c={{ name: n, tier: t.id }} size={18} />{n}</span>)}{t.id !== 'startup' && t.companies.length > 6 && <span>+{t.companies.length - 6}</span>}{t.id === 'startup' && <span>and more</span>}</div>
                 {t.count > 0 && <b>{t.count} questions</b>}
               </div>
             ))}
@@ -191,7 +191,7 @@ export default function Landing() {
           <div className="ivl-demo" data-reveal>
             <div className="iv-meta"><span className="iv-lv medium">Medium</span><span className="iv-chip">Coding</span><span className="iv-chip">Technical round</span></div>
             <h4>Find the length of the longest substring without repeating characters.</h4>
-            <div className="ivl-asked">{[['Amazon', 'bigtech'], ['Flipkart', 'unicorn'], ['Infosys', 'service'], ['Startups', 'startup']].map(([name, tier]) => <span key={name} className="iv-co"><CoTile c={{ name, tier }} size={22} />{name}</span>)}</div>
+            <div className="ivl-asked">{[['Amazon', 'bigtech'], ['Flipkart', 'unicorn'], ['Infosys', 'service'], ['Startups', 'startup', 'Growth-stage startups']].map(([name, tier, logo]) => <span key={name} className="iv-co"><CoTile c={{ name: logo || name, tier }} size={22} />{name}</span>)}</div>
             <div className="iv-short"><span><Bolt size={13} /> Say it in 30 seconds</span><p>Slide a window over the string and keep a map of the last position of each character. When a repeat appears inside the window, move the left edge past it. One pass, O(n).</p></div>
             <div className="ivl-code"><i>let left = 0, best = 0; const last = new Map();</i><i>for (let right = 0; right &lt; s.length; right++) &#123;</i><i className="hl">  if (last.get(s[right]) &gt;= left) left = last.get(s[right]) + 1;</i><i>  last.set(s[right], right); best = Math.max(best, right - left + 1);</i><i>&#125;</i></div>
           </div>

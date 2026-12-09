@@ -308,7 +308,7 @@ export function InterviewSheet() {
               <span className="iv-tier-t">{t.title}</span>
               <small>{t.short}</small>
               <span className="iv-tier-n">{t.count} questions</span>
-              <span className="iv-tier-co">{ix.companies.filter((c) => c.tier === t.id).slice(0, 4).map((c) => <CoTile key={c.id} c={c} size={24} />)}</span>
+              <span className="iv-tier-co">{(t.id === 'startup' ? ['OpenAI', 'Zepto', 'Notion', 'Supabase'].map((name) => ({ id: name, name, tier: 'startup' })) : ix.companies.filter((c) => c.tier === t.id).slice(0, 4)).map((c) => <CoTile key={c.id} c={c} size={24} />)}</span>
             </button>
           ))}
         </div>
