@@ -10,6 +10,7 @@ import { Privacy, Terms } from './pages/Legal.jsx';
 import { ProfileSheet, FeedbackSheet } from './pages/Profile.jsx';
 import { PracticeSheet, PracticeTopicSheet } from './pages/Practice.jsx';
 import { ProjectsSheet, ProjectSheet } from './pages/Projects.jsx';
+import { InterviewSheet } from './pages/Interview.jsx';
 import Admin from './pages/Admin.jsx';
 
 // Only admins ever download this page.
@@ -41,6 +42,7 @@ export default function App() {
         <Route path="topic/:tid" element={<TopicSheet />} />
         <Route path="practice" element={<PracticeSheet />} />
         <Route path="practice/:tid" element={<PracticeTopicSheet />} />
+        <Route path="interview" element={<InterviewSheet />} />
         <Route path="projects" element={<ProjectsSheet />} />
         <Route path="projects/:pid" element={<ProjectSheet />} />
         <Route path="profile" element={<ProfileSheet />} />

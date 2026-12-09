@@ -112,7 +112,7 @@ const tipCard = (t) => !t ? '' : `<table role="presentation" width="100%" cellpa
     <div style="font:italic 400 15.5px/1.6 ${SERIF};color:${C.amberInk};margin-top:5px">${esc(t.body)}</div>
   </td></tr></table>`;
 
-const footnote = `<div style="font:400 12.5px/1.6 ${FONT};color:${C.faint};text-align:center;margin:22px 0 22px">A finished lecture, quiz or project step counts as a study day.<br>Every week you also get one Rest day pass, so one missed day will not break your streak. &#9749;</div>`;
+const footnote = `<div style="font:400 12.5px/1.6 ${FONT};color:${C.faint};text-align:center;margin:22px 0 22px">A finished lecture, quiz, project step or interview question counts as a study day.<br>Every week you also get one Rest day pass, so one missed day will not break your streak. &#9749;</div>`;
 
 // ---------- wording ----------
 
@@ -194,7 +194,7 @@ export function reminderEmail(kind, { name, h, next, tip, unsubUrl, seed = 0 }) 
     next && kind !== 'weekly' ? `${next.resume ? 'Pick up' : 'Next lecture'}: ${next.title} (${next.topic}, ${next.minutes} min)` : '',
     '', `${CTA[kind]}: ${kind === 'weekly' ? `${APP_URL}/app` : link}`,
     tip ? `\nTip for today: ${tip.title}. ${tip.body}` : '',
-    '\nA finished lecture, quiz or project step counts as a study day. You also get one Rest day pass every week.',
+    '\nA finished lecture, quiz, project step or interview question counts as a study day. You also get one Rest day pass every week.',
     `\nUnsubscribe: ${unsubUrl}`,
   ].filter((x) => x !== '').join('\n');
 

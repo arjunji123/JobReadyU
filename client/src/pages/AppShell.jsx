@@ -152,6 +152,11 @@ function Dashboard() {
           <div><b>Projects</b><small>Build step by step, from easy to hard</small></div>
           <Chev size={17} />
         </Link>
+        <Link to="/app/interview" className="door wide">
+          <span><TechIcon name="briefcase" size={22} /></span>
+          <div><b>Company interviews</b><small>Questions with answers, from Big Tech and top product companies to service firms and startups</small></div>
+          <Chev size={17} />
+        </Link>
       </div>
 
       {pathAvail.length > 0 && (
@@ -305,7 +310,8 @@ export function NotesSheet() {
 
 export function TopicSheet() {
   const { tid } = useParams();
-  const { user, topicById, done, topicProgress, toggleSkip } = useStore();
+  const { user, topicById, done, topicProgress, toggleSkip, iv, loadInterview } = useStore();
+  useEffect(() => { loadInterview(); }, [loadInterview]);
   const t = topicById[tid];
   if (!t || !t.available) return <Sheet title="Topic not available"><p className="muted">This topic is coming soon.</p></Sheet>;
   const p = topicProgress(tid);
@@ -320,6 +326,7 @@ export function TopicSheet() {
         <div className="th-act">
           <Link className="btn" to={`/read/${tid}/${nextL.id}`}><Play size={13} /> {p.done ? 'Continue' : 'Start learning'}</Link>
           <Link className="btn ghost" to={`/app/practice/${tid}`}><Target size={15} /> Practise</Link>
+          {iv?.questions.some((q) => q.topic === tid) && <Link className="btn ghost" to={`/app/interview?topic=${tid}`}><TechIcon name="briefcase" size={15} /> Interview questions ({iv.questions.filter((q) => q.topic === tid).length})</Link>}
         </div>
       </div>
       <div className={`skip-bar ${user.skipped.includes(tid) ? 'on' : ''}`}>

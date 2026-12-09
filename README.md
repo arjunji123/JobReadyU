@@ -30,3 +30,9 @@ Topics/fields/roadmap order: `server/content/catalog.js`.
 ## Deployment
 
 Hosted on Vercel. Every push to `main` deploys to production automatically.
+
+## Company interview questions
+
+Questions live in `server/content/interview/questions/*.js` (format in `server/content/interview/FORMAT.md`), grouped by company tier (Big Tech, top product, service, startup). Each has a 30-second answer, deep answer blocks (diagrams, code), follow-ups and tags for company, topic, lecture, level and round. They are compiled from commonly reported interview patterns, not verified leaks.
+
+Check content after editing: `node server/content/interview/validate.js` (or pass file names). `npm test` also loads every file.

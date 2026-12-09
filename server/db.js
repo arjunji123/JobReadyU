@@ -112,6 +112,23 @@ export async function initDb() {
   await run(`ALTER TABLE users ADD COLUMN IF NOT EXISTS weekly_goal INT NOT NULL DEFAULT 4`);
   await run(`ALTER TABLE users ADD COLUMN IF NOT EXISTS last_reminder_on TEXT`);
   await run(`ALTER TABLE users ADD COLUMN IF NOT EXISTS last_reminder_kind TEXT`);
+  // company interview questions: a learner's own mark on each question, plus a log of the marks (they count as study days)
+  await run(`CREATE TABLE IF NOT EXISTS interview_status (
+    user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    qid TEXT NOT NULL,
+    state TEXT,
+    saved BOOLEAN NOT NULL DEFAULT FALSE,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (user_id, qid)
+  )`);
+  await run(`CREATE TABLE IF NOT EXISTS interview_events (
+    id SERIAL PRIMARY KEY,
+    user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    qid TEXT NOT NULL,
+    state TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  )`);
+  await run(`CREATE INDEX IF NOT EXISTS interview_events_user ON interview_events (user_id)`);
   await run(`CREATE TABLE IF NOT EXISTS feedback (
     id SERIAL PRIMARY KEY,
     user_id INT REFERENCES users(id) ON DELETE SET NULL,

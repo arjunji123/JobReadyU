@@ -58,7 +58,7 @@ export default function StreakCard() {
           {h.streak > 0 && <span className={`sk-pass ${h.restReady ? 'ready' : ''}`}><Cup size={14} /> {h.restReady ? 'Rest day pass ready' : rested ? 'Rest day pass used' : 'Rest day pass used this week'}</span>}
         </div>
         <p className="sk-foot">
-          A finished lecture, quiz or project step counts as a study day.{' '}
+          A finished lecture, quiz, project step or interview question counts as a study day.{' '}
           <Link to="/app/profile#reminders"><Mail size={13} /> {h.remind ? 'Evening reminder is on' : 'Turn on evening reminders'}</Link>
         </p>
       </div>

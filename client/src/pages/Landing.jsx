@@ -1,10 +1,12 @@
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Logo from '../components/Logo.jsx';
 import SiteNav from '../components/SiteNav.jsx';
 import TechIcon from '../components/TechIcon.jsx';
 import { Block } from '../components/Blocks.jsx';
-import { Arrow, Check, Search, Cup, Flame } from '../components/Icons.jsx';
+import { Arrow, Check, Search, Cup, Flame, Bolt } from '../components/Icons.jsx';
+import { CoTile, TIER_COLOR } from '../components/CoTile.jsx';
+import { api } from '../lib/api.js';
 import { useStore } from '../lib/store.jsx';
 import { useScrollFx } from '../lib/scrollfx.js';
 
@@ -45,6 +47,8 @@ export default function Landing() {
   const fields = catalog?.fields || [];
   const live = fields.filter((f) => f.active), soon = fields.filter((f) => !f.active);
   const root = useRef(null);
+  const [ov, setOv] = useState(null);
+  useEffect(() => { api.get('/api/interview/overview').then(setOv).catch(() => {}); }, []);
   useScrollFx(root, [live.length]); // the roles arrive after the first render
   const words = stackIntro.split(' ');
 
@@ -167,6 +171,32 @@ export default function Landing() {
           </article>
         </div>
         <p className="roles-soon" data-reveal><b>Coming soon:</b> LinkedIn connect · Resume builder</p>
+      </section>
+
+      <section id="interviews" className="sec">
+        <p className="eyebrow" data-reveal>Interview prep</p>
+        <h2 className="sec-h" data-reveal>Practise the questions each kind of company asks.</h2>
+        <p className="sec-p" data-reveal>From Big Tech to your first startup, questions are grouped by the type of company, with the answer, the diagram, the code and the follow-up an interviewer is likely to ask.{ov?.total ? ` ${ov.total}+ questions and growing.` : ''}</p>
+        <div className="ivl">
+          <div className="ivl-tiers">
+            {(ov?.tiers || [['bigtech', 'Big Tech and global MNCs', 'FAANG / MAANG and friends', []], ['unicorn', 'Top product companies', 'Big-tech startups that grew up', []], ['service', 'Service and IT consulting', 'TCS, Infosys, Wipro and more', []], ['startup', 'Startups', 'Early, growing and AI-first', []]].map(([id, title, short, companies]) => ({ id, title, short, companies, count: 0 }))).map((t, i) => (
+              <div key={t.id} className="ivl-tier" data-reveal style={{ '--ac': TIER_COLOR[t.id], '--i': i }}>
+                <h3>{t.title}</h3>
+                <p>{t.short}</p>
+                <div className="ivl-names">{t.companies.slice(0, 6).map((n) => <span key={n}>{n}</span>)}{t.companies.length > 6 && <span>+{t.companies.length - 6}</span>}</div>
+                {t.count > 0 && <b>{t.count} questions</b>}
+              </div>
+            ))}
+          </div>
+          <div className="ivl-demo" data-reveal>
+            <div className="iv-meta"><span className="iv-lv medium">Medium</span><span className="iv-chip">Coding</span><span className="iv-chip">Technical round</span></div>
+            <h4>Find the length of the longest substring without repeating characters.</h4>
+            <div className="ivl-asked">{[['Amazon', 'bigtech'], ['Flipkart', 'unicorn'], ['Infosys', 'service'], ['Startups', 'startup']].map(([name, tier]) => <span key={name} className="iv-co"><CoTile c={{ name, tier }} size={22} />{name}</span>)}</div>
+            <div className="iv-short"><span><Bolt size={13} /> Say it in 30 seconds</span><p>Slide a window over the string and keep a map of the last position of each character. When a repeat appears inside the window, move the left edge past it. One pass, O(n).</p></div>
+            <div className="ivl-code"><i>let left = 0, best = 0; const last = new Map();</i><i>for (let right = 0; right &lt; s.length; right++) &#123;</i><i className="hl">  if (last.get(s[right]) &gt;= left) left = last.get(s[right]) + 1;</i><i>  last.set(s[right], right); best = Math.max(best, right - left + 1);</i><i>&#125;</i></div>
+          </div>
+        </div>
+        <p className="roles-soon" data-reveal>Filter by company, topic, level and round. Mark questions as nailed or for revision. Try a mock round. Each mark counts towards your study streak.</p>
       </section>
 
       <section id="stack" className="sec">

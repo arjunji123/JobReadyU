@@ -5,7 +5,7 @@ import { Arrow, X, Sun, Moon } from './Icons.jsx';
 import { setTheme, useTheme } from '../lib/theme.js';
 import ThemeToggle from './ThemeToggle.jsx';
 
-const LINKS = [['#why', 'Why JobReadyU'], ['#feel', 'Try a lecture'], ['#more', 'Practice'], ['#stack', 'Choose your stack'], ['#roles', 'Roles']];
+const LINKS = [['#why', 'Why JobReadyU'], ['#feel', 'Try a lecture'], ['#more', 'Practice'], ['#interviews', 'Interviews'], ['#stack', 'Choose your stack'], ['#roles', 'Roles']];
 
 export default function SiteNav({ user }) {
   const [open, setOpen] = useState(false);

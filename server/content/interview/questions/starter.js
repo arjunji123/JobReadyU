@@ -1,0 +1,77 @@
+// Three worked examples that show the expected depth and shape. More areas live in the other files.
+export default [
+  {
+    id: 'js-closure-counter',
+    topic: 'javascript', lecture: 'closures',
+    q: 'What is a closure in JavaScript? Where would you actually use one?',
+    level: 'easy', kind: 'concept', round: 'screening',
+    companies: ['google', 'amazon', 'adobe', 'flipkart', 'tcs', 'infosys', 'early-startup'],
+    mins: 4,
+    short: 'A closure is a function that remembers the variables of the place where it was created, even after that place has finished running. It lets you keep private state, build function factories and write callbacks that still know their context.',
+    answer: [
+      { t: 'p', text: 'Every function in JavaScript carries a hidden link to the scope it was **created in**. When an inner function leaves its outer function, that link stays alive, so the inner function can still read and change the outer variables. That live link is the closure.' },
+      {
+        t: 'code', lang: 'js', title: 'A private counter',
+        code: `function makeCounter() {\n  let count = 0;            // lives in makeCounter's scope\n  return {\n    increment: () => ++count,\n    current: () => count,\n  };\n}\n\nconst a = makeCounter();\nconst b = makeCounter();\na.increment();\na.increment();\nb.increment();\nconsole.log(a.current(), b.current());`,
+        output: '2 1',
+        notes: [
+          { line: 2, text: '`count` is not global and not reachable from outside. Only the returned functions can touch it.' },
+          { line: 4, text: 'These arrow functions close over `count`. They keep it alive after `makeCounter` returns.' },
+          { line: 9, text: 'Each call to `makeCounter` creates a fresh scope, so `a` and `b` have separate counters.' },
+        ],
+      },
+      { t: 'diagram', kind: 'layers', title: 'What the engine keeps alive', layers: [{ label: 'a.increment / a.current', sub: 'functions you hold', tone: 'green' }, { label: 'Scope of makeCounter call #1', sub: 'count = 2', tone: 'cyan' }, { label: 'Global scope', sub: 'a, b, makeCounter', tone: 'gray' }] },
+      { t: 'callout', kind: 'mistake', title: 'The classic loop trap', text: 'With `var i` in a loop, every callback closes over the same `i`, so they all print the final value. Use `let` (a new binding per iteration) or wrap the body in a function.' },
+      { t: 'list', items: ['Private state without classes (module pattern, counters, caches).', 'Function factories such as `multiplyBy(3)`.', 'Callbacks, event handlers and React hooks, which all rely on closures to remember values.', 'Memoization and debounce or throttle helpers.'] },
+    ],
+    followups: ['Why do all callbacks print 5 in a `var` loop, and how do you fix it?', 'Can a closure cause a memory leak? How?', 'How do React hooks use closures, and what is a stale closure?'],
+    tags: ['closures', 'scope'],
+  },
+  {
+    id: 'dsa-two-sum',
+    topic: 'dsa-essentials',
+    q: 'Given an array of integers and a target, return the indices of the two numbers that add up to the target.',
+    level: 'easy', kind: 'coding', round: 'online-test',
+    companies: ['amazon', 'google', 'meta', 'microsoft', 'adobe', 'tcs', 'infosys', 'cognizant', 'growth-startup'],
+    mins: 10,
+    short: 'Do not check every pair. Walk through the array once and keep a hash map of values you have seen. For each number, look up target minus the number in the map. If it is there, you found the pair. That is O(n) time and O(n) space instead of O(n squared).',
+    answer: [
+      { t: 'p', text: 'The brute force tries every pair and costs O(n squared). The trick is to turn "find a partner" into a **lookup**. For each number `x`, its partner must be `target - x`. If you remember the numbers you already passed, that check takes constant time.' },
+      { t: 'diagram', kind: 'cells', title: 'nums = [2, 7, 11, 15], target = 9', rows: [{ label: 'i = 0', cells: [2, 7, 11, 15], highlight: [0], pointers: [{ index: 0, label: 'need 7, not seen' }] }, { label: 'i = 1', cells: [2, 7, 11, 15], highlight: [0, 1], pointers: [{ index: 1, label: 'need 2, seen at 0' }] }] },
+      {
+        t: 'codetabs',
+        tabs: [
+          {
+            label: 'JavaScript', lang: 'js',
+            code: `function twoSum(nums, target) {\n  const seen = new Map(); // value -> index\n  for (let i = 0; i < nums.length; i++) {\n    const need = target - nums[i];\n    if (seen.has(need)) return [seen.get(need), i];\n    seen.set(nums[i], i);\n  }\n  return [];\n}\n\nconsole.log(twoSum([2, 7, 11, 15], 9));`,
+            notes: [{ line: 2, text: 'The map answers "have I seen this value, and where?" in O(1).' }, { line: 5, text: 'Check before inserting, so an element is never paired with itself.' }],
+          },
+          { label: 'Python', lang: 'python', code: `def two_sum(nums, target):\n    seen = {}  # value -> index\n    for i, x in enumerate(nums):\n        need = target - x\n        if need in seen:\n            return [seen[need], i]\n        seen[x] = i\n    return []\n\nprint(two_sum([2, 7, 11, 15], 9))` },
+          { label: 'Java', lang: 'java', code: `import java.util.*;\n\nclass Solution {\n    static int[] twoSum(int[] nums, int target) {\n        Map<Integer, Integer> seen = new HashMap<>();\n        for (int i = 0; i < nums.length; i++) {\n            int need = target - nums[i];\n            if (seen.containsKey(need)) return new int[] { seen.get(need), i };\n            seen.put(nums[i], i);\n        }\n        return new int[0];\n    }\n\n    public static void main(String[] args) {\n        System.out.println(Arrays.toString(twoSum(new int[] { 2, 7, 11, 15 }, 9)));\n    }\n}` },
+        ],
+      },
+      { t: 'callout', kind: 'interview', title: 'What to say next', text: 'Mention the trade-off: you spend O(n) extra memory to save time. If the array were sorted, two pointers would give O(n) time and O(1) space. Ask whether duplicates exist and whether there is always exactly one answer.' },
+    ],
+    followups: ['What if the array is already sorted?', 'What if you must return all pairs, not just one?', 'How does this change for three numbers (3Sum)?'],
+    complexity: { time: 'O(n)', space: 'O(n)' },
+    tags: ['hashing', 'arrays'],
+  },
+  {
+    id: 'hr-disagree-with-manager',
+    topic: 'behavioural',
+    q: 'Tell me about a time you disagreed with your manager or a teammate. What did you do?',
+    level: 'medium', kind: 'behavioural', round: 'managerial',
+    companies: ['amazon', 'google', 'meta', 'atlassian', 'microsoft', 'uber', 'infosys', 'tcs'],
+    mins: 4,
+    short: 'Pick a real, low-drama example. Say what the disagreement was about, how you listened to the other side, what data or reasoning you brought, how you reached a decision and what the outcome taught you. Show that you disagree respectfully and commit once a decision is made.',
+    answer: [
+      { t: 'p', text: 'Interviewers are not looking for a winner. They want to see that you can hold an opinion, back it with facts and still work well with people. Amazon calls this **Have Backbone; Disagree and Commit**. Other companies test the same thing under different names.' },
+      { t: 'steps', items: [{ title: 'Situation', text: 'One sentence of context: the project and what was at stake.' }, { title: 'Task', text: 'What you were responsible for, and what the two views were.' }, { title: 'Action', text: 'What you did: asked questions, brought data, proposed a small experiment, escalated only if needed.' }, { title: 'Result', text: 'The outcome with a number or a clear effect, and what you learned.' }] },
+      { t: 'compare', left: { title: 'Weak answer', tone: 'bad', items: ['"I never disagree with my manager."', 'Blames the other person.', 'Ends with "and I was proven right."'] }, right: { title: 'Strong answer', tone: 'good', items: ['A real example with stakes.', 'Shows you understood the other side.', 'Used data, then committed to the decision.'] } },
+      { t: 'hand', text: 'Keep the story under two minutes. Two minutes of clear beats five minutes of detail.' },
+      { t: 'callout', kind: 'tip', title: 'Example opening', text: '"Our team wanted to rewrite the checkout service. I thought a rewrite was too risky before the festival sale, so I measured the slowest queries and proposed fixing those first. We agreed to a two-week trial, cut page load by 40 percent and postponed the rewrite."' },
+    ],
+    followups: ['What would you do if your manager still disagreed after you shared the data?', 'Tell me about a time you were wrong.', 'How do you give feedback to a senior engineer?'],
+    tags: ['conflict', 'star'],
+  },
+];

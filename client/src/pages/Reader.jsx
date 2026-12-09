@@ -8,6 +8,7 @@ import { Back, Check, Star, Pen, X, List, Clock } from '../components/Icons.jsx'
 import TechIcon from '../components/TechIcon.jsx';
 import Loader from '../components/Loader.jsx';
 import ThemeToggle from '../components/ThemeToggle.jsx';
+import { AskedInInterviews } from './Interview.jsx';
 
 export default function Reader() {
   const { tid, lid } = useParams();
@@ -87,6 +88,7 @@ export default function Reader() {
                   <span className="chip"><Clock size={13} /> {data.lecture.minutes} min read</span>
                 </div>
                 <Blocks blocks={data.lecture.blocks} />
+                <AskedInInterviews tid={tid} lid={lid} />
                 <div className="rd-end">
                   <div className={`finish ${isDone ? 'on' : ''}`}>
                     <span className="finish-i"><Check size={22} /></span>

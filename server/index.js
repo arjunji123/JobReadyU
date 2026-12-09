@@ -12,6 +12,7 @@ import { search } from './search.js';
 import projects, { roleProjects } from './content/projects.js';
 import adminRouter from './admin.js';
 import habitRouter from './habit.js';
+import interviewRouter from './interview.js';
 import { habitFor } from './streak.js';
 
 const app = express();
@@ -29,6 +30,7 @@ app.use((req, res, next) => { ready ||= initDb(); ready.then(() => next(), (e) =
 app.use('/api/auth', authRouter);
 app.use('/api/admin', adminRouter);
 app.use('/api', habitRouter);
+app.use('/api/interview', interviewRouter);
 
 // ---- profile ----
 app.get('/api/me', requireAuth, (req, res) => res.json({ user: publicUser(req.user) }));

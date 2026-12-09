@@ -10,6 +10,8 @@ export function Store({ children }) {
   const [catalog, setCatalog] = useState(null);
   const [progress, setProgress] = useState({ done: [], bookmarks: [], last: null, streak: 0 });
 
+  const [iv, setIv] = useState(null);        // company interview questions: index plus this learner's marks
+  const ivLoading = useRef(false);
   const [habit, setHabit] = useState(null);   // study streak, week strip and reminder settings
   const [toast, setToast] = useState(null);
   const habitRef = useRef(null);
@@ -29,6 +31,12 @@ export function Store({ children }) {
       if (celebrate && before && !before.todayDone && h.todayDone) setToast({ id: Date.now(), streak: h.streak, count: h.weekCount, goal: h.goal, goalMet: h.goalMet && !before.goalMet });
     } catch { /* the streak is a nicety, never block learning */ }
   }, [tz]);
+
+  const loadInterview = useCallback(() => {
+    if (ivLoading.current) return;
+    ivLoading.current = true;
+    api.get('/api/interview').then(setIv).catch(() => { ivLoading.current = false; });
+  }, []);
 
   useEffect(() => {
     api.get('/api/me').then((r) => setUser(r.user)).catch(() => setUser(null));
@@ -53,13 +61,19 @@ export function Store({ children }) {
       return { done: d, total, pct: total ? Math.round((d / total) * 100) : 0 };
     };
     return {
-      user, setUser, catalog, progress, done, marks, topicById, topicProgress, loadProgress, habit, loadHabit,
+      user, setUser, catalog, progress, done, marks, topicById, topicProgress, loadProgress, habit, loadHabit, iv, loadInterview,
       async setDone(tid, lid, on) {
         const k = `${tid}/${lid}`;
         setProgress((p) => ({ ...p, done: on ? [...new Set([...p.done, k])] : p.done.filter((x) => x !== k) }));
         await api.post('/api/progress', { topicId: tid, lectureId: lid, done: on });
         loadProgress();
         loadHabit(on);
+      },
+      // patch: { state: 'nailed' | 'revise' | null, saved: bool }. Marking a question counts as a study day.
+      async markQuestion(qid, patch) {
+        setIv((d) => d && { ...d, status: { ...d.status, [qid]: { state: null, saved: false, ...d.status[qid], ...patch } } });
+        try { await api.put(`/api/interview/q/${qid}`, patch); loadHabit(!!patch.state); }
+        catch { ivLoading.current = false; loadInterview(); }
       },
       async saveHabit(patch) {
         const h = await api.put('/api/habit', patch);
@@ -77,9 +91,9 @@ export function Store({ children }) {
         setUser({ ...user, skipped });
         try { setUser((await api.put('/api/me', { skipped })).user); } catch { setUser(user); }
       },
-      async logout() { await api.post('/api/auth/logout'); setUser(null); setHabit(null); habitRef.current = null; setProgress({ done: [], bookmarks: [], last: null, streak: 0 }); },
+      async logout() { await api.post('/api/auth/logout'); setUser(null); setHabit(null); setIv(null); ivLoading.current = false; habitRef.current = null; setProgress({ done: [], bookmarks: [], last: null, streak: 0 }); },
     };
-  }, [user, catalog, progress, loadProgress, habit, loadHabit]);
+  }, [user, catalog, progress, loadProgress, habit, loadHabit, iv, loadInterview]);
 
   return <Ctx.Provider value={value}>{children}<StreakToast toast={toast} onClose={() => setToast(null)} /></Ctx.Provider>;
 }
