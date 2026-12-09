@@ -1,4 +1,3 @@
-import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useStore } from './lib/store.jsx';
 import Landing from './pages/Landing.jsx';
@@ -11,9 +10,9 @@ import { Privacy, Terms } from './pages/Legal.jsx';
 import { ProfileSheet, FeedbackSheet } from './pages/Profile.jsx';
 import { PracticeSheet, PracticeTopicSheet } from './pages/Practice.jsx';
 import { ProjectsSheet, ProjectSheet } from './pages/Projects.jsx';
+import Admin from './pages/Admin.jsx';
 
 // Only admins ever download this page.
-const Admin = lazy(() => import('./pages/Admin.jsx'));
 
 function Guard({ children, onboarding }) {
   const { user } = useStore();
@@ -47,7 +46,7 @@ export default function App() {
         <Route path="profile" element={<ProfileSheet />} />
         <Route path="feedback" element={<FeedbackSheet />} />
       </Route>
-      {['/admin', '/admin/:tab', '/admin/:tab/:id'].map((path) => <Route key={path} path={path} element={<Guard><Suspense fallback={<Loader />}><Admin /></Suspense></Guard>} />)}
+      {['/admin', '/admin/:tab', '/admin/:tab/:id'].map((path) => <Route key={path} path={path} element={<Guard><Admin /></Guard>} />)}
       <Route path="/read/:tid/:lid" element={<Guard><Reader /></Guard>} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
