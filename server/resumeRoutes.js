@@ -45,9 +45,11 @@ router.post('/analyze', limiter, body, async (req, res) => {
       if (req.body.pages) file.pages = Math.max(1, Math.min(5, +req.body.pages | 0));
     } else return res.status(400).json({ error: 'Send a file or some text.' });
     const r = analyze({ file, jd, role });
+    let previous = null;
+    if (user && !req.query.nosave) previous = (await query('SELECT score FROM resume_checks WHERE user_id=$1 ORDER BY created_at DESC LIMIT 1', [user.id]).catch(() => []))[0]?.score ?? null;
     if (user && !req.query.nosave) await query('INSERT INTO resume_checks (user_id, score, target, jd_rate) VALUES ($1,$2,$3,$4)', [user.id, r.score, role || null, r.jd?.rate ?? null]).catch(() => {});
     res.set('Cache-Control', 'no-store');
-    if (user) return res.json({ ...r, locked: false, text: file.lines.map((l) => l.text).join('\n').slice(0, TEXT_LIMIT) });
+    if (user) return res.json({ ...r, previous, locked: false, text: file.lines.map((l) => l.text).join('\n').slice(0, TEXT_LIMIT) });
     // Anonymous: the score, the categories and the three biggest fixes. The rest unlocks with a free account.
     res.json({
       score: r.score, band: r.band, role: r.role, locked: true, stats: r.stats,

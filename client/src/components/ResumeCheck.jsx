@@ -114,6 +114,7 @@ export default function ResumeCheck({ user, onBuild }) {
 
   const gate = () => stash({ text: res.text, jd, role });
   const locked = res?.locked;
+  const gain = res ? Math.min(100 - res.score, Math.round(res.issues.slice(0, 3).reduce((n, i) => n + (i.points || 0), 0))) : 0;
   const tabs = res ? [['overview', 'Overview'], ...(!locked && res.issues.length > 3 ? [['fixes', `All fixes (${res.issues.length})`]] : []), ...(!locked && res.jd ? [['job', `Job match ${res.jd.rate}%`]] : []), ...(!locked && res.bullets.length ? [['bullets', 'Bullets']] : []), ['parser', 'What a parser sees']] : [];
 
   return (
@@ -159,6 +160,8 @@ export default function ResumeCheck({ user, onBuild }) {
             <div>
               <h2>{res.band.label}</h2>
               <p>{res.band.line}</p>
+              {res.previous != null && res.previous !== res.score && <p className={`rc-delta ${res.score > res.previous ? 'up' : 'down'}`}>{res.score > res.previous ? '▲' : '▼'} {Math.abs(res.score - res.previous)} points {res.score > res.previous ? 'up' : 'down'} since your last check ({res.previous})</p>}
+              {gain >= 3 && <p className="rc-gain">Fixing the top {Math.min(3, res.issues.length)} could add about <b>+{gain} points</b>.</p>}
               <p className="muted rc-fine">This is an estimate of how well a parser can read your resume and how strong it is. No outside tool can know the exact score a particular company's system gives.</p>
             </div>
           </section>

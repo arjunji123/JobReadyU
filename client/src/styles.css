@@ -1369,3 +1369,14 @@ html.locked body{position:fixed;left:0;right:0;overflow:hidden}
 .rc-ring .v{transition:none}
 .rc-out.fresh .rc-issue{animation:rcup .5s both}.rc-out.fresh .rc-issues>li:nth-child(1){animation-delay:1.3s}.rc-out.fresh .rc-issues>li:nth-child(2){animation-delay:1.5s}.rc-out.fresh .rc-issues>li:nth-child(3){animation-delay:1.7s}
 @media(prefers-reduced-motion:reduce){.rc-out.fresh>*,.rc-bar i,.rc-issue,.rc-scan,.rc-scan li{animation:none!important}.rc-scan-bar i{animation:none}.rc-spin{animation-duration:2s}}
+
+.rc-delta{font-weight:700;font-size:14px;margin-top:6px}.rc-delta.up{color:#2fb877}.rc-delta.down{color:#e5594f}
+.rc-gain{margin-top:6px;font-size:14.5px;color:var(--text)!important}.rc-gain b{color:var(--accent-2)}
+.rc-out.fresh .rc-top>div:last-child{animation:rcup .5s 1.7s both}
+@media(prefers-reduced-motion:reduce){.rc-out.fresh .rc-top>div:last-child{animation:none!important}}
+
+.rb-check{display:flex;gap:8px;align-items:center;font-size:13.5px}.rb-check small{color:var(--muted)}
+.rb-f small{font-weight:400;color:var(--dim)}.rb-f textarea{width:100%;border:1px solid var(--line2);border-radius:9px;background:var(--bg);color:var(--text);padding:8px 10px;font:inherit;font-size:13.5px;font-weight:400;resize:vertical}
+.rb-jd{padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font-size:13px}.rb-jd p{margin-top:4px}
+.rb-verbs{display:flex;flex-wrap:wrap;gap:5px}.rb-verbs button{padding:2px 9px;border-radius:99px;border:1px solid var(--line2);font-size:12px;color:var(--muted);background:none}.rb-verbs button:hover{border-color:var(--accent);color:var(--text)}
+.rb-import{display:grid;gap:3px;padding:16px;border:2px dashed var(--accent);border-radius:14px;background:var(--accent-soft);cursor:pointer;text-align:left}.rb-import b{font-size:15px}.rb-import small{color:var(--muted);font-size:13px}.rb-import.busy{opacity:.7;pointer-events:none}

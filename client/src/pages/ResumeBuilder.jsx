@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { api } from '../lib/api.js';
+import { api, toBase64 } from '../lib/api.js';
 import { useStore } from '../lib/store.jsx';
 import { ROLES, tone } from '../lib/resume.js';
 import Loader from '../components/Loader.jsx';
 import { Back, Plus, X, Printer, Check, Spark } from '../components/Icons.jsx';
 
 const EMPTY = { name: '', email: '', phone: '', city: '', linkedin: '', github: '', site: '', summary: '', experience: [], projects: [], education: [], skills: [{ label: 'Languages', items: '' }, { label: 'Frameworks', items: '' }, { label: 'Tools', items: '' }] };
+const VERBS = ['Built', 'Designed', 'Reduced', 'Automated', 'Led', 'Improved'];
 const TEMPLATES = [['classic', 'Classic'], ['modern', 'Modern'], ['compact', 'Compact']];
 
 // The same plain text a parser would get from the printed resume, so the score matches what people download.
@@ -16,7 +17,7 @@ export function toPlain(d) {
   if (d.summary) L.push('', 'SUMMARY', d.summary);
   const sk = d.skills.filter((s) => s.items.trim());
   if (sk.length) L.push('', 'SKILLS', ...sk.map((s) => `${s.label}: ${s.items}`));
-  entries('EXPERIENCE', d.experience); entries('PROJECTS', d.projects);
+  if (d.projectsFirst) { entries('PROJECTS', d.projects); entries('EXPERIENCE', d.experience); } else { entries('EXPERIENCE', d.experience); entries('PROJECTS', d.projects); }
   if (d.education.length) L.push('', 'EDUCATION', ...d.education.map((e) => [e.title, e.dates].filter(Boolean).join(' | ')));
   return L.filter((x) => x !== undefined).join('\n');
 }
@@ -71,7 +72,7 @@ function Entries({ id, open, setOpen, title, hint, list, set, kind, hints }) {
           </div>
           {e.bullets.map((b, j) => (
             <div className="rb-bul" key={j}>
-              <div className="rb-bw"><textarea rows={2} value={b} onChange={(ev) => upd(i, { bullets: e.bullets.map((x, k) => (k === j ? ev.target.value : x)) })} placeholder="Built … using … which … (add a number)" aria-label={`Bullet ${j + 1}`} />{hints?.get(b.trim()) && <Hint h={hints.get(b.trim())} />}</div>
+              <div className="rb-bw"><textarea rows={2} value={b} onChange={(ev) => upd(i, { bullets: e.bullets.map((x, k) => (k === j ? ev.target.value : x)) })} placeholder="Built … using … which … (add a number)" aria-label={`Bullet ${j + 1}`} />{hints?.get(b.trim()) && <Hint h={hints.get(b.trim())} />}{(!b.trim() || hints?.get(b.trim())?.action === false) && <div className="rb-verbs">{VERBS.map((v) => <button key={v} type="button" onClick={() => upd(i, { bullets: e.bullets.map((x, k) => (k === j ? `${v} ${x.trim().replace(/^(responsible for|worked on|helped( with)?|involved in)\s+/i, '').replace(/^./, (m) => m.toLowerCase())}`.trim() + (x.trim() ? '' : ' ') : x)) })}>{v}</button>)}</div>}</div>
               <button onClick={() => upd(i, { bullets: e.bullets.filter((_, k) => k !== j) })} aria-label="Remove bullet"><X size={14} /></button>
             </div>
           ))}
@@ -94,8 +95,7 @@ function Paper({ d, tpl, size, innerRef }) {
       <header><h1>{d.name || 'Your Name'}</h1><p>{contact.join(' | ')}</p>{links.length > 0 && <p>{links.map((u, i) => <span key={u}>{i > 0 && ' | '}<a href={href(u)}>{u}</a></span>)}</p>}</header>
       {d.summary && <Sec h="Summary"><p>{d.summary}</p></Sec>}
       {d.skills.some((s) => s.items.trim()) && <Sec h="Skills">{d.skills.filter((s) => s.items.trim()).map((s, i) => <p key={i}><b>{s.label}:</b> {s.items}</p>)}</Sec>}
-      {d.experience.length > 0 && <Sec h="Experience">{d.experience.map(ent)}</Sec>}
-      {d.projects.length > 0 && <Sec h="Projects">{d.projects.map(ent)}</Sec>}
+      {(d.projectsFirst ? ['p', 'e'] : ['e', 'p']).map((k) => (k === 'e' ? d.experience.length > 0 && <Sec key={k} h="Experience">{d.experience.map(ent)}</Sec> : d.projects.length > 0 && <Sec key={k} h="Projects">{d.projects.map(ent)}</Sec>))}
       {d.education.length > 0 && <Sec h="Education">{d.education.map((e, i) => <div className="rp-eh rp-ed" key={i}><b>{e.title}</b><span>{e.dates}</span></div>)}</Sec>}
     </div>
   );
@@ -107,6 +107,8 @@ export default function ResumeBuilder() {
   const [tpl, setTpl] = useState('classic');
   const [size, setSize] = useState('a4');
   const [role, setRole] = useState('fullstack');
+  const [jd, setJd] = useState('');
+  const [importing, setImporting] = useState(false);
   const [live, setLive] = useState(null);
   const [saved, setSaved] = useState('');
   const [tab, setTab] = useState('edit');
@@ -145,10 +147,10 @@ export default function ResumeBuilder() {
     if (!d || plain.length < 40) return;
     const t = setTimeout(() => {
       const pages = Math.max(1, Math.ceil((paper.current?.scrollHeight || 0) / (size === 'a4' ? 1123 : 1056)));
-      api.post(`/api/resume/analyze?role=${role}&nosave=1`, { text: plain, pages }).then(setLive).catch(() => {});
+      api.post(`/api/resume/analyze?role=${role}&nosave=1`, { text: plain, pages, jd }).then(setLive).catch(() => {});
     }, 1000);
     return () => clearTimeout(t);
-  }, [plain, role, size]);
+  }, [plain, role, size, jd]);
 
   if (!d) return <Loader />;
   return (
@@ -163,9 +165,16 @@ export default function ResumeBuilder() {
       <div className="rb-tabs"><button className={tab === 'edit' ? 'on' : ''} onClick={() => setTab('edit')}>Edit</button><button className={tab === 'view' ? 'on' : ''} onClick={() => setTab('view')}>Preview</button></div>
       <div className={`rb-main show-${tab}`}>
         <div className="rb-edit">
+          {!d.projects.length && !d.experience.length && !d.summary && (
+            <label className={`rb-import ${importing ? 'busy' : ''}`}>
+              <input type="file" accept=".pdf,.docx" hidden onChange={async (e) => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; setImporting(true); try { const r = await api.post('/api/resume/import', { file: await toBase64(f) }); setD((x) => ({ ...EMPTY, ...x, ...r.data, skills: r.data.skills?.length ? r.data.skills : x.skills })); setOpen('projects'); } catch (err) { alert(err.message); } finally { setImporting(false); } }} />
+              <b>{importing ? 'Reading your resume…' : 'Already have a resume? Import it'}</b><small>PDF or Word. We fill the form for you, then you fix what the score points out.</small>
+            </label>
+          )}
           {live && (
             <Acc id="score" open={open} setOpen={setOpen} title="Score and fixes" meta={<span className={`rc-chip ${tone(live.score)}`}>{live.score}/100</span>} className="rb-live">
               <ul className="rb-mini">{live.categories.map((c) => <li key={c.id}><span>{c.label}</span><div className={`rc-bar ${tone(c.score, c.max)}`}><i style={{ width: `${(c.score / c.max) * 100}%` }} /></div><b>{Math.round(c.score)}/{c.max}</b></li>)}</ul>
+              {live.jd && <div className="rb-jd"><b>Job match {live.jd.rate}%</b>{live.jd.required.some((r) => r.status === 'missing') && <p>Missing: {live.jd.required.filter((r) => r.status === 'missing').map((r) => r.name).join(', ')}</p>}{live.jd.other.length > 0 && <p>Also repeated in the posting: {live.jd.other.slice(0, 6).map((o) => o.word).join(', ')}</p>}</div>}
               {live.issues.slice(0, 5).map((i) => <p key={i.id}><b>{i.title}.</b> {i.fix}</p>)}
               {!live.issues.length && <p><Check size={14} /> Nothing major left.</p>}
             </Acc>
@@ -176,7 +185,9 @@ export default function ResumeBuilder() {
               <div className="rb-seg"><button className={size === 'a4' ? 'on' : ''} onClick={() => setSize('a4')}>A4</button><button className={size === 'letter' ? 'on' : ''} onClick={() => setSize('letter')}>Letter</button></div>
             </div>
             <p className="muted rb-hint">All three are one column with real, selectable text. That is what parsers read best. In the print window choose "Save as PDF" and turn headers and footers off.</p>
+            <label className="rb-check"><input type="checkbox" checked={!!d.projectsFirst} onChange={(e) => set({ projectsFirst: e.target.checked })} /> Show Projects before Experience <small>(good for freshers)</small></label>
             <label className="rb-f">Score against role<select value={role} onChange={(e) => setRole(e.target.value)}>{ROLES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
+            <label className="rb-f">Job description <small>(optional: paste a posting to see your match live)</small><textarea rows={4} value={jd} onChange={(e) => setJd(e.target.value)} placeholder="Paste the job posting here" /></label>
           </Acc>
           {sug && (sug.skills.length > 0 || sug.projects.length > 0) && (
             <Acc id="jru" open={open} setOpen={setOpen} title={<><Spark size={13} /> From JobReadyU</>} meta={`${sug.skills.length} skills, ${sug.projects.length} project${sug.projects.length === 1 ? '' : 's'}`} className="rb-jru">
