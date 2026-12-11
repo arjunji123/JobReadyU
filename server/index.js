@@ -101,7 +101,7 @@ app.post('/api/feedback', requireAuth, async (req, res) => {
 app.get('/api/catalog', (req, res) => res.json(catalog()));
 
 app.get('/api/topics/:tid/lectures/:lid', requireAuth, async (req, res) => {
-  const data = getLecture(req.params.tid, req.params.lid);
+  const data = getLecture(req.params.tid, req.params.lid, req.query.lang);
   if (!data) return res.status(404).json({ error: 'Not found' });
   await query('UPDATE users SET last_topic=$1,last_lecture=$2 WHERE id=$3', [req.params.tid, req.params.lid, req.user.id]);
   res.set('Cache-Control', 'private, no-store');

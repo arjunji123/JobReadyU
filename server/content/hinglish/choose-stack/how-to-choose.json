@@ -1,0 +1,108 @@
+{
+ "title": "Stack kaise choose karein",
+ "summary": "Ek simple decision framework: jo jobs chahiye unhe dekho, ek simple path pakdo, pehle fundamentals seekho, aur tutorials ke beech kuddna band karo.",
+ "part": "Part 1 · The framework",
+ "blocks": [
+  {"text": "Ye decision itna bhaari kyun lagta hai"},
+  {"text": "Ek line code likhne se pehle hi tumse kaha jata hai ki choose karo: React ya Angular? Node ya Java? MongoDB ya PostgreSQL? Har video kuch alag bolta hai, aur jis bhi senior se pucho uska apna favourite hota hai. Atak jaana bilkul normal hai."},
+  {"text": "Ab ek tasalli wali sachchai sun lo. Tumhara pehla stack **koi shaadi nahi hai**. Ye bas ek vehicle hai ye samajhne ke liye ki software kaam kaise karta hai. Jo banda ek stack achhe se seekh leta hai, wo kuch hi hafton me doosre stack par shift ho sakta hai, kyunki ideas (components, HTTP, tables, authentication) har jagah same hote hain."},
+  {"text": "Best stack wahi hai jo tum sach me poora seekh lo. 6 mahine tak follow kiya hua ek achha choice, week 3 me chhod diye gaye perfect choice se kahin better hai."},
+  {"text": "Ek picture me stack"},
+  {"text": "**Stack** un technologies ka set hota hai jo milkar ek product ko chalate hain. Jab koi \"MERN\" ya \"Java + Spring + MySQL\" bolta hai, to wo neeche wali layers ke naam le raha hota hai."},
+  {"title": "Ek typical web product ki layers", "caption": "Pehle din har layer master karne ki zarurat nahi hai. Bas ye samajhna hai ki wo aapas me baat kaise karti hain.", "layers": [
+    {"label": "Frontend", "sub": "Jo user ko dikhta hai: HTML, CSS, JavaScript, aur React jaisa framework"},
+    {"label": "API layer", "sub": "REST ya GraphQL endpoints; HTTP par JSON"},
+    {"label": "Backend", "sub": "Business logic, authentication, validation: Node.js, Python, Java, Go, .NET"},
+    {"label": "Database", "sub": "Permanent storage: PostgreSQL, MySQL, MongoDB; aur caching ke liye Redis"},
+    {"label": "Infrastructure", "sub": "Cloud, containers, CI/CD, monitoring (ye baad me seekhna)"}
+  ]},
+  {"text": "Ek tap ko layers ke through follow karo: screen (frontend) ek message bhejti hai, server (backend) use check karke rules lagata hai, database yaad rakhta hai. \"Stack\" bas in kaamon ke liye tumhare chune hue tools hain. Kaam khud kabhi nahi badalte."},
+  {"text": "Wo paanch sawaal jo tumhara stack decide karte hain"},
+  {"items": [
+    {"title": "Mujhe kahan kaam karna hai?", "text": "Start-ups, product companies, IT-services firms, banks, agencies ya freelancing? Alag companies alag technologies par hire karti hain. Sirf ye ek sawaal aadhe options hata deta hai."},
+    {"title": "Mere city ya target market me job demand kaisi hai?", "text": "Job portal kholo aur jo role chahiye wo search karo. Gino ki kitni listings me kaun si technology likhi hai. Ye apni city ke liye bhi karo aur remote roles ke liye bhi. Real market dekho, logon ki opinions nahi."},
+    {"title": "Seekhne ke resources kitne achhe hain?", "text": "Jis technology ki documentation free aur mast ho, community active ho, aur copy karne layak bahut projects hon, wo beginner ke liye kaafi aasaan hoti hai. Popular hone ka matlab ye bhi hai ki tumhare sawaalon ke jawab zyada milenge."},
+    {"title": "Kya main jaldi unstuck ho sakta hu?", "text": "Agar koi dost, mentor ya community same stack use karti hai to ye bahut bada advantage hai. Dekho ki aas-paas kaun tumhara code review kar sakta hai."},
+    {"title": "Kya fundamentals transfer honge?", "text": "Aise choices lo jo wo concepts sikhayen jo kahin aur bhi kaam aayein: JavaScript web ko hi sikhata hai, SQL data modelling sikhata hai, HTTP har backend sikhata hai."}
+  ]},
+  {"q": "Ek dost bolta hai \"Framework X mar raha hai, Y pakdo.\" Sabse samajhdaar pehla kadam kya hai?", "options": ["Turant Y par switch kar do", "Decide karne se pehle real job listings aur apni target companies check karo", "Ek saal ruko jab tak sab settle na ho jaye", "Dono ek saath seekh lo"], "why": "Opinions har mahine badalti hain, listings jhooth nahi bolti. Tumhare target market ki real demand sabse achha tie-breaker hai, aur fundamentals to waise bhi carry over hote hain."},
+  {"text": "Kaun kis par hire karta hai: company types"},
+  {"text": "Technology choice kaafi had tak hiring choice bhi hota hai. Ye India aur globally milne wali company types ka ek realistic map hai. Ye general tendencies hain, rules nahi; koi bhi company exception ho sakti hai."},
+  {"title": "Company types aur wo aam taur par kya use karti hain", "head": ["Company type", "Typical frontend", "Typical backend", "Typical database", "Unhe kis cheez ki parwah hai"], "rows": [
+    ["**Product start-ups** (seed se Series B tak)", "React, Next.js", "Node.js, Python, kabhi kabhi Go", "PostgreSQL, MongoDB, Redis", "Jaldi ship karna; aise log jo ek feature ko end to end own kar sakein"],
+    ["**Funded SaaS aur scale-ups**", "React, TypeScript, Next.js", "Node.js (NestJS), Java, Go, Python", "PostgreSQL, MySQL, Redis", "Code quality, tests, system design basics"],
+    ["**Big tech aur badi product companies**", "React, internal frameworks", "Java, C++, Go, Python, internal tools", "Kaafi saare, custom stores bhi", "Data structures, algorithms, system design; stack doosre number par"],
+    ["**IT-services firms** (TCS, Infosys, Wipro jaise)", "Angular, React", "Java (Spring Boot), .NET", "Oracle, SQL Server, MySQL, PostgreSQL", "Strong fundamentals, aptitude, client ka stack seekhne ki ability; bade batches me hiring"],
+    ["**Enterprises aur banks**", "Angular, React", "Java, .NET", "Oracle, SQL Server, PostgreSQL", "Stability, security, long-term maintainability"],
+    ["**Agencies aur freelancing**", "WordPress, React, Next.js, Vue", "Node.js, PHP, Python", "MySQL, PostgreSQL, MongoDB", "Delivery speed, communication, finished portfolio"],
+    ["**AI-first start-ups**", "React, Next.js, TypeScript", "Python aur Node.js saath me", "PostgreSQL plus ek vector store, Redis", "LLM APIs ke around build karna, streaming UI, evaluation"]
+  ]},
+  {"text": "Ye table ek tendency map hai. Jis company me apply kar rahe ho, uska exact job description zarur padho. Wo hamesha real stack likhte hain."},
+  {"title": "Numbers par ek sachchi baat", "text": "Stack Overflow Developer Survey (2025) me JavaScript, Node.js aur React web technology usage me top ke paas hain, aur PostgreSQL kai saalon se sabse zyada use hone wala database hai. Exact percentages is par depend karte hain ki data kaise kaata gaya, isliye unhe ek direction samjho, tumhari city ki jobs ka promise nahi."},
+  {"text": "Walkthrough: job posts ko decision me kaise badlein"},
+  {"text": "\"Real job listings check karo\" bolna aasaan hai. Ye raha ek tarika jisse tum sirf wahi nahi dekhoge jo tum dekhna chahte the. Har post ke skills ek list me copy karo, phir gino. Neeche ki paanch posts method dikhane ke liye banayi gayi hain."},
+  {"title": "Jo repeat ho raha hai use gino", "notes": [
+    {"text": "Set har skill ko ek post me sirf ek baar ginta hai, chahe post usse repeat kare."},
+    {"text": "`??` pehli baar skill dikhne par 0 deta hai."},
+    {"text": "Sabse zyada wala pehle. Barabar hone par wahi order rehta hai jisme wo pehle dikhe."}
+  ]},
+  {"text": "Agar ye tumhara pehla topic hai to tumne abhi JavaScript nahi seekhi hogi. Ye tally kaagaz par karna bhi utna hi kaam karta hai. Result ko aise padho: Git lagbhag har jagah expected hai, React ke saath Node ek cluster banata hai, Java ke saath Spring doosra. Ek cluster chuno, ek akela word nahi."},
+  {"title": "Posts ko achhe se kaise padhein", "head": ["Post me", "Isse aise lo"], "rows": [
+    ["\"Required\" ya \"must have\"", "Jo wo test karenge"],
+    ["\"Good to have\"", "Bonus hai, iske liye apply karne me der mat karo"],
+    ["Tools ki bahut lambi list", "Wish list hai. Uske core se match karo"],
+    ["Aisi years of experience jo tumhare paas nahi hai", "Note kar lo. Entry-level aur intern openings bhi dekho"]
+  ]},
+  {"text": "Pehle fundamentals, framework baad me"},
+  {"text": "Frameworks badalte rehte hain. HTTP, DOM, SQL aur basic data structures dashakon se lagbhag same hain. Agar framework neeche wali layer jaane bina seekhoge, to tutorials follow kar paoge lekin kuch debug nahi kar paoge."},
+  {"left": {"title": "Framework-first path", "items": ["Day 2 se hi React shuru", "Code copy karta hai bina jaane ki kaam kyun karta hai", "Pehle anjaan error par hi atak jata hai", "Interview me seedhe JavaScript ke sawaal aate hain to struggle karta hai"]}, "right": {"title": "Fundamentals-first path", "items": ["Pehle 4 se 6 hafte HTML, CSS aur JavaScript", "Samajhta hai ki React asal me kya abstract kar raha hai", "Errors padhta hai aur fix karta hai", "Baad me framework mahino me nahi, hafton me badal sakta hai"]}},
+  {"title": "Real life me", "text": "Basics se pehle framework seekhna aisa hai jaise power drill chalana seekh lo bina ye jaane ki screw hota kya hai. Shuru me tez lagta hai. Phir kuch fit nahi hota aur tumhe pata hi nahi chalta kyun."},
+  {"text": "Kitna specialise karna chahiye?"},
+  {"text": "Shuru me **narrow aur deep** jao: ek frontend path, ek backend path, ek database. Baad me, experience badhne par tum **T-shaped** ban jaoge: bahut saare tools ki broad awareness, aur kuch me deep skill."},
+  {"title": "Specialisation ke stages", "head": ["Stage", "Kya karna hai", "Kya avoid karna hai"], "rows": [
+    ["Mahine 0 se 3", "Ek language, ek frontend path, ek database, Git", "\"Compare karne ke liye\" teen frameworks seekhna"],
+    ["Mahine 3 se 9", "2 se 3 full projects banao; TypeScript, auth, deployment jodo", "Naye stack ke saath scratch se dobara shuru karna"],
+    ["Pehla saal aur uske baad", "Ek area me deep jao (backend, frontend, AI); doosri language seekho", "Har naye release ke peeche bhaagna"]
+  ]},
+  {"text": "Tutorial hell se kaise bachein"},
+  {"text": "Tutorial hell wo hai jab tum course ke baad course khatam karte ho, productive feel karte ho, aur phir bhi akele kuch build nahi kar paate. Ilaaj simple hai par thoda uncomfortable: **ready feel karne se pehle build karo**."},
+  {"items": [
+    "Tutorial ek baar follow karo, phir wahi app memory se apne twist ke saath dobara banao.",
+    "Ek rule banao: har ek ghante dekhne ke badle do ghante build karo.",
+    "Atak jao to pehle error aur official docs padho. Madad maangna baad me.",
+    "Chhoti chhoti cheezein publicly ship karo: ek deployed page aur GitHub repo, notes se bhari notebook se kahin zyada kaam ki hai.",
+    "Jab tak current project deploy na ho jaye, naya course shuru mat karo."
+  ]},
+  {"title": "Stack-hopping ka jaal", "text": "Har baar mushkil problem aane par naye stack par switch kar jaana progress jaisa lagta hai, par tumhe zero par wapas le jaata hai. Mushkil hissa har stack me same hota hai. Ek baar push karke nikal gaye to wo solve hi rehta hai."},
+  {"text": "Decision flow"},
+  {"title": "\"Kahan se shuru karun?\" se ek stack tak", "caption": "Ise upar se neeche follow karo. Har step list ko chhota karta hai.", "steps": [
+    {"label": "Ek target role aur company type chuno", "sub": "Full stack, backend, AI engineer; start-up, services, product"},
+    {"label": "20 real job listings check karo", "sub": "Jo technologies repeat ho rahi hain unhe note karo"},
+    {"label": "EK frontend, EK backend, EK database chuno", "sub": "Popular aur well documented choices ko prefer karo"},
+    {"label": "Pehle fundamentals seekho", "sub": "HTML, CSS, JavaScript, Git, SQL, HTTP"},
+    {"label": "Projects build aur deploy karo", "sub": "Memory se dobara banao, apne features jodo"},
+    {"label": "3 mahine baad review karo", "sub": "Tabhi badlo jab market data badla ho, tumhara mood nahi"}
+  ]},
+  {"q": "Tum college ke turant baad ek badi IT-services company join karna chahte ho. Kaun si preparation sabse achha return degi?", "options": ["Sirf sabse naya JavaScript framework", "Strong programming fundamentals, Java ya JavaScript jaisi ek language, SQL, aur aptitude practice", "Sirf DevOps tools", "Sirf design tools"], "why": "Services companies bade batches me hire karti hain aur fundamentals aur aptitude test karti hain. Phir wo client ke stack par train kar deti hain."},
+  {"title": "Symptom, cause, fix", "head": ["Agar tum ye kar rahe ho", "Shayad kaaran ye hai", "Ye karo"], "rows": [
+    ["Do hafte baad bhi compare kar rahe ho", "Aisi certainty dhundh rahe ho jo exist hi nahi karti", "Deadline set karo, choose karo, teen mahine baad review karo"],
+    ["Har video ke baad badal rahe ho", "Target ke bina sirf opinions", "Apni posts ki list par wapas jao"],
+    ["Akele project start nahi kar pa rahe", "Sirf saath saath follow karte ho", "Pichla tutorial screen band karke dobara banao"],
+    ["Aise tools seekh rahe ho jo koi maangta nahi", "Excitement se choose kar rahe ho", "Unhe weekends ke liye rakh do"]
+  ]},
+  {"title": "Khud try karo", "text": "Apni target jagah me ek role ki das current posts collect karo aur upar ki tarah skills tally karo. Sahi result ye hoga: tumhare apne data se ek ranked list, ek chuna hua frontend, backend aur database jinke saath ek ek line ka reason, aur teen mahine aage ki ek date jab dobara dekhna hai."},
+  {"title": "Interview angle", "items": [
+    {"q": "Tumne apne project ke liye ye stack kyun choose kiya?", "a": "Strong answer constraint ka naam leta hai, hype ka nahi. Jaise: \"Mujhe poore product me ek hi language chahiye thi, isliye maine JavaScript ke saath React aur Node use kiya. Data ke liye PostgreSQL liya kyunki mera data relational hai. Maine apni city ki job listings bhi dekhi aur ye stack sabse zyada dikha.\" Ek trade-off bhi batao jo tumne accept kiya."},
+    {"q": "Kya tum alag stack me kaam kar paoge?", "a": "Haan. Bolo ki tumne concepts seekhe hain (HTTP, state, data modelling, auth) aur stack to bas syntax hai. Ek example do jab tumne koi nayi library jaldi seekhi aur uske saath kuch ship kiya."},
+    {"q": "Bade system ke liye tum apne stack me kya badloge?", "a": "Realistic changes batao: safety ke liye TypeScript, Redis jaisa cache, heavy kaam background jobs me, monitoring. Isse dikhta hai ki tum sab kuch fenke bina growth ke baare me sochte ho."}
+  ]},
+  {"items": [
+    "Tumhara pehla stack ek learning vehicle hai, life-time contract nahi.",
+    "Choose karne ke liye apne target market ki real job listings aur chahi hui company type use karo.",
+    "EK frontend, EK backend, EK database chuno aur kam se kam 3 mahine usi par tiko.",
+    "Fundamentals (HTML, CSS, JavaScript, HTTP, SQL, Git) kisi bhi framework se zyada matter karte hain.",
+    "Tutorial hell ko build aur deploy karke, phir memory se dobara banakar harao.",
+    "Market statistics directions hain, guarantees nahi. Live listings se verify karo."
+  ]}
+ ]
+}

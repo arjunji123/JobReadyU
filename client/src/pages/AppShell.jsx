@@ -70,7 +70,6 @@ function Dashboard() {
   const totalL = pathAvail.reduce((a, t) => a + t.lectures.length, 0);
   const doneL = pathAvail.reduce((a, t) => a + topicProgress(t.id).done, 0);
   const pct = totalL ? Math.round((doneL / totalL) * 100) : 0;
-  const cert = roleProgress(field, topicById, done);
 
   const nextUp = useMemo(() => {
     for (const t of pathAvail) { const l = t.lectures.find((x) => !done.has(`${t.id}/${x.id}`)); if (l) return { t, l }; }
@@ -142,34 +141,6 @@ function Dashboard() {
       </div>
 
       <StreakCard />
-
-      <div className="doors">
-        <Link to="/app/practice" className="door">
-          <span><Target size={22} /></span>
-          <div><b>Practice</b><small>Quizzes and interview questions, with your score</small></div>
-          <Chev size={17} />
-        </Link>
-        <Link to="/app/projects" className="door">
-          <span><TechIcon name="code" size={22} /></span>
-          <div><b>Projects</b><small>Build step by step, from easy to hard</small></div>
-          <Chev size={17} />
-        </Link>
-        <Link to="/app/certificate" className={'door' + (cert.complete ? ' unlocked' : '')}>
-          <span>{cert.complete ? <Cup size={22} /> : <Lock size={20} />}</span>
-          <div><b>Certificate</b><small>{!field ? 'Pick a role, finish its roadmap, share it on LinkedIn' : cert.complete ? 'Unlocked. Put your name on it and share it' : `Locked: ${cert.done} of ${cert.total} lectures done`}</small></div>
-          <Chev size={17} />
-        </Link>
-        <Link to="/app/hr" className="door">
-          <span><TechIcon name="user" size={22} /></span>
-          <div><b>HR round and referrals</b><small>Tell me about yourself, salary talks and how to ask for a referral</small></div>
-          <Chev size={17} />
-        </Link>
-        <Link to="/app/interview" className="door wide">
-          <span><TechIcon name="briefcase" size={22} /></span>
-          <div><b>Company interviews</b><small>Questions with answers, from Big Tech and top product companies to service firms and startups</small></div>
-          <Chev size={17} />
-        </Link>
-      </div>
 
       {pathAvail.length > 0 && (
         <section className="blk">

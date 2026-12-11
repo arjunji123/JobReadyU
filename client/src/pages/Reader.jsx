@@ -25,10 +25,16 @@ export default function Reader() {
   const key = `${tid}/${lid}`;
   const topic = topicById[tid];
 
+  // English is the default. Hinglish is a per-reader choice, kept on this device, and only offered where it exists.
+  const [lang, setLang] = useState(() => { try { return localStorage.getItem('jru_lang') === 'hi' ? 'hi' : 'en'; } catch { return 'en'; } });
+  const pick = (l) => { setLang(l); try { localStorage.setItem('jru_lang', l); } catch { /* private mode */ } };
+  const lastLecture = useRef('');
   useEffect(() => {
-    setData(null); setErr('');
-    api.get(`/api/topics/${tid}/lectures/${lid}`).then((d) => { setData(d); scroller.current?.scrollTo(0, 0); }).catch((e) => setErr(e.message));
-  }, [tid, lid]);
+    const fresh = lastLecture.current !== key;
+    lastLecture.current = key;
+    if (fresh) { setData(null); setErr(''); }
+    api.get(`/api/topics/${tid}/lectures/${lid}${lang === 'hi' ? '?lang=hi' : ''}`).then((d) => { setData(d); if (fresh) scroller.current?.scrollTo(0, 0); }).catch((e) => setErr(e.message));
+  }, [tid, lid, lang]);
 
   // Search results link to a section: jump there once the lecture is on screen.
   useEffect(() => {
@@ -86,6 +92,12 @@ export default function Reader() {
                   <h1>{data.lecture.title}</h1>
                   <p className="rd-sum">{inline(data.lecture.summary)}</p>
                   <span className="chip"><Clock size={13} /> {data.lecture.minutes} min read</span>
+                  {data.hinglish && (
+                    <div className="lang-pick" role="group" aria-label="Language of the notes">
+                      <button type="button" aria-pressed={lang === 'en'} onClick={() => pick('en')}>English</button>
+                      <button type="button" aria-pressed={lang === 'hi'} onClick={() => pick('hi')}>Hinglish</button>
+                    </div>
+                  )}
                 </div>
                 <Blocks blocks={data.lecture.blocks} />
                 <AskedInInterviews tid={tid} lid={lid} />

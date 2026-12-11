@@ -645,12 +645,14 @@ input[type=email],input[type=text],textarea,.search input{font-size:max(16px,1em
   .phone-top{position:fixed;top:0;left:0;right:0;z-index:65;display:flex;align-items:center;height:calc(54px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) calc(18px + env(safe-area-inset-right,0px)) 0 calc(18px + env(safe-area-inset-left,0px));background:var(--kb-0a100d);border-bottom:1px solid var(--line)}
   .phone-top a{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:800;font-size:18px;letter-spacing:-.04em;color:var(--kt-fff)}
   /* icons only; the selected tab opens up and shows its name beside the icon */
-  .dock.at-bottom{display:flex;justify-content:space-between;gap:4px;width:calc(100% - 40px);max-width:340px;padding:6px;border-radius:99px;background:var(--kb-0d1310);cursor:default;touch-action:manipulation}
+  .dock.at-bottom{display:flex;justify-content:flex-start;gap:4px;width:calc(100% - 20px);max-width:none;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;padding:6px;border-radius:99px;background:var(--kb-0d1310);cursor:default;touch-action:manipulation}
   .dock a.dock-i{flex:0 0 auto;justify-content:center;gap:0;min-width:50px;height:44px;padding:0 14px;border-radius:99px;font-size:13px;color:var(--kt-a9b4ae);transition:background .25s,color .25s}
   .dock a.dock-i.on{color:#03140c;padding:0 18px}
   .dock a.dock-i .lg-l{max-width:0;overflow:hidden;opacity:0;white-space:nowrap;transition:max-width .35s cubic-bezier(.3,.8,.3,1),margin .35s cubic-bezier(.3,.8,.3,1),opacity .2s}
   .dock a.dock-i.on .lg-l{max-width:96px;margin-left:8px;opacity:1}
   .dock a.dock-i svg{width:21px;height:21px;flex:none}
+  .dock.at-bottom::-webkit-scrollbar{display:none}
+  .dock.at-bottom{scroll-padding-inline:6px}
   .shell .dash{padding-top:calc(74px + env(safe-area-inset-top,0px))}
   .shell .sheet{height:calc(100% - 60px - env(safe-area-inset-top,0px))}
   .sheet-body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
@@ -1185,3 +1187,15 @@ html.locked body{position:fixed;left:0;right:0;overflow:hidden}
 .ivl-hr ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .ivl-hr li{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--kb-255-255-255-p03)}.ivl-hr li b{font-size:15px}.ivl-hr li span{font-size:13px;color:var(--dim)}
 @media(max-width:820px){.ivl-hr{grid-template-columns:1fr;padding:20px 18px}}
+
+/* nine tabs: on mid-size screens only the open tab shows its name */
+@media(min-width:601px) and (max-width:1240px){
+  .dock:not(.v) a.dock-i{padding:11px 13px;gap:0}
+  .dock:not(.v) a.dock-i .lg-l{max-width:0;overflow:hidden;opacity:0;transition:max-width .3s,margin .3s,opacity .2s}
+  .dock:not(.v) a.dock-i.on .lg-l{max-width:110px;margin-left:9px;opacity:1}
+}
+
+/* English / Hinglish switch in the lecture header */
+.rd-hero .lang-pick{display:inline-flex;margin-left:10px;padding:3px;border-radius:99px;background:var(--surface);border:1px solid var(--line);vertical-align:middle}
+.lang-pick button{padding:5px 14px;border-radius:99px;font-size:13px;font-weight:600;color:var(--muted);transition:background .2s,color .2s}
+.lang-pick button[aria-pressed=true]{background:var(--accent);color:#03140c}

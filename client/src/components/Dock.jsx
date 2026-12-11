@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { Dashboard, OpenBook, Rocket, UserRound, Grip } from './Icons.jsx';
+import { Dashboard, OpenBook, Rocket, UserRound, Grip, Target, Cup } from './Icons.jsx';
+import TechIcon from './TechIcon.jsx';
 import ThemeToggle from './ThemeToggle.jsx';
 
 export const DOCK_SIDES = ['bottom', 'top', 'left', 'right'];
@@ -98,12 +99,28 @@ export default function Dock({ side, onMove, phone }) {
     if (next) { e.preventDefault(); onMove(next); dismissHint(); }
   };
 
+  const Code = (p) => <TechIcon name="code" {...p} />;
+  const Suitcase = (p) => <TechIcon name="briefcase" {...p} />;
+  const Person = (p) => <TechIcon name="user" {...p} />;
+  const at = (p, ...roots) => roots.some((r) => p === r || p.startsWith(r + '/'));
   const items = [
-    ['/app', 'Dashboard', Dashboard, (p) => p === '/app'],
-    ['/app/notes', 'Notes', OpenBook, (p) => p.startsWith('/app/notes') || p.startsWith('/app/topic')],
-    ['/app/goals', 'Career goal', Rocket, (p) => p.startsWith('/app/goals')],
+    ['/app', 'Home', Dashboard, (p) => p === '/app'],
+    ['/app/notes', 'Notes', OpenBook, (p) => at(p, '/app/notes', '/app/topic')],
+    ['/app/practice', 'Practice', Target, (p) => at(p, '/app/practice')],
+    ['/app/interview', 'Interviews', Suitcase, (p) => at(p, '/app/interview')],
+    ['/app/hr', 'HR round', Person, (p) => at(p, '/app/hr')],
+    ['/app/projects', 'Projects', Code, (p) => at(p, '/app/projects')],
+    ['/app/goals', 'Career goal', Rocket, (p) => at(p, '/app/goals')],
+    ['/app/certificate', 'Certificate', Cup, (p) => at(p, '/app/certificate')],
     ['/app/profile', 'Profile', UserRound, (p) => p === '/app/profile'],
   ];
+
+  // With this many tabs the bar can be wider than the screen: keep the open one in view.
+  const bar = useRef(null);
+  useEffect(() => {
+    const on = bar.current?.querySelector('a.dock-i.on');
+    if (on && bar.current.scrollWidth > bar.current.clientWidth) on.scrollIntoView({ inline: 'center', block: 'nearest' });
+  }, [loc.pathname, phone]);
 
   return (
     <>
@@ -114,7 +131,7 @@ export default function Dock({ side, onMove, phone }) {
       )}
       <nav
         className={`dock at-${side} ${vertical ? 'v' : ''} ${drag ? 'dragging' : ''}`}
-        aria-label="Main"
+        aria-label="Main" ref={bar}
         style={drag ? { translate: `${drag.dx}px ${drag.dy}px` } : undefined}
         onPointerDown={down}
         onClickCapture={clickCapture} onDragStart={(e) => e.preventDefault()}
