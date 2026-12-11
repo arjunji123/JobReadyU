@@ -12,7 +12,7 @@ const pdfjs = () => (pdfjsPromise ||= import('pdfjs-dist/legacy/build/pdf.mjs'))
 const isPdf = (b) => b.length > 4 && b.slice(0, 4).toString('latin1') === '%PDF';
 const isZip = (b) => b.length > 4 && b[0] === 0x50 && b[1] === 0x4b;
 
-export class FileError extends Error {}
+export class FileError extends Error { constructor(message, detail) { super(message); this.detail = detail; } }
 
 const clean = (s) => s.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/ /g, ' ').replace(/[ \t]+/g, ' ');
 
@@ -68,13 +68,14 @@ function findColumns(pages) {
 
 async function readPdf(buf) {
   const lib = await pdfjs();
-  let doc;
-  try {
-    doc = await lib.getDocument({ data: new Uint8Array(buf), useSystemFonts: true, isEvalSupported: false, disableFontFace: true, verbosity: 0 }).promise;
-  } catch (e) {
-    if (/password/i.test(e?.message || '')) throw new FileError('This PDF is password protected. Remove the password and try again.');
-    console.error('[resume] pdf open failed:', e?.name, e?.message);
-    throw new FileError('We could not read this PDF. Export it again from Word, Google Docs or Canva and retry.');
+  let doc, last;
+  // Some files only open with gentler settings, so try a few before giving up.
+  for (const opts of [{ useSystemFonts: true, disableFontFace: true }, { disableFontFace: true }, { stopAtErrors: false, disableFontFace: true, isEvalSupported: false, useWorkerFetch: false }]) {
+    try { doc = await lib.getDocument({ data: new Uint8Array(buf), isEvalSupported: false, verbosity: 0, ...opts }).promise; break; } catch (e) { last ||= e; if (/password/i.test(e?.message || '')) throw new FileError('This PDF is password protected. Remove the password and try again.'); }
+  }
+  if (!doc) {
+    console.error('[resume] pdf open failed:', last?.name, last?.message);
+    throw new FileError('We could not read this PDF. Export it again from Word, Google Docs or Canva and retry.', `${last?.name || 'Error'}: ${String(last?.message || '').slice(0, 160)}`);
   }
   const total = doc.numPages;
   const pages = [], links = new Set(), fonts = new Set();

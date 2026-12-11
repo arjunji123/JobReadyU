@@ -68,7 +68,7 @@ export default function ResumeCheck({ user, onBuild }) {
     try {
       const d = f ? await uploadResume(f, { role: r, jd: j }) : await api.post(`/api/resume/analyze?role=${encodeURIComponent(r)}`, { text: t, jd: j });
       setRes(d); setRt('overview'); setEdit(false); setTimeout(() => out.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
-    } catch (e) { setErr(e.message); } finally { setBusy(false); }
+    } catch (e) { setErr(e.message + (e.data?.detail ? ` (${e.data.detail})` : '')); } finally { setBusy(false); }
   };
 
   // Someone who checked before signing up gets their full report straight away.

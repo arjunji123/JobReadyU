@@ -57,7 +57,7 @@ router.post('/analyze', limiter, body, async (req, res) => {
       view: r.view, text: file.lines.map((l) => l.text).join('\n').slice(0, TEXT_LIMIT),
     });
   } catch (e) {
-    if (e instanceof FileError) return res.status(422).json({ error: e.message });
+    if (e instanceof FileError) return res.status(422).json({ error: e.message, detail: e.detail });
     if (e.type === 'entity.too.large') return res.status(413).json({ error: 'File is too large. The limit is 3 MB.' });
     console.error('[resume]', e.message);
     res.status(500).json({ error: 'Could not read that file. Try exporting it again as a PDF.' });
