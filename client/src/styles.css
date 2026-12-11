@@ -1352,3 +1352,20 @@ html.locked body{position:fixed;left:0;right:0;overflow:hidden}
 .rc-sum{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:var(--surface);font-size:14px}.rc-sum-t{display:flex;gap:7px;align-items:center;min-width:0;overflow-wrap:anywhere}.rc-sum svg{color:var(--accent);flex:none}
 .rc-form[hidden]{display:none}
 .rb-edit{grid-auto-rows:max-content}.rb-acc{min-height:0}
+
+/* the check runs as a short, visible sequence, then the result builds in */
+.rc-scan{display:grid;gap:18px;padding:26px;border:1px solid var(--line);border-radius:20px;background:var(--surface);animation:rcup .4s both}
+.rc-scan-bar{height:4px;border-radius:99px;background:var(--line);overflow:hidden}.rc-scan-bar i{display:block;height:100%;width:40%;border-radius:99px;background:linear-gradient(90deg,transparent,var(--accent),transparent);animation:rcsweep 1.3s ease-in-out infinite}
+.rc-scan ul{list-style:none;margin:0;padding:0;display:grid;gap:12px;min-height:150px;align-content:start}
+.rc-scan li{display:flex;gap:10px;align-items:center;font-size:15.5px;animation:rcup .4s both}.rc-scan li.done{color:var(--muted)}.rc-scan li.done svg{color:var(--accent)}.rc-scan li.now{color:var(--text);font-weight:600}
+.rc-spin{flex:none;width:15px;height:15px;border-radius:50%;border:2px solid var(--line2);border-top-color:var(--accent);animation:rcspin .7s linear infinite}
+@keyframes rcsweep{from{transform:translateX(-120%)}to{transform:translateX(280%)}}
+@keyframes rcspin{to{transform:rotate(360deg)}}
+@keyframes rcup{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes rcgrow{from{width:0}}
+.rc-out.fresh>*{animation:rcup .55s both}.rc-out.fresh>:nth-child(2){animation-delay:.9s}.rc-out.fresh>:nth-child(3){animation-delay:1.05s}.rc-out.fresh>:nth-child(4){animation-delay:1.2s}.rc-out.fresh>:nth-child(n+5){animation-delay:1.3s}
+.rc-out.fresh>.rc-top{animation-delay:0s}
+.rc-bar i{animation:rcgrow .8s cubic-bezier(.2,.8,.2,1) both}.rc-out.fresh .rc-bar i{animation-delay:1s}
+.rc-ring .v{transition:none}
+.rc-out.fresh .rc-issue{animation:rcup .5s both}.rc-out.fresh .rc-issues>li:nth-child(1){animation-delay:1.3s}.rc-out.fresh .rc-issues>li:nth-child(2){animation-delay:1.5s}.rc-out.fresh .rc-issues>li:nth-child(3){animation-delay:1.7s}
+@media(prefers-reduced-motion:reduce){.rc-out.fresh>*,.rc-bar i,.rc-issue,.rc-scan,.rc-scan li{animation:none!important}.rc-scan-bar i{animation:none}.rc-spin{animation-duration:2s}}

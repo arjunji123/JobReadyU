@@ -4,12 +4,35 @@ import { api, uploadResume } from '../lib/api.js';
 import { ROLES, tone, stash, takeStash } from '../lib/resume.js';
 import { Upload, Check, Warn, Lock, Arrow, FileText, X } from './Icons.jsx';
 
+const still = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// The number counts up and the ring fills, so the score arrives rather than just appearing.
 function Ring({ score }) {
+  const [n, setN] = useState(still() ? score : 0);
+  useEffect(() => {
+    if (still()) return setN(score);
+    let raf, t0;
+    const step = (t) => { t0 ??= t; const k = Math.min(1, (t - t0) / 1400); setN(Math.round(score * (1 - Math.pow(1 - k, 3)))); if (k < 1) raf = requestAnimationFrame(step); };
+    const wait = setTimeout(() => { raf = requestAnimationFrame(step); }, 350);
+    return () => { clearTimeout(wait); cancelAnimationFrame(raf); };
+  }, [score]);
   const r = 52, c = 2 * Math.PI * r;
   return (
     <div className={`rc-ring ${tone(score)}`} role="img" aria-label={`Score ${score} out of 100`}>
-      <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r={r} className="t" /><circle cx="60" cy="60" r={r} className="v" strokeDasharray={c} strokeDashoffset={c * (1 - score / 100)} /></svg>
-      <b>{score}</b><small>out of 100</small>
+      <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r={r} className="t" /><circle cx="60" cy="60" r={r} className="v" strokeDasharray={c} strokeDashoffset={c * (1 - n / 100)} /></svg>
+      <b>{n}</b><small>out of 100</small>
+    </div>
+  );
+}
+
+// A few lines that appear one after another while the file is read, so the wait feels like work being done.
+function Scan({ steps, ms = 900 }) {
+  const [at, setAt] = useState(0);
+  useEffect(() => { const t = setInterval(() => setAt((x) => Math.min(x + 1, steps.length)), ms); return () => clearInterval(t); }, []);
+  return (
+    <div className="rc-scan" role="status" aria-live="polite">
+      <div className="rc-scan-bar"><i /></div>
+      <ul>{steps.slice(0, Math.min(at + 1, steps.length)).map((t, k) => <li key={k} className={k < at ? 'done' : 'now'}>{k < at ? <Check size={15} /> : <span className="rc-spin" />}{t}</li>)}</ul>
     </div>
   );
 }
@@ -57,6 +80,8 @@ export default function ResumeCheck({ user, onBuild }) {
   const [over, setOver] = useState(false);
   const [rt, setRt] = useState('overview');
   const [edit, setEdit] = useState(true);
+  const [steps, setSteps] = useState(null);
+  const [fresh, setFresh] = useState(false);
   const inp = useRef(null);
   const out = useRef(null);
 
@@ -64,11 +89,13 @@ export default function ResumeCheck({ user, onBuild }) {
     const f = o.file ?? file, t = o.text ?? text, j = o.jd ?? jd, r = o.role ?? role;
     setErr('');
     if (!f && !(t || '').trim()) return setErr('Add a resume first: drop a PDF or Word file, or paste the text.');
-    setBusy(true);
+    const list = ['Opening your file', 'Reading your sections and contact details', 'Checking every bullet point', 'Spotting skills and keywords', ...(j.trim() ? ['Matching against the job description'] : []), 'Working out your score'];
+    setBusy(true); setSteps(list);
+    const ms = still() ? 0 : 850, hold = new Promise((ok) => setTimeout(ok, ms * list.length + 500));
     try {
-      const d = f ? await uploadResume(f, { role: r, jd: j }) : await api.post(`/api/resume/analyze?role=${encodeURIComponent(r)}`, { text: t, jd: j });
-      setRes(d); setRt('overview'); setEdit(false); setTimeout(() => out.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
-    } catch (e) { setErr(e.message + (e.data?.detail ? ` (${e.data.detail})` : '')); } finally { setBusy(false); }
+      const [d] = await Promise.all([f ? uploadResume(f, { role: r, jd: j }) : api.post(`/api/resume/analyze?role=${encodeURIComponent(r)}`, { text: t, jd: j }), hold]);
+      setRes(d); setRt('overview'); setEdit(false); setFresh(true); setTimeout(() => setFresh(false), 3200); setTimeout(() => out.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+    } catch (e) { setErr(e.message + (e.data?.detail ? ` (${e.data.detail})` : '')); } finally { setBusy(false); setSteps(null); }
   };
 
   // Someone who checked before signing up gets their full report straight away.
@@ -97,7 +124,8 @@ export default function ResumeCheck({ user, onBuild }) {
           <button className="rc-link" onClick={() => setEdit(true)}>Check another or change details</button>
         </div>
       )}
-      <div className="rc-form" hidden={!!res && !edit}>
+      {busy && steps && <Scan steps={steps} ms={still() ? 1 : 850} />}
+      <div className="rc-form" hidden={busy || (!!res && !edit)}>
         <div
           className={`rc-drop ${over ? 'over' : ''} ${file ? 'has' : ''}`}
           onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
@@ -125,7 +153,7 @@ export default function ResumeCheck({ user, onBuild }) {
       </div>
 
       {res && (
-        <div className="rc-out" ref={out}>
+        <div className={`rc-out ${fresh ? 'fresh' : ''}`} ref={out}>
           <section className="rc-top">
             <Ring score={res.score} />
             <div>
