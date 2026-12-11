@@ -22,19 +22,22 @@ const signedIn = async (req) => {
 const magic = (b) => (b.slice(0, 5).toString() === '%PDF-' ? 'pdf' : b[0] === 0x50 && b[1] === 0x4b ? 'docx' : null);
 
 // Body: either raw file bytes (X-Filename header) or JSON { text }. Query: role. Header X-Jd (url-encoded) for a job description.
-router.post('/analyze', limiter, (req, res, next) => {
-  if (/json/.test(req.headers['content-type'] || '')) return express.json({ limit: '300kb' })(req, res, next);
-  raw(req, res, (e) => (e ? next(e) : next()));
-}, async (req, res) => {
+// A file travels as base64 inside JSON, which every host parses the same way. Raw bytes are still accepted.
+const big = express.json({ limit: '6mb' });
+const body = (req, res, next) => (/json/.test(req.headers['content-type'] || '') ? big(req, res, next) : raw(req, res, (e) => (e ? next(e) : next())));
+const bytes = (b64) => Buffer.from(String(b64 || '').replace(/^data:[^,]*,/, ''), 'base64');
+
+router.post('/analyze', limiter, body, async (req, res) => {
   try {
     const user = await signedIn(req);
     const role = String(req.query.role || '').slice(0, 40);
     let file, jd = '';
-    if (Buffer.isBuffer(req.body) && req.body.length) {
-      const kind = magic(req.body);
+    const upload = Buffer.isBuffer(req.body) ? req.body : typeof req.body?.file === 'string' ? bytes(req.body.file) : null;
+    if (upload && upload.length) {
+      const kind = magic(upload);
       if (!kind) return res.status(400).json({ error: 'Please upload a PDF or a Word (.docx) file.' });
-      file = await extract(req.body, `resume.${kind}`);
-      try { jd = decodeURIComponent(String(req.headers['x-jd'] || '')).slice(0, 12000); } catch { /* ignore a bad header */ }
+      file = await extract(upload, `resume.${kind}`);
+      jd = String(req.body?.jd || '').slice(0, 12000);
     } else if (req.body && typeof req.body.text === 'string') {
       if (req.body.text.length > TEXT_LIMIT) return res.status(413).json({ error: 'That text is too long for a resume.' });
       file = fromText(req.body.text);
@@ -55,20 +58,21 @@ router.post('/analyze', limiter, (req, res, next) => {
     });
   } catch (e) {
     if (e instanceof FileError) return res.status(422).json({ error: e.message });
-    if (e.type === 'entity.too.large') return res.status(413).json({ error: 'File is too large. The limit is 4 MB.' });
+    if (e.type === 'entity.too.large') return res.status(413).json({ error: 'File is too large. The limit is 3 MB.' });
     console.error('[resume]', e.message);
     res.status(500).json({ error: 'Could not read that file. Try exporting it again as a PDF.' });
   }
 });
 
 // Turn an uploaded file into editable builder data.
-router.post('/import', requireAuth, limiter, raw, async (req, res) => {
+router.post('/import', requireAuth, limiter, body, async (req, res) => {
   try {
     if (req.body && typeof req.body.text === 'string' && !Buffer.isBuffer(req.body)) return res.json({ data: toBuilderData(fromText(req.body.text.slice(0, TEXT_LIMIT))) });
-    if (!Buffer.isBuffer(req.body) || !req.body.length) return res.status(400).json({ error: 'Send a file.' });
-    const kind = magic(req.body);
+    const upload = Buffer.isBuffer(req.body) ? req.body : typeof req.body?.file === 'string' ? bytes(req.body.file) : null;
+    if (!upload?.length) return res.status(400).json({ error: 'Send a file.' });
+    const kind = magic(upload);
     if (!kind) return res.status(400).json({ error: 'Please upload a PDF or a Word (.docx) file.' });
-    res.json({ data: toBuilderData(await extract(req.body, `resume.${kind}`)) });
+    res.json({ data: toBuilderData(await extract(upload, `resume.${kind}`)) });
   } catch (e) { res.status(e instanceof FileError ? 422 : 500).json({ error: e instanceof FileError ? e.message : 'Could not read that file.' }); }
 });
 

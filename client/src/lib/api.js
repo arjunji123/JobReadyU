@@ -14,12 +14,10 @@ async function req(method, url, body) {
   }
   return data;
 }
-// Sends a file's raw bytes. The job description travels in a header so the body stays the file itself.
+// A file goes up as base64 inside JSON: every host and proxy handles that the same way, unlike raw bytes.
+export const toBase64 = (file) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = () => no(new Error('Could not read that file.')); r.readAsDataURL(file); });
 export async function uploadResume(file, { role = '', jd = '' } = {}) {
-  const res = await fetch(`/api/resume/analyze?role=${encodeURIComponent(role)}`, { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/octet-stream', ...(jd ? { 'X-Jd': encodeURIComponent(jd.slice(0, 6000)) } : {}) }, body: file });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw Object.assign(new Error(data.error || 'Could not check that file.'), { status: res.status });
-  return data;
+  return req('POST', `/api/resume/analyze?role=${encodeURIComponent(role)}`, { file: await toBase64(file), name: file.name, jd });
 }
 export const api = {
   get: (u) => req('GET', u),

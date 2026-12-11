@@ -73,6 +73,7 @@ async function readPdf(buf) {
     doc = await lib.getDocument({ data: new Uint8Array(buf), useSystemFonts: true, isEvalSupported: false, disableFontFace: true, verbosity: 0 }).promise;
   } catch (e) {
     if (/password/i.test(e?.message || '')) throw new FileError('This PDF is password protected. Remove the password and try again.');
+    console.error('[resume] pdf open failed:', e?.name, e?.message);
     throw new FileError('We could not read this PDF. Export it again from Word, Google Docs or Canva and retry.');
   }
   const total = doc.numPages;

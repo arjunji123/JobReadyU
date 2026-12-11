@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { api } from '../lib/api.js';
+import { api, toBase64 } from '../lib/api.js';
 import { useStore } from '../lib/store.jsx';
 import { Sheet } from './AppShell.jsx';
 import ResumeCheck from '../components/ResumeCheck.jsx';
@@ -18,7 +18,7 @@ export function ResumeSheet() {
   const build = async (text, file) => {
     try {
       let r;
-      if (file) { const res = await fetch('/api/resume/import', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/octet-stream' }, body: file }); r = await res.json(); if (!res.ok) throw new Error(r.error); }
+      if (file) { r = await api.post('/api/resume/import', { file: await toBase64(file) }); }
       else r = await api.post('/api/resume/import', { text });
       sessionStorage.setItem('jru_resume_import', JSON.stringify(r.data));
     } catch { /* open an empty builder instead */ }

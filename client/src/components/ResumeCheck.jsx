@@ -80,7 +80,7 @@ export default function ResumeCheck({ user, onBuild }) {
 
   const pick = (f) => {
     if (!f) return;
-    if (f.size > 4 * 1024 * 1024) return setErr('That file is over 4 MB. Export a smaller PDF.');
+    if (f.size > 3 * 1024 * 1024) return setErr('That file is over 3 MB. Export a smaller PDF.');
     if (!/\.(pdf|docx)$/i.test(f.name)) return setErr('Please use a PDF or a Word (.docx) file. Older .doc files: save as PDF first.');
     setErr(''); setFile(f); setText(''); setPaste(false);
   };
@@ -107,7 +107,7 @@ export default function ResumeCheck({ user, onBuild }) {
         >
           <input ref={inp} type="file" accept=".pdf,.docx,application/pdf" hidden onChange={(e) => pick(e.target.files[0])} />
           {file ? <><FileText size={30} /><b>{file.name}</b><small>{Math.round(file.size / 1024)} KB. Click to choose another.</small></>
-            : <><Upload size={30} /><b>Drop your resume here</b><small>PDF or Word (.docx), up to 4 MB. Or click to browse.</small></>}
+            : <><Upload size={30} /><b>Drop your resume here</b><small>PDF or Word (.docx), up to 3 MB. Or click to browse.</small></>}
         </div>
         <button type="button" className="rc-link" onClick={() => { setPaste(!paste); setFile(null); }}>{paste ? 'Hide pasted text' : 'No file? Paste the text instead'}</button>
         {paste && <textarea className="rc-text" rows={9} value={text} onChange={(e) => setText(e.target.value)} placeholder="Paste your resume text here" aria-label="Resume text" />}

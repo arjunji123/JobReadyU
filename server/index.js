@@ -24,7 +24,8 @@ const PORT = process.env.PORT || 4000;
 
 app.set('trust proxy', 1);
 app.use(cors({ origin: process.env.CLIENT_ORIGIN || 'http://localhost:5173', credentials: true }));
-app.use(express.json({ limit: '200kb' }));
+const smallJson = express.json({ limit: '200kb' });
+app.use((req, res, next) => (req.path.startsWith('/api/resume') ? next() : smallJson(req, res, next))); // the resume routes read their own, larger body
 app.use(cookieParser());
 
 let ready;
