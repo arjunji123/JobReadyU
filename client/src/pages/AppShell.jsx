@@ -247,7 +247,7 @@ export function NotesSheet() {
   const sections = cats.filter((c) => term.length >= 2 || cat === 'all' || cat === c.id).map((c) => ({ c, items: catalog.topics.filter((t) => t.category === c.id && match(t)) })).filter((s) => s.items.length);
 
   return (
-    <Sheet title="Notes" sub={`${live} topics available, organised by area`} wide>
+    <Sheet title="Notes" sub={`${live} topics available, organised by area. Every lecture also reads in Hinglish.`} wide>
       <div className="notes-tools">
         <label className="search"><Search size={18} /><input placeholder="Search anything, like closure or JWT" aria-label="Search topics and lectures" value={q} onChange={(e) => setQ(e.target.value)} /></label>
         <div className="cat-row" hidden={term.length >= 2}>

@@ -106,8 +106,8 @@ em{font-style:italic}
 .dock a:hover{color:var(--kt-fff)}.dock a.on{background:var(--accent);color:#fff}
 .sheet-root{position:fixed;inset:0;z-index:60}.sheet-back{position:absolute;inset:0;background:var(--kb-3-4-8-p6);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);animation:fadeb .3s}
 @keyframes fadeb{from{opacity:0}}
-.sheet{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(960px,100%);height:calc(100% - 64px);background:var(--kb-0b0f0d);border:1px solid var(--line2);border-bottom:0;border-radius:24px 24px 0 0;display:flex;flex-direction:column;animation:rise .4s cubic-bezier(.2,.9,.25,1)}
-.sheet.wide{width:min(1020px,100%)}
+.sheet{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(1120px,100%);height:calc(100% - 64px);background:var(--kb-0b0f0d);border:1px solid var(--line2);border-bottom:0;border-radius:24px 24px 0 0;display:flex;flex-direction:column;animation:rise .4s cubic-bezier(.2,.9,.25,1)}
+.sheet.wide{width:min(1120px,100%)} /* every panel opens at one size, wide or not */
 @keyframes rise{from{transform:translate(-50%,40%);opacity:0}}
 .sheet-grab{width:40px;height:4px;border-radius:9px;background:var(--line2);margin:10px auto 0}
 .sheet-h{display:flex;justify-content:space-between;gap:14px;padding:16px 30px 16px}.sheet-h h2{font-size:28px}.sheet-h p{font-size:14px;margin-top:4px}
@@ -1201,12 +1201,19 @@ html.locked body{position:fixed;left:0;right:0;overflow:hidden}
 .lang-pick button[aria-pressed=true]{background:var(--accent);color:#03140c}
 
 /* Hinglish band on the landing page */
-.hing{text-align:center}
-.hing-sub{max-width:660px;margin:0 auto 28px;color:var(--muted);font-size:17px;line-height:1.6}
-.hing-cards{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:860px;margin:0 auto;text-align:left}
+.hing-sub{max-width:680px;margin:0 0 28px;color:var(--muted);font-size:17px;line-height:1.6}
+.hing-cards{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:0}
 .hing-cards>div{padding:22px 24px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface)}
 .hing-cards>div.on{border-color:var(--accent);background:var(--accent-soft)}
 .hing-cards span{display:inline-block;margin-bottom:10px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-2)}
 .hing-cards p{margin:0;font-size:17px;line-height:1.6}
 .hing-note{margin-top:18px;color:var(--dim);font-size:14px}
 @media(max-width:640px){.hing-cards{grid-template-columns:1fr}}
+
+/* a side bar must never sit on top of the panel: leave room on both sides so it stays centred */
+@media(min-width:1221px){.shell.dock-left .sheet,.shell.dock-right .sheet,.shell.dock-left .sheet.wide,.shell.dock-right .sheet.wide{width:min(1120px,100% - 180px)}}
+/* a little more room inside on large screens */
+@media(min-width:1000px){.sheet-h,.sheet-body{padding-left:40px;padding-right:40px}}
+
+.hero-lang{display:block;width:fit-content;max-width:calc(100% - 32px);margin:0 auto 18px;padding:7px 16px;border-radius:18px;text-align:center;line-height:1.45;font-size:14px;color:var(--muted);background:var(--surface);border:1px solid var(--line);transition:border-color .2s,color .2s}
+.hero-lang b{color:var(--accent-2)}.hero-lang:hover{border-color:var(--accent);color:var(--text)}

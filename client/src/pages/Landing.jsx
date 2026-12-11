@@ -76,6 +76,7 @@ export default function Landing() {
           <span className="h-grad" aria-hidden>This makes you ready.</span>
         </h1>
         <p className="lead">In-depth notes with diagrams and annotated code, practice quizzes, guided projects and a clear roadmap for the role you want. Sign up with just your email.</p>
+        <a href="#hinglish" className="hero-lang">Every note also comes in <b>Hinglish</b></a>
         <div className="hero-cta">
           <Link to={cta} className="btn lg">Start learning free <Arrow size={18} /></Link>
           <a href="#feel" className="btn ghost lg">See what a lecture looks like</a>
