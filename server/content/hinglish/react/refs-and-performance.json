@@ -1,0 +1,134 @@
+{
+ "title": "Refs, Memoization & Real Performance",
+ "summary": "useRef, useMemo, useCallback, React.memo, transitions aur React Compiler: kya sach me kaam karta hai aur kya cargo cult hai.",
+ "part": "Part 3 · Effects & Refs",
+ "blocks": [
+  {"text": "useRef: ek dibba jo renders trigger nahi karta"},
+  {"text": "`useRef(initial)` ek object `{ current: initial }` return karta hai jo renders ke beech **wahi ka wahi object** rehta hai. `ref.current` badalne se re-render **nahi** hota. Do kaam: (1) ek **DOM node** pakadna, (2) aisi **mutable value pakadna jo UI ka hissa nahi hai** (timer id, pichli value, \"is mounted\" flag)."},
+  {"title": "useState vs useRef", "head": ["", "useState", "useRef"], "rows": [
+    ["Badalne par re-render hota hai?", "Haan", "**Nahi**"],
+    ["Render ke dauran padh sakte hain?", "Haan, theek hai", "Avoid karo. Ye track nahi hota, isliye UI stale ho sakti hai"],
+    ["Seedha mutate kar sakte hain?", "Nahi, setter use karo", "Haan, `ref.current = x`"],
+    ["Kis ke liye best", "Jo bhi screen par dikhta hai", "DOM nodes, timer ids, instance values, latest-value boxes"]
+  ]},
+  {"text": "Ref ek pocket notebook hai jo component rakhta hai. Tum use kabhi bhi kharonch sakte ho aur React ko pata nahi chalega, na wo redraw karega. Isliye use un cheezon ke liye lo jo screen par nahi dikhti, jaise timer id ya DOM element ka link. Agar user ko change dikhna chahiye, to wo state hai."},
+  {"title": "SearchBox.jsx: DOM ref + timer ref", "notes": [
+    {"text": "Commit ke baad React DOM node attach karne tak null rehta hai"},
+    {"text": "Refs commit par bhare jate hain, isliye unhe effects/handlers me use karo, render ke dauran nahi"},
+    {"text": "Timer id ref me stored: ise badalne par re-render nahi hona chahiye"},
+    {"text": "Attach: React inputRef.current ko <input> element par set karta hai"}
+  ]},
+  {"text": "Child ko ref pass karna"},
+  {"text": "**React 19** me function components ke liye `ref` bas ek normal prop hai, isliye `forwardRef` ki ab zarurat nahi. Wo ab bhi kaam karta hai, aur React team use deprecate karne ka plan kar rahi hai. React 18 me tumhe `forwardRef` se wrap karna padta tha."},
+  {"tabs": [
+    {"label": "React 19", "notes": [{"text": "ref props me kisi bhi doosre prop ki tarah aata hai"}]},
+    {"label": "React 18", "notes": [{"text": "ref forwardRef ke through ek special doosra argument tha"}]}
+  ]},
+  {"text": "Agar parent ko raw DOM node ki jagah sirf kuch actions milne chahiye, to child unhe `useImperativeHandle(ref, () => ({ focus() { ... } }))` se choose kar sakta hai. Iski zarurat kam hi padti hai."},
+  {"title": "React ke own kiye DOM ko mat chhedo", "text": "Refs ko focus, scroll, measuring aur media playback ke liye use karo. Text ya classes haath se set karne ke liye nahi; React agle render par tumhe overwrite kar dega. Rendering ke dauran `ref.current` ko na padho na likho."},
+  {"q": "Tum click counter ko useRef me store karke JSX me dikhate ho. Click karne par kya hota hai?", "options": ["UI turant update hoti hai", "Value badalti hai par UI re-render nahi hoti", "React error throw karta hai", "Value 0 par reset ho jati hai"], "why": "ref.current ko mutate karne se kabhi render schedule nahi hota. Jab tak koi aur cheez re-render na kare, UI purana number dikhati rahegi."},
+  {"title": "Sticky note aur notice board", "text": "State notice board hai: use badlo to sabko dobara padhne bulaya jata hai. Ref jeb me rakha sticky note hai: use din bhar rewrite karo, kisi ko disturb nahi hota. Board un cheezon ke liye use karo jo logon ko dikhni chahiye."},
+  {"text": "Pehle, React ko slow kya banata hai?"},
+  {"text": "Pehle do words. **Memoize** karna matlab result yaad rakhna aur jab tak inputs same rahein use reuse karna. **Bundle** wo JavaScript file (ya files) hai jo tumhara build banata hai aur browser download karta hai."},
+  {"text": "Components chhote hon to re-rendering sasti hoti hai. Asli slowness kuch gine-chune causes se aati hai. Har jagah `useMemo` lagane se pehle inhe jaan lo."},
+  {"items": [
+    {"title": "Mehenga render kaam", "text": "Har keystroke par 10,000 rows filter ya sort karna, heavy calculations."},
+    {"title": "Bade re-render subtrees", "text": "State bahut upar rakhi hai, isliye ek input me typing se poora page re-render hota hai."},
+    {"title": "Lambi lists", "text": "Hazaaron DOM nodes. Fix virtualisation se (sirf screen par dikhne wali rows draw karo), memo se nahi."},
+    {"title": "Bade bundles", "text": "2 MB JS ship karna. Fix code-splitting aur lazy loading se."}
+  ]},
+  {"text": "Pehle **measure** karo. React DevTools Profiler kholo, record karo, aur dekho ki asal me slow kya hai. Bina measure kiye `useMemo` lagana bas andaza hai. Interviewer ko bolo: \"Main pehle profile karta hu.\""},
+  {"text": "Sabse sasta fix pehle"},
+  {"items": [
+    {"title": "State ko neeche le jao", "text": "Agar text sirf `SearchBar` ko chahiye, to state uske andar rakho. Baaki page kabhi re-render nahi hoga."},
+    {"title": "Content ko upar lift karo (children trick)", "text": "Jo stateful wrapper `children` receive karta hai, wo apni state badalne par unhe re-render nahi karta, kyunki children elements parent ne banaye the."},
+    {"title": "Sirf wahi memoize karo jo profiling dikhaye", "text": "`memo`, `useMemo`, `useCallback` (neeche samjhaye gaye hain) structure fixes ke baad aate hain."},
+    {"title": "Virtualise, split, defer", "text": "Lambi lists virtualise karo, code sirf zarurat par load karo, aur heavy updates ko kam urgent mark karo. Teeno neeche dikhaye gaye hain."}
+  ]},
+  {"title": "State ko neeche le jao: free performance", "notes": [
+    {"text": "State top par = neeche sab kuch re-render hota hai"},
+    {"text": "Stateful piece ko apne alag component me nikaal lo"},
+    {"text": "Dashboard me ab koi state nahi hai, isliye wo kabhi re-render nahi hota"}
+  ]},
+  {"text": "React.memo, useMemo, useCallback"},
+  {"title": "Memoization ka trio", "head": ["Tool", "Kya cache karta hai", "Kab skip karta hai", "Typical use"], "rows": [
+    ["`React.memo(Comp)`", "Component ka rendered output", "Har prop pichli baar jaisa hi hai (`Object.is`, deep comparison nahi)", "Pure child jo same props ke saath aksar re-render hota hai"],
+    ["`useMemo(fn, deps)`", "Ek computed **value**", "deps nahi badle", "Mehengi calculation, ya object/array reference ko stable rakhna"],
+    ["`useCallback(fn, deps)`", "Ek **function** reference", "deps nahi badle", "Memoized child ko pass hone wala ya effect dependency ke roop me use hone wala stable callback"]
+  ]},
+  {"text": "`useCallback(fn, deps)` seedha `useMemo(() => fn, deps)` hi hai. Inme se koi bhi akela tumhara code tez nahi banata. Ye sirf combination me kaam aate hain: memoized child **aur** stable props."},
+  {"title": "memo + useCallback saath me kaam karte hue", "notes": [
+    {"text": "memo: item aur onDelete na badle to re-render skip"},
+    {"text": "Renders ke beech stable reference. useCallback ke bina Row par memo bekaar hai."},
+    {"text": "Updater form ka matlab rows par dependency nahi, isliye deps [] hi rehte hain"},
+    {"text": "Sirf rows ya query badalne par dobara compute hota hai, unrelated state par nahi"}
+  ]},
+  {"text": "`memo` child ko tabhi skip karta hai jab har prop pichli baar jaisa ho. Inline likha hua function har render par **bilkul naya** function hota hai, chahe code same ho, isliye check hamesha fail hota hai. `useCallback` wahi purana wapas deta hai. Dono ek jodi ki tarah kaam karte hain."},
+  {"title": "Sabse common memoization bug", "text": "Child ko `memo` me wrap karna lekin har render par use naya `{}`, `[]` ya inline `() => {}` pass karna. Ye har baar naye references hote hain, isliye shallow comparison fail hota hai aur `memo` kuch nahi karta. Unhe `useMemo` / `useCallback` se stable karo, ya memo ki parwah hi mat karo."},
+  {"left": {"title": "Cargo-cult memoization", "items": [
+    "`a + b` ke around `useMemo`: memo ki bookkeeping sum se zyada mehengi hai",
+    "Plain DOM elements ko pass hone wale handlers par `useCallback` (`<button>` kuch skip nahi kar sakta)",
+    "\"Kya pata zarurat pade\" soch kar sab memoize karna code ko noisy banata hai aur real problems chhupa deta hai"
+  ]}, "right": {"title": "Worth it", "items": [
+    "Measured slow calculation (hazaaron items ka filter/sort)",
+    "Hot list me memoized child + stable props",
+    "Effect ki dependency ya context value object ko stable karna"
+  ]}},
+  {"text": "React Compiler game badal deta hai"},
+  {"text": "**React Compiler** (version 1.0 October 2025 me release hua) ek build-time tool hai jo tumhare components padhta hai aur jahan safe ho wahan tumhare liye memoization add kar deta hai. Ise on rakhne par tum `useMemo`, `useCallback` ya `memo` haath se kam hi likhte ho; jab exact control chahiye ho tab wo available rehte hain. Ye opt-in hai, aur ye maanta hai ki tum Rules of React follow karte ho."},
+  {"title": "Compiler ke saath vite.config.js", "notes": [
+    {"text": "Vite template jisme compiler pehle se set up hai"},
+    {"text": "Ye form @vitejs/plugin-react 6 aur uske baad ke liye hai"}
+  ]},
+  {"title": "Rules of React jin par compiler depend karta hai", "text": "Components aur hooks pure aur idempotent hone chahiye; props aur state immutable hain; hooks sirf top level par aur sirf components ya doosre hooks se call hote hain; side effects events aur effects me jate hain."},
+  {"text": "UI ko responsive rakhna: transitions"},
+  {"text": "Kuch updates urgent hote hain (typing, clicking) aur kuch ruk sakte hain (5,000-row result list ko re-render karna). React tumhe doosre type ko **transition** mark karne deta hai: wo background me render hota hai aur urgent kaam use interrupt kar sakta hai."},
+  {"tabs": [
+    {"label": "useTransition", "notes": [
+      {"text": "Normal priority update"},
+      {"text": "Andar ka sab kuch low priority hai. Naya keystroke aaye to React ye render pause ya discard kar sakta hai."},
+      {"text": "isPending free loading feedback deta hai"}
+    ]},
+    {"label": "useDeferredValue", "notes": [
+      {"text": "Heavy renders ke dauran deferred text se peeche rehta hai, phir pakad leta hai"},
+      {"text": "memo chahiye, warna heavy child urgent pass par bhi re-render hota hai"}
+    ]}
+  ]},
+  {"text": "Lambi lists ko virtualise karna"},
+  {"title": "10,000 rows, par DOM me sirf ek window", "rows": [
+    {"label": "data"}
+  ], "caption": "Sirf highlighted rows (aur ek chhota buffer) DOM nodes banti hain. Scroll karne par window khisakti hai. Libraries: TanStack Virtual, react-window."},
+  {"text": "Code splitting"},
+  {"text": "**Code splitting** matlab bundle ko chhoti files (chunks) me kaatna jo sirf zarurat par load hon. `lazy` component ki file ko pehli baar render hone par load karta hai. Load hone tak, upar ka sabse nazdeeki `<Suspense>` apna `fallback` dikhata hai. Lazy file me `export default` hona chahiye."},
+  {"title": "lazy + Suspense", "notes": [
+    {"text": "Reports apne alag JS chunk me rehta hai, pehli baar use par download hota hai"},
+    {"text": "Chunk load hone tak fallback dikhta hai"}
+  ]},
+  {"title": "Performance decision path", "steps": [
+    {"label": "Slow lag raha hai?", "sub": "user ne bataya ya measure kiya"},
+    {"label": "Profile", "sub": "React DevTools Profiler"},
+    {"label": "Restructure", "sub": "state neeche le jao, components todo"},
+    {"label": "Memoize / defer / virtualise", "sub": "sirf hot spot par"},
+    {"label": "Dobara measure"}
+  ], "edges": ["record", "hot component dhundho", "agar ab bhi slow", "jeet verify karo"]},
+  {"q": "Tum <Row> ko React.memo me wrap karte ho par onDelete={() => remove(id)} inline pass karte ho. Kya memo madad karta hai?", "options": ["Haan, hamesha", "Nahi, inline function har render par naya hota hai, isliye props alag hote hain", "Sirf production me", "Sirf agar Row me state ho"], "why": "Har render par naya function reference shallow prop comparison fail kar deta hai. useCallback use karo ya React Compiler ko handle karne do."},
+  {"title": "Khud try karo", "text": "Search box ke saath 5,000 rows ki list banao. React DevTools Profiler se typing record karo, phir filtered query ko `useDeferredValue` me aur list ko `memo` me wrap karo. Sahi result: letters turant dikhte hain, aur list thodi der baad update hoti hai. (Agar React Compiler on hai to manual memoising kam chahiye.)"},
+  {"title": "Interview check", "items": [
+    {"q": "useMemo vs useCallback?", "a": "useMemo function call ka result (ek value) cache karta hai; useCallback function ko hi cache karta hai. useCallback(fn, d) barabar hai useMemo(() => fn, d) ke."},
+    {"q": "React.memo kab madad nahi karta?", "a": "Jab props har render par badalte hain (naye object/array/function references), ya component waise bhi sasta hai, ya uski state/context badalti hai (memo sirf parent-driven re-renders se bachata hai)."},
+    {"q": "useRef aur useState me kya fark hai?", "a": "Dono renders ke beech bache rehte hain. State update karne se re-render hota hai; ref.current mutate karne se nahi. UI data ke liye state, DOM nodes aur non-visual values ke liye refs."},
+    {"q": "10,000 items ki slow list ko kaise optimise karoge?", "a": "Pehle profile. Phir virtualise (sirf visible rows render karo), rows ko stable props ke saath memoize karo, server par paginate ya filter karo, aur typing ke liye useDeferredValue/useTransition use karo."},
+    {"q": "React Compiler kya hai?", "a": "Ek build-time optimiser jo Rules of React ke static analysis se components aur hooks ko auto-memoize karta hai, jisse manual useMemo/useCallback/memo ki zarurat kam hoti hai."}
+  ]},
+  {"items": [
+    "useRef DOM nodes aur mutable values rakhta hai; ise badalne se re-render nahi hota",
+    "React 19 me ref ek normal prop hai; forwardRef legacy hai",
+    "Pehle measure karo: structure fixes (state neeche le jana) memoization se behtar hain",
+    "memo ko stable props chahiye; useCallback/useMemo use stable references dene ke liye hain",
+    "Chhote kaam ko memoize mat karo; measured hot spots ko karo",
+    "useTransition aur useDeferredValue heavy renders me input ko responsive rakhte hain",
+    "lazy + Suspense bundles todte hain; lambi lists virtualise karo",
+    "React Compiler 1.0 memoization automate karta hai agar tum Rules of React follow karo"
+  ]}
+ ]
+}

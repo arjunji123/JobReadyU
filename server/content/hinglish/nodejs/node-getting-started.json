@@ -1,0 +1,127 @@
+{
+ "title": "Node.js ke saath tumhara pehla server",
+ "summary": "Server kya hota hai, request aur response kaise kaam karte hain, Node install karna, pehli script aur pehla HTTP server.",
+ "part": "Part 1 · Getting Started",
+ "blocks": [
+  {"text": "Server kya hota hai?"},
+  {"text": "Ab tak tumhari JavaScript shayad web page ke andar chali hogi. Lekin ek page sabka data nahi rakh sakta. Jab tum login karte ho, to kisi doosre computer par kuch hona chahiye jo tumhara password check kare aur tumhara data wapas bheje. Wahi cheez hai **server**: ek program jo chalta rehta hai, requests ka wait karta hai aur unka jawab deta hai."},
+  {"text": "Jo program poochta hai wo **client** hai (browser, mobile app, ya koi doosra program). Client ek **request** bhejta hai, server theek ek **response** wapas bhejta hai. Server wala side likhna hi **backend** development kehlata hai."},
+  {"title": "Ek request, ek response", "messages": [
+    {"text": "GET /api/notes"},
+    {"text": "notes laao"},
+    {"text": "rows"},
+    {"text": "200 OK + JSON"}
+  ]},
+  {"title": "Real life me", "text": "Ticket counter socho. Tum (client) jaake kuch specific maangte ho. Counter ke peeche wala banda (server) check karta hai, phir ya to ticket pakda deta hai ya mana kar deta hai. Counter poora din khula rehta hai aur jo agla aaye usse serve karta hai."},
+  {"text": "HTTP: wo language jo dono bolte hain"},
+  {"text": "Client aur server **HTTP** (HyperText Transfer Protocol) se baat karte hain. Ye simple rules ka set hai ki request aur response kaise dikhne chahiye. `http://localhost:3000/api/notes?page=2` jaisa address client ko batata hai ki request kahan bhejni hai."},
+  {"title": "URL ko kaise padhein", "head": ["Part", "Example me", "Matlab"], "rows": [
+    ["Protocol", "`http`", "Kaun se rules use honge (`https` encrypted form hai)"],
+    ["Host", "`localhost`", "Kaun sa computer. `localhost` ka matlab tumhara apna"],
+    ["Port", "`3000`", "Us computer ka kaun sa program: ek numbered darwaza"],
+    ["Path", "`/api/notes`", "Tumhe kaun si cheez chahiye"],
+    ["Query", "`?page=2`", "Request ke liye extra options"]
+  ]},
+  {"text": "**Host** building ka street address hai, **port** uske andar ka flat number. Ek computer par kai programs ek saath chalte hain, aur port batata hai ki is visitor ko kaun sa program milna chahiye. Apni machine par `localhost:3000` ka matlab hai \"ye computer, darwaza 3000\"."},
+  {"title": "Network par asal me kya travel karta hai", "notes": [
+    {"text": "Method (tum kya karna chahte ho) aur path"},
+    {"text": "Ek header: extra information, name: value ke form me. Ye wala body ko describe karta hai"},
+    {"text": "Body: jo data bheja ja raha hai. Iske liye aam text format JSON hota hai"},
+    {"text": "Status code: kaam hua ya nahi?"}
+  ]},
+  {"title": "Pehle jaanne wale methods aur status codes", "head": ["Method", "Matlab", "Status", "Matlab"], "rows": [
+    ["`GET`", "Kuch padhna", "`200`", "OK"],
+    ["`POST`", "Kuch create karna", "`201`", "Created"],
+    ["`PUT`", "Poora replace karna", "`400`", "Tumhari request galat hai"],
+    ["`PATCH`", "Thoda sa change karna", "`404`", "Not found"],
+    ["`DELETE`", "Hata dena", "`500`", "Server toot gaya"]
+  ]},
+  {"text": "To Node.js kya hai?"},
+  {"text": "JavaScript browser ke andar paida hui thi. **Node.js** ek program hai jo JavaScript ko seedhe computer par chalata hai, kisi browser ke bahar. Aisa program jo tumhara code chalata hai **runtime** kehlata hai. Language wahi hai jo tum jaante ho; badalta ye hai ki wo kin cheezon tak pahunch sakti hai."},
+  {"left": {"title": "Browser me", "items": ["`window`, `document`, DOM", "Tumhari files freely nahi padh sakta", "Visitor ki machine par chalta hai"]}, "right": {"title": "Node.js me", "items": ["`window` ya `document` nahi hota", "Files padh sakta hai, ports khol sakta hai, databases se baat kar sakta hai", "Tumhare server par chalta hai"]}},
+  {"text": "Node install karna"},
+  {"text": "Node ke releases numbered versions me aate hain. **LTS** (Long Term Support) release chuno: use saalon tak bug aur security fixes milte rehte hain. December 2026 tak Node 26 active LTS hai, aur 24 aur 22 purani LTS lines hain jo abhi maintenance me hain."},
+  {"items": [
+    {"title": "Install karo", "text": "Sabse aasaan: nodejs.org se LTS installer download karo. Lambe time me behtar: `nvm` ya `fnm` jaisa version manager, ek chhota tool jisse tum har project ke hisaab se Node version badal sakte ho (`nvm install --lts`)."},
+    {"title": "Check karo", "text": "Ek **terminal** kholo (wo text window jahan commands type karte hain) aur `node -v` aur `npm -v` chalao. Dono ko version number print karna chahiye. `npm` package installer hai jo Node ke saath aata hai."},
+    {"title": "REPL try karo", "text": "`node` type karo aur Enter dabao. Ye **REPL** hai (Read, Evaluate, Print, Loop): `2 + 3` type karo, `5` milega. Bahar nikalne ke liye `.exit` ya Ctrl+D."},
+    {"title": "Folder banao", "text": "`mkdir hello-node`, phir `cd hello-node`, aur us folder ko apne editor me kholo."},
+    {"title": "package.json banao", "text": "`npm init -y` chalao, phir `npm pkg set type=module`. `package.json` project ki description file hai. `\"type\": \"module\"` se tum `import` syntax use kar sakte ho. Baaki npm wale lecture me samjhaya hai."}
+  ]},
+  {"text": "Tumhari pehli script"},
+  {"title": "hello.js", "notes": [
+    {"text": "process ek global object hai jo chalte hue program ke baare me hai. argv me wo words hote hain jo command line par type kiye gaye"},
+    {"text": "Jo version tumne install kiya hai wo print karta hai"},
+    {"text": "Saboot ki yahan koi browser nahi hai"}
+  ]},
+  {"title": "process object, wo hisse jo tum use karoge", "head": ["Member", "Ye kya deta hai"], "rows": [
+    ["`process.argv`", "Array: node ka path, script ka path, phir tumhare words"],
+    ["`process.env`", "**Environment variables**: bahar se program ko diye gaye named text settings, jaise `PORT=4000 node app.js`"],
+    ["`process.cwd()`", "Wo folder jahan se tumne command chalayi"],
+    ["`process.exit(1)`", "Abhi ruk jao. Number **exit code** hai: 0 matlab success, baaki sab failure"]
+  ]},
+  {"text": "Tumhara pehla HTTP server"},
+  {"text": "Node ke saath built-in **modules** aate hain (ready-made toolboxes). Tum unhe `import` se apni file me laate ho. `node:http` module server bana sakta hai. Tum use ek function dete ho, aur Node har incoming request par wo function ek baar call karta hai. Jo function tum baad me call hone ke liye de dete ho use **callback** kehte hain."},
+  {"title": "server.js", "notes": [
+    {"text": "req = client ne kya bheja. res = tum kya wapas bhejoge"},
+    {"text": "Pehle status code, phir headers"},
+    {"text": "end() body bhejta hai aur response khatam karta hai. return function ko yahin rok deta hai"},
+    {"text": "Jo hume samajh nahi aaya use 404 milta hai"},
+    {"text": "Port 3000 par requests ka wait shuru karo"}
+  ]},
+  {"text": "Wo function file start hote hi run nahi hota. Tum server ko **instructions** chhod rahe ho: \"jab bhi koi darwaza khatkhataye, ye karo\". `req` wo hai jo visitor saath laya, `res` tumhara jawab hai. Aur tumhe `res.end()` call karna hi padega, ye batane ke liye ki \"mera poora jawab yahi hai\"."},
+  {"text": "`node server.js` chalao. Terminal tumhe prompt wapas nahi deta, aur ye bilkul sahi hai: server zinda rehta hai, wait karta hua. Browser me `http://localhost:3000/api/time` kholo, ya doosre terminal se **curl** (command-line HTTP client) use karo."},
+  {"title": "Apne server se baat karna", "notes": [
+    {"text": "-i status line aur headers bhi print karta hai. Debugging ka tumhara sabse achha dost"}
+  ]},
+  {"q": "`node server.js` chal rahi hai aur tumne `server.js` edit kar di, phir browser refresh kiya. Purana reply kyun dikh raha hai?", "options": ["Browser local pages reload nahi kar sakta", "Node ko file rename chahiye", "Chalta hua program wahi code pakde hue hai jo start par load hua tha, isliye use restart karo", "Har edit ke baad port badal jata hai"], "why": "Node tumhari file tab padhta hai jab wo start hota hai. Use rok ke dobara start karo, ya `node --watch` se chalao to wo apne aap restart hota hai."},
+  {"title": "Pehle din ki problems", "head": ["Tumhe dikhta hai", "Kyun", "Fix"], "rows": [
+    ["`EADDRINUSE ... :::3000`", "Koi doosra program pehle se port 3000 use kar raha hai (aksar tumhara purana server)", "Ctrl+C se use roko, ya doosra port use karo"],
+    ["Code changes ka koi asar nahi", "Node ne file sirf ek baar, start par load ki", "Restart karo, ya `node --watch server.js` chalao"],
+    ["`Cannot use import statement outside a module`", "`\"type\": \"module\"` missing hai", "`npm pkg set type=module`"],
+    ["Browser bas loading hi karta rehta hai", "Us path par `res.end()` nahi hai", "Har request ko response chahiye"]
+  ]},
+  {"text": "Ctrl+C chalte hue server ko rokta hai. Ise tum din me sau baar dabaoge."},
+  {"text": "Client jo bhejta hai use padhna"},
+  {"text": "Ab tak server ne bas path dekha. Asli server **method** bhi check karta hai aur **body** bhi padhta hai. Body ek saath nahi aati: Node use tukdon me deta hai jinhe **chunks** kehte hain, aur parse karne se pehle tumhe unhe jodna padta hai."},
+  {"title": "notes-server.js", "notes": [
+    {"text": "req.url sirf path aur query hota hai. URL unhe alag karta hai, isliye ?page=1 se matching nahi tootti"},
+    {"text": "Route matlab ek method plus ek path"},
+    {"text": "Body ko chunk by chunk collect karo. Line 5 ka async yahan await allow karta hai"},
+    {"text": "JSON.parse kharab text par throw karta hai, isliye wo try ke andar hai"},
+    {"text": "Baaki sab cheezon ka fallback"}
+  ]},
+  {"title": "Doosre terminal se try karo"},
+  {"title": "Ek POST request ka safar", "steps": [
+    {"label": "Operating system", "sub": "port 3000 ke liye data aata hai"},
+    {"label": "Node HTTP module", "sub": "pehli line aur headers padhta hai, req aur res banata hai"},
+    {"label": "Tumhara callback chalta hai", "sub": "method aur path check karta hai"},
+    {"label": "Body chunks aate hain", "sub": "for await unhe jodta hai"},
+    {"label": "res.end()", "sub": "response bhej diya jata hai"}
+  ]},
+  {"text": "Dhyan do ki us code ka kitna hissa plumbing hai: routes match karna, chunks jodna, headers set karna, kharab JSON pakadna. Ise ek baar likhna zaruri hai taaki pata chale andar kya hota hai. Real projects me **Express** naam ka framework ye sab tumhare liye kar deta hai, aur usse tum jaldi milne wale ho."},
+  {"title": "Khud try karo", "text": "Is server me `DELETE /api/notes/1` add karo. Id `url.pathname.split('/')` se nikalo. Sahi result: maujood note ke liye **204**, doosri baar **404**, aur `GET /api/notes` me wo ab nahi dikhna chahiye. Phir server restart karo aur dekho ki notes gayab ho gaye: memory database nahi hoti."},
+  {"text": "Jaanne layak commands"},
+  {"title": "Roz ka CLI cheat-sheet", "head": ["Command", "Ye kya karti hai"], "rows": [
+    ["`node app.js`", "Ek file chalata hai"],
+    ["`node --watch app.js`", "Files badalne par restart karta hai (v22.0 aur v20.13 se stable)"],
+    ["`node --env-file=.env app.js`", "`.env` naam ki file se environment variables load karta hai"],
+    ["`node --inspect app.js`", "Debugger kholta hai (aage debugging section me use hoga)"],
+    ["`node --test`", "Built-in test runner chalata hai (testing lecture)"],
+    ["`node -p \"process.version\"`", "Ek expression evaluate karke print karta hai"]
+  ]},
+  {"q": "Tumhara request function res.writeHead(200) se status set karta hai lekin res.end() kabhi call nahi karta. Client ko kya dikhega?", "options": ["Turant ek khaali successful page", "Wo response khatam hone ka wait karta rehta hai", "404 error", "Node restart ho jata hai"], "why": "end() hi client ko batata hai ki response poora ho gaya. Iske bina connection khula rehta hai jab tak koi timeout na ho jaye."},
+  {"title": "Interview warm-up", "items": [
+    {"q": "Node.js kya hai?", "a": "Ek runtime jo JavaScript ko browser ke bahar chalata hai, V8 engine par bana hai, aur files, networking aur processes ke liye APIs deta hai. Ye language nahi hai aur framework bhi nahi."},
+    {"q": "Client aur server me kya farak hai?", "a": "Client request bhejkar baat shuru karta hai. Server ek long-running program hai jo port par sunta hai aur har request ka response se jawab deta hai."},
+    {"q": "Port kya hota hai?", "a": "Ek number (0 se 65535) jo batata hai ki machine ke kaun se program ko connection milna chahiye. Web servers 80 (HTTP) aur 443 (HTTPS) use karte hain; development me 3000 aam choice hai."}
+  ]},
+  {"items": [
+    "Server ek long-running program hai: wo requests leta hai aur responses bhejta hai",
+    "Request me method, path, headers aur optional body hoti hai; response me status, headers aur body",
+    "Node JavaScript ko browser ke bahar chalata hai; LTS version install karo",
+    "`createServer` har request par tumhara function ek baar call karta hai; hamesha `res.end()` se khatam karo",
+    "`process` tumhe command-line arguments, environment variables aur exit codes deta hai"
+  ]}
+ ]
+}

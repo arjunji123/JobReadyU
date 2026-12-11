@@ -1,0 +1,127 @@
+{
+ "title": "React 19: Actions, use() aur Server Components",
+ "summary": "Actions, useActionState, useFormStatus, useOptimistic, use(), document metadata, aur Server Components asal me kya hain.",
+ "part": "Part 6 · Modern React",
+ "blocks": [
+  {"text": "React 19 (aur 19.2) me kya naya hai"},
+  {"text": "React 19 December 2024 me stable hua. Phir 2025 me 19.1 aur 19.2 aaye, aur September 2026 me 19.3. Bada theme: **data save karna aur doosra async kaam** ab built-in support ke saath aata hai, isliye pending, error aur optimistic state haath se likhna band."},
+  {"title": "React 19 ek nazar me", "head": ["Feature", "Kya solve karta hai"], "rows": [
+    ["**Actions** (`<form action={fn}>`)", "Async functions form handlers ki tarah, pending tracking aur form reset ke saath"],
+    ["`useActionState`", "Action se return hui state (result, validation errors) plus pending flag"],
+    ["`useFormStatus`", "Child components parent form ki pending state padhte hain (`react-dom` se)"],
+    ["`useOptimistic`", "Request chalte time expected result turant dikhao"],
+    ["`use(promise or context)`", "Promise (Suspense ke saath) ya context padho, conditions ke baad bhi"],
+    ["`ref` as a prop", "Ab `forwardRef` nahi; ref cleanup functions"],
+    ["`<Context value>`", "Context khud provider hai"],
+    ["Metadata tags", "Kahin bhi render kiye `<title>`, `<meta>`, `<link>` `<head>` me hoist ho jaate hain"],
+    ["Stylesheet aur script support", "`<link rel=\"stylesheet\" precedence>` ordering, async scripts dedupe"],
+    ["Behtar errors aur hydration messages", "Warnings ki deewar ki jagah ek saaf diff"],
+    ["Server Components aur Server Functions", "Frameworks ke build karne ke liye stable (Next.js App Router, etc.)"],
+    ["`<Activity>`, `useEffectEvent` (19.2)", "UI chhupao par uski state rakho; non-reactive effect logic"],
+    ["`<ViewTransition>`, Fragment refs (19.3)", "UI changes animate karo; wrapper ke bina elements ke group ka ref lo"]
+  ]},
+  {"title": "Ek waiter jo tumhe khabar deta rehta hai", "text": "Actions se pehle tum \"order bheja\", \"abhi ban raha hai\" aur \"kitchen error\" ko teen state pieces se khud track karte the. Action ek waiter hai jo ye tracking karta hai aur bas tumhe current status bata deta hai."},
+  {"text": "Actions aur useActionState"},
+  {"text": "**Action** ek function hai, aam taur par async, jo transition ke andar chalta hai (performance lecture ke non-urgent updates). `<form action={...}>` me function pass karne par ye apne aap hota hai: React use form ke `FormData` ke saath call karta hai aur baad me form reset kar deta hai. `useActionState` result ko state me rakhta hai aur batata hai ki pending hai ya nahi."},
+  {"title": "Action ke saath Signup", "notes": [
+    {"text": "Pehle previous state milti hai, phir FormData. e.preventDefault nahi, har field ke liye useState nahi."},
+    {"text": "Nayi state return karo: errors data hain, exceptions nahi"},
+    {"text": "<form> ke ANDAR render hona chahiye: ye nearest parent form ka status padhta hai"},
+    {"text": "[state, wrappedAction, pending]. Uncontrolled inputs, values FormData se padhi jaati hain."},
+    {"text": "Wrapped action ko form me pass karo"}
+  ]},
+  {"title": "Form reset ka behaviour", "text": "Form action khatam hone par React uncontrolled fields reset kar deta hai, **chahe tumne validation error return kiya ho**. User ne jo type kiya use rakhna hai to use apni state me return karo aur `defaultValue={state.email}` use karo. Agar action throw kare, to error nearest error boundary ko jaati hai."},
+  {"text": "useOptimistic: instant feel"},
+  {"text": "Users ko apna like ya message dekhne ke liye round trip ka wait karna pasand nahi. **Optimistic update** expected result turant dikha deta hai. `useOptimistic` iske liye tumhari state ki ek temporary copy deta hai, jo sirf Action chalte time rehti hai. Phir real state dikhti hai."},
+  {"title": "Optimistic update timeline", "messages": [
+    {"text": "Like par click"},
+    {"text": "liked turant dikhao (pending)"},
+    {"text": "POST /like"},
+    {"text": "success: real state match karti hai"},
+    {"text": "ya failure: purani state par rollback"}
+  ]},
+  {"text": "Optimistic update real page ke upar pencil se banaya sketch hai. Wo turant dikhta hai. Server ka kaam khatam hone par sketch mita diya jaata hai aur real state dikhti hai. To agar tumne real state update nahi ki, kyunki request fail hui, to sketch bas gayab ho jaata hai."},
+  {"title": "Optimistic todo list", "notes": [
+    {"text": "Real state aur ek pure function leta hai jo temporary view banata hai"},
+    {"text": "Turant dikhta hai, sending mark ke saath"},
+    {"text": "await ke baad set ki gayi state ko dobara startTransition me wrap karna padta hai"},
+    {"text": "Expected failures pakdo. Action khatam hone par temporary item gayab ho jaata hai."},
+    {"text": "Unsaved items ko halka dikhao taaki user samajh sake"}
+  ]},
+  {"text": "use(): render ke time promise ya context padho"},
+  {"text": "`use` regular hook nahi hai: ise `if` aur loops ke andar call kar sakte ho. Ise **promise** do to React component ko resolve hone tak suspend kar deta hai (nearest `<Suspense>` fallback dikhate hue); rejected promise nearest error boundary ke paas jaata hai. Ise **context** do to wo use padhta hai, par early returns ke baad bhi allowed hai."},
+  {"title": "Cached promise ke saath use()", "notes": [
+    {"text": "Har render par same id ke liye same promise. fetchComments tumhara apna request function hai."},
+    {"text": "Promise ready hone tak wait karta (suspend) hai, phir uski value return karta hai"},
+    {"text": "Promise pending hone par ye dikhta hai"}
+  ]},
+  {"title": "Client par use() fetch ka aasaan replacement nahi hai", "text": "Har render par naya promise banega to React hamesha wait karta rahega. Upar ka chhota cache idea dikhata hai par kabhi refresh nahi karta ya entries hatata nahi. Real apps me promise framework, router loader ya data library se aata hai."},
+  {"text": "Chhoti jeetein"},
+  {"tabs": [
+    {"label": "Metadata", "notes": [
+      {"text": "React inhe <head> me hoist kar deta hai. Basic cases me react-helmet ki zarurat nahi."}
+    ]},
+    {"label": "ref cleanup", "notes": [
+      {"text": "Ref callbacks effects ki tarah cleanup function return kar sakte hain"}
+    ]},
+    {"label": "Activity (19.2)", "notes": [
+      {"text": "Hidden = view se hata hua par state aur DOM bache rehte hain, aur effects cleanup ho jaate hain. Tabs aur back navigation ke liye mast."}
+    ]},
+    {"label": "ViewTransition (19.3)", "notes": [
+      {"text": "Sirf transition-style updates animate hote hain"},
+      {"text": "Default me soft cross-fade; CSS se customise karo"}
+    ]}
+  ]},
+  {"text": "Server Components: bada idea"},
+  {"text": "Ab tak tumhara likha har component browser me chalta tha. Kuch apps **server-side rendering** (SSR) bhi karti hain: server pehle HTML banata hai taaki page jaldi dikhe, phir browser wahi components download karke us HTML se jod deta hai, is step ko **hydration** kehte hain. **React Server Components (RSC)** wo components hain jo **sirf server par** chalte hain, build time par ya per request. Unka code aur dependencies client tak kabhi nahi jaate."},
+  {"title": "Do tarah ke components", "layers": [
+    {"label": "Server Component (Next.js App Router me default)", "sub": "async, DB / fs / secrets par await kar sakta hai. State nahi, effects nahi, event handlers nahi. Zero JS bheji jaati hai."},
+    {"label": "Client Component ('use client')", "sub": "useState, useEffect, onClick, browser APIs. Pehle HTML ke liye server par render, phir hydrate."},
+    {"label": "Server Function ('use server')", "sub": "Server par chalta hai, client se call hota hai. Form action ki tarah use ho to Server Action kehlata hai."}
+  ]},
+  {"text": "**Server Component** restaurant ki kitchen me pakaya jaata hai: tumhe dish milti hai, recipe ya chaaku kabhi nahi. **Client Component** tumhari table par bheja gaya meal kit hai: uska code browser tak jaata hai taaki wo clicks par react kar sake. Kit wahin bhejo jahan interact karna ho."},
+  {"title": "Server component jo client component use karta hai", "notes": [
+    {"text": "Components async ho sakte hain. Seedha DB access, API layer ki zarurat nahi."},
+    {"text": "Secrets aur db driver server par hi rehte hain aur bundle tak kabhi nahi pahunchte"},
+    {"text": "Server component client component render karta hai aur serialisable props pass karta hai"},
+    {"text": "'use client' boundary mark karta hai: ye file aur jo kuch ye import karti hai browser ko jaata hai"}
+  ]},
+  {"title": "Server vs Client components", "head": ["", "Server Component", "Client Component"], "rows": [
+    ["Kahan chalta hai", "Sirf server", "Server (pehla HTML) + browser (hydrate)"],
+    ["State, effects, event handlers", "Nahi", "Haan"],
+    ["Browser APIs (`window`, `localStorage`)", "Nahi", "Haan"],
+    ["Seedha DB / filesystem / secrets", "Haan", "Kabhi nahi"],
+    ["JS bundle me add hota hai", "Nahi", "Haan"],
+    ["Doosre kind ko import kar sakta hai", "Client Components render kar sakta hai", "Server Components ko `children` ki tarah receive kar sakta hai"],
+    ["Props kaise hone chahiye", "n/a", "Serialisable (functions, class instances nahi) jab server component se aayein"]
+  ]},
+  {"text": "Server Components use karne ke liye tumhe aisa framework chahiye jo unhe support kare, jaise Next.js App Router. React Router ka support abhi bhi unstable mark hai. Plain Vite app unhe nahi chalati."},
+  {"title": "Ek Server Function", "notes": [
+    {"text": "'use server' in exports ko client se callable mark karta hai. Ye Server Component ko mark NAHI karta."},
+    {"text": "Ise koi bhi network par call kar sakta hai: check karo ki wo kaun hai"},
+    {"text": "Aur har input validate karo"}
+  ]},
+  {"title": "Server packages ko patched rakho", "text": "React Server Components me ek critical security flaw December 2025 me fix hua tha. RSC wala framework use karte ho to security releases aate hi use aur React ko jaldi update karo."},
+  {"title": "SSR vs RSC, ek cheez nahi hain", "text": "**SSR** server par HTML render karta hai, phir poora component code browser tak jaata hai aur hydrate hota hai. **RSC** components kabhi hydrate nahi hote aur bheje bhi nahi jaate. Real app aam taur par dono milati hai: data-heavy static hisson ke liye RSC, interactivity ke liye Client Components, fast first paint ke liye SSR."},
+  {"q": "Kaun sa component process.env.DB_PASSWORD safely padh sakta hai?", "options": ["useEffect wala Client Component", "'use client' mark kiya hua component", "Server Component", "useMemo use karne wala koi bhi component"], "why": "Server Components sirf server par chalte hain aur browser ko kabhi nahi bheje jaate. Client component ki koi bhi cheez bundle me leak ho sakti hai."},
+  {"q": "Async action fail hone par useOptimistic kya karta hai?", "options": ["Optimistic value hamesha dikhata rehta hai", "Transition khatam hone par real state par wapas aa jaata hai", "Throw karke app crash kar deta hai", "Apne aap retry karta hai"], "why": "Optimistic value sirf action pending rehne tak rehti hai. Settle hone ke baad React actual state dikhata hai, isliye failure par apne aap revert ho jaata hai."},
+  {"title": "Khud try karo", "text": "\"Post comment\" form ko `useActionState` aur `useOptimistic` se dobara banao. Fake server ko ek second wait karwao aur text khaali ho to fail karwao. Sahi result: comment turant faded style me dikhta hai, bhejte time button disabled rehta hai, aur failure par message dikhta hai aur temporary comment hat jaata hai."},
+  {"title": "Interview check", "items": [
+    {"q": "React 19 me kya naya hai?", "a": "Actions aur useActionState/useFormStatus/useOptimistic, use() API, ref as a prop, Context as provider, document metadata aur resource hoisting, behtar error reporting, aur stable Server Components aur Server Functions."},
+    {"q": "Server Component kya hai?", "a": "Aisa component jo sirf server par render hota hai, async ho sakta hai aur backend resources ko seedha access kar sakta hai, aur client ko koi JS nahi bhejta. Ye state, effects ya event handlers use nahi kar sakta."},
+    {"q": "'use client' kya karta hai?", "a": "Module ko us boundary ki tarah mark karta hai jahan se client bundle shuru hota hai. Wo file aur jo kuch wo import karti hai Client Components ban jaate hain."},
+    {"q": "use() doosre hooks se alag kaise hai?", "a": "Ise conditionally aur loops me call kar sakte hain, aur ye promises (suspend karke) ya context padhta hai."},
+    {"q": "Hydration kya hai?", "a": "Browser me server-rendered HTML se event listeners aur state jodna, component code dobara chalakar use maujooda DOM se match karke. Server aur client output me mismatch hydration errors deta hai."}
+  ]},
+  {"items": [
+    "Actions transition me chalte hain; <form action> tumhe FormData, pending tracking aur reset deta hai",
+    "useActionState [state, action, isPending] return karta hai; useFormStatus parent form ka pending flag padhta hai",
+    "useOptimistic expected state turant dikhata hai aur action khatam hone par real state par wapas aata hai",
+    "use() promises aur context padhta hai, conditional ho sakta hai; promises stable hone chahiye",
+    "ref plain prop hai, <Context value> provider hai, <title>/<meta> <head> me hoist hote hain",
+    "Server Components sirf server par chalte hain, koi JS nahi bhejte, async ho sakte hain",
+    "'use client' client boundary mark karta hai; 'use server' Server Functions mark karta hai, jinhe kisi bhi API ki tarah secure karna padta hai",
+    "RSC ko Next.js jaisa framework chahiye; ye SSR se alag hai"
+  ]}
+ ]
+}

@@ -1,0 +1,150 @@
+{
+ "title": "Queries: operators, projection, sorting aur pagination",
+ "summary": "Sahi sawaal poochna seekho: comparisons, logic, nested fields, arrays, missing values, aur aisi paging jo fast rahe.",
+ "part": "Part 1 · Foundations",
+ "blocks": [
+  {"text": "Filter ek description hai"},
+  {"text": "Search karne ke liye tum loops nahi likhte. Tum batate ho ki kaun se documents chahiye, aur server unhe dhoondh leta hai. `{ category: 'books' }` ka matlab \"category books ke barabar hai\". Equality se aage kuch bhi chahiye to **query operators** use hote hain. Shuru karne se pehle reseed kar lo."},
+  {"title": "Comparison operators", "head": ["Operator", "Matlab", "Filter", "Matches"], "rows": [
+    ["`$eq` / `$ne`", "equal / not equal", "`{ category: { $ne: 'electronics' } }`", "p3, p4, p6"],
+    ["`$gt` / `$gte`", "greater (ya equal)", "`{ price: { $gt: 1000 } }`", "p1, p5"],
+    ["`$lt` / `$lte`", "less (ya equal)", "`{ price: { $gte: 450, $lte: 900 } }`", "p2, p3, p6"],
+    ["`$in` / `$nin`", "inme se koi / inme se koi nahi", "`{ category: { $in: ['books', 'clothing'] } }`", "p3, p4, p6"]
+  ]},
+  {"text": "Conditions combine karna"},
+  {"title": "and, or, not", "notes": [
+    {"text": "p2 match hota hai"},
+    {"text": "p3, p4, p5, p6 match hote hain"},
+    {"text": "p2, p3, p4, p6 match hote hain. Ye un documents ko bhi match karega jinme price hai hi nahi"}
+  ]},
+  {"text": "`$and` bhi hota hai, jo tab chahiye jab tumhe do alag `$or` groups chahiye, aur `$nor`, jiska matlab hai ki koi bhi condition true nahi honi chahiye."},
+  {"title": "Duplicate keys gaayab ho jaati hain", "text": "`{ price: { $gt: 500 }, price: { $lt: 900 } }` ek JavaScript object hai jisme key repeat hui hai, isliye sirf aakhri bachti hai. Dono ko ek hi object ke andar likho: `{ price: { $gt: 500, $lt: 900 } }`."},
+  {"text": "Missing, null aur type"},
+  {"notes": [
+    {"text": "Wo documents jinme ye field hai hi nahi"},
+    {"text": "Explicit null AUR missing field dono ko match karta hai. Aksar chaunka deta hai"},
+    {"text": "Aise documents dhoondhne ke kaam aata hai jahan number text ki tarah save ho gaya ho"}
+  ]},
+  {"text": "`author: null` ko aise padho: \"iske paas asli author value nahi hai\". Jis T-shirt me `author` field hi nahi hai wo bhi qualify karti hai, bilkul us document ki tarah jisme kisi ne jaanbujh kar `null` store kiya ho."},
+  {"title": "Types match hone chahiye", "text": "`{ price: '550' }` kuch nahi dhoondhta, kyunki stored value number hai. Ids ke saath bhi yahi hai: string `\"6750a1...\"` ObjectId se match nahi hoti. Pehle `ObjectId('...')` se convert karo."},
+  {"text": "Regular expressions ke saath text patterns"},
+  {"notes": [
+    {"text": "`^` ka matlab \"se shuru hota hai\" aur `i` upper ya lower case ignore karta hai"},
+    {"text": "Contains. Isse har name check karna padta hai, isliye bade data par slow hai"}
+  ]},
+  {"text": "Asli search boxes ke liye text index (indexes lecture) ya MongoDB Search use karo. Raw user input se regex kabhi escape kiye bina mat banao."},
+  {"text": "Nested documents"},
+  {"notes": [
+    {"text": "Dot notation: andar dekho. Aam taur par tumhe yahi chahiye"},
+    {"text": "Poore object ki equality: same fields, same values"},
+    {"text": "Data same, field order alag, isliye match nahi hota"}
+  ]},
+  {"text": "Arrays"},
+  {"title": "tags field par array queries", "head": ["Filter", "Matlab", "Matches"], "rows": [
+    ["`{ tags: 'gaming' }`", "array me ye value hai", "p1, p5"],
+    ["`{ tags: { $all: ['gaming', 'office'] } }`", "dono hain, kisi bhi order me", "p5"],
+    ["`{ tags: ['gaming', 'office'] }`", "bilkul yahi array, yahi order", "none"],
+    ["`{ tags: { $size: 2 } }`", "theek do elements", "p1, p2, p5, p6"],
+    ["`{ 'tags.0': 'office' }`", "pehla element office hai", "p5"]
+  ]},
+  {"text": "Objects ke arrays me ek trap chhupa hai. Hume wo orders chahiye jinme product p1 ho aur quantity kam se kam 2 ho. Aisa koi order nahi hai: p1 hamesha ek ek karke hi kharida gaya."},
+  {"tabs": [
+    {"label": "Galat", "notes": [
+      {"text": "Keyboard wale element se satisfy ho gaya"},
+      {"text": "Alag element se satisfy hua: qty 2 wali book"}
+    ]},
+    {"label": "Sahi", "notes": [
+      {"text": "`$elemMatch`: ek hi element ko saari conditions pass karni hongi"}
+    ]}
+  ]},
+  {"title": "o1 ka items array", "rows": [{"label": "element"}, {"label": "productId"}, {"label": "qty"}], "caption": "$elemMatch ke bina har condition alag column se satisfy ho sakti hai."},
+  {"text": "`$elemMatch` ke bina tum poochte ho: kya **koi** line product p1 ki hai, aur kya **koi** line quantity 2 ya zyada ki hai? Iske saath tum poochte ho: kya **ek** aisi line hai jo dono hai? Ye do alag sawaal hain."},
+  {"text": "Do fields ko compare karna"},
+  {"notes": [
+    {"text": "`$expr` calculations allow karta hai. Quotes me `'$stock'` ka matlab is document ke stock field ki value"}
+  ]},
+  {"text": "Projection: sirf wahi wapas lo jo chahiye"},
+  {"notes": [
+    {"text": "Inclusion: sirf ye fields. Yahan `_id: 0` akeli allowed exclusion hai"},
+    {"text": "Exclusion: inke alawa sab. 1 aur 0 mix mat karo"},
+    {"text": "Sirf pehla tag"},
+    {"text": "Sirf matching array element"}
+  ]},
+  {"text": "Projection network traffic aur memory bachata hai. Ye ek safety net bhi hai: browser ko jo bhi bhejo usme se password hashes exclude kar do."},
+  {"text": "Sort, limit, skip"},
+  {"title": "teen sabse mehenge", "notes": [
+    {"text": "`1` ascending, `-1` descending"},
+    {"text": "Teen ke baad ruk jao"}
+  ]},
+  {"text": "Tum kisi bhi order me chain karo, server hamesha **pehle sort, phir skip, phir limit** lagata hai. Sort ke bina results ke order ki guarantee nahi hoti. Missing field null ki tarah sort hoti hai, isliye ascending order me pehle aati hai."},
+  {"text": "Pagination, sahi tarika"},
+  {"text": "Results ko page by page dikhana **pagination** kehlata hai. Aasaan tarika `skip` use karta hai. Scalable tarika yaad rakhta hai ki pichla page kahan khatam hua tha, aur use **keyset** (ya cursor-based) pagination kehte hain."},
+  {"tabs": [
+    {"label": "skip / limit", "notes": [
+      {"text": "`_id` ties todta hai, isliye pages kabhi overlap nahi karte"},
+      {"text": "Server ko phir bhi har skip kiye gaye document ke upar se guzarna padta hai"}
+    ]},
+    {"label": "keyset", "notes": [
+      {"text": "Jiska price zyada ho wo sab"},
+      {"text": "Ya same price par baad ki id"},
+      {"text": "Matching index ke saath ye seedha sahi jagah kood jata hai"}
+    ]}
+  ]},
+  {"title": "Kaun si pagination?", "head": ["", "skip / limit", "keyset"], "rows": [
+    ["Seedha page 50 par jaana", "Haan", "Nahi, sirf next ya previous"],
+    ["Deep pages", "Dheere dheere aur slow", "Fast rehta hai"],
+    ["Nayi rows aa rahi hon", "Items repeat hote hain ya skip ho jaate hain", "Stable"],
+    ["Kis ke liye best", "Chhoti admin tables", "Feeds, infinite scroll, badi lists"]
+  ]},
+  {"text": "Counting aur distinct values"},
+  {"notes": [
+    {"text": "Filter se match hone wale documents ka accurate count"},
+    {"text": "Bahut fast, filter nahi leta, collection metadata padhta hai"}
+  ]},
+  {"text": "\"Lagbhag 2.3 million products\" dikhana hai? Estimate use karo. Check karna hai \"is user ke orders hain ya nahi\"? findOne kaafi hai, count karne ki zarurat nahi."},
+  {"title": "Kitab me apni jagah dhoondhna", "text": "`skip` ka matlab har baar 300 pages ek ek karke ginna. Keyset pagination matlab bookmark lagana aur seedha wahi page kholna."},
+  {"text": "Collation: insaan ki tarah sort aur match karna"},
+  {"text": "By default strings byte by byte compare hoti hain, isliye har capital letter har small letter se pehle sort hota hai: \"Wireless Mouse\" \"apple stand\" se pehle aayega. **Collation** server ko batata hai ki kisi language ke rules se compare kare."},
+  {"notes": [
+    {"text": "English ke liye dictionary order"},
+    {"text": "`strength: 2` upper versus lower case ignore karta hai. Emails aur names ke liye kaam ka"}
+  ]},
+  {"text": "Aisi query ko fast banane ke liye index usi collation ke saath banana padta hai. Indexes jaldi hi cover karenge."},
+  {"text": "Cursor results kaise deta hai"},
+  {"title": "Batches me, sab ek saath nahi", "messages": [
+    {"text": "find(filter)"},
+    {"text": "pehla batch + cursor id"},
+    {"text": "getMore"},
+    {"text": "agla batch"}
+  ], "caption": "Pehla batch by default 101 documents ka hota hai (ya kam, agar documents bade hon)."},
+  {"text": "Idle cursor ko server aakhir me band kar deta hai (by default 10 minutes baad), isliye user ke click ka intezaar karte hue use khula mat chhodo."},
+  {"title": "Query kuch ulta-seedha return karti hai", "head": ["Symptom", "Wajah", "Fix"], "rows": [
+    ["Har document wapas aa jata hai", "Filter doosre argument me chala gaya, ya usme koi field `undefined` thi aur drop ho gayi", "Check karo ki pehla argument wahi hai jo tum sochte ho; missing inputs reject karo"],
+    ["Pages ke across results repeat hote hain", "Aisi field par sort jisme ties hain aur koi tiebreaker nahi", "Sort ki aakhri key `_id` rakho"],
+    ["Date range kuch nahi dhoondhti", "Dates strings me stored hain, ya strings se compare ho rahi hain", "`Date` values store karo aur `new Date(...)` se compare karo"],
+    ["Array field par range zaroorat se zyada match karti hai", "Alag alag elements ne alag alag conditions satisfy ki", "`$elemMatch`"]
+  ]},
+  {"title": "Khud try karo", "text": "Sample shop par ek query likho: books ya clothing jo 600 se kam ke hon, sirf names aur prices, sabse sasta pehle. Phir use keyset pagination se 1 ke pages me fetch karo. Sahi result: page dar page tumhe har matching product theek ek baar dikhta hai, unpaged query ke same order me, aur kahin `skip` nahi hai."},
+  {"text": "Practice: ise filter me bolo"},
+  {"title": "Kholne se pehle har ek khud try karo", "items": [
+    {"q": "Electronics jo stock me hain aur rating 4.5 ya usse zyada hai.", "a": "`db.products.find({ category: 'electronics', stock: { $gt: 0 }, rating: { $gte: 4.5 } })` p1 aur p5 return karta hai."},
+    {"q": "October 2026 me place hue orders.", "a": "`db.orders.find({ createdAt: { $gte: ISODate('2026-10-01'), $lt: ISODate('2026-11-01') } })` o3 aur o4 return karta hai. Half-open range aakhri din ko miss hone se bachati hai."},
+    {"q": "Wo orders jinme koi bhi item 3000 se upar ka hai.", "a": "`db.orders.find({ 'items.price': { $gt: 3000 } })` o1, o2 aur o6 return karta hai."},
+    {"q": "Pune ke customers, sabse naya pehle, sirf names.", "a": "`db.customers.find({ city: 'Pune' }, { _id: 0, name: 1 }).sort({ joinedAt: -1 })` pehle Meera, phir Asha deta hai."}
+  ]},
+  {"title": "Wo filter debug karna jo kuch nahi deta", "text": "Is order me check karo: kya tum sahi database (`db`) me ho? Field name ki spelling aur capitalisation bilkul sahi hai? Type sahi hai (number, string, Date, ObjectId)? Nested data ke liye dot notation use kiya? Phir ek ek karke conditions hatao jab tak documents na dikhne lagein."},
+  {"q": "Kaun sa filter wo orders dhoondhta hai jahan EK item product p2 ka hai aur quantity kam se kam 2 hai?", "options": ["`{ 'items.productId': 'p2', 'items.qty': { $gte: 2 } }`", "`{ items: { $elemMatch: { productId: 'p2', qty: { $gte: 2 } } } }`", "`{ items: { productId: 'p2', qty: 2 } }`", "`{ items: { $size: 2 } }`"], "why": "`$elemMatch` dono conditions ko same array element par force karta hai. Pehla option elements ko mix kar sakta hai."},
+  {"q": "`{ author: null }` kya match karta hai?", "options": ["Sirf wo documents jahan author null hai", "Sirf wo documents jinme author field nahi hai", "Upar ke dono", "Kuch nahi"], "why": "null ke saath equality explicit nulls aur missing fields dono ko match karti hai. Dono me farak karne ke liye `$exists` ya `$type` use karo."},
+  {"items": [
+    {"q": "Bada skip slow kyun hota hai?", "a": "Server ko kuch bhi return karne se pehle saari skip ki gayi entries scan karke discard karni padti hain, isliye cost page number ke saath badhti hai. Keyset pagination iske badle last dekhi gayi sort values par filter karti hai."},
+    {"q": "Kya projection me inclusion aur exclusion mix kar sakte ho?", "a": "Nahi, sirf itna ki inclusion projection me `_id` ko exclude kiya ja sakta hai."}
+  ]},
+  {"items": [
+    "`$gt`, `$in`, `$or`, `$exists` jaise operators conditions express karte hain.",
+    "Dot notation nested fields tak pahunchta hai; `$elemMatch` conditions ko ek hi array element par rakhta hai.",
+    "Types matter karte hain, aur `null` missing fields ko bhi match karta hai.",
+    "Sirf zaruri fields project karo aur paging se pehle hamesha sort karo.",
+    "Bade ya tezi se badalte lists ke liye keyset pagination ko prefer karo."
+  ]}
+ ]
+}

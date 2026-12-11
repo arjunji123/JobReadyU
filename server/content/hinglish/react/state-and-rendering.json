@@ -1,0 +1,123 @@
+{
+ "title": "State & React asal me render kaise karta hai",
+ "summary": "useState, snapshots, batching, phir render → reconcile → commit pipeline, fiber aur keys.",
+ "part": "Part 2 · State & Rendering",
+ "blocks": [
+  {"text": "State: wo memory jo re-renders ke baad bhi bachi rehti hai"},
+  {"text": "`useState` se tumhari pehle lecture me mulakat ho chuki hai. Ab dhyaan se dekho ki ye behave kaise karta hai, kyunki zyada tar React bugs yahin se shuru hote hain. Component function har render par upar se neeche tak chalta hai, aur uske local variables baad me phek diye jate hain. **State** wo memory hai jo React in runs ke beech component ke liye sambhal kar rakhta hai."},
+  {"title": "Counter.jsx", "notes": [
+    {"text": "Array destructuring: [value, setter]. 0 sirf PEHLE render par use hota hai."},
+    {"text": "Setter call karne se count abhi nahi badalta. Ye ek re-render schedule karta hai."}
+  ]},
+  {"title": "Real life me", "text": "State ek photo ki tarah hai, live video ki tarah nahi. Har render tumhe us pal ka ek *snapshot* deta hai. Setter call karne ka matlab \"nayi photo kheencho\"; ye purani photo ki value ko edit nahi karta."},
+  {"text": "Snapshot rule (beginners ka #1 confusion)"},
+  {"title": "Ye sirf 1 hi kyun add karta hai?", "notes": [
+    {"text": "Is render ke snapshot me n 0 hai, isliye ye setN(0 + 1) hai"},
+    {"text": "Phir wahi: value 1 ke liye teen requests"},
+    {"text": "PURANI value log karta hai. n is render ke liye const hai."}
+  ]},
+  {"text": "Fix: jab agli value pichli par depend kare to ek **updater function** pass karo. React unhe queue me rakhta hai aur har ek ko latest result par apply karta hai."},
+  {"title": "Updater functions", "notes": [
+    {"text": "prev sabse fresh queued value hai, snapshot nahi"}
+  ]},
+  {"title": "Rule of thumb", "text": "Agar nayi state purani se calculate hoti hai (`count + 1`, toggles, arrays me append karna), to updater form `setX(prev => ...)` use karo. Agar fixed value set kar rahe ho (`setOpen(false)`), to seedha pass karo."},
+  {"text": "State ko kabhi mutate mat karo"},
+  {"text": "**Mutate** karne ka matlab hai naya object ya array banane ki jagah maujooda ko hi badal dena. React `Object.is` se nayi state ko purani se compare karke decide karta hai ki re-render karna hai ya nahi (objects aur arrays ke liye iska matlab hai \"kya ye memory me bilkul wahi wala hai?\"). Agar tum kisi object ya array ko in place mutate karte ho, to reference same rehta hai, React ko \"kuch nahi badla\" dikhta hai aur wo update skip kar deta hai. Hamesha **naya** object ya array banao."},
+  {"text": "React check karta hai \"kya ye pehle wala **wahi dibba** hai?\", ye nahi ki \"content alag hai kya?\". Purane array me push karoge to dibba wahi hai, isliye React ko koi khabar nahi milti. Naye content ke saath naya dibba banao to change saaf dikh jata hai."},
+  {"title": "Immutable update cheat-sheet", "head": ["Kaam", "Ye mat karo (mutate karta hai)", "Ye karo (nayi copy)"], "rows": [
+    ["Array me add karna", "`arr.push(x)`", "`[...arr, x]`"],
+    ["Array se hataana", "`arr.splice(i, 1)`", "`arr.filter(t => t.id !== id)`"],
+    ["Ek item update karna", "`arr[i].done = true`", "`arr.map(t => t.id === id ? { ...t, done: true } : t)`"],
+    ["Sort", "`arr.sort()`", "`[...arr].sort()` ya `arr.toSorted()`"],
+    ["Object field update", "`user.age = 30`", "`{ ...user, age: 30 }`"],
+    ["Nested update", "`s.a.b.c = 1`", "`{ ...s, a: { ...s.a, b: { ...s.a.b, c: 1 } } }` (ya Immer library, jisme tum change normal tareeke se likhte ho aur wo copy khud banati hai)"]
+  ]},
+  {"title": "TodoList.jsx (immutable updates)", "notes": [
+    {"text": "Jinko chhua nahi gaya unka reference same rehta hai. Sirf badla hua item naya object hai."},
+    {"text": "filter item ke bina naya array return karta hai"},
+    {"text": "Key me stable id use karo, list reorder ho sakti ho to array index kabhi nahi"},
+    {"text": "stopPropagation taaki x click karne par row bhi toggle na ho"}
+  ]},
+  {"q": "state { items: [1,2] } hai. Kaun sa update React ko re-render karwayega?", "options": ["state.items.push(3); setState(state)", "setState({ ...state, items: [...state.items, 3] })", "state.items = [1,2,3]", "state.items[0] = 9"], "why": "Sirf option 2 naya top-level object banata hai. Option 1 wahi reference pass karta hai, isliye Object.is bolta hai unchanged."},
+  {"title": "Too many re-renders", "text": "`onClick={setCount(count + 1)}` setter ko **rendering ke dauran** call kar deta hai. Isse ek aur render hota hai, jo use phir call karta hai, jab tak React \"Too many re-renders\" error se ruk nahi jata. Aise likho `onClick={() => setCount(count + 1)}`."},
+  {"text": "Derived data ko state mat banao! Agar `fullName` first + last hai, to use render ke dauran compute karo. State me sirf wahi rakho jo kisi aur cheez se calculate nahi ho sakta."},
+  {"text": "setState call karne par kya hota hai"},
+  {"text": "Ye wo hissa hai jo zyada tar tutorials skip kar dete hain. React update ke **teen phases** hote hain: trigger, render aur commit. Render ke dauran React naye result ko purane se compare bhi karta hai, jise **reconciliation** kehte hain. Ye samajhne se lagbhag har performance sawaal aur zyada tar ajeeb bugs ka matlab saaf ho jata hai."},
+  {"title": "React render pipeline", "steps": [
+    {"label": "Trigger", "sub": "setState, naya root render, parent re-render"},
+    {"label": "Render", "sub": "tumhare component functions call hote hain, naya element tree banta hai (pure)"},
+    {"label": "Reconcile", "sub": "render ka hissa: naye aur purane trees compare hote hain"},
+    {"label": "Commit", "sub": "minimal DOM changes apply hote hain, layout effects chalte hain, phir effects"}
+  ], "edges": ["schedule", "naye elements", "changes ki list"], "caption": "Page responsive rakhne ke liye React render ka kaam pause kar sakta hai, restart kar sakta hai ya phek sakta hai (ise concurrent rendering kehte hain). Commit ek hi baar me hota hai aur kabhi interrupt nahi hota."},
+  {"items": [
+    {"title": "Trigger", "text": "Koi update maangta hai: shuruaati `root.render()`, state setter, ya koi parent jo re-render hua. Setters turant render nahi karte, wo update ko queue me daal dete hain."},
+    {"title": "Render", "text": "React tumhare component functions ko call karke naya JSX leta hai. *Yahan render ka matlab hai tumhara function call karna, screen ko chhuna nahi.* Ye phase pure hona chahiye: kuch mutate nahi, fetching nahi, timers nahi."},
+    {"title": "Reconcile (diff)", "text": "React naye element tree ko pichle tree ke apne record se compare karta hai, jise **fiber** tree kehte hain. Same position par same type ka matlab update karo aur state rakho; alag type ka matlab unmount aur remount."},
+    {"title": "Commit", "text": "React sirf zaruri DOM operations ek hi baar me apply karta hai. Uske baad wo tumhare **effects** chalata hai: aisa code jo component ko bahar ki duniya se jodta hai (inka apna lecture aage aayega)."}
+  ]},
+  {"title": "Virtual DOM aur Fiber, saaf shabdon me", "text": "\"Virtual DOM\" bas element objects ka wo tree hai jo tumhare components return karte hain: sasti JS objects, koi jaadu nahi. **Fiber** React ka internal data structure hai (har component instance ya DOM node ke liye ek fiber) jo state, props, effects aur parent, child, sibling ke links store karta hai. Fiber ne rendering ko **interruptible** bana diya, jisse concurrent features jaise transitions possible hue (wo updates jinhe tum kam urgent mark karte ho, performance lecture me aayenge). DOM slow nahi hai; bekaar ka DOM kaam slow hai. React ka kaam us kaam ko chhota rakhna hai."},
+  {"text": "Batching"},
+  {"text": "React 18 se saare updates **automatically batch** hote hain: ek event handler, timeout, promise ya native event me kai setState calls milkar ek hi re-render dete hain. React 17 me sirf React event handlers batch hote the."},
+  {"title": "Batching in action", "notes": [
+    {"text": "Seekhte waqt re-renders dekhne ka ek handy tareeka"},
+    {"text": "await ke baad bhi React 18+ inhe ek hi render me batch kar deta hai"}
+  ]},
+  {"text": "Component kab re-render hota hai?"},
+  {"items": [
+    "Uski **apni state** badli (aur value purani ke `Object.is`-equal nahi hai).",
+    "Uska **parent re-render hua**. Haan, props bilkul same hon tab bhi. Default me children parent ke saath re-render hote hain.",
+    "Jo **context** wo padhta hai uski value badli (context props pass kiye bina data share karne ka ek tareeka hai; uska apna lecture hai).",
+    "Props badalne se ye trigger NAHI hota. Props isliye badalte hain kyunki parent re-render hua."
+  ]},
+  {"title": "Re-render ka matlab DOM update nahi", "text": "Re-render sirf tumhara function call karta hai aur diff karta hai. Output same ho to React DOM me kuch nahi chhuta. Re-renders aam taur par sasste hote hain. Optimise tabhi karo jab problem measure kar lo (performance lecture dekho)."},
+  {"q": "Parent re-render hota hai par <Child /> ko same props deta hai. Default me kya hota hai?", "options": ["Child skip ho jata hai", "Child re-render hota hai", "Child remount hota hai aur state kho deta hai", "React warning throw karta hai"], "why": "Children default me parent ke saath re-render hote hain. Child ko React.memo (performance lecture) me wrap karke skip kiya ja sakta hai. State bachi rehti hai kyunki child mounted rehta hai."},
+  {"text": "Reconciliation ke rules aur keys"},
+  {"text": "Kisi bhi do trees ke beech sabse chhote changes ka set dhundhna bahut mehenga hai (n nodes ke liye lagbhag n x n x n steps). React do shortcuts use karta hai jinhe sirf ek pass chahiye: **alag types** ke elements alag trees banate hain, aur **keys** hint dete hain ki kaun se children renders ke beech same rehte hain."},
+  {"title": "Same position + same type = state bachi rehti hai", "head": ["Pehle", "Baad me", "count = 5 ka kya hota hai"], "rows": [
+    ["`<div><Counter /></div>`", "`<div><Counter /></div>`", "Bachi: same jagah par same types"],
+    ["`<div><Counter /></div>`", "`<section><Counter /></section>`", "Gayi: bahar ka type badla, isliye poora subtree dobara banta hai"],
+    ["`<div><Counter /></div>`", "`<div><Timer /></div>`", "Gayi: us jagah par alag component hai"],
+    ["`<Counter key=\"a\" />`", "`<Counter key=\"b\" />`", "Gayi: nayi key ka matlab nayi identity"]
+  ]},
+  {"text": "Keys kyun matter karti hain"},
+  {"text": "Keys ke bina React list children ko position se match karta hai. Top par ek item insert karo to uske baad ka har item \"badla hua\" dikhta hai, isliye React galat fibers reuse karta hai: inputs me galat text reh jata hai, animations jump karte hain. **Stable, unique key** React ko batati hai ki kaun sa item kaun hai."},
+  {"title": "Index as key vs id as key (top par \"Zed\" insert karo)", "rows": [
+    {"label": "pehle"},
+    {"label": "index keys"},
+    {"label": "id keys"}
+  ], "caption": "Index keys ke saath rows 0 se 2 galat logon ke liye reuse ho jati hain (type kiya hua text peeche reh jata hai) aur end me chauthi row ban jati hai. Id keys ke saath sirf Zed naya hota hai."},
+  {"left": {"title": "Buri keys", "items": [
+    "`key={index}` un lists me jo reorder, insert ya delete hoti hain",
+    "`key={Math.random()}`: har render par nayi key har baar remount karwati hai",
+    "Siblings me duplicate keys"
+  ]}, "right": {"title": "Achhi keys", "items": [
+    "Database id, slug, ya koi bhi stable unique value",
+    "Item banate waqt ek baar id generate karo (`crypto.randomUUID()`)",
+    "Index sirf static, kabhi reorder na hone wali lists me theek hai"
+  ]}},
+  {"title": "Key ek reset button ki tarah", "text": "Component ki `key` badalne se React use bilkul naya instance maanta hai. `<ProfileForm key={userId} />` user badalne par uski saari internal state reset kar deta hai."},
+  {"title": "State tree me position se bandhi hoti hai", "notes": [
+    {"text": "Dono branches us position par <Chat> hain: React instance rakhta hai"},
+    {"text": "Alag keys React ko batati hain ki ye alag instances hain"}
+  ]},
+  {"text": "Interview favourite: \"Keys ki zarurat kyun hai?\" Chhota jawab: list items ki stable identity taaki React purane aur naye elements match kar sake aur sahi state rakh sake."},
+  {"title": "Khud try karo", "text": "Ek counter me ek click me `setCount(count + 1)` teen baar call karo, phir use `setCount((c) => c + 1)` kar do. Pehle predict karo. Sahi result: pehla version har click par 1 se badhta hai, doosra 3 se, kyunki har updater ko latest pending value milti hai."},
+  {"title": "Interview check", "items": [
+    {"q": "Virtual DOM samjhao.", "a": "UI describe karne wale lightweight JS objects (React elements) ka tree. Update par React naya tree banata hai, use pichle se diff karta hai, aur sirf differences ko real DOM par apply karta hai. Fayda ye nahi ki ye hand-tuned DOM code ko harata hai, balki ye ki tumhe declarative code milta hai aur DOM ka kaam kaafi had tak minimal rehta hai."},
+    {"q": "Reconciliation kya hai?", "a": "Diffing process: same position par same type in place update hota hai; alag type unmount aur remount hota hai; keys renders ke beech children ko identify karti hain."},
+    {"q": "setState asynchronous kyun hai?", "a": "Setter promise return nahi karta aur use await nahi kar sakte. Wo update ko queue karta hai, render tumhara handler khatam hone ke baad hota hai, isliye har render ko consistent snapshot milta hai aur React bekaar ka kaam bachata hai. Isi wajah se setter call karte hi state padhne par purani value milti hai."},
+    {"q": "React Fiber kya hai?", "a": "React ke core ka reimplementation (React 16+) jo units of work ke linked tree ke roop me hai. Isse React rendering ko pause, resume, prioritise aur abort kar sakta hai, jisse concurrent rendering, Suspense aur transitions possible hote hain."},
+    {"q": "Render aur commit phase me kya fark hai?", "a": "Render components call karta hai aur calculate karta hai ki kya badla; ye pure hona chahiye aur interrupt ya repeat ho sakta hai. Commit DOM ko mutate karta hai aur effects chalata hai; ye synchronous hai."}
+  ]},
+  {"items": [
+    "State per-render snapshot memory hai; setter re-render schedule karta hai",
+    "Jab nayi value purani par depend kare to updater functions use karo",
+    "State ko kabhi mutate mat karo: naye objects aur arrays banao",
+    "Pipeline: trigger → render (pure, reconciliation includes) → commit (DOM), phir effects",
+    "React 18 saare updates automatically batch karta hai",
+    "Component apni state badalne, parent re-render ya context change par re-render hota hai",
+    "Same type + same position state rakhta hai; keys list items ko stable identity deti hain aur state reset bhi kar sakti hain",
+    "Derived data ko state me store mat karo; render ke dauran compute karo"
+  ]}
+ ]
+}

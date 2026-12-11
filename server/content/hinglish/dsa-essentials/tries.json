@@ -1,0 +1,109 @@
+{
+ "title": "Tries (prefix trees)",
+ "summary": "Autocomplete ke peeche ka structure: words ko letter by letter store karo taaki har shared shuruat sirf ek baar store ho.",
+ "part": "Part 4 · Sorting & trees",
+ "blocks": [
+  {"text": "Trie kya hota hai"},
+  {"text": "**Trie** (\"try\" bolo) words store karne ka ek tree hai. Tree me neeche ka har step **ek letter** jodta hai. Jo words ek jaise shuru hote hain wo same path share karte hain. **Prefix** word ka shuruati hissa hota hai: `ca`, `car` aur `cat` ka prefix hai."},
+  {"title": "Aise socho", "text": "Tumhare phone keyboard ke suggestions. `ca` type karne ke baad use sirf `c` phir `a` path ke neeche wale words dekhne hote hain. Wo `d` se shuru hone wale words ko kabhi nahi dekhta."},
+  {"title": "Trie me: car, card, cat, do", "root": {
+    "label": "start", "children": [
+      {"label": "c", "children": [
+        {"label": "a", "children": [
+          {"label": "r", "sub": "word", "children": [{"label": "d", "sub": "word"}]},
+          {"label": "t", "sub": "word"}
+        ]}
+      ]},
+      {"label": "d", "children": [{"label": "o", "sub": "word"}]}
+    ]}, "caption": "Green nodes par \"yahan word khatam hota hai\" ka mark hai. \"ca\" ek path hai lekin word nahi. \"car\" ek word HAI aur \"card\" ka prefix bhi."},
+  {"text": "Har node ko bas do cheezein chahiye: **agle letter se child node** ka map, aur ek flag jo batata hai ki yahan koi word khatam hota hai ya nahi."},
+  {"text": "Letter asal me **step** par hota hai, node ke andar nahi. Node \"a\" nahi rakhta. Uska parent ek signpost rakhta hai jo kehta hai \"a is taraf jata hai\". Node ko bas itna pata hai ki aage kahan ja sakte ho, aur kya yahan ruk sakte ho."},
+  {"title": "Dry run: \"car\" wale trie me \"cat\" insert karo", "rows": [
+    {"label": "letters"},
+    {"label": "child hai?"},
+    {"label": "action"}
+  ], "caption": "Sirf ek naya node banta hai. Phir \"t\" wale node par word end ka mark lagta hai."},
+  {"text": "Isse banao"},
+  {"title": "trie.js", "notes": [
+    {"text": "Child tabhi banao jab wo missing ho, taaki shared prefixes reuse hon"},
+    {"text": "Is flag ke bina tum asli word aur sirf prefix me fark nahi kar sakte"},
+    {"text": "Path toot gaya: kuch bhi is text se shuru nahi hota"},
+    {"text": "?. crash karne ke bajaye undefined deta hai jab walk ne null diya ho"}
+  ]},
+  {"title": "Costs (L = word ki length)", "head": ["Operation", "Trie", "Words ka Set"], "rows": [
+    ["Word add karna", "`O(L)`", "`O(L)` (hash karna padta hai)"],
+    ["Exact lookup", "`O(L)`", "`O(L)` average"],
+    ["Is prefix wala koi word?", "`O(L)`", "`O(total letters)` scan"],
+    ["Memory", "har distinct prefix ke liye ek node", "har word ke liye ek string"]
+  ]},
+  {"text": "To trie `Set` ko tabhi harata hai jab tumhe **prefixes** ki parwah ho. Seedhe \"kya ye word maujood hai?\" ke liye `Set` simple aur halka hai."},
+  {"q": "Sirf \"apple\" insert karne ke baad search(\"app\") aur startsWith(\"app\") kya return karte hain?", "options": ["true, true", "false, true", "false, false", "true, false"], "why": "Path a-p-p maujood hai, isliye startsWith true hai. Doosre p par koi word end mark nahi hua, isliye search false hai."},
+  {"title": "search(\"card\"): har letter ke liye ek step", "steps": [
+    {"label": "start"},
+    {"label": "c"},
+    {"label": "a"},
+    {"label": "r", "sub": "ek word, lekin aage badho"},
+    {"label": "d", "sub": "isWord: true"}
+  ], "caption": "Kaam sirf word ki length par depend karta hai, is par nahi ki kitne words store hain."},
+  {"text": "Word delete karna"},
+  {"text": "`card` hatane se `car` kharab nahi hona chahiye. End flag clear karo, phir wapas upar chalo aur wo nodes hata do jo ab bekaar ho gaye: jinke koi children nahi aur jahan koi word khatam nahi hota. Wapas chalne ka kaam recursion tumhare liye kar deta hai."},
+  {"title": "trieDelete.js", "notes": [
+    {"text": "Step 1: word ab yahan khatam nahi hota"},
+    {"text": "Step 2, wapas upar jate hue: child tabhi hatao jab wo khud bataye ki wo bekaar hai"},
+    {"text": "Bekaar = neeche kuch nahi aur yahan koi word khatam nahi hota"}
+  ]},
+  {"text": "Autocomplete"},
+  {"text": "Suggestions list karne ke liye: type kiye gaye prefix ke node tak jao, phir uske neeche sab kuch visit karo aur wo paths collect karo jo word par khatam hote hain. Node ke neeche sab kuch visit karna ek chhota **recursive** function hai (recursion lecture me ye idea samjhaya hai)."},
+  {"title": "autocomplete.js", "notes": [
+    {"text": "Kaafi suggestions mil jayein to jaldi ruk jao"},
+    {"text": "Letters ko sort karne se suggestions alphabetical aate hain"},
+    {"text": "Unknown prefix se empty list milti hai"}
+  ]},
+  {"text": "Wildcard search"},
+  {"text": "Ek common follow-up: `.` kisi bhi ek letter ki jagah khada ho sakta hai, isliye `c.t` ko `cat` se match hona chahiye. Jab `.` mile, to **har** child try karo."},
+  {"text": "Normal letter ka matlab ek darwaza kholna. `.` ka matlab \"mujhe farak nahi kaun sa letter\", to tum ek ke baad ek darwaze kholte ho jab tak koi path pattern ke end tak ek asli word par na pahunch jaye. Ek success kaafi hai."},
+  {"title": "wildcard.js", "notes": [
+    {"text": "Pattern khatam: match tabhi hai jab yahan koi word khatam ho"},
+    {"text": "some() pehle kaam karne wale child par ruk jata hai"}
+  ]},
+  {"text": "Word Search II: bahut saare words, ek grid"},
+  {"text": "Har word ke liye alag grid search chalane se wahi chalna baar-baar dohrata hai. **Saare words ko ek trie me daalo** aur grid aur trie dono me saath chalo. Jaise hi board par path kisi bhi word ka prefix na rahe, ruk jao."},
+  {"title": "findWords.js", "notes": [
+    {"text": "?. board ke bahar wali row ko undefined dilata hai"},
+    {"text": "Wo pruning jo trie se milti hai. \"#\" aur undefined ka bhi koi child nahi hota"},
+    {"text": "Backtracking: block karo, explore karo, restore karo"}
+  ]},
+  {"text": "Bits par trie: do numbers ka maximum XOR"},
+  {"text": "Trie sirf letters ke liye nahi hota. Har number ko uske bits me store karo, **sabse bada bit pehle**. `x` ke saath sabse bada XOR dene wala partner dhoondhne ke liye neeche chalo aur jab bhi **ulta** bit maujood ho use chuno, kyunki ooncha position ka 1 uske neeche sab kuch par bhaari hai."},
+  {"title": "maxXor.js", "notes": [
+    {"text": "??= child tabhi banata hai jab wo missing ho"},
+    {"text": "Ulta bit XOR ki is position ko 1 bana dega"},
+    {"text": "Agar koi stored number me wo hai to le lo"},
+    {"text": "28 hai 5 ^ 25. Saare pairs try karne ke bajaye O(n x 31). Numbers non-negative hone chahiye"}
+  ]},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["`search(\"ca\")` true return karta hai", "end flag check nahi kiya", "sirf \"path maujood hai\" nahi, `isWord` return karo"],
+    ["Unknown word par crash", "missing child ko follow kiya", "child missing hote hi return kar do"],
+    ["`card` delete karne se `car` bhi chala gaya", "poora path hata diya", "sirf wahi nodes hatao jinke koi children aur flag nahi"],
+    ["Memory bahut badh jati hai", "har node me 26 slots ka array", "Map use karo, ya single-child chains compress karo (radix tree)"],
+    ["Same word do baar report hua (Word Search II)", "do alag paths se mila", "Set me collect karo ya mil jane par flag clear kar do"]
+  ]},
+  {"title": "Khud try karo", "text": "`countPrefix(prefix)` add karo jo batayein ki kitne inserted words us prefix se shuru hote hain. Har node me ek counter rakho aur `insert` ke dauran badhao (har word ek baar insert karo). Sahi result: car, card, cat, do ke liye: `ca` se 3, `car` se 2, `z` se 0."},
+  {"title": "Trie ke signals", "text": "\"Autocomplete\", \"starts with\", \"words ki dictionary\", \"grid me bahut saare words dhoondho\" (Word Search II), ya \"bahut saari strings ka longest common prefix, repeated queries ke saath\"."},
+  {"text": "Trie ka sabse common bug word-end flag bhool jana hai. Aise word se test karo jo doosre ka prefix ho, jaise \"car\" aur \"card\"."},
+  {"q": "Do words \"team\" aur \"tea\" insert hue. Start node ko chhodkar kitne nodes hain?", "options": ["7", "4", "3", "2"], "why": "Wo t, e, a share karte hain. Sirf \"m\" extra hai, isliye 4 nodes hain. Unme se do par word end ka mark hai."},
+  {"title": "Practice & interview", "items": [
+    {"q": "Trie se words ki list ka Longest Common Prefix.", "a": "Saare words insert karo, phir start se neeche chalo jab tak current node ka bilkul ek child ho aur wo word end na ho. Jo letters chale wahi answer hain."},
+    {"q": "Word kaise delete karoge?", "a": "Uske last node tak jao aur isWord ko false karo. Phir wapas upar jate hue wo har node hata do jiske koi children nahi aur jo word end nahi hai."},
+    {"q": "26 children ka array ya Map?", "a": "26 ka array sirf lowercase input ke liye tez hai lekin khali slots par space waste karta hai. Map kisi bhi character ko handle karta hai aur sirf wahi store karta hai jo maujood hai."},
+    {"q": "Word Search II: letter grid me bahut saare words dhoondho.", "a": "Saare words ek trie me daalo aur ek hi grid search karo jo trie children ko follow kare. Jo branches kisi prefix se match nahi karti unhe turant chhod do."}
+  ]},
+  {"items": [
+    "Trie words ko letter by letter store karta hai; shared prefixes nodes share karte hain.",
+    "Har node = children map + word-end flag.",
+    "Insert, search aur prefix check sab O(L) hain, chahe kitne bhi words store hon.",
+    "Prefix questions aur autocomplete ke liye use karo; exact lookups ke liye Set.",
+    "Keemat memory hai: bahut saare chhote nodes."
+  ]}
+ ]
+}

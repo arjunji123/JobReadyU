@@ -1,0 +1,127 @@
+{
+ "title": "Bill aur risk kam rakhna",
+ "summary": "Paisa chupchap kahan leak hota hai, layered security checklist, aur jab key leak ho jaye to kya karna hai.",
+ "part": "Part 5 · Operate",
+ "blocks": [
+  {"text": "Tum asal me kis cheez ka pay karte ho"},
+  {"text": "Cloud bills kuch kinds ke meters se bante hain: kitni der kuch exist karta hai, kitna store hai, requests ki sankhya aur data ka movement. AWS me aane wala data aam taur par charge nahi hota, jabki internet par ya zones aur Regions ke beech jane wala aksar hota hai. Prices Region ke hisaab se alag hote hain aur badalte rehte hain, isliye real numbers ke liye official pricing pages aur **AWS Pricing Calculator** use karo."},
+  {"title": "Chupchap leaks", "head": ["Bacha hua", "Phir bhi bill kyun", "Fix"], "rows": [
+    ["Stopped instance", "Uski disks bachi hain", "Zarurat nahi to terminate karo"],
+    ["Unattached EBS volume", "Storage allocated hai", "Snapshot lo, phir delete karo"],
+    ["Purane snapshots", "Storage jama hota jata hai", "Retention rule set karo"],
+    ["NAT gateway", "Har ghante aur data ki matra par charge", "Test setups me delete karo"],
+    ["Public IPv4 addresses", "Use me ya idle, charge lagta hai", "Jo nahi chahiye unhe release karo"],
+    ["Bina targets ka load balancer", "Existence ka charge", "Delete karo"],
+    ["Retention ke bina logs", "Hamesha stored", "Period set karo"],
+    ["Practice EKS cluster ya database", "Poori raat chalta hai", "Exercise ke baad delete karo"]
+  ]},
+  {"title": "Leftovers dhundo", "notes": [
+    {"text": "available ka matlab kisi instance se attached nahi."},
+    {"text": "Reserved public addresses jinhe koi use nahi kar raha."},
+    {"text": "NAT gateways jo abhi chal rahe hain."},
+    {"text": "Ek project ke liye tagged sab kuch. Ye commands ek time par ek Region check karte hain."}
+  ]},
+  {"text": "Pehle din se har cheez par owner aur project ka tag lagao. Untagged resource wo hai jise delete karne ki kisi ki himmat nahi hoti."},
+  {"title": "Kiraye ka flat", "text": "Cost leaks wo lights aur nal hain jo tum ne un kamron me khule chhod diye jahan ab jaate nahi. Security layers building ka gate, flat ka darwaza, locked drawer aur smoke alarm hain. Gate hai isliye drawer ka lock skip nahi karte."},
+  {"text": "Walkthrough: banane se pehle estimate karo"},
+  {"text": "Cost = quantity times rate. Neeche ke rates **method dikhane ke liye banaye gaye hain**. Apne Region ke asli rates dhundo."},
+  {"title": "Chhota test setup jo ek mahina chalta raha", "head": ["Item", "Quantity", "Example rate", "Monthly"], "rows": [
+    ["Ek chhota instance", "730 hours", "0.01 per hour", "7.30"],
+    ["NAT gateway", "730 hours", "0.05 per hour", "36.50"],
+    ["Load balancer", "730 hours", "0.025 per hour", "18.25"],
+    ["50 GB disk", "50 GB-months", "0.10", "5.00"],
+    ["Total", "", "", "67.05"]
+  ]},
+  {"text": "Surprise dekho: \"chhota server\" sabse chhoti line hai. Jin parts ko tumne machine nahi socha wo sabse zyada cost karte hain, aur practice ke baad unhe delete karna hi paisa bachata hai."},
+  {"text": "Cost control ki aadat"},
+  {"items": [
+    {"title": "Dekho", "text": "**Cost Explorer** kholo, jo spending ke graphs banata hai, aur service aur tag se group karo."},
+    {"title": "Batao jao", "text": "Thresholds ke liye Budgets, aur unusual jumps ke liye **Cost Anomaly Detection**."},
+    {"title": "Hatao", "text": "Idle cheezein delete karo aur working hours ke baahar test systems band rakho."},
+    {"title": "Resize karo", "text": "Jo zyadatar idle hai use chhota karo. **Compute Optimizer** real usage se sizes suggest karta hai."},
+    {"title": "Commit sabse last me", "text": "Upar ke baad hi steady hisse ke liye Savings Plans socho."}
+  ]},
+  {"q": "Steady lekin oversized workload ki cost kam karne ke liye pehle kya karna chahiye?", "options": ["Current size ke liye teen saal ka commitment kharido", "Use doosre account me move karo", "Monitoring band karo", "Pehle right-size karo, phir commitment socho"], "why": "Pehle commit karne se waste lock ho jata hai. Size theek karo, phir jo bacha uspar discount lo."},
+  {"text": "Data kis taraf ja raha hai?"},
+  {"title": "Data transfer, aam taur par sabse sasta se sabse mehnga", "head": ["Path", "Typical charge", "Design habit"], "rows": [
+    ["Internet se AWS me", "Aksar free", "-"],
+    ["Ek zone ke andar private addresses par", "Aksar free", "Public nahi, private addresses use karo"],
+    ["Zones ke beech", "Charged", "Availability ke liye maan lo, chatty loops avoid karo"],
+    ["Regions ke beech", "Charged, aksar zyada", "Sirf wahi copy karo jo zaruri ho"],
+    ["Internet par bahar", "Charged, aksar sabse bada", "Compress karo, CloudFront se cache karo"]
+  ]},
+  {"text": "Layers me security"},
+  {"text": "Koi ek control perfect nahi hota, isliye kai stack karo. Ek fail ho to agla nuksaan limited rakhta hai."},
+  {"title": "Defence in depth", "layers": [
+    {"label": "Identity", "sub": "MFA, roles, least privilege"},
+    {"label": "Edge", "sub": "HTTPS, bure web requests filter karne ke liye WAF"},
+    {"label": "Network", "sub": "private subnets, tight security groups"},
+    {"label": "Compute", "sub": "patched images, koi open admin ports nahi"},
+    {"label": "Data", "sub": "encryption, backups, koi public buckets nahi"},
+    {"label": "Detection", "sub": "CloudTrail, GuardDuty, alarms"}
+  ]},
+  {"title": "Security ka kaam karne wali services", "head": ["Service", "Kaam"], "rows": [
+    ["**KMS** (Key Management Service)", "Encryption keys rakhti hai aur unka use record karti hai"],
+    ["**Secrets Manager**", "Passwords store aur rotate karta hai"],
+    ["**WAF** (Web Application Firewall)", "Common web attacks block karta hai"],
+    ["**GuardDuty**", "Threat ke signs ke liye activity dekhta hai"],
+    ["**Security Hub**", "Findings jama karta hai aur tumhare setup ko good practice se check karta hai"],
+    ["**IAM Access Analyzer**", "Dikhata hai ki account ke bahar kya share hua hai"]
+  ]},
+  {"text": "In me se kuch enable karne par paisa lete hain. Learning account me on karne se pehle pricing page padho."},
+  {"title": "KMS ke saath encryption kaise kaam karti hai", "caption": "Master key KMS se kabhi bahar nahi jati. Isiliye object padhna KMS permission par fail ho sakta hai chahe S3 allow kare.", "messages": [
+    {"text": "mujhe ek data key do"},
+    {"text": "key plain form me aur wrapped form me"},
+    {"text": "object ko encrypted store karo, wrapped key ke saath"},
+    {"text": "baad me: is key ko unwrap karo (permission check hoti hai, use record hota hai)"},
+    {"text": "plain key, use hui aur phir discard"}
+  ]},
+  {"title": "At rest aur in transit", "head": ["", "At rest", "In transit"], "rows": [
+    ["Kya protect karta hai", "Stored data: disks, objects, backups", "Network par chalta data"],
+    ["Tool", "KMS keys", "TLS (HTTPS)"],
+    ["Kis se nahi bachata", "Valid read permission wale se", "Jo kisi bhi ek end ko control kare"]
+  ]},
+  {"text": "Jab access key leak ho jaye"},
+  {"text": "Maan lo key public repository me push ho gayi. Maan lo ki copy ho chuki hai. File hata dena kaafi nahi, kyunki history use rakhti hai aur scanners tez hote hain."},
+  {"title": "Pehle kadam", "notes": [
+    {"text": "Turant disable karo. Galat key chun li ho to deactivate karna turant undo ho sakta hai."},
+    {"text": "Is key ne kya kiya? Har Region me dohrao."},
+    {"text": "Wo users dhundo jo intruder ne banaye."},
+    {"text": "Aur extra keys. Phir unknown resources delete karo, key ko role se replace karo, aur AWS Support se contact karo."}
+  ]},
+  {"text": "Attackers un Regions ko pasand karte hain jo tum kabhi nahi dekhte. Leak ke baad sab check karo, sirf apna home Region nahi."},
+  {"text": "Ise repeatable banao"},
+  {"text": "Console me click karna seekhne ke liye theek hai. Real systems ke liye resources ko files me describe karo, jise **infrastructure as code** kehte hain (Terraform aur AWS CloudFormation common tools hain). Reviews open port ko uske exist hone se pehle pakad lete hain, aur poora test setup delete karna ek command ban jata hai."},
+  {"q": "Tumhe pata chala ki ek access key online publish ho gayi. Pehla kaam kya karoge?", "options": ["Repository delete karo aur wait karo", "Console theme badlo", "Key ko deactivate karo", "Doosri key banao aur dono rakho"], "why": "Pehle credential ko kaam karne se roko, phir investigate karo aur clean up karo."},
+  {"text": "Checklist jo tum har mahine chala sakte ho"},
+  {"title": "Das minute ka review", "head": ["Sawaal", "Kahan dekhein"], "rows": [
+    ["Kya spending badli?", "Cost Explorer, pichhle 30 din service ke hisaab se"],
+    ["Kya har insaan ko ab bhi access chahiye?", "IAM aur Identity Center: jaane walon ko hatao"],
+    ["Koi purani access keys?", "IAM credential report, users aur key ages ki downloadable list"],
+    ["Kuch poori duniya ke liye khula hai?", "Web ke alawa ports par `0.0.0.0/0` wale security groups"],
+    ["Kuch account ke bahar share hai?", "IAM Access Analyzer findings"],
+    ["Kya backups restore hote hain?", "Ek ko test resource me restore karo"]
+  ]},
+  {"text": "Teams ke liye guardrails"},
+  {"text": "Kuch logon se zyada hone par yaad par depend karne wale rules fail ho jaate hain. **AWS Organizations** kai accounts ko ek bill ke neeche group karta hai, taaki production, testing aur experiments alag rahein. **Service control policy** (SCP) un accounts ki kisi bhi identity ke kaam ki outer limit tay karti hai, jaise jo Regions tum kabhi use nahi karte unhe block karna ya kisi ko CloudTrail band karne se rokna. Wo khud kuch grant nahi karti. Bas narrow karti hai."},
+  {"title": "Cost aur security surprises", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["Server delete karne ke baad bhi bill", "Disks, snapshots, addresses ya gateway bache hain", "Use hue har Region me leftover commands chalao"],
+    ["Delete ke baad resource wapas aa jata hai", "Auto Scaling group ya service use dobara banati hai", "Group delete karo ya count 0 karo"],
+    ["Bada data transfer charge", "Traffic AWS se bahar ja raha hai ya zones paar kar raha hai", "CloudFront, same-zone design, gateway endpoints"],
+    ["Unknown instances dikhte hain", "Leaked credentials", "Keys disable karo, saare Regions check karo, Support se contact karo"]
+  ]},
+  {"title": "Khud try karo", "text": "Apni ek chhoti web app jo kuch banayegi uski list banao, phir har ek ko \"idle me bhi bill\" ya \"use ke hisaab se bill\" mark karo. Sahi list pehle group me instances, disks, load balancers, NAT gateways, databases aur public IPv4 addresses rakhti hai, aur doosre me Lambda requests aur S3 requests (S3 storage khud tab tak bill karta hai jab tak exist kare)."},
+  {"title": "Interview questions", "items": [
+    {"q": "Is mahine tumhara AWS bill double ho gaya. Kaise investigate karoge?", "a": "Cost Explorer ko service se group karo, phir usage type, Region aur tag se, pichhle mahine se compare karte hue. Naye resources, data transfer, NAT gateway traffic aur log volume dhundo, CloudTrail se dekho kisne banaye, phir budget ya anomaly alert lagao."},
+    {"q": "Encryption at rest aur in transit me kya fark hai?", "a": "At rest stored data (disks, S3, databases) ko protect karta hai, aksar KMS keys se. In transit network par chalte data ko TLS se protect karta hai, wo technology jo HTTPS ke peeche hai."},
+    {"q": "Doosre AWS account ko safely access kaise doge?", "a": "Aisa role banao jo us account par trust kare, uski permissions limit karo, jahan useful ho conditions lagao, aur unhe temporary credentials ke liye use assume karne do. Keys share mat karo."}
+  ]},
+  {"items": [
+    "Tum existence, storage, requests aur data movement ka pay karte ho.",
+    "Idle disks, addresses, NAT gateways aur clusters dhundo.",
+    "Resources ko tag karo aur practice ke baad delete karo.",
+    "Security ko identity se detection tak layers me lagao.",
+    "Leaked key pehle disable hoti hai, phir investigate."
+  ]}
+ ]
+}

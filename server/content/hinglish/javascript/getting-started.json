@@ -1,0 +1,133 @@
+{
+ "title": "Tumhare pehle programs",
+ "summary": "Program kya hota hai, JavaScript kahan run karein, output print karna, variables, basic values aur apna pehla error padhna.",
+ "part": "Part 1 · Programming Basics",
+ "blocks": [
+  {"text": "Programming kya hai?"},
+  {"text": "**Program** instructions ki ek list hota hai jise computer ek ke baad ek, bilkul waise hi follow karta hai jaise likha gaya hai. Wo andaza nahi lagata ki tumhara matlab kya tha. **JavaScript** (jise aksar JS bolte hain) un instructions ko likhne ki ek language hai. Yehi language web pages ko kuch *karne* layak banati hai: HTML page par button rakhta hai, aur JavaScript decide karta hai ki click karne par kya hoga."},
+  {"title": "Ek recipe", "text": "Program ek recipe jaisa hai jise ek bahut obedient cook follow karta hai. Steps order me hote hain. Agar tumne 'bowl lo' se pehle 'namak daalo' likh diya, to cook use khud theek nahi karega. Programming ka zyada hissa bas ye seekhna hai ki steps saaf aur sahi order me kaise likhein."},
+  {"title": "Web page ki teen languages", "head": ["Language", "Kaam", "Example"], "rows": [
+    ["HTML", "content aur structure", "ek heading, ek button"],
+    ["CSS", "looks", "blue button, bada font"],
+    ["JavaScript", "behaviour", "clicks ginna"]
+  ]},
+  {"text": "JavaScript kahan run karein"},
+  {"items": [
+    {"title": "Browser console (sabse tez)", "text": "Koi bhi page kholo, `F12` dabao (Mac par Chrome me `Cmd + Option + J`) aur **Console** tab chuno. Ek line type karo, Enter dabao, result dekho."},
+    {"title": "Web page ke andar", "text": "Apna code `app.js` jaisi file me rakho aur HTML se `<script>` tag ke through load karo."},
+    {"title": "Node.js ke saath", "text": "**Node.js** ek program hai jo JavaScript ko browser ke bahar run karta hai. Install karo, file `app.js` save karo, phir terminal (wo window jahan commands type karte hain) me `node app.js` type karo."}
+  ]},
+  {"title": "index.html: script ko jodna", "notes": [
+    {"text": "app.js ko load karke run karta hai. Body ke end me rakhne ka matlab hai ki upar ke elements pehle se maujood hain"}
+  ]},
+  {"text": "Enter dabane par kya hota hai"},
+  {"title": "Tumhare text se result tak", "steps": [
+    {"label": "Tum likhte ho", "sub": "console.log(2 + 3)"},
+    {"label": "Engine use padhta hai", "sub": "grammar check karta hai"},
+    {"label": "Use run karta hai", "sub": "5 calculate karta hai"},
+    {"label": "Print karta hai", "sub": "console me 5"}
+  ], "caption": "Engine browser ya Node ka wo hissa hai jo JavaScript run karta hai. Chrome aur Node V8 naam ka engine use karte hain."},
+  {"text": "Grammar check pehli line chalne se pehle **poori file** par hota hai. Isse ek cheez samajh aati hai jo tum jaldi dekhoge: line 40 par ek bracket missing hai to line 1 bhi print nahi hogi. Galat spelling wale name jaisi galti alag hoti hai. Wo tabhi pakdi jaati hai jab program us line tak pahunchta hai, to uske upar ka sab kuch pehle hi run ho chuka hota hai."},
+  {"title": "Toote hue line par ruk jaata hai", "notes": [
+    {"text": "consol aisa name hai jo JavaScript nahi jaanta. Program yahin ruk jaata hai, aur line 4 kabhi run nahi hoti."}
+  ]},
+  {"text": "Tumhari pehli lines"},
+  {"title": "app.js: cheezein print karna", "notes": [
+    {"text": "console.log(...) brackets ke andar jo bhi hai use print karta hai"},
+    {"text": "Quotes nahi hain: JS pehle calculate karta hai, phir 5 print karta hai"},
+    {"text": "Commas se kai cheezein spaces ke saath print hoti hain"},
+    {"text": "Comments insaanon ke liye notes hain. Kyun likha ye batao, jo saaf dikh raha hai wo nahi"}
+  ]},
+  {"text": "Har instruction ek **statement** hai, aur ye aam taur par semicolon `;` par khatam hota hai. Lines upar se neeche run hoti hain. JavaScript **case-sensitive** hai: `console.log` chalta hai, `Console.Log` nahi."},
+  {"text": "Variables: values ko naam dena"},
+  {"text": "**Variable** ek value se jodha gaya naam hota hai, taaki tum us value ko baad me phir use kar sako. Tum `let` ya `const` se ek banate (**declare** karte) ho. `=` ka matlab 'barabar hai' nahi hai. Iska matlab hai **right side ki value ko left side ke naam me daal do**."},
+  {"title": "let aur const", "notes": [
+    {"text": "let: aisa variable jiski value tum badal sakte ho"},
+    {"text": "Is baar let nahi. Variable pehle se maujood hai"},
+    {"text": "Right side pehle run hota hai (25 + 5), phir result store hota hai"},
+    {"text": "const: ye naam kabhi kisi aur value ki taraf point nahi kar sakta"}
+  ]},
+  {"title": "score = score + 5", "steps": [
+    {"label": "score padho", "sub": "25"},
+    {"label": "calculate karo", "sub": "25 + 5"},
+    {"label": "score me store karo", "sub": "30"}
+  ]},
+  {"text": "`=` ko \"equals\" mat padho. Use \"gets\" padho: score **gets** score plus 5. Right side pehle purani value se nikalta hai, phir jawab naam ke neeche rakh diya jaata hai. Isiliye maths me bekaar lagne wali line yahan bilkul normal hai."},
+  {"items": [
+    "Names me letters, digits, `_` aur `$` aa sakte hain, par digit se shuru nahi ho sakte.",
+    "Jo words language pehle se use karti hai (`let`, `if`, `return`) wo names nahi ban sakte.",
+    "**camelCase** use karo aur ye batao ki usme kya hai: `totalPrice`, `tp` ya `x` nahi.",
+    "`const` se shuru karo. `let` par tabhi jao jab value badalni zaruri ho. Purane code me `var` dikh sakta hai; Values lecture batata hai ki hum use kyun avoid karte hain."
+  ]},
+  {"text": "Walkthrough: values ko follow karna"},
+  {"title": "Ek chhota bill", "notes": [
+    {"text": "Sum abhi ho gaya, quantity = 2 ke saath. total me number 240 store hota hai, formula nahi."},
+    {"text": "quantity badalne se total ko kuch nahi hota."},
+    {"text": "total update karna hai to use dobara calculate karna padega."}
+  ]},
+  {"title": "Har line ke baad values", "rows": [
+    {"label": "line"},
+    {"label": "price"},
+    {"label": "quantity"},
+    {"label": "total"}
+  ], "caption": "Variable ek value rakhta hai, live formula nahi. Spreadsheet se ye pehla bada farak hai."},
+  {"text": "Values ki kisme"},
+  {"text": "Har value ka ek **type** hota hai, jo decide karta hai ki tum us par kya kar sakte ho. Pehle din ke liye ye chahiye."},
+  {"title": "Beginner types", "head": ["Type", "Ye kya hai", "Examples"], "rows": [
+    ["number", "koi bhi number, poora ya decimal", "`7`, `-3`, `9.5`"],
+    ["string", "text, quotes ke andar likha hua", "`'hi'`, `\"Pune\"`"],
+    ["boolean", "haan ya na", "`true`, `false`"],
+    ["undefined", "abhi tak koi value nahi di gayi", "`let x;`"],
+    ["null", "jaan-bujhkar khaali", "`null`"]
+  ]},
+  {"title": "Strings, template literals aur typeof", "notes": [
+    {"text": "Strings ke beech + unhe jod deta hai (concatenation)"},
+    {"text": "Backticks se template literal banta hai: ${ } ke andar jo hai wo calculate hokar insert hota hai"},
+    {"text": ".length characters ki ginti hai"},
+    {"text": "Method ek action hai jo value ka hissa hota hai; use () se call karo"},
+    {"text": "typeof value ka type string ke roop me batata hai"}
+  ]},
+  {"text": "Quotes decide karte hain ki cheez kya hai. `5` ek number hai jis par sums ho sakte hain. `'5'` text ka ek tukda hai jo number jaisa dikhta hai, jaise darwaze par likhe hue digits. Do darwaze ke numbers ko `+` se jodo to wo bas side by side chipak jaate hain."},
+  {"q": "`console.log('5' + '3')` kya print karta hai?", "options": ["8", "53", "ek error"], "why": "Dono strings hain (quotes dekho), isliye + text ko jodta hai: '53'. Numbers ke saath 5 + 3 ka jawab 8 hota."},
+  {"text": "Text ko numbers me badalna"},
+  {"text": "Insaan jo bhi type karta hai wo **string** ban kar aata hai, chahe wo number jaisa dikhe. Sums karne se pehle convert karo. `Number(text)` ye karta hai. Text number nahi hai to `NaN` milta hai, yaani \"not a number\"."},
+  {"title": "Text andar, number bahar", "notes": [
+    {"text": "String plus number unhe text ki tarah jod deta hai."},
+    {"text": "Pehle convert kiya, isliye ye asli addition hai."},
+    {"text": "Poora text number hona chahiye."},
+    {"text": "toFixed(2) do decimals wali string deta hai, prices ke liye kaam ka."},
+    {"text": "Nearest, neeche, upar."}
+  ]},
+  {"text": "Errors messages hain, musibat nahi"},
+  {"text": "Jab JavaScript koi instruction follow nahi kar paata to ruk jaata hai aur ek **error** print karta hai jisme naam, message aur line number hota hai. Use upar se padho. Aksar wo bilkul bata deta hai ki kya galat hua."},
+  {"title": "Wo errors jo tum pehle dekhoge", "head": ["Error", "Matlab", "Typical wajah"], "rows": [
+    ["`SyntaxError`", "code valid JS nahi hai", "quote ya bracket missing"],
+    ["`ReferenceError`", "aisa koi name nahi", "typo: `scroe`"],
+    ["`TypeError`", "is action ke liye galat kism ki value", "`const` ko badalna"]
+  ]},
+  {"text": "Examples copy-paste mat karo, khud type karo. Phir unhe jaan-bujhkar todo: ek quote hata do, kisi name ki spelling galat kar do, aur dekho console kya kehta hai. Red text se darna band karne ka ye sabse tez tarika hai."},
+  {"q": "Kaunsi line error deti hai?\n\n`const pin = 1234;\npin = 5678;`", "options": ["Line 1", "Line 2", "Koi nahi"], "why": "`const` ko nayi value assign nahi ho sakti, isliye line 2 `TypeError: Assignment to constant variable.` throw karti hai."},
+  {"title": "Symptom, wajah, fix", "head": ["Tum kya dekhte ho", "Sambhavit wajah", "Fix"], "rows": [
+    ["Console me kuch nahi", "file load nahi hui, ya save nahi hui", "`src` ki spelling check karo aur Console tab me 404 dekho"],
+    ["`Uncaught SyntaxError: Invalid or unexpected token`", "quote khola gaya par kabhi band nahi hua", "apne quotes match karo"],
+    ["`ReferenceError: x is not defined`", "typo ya galat capital letter", "declared name bilkul waise hi copy karo"],
+    ["`TypeError: Assignment to constant variable.`", "tumne `const` ko dobara assign kiya", "badalna hai to `let` use karo"],
+    ["Value ki jagah name print hota hai", "variable ke around quotes: `'city'`", "quotes hata do"],
+    ["`${temp}` jaisa ka waisa print hota hai", "normal quotes use hue", "backticks use karo"]
+  ]},
+  {"title": "Khud try karo", "text": "`app.js` me apna naam, birth year aur current year variables me store karo, apni age calculate karo, aur template literal se `Meera is about 21 years old` jaisa sentence print karo. Use `node app.js` se run karo ya page me load karo. Wo sahi tab hai jab sentence me tumhari values ho aur usme `${}` na dikhe. Phir ek variable name ki spelling galat kar do aur error me line number dhundho."},
+  {"title": "Khud ko check karo", "items": [
+    {"q": "Variable kya hota hai?", "a": "Ek naam jo ek value ki taraf point karta hai, taaki tum us value ko baad me use ya change kar sako."},
+    {"q": "`let` kab use karte hain aur `const` kab?", "a": "Default me `const`. `let` tab jab baad me nayi value assign karni ho, jaise counter."},
+    {"q": "`5` aur `'5'` me kya farak hai?", "a": "Pehla ek number hai jis par tum calculate kar sakte ho. Doosra string hai, text ka ek tukda jisme ek digit hai."}
+  ]},
+  {"items": [
+    "Program instructions ki list hai jo upar se neeche run hoti hai.",
+    "JS ko browser console me, `<script>` tag se, ya `node app.js` se run karo.",
+    "`console.log` print karta hai; comments ko computer ignore karta hai.",
+    "`const` aur `let` variables banate hain; `=` ka matlab assign hai.",
+    "Basic types: number, string, boolean, undefined, null.",
+    "Error messages padho: name, message, line number."
+  ]}
+ ]
+}

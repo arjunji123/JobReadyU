@@ -1,0 +1,127 @@
+{
+ "title": "Relationships, Transactions aur N+1 Problem",
+ "summary": "Tables ko connect karo, paise aur stock ko consistent rakho, aur JPA ka sabse common performance bug fix karo.",
+ "part": "Part 3 · Data",
+ "blocks": [
+  {"text": "Tables ek dusre ko point karti hain"},
+  {"text": "Ek book ka ek author hota hai, aur ek order me kai books hoti hain. Database me ek row doosri row ko refer karti hai, uski id ko ek **foreign key** column me store karke."},
+  {"title": "Bookshop ka data model", "caption": "Arrows us table se point karte hain jisme foreign key hai.", "edges": [
+    {"label": "author_id"},
+    {"label": "book_id"},
+    {"label": "order_id"}
+  ]},
+  {"title": "JPA relationship annotations", "head": ["Annotation", "Matlab", "Default loading", "Salah"], "rows": [
+    ["`@ManyToOne`", "Kai books, ek author", "Eager", "Ise LAZY set karo"],
+    ["`@OneToMany`", "Ek order, kai items", "Lazy", "Lazy hi rehne do"],
+    ["`@OneToOne`", "Ek user, ek profile", "Eager", "Ise LAZY set karo"],
+    ["`@ManyToMany`", "Books aur categories", "Lazy", "Aksar join entity banana behtar hota hai"]
+  ]},
+  {"text": "**Eager** ka matlab related data object ke saath hi load ho jaata hai. **Lazy** ka matlab wo tabhi load hota hai jab tum use touch karte ho."},
+  {"title": "Book ko author mila aur copies bechne ka tarika", "notes": [
+    {"text": "Jab tak koi maange nahi, author ko load mat karo."},
+    {"text": "books table me foreign key column."},
+    {"text": "Ek counter jo tab bachata hai jab do log ek hi row update karein. Neeche samjhaya hai."},
+    {"text": "Rule us data ke saath rehta hai jise wo protect karta hai, isliye use skip nahi kiya ja sakta."}
+  ]},
+  {"text": "`Author` ka ek constructor hai jo name leta hai, aur `OutOfStockException` ek naya unchecked exception hai jo neeche dikhaya gaya hai. Ab constructor author bhi leta hai, `new Book(isbn, title, author, price, stock)`, aur `CreateBookRequest` me `authorId` add hota hai jisse service author ko dhoondhti hai."},
+  {"title": "Order aur uske items", "notes": [
+    {"text": "order SQL me reserved word hai, isliye table ko doosra naam chahiye."},
+    {"text": "OrderItem foreign key ka owner hai. cascade ka matlab order ko save ya delete karne par uske items ke saath bhi wahi hota hai."},
+    {"text": "Bikri ke waqt ka price copy karo. Price badalne par purane orders nahi badalne chahiye."}
+  ]},
+  {"text": "Price ko order item me copy karna duplication jaisa lagta hai. Asal me ye history hai. Iske bina price change hone par har purana invoice badal jaata hai."},
+  {"text": "Relationship ka owner kaun"},
+  {"text": "Ek link dono taraf se navigate ho sakta hai: `order.getItems()` aur `item.getOrder()`. Lekin store sirf ek side hoti hai, jisme foreign key column hai, use **owning side** kehte hain. List par `mappedBy = \"order\"` ka matlab hai \"main mirror hu; order naam ki field dekho\". Isi liye `addItem` naye item ko `this` pass karta hai. Agar list me add karo aur item ka `order` set na karo, to row ka koi parent nahi hota."},
+  {"title": "Do Java fields, ek database column", "edges": [
+    {"label": "mappedBy: mirror"},
+    {"label": "owner: likhta hai"}
+  ]},
+  {"text": "Transactions: ya sab, ya kuch nahi"},
+  {"text": "Order place karne se kai rows badalti hain: har book ka stock kam hota hai aur ek naya order aata hai. Agar doosri book out of stock hai, to pehla change undo hona chahiye. **Transaction** ye guarantee deta hai: ya to sab kuch **commit** hota hai (permanent ho jaata hai) ya sab kuch **rollback** hota hai (undo ho jaata hai)."},
+  {"title": "OrderService.java", "notes": [
+    {"text": "Method se pehle begin, return hone par commit, aur unchecked exception bahar nikle to rollback."},
+    {"text": "Book ke liye save call ki zarurat nahi: wo managed hai, isliye dirty checking change likh deti hai."},
+    {"text": "Naya order aur uske items insert hote hain. OrderRepository JpaRepository<Order, Long> ko extend karta hai."}
+  ]},
+  {"title": "Fail hua order koi nishaan nahi chhodta", "messages": [
+    {"text": "begin"},
+    {"text": "book 1 padho, stock kam karo"},
+    {"text": "book 2 padho"},
+    {"text": "OutOfStockException"},
+    {"text": "ROLLBACK"}
+  ]},
+  {"text": "Walkthrough: ek order ke peeche ki SQL"},
+  {"title": "book 1 ki ek line wala placeOrder, quantity 2, stock 5", "head": ["Moment", "Statement", "Database me stock"], "rows": [
+    ["Method shuru", "begin", "5"],
+    ["`findById`", "book select karo", "5"],
+    ["`removeStock(2)`", "abhi kuch nahi, sirf object 3 ho jaata hai", "5"],
+    ["`orders.save(order)`", "insert into orders, insert into order_items", "5"],
+    ["Method return karta hai", "update books set stock=3, version=version+1, phir commit", "3"]
+  ]},
+  {"text": "Statements ka exact order alag ho sakta hai. Identity ids ke saath inserts jaldi bhej diye jaate hain, jabki existing rows ke changes **flush** ka intezaar karte hain. Flush wo moment hai jab Hibernate pending SQL bhejta hai, aur ye commit se pehle hota hai. Commit tak doosre transactions ko kuch dikhta nahi."},
+  {"title": "Bank transfer", "text": "Paise tumhare account se nikalte hain aur dost ke account me aate hain. Koi aisa system nahi maanega jo aadha kaam kare aur phir bijli chali jaye. Ya to dono hote hain, ya koi nahi."},
+  {"title": "@Transactional ke traps", "head": ["Trap", "Kya hota hai", "Fix"], "rows": [
+    ["Same class ke andar se transactional method call karna", "Annotation ignore ho jaata hai", "Use bahar se call hone wale method par lagao, ya doosre bean me le jao"],
+    ["Checked exception throw karna", "Default me transaction commit ho jaata hai", "`rollbackFor = Exception.class` add karo"],
+    ["Exception ko method ke andar hi catch kar lena", "Rollback nahi hota, kyunki kuch bahar nahi nikla", "Use dobara throw karo"],
+    ["Transaction ke andar slow remote call", "Intezaar ke dauran database connection pakda rehta hai", "Transaction ke bahar call karo"]
+  ]},
+  {"text": "Pehla trap kyun? Spring tumhare bean ko ek **proxy** me wrap karta hai, ek stand-in object jo transaction shuru karta hai aur phir tumhara method call karta hai. Same object ke andar se call `this` use karti hai aur proxy se kabhi nahi guzarti."},
+  {"text": "Do buyers, ek aakhri copy"},
+  {"text": "Do requests ek hi moment par `stock = 1` padh sakti hain, aur dono use ghata deti hain. `@Version` ke saath Hibernate row ko tabhi update karta hai jab version wahi ho jo usne padha tha. Doosre buyer ko `ObjectOptimisticLockingFailureException` milta hai, jise tum 409 se map karte ho taaki client dobara try kar sake. Isse **optimistic locking** kehte hain."},
+  {"q": "Ek `@Transactional` method ko usi class ke doosre method se call kiya jaata hai, jis par koi annotation nahi hai. Kya hota hai?", "options": [
+    "Hamesha ki tarah naya transaction shuru hota hai",
+    "Koi transaction shuru nahi hota, kyunki call Spring proxy se nahi guzarti",
+    "Application startup par fail ho jaati hai",
+    "Transaction do baar shuru hota hai"
+  ], "why": "Annotation bean ke around ek proxy ke zariye kaam karta hai. Internal calls use bypass kar deti hain."},
+  {"text": "N+1 problem"},
+  {"text": "Maan lo list page ko ab har author ka name dikhana hai. 20 books lo. Lazy loading ke saath, ek query books laati hai, aur phir **har** `book.getAuthor().getName()` ek aur query chalata hai. Yani 1 + N queries."},
+  {"title": "Slow tarika aur do fixes", "notes": [
+    {"text": "Har naya author touch karne par ek aur select jaata hai. Ise transaction ke andar chalao, warna LazyInitializationException se fail hoga."},
+    {"text": "Ek SQL join jo books aur unke authors ko saath me bhar deta hai."},
+    {"text": "Many-to-one link ke liye derived queries aur paging ke saath kaam karta hai."}
+  ]},
+  {"title": "5 authors ki 5 books ke liye bheji gayi queries", "rows": [
+    {"label": "N+1"},
+    {"label": "join fetch"}
+  ]},
+  {"title": "Paging aur collections", "text": "Kisi **collection** jaise `order.items` ko paging ke saath join fetch karne se Hibernate ko memory me page karna padta hai. Pehle page fetch karo, phir `spring.jpa.properties.hibernate.default_batch_fetch_size: 50` ke saath collections ko batches me load karo."},
+  {"text": "`LazyInitializationException` ka matlab hai ki tumne transaction khatam hone ke baad lazy data ko touch kiya. Jo chahiye use service ke andar load karo aur DTOs return karo. Sab kuch eager mat kar do."},
+  {"text": "@Transactional ki settings"},
+  {"title": "Jaanne layak options", "head": ["Option", "Matlab"], "rows": [
+    ["`readOnly = true`", "Read methods ke liye hint: Hibernate change detection skip kar deta hai"],
+    ["`rollbackFor = Exception.class`", "Checked exceptions par bhi rollback karo"],
+    ["`propagation = REQUIRES_NEW`", "Hamesha alag transaction use karo"],
+    ["`isolation = Isolation.SERIALIZABLE`", "Aise behave karo jaise transactions ek ek karke chal rahe hon, kuch cost par"],
+    ["`timeout = 5`", "5 seconds baad haar maan lo"]
+  ]},
+  {"text": "**Isolation** batata hai ki ek chalta hua transaction doosre ka kitna dekh sakta hai. PostgreSQL ka default **read committed** hai: tum kabhi uncommitted changes nahi dekhte, lekin agar beech me kisi ne commit kar diya to ek hi row do baar padhne par do alag jawab mil sakte hain. Tumhare read-then-write ko `@Version` bachata hai."},
+  {"title": "Khud try karo", "text": "Ek request me do books order karo jisme doosri line stock se zyada maange. Sahi result: 409, `orders` me koi nayi row nahi, aur pehli book ka stock unchanged. `@Transactional` hata do, dobara try karo, aur dekho peeche kya bach jaata hai."},
+  {"text": "Client ko batana ki kya galat hua"},
+  {"text": "Rollback data ko bachata hai, lekin buyer ko phir bhi ek clear jawab chahiye. Exception define karo aur dono failure cases ko apni handler class me map karo."},
+  {"title": "Order failures 409 responses ke roop me", "notes": [
+    {"text": "Unchecked, isliye rollback trigger karta hai."},
+    {"text": "409: request theek hai, lekin current state se takrati hai."},
+    {"text": "Tab throw hota hai jab version check me pata chale ki kisi aur ne pehle update kar diya."}
+  ]},
+  {"q": "N+1 problem kya hai?", "options": [
+    "List ke liye ek query, aur uske baad usme har item ke liye ek extra query",
+    "Ek loop jo ek baar zyada chal jaata hai",
+    "Bahut saari tables wala database",
+    "Pool me N+1 threads use karna"
+  ], "why": "3 rows me ye dikhta nahi aur 3000 rows me bahut dard deta hai. join fetch, entity graph ya batch fetching use karo."},
+  {"title": "Interview questions", "items": [
+    {"q": "`@Transactional` kaise kaam karta hai?", "a": "Spring bean ke around ek proxy banata hai. Proxy transaction kholta hai, method invoke karta hai, phir commit karta hai, ya unchecked exceptions aur errors par rollback karta hai."},
+    {"q": "Propagation levels kya hote hain?", "a": "Wo batate hain ki jab ek transactional method doosre ko call kare to kya hota hai. `REQUIRED`, jo default hai, existing transaction me shaamil ho jaata hai. `REQUIRES_NEW` use suspend karke ek independent transaction shuru karta hai, jo un audit records ke liye kaam aata hai jo rollback ke baad bhi bachne chahiye."},
+    {"q": "Optimistic versus pessimistic locking?", "a": "Optimistic write ke waqt version check karta hai aur conflict par fail hota hai, jab conflicts kam hon tab achha hai. Pessimistic `select ... for update` se rows lock karta hai, jab conflicts aksar hon tab achha hai."}
+  ]},
+  {"items": [
+    "`@ManyToOne` aur `@OneToOne` ko lazy banao",
+    "Jo service methods kai cheezein badalte hain unpar `@Transactional` lagao",
+    "Rollback unchecked exceptions par hota hai, aur sirf proxy ke through",
+    "`@Version` lost updates ko rokta hai",
+    "N+1 ko SQL log me pakdo aur join fetch, entity graphs ya batching se fix karo"
+  ]}
+ ]
+}

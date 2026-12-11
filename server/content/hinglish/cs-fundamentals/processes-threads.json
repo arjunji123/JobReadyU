@@ -1,0 +1,177 @@
+{
+ "title": "Processes, Threads aur Memory Layout",
+ "summary": "OS asal me karta kya hai, program process kaise banta hai, aur threads sasti kyun hain par risky bhi.",
+ "part": "Part 1 · Operating Systems",
+ "blocks": [
+  {"text": "Operating system asal me karta kya hai?"},
+  {"text": "Tumhare laptop me ek CPU (kuch cores), thodi RAM, ek disk aur ek network card hai. Darjan bhar programs in sab ko ek saath chahte hain. **Operating system** referee hai: wo hardware ko programs me baantta hai, unhe ek doosre ko kuchalne se rokta hai, aur ek clean interface (system calls) deta hai taaki koi bhi disk controller se seedhe baat na kare."},
+  {"items": [
+    "**Resource manager**: CPU time, memory, files aur devices ko fairly baanta hai.",
+    "**Abstraction**: tumhe files aur network connections dikhte hain, disk blocks aur network-card registers nahi.",
+    "**Protection**: Chrome ka ek buggy tab VS Code ki memory overwrite nahi kar sakta."
+  ]},
+  {"text": "Kernel mode, user mode aur system calls"},
+  {"text": "**Kernel** OS ka core hai, wo hissa jo hamesha memory me rehta hai aur hardware ko control karta hai. CPU ke do privilege levels hote hain. **User mode** (tumhare programs) me khatarnak instructions allowed nahi hain. **Kernel mode** me sab kuch allowed hai. File padhne ya data bhejne ke liye program **system call** karta hai: kernel me ek controlled jump, jo request check karta hai, kaam karta hai aur wapas aa jata hai. Unix par examples hain `open`, `read`, `write` aur `fork`."},
+  {"title": "Ek system call: file padhna", "messages": [
+    {"text": "read() : kernel mode me switch"},
+    {"text": "permissions check karo"},
+    {"text": "data maango"},
+    {"text": "interrupt: data ready hai"},
+    {"text": "data return karo, wapas user mode me"}
+  ]},
+  {"text": "**Interrupt** ek signal hai jo CPU ko uska kaam pause karwa ke ek kernel handler chalwata hai. Data ready hone par disk ek raise karti hai, key dabane par keyboard, aur **timer** second me kai baar raise karta hai taaki OS lalchi program se CPU wapas le sake. **Trap** wahi mechanism hai par program khud raise karta hai, jaise system call ya divide-by-zero."},
+  {"title": "System ke kinds jinke baare me poocha jayega", "head": ["Term", "Matlab"], "rows": [
+    ["**Multiprogramming**", "Kai programs RAM me rakhe jate hain; jab ek I/O ka wait kare, doosra chalta hai"],
+    ["**Multitasking / time-sharing**", "CPU itni tezi se switch karta hai ki sab saath chalte lagte hain"],
+    ["**Multiprocessing**", "Ek se zyada CPU ya core"],
+    ["**Real-time OS**", "Ek fixed deadline ke andar respond karna zaroori (airbags, medical devices)"]
+  ]},
+  {"title": "Kernel designs", "head": ["Design", "Idea", "Example"], "rows": [
+    ["**Monolithic**", "Drivers, file systems aur networking sab kernel ke andar chalte hain; fast", "Linux"],
+    ["**Microkernel**", "Kernel me sirf zaroori cheezein, baaki normal programs ki tarah; zyada sturdy, zyada message passing", "QNX, seL4"],
+    ["**Hybrid**", "Dono ka mix", "Windows, macOS"]
+  ]},
+  {"title": "Real life me", "text": "OS ek building ka manager hai. Apne flat (tumhare program) ke andar tum jo chaho kar sakte ho, par bijli, paani aur lift (CPU, RAM, disk) sab manager ke through aate hain. Aur kisi ko doosre ke flat me ghusne ki permission nahi milti."},
+  {"text": "Program vs process"},
+  {"text": "**Program** disk par ek file hai, ek recipe. **Process** wo recipe jo abhi pak rahi hai: uski apni memory, open files, current CPU values aur ek unique **PID** (process id) hoti hai. Wo CPU values **registers** me rehti hain, CPU ke andar chhote storage slots. Inme se ek, **program counter**, agli instruction ka address rakhta hai. `node app.js` do baar chalao to ek program se do processes milte hain."},
+  {"text": "Har process ko memory addresses ki apni range milti hai, jo regions me bati hoti hai. **Stack** har function call ke liye ek *frame* rakhta hai (uske local variables aur kahan return karna hai). **Heap** wo data rakhta hai jo tum program chalte waqt maangte ho, ya to haath se (C me `malloc`) ya aise objects ke through jinhe **garbage collector** (GC) tumhare liye free karta hai."},
+  {"title": "Process ka memory layout (high address upar)", "caption": "Stack neeche ki taraf badhta hai, heap upar ki taraf. Dono ke beech ka gap hi wajah hai ki runaway recursion deewar se takra jati hai.", "layers": [
+    {"label": "Kernel space", "sub": "user code se accessible nahi"},
+    {"label": "Stack", "sub": "function frames, locals, return addresses. Neeche ki taraf badhta hai"},
+    {"label": "Free space (gap)", "sub": "jab tak zaroorat na ho, unmapped"},
+    {"label": "Heap", "sub": "malloc / new / objects. Upar ki taraf badhta hai"},
+    {"label": "BSS", "sub": "uninitialised globals (zero kiye hue)"},
+    {"label": "Data", "sub": "initialised globals aur statics"},
+    {"label": "Text (code)", "sub": "machine instructions, read-only"}
+  ]},
+  {"title": "Stack vs heap: wo table jo log bhool jate hain", "head": ["", "Stack", "Heap"], "rows": [
+    ["Kya rakhta hai", "Locals, parameters, return addresses", "Dynamically allocated objects"],
+    ["Allocation", "Automatic, bas ek pointer khisakna", "Manual (`malloc`) ya GC"],
+    ["Speed", "Bahut fast, cache friendly", "Slow, fragment ho sakta hai"],
+    ["Lifetime", "Function return hone tak", "Free / garbage collect hone tak"],
+    ["Failure", "**Stack overflow** (deep recursion)", "**Out of memory** / leaks"],
+    ["Threads me shared?", "Nahi, har thread ka apna", "Haan, sab threads share karte hain"]
+  ]},
+  {"text": "Interview classic: 'int *p = malloc(4);' mein p stack par rehta hai, aur jis 4 bytes ko wo point karta hai wo heap par. Do alag jagah."},
+  {"text": "Process ki life: state machine"},
+  {"text": "Process kabhi sirf 'running' nahi hota. Wo states ke beech ghoomta rehta hai, is par depend karke ki uske paas CPU hai, wo I/O ka wait kar raha hai, ya apni baari ka. OS har process ke baare me apne notes **Process Control Block (PCB)** me rakhta hai: PID, state, program counter, saved registers, memory information, open files aur priority."},
+  {"title": "Process state diagram", "caption": "Ready ka matlab \"CPU doge to main chal sakta hu\". Waiting ka matlab \"mujhe mat bulao, main I/O par blocked hu\".", "edges": [
+    {"label": "admitted"},
+    {"label": "dispatch"},
+    {"label": "timeout / preempt"},
+    {"label": "I/O request"},
+    {"label": "I/O done"},
+    {"label": "exit"}
+  ]},
+  {"title": "Context switch", "text": "Jab OS process A se CPU lekar B ko deta hai, wo A ke registers A ke PCB me save karta hai aur B ke load karta hai. Ye **context switch** hai. Ye pura overhead hai: isme koi useful kaam nahi hota, aur naya process CPU caches ko kisi aur ke data se bhara paata hai (TLB samet, jo address translations ka cache hai aur virtual memory wale lecture me samjhaya gaya hai). Isi wajah se bahut saare processes system ko tez nahi, slow karte hain."},
+  {"title": "Teen schedulers", "head": ["Scheduler", "Kya decide karta hai", "Kitni baar"], "rows": [
+    ["**Long-term** (job)", "Kaun se jobs memory me admit hon", "Kabhi kabhi; zyada tar batch systems me"],
+    ["**Short-term** (CPU)", "Kaun sa ready process agla chalega", "Har kuch milliseconds me"],
+    ["**Medium-term**", "Kaun sa process disk par swap out ho aur baad me wapas aaye", "Jab memory kam pad jaye"]
+  ]},
+  {"text": "Processes banana: fork aur exec"},
+  {"text": "Unix par naya process `fork()` se caller ko **clone** karke paida hota hai. Original **parent** hai, clone **child**. Child ko parent ki memory ki copy milti hai (**copy-on-write**: jab tak koi ek change na kare, dono same memory share karte hain) aur phir wo aam taur par `exec()` se khud ko doosre program se replace kar leta hai. Tumhara shell har command par bilkul yahi karta hai."},
+  {"title": "fork_demo.py (Linux/macOS)", "notes": [
+    {"text": "flush=True text ko abhi likh deta hai, copy banne se pehle"},
+    {"text": "Ek call, do returns: ek parent me, ek child me"},
+    {"text": "fork child me 0 return karta hai"},
+    {"text": "exec child ka code REPLACE kar deta hai; iske baad kuch nahi chalta"},
+    {"text": "waitpid() exit status collect karta hai. Ise skip karo to child zombie ban jata hai"}
+  ]},
+  {"text": "`fork()` ajeeb lagta hai kyunki ek call do jawab deti hai. Ek photocopier socho jo tumhe sentence ke beech me copy kar de. Ab tum do ho, dono usi line ke khatam hone ka wait kar rahe ho. Farak sirf us parchi ka hai jo har ek ko milti hai: copy ko **0** milta hai, original ko **copy ka ID**. `if` us parchi se dono ko alag kaam de deta hai."},
+  {"text": "Fork counting puzzle"},
+  {"text": "Written test ka favourite sawaal: lagataar teen `fork()` calls ke baad kitne processes honge? Jo bhi process fork tak pahunchta hai wo use chalata hai, pehle bane children samet. To har baar count **double** ho jata hai."},
+  {"title": "Teen forks me kaun kisko banata hai", "caption": "Kul aath processes: original aur 7 naye. Lagataar n forks par 2ⁿ processes hote hain.", "root": {
+    "label": "P (original)", "sub": "forks 1, 2, 3 chalata hai", "children": [
+      {"label": "C1", "sub": "fork 1 par bana", "children": [
+        {"label": "C4", "sub": "fork 2 par bana", "children": [
+          {"label": "C7", "sub": "fork 3 par bana"}
+        ]},
+        {"label": "C5", "sub": "fork 3 par bana"}
+      ]},
+      {"label": "C2", "sub": "fork 2 par bana", "children": [
+        {"label": "C6", "sub": "fork 3 par bana"}
+      ]},
+      {"label": "C3", "sub": "fork 3 par bana"}
+    ]
+  }},
+  {"title": "Zombie vs orphan", "head": ["Term", "Kya hua", "Fix"], "rows": [
+    ["**Zombie**", "Child khatam ho gaya, parent ne abhi tak `wait()` call nahi kiya. Sirf uski PCB entry atki rehti hai.", "Parent `wait()` call kare; ya parent ko kill karo taaki init use reap kar de"],
+    ["**Orphan**", "Parent pehle mar gaya jab child abhi chal raha tha. `init`/`systemd` (PID 1) use adopt kar leta hai.", "Kuch karna nahi, wo apne aap adopt ho jata hai"]
+  ]},
+  {"q": "Parent ke paas `x = 1` hai aur wo `fork()` call karta hai. Phir child `x = 2` set karke exit kar jata hai. Child ka wait karne ke baad parent ko `x` ki kaunsi value dikhegi?", "options": [
+    "1, kyunki child ne sirf apni copy badli",
+    "2, kyunki dono same memory share karte hain",
+    "0, kyunki fork variables reset kar deta hai",
+    "Program crash ho jata hai"
+  ], "why": "Copy-on-write memory tabhi tak share karta hai jab tak koi write na kare. Write hote hi child ko apni copy mil jati hai, to parent par koi asar nahi padta. Threads alag behave karte, kyunki wo memory share karte hain."},
+  {"text": "Threads: kai workers, ek ghar"},
+  {"text": "**Thread** process ke *andar* execution ki ek unit hai. Ise ek worker samjho jo code follow kar raha hai; ek process me kai ho sakte hain. Same process ke threads code, heap, global variables aur open files share karte hain, par har ek ka apna **stack, registers aur program counter** hota hai. Ye sharing hi poora point hai, aur poora khatra bhi."},
+  {"left": {"title": "Process", "items": [
+    "Apna address space",
+    "Banana heavy, context switch heavy",
+    "IPC se baat karte hain (pipes, sockets, shared memory)",
+    "Crash uske andar hi rehta hai: isolation"
+  ]}, "right": {"title": "Thread", "items": [
+    "Saathi threads ke saath address space share karta hai",
+    "Banana halka, switch sasta",
+    "Bas shared variables padhkar baat karte hain",
+    "Ek kharab thread poore process ko crash kar sakta hai"
+  ]}},
+  {"title": "Threads kya share karte hain aur kya apna rakhte hain"},
+  {"text": "Yahan chaar threads har ek shared balance me 100 baar 1 jodta hai. Chhota sa `sleep` padhne aur likhne ke beech kisi bhi pause ko dikhata hai, jo OS kabhi bhi paida kar sakta hai."},
+  {"title": "race.py: bina protection ke shared state", "notes": [
+    {"text": "Kai threads wahi purani value padhte hain"},
+    {"text": "Har ek old value + 1 likhta hai, aur doosron ka kaam mita deta hai"},
+    {"text": "Chaar threads banao; start() unhe chalata hai, join() wait karta hai"}
+  ]},
+  {"title": "Update kaise kho jata hai", "messages": [
+    {"text": "read 0"},
+    {"text": "read 0"},
+    {"text": "write 1"},
+    {"text": "write 1 (A ka update kho gaya)"}
+  ]},
+  {"text": "Ek line ka `balance += 1` bhi asal me teen steps hai (read, add, write), to wo bhi safe nahi hai. Bas wo kabhi kabhi hi fail hota hai, jo aur bura hai kyunki testing use pakad nahi paati."},
+  {"text": "Ise **race condition** kehte hain: result is par depend karta hai ki is baar threads kis order me chale. Hum ise agle lecture me locks aur semaphores se theek karenge."},
+  {"q": "In me se kaunsi cheez same process ke threads ke beech shared NAHI hoti?", "options": ["Heap", "Global variables", "Stack", "Open file descriptors"], "why": "File descriptor wo number hai jo OS tumhe open file ke liye deta hai. Har thread ko apna stack chahiye, apne function calls aur locals ke liye. Heap, globals aur file descriptors shared hote hain."},
+  {"text": "Kernel threads, user threads, aur multi-threading models"},
+  {"text": "Kernel threads ko OS schedule karta hai aur wo alag cores par sach me parallel chal sakte hain. Purane zamane ke *user-level* threads ek library manage karti thi; kernel ko ek hi thread dikhta tha, to ek blocking call sab ko freeze kar deti thi. Modern Linux, Windows aur macOS **1:1 model** use karte hain: har language thread ek kernel thread se map hota hai. Go ke goroutines aur Java ke virtual threads (Java 21+) M:N hain: language ke manage kiye hue kai sasti tasks kuch kernel threads share karti hain."},
+  {"title": "Concurrency vs parallelism", "head": ["", "Concurrency", "Parallelism"], "rows": [
+    ["Idea", "Ek saath kai cheezein sambhalna (interleaving)", "Ek hi pal me kai cheezein karna"],
+    ["Multiple cores chahiye?", "Nahi, ek core time-slice kar sakta hai", "Haan"],
+    ["Example", "Ek core hazaaron waiting network requests ke beech switch karta hua", "Video encoder frames ko 8 cores me baantta hua"]
+  ]},
+  {"title": "IPC: processes baat kaise karte hain?", "text": "Processes memory share nahi karte, isliye wo **IPC** use karte hain: pipes (parent-child byte stream), named pipes/FIFOs, message queues, **shared memory** (sabse fast, par access ka coordination tumhe khud karna padta hai), sockets (network connections; machines ke beech bhi chalte hain) aur signals (chhote notifications jaise SIGTERM, rukne ki ek polite request). *Pipe* wahi hai jo `ls | grep txt` me use hota hai: ek process ka output agle ke input me behta hai."},
+  {"text": "Code me ek pipe"},
+  {"text": "**Pipe** kernel ka rakha hua ek one-way channel hai: ek end me likhe bytes doosre end se nikalte hain. Kyunki `fork()` open file numbers ko copy karta hai, parent aur child dono same pipe tak pahunch sakte hain. Ye Linux aur macOS par chalta hai."},
+  {"title": "pipe_demo.py (Linux/macOS)", "notes": [
+    {"text": "Pipe fork se pehle banao taaki dono processes ke paas ho"},
+    {"text": "Har side wo end band kar deti hai jo use nahi karna"},
+    {"text": "Child ko yahin nikal do taaki wo parent ka code kabhi na chalaye"},
+    {"text": "Blocking read: OS parent ko Waiting me daal deta hai"}
+  ]},
+  {"text": "Aam galtiyan"},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Likely cause", "Fix"], "rows": [
+    ["`ps` me kai processes `Z` ya `defunct` dikhte hain", "Parent kabhi `wait()` call nahi karta", "Har child ko reap karo, ya child-finished signal (`SIGCHLD`) handle karo"],
+    ["Total kabhi kabhi kam aata hai", "Threads shared data ko bina lock ke update karte hain", "Update ko lock se protect karo"],
+    ["Python me heavy maths ke liye chaar threads se bhi speed nahi badhti", "Standard CPython me **global interpreter lock (GIL)** hota hai: ek time par sirf ek thread Python code chalata hai", "CPU-heavy kaam ke liye kai processes use karo; I/O ka wait ho to threads ab bhi madad karte hain"],
+    ["Memory badhti rehti hai jab tak program kill na ho jaye", "Objects ka reference bana rehta hai, ya `free` ke bina `malloc`", "Jo references ab nahi chahiye unhe chhodo; jo allocate karo use free karo"]
+  ]},
+  {"title": "Khud try karo", "text": "Linux ya macOS par ek script save karo jo `os.fork()` do baar karke `os.getpid()` print kare. Chalane se pehle likh lo ki tumhe kitni lines expect hain. Sahi run **4 lines** print karta hai, 4 alag numbers ke saath. Unka order har run me badal sakta hai, jo dikhata hai ki scheduler decide karta hai kaun pehle jayega."},
+  {"title": "Interview round: processes aur threads", "items": [
+    {"q": "Process vs thread: ek saans me difference batao.", "a": "Process ek independent program hai jo execution me hai aur jiska apna address space hota hai; threads ek process ke andar halke execution paths hain jo uska code, heap aur files share karte hain par unke stacks aur registers alag hote hain. Thread banana aur switch karna sasta hai, par shared memory ki wajah se synchronisation chahiye."},
+    {"q": "Context switch kya hai aur wo costly kyun hai?", "a": "Chalte hue task ki state (registers, PC, stack pointer) uske PCB me save karna aur doosre task ki state restore karna. Isme koi useful kaam nahi hota, upar se naye task ke liye caches aur TLB entries cold ho jati hain. Process ke andar thread switches sasti hoti hain kyunki address space nahi badalta."},
+    {"q": "fork() kya return karta hai?", "a": "Do baar: child me 0, parent me child ka PID, aur failure par -1."},
+    {"q": "Zombie process kya hai? Use kaise hataate hain?", "a": "Ek terminated child jiska exit status parent ne wait() se collect nahi kiya. Wo sirf ek PCB slot rokta hai. Parent se wait/waitpid call karwao (ya SIGCHLD handle karo); agar parent mar jaye to init use adopt karke reap kar deta hai."},
+    {"q": "Har thread ko apna stack kyun chahiye?", "a": "Stack function call frames, local variables aur return addresses rakhta hai. Do threads jo ek saath alag functions chala rahe hon, agar ek hi stack share karein to ek doosre ke calls corrupt kar denge."},
+    {"q": "Kya stack overflow heap par ho sakta hai?", "a": "Nahi. Stack overflow tab hota hai jab stack apni limit paar kar de (aam taur par unbounded recursion). Heap khatam hona out-of-memory hai."}
+  ]},
+  {"items": [
+    "OS = resource manager + abstraction + protection; user code system calls se kernel tak pahunchta hai.",
+    "Process memory: text, data, BSS, heap (upar), stack (neeche).",
+    "States: new, ready, running, waiting, terminated; context switch pura overhead hai.",
+    "fork clone karta hai, exec replace karta hai, wait reap karta hai. wait bhool gaye to zombies leak honge.",
+    "Threads heap/globals/files share karte hain, apna stack aur registers rakhte hain: fast par race-prone."
+  ]}
+ ]
+}

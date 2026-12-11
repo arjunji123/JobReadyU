@@ -1,0 +1,137 @@
+{
+ "title": "Files, folders, paths aur keyboard",
+ "summary": "Ye pakka pata rakho ki tumhara kaam kahan save hai, aur Windows ya Mac ko mouse se dhoondhe bina control karna seekho.",
+ "part": "Part 2 · Use karna",
+ "blocks": [
+  {"text": "Files aur folders"},
+  {"text": "**File** ek naam wala data ka bundle hota hai jo storage me save rehta hai: ek photo, ek document, ek song. **Folder** (jise **directory** bhi kehte hain) ek container hai jisme files aur doosre folders rehte hain. Folders isliye hote hain ki cheezein group karke rakho aur baad me wapas mil jayein."},
+  {"title": "Ek saaf-suthra home folder", "root": {"label": "asha", "sub": "home folder", "children": [
+    {"label": "Documents", "children": [{"label": "resume.pdf"}]},
+    {"label": "Downloads"},
+    {"label": "projects", "children": [{"label": "my-site", "children": [{"label": "index.html"}]}]}
+  ]}},
+  {"text": "Tumhara **home folder** wo folder hai jo tumhare user account ka hota hai. Documents, Downloads aur Desktop usi ke andar hote hain."},
+  {"text": "Computer ek file ke baare me kya yaad rakhta hai"},
+  {"text": "File sirf apne contents tak simit nahi hoti. OS uske **baare me** bhi kuch facts rakhta hai, jinhe **metadata** kehte hain: naam, size, last kab badli gayi aur kaun use khol sakta hai. Jab tum folder ko date se sort karte ho, to tum metadata se sort kar rahe ho."},
+  {"title": "Har action asal me kya karta hai", "head": ["Action", "Kya hota hai", "Undo karna safe hai?"], "rows": [
+    ["Open", "Ek copy RAM me load hoti hai. Saved file ko kuch nahi hota", "Undo karne ko kuch nahi"],
+    ["Save", "Saved file ki jagah wo aa jata hai jo tumhari screen par hai", "Sirf tab jab app versions rakhta ho"],
+    ["Save as", "Ek nayi file likhi jati hai. Purani wahi rehti hai", "Haan, purani file abhi bhi hai"],
+    ["Copy phir paste", "Do alag files. Ek ko edit karne se doosri nahi badalti", "Haan"],
+    ["Move (cut phir paste)", "Ek hi file, naya address", "Wapas move kar do"],
+    ["Delete", "Apni drive par Recycle Bin ya Trash me jati hai", "Haan, jab tak tum use empty na karo"]
+  ]},
+  {"text": "File extensions"},
+  {"text": "Aakhri dot ke baad wala hissa, jaise `.pdf`, **extension** kehlata hai. Ye hint deta hai ki andar kya hai, taaki OS ko pata chale ki kaun si app ise kholegi."},
+  {"head": ["Extension", "Isme kya hota hai", "Kisse khulta hai"], "rows": [
+    ["`.txt`", "Plain text, koi styling nahi", "Koi bhi text editor"],
+    ["`.pdf`", "Ek fixed page layout", "PDF reader ya browser"],
+    ["`.jpg` `.png`", "Pictures", "Photo viewer"],
+    ["`.zip`", "Files pack aur compress ki hui", "Archive tool"],
+    ["`.exe` / `.dmg`", "Windows program / Mac install package", "OS se. Inse savdhaan raho"],
+    ["`.html` `.js` `.py`", "Code (web page, JavaScript, Python)", "Code editor"]
+  ]},
+  {"title": "Extensions abhi on kar lo", "text": "Developers ko ye hamesha dikhne chahiye. Windows 11: File Explorer, phir View, Show, **File name extensions**. Mac: Finder, phir Settings, Advanced, **Show all filename extensions**."},
+  {"title": "Rename karne se convert nahi hota", "text": "`photo.png` ko `photo.jpg` karne se sirf naam badalta hai. Andar ke bytes wahi rehte hain."},
+  {"text": "Extension jar par lagi ek chit jaisi hai. Achaar ke jar par \"jam\" likh dene se achaar jam nahi ban jata. File ko sach me convert karna hai to use kisi app me kholo aur **Save as** ya **Export** use karo, jo andar ke bytes dobara likhta hai."},
+  {"text": "Paths: file ka address"},
+  {"text": "**Path** kisi file ya folder ka poora address hota hai: jitne bhi folders se guzarte ho, order me. Developers paths hamesha type karte rehte hain."},
+  {"tabs": [
+    {"label": "Windows", "notes": [{"text": "`C:` main drive hai. Folders ko backslash alag karta hai."}]},
+    {"label": "Mac / Linux", "notes": [{"text": "Pehla `/` **root** hai, yaani sab cheezon ka sabse upar wala point. Linux me home ke liye `/home/asha` hota hai."}]}
+  ]},
+  {"text": "Jo path sabse upar se shuru hota hai wo **absolute path** hai. Jo path us folder se shuru hota hai jisme tum abhi ho, wo **relative path** hai."},
+  {"title": "Relative paths, my-site ke andar khade hokar", "notes": [
+    {"text": "Ek file bilkul yahin hai."},
+    {"text": "`images` me jao, phir `logo.png` lo."},
+    {"text": "Do dots ka matlab ek folder upar: `projects`."},
+    {"text": "Ek level upar jao, phir `notes.txt` lo."}
+  ]},
+  {"text": "Relative path aise directions jaisa hai jo \"yahan se left jao\" se shuru hote hain. Ye tabhi samajh aate hain jab pata ho ki \"yahan\" kahan hai. Jab code bole ki file missing hai par tumhe wo dikh rahi ho, to check karo ki path kis folder se shuru ho raha hai."},
+  {"q": "Tum `/Users/asha/projects/my-site` me ho. `..` kahan point karta hai?", "options": ["/Users/asha/projects", "/Users/asha", "/", "Wapas my-site hi"], "why": "`..` ka matlab hai jis folder me khade ho usse ek level upar."},
+  {"text": "Walkthrough: relative path ko follow karna"},
+  {"text": "Socho tum `my-site` me khade ho aur ek program `../../Documents/resume.pdf` maang raha hai. Ise ek-ek tukde me padho."},
+  {"title": "../../Documents/resume.pdf ko padhna", "head": ["Tukda", "Matlab", "Ab tum kahan ho"], "rows": [
+    ["start", "jahan tum khade ho", "`/Users/asha/projects/my-site`"],
+    ["`..`", "ek upar jao", "`/Users/asha/projects`"],
+    ["`..`", "ek aur upar jao", "`/Users/asha`"],
+    ["`Documents`", "uske andar jao", "`/Users/asha/Documents`"],
+    ["`resume.pdf`", "jo file chahiye thi", "mil gayi"]
+  ]},
+  {"title": "Wahi walk, picture me", "steps": [
+    {"label": "my-site", "sub": "start"},
+    {"label": "projects", "sub": "pehle .. ke baad"},
+    {"label": "asha", "sub": "doosre .. ke baad"},
+    {"label": "Documents", "sub": "andar jao"},
+    {"label": "resume.pdf", "sub": "mil gayi"}
+  ]},
+  {"title": "Paths me use hone wale chhote signs", "head": ["Sign", "Matlab", "Example"], "rows": [
+    ["`.`", "Ye folder", "`./index.html`"],
+    ["`..`", "Upar wala folder", "`../notes.txt`"],
+    ["`~`", "Tumhara home folder (terminal me)", "`~/Documents`"],
+    ["`/` bilkul shuru me", "Sabse upar se shuru karo (Mac, Linux)", "`/Users/asha`"],
+    ["`C:\\`", "Drive C ke top se shuru karo (Windows)", "`C:\\Users\\Asha`"]
+  ]},
+  {"text": "Jin names ki shuruaat dot se hoti hai, jaise `.env` ya `.gitignore`, wo **hidden files** hain. File apps unhe tab tak nahi dikhate jab tak tum na bolo. Mac Finder: `Cmd + Shift + .` dabao. Windows File Explorer: View, Show, **Hidden items** (Windows ka apna \"hidden\" mark bhi hota hai jo dot se alag hai)."},
+  {"title": "Capital letters matter kar sakte hain", "text": "Windows aur usual Mac setup `Logo.png` aur `logo.png` ko ek hi naam maante hain. Linux, jis par zyadatar web servers chalte hain, unhe do alag files maanta hai. Jo picture tumhare laptop par dikhti hai par live website par nahi, wo bahut baar isi wajah se hota hai."},
+  {"text": "Zaroori keys"},
+  {"head": ["Windows", "Mac", "Kis kaam ki hai"], "rows": [
+    ["`Ctrl`", "`Cmd` (Command)", "Main shortcut key"],
+    ["`Alt`", "`Option`", "Extra shortcuts aur symbols"],
+    ["`Enter`", "`Return`", "Confirm karna, ya nayi line shuru karna"],
+    ["`Backspace`", "`Delete`", "Cursor (blink karti line) se pehle wala character hatana"],
+    ["`Windows` key", "`Cmd + Space`", "Apps aur files search karna"]
+  ]},
+  {"text": "**Shortcut** ka matlab hai do ya zyada keys ek saath dabana. `Tab` agle box par jaata hai ya text ko indent karta hai, `Esc` cancel karta hai, aur `Shift` capital letters deta hai."},
+  {"title": "Sabse pehle seekhne layak shortcuts", "head": ["Action", "Windows", "Mac"], "rows": [
+    ["Copy / paste", "`Ctrl+C` / `Ctrl+V`", "`Cmd+C` / `Cmd+V`"],
+    ["Cut", "`Ctrl+X`", "`Cmd+X`"],
+    ["Undo", "`Ctrl+Z`", "`Cmd+Z`"],
+    ["Redo", "`Ctrl+Y`", "`Cmd+Shift+Z`"],
+    ["Save", "`Ctrl+S`", "`Cmd+S`"],
+    ["Select all", "`Ctrl+A`", "`Cmd+A`"],
+    ["Page me find", "`Ctrl+F`", "`Cmd+F`"],
+    ["App switch karna", "`Alt+Tab`", "`Cmd+Tab`"],
+    ["Screen ke ek hisse ka screenshot", "`Win+Shift+S`", "`Cmd+Shift+4`"],
+    ["Screen lock karna", "`Win+L`", "`Ctrl+Cmd+Q`"]
+  ]},
+  {"text": "Roz do shortcuts seekho aur jaan-bujhkar use karo. Do hafte me tumhare haath unhe bina soche chalane lagenge."},
+  {"title": "Real life me", "text": "Path ek postal address jaisa hai: country, city, street, ghar. Ek hissa chhod diya to letter nahi pahunchta."},
+  {"title": "Wo aadatein jo baad me bachati hain", "text": "Saara code ek hi `projects` folder me rakho. Chhote lowercase names use karo aur beech me hyphen lagao, jaise `weather-app`. Names me spaces hone se commands type karna jhanjhat ho jata hai."},
+  {"q": "Tumne galti se ek paragraph delete kar diya. Sabse pehle kya dabana chahiye?", "options": ["Undo (Ctrl+Z ya Cmd+Z)", "Save", "Power button", "Select all"], "why": "Undo tumhara last action wapas karta hai. Pehle save kar diya to galti bhi save ho sakti hai."},
+  {"text": "Compressed files"},
+  {"text": "`.zip` file me kai files ek me pack hoti hain aur aam taur par size chhota ho jata hai. Uske andar kaam karne se pehle use **extract** (unpack) karna padta hai. Windows par right-click karke **Extract All** chuno. Mac par double-click karo. Zip ke andar jhaankte hue bina extract kiye file edit karna kaam khone ka classic tarika hai."},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Possible cause", "Fix"], "rows": [
+    ["\"File not found\", par tumhe wo dikh rahi hai", "Program kisi doosre folder me khada hai", "Check karo ki wo kahan se start ho raha hai, ya full path use karo"],
+    ["File `notes.txt.txt` dikh rahi hai", "Rename karte waqt extensions hidden the", "Extensions dikhao, rename karo"],
+    ["Saved file nahi mil rahi", "Wo app ke default folder me chali gayi", "Search use karo, phir Downloads aur Documents dekho"],
+    ["Do copies hain, aur tumhari edit missing hai", "Tumne doosri copy edit ki", "Editor me full path check karo"]
+  ]},
+  {"title": "Khud try karo", "text": "Ek folder `projects` banao, uske andar `practice` folder, aur usme ek text file `hello.txt`. Phir uska absolute path kaagaz par likho. Ab socho ki tum `projects` me khade ho aur relative path likho. Sahi result ye hai: relative path `practice/hello.txt` hoga (Windows par `\\` ke saath) aur absolute path `C:\\Users\\` ya `/Users/` se shuru hokar usi tarah khatam hoga."},
+  {"text": "Un symbols ke naam jo tum type karoge"},
+  {"text": "Code symbols se bhara hota hai jo shayad tumne kabhi type nahi kiye, aur log unke naam bol kar bolenge. Unhe abhi seekh lo taaki \"curly brace laga do\" samajh aaye."},
+  {"title": "Symbol ke naam", "head": ["Symbol", "Naam", "Kahan dikhega"], "rows": [
+    ["`( )`", "Parentheses, ya round brackets", "Lagbhag har language me"],
+    ["`[ ]`", "Square brackets", "Lists"],
+    ["`{ }`", "Curly braces", "Code ke groups, data"],
+    ["`< >`", "Angle brackets", "HTML tags"],
+    ["`/` aur `\\`", "Slash aur backslash", "Paths, web addresses"],
+    ["`|`", "Pipe", "Terminal commands"],
+    ["`_` aur `-`", "Underscore aur hyphen (dash)", "Names"],
+    ["backtick (top left, kai keyboards par `Esc` ke neeche)", "Backtick", "Code snippets, JavaScript text"],
+    ["`\"` aur `'`", "Double aur single quotes", "Code me text"],
+    ["`#`", "Hash", "Python aur shell me comments"]
+  ]},
+  {"text": "Code type karte waqt ye symbols baar-baar aate hain. Shuru me inhe dhoondhne ke liye keyboard ki taraf dekhna bilkul normal hai."},
+  {"title": "Interview style", "items": [
+    {"q": "Absolute aur relative path me kya difference hai?", "a": "Absolute path drive ke top se shuru hota hai aur kahin se bhi kaam karta hai. Relative path current folder se shuru hota hai."}
+  ]},
+  {"items": [
+    "**File** me data hota hai. **Folder** me files aur folders hote hain.",
+    "**Extension** type ka hint deta hai. Extensions visible rakho.",
+    "**Path** ek address hai. Windows `\\` use karta hai, Mac aur Linux `/`.",
+    "`..` ka matlab upar wala folder.",
+    "Windows ka `Ctrl` aam taur par Mac ka `Cmd` hota hai."
+  ]}
+ ]
+}

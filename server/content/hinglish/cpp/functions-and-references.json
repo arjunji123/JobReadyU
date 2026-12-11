@@ -1,0 +1,129 @@
+{
+ "title": "Functions aur references",
+ "summary": "Program ko naam wale pieces me todo, aur copy, reference aur const reference samjho.",
+ "part": "Part 2 · Building blocks",
+ "blocks": [
+  {"text": "Functions kyun"},
+  {"text": "**Function** code ka naam wala block hai jo ek kaam karta hai. Tum use ek baar likhte ho aur jab bhi wo kaam chahiye use **call** karte ho. Functions ke bina program ek lamba scroll ban jata hai jisme wahi lines copy hoti hain aur baad me sirf kuch jagah fix hoti hain."},
+  {"title": "Chai ke stall ka order", "text": "Tum bolte ho \"ek masala chai\" aur cup mil jata hai. Tum order dete ho, stall apne steps karta hai, aur tumhe result milta hai. Tumhe ye jaanna zaroori nahi ki paani kaise ubala."},
+  {"title": "Pehla function", "notes": [
+    {"text": "Return type, naam, phir brackets me **parameters**."},
+    {"text": "`return` result wapas deta hai aur function se bahar nikalta hai."},
+    {"text": "Ek call. 2 aur 3 **arguments** hain."}
+  ]},
+  {"title": "Call kya karta hai", "messages": [
+    {"text": "2, 3 ke saath call"},
+    {"text": "width=2, height=3"},
+    {"text": "return 6"},
+    {"text": "small = 6"}
+  ]},
+  {"title": "Words jo sahi use karo", "head": ["Word", "Matlab"], "rows": [
+    ["Parameter", "Function definition me likha hua variable"],
+    ["Argument", "Wo value jo call karte waqt dete ho"],
+    ["Return type", "Wapas milne wali value ka type. `void` ka matlab kuch nahi"],
+    ["Signature", "Naam plus parameter types"]
+  ]},
+  {"text": "Use se pehle declare karo"},
+  {"text": "Compiler file ko upar se neeche padhta hai, isliye tumhare call karne se pehle use function ke baare me pata hona chahiye. **Declaration** (jise prototype bhi kehte hain) naam aur types announce karta hai. **Definition** body deti hai, aur wo baad me aa sakti hai ya kisi aur file me ho sakti hai."},
+  {"title": "Pehle declaration, baad me definition", "notes": [
+    {"text": "Declaration semicolon par khatam hota hai aur uski body nahi hoti."},
+    {"text": "Definition."}
+  ]},
+  {"text": "Bade projects me declarations **header** file (`billing.h`) me jaati hain aur definitions source file (`billing.cpp`) me. Doosri files header ko include karti hain. Header `#pragma once` se shuru hota hai taaki wo ek hi file me do baar paste na ho."},
+  {"title": "Files me bata hua program", "edges": [
+    {"label": "include karta hai"},
+    {"label": "include karta hai"},
+    {"label": "compile, link"},
+    {"label": "compile, link"}
+  ]},
+  {"text": "Teen files"},
+  {"tabs": [
+    {"label": "billing.h"},
+    {"label": "billing.cpp"},
+    {"label": "main.cpp"}
+  ]},
+  {"title": "Dono source files ko saath me build karo", "notes": [
+    {"text": "Har `.cpp` file likho. Headers likhne ki zarurat nahi, wo `#include` se aa jaate hain. Ek source file chhod di to linker undefined reference report karega."}
+  ]},
+  {"text": "Pass by value: function ko copy milti hai"},
+  {"text": "Default me C++ har argument ko parameter me copy karta hai. Parameter badalne se sirf copy badalti hai."},
+  {"text": "Pass by reference: function ko original milta hai"},
+  {"text": "**Reference** kisi maujood variable ka doosra naam hai. Type ke baad `&` likho. Reference parameter kuch copy nahi karta: wo caller ke variable ko refer karta hai."},
+  {"title": "value-vs-reference.cpp", "notes": [
+    {"text": "Yahan `salary` ek naya variable hai jo copy rakhta hai. Compiler tak warn karta hai ki ise badalne ka koi fayda nahi."},
+    {"text": "`&` se `salary` caller ke variable ka alias ban jata hai."},
+    {"text": "Call same dikhta hai. Ye jaanne ke liye ki wo tumhara variable badal sakta hai ya nahi, signature dekho."}
+  ]},
+  {"title": "Har call ke dauran memory", "caption": "Copy doosra dabba hai. Reference usi dabbe par doosra label hai.", "rows": [
+    {"label": "by value"},
+    {"label": "by reference"}
+  ]},
+  {"text": "const reference: bina copy kiye padho"},
+  {"text": "`int` copy karna sasta hai. Das lakh characters ki string copy karna nahi. `const std::string&` function ko bina copy ke original deta hai, aur `const` promise karta hai ki wo badla nahi jayega."},
+  {"title": "Parameter type chunna", "notes": [
+    {"text": "Copy nahi, aur galti se change bhi nahi."},
+    {"text": "`const` reference temporary value se bhi bind ho sakta hai. Simple `std::string&` nahi ho sakta tha."}
+  ]},
+  {"title": "Kaun sa parameter type?", "head": ["Tum chahte ho", "Likho", "Example"], "rows": [
+    ["Chhoti value padhna", "`T`", "`int age`, `char c`"],
+    ["Badi value padhna", "`const T&`", "`const std::vector<int>& marks`"],
+    ["Caller ka variable badalna", "`T&`", "`int& balance`"],
+    ["Apni khud ki copy rakhna", "`T`, phir use move karo", "Move semantics ke saath cover hoga"],
+    ["\"Koi object nahi\" ka option dena", "`T*`", "Pointers ke lecture me cover hoga"]
+  ]},
+  {"title": "Local ka reference kabhi return mat karo", "text": "Function return hote hi local variable destroy ho jata hai. Uska reference ek aisi memory ko point karta hai jo ab tumhari nahi hai. Ye **dangling reference** hai aur ise use karna undefined behaviour hai."},
+  {"tabs": [
+    {"label": "Bug"},
+    {"label": "Fixed"}
+  ]},
+  {"text": "Value return karna normal choice hai aur modern C++ me ye sasta hai: compiler aam taur par result ko seedha caller ke variable me hi bana deta hai."},
+  {"text": "Overloading aur default arguments"},
+  {"text": "Kai functions ka naam same ho sakta hai agar unki parameter lists alag hon. Ise **overloading** kehte hain, aur compiler arguments dekhkar ek chunta hai. **Default argument** tab use hota hai jab caller use chhod de."},
+  {"title": "overload.cpp", "notes": [
+    {"text": "Pehla overload."},
+    {"text": "Doosra overload. Sirf return type se do overloads alag nahi pehchane ja sakte."},
+    {"text": "Defaults parameter list ke end me jaate hain."}
+  ]},
+  {"text": "Ek se zyada cheezein return karna"},
+  {"text": "Results ko ek chhote **struct** (naam wali values ka bundle) me group karo, phir use **structured bindings** se unpack karo."},
+  {"title": "minmax.cpp", "notes": [
+    {"text": "Do named fields wala naya type."},
+    {"text": "Pehla element. List khaali ho to `at` error throw karta hai."},
+    {"text": "Struct ko do variables me unpack karta hai."}
+  ]},
+  {"text": "Recursion"},
+  {"text": "Function khud ko call kar sakta hai. Ise **recursion** kehte hain. Isme ek **base case** chahiye jo rok de, aur ek step jo base case ki taraf badhe. Har call apne neeche wale ka intezaar karta hai."},
+  {"title": "factorial.cpp", "notes": [
+    {"text": "Base case. Iske bina calls kabhi nahi rukte aur program stack overflow ke saath crash ho jata hai."},
+    {"text": "Ye multiplication tab tak ruka rehta hai jab tak andar wala call return na kare."}
+  ]},
+  {"title": "Sabse gehre point par jama hue calls", "caption": "Results wapas neeche aate hain: 1, 2, 6, 24.", "layers": [
+    {"label": "factorial(1)", "sub": "1 return karta hai"},
+    {"label": "factorial(2)", "sub": "wait: 2 * ?"},
+    {"label": "factorial(3)", "sub": "wait: 3 * ?"},
+    {"label": "factorial(4)", "sub": "wait: 4 * ?"},
+    {"label": "main", "sub": "24 ka wait"}
+  ]},
+  {"text": "Lambdas: bina naam ke chhote functions"},
+  {"text": "**Lambda** wo function hai jo tum wahin likhte ho jahan chahiye. Square brackets batate hain ki bahar ke kaun se variables wo use kar sakta hai, ise **capture** kehte hain."},
+  {"title": "lambda.cpp", "notes": [
+    {"text": "Abhi ki ek **copy** capture karta hai. Baad me 50 karne se isko farq nahi padta."},
+    {"text": "**Reference** se capture karta hai, isliye lambda original ko badal sakta hai."}
+  ]},
+  {"title": "Khud try karo", "text": "`void swapValues(int& a, int& b)` likho aur test karo. Sahi result: `a = 1, b = 2` ke saath call ke baad print karne par `2 1` dikhta hai. Phir dono `&` hata do aur batao ki ab `1 2` kyun print hota hai."},
+  {"q": "Ek function `int& x` leta hai aur `x = 0` set karta hai. Caller ke variable ka kya hoga?", "options": ["Kuch nahi", "Wo 0 ho jata hai", "Wo delete ho jata hai", "Compile error"], "why": "Reference parameter caller ka hi variable hai, bas doosre naam se."},
+  {"q": "Badi string padhne ke liye kaun sa parameter sabse achha hai?", "options": ["`std::string`", "`std::string&`", "`const std::string&`", "`char`"], "why": "Copy nahi banti, aur function ise modify nahi kar sakta. Ye temporaries bhi accept karta hai."},
+  {"title": "Interview questions", "items": [
+    {"q": "Pass by value aur pass by reference me kya difference hai?", "a": "By value argument ki copy banata hai, isliye changes function ke andar hi rehte hain. By reference original tak access deta hai, isliye changes caller ko dikhte hain aur copy nahi banti."},
+    {"q": "Kya functions sirf return type se overload ho sakte hain?", "a": "Nahi. Overloads ke parameters alag hone chahiye, kyunki call ko return value use karna zaroori nahi hota."},
+    {"q": "Stack overflow kis wajah se hota hai?", "a": "Bahut zyada nested calls, aam taur par recursion jisme base case missing ho ya kabhi pahunche hi na, ya bahut bade local arrays."}
+  ]},
+  {"items": [
+    "Function ka ek return type, ek naam aur parameters hote hain",
+    "By value copy karta hai, by reference share karta hai, by const reference read only share karta hai",
+    "Local variable ka reference ya pointer kabhi return mat karo",
+    "Recursion ko base case chahiye",
+    "Lambda copy `[x]` ya reference `[&x]` se capture karta hai"
+  ]}
+ ]
+}

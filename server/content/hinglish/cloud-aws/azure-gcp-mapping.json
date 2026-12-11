@@ -1,0 +1,137 @@
+{
+ "title": "Wahi ideas Azure aur Google Cloud par",
+ "summary": "Ek cloud achhe se seekh lo to baaki ek translation exercise ban jate hain, kuch asli differences ke saath.",
+ "part": "Part 6 · Wider view aur interview",
+ "blocks": [
+  {"text": "Same shapes, alag labels"},
+  {"text": "Teeno bade providers virtual machines, object storage, networks, databases aur functions rent par dete hain. Agar job advert me **Azure** (Microsoft) ya **GCP** (Google Cloud Platform) likha hai, to tumhari AWS knowledge ab bhi kaam aati hai. Ye table tumhara translator hai. Matches close hain, exact nahi."},
+  {"title": "Service name map", "head": ["Kaam", "AWS", "Azure", "Google Cloud"], "rows": [
+    ["Virtual machine", "EC2", "Virtual Machines", "Compute Engine"],
+    ["Scaling group", "Auto Scaling group", "Virtual Machine Scale Sets", "Managed instance groups"],
+    ["Object storage", "S3", "Blob Storage", "Cloud Storage"],
+    ["Disks", "EBS", "Managed Disks", "Persistent Disk, Hyperdisk"],
+    ["Shared files", "EFS", "Azure Files", "Filestore"],
+    ["Private network", "VPC", "Virtual Network", "VPC network"],
+    ["Web load balancer", "ALB", "Application Gateway", "Cloud Load Balancing"],
+    ["Managed SQL", "RDS, Aurora", "Azure SQL Database, Azure Database for PostgreSQL", "Cloud SQL, AlloyDB"],
+    ["NoSQL", "DynamoDB", "Cosmos DB", "Firestore, Bigtable"],
+    ["Functions", "Lambda", "Azure Functions", "Cloud Run functions"],
+    ["Servers ke bina containers", "ECS on Fargate", "Container Apps", "Cloud Run"],
+    ["Kubernetes", "EKS", "AKS", "GKE"],
+    ["Image registry", "ECR", "Container Registry", "Artifact Registry"]
+  ]},
+  {"title": "Operations aur security", "head": ["Kaam", "AWS", "Azure", "Google Cloud"], "rows": [
+    ["Identity aur permissions", "IAM", "Microsoft Entra ID aur Azure RBAC", "Cloud IAM"],
+    ["Programs ke liye identity", "IAM role", "Managed identity", "Service account"],
+    ["Secrets", "Secrets Manager", "Key Vault", "Secret Manager"],
+    ["Monitoring", "CloudWatch", "Azure Monitor", "Cloud Monitoring aur Logging"],
+    ["Audit trail", "CloudTrail", "Activity log", "Cloud Audit Logs"],
+    ["Infrastructure as code", "CloudFormation", "Bicep", "Infrastructure Manager (Terraform chalata hai)"]
+  ]},
+  {"text": "Poora map ratne ki zarurat nahi. Har row ka kaam jaano, label seconds me dhundh loge."},
+  {"title": "Teen deshon me wahi gaadi", "text": "Pedals wahi kaam karte hain, lekin steering wheel doosri taraf ho sakta hai aur signs me alag shabd hote hain. Achha driver ek din me adapt ho jata hai. Khatra tab hai jab tum maan lo ki rule same hai jabki wo sirf same dikhta hai."},
+  {"title": "Teeno me se kisi par bhi wahi app", "layers": [
+    {"label": "Entry", "sub": "load balancer"},
+    {"label": "Compute", "sub": "containers ya virtual machines"},
+    {"label": "Data", "sub": "managed SQL plus object storage"},
+    {"label": "Network", "sub": "private network aur firewall rules"},
+    {"label": "Identity aur monitoring", "sub": "har layer ke aas-paas"}
+  ]},
+  {"title": "Messaging aur edge", "head": ["Kaam", "AWS", "Azure", "Google Cloud"], "rows": [
+    ["Work queue", "SQS", "Service Bus, Queue Storage", "Pub/Sub, Cloud Tasks"],
+    ["Kai logon ko publish", "SNS, EventBridge", "Service Bus topics, Event Grid", "Pub/Sub, Eventarc"],
+    ["DNS", "Route 53", "Azure DNS", "Cloud DNS"],
+    ["CDN", "CloudFront", "Front Door", "Cloud CDN"],
+    ["Managed Redis-style cache", "ElastiCache", "Azure Managed Redis", "Memorystore"],
+    ["Per-resource firewall", "Security group", "Network security group", "VPC firewall rules"]
+  ]},
+  {"text": "Wo differences jo sach me chubhte hain"},
+  {"text": "Sabse bada surprise ye hai ki cheezein kaise group aur bill hoti hain. AWS environments ko **account** se alag karta hai. Azure me **subscriptions** hote hain jinme **resource groups** hote hain (related resources ke folders). Google Cloud **projects** use karta hai."},
+  {"title": "Server kahan baithta hai", "root": {"label": "Tumhari company", "children": [
+    {"label": "AWS", "children": [
+      {"label": "Organization", "children": [
+        {"label": "Account", "children": [
+          {"label": "resources"}
+        ]}
+      ]}
+    ]},
+    {"label": "Azure", "children": [
+      {"label": "Subscription", "children": [
+        {"label": "Resource group", "children": [
+          {"label": "resources"}
+        ]}
+      ]}
+    ]},
+    {"label": "Google Cloud", "children": [
+      {"label": "Organization", "children": [
+        {"label": "Project", "children": [
+          {"label": "resources"}
+        ]}
+      ]}
+    ]}
+  ]}},
+  {"title": "Wo aadatein jo bhoolni hongi", "head": ["Topic", "AWS", "Aur jagah"], "rows": [
+    ["VPC scope", "Ek Region", "Google Cloud VPC global hai, regional subnets ke saath"],
+    ["Subnet scope", "Ek zone", "Azure aur Google Cloud me subnet Region ke zones me phailta hai"],
+    ["Cleanup ke liye grouping", "Tags, ya infrastructure code", "Azure resource group ya Google project delete karne se andar ka sab hat jata hai"]
+  ]},
+  {"q": "In me se kis cloud me VPC network global resource hai aur subnets regional?", "options": ["Google Cloud", "AWS", "Teeno", "Koi nahi"], "why": "Google Cloud VPC Regions me phailta hai. AWS VPCs aur Azure virtual networks ek Region ke hote hain."},
+  {"text": "Wahi server teen baar"},
+  {"tabs": [{"label": "AWS"}, {"label": "Azure"}, {"label": "Google Cloud"}]},
+  {"title": "Aur clean up", "notes": [
+    {"text": "ID se ek instance delete karo."},
+    {"text": "Machine aur group me uske saath bani har cheez hata deta hai, uski disk aur network bhi."},
+    {"text": "Naam aur zone se ek machine delete karo."}
+  ]},
+  {"text": "Commands alag dikhte hain, sawaal wahi hain: kaun si image, kitna size, kahan, kaun reach kar sakta hai, aur kaun pay karta hai."},
+  {"text": "Walkthrough: ek design translate karo"},
+  {"text": "Ek colleague AWS setup describe karta hai. Use baaki do languages me bolo."},
+  {"title": "Photo upload service", "head": ["AWS part", "Azure", "Google Cloud"], "rows": [
+    ["ALB", "Application Gateway", "Application Load Balancer"],
+    ["ECS on Fargate", "Container Apps", "Cloud Run"],
+    ["S3 bucket", "Storage account me Blob Storage container", "Cloud Storage bucket"],
+    ["RDS PostgreSQL", "Azure Database for PostgreSQL", "Cloud SQL for PostgreSQL"],
+    ["Task role", "Managed identity", "Service account"],
+    ["Presigned URL", "Shared access signature (SAS)", "Signed URL"]
+  ]},
+  {"title": "Ek file upload, teen tarike", "notes": [
+    {"text": "Azure me ek extra level hai: storage account, phir container, phir blob. --auth-mode login tumhara sign-in use karta hai, jiske liye Storage Blob Data Contributor jaisa data role chahiye."},
+    {"text": "AWS ke shape ke bahut kareeb."}
+  ]},
+  {"text": "Kaun sa seekhna chahiye?"},
+  {"text": "Wo chuno jo un job adverts me hai jahan tum kaam karna chahte ho. AWS ek common default hai, aur Azure un companies me aksar dikhta hai jo Microsoft products par bani hain. Ek me depth teen ki patli layer se behtar hai. **Multi-cloud** (kai providers use karna) asli hai, lekin cost aur complexity badhata hai, isliye teams ke paas clear reason hona chahiye."},
+  {"title": "Interview me achhe se bolo", "text": "\"Maine AWS par kaam kiya hai. Azure par main expect karunga ki Blob Storage S3 ka role nibhaye, aur main check karunga ki uska access model kaise alag hai.\" Ye imaandar hai aur samajh dikhata hai."},
+  {"q": "Virtual machine ke liye use hone wale AWS IAM role ka sabse kareeb Azure equivalent kya hai?", "options": ["Resource group", "Managed identity", "Blob container", "Virtual network"], "why": "Managed identity Azure resource ko bina secrets store kiye credentials deti hai."},
+  {"text": "Doosra cloud jaldi kaise seekhein"},
+  {"text": "Services ki list se shuru mat karo. Ek chhota project dobara banao jo tum pehle se samajhte ho, jaise database aur file uploads wali web app. Jab bhi AWS ka idea use karo, uska partner dhundo aur padho ki wahan access kaise kaam karta hai. Access control wahi jagah hai jahan clouds sabse zyada alag hote hain."},
+  {"items": [
+    {"title": "Pehle paisa", "text": "Budget aur alerts set karo, bilkul jaise AWS par kiye the. Check karo alert kya rokta hai aur kya nahi."},
+    {"title": "Identity", "text": "Seekho ki log kaise sign in karte hain aur program bina stored secrets ke credentials kaise paata hai."},
+    {"title": "Network", "text": "Pata karo network aur subnet kitna span karte hain, aur default firewall kya allow karta hai."},
+    {"title": "Compute aur data", "text": "App deploy karo, database connect karo, ek file upload karo."},
+    {"title": "Observe karo aur delete karo", "text": "Logs padho, ek alarm banao, phir sab kuch hata do."}
+  ]},
+  {"text": "Permissions kaise alag hain"},
+  {"text": "AWS par tum actions aur resources list karne wali policies likhte ho aur unhe identities se attach karte ho. Azure aur Google Cloud me tum aksar **scope par role assign** karte ho: chuno kaun, chuno permissions ka naam wala bundle, aur chuno level (organisation, subscription ya project, group ya ek resource). Permissions us level ke neeche ki har cheez tak flow karti hain. Dhyan do ki isliye \"role\" ka matlab alag hai: AWS me wo ek identity hai jise tum assume karte ho, jabki baaki do me wo permissions ka bundle hai jo tum grant karte ho."},
+  {"text": "Cloud badalne wale logon ko sabse zyada confusion isi ek difference se hota hai. Interviewer roles ka zikr kare to batao ki tum kaun se cloud wala matlab le rahe ho."},
+  {"title": "Clouds ke beech jaate waqt traps", "head": ["Tum maante ho", "Lekin", "Ye karo"], "rows": [
+    ["Nayi VM internet ke liye usi tarah band hai", "Defaults alag hote hain: jaise `az vm create` public IP par SSH khol sakta hai", "Banane ke baad firewall rules check karo"],
+    ["VM delete karne se sab hat jata hai", "Disks, network cards aur addresses bache reh sakte hain", "Practice ke liye use hua resource group ya project delete karo"],
+    ["\"Role\" ka matlab same hai", "AWS me identity, baaki jagah permission bundle", "Bolte waqt cloud ka naam lo"],
+    ["Region names match karte hain", "Har ek ke apne names hain", "Dhundo: `ap-south-1`, `centralindia`, `asia-south1`"]
+  ]},
+  {"title": "Khud try karo", "text": "Console kholne ke bina, in ke Azure aur Google Cloud partner likho: EC2, S3, Lambda, IAM role, CloudTrail. Do tables se khud ko check karo. Chaar ya paanch sahi achha hai; phir ek ek line me samjhao ki grouping kaise alag hai: account, resource groups wali subscription, project."},
+  {"title": "Interview questions", "items": [
+    {"q": "Azure aur Google Cloud par S3, EC2 aur Lambda ke equivalent kya hain?", "a": "Azure: Blob Storage, Virtual Machines, Azure Functions. Google Cloud: Cloud Storage, Compute Engine, Cloud Run functions."},
+    {"q": "Ek provider ke lock-in ko kaise kam karoge?", "a": "Jahan reasonable ho containers aur open standards use karo, infrastructure ko code me rakho, provider-specific calls ko chhote modules ke peeche isolate karo, aur data exportable rakho. Jab managed service real effort bachaye to kuch lock-in maan lo."},
+    {"q": "Har cloud par environments kaise alag kiye jaate hain?", "a": "Aam taur par alag AWS accounts, Azure subscriptions ya resource groups, aur Google Cloud projects, taaki permissions, quotas aur bills alag rahein."}
+  ]},
+  {"items": [
+    "Core cloud ideas providers ke beech carry hote hain.",
+    "AWS account, Azure subscription, Google project billing boundaries hain.",
+    "Network scope alag hota hai; design se pehle check karo.",
+    "Ek ko gehrai se seekho, baaki translate karo.",
+    "Jo banao use hamesha clean up karo."
+  ]}
+ ]
+}

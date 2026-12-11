@@ -1,0 +1,112 @@
+{
+ "title": "Real Express API me Mongoose",
+ "summary": "Subdocuments, middleware, error handling aur transactions: wo Mongoose jo MERN aur MEAN jobs me expect kiya jata hai.",
+ "part": "Part 4 · Real applications",
+ "blocks": [
+  {"text": "Tumne schemas, models aur `populate` dekh liye. Real API ko isse zyada chahiye: nested data, secret fields jo leak nahi hone chahiye, database errors jo clear HTTP replies me badlein, aur writes jo saath me succeed ya fail hon. Ye lecture ek chhota order system banata hai jo ye sab karta hai, Mongoose 9 ke saath."},
+  {"title": "Har rule kahan chalta hai", "steps": [
+    {"label": "Route", "sub": "input ki shape check karo"},
+    {"label": "Casting", "sub": "\"799\" ban jata hai 799"},
+    {"label": "Validators", "sub": "required, min, enum"},
+    {"label": "pre middleware", "sub": "hash, normalise"},
+    {"label": "MongoDB", "sub": "unique index, aakhri faisla"}
+  ], "caption": "Ye save() ka order hai: pehle validation chalta hai, phir tumhare baaki pre save hooks. Update queries ka raasta alag aur chhota hota hai."},
+  {"text": "Mongoose ko apne Node process ke andar ka gatekeeper samjho. Tumhara route use ek plain object deta hai. Wo types convert karta hai, rules check karta hai, tumhare hooks chalata hai, aur tab jaake MongoDB se baat karta hai."},
+  {"title": "Order.create andar jaate hue", "messages": [
+    {"text": "{ userId: \"665f...\", lines: [{ qty: \"2\" }] }"},
+    {"text": "cast: \"2\" se 2, string se ObjectId"},
+    {"text": "defaults: status = \"placed\"; validate"},
+    {"text": "insert"},
+    {"text": "saved, ya E11000 duplicate key"},
+    {"text": "document, ya pakadne ke liye error"}
+  ]},
+  {"title": "Is chhote order system ki files", "head": ["File", "Isme kya hai"], "rows": [
+    ["`db.js`", "Ek `mongoose.connect(env.MONGODB_URI)`, jo `app.listen` se pehle await hota hai"],
+    ["`models/`", "Schemas, indexes, hooks. Har model ki ek file"],
+    ["`routes/`", "Request padhta hai, model ya service call karta hai, reply deta hai"],
+    ["`services/`", "Wo kaam jo kai models me failta hai, jaise order place karna"],
+    ["`middleware/`", "Login check aur error handler"]
+  ]},
+  {"text": "Subdocuments, secrets aur clean JSON"},
+  {"text": "**Subdocument** ek schema hai jo doosre ke andar nested hota hai. Ise us data ke liye use karo jo apne parent ka hai aur uske saath padha jata hai, jaise order ki lines."},
+  {"title": "models/user.js aur models/order.js", "notes": [
+    {"text": "unique database index banata hai. Ye validator nahi hai"},
+    {"text": "select: false stored hash ko har query se bahar rakhta hai jab tak tum .select(\"+password\") se na maango"},
+    {"text": "Doosra guard: document ko JSON me badalte waqt private fields hata do"},
+    {"text": "Name aur price jaanbujh kar copy kiye gaye hain: purana invoice nahi badalna chahiye jab product badle"},
+    {"text": "Custom validator, us rule ke liye jo built-ins express nahi kar sakte"}
+  ]},
+  {"title": "lean() tumhara toJSON skip kar deta hai", "text": "`lean()` plain objects return karta hai, isliye `toJSON`, virtuals aur methods lagte hi nahi. `select: false` phir bhi field ko protect karta hai, isliye dono guards me ye zyada majboot hai."},
+  {"q": "Schema field `unique: true` declare hai. Same email ke saath do requests aati hain. Doosra insert kaun rokta hai?", "options": ["Mongoose validators bhejne se pehle reject kar dete hain", "toJSON transform use hata deta hai", "MongoDB ka unique index duplicate key error raise karta hai", "Kuch nahi, unique sirf documentation hai"], "why": "unique ek index banata hai. Server use enforce karta hai aur error code 11000 return karta hai, jise tumhare code ko handle karna padta hai."},
+  {"text": "Middleware: document ya query?"},
+  {"text": "`pre('save')` me `this` **document** hai. `pre('findOneAndUpdate')` ya `pre(/^find/)` me `this` **query** hai, aur koi document load nahi hua hota. In dono ko mix kar dena bahut common bug hai."},
+  {"title": "mongoose.model(...) se pehle add karo", "notes": [
+    {"text": "Is check ke bina har save hash ko dobara hash kar dega"},
+    {"text": "Soft delete: ab har find deleted products ko chhupa deta hai. aggregate() par asar nahi padta"},
+    {"text": "Yahan tumhare paas sirf filter aur update hai, stored document nahi"}
+  ]},
+  {"text": "Hidden filters kaam ke bhi hain aur chaunkane wale bhi. Agar koi record 'gaayab' ho gaya, to pehle pre-find hooks check karo."},
+  {"text": "Database errors ko achhe replies me badlo"},
+  {"text": "Express 5 async handlers ki errors tumhare error middleware tak pahuncha deta hai. Jo teen errors tumhe har hafte milengi unhe wahan ek baar translate kar do."},
+  {"title": "middleware/errors.js", "notes": [
+    {"text": "Required, min, enum aur custom validator failures"},
+    {"text": "Jaise /orders/abc, jahan abc ObjectId nahi hai"},
+    {"text": "Server se duplicate key. 409 Conflict seedha yahi batata hai"},
+    {"text": "Raw database messages kabhi clients ko mat bhejo"}
+  ]},
+  {"text": "Safe CRUD route"},
+  {"title": "routes/orders.js", "notes": [
+    {"text": "Owner verified login se aata hai, request body se kabhi nahi"},
+    {"text": "Allowed fields chuno. Poora req.body pass karne se caller userId badal sakta hai"},
+    {"text": "Ownership filter ka hissa hai, isliye doosre users ko 404 milta hai"},
+    {"text": "Updates validators skip karte hain jab tak tum na maango"}
+  ]},
+  {"title": "Bank transfer slip", "text": "Transaction ek slip hai jisme kai lines hain: stock lo, order banao. Teller ya to poori slip process karta hai ya phaad deta hai. Aadha hua kaam kisi ko kabhi nahi dikhta."},
+  {"text": "Create aur delete"},
+  {"title": "routes/orders.js, baaki do verbs", "notes": [
+    {"text": "Client se price kabhi accept mat karo. Khud lookup karo"},
+    {"text": "Business rule filter me baithta hai: shipped orders delete nahi ho sakte"},
+    {"text": "Saare products ke liye ek query, har line ke liye ek nahi"},
+    {"text": "Current name aur price ko order me copy karo (snapshot)"}
+  ]},
+  {"text": "Mongoose ke saath transactions"},
+  {"text": "Transactions ko replica set chahiye. Atlas deta hai; plain single local server nahi deta. `connection.transaction()` use karo, aur andar ke har operation ko **session** pass karo."},
+  {"title": "services/placeOrder.js", "notes": [
+    {"text": "Stock check update ke andar hai, isliye do buyers aakhri item dono nahi le sakte"},
+    {"text": "Session bhool gaye to ye write transaction ka hissa nahi hai"},
+    {"text": "Throw karne se transaction abort ho jata hai aur stock change undo ho jata hai"},
+    {"text": "Options ke saath create() ko pehla argument array chahiye"}
+  ]},
+  {"title": "Sahi call chuno", "head": ["Tumhe chahiye", "Use karo", "Save hooks aur poori validation chalti hai?"], "rows": [
+    ["Rules ke saath loaded document badalna", "`doc.save()`", "Haan"],
+    ["Filter se ek atomic change", "`findOneAndUpdate`", "Nahi; `runValidators` lagao"],
+    ["Ek saath kai badalna", "`updateMany`", "Nahi"],
+    ["Read-only list", "`find().lean()`", "Write nahi hai"],
+    ["Kai insert karna", "`insertMany`", "Validate karta hai, par save hooks ki jagah insertMany hooks chalata hai"]
+  ]},
+  {"text": "Khud se poochne layak achha review question: ye query kaun si user id par bharosa karti hai? Agar jawab wo hai jo client ne type ki, to kuch aur karne se pehle use fix karo."},
+  {"q": "`pre(\"findOneAndUpdate\")` ke andar `this` kis ko refer karta hai?", "options": ["Jo query chal rahi hai", "Updated document", "Model class", "HTTP request"], "why": "Ye query middleware hai. Koi document load nahi hota, isliye this.getFilter() aur this.getUpdate() use karo."},
+  {"title": "Symptoms aur fixes", "head": ["Symptom", "Likely cause", "Fix"], "rows": [
+    ["`buffering timed out after 10000ms`", "Queries chali par connection kabhi khula hi nahi", "`mongoose.connect` ko await karo, URI aur Atlas IP list check karo"],
+    ["`unique: true` ke bawajood duplicates save hue", "Index kabhi bana hi nahi, aksar isliye ki duplicates pehle se the", "Data clean karo, phir index banao"],
+    ["Jo field tum bhejte ho wo chupchaap missing hai", "Wo schema me nahi hai, isliye strict mode use drop kar deta hai", "Use schema me add karo"],
+    ["`OverwriteModelError`", "Wahi model do baar compile hua", "Har model ek module me define karo aur import karo"],
+    ["`Transaction numbers are only allowed on a replica set member or mongos`", "Standalone local server", "Atlas use karo, ya one-node replica set start karo"]
+  ]},
+  {"title": "Khud try karo", "text": "Order API banao aur use call karo: bina lines ke, sahi shape ke banaye hue product id ke saath, PATCH par `/orders/abc`, aur kisi doosre user ki order id ke saath. Sahi result: **400** (validation), **400** (unknown product), **400** (cast error) aur **404**. Inme se kisi se bhi 500 ya raw database message nahi aana chahiye."},
+  {"title": "Interview questions", "items": [
+    {"q": "Order lines ko embed karein ya reference?", "a": "Embed. Wo ek hi order ki hain, uske saath padhi jaati hain aur unka size bounded hai. Un cheezon ko reference karo jo shared, bade ya bina limit ke badhne wale hain."},
+    {"q": "lean() kya karta hai?", "a": "Ye poore Mongoose documents ki jagah plain JavaScript objects return karta hai. Ye faster aur halka hai, lekin save() nahi, virtuals nahi aur document methods nahi."},
+    {"q": "Update par save hook kyun nahi chal sakta?", "a": "updateOne, updateMany aur findOneAndUpdate query operations hain. Wo query middleware trigger karte hain, save middleware nahi."},
+    {"q": "API se password hash leak hone se kaise rokte ho?", "a": "Field ko select: false mark karo, toJSON me use hata do, aur sirf wahi fields return karo jo client ko chahiye."}
+  ]},
+  {"items": [
+    "Subdocuments owned, bounded data ke liye; wo values copy karo jo baad me nahi badalni chahiye",
+    "Secrets ke liye select: false; unique ek index hai, validator nahi",
+    "Document middleware me this me document hota hai; query middleware me query",
+    "ValidationError, CastError aur code 11000 ko 400, 400 aur 409 me map karo",
+    "Fields ki allow-list rakho aur logged-in owner se filter karo",
+    "Transactions me har operation ko session pass karo"
+  ]}
+ ]
+}

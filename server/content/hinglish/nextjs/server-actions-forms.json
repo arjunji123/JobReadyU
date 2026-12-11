@@ -1,0 +1,144 @@
+{
+ "title": "Server Actions aur Forms",
+ "summary": "Bina API likhe form se data change karo, validation aur safety ke saath.",
+ "part": "Part 3 · Building a Full App",
+ "blocks": [
+  {"text": "Ab tak tumne sirf data **read** kiya hai. Create, edit aur delete ko **mutations** kehte hain. Classic setup me tum ek API endpoint banate, phir `fetch` code, loading state aur refetch likhte. Next.js me tum seedhe form se server function call kar sakte ho."},
+  {"text": "Server Action kya hota hai"},
+  {"text": "**Server Function** ek async function hota hai jis par `'use server'` laga hota hai. Ye server par chalta hai, lekin browser ise call kar sakta hai. Jab ise form ya mutation handle karne ke liye use karte hain, to ise **Server Action** kehte hain."},
+  {"title": "app/todos/page.js", "notes": [
+    {"text": "Ye function sirf server par chalta hai."},
+    {"text": "FormData wo standard object hai jisme form ke fields hote hain."},
+    {"text": "Next.js ko batao ki page ka data badal gaya."},
+    {"text": "Function ko hi pass karo. Na onSubmit, na preventDefault."},
+    {"text": "name attribute ke bina field bheja hi nahi jata."}
+  ]},
+  {"text": "Kyunki ye ek asli HTML form hai, ye JavaScript load hone se pehle bhi submit ho sakta hai. Isse **progressive enhancement** kehte hain. Lecture 4 ki tarah, is page ko `loading.js` do, kyunki list fresh fetch hoti hai."},
+  {"title": "Ek hi round trip me sab kaam", "messages": [
+    {"text": "Form data POST karo"},
+    {"text": "Row INSERT karo"},
+    {"text": "Saved"},
+    {"text": "Fresh list padho"},
+    {"text": "Updated UI payload"}
+  ], "caption": "List refresh karne ke liye browser se doosri request nahi jaati."},
+  {"text": "Lagta hai ki tum browser se function call kar rahe ho, lekin function ka koi hissa wahan nahi jata. Browser ke paas bas ek **ticket number** hota hai. Submit karne par ticket aur form data server ko jaata hai, server asli function chalata hai aur updated screen wapas bhejta hai."},
+  {"title": "Office ka drop box", "text": "Server Action office ki deewar me ek label laga slot hai. Tum bahar se form daalte ho aur kaam andar hota hai. Slot sadak ki taraf khulta hai, to koi bhi usme kaagaz daal sakta hai, isliye clerk ko check karna padta hai ki bhejne wala kaun hai."},
+  {"text": "Actions ko apni alag file me rakhna"},
+  {"text": "File ke top par `'use server'` likhne se us file ka **har export** Server Function ban jaata hai. Ye usual layout hai, aur Client Component ke liye inhe use karne ka ek hi tarika hai: wo inhe import kar sakta hai, define nahi kar sakta."},
+  {"text": "Users ke input par kabhi bharosa nahi kar sakte, isliye use server par check karo. Hum **Zod** use karte hain, ek chhoti library jo batati hai ki valid data kaisa dikhta hai. Ise `npm install zod` se install karo."},
+  {"title": "app/blog/new/actions.js", "notes": [
+    {"text": "File-level: saare exports browser se callable hain."},
+    {"text": "Pehla argument pichla result hota hai, useActionState ko iski zarurat hoti hai."},
+    {"text": "Data check karta hai, throw kiye bina."},
+    {"text": "Expected problems return ki jaati hain, throw nahi."},
+    {"text": "Cached list expire karo taaki naya post dikhe."},
+    {"text": "User ko naye post par bhejo. Iske baad kuch nahi chalta."}
+  ]},
+  {"text": "`addPost` ek post save karta hai: lecture 2 ka temporary version use array me push karta hai, aur database version `INSERT` chalata hai (lecture 9). Is action me abhi login check nahi hai. Neeche security section batata hai ki real users aane se pehle kya add karna hai."},
+  {"title": "redirect() aur try/catch", "text": "`redirect()` ek special signal throw karke kaam karta hai. Agar tum ise `try` block ke andar call karoge, to tumhara `catch` use nigal jaata hai aur redirect kabhi hota hi nahi. Ise `try`/`catch` ke baad call karo."},
+  {"q": "Jab tum `try/catch` bhi use kar rahe ho, to `redirect()` kahan hona chahiye?", "options": [
+    "`try` ke andar, taaki errors pakde jayein",
+    "Sirf `catch` ke andar",
+    "Client component me",
+    "`try/catch` ke baad, jab kaam succeed ho chuka ho"
+  ], "why": "redirect ek signal throw karke kaam karta hai. Aas-paas ka catch use nigal jayega, isliye ise block ke bahar call karo."},
+  {"text": "Pending state aur error messages"},
+  {"text": "`useActionState` (React 19) ek action ko wrap karta hai aur tumhe last returned value, form par lagane ke liye ek naya action, aur ek `pending` flag deta hai."},
+  {"title": "app/blog/new/page.js", "notes": [
+    {"text": "Hooks ke liye Client Component chahiye."},
+    {"text": "[lastResult, formAction, isPending] return karta hai."},
+    {"text": "React action ke baad form reset kar deta hai, isliye typed text wapas do."},
+    {"text": "Double submissions rokta hai."}
+  ]},
+  {"text": "Agar tumhara submit button apna alag component hai, to wo `react-dom` ke `useFormStatus` se bina props ke pending state padh sakta hai. Use `<form>` ke **andar** render hona chahiye."},
+  {"title": "components/SubmitButton.js", "notes": [
+    {"text": "react se nahi."},
+    {"text": "Aas-paas ke form ki state padhta hai."}
+  ]},
+  {"text": "Expected errors vs unexpected errors"},
+  {"head": ["Kind", "Example", "Kaise handle karein"], "rows": [
+    ["Expected", "Title bahut chhota, email pehle se le liya gaya", "Action se ek message return karo"],
+    ["Unexpected", "Database down hai, code me bug", "Use `error.js` tak throw hone do"]
+  ]},
+  {"text": "Extra values pass karna"},
+  {"text": "Kisi ek item ko delete karne ke liye, uska ID action se bind karo. `bind` ek naya function banata hai jisme wo argument pehle se bhara hota hai."},
+  {"title": "Har row ke liye delete button", "notes": [
+    {"text": "deletePost ko pehle id milega, phir formData."},
+    {"text": "Server Component me bhi chalta hai."}
+  ]},
+  {"text": "Bina form ke actions call karna"},
+  {"text": "Click handler se action ko **transition** ke andar call karo. Transition (React topic) ek update ko non-urgent mark karta hai aur track karta hai ki wo abhi chal raha hai ya nahi. Isse `useOptimistic` ke saath jodo taaki server ke reply se pehle hi result dikh jaye. Ise **optimistic update** kehte hain."},
+  {"title": "components/LikeButton.js", "notes": [
+    {"text": "Action chalte waqt dikhne wali temporary value."},
+    {"text": "Number turant badh jaata hai."},
+    {"text": "Action ko refresh() ya updateTag call karna padega taaki asli likes prop update ho."}
+  ]},
+  {"text": "`useTransition` aur `useOptimistic` ke andar tum do alag kaam kar rahe ho. Transition track karta hai ki \"server abhi busy hai kya?\". Optimistic value ek temporary andaza hai jo tab tak dikhta hai. Kaam khatam hone par andaza hata diya jaata hai aur asli data le leta hai."},
+  {"text": "Agar action fail ho jaye, to optimistic value gayab ho jaati hai aur asli wapas aa jaati hai. Ye bhi jaan lo ki Next.js ek browser ke actions **ek ke baad ek** bhejta hai. Inhe parallel me data load karne ke liye use mat karo."},
+  {"title": "Ek safe action ke andar", "steps": [
+    {"label": "User check karo", "sub": "session"},
+    {"label": "Input validate karo", "sub": "schema"},
+    {"label": "Ownership check karo aur write karo", "sub": "database"},
+    {"label": "Cached data refresh karo", "sub": "updateTag ya revalidatePath"},
+    {"label": "Return ya redirect karo", "sub": "errors values ki tarah"}
+  ]},
+  {"text": "Existing data edit karna"},
+  {"text": "Edit form ek create form hi hota hai, bas starting values ke saath. Server Component record load karta hai, uska ID action se bind karta hai aur `defaultValue` bharta hai."},
+  {"title": "app/blog/[slug]/edit/page.js", "notes": [
+    {"text": "Jo edit ho raha hai use load karo. Yahan loading.js add karo."},
+    {"text": "Action ko pehle id milegi, phir form data."},
+    {"text": "Input ko controlled banaye bina pre-fill karo."}
+  ]},
+  {"text": "Ek hidden input (`<input type=\"hidden\" name=\"id\">`) bhi chalta hai, lekin uski value HTML me rehti hai jahan koi bhi use edit kar sakta hai. Dono tarikon me action ko check karna hi padega ki current user us record ka owner hai."},
+  {"text": "Actions me cookies"},
+  {"text": "Actions aur Route Handlers cookies likh sakte hain; sirf render ho rahi page nahi likh sakti. Action me cookie set karne se current page dobara render hota hai, isliye change turant dikhta hai."},
+  {"title": "app/theme-actions.js", "notes": [
+    {"text": "Sirf known values accept karo."},
+    {"text": "Yahan allowed hai kyunki ye ek action hai."}
+  ]},
+  {"text": "Security: action ek public darwaza hai"},
+  {"text": "Server Action tak wo har koi pahunch sakta hai jo sahi **POST** request bheje (data bhejne ka HTTP method), tumhare page ke bina bhi. Button chhupane se kuch protect nahi hota."},
+  {"title": "Har action ko ye checks chahiye", "notes": [
+    {"text": "Authentication: tum kaun ho? Lecture 9 ise likhta hai."},
+    {"text": "Authorisation: kya ye tumhara hai? Query ke andar check hota hai."},
+    {"text": "Arguments browser se aate hain. Unpar bharosa mat karo."},
+    {"text": "Kuch delete nahi hua: galat ID ya owner nahi."}
+  ]},
+  {"items": [
+    "Har action ke andar **authenticate aur authorise** karo.",
+    "Har input **validate** karo, bound IDs aur hidden fields bhi.",
+    "**Sirf wahi return karo jo UI ko chahiye**, kabhi poori database row nahi.",
+    "Logins aur jo bhi cheez paisa kharch karti hai uspar **rate limit** lagao (kitni baar call ho sakta hai uski limit)."
+  ]},
+  {"text": "Next.js un requests ko reject karke madad karta hai jinka origin tumhari site se match nahi karta (**CSRF** se bachav, jisme koi doosri website tumhare browser ko request bhejne par majboor kar deti hai), aur request body ko default 1 MB tak limit karta hai. Ye helpers hain, tumhare checks ka replacement nahi."},
+  {"title": "Search forms", "text": "Search form ko URL badalna chahiye, data mutate nahi karna chahiye. `next/form` ka `<Form action=\"/search\">` bina full reload ke `/search?q=...` par navigate karta hai."},
+  {"title": "Action ki common galtiyan", "head": ["Symptom", "Wajah"], "rows": [
+    ["Action ko kuch nahi milta", "Input me `name` nahi hai"],
+    ["Pehla argument FormData nahi hai", "`useActionState` ya `bind` uske pehle arguments jod deta hai"],
+    ["Redirect kabhi nahi hota", "`redirect` `try` ke andar call hua"],
+    ["List update nahi hoti", "Revalidation call nahi hai, ya tag galat hai"],
+    ["Error ke baad form clear ho jaata hai", "Typed values `defaultValue` me wapas nahi bheji"]
+  ]},
+  {"text": "Har action ko aise padho jaise arguments kisi ajnabi ne haath se likhe hon. Kabhi kabhi sach me ajnabi likhta bhi hai."},
+  {"q": "Tumhara delete button sirf admins ko dikhta hai. Kya delete action ko phir bhi admin check chahiye?", "options": [
+    "Nahi, hidden buttons click nahi ho sakte",
+    "Haan, action ko direct request se call kiya ja sakta hai",
+    "Sirf development me",
+    "Sirf agar wo GET use kare"
+  ], "why": "Action ek public endpoint hai. UI me dikhna ya na dikhna security boundary nahi hai."},
+  {"title": "Khud try karo", "text": "Ek \"new note\" action likho jo zod se validate kare, field errors return kare aur list revalidate kare. Sahi result: khali title error dikhaye aur page na khoye, valid wala list me dikhe, aur jab koi user logged in na ho to action mana kar de, chahe tumhare form ke bina hi call kiya ho."},
+  {"title": "Server Action ke sawaal", "items": [
+    {"q": "Server Function aur Server Action me kya difference hai?", "a": "Server Function wo koi bhi function hai jis par `use server` laga ho. Jab ise form submission ya mutation ke liye use karte hain, tab ise Server Action kehte hain."},
+    {"q": "Validation errors kaise dikhate ho?", "a": "Unhe action se return karo aur useActionState se padho."},
+    {"q": "Mutation ke baad UI kaise update hota hai?", "a": "updateTag, revalidatePath ya refresh call karo, ya redirect karo. Response me wahi round trip me naya render hua UI aa jaata hai."},
+    {"q": "Server Action ya Route Handler?", "a": "Apne UI se mutations ke liye Actions. Route Handlers tab jab kisi aur ko HTTP endpoint chahiye: mobile app, webhook, third party."}
+  ]},
+  {"items": [
+    "`'use server'` function ko browser se callable bana deta hai.",
+    "Forms ek `FormData` object pass karte hain. Inputs ko `name` chahiye.",
+    "`useActionState` result aur pending flag deta hai.",
+    "Pehle revalidate, phir redirect. `redirect` ko `try` ke bahar rakho.",
+    "Har action ke andar authenticate, authorise aur validate karo."
+  ]}
+ ]
+}

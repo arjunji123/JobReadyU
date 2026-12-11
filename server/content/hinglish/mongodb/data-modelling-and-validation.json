@@ -1,0 +1,147 @@
+{
+ "title": "Data modelling aur schema validation",
+ "summary": "Embed ya reference, jaanne layak patterns, wo traps jo performance maar dete hain, aur wo rules jo database khud enforce karta hai.",
+ "part": "Part 2 · Design and speed",
+ "blocks": [
+  {"text": "Wo ek sawaal jo design chalata hai"},
+  {"text": "**Data modelling** ka matlab hai ye decide karna ki kaun sa data kis document me jayega. Table design me tum aam taur par data se shuru karte ho aur har repeated fact hata dete ho. MongoDB me tum screens aur features se shuru karte ho: **jo data saath me padha jata hai use aam taur par saath me store karna chahiye.**"},
+  {"items": [
+    {"title": "Operations ki list banao", "text": "Shop ke liye: product page dikhana, order place karna, mere orders ki list, price update karna."},
+    {"title": "Andaza lagao kitni baar", "text": "Ek price change ke beech product pages hazaron baar padhe jaate hain."},
+    {"title": "Andaza lagao kitna bada", "text": "Ek order me kuch items hote hain. Ek popular product par 50,000 reviews aa sakte hain."},
+    {"title": "Embed ya reference chuno", "text": "Har relationship ke liye alag decide karo, phir common reads ke liye indexes lagao."}
+  ]},
+  {"text": "Size ka andaza, numbers ke saath"},
+  {"text": "\"Ye kitna bada ho sakta hai?\" tab tak vague lagta hai jab tak tum ek baar hisaab nahi lagate. Ek child naapo, phir dekho 16 MB limit me kitne aate hain. Ye plain JavaScript hai, `node` se chalao."},
+  {"title": "size.js", "notes": [
+    {"text": "JSON size BSON size ka sirf andaza hai, jo yahan ke liye kaafi kareeb hai"}
+  ]},
+  {"text": "To 50,000 reviews wale popular product me **ek document** me lagbhag 11 MB aa jayega, jo har baar network par bheja jayega jab bhi koi product page kholega. Wo limit ke andar hi hoga aur phir bhi bahut zyada slow. Isiliye limit aane se bahut pehle hi jawab \"reference\" hota hai."},
+  {"text": "Do tools: embed aur reference"},
+  {"tabs": [
+    {"label": "Embed", "notes": [
+      {"text": "Addresses customer ke andar rehte hain. Ek read me sab mil jata hai"}
+    ]},
+    {"label": "Reference", "notes": [
+      {"text": "Order sirf id store karta hai. Name padhne ke liye doosra lookup chahiye"}
+    ]}
+  ]},
+  {"text": "Reference follow karne ke liye ya to doosri query chalao, ya server se `$lookup` se join karwao, jo aggregation pipeline ka ek step hai (uska apna lecture hai). MongoDB check nahi karta ki referenced document exist karta hai ya nahi. Foreign keys nahi hote, to ye tumhare code ka kaam hai."},
+  {"title": "Embed ya reference?", "head": ["Sawaal", "Embed karo agar", "Reference karo agar"], "rows": [
+    ["Saath me padhe jaate hain?", "Lagbhag hamesha", "Aksar akele padhe jaate hain"],
+    ["Kitne children?", "Kuch hi, clear upper limit ke saath", "Bahut se ya unlimited"],
+    ["Badalta hai?", "Kabhi kabhi, ya parent ke saath", "Aksar aur independently"],
+    ["Shared hai?", "Ek hi parent ka hai", "Kai parents use karte hain"],
+    ["Atomic update chahiye?", "Haan, free me milta hai", "Transaction chahiye"]
+  ]},
+  {"text": "Agar ye table zyada lag rahi hai, to pehle do cheezein poochho. Kya main inhe lagbhag hamesha saath me padhta hu? Kya ye list bina limit ke badh sakti hai? \"Haan\" aur phir \"nahi\" ka matlab embed. Agar wo hamesha ke liye badh sakti hai, to pehle jawab kuch bhi ho, reference karo."},
+  {"text": "Relationship ki shapes"},
+  {"title": "Typical choices", "head": ["Shape", "Shop example", "Usual design"], "rows": [
+    ["One to one", "Product aur uske specs", "Embed"],
+    ["One to few", "Customer aur addresses", "Array embed karo"],
+    ["One to many", "Customer aur orders", "Child `customerId` store karta hai"],
+    ["One to huge", "Server aur log lines", "Child parent id store karta hai"],
+    ["Many to many", "Products aur wishlists", "Ek side par ids ka array"]
+  ]},
+  {"title": "Unbounded array", "text": "Parent par array me har order ID, comment ya log line daalna demo me saaf dikhta hai. Production me document badhta jata hai, har read poora array saath kheench laata hai, us par bane indexes phool jaate hain, aur ek din 16 MB limit par writes fail ho jaate hain. Agar array hamesha ke liye badh sakta hai, to children ko unki apni collection me rakho."},
+  {"text": "Design patterns jo tumhe aane chahiye"},
+  {"text": "Snapshot (extended reference)"},
+  {"text": "Hamare orders `productId` rakhte hain aur saath me `name` aur `price` ki copy bhi. Ye jaanbujh kar hai. Agar agle mahine keyboard ka price badh gaya, to purane invoice me wahi dikhna chahiye jo Asha ne pay kiya tha. Data ki copy store karne ko **denormalization** kehte hain."},
+  {"title": "Price change history ko nahi badalta", "steps": [
+    {"label": "products p1", "sub": "price 3499"},
+    {"label": "order o1", "sub": "3499 copy karta hai"},
+    {"label": "p1 updated", "sub": "price 3999"},
+    {"label": "order o1", "sub": "ab bhi 3499"}
+  ], "edges": ["checkout", "baad me", "unchanged"]},
+  {"text": "Agar tumne SQL padhi hai to data copy karna galti lagta hai. Yahan wahi poora point hai. Chhapa hua bill tab nahi badalta jab shop apne prices badhati hai, aur purana order bhi nahi badalna chahiye."},
+  {"text": "Rule of thumb: wo fields copy karo jo historical facts hain ya jo lagbhag kabhi nahi badalte. Agar copy ki hui value har jagah current rehni chahiye, to ab tumhe har copy ko update karna padega."},
+  {"text": "Subset"},
+  {"text": "Product page par paanch recent reviews dikhte hain, pachaas hazaar nahi. Product ke andar ek chhota recent set rakho aur saare reviews `reviews` collection me."},
+  {"title": "sirf latest paanch rakho", "notes": [
+    {"text": "Poori history apni alag collection me jati hai"},
+    {"text": "`$slice: -5` push karne ke baad array ko aakhri paanch tak kaat deta hai"},
+    {"text": "Ye line computed pattern hai, jo aage samjhaya hai"}
+  ]},
+  {"text": "Computed"},
+  {"text": "Har page view par hazaron reviews jodne ke bajay running totals (`reviewCount`, `starTotal`) rakho aur write ke waqt unhe update karo. Phir average bas ek division hai. Tab worth it hai jab reads writes se kahin zyada hon."},
+  {"text": "Aur patterns, ek ek line me"},
+  {"head": ["Pattern", "Idea", "Kab use karein"], "rows": [
+    ["Bucket", "Bahut saari chhoti readings ko ek ghante ya din ke ek document me group karo", "Sensor ya metric data. Time series collections bhi dekho"],
+    ["Attribute", "Bahut saare optional fields ko `[{ k, v }]` pairs me badlo", "Bahut alag alag product specs me search karna"],
+    ["Polymorphic", "Ek collection me alag shapes, ek type field ke saath", "Hamara `products` jisme `category` hai"],
+    ["Outlier", "Rare huge case ko alag handle karo aur flag lagao", "Normal products ke beech ek celebrity product"],
+    ["Schema version", "Har document me `schemaVersion` store karo", "App roke bina shape badalna"],
+    ["Tree (parent ya path)", "`parentId` ya `ancestors` array store karo", "Category trees, threaded comments"]
+  ]},
+  {"title": "Tumhare phone ke contacts", "text": "Contact card ke andar kuch phone numbers hote hain (embed). Usme har message nahi hota jo tumne kabhi bheja; wo messaging app me rehte hain aur contact ki taraf point karte hain (reference). Chat list sirf aakhri message dikhati hai (subset)."},
+  {"text": "Schema validation: wo rules jo server enforce karta hai"},
+  {"text": "Tumhari app me bugs ho sakte hain, aur koi shell se data edit kar sakta hai. **Schema validation** server ko hi kharab documents reject karne deta hai. Rules `$jsonSchema` se likhe jaate hain."},
+  {"title": "products par rules lagao", "notes": [
+    {"text": "`collMod` maujooda collection ko badalta hai. Nayi ke liye `createCollection` use karo"},
+    {"text": "Ye fields maujood honi zaruri hain"},
+    {"text": "Sirf ye values allowed hain"},
+    {"text": "Kai number types accept hote hain"},
+    {"text": "Kaun se writes check hote hain"},
+    {"text": "Fail hone par kya karna hai"}
+  ]},
+  {"title": "ek kharab insert", "notes": [
+    {"text": "`errInfo` bilkul batata hai ki kaun si field par kaun sa rule fail hua"}
+  ]},
+  {"title": "Levels aur actions", "head": ["Setting", "Behaviour"], "rows": [
+    ["`validationLevel: strict`", "Default. Saare inserts aur updates check karta hai"],
+    ["`validationLevel: moderate`", "Pehle se maujood invalid documents abhi bhi update ho sakte hain"],
+    ["`validationLevel: off`", "Koi checking nahi"],
+    ["`validationLevel: constraint`", "9.0 me naya: ye bhi guarantee deta hai ki koi maujooda document rules nahi todta"],
+    ["`validationAction: error`", "Default. Write reject karo"],
+    ["`validationAction: warn`", "Allow karo, par server log me warning likho"]
+  ]},
+  {"title": "Live collection par rules lagana", "text": "`strict` ya `moderate` rules lagane par maujooda documents check nahi hote. Pehle offenders `db.products.find({ $nor: [ yourRule ] })` se dhoondho, jahan `yourRule` wo `{ $jsonSchema: ... }` object hai. Safe rollout ye hai: `warn`, phir data fix karo, phir `error`."},
+  {"text": "Uniqueness schema ka hissa nahi hai"},
+  {"text": "`$jsonSchema` ek baar me ek hi document dekhta hai, isliye wo ye nahi keh sakta ki \"do customers ka email same nahi ho sakta\". Uske liye **unique index** chahiye. Index ek sorted lookup structure hai, jo agle lecture me poori tarah aayega."},
+  {"notes": [
+    {"text": "Ab se server duplicate emails refuse karega, concurrency me bhi"}
+  ]},
+  {"text": "Schema baad me badalna"},
+  {"text": "Chalane ke liye koi `ALTER TABLE` nahi hai, lekin purane documents apne aap nahi badalte. Ya to apne code ko dono shapes samajhne do (`schemaVersion` check karo) aur documents ko touch hote waqt upgrade karo, ya `updateMany` se batches me ek baar ki migration script chalao."},
+  {"text": "Flexible schema ka matlab ye hai ki migration tumhara kaam hai, ye nahi ki wo gaayab ho jati hai."},
+  {"text": "Worked examples: many-to-many aur trees"},
+  {"text": "Ek customer kai products wishlist kar sakta hai, aur ek product kai wishlists me ho sakta hai. Ids ko us side par store karo jahan list chhoti aur bounded ho."},
+  {"title": "references ke array wali wishlist", "notes": [
+    {"text": "Ek insaan dozens items wishlist karta hai, millions nahi, isliye array chhota rehta hai"},
+    {"text": "Ek `$in` query saare products la deti hai. Har id ke liye ek query ka loop kabhi mat chalao"},
+    {"text": "Ulta sawaal: p5 kaun chahta hai? Uske liye `productIds` par index lagao"}
+  ]},
+  {"text": "Categories ek tree banati hain: keyboards computers ke under hain, computers electronics ke under. Sabse simple design har node par parent store karta hai."},
+  {"title": "Parent references", "root": {"label": "electronics", "sub": "parent: null", "children": [
+    {"label": "computers", "sub": "parent: electronics", "children": [
+      {"label": "keyboards", "sub": "parent: computers"}
+    ]}
+  ]}},
+  {"text": "Direct children dhoondhna ek simple `find({ parent })` hai. Poora upar ya neeche tak chalne ke liye `$graphLookup` aggregation stage use karo, ya har category par `ancestors` array store karo taaki \"electronics ke neeche sab kuch\" ek indexed query ban jaye."},
+  {"text": "Time-based data ke liye special collections"},
+  {"text": "Page views, sensor readings aur stock prices lagatar aate rehte hain aur time ke hisaab se query hote hain. **Time series collection** unhe tumhare liye buckets me group karti hai, jisse space bachta hai aur range queries tez hoti hain."},
+  {"notes": [
+    {"text": "Har measurement ki Date field (zaruri)"},
+    {"text": "Series kis baare me hai. Same value wali readings saath me store hoti hain"},
+    {"text": "30 din ke baad data apne aap delete ho jata hai"},
+    {"text": "Tum single measurements ko pehle ki tarah hi insert aur query karte ho"}
+  ]},
+  {"text": "Images ya PDFs jaisi files ko object storage (jaise Amazon S3) me rakho aur document me sirf URL rakho. MongoDB me **GridFS** hota hai jo badi files ko chunks me todta hai, jab wo database me hi rakhni ho."},
+  {"q": "Ek blog post par unlimited comments aa sakte hain. Comments kahan jaane chahiye?", "options": ["Post ke andar embedded array me", "Apni alag collection me `postId` ke saath", "Author document ke andar", "Post par ek string field me"], "why": "Unbounded growth ke liye referencing chahiye. Phir bhi tum post ke andar kuch recent comments rakh sakte ho."},
+  {"q": "Order sirf productId ki jagah product ka price kyun copy karta hai?", "options": ["Indexes se bachne ke liye", "Kyunki references supported nahi hain", "Order ko wo price yaad rakhna hai jo pay hua tha, chahe product badal jaye", "Documents ko bada banane ke liye"], "why": "Kharidne ke waqt ka price order ka historical fact hai."},
+  {"title": "Khud try karo", "text": "`reviews` collection ke liye `$jsonSchema` validator likho: `productId`, 1 se 5 tak `rating` integer ke roop me, aur `createdAt` date ke roop me. Sahi result: rating 6 ya `\"5\"` validation error ke saath reject hoti hai, valid review accept hota hai."},
+  {"title": "Interview ke favourites", "items": [
+    {"q": "Tum kab embed karoge aur kab reference?", "a": "Embed tab karo jab child ek hi parent ka ho, size me bounded ho aur uske saath padha jata ho. Reference tab karo jab child bada ya unbounded ho, shared ho, ya akele query aur update hota ho."},
+    {"q": "Kya MongoDB joins aur foreign keys support karta hai?", "a": "Ye `$lookup` aggregation stage se left outer joins support karta hai. Isme foreign key constraints nahi hote, isliye referential integrity application sambhalti hai, shayad transactions ke saath."},
+    {"q": "MongoDB me schema kaise enforce karte ho?", "a": "Server par `$jsonSchema` validation plus unique indexes se. Application me Mongoose jaisi library se. Server ke rules har client par lagte hain."},
+    {"q": "Denormalization kya hai aur iski cost kya hai?", "a": "Ek hi data ko ek se zyada jagah store karna taaki reads sasti ho jayein. Cost hai zyada storage aur copies ko update karna, ya ye maan lena ki wo historical hain."}
+  ]},
+  {"items": [
+    "Design apni queries se karo: saath me padho, saath me store karo.",
+    "Chhota, bounded, owned data embed karo; bada, shared ya independent data reference karo.",
+    "Array ko kabhi bina limit ke badhne mat do.",
+    "Snapshot, subset, computed aur bucket patterns common problems solve karte hain.",
+    "Data ko protect karne ke liye `$jsonSchema` validation aur unique indexes use karo."
+  ]}
+ ]
+}

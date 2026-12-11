@@ -1,0 +1,113 @@
+{
+ "title": "Full Stack Developer",
+ "summary": "Ye job asal me kya hai, kya nahi hai, full stack ke common kinds, ek normal working day aur wahan tak pahunchne ka path.",
+ "part": "Part 2 · The roles in this app",
+ "blocks": [
+  {"text": "Is title ka matlab kya hai"},
+  {"text": "**Stack** un technologies ka set hota hai jo milkar ek app chalate hain. **Full Stack Developer** us poore stack par kaam kar sakta hai: pichhle lecture wale frontend, backend aur database, teeno par."},
+  {"text": "Seedhe shabdon me: is insaan ko koi feature do, jaise \"users delivery ko rate kar sakein\", to wo star buttons bana sakta hai, rating receive karne wala code likh sakta hai, aur use database me store kar sakta hai."},
+  {"text": "Star rating ko follow karo: jo stars tum tap karte ho wo **frontend** hain, jo code check karta hai \"kya ye 1 se 5 ke beech ka number hai, aur kya ye tumhara order hai?\" wo **backend** hai, aur save hui rating **database** hai. Ek chhota feature, badalne ki teen jagah."},
+  {"title": "Ek feature, end to end apna", "caption": "Full stack developer in har arrow ke peeche ka code likhta hai.", "messages": [
+    {"text": "Order rate karo: 5 stars"},
+    {"text": "Kya ye tumhara order hai?"},
+    {"text": "Rating save karo"},
+    {"text": "Saved"},
+    {"text": "\"Thank you\" dikhao"}
+  ]},
+  {"text": "Ye job kya hai, aur kya nahi hai"},
+  {"left": {"title": "Full stack developer ye karta hai", "items": [
+    "Wo screens banata hai jo browser me chalti hain",
+    "Server code aur APIs likhta hai",
+    "Database tables design karta hai aur data padhta ya likhta hai",
+    "App ko online daalta hai aur toot jaye to fix karta hai"
+  ]}, "right": {"title": "Iska matlab ye nahi hai", "items": [
+    "Brand aur visuals ko scratch se design karna (ye aam taur par designer karta hai)",
+    "Har layer ka deep expert hona",
+    "Machine learning models train karna (wo programs jo data se patterns seekhte hain)",
+    "Har language aur tool aana"
+  ]}},
+  {"text": "\"Full stack\" range ki baat hai, sab kuch jaanne ki nahi. Zyadatar log kisi ek side par zyada strong hote hain, aur ye bilkul normal hai."},
+  {"title": "Real life me", "text": "Ek family doctor sir se pair tak zyadatar problems dekh leta hai aur common wali handle kar leta hai. Kisi rare heart condition ke liye wo tumhe specialist ke paas bhejta hai. Full stack developer app ka family doctor hota hai."},
+  {"text": "Job ke andar kya hota hai"},
+  {"title": "Skill map", "root": {"label": "Full Stack", "children": [
+    {"label": "Frontend", "children": [{"label": "HTML, CSS"}, {"label": "React"}]},
+    {"label": "Backend", "children": [{"label": "APIs"}, {"label": "Login"}]},
+    {"label": "Data", "children": [{"label": "SQL"}]}
+  ]}},
+  {"title": "Skills simple shabdon me", "head": ["Skill", "Kis kaam ki hai"], "rows": [
+    ["**HTML and CSS**", "HTML page ko content aur structure deta hai. CSS control karta hai ki wo dikhta kaisa hai"],
+    ["**JavaScript**", "Wo programming language jo web pages ko react karna sikhati hai"],
+    ["**TypeScript**", "JavaScript, extra checks ke saath jo galtiyan jaldi pakad leti hain"],
+    ["**React**", "Ek popular library (ready-made code) jo reusable pieces se screens banane me kaam aati hai"],
+    ["**Node.js**", "JavaScript ko server par chalane deta hai, backend ke liye"],
+    ["**Login and security**", "Check karna ki user kaun hai aur use kya karne ki ijazat hai"],
+    ["**SQL**", "Database se sawaal poochne ki language"],
+    ["**Git**", "Tumhare code ki history save karta hai aur team ko saath kaam karne deta hai"],
+    ["**DSA**", "Data structures aur algorithms: data ko organise karna aur problems ko efficiently solve karna"]
+  ]},
+  {"text": "Do milte-julte words kyun? **JavaScript** language hai. **TypeScript** wahi JavaScript hai, par har cheez par label lagi hoti hai ki wo kis type ki value hai, isliye galtiyan type karte waqt hi dikh jaati hain. **React** screens banane me madad karta hai, aur **Node.js** JavaScript ko server par chalne deta hai."},
+  {"text": "Walkthrough: rating feature teen layers me"},
+  {"text": "Ye wahi star rating hai, bahut chhoti likhi hui, har layer ka ek piece, taaki \"feature own karna\" concrete ho jaye."},
+  {"title": "Frontend: user kya dekhta aur bhejta hai", "notes": [
+    {"text": "Button click hone par aage wali lines chalao."},
+    {"text": "fetch backend ko ek request bhejta hai."},
+    {"text": "Data JSON text ban kar travel karta hai."}
+  ]},
+  {"title": "Backend: pehle check, phir save (asli kaam yahi hai)", "notes": [
+    {"text": "Kya ye tumhara order hai? 403 ka matlab hai ijazat nahi hai."},
+    {"text": "Kya value samajhdaari wali hai? 400 ka matlab hai request galat hai."}
+  ]},
+  {"title": "Database: aakhir me kya yaad rakha jata hai", "notes": [
+    {"text": "SQL lagbhag English jaisi padhi jati hai: orders table me, order 88 ki rating set karo."}
+  ]},
+  {"title": "Symptom, cause, fix", "head": ["Shuruaati galti", "Kya galat hota hai", "Behtar tarika"], "rows": [
+    ["Sirf browser me check karna", "Koi bhi koi bhi value seedha API ko bhej sakta hai", "Server par dobara check karo"],
+    ["Ek saath paanch frameworks seekhna", "Kuch bhi dimaag me nahi tikta", "Ek stack, ek finished project"],
+    ["SQL skip kar dena", "Apna hi data explain nahi kar paate", "Joins aur indexes jaldi seekho"],
+    ["Kabhi deploy na karna", "Dikhane ko bas \"mere machine par chal raha hai\" hota hai", "Ek project online daalo"]
+  ]},
+  {"text": "Full stack ke common kinds"},
+  {"text": "Job posts me aksar ek particular combination ka naam hota hai. **Framework** ek ready-made structure hai jiske andar tum apna app banate ho, taaki khaali page se shuru na karna pade."},
+  {"title": "Chaar kinds jo job posts me dikhenge", "head": ["Kind", "Kis se bana hai", "Ek line me"], "rows": [
+    ["**MERN**", "MongoDB, Express, React, Node.js", "Har jagah JavaScript. Express APIs ke liye ek chhota Node.js framework hai"],
+    ["**Next.js stack**", "Next.js aur PostgreSQL", "Next.js, React par bana hai aur screens aur server code dono ek saath handle karta hai"],
+    ["**Java full stack**", "React ya Angular, Spring Boot, SQL database", "Badi companies me common. Angular ek aur frontend framework hai"],
+    ["**Python full stack**", "React, Django ya FastAPI, SQL database", "Tab kaam aata hai jab product data ya AI ke kareeb ho"]
+  ]},
+  {"text": "Tumhe chaar baar padhna nahi padega. Vehicles ki tarah socho: ek car chalana aa gaya to doosre brand ko seekhne me din lagte hain, mahine nahi. \"Request server tak kaise pahunchti hai aur data save kaise hota hai?\" ka jawab chaaron stacks me same hai."},
+  {"title": "Chaaron collect mat karo", "text": "Ideas carry over hote hain: screens, requests, data, login. Ek kind achhe se seekho. Tumhare roadmap me agla topic **Choose Your Stack** pick karne me madad karta hai."},
+  {"q": "Ek job post me \"MERN\" maanga gaya hai. Ye tumhe zyadatar kya batata hai?", "options": ["Tumhe chaar programming languages aani chahiye", "Team MongoDB, Express, React aur Node.js use karti hai", "Job sirf design ke baare me hai", "Tum AI models train karoge"], "why": "MERN chaar tools ke pehle akshar hain. Saara code aam taur par JavaScript ya TypeScript hota hai."},
+  {"text": "Ek typical din"},
+  {"text": "Din team ke hisaab se alag hote hain. Ye ek junior developer ka realistic example hai."},
+  {"items": [
+    {"title": "Morning stand-up", "text": "Ek chhoti team meeting: tumne kya kiya, kya karoge, aur kya cheez atka rahi hai."},
+    {"title": "Ek ticket uthao", "text": "**Ticket** ek likha hua task hai, jaise \"order page par delivery time dikhao\"."},
+    {"title": "Maujooda code padho", "text": "Kuch add karne se pehle, tum dhundhte ho ki wo kahan fit hoga. Isme aksar likhne se zyada time lagta hai."},
+    {"title": "Build aur test", "text": "Screen, API aur shayad database badlo. Apne computer par try karo."},
+    {"title": "Code review", "text": "Ek teammate tumhare changes padhta hai aur accept hone se pehle improvements suggest karta hai."},
+    {"title": "Ek bug fix karo", "text": "Ek user report karta hai ki ek phone par rating button kuch nahi karta. Tum investigate karte ho."}
+  ]},
+  {"text": "Is app me entry path"},
+  {"title": "Full Stack Developer roadmap", "caption": "Order wahi hai jo Career goal screen me hai.", "steps": [
+    {"label": "Yahan se shuru", "sub": "Computer Basics, Tech Careers Explained, Choose Your Stack"},
+    {"label": "Web basics", "sub": "HTML & CSS, JavaScript, Git & GitHub"},
+    {"label": "Frontend", "sub": "TypeScript, React"},
+    {"label": "Backend aur data", "sub": "Node.js & Express, REST APIs & Auth, SQL & PostgreSQL"},
+    {"label": "Interview skill", "sub": "DSA Essentials"}
+  ]},
+  {"text": "Baad me nice to have: Next.js, MongoDB, Docker & Deployment, aur CS Fundamentals. Kuch topics app me abhi bhi \"Coming soon\" dikha sakte hain."},
+  {"title": "Sirf padhna kaafi nahi hai", "text": "Roadmap batata hai ki kya seekhna hai. Projects prove karte hain ki tumne seekha. Raste me apne do ya teen complete apps banane ka plan rakho."},
+  {"q": "Inme se kaun sa aam taur par full stack developer ki job ka hissa NAHI hai?", "options": ["API likhna", "Database table banana", "Toota hua button fix karna", "Ek large language model ko scratch se train karna"], "why": "Large models train karna specialised research aur engineering ka kaam hai. Full stack developer model ke aas-paas ka application software banata hai, model khud nahi."},
+  {"title": "Khud try karo", "text": "Ye feature lo: \"users order me ek note add kar sakein\". Screen change, API request aur database change, har ek ke liye ek line likho, aur do checks bhi jo backend ko karne hain. Sahi answer me \"kya ye user ka apna order hai?\" aur note ki length par limit zarur hogi."},
+  {"title": "Interview angle", "items": [
+    {"q": "Tum frontend me zyada strong ho ya backend me?", "a": "Imaandari se answer do aur proof bhi: \"Main backend me zyada strong hu. Apne project me maine tables aur login design kiye. Main clean screens bana sakta hu, aur apni CSS improve kar raha hu.\" Ye kehna ki tum sab me barabar expert ho, unlikely lagta hai."},
+    {"q": "Samjhao ki tumhare project me user form submit kare to kya hota hai.", "a": "Order me walk through karo: screen input check karti hai, request bhejti hai, backend use dobara validate karta hai aur check karta hai ki user kaun hai, database me save karta hai, aur ek response return karta hai jo screen dikhati hai."}
+  ]},
+  {"items": [
+    "Full Stack Developer ek feature ko **frontend, backend aur database** teeno me build kar sakta hai.",
+    "Iska matlab broad ability hai, sab kuch master karna nahi.",
+    "MERN, Next.js, Java + React aur Python + React, ek hi job ke alag tool sets hain.",
+    "Entry path: web basics, phir React, phir backend aur SQL, phir DSA, aur beech me real projects."
+  ]}
+ ]
+}

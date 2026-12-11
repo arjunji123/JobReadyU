@@ -1,0 +1,122 @@
+{
+ "title": "Exceptions and Files",
+ "summary": "Failures ko saaf tareeke se report aur handle karo, aur disk par data padho aur likho.",
+ "part": "Part 4 · The standard library",
+ "blocks": [
+  {"text": "Cheezein galat hoti hain"},
+  {"text": "Koi file missing hai, text number nahi hai, network gir gaya. Program ko andar gehrayi se ye kehne ka tarika chahiye ki \"main ye nahi kar paya\", us jagah tak jo jaanti hai ki ab kya karna hai. C++ me iska main tool **exception** hai."},
+  {"title": "Fire alarm", "text": "Jisne dhuan dekha wo ye decide nahi karta ki puri building kya karegi. Wo alarm bajata hai. Alarm upar jata hai jab tak wo kisi aise tak na pahunche jiska kaam respond karna hai."},
+  {"text": "throw, try aur catch"},
+  {"title": "exceptions.cpp", "notes": [
+    {"text": "Text ko `int` me convert karta hai. Number na ho to `std::invalid_argument` throw karta hai."},
+    {"text": "Problem ka description dekar function turant chhod do."},
+    {"text": "**const reference** se catch karo. Sabse specific handler pehle aata hai."},
+    {"text": "Standard exceptions ka base: ek fallback."}
+  ]},
+  {"title": "Extra variable kyun", "text": "`std::cout << \"ok \" << parseQuantity(text)` likhne par pehle `ok ` print ho jata aur function baad me call hota, kyunki `<<` left se right kaam karta hai. Throw hota to screen par ek bekaar `ok ` reh jata."},
+  {"text": "Stack unwinding"},
+  {"text": "Jab kuch throw hota hai, C++ ek ke baad ek functions chhodta jata hai jab tak use matching `catch` na mil jaye. Raaste me har local object destroy hota hai. Isse **stack unwinding** kehte hain, aur isi wajah se RAII kaam karta hai."},
+  {"title": "throw se catch tak", "steps": [
+    {"label": "throw", "sub": "parseQuantity me"},
+    {"label": "locals destroy", "sub": "us function ke"},
+    {"label": "upar jao", "sub": "caller ke paas"},
+    {"label": "matching catch", "sub": "ise handle karo"},
+    {"label": "koi nahi mila", "sub": "program khatam"}
+  ]},
+  {"title": "Standard exception family ka ek hissa", "root": {"label": "std::exception", "sub": "what()", "children": [
+    {"label": "std::logic_error", "sub": "program me bug", "children": [{"label": "invalid_argument"}, {"label": "out_of_range"}]},
+    {"label": "std::runtime_error", "sub": "chalte waqt mili problems", "children": [{"label": "overflow_error"}, {"label": "system_error"}]},
+    {"label": "std::bad_alloc", "sub": "memory khatam"}
+  ]}},
+  {"text": "Tumhara apna exception type"},
+  {"title": "custom.cpp", "notes": [
+    {"text": "Standard type se derive karo taaki general handlers bhi ise pakad sakein."},
+    {"text": "Wo data saath le jao jis par handler kaam kar sake."}
+  ]},
+  {"title": "Achhe error handling ke rules", "head": ["Karo", "Mat karo"], "rows": [
+    ["`std::exception` se derived objects throw karo", "`int` ya string literal throw karna"],
+    ["`const` reference se catch karo", "By value catch karna, jisse slicing ho sakti hai"],
+    ["Wahan catch karo jahan kuch kar sakte ho", "Har line ko `try` me lapetna"],
+    ["Destructors ko cleanup karne do", "Destructor se exception bahar nikalne dena"]
+  ]},
+  {"text": "Function par `noexcept` promise karta hai ki us se koi exception bahar nahi nikalegi. Agar nikalne ki koshish hui to program terminate ho jata hai. `catch` ke andar current exception ko dobara throw karna ho to seedha `throw;` likho."},
+  {"text": "Exception safety: ya poora ya kuch nahi"},
+  {"text": "Agar operation beech me fail ho jaye, to peeche kaisi state bachti hai? **Strong guarantee** ki ek common technique ye hai: risky kaam copy par karo, phir use aise operation se swap kar do jo fail nahi ho sakta."},
+  {"title": "all-or-nothing.cpp", "notes": [
+    {"text": "Copy par kaam karo."},
+    {"text": "3 copy me add hone ke baad fail hota hai."},
+    {"text": "Sirf success par pahunchta hai, aur throw nahi kar sakta."}
+  ]},
+  {"left": {"title": "Wahin badlo", "items": ["Seedha `stock` me push karo", "Fail hone par adhi delivery record ho jati hai"]}, "right": {"title": "Copy phir swap", "items": ["Result alag se banao", "Fail hone par `stock` bilkul pehle jaisa rehta hai"]}},
+  {"text": "Jab failure normal ho: optional aur expected"},
+  {"text": "Aisi search jo kuch na dhoondhe, koi exceptional baat nahi hai. `std::optional<T>` (C++17) ya to value rakhta hai ya kuch nahi. `std::expected<T, E>` (C++23) ya to value rakhta hai ya error."},
+  {"title": "expected.cpp", "notes": [
+    {"text": "Return type batata hai ki ye fail ho sakta hai, aur kaise."},
+    {"text": "Error case banata hai."},
+    {"text": "Value hold kar raha ho to true."}
+  ]},
+  {"title": "Kaunsa tool?", "head": ["Situation", "Use karo"], "rows": [
+    ["Rare failure jise caller aam taur par wahin theek nahi kar sakta", "Exception"],
+    ["Absence ek normal jawab hai", "`std::optional`"],
+    ["Failure aam hai aur wajah matter karti hai", "`std::expected`"],
+    ["Programmer ki ghalti jo kabhi nahi honi chahiye", "`assert`"]
+  ]},
+  {"text": "Files likhna aur padhna"},
+  {"text": "File bhi ek stream hai. `std::ofstream` likhta hai, `std::ifstream` padhta hai, aur `<<`, `>>` aur `getline` bilkul waise hi kaam karte hain jaise keyboard ke saath karte the. Object destroy hone par file apne aap band ho jati hai."},
+  {"title": "files.cpp", "notes": [
+    {"text": "File banata hai, ya agar wo hai to use **erase** kar deta hai."},
+    {"text": "Hamesha check karo ki open hua ya nahi."},
+    {"text": "Append mode: end me add karo."},
+    {"text": "End tak ya pehle kharab record tak padho."}
+  ]},
+  {"title": "File shuru se end tak", "messages": [
+    {"text": "naam ke saath construct"},
+    {"text": "open"},
+    {"text": "<< data"},
+    {"text": "buffered data likho"},
+    {"text": "scope se bahar"},
+    {"text": "flush aur close"}
+  ]},
+  {"title": "Open modes", "head": ["Mode", "Effect"], "rows": [
+    ["`std::ios::in`", "Padhna"],
+    ["`std::ios::out`", "Likhna, default me truncate karta hai"],
+    ["`std::ios::app`", "Hamesha end me likhta hai"],
+    ["`std::ios::binary`", "Newline translation nahi, raw bytes ke liye"]
+  ]},
+  {"text": "Ek realistic loader: line by line"},
+  {"title": "csv.cpp: kharab lines skip karo", "notes": [
+    {"text": "String par ek stream. Ye asli file ki jagah khada hai, isliye example kahin bhi chalta hai."},
+    {"text": "Comma tak padho."},
+    {"text": "Diagnostics error stream me jate hain."}
+  ]},
+  {"text": "`std::filesystem` library (C++17) baaki sab sambhalti hai: `exists(path)`, `create_directories`, `file_size`, aur `directory_iterator` se folder par loop."},
+  {"text": "Walkthrough: upar wala loader"},
+  {"title": "Line by line", "head": ["Line", "`name`", "`qtyText`", "Kya hota hai", "`total`"], "rows": [
+    ["1", "`pen`", "`10`", "convert hua", "10"],
+    ["2", "`book`", "`x`", "`stoi` throw karta hai, line skip", "10"],
+    ["3", "`bag`", "`2`", "convert hua", "12"]
+  ]},
+  {"text": "`try` loop ke **andar** hai, isliye ek kharab line se sirf wahi line jati hai. Agar wo puure loop ko lapet leta, to pehli kharab line par loading khatam ho jati. Handler kahan rakhte ho, isse decide hota hai ki failure kitna kaam fenk deta hai."},
+  {"title": "Common problems", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["File khaali padhi ja rahi hai", "Galat working folder ya naam", "`if (!in)` check karo aur path print karo"],
+    ["Purana content gayab ho gaya", "Default write mode se open kiya", "`std::ios::app` use karo"],
+    ["Aakhri line do baar handle hui", "`while (!in.eof())`", "Read ko condition me rakho"],
+    ["Program `terminate called` ke saath khatam", "Ek exception jo kisi ne catch nahi kiya", "`main` me handler lagao"]
+  ]},
+  {"text": "Khaali `catch` block kisi bhi code base ki sabse buri line hai. Error hua, aur tumne tay kiya ki uske baare me kabhi sunna hi nahi."},
+  {"title": "Khud try karo", "text": "Numbers 1 se 5 ek file me likho, har line me ek, phir wapas padho aur sum print karo. Sahi result `15` hai. Phir reading wale hisse me file ka naam badlo aur dekho ki tumhara program bolta hai ki wo open nahi kar paya."},
+  {"q": "Exception upar jate waqt local objects ke saath kya hota hai?", "options": ["Wo leak ho jate hain", "Unke destructors chalte hain", "Wo copy ho jate hain", "Program khatam hone tak kuch nahi hota"], "why": "Stack unwinding unhe destroy karti hai, bas matching handler hona chahiye."},
+  {"q": "`const` reference se catch kyun karte hain?", "options": ["Type karna tez hai", "Copying aur slicing se bachta hai", "Compiler isse zaroori maanta hai", "Ye apne aap rethrow karta hai"], "why": "Base class ko by value catch karne se derived hissa kat jata."},
+  {"title": "Interview questions", "items": [
+    {"q": "Exception safety kya hai?", "a": "Wo guarantee jo function fail hone par deta hai. Basic: koi leak nahi aur objects valid rehte hain. Strong: operation ka koi effect nahi hota. Nothrow: ye kabhi fail nahi hota. RAII iska main tool hai."},
+    {"q": "Destructors ko throw kyun nahi karna chahiye?", "a": "Agar unwinding ke dauran destructor throw kare, to do active exceptions ho jayenge, aur program terminate ho jata hai. Destructors by default `noexcept` hote hain."},
+    {"q": "C++ me files kaise band hoti hain?", "a": "File streams RAII objects hain, isliye unke destructors file band kar dete hain. Jaldi band karne ke liye ya failure check karne ke liye tum `close()` call kar sakte ho."}
+  ]},
+  {"items": [
+    "Standard se derived types throw karo aur `const` reference se catch karo",
+    "Unwinding destructors chalati hai, isliye RAII tumhe safe rakhta hai",
+    "Aam failures ke liye `optional` ya `expected` use karo",
+    "Check karo ki file open hui, aur read ko loop condition me rakho"
+  ]}
+ ]
+}

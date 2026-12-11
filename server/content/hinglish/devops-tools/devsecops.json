@@ -1,0 +1,119 @@
+{
+ "title": "DevSecOps: pipeline ke andar security",
+ "summary": "Jaldi scan karo, default me kisi par bharosa mat karo, jo ship karo use sign karo, aur cluster ko wo cheezein refuse karne do jo rules todti hain.",
+ "part": "Part 5 · Secure and interview",
+ "blocks": [
+  {"text": "Security delivery ka hissa hai"},
+  {"text": "Launch se ek hafta pehle ka security review problems tab dhoondhta hai jab wo sabse mehngi hoti hain. **DevSecOps** checks ko roz ke path me le aata hai, jahan ho sake automated, taaki developer ko leaked key ka pata minuton me chal jaye. Ise aksar **shifting left** kehte hain. Phir bhi runtime par protection chahiye, kyunki koi scan sab kuch nahi pakadta."},
+  {"title": "Path ke saath checks", "steps": [
+    {"label": "Commit", "sub": "secret scanning"},
+    {"label": "Pull request", "sub": "code, dependency, IaC scans"},
+    {"label": "Build", "sub": "image scan, SBOM, signature"},
+    {"label": "Admission", "sub": "policy check"},
+    {"label": "Runtime", "sub": "least privilege, detection"}
+  ]},
+  {"title": "Scans ke naam", "head": ["Naam", "Kya dekhta hai", "Example tools"], "rows": [
+    ["Secret scanning", "Git me keys aur passwords", "Gitleaks, GitHub secret scanning"],
+    ["SAST", "Tumhara source code", "CodeQL, Semgrep"],
+    ["SCA", "Third-party dependencies", "Dependabot, Renovate, OSV-Scanner"],
+    ["IaC scanning", "Terraform aur manifests", "Trivy, Checkov"],
+    ["Image scanning", "Container image ke andar ke packages", "Trivy, Grype"],
+    ["DAST", "Running application, bahar se", "OWASP ZAP"]
+  ]},
+  {"title": "Checks locally ya CI me chalao", "notes": [
+    {"text": "Git history me secrets dhoondhta hai aur output me values chhupa deta hai."},
+    {"text": "Public buckets jaisi risky settings dhoondhta hai. Exit code 1 pipeline ko fail karta hai."},
+    {"text": "Sirf un serious issues par block karo jinka fix hai, warna teams gate ko ignore karna seekh leti hain."},
+    {"text": "SBOM (software bill of materials) batata hai ki andar kya hai, taaki \"kya hum affected hain?\" ka jawab jaldi mil sake."}
+  ]},
+  {"title": "Leak hua secret kharch ho chuka", "text": "Line delete karna ya history rewrite karna kaafi nahi. Pehle credential **rotate** karo, access logs check karo, phir clean up karo."},
+  {"text": "Security tools wo code hain jinke paas tumhare secrets ka access hai. March 2026 me attackers ne Trivy GitHub Action ke version tags ko malicious commits par move kar diya. Jo pipelines verified commit SHA par pinned thi wo kahin behtar haal me thi."},
+  {"title": "Airport security", "text": "Bags andar aate waqt scan hote hain, gate par passports check hote hain aur andar cameras dekhte rehte hain. Kisi akele check par bharosa nahi kiya jata. Image sign karna sealed bag par tamper seal hai, aur admission control wo officer hai jo bina seal wala bag laut deta hai."},
+  {"title": "Kahan har check ko build fail karna chahiye", "head": ["Finding", "Kahan pakdi jati hai", "Block?"], "rows": [
+    ["Commit me cloud key", "Push se pehle, aur CI me", "Hamesha"],
+    ["Strings jodkar bana SQL", "Pull request par SAST", "Jab naya aur serious ho"],
+    ["Vulnerable library", "SCA", "Jab serious aur fixable ho"],
+    ["Terraform me public storage bucket", "IaC scan", "Haan"],
+    ["Unsigned image", "Admission", "Haan, warning period ke baad"]
+  ]},
+  {"title": "Pipeline steps ki tarah checks", "notes": [
+    {"text": "Poori history chahiye: fetch-depth: 0 ke saath checkout karo."},
+    {"text": "IMAGE wahi hai jo abhi build hui. Non-zero exit kuch push ya deploy hone se pehle job rok deta hai. Tools pichhle steps me, pinned versions se install hone chahiye."}
+  ]},
+  {"title": "Jo tum ship karte ho use kaun attack kar sakta hai", "edges": [{"label": "pin aur scan"}, {"label": "SHA se pin"}, {"label": "sign"}, {"label": "verify"}]},
+  {"text": "Supply chain: jo ship karo wo prove karo"},
+  {"text": "Jo attacker tumhari app nahi tod sakta wo us cheez ko tod sakta hai jisse tum use banate ho. Defences: dependencies aur base images ko digest se pin karo, unhe soch samajh kar update karo, build permissions chhoti rakho, aur artifacts ko **provenance** ke saath **sign** karo, yaani ek signed statement ki wo kahan aur kaise bane."},
+  {"title": "Sigstore cosign se sign aur verify", "notes": [
+    {"text": "Digest sign karo, tag kabhi nahi, kyunki tags move ho sakte hain."},
+    {"text": "CI me keyless signing workflow ki OIDC identity use karti hai, isliye leak hone wali koi private key nahi hoti. Ye public log me ek entry record karti hai."},
+    {"text": "Verification batati hai ki kisne sign kiya hona chahiye. \"Kisi ne sign kiya\" se kuch prove nahi hota."}
+  ]},
+  {"q": "Ek cloud access key repository me commit ho gayi aur agle commit me hata di gayi. Sabse pehle kya karna chahiye?", "options": ["Kuch nahi, wo hata di gayi hai", "Repository ko private banao", "Key ko revoke ya rotate karo", "Do commits ko squash karo"], "why": "Value history me rehti hai aur ho sakta hai ki pehle hi copy ho chuki ho. Sirf revoke karne se risk khatam hota hai."},
+  {"text": "Triage, ya wo report jo koi nahi padhta"},
+  {"text": "Purane project ka pehla scan sainkdon findings de sakta hai. Pehle din sab kuch block mat karo. Current state record karo, **naye** serious problems roko, phir backlog ko real risk ke hisaab se neeche laao: kya bahar se reachable hai, kya exploit ho raha hai, kya fix hai? Chhoti base image aksar ek saath kai findings hata deti hai."},
+  {"title": "Finding ke saath kya karna hai ye decide karna", "head": ["Situation", "Action"], "rows": [
+    ["Actively exploited aur exposed", "Incident maano aur abhi patch karo"],
+    ["Serious, fix available", "Agreed din ginti ke andar patch karo"],
+    ["Serious, abhi fix nahi", "Exposure kam karo, record karo, ek date par phir check karo"],
+    ["Reachable nahi ya false positive", "Wajah document karo aur exception par expiry lagao"]
+  ]},
+  {"text": "Walkthrough: vulnerable library announce hoti hai"},
+  {"items": [
+    {"title": "Inventory", "text": "Stored SBOMs me library aur version search karo. Do services match karti hain."},
+    {"title": "Exposure", "text": "Ek public hai, ek raat ka job chalati hai. Public wali pehle."},
+    {"title": "Fix", "text": "Dependency update karo, build, scan, sign, canary se release karo."},
+    {"title": "Abuse ke liye check karo", "text": "Jab se weakness maloom hui tab se logs search karo."},
+    {"title": "Close", "text": "Job patch karo, timeline record karo, aur wo check add karo jo ise flag kar deta."}
+  ]},
+  {"title": "Admission: aakhri gate", "steps": [
+    {"label": "kubectl apply"},
+    {"label": "authentication", "sub": "tum kaun ho"},
+    {"label": "authorisation", "sub": "kya tumhe allowed hai"},
+    {"label": "admission", "sub": "kya ye object allowed hai"},
+    {"label": "stored", "sub": "phir run hota hai"}
+  ]},
+  {"text": "Cluster me least privilege"},
+  {"title": "Hardened namespace aur pod", "notes": [
+    {"text": "Pod Security Admission un pods ko reject karta hai jo restricted standard meet nahi karte."},
+    {"text": "Jo app kabhi Kubernetes API call nahi karti use churane layak token nahi chahiye."},
+    {"text": "Root ki tarah start hone se mana karo."},
+    {"text": "Process kaun se kernel calls kar sakta hai ye limit karta hai."},
+    {"text": "Attacker container me naye tools aasani se nahi likh sakta. Temporary files ke liye emptyDir mount karo."},
+    {"text": "Saari extra Linux powers hata do; sirf wahi wapas jodo jo zaruri sabit ho."}
+  ]},
+  {"text": "Apne rules ke liye Kubernetes me built-in **ValidatingAdmissionPolicy** hai jo CEL, ek chhoti expression language, se objects check karti hai. **Kyverno** aur **OPA Gatekeeper** aur aage jate hain, jaise image signatures verify karna."},
+  {"title": "Sirf hamari registry ki images", "notes": [
+    {"text": "Request pass hone ke liye true hona chahiye. Poori policy initContainers aur ephemeral containers ko bhi cover karti hai."},
+    {"text": "Policy kuch nahi karti jab tak binding use lagu na kare."},
+    {"text": "Warn ya Audit se shuru karo, taaki pata chale kya tootega, phir Deny par switch karo."}
+  ]},
+  {"text": "Naye security gates ko pehle warning mode me roll out karo. Jo policy Friday ko har deploy block kar de, wo band kar di jati hai, aur kam hi dobara on hoti hai."},
+  {"title": "Least privilege checklist", "head": ["Kahan", "Ye karo"], "rows": [
+    ["Log", "Single sign-on, multi-factor login, temporary elevation"],
+    ["Pipelines", "Ek repository tak scoped OIDC roles, minimal token permissions"],
+    ["Workloads", "Apna ServiceAccount, stored cloud keys ki jagah workload identity"],
+    ["Network", "Default deny, phir jo chahiye wo allow karo"],
+    ["Data", "Encryption at rest aur in transit, tested backups"]
+  ]},
+  {"q": "Kaun si setting container process ko apne parent se zyada privileges lene se rokti hai?", "options": ["imagePullPolicy: Always", "allowPrivilegeEscalation: false", "restartPolicy: Never", "revisionHistoryLimit: 0"], "why": "allowPrivilegeEscalation false escalation rokta hai, jaise setuid programs ke through. Baaki ka privileges se koi lena dena nahi."},
+  {"title": "Security gate problems", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["Pod rejected: `violates PodSecurity`", "Ek required restricted setting missing hai", "Message field ka naam batata hai; use add karo"],
+    ["App `read-only file system` ke saath crash hoti hai", "Wo container disk par likhti hai", "Us path par `emptyDir` mount karo"],
+    ["Teams scanner bypass karti hain", "Bahut saari unfixable findings", "`--ignore-unfixed`, baseline, expiring exceptions"],
+    ["Workflow rename karne ke baad verification fail", "Signer identity badal gayi", "Expected identity soch samajh kar update karo"]
+  ]},
+  {"title": "Khud try karo", "text": "Scratch Git repository me ek file commit karo jisme `-----BEGIN RSA PRIVATE KEY-----` ho, uske baad random letters ki do ya teen lambi lines aur matching END line, use doosre commit me delete karo, aur gitleaks installed ho to `gitleaks git --redact .` chalao. Sahi result pehle commit me finding report karta hai, jo prove karta hai ki delete karne se wo hata nahi. Real key kabhi use mat karo."},
+  {"title": "Interview questions", "items": [
+    {"q": "Existing CI/CD pipeline me security kaise add karoge?", "a": "Secret scanning aur dependency updates se shuru karo, samajhdar threshold ke saath image aur IaC scanning jodo, OIDC par jao, actions pin karo, SBOM aur signature banao, phir admission par enforce karo. Gates dheere dheere introduce karo."},
+    {"q": "Popular library me critical vulnerability announce hui hai. Kya karoge?", "a": "SBOMs se affected images dhoondho, exposure judge karo, patch karke rebuild karo, normal pipeline se deploy karo, zarurat ho to temporary mitigation lagao, aur exploitation ke signs dhoondho."},
+    {"q": "Scanning aur admission control me kya difference hai?", "a": "Scanning code ya artifacts ki problems report karti hai. Admission control API request path me baithta hai aur kisi object ko cluster me aane se refuse kar sakta hai."}
+  ]},
+  {"items": [
+    "Checks jaldi automate karo, aur runtime defences bhi rakho.",
+    "Leaked secrets rotate karo; delete karna kaafi nahi.",
+    "Digest ya SHA se pin karo, SBOM banao, sign karo aur identity verify karo.",
+    "Pods ko non-root aur restricted standard ke saath chalao.",
+    "Rules admission par enforce karo, warning mode se shuru karke."
+  ]}
+ ]
+}

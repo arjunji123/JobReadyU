@@ -1,0 +1,125 @@
+{
+ "title": "AWS par Containers: ECR, ECS aur EKS",
+ "summary": "Tum container image bana sakte ho. Ab dekho use kahan store karna hai aur AWS use chalane ke do main tarike kaun se hain.",
+ "part": "Part 4 · Modern runtimes",
+ "blocks": [
+  {"text": "Laptop se cloud tak"},
+  {"text": "**Container** ek chalti hui app hai jo apni zaruri cheezon ke saath package hui hai, aur apne padosiyon se isolated hai. Package ko **image** kehte hain, jo **Docker** jaise tool se banta hai. Docker topic me unhe banana cover hai. Yahan sawaal ye hai: pachaas containers ko kaun chalta rakhega, crash hue ko replace karega aur machines par phailayega? Is kaam ko **orchestration** kehte hain."},
+  {"title": "AWS ke pieces", "head": ["Service", "Role"], "rows": [
+    ["**ECR** (Elastic Container Registry)", "Images ka private store"],
+    ["**ECS** (Elastic Container Service)", "AWS ka apna orchestrator"],
+    ["**EKS** (Elastic Kubernetes Service)", "Managed Kubernetes, widely used open-source orchestrator"],
+    ["**Fargate**", "Containers chalata hai bina tumhe koi instance manage kiye"]
+  ]},
+  {"title": "Depot aur fleet manager", "text": "ECR depot hai jahan dabbe store hote hain. ECS fleet manager hai jo un dabbon ke saath sahi number me vans sadak par rakhta hai. Fargate ka matlab hai ki vans tumhari hain hi nahi. EKS ek aise manager ko hire karna hai jo international rulebook follow karta hai jo doosri companies bhi use karti hain."},
+  {"text": "ECR me image push karo"},
+  {"title": "Build aur push", "notes": [
+    {"text": "Tumhara registry address: account number, phir Region."},
+    {"text": "Repository ek image ke versions rakhti hai."},
+    {"text": "Temporary password, seedhe Docker me pipe kiya taaki wo kabhi file me na rahe."},
+    {"text": "Us processor ke liye build karo jis par chalaoge. ARM laptops jaise recent Macs par ye matter karta hai."},
+    {"text": "Sirf \"latest\" nahi, version tag use karo, taaki pata rahe kya chal raha hai aur wapas ja sako."}
+  ]},
+  {"text": "ECS: chaar shabd"},
+  {"title": "ECS kaise organised hai", "root": {"label": "cluster", "sub": "cheezein chalane ki jagah", "children": [
+    {"label": "service", "sub": "3 copies chalti rakho", "children": [
+      {"label": "task", "sub": "ek running copy"},
+      {"label": "task"},
+      {"label": "task"}
+    ]}
+  ]}},
+  {"text": "**Task definition** recipe hai: kaun si image, kitna processor aur memory, kaun se ports aur settings. **Task** us recipe ki ek running copy hai. **Service** wanted number ke tasks ko zinda rakhti hai aur unhe load balancer se jodti hai. **Cluster** wo grouping hai jisme wo chalte hain."},
+  {"title": "taskdef.json", "notes": [
+    {"text": "Har task ko apna network address aur security group milta hai."},
+    {"text": "256 units ek virtual CPU ka chauthai hissa hai. Memory MB me hai."},
+    {"text": "ECS khud use karta hai: image pull karna, secret fetch karna, logs likhna."},
+    {"text": "Tumhara code use karta hai: S3, DynamoDB wagairah ki permissions."},
+    {"text": "Secret start par inject hota hai, file ya image me likha nahi jata."},
+    {"text": "Container ka output CloudWatch Logs ko bhejo. Pehle log group banao."}
+  ]},
+  {"text": "Do roles, do kaam. \"Cannot pull image\" execution role ki taraf ishara karta hai. Tumhare apne code se \"Access denied\" task role ki taraf."},
+  {"q": "ECS task ke andar tumhara code S3 se padhte waqt \"access denied\" paata hai. Kaun sa role check karoge?", "options": ["Task execution role", "Root user", "Task role", "Load balancer role"], "why": "Task role application ko permissions deta hai. Execution role ECS ke liye hai task start karne ke liye."},
+  {"title": "Register, run, update", "notes": [
+    {"text": "Har registration ek naya numbered revision banati hai."},
+    {"text": "Fargate par do copies. ALB aage lagane ke liye --load-balancers add karo."},
+    {"text": "Private subnets ko ECR aur logs tak pahunchne ke liye route (NAT ya endpoints) chahiye."},
+    {"text": "Sabse naya revision roll out karo: naye tasks purane band hone se pehle start hote hain."},
+    {"text": "Rollout settle hone tak ruko. Automated pipeline me kaam aata hai."}
+  ]},
+  {"text": "Simple web app ke liye **ECS Express Mode** kuch inputs se service, load balancer aur scaling bana deta hai. Purane tutorials me **App Runner** padh sakte ho; wo April 2026 se naye customers ke liye band hai."},
+  {"text": "Task start hone par kya hota hai"},
+  {"title": "Ek Fargate task start karna", "messages": [
+    {"text": "image pull (execution role)"},
+    {"text": "secret fetch (execution role)"},
+    {"text": "container ko apne network address ke saath start karo"},
+    {"text": "app port 3000 par start hoti hai"},
+    {"text": "address ko target ke roop me register karo"},
+    {"text": "health check"},
+    {"text": "200: traffic shuru"}
+  ]},
+  {"title": "Har setting kahan rehti hai", "head": ["Sawaal", "Jawab kahan hai"], "rows": [
+    ["Kaun si image aur kitni badi?", "Task definition"],
+    ["Kitni copies?", "Service"],
+    ["Kaun se subnets aur firewall?", "Service network configuration"],
+    ["Kaun sa public entry point?", "Service se attached load balancer"]
+  ]},
+  {"text": "Walkthrough: release 1.5.0"},
+  {"items": [
+    {"title": "Push", "text": "`shop-api:1.5.0` build aur push karo."},
+    {"title": "Register", "text": "Image line badlo aur register karo: ECS agla revision banata hai, maan lo `shop-api:8`."},
+    {"title": "Update", "text": "`update-service` service ko uski taraf point karta hai."},
+    {"title": "Overlap", "text": "Naye tasks start hote hain aur health checks pass karte hain jabki purane abhi bhi serve kar rahe hote hain."},
+    {"title": "Drain", "text": "Purane tasks requests lena band karte hain, khatam karte hain aur exit hote hain."},
+    {"title": "Zarurat ho to roll back", "text": "`update-service --task-definition shop-api:7`."}
+  ]},
+  {"title": "Rollout ke dauran tasks (desired 2)", "rows": [
+    {"label": "pehle"},
+    {"label": "starting"},
+    {"label": "baad me"}
+  ]},
+  {"text": "Fargate ya apne instances? ECS ya EKS?"},
+  {"title": "Chunna", "head": ["Option", "Tum manage karte ho", "Kab chuno"], "rows": [
+    ["ECS on Fargate", "Task definitions", "Sabse kam operations chahiye. Achha pehla choice"],
+    ["ECS on EC2", "Tasks aur instances", "Special hardware ya tighter cost control chahiye"],
+    ["EKS", "Kubernetes objects, versions, add-ons", "Tumhari team Kubernetes jaanti hai ya portability chahiye"]
+  ]},
+  {"text": "**Kubernetes** me sabse chhoti unit **pod** hai (ek ya zyada containers), **deployment** copies chalta rakhta hai aur **node** ek machine hai. EKS tumhare liye **control plane**, yaani brain, chalata hai. **EKS Auto Mode** me AWS nodes bhi sambhalta hai. Clusters ka apna hourly charge hota hai aur unhe regular version upgrades chahiye, isliye practice wala chalta mat chhodo."},
+  {"text": "Serious dikhne ke liye Kubernetes mat chuno. Teen services wali do logon ki team aksar ECS se zyada khush rehti hai."},
+  {"q": "ECS service aisa kya karti hai jo akela task nahi karta?", "options": ["Desired number ke tasks chalate rakhti hai aur fail hue replace karti hai", "Images store karti hai", "Source code compile karti hai", "Account ka DNS manage karti hai"], "why": "Task ek run hai. Service ek count maintain karti hai aur rollouts aur load balancer registration handle karti hai."},
+  {"text": "ECS ko tumhare liye roll back karne do"},
+  {"text": "Agar naya revision baar baar fail ho to ECS rollout rok sakta hai aur last good revision par wapas ja sakta hai. Ise **deployment circuit breaker** kehte hain. Iske bina ECS toote hue tasks start karne ki koshish karta rehta hai."},
+  {"title": "Ise on karo", "notes": [
+    {"text": "enable failing rollout ko rokta hai; rollback us last revision par wapas jata hai jo steady state tak pahunchi thi."}
+  ]},
+  {"title": "Breaker on ke saath kharab release", "steps": [
+    {"label": "naya revision", "sub": "tasks start hote hain"},
+    {"label": "tasks fail", "sub": "baar baar"},
+    {"label": "threshold reach", "sub": "rollout failed mark"},
+    {"label": "pichla revision restore", "sub": "purane tasks serve karte hain"}
+  ]},
+  {"text": "Jab task zinda na rahe"},
+  {"text": "Service jo baar baar tasks start aur stop karti rehti hai wo pehle hafte ki sabse common problem hai. Mare hue task ka **stopped reason** padho, phir service events, phir container logs."},
+  {"title": "Stopped tasks", "head": ["Kya dikha", "Likely cause"], "rows": [
+    ["Cannot pull container image", "Image naam ya tag galat, execution role permission, ya ECR tak network route nahi"],
+    ["Exec format error", "Image ARM ke liye bani aur x86 par chali, ya ulta"],
+    ["Out of memory", "Container ne memory limit paar kar di"],
+    ["Failed load balancer health checks", "Port ya path galat, app start hone me slow, security group balancer ko block kar raha hai"],
+    ["Essential container exited", "App khud crash hui: uske logs padho"]
+  ]},
+  {"text": "Tasks scale karna"},
+  {"text": "ECS service apna task count Auto Scaling group jaise hi target tracking idea se scale kar sakti hai, jaise average processor use ko chune hue value ke paas rakhna ya load balancer par requests per target follow karna. Fargate par bas itna hi scale karna hota hai. EC2 par tumhe ye bhi dekhna hota hai ki tasks rakhne ke liye kaafi instances hain."},
+  {"title": "Khud try karo", "text": "Kaagaz par queue padhne wale worker ke liye task definition choices likho: kya use port mapping, load balancer ya task role chahiye? Sahi answer: koi port nahi aur load balancer nahi, ek service jiska desired count queue length par scale ho, ek task role jo us ek queue par messages receive aur delete karne de, aur CloudWatch ko bheje gaye logs."},
+  {"title": "Interview questions", "items": [
+    {"q": "Fargate kya hai?", "a": "ECS ya EKS ke liye containers chalane ka serverless tarika: tum har task ya pod ka processor aur memory batate ho aur AWS machine deta hai, patch karne ko kuch nahi."},
+    {"q": "Kharab ECS release ko roll back kaise karoge?", "a": "Service ko pichle task definition revision par update karo. Rollback ke saath deployment circuit breaker enable karne se ECS ye apne aap karta hai jab naye tasks healthy nahi ban paate."},
+    {"q": "Container versus Lambda?", "a": "Containers lambe chalne wali services, steady load aur kisi bhi runtime ke liye theek hain. Lambda chhote event-driven kaam aur spiky traffic ke liye. Dono images use kar sakte hain."}
+  ]},
+  {"items": [
+    "ECR images store karta hai; ECS ya EKS unhe chalate hain.",
+    "Task definition, task, service, cluster.",
+    "Execution role task start karta hai; task role tumhare code ko serve karta hai.",
+    "Fargate server management hata deta hai.",
+    "EKS tab chuno jab sach me Kubernetes chahiye."
+  ]}
+ ]
+}

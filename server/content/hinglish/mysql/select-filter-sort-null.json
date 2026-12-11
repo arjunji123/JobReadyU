@@ -1,0 +1,139 @@
+{
+ "title": "Data padhna: filtering, sorting aur NULL",
+ "summary": "SELECT, WHERE, ORDER BY, LIMIT, kaam ke functions aur NULL ke hairaan karne wale rules.",
+ "part": "Part 1 · Foundations",
+ "blocks": [
+  {"text": "SELECT: kya dekhna hai ye chunna"},
+  {"text": "`SELECT columns FROM table WHERE condition` data padhta hai. Ye kabhi kuch change nahi karta. `SELECT *` ka matlab \"saare columns\". Explore karte time ye handy hai, lekin app code me wahi columns likho jo chahiye: kam data travel karta hai, aur naya column tumhare program ko surprise nahi kar sakta."},
+  {"title": "filter aur sort", "notes": [
+    {"text": "Result me sirf ye columns dikhte hain"},
+    {"text": "WHERE wo rows rakhta hai jinke liye condition true ho. AND me dono sides chahiye"},
+    {"text": "DESC matlab high se low. ASC (low se high) default hai"}
+  ]},
+  {"title": "DISTINCT: har value ek baar", "notes": [
+    {"text": "Duplicate result rows hata deta hai. Kai columns ho to poori combination unique honi chahiye"}
+  ]},
+  {"title": "WHERE ke operators", "head": ["Operator", "Matlab", "Example"], "rows": [
+    ["`=`, `<>` (ya `!=`)", "Equal, not equal", "`status <> 'cancelled'`"],
+    ["`<  <=  >  >=`", "Comparisons", "`price >= 300`"],
+    ["`BETWEEN a AND b`", "Range ke andar, dono ends included", "`price BETWEEN 300 AND 450`"],
+    ["`IN (...)`", "List me se koi bhi value match karta hai", "`city IN ('Pune','Delhi')`"],
+    ["`LIKE`", "Text pattern", "`title LIKE '%rain%'`"],
+    ["`IS NULL`, `IS NOT NULL`", "Missing ya present", "`city IS NULL`"],
+    ["`AND`, `OR`, `NOT`", "Conditions combine karo", "`a AND (b OR c)`"]
+  ]},
+  {"title": "AND, OR se zyada tight bandhta hai", "text": "`WHERE category = 'Fiction' OR category = 'Poetry' AND price < 300` ka matlab hai Fiction kisi bhi price par, ya sasti Poetry. Agar tumhara matlab dono categories ki sasti books tha, to brackets lagao: `(... OR ...) AND price < 300`."},
+  {"text": "LIKE se pattern matching"},
+  {"text": "`LIKE` pattern me `%` kisi bhi lambai ke characters (zero bhi) ke liye hai aur `_` bilkul ek character ke liye. Default collation me match case ignore karta hai, isliye `'%rain%'` \"Poems for Rain\" aur \"Night Train\" dono dhoondh leta hai."},
+  {"title": "patterns", "notes": [
+    {"text": "\"The \" se shuru hota hai. Fixed start wala pattern index use kar sakta hai (lecture 9)"},
+    {"text": "Shuru me % ho to MySQL ko har row check karni padti hai"},
+    {"text": "Ek character, phir \"iya\": Diya match hota hai"},
+    {"text": "REGEXP regular expressions use karta hai, jo ek zyada rich pattern language hai. ^ ka matlab \"shuru me\""}
+  ]},
+  {"title": "Chaaron pattern queries ke results", "head": ["Query", "Rows jo mili"], "rows": [
+    ["`LIKE 'The %'`", "The Silent River"],
+    ["`LIKE '%rain%'`", "Night Train, Poems for Rain"],
+    ["`LIKE '_iya'`", "Diya"],
+    ["`REGEXP '^(Night|Data)'`", "Night Train, Data Systems Basics"]
+  ]},
+  {"text": "ORDER BY aur LIMIT"},
+  {"text": "Table ka **koi guaranteed order nahi** hota. Agar tum `ORDER BY` nahi likhte, to MySQL rows kisi bhi order me de sakta hai, aur wo order index add hone ya upgrade ke baad badal sakta hai. `LIMIT n` zyada se zyada n rows deta hai, aur `OFFSET m` pehli m rows skip karta hai."},
+  {"title": "top teen, phir agla page", "notes": [
+    {"text": "Doosri sort key ties todti hai, isliye pages kabhi overlap nahi karte aur koi row skip nahi hoti"},
+    {"text": "Sorted result ki sirf pehli teen rows"},
+    {"text": "Teen skip karo, teen lo. LIMIT 3, 3 MySQL ka purana spelling hai"}
+  ]},
+  {"text": "`OFFSET` skip karne wali rows ka number hai, page number nahi. Har page par 3 rows ho to page 1 par 0 skip, page 2 par 3 aur page 3 par 6. General formula: `(page - 1) * 3` skip karo."},
+  {"q": "Ek query me `LIMIT 10` hai lekin `ORDER BY` nahi. Kaunsi rows milengi?", "options": [
+    "Das sabse purani rows",
+    "Koi das rows, kaunsi ye guarantee nahi",
+    "Sabse chhoti ids wali das rows",
+    "Sabse haal me update hui das rows"
+  ], "why": "ORDER BY ke bina order undefined hota hai. Aksar wo id order jaisa dikhta hai, jab tak koi index ya plan change use kuch aur na bana de."},
+  {"text": "NULL: wo value jo hai hi nahi"},
+  {"text": "NULL ka matlab \"unknown\". Ye zero nahi hai aur empty string bhi nahi. Kisi bhi cheez ko unknown se compare karo to jawab unknown aata hai, isliye `city = NULL` kabhi true nahi hota. Isiliye SQL me **teen truth values** hain: true, false aur unknown. `WHERE` sirf true rows rakhta hai."},
+  {"title": "Three-valued logic", "head": ["Expression", "Result"], "rows": [
+    ["`NULL = NULL`", "NULL (unknown)"],
+    ["`5 <> NULL`", "NULL"],
+    ["`NULL + 10`", "NULL"],
+    ["`CONCAT('a', NULL)`", "NULL"],
+    ["`TRUE OR NULL`", "TRUE"],
+    ["`FALSE AND NULL`", "FALSE"],
+    ["`TRUE AND NULL`", "NULL"],
+    ["`NULL IS NULL`", "TRUE"],
+    ["`NULL <=> NULL`", "TRUE (MySQL ka null-safe equals)"]
+  ]},
+  {"title": "gayab hoti row", "notes": [
+    {"text": "Rohan ki koi city nahi hai, isliye test unknown aata hai aur wo bahar rah jata hai"},
+    {"text": "Use include karne ke liye missing wale ko explicitly maango"}
+  ]},
+  {"text": "NULL ko ek sealed envelope samjho. Andar wali city Pune se alag hai? Bina kholey bata nahi sakte, isliye MySQL \"unknown\" bolta hai, aur `WHERE` sirf saaf haan ko andar aane deta hai."},
+  {"text": "Sorting me MySQL NULL ko sabse chhoti value maanta hai: `ASC` me sabse pehle, `DESC` me sabse aakhir me. MySQL me `NULLS LAST` keyword nahi hai. Ascending sort me NULLs ko end me bhejne ke liye `ORDER BY city IS NULL, city` likho."},
+  {"text": "Kaam ke functions aur CASE"},
+  {"text": "**Function** brackets me values leta hai aur result return karta hai. `CASE` SQL ka if/else hai: wo conditions order me check karta hai aur pehli true wali ki value return karta hai."},
+  {"title": "COALESCE aur CASE", "notes": [
+    {"text": "COALESCE pehla wo argument return karta hai jo NULL nahi hai"},
+    {"text": "CASE ... WHEN ... THEN ... ELSE ... END har row ke liye ek value banata hai"}
+  ]},
+  {"title": "Functions jo tum har hafte use karoge", "head": ["Function", "Kya karta hai", "Example result"], "rows": [
+    ["`CONCAT('A', 'B')`", "Text jodta hai", "AB"],
+    ["`UPPER('sql')`, `LOWER`", "Case badalta hai", "SQL"],
+    ["`CHAR_LENGTH('Pune')`", "Characters ginta hai (`LENGTH` bytes ginta hai)", "4"],
+    ["`SUBSTRING('MySQL', 3, 3)`", "String ka ek hissa, position 3 se shuru", "SQL"],
+    ["`TRIM('  hi  ')`", "Aas-paas ke spaces hatata hai", "hi"],
+    ["`ROUND(7.456, 2)`", "Round karta hai", "7.46"],
+    ["`7 DIV 2`, `7 % 2`", "Whole-number division, remainder", "3, 1"],
+    ["`NOW()`, `CURRENT_DATE`", "Abhi ki date aur time, abhi ki date", "aaj par depend karta hai"],
+    ["`DATE_FORMAT('2026-06-01', '%d %b %Y')`", "Date ko format karta hai", "01 Jun 2026"],
+    ["`DATEDIFF('2026-06-10', '2026-06-01')`", "Beech ke din", "9"],
+    ["`'2026-06-01' + INTERVAL 7 DAY`", "Date arithmetic", "2026-06-08"]
+  ]},
+  {"title": "|| yahan text jodne ke liye nahi hai", "text": "Default MySQL me `||` ka matlab logical OR hai (aur wo deprecated hai). `CONCAT` use karo. Standard SQL aur PostgreSQL me `||` text jodta hai."},
+  {"text": "Walkthrough: ek query, row by row"},
+  {"text": "`SELECT title FROM books WHERE category = 'Fiction' AND price < 320 ORDER BY title;` lo aur chhe ki chhe books ko follow karo."},
+  {"title": "Har row ko WHERE test karta hai", "head": ["title", "category = 'Fiction'", "price < 320", "kept?"], "rows": [
+    ["The Silent River (350)", "true", "false", "no"],
+    ["Learning SQL by Doing (650)", "false", "false", "no"],
+    ["Night Train (299)", "true", "true", "**yes**"],
+    ["Cooking at Home (450)", "false", "false", "no"],
+    ["Data Systems Basics (899)", "false", "false", "no"],
+    ["Poems for Rain (199)", "false", "true", "no"]
+  ]},
+  {"text": "Query kis order me evaluate hoti hai"},
+  {"text": "Tum `SELECT` pehle likhte ho, lekin logically wo der se chalta hai. Isi wajah se `WHERE` wo naam nahi dekh sakta jo tumne `SELECT` me banaya, jabki `ORDER BY` dekh sakta hai."},
+  {"title": "SELECT ka logical order", "steps": [
+    {"label": "FROM", "sub": "tables chuno"},
+    {"label": "WHERE", "sub": "rows filter karo"},
+    {"label": "GROUP BY, HAVING", "sub": "agla lecture"},
+    {"label": "SELECT", "sub": "columns compute karo"},
+    {"label": "ORDER BY", "sub": "sort"},
+    {"label": "LIMIT", "sub": "kaato"}
+  ]},
+  {"text": "Agar tumhari expected row missing hai, to database par shak karne se pehle NULL par shak karo."},
+  {"q": "Ek table me `phone` column hai jisme kuch values NULL hain. Kaunsi condition bilkul wahi rows dhoondhti hai?", "options": [
+    "phone = NULL",
+    "phone = ''",
+    "phone IS NULL",
+    "phone <> phone"
+  ], "why": "NULL ko IS NULL se test karte hain. `= NULL` kabhi true nahi hota, aur empty string ek real value hai, NULL nahi."},
+  {"title": "Interview corner", "items": [
+    {"q": "`WHERE column = NULL` kuch kyun return nahi karta?", "a": "NULL ka matlab unknown hai, isliye comparison ka result true ki jagah unknown aata hai. WHERE sirf true rows rakhta hai. `IS NULL` use karo, ya null-safe operator `<=>`."},
+    {"q": "WHERE me column alias kyun use nahi kar sakte?", "a": "WHERE, SELECT list se pehle evaluate hota hai, isliye alias abhi exist hi nahi karta. Expression dobara likho, ya query ko subquery ya CTE me wrap karo (query ke andar query, lecture 8)."},
+    {"q": "Bade OFFSET me kya problem hai?", "a": "MySQL ko phir bhi saari skipped rows produce karke fenkni padti hain. `LIMIT 20 OFFSET 100000` 100,020 rows padhta hai. **Keyset pagination** (`WHERE id > last_seen_id ORDER BY id LIMIT 20`) index use karke seedha wahin pahunch jata hai (lecture 9)."}
+  ]},
+  {"title": "books par LIMIT 3 OFFSET 3, price ke hisaab se sorted, sabse mehngi pehle", "rows": [
+    {"label": "price"}
+  ], "caption": "Pehli teen skip hoti hain, ignore nahi: MySQL ko unke aage tak padhna hi padta hai."},
+  {"title": "Pehle chhalni, phir line", "text": "`WHERE` ek chhalni hai: sirf wahi rows girti hain jo pass hoti hain. `ORDER BY` bachi hui rows ko line me khada karta hai. `LIMIT` pehle kuch logon ko darwaze se andar jaane deta hai. `ORDER BY` ke bina line nahi hoti, bas bheed hoti hai, aur koi bhi pehle ghus sakta hai."},
+  {"title": "Khud try karo", "text": "Wo titles list karo jo out of stock hain ya jinki price 600 se zyada hai, sabse mehngi pehle. Sahi result teen rows hai: Data Systems Basics, Learning SQL by Doing, Night Train."},
+  {"items": [
+    "WHERE rows filter karta hai; ORDER BY sort karta hai; LIMIT aur OFFSET page karte hain.",
+    "ORDER BY nahi to order guaranteed nahi. Paging me ek unique tie-breaker jodo.",
+    "AND, OR se zyada tight bandhta hai, isliye brackets use karo.",
+    "NULL ke liye `IS NULL` chahiye; usse comparisons unknown hote hain.",
+    "Default text comparison case-insensitive hota hai.",
+    "COALESCE NULL ko replace karta hai; CASE query ke andar if/else deta hai."
+  ]}
+ ]
+}

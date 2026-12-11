@@ -1,0 +1,155 @@
+{
+ "title": "Case Study: URL Shortener",
+ "summary": "bit.ly ko end to end design karo: estimation, ID generation, schema, redirect flow, caching aur analytics.",
+ "part": "Part 4 · Case Studies",
+ "blocks": [
+  {"text": "URL shortener system design ka *hello world* hai. Ye dekhne me trivial lagta hai, par isme ID generation, read-heavy caching, database choice aur analytics sab aate hain. Hum **How to Crack a Design Interview** ka 6-step framework follow karenge."},
+  {"text": "Step 1: Requirements"},
+  {"items": [
+    {"title": "Functional", "text": "Lambe URL se short URL banao. Short se long par redirect karo. Optional custom alias aur expiry. Basic click analytics."},
+    {"title": "Non-functional", "text": "Redirect latency bahut kam, high availability (dead link matlab toota hua web page), links aise ki aasaani se guess na ho, durable storage."},
+    {"title": "Out of scope", "text": "User accounts, link editing, spam detection (bas zikr karo, phir side me rakh do)."}
+  ]},
+  {"text": "Step 2: Estimation"},
+  {"title": "Back-of-envelope numbers", "head": ["Quantity", "Assumption / math", "Result"], "rows": [
+    ["Naye URLs", "Mahine me 100M", "~40 writes/sec average (100M / 2.6M s)"],
+    ["Read:write ratio", "100:1 (redirects hi zyada hain)", "~4,000 reads/sec average, ~10-20k peak"],
+    ["Retention", "5 saal", "100M x 12 x 5 = 6 billion URLs"],
+    ["Row size", "short key 7B + long URL ~200B + metadata ~100B", "~300-500 bytes"],
+    ["Storage", "6B x 500 B", "Total ~3 TB. Replicated DB me aaram se aa jaata hai"],
+    ["Cache", "~350M daily reads ka 20%, jaise sab alag hon", "70M x 500 B = 35 GB (upper bound)"],
+    ["Read bandwidth", "~4,000/s x 500 B", "~2 MB/s: bahut chhota, redirect ke saath page nahi jaata"],
+    ["Key length", "62 symbols (0-9, A-Z, a-z): 62^7 = 3.5 trillion", "6B URLs ke liye 7 characters kaafi hain"]
+  ]},
+  {"title": "Conclusion bol do", "text": "Writes bahut chhote hain (40/s), reads modest hain (kuch hazaar/s) aur data sirf ~3 TB hai. To pehle din sharding ki zarurat nahi. Cache plus replicas load sambhal lete hain. Ye dikhane ka achha tareeka hai ki tum over-engineer nahi karte."},
+  {"text": "Step 3: API"},
+  {"title": "Public API", "notes": [
+    {"text": "Creators ko rate limit karne ke liye API key se authenticate karo."},
+    {"text": "Short path par seedha GET, bina /v1 prefix ke, links ko chhota rakhta hai."},
+    {"text": "Neeche 301 vs 302 dekho. Ye choice analytics aur caching dono ko affect karti hai."}
+  ]},
+  {"title": "301 vs 302: ek classic follow-up", "head": ["Code", "Matlab", "Browser ka behaviour", "Kab chunein"], "rows": [
+    ["301 Moved Permanently", "Target kabhi nahi badalta", "Cache kar leta hai; baad ke clicks tumhare server tak nahi aate", "Sabse kam load chahiye aur har click gina nahi jaana"],
+    ["302 Found (ya 307)", "Temporary redirect", "Har baar tumhare server se poochta hai", "Analytics, expiry ya editable targets chahiye (aam choice)"]
+  ]},
+  {"text": "301 browser ko bolta hai \"ye **hamesha ke liye move ho gaya**, yaad rakh lo\". Agli baar browser seedha long address par chala jaata hai aur tumse poochta hi nahi. Server bill ke liye badhiya, par us click ko tum gin nahi sakte aur wo kahan jaaye ye badal bhi nahi sakte."},
+  {"q": "Tumhara product dikhata hai ki har short link par kitne click hue, aur owners target badal sakte hain. Short link ko kaun sa redirect status return karna chahiye?", "options": ["302, taaki browser har click par tumhare server se poochhe", "301, taaki browser target cache kar le", "200, long URL plain text me", "404, jab tak analytics process na ho jaye"], "why": "Temporary redirect tumhare server ko path me rakhta hai, isliye clicks gine jaate hain aur badla hua target kaam karta hai."},
+  {"text": "Step 4: Data model"},
+  {"title": "schema.sql", "notes": [
+    {"text": "short_key se primary key lookup hi akeli hot query hai: KV stores me O(1), SQL me O(log n) B-tree."},
+    {"text": "Lazy expiry: read par check karo aur background cleaner se delete karo."},
+    {"text": "Long URL se lookup ke liye index chahiye; hashing index ko chhota rakhta hai."},
+    {"text": "Analytics ka volume URL volume se kahin zyada hota hai; use alag rakho."}
+  ]},
+  {"text": "Access pattern pure key-value lookup hai, bina joins ke. Key-value ya wide-column store (DynamoDB, Cassandra) `short_key` par naturally shard ho jaata hai. 3 TB ke liye replicas ke saath ek akela Postgres bhi chalta hai. Dono jawab theek hain agar tum justify kar sako."},
+  {"text": "Step 5: High-level design"},
+  {"title": "URL shortener architecture", "caption": "API gateway load balancing aur rate limiting bhi karta hai.", "edges": [null, {"label": "POST"}, {"label": "GET"}, {"label": "key"}, null, null, {"label": "miss"}, {"label": "async"}, null]},
+  {"text": "Dono requests ko picture me chalakar dekho"},
+  {"title": "Short link banana", "messages": [
+    {"text": "POST /v1/urls { longUrl }"},
+    {"text": "URL validate karo, rate limit check karo"},
+    {"text": "ek key chahiye (khaali hone par batch maangta hai)"},
+    {"text": "aZ3kP9q"},
+    {"text": "INSERT (aZ3kP9q, longUrl)"},
+    {"text": "stored"},
+    {"text": "201 { shortUrl }"}
+  ]},
+  {"text": "Validation zaroori hai: sirf `http` aur `https` targets accept karo. Warna koi `javascript:` address store kar dega aur tumhara trusted short domain ek jaal ban jaayega."},
+  {"text": "Step 6: Deep dive, short key generate karna"},
+  {"text": "Ye problem ka dil hai. Solutions ke teen families hain. Har ek ka failure mode alag hai."},
+  {"head": ["Approach", "Kaise", "Pros", "Cons"], "rows": [
+    ["URL ko hash karo", "Long URL ko hash (fingerprint) karo, 7 base62 characters rakho", "Same URL se same key, stateless", "Do URLs collide kar sakte hain, isliye check karo aur retry"],
+    ["Random key + check", "Random 7 chars banao, insert karo; conflict par retry", "Guess nahi hoti, simple", "Extra DB round trip; table bharne par collisions badhte hain"],
+    ["Counter + base62", "ID ranges se ek unique number, base62 me likha hua", "Collisions nahi, short", "Scramble na karo to keys guess ho jaati hain; ID source chahiye"],
+    ["Key Generation Service (KGS)", "Unused keys DB me pehle se bana lo; app servers batches fetch karte hain", "Fast, request time par collision logic nahi", "KGS ek aur component hai jise chalana aur highly available banana padta hai"]
+  ]},
+  {"text": "**Base62** matlab 10 ke bajaye 62 symbols se ginti karna. Ek catch: Snowflake ID 64-bit number hota hai, jise **11** tak base62 characters chahiye. 7-character keys ke liye counter ke ranges (ya Key Generation Service) use karo, Snowflake IDs nahi."},
+  {"text": "Base62 normal ginti hai, bas digits zyada. 0 se 9 ke baad `A` se `Z`, phir `a` se `z`, aur uske baad hi doosra place chahiye. To base62 me `10` ka matlab base62 me baasath (62) hota hai, aur ek chhoti string bahut bade number ko represent kar sakti hai."},
+  {"title": "125,000 ko haath se encode karna: 62 se divide karo aur remainders jama karo", "head": ["Number", "62 se divide", "Remainder", "Symbol"], "rows": [
+    ["125,000", "2,016", "8", "`8`"],
+    ["2,016", "32", "32", "`W`"],
+    ["32", "0", "32", "`W`"]
+  ]},
+  {"text": "Symbols ko neeche se upar padho: `WW8`. Check karo: 32 x 3,844 + 32 x 62 + 8 = 123,008 + 1,984 + 8 = 125,000."},
+  {"title": "base62.js - ek unique integer ko encode karo", "notes": [
+    {"text": "62 symbols: digits + upper + lower. + ya / nahi hain, isliye keys URL-safe hain."},
+    {"text": "BigInt isliye ki 62^7, 2^32 se bada hai aur unique IDs 64-bit ho sakte hain."},
+    {"text": "Remainder least significant digit deta hai. Jaise jaise aage badho, aage lagate jao."},
+    {"text": "Decoding ulta hai: tab kaam aata hai jab key khud number ho."}
+  ]},
+  {"text": "Counter approach me keys sequential hoti hain (aZ3kP9q ke baad aZ3kP9r aata hai). Agar tumhe unhe unguessable chahiye, to counter ko ek reversible one-to-one function se scramble karo, ya pehle se bani random keys do. Ye point interviewers ko impress karta hai."},
+  {"text": "Ranges baantna, aur order chhupana"},
+  {"text": "Bahut saare servers ek counter ko har link ke liye poochhe bina use kaise karein? Har server ek request me numbers ka ek **block** (maan lo 1,000) le leta hai aur phir memory se kharch karta hai."},
+  {"title": "keys.js - numbers ke blocks, scramble, phir base62", "notes": [
+    {"text": "SPACE ke saath koi common factor na rakhne wale number se multiply karne par har input alag output par jaata hai, isliye collisions ab bhi nahi hote."},
+    {"text": "Production me ye ek atomic update hota hai, jaise database sequence jo 1,000 ke steps me badhta hai."},
+    {"text": "Shared counter ko har hazaar links me ek baar chhua jaata hai. Restart par block ka bacha hissa waste ho jaata hai, jo harmless hai."},
+    {"text": "7 ki fixed length tak pad karo."}
+  ]},
+  {"text": "Pehli teen output lines `base62.js` ke neeche wale examples se aati hain, jo import hone par chalte hain."},
+  {"title": "Scrambled ka matlab secret nahi", "text": "Multiplication bas itna karta hai ki paas paas ke links paas paas na dikhein. Jo koi kaafi keys jama kar le wo pattern nikaal sakta hai. Agar link kisi private cheez ko protect karta hai, to keys cryptographically secure random generator (`crypto.randomBytes`) se banao, lambi key use karo, aur lookups ko rate limit karo."},
+  {"title": "Random 7-character key kitni baar collide karti hai?", "head": ["Pehle se stored URLs", "Naya key lena ki chance", "Matlab"], "rows": [
+    ["60 million", "lagbhag 0.002%", "Lagbhag kabhi nahi"],
+    ["600 million", "lagbhag 0.02%", "Kabhi kabhar retry"],
+    ["6 billion", "lagbhag 0.17%", "Kareeb 600 me 1 insert retry hota hai: phir bhi theek"]
+  ]},
+  {"text": "Chance simply stored keys ko 3.5 trillion se divide karna hai. **Kisi** ek pair ke beech collision bahut pehle aa jaata hai (birthday effect), isliye unique constraint hamesha chahiye, chahe har ek insert ke saath ye shayad hi ho."},
+  {"q": "7 base62 characters ke saath lagbhag kitni unique keys possible hain?", "options": ["62 million", "3.5 billion", "3.5 trillion", "62 trillion"], "why": "62^7 = lagbhag 3.52 x 10^12, yaani 3.5 trillion, jo hamari 6 billion ki zarurat se kahin zyada hai."},
+  {"title": "Redirect flow (hot path)", "messages": [
+    {"text": "GET /aZ3kP9q"},
+    {"text": "GET url:aZ3kP9q"},
+    {"text": "miss"},
+    {"text": "SELECT long_url WHERE short_key"},
+    {"text": "long_url, expires_at"},
+    {"text": "SET with TTL"},
+    {"text": "click event emit karo (fire and forget)"},
+    {"text": "302 Location: long_url"}
+  ]},
+  {"title": "redirect.js", "notes": [
+    {"text": "Cache ya DB ko chhune se pehle bekaar keys reject karo (sasti scanning rukti hai)."},
+    {"text": "Negative caching ye rokta hai ki jo keys exist hi nahi karti unki baar baar aati requests DB tak pahunche (cache penetration)."},
+    {"text": "Expiry read time par enforce hoti hai."},
+    {"text": "Fire-and-forget: hum wait nahi karte, isliye slow Kafka redirect ko late nahi kar sakta. Kuch clicks kho jaana yahan acceptable hai."}
+  ]},
+  {"text": "Jab ek link viral ho jaye"},
+  {"title": "Har layer jo de sakti hai wo jawab deti hai aur baaki aage bhej deti hai", "layers": [
+    {"label": "CDN edge", "sub": "302 ko kuch seconds ke liye cache kar sakta hai (yahan jawab diye gaye clicks CDN logs se gine jaate hain)"},
+    {"label": "Har redirect server ke andar memory", "sub": "sabse hot keys ka chhota LRU, chhota TTL"},
+    {"label": "Redis", "sub": "working set ke liye shared cache"},
+    {"label": "URL store", "sub": "hot key ke liye lagbhag kuch nahi dekhta"}
+  ]},
+  {"text": "Ek hot key ek hi Redis shard par rehti hai, isliye shards badhane se use madad nahi milti. Har redirect server ke andar ki copy karti hai: apni apni copy wale 20 servers load baant lete hain, chahe key ka owner shard koi bhi ho."},
+  {"text": "Decisions aur trade-offs"},
+  {"title": "Decisions aur unki keemat", "head": ["Decision", "Choice", "Alternative", "Kyun / trade-off"], "rows": [
+    ["Key generation", "Pehle se bani base62 keys ke saath KGS", "Hash + collision retry", "Request time par collision handling nahi. KGS replicated hona chahiye; wo batches deta hai, to crash me sirf kuch unused keys waste hoti hain"],
+    ["Storage", "Sharded KV (DynamoDB/Cassandra) ya Postgres + replicas", "Single MySQL", "Simple key lookups horizontally scale hote hain; yahan joins khona theek hai"],
+    ["Redirect code", "302", "301", "Analytics aur expiry sahi rakhta hai; traffic zyada lagta hai"],
+    ["Cache", "Cache-aside, LRU, 1h TTL", "Cache nahi", "100:1 read ratio cache ko zaroori banata hai; stale data sirf deleted links ke liye matter karta hai"],
+    ["Analytics", "Kafka se async", "Har click par DB me write", "Redirect p99 kam rakhta hai; counts eventually consistent hain"],
+    ["Abuse", "Creators ko rate limit, targets scan, malicious domains block", "Kuch nahi", "Shorteners phishing ka pasandida tool hain"]
+  ]},
+  {"title": "Follow-ups jinki taiyari karo", "text": "Viral link (hot key) kaise handle karoge? Redirect servers par local in-process cache plus CDN me 302 ki kuch seconds ki caching. Expired URLs kaise delete karoge? Background job jo expires_at ke index se rows dhundhta hai, ya DynamoDB ya Cassandra ka built-in TTL. Kya do users ko same URL ke liye alag keys mil sakti hain? Haan, by design, jab tak tum dedupe na karo."},
+  {"title": "Real life me", "text": "Cloakroom tumhe bade bag ke badle ek chhota numbered tag deta hai. Tag chhota isliye hai ki room ke paas wo list hai jo batati hai ki wo kaun sa bag hai. Har attendant ko pehle se numbered tags ka roll de do to do attendants kabhi same number nahi de sakte, yahi key-range ka idea hai."},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Likely cause", "Fix"], "rows": [
+    ["Do long URLs ek hi short key share karte hain", "Hash chhota kiya par collision check nahi", "Unique constraint, phir badle hue input ke saath retry"],
+    ["Naya alias ek minute tak 404 deta hai", "Cached \"not found\" entry", "Alias banate waqt wo cache key delete karo"],
+    ["Deleted link ab bhi redirect karta hai", "Cached copy, ya browser ne 301 cache kiya", "Cache key delete karo; jo links badal sakte hain unke liye 302 use karo"],
+    ["Analytics down hone par redirects slow ho jaate hain", "Reply se pehle click record hota hai", "Event bina wait kiye bhejo, bounded buffer ke saath"],
+    ["Ajnabi log guess karke tumhare links browse karte hain", "Sequential keys", "Random ya scrambled keys, plus rate limiting"]
+  ]},
+  {"title": "Khud try karo", "text": "Baaki assumptions same rakhte hue 500 million naye URLs per month ke liye estimate dobara karo. Sahi result lagbhag 200 writes aur 20,000 reads per second, paanch saal me 30 billion URLs, 500 bytes each par lagbhag 15 TB, aur 7 characters ab bhi kaafi (30 billion, 3.5 trillion ka 1% se kam hai). Design me jo badlav batana hai: 15 TB ab `short_key` par sharding ki taraf ishara karta hai."},
+  {"items": [
+    {"q": "Kaise pakka karoge ki do servers kabhi same key na dein?", "a": "KGS ke saath, har key atomically used mark hoti hai (ya har app server ko exclusive batches me di jaati hai). Counter ke saath, har server ko numbers ki apni range do (database sequence ya ZooKeeper jaisi coordination service se). Aakhri safety net ke taur par short_key par unique constraint lagao."},
+    {"q": "Agar KGS mar jaye to?", "a": "Use standby ke saath replicated chalao. App servers keys ka ek batch memory me rakhte hain, isliye chhota outage survive kar lete hain. Khoye hue batch ki keys bas waste ho jaati hain, jo itne bade keyspace me theek hai."},
+    {"q": "Custom aliases?", "a": "short_key par unique constraint ke saath insert karo aur agar le li gayi ho to 409 Conflict return karo. Unhe same table me rakho; dono ko alag rakho taaki kabhi clash na ho, jaise generated keys hamesha 7 letters ya digits ki hon, aur custom alias exactly 7 ka na ho jab tak usme dash na ho. Us alias ki cached \"not found\" entry bhi delete karo."}
+  ]},
+  {"items": [
+    "Redirects hi zyada hain: 100:1 read ratio, isliye Redis ke saath cache-aside core optimisation hai.",
+    "62^7 = 3.5 trillion; 7 base62 chars billions of URLs cover karte hain.",
+    "Key generation: KGS ya counter ranges + base62 us collision handling se bachata hai jo hashing me chahiye.",
+    "302 analytics aur expiry bachata hai; 301 load bachata hai.",
+    "Pure key-value access pattern: KV store ya short_key se sharded SQL.",
+    "Analytics Kafka se asynchronously jaata hai; abuse ke khilaf negative caching aur rate limiting jodo."
+  ]}
+ ]
+}

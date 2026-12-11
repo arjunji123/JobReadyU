@@ -1,0 +1,116 @@
+{
+ "title": "Async JavaScript: Callbacks se async/await tak",
+ "summary": "Async kyun hota hai, callback hell, promises aur unke combinators, async/await patterns, aur error handling jo sach me kaam kare.",
+ "part": "Part 6 · Async & the Browser",
+ "blocks": [
+  {"text": "Async kyun chahiye?"},
+  {"text": "JavaScript tumhara code **ek thread** par chalata hai. Agar tum 2 second ke network call ka synchronously intezaar karo, to poora page (clicks, scrolling, animations) 2 second ke liye freeze ho jaayega. Isliye slow cheezein (network, timers, files, databases) shuru kar di jaati hain aur result **baad me** deliver hota hai, tab tak thread kaam karta rehta hai. Ye 'baad me' deliver karne ka tareeka teen baar evolve hua hai."},
+  {"title": "Restaurant", "text": "Waiter (single thread) order leta hai, kitchen ko deta hai, aur table 2 ka order lene chala jaata hai. Wo kitchen ke saamne khada intezaar nahi karta. Khana ready hote hi ghanti bajti hai (callback / promise resolve) aur wo serve kar deta hai. Ek waiter, kai tables: yahi async hai."},
+  {"title": "Pehle ye words jaan lo", "head": ["Word", "Seedha matlab"], "rows": [
+    ["synchronous", "har line agli shuru hone se pehle khatam hoti hai"],
+    ["asynchronous", "kuch abhi shuru karo, uska result baad me handle karo"],
+    ["thread", "ek worker jo code chalata hai, ek time par ek hi kaam"],
+    ["server", "doosra computer jo tumhari requests ka jawab deta hai"],
+    ["`fetch(url)`", "built-in function jo HTTP (web ka protocol) par request bhejta hai"],
+    ["status code", "reply me ek number: `200` ok, `404` not found, `500` server error"]
+  ]},
+  {"text": "Ye raha ek hi kaam (user load karo, phir uske orders, phir invoice) teen tareekon se likha hua. `getUser`, `getOrders`, `getInvoice` aur `handle` banaye hue functions hain, isliye inhe shape samajhne ke liye padho."},
+  {"tabs": [
+    {"label": "1. Callbacks", "notes": [
+      {"text": "Error-first callback convention (Node style)"},
+      {"text": "Har dependent step aur andar nest hota hai: \"pyramid of doom\""},
+      {"text": "Error handling har level par repeat hoti hai"}
+    ]},
+    {"label": "2. Promises", "notes": [
+      {"text": "then se promise return karne par chain flat ho jaati hai"},
+      {"text": "Ek catch upar kahin ke bhi failure ko handle kar leta hai"}
+    ]},
+    {"label": "3. async/await", "notes": [
+      {"text": "Synchronous code ki tarah upar se neeche padhta hai, par thread ko kabhi block nahi karta"},
+      {"text": "Awaited failures ke liye normal try/catch chalta hai"}
+    ]}
+  ]},
+  {"title": "Inversion of control", "text": "Callbacks me tum apna function aise code ko de dete ho jo tumhare control me nahi hai. Wo use do baar call kar sakta hai, kabhi nahi, ya bahut jaldi. Promises ye theek karte hain: promise **ek hi baar** settle hota hai aur tum usme handlers attach karte ho."},
+  {"text": "Walkthrough: intezaar ke dauran kya chalta hai"},
+  {"title": "order.js", "notes": [
+    {"text": "Async function pehle await tak normally chalta hai."},
+    {"text": "Yahan wo pause hota hai aur caller ke paas wapas lautta hai."},
+    {"text": "Await nahi kiya, isliye line 11 seedha chal jaati hai."}
+  ]},
+  {"title": "Wahi program", "messages": [
+    {"text": "call"},
+    {"text": "100 ms ka timer shuru"},
+    {"text": "pending promise return"},
+    {"text": "3 print"},
+    {"text": "time poora: resume"},
+    {"text": "4 print"}
+  ]},
+  {"text": "Promises achhe se"},
+  {"text": "**Promise** ek object hai jo aisi value ko represent karta hai jo abhi ready nahi hai. Ye theek teen states me se ek me hota hai, aur *pending* se nikalne ke baad kabhi nahi badalta."},
+  {"title": "Promise states", "edges": [{"label": "resolve(v)"}, {"label": "reject(e) / throw"}, null, null], "caption": "Settled = fulfilled ya rejected. Baad me attach kiye handlers bhi fire hote hain. Wo microtask queue me wait karte hain (agla lecture)."},
+  {"text": "Promise wahi token hai jo food counter par milta hai. Wo khana nahi hai. Intezaar ke dauran wo **pending** hai, phir ya to fulfilled (khana) ya rejected (\"khatam ho gaya\"), aur uske baad kabhi nahi badalta. `.then` tumhara ye kehna hai ki number pukare jaane par kya karna hai."},
+  {"text": "Tum ek promise `new Promise((resolve, reject) => { ... })` se banate ho. Kaam safal ho to `resolve(value)` call karo, fail ho to `reject(error)`. Phir `.then(fn)` success par `fn` chalata hai, `.catch(fn)` failure par, aur `.finally(fn)` dono me. Har ek naya promise return karta hai, isiliye tum inhe chain kar sakte ho."},
+  {"title": "Banana, chain karna, aur error flow", "notes": [
+    {"text": "Executor synchronously chalta hai; resolve/reject use baad me settle karte hain"},
+    {"text": "then callback jo bhi return kare wahi agle promise ki value ban jaata hai"},
+    {"text": "then ke andar throw chain ko rejected state me daal deta hai"},
+    {"text": "catch ek value return karta hai, isliye uske baad chain phir theek ho jaati hai"},
+    {"text": "finally dono me chalta hai aur value/error ko aage pass kar deta hai"}
+  ]},
+  {"text": "Common galti: `.then(user => { getOrders(user.id); })` me `return` bhool jaana. Return ke bina chain agle step ka intezaar nahi karti aur agle then ko undefined milta hai."},
+  {"title": "Promise combinators", "head": ["Method", "Resolve kab hota hai", "Reject kab hota hai", "Kis liye"], "rows": [
+    ["`Promise.all([...])`", "SAB fulfilled (values ka array, same order)", "PEHLA rejection", "independent requests, sab zaroori"],
+    ["`Promise.allSettled([...])`", "sab settled, `{status, value/reason}` ka array", "kabhi nahi", "partial results dikhana"],
+    ["`Promise.race([...])`", "pehla settled (kisi bhi tarah)", "pehla settled rejection ho", "timeouts"],
+    ["`Promise.any([...])`", "pehla FULFILLED", "sab rejected (AggregateError)", "sabse tez mirror / fallback"]
+  ]},
+  {"text": "async / await"},
+  {"text": "`async` functions hamesha promise return karte hain. `await` *sirf us function ko* pause karta hai jab tak promise settle na ho jaaye aur tumhe value deta hai (ya rejection throw kar deta hai). Intezaar ke dauran baaki code chalta rehta hai. Ye promises ke upar syntax hai, aur kuch nahi."},
+  {"title": "Sequential vs parallel", "notes": [
+    {"text": "Independent calls ko ek ke baad ek await karna time waste karta hai"},
+    {"text": "Pehle dono shuru karo, phir saath me wait karo: total time = sabse slow wala"}
+  ]},
+  {"text": "`await` is function ko pause karta hai, poore program ko nahi. Aur kaam tab shuru hota hai jab tum function **call** karte ho, jab await karte ho tab nahi. To pehle dono shuru karo, phir dono await karo: ye waisa hai jaise do cheezein ek saath chulhe par rakh do, ek pakao phir doosri nahi."},
+  {"title": "Top level par await", "text": "`await` ko kisi function ke bahar likhna, jaise last do lines me, sirf ES modules me chalta hai (`type=\"module\"` ya `.mjs` file)."},
+  {"left": {"title": "forEach + async: kharab", "items": ["forEach returned promises ko ignore karta hai", "Loop ke baad ka code kaam khatam hone se pehle chal jaata hai"]}, "right": {"title": "for...of ya Promise.all", "items": ["for...of = ek ke baad ek", "Promise.all(map) = sab ek saath"]}},
+  {"text": "Error handling patterns"},
+  {"title": "fetch ke gotchas, timeout aur retry", "notes": [
+    {"text": "AbortSignal.timeout N ms baad request cancel kar deta hai"},
+    {"text": "fetch sirf network failure par reject hota hai. HTTP errors ke liye res.ok khud check karo"},
+    {"text": "try ke andar return await taaki json() ka failure yahin pakda jaaye"},
+    {"text": "Attempts ke beech 300ms, 600ms, 1200ms... wait karo"}
+  ]},
+  {"title": "Unhandled rejections", "text": "Aisa rejected promise jise koi handle na kare, browsers me warning print karta hai aur **Node 15+ me process crash kar deta hai**. Hamesha try/catch ke andar `await` karo ya chains ko `.catch` par khatam karo. Ek aur baat: `await` bhool gaye to tumhare paas value ki jagah promise hota hai (jo hamesha truthy hota hai!): agar `isAdmin` async hai to `if (isAdmin(user))` hamesha true hoga."},
+  {"title": "Kaam ki utilities", "notes": [
+    {"text": "Failures bas array ki entries hain, isliye ek kharab call baaki ko discard nahi karta"},
+    {"text": "Jo pehle settle ho wahi jeetta hai"},
+    {"text": "Event-based APIs ko awaitable banane ke liye kaam ka"}
+  ]},
+  {"text": "Async generators"},
+  {"text": "Pichhle lecture ke generators ko `await` ke saath mila do: ek `async function*` data ka wait kar sakta hai aur phir use `yield` kar sakta hai. Tum use `for await...of` se consume karte ho. Ye un APIs ke liye kaam ka hai jo results ek-ek page karke bhejti hain."},
+  {"title": "Async generator: paginated API", "notes": [
+    {"text": "yield* kisi doosre iterable ke har item ko aage de deta hai"},
+    {"text": "for await...of har step ko await karta hai; pages lazily fetch hote hain"},
+    {"text": "break generator ko rok deta hai, isliye extra pages fetch nahi hote"}
+  ]},
+  {"q": "Jab `async` function `return 5` kare to wo kya return karta hai?", "options": ["5", "Ek promise jo 5 ke saath fulfil hota hai", "undefined", "Ek promise jo hamesha pending rehta hai"], "why": "`async` result ko hamesha promise me wrap karta hai. Thrown error rejected promise ban jaata hai."},
+  {"q": "`Promise.all([a, b, c])` me b 100ms baad reject hota hai aur a, c 5 second lete hain, to all-promise kab reject hota hai?", "options": ["5 second baad", "100ms baad", "Kabhi nahi", "a aur c khatam hone ke baad"], "why": "Promise.all pehle rejection par turant reject ho jaata hai. Baaki chalte rehte hain, par unke results ignore hote hain. Sabka intezaar karna ho to `allSettled` use karo."},
+  {"title": "Khud try karo", "text": "`loadAll(ids)` likho jo ek fake `fetchUser(id)` use kare (200 ms baad resolve, id 0 ke liye reject) aur sirf successful users return kare. Sahi tab hai jab `loadAll([1, 0, 2])` do users lagbhag 200 ms me de, 600 me nahi, aur kuch bhi unhandled report na ho. `Promise.allSettled` yahan ka tool hai."},
+  {"title": "Interview round", "items": [
+    {"q": "Promise kya hai aur uske states kya hain?", "a": "Ek object jo async operation ke eventual result ko represent karta hai. States: pending, phir fulfilled ya rejected (dono ko milakar settled kehte hain). Settle hone ke baad wo immutable hai. Consumers `then/catch/finally` attach karte hain; handlers microtasks ki tarah chalte hain."},
+    {"q": "Promise.all vs allSettled vs race vs any?", "a": "`all`: sab succeed hone chahiye, pehle failure par reject. `allSettled`: sab ka wait karta hai, kabhi reject nahi. `race`: jo pehle settle ho wo jeetta hai. `any`: jo pehle fulfil ho wo jeetta hai, sab reject hon tabhi reject."},
+    {"q": "await ke saath async calls parallel me kaise chalate ho?", "a": "Pehle promises banao, phir saath me await karo: `await Promise.all([a(), b()])`. Ek ke baad ek await karne se wo sequentially chalte hain."},
+    {"q": "Kya async/await blocking hai?", "a": "Ye sirf async function ko pause karta hai, thread ko nahi. Baaki program chalta rehta hai, aur awaited promise settle hone par function microtask ke through resume hota hai."},
+    {"q": "fetch 404 par throw kyun nahi karta?", "a": "fetch sirf network-level failures par reject hota hai. 404/500 bhi ek valid HTTP response hai, isliye `response.ok` khud check karo."}
+  ]},
+  {"items": [
+    "JS single-threaded hai; slow kaam shuru hota hai aur baad me callbacks, promises ya await se khatam hota hai.",
+    "Promises ek baar settle hote hain (fulfilled/rejected) aur chain hote hain: `then` se value ya promise return karo.",
+    "`catch` chain ko recover karta hai; `finally` cleanup ke liye hai.",
+    "`async` functions promises return karte hain; `await` sirf usi function ko pause karta hai.",
+    "Independent kaam ke liye: `Promise.all`. Jab order matter na kare to loop me `await` mat use karo.",
+    "`forEach` async callbacks ka wait nahi karta: `for...of` ya `Promise.all(map)` use karo.",
+    "`fetch` sirf network failure par reject hota hai: `res.ok` check karo. Flaky calls ke liye timeout aur retry lagao."
+  ]}
+ ]
+}

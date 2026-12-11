@@ -1,0 +1,159 @@
+{
+ "title": "Route Handlers aur Proxy (Middleware)",
+ "summary": "HTTP endpoints banao, webhooks receive karo, aur request page tak pahunchne se pehle code chalao.",
+ "part": "Part 3 · Building a Full App",
+ "blocks": [
+  {"text": "Pages logon ke liye screens return karte hain. Kabhi kabhi tumhe programs ke liye **data** return karna padta hai: mobile app, kisi doosri company ka server, ya tumhari apni client-side search. Isi ke liye **Route Handlers** hote hain."},
+  {"text": "Tees second me HTTP ka refresher"},
+  {"text": "Client ek **request** bhejta hai jisme method, URL, headers aur kabhi kabhi body hoti hai. Server ek **response** wapas bhejta hai jisme status code aur body hoti hai, aksar **JSON** (ek text format jo JavaScript object jaisa dikhta hai). Wo address jise programs call karte hain **endpoint** kehlata hai."},
+  {"title": "Jo parts tum use karoge", "head": ["Method", "Matlab", "Typical status"], "rows": [
+    ["`GET`", "Read", "200 OK"],
+    ["`POST`", "Create", "201 Created"],
+    ["`PUT` / `PATCH`", "Replace / change", "200 OK"],
+    ["`DELETE`", "Remove", "204 No Content"],
+    ["Bad input", "", "400 ya 422"],
+    ["Logged in nahi / allowed nahi", "", "401 / 403"],
+    ["Cheez missing hai", "", "404 Not Found"]
+  ]},
+  {"title": "Reception desk", "text": "Proxy building ke darwaze ka guard hai jo sabko sabse pehle dekhta hai aur unhe kahin aur bhej sakta hai. Route Handler andar ka ek specific counter hai jo request leta hai aur page ki jagah data wapas deta hai."},
+  {"text": "Route Handler likhna"},
+  {"text": "`route.js` naam ki file banao. Har HTTP method ke naam par ek function export karo. Folder ka path hi URL hota hai. Ek folder me `route.js` aur `page.js` dono nahi ho sakte, isliye endpoints aam taur par `app/api/` ke neeche rehte hain."},
+  {"text": "Page aur handler do tarah ki shop windows hain. `page.js` insaan ko screen deta hai. `route.js` program ko raw data deta hai, aksar JSON. File ka naam `route.js` aur export kiye gaye method ka naam, bas yahi poora routing rule hai."},
+  {"title": "app/api/posts/route.js", "notes": [
+    {"text": "Function ka naam hi HTTP method hai."},
+    {"text": "URL se ?q= padho."},
+    {"text": "Standard web Response object."},
+    {"text": "Body padho. Valid JSON na ho to throw karta hai."},
+    {"text": "Save karne se pehle validate karo."},
+    {"text": "Saaf batao ki kya hua."}
+  ]},
+  {"title": "Terminal se try karo", "notes": [
+    {"text": "curl ek command-line tool hai jo requests bhejta hai."}
+  ]},
+  {"text": "Jo method tumne export nahi kiya, jaise yahan `PUT`, use apne aap **405 Method Not Allowed** mil jaata hai. Upar wale `POST` me short rakhne ke liye login check nahi hai. Asli me iski zarurat hoti hai, bilkul Server Action ki tarah."},
+  {"title": "app/api/posts/[id]/route.js", "notes": [
+    {"text": "Doosre argument me dynamic segments hote hain."},
+    {"text": "Yahan bhi ek Promise."}
+  ]},
+  {"text": "`cookies()` aur `headers()` handlers me bhi chalte hain. Cache Components ke saath, `GET` handler tab har request par chalta hai jaise hi wo request padhta hai ya data fetch karta hai. Uska data cache karne ke liye query ko `'use cache'` helper me daalo, jaise `getPosts` karta hai."},
+  {"text": "Update aur delete karna"},
+  {"text": "Upar ke do handlers ke saath ye **CRUD** (create, read, update, delete) poora karte hain. `requireUser` lecture 9 se aata hai. API me tum redirect karne ki jagah status code se jawab dete ho, isliye hum session seedha padhte hain."},
+  {"title": "app/api/todos/[id]/route.js", "notes": [
+    {"text": "Tumhara helper jo user ya null return karta hai."},
+    {"text": "Query me pass kiya jaata hai taaki log sirf apni rows badal sakein."},
+    {"text": "Missing aur tumhara nahi, dono ka same jawab, kuch reveal nahi hota."},
+    {"text": "Khali body ke saath success."}
+  ]},
+  {"title": "lib/api-auth.js", "notes": [
+    {"text": "Signed cookie verify karta hai. Lecture 9 me banaya."},
+    {"text": "Handler decide karta hai ki kaun sa status code bhejna hai."}
+  ]},
+  {"text": "Headers aur CORS"},
+  {"title": "Ek public endpoint jise doosri site padh sakti hai", "notes": [
+    {"text": "Jahan ho sake, * ki jagah exact site ka naam likho."},
+    {"text": "Kuch requests ke liye browsers ye check pehle bhejte hain."}
+  ]},
+  {"text": "Kaun sa tool use karun?"},
+  {"head": ["Tumhe chahiye", "Use karo"], "rows": [
+    ["Page par data dikhana", "Server Component me fetch"],
+    ["Apne app me form save karna", "Server Action"],
+    ["Mobile app ya partner ke liye data", "Route Handler"],
+    ["Webhook receive karna", "Route Handler"],
+    ["Render se pehle redirect ya rewrite", "Proxy"]
+  ]},
+  {"text": "Webhooks"},
+  {"text": "**Webhook** ek request hoti hai jo doosra system tumhe bhejta hai jab kuch hota hai: payment succeed hua, ya kisi editor ne **CMS** (content management system) me article publish kiya. Kuch karne se pehle hamesha sender confirm karo."},
+  {"title": "app/api/revalidate/route.js", "notes": [
+    {"text": "Ek shared secret jo sirf tumhe aur sender ko pata hai."},
+    {"text": "Pehle ajnabiyon ko reject karo."},
+    {"text": "updateTag yahan allowed nahi hai. Ye sirf Server Actions me chalta hai."}
+  ]},
+  {"text": "Payment providers aam taur par body ko sign karte hain. Signature verify karne ke liye unki library use karo. Agar kisi doosri website ke browser code ko tumhara endpoint call karna hai, to tumhe **CORS** headers bhi chahiye (browser ka rule ki kaun si sites response padh sakti hain). Same-site calls ko kuch nahi chahiye."},
+  {"text": "Proxy: wo code jo sabse pehle chalta hai"},
+  {"text": "Kabhi kabhi tum kisi bhi page ya handler se **pehle** request par kaam karna chahte ho: logged-out users ko redirect karna, language choose karna, header add karna. Ise traditionally **middleware** kehte hain. Next.js 16 me file `proxy.js` hai aur function `proxy`. Ye project root me, `app/` ke bagal me rehti hai, aur sirf ek hoti hai."},
+  {"text": "Proxy building ke gate ka guard hai: tumhara badge jaldi se dekhta hai aur kahin aur bhej deta hai. Use nahi pata ki andar kaun kaun si drawer khol sakta hai. Jis room me data hai, use phir bhi check karna padega, kyunki gate ka check galat configure ho sakta hai ya bypass ho sakta hai."},
+  {"title": "proxy.js", "notes": [
+    {"text": "Next.js 16 se pehle iska naam middleware tha."},
+    {"text": "Sirf quick check. Ye prove nahi karta ki cookie asli hai."},
+    {"text": "Yaad rakho ki visitor kahan jaana chahta tha."},
+    {"text": "Page tak aage badho."},
+    {"text": "Sirf /dashboard aur uske neeche sab kuch ke liye chalao."}
+  ]},
+  {"title": "Request ka order", "steps": [
+    {"label": "Request aati hai"},
+    {"label": "Config rules", "sub": "headers, redirects"},
+    {"label": "proxy.js", "sub": "agar matcher fit ho"},
+    {"label": "Route", "sub": "page ya handler"}
+  ]},
+  {"title": "Proxy kya return kar sakta hai", "head": ["Return", "Effect"], "rows": [
+    ["`NextResponse.next()`", "Normal tarah aage badho"],
+    ["`NextResponse.redirect(url)`", "Browser naye URL par jaata hai"],
+    ["`NextResponse.rewrite(url)`", "URL wahi rehta hai, doosra content serve hota hai"],
+    ["`Response.json(...)`", "Seedha jawab do"]
+  ]},
+  {"title": "Proxy tumhari security layer nahi hai", "text": "Ise fast, cheap checks ke liye use karo. Wahan database query mat karo, kyunki ye har request par chal sakta hai, prefetches samet. Asli permission checks data ke paas hone chahiye. 2025 ki ek vulnerability (CVE-2025-29927) ne unpatched apps me attackers ko middleware poori tarah skip karne di, jisse samajh aata hai ki ek layer kabhi kaafi nahi hoti."},
+  {"text": "`matcher` ke bina proxy har request par chalta hai, tumhare CSS aur images samet. Fixed redirects ke liye `next.config.mjs` ka `redirects()` option behtar hai; koi code chalane ki zarurat nahi."},
+  {"text": "Rewrites, headers aur matchers"},
+  {"title": "proxy.js: A/B test aur request ID", "notes": [
+    {"text": "Address bar me ab bhi /pricing hi dikhta hai."},
+    {"text": "Browser ko milne wale response me ek header jodta hai."},
+    {"text": "Pattern jiska matlab hai listed paths ke alawa har path."}
+  ]},
+  {"head": ["matcher", "Kiske liye chalta hai"], "rows": [
+    ["`'/about'`", "About path"],
+    ["`'/dashboard/:path*'`", "Dashboard aur uske neeche sab"],
+    ["`'/blog/:slug'`", "Blog ke neeche ek level"],
+    ["`['/a', '/b']`", "Dono me se koi bhi"]
+  ]},
+  {"text": "Matcher values ko file me seedhe constants ki tarah likhna padta hai, kyunki Next.js unhe build time par padhta hai. Variable ignore ho jaayega."},
+  {"text": "Response ke baad kaam"},
+  {"text": "Logging ya analytics bhejne me user ko wait nahi karna chahiye. `next/server` ka `after()` response bhejne ke baad function chalata hai. Ise pages, actions aur handlers me use karo. Bhaari ya jo fail nahi ho sakte aise jobs ko job queue me daalo."},
+  {"title": "Pehle jawab do, log baad me", "notes": [
+    {"text": "Abhi schedule hota hai, response ke baad chalta hai."},
+    {"text": "Client ko ye log ka wait kiye bina mil jaata hai."}
+  ]},
+  {"text": "Agar tum proxy.js me business logic likhte pakde jao, to ruko aur use data ke kareeb le jao."},
+  {"title": "Ek payment webhook", "messages": [
+    {"text": "POST /api/webhooks/payment + signature"},
+    {"text": "raw body par signature verify karo"},
+    {"text": "event id pehle handle ho chuka hai? nahi to save karo"},
+    {"text": "jaldi se 200"},
+    {"text": "after(): slow kaam karo"}
+  ]},
+  {"text": "Ek solid endpoint ki checklist"},
+  {"items": [
+    {"title": "Caller ko pehchano", "text": "Apni site ke liye session cookie, ya doosre programs ke liye header me API key."},
+    {"title": "Authorise karo", "text": "Kya ye caller is exact record ko chhu sakta hai?"},
+    {"title": "Validate karo", "text": "Types, lengths aur ranges check karo. Yahan Zod schema bhi chalta hai."},
+    {"title": "Kaam karo", "text": "Sirf wahi failures catch karo jo tum caller ko samjha sako."},
+    {"title": "Saaf jawab do", "text": "Sahi status code, chhoti JSON body, koi stack traces ya secrets nahi."}
+  ]},
+  {"text": "Endpoints ko alag se curl ya Postman jaise tool se test karo, unhappy paths samet: cookie nahi, galat user, khali body, toota hua JSON. REST APIs & Auth topic unhe design karne me aur gehrai me jaata hai."},
+  {"q": "Next.js 16 project me request-time redirect logic kahan likhte ho?", "options": [
+    "pages/_middleware.js",
+    "app/proxy/page.js",
+    "Project root me proxy.js",
+    "Sirf next.config.mjs"
+  ], "why": "Middleware convention ka naam Next.js 16 me badalkar proxy.js ho gaya."},
+  {"q": "Ek partner company ko tumhari product list HTTP se fetch karni hai. Tum kya banate ho?", "options": [
+    "Ek Server Action",
+    "Ek Route Handler",
+    "Ek layout",
+    "Ek loading.js file"
+  ], "why": "Route Handlers bahar ke consumers ke liye ek stable HTTP endpoint dete hain."},
+  {"title": "Khud try karo", "text": "`GET` aur `POST` ke saath `app/api/notes/route.js` banao, aur use `curl -i` se test karo. Sahi result: `GET` array ke saath 200 deta hai, kharab body par 400, sahi par 201, aur `curl -X DELETE` 405 deta hai kyunki tumne wo method export nahi kiya."},
+  {"title": "API aur proxy ke sawaal", "items": [
+    {"q": "Route Handlers kya hote hain?", "a": "route.js files ke functions, HTTP methods ke naam par, jo web Request lete hain aur Response return karte hain."},
+    {"q": "Middleware ka kya hua?", "a": "Next.js 16 me iska naam proxy ho gaya. File proxy.js hai, export proxy hai, aur ye Node.js runtime par chalta hai."},
+    {"q": "Rewrite vs redirect?", "a": "Redirect browser ko doosra URL request karne ko kehta hai, aur address bar badal jaata hai. Rewrite doosra content serve karta hai jabki URL wahi rehta hai."},
+    {"q": "Authorisation sirf proxy me kyun nahi?", "a": "Koi path miss karna aasaan hai, ise fast rehna chahiye, aur actions ya handlers tak aise tarikon se pahuncha ja sakta hai jo tumhare matcher ne socha nahi tha. Jahan data access hota hai wahan phir check karo."}
+  ]},
+  {"items": [
+    "`route.js` `GET`, `POST` aur baaki export karta hai. `Response` return karo.",
+    "Input validate karo aur sahi status codes use karo.",
+    "Kuch karne se pehle har webhook verify karo.",
+    "`proxy.js` routes se pehle chalta hai. Ise `matcher` se limit karo.",
+    "Proxy ke checks optimistic hote hain. Asli checks data ke paas rehte hain."
+  ]}
+ ]
+}

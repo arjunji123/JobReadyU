@@ -1,0 +1,169 @@
+{
+ "title": "Interview Round: Puzzles aur Coding Questions",
+ "summary": "Output puzzles, favourite coding problems aur call se pehle revise karne ke liye quick answers.",
+ "part": "Part 6 · Job ready",
+ "blocks": [
+  {"text": "Jawab kaise dena hai"},
+  {"items": [
+    {"title": "Question repeat karo", "text": "Use apne words me wapas bolo aur edge cases ke baare me poochho."},
+    {"title": "Example do", "text": "Ek chhota input aur expected output."},
+    {"title": "Plan samjhao", "text": "Likhne se pehle data structure aur cost ka naam lo."},
+    {"title": "Code karo, phir test karo", "text": "Apne example ko code me line by line chalao."}
+  ]},
+  {"title": "Interviewer kya score kar raha hai", "caption": "Chup chaap diya gaya perfect solution tumhari soch se kam score karta hai. Kaam karte hue bolte raho.", "steps": [
+    {"label": "Understand", "sub": "achhe questions"},
+    {"label": "Plan", "sub": "sahi structure"},
+    {"label": "Code", "sub": "clean aur correct"},
+    {"label": "Test", "sub": "apne bugs khud pakdo"},
+    {"label": "Discuss", "sub": "cost aur trade-offs"}
+  ]},
+  {"title": "Kin edge cases ke baare me poochna hai", "head": ["Input", "Poochho ya test karo"], "rows": [
+    ["String", "Empty, `null`, upper aur lower case, spaces, non-English characters"],
+    ["Array ya list", "Empty, ek element, duplicates, pehle se sorted"],
+    ["Number", "Zero, negative, bahut bada (overflow)"],
+    ["Result", "Jab koi answer na ho tab kya return karna hai"]
+  ]},
+  {"text": "Output puzzles"},
+  {"title": "Integer caching", "notes": [
+    {"text": "-128 se 127 tak ki values cached hoti hain, isliye ye same object hain."},
+    {"text": "Is range ke bahar aam taur par do objects milte hain, isliye `equals` se compare karo."}
+  ]},
+  {"title": "127 aur 128 alag kyun behave karte hain", "caption": "`==` ye compare karta hai ki kaunsa object hai, kaunsa number nahi.", "rows": [
+    {"label": "a, b"},
+    {"label": "c"},
+    {"label": "d"}
+  ]},
+  {"title": "Strings aur compile time constants", "notes": [
+    {"text": "Run time par joda gaya, isliye naya object."},
+    {"text": "`fixed` constant hai, isliye compiler ise pooled literal me jod deta hai."}
+  ]},
+  {"text": "Dono puzzles me ek hi sawaal hai: value kab banti hai. Agar compiler compile karte waqt hi use nikaal sakta hai, to tumhe shared pooled string milti hai. Agar use program chalne tak rukna padta hai, to naya object milta hai."},
+  {"text": "Coding problems"},
+  {"text": "Ek worked answer, question se test tak"},
+  {"text": "Question: **kya do words ek doosre ke anagrams hain?** Anagram me bilkul wahi letters hote hain bas alag order me, jaise `listen` aur `silent`."},
+  {"items": [
+    {"title": "Clarify", "text": "Kya capitals matter karte hain? Spaces? Maan lo sirf lowercase letters a se z, aur ye zor se bol do."},
+    {"title": "Pehla idea", "text": "Dono words ko sort karo aur compare karo. Simple aur correct, time O(n log n)."},
+    {"title": "Behtar idea", "text": "Letters gino: pehle word ke liye add, doosre ke liye subtract, phir check karo ki har counter 0 hai. Time O(n)."},
+    {"title": "Edge cases", "text": "Alag lengths kabhi match nahi kar sakte, isliye jaldi return kar do. Do empty words match karte hain."}
+  ]},
+  {"title": "Anagram check", "notes": [
+    {"text": "Sasti check pehle."},
+    {"text": "Ek loop dono words handle karta hai."},
+    {"text": "Bacha hua count matlab koi letter pair nahi hua."}
+  ]},
+  {"title": "\"aab\" aur \"abb\" ko trace karna", "head": ["i", "letters", "a ka count", "b ka count"], "rows": [
+    ["0", "a, a", "0", "0"],
+    ["1", "a, b", "1", "-1"],
+    ["2", "b, b", "1", "-1"]
+  ]},
+  {"title": "Pehla character jo repeat nahi hota", "notes": [
+    {"text": "LinkedHashMap us order ko rakhta hai jisme characters pehli baar aaye."},
+    {"text": "Ek hi pass me gino."},
+    {"text": "Count 1 wali pehli entry hi answer hai. Time O(n)."}
+  ]},
+  {"title": "Do numbers jinka sum target ho", "notes": [
+    {"text": "Kya hum wo number pehle dekh chuke hain jo isse milkar poora karta hai?"},
+    {"text": "Ise baad ke liye yaad rakho. Do nested loops ke bajaye ek pass."}
+  ]},
+  {"title": "twoSum([2, 11, 7, 15], 9) step by step", "caption": "Index 2 par zaruri value 2 pehle se map me index 0 par hai, isliye answer [0, 2] hai.", "rows": [
+    {"label": "nums"},
+    {"label": "needed"},
+    {"label": "found?"}
+  ]},
+  {"text": "`twoSum` ki trick ye hai ki \"kaunsi pair ka sum 9 hai?\" poochna band karo, aur har number ke liye poochho, \"kya mera partner mujhse pehle mil chuka hai?\". Map ye turant bata deta hai."},
+  {"title": "Words gino", "notes": [
+    {"text": "TreeMap words ko alphabetical order me print karta hai."},
+    {"text": "Spaces ke kisi bhi run par split karo."},
+    {"text": "Shuru ki space ek khaali piece bana deti."}
+  ]},
+  {"title": "Ek immutable class", "notes": [
+    {"text": "final subclass ko mutability add karne se rokta hai."},
+    {"text": "Input ki copy lo taaki caller use baad me change na kar sake."},
+    {"text": "Return karna safe hai kyunki copy unmodifiable hai."}
+  ]},
+  {"text": "Do aur patterns jinki practice karni chahiye"},
+  {"title": "Duplicates dhoondho, aur words ko reverse karo", "notes": [
+    {"text": "Value pehle se ho to `add` false return karta hai."},
+    {"text": "Har duplicate ek baar, usi order me jisme mila."},
+    {"text": "Bahar ki spaces hatata hai, phir spaces ke runs par split karta hai."}
+  ]},
+  {"title": "Kaunsa pattern fit hota hai", "head": ["Question me ye aaye", "Ye uthao"], "rows": [
+    ["\"Kya maine ise dekha hai?\"", "`HashSet`"],
+    ["\"Har ek kitne hain?\"", "`merge` ke saath `HashMap`"],
+    ["\"Matching pairs\" ya \"sabse recent pehle\"", "Stack (`ArrayDeque`)"],
+    ["\"Sorted data\"", "Binary search ya two pointers"],
+    ["\"Sabse lamba ya chhota stretch\"", "Sliding window"]
+  ]},
+  {"title": "Thread safe singleton", "notes": [
+    {"text": "JVM ise bilkul ek baar, safely banata hai. Ise `Config.INSTANCE` ki tarah use karo."}
+  ]},
+  {"title": "Ye raat se pehle revise karo", "head": ["Question", "Chhota jawab"], "rows": [
+    ["`==` ya `equals`", "Same object ya same content"],
+    ["ArrayList ya LinkedList", "Lagbhag hamesha ArrayList"],
+    ["Checked ya unchecked", "Compiler enforce kare ya nahi"],
+    ["Abstract class ya interface", "Shared state ya ek capability"],
+    ["HashMap internals", "Hash, bucket, equals, 0.75 par resize"],
+    ["`volatile` ya `synchronized`", "Sirf visibility ya mutual exclusion bhi"],
+    ["Stack ya heap", "Calls aur locals ya objects"]
+  ]},
+  {"title": "Practice match", "text": "Inhe zor se bolkar solve karna match se pehle ka net session hai. Maksad ye hai ki samjhana normal lagne lage."},
+  {"text": "Complexity ke jawab ek line me"},
+  {"title": "Cost ko wajah ke saath batao", "head": ["Approach", "Time", "Extra memory"], "rows": [
+    ["n items par do nested loops", "O(n squared)", "O(1)"],
+    ["Hash map ke saath ek pass", "O(n) average me", "O(n)"],
+    ["Pehle sort, phir ek pass", "O(n log n)", "Sort par depend karta hai"],
+    ["Sorted data par binary search", "O(log n)", "O(1)"],
+    ["Bina memory ke recursive `fib(n)`", "Exponentially badhta hai", "O(n) stack"]
+  ]},
+  {"title": "Results yaad rakho taaki kaam repeat na ho", "notes": [
+    {"text": "Pehle se nikaal chuke ho? Turant return karo."},
+    {"text": "Ab har n sirf ek baar calculate hota hai, isliye time O(n) hai."}
+  ]},
+  {"text": "Aur puzzles"},
+  {"title": "Exceptions aur finally", "notes": [
+    {"text": "Value 1 isi moment return karne ke liye save ho jaati hai."},
+    {"text": "Baad me variable badalne se saved value nahi badalti."}
+  ]},
+  {"title": "Initialisation ka order", "notes": [
+    {"text": "Ek baar chalta hai, jab class pehli baar use hoti hai."},
+    {"text": "Har object ke liye chalta hai, constructor body se theek pehle."}
+  ]},
+  {"title": "finally ke saath return ke aas paas kya hota hai", "steps": [
+    {"label": "return value", "sub": "1 alag copy ho gaya"},
+    {"label": "finally", "sub": "value = 2"},
+    {"label": "method se bahar", "sub": "saved 1 wapas jaata hai"}
+  ]},
+  {"title": "Overload ya override?", "notes": [
+    {"text": "Overload compile time par declared type se chuna jaata hai, jo `Object` hai."},
+    {"text": "String literal zyada specific method chunta hai."}
+  ]},
+  {"title": "Valid brackets, ek stack classic", "notes": [
+    {"text": "Yaad rakho ki ab kaunsa closing bracket expected hai."},
+    {"text": "Closing bracket latest open wale se match hona chahiye."},
+    {"text": "Kuch bhi unclosed nahi bachna chahiye."}
+  ]},
+  {"title": "Wo aadatein jo marks kaat leti hain", "head": ["Aadat", "Behtar"], "rows": [
+    ["Turant typing shuru kar dena", "Pehle problem restate karo aur example do"],
+    ["Strings ya wrappers par `==` use karna", "`equals`"],
+    ["`null` aur empty input ko ignore karna", "Batao ki tum unhe kaise treat karte ho"],
+    ["Bina chalaye \"it works\" bol dena", "Apne example ko line by line trace karo"],
+    ["Definition ratna", "Wo bhi jodo jahan tumne ise khud use kiya"]
+  ]},
+  {"title": "Khud try karo", "text": "Peeche dekhe bina `firstUnique` aur `isBalanced` kaagaz par likho, phir `isBalanced(\"([)]\")` ko trace karo. Sahi trace `)` par false return karta hai, kyunki stack ko pehle `]` expect tha."},
+  {"text": "Agar kuch nahi pata, to bolo ki tumhe kya pata hai aur tum kaise pata lagaoge. Confidence ke saath andaza lagana pakda jaana aasaan hai."},
+  {"q": "`Integer x = 200, y = 200; x == y` aam taur par kya evaluate hota hai?", "options": ["true", "Compile error", "false", "null"], "why": "200 default cache range ke bahar hai, isliye do alag objects compare hote hain."},
+  {"q": "Kaunsa structure average O(1) me bata deta hai ki value pehle dekhi gayi thi ya nahi?", "options": ["ArrayList", "LinkedList", "TreeSet", "HashSet"], "why": "HashSet hashing use karta hai, isliye average me constant time lookups milte hain."},
+  {"title": "Interview questions", "items": [
+    {"q": "SOLID principles kya hain?", "a": "Single responsibility, open for extension but closed for modification, Liskov substitution, interface segregation aur dependency inversion."},
+    {"q": "Dependency injection kya hai?", "a": "Class ko jo objects chahiye wo use mil jaate hain, aam taur par constructor se, wo khud unhe nahi banati. Isse code test aur change karna aasaan hota hai. Spring ye tumhare liye karta hai."},
+    {"q": "Java abstraction kaise achieve karta hai?", "a": "Interfaces aur abstract classes se, jo dikhate hain ki kya kiya ja sakta hai aur chhupate hain ki kaise kiya jaata hai."}
+  ]},
+  {"items": [
+    "Clarify karo, example do, phir code karo",
+    "Integer cache aur string pool puzzles jaano",
+    "Nested loops se bachne ke liye map uthao",
+    "Apne choices zor se samjhao"
+  ]}
+ ]
+}

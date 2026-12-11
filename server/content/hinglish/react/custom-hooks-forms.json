@@ -1,0 +1,118 @@
+{
+ "title": "Custom Hooks aur Forms",
+ "summary": "Rules of hooks, reusable logic nikalna, controlled vs uncontrolled inputs, validation aur form libraries.",
+ "part": "Part 4 · State Architecture",
+ "blocks": [
+  {"text": "Rules of Hooks"},
+  {"text": "Ye do rules tum pehle lecture se follow kar rahe ho. Ab wajah suno: React ko tumhare variable names nahi pata hote. Wo har render par **call order** se har hook ko uske stored data se match karta hai, isliye wo order kabhi nahi badalna chahiye."},
+  {"left": {"title": "Rules todta hai"}, "right": {"title": "Rules follow karta hai"}},
+  {"items": [
+    "Hooks sirf component ya doosre hook ke **top level** par call karo: loops, conditions, nested functions, `try/catch` branches me nahi.",
+    "Hooks sirf **React function components** ya **custom hooks** se call karo, plain JS functions ya classes se kabhi nahi.",
+    "Dono rules linter se enforce karwao. Naye Vite React projects ke saath ek aata hai (Oxlint) jo rules of hooks check karta hai; ESLint ke liye `eslint-plugin-react-hooks` ye karta hai."
+  ]},
+  {"title": "React state ko position se dhoondhta hai, name se nahi", "rows": [
+    {"label": "render 1"},
+    {"label": "name hook skip hua"}
+  ], "caption": "Agar koi if-statement pehla hook skip kar de, to baad ka har hook galat slot padhta hai."},
+  {"text": "React tumhari state ko numbered lockers ki ek row me rakhta hai, aur un par koi label nahi hota. Pehla `useState` call locker 1 leta hai, doosra locker 2. `if` ke andar ek call skip kar do to baad ka har hook galat locker kholta hai."},
+  {"text": "Custom hooks: logic reuse karna, UI nahi"},
+  {"text": "Custom hook bas ek function hai jiska naam `use` se shuru hota hai aur jo doosre hooks call karta hai. Ye **logic** share karta hai, state nahi: jo bhi component ise call karta hai use andar ki state ki **apni independent copy** milti hai."},
+  {"title": "Real life me", "text": "Custom hook ek recipe card jaisa hai. Do log ek hi recipe se pakayein to dono ki apni apni dish banti hai; ek hi plate share nahi hoti."},
+  {"title": "useLocalStorage.js", "notes": [
+    {"text": "Lazy initial state: function ek hi baar chalta hai, har render par nahi"},
+    {"text": "Persist karna external system ke saath sync hai, isliye effect sahi hai"},
+    {"text": "useState ki return shape copy karo taaki native jaisa lage"}
+  ]},
+  {"title": "useDebounce.js aur use kaise karein", "notes": [
+    {"text": "Update schedule karo..."},
+    {"text": "...aur delay khatam hone se pehle value badle to use cancel kar do"},
+    {"text": "search() tabhi chalta hai jab user typing rok deta hai"}
+  ]},
+  {"title": "Wo hooks jo khud likhne layak hain", "head": ["Hook", "Kya return karta hai", "Kisko replace karta hai"], "rows": [
+    ["`useToggle(initial)`", "`[on, toggle]`", "Baar baar ka `setOpen(o => !o)`"],
+    ["`useDebounce(value, ms)`", "debounced value", "Search-as-you-type jo API par hathoda maarta hai"],
+    ["`useLocalStorage(key, init)`", "`[value, setValue]`", "Haath se likha JSON + storage code"],
+    ["`useMediaQuery(query)`", "boolean", "Har jagah resize listeners"],
+    ["`useOnClickOutside(ref, fn)`", "void", "Dropdown / modal dismiss logic"],
+    ["`usePrevious(value)`", "pichle render ki value", "ref ki jugaad"]
+  ]},
+  {"text": "Jab bhi dekho ki tum wahi useState + useEffect combo 2 components me copy-paste kar rahe ho, ruk jao. Wahi signal hai ki ab custom hook likhna hai."},
+  {"title": "Naam aur design ke tips", "text": "Hamesha `use` se shuru karo (linters isi par depend karte hain). 2 values ke liye array return karo jinhe users rename karenge (`[value, setValue]`), zyada ke liye object. `useMount` jaise hooks mat banao jo bas `useEffect` ko chhupate hain; unka naam batana chahiye ki wo kya karte hain."},
+  {"q": "Do components dono useCounter() call karte hain. Count ka kya hoga?", "options": ["Dono ek count share karenge", "Har ek ka apna independent count hoga", "React error throw karega", "Count global hoga"], "why": "Hooks logic share karte hain, state nahi. Har call us component instance me nayi state banata hai."},
+  {"text": "Forms: controlled vs uncontrolled"},
+  {"title": "Controlled input ka data flow", "steps": [
+    {"label": "User type karta hai", "sub": "\"a\""},
+    {"label": "onChange", "sub": "e.target.value"},
+    {"label": "setState", "sub": "React state = \"a\""},
+    {"label": "Re-render", "sub": "value={state}"}
+  ], "edges": ["event", "update", "input state dikhata hai"], "caption": "React state single source of truth hai; DOM input bas use dikhata hai."},
+  {"text": "**Controlled** input me state boss hai aur box sirf use dikhata hai: type karo, state update hoti hai, box nayi value dikhata hai. **Uncontrolled** me box apna text khud rakhta hai aur jab chahiye tab tum maang lete ho. Controlled tab chuno jab user ke type karte hi screen ko react karna ho."},
+  {"tabs": [
+    {"label": "Controlled", "notes": [
+      {"text": "Name attribute aur computed key se saare fields ke liye ek hi handler"},
+      {"text": "Browser ka full-page reload roko"},
+      {"text": "value + onChange saath me: input React ka hai"}
+    ]},
+    {"label": "Uncontrolled (FormData)", "notes": [
+      {"text": "Submit ke time saari values padho; state DOM ke paas hai"},
+      {"text": "defaultValue initial value set karta hai; uske baad browser uska owner hai"},
+      {"text": "Native validation attributes free me milte hain"}
+    ]}
+  ]},
+  {"title": "Controlled vs uncontrolled", "head": ["", "Controlled", "Uncontrolled"], "rows": [
+    ["Source of truth", "React state", "DOM"],
+    ["Value kaise padhein", "Kabhi bhi (state se)", "Submit par `FormData` ya ref se"],
+    ["Instant validation / formatting / submit disable karna", "Aasaan", "Thoda awkward"],
+    ["Har keystroke par re-render", "Haan", "Nahi"],
+    ["Best for", "Live validation, dependent fields, masks", "Simple forms, file inputs, performance chahne wale bade forms"]
+  ]},
+  {"title": "onChange ke bina value", "text": "`<input value={text} />` bina `onChange` ke read-only input bana deta hai aur React warning deta hai. Sirf initial value chahiye? `defaultValue` use karo. Aur input ko kabhi controlled aur uncontrolled ke beech switch mat karo (`value={undefined}` phir string): state ko `''` se initialise karo, `undefined` se nahi."},
+  {"text": "Doosre form controls"},
+  {"title": "Har control ka controlled version", "head": ["Control", "Kaise bind karein", "onChange me kya padhein"], "rows": [
+    ["Text, email, password", "`value`", "`e.target.value`"],
+    ["`<textarea>`", "`value` (children nahi)", "`e.target.value`"],
+    ["`<select>`", "select par `value`", "`e.target.value`"],
+    ["Checkbox", "`checked`", "`e.target.checked`"],
+    ["Radio group", "`checked={plan === \"pro\"}`", "`e.target.value`"],
+    ["File input", "controlled nahi ho sakta", "`e.target.files`"]
+  ]},
+  {"title": "Labels ko ids chahiye: useId", "notes": [
+    {"text": "Har component instance ke liye unique id, taaki do pickers kabhi clash na karein. List keys ke liye nahi."},
+    {"text": "Option ko parent element se select karo, selected attribute se nahi"},
+    {"text": "Checkboxes checked use karte hain, value nahi"}
+  ]},
+  {"text": "Validation"},
+  {"title": "Blur + submit par validation", "notes": [
+    {"text": "errors form se render ke time DERIVE hote hain, state me store nahi hote"},
+    {"text": "Error tabhi dikhao jab user field ko touch kar chuka ho"},
+    {"text": "onBlur touched mark karta hai taaki user ko typing ke beech me na daantein"},
+    {"text": "aria-invalid + role=alert errors ko screen readers ke liye accessible banate hain"}
+  ]},
+  {"q": "Pehle keystroke se errors dikhane ke bajay blur ya submit par validate kyun karte hain?", "options": ["React typing ke time input padh nahi sakta", "Isse server validation ki zarurat khatam ho jaati hai", "User ko type karna khatam karne se pehle errors se disturb nahi kiya jaata", "Keystrokes state update nahi karte"], "why": "Ek letter ke baad kisi ko bolna ki email invalid hai, bas shor hai. Jab wo field chhode ya submit kare tab check karo, aur server check bhi rakho."},
+  {"text": "Form libraries"},
+  {"text": "Haath se likhe forms jaldi lambe ho jaate hain. **React Hook Form** andar se uncontrolled inputs use karta hai (kam re-renders) aur **Zod** ke saath jodta hai, jisme tum apne data ki valid shape ek baar describe karte ho (**schema**). `npm install react-hook-form zod @hookform/resolvers` se install karo. React 19 form Actions bhi add karta hai, jo React 19 lecture me hain."},
+  {"title": "React Hook Form + Zod", "notes": [
+    {"text": "Ek schema me saare rules rehte hain. TypeScript users ko usse types bhi mil jaate hain."},
+    {"text": "zodResolver schema ko form me plug karta hai"},
+    {"text": "register name, ref aur onChange jod deta hai. Har field ke liye useState nahi."}
+  ]},
+  {"title": "Client validation UX hai, security nahi", "text": "Users curl se tumhara React code bypass kar sakte hain. Server par hamesha dobara validate karo."},
+  {"title": "Khud try karo", "text": "Peeche dekhe bina `useLocalStorage(key, initial)` likho aur use signup form ke draft ke liye use karo. Sahi result: reload karne par typed name bacha rehta hai, do alag keys ek doosre ko affect nahi karti, aur DevTools me daali hui kharab value crash karne ki jagah `initial` par fall back karti hai. Password store mat karo."},
+  {"title": "Interview check", "items": [
+    {"q": "Hooks conditionally call kyun nahi kar sakte?", "a": "React har hook ko ek render ke andar uske call order se pehchanta hai. Conditional hook renders ke beech order shift kar deta hai, to React state ko galat hook se jod dega."},
+    {"q": "Controlled vs uncontrolled components?", "a": "Controlled: input ki value React state se value+onChange ke through aati hai. Uncontrolled: DOM value rakhta hai aur tum ref ya FormData se padhte ho; initial ke liye defaultValue use karo."},
+    {"q": "Kya custom hooks components ke beech state share karte hain?", "a": "Nahi. Wo logic share karte hain; har call ki state independent hoti hai. State share karni ho to Context ya store use karo."},
+    {"q": "Bahut saare fields wale forms kaise handle karte ho?", "a": "Schema validation (Zod) ke saath form library (React Hook Form) use karo. Wo uncontrolled inputs se re-renders kam karti hai aur errors, touched aur submit state deti hai."}
+  ]},
+  {"items": [
+    "Hooks call order par depend karte hain: sirf top level, kabhi conditional nahi",
+    "Custom hooks (use...) logic share karte hain, state nahi",
+    "Hook tab nikalo jab wahi state+effect combo do baar copy ho",
+    "Controlled = React value ka owner (value+onChange); uncontrolled = DOM owner (FormData/ref)",
+    "Errors render ke time derive karo; blur/submit ke baad dikhao",
+    "onChange ke bina value kabhi nahi; controlled/uncontrolled kabhi flip nahi",
+    "React Hook Form + Zod common production stack hai; server par hamesha dobara validate karo"
+  ]}
+ ]
+}

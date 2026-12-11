@@ -1,0 +1,138 @@
+{
+ "title": "Forms: Template-driven, Reactive aur Signal",
+ "summary": "Input collect karo, use validate karo, aur jaano ki Angular ke teen form styles me se kaunsa kab use karna hai.",
+ "part": "Part 4 · Pages and input",
+ "blocks": [
+  {"text": "Form library tumhare liye kya karti hai"},
+  {"text": "Ek form ko current values chahiye, aise rules chahiye jo batayein ki kya acceptable hai (**validation**), aur ye jaankari chahiye ki user ne kya kiya hai. Angular ye har field ke liye track karta hai, to tumhe ye haath se nahi likhna padta."},
+  {"title": "Field state ke words", "head": ["State", "Kab true hota hai", "Kis kaam me aata hai"], "rows": [
+    ["`valid` / `invalid`", "Rules pass ya fail hon", "Submit enable karna, errors dikhana"],
+    ["`touched`", "User field me gaya aur wahan se nikal gaya", "Errors ko sahi moment par dikhana"],
+    ["`dirty`", "User ne value badli", "Unsaved changes ki warning"],
+    ["`pending`", "Server check abhi chal raha hai", "Spinner dikhana"]
+  ]},
+  {"title": "Real life me", "text": "Form library ek dhyaan se kaam karne wala clerk hai. Kaagaz ke har box ke liye clerk note karta hai ki kya likha hai, rules pass hue ya nahi, tum us box tak gaye ya nahi, aur tumne use badla ya nahi. To tumhe bas sawaal poochne hain, notes rakhne nahi."},
+  {"text": "Template-driven forms"},
+  {"text": "**Template-driven** form me HTML form ko describe karta hai: `ngModel` har field ko bind karta hai aur normal attributes rules set karte hain. Ye chhote forms ke liye theek hai."},
+  {"title": "subscribe-form.ts", "notes": [
+    {"text": "f poore form ko refer karta hai. ngSubmit submit par page reload kiye bina fire hota hai."},
+    {"text": "Form ke andar har ngModel field ko ek name chahiye"},
+    {"text": "HTML-style rules. #emailField is field ki state expose karta hai."},
+    {"text": "touched error ko tab tak chillane se rokta hai jab tak user ne kuch type nahi kiya"},
+    {"text": "Values aur touched flags ek saath clear karta hai"}
+  ]},
+  {"text": "Form khulte hi khali form par red errors dikhana ek classic beginner galti hai. touched ka wait karo."},
+  {"text": "Reactive forms"},
+  {"text": "**Reactive** form me tum form ko TypeScript me objects ki tarah banate ho aur template sirf inputs ko un se jodta hai. `FormControl` ek field hai, `FormGroup` naamo wala set hai, aur `FormArray` ek list hai. `FormBuilder` ek helper hai jo inhe kam typing me bana deta hai."},
+  {"title": "Order form ka model", "root": {"label": "FormGroup", "children": [
+    {"label": "customer", "sub": "FormControl"},
+    {"label": "email", "sub": "FormControl"},
+    {"label": "lines", "sub": "FormArray", "children": [
+      {"label": "FormGroup", "sub": "product, qty"},
+      {"label": "FormGroup", "sub": "product, qty"}
+    ]}
+  ]}},
+  {"title": "order-form.ts", "notes": [
+    {"text": "NonNullable: reset fields ko null ki jagah unki start values par wapas laata hai"},
+    {"text": "Pehle start value, phir validators"},
+    {"text": "Line items ki badhti hui list"},
+    {"text": "Runtime par row add karo, jo template-driven forms me mushkil hota hai"},
+    {"text": "Har field ko touched mark karta hai taaki saare error messages dikhein"},
+    {"text": "Values ka poori tarah typed object, disabled fields ke saath"}
+  ]},
+  {"title": "order-form.html", "notes": [
+    {"text": "Form element ko class ke group se jodo"},
+    {"text": "Group me use hui key se match karo"},
+    {"text": "Control object ke hisaab se track karo"},
+    {"text": "Har row ek group hai, jise uski position se address kiya jata hai"},
+    {"text": "type=button, warna ye form submit kar dega"}
+  ]},
+  {"text": "Walkthrough: type karte waqt ek field ki state"},
+  {"title": "`customer` with `required` and `minLength(3)`", "head": ["Action", "value", "errors", "touched", "dirty"], "rows": [
+    ["page khulta hai", "\"\"", "required", "false", "false"],
+    ["box me click karo", "\"\"", "required", "false", "false"],
+    ["type karo \"Al\"", "\"Al\"", "minlength", "false", "true"],
+    ["tab se bahar jao", "\"Al\"", "minlength", "true", "true"],
+    ["type karo \"i\"", "\"Ali\"", "none", "true", "true"]
+  ]},
+  {"title": "Ek keystroke kahan jata hai", "steps": [
+    {"label": "Input element", "sub": "gray"},
+    {"label": "FormControl", "sub": "value update hui"},
+    {"label": "Validators chalte hain", "sub": "errors set hote hain"},
+    {"label": "valueChanges emit karta hai", "sub": "tumhare apne code ke liye"},
+    {"label": "Template state dikhata hai", "sub": "green"}
+  ]},
+  {"title": "Code se model padhna aur likhna", "notes": [
+    {"text": "Ek control par setValue. Poore group par setValue har key maangta hai."},
+    {"text": "patchValue sirf wahi keys update karta hai jo tum do."},
+    {"text": "Start values par wapas, aur touched aur dirty clear."}
+  ]},
+  {"text": "Tumhare apne validators"},
+  {"text": "Validator ek function hai jo control leta hai aur sab theek hone par `null` return karta hai, ya problem batane wala object. Do fields compare karne ke liye ise group par lagao."},
+  {"title": "password-match.ts", "notes": [
+    {"text": "group poora FormGroup hai, to dono fields dikhte hain"},
+    {"text": "null ka matlab valid. Key mismatch ko tum hasError se check karte ho."},
+    {"text": "Ise group par lagao, kisi ek field par nahi"}
+  ]},
+  {"title": "Server se form bharna", "text": "`patchValue` inputs ko update karta hai, lekin form state signals se nahi bani hoti. Der se aaye reply se form bharne ke baad, template ke jo doosre hisse `form.invalid` padhte hain wo tab tak redraw nahi ho sakte jab tak kuch aur use trigger na kare. Loaded data ko signal me rakho, ya component ko checking ke liye mark karo (change detection wala lecture dekho)."},
+  {"text": "Jin rules ko server chahiye"},
+  {"text": "\"Ye username le liya gaya hai kya?\" ka jawab browser me nahi mil sakta. **Async validator** jawab ki jagah ek Observable (ya Promise) return karta hai, aur jab tak wo wait karta hai control `pending` rehta hai."},
+  {"title": "username-taken.ts", "notes": [
+    {"text": "Thoda sa wait. Naya value request jaane se pehle is check ko cancel kar deta hai."},
+    {"text": "null ka matlab valid, jaise normal validators me."},
+    {"text": "Agar check khud fail ho jaye, to user ko block mat karo. Submit par server dobara check karega."},
+    {"text": "Tab check karo jab user field chhode, har key par nahi."}
+  ]},
+  {"text": "Signal forms"},
+  {"text": "Angular 22 ne **signal forms** ko stable bana diya. Tumhara data ek signal me rehta hai, `form()` use wrap karta hai, aur rules ek function me declare hote hain. Ye naye code ke liye achhe fit hain. Zyada tar maujooda jobs me abhi bhi reactive forms use hote hain, to wo bhi seekho."},
+  {"title": "login-form.ts", "notes": [
+    {"text": "formField input ko ek field se dono taraf jodta hai"},
+    {"text": "Field ko call karne par uski state milti hai, aur errors ek list hai"},
+    {"text": "Signal hi single source of truth hai"},
+    {"text": "Is form ke saare rules ek jagah"},
+    {"text": "Browser ka normal page reload rok do"}
+  ]},
+  {"title": "Style chunna", "head": ["", "Template-driven", "Reactive", "Signal forms"], "rows": [
+    ["Model kahan rehta hai", "Template me", "TS me form objects", "Ek signal me"],
+    ["Kiske liye best", "Chhote forms", "Bade ya dynamic forms", "Angular 22 par naya code"],
+    ["Typing", "Weak", "Strong", "Strong"],
+    ["Maujooda jobs me", "Common", "Bahut common", "Abhi naya"]
+  ]},
+  {"text": "Client validation user ke liye ek courtesy hai. Server par har baar dobara validate karo."},
+  {"text": "Professional ki tarah submit karna"},
+  {"text": "Form tab khatam nahi hota jab validation kaam karne lage. Us moment ke baare me socho jab user button dabata hai. Request me time lagta hai, wo fail ho sakti hai, aur server aisi values reject kar sakta hai jo browser me theek lag rahi thi, jaise ek email jo pehle se le liya gaya ho."},
+  {"title": "Submit checklist", "head": ["Risk", "Kaise handle karein"], "rows": [
+    ["Double click se do orders chale jate hain", "Saving ke dauran button disable karo"],
+    ["Server ek field reject karta hai", "Uska message usi field ke paas dikhao"],
+    ["Request fail ho jati hai", "Typed values rakho aur retry do"],
+    ["User unsaved input chhod kar ja raha hai", "Leave guard me `dirty` check karo"],
+    ["Screen reader users ko errors nahi milte", "Har input ko `<label>` do aur message ko usse link karo"]
+  ]},
+  {"title": "Reactive field par server error dikhana", "notes": [
+    {"text": "subscribe request shuru karta hai. HTTP wala lecture ise samjhata hai."},
+    {"text": "Control ko tumhari apni error key ke saath invalid mark karta hai"},
+    {"text": "cdr matlab inject(ChangeDetectorRef). Ye is der se aaye change ke baad Angular se redraw karne ko kehta hai."}
+  ]},
+  {"q": "Angular reactive form me form ka structure kahan define hota hai?", "options": ["TypeScript class me, form groups aur controls se", "Sirf HTML attributes me", "`angular.json` me", "Route configuration me"], "why": "Reactive forms code me bante hain. Template `formGroup` aur `formControlName` se inputs ko us model se jodta hai."},
+  {"q": "Value acceptable ho to custom Angular reactive-form validator ko kya return karna chahiye?", "options": ["`true`", "`false`", "Ek empty string", "`null`"], "why": "`null` ka matlab koi error nahi. Koi bhi error object, jaise `{ mismatch: true }`, control ko invalid mark kar deta hai."},
+  {"title": "Symptom, cause, fix", "head": ["Tumhe kya dikhta hai", "Possible cause", "Fix"], "rows": [
+    ["`Can't bind to 'formGroup'`", "`ReactiveFormsModule` import nahi hua", "ise `imports` me add karo"],
+    ["`ngModel` ka missing name wala error", "form ke andar field bina `name` ke hai", "`name` add karo"],
+    ["`Cannot find control with name`", "template ka name group key se alag hai", "dono match karao"],
+    ["Submit par page reload hota hai", "submit handle karne wala koi form directive nahi", "module import karke `(ngSubmit)` use karo"],
+    ["Number field string deta hai", "input type `number` nahi hai", "`type=\"number\"` set karo"]
+  ]},
+  {"title": "Khud try karo", "text": "Name, email, password aur confirm wala signup form banao, `passwordsMatch` validator ke saath. Ye sahi tab hai jab pehli load par koi error na dikhe, empty form par submit dabane se saare errors dikhein, mismatched passwords submission rok dein, aur log hue object me tumhari chaaron values hon."},
+  {"items": [
+    {"q": "Angular me template-driven aur reactive forms ko compare karo.", "a": "Template-driven forms HTML me `ngModel` se model declare karte hain aur simple cases ke liye theek hain. Reactive forms TypeScript me ek explicit, typed model banate hain, jisse dynamic fields, cross-field validation aur unit testing aasaan ho jati hai."},
+    {"q": "Do fields ko ek doosre ke against kaise validate karte hain?", "a": "Parent `FormGroup` ke liye ek validator likho jo dono controls padhe aur error object ya `null` return kare. Use group ke `validators` option se attach karo aur message `form.hasError('key')` se dikhao."},
+    {"q": "Signal forms kya hain?", "a": "`@angular/forms/signals` me signal-based forms API, jo Angular 22 se stable hai. Ek signal data rakhta hai, `form()` validation rules ke saath field tree banata hai, aur `formField` directive inputs ko bind karta hai."}
+  ]},
+  {"items": [
+    "Errors `touched` ke baad dikhao, aur galat submit par sabko touched mark karo.",
+    "Chhote forms ke liye template-driven, serious forms ke liye reactive.",
+    "Validators `null` ya error object return karte hain.",
+    "Signal forms naya option hain. Server phir bhi validate karta hai."
+  ]}
+ ]
+}

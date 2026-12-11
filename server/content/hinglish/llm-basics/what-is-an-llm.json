@@ -1,0 +1,130 @@
+{
+ "title": "LLM asal me hota kya hai",
+ "summary": "Zero se shuru: model kya hota hai, AI ke andar LLM kahan fit hota hai, aur \"agle text ka piece predict karo\" wali cheez code kaise likh leti hai.",
+ "part": "Part 1 · Foundations",
+ "blocks": [
+  {"text": "Yahan se shuru karo: ek program jo haath se likha hi nahi gaya"},
+  {"text": "Normal programming me **tum** rules likhte ho: *agar email me \"free prize\" ho to use spam mark kar do*. Ye tab tak chalta hai jab tak spammers \"fr3e pr1ze\" na likhne lagein. Tum ek aur rule jodte ho, phir ek aur, aur kaam kabhi khatam nahi hota."},
+  {"text": "**Machine learning** isko ulta kar deta hai. Tum computer ko hazaaron emails dikhate ho jo pehle se *spam* ya *not spam* mark hain, aur ek training program rules khud nikaal leta hai, numbers ke ek bade dher ki shakl me. Numbers ka ye dher, us code ke saath jo use use karta hai, **model** kehlata hai."},
+  {"left": {"title": "Normal programming", "items": ["Rules tum likhte ho", "Input + rules se answer milta hai", "Tum padh sakte ho ki usne decision kyun liya", "Jin cases ke baare me tumne socha nahi, wahan toot jata hai"]}, "right": {"title": "Machine learning", "items": ["Tum examples dete ho", "Examples + answers se rules (ek model) bante hain", "Rules numbers hote hain, padhna mushkil", "Messy cases handle kar leta hai, par hairan karne wali galtiyan bhi kar sakta hai"]}},
+  {"title": "Wo words jo har lecture me milenge", "head": ["Word", "Seedha matlab"], "rows": [
+    ["**Model**", "Aisa program jiska behaviour learned numbers se aata hai, haath se likhe rules se nahi"],
+    ["**Parameters** (ya **weights**)", "Wahi learned numbers. Large language models me inki ginti billions me hoti hai"],
+    ["**Training**", "Data se achhe numbers dhundhne ka dheema aur mehnga process"],
+    ["**Inference**", "Taiyar model se answer lena. Tumhari app yahi karti hai"],
+    ["**Prompt**", "Wo text jo tum model ko input me dete ho"],
+    ["**GPU**", "Ek chip jo bahut saara simple maths ek saath (parallel) karta hai. Models inhi par chalte hain"],
+    ["**API**", "Aisa tarika jisse tumhara program internet par doosre program ko request bhejta hai aur reply paata hai"]
+  ]},
+  {"text": "Landscape: AI, ML, DL, GenAI, LLM"},
+  {"text": "Log in words ko aise bolte hain jaise sab ek hi cheez ho. Aisa nahi hai. Inhe **nested boxes** samjho: har ek pichle wale ka chhota aur zyada specific hissa hai."},
+  {"title": "Nested ideas (bahar se andar)", "caption": "Har LLM deep learning hai, par har deep learning LLM nahi hota.", "layers": [
+    {"label": "Artificial Intelligence", "sub": "Koi bhi system jo kuch \"smart\" kare, haath se likhe rules samet (chess engine, route planner)"},
+    {"label": "Machine Learning", "sub": "Data se patterns seekhta hai (spam filter, house price prediction)"},
+    {"label": "Deep Learning", "sub": "Bahut saari layers wale neural networks wala ML (face unlock, speech to text)"},
+    {"label": "Generative AI", "sub": "Aise models jo naya content banate hain: text, images, audio, code"},
+    {"label": "Large Language Models", "sub": "Text aur code ke liye generative models, jaise Claude, ChatGPT aur Gemini ke peeche ke models"}
+  ]},
+  {"text": "Ek **neural network** ek khaas tarah ka model hai, jo layers me lagi bahut saari chhoti calculations se bana hota hai. Agla lecture ek ko dheere dheere build karta hai. **Transformer** wo neural network design hai jo lagbhag sabhi current LLMs use karte hain; uska apna alag lecture aage aayega."},
+  {"title": "Classic ML vs LLM: inke saath kaam kaise hota hai", "head": ["", "Classic ML model", "LLM"], "rows": [
+    ["Task scope", "Ek task (spam yes/no)", "Bahut saare tasks, tumhari instructions se chune jate hain"],
+    ["Data jo chahiye", "Tumhare apne labelled examples", "Shuru me kuch nahi, bas prompt likho"],
+    ["Output", "Fixed (ek label, ek number)", "Free text, JSON, code"],
+    ["Pehle demo tak ka time", "Din se hafte", "Minutes se ghante"],
+    ["Har answer ka cost", "Bahut kam", "Kaafi zyada"],
+    ["Predictability", "Same input, same output", "Badal sakta hai, isliye outputs check karne padte hain"]
+  ]},
+  {"text": "Ek line ki sachchai"},
+  {"text": "LLM words ko waise nahi padhta jaise tum padhte ho. Wo **tokens** padhta hai: text ke chhote chhote pieces, aksar poora chhota word, kabhi kabhi word ka ek hissa. Is lecture ke liye ek token ko lagbhag ek word maan lo. Lecture 3 me asli splitting dikhayenge."},
+  {"title": "Ye sentence yaad rakho", "text": "LLM tokens ki ek sequence leta hai aur **har possible agle token ki probability** wapas deta hai. Chat, code writing, reasoning aur **agents** (aise programs jo khud kai steps lete hain) sab isi ek step ko baar baar call karke bante hain."},
+  {"text": "Bilkul seedhe shabdon me: model pehle poora answer nahi sochta aur phir type karta. Wo sirf ek chhota sa sawaal solve karta hai, \"ab agla kya aane ki sambhavna hai?\" Jo reply tum padhte ho wo wahi sawaal baar baar poochne ka nateeja hai."},
+  {"text": "**Probability** 0 se 1 ke beech ka number hota hai jo batata hai ki kuch kitna likely hai. *\"The capital of France is\"* ke baad ek achha model *Paris* ko high probability dega, *Lyon* ko bahut chhoti, aur *banana* ko lagbhag zero. Saari probabilities ka total 1 (ya 100%) hota hai."},
+  {"text": "Duniya ka sabse chhota language model banao"},
+  {"text": "Tum kuch hi lines me ek toy next-word predictor bana sakte ho. Wo kuch text padhta hai, ginta hai ki kaun sa word kiske baad aata hai, aur counts ko probabilities me badal deta hai. Is course ke examples JavaScript me hain. Agar abhi nahi seekhi to code ke saath diye notes padh lo; follow karne ke liye kuch run karna zaruri nahi."},
+  {"title": "tiny-model.js", "notes": [
+    {"text": "Ye \"training data\" hai. Real models trillions of tokens use karte hain"},
+    {"text": "\"Training\": gino ki word b, word a ke baad kitni baar aaya"},
+    {"text": "Counts ko probabilities me badlo jinka total 1 ho"},
+    {"text": "\"Inference\": \"like\" ke baad tea, coffee se 3 guna zyada likely hai"}
+  ]},
+  {"text": "Ye toy sirf **ek** pichla word dekhta hai, aur jo word usne kabhi dekha nahi uspe fail ho jata hai. Real LLM ek saath hazaaron pichle tokens dekhta hai aur count table store nahi karta. Wo billions learned parameters se probabilities **calculate** karta hai, isliye wo aise sentences bhi handle kar leta hai jo kisi ne kabhi likhe hi nahi."},
+  {"title": "Real life me", "text": "Tumhara phone keyboard agla word suggest karta hai. LLM wahi idea bahut door tak le gaya hai: usne public text, books aur code ke bahut bade hisse se seekha hai, aur wo tumhari poori conversation par dhyan deta hai, sirf last ek-do words par nahi."},
+  {"text": "Agla token guess karne se kuch kaam ki cheez kaise ban jaati hai? Kyunki **achha** guess karna mushkil hai. *\"The bug is on line 12 because\"* ko continue karne ke liye code samajhna padta hai. *\"2, 4, 8, 16,\"* ko continue karne ke liye pattern pakadna padta hai. Bahut bade scale par training model ko grammar, facts, coding habits aur kaafi hadd tak reasoning pakadne par majboor kar deti hai."},
+  {"text": "Generation ek loop hai"},
+  {"title": "Poora answer kaise likha jata hai", "caption": "Model answer ek baar me nahi likhta. Wo ek token jodta hai, phir sab kuch dobara padhta hai, jo abhi likha wo bhi.", "steps": [
+    {"label": "Input tokens", "sub": "\"The capital of France is\""},
+    {"label": "Model", "sub": "ek calculation pass"},
+    {"label": "Probabilities", "sub": "Paris high, Lyon low..."},
+    {"label": "Ek token pick karo", "sub": "ise sampling kehte hain"},
+    {"label": "Append karo aur repeat", "sub": "jab tak \"stop\" token ya length limit na aa jaye"}
+  ]},
+  {"text": "Model jo tokens predict kar sakta hai unme ek khaas **end** token bhi hai jiska matlab hai \"main khatam kar chuka\". Jab wo pick hota hai, loop ruk jata hai. Aise model decide karta hai ki answer kitna lamba ho."},
+  {"text": "Ye loop bahut kuch samjhata hai: answers screen par word by word kyun aate hain, lambe answers me zyada time kyun lagta hai, aur wo zyada mehnge kyun hote hain."},
+  {"text": "Ek answer ko token by token trace karo"},
+  {"text": "Ye loop ek real-jaise sawaal par. Prompt hai *\"Name a hot drink. Answer:\"*. Numbers banaye hue hain, par shape bilkul wahi hai jo asal me hota hai."},
+  {"title": "Ek reply, loop ke chaar turns (illustrative numbers)", "head": ["Turn", "Model kya padhta hai", "Sabse likely agle tokens", "Picked"], "rows": [
+    ["1", "Name a hot drink. Answer:", "`Tea` 0.55, `Coffee` 0.35, `Hot` 0.05", "`Tea`"],
+    ["2", "... Answer: Tea", "`.` 0.80, `,` 0.10, `with` 0.04", "`.`"],
+    ["3", "... Answer: Tea.", "*end* 0.90, `It` 0.06", "*end*"],
+    ["4", "kuch nahi, loop ruk chuka hai", "", "Reply: `Tea.`"]
+  ]},
+  {"text": "Turn 1 dekho. Agar `Coffee` pick hota, to har agle turn me *Tea* ki jagah *Coffee* padha jata. Ek shuruaati choice poore answer ko ghuma deti hai. Yahi cheez tum toy model ko sirf ek word predict karne ke bajaye likhne dekar bhi dekh sakte ho."},
+  {"title": "tiny-generate.js: toy model ke aas-paas generation loop", "notes": [
+    {"text": "Ek khaas end token bhi bas ek aur cheez hai jo predict ho sakti hai"},
+    {"text": "Loop: predict, pick, append, repeat"},
+    {"text": "Ruk jao kyunki model ne \"bol diya\" ki wo khatam hai"},
+    {"text": "Ya ruk jao kyunki tumne length limit set ki thi: reply beech me kat jata hai"}
+  ]},
+  {"text": "Ruknay ke ye do tarike (model khatam kar chuka, ya tumhari limit aa gayi) lecture 6 me **stop reason** ban kar wapas aayenge, jise tumhare code ko check karna padega."},
+  {"text": "LLM kya NAHI hai"},
+  {"items": [
+    "**Database nahi hai.** Wo rows me facts look up nahi karta. Wo unhe patterns se reconstruct karta hai, isliye wo fluent aur galat dono ek saath ho sakta hai. Confident par galat answer ko **hallucination** kehte hain.",
+    "**Search engine nahi hai.** Akele wo internet nahi dekh sakta. Chat apps model ke aas-paas web search jod sakti hain, par wo extra software hota hai.",
+    "**Up to date nahi hai.** Training data ek date par ruk jata hai jise **knowledge cutoff** kehte hain. Usse naya kuch bhi unknown hai, jab tak tum use prompt me na daalo.",
+    "**Perfectly repeatable nahi hai.** Same prompt har baar alag wording de sakta hai, kyunki token probabilities me se *pick* hota hai.",
+    "**Chat ke dauran seekhta nahi hai.** Tumhari conversation parameters ko nahi badalti. Model **stateless** hai: har request naye sire se shuru hoti hai."
+  ]},
+  {"title": "Chat me memory kyun lagti hai", "messages": [
+    {"text": "My name is Asha"},
+    {"text": "send: [my name is Asha]"},
+    {"text": "Hi Asha!"},
+    {"text": "What is my name?"},
+    {"text": "send: ALL earlier messages + new one"},
+    {"text": "Your name is Asha"}
+  ]},
+  {"text": "App ne pehle ke messages store kar liye the aur unhe dobara bhej diya. Kuch products tumhare baare me notes bhi save karte hain aur baad me prompt me jod dete hain. Har case me \"memory\" ka matlab hai **text ko wapas input me daalna**."},
+  {"q": "LLM har step par kya karta hai?", "options": ["Facts ke database me answer look up karta hai", "Agle token ki probabilities banata hai", "Tumhare prompt ko program ki tarah run karta hai", "Web search karke results ka summary banata hai"], "why": "Core operation next-token prediction hai. Search aur doosre tools model ke aas-paas jode ja sakte hain, par wo model nahi hain."},
+  {"text": "Pehle hafte me beginners ye galtiyan karte hain"},
+  {"title": "Belief, reality, kya karna hai", "head": ["Tum soch sakte ho", "Asal me kya hota hai", "Iske badle ye karo"], "rows": [
+    ["\"Ise hamari company ka data pata hai\"", "Use sirf training data aur ye request pata hai", "Relevant text prompt me daalo"],
+    ["\"Itne yakeen se bola, to sahi hoga\"", "Tone se sach ka koi pata nahi chalta", "Facts, code aur numbers verify karo"],
+    ["\"Mere correct karne ke baad ye yaad rakhega\"", "Requests ke beech kuch seekha nahi jata", "Correction ko apni instructions me jodo"],
+    ["\"Same sawaal, same answer\"", "Har run me wording alag ho sakti hai", "Exact text nahi, meaning test karo"],
+    ["\"Ye aaj ki news check kar sakta hai\"", "Search tool ke bina nahi", "Fresh data khud do"],
+    ["\"Har cheez ke liye LLM\"", "Formula ya database query sasti aur exact hai", "Jahan rules clear hain wahan normal code use karo"]
+  ]},
+  {"text": "Model families jo tumhe milenge"},
+  {"items": [
+    {"title": "Hosted (closed)", "text": "Tum ise API se use karte ho aur per token pay karte ho. Examples: Claude, GPT, Gemini. Shuru karne ke liye sabse aasaan."},
+    {"title": "Open-weight", "text": "Tum parameters download karke khud chala sakte ho. Examples: Llama, Mistral, Qwen, DeepSeek, Gemma. Zyada control, zyada kaam."},
+    {"title": "Reasoning (thinking)", "text": "Final answer se pehle working-out likhta hai. Maths, code aur planning me better; dheema aur mehnga. Aajkal ke kai models aisa karte hain aur tumhe set karne dete hain ki kitna sochein."},
+    {"title": "Multimodal", "text": "Text ke saath images, PDFs ya audio bhi leta hai. Kuch images ya speech bana bhi sakte hain."}
+  ]},
+  {"title": "Model names jaldi badalte hain", "text": "Ye course kisi ek model name par depend nahi karta. Vendors har kuch mahine me naye versions nikalte hain aur purane band kar dete hain. **Concepts aur trade-offs** seekho, phir aaj ke model IDs aur prices ke liye provider ki documentation dekho."},
+  {"q": "Tum model ko apni city batate ho. Ek bilkul nayi API request me tum pehle ka text bheje bina poochte ho \"Which city am I in?\" Kya hoga?", "options": ["Wo pehli request se yaad rakhega", "Wo nahi jaan sakta, kyunki request me wo hai hi nahi", "Wo khud ko retrain karke dhundh lega", "GPU tumhari last request tumhare liye rakhta hai"], "why": "Har request independent hoti hai. Model ko sirf training data aur is request ki cheezein pata hoti hain."},
+  {"title": "Khud try karo", "text": "Koi bhi chat assistant kholo. Pehle usse kuch aisa poocho jo sirf tumhe pata ho, jaise tumhare pehle pet ka naam. Phir use jawab batao, usi chat me dobara poocho, aur ek **naye** chat me ek baar aur poocho. Sahi result ye hoga: shuru me wo nahi jaan sakta (agar wo koi naam bolta hai to wo hallucination hai), usi chat me jaanta hai kyunki history dobara bheji jati hai, aur naye chat me bhool jata hai jab tak product me saved-memory feature na ho. Agar JavaScript chala sakte ho, to `tiny-model.js` me `you like coffee` jaisi lines jodo aur probabilities ko hilte dekho."},
+  {"title": "Interview corner", "items": [
+    {"q": "AI, ML, DL aur GenAI ka difference samjhao.", "a": "AI wo broad goal hai jisme machines smart kaam karti hain. ML wo hissa hai jisme systems data se seekhte hain. DL ML hai jo bahut layers wale neural networks use karta hai. GenAI aise models hain jo naya content generate karte hain. LLMs text aur code ke liye generative models hain."},
+    {"q": "Ek sentence me LLM kya hai?", "a": "Ek bahut bada neural network, aam taur par transformer, jo text ka agla token predict karne ke liye train hua hai, aur bade scale par isse use broad language aur problem-solving abilities mil jati hain."},
+    {"q": "Training vs inference?", "a": "Training data se parameters dhundhti hai aur kam hi hoti hai, bahut cost par. Inference taiyar model ko tumhare input par chalata hai aur har request par hota hai."},
+    {"q": "App ko har call par conversation dobara kyun bhejni padti hai?", "a": "Model stateless hai. Wo sirf wahi dekhta hai jo current request me hai, isliye app ko history include karni padti hai. (Kuch APIs tumhare liye store kar sakti hain, par phir bhi wo model ko wapas feed hoti hai.)"}
+  ]},
+  {"items": [
+    "Model learned numbers (parameters) me stored behaviour hai",
+    "AI ke andar ML hai, uske andar DL, uske andar GenAI aur LLMs",
+    "LLM agla token predict karta hai, loop me baar baar",
+    "Ye stateless hai, galat ho sakta hai, aur iska knowledge cutoff hota hai",
+    "Training model banati hai; inference use karti hai"
+  ]}
+ ]
+}

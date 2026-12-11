@@ -1,0 +1,118 @@
+{
+ "title": "Signals: Angular State",
+ "summary": "signal, computed, effect aur linkedSignal: Angular ko exactly kaise pata chalta hai ki kya badla.",
+ "part": "Part 3 · State and services",
+ "blocks": [
+  {"text": "Wo problem jo signals solve karte hain"},
+  {"text": "**State** wo data hai jo app chalte time badal sakta hai aur jis par screen depend karti hai. Ye badle to kisi ko Angular ko batana padega ki redraw karo. Plain field koi notice nahi deta. **Signal** ek value ka wrapper hai jo record rakhta hai ki use kaun padhta hai, aur badalne par unhe batata hai."},
+  {"title": "counter.ts", "notes": [
+    {"text": "Signal ko padhne ke liye call karo, template me bhi"},
+    {"text": "set value ko replace karta hai"},
+    {"text": "readonly box ko khud protect karta hai. Andar ki value phir bhi badal sakti hai."},
+    {"text": "computed ek value derive karta hai aur count ya price badalne tak use yaad rakhta hai"},
+    {"text": "update current value se agli value banata hai"}
+  ]},
+  {"title": "Dependency graph jo Angular banata hai"},
+  {"title": "Real life me", "text": "Ek spreadsheet. Tum cells A1 aur B1 me type karte ho, aur total cell khud update ho jata hai. Tum kabhi code nahi likhte ki ab total refresh karo. Signals cells hain, computed values formulas hain."},
+  {"text": "Brackets bhool jana classic galti hai. count box hai. count() wo hai jo uske andar hai."},
+  {"text": "Update kaise travel karta hai"},
+  {"text": "Signals do moves me kaam karte hain. Jab tum value `set` karte ho, to sirf ek note travel karta hai: \"tum out of date ho\". Abhi kuch calculate nahi hota. Baad me jab screen ya tumhara code computed value **padhta** hai, tab wo recalculate hota hai."},
+  {"title": "count.set(3)", "messages": [
+    {"text": "tum stale ho"},
+    {"text": "refresh chahiye"},
+    {"text": "total() padho"},
+    {"text": "count(), price() padho"},
+    {"text": "750"}
+  ], "caption": "Kaam padhte time hota hai, isliye jis computed ko koi padhta nahi uska koi cost nahi."},
+  {"title": "Hote hue dekho", "notes": [
+    {"text": "Computed define karne se kuch run nahi hota."},
+    {"text": "Pehli read: calculate karta hai."},
+    {"text": "Doosri read: cached value."},
+    {"text": "Do changes, phir bhi calculation nahi."},
+    {"text": "Ab hi, aur sirf ek baar."}
+  ]},
+  {"text": "Objects aur arrays: naya banao"},
+  {"text": "Signal purani aur nayi value ko reference se compare karta hai, yaani kya wo memory me wahi object hai. Array ko place par badlo to wo wahi array rehta hai, isliye kisi ko khabar nahi hoti."},
+  {"tabs": [
+    {"label": "Galat", "notes": [
+      {"text": "Signal ki peeth peeche contents badal deta hai"}
+    ]},
+    {"label": "Sahi", "notes": [
+      {"text": "Spread naya array banata hai, isliye readers ko notify kiya jata hai"},
+      {"text": "filter already naya array return karta hai"},
+      {"text": "Object copy karo aur ek property override karo"}
+    ]}
+  ]},
+  {"text": "computed lazy aur cached hai"},
+  {"items": [
+    "Ye tabhi chalta hai jab koi use padhta hai.",
+    "Jab tak koi signal jo usne padha badal na jaye, ye result yaad rakhta hai.",
+    "Ye sirf wahi track karta hai jo usne latest run me sach me padha.",
+    "Ye read-only hai. Is par `set` call nahi kar sakte."
+  ]},
+  {"text": "Isi wajah se template se call hone wale method ke badle `computed` prefer karo. Method har baar chalta hai jab Angular component check karta hai."},
+  {"text": "effect: bahar ki duniya ko chhoona"},
+  {"text": "**Effect** ek function hai jo ek baar chalta hai aur phir tab dobara chalta hai jab usne padha hua koi signal badle. Aise kaam ko **side effect** kehte hain. Isse un kaamon ke liye use karo jo Angular ke template ke bahar hain: browser storage, logging, chart library. Ise constructor me banao."},
+  {"title": "theme-switch.ts", "notes": [
+    {"text": "Saved choice se shuru karo, ya light se"},
+    {"text": "Component hatne par Angular effect ko khud band kar deta hai"},
+    {"text": "Yahan theme() padhne se hi effect us par subscribe hota hai"},
+    {"text": "Signal badlo. Effect aur template dono follow karte hain."}
+  ]},
+  {"title": "Effect se state ki copy mat banao", "text": "`effect(() => this.total.set(this.count() * 250))` likhna chalta hai, par isse ek extra step aur ek extra writable value judti hai jo drift kar sakti hai. Value calculate ho sakti hai to `computed` use karo."},
+  {"text": "Mera rule: computed ek sawaal ka jawab deta hai, effect ek chore karta hai."},
+  {"text": "linkedSignal: derived par editable"},
+  {"text": "Kabhi value ka dusre state se ek achha default banta hai, par user use override kar sakta hai. `linkedSignal` `signal` ki tarah writable hai aur source badalne par `computed` ki tarah reset hota hai."},
+  {"title": "Chuna hua delivery option", "notes": [
+    {"text": "linkedSignal ko signal ki tarah @angular/core se import karo"},
+    {"text": "Allowed hai, computed ke ulta"},
+    {"text": "Source badla, isliye purani choice ki jagah naya default aa gaya"}
+  ]},
+  {"title": "Mujhe kaunsa chahiye?", "head": ["API", "Writable", "Recalculate hota hai", "Typical use"], "rows": [
+    ["`signal`", "Haan", "Nahi", "Wo value jo tum set karte ho"],
+    ["`computed`", "Nahi", "Sources badalne par", "Totals, filtered lists"],
+    ["`linkedSignal`", "Haan", "Sources badalne par", "Default ke saath selection"],
+    ["`effect`", "Value nahi hai", "Change par dobara chalta hai", "Storage, logging, external libraries"]
+  ]},
+  {"text": "Service me ek chhota store"},
+  {"title": "todo-store.ts", "notes": [
+    {"text": "Services ka agle lecture me apna section hai. Yahan ye bas ek class hai jise kai components share karte hain."},
+    {"text": "Doosre padh sakte hain, likh nahi sakte."},
+    {"text": "Naya array, aur naya object sirf us item ke liye jo badla."}
+  ]},
+  {"text": "Barikiyan jo real code me dikhti hain"},
+  {"text": "Signals chhote hain, par kuch details confusing bugs banati hain. Computed value ya effect sirf us par depend karta hai jo usne apne last run me **sach me padha**. Agar koi condition ek read skip kar de, to us signal ke changes tab tak ignore hote hain jab tak condition na badle. Ye sahi behaviour hai, par debugging me logon ko surprise karta hai."},
+  {"title": "Signal ki details jo yaad rakhne layak hain", "head": ["Situation", "Kya jaanna hai"], "rows": [
+    ["Wahi number dobara set karna", "Notification nahi aata, kyunki value barabar hai"],
+    ["Effect ke andar `await` ke baad padhna", "Track nahi hota. Signals `await` se pehle padho."],
+    ["Value chahiye par uspe depend nahi karna", "Read ko `untracked(() => ...)` me wrap karo"],
+    ["Effect ke andar timers ya subscriptions", "`onCleanup` argument se cleanup register karo"],
+    ["Service se signal share karna", "`asReadonly()` expose karo taaki doosre write na kar sakein"]
+  ]},
+  {"title": "Cleanup ke saath effect", "notes": [
+    {"text": "Ise padhne se setting badalne par effect dobara chalta hai"},
+    {"text": "Agle run se pehle aur owner destroy hone par chalta hai, isliye timers kabhi jama nahi hote"}
+  ]},
+  {"q": "Angular signal ek array rakhta hai. `list().push(x)` screen update kyun nahi kar sakta?", "options": ["Arrays signals me store nahi ho sakte", "TypeScript signals par `push` block karta hai", "Array ka reference nahi badla, isliye signal kisi ko notify nahi karta", "Template signals se sirf strings padh sakta hai"], "why": "Signals tab notify karte hain jab value replace ho. `update` use karo aur naya array return karo, jaise `[...list, x]`."},
+  {"q": "Angular me cart total jo hamesha cart items se calculate hota hai, uske liye kaunsa API sahi hai?", "options": ["`computed`", "`effect`", "Haath se update hone wala doosra `signal`", "`viewChild`"], "why": "Calculated value `computed` me aati hai. Wo sync se bahar nahi jaa sakti aur inputs badalne tak cached rehti hai."},
+  {"title": "Symptom, cause, fix", "head": ["Kya dikhta hai", "Sambhavit wajah", "Fix"], "rows": [
+    ["Screen par `[Signal: ...]` ya code text dikhta hai", "`()` missing hai", "signal ko call karo"],
+    ["List badli par screen nahi", "place par mutate kiya", "naya array return karo"],
+    ["Effect bahut baar chalta hai", "wo tumhari soch se zyada signals padhta hai", "unke liye `untracked` use karo"],
+    ["Effect dobara kabhi nahi chalta", "read `await` ke baad ya skip hui branch me hota hai", "top par padho"],
+    ["Signal me write karne par `NG0600` error", "`computed` ke andar `set`", "computed ko sirf calculate karna chahiye"]
+  ]},
+  {"title": "Khud try karo", "text": "Ek cart component banao: items ka signal array, ek `computed` total, 500 se upar ke items ka ek `computed` count, aur ek effect jo array ko `localStorage` me save kare. Sahi tab hai jab item add karne se dono numbers update hon, DevTools me Application ke neeche saved text badle, aur kahin bhi koi code total ko haath se set na kare."},
+  {"items": [
+    {"q": "Angular me signal kya hai?", "a": "Value ke upar ek reactive wrapper. Use call karke padhte ho aur `set` ya `update` se badalte ho. Angular record rakhta hai ki kaunse templates, computed values aur effects ise padhte hain, aur badalne par sirf unhi ko refresh karta hai."},
+    {"q": "`computed` aur `effect` me kya fark hai?", "a": "`computed` ek read-only derived signal return karta hai, lazy aur cached hai, aur kuch aur nahi badalna chahiye. `effect` koi value return nahi karta, changes ke response me chalta hai, aur side effects ke liye hai jaise storage ya logging."},
+    {"q": "`linkedSignal` kab use karoge?", "a": "Jab state doosre state par depend kare par writable bhi ho: ek selected item jo list badalne par reset ho, ya form default jo chune hue record ko follow kare."}
+  ]},
+  {"items": [
+    "`count()` se padho, `set` ya `update` se likho.",
+    "Objects aur arrays ko edit karne ke bajay replace karo.",
+    "`computed` derive karta hai, `linkedSignal` derive karta hai par edits allow karta hai.",
+    "`effect` side effects ke liye hai, state copy karne ke liye nahi."
+  ]}
+ ]
+}

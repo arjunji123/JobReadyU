@@ -1,0 +1,172 @@
+{
+ "title": "Case Study: News Feed aur Notification System",
+ "summary": "Social feed ke liye fan-out on write vs read, celebrity problem, phir ek multi-channel notification pipeline.",
+ "part": "Part 4 · Case Studies",
+ "blocks": [
+  {"text": "Ek lecture me do problems kyunki ye paas ke cousins hain: dono **fan-out** ke baare me hain. Ek user action (ek post, order ship hona) ko bahut saare logon ya channels tak reliably aur jaldi pahunchna hota hai. Pehle Instagram/Twitter jaisa feed, phir ek notification system jo push, SMS aur email deliver karta hai."},
+  {"text": "Part A: News feed"},
+  {"items": [
+    {"title": "Functional", "text": "Post publish karo (text/media). Users ko follow karo. Jin logon ko follow karte ho unka ranked ya reverse-chronological feed dekho, pagination ke saath."},
+    {"title": "Non-functional", "text": "Feed <300 ms me load ho, naye posts kuch seconds me dikhein, highly available, eventual consistency acceptable."},
+    {"title": "Scale", "text": "300M DAU, har ek din me 2 posts, feed din me 10 baar khulta hai, average 200 followers."}
+  ]},
+  {"title": "Estimation", "head": ["Quantity", "Math", "Result"], "rows": [
+    ["Posts", "300M x 2 / 86,400", "~7,000 per second"],
+    ["Feed reads", "300M x 10 / 86,400", "~35,000 per second"],
+    ["Agar sab push karein to feed inserts", "7,000 x 200 followers", "~1.4 million per second"],
+    ["Feed cache, sirf IDs", "300M x 800 IDs x 8 B", "Redis overhead se pehle ~2 TB"]
+  ]},
+  {"text": "Push karne se 7,000 posts har second ke 10 lakh se zyada chhote writes ban jaate hain, par 35,000 reads sasti ho jaati hain. Real Redis memory raw 2 TB se kai guna zyada hoti hai, isliye feeds sirf active users ke liye cache karoge."},
+  {"text": "Core sawaal: fan-out on write ya read?"},
+  {"left": {"title": "Fan-out on write (push)", "items": [
+    "Post par, post ID ko har follower ke ready-made feed me copy karo (Redis me rakha)",
+    "Feed read = ek fast lookup",
+    "Bahut followers wale users ke liye write mehnga",
+    "Inactive followers ke liye kaam waste"
+  ]}, "right": {"title": "Fan-out on read (pull)", "items": [
+    "Post ek baar store karo",
+    "Feed kholne par saare followees ke recent posts fetch karke merge karo",
+    "Write sasta",
+    "Read slow aur bhaari: har open par 200 queries merge"
+  ]}},
+  {"text": "Celebrity problem: 250M followers wale sports star ka matlab hai ki ek post 250M writes ban jaata hai. Push model yahan gir jaata hai, isliye hybrid chahiye."},
+  {"title": "Hybrid approach jo zyadatar real systems use karte hain", "head": ["User type", "Strategy", "Kyun"], "rows": [
+    ["~10k se kam followers wale authors", "Push: workers ke through followers ke feed caches me fan-out", "Sasta aur feeds instant"],
+    ["Celebrities (bahut followers)", "Pull: pehle se push nahi; read time par fetch", "Har post par millions of writes se bachata hai"],
+    ["Inactive users", "Fan-out skip karo; agle login par feed on demand banao", "Memory aur writes bachte hain"],
+    ["Read time", "Precomputed feed + follow kiye celebrities ke recent posts merge karo", "Extra kaam bounded: users kuch hi celebrities follow karte hain"]
+  ]},
+  {"text": "Newspaper socho. Normal writer ke liye hum har subscriber ke darwaze par ek copy **deliver** karte hain. Millions readers wale superstar ke liye hum stand par ek copy rakhte hain aur har reader jab dekhe tab utha leta hai. Tumhara feed darwaze par padi pile plus stand ki ek chhoti visit hai."},
+  {"text": "Hybrid, itna chhota ki chala sako"},
+  {"text": "Teen users aur ek \"star\" ye dekhne ke liye kaafi hain. Yahan jis ke 2 se zyada followers hain wo celebrity maana jaata hai."},
+  {"title": "feed.js - asha ke liye push, star ke liye pull", "notes": [
+    {"text": "Star ka post ek baar store hota hai aur kahin copy nahi hota."},
+    {"text": "Asha ke 2 followers hain aur usne do post kiye: 4 writes."},
+    {"text": "Read time par, is user ne jin few celebrities ko follow kiya unke recent posts fetch karo."},
+    {"text": "Dono sources merge karo, naya pehle, aur ek page rakho."}
+  ]},
+  {"title": "Ravi app kholta hai: do newest-first lists merge karo", "rows": [
+    {"label": "pushed (uska cache)"},
+    {"label": "pulled (star)"},
+    {"label": "merged page"}
+  ]},
+  {"title": "News feed architecture", "caption": "Feed cache har user ke liye post IDs ka ek Redis sorted set hai. Hydration matlab un IDs ko poore posts me badalna.", "edges": [
+    {"label": "publish"},
+    {"label": "GET feed"},
+    null,
+    null,
+    null,
+    {"label": "followers?"},
+    {"label": "post id push karo"},
+    null,
+    null
+  ]},
+  {"text": "Code Redis ka **sorted set** use karta hai: ek set jisme har member ka ek score hota hai, aur wo score order me rehta hai. Yahan member post ID hai aur score uska timestamp. **Pipeline** kai commands ko ek round trip me bhejti hai."},
+  {"title": "fanout-worker.js", "notes": [
+    {"text": "Hybrid switch: bahut bade audience wale accounts ke liye fan-out skip karo."},
+    {"text": "Followers ko batches me page karo taaki ek giant user worker ko block na kare."},
+    {"text": "Redis sorted set posts ko timestamp se ordered rakhta hai."},
+    {"text": "Har feed ko cap karo taaki memory bounded rahe; user bahut door scroll kare to purane items DB se aate hain."},
+    {"text": "Timestamp se cursor (OFFSET nahi), taaki naye posts aane par bhi pages stable rahein. \"(\" ka matlab strictly purana."},
+    {"text": "Read time par celebrity posts andar kheencho."},
+    {"text": "Cache sirf IDs rakhta hai. Hydration poore posts fetch karta hai, jisse feed memory chhoti rehti hai."}
+  ]},
+  {"title": "Publish aur read flow", "messages": [
+    {"text": "POST /posts"},
+    {"text": "Post DB me save karo"},
+    {"text": "post.created enqueue karo"},
+    {"text": "201 Created (fast)"},
+    {"text": "consume"},
+    {"text": "ZADD feed:follower postId (x N)"},
+    {"text": "GET feed (baad me)"},
+    {"text": "post IDs, phir bodies hydrate karo"}
+  ]},
+  {"text": "Asli data kahan rehta hai"},
+  {"head": ["Data", "Key aur order", "Store", "Kya dobara ban sakta hai?"], "rows": [
+    ["Posts", "post ID; saath me (author, time) se bhi", "Sharded database", "Nahi: ye truth hai"],
+    ["Follow graph", "follower se followees, aur followee se followers", "Sharded database, cached", "Nahi"],
+    ["Feed cache", "user se time ke hisaab se 800 tak post IDs", "Redis sorted set", "**Haan**, posts aur follows se"],
+    ["Post bodies aur counts", "post ID", "Database ke aage cache", "Haan"]
+  ]},
+  {"text": "Kyunki feed cache dobara ban sakta hai, use khona ek takleef hai, data loss nahi. Lazily rebuild karo: jab cached feed na rakhne wala user app kholta hai, pull query ek baar chalao aur result store karo."},
+  {"title": "Paging me do chhote jaal", "text": "Sirf timestamp wala cursor page ki edge par posts skip kar sakta hai jab do posts ka millisecond same ho. Cursor ke liye time-sortable unique ID, ya (timestamp, post ID) ki jodi use karo. Aur agar 20 padhne ke baad deleted posts filter karte ho, to page chhota reh jaata hai, isliye kuch extra fetch karo. **Ranked** feed me requests ke beech order badal jaata hai, isliye server aam taur par ek chhote session ke liye ranked list fix kar leta hai aur usi me page karta hai."},
+  {"q": "Celebrity accounts ke liye pure fan-out-on-write design problem kyun hai?", "options": ["Reads slow ho jaati hain", "Ek post millions of feed writes trigger karta hai", "Ordering toot jaati hai", "SQL joins chahiye"], "why": "Write amplification: ek post har follower feed me copy hota hai. Hybrid: celebrity posts read time par pull karo."},
+  {"title": "Feed trade-offs", "head": ["Decision", "Choice", "Cost"], "rows": [
+    ["Fan-out", "Hybrid push/pull", "Do paths, threshold tuning"],
+    ["Feed storage", "Redis sorted set me IDs, alag se hydrate", "Extra lookups, par memory chhoti aur invalidation aasaan"],
+    ["Ranking", "Time se, ya machine-learning model ~500 candidates score karta hai", "Har read par extra time"],
+    ["Media", "Object storage + CDN", "Cost, delete par cache invalidation"],
+    ["Consistency", "Eventual (post kuch seconds me dikhta hai)", "Delete/unfollow late ho sakta hai; read time par filter karo"]
+  ]},
+  {"text": "Part B: Notification system"},
+  {"text": "Notifications sibling problem hai: ek event (order ship hua, friend request, one-time password ya OTP) ko users tak **push** (FCM/APNs), **SMS**, **email** aur in-app se pahunchna hai, preferences ka dhyan rakhte hue, bina spam kiye aur critical messages lose kiye. Requirements: soft real-time, important wale ke liye at-least-once, har user par rate limits, user opt-out, templates aur analytics."},
+  {"title": "Notification pipeline", "caption": "Rules me user preferences, duplicates, rate limits aur templates aate hain. Teeno channels delivery log me likhte hain; sirf email ka arrow draw kiya hai.", "edges": [
+    null, null, null, null, null, null, null, null,
+    {"label": "status"}
+  ]},
+  {"title": "Ek OTP, jab ek provider fail ho raha hai", "messages": [
+    {"text": "send OTP (eventId e9, critical)"},
+    {"text": "enqueue, high priority"},
+    {"text": "202 accepted"},
+    {"text": "job e9"},
+    {"text": "send"},
+    {"text": "503"},
+    {"text": "fail over: send"},
+    {"text": "accepted"},
+    {"text": "e9 ko sent mark karo"}
+  ]},
+  {"title": "Channels ek jaise nahi hain", "head": ["Channel", "Kya chahiye", "Strength", "Limit"], "rows": [
+    ["Push (FCM, APNs)", "Device token aur permission", "Sasta aur quick", "Delivery guaranteed nahi; users band kar sakte hain"],
+    ["SMS", "Phone number", "Bina app wale phones tak pahunchta hai", "Har message par paisa; length limits; local sender rules"],
+    ["Email", "Ek address", "Lamba content, receipts", "Slower; spam me ja sakta hai"],
+    ["In-app", "User ka app kholna", "Reliable, tumhara apna", "Tabhi dikhta hai jab wo visit kare"]
+  ]},
+  {"text": "\"Provider ne accept kar liya\" matlab \"user ko mil gaya\" nahi hota. Providers final result baad me tumhare server ko call karke batate hain (**webhook**). Un updates ko delivery log me store karo: sent, delivered, bounced, opened."},
+  {"items": [
+    "**Har channel ki ek queue** taaki slow email provider kabhi push ko late na kare, aur har channel apne aap scale aur retry kare.",
+    "**Priority lanes**: OTP aur security alerts high-priority queue use karte hain; marketing low-priority me jaata hai jo throttle ho sakta hai.",
+    "Retry par duplicates se bachne ke liye har notification ka **idempotency key** (event ID + channel + user).",
+    "Bhejne se pehle **user preferences aur quiet hours** check hote hain; marketing email me unsubscribe legal requirement hai.",
+    "Exponential backoff aur jitter ke saath **retries**; N failures ke baad DLQ me bhejo. Fallback (push fail, SMS try) sirf critical messages ke liye, kyunki SMS me paisa lagta hai.",
+    "**Device tokens** (wo address jo push service ek installed app ke liye use karti hai) har user ke liye store hote hain; jo provider invalid bataye unhe hata do.",
+    "Rate Limiter case study ke token bucket se har user par **batching aur rate limits** (din me max N marketing notifications)."
+  ]},
+  {"q": "Email provider bahut slow ho jaata hai, aur SMS se bheje OTP codes late nahi hone chahiye. Kaun sa design choice unhe protect karta hai?", "options": ["Har channel ke liye alag queue aur workers", "Ek shared queue jo strictly order me process hoti hai", "API se saare notifications synchronously bhejna", "Slow emails ko turant bina limit ke retry karna"], "why": "Apni queue aur workers ke saath, email ka backlog SMS messages ke aage nahi baith sakta."},
+  {"title": "notify-worker.js", "notes": [
+    {"text": "Ek atomic command, isliye do workers ek hi notification claim nahi kar sakte."},
+    {"text": "Opted out ya quiet hours: drop karo. Real system use postpone bhi kar sakta hai."},
+    {"text": "Rate Limiter case study ka token bucket: 5 ka burst, din me 5 refill."},
+    {"text": "Sent mark tabhi karo jab provider accept kar le. Bhejne se pehle mark karne par failure me messages kho jaate."},
+    {"text": "Claim release karo aur dobara throw karo, taaki queue backoff ke saath retry kare aur aakhir me DLQ use kare."}
+  ]},
+  {"text": "Redis key job par ek sticky note hai. **\"sending\"** matlab \"main ispar hoon, 60 seconds haath mat lagao\". **\"sent\"** matlab \"ho gaya, repeats ignore karo\". Bhejna fail ho to note utaar do taaki koi aur try kare. Agar worker mar jaye, to note 60 seconds baad apne aap gir jaata hai."},
+  {"title": "quiet-hours.js - ek detail jisme galti aasaan hai", "notes": [
+    {"text": "Quiet hours user ke time zone me hote hain, kabhi server ke nahi."},
+    {"text": "22 se 7 jaisi range midnight ke paar jaati hai, isliye \"and\" ki jagah \"or\" chahiye."}
+  ]},
+  {"text": "Bhejne aur mark karne ke beech crash ho jaye to ab bhi do baar ja sakta hai. Ye at-least-once delivery ki keemat hai; agar provider idempotency key leta hai, to ek pass karo."},
+  {"title": "Follow-ups", "text": "OTP seconds me kaise pahunchoge? Dedicated high-priority queue aur workers, failover ke saath kai providers. Notification do baar jaane se kaise bachoge? Idempotency key plus at-least-once queue. Agle Friday ka reminder kaise schedule karoge? Delayed job store (due time se sorted set, ya scheduler service) jo queue ko feed kare."},
+  {"title": "Real life me", "text": "School office notices bhejta hai. Ek notice har class box me jaata hai (fan-out). Bimar bacche ke urgent calls newsletters ki pile ko skip karte hain (priority lanes). Office register me tick lagata hai taaki kisi parent ko do baar call na jaye (idempotency), aur \"raat 10 baje ke baad call mat karna\" ka dhyan rakhta hai jab tak emergency na ho."},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Likely cause", "Fix"], "rows": [
+    ["Post publish karna slow hai", "Fan-out request ke andar ho raha hai", "Save, enqueue, reply; workers fan out karein"],
+    ["Ek account ke post karne par queue lag kood jaata hai", "Ek celebrity ko push kiya ja raha hai", "Threshold kam karo; us account ke liye pull"],
+    ["Deleted post ab bhi dikhta hai", "Uski ID abhi bhi feed caches me hai", "Hydration time par filter karo"],
+    ["Users ko same alert do baar milta hai", "Idempotency key ke bina retry", "Bhejne se pehle key atomically claim karo"],
+    ["OTPs minutes late aate hain", "Ek queue me marketing ke peeche atke", "Alag high-priority queue aur workers"]
+  ]},
+  {"title": "Khud try karo", "text": "`feed.js` me `CELEB` ko `10` karo taaki koi celebrity na ho, aur dobara chalao. Sahi result me `feed writes: 7` dikhta hai (asha ke do posts 2 followers ko, star ka ek 3 ko), teeno posts Ravi ke cache me, aur bilkul wahi `ravi sees` line. User ko koi farak nahi dikhta; sirf kaam kahan hota hai wo badla."},
+  {"items": [
+    {"q": "Push vs pull feed: kaun behtar hai?", "a": "Akela koi nahi. Push fast reads deta hai par popular accounts ke liye bahut bada write amplification. Pull likhne me sasta hai par padhne me slow. Practical jawab hybrid hai: normal users ke liye push, celebrities ke liye pull, aur inactive users ko skip."},
+    {"q": "Feed ko rank kaise karte ho?", "a": "Kuch sau candidates banao (precomputed feed plus celebrity pull aur recommendations se), features nikalo (recency, affinity, engagement), halke ML model se score karo, diversity rules lagao aur top page return karo."},
+    {"q": "Unfollow ya delete kaise handle karoge?", "a": "Eventual consistency accept karo: read time par follow list aur deleted posts ke record ke against filter karo, aur fan-out workers ko cached entries lazily saaf karne do."}
+  ]},
+  {"items": [
+    "Feed ek fan-out problem hai: normal users ke liye push, celebrities ke liye pull, practice me hybrid.",
+    "Per-user feed caches (Redis sorted sets) me sirf post IDs rakho; read par hydrate karo; cursor pagination.",
+    "Fan-out queue ke through asynchronously karo taaki publish fast rahe.",
+    "Notifications: per-channel queues, priority lanes, preferences, idempotency, retries aur DLQ.",
+    "Critical vs marketing messages ke rate limits aur fallbacks ke rules alag hote hain.",
+    "Dono designs speed aur availability ke badle eventual consistency accept karte hain."
+  ]}
+ ]
+}

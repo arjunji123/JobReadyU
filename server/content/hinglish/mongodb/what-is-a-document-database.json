@@ -1,0 +1,146 @@
+{
+ "title": "Document database kya hota hai?",
+ "summary": "Zero se databases, tables versus documents, BSON, `_id`, aur wo chhoti si shop jo hum har lecture me use karenge.",
+ "part": "Part 1 · Foundations",
+ "blocks": [
+  {"text": "Sabse pehle: database chahiye hi kyun?"},
+  {"text": "JavaScript me data rakhna tumhe aata hai: variables, arrays aur objects. Problem ye hai ki ye sab **memory** me rehte hain. Node server restart kiya aur har user, order aur message gaayab."},
+  {"text": "**Database** ek alag program hota hai jiska ek hi kaam hai: data ko disk par store karna, use jaldi dhoondh dena, aur jab bahut saare users ek saath read aur write kar rahe hon tab bhi data ko sahi rakhna. Tumhari app use requests bhejti hai, jaise \"ye order save karo\" ya \"500 rupees se sasti saari books do\". Jo request data maangti hai use **query** kehte hain."},
+  {"title": "Database kahan baithta hai", "steps": [
+    {"label": "Browser", "sub": "user click karta hai"},
+    {"label": "Tumhari Node app", "sub": "rules yahan hain"},
+    {"label": "Database server", "sub": "MongoDB"},
+    {"label": "Disk", "sub": "restart ke baad bhi bacha rehta hai"}
+  ], "edges": ["HTTP", "query", "read/write"]},
+  {"text": "Purana tarika: tables"},
+  {"text": "Jitne bhi databases ke naam tum sunte ho (PostgreSQL, MySQL), zyadatar **relational** hain. Ye data **tables** me rakhte hain. Table ek spreadsheet jaisi dikhti hai: fixed **columns** (name, price) aur har cheez ke liye ek **row**. Inse baat karne ki language **SQL** hoti hai. Is course ke liye SQL aana zaruri nahi hai."},
+  {"text": "Maan lo Asha ne ek keyboard aur ek book ki do copies order ki. Table ke ek cell me sirf ek simple value aati hai, isliye relational design ek hi order ko kai tables me tod deta hai:"},
+  {"title": "orders (har order ki ek row)", "head": ["order_id", "customer_id", "total"], "rows": [["o1", "c1", "4599"]]},
+  {"title": "order_items (order ke har product ki ek row)", "head": ["order_id", "product", "price", "qty"], "rows": [["o1", "Mechanical Keyboard", "3499", "1"], ["o1", "Clean Code", "550", "2"]]},
+  {"text": "Order ko screen par dikhane ke liye database ko ye rows `order_id` match karke wapas jodni padti hain. Is jodne ko **join** kehte hain."},
+  {"text": "Document wala tarika"},
+  {"text": "**Document database** har cheez ko ek **document** ki tarah store karta hai: ek aisa structure jo JavaScript object jaisa dikhta hai. Objects ke andar arrays aur doosre objects aa sakte hain, isliye poora order ek hi jagah fit ho jata hai."},
+  {"title": "ek order, ek document", "notes": [
+    {"text": "`_id` is document ka unique naam hai. Har document me ek hota hai"},
+    {"text": "Ye customer khud nahi hai, sirf uski id hai. Hum ise reference kahenge"},
+    {"text": "Document ke andar objects ka array. Hum ise embedding kehte hain"},
+    {"text": "Name aur price copy karke daale gaye hain, taaki order me wahi dikhe jo asal me pay kiya gaya tha"}
+  ]},
+  {"text": "Is ek order me data link karne ke dono tarike dikhte hain. `customerId` sirf ek label hai: customer ko padhna ho to `customers` me jaana padega. `items` asli details hain, jo seedha order ke andar likhi hain. Aage ke zyadatar design decisions in dono me se ek chunne par aakar tikte hain."},
+  {"text": "**MongoDB** sabse zyada use hone wala document database hai. Tum jo shape save karte ho wo tumhare JavaScript code ki shape ke bahut kareeb hoti hai, aur web developers ko ye pasand aane ki ek badi wajah yahi hai."},
+  {"title": "Filing cabinet", "text": "Relational database ek aise office jaisa hai jo order form, item list aur customer card teen alag drawers me rakhta hai, aur jab maango tab teeno nikaal kar jodta hai. Document database order form aur uski item list ko ek hi folder me staple kar deta hai. Folder padhna tez hota hai. Lekin agar wahi fact kai folders me photocopy ho gaya, to use badalne ke liye har copy tak jaana padega."},
+  {"text": "Zaruri shabd"},
+  {"title": "MongoDB ki vocabulary, table wali duniya ke saath", "head": ["MongoDB", "Relational idea", "Matlab"], "rows": [
+    ["Database", "Database", "Related collections ka container, jaise `shop`"],
+    ["Collection", "Table", "Documents ka group, jaise `products`"],
+    ["Document", "Row", "Ek record: ek product, ek order"],
+    ["Field", "Column", "Ek name aur value ki jodi, jaise `price: 550`"],
+    ["`_id`", "Primary key", "Document ki unique pehchaan"],
+    ["Embedded document", "Joined row", "Doosre document ke andar rakha hua object"]
+  ]},
+  {"title": "Ye sab ek ke andar ek kaise nest hota hai", "root": {"label": "Server", "sub": "mongod", "children": [
+    {"label": "shop", "sub": "database", "children": [
+      {"label": "products", "sub": "collection"},
+      {"label": "customers", "sub": "collection"},
+      {"label": "orders", "sub": "collection"}
+    ]}
+  ]}},
+  {"text": "Server program ka naam khud **mongod** hai (\"d\" matlab daemon, yaani background me chalne wala program)."},
+  {"text": "Flexible schema"},
+  {"text": "**Schema** is baat ka description hota hai ki tumhara data kaisa dikhta hai: kaun se fields hain aur har ek ka type kya hai. Table har row ko same columns rakhne par majboor karti hai. MongoDB collection by default aisa nahi karti. Ek book me `author` ho sakta hai, T-shirt me `sizes`, aur keyboard me `specs`."},
+  {"title": "do documents, ek hi collection", "notes": [
+    {"text": "Author sirf books me hai"},
+    {"text": "Sizes sirf clothing me hai. Khaali columns ki zarurat nahi"}
+  ]},
+  {"title": "Flexible ka matlab no design nahi hai", "text": "Agar code ke ek hisse me `price` likha ho aur doosre me `Price` ya string `\"550\"`, to MongoDB teeno khushi se store kar lega, aur tumhari queries chupchaap kuch documents miss kar degi. Schema tumhe tab bhi design karna padta hai. Database se use enforce bhi karwa sakte ho, jo hum data modelling wale lecture me karenge."},
+  {"text": "Bahar JSON, andar BSON"},
+  {"text": "**JSON** objects ka text format hai jo tumne web APIs me dekha hoga. Isme bas kuch hi types hain: string, number, boolean, null, array aur object. MongoDB documents ko **BSON** (binary JSON) me store karta hai, jo ek compact binary form hai aur isme zyada types hain."},
+  {"text": "BSON tumhe haath se kabhi nahi likhna padta. Tum JavaScript object jaisi cheez likhte ho, aur tools use andar jaate waqt BSON me pack aur bahar aate waqt unpack kar dete hain. Ye isliye matter karta hai ki types safar me bache rehte hain: date, date hi rehti hai, text nahi ban jati."},
+  {"title": "BSON ke wo types jo tumhe sach me milenge", "head": ["Type", "Shell me kaise likhte hain", "Kis kaam ke liye"], "rows": [
+    ["String", "`'Pune'`", "Text"],
+    ["Int32 / Long", "`25`, `Long('9000000000')`", "Counts, poore numbers"],
+    ["Double", "`4.5`", "Ratings, measurements"],
+    ["Decimal128", "`Decimal128('19.99')`", "Paise wale fraction ke saath money"],
+    ["Boolean", "`true`", "Haan ya naa"],
+    ["Date", "`ISODate('2026-09-05')`", "Time ke points"],
+    ["ObjectId", "`ObjectId()`", "Auto-generate hone wali ids"],
+    ["Array / Object", "`[ ]`, `{ }`", "Lists aur nested data"],
+    ["Null", "`null`", "Jaanbujh kar khaali"]
+  ]},
+  {"title": "Dates aur money", "text": "Dates ko asli `Date` values ki tarah store karo, `\"05/09/2026\"` jaisi strings ki tarah nahi, warna sorting aur range queries toot jaati hain. Money ke liye normal decimal numbers par bharosa mat karo: JavaScript me `0.1 + 0.2` ka answer `0.30000000000000004` aata hai. `Decimal128` use karo, ya sabse chhoti unit (paise) ke whole numbers. Hamari sample shop padhne me aasaan rahe isliye whole rupees use karti hai."},
+  {"text": "`_id` field aur ObjectId"},
+  {"text": "Har document ke paas ek `_id` hona zaruri hai jo apni collection me unique ho, aur use baad me badla nahi ja sakta. Agar tum khud nahi doge, to wo tumhare liye **ObjectId** ki form me ban jata hai: 12-byte ki value, jo aam taur par 24 hexadecimal characters me dikhti hai."},
+  {"title": "ObjectId ke andar (12 bytes)", "rows": [{"label": "hissa"}, {"label": "kaam"}], "caption": "Ye time se shuru hota hai, isliye ids lagbhag creation ke order me sort hoti hain, aur kisi central counter ki zarurat nahi padti."},
+  {"text": "Is course me hum `p1`, `c1` aur `o1` jaisi chhoti ids lenge taaki outputs follow karna aasaan rahe. Real apps me default ObjectId hi achha choice hai."},
+  {"text": "Limits jo jaan lena achha hai"},
+  {"items": [
+    "Ek document zyada se zyada **16 MB** ka ho sakta hai.",
+    "Documents zyada se zyada **100 levels** gehre nest ho sakte hain (tumhe teen ya chaar se aage shayad hi jaana padega).",
+    "Ek document par ek single write **atomic** hota hai: ya poora hota hai ya bilkul nahi. Koi aadha-update hua document nahi dekh sakta."
+  ]},
+  {"text": "MongoDB kab achha fit hai?"},
+  {"left": {"title": "Aam taur par achha fit", "items": [
+    "Data natural tarike se nested ho (orders, profiles, posts)",
+    "Ek hi kism ki cheezon me alag alag fields hon (product catalogue)",
+    "Tum zyadatar poore objects read aur write karte ho",
+    "Tum data ko kai servers par failana chahte ho"
+  ]}, "right": {"title": "Ek baar sochna zaroor", "items": [
+    "Bahut saari entities kai directions me ek doosre se linked hon",
+    "Ad hoc reports jo bahut sa data join karti hain",
+    "Zyadatar writes par strict multi-record rules (core banking ledger)",
+    "Tumhari team pehle se relational database achhe se chala rahi hai"
+  ]}},
+  {"text": "Koi bhi side \"better\" nahi hai. Achhe engineers ye dekh kar chunte hain ki data kaise read aur write hoga."},
+  {"text": "Hamara running example: ek chhoti online shop"},
+  {"text": "Har lecture me wahi database `shop` use hoga, jisme teen collections hain. Shape ek baar seekh lo, phir har baar sirf naye idea par focus kar paoge."},
+  {"title": "Shop database", "caption": "Order me customer ki id store hoti hai aur kharide gaye products ki copies.", "edges": [{"label": "customerId"}, {"label": "productId"}]},
+  {"title": "Andar kya hai", "head": ["Collection", "Documents", "Main fields"], "rows": [
+    ["`products`", "p1 se p6", "`name, category, price, stock, rating, tags`"],
+    ["`customers`", "c1 se c3", "`name, email, city, joinedAt`"],
+    ["`orders`", "o1 se o6", "`customerId, status, createdAt, total, items`"]
+  ]},
+  {"text": "Ek order, usse padhne ke do tarike"},
+  {"text": "Farak tab sabse saaf dikhta hai jab app o1 ka order page kholti hai. Gino ki har design kitna kaam karti hai."},
+  {"left": {"title": "Tables", "items": [
+    "orders me row dhoondho",
+    "order_items me matching rows dhoondho",
+    "Unhe join karke ek result banao",
+    "Tumhara code rows ko wapas ek object me group kare"
+  ]}, "right": {"title": "Documents", "items": [
+    "orders me _id se ek document dhoondho",
+    "Usme items array pehle se maujood hai",
+    "Tumhare code ko ready object mil jata hai"
+  ]}},
+  {"text": "Ab sawaal ulta karo: \"kin customers ne kabhi Clean Code kharidi hai?\" Table design ye naturally answer kar deta hai, kyunki har item ki apni row hoti hai. Document design bhi kar sakta hai, arrays ke andar dekh kar, lekin ise fast rakhne ke liye tumhe ek index plan karna padega (lookup structure, jo indexes wale lecture me samjhaya hai). Har design kuch sawaalon ko aasaan aur kuch ko mushkil bana deta hai."},
+  {"text": "Naming rules aur aadatein"},
+  {"title": "Zyadatar teams ki conventions", "head": ["Cheez", "Convention", "Example"], "rows": [
+    ["Database", "chhota, lowercase", "`shop`"],
+    ["Collection", "lowercase plural", "`orders`, `products`"],
+    ["Field", "camelCase", "`createdAt`, `customerId`"],
+    ["Reference field", "target ka naam plus Id", "`productId`"]
+  ]},
+  {"text": "Names case sensitive hote hain: `Orders` aur `orders` do alag collections hain. Field names har document ke andar store hote hain, isliye saaf likho par essay mat likho. `$` se shuru hone wale ya dot wale names avoid karo, kyunki queries me dono ka special matlab hota hai."},
+  {"text": "Teen myths jo pehle din chhod do"},
+  {"items": [
+    {"title": "\"NoSQL ka matlab no relationships\"", "text": "Data lagbhag hamesha related hota hai. Tum chunte ho ki related data ko andar store karna hai ya uski taraf point karna hai."},
+    {"title": "\"MongoDB me transactions nahi hote\"", "text": "Version 4.0 se documents ke across transactions (kai changes jo ya saath me succeed hon ya saath me fail) available hain. Purani blog posts out of date hain."},
+    {"title": "\"Documents hamesha faster hote hain\"", "text": "Speed queries, design aur indexes par depend karti hai, database ke label par nahi."}
+  ]},
+  {"text": "**NoSQL** un databases ka umbrella naam hai jo mainly SQL tables ke around organised nahi hote. Isme document stores (MongoDB), key-value stores (Redis), wide-column stores (Cassandra) aur graph databases (Neo4j) aate hain. Ye alag alag problems solve karte hain."},
+  {"q": "MongoDB me relational table ka sabse kareeb match kya hai?", "options": ["Database", "Collection", "Document", "Field"], "why": "Collection documents ko group karti hai, jaise table rows ko karti hai. Document row se match karta hai aur field column se."},
+  {"q": "Ek hi collection ke do documents me alag alag fields hain. By default kya hota hai?", "options": ["Doosra insert reject ho jata hai", "Missing fields null se bhar diye jaate hain", "Dono jaise hain waise hi store ho jaate hain", "Nayi collection ban jati hai"], "why": "Jab tak tum schema validation nahi lagate, collections fields ka fixed set force nahi karti."},
+  {"title": "Khud try karo", "text": "Ek blog post ke liye ek document design karo jisme uska author, tags aur comments hon. Har hisse ko embedded ya referenced mark karo aur wajah batao. Sahi result: tags embedded hain, author ek id plus copy kiya hua display name hai, aur comments post ke andar ever-growing array nahi hain."},
+  {"title": "Interview warm-up", "items": [
+    {"q": "Document database kya hota hai?", "a": "Aisa database jo records ko self-contained, JSON-like documents ki tarah store karta hai, jinme nested objects aur arrays aa sakte hain, aur jo collections me group hote hain, fixed tables ki rows ki jagah."},
+    {"q": "JSON aur BSON me kya farak hai?", "a": "JSON kam types wala text format hai. BSON binary format hai jo MongoDB store aur send karta hai. Isme Date, ObjectId, Decimal128 aur alag alag integer types jaise extra types hain, aur lengths bhi record hoti hain taaki server fields ko tezi se skip kar sake."},
+    {"q": "Kya MongoDB schemaless hai?", "a": "Behtar ye kehna hai ki isme flexible schema hota hai. Server by default schema require nahi karta, lekin application hamesha ek schema maan kar chalti hai, aur tum use schema validation se enforce kar sakte ho."}
+  ]},
+  {"items": [
+    "Database data ko disk par safe rakhta hai aur kai users ki queries ka jawab deta hai.",
+    "Hierarchy: server, database, collection, document, field.",
+    "Documents JSON-like objects hain jo BSON me store hote hain, unique `_id` ke saath aur 16 MB limit ke saath.",
+    "Collections flexible hain, lekin schema tumhe jaanbujh kar design karna padta hai.",
+    "Hamara example `shop` database hai jisme `products`, `customers` aur `orders` hain."
+  ]}
+ ]
+}

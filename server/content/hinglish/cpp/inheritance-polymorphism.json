@@ -1,0 +1,123 @@
+{
+ "title": "Inheritance aur Polymorphism",
+ "summary": "Types ke beech ek interface share karo aur har type ko apne tareeke se behave karne do.",
+ "part": "Part 3 · Object oriented C++",
+ "blocks": [
+  {"text": "Ek request, alag-alag behaviour"},
+  {"text": "Ek shop card, UPI aur cash teeno se payment leti hai. Checkout code sirf \"pay 500\" kehna chahta hai, aur har method apna kaam khud kare. C++ ye **inheritance** aur **virtual functions** se karta hai."},
+  {"title": "Ek power socket", "text": "Deewar ek hi shape ka socket deti hai. Lamp, charger aur mixer teeno uske fit hote hain, aur har ek bijli ke saath alag kaam karta hai. Socket base class ka interface hai, appliances derived classes hain."},
+  {"text": "Inheritance"},
+  {"text": "**Derived class** ek **base class** ke upar banti hai. Use base ke members milte hain aur wo apne add karti hai. Ise `class Card : public Payment` likho. Padho aise: Card **is a** Payment."},
+  {"title": "Is lecture me use hone wali family", "root": {
+    "label": "Payment", "sub": "base: pay, name", "children": [
+      {"label": "Card", "sub": "last four digits add karta hai"},
+      {"label": "Upi", "sub": "ek id add karta hai"},
+      {"label": "Cash", "sub": "kuch extra nahi"}
+    ]}},
+  {"title": "inherit.cpp", "notes": [
+    {"text": "`public` inheritance base interface ko public rakhti hai."},
+    {"text": "Derived constructor ko pehle base part banana padta hai."},
+    {"text": "Inherited. `Manager` ne ise likha nahi. Wo `name_` ko seedhe nahi chhoo sakta, kyunki wo private hai."}
+  ]},
+  {"title": "Manager object ka layout", "caption": "Base part pehle banta hai aur sabse baad me destroy hota hai.", "rows": [
+    {"label": "lead"}
+  ]},
+  {"text": "virtual: function run time par choose hota hai"},
+  {"text": "Ab interesting baat. Agar tum function ko **base reference ya pointer** ke through call karte ho, to kaun sa version chalega? `virtual` ke bina **reference** ka type decide karta hai. `virtual` ke saath **asli object** ka type decide karta hai. Yahi **runtime polymorphism** hai."},
+  {"title": "virtual.cpp", "notes": [
+    {"text": "Zaroori hai taaki base pointer se delete karne par poora object destroy ho."},
+    {"text": "**Pure virtual** function: yahan body nahi, derived classes ko dena padega."},
+    {"text": "Virtual jisme default hai jo derived classes badal sakti hain. Parameter ka naam comment kiya hai kyunki ye version use nahi karta."},
+    {"text": "Compiler se kehta hai check karo ki tum sach me kuch override kar rahe ho."},
+    {"text": "Owning pointer jo object ko tumhare liye delete karta hai. Iska apna lecture hai."},
+    {"text": "Wahi line har object ke liye alag code chalati hai."}
+  ]},
+  {"text": "Jis class me kam se kam ek pure virtual function ho wo **abstract** hai: uska object nahi bana sakte. Jis class me sirf pure virtual functions hon wo **interface** ki tarah kaam karti hai."},
+  {"text": "Andar se ye kaise kaam karta hai"},
+  {"text": "Virtual functions wali har class ke liye compiler function addresses ki ek table banata hai, **vtable**. Har object apni class ki table ka ek hidden pointer rakhta hai. Virtual call pointer follow karti hai, slot dhundti hai aur wahan jump karti hai."},
+  {"title": "Card object par virtual call", "edges": [
+    {"label": "1. follow"},
+    {"label": "slot"},
+    {"label": "slot"}
+  ]},
+  {"title": "Static aur dynamic binding", "head": ["", "Non virtual", "Virtual"], "rows": [
+    ["Kab decide hota hai", "Compile time par", "Run time par"],
+    ["Kis par based", "Pointer ya reference ka type", "Asli object ka type"],
+    ["Cost", "Direct call", "Ek extra lookup, inline karna mushkil"],
+    ["Object size", "Koi change nahi", "Ek hidden pointer zyada"]
+  ]},
+  {"text": "Do jaal"},
+  {"text": "Jaal 1: slicing"},
+  {"text": "Derived object ko base **value** me copy karne par sirf base part bachta hai. Derived data aur behaviour kat jaata hai. Polymorphic objects ko reference ya pointer se pass karo."},
+  {"title": "slicing.cpp", "notes": [
+    {"text": "Circle se naya `Shape` bana. Circle wala hissa gaya."},
+    {"text": "Asli object use hota hai."}
+  ]},
+  {"text": "Jaal 2: virtual destructor nahi"},
+  {"text": "Agar tum derived object ko base pointer se `delete` karte ho aur base destructor virtual nahi hai, to behaviour undefined hai. Practice me derived destructor aksar chalta hi nahi, isliye uske resources leak ho jaate hain."},
+  {"text": "override aur final"},
+  {"tabs": [
+    {"label": "Silent bug"},
+    {"label": "Caught"}
+  ]},
+  {"text": "Function par `final` aage override hone se rokta hai, aur class par `final` kisi ko usse derive karne se rokta hai."},
+  {"text": "Asli type poochna, aur kai bases"},
+  {"text": "Kabhi tumhare paas base pointer hota hai aur kuch aisa chahiye jo sirf ek derived class me hai. `dynamic_cast` run time par check karta hai aur object us type ka na ho to `nullptr` deta hai. Isse baar baar chahiye ho to ye is baat ka sign hai ki koi virtual function missing hai."},
+  {"text": "Class ke kai bases bhi ho sakte hain. Ye tab sabse kaam ka hai jab bases chhote interfaces hon."},
+  {"title": "interfaces.cpp", "notes": [
+    {"text": "Do interfaces. `struct` ke saath inheritance default me public hoti hai."},
+    {"text": "Kya ye object savable bhi hai?"}
+  ]},
+  {"text": "Diamond"},
+  {"title": "Ek grandparent jo do raaston se pahunchta hai", "caption": "Beech ki dono classes par `virtual` ke bina Copier me do alag Device parts hote aur Device members ke calls ambiguous hote.", "root": {
+    "label": "Device", "sub": "shared top", "children": [
+      {"label": "Scanner", "sub": ": virtual Device", "children": [
+        {"label": "Copier", "sub": "dono se inherit karta hai"}
+      ]},
+      {"label": "Printer", "sub": ": virtual Device", "children": [
+        {"label": "Copier", "sub": "wahi object"}
+      ]}
+    ]}},
+  {"text": "Composition: aksar behtar choice"},
+  {"left": {"title": "Inheritance: is a", "items": [
+    "`Circle` ek `Shape` hai",
+    "Base se tightly bandha hua",
+    "Shared interface ke liye use karo"
+  ]}, "right": {"title": "Composition: has a", "items": [
+    "`Car` ke paas ek `Engine` member hai",
+    "Parts badle ja sakte hain",
+    "Code reuse ke liye use karo"
+  ]}},
+  {"text": "Agar tum sirf code udhaar lene ke liye inherit karte ho, to base badalne par pachhtaoge. Pucho: kya derived object wahan har jagah khada ho sakta hai jahan base expected hai? Nahi, to use member bana do. Ye substitution test hi **Liskov substitution principle** hai."},
+  {"text": "Walkthrough: payment loop ka ek pass"},
+  {"title": "payment->receipt(500)", "head": ["Step", "Pehla object (Card)", "Doosra object (Cash)"], "rows": [
+    ["`receipt` chalta hai", "base code, shared", "base code, shared"],
+    ["`fee(500)`", "`Card::fee` 10 return karta hai", "`Payment::fee` 0 return karta hai"],
+    ["`method()`", "`card`", "`cash`"],
+    ["Print hota hai", "`card: 510`", "`cash: 500`"]
+  ]},
+  {"text": "Dhyan do ki `receipt` ek baar likha gaya, tab jab `Card` kisi ke dimaag me bhi nahi tha. Baad me `Upi` class jodne par `receipt` ya loop me koi change nahi chahiye. Yahi payoff hai: naya behaviour code jodne se aata hai, badhti hui `if` chain edit karne se nahi."},
+  {"title": "Aam galtiyan", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["Tumhare version ki jagah base version chalta hai", "Function virtual nahi, ya signature alag hai", "Base me `virtual` aur neeche `override` lagao"],
+    ["Object nahi ban sakta", "Pure virtual function implement nahi hua", "Sabko override karo"],
+    ["Derived behaviour kho gaya", "Slicing", "Reference ya pointer use karo"],
+    ["Delete karne par leak", "Base destructor virtual nahi", "`virtual ~Base() = default;`"]
+  ]},
+  {"text": "Constructor se virtual function call karne par derived version nahi milta: wo hissa abhi exist hi nahi karta."},
+  {"title": "Khud try karo", "text": "`area()` ke saath ek abstract `Shape` banao, aur `Square` aur `Circle`. Har ek ka ek (side 2, radius 1) `unique_ptr<Shape>` ke vector me daalo aur har area print karo. Sahi result `4` aur lagbhag `3.14159` hai."},
+  {"q": "Base function virtual nahi hai. Tum use derived object ke base pointer se call karte ho. Kaun sa chalega?", "options": ["Derived version", "Base version", "Dono", "Compile error"], "why": "`virtual` ke bina call pointer ke type se bind hoti hai."},
+  {"q": "Class ko abstract kya banata hai?", "options": ["Usme koi members nahi hain", "Usme kam se kam ek pure virtual function hai", "Wo `struct` se declare hui hai", "Usme virtual destructor hai"], "why": "Pure virtual function (`= 0`) ka matlab class incomplete hai aur uska instance nahi ban sakta."},
+  {"title": "Interview questions", "items": [
+    {"q": "Runtime polymorphism kaise implement hota hai?", "a": "Aam taur par har class ki ek vtable aur har object ka ek hidden vtable pointer se. Virtual call run time par function ka address dhundti hai. Standard is method ko zaroori nahi karta, par compilers yahi use karte hain."},
+    {"q": "Base class ka destructor virtual kyun hona chahiye?", "a": "Taaki derived object ko base pointer se delete karne par derived destructor bhi chale. Iske bina behaviour undefined hai."},
+    {"q": "Overloading aur overriding me kya difference hai?", "a": "Overloading: same naam, alag parameters, compile time par choose hota hai. Overriding: derived class same signature ke saath virtual function ko replace karti hai, run time par choose hota hai."},
+    {"q": "Diamond problem kya hai?", "a": "Multiple inheritance me class ko common grandparent ki do copies mil sakti hain. `virtual` inheritance ek hi shared copy rakhti hai."}
+  ]},
+  {"items": [
+    "Inheritance ka matlab is a, composition ka matlab has a",
+    "Virtual functions code ko asli object type se choose karte hain",
+    "Overrides ko `override` se mark karo, bases ko virtual destructor do",
+    "Slicing se bachne ke liye polymorphic objects ko reference ya pointer se pass karo"
+  ]}
+ ]
+}

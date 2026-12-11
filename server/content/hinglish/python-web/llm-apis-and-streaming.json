@@ -1,0 +1,113 @@
+{
+ "title": "LLM APIs call karna aur replies stream karna",
+ "summary": "Language model ko apne endpoint ke peeche rakho, key ko safe rakho, aur words ko browser tak waise hi bhejo jaise wo aate hain.",
+ "part": "Part 3 · AI and Production",
+ "blocks": [
+  {"text": "Model call tumhare server se kyun jaati hai"},
+  {"text": "Language model ek web API ke through use hota hai: tum messages bhejte ho, wo text wapas bhejta hai. Tumhara frontend use seedha call **nahi** karna chahiye, kyunki isse tumhari secret API key user ke browser me chali jayegi. Tumhara backend beech me baithta hai aur login, limits, logging aur apni instructions jodta hai."},
+  {"title": "Safe path", "steps": [
+    {"label": "Browser", "sub": "koi secrets nahi"},
+    {"label": "Tumhari FastAPI app", "sub": "auth, limits, prompt"},
+    {"label": "Model API", "sub": "per token billing"}
+  ]},
+  {"text": "Yahan hum official Anthropic Python SDK use kar rahe hain. Doosre providers ka shape same hota hai, bas naam alag. **Token** text ka ek chhota chunk hota hai, aksar kisi word ka hissa, aur tum input aur output dono ke tokens ka paisa dete ho."},
+  {"title": "Install karo aur app ko key do", "notes": [
+    {"text": "SDK ye variable khud padhta hai. Apni machine par ant auth login bhi kaam karta hai"},
+    {"text": "Model ka naam config me rakho taaki code edit kiye bina badal sako"}
+  ]},
+  {"text": "Poora reply ek hi response me"},
+  {"title": "app/llm.py", "notes": [
+    {"text": "Client ek baar banao. Async version event loop ko block nahi karta"},
+    {"text": "Length limit tumhare bill ko bachati hai"},
+    {"text": "Reply par hard ceiling, model jo thinking karta hai wo bhi isme gini jati hai"},
+    {"text": "Agar model safety reasons se mana kar de, to ek suitable fallback model retry karta hai"},
+    {"text": "SDK kuch failures khud retry karta hai. Jo bacha hai use tum translate karte ho"},
+    {"text": "content blocks ki list hai, isliye pehla lene ke bajay text wale blocks chuno"}
+  ]},
+  {"title": "Check karo reply kyun khatam hua", "text": "`stop_reason` normal finish par `end_turn` hota hai, reply kat jaye to `max_tokens`, aur model mana kar de to `refusal`. Aisa kata hua answer jo poora dikhta hai, ek ganda bug hai, khaaskar jab tum JSON expect kar rahe ho."},
+  {"text": "Model output ko **untrusted input** samjho. Use run mat karo, SQL me paste mat karo aur raw HTML ki tarah render mat karo."},
+  {"q": "Web page ko model API seedha apni key se call karne ke bajay tumhare backend ko kyun call karna chahiye?", "options": [
+    "Browsers JSON nahi bhej sakte",
+    "Koi bhi page se key nikaal kar tumhara paisa kharch kar sakta hai",
+    "Model APIs HTTPS mana karti hain",
+    "Isse replies chhote ho jaate hain"
+  ], "why": "Browser ko jo kuch bhi ship hota hai wo uske user ko dikhta hai. Secrets server par hi rehte hain."},
+  {"text": "Stream kyun karein"},
+  {"text": "Lamba answer generate hone me kai seconds lag sakte hain. Agar tum poore ka wait karo, to user spinner ko ghoorta rehta hai. **Streaming** me text likhte-likhte dikhta hai. Total time lagbhag same hota hai, par pehle word se pehle ka wait bahut kam ho jata hai."},
+  {"title": "Tumhare server ke through streaming", "messages": [
+    {"text": "POST /chat/stream"},
+    {"text": "streaming ke saath request"},
+    {"text": "text ka tukda"},
+    {"text": "event: token"},
+    {"text": "aur tukde, phir end"},
+    {"text": "event: done"}
+  ]},
+  {"text": "Usual format **Server-Sent Events** (SSE) hai: ek lamba HTTP response jo chhote text events se bana hota hai. FastAPI me version 0.135 se built-in support hai. Tum events `yield` karte ho aur wo format kar deta hai."},
+  {"title": "app/llm.py me jodo", "notes": [
+    {"text": "FastAPI ko batata hai ki har yield ki hui value ko ek event ki tarah bheje"},
+    {"text": "Context manager upstream connection ko band kar deta hai, chahe kuch fail ho jaye"},
+    {"text": "data JSON encoded hai, isliye text ke andar newlines safe rehti hain"},
+    {"text": "Poora assembled message, usage log karne aur chat save karne ke kaam aata hai"},
+    {"text": "200 status pehle hi ja chuka hai, isliye failure ko event ki tarah report karo"}
+  ]},
+  {"title": "Browser me stream padhna", "notes": [
+    {"text": "Built-in EventSource sirf GET karta hai, isliye POST ke liye fetch use karo"},
+    {"text": "Ek blank line ek event ko khatam karti hai"},
+    {"text": "Aakhri piece aadha event ho sakta hai. Use agle read ke liye rakh lo"},
+    {"text": "textContent text ko safely dikhata hai, HTML ki tarah kabhi nahi"}
+  ]},
+  {"text": "Network chunks events ke saath line up nahi hote. Jo bug me words kabhi kabhi gayab ho jaate hain, wo lagbhag hamesha missing buffer hota hai."},
+  {"title": "LLM endpoint ke liye production checklist", "head": ["Risk", "Defence"], "rows": [
+    ["Koi tumhara bill badha deta hai", "Login zaroori karo, per user rate limit lagao, input length aur `max_tokens` cap karo"],
+    ["Model service slow ya down hai", "Timeouts, limited retries, ek clear fallback message"],
+    ["User text ya documents se prompt injection", "Model ko kam permissions do aur actions apne code me check karo"],
+    ["Pata hi nahi kitna cost aa raha hai", "Har request ka model name, token usage aur latency log karo"],
+    ["Proxy tumhari stream buffer kar leta hai", "Response buffering band karo aur asli proxy ke peeche test karo"],
+    ["User tab band kar deta hai", "Cancellation ko upstream stream band karne do"]
+  ]},
+  {"title": "Live commentary", "text": "Normal response aisa hai jaise match khatam hone ke baad match report padhna. Streaming live commentary sunna hai. Match chhota nahi hota, par tumhe kabhi ye sochna nahi padta ki kuch ho bhi raha hai ya nahi."},
+  {"title": "Database sessions aur streams", "text": "`yield` wali dependency aam taur par response bhejne tak khuli rehti hai, aur stream me ye bahut der ho sakti hai. Jo chahiye wo padho, session band karo, phir streaming shuru karo. Result save karne ke liye nayi session kholo."},
+  {"text": "Walkthrough: stream ke bytes"},
+  {"text": "SSE response plain text hota hai jo tukdon me aata hai. Har event me kuch `name: value` lines hoti hain, aur ek **empty line** event ka end batati hai. \"Restart the client\" answer ke liye browser ko kuch aisa milta hai."},
+  {"title": "Connection par kya travel karta hai", "notes": [
+    {"text": "Ye content type client ko batata hai ki events aane wale hain"},
+    {"text": "Data JSON hai, isliye spaces aur newlines bach jaati hain"},
+    {"text": "Aakhri event ke bina client \"finished\" aur \"cut off\" me fark nahi kar sakta"}
+  ]},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["Poora answer ek saath aa jata hai", "Proxy ya client buffer kar raha hai", "Proxy buffering disable karo; body ko stream ki tarah padho"],
+    ["Words kabhi kabhi gayab ho jaate hain", "Ek event do network chunks me toot gaya", "Buffer rakho aur blank line par split karo"],
+    ["Har word ke around quotes", "Data parse nahi hua", "`JSON.parse(data)`"],
+    ["Answer sentence ke beech me ruk jata hai", "`stop_reason` `max_tokens` hai", "User ko batao, ya limit badhao"],
+    ["Provider se 401", "Is environment me key missing hai", "Variable wahan set karo jahan server chal raha hai"]
+  ]},
+  {"text": "Conversations tumhara kaam hain"},
+  {"text": "Model API **stateless** hai: use pichla sawaal yaad nahi rehta. Conversation chalane ke liye tum turns store karte ho aur har baar dobara bhejte ho, roles `user` aur `assistant` ke beech alternate karte hue. History lambi to input tokens zyada, yaani memory ka paisa tumhe dena padta hai."},
+  {"title": "Message list banana", "notes": [
+    {"text": "Cost control karne ke liye sirf recent turns rakho"},
+    {"text": "Trim karne ke baad user turn se shuru karo"},
+    {"text": "Owner check karne ke baad conversation ID se apne database se history load karo"}
+  ]},
+  {"text": "Poori history browser se lekar us par bharosa mat karo. User use edit kar sakta hai, jisme wo cheezein bhi aa sakti hain jo assistant ne kabhi kahi hi nahi."},
+  {"q": "Streaming reply shuru ho chuka hai aur beech me model service fail ho gayi. Tumhari API ise kaise report kare?", "options": [
+    "Status code ko 500 kar do",
+    "Chupchap stream khatam kar do",
+    "Stream ke andar ek error event bhejo",
+    "Server restart karo"
+  ], "why": "Status aur headers pehle chunk se pehle hi bhej diye gaye the, isliye failure ko body ke andar travel karna padega."},
+  {"title": "Interview round", "items": [
+    {"q": "Server-Sent Events kya hain aur WebSockets se kaise alag hain?", "a": "SSE ordinary HTTP par server se client tak ek one-way stream hai, token streaming ke liye ideal. WebSockets two-way channel hain, jab dono side se bahut baar data jaye, jaise voice ya collaboration, tab kaam aate hain."},
+    {"q": "Kya streaming model ko fast bana deti hai?", "a": "Total me nahi. Ye pehle visible token tak ka time kam karti hai, jisse product bahut zyada responsive lagta hai."},
+    {"q": "LLM feature me cost kaise control karoge?", "a": "Authenticate aur rate limit karo, input aur output cap karo, task ke hisaab ka model chuno, jahan safe ho wahan repeated context ya answers cache karo, aur har feature aur user ka token usage monitor karo."},
+    {"q": "Model calls ka paisa diye bina ise test kaise karoge?", "a": "Client ko dependency ki tarah inject karo aur use ek fake se replace karo jo fixed text return kare, error cases samet. Real model par ek chhota alag evaluation set chalao."}
+  ]},
+  {"title": "Khud try karo", "text": "Bina paisa kharch kiye ek `async def fake_stream()` likho jo teen words yield kare aur beech me `await asyncio.sleep(0.5)` ho, aur use model ke bajay apne streaming endpoint se bhejo. Sahi behaviour: `curl -N` me teen `token` events aadhe second ke gap par aate dikhte hain, uske baad `done`."},
+  {"items": [
+    "API key sirf server par rehti hai.",
+    "Async client use karo, timeouts set karo aur provider errors ko apne status codes se map karo.",
+    "`stop_reason` check karo aur text blocks type ke hisaab se padho.",
+    "SSE se stream karo taaki users ko words jaldi dikhein; failures ko events ki tarah bhejo.",
+    "Limit, log aur doubt karo: bills, usage aur model output."
+  ]}
+ ]
+}

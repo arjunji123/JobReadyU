@@ -1,0 +1,120 @@
+{
+ "title": "Hashing: maps, sets aur frequency patterns",
+ "summary": "Interviews ka sabse kaam ka trick: memory dekar O(1) lookups lo. Seekho ki hash map andar se asal me kaise kaam karta hai.",
+ "part": "Part 2 · Core patterns",
+ "blocks": [
+  {"text": "Bada idea: search ko lookup bana do"},
+  {"text": "Unsorted array me search karna har baar `O(n)` leta hai. **Hash map** \"ye pehle dekha hai kya?\" ya \"is key ke neeche kya store hai?\" ka jawab *average me* `O(1)` me de deta hai. Isiliye slow nested loop ka standard fix hai: \"pehle cheezein map me daalo, phir loop ki jagah lookup karo\"."},
+  {"title": "Aise socho", "text": "Library me har book ko uske title se (ek formula se) ek rack number mil jata hai. Book dhundhne ke liye formula lagao aur seedha us rack par chalo, poori library me search karne ki zarurat nahi. Hash function wahi formula hai, aur rack bucket hai."},
+  {"text": "Hash map andar se kaise kaam karta hai"},
+  {"items": [
+    {"title": "Key ko hash karo", "text": "Hash function kisi bhi key (string, number, object) ko ek bade integer me badal deta hai, deterministically. Same key, same number, hamesha."},
+    {"title": "Index me compress karo", "text": "`index = hash % capacity`. Ab humare paas **buckets** ke internal array me ek slot hai."},
+    {"title": "Store / fetch", "text": "`(key, value)` ko us bucket me rakho, ya padhte waqt usi bucket me dekho."},
+    {"title": "Collisions handle karo", "text": "Do alag keys ek hi index par aa sakti hain (possible keys anginat hain par slots kam, to kuch ko share karna hi padega). Bucket ko ye sambhalna padta hai."},
+    {"title": "Bhar jaye to resize karo", "text": "Jab `size / capacity` (**load factor**) lagbhag 0.75 paar kar jaye, array double karo aur sab kuch dobara insert karo taaki buckets chhote rahein."}
+  ]},
+  {"text": "Chhote numbers se try karo. Maan lo ek naam ka hash 1234 aaya aur 8 buckets hain. `1234 % 8` ka remainder 2 hai, to naam bucket 2 me jata hai. Baad me wahi naam maangoge to wahi calculation tumhe usi bucket par bhejegi. Kuch search nahi karna padta."},
+  {"title": "Separate chaining: capacity 5, bucket 2 me collision", "rows": [{"label": "bucket 0"}, {"label": "bucket 1"}, {"label": "bucket 2"}, {"label": "bucket 3"}, {"label": "bucket 4"}], "caption": "\"asha\" aur \"meera\" same index par hash hote hain. \"meera\" ka lookup bucket 2 par jata hai aur uski chhoti si chain me keys compare karta hai."},
+  {"title": "Collisions solve karne ke do tareeke", "head": ["Strategy", "Kaise", "Kaun use karta hai", "Kamzor jagah"], "rows": [
+    ["**Chaining**", "har bucket me entries ki list (ya tree) hoti hai", "Java HashMap (lambi ho to list → tree), C++ std::unordered_map", "extra pointers, cache-unfriendly"],
+    ["**Open addressing**", "collision par agla free slot probe karo (linear / quadratic / double hashing)", "Python dict, Rust HashMap, kai fast C++ libraries", "deletes ko tombstones chahiye, lagbhag full hone par slow"]
+  ]},
+  {"title": "tinyHashMap.js", "notes": [
+    {"text": "Polynomial rolling hash: prime (31) se multiply karo taaki characters ka order matter kare. >>> 0 ise unsigned 32-bit int rakhta hai"},
+    {"text": "Bade number ko valid bucket index me compress karo"},
+    {"text": "Same key pehle se hai? duplicate add karne ki jagah overwrite karo"},
+    {"text": "Load factor check: isiliye inserts O(1) AMORTIZED hain"},
+    {"text": "Lookup sirf EK bucket scan karta hai, hash keys ko achhe se failaye to wo chhota hota hai"},
+    {"text": "Resize me har key ko re-hash karna padta hai kyunki index capacity par depend karta hai"}
+  ]},
+  {"title": "O(1) average hai, guaranteed nahi", "text": "Agar har key ek hi bucket me collide ho jaye, to map `O(n)` list ban jata hai. Achhe hash functions + resizing se aisa hona bahut kam hota hai. Interview me bolo: \"O(1) average, O(n) worst case.\" Java 8+ lambi chains ko balanced trees me badal deta hai, to jin keys ko order kiya ja sake unke liye worst case lagbhag `O(log n)` ho jata hai. (Balanced trees trees wali lecture me samjhaye gaye hain.)"},
+  {"q": "Hash map me kaunsi keys safely use ho sakti hain?", "options": ["Koi bhi key jiska hash aur equality store hone ke dauran kabhi na badle", "Sirf strings", "Sirf numbers", "Koi bhi mutable object, chahe baad me badal do"], "why": "Agar insert ke baad key mutate ho jaye, to uska hash badal jata hai aur entry unreachable ho jati hai. Isiliye JS Map object keys ko identity se compare karta hai (contents se nahi), aur Python lists jaise mutable built-ins ko dictionary key banane se mana karta hai."},
+  {"title": "`m.get(\"meera\")` andar kya karta hai", "steps": [
+    {"label": "key", "sub": "\"meera\""},
+    {"label": "hash", "sub": "ek bada integer"},
+    {"label": "% capacity", "sub": "bucket number"},
+    {"label": "keys compare karo", "sub": "sirf us bucket ke andar"},
+    {"label": "value", "sub": "ya undefined"}
+  ]},
+  {"text": "JavaScript me Map, Set aur plain objects"},
+  {"title": "Kaunsa uthaun?", "head": ["", "`Map`", "`Set`", "Plain `{}`"], "rows": [
+    ["Kya store karta hai", "key → value", "sirf unique values", "string/symbol key → value"],
+    ["Key types", "kuch bhi (numbers number hi rehte hain)", "kuch bhi", "strings me badal jati hain (`1` aur `\"1\"` takra jate hain)"],
+    ["Order", "insertion order", "insertion order", "integer jaisi keys pehle, ascending (surprise!)"],
+    ["Size", "`map.size`", "`set.size`", "`Object.keys(o).length`"],
+    ["Khatra", "koi nahi", "koi nahi", "`constructor` jaisi prototype keys; `Object.create(null)` ya Map use karo"],
+    ["Kiske liye best", "counting, caches, index maps", "dedupe, visited, membership", "fixed-shape records"]
+  ]},
+  {"text": "DSA problems me default Map ya Set rakho, plain object nahi. Agar keys numbers hain aur order matter karta hai, to object tumhe confuse karega."},
+  {"text": "Pattern 1: frequency counting"},
+  {"text": "Jab bhi problem *counts*, *duplicates*, *majority*, *top-k*, ya *anagrams* ki baat kare, pehle map se count karo. Idiom ek hi line ka hai: `count.set(x, (count.get(x) ?? 0) + 1)`."},
+  {"title": "\"level\" ke letters gino", "rows": [{"label": "padha"}, {"label": "ab uska count"}], "caption": "Final Map: l → 2, e → 2, v → 1. Sirf \"v\" ek baar aata hai, index 2 par."},
+  {"title": "firstUnique.js", "notes": [
+    {"text": "Pass 1: counts banao. ?? 0 missing key ko sambhalta hai"},
+    {"text": "Pass 2: ORIGINAL order me chalo, to pehla count 1 wala hi answer hai"},
+    {"text": "Do passes = O(n); extra space O(k), jahan k = distinct characters"}
+  ]},
+  {"text": "Group anagrams: achhi key chuno"},
+  {"text": "Hashing problems ka mushkil hissa ye tay karna hai ki **key kya honi chahiye**. Saare anagrams ke sorted letters same hote hain, to `\"eat\"`, `\"tea\"`, `\"ate\"` teeno `\"aet\"` ban jate hain."},
+  {"tabs": [
+    {"label": "JavaScript", "notes": [
+      {"text": "Word ka sorted (standard) form hi group id hai"},
+      {"text": "Bucket tab banao jab key pehli baar dikhe"},
+      {"text": "Total O(n · k log k), jahan k word ki length hai"}
+    ]},
+    {"label": "Python"},
+    {"label": "Java"}
+  ]},
+  {"text": "Pattern 2: yaad rakho kya dekh chuke ho"},
+  {"text": "Two Sum yahi pattern tha: pehle ke elements store karo, check karo ki partner pehle se hai kya. Yahi shape **duplicates**, **cycles** aur **visited nodes** pakadti hai. Ye hai ek bada example, *Longest Consecutive Sequence*, jisme sorting `O(n log n)` leti par Set se `O(n)` milta hai."},
+  {"title": "longestConsecutive.js", "notes": [
+    {"text": "Set duplicates hata deta hai aur O(1) membership deta hai"},
+    {"text": "Key insight: ginti sirf run ke pehle number se shuru karo. Ye skip na ho to O(n²) ho jayega"},
+    {"text": "Har number zyada se zyada ek while-loop me visit hota hai, to total kaam O(n) hai"}
+  ]},
+  {"text": "`for` ke andar `while` O(n²) jaisa dikhta hai. Hai nahi, kyunki run ka sirf **sabse chhota** number ginti shuru kar sakta hai. `1, 2, 3, 4` me 2, 3 aur 4 apna left neighbour dekhte hain aur turant haar maan lete hain. To run ek hi baar chala jata hai, chaar baar nahi."},
+  {"title": "Dry run: longestConsecutive([100, 4, 200, 1, 3, 2])", "head": ["n", "n - 1 maujood hai?", "Ginte hue numbers", "best"], "rows": [
+    ["100", "nahi, run shuru", "100", "1"],
+    ["4", "haan (3), skip", "-", "1"],
+    ["200", "nahi, run shuru", "200", "1"],
+    ["1", "nahi, run shuru", "1, 2, 3, 4", "4"],
+    ["3", "haan (2), skip", "-", "4"],
+    ["2", "haan (1), skip", "-", "4"]
+  ]},
+  {"text": "Pattern 3: count se group karo (bucket trick)"},
+  {"text": "*Top K Frequent Elements:* wo `k` values return karo jo sabse zyada aati hain. Count karne ke baad count se sort karna `O(n log n)` leta. Lekin count `n` se bada kabhi nahi ho sakta, to count ko hi array index bana sakte ho: `buckets[c]` me wo saari values hain jo `c` baar dikhi. Phir sabse bade index se neeche ki taraf padho."},
+  {"title": "topKBuckets.js", "notes": [
+    {"text": "Index = kitni baar; ek value zyada se zyada n baar aa sakti hai"},
+    {"text": "Har distinct value ek hi bucket me jati hai"},
+    {"text": "Sabse frequent se kam frequent tak chalo: kul O(n), sorting nahi"}
+  ]},
+  {"title": "[1, 1, 1, 2, 2, 3] ke buckets", "rows": [{"label": "count c"}, {"label": "c baar dikhi values"}], "caption": "c = 6 se neeche padho to pehli do values 1 aur phir 2 milti hain."},
+  {"title": "Hashing problem pehchano", "text": "Trigger phrases: \"find a pair/triplet with...\", \"count occurrences\", \"first non-repeating\", \"contains duplicate\", \"two arrays have common elements\", \"subarray with sum k\" (prefix sums ka map). Agar tumhara pehla idea partner dhundhne wala nested loop hai, to hash map shayad fix hai."},
+  {"title": "Pitfalls", "text": "(1) Loop ke andar array `.includes` use karke use `O(n)` kehna. (2) Jab keys numbers jaisi dikhein tab objects ko maps ki tarah use karna. (3) Ye bhoolna ki missing keys par `map.get(k)` `undefined` deta hai, isliye stored value `0` ho to `if (map.get(k))` fail ho jata hai. `has` use karo. (4) Floats ya mutable objects ko keys ki tarah hash karna."},
+  {"q": "Tumhe O(n) time me check karna hai ki unsorted array me koi do numbers target ke barabar sum karte hain ya nahi. Best tool kaunsa?", "options": ["Sort + binary search", "Ab tak dekhe numbers ka hash set", "Nested loop", "Stack"], "why": "Har x ke liye check karo ki (target - x) pehle se set me hai kya; O(n) time, O(n) space. Sorting O(n log n) leti hai."},
+  {"title": "Teen languages me same tools", "head": ["Kaam", "JavaScript", "Python", "Java"], "rows": [
+    ["Key se value", "`new Map()`", "`dict`", "`HashMap`"],
+    ["Unique values", "`new Set()`", "`set`", "`HashSet`"],
+    ["Items gino", "`m.set(x, (m.get(x) ?? 0) + 1)`", "`collections.Counter(items)`", "`m.merge(x, 1, Integer::sum)`"],
+    ["Key hai kya?", "`m.has(k)`", "`k in d`", "`m.containsKey(k)`"],
+    ["List ko key banana", "join karke string banao", "`tuple` use karo", "`List` ya `record`"]
+  ]},
+  {"title": "Khud try karo", "text": "`intersection(a, b)` likho jo wo values return kare jo dono arrays me hain, har ek ek baar, `O(a + b)` time me. Sahi result: `intersection([4, 9, 5, 4], [9, 4, 9, 8, 4])` values 9 aur 4 deta hai (kisi bhi order me), aur `intersection([1], [])` `[]` deta hai."},
+  {"title": "Practice aur interview", "items": [
+    {"q": "Contains Duplicate: koi value do baar aati hai?", "a": "Set me daalo; agar `set.has(x)` ho to true return karo. Ya `new Set(nums).size !== nums.length` compare karo. O(n) time aur space."},
+    {"q": "Subarray Sum Equals K (subarrays gino).", "a": "Running prefix sum rakho aur prefix → kitni baar dikha ka map. Har step par answer me `map.get(prefix - k)` jodo. Map ko `{0: 1}` se seed karo. O(n). (Prefix-sum lecture me dobara aayega.)"},
+    {"q": "Top K Frequent Elements.", "a": "Map se count karo, phir ya to size k ka min-heap use karo, O(n log k) (heaps lecture), ya har value ko uske count ke index wali list me daalo aur sabse bade count se neeche padho, O(n)."},
+    {"q": "Interview: HashMap resizing kaise handle karta hai aur insert O(1) amortized kyun hai?", "a": "Jab load factor ~0.75 se upar jata hai to capacity double hoti hai aur saari keys rehash hoti hain. Ye O(n) cost kabhi-kabhi hi aati hai (n/2 inserts ke baad), to saare inserts par failaya jaye to average O(1) aata hai."},
+    {"q": "Interview: HashMap vs TreeMap?", "a": "HashMap: O(1) average, koi ordering nahi. TreeMap (balanced search tree, trees lecture dekho): O(log n), keys sorted rehti hain, floor/ceiling/range queries support karta hai. Jab ordered iteration ya nearest-key queries chahiye tab TreeMap chuno."}
+  ]},
+  {"items": [
+    "Hash map = buckets ka array + hash function + collision handling + ~0.75 load par resizing.",
+    "Lookup/insert O(1) average, O(n) worst case; kabhi-kabhi rehash ki wajah se amortized.",
+    "Collisions normal hain: chaining (buckets me lists) ya open addressing (probing).",
+    "Algorithmic kaam me JS me {} ki jagah Map/Set lo; existence has se check karo, truthiness se nahi.",
+    "Frequency map, seen-set aur \"canonical key chuno\" zyadatar hashing problems cover karte hain.",
+    "O(n) memory dekar inner loop hatao aur O(n²) ko O(n) banao."
+  ]}
+ ]
+}

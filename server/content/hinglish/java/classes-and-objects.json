@@ -1,0 +1,140 @@
+{
+ "title": "Classes, objects aur constructors",
+ "summary": "Real cheezon ko objects ki tarah model karo, state aur behaviour ke saath.",
+ "part": "Part 2 · Object oriented Java",
+ "blocks": [
+  {"text": "Class versus object"},
+  {"text": "**Class** ek blueprint hai. **Object** us se bani ek cheez hai. Class **fields** (wo data jo object yaad rakhta hai) aur **methods** (wo jo wo kar sakta hai) describe karti hai."},
+  {"text": "Ab tak tumhara data aur tumhara code alag alag rahe hain: kuch variables yahan, kuch methods wahan. Das students ke liye tumhe das name variables aur das marks variables chahiye hote. Class jo data saath ka hai use un actions ke saath bundle karti hai jo use use karte hain, aur us bundle ko apna ek naam deti hai."},
+  {"title": "Ghar ka naksha", "text": "Ek architect ki drawing se kai ghar ban sakte hain. Ek ghar ko laal paint karne se baaki ghar ya drawing nahi badalti."},
+  {"title": "Ek class aur do objects", "notes": [
+    {"text": "Fields: har object ko apni alag copy milti hai."},
+    {"text": "Constructor ka naam class ka hota hai aur koi return type nahi hota. Ye `new` par chalta hai."},
+    {"text": "`this.owner` field hai. Akela `owner` parameter hai."},
+    {"text": "`new` object banata hai aur ek reference return karta hai."},
+    {"text": "Method ko usi ek object par call karta hai."}
+  ]},
+  {"title": "Ek class, kai objects", "root": {"label": "Account (class)", "sub": "blueprint", "children": [
+    {"label": "a", "sub": "Asha, 750"},
+    {"label": "b", "sub": "Ravi, 100"}
+  ]}},
+  {"title": "Deposit ke baad dono objects me kya hai", "caption": "Shape same, values alag.", "rows": [
+    {"label": "a"},
+    {"label": "b"}
+  ]},
+  {"text": "new step by step kya karta hai"},
+  {"items": [
+    {"title": "Memory reserve karo", "text": "Java naye object ke liye jagah banata hai, har field ke liye ek slot ke saath."},
+    {"title": "Defaults set karo", "text": "Har field ko uski default milti hai: 0, `false` ya `null`."},
+    {"title": "Constructor chalao", "text": "Tumhara code chalta hai jisme `this` naye object ko point karta hai, aur wo defaults ko overwrite karta hai."},
+    {"title": "Reference wapas do", "text": "Taiyar object ka address tumhare variable me store ho jaata hai."}
+  ]},
+  {"title": "new Account(\"Asha\", 500) chalte waqt ek account", "head": ["Moment", "`owner`", "`balance`"], "rows": [
+    ["Memory reserve hui, defaults set", "`null`", "0.0"],
+    ["`this.owner = owner` ke baad", "`\"Asha\"`", "0.0"],
+    ["`this.balance = opening` ke baad", "`\"Asha\"`", "500.0"],
+    ["`a.deposit(250)` ke baad", "`\"Asha\"`", "750.0"]
+  ]},
+  {"title": "Variables references hold karte hain, objects values", "caption": "Variables chalte hue method me rehte hain. Objects memory ke ek shared area me rehte hain jise heap kehte hain."},
+  {"text": "Fields, locals aur parameters"},
+  {"title": "Class me teen tarah ke variables", "head": ["Type", "Kahan declare hota hai", "Kab tak rehta hai", "Default hota hai?"], "rows": [
+    ["Field", "Class body me", "Object tak", "Haan"],
+    ["Parameter", "Method ke brackets me", "Method call tak", "Nahi, caller deta hai"],
+    ["Local variable", "Method body ke andar", "Apne block tak", "Nahi"]
+  ]},
+  {"text": "this: haath me wala object"},
+  {"text": "Method ya constructor ke andar `this` ka matlab hai **wo object jis par code abhi kaam kar raha hai**. Jab tum `a.deposit(250)` call karte ho, `this` `a` hota hai. Jab tum `b.deposit(10)` call karte ho, wahi code chalta hai aur `this` `b` hota hai."},
+  {"text": "`this.owner = owner` me dono words ek jaise dikhte hain par alag dabbe hain. `this.owner` object ka hai aur utni der rehta hai jitni der object. Sada `owner` wo value hai jo abhi kisi ne pass ki aur constructor khatam hote hi gayab ho jaati hai."},
+  {"title": "this ke teen use", "notes": [
+    {"text": "`private` ka matlab sirf is class ke andar ka code field ko chhu sakta hai."},
+    {"text": "Left: field. Right: parameter."},
+    {"text": "Object return karne se calls chain ho sakte hain."},
+    {"text": "Yahan koi clash nahi, isliye `count` ka matlab pehle se `this.count` hai."}
+  ]},
+  {"title": "this bhool jaana", "text": "`Account(String owner) { owner = owner; }` compile ho jaata hai, par ye parameter ko hi khud me assign karta hai. Field `null` hi rehta hai."},
+  {"text": "Constructors detail me"},
+  {"text": "Agar tum koi constructor nahi likhte, to Java ek khaali **default constructor** de deta hai. Jaise hi tum koi bhi constructor likhte ho, wo free wala gayab ho jaata hai."},
+  {"text": "Agle example me do cheezein baad ke lectures se hain. Field par `final` ka matlab hai ki use ek baar set kiya ja sakta hai aur kabhi nahi badal sakta. `throw new IllegalArgumentException(...)` constructor ko rok deta hai aur batata hai ki caller ne galat value pass ki."},
+  {"title": "Overloading aur chaining", "notes": [
+    {"text": "`final` fields ko constructor me bilkul ek baar set karna zaroori hai."},
+    {"text": "`this(...)` usi class ke doosre constructor ko call karta hai."},
+    {"text": "Kharab data ko darwaze par hi mana kar do, taaki koi invalid object exist hi na kare."}
+  ]},
+  {"text": "Constructor wo form hai jo naya object paane ke liye bharna padta hai. Agar form kharab jawab reject kar de, to jo bhi object exist karta hai wo achha hai, aur tumhare baaki code ko dobara check nahi karna padta."},
+  {"text": "null aur object ki zindagi"},
+  {"text": "Jo reference kisi ko point nahi karta wo `null` hai. Us par method call karne se `NullPointerException` throw hota hai. Jin objects ko koi refer nahi karta unhe baad me **garbage collector** hata deta hai, isliye tum memory haath se free nahi karte."},
+  {"title": "References", "notes": [
+    {"text": "Koi naya object nahi. Dono names ek account ko refer karte hain."},
+    {"text": "Sirf ek naam hataata hai. Object `second` ke through zinda rehta hai."}
+  ]},
+  {"title": "OOP ke chaar ideas", "text": "**Encapsulation** data ko methods ke peeche chhupata hai. **Inheritance** kisi doosri class ko reuse karta hai. **Polymorphism** ek call ko har object ke hisaab se alag behave karne deta hai. **Abstraction** dikhata hai ki kuch kya karta hai aur chhupata hai ki kaise."},
+  {"text": "Class ko step by step design karna"},
+  {"items": [
+    {"title": "Nouns dhoondho", "text": "\"Library members ko books udhaar deti hai\" me, likely classes `Library`, `Book` aur `Member` hain."},
+    {"title": "Har ek ko uska data do", "text": "Book ka title hota hai, author hota hai aur ye ki wo available hai ya nahi."},
+    {"title": "Har ek ko uske actions do", "text": "Book udhaar di ja sakti hai aur wapas ki ja sakti hai. Ye methods ban jaate hain."},
+    {"title": "Rules ko protect karo", "text": "Jo book pehle se udhaar hai wo dobara udhaar nahi di ja sakti. Method ye check karta hai."}
+  ]},
+  {"title": "Book class", "notes": [
+    {"text": "Field ki ek starting value ho sakti hai."},
+    {"text": "Rule object ke andar hi enforce hota hai."},
+    {"text": "Doosri koshish mana kar di jaati hai."}
+  ]},
+  {"text": "toString aur equals"},
+  {"text": "Har class chupchap `Object` naam ki built-in class se kuch methods ke saath shuru hoti hai. Unme se do tum lagbhag hamesha replace karna chahoge. `toString` tay karta hai ki object kaise print hoga. `equals` tay karta hai ki do objects kab same value maane jaayenge. Jab tak tum use replace nahi karte, `equals` `==` ki tarah behave karta hai: sirf bilkul wahi object equal hota hai."},
+  {"title": "Dono ko replace karna", "notes": [
+    {"text": "`@Override` compiler se kehta hai ki check kare ki tum sach me ek existing method replace kar rahe ho."},
+    {"text": "\"Kya doosri cheez ek Seat hai? Agar haan, to use `s` kaho.\""},
+    {"text": "Jab bhi `equals` likho, usi fields se `hashCode` likho. Ye ek number hai jise map aur set collections object dhoondhne ke liye use karte hain."},
+    {"text": "Object print karne par ye call hota hai."}
+  ]},
+  {"text": "Object ki copy banana"},
+  {"text": "`Account second = first;` reference copy karta hai, isliye abhi bhi ek hi account hai. Jab tumhe independent chahiye, to batao ki use kaise banana hai. **Copy constructor** sabse saaf tareeka hai."},
+  {"title": "Asli copy", "notes": [
+    {"text": "Maujooda object ki values se naya object banata hai."},
+    {"text": "Doosra naam, doosra object nahi."}
+  ]},
+  {"title": "home.x = 99 ke baad", "rows": [
+    {"label": "home aur alias"},
+    {"label": "copy"}
+  ]},
+  {"text": "Agar koi field khud ek object hai, jaise list, to reference copy karne se wo list phir bhi shared rehti hai. Sirf top level copy karna **shallow copy** hai. Andar ki cheezein bhi copy karna **deep copy** hai."},
+  {"text": "Object print karna"},
+  {"text": "Object print karne par `Book@1b6d3586` jaisa kuch dikhta hai jab tak class `toString` override nahi karti. `@Override public String toString()` lagao jo kaam ke fields return kare."},
+  {"text": "Objects ka saath kaam karna"},
+  {"text": "Program shayad hi kabhi ek class ka hota hai. Objects doosre objects ke references rakhte hain aur unse kaam karwate hain. Yahan ek `Member` upar wali `Book` class se book leta hai, isliye lending rule ek hi jagah rehta hai."},
+  {"title": "Ek member book udhaar leta hai", "notes": [
+    {"text": "Field kisi doosre object ko refer kar sakta hai. Ye null se shuru hota hai."},
+    {"text": "Ye member ka rule."},
+    {"text": "Book tay karti hai ki use udhaar diya ja sakta hai ya nahi."}
+  ]},
+  {"title": "Pehle do calls", "caption": "Dono members ek hi book ka reference rakhte hain, isliye doosre ko pata chal jaata hai ki wo pehle se bahar hai.", "messages": [
+    {"text": "borrow(book)"},
+    {"text": "lend()"},
+    {"text": "true"},
+    {"text": "borrow(book)"},
+    {"text": "lend()"},
+    {"text": "false"}
+  ]},
+  {"title": "Common galtiyan", "head": ["Symptom", "Wajah", "Fix"], "rows": [
+    ["Field par `NullPointerException`", "Field kabhi assign nahi hua, ya `this.` bhool gaye", "Use constructor me assign karo"],
+    ["Constructor kabhi chalta hi nahi", "Uska return type hai, jaise `void Account(...)`, isliye wo ek aam method hai", "Return type hata do"],
+    ["Saare objects me same value dikhti hai", "Field `static` declare hua tha", "Per-object data ke liye `static` hata do"],
+    ["`new Account()` par `Cannot find symbol`", "Tumne parameters wala constructor likha, isliye default wala chala gaya", "Arguments pass karo, ya doosra constructor add karo"]
+  ]},
+  {"title": "Khud try karo", "text": "`area()` aur `perimeter()` ke saath ek `Rectangle` class banao, constructor me negative sides reject karo, aur teen rectangles ka array rakho. Sabse bada area print karo."},
+  {"text": "Har field se poocho: kya bahar ki duniya ko ise seedha badalne dena chahiye? Aam taur par jawab nahi hota hai."},
+  {"q": "Constructor kab chalta hai?", "options": ["Jab class file compile hoti hai", "Jab program khatam hota hai", "Jab `new` object banata hai", "Sirf jab use normal method ki tarah call karo"], "why": "Constructor har naye object ko initialise karta hai."},
+  {"q": "Ek class sirf `Book(String title)` declare karti hai. `new Book()` kya karta hai?", "options": ["Null title wali book banata hai", "Default constructor use karta hai", "Run time par throw karta hai", "Compile nahi hota"], "why": "Default constructor tabhi add hota hai jab tum koi declare nahi karte."},
+  {"title": "Interview questions", "items": [
+    {"q": "Class aur object me kya fark hai?", "a": "Class definition hai. Object uska ek instance hai jo memory me apni field values ke saath rehta hai."},
+    {"q": "`this` kya hai?", "a": "Current object ka reference. Isse wo fields use hote hain jinhe parameter chhupa leta hai, constructors chain hote hain aur object ko kahin aur pass kiya jaata hai."}
+  ]},
+  {"items": [
+    "Class ek blueprint hai aur `new` objects banata hai",
+    "Constructors objects ko initialise karte hain aur `this(...)` se chain ho sakte hain",
+    "Kai references ek object ko point kar sakte hain",
+    "Garbage collector unreachable objects ko hata deta hai"
+  ]}
+ ]
+}

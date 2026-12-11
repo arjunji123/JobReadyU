@@ -1,0 +1,120 @@
+{
+ "title": "TCP, UDP, Congestion Control aur Load Balancing",
+ "summary": "Ports aur sockets, three-way handshake, reliability, flow vs congestion control, ARQ, aur L4/L7 load balancers.",
+ "part": "Part 2 · Computer Networks",
+ "blocks": [
+  {"text": "Do transport protocols, do philosophies"},
+  {"text": "IP sirf best-effort delivery ka vaada karta hai: packets kho sakte hain, duplicate ho sakte hain ya order badal sakta hai. Transport layer decide karti hai ki is par kya karna hai, aur **port numbers** se machine par sahi program chunti hai (HTTPS ke liye 443, DNS ke liye 53, SSH ke liye 22). **ACK** (acknowledgement) receiver ka batana hai ki kya pahunch gaya. **TCP** reliability, ordering aur flow/congestion control jodta hai. **UDP** lagbhag kuch nahi jodta, bas ports aur ek checksum, aur baaki application par chhod deta hai."},
+  {"title": "TCP vs UDP", "head": ["", "TCP", "UDP"], "rows": [["Connection", "Connection-oriented (pehle handshake)", "Connectionless"], ["Reliability", "ACKs, retransmission, in-order delivery", "Koi nahi, fire and forget"], ["Unit", "Byte stream (message boundaries nahi)", "Datagrams (boundaries bachti hain)"], ["Header", "20+ bytes", "8 bytes"], ["Flow / congestion control", "Haan", "Nahi"], ["Speed / overhead", "Slow, zyada overhead", "Tez, halka"], ["Kaun use karta hai", "HTTP/1.1 & 2, HTTPS, SSH, SMTP, databases", "DNS, VoIP, video calls, online games, **QUIC / HTTP-3**"]]},
+  {"title": "Real life me", "text": "TCP delivery confirmation wali registered post hai: har parcel ki receipt milti hai, khoya hua dobara bheja jaata hai, aur sab kuch order me pahunchta hai. UDP postcard ko letter box me daalna hai: tez aur sasta, par pahunchne ki guarantee nahi. Live cricket score ke liye theek hai, bank transfer ke liye nahi."},
+  {"title": "Jaanne layak ports", "head": ["Port", "Service", "Transport"], "rows": [["20, 21", "FTP data aur control", "TCP"], ["22", "SSH", "TCP"], ["23", "Telnet (unencrypted, bachna)", "TCP"], ["25", "SMTP (servers ke beech mail)", "TCP"], ["53", "DNS", "UDP aur TCP"], ["67, 68", "DHCP server aur client", "UDP"], ["80 / 443", "HTTP / HTTPS", "TCP (443 HTTP/3 ke liye UDP bhi)"], ["3306 / 5432 / 6379", "MySQL / PostgreSQL / Redis", "TCP"]]},
+  {"text": "Ek connection chaar values se pehchana jaata hai: **source IP, source port, destination IP, destination port**. Isi wajah se ek server ka port 443 ek saath hazaaron connections sambhal leta hai. Client side apne OS ka chuna hua ek temporary (**ephemeral**) port use karta hai."},
+  {"title": "TCP header ke wo fields jinke naam interviewers lete hain", "head": ["Field", "Kaam"], "rows": [["Source aur destination port", "Kaun se programs baat kar rahe hain"], ["Sequence number", "Is segment ke pehle data byte ki position"], ["Acknowledgement number", "Doosri taraf se agla expected byte"], ["Flags", "`SYN` open, `ACK` acknowledge, `FIN` close, `RST` abort, `PSH` abhi deliver karo"], ["Window size", "Receiver par free space (flow control)"], ["Checksum", "Kharabi detect karta hai"]]},
+  {"text": "Three-way handshake"},
+  {"text": "Koi data chalne se pehle dono sides **initial sequence numbers** (ISNs) par agree karte hain, taaki bytes ko number de sakein aur loss detect kar sakein."},
+  {"title": "TCP connection setup", "messages": [
+   {"text": "SYN  seq=x"},
+   {"text": "SYN+ACK  seq=y, ack=x+1"},
+   {"text": "ACK  ack=y+1"},
+   {"text": "data (GET / HTTP/1.1)"}
+  ]},
+  {"items": [
+   "Teen kyun, do kyun nahi? Server ko pakka hona chahiye ki *client* bhi receive kar sakta hai, aur purane connections ke stale duplicate SYNs reject hone chahiye.",
+   "SYNs ki aisi baadh jo teesra step kabhi poora nahi karti, **SYN flood** kehlati hai, ek denial-of-service attack; defence SYN cookies hain (teesra step aane tak server kuch store nahi karta).",
+   "Cost: data se pehle ek extra **RTT**. HTTPS upar se encryption (TLS) handshake jodta hai, jo agle lecture me hai, isliye connection reuse (keep-alive) matter karta hai."
+  ]},
+  {"title": "Connection teardown (four-way)", "messages": [
+   {"text": "FIN"},
+   {"text": "ACK"},
+   {"text": "FIN (bhejna khatam hone ke baad)"},
+   {"text": "ACK → client TIME_WAIT me baithta hai (~2×MSL)"}
+  ]},
+  {"title": "TIME_WAIT kyun?", "text": "Jo side pehle close karti hai wo wait karti hai (Linux par 60 s), taaki aakhri ACK kho jaye to dobara bheja ja sake, aur is connection ke purane der se aane wale packets mar jayein, uske baad hi wahi port pair reuse ho. Busy server par hazaaron TIME_WAIT sockets normal hain, leak nahi."},
+  {"title": "TCP states jo netstat ya ss me dikhte hain", "caption": "Simplified. Client upar wala raasta leta hai; server LISTEN se shuru hota hai. Bahut saare CLOSE_WAIT sockets ka matlab hai ki tumhara program unhe close nahi kar raha.", "edges": [
+   {"label": "SYN bhejo"},
+   {"label": "listen()"},
+   {"label": "SYN+ACK mila"},
+   {"label": "SYN mila"},
+   {"label": "ACK mila"},
+   {"label": "pehle close"},
+   {"label": "peer ne close kiya"}
+  ]},
+  {"text": "TCP reliability kaise paata hai"},
+  {"items": [
+   {"title": "Sequence numbers", "text": "Har byte numbered hai; receiver reorder karta hai aur duplicates girata hai."},
+   {"title": "Cumulative ACKs", "text": "ACK n ka matlab \"mere paas n-1 tak sab kuch hai, ab n bhejo\"."},
+   {"title": "Retransmission", "text": "Timeout (RTO) se pehle ACK nahi aaya, ya 3 duplicate ACKs (fast retransmit) → dobara bhejo."},
+   {"title": "Sliding window", "text": "Sender ke kai unacknowledged bytes ek saath raaste me ho sakte hain, stop-and-wait nahi."}
+  ]},
+  {"text": "\"ACK 101\" ka matlab ye **nahi** hai ki \"mujhe byte 101 mila\". Matlab hai \"mere paas 101 se pehle sab kuch hai, ab 101 bhejo\". Ek tukda kho jaye to receiver wahi number repeat karta rehta hai, chahe gap ke baad kitna bhi aaye. Isi repetition se sender ko pata chalta hai."},
+  {"text": "Walkthrough: ek lost segment, byte by byte"},
+  {"title": "Client 500 bytes ko 100-100 ke paanch segments me bhejta hai; doosra kho jaata hai", "head": ["Step", "Client bhejta hai", "Server ke paas hai", "Server reply karta hai"], "rows": [["1", "seq 1 (bytes 1-100)", "1-100", "ACK 101"], ["2", "seq 101: **lost**", "1-100", "kuch nahi aata"], ["3", "seq 201", "1-100, 201-300", "ACK 101 (duplicate 1)"], ["4", "seq 301", "1-100, 201-400", "ACK 101 (duplicate 2)"], ["5", "seq 401", "1-100, 201-500", "ACK 101 (duplicate 3)"], ["6", "**seq 101 dobara bhejta hai**", "1-500", "**ACK 501**"]]},
+  {"text": "Window kyun: ARQ family"},
+  {"text": "**ARQ** (automatic repeat request) ka general idea hai: jab tak acknowledge na ho, dobara bhejte raho. Sabse simple form, **stop-and-wait**, ek packet bhejta hai aur wait karta hai. Bhejne me 1 ms lage aur RTT 20 ms ho, to link sirf 1 / 21 = **lagbhag 5%** time busy rehta hai. Wait karne se pehle kai packets ki ek **window** bhejne se ye theek ho jaata hai."},
+  {"title": "Teen ARQ schemes (1 se 6 me packet 3 lost)", "head": ["Scheme", "Receiver baad ke packets rakhta hai?", "Sender dobara bhejta hai"], "rows": [["**Stop-and-wait**", "Baad me kuch bheja hi nahi", "3"], ["**Go-Back-N**", "Nahi, 4, 5, 6 ko discard karta hai", "3, 4, 5, 6"], ["**Selective repeat**", "Haan, unhe buffer karta hai", "Sirf 3"]]},
+  {"text": "TCP ek mix hai: iske ACKs Go-Back-N jaise cumulative hain, par receivers out-of-order data rakhte hain, aur **selective ACK** (SACK) ke saath sender sirf gaps dobara bhejta hai."},
+  {"q": "Ek TCP receiver ko bytes 1 se 100 aur bytes 201 se 300 mil gaye hain, par bytes 101 se 200 missing hain. Wo kaun sa cumulative ACK number bhejta hai?", "options": ["101", "301", "201", "100"], "why": "Cumulative ACK order me agla expected byte batata hai. 100 tak sab poora hai, to wo 101 maangta hai."},
+  {"text": "Flow control vs congestion control"},
+  {"text": "Aksar confuse hota hai. **Flow control** *receiver* ko bachata hai: wo free buffer ki receive window (rwnd) advertise karta hai. **Congestion control** *network* ko bachata hai: sender ek congestion window (cwnd) rakhta hai aur raaste me ek saath zyada se zyada `min(rwnd, cwnd)` bytes bhejta hai."},
+  {"text": "Funnel se bottle me paani daalna socho. **Flow control** hai \"bottle ko overfill mat karo\" (receiver). **Congestion control** hai \"funnel ko overflow mat karo\" (beech ka network). Sender us waqt jo limit chhoti ho wahi maanta hai."},
+  {"title": "cwnd growth (segments per RTT me)", "caption": "Slow start har RTT me double hota hai jab tak ssthresh (slow start threshold, yahan 16) na aa jaye, phir congestion avoidance har RTT me 1 jodta hai.", "rows": [
+   {"label": "RTT"},
+   {"label": "cwnd"}
+  ]},
+  {"title": "cwnd 20 tak pahunchne par loss kya karta hai", "caption": "Simplified Reno. Teen duplicate ACKs: aadhe se aage badho. Timeout: 1 se dobara shuru, naye ssthresh 10 tak double, phir 1 jodo.", "rows": [
+   {"label": "3 dup ACKs"},
+   {"label": "timeout"}
+  ]},
+  {"title": "Congestion control phases (Reno-style)", "head": ["Phase", "Behaviour", "Kab trigger hota hai"], "rows": [["Slow start", "cwnd har RTT double hota hai (naam ke bawajood exponential)", "Connection start, ya timeout ke baad"], ["Congestion avoidance", "cwnd += har RTT 1 segment (additive increase)", "cwnd ≥ ssthresh"], ["Fast retransmit / recovery", "3 dup ACKs ke baad lost segment dobara bhejo; cwnd aadha (multiplicative decrease)", "3 duplicate ACKs"], ["Timeout", "ssthresh = cwnd/2, cwnd wapas 1, phir slow start", "RTO expiry (severe congestion)"]]},
+  {"title": "AIMD, CUBIC, BBR", "text": "'Thoda badhao, loss par aadha karo' wala pattern **AIMD** hai aur isse flows bandwidth ko fairly share karte hain. Modern Linux ka default **CUBIC** hai; Google ka **BBR** sirf loss par react karne ki jagah bandwidth aur RTT ko model karta hai, aur lambe, high-bandwidth links ke liye popular hai."},
+  {"q": "Ek TCP sender ko ek hi sequence number ke liye teen duplicate ACKs milte hain. Wo kya karta hai?", "options": ["Timeout ka wait karta hai", "Connection close kar deta hai", "Missing segment ko fast retransmit karta hai aur cwnd aadha karta hai", "cwnd ko 1 par reset karke slow start shuru karta hai"], "why": "Teen duplicate ACKs batate hain ki ek hi segment lost hua hai jabki baad wale aa rahe hain, isliye TCP RTO ka wait kiye bina turant retransmit karta hai aur cwnd aadha karta hai (fast recovery). Poora timeout zyada severe case hai jo cwnd ko 1 par reset karta hai."},
+  {"text": "Window speed ko bhi limit karti hai. Ek round trip me zyada se zyada ek window ka data raaste me ho sakta hai, to **throughput zyada se zyada window / RTT** hota hai. 100 ms RTT ke saath 64 KB window sirf lagbhag 640 KB per second deti hai, link kitna bhi tez ho. Modern TCP **window scale** option se kaafi badi windows allow karta hai."},
+  {"text": "Code me sockets"},
+  {"text": "**Socket** kisi program ka network connection ke ek end ka handle hai. Server ek socket ko port se bind karta hai aur wait karta hai. *Echo* server wahi wapas bhej deta hai jo use mila (yahan upper-case karke)."},
+  {"tabs": [
+   {"label": "TCP echo server", "notes": [
+    {"text": "SOCK_STREAM = TCP"},
+    {"text": "SO_REUSEADDR se TIME_WAIT ke bawajood jaldi restart kar sakte ho"},
+    {"text": "accept har client ke liye ek NAYA socket lautata hai (ye simple server ek time par ek ko handle karta hai)"},
+    {"text": "TCP me message boundaries nahi hoti, real protocols ko length prefixes ya delimiters chahiye"}
+   ]},
+   {"label": "UDP echo server", "notes": [
+    {"text": "SOCK_DGRAM = UDP: listen/accept nahi"},
+    {"text": "Har recvfrom ek poora datagram lautata hai; lost wala bas kabhi aata hi nahi"}
+   ]}
+  ]},
+  {"text": "Interview trap: 'UDP unreliable hai, to use kyun karein?' Jawab hai latency. Video call me 200 ms purane frame ko retransmit karne se behtar hai use skip kar dena. Aur QUIC (HTTP/3) UDP ke upar apni reliability khud banata hai."},
+  {"text": "Poori conversation ek hi run me dekhne ke liye ye program ek background thread me server start karta hai aur usi machine (`127.0.0.1`) se usse connect hota hai. Ye stream wala trap bhi dikhata hai: **ek `recv` ek message nahi hota**, isliye receiver tab tak padhta hai jab tak doosri taraf khatam na kar de."},
+  {"title": "client_and_server.py", "notes": [
+   {"text": "Ek baar me zyada se zyada 4 bytes padhta hai, to ek message ke liye kai reads lagte hain"},
+   {"text": "Three-way handshake isi call ke andar hota hai"},
+   {"text": "Do sends, phir bhi server ko ek continuous stream dikhti hai"},
+   {"text": "Half-close: hum abhi bhi reply receive kar sakte hain"}
+  ]},
+  {"text": "Load balancers: L4 vs L7"},
+  {"text": "Ek server popular site nahi sambhal sakta, isliye traffic ko kai servers me **load balancer** (LB) se baanta jaata hai, jo backends ka health-check bhi karta hai aur dead wale hata deta hai. Stack me wo kahan baitha hai, isse decide hota hai ki wo kya dekh sakta hai."},
+  {"title": "Ek typical setup", "edges": [null, null, null, {"label": "hata diya"}]},
+  {"title": "L4 vs L7 load balancing", "head": ["", "Layer 4 (transport)", "Layer 7 (application)"], "rows": [["Kya dekhta hai", "Sirf IP + port", "HTTP URL, headers, cookies"], ["Speed", "Bahut tez, payload parse nahi", "Zyada CPU (TLS khud decrypt karta hai, HTTP padhta hai)"], ["Routing", "Connection ke hisaab se", "`/api` → service A, `/img` → service B; cookie se sticky sessions"], ["Extras", "—", "Caching, compression, login checks, WAF (web application firewall)"], ["Examples", "AWS NLB, HAProxy (TCP mode), IPVS", "Nginx, AWS ALB, Envoy, HAProxy (http mode)"]]},
+  {"title": "Balancing algorithms", "head": ["Algorithm", "Kaise", "Kab best"], "rows": [["Round robin", "Baari baari se agla server", "Servers barabar, requests similar"], ["Weighted round robin", "Bade servers ko zyada baari", "Mixed hardware"], ["Least connections", "Sabse kam active connections wala server chuno", "Lambi chalne wali ya uneven requests"], ["IP hash", "hash(client IP) → same server", "Sasti session stickiness"], ["Consistent hashing", "Ring; node jodne par kam keys hilti hain", "Caches, sharded backends"]]},
+  {"title": "Forward proxy vs reverse proxy", "text": "**Forward proxy** *clients* ke aage baitha hota hai aur unki taraf se requests karta hai (office ka web filter). **Reverse proxy** *servers* ke aage baitha hota hai aur unki taraf se requests receive karta hai (Nginx). L7 load balancer ek reverse proxy hai. **VPN** ek encrypted tunnel banata hai taaki tumhara traffic kisi aur network se aata dikhe."},
+  {"text": "**Sticky sessions** ka matlab hai ki wahi user baar baar usi server tak pahunchta hai. **Consistent hashing** servers aur keys ko ek ring par rakhti hai, aur har key clockwise agle server ki hoti hai, to server jodne par sirf uske paas ki keys hilti hain."},
+  {"text": "Aam galtiyan"},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [["`Connection refused`", "Us port par kuch listen nahi kar raha", "Server start karo; port aur jis address par bind hua wo check karo"], ["Connection **times out** ho jaata hai", "Firewall packets drop kar raha hai, ya host unreachable hai", "Firewall aur security rules, routing check karo"], ["`Address already in use`", "Port kisi aur process ke paas hai, ya purane connections TIME_WAIT me hain", "Doosra process band karo; `SO_REUSEADDR` set karo"], ["Messages chipak ke ya aadhe kat ke aate hain", "Maan liya ki ek send = ek recv", "Length prefix ya delimiter jodo"], ["Load balancer ke peeche users random logout ho jaate hain", "Session ek server ki memory me rehta hai", "Sessions ko shared store me rakho, ya sticky sessions use karo"]]},
+  {"title": "Khud try karo", "text": "Ek terminal me TCP echo server chalao. Doosre me `python3 -c \"import socket; s = socket.create_connection(('127.0.0.1', 9000)); s.sendall(b'hello'); print(s.recv(1024))\"` chalao. Tumhe `b'HELLO'` dikhna chahiye. Server band karo aur client dobara chalao: `ConnectionRefusedError` milna chahiye."},
+  {"title": "Interview round: transport aur load balancing", "items": [
+   {"q": "TCP three-way handshake samjhao.", "a": "Client apne initial sequence number ke saath SYN bhejta hai; server apne ISN ke saath SYN+ACK se reply karta hai aur client wale +1 ko acknowledge karta hai; client ACK bhejta hai. Ab dono sides sequence numbers par agree hain aur connection establish hai; data aa sakta hai (teesre packet me bhi)."},
+   {"q": "Flow control vs congestion control?", "a": "Flow control receiver ki advertised window se tez sender ko dheeme receiver par bhaari padne se rokta hai. Congestion control cwnd, slow start aur AIMD se senders ko network overload karne se rokta hai. Effective window = min(rwnd, cwnd)."},
+   {"q": "Game ya video call UDP kyun use karegi?", "a": "Late data bekaar data hai. TCP ki retransmission aur in-order delivery latency badhate hain (head-of-line blocking); UDP me app lost packets skip kar sakti hai ya apni halki recovery jod sakti hai."},
+   {"q": "Head-of-line blocking kya hai?", "a": "TCP me ek lost segment baad ke saare bytes ki delivery ko tab tak rokta hai jab tak wo retransmit na ho. TCP par HTTP/2 ye saari multiplexed streams ke liye inherit karta hai; QUIC par HTTP/3 per-stream loss recovery se ise fix karta hai."},
+   {"q": "L4 vs L7 load balancer, kab kaun sa?", "a": "L4 raw speed, non-HTTP protocols ya database traffic ke liye; L7 tab jab content-based routing, TLS termination, header manipulation, sticky sessions ya WAF features chahiye."},
+   {"q": "Agar load balancer khud fail ho jaye to?", "a": "Wo single point of failure ban jaata hai, to unhe pairs me/active-active chalao, floating virtual IP (VRRP/keepalived), anycast, ya kai LBs par DNS se; cloud LBs ye tumhare liye karte hain."}
+  ]},
+  {"items": [
+   "TCP = reliable ordered byte stream (handshake, ACKs, windows); UDP = minimal datagrams.",
+   "SYN → SYN+ACK → ACK; teardown me dono taraf FIN/ACK aur TIME_WAIT hota hai.",
+   "Flow control = receiver window; congestion control = cwnd (slow start, AIMD, fast retransmit).",
+   "QUIC/HTTP-3 UDP par chalta hai taaki TCP ka head-of-line blocking aur handshake latency bach sake.",
+   "L4 LBs IP/port par route karte hain, L7 LBs HTTP content par; health checks jodo aur single LB failure se bacho."
+  ]}
+ ]
+}

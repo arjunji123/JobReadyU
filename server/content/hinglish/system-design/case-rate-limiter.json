@@ -1,0 +1,168 @@
+{
+ "title": "Case Study: Rate Limiter",
+ "summary": "Distributed rate limiter design karo: algorithms, Redis atomicity, placement, sharding aur failure choices.",
+ "part": "Part 4 · Case Studies",
+ "blocks": [
+  {"text": "**Rate limiter** cap karta hai ki ek client ek period me kitni requests kar sakta hai, jaise minute me 100. Ye password guessing aur scraping rokta hai, ek shor machane wale customer ko baaki sabko bhookha rakhne se rokta hai, aur paid downstream APIs ka bill control me rakhta hai. Ye interview ka favourite question hai kyunki itna chhota hai ki khatam ho jaye aur itna deep hai ki probe kiya ja sake."},
+  {"text": "Step 1: Requirements"},
+  {"items": [
+    {"title": "Functional", "text": "User, API key ya IP address ke hisaab se limit lagao. Endpoint aur plan ke hisaab se alag rules. Extra requests ko saaf response ke saath reject karo."},
+    {"title": "Non-functional", "text": "Sirf ek-do millisecond add kare, kai servers par kaam kare, highly available, kam memory use kare."},
+    {"title": "Out of scope", "text": "Bade network-level attacks (DDoS). Unhe tumhare tak pahunchne se pehle CDN ya cloud edge absorb kar leta hai."}
+  ]},
+  {"text": "Step 2: Estimation"},
+  {"title": "Maan lo 50M daily users, har ek ki 200 requests", "head": ["Quantity", "Math", "Result"], "rows": [
+    ["Requests per day", "50M x 200", "10 billion"],
+    ["Average checks", "10B / 86,400", "~115,000 per second"],
+    ["Peak", "3 x average", "~350,000 per second"],
+    ["Memory", "10M keys ek saath active x ~100 B", "~1 GB"],
+    ["Redis shards", "har ek ~100k script calls/s maan lo", "4 chahiye, headroom ke liye 6 chalao"]
+  ]},
+  {"title": "Numbers kya kehte hain", "text": "Memory bahut chhoti hai, par operation rate high hai. To hum **throughput** ke liye shard karte hain, storage ke liye nahi, aur har check ko ek hi round trip banate hain. 100k ka figure ek planning assumption hai: apna setup khud benchmark karo."},
+  {"text": "Step 3: Contract"},
+  {"title": "Reject hue client ko kya dikhta hai", "notes": [
+    {"text": "429 \"tum bahut zyada bhej rahe ho\" ke liye standard status code hai."},
+    {"text": "Kitne seconds wait karna hai. Achhe clients tumhe hammer karne ke bajaye isse follow karte hain."}
+  ]},
+  {"text": "Kai APIs bacha hua quota bhi headers me bhejti hain, jaise `X-RateLimit-Remaining`. Naam providers ke beech alag hote hain: ek IETF draft `RateLimit` aur `RateLimit-Policy` headers define karta hai, par wo abhi draft hai, final standard nahi."},
+  {"text": "Step 4: Data model"},
+  {"head": ["Data", "Example", "Kahan rehta hai"], "rows": [
+    ["Rule", "`POST /login`: har IP par minute me 5", "Config file ya DB, har gateway me cached"],
+    ["Counter key", "`rl:login:ip:203.0.113.9`", "Redis (ek in-memory key-value store)"],
+    ["Counter value", "bache hue tokens aur last refill time", "Wahi key, TTL (auto-expiry) ke saath"]
+  ]},
+  {"text": "Step 5: Ye kahan chalta hai?"},
+  {"head": ["Jagah", "Achha", "Kamzor"], "rows": [
+    ["Client me", "Faltu calls bachte hain", "Koi bhi bypass kar sakta hai. Us par kabhi bharosa mat karo"],
+    ["API gateway (front door)", "Saari services ke liye ek jagah, jaldi reject karta hai", "Business rules ke baare me kam jaanta hai"],
+    ["Har app me middleware", "User plan aur business context use kar sakta hai", "Servers ke beech state share karni padti hai"]
+  ]},
+  {"title": "Distributed rate limiter", "edges": [null, {"label": "allowed"}, {"label": "check"}, {"label": "rules"}]},
+  {"text": "Gateways apne koi counters nahi rakhte. Agar 10 gateways me se har ek alag ginta, to 100 ki limit par 1,000 nikal sakte the. Count ek shared, fast jagah par rehna chahiye."},
+  {"text": "Step 6: Deep dive, algorithms"},
+  {"title": "Paanch algorithms", "head": ["Algorithm", "Idea", "Strength", "Weakness"], "rows": [
+    ["Fixed window", "Har calendar minute ka ek counter", "Chhota aur simple", "Boundary ke aas paas limit ka 2x tak"],
+    ["Sliding window log", "Har request ka timestamp rakho", "Exact", "Traffic ke saath memory badhti hai"],
+    ["Sliding window counter", "Is window ko pichhli window ke saath blend karo", "Smooth, do counters", "Approximate"],
+    ["Token bucket", "Tokens steadily refill hote hain; har request ek kharch karti hai", "Chhote bursts allow karta hai", "Do settings tune karni padti hain"],
+    ["Leaky bucket", "Ek queue jo constant rate se drain hoti hai", "Output bahut steady", "Bursts wait karte hain ya drop ho jaate hain"]
+  ]},
+  {"title": "fixed-window.js - aur uski boundary problem", "notes": [
+    {"text": "Window number key ka hissa hai, isliye har naya minute zero se shuru hota hai."},
+    {"text": "Second 59 par paanch requests pehle minute ko khatam kar deti hain."},
+    {"text": "Do second baad nayi window hai, to paanch aur pass ho jaati hain: limit se double."}
+  ]},
+  {"text": "Sliding window counter"},
+  {"text": "Ye boundary burst ko weighted estimate se fix karta hai. Limit minute me 100, pichhle minute me 84 requests, is minute me ab tak 36, aur hum is minute me 25% aage hain. To pichhle minute ka 75% abhi bhi last 60 seconds se overlap karta hai: `84 x 0.75 + 36 = 99`. Ek aur request allowed hai, agli reject hogi. Ye maanta hai ki pichhli requests barabar phaili thi, isliye ye approximate hai."},
+  {"text": "Tumhare \"last 60 seconds\" ek window hai jo clock par sarakti hai. Is minute me ek chauthai aage jaane par wo pichhle minute ka teen chauthai abhi bhi cover karti hai. To tum purane total ka teen chauthai ginte ho, plus jo bhi naya hai. Timestamps ki zarurat nahi, bas do numbers."},
+  {"text": "Code me sliding window log aur counter"},
+  {"title": "windows.js - dono boundary burst fix karte hain (har ek me ek client)", "notes": [
+    {"text": "Log: ek window se purane timestamps bhool jao, phir jo bacha use gino. Exact hai, par har request ka ek number store karta hai."},
+    {"text": "Pichhli window ka total tabhi rakho jab wo sach me abhi se theek pehle wali ho. Lambi shaanti ke baad wo zero hota hai."},
+    {"text": "Pichhli window ka kitna hissa abhi bhi last 60 seconds ke andar hai."},
+    {"text": "Is request ko milakar estimated count limit se zyada nahi hona chahiye."}
+  ]},
+  {"title": "1,000 per hour ki limit ke saath har client ki memory", "head": ["Algorithm", "Kya store hota hai", "Lagbhag size"], "rows": [
+    ["Fixed window", "Ek counter", "Kuch bytes plus key"],
+    ["Sliding window counter", "Do counters", "Kuch bytes plus key"],
+    ["Token bucket", "Bache tokens aur last time", "Kuch bytes plus key"],
+    ["Sliding window log", "8 bytes ke 1,000 tak timestamps", "Kam se kam 8 KB: 10 million clients ke liye lagbhag 80 GB"]
+  ]},
+  {"text": "Token bucket"},
+  {"title": "Capacity 5, har second 1 token refill", "rows": [
+    {"label": "start: full"},
+    {"label": "4 requests"},
+    {"label": "2 s baad"},
+    {"label": "4 requests"}
+  ], "caption": "Aakhri row me teen requests pass hoti hain aur chauthi ko 429 milta hai."},
+  {"title": "token-bucket.js - ek server, memory me", "notes": [
+    {"text": "Lazy refill: koi timer nahi. Hum nikaalte hain ki pichhli call ke baad kitne tokens kamaye."},
+    {"text": "Cap ek idle user ko unlimited burst jama karne se rokta hai."},
+    {"text": "Ek request ke liye bhi kaafi nahi, to reject."}
+  ]},
+  {"text": "Leaky bucket: doosra bucket"},
+  {"title": "Leaky bucket, queue ki tarah", "steps": [
+    {"label": "Requests aati hain", "sub": "bursts me"},
+    {"label": "Waiting line", "sub": "fixed size; overflow reject hota hai"},
+    {"label": "Drain", "sub": "har 200 ms me ek"},
+    {"label": "Service", "sub": "ko steady 5 per second dikhta hai"}
+  ]},
+  {"left": {"title": "Token bucket", "items": [
+    "Bhejne ki permission jama karta hai",
+    "Jab tak tokens hain burst **turant** nikal jaata hai",
+    "User-facing APIs ke liye achha"
+  ]}, "right": {"title": "Leaky bucket", "items": [
+    "Requests ko hi queue me rakhta hai",
+    "Burst time ke saath **smooth** ho jaata hai",
+    "Nazuk downstream ko protect karne ke liye achha, jaise strict pace wali partner API"
+  ]}},
+  {"q": "Kaun sa algorithm controlled burst allow karta hai aur phir bhi steady average rate enforce karta hai?", "options": ["Fixed window", "Leaky bucket", "Token bucket", "Sliding window log"], "why": "Bucket ki capacity sabse bada burst hai; refill rate long-run average hai."},
+  {"text": "Deep dive: race condition"},
+  {"text": "Bucket Redis me ho to naive version value padhta hai, app code me badalta hai, phir wapas likhta hai. Do gateways dono wahi last token padh sakte hain."},
+  {"title": "Dono requests pass hoti hain, par token sirf ek tha", "messages": [
+    {"text": "tokens padho"},
+    {"text": "tokens padho"},
+    {"text": "1"},
+    {"text": "1"},
+    {"text": "write 0 (allow)"},
+    {"text": "write 0 (allow)"}
+  ]},
+  {"text": "Fix ye hai ki read, calculate aur write ko ek **atomic** step banao (beech me aur kuch chal nahi sakta). Redis **Lua script** (Redis ke andar chalne wala chhota program) ko atomically chalata hai."},
+  {"text": "Ek ticket bachi hai, do clerks hain. Dono dekhte hain, ek ticket dikhti hai, aur dono bech dete hain. \"Atomic\" ka matlab hai ki clerk **ek hi move me dekhta bhi hai aur le bhi leta hai**, aur doosre clerk ko wait karna padta hai. Doosra phir zero dekhta hai aur na bol deta hai."},
+  {"title": "redis-token-bucket.js", "notes": [
+    {"text": "Redis ki clock use karo, taaki thodi alag clocks wale gateways asahmat na ho sakein."},
+    {"text": "Har client ke liye ek Redis hash dono numbers rakhta hai."},
+    {"text": "Wahi lazy refill jo pehle tha, ab Redis ke andar."},
+    {"text": "Idle keys gayab ho jaati hain. Tab tak bucket waise bhi dobara full ho chuka hota."},
+    {"text": "Ek round trip. \"1\" batata hai ki script ek key use karti hai, jo Redis ko cluster me routing ke liye chahiye."}
+  ]},
+  {"text": "Ek client ko script ke through follow karo"},
+  {"title": "allow(key, 10, 5): capacity 10, har second 5 refill", "head": ["Time", "Mile tokens", "Pichhli call ke baad refill", "Decision", "Save hue tokens"], "rows": [
+    ["0.0 s, sabse pehli call", "kuch nahi, to 10", "0", "allow", "9"],
+    ["0.0 s, nau aur calls", "9 se 1 tak", "0", "nau ke nau allow", "0"],
+    ["0.1 s", "0", "0.1 x 5 = 0.5", "reject (1 se kam)", "0.5"],
+    ["0.3 s", "0.5", "0.2 x 5 = 1.0", "allow", "0.5"],
+    ["10 s", "0.5", "10 se kahin zyada, cap hua", "allow", "9"]
+  ]},
+  {"text": "Ise app me jodna"},
+  {"title": "rate-limit.js - kisi bhi allow() function ke around Express middleware", "notes": [
+    {"text": "Paanch koshishein, har 12 second me ek refill. Agar limiter down hai, to refuse karo."},
+    {"text": "User ID ko prefer karo; anonymous traffic ke liye IP address par aa jao."},
+    {"text": "Fail open ya closed har rule ka decision hai, jo ek jagah likha jaata hai."},
+    {"text": "Ek token ke refill hone me lagne wala time, round up kiya hua. Ek safe, thoda cautious hint."}
+  ]},
+  {"title": "Path khud match karna", "text": "Ek global middleware jo `req.method + req.path` dekhta hai, use bypass karna aasaan hai: Express by default `/Login` aur `/login/` ko `/login` wala hi route maanta hai, par tumhari lookup table nahi maanti. Limiter ko route par hi lagao, jaise neeche ke comments me hai."},
+  {"text": "Deep dive: scale aur failure"},
+  {"title": "Follow-up sawaal aur jawab", "head": ["Problem", "Answer", "Cost"], "rows": [
+    ["Ek Redis kaafi nahi", "Client key se shard karo, to ek client hamesha ek hi shard par jaata hai", "Bahut hot key phir bhi ek shard par hi girti hai"],
+    ["Redis down hai", "Zyadatar APIs ke liye **fail open** (allow); login ya OTP ke liye **fail closed** (reject)", "Ya to unprotected ya unavailable"],
+    ["Ek round trip bhi bahut slow hai", "Har gateway tokens ka chhota batch leta hai aur local kharch karta hai", "Limit approximate ho jaati hai"],
+    ["Kai regions", "Har region ko limit ka ek hissa do", "Ek region ka user doosri jagah ka unused hissa use nahi kar sakta"],
+    ["Ek IP ke peeche kai users", "User ID ya API key prefer karo; IP limits generous rakho", "Anonymous traffic ko alag karna mushkil hai"]
+  ]},
+  {"title": "Galat IP par bharosa", "text": "Load balancer ke peeche connection balancer se aata hai, isliye us par limit lagane se sab ek saath throttle ho jaate hain. Asli client IP `X-Forwarded-For` header me aata hai, par clients wo header fake kar sakte hain. Sirf apne proxy ka joda hua value trust karo (Express me `trust proxy` configure karo)."},
+  {"text": "Ye bhi bolo ki tum kya monitor karoge: har rule par kitni requests reject ho rahi hain. Achanak badhna matlab attack, ya tumne limit bahut kam rakhi."},
+  {"q": "Tumhara limiter OTP endpoint ko protect karta hai aur Redis unreachable ho jaata hai. Safer default kya hai?", "options": ["Fail open", "Fail closed ya strict local limit par aa jao", "Limit hamesha ke liye hata do", "Hamesha retry karte raho"], "why": "Unlimited OTP endpoint brute-force ho sakta hai ya bada SMS bill bana sakta hai. Sensitive endpoints ke liye sab kuch allow karne se refuse karna safer hai."},
+  {"title": "Real life me", "text": "Theme park ki ride tumhe tokens deti hai: tumhari jeb me zyada se zyada paanch aate hain, aur booth har minute ek naya deta hai. Wait karne ke baad tum lagatar paanch baar ride kar sakte ho, par poori dopahar me minute me ek se zyada nahi. Aur booth ka record **ek** hona chahiye: agar teen booths apni apni list rakhte, to tum teeno se collect kar lete."},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Likely cause", "Fix"], "rows": [
+    ["Clients ko limit se kai guna zyada milta hai", "Har server apna alag ginta hai", "Ek shared counter"],
+    ["Load me limit thodi cross ho jaati hai", "Read aur write alag commands hain", "Ek atomic script"],
+    ["Sab ek saath throttle ho jaate hain", "Saara traffic proxy ke IP ka dikhta hai", "Trusted proxies sahi configure karo"],
+    ["Redis memory sirf badhti hai", "Bina expiry wali keys", "Har limiter key par TTL lagao"],
+    ["Reject hue clients tight loop me retry karte hain", "`Retry-After` nahi, client backoff nahi", "Header bhejo; jitter ke saath back off karo"]
+  ]},
+  {"title": "Khud try karo", "text": "`windows.js` me doosre burst ko `61_000` se `90_000` par le jao (agle minute ke beech me). Sahi result: log ab bhi sirf 5 allow karta hai, kyunki pehli paanch sirf 31 second purani hain, jabki counter 7 allow karta hai, kyunki wo maanta hai ki pehli paanch me se sirf aadhi window me bachi hain. Ye gap hi approximation hai."},
+  {"items": [
+    {"q": "Fixed window risky kyun hai?", "a": "Client poori limit ek window ke end me kharch kar sakta hai aur phir agli ke start me dobara, to bahut kam time me lagbhag double limit mil jaati hai."},
+    {"q": "Lua script kyun use karte hain?", "a": "Read, calculate aur write ek atomic step hone chahiye. Warna concurrent requests wahi value padhti hain aur sab nikal jaati hain. Redis script ko bina doosre commands beech me ghuse chalata hai."},
+    {"q": "Rate limiting vs load shedding?", "a": "Rate limiting har client ko rule ke hisaab se cap karta hai. Load shedding kaam isliye reject karta hai kyunki system khud overloaded hai, chahe bheja kisi ne bhi ho, aur aam taur par low-priority requests pehle girti hain."}
+  ]},
+  {"items": [
+    "Key (user, API key, IP), rule aur response (429 + Retry-After) decide karo.",
+    "Token bucket bursts allow karta hai; sliding window counter limits ko sasti me smooth karta hai; fixed window sabse simple hai.",
+    "Counters ko shared store me rakho aur atomically update karo.",
+    "Client key se shard karo; har endpoint ke liye fail open ya fail closed chuno.",
+    "Exactness ki keemat latency hai. Batao tumhare use case ko kaun sa chahiye."
+  ]}
+ ]
+}

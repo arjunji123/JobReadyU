@@ -1,0 +1,153 @@
+{
+ "title": "REST Controllers",
+ "summary": "Clean URLs design karo, requests se input padho aur sahi status codes wapas bhejo.",
+ "part": "Part 2 · Building the API",
+ "blocks": [
+  {"text": "REST tumse kya maangta hai"},
+  {"text": "**REST** web APIs design karne ka ek common style hai. Idea simple hai: tumhare URLs **cheezon** ke naam rakhte hain (inhe resources kehte hain), aur HTTP method batata hai unke saath kya karna hai."},
+  {"title": "Wo book endpoints jo hum banayenge", "head": ["Method aur path", "Matlab", "Success status"], "rows": [
+    ["`GET /api/books`", "Books ki list", "200"],
+    ["`GET /api/books/{id}`", "Ek book", "200"],
+    ["`POST /api/books`", "Book add karo", "201"],
+    ["`PUT /api/books/{id}`", "Book replace karo", "200"],
+    ["`DELETE /api/books/{id}`", "Book hata do", "204"]
+  ]},
+  {"left": {"title": "URL me verbs", "items": [
+    "`GET /getAllBooks`",
+    "`POST /createBook`",
+    "`GET /deleteBook?id=7`",
+    "Har action ek naya naam invent karta hai"
+  ]}, "right": {"title": "URL me nouns, method me verbs", "items": [
+    "`GET /api/books`",
+    "`POST /api/books`",
+    "`DELETE /api/books/7`",
+    "Agla kaun sa hoga ye koi bhi guess kar sakta hai"
+  ]}},
+  {"text": "GET kabhi data change nahi karna chahiye. Browsers, caches aur crawlers GET links ko apne aap call kar dete hain."},
+  {"text": "Request kahan jaati hai"},
+  {"text": "**DispatcherServlet** naam ka ek Spring object har request receive karta hai. Wo wo controller method dhundta hai jo method aur path se match kare, arguments taiyaar karta hai, use call karta hai aur result likh deta hai."},
+  {"title": "Ek request ki zindagi", "steps": [
+    {"label": "Tomcat", "sub": "connection accept karta hai aur thread chunta hai"},
+    {"label": "Filters", "sub": "aage-peeche chalne wala code, jaise security"},
+    {"label": "DispatcherServlet", "sub": "method aur path match karta hai"},
+    {"label": "Tumhara controller", "sub": "ready Java arguments paata hai"},
+    {"label": "Message converter", "sub": "return hue object ko JSON me badalta hai"}
+  ]},
+  {"title": "Hotel reception", "text": "Guests sahi bande ko dhundte hue poori building me nahi ghumte. Reception sunta hai, har request sahi desk par bhejta hai aur jawab wapas deta hai. DispatcherServlet wahi reception hai."},
+  {"text": "Controller"},
+  {"title": "BookController.java", "notes": [
+    {"text": "Class ke har method ke liye common path prefix."},
+    {"text": "Query string se ?search=java padhta hai. Default ke saath ye optional ho jata hai."},
+    {"text": "Path ka {id} hissa padhta hai aur text ko Long me badalta hai."},
+    {"text": "ResponseEntity se tum status, headers aur body chun sakte ho."},
+    {"text": "JSON body ko Java object me badalta hai."},
+    {"text": "Status 201 aur Location header jo nayi book ki taraf point karta hai."},
+    {"text": "Is method ke liye fixed status: 204, return karne ko kuch nahi."}
+  ]},
+  {"title": "Wo service methods jo controller call karta hai", "notes": [
+    {"text": "Har machine par same tareeke se lower-case karna."},
+    {"text": "Client ne jo bhi id bheji use ignore karo. Ids server decide karta hai."},
+    {"text": "Ye method repository interface me jodo aur in-memory class me books.remove(id) call karo."}
+  ]},
+  {"text": "Dhyaan do controller kya **nahi** karta. Usme koi business rules nahi hain. Wo HTTP aur Java ke beech translate karta hai, aur kaam service ko de deta hai."},
+  {"text": "Walkthrough: ek POST bytes se bytes tak"},
+  {"title": "POST /api/books", "messages": [
+    {"text": "JSON body ke saath POST"},
+    {"text": "body ko Book ki tarah padho"},
+    {"text": "ek Java object"},
+    {"text": "create(request)"},
+    {"text": "add(request)"},
+    {"text": "id ke saath saved Book"},
+    {"text": "ResponseEntity 201"},
+    {"text": "Book ko JSON me likho"},
+    {"text": "201, Location, body"}
+  ]},
+  {"title": "Har step par object me kya hai", "head": ["Step", "id", "title"], "rows": [
+    ["Client ka bheja JSON", "bheji nahi", "\"Clean Code\""],
+    ["Controller me `request`", "`null`", "\"Clean Code\""],
+    ["Service ka return kiya `saved`", "1", "\"Clean Code\""],
+    ["`Location` header", "`.../api/books/1`", "-"]
+  ]},
+  {"text": "Input kahan jayega ye chunna"},
+  {"title": "Chaar jagah jahan client data rakh sakta hai", "head": ["Source", "Annotation", "Example", "Kis kaam ke liye"], "rows": [
+    ["Path", "`@PathVariable`", "`/books/7`", "Ek cheez ko identify karna"],
+    ["Query", "`@RequestParam`", "`?search=java&page=2`", "Filtering, sorting, paging"],
+    ["Body", "`@RequestBody`", "JSON document", "Create aur update karna"],
+    ["Header", "`@RequestHeader`", "`Accept-Language: en`", "Request ke baare me khud ki information"]
+  ]},
+  {"title": "URL me kabhi secrets mat daalo", "text": "Paths aur query strings server logs aur browser history me pahunch jaate hain. Passwords aur tokens body ya header me rakho."},
+  {"text": "Responses banana"},
+  {"title": "ResponseEntity ke shortcuts", "head": ["Code", "Status", "Kis liye"], "rows": [
+    ["`ResponseEntity.ok(body)`", "200", "Successful read ya update"],
+    ["`ResponseEntity.created(uri).body(x)`", "201", "Nayi resource"],
+    ["`ResponseEntity.noContent().build()`", "204", "Success, lekin kehne ko kuch nahi"],
+    ["`ResponseEntity.notFound().build()`", "404", "Aisi koi resource nahi"],
+    ["`ResponseEntity.status(HttpStatus.CONFLICT).body(x)`", "409", "Koi bhi aur status"]
+  ]},
+  {"title": "Header padhna aur set karna", "notes": [
+    {"text": "Request header padhta hai. Default se ye optional ho jata hai; value logging ke liye available hai."},
+    {"text": "Clients ko batata hai ki wo ye jawab 30 seconds tak dobara use kar sakte hain."}
+  ]},
+  {"text": "`/count` aur `/{id}` dono ek hi shape ke URL se match ho sakte hain. Spring zyada specific literal path ko prefer karta hai, isliye `/api/books/count` is method ko call karta hai aur `/api/books/7` ab bhi `one` tak pahunchta hai."},
+  {"title": "Endpoints try karo", "notes": [
+    {"text": "HTTP method chuno."},
+    {"text": "Is header ke bina 415 Unsupported Media Type milta hai."},
+    {"text": "Aisi koi book nahi, isliye jawab 404 hai."}
+  ]},
+  {"text": "JSON conversion **Jackson** karta hai, ek library jo web starter ke saath aati hai. Spring Boot 4 Jackson 3 use karta hai. Wo JSON keys ko record component names se match karta hai aur jo keys nahi jaanta unhe ignore kar deta hai."},
+  {"text": "JSON tumhara object kaise banta hai"},
+  {"items": [
+    {"title": "Header check karo", "text": "`Content-Type: application/json` Spring ko batata hai kaunsa converter use karna hai."},
+    {"title": "Text parse karo", "text": "Jackson braces, keys aur values padhta hai. Tuta hua text yahin 400 ke saath ruk jata hai."},
+    {"title": "Naam match karo", "text": "Key `title` record component `title` ko bharti hai. Unknown keys default me ignore hoti hain."},
+    {"title": "Types convert karo", "text": "`499` ek `BigDecimal` ban jata hai. Number ki jagah `\"abc\"` jaisa text 400 hai."},
+    {"title": "Tumhara method call karo", "text": "Use ek ready object milta hai. Jo key bheji nahi gayi wo aksar `null` ban kar aati hai, ya primitive ke liye 0, isliye use validate karo (agla lecture)."}
+  ]},
+  {"q": "Path `/api/books/42` se `42` kaunsa annotation padhta hai?", "options": ["@RequestParam", "@PathVariable", "@RequestBody", "@RequestHeader"], "why": "`@PathVariable` path ka ek hissa bind karta hai. `@RequestParam` question mark ke baad ki values padhta hai."},
+  {"text": "Errors jo tumhe milenge"},
+  {"title": "Status tumhe kya bata raha hai", "head": ["Jo dikhe", "Zyada sambhav wajah"], "rows": [
+    ["Tumhare likhe path par 404", "Mapping me typo, ya controller scan nahi hua"],
+    ["405 Method Not Allowed", "Path exist karta hai, lekin us method ke liye nahi"],
+    ["400 Bad Request", "Tuta hua JSON, ya number ki jagah text"],
+    ["415 Unsupported Media Type", "`Content-Type: application/json` missing hai"],
+    ["Khaali object `{}` ya JSON likhte waqt 500", "Return hui class me getters nahi hain (record isse bachata hai)"]
+  ]},
+  {"text": "Ek request ke liye, debugging ka 80 percent status code ko sahi se padhna hai. Debugger kholne se pehle use check karo."},
+  {"text": "Resource paths chunna"},
+  {"title": "URLs design karna", "head": ["Zarurat", "Achha path", "Bachna hai"], "rows": [
+    ["Ek author ki saari books", "`GET /api/authors/3/books`", "`/api/getBooksByAuthor?a=3`"],
+    ["List filter karna", "`GET /api/books?search=java`", "`/api/books/search/java`"],
+    ["Ek user ka ek order", "`GET /api/orders/57`", "`/api/users/9/orders/57/details`"],
+    ["Aisa action jo plain CRUD nahi", "`POST /api/orders/57/cancel`", "`GET /api/cancelOrder?id=57`"]
+  ]},
+  {"text": "**CRUD** matlab create, read, update aur delete, data par kiye jane wale chaar basic kaam. Plural nouns use karo, nesting jahan ho sake ek level tak rakho, aur consistent raho. Client developer ko tumhara agla URL guess karne layak hona chahiye."},
+  {"title": "Apni API ko version karo", "text": "Paths ko `/api` se shuru karne se tumhari API web pages se alag rehti hai. Jab breaking change zaroori ho, use naye version ki tarah publish karo, jaise `/api/v2/books`, taaki purani apps chalti rahein. Spring Framework 7 me zarurat padne par built-in API versioning bhi hai."},
+  {"text": "Book update karna"},
+  {"text": "Hamari table ka ek endpoint abhi baaki hai. `PUT` path se id leta hai aur body se poora naya version."},
+  {"title": "Book replace karo", "notes": [
+    {"text": "/api/books/{id} par PUT handle karta hai."},
+    {"text": "Updated book ke saath 200, ya id unknown ho to 404."},
+    {"text": "Id URL se aati hai, body se kabhi nahi. ISBN umar bhar ke liye fixed hai, isliye purana rakha jata hai."}
+  ]},
+  {"title": "Wahi PUT do baar bheja", "caption": "Ye idempotency practice me hai.", "messages": [
+    {"text": "PUT /api/books/1 price 450"},
+    {"text": "200, price 450 hai"},
+    {"text": "PUT /api/books/1 price 450 (retry)"},
+    {"text": "200, price ab bhi 450 hai"}
+  ]},
+  {"title": "Khud try karo", "text": "`GET /api/books/priciest` jodo jo sabse zyada price wali book return kare. Sahi result: books hone par ek book ke saath 200, aur list khaali ho to 404. Dono `curl -i` se check karo."},
+  {"q": "Client ek nayi book safaltapoorvak banata hai. Sabse sahi response kaunsa hai?", "options": ["Nayi book ke liye Location header ke saath 201", "Bina headers ke 200", "Body me book ke saath 204", "Errors ki list ke saath 202"], "why": "201 Created batata hai ki kuch naya bana hai, aur Location batata hai kahan. 204 response me body nahi hoti."},
+  {"title": "Interview questions", "items": [
+    {"q": "`@Controller` aur `@RestController` me kya fark hai?", "a": "`@RestController` matlab `@Controller` plus `@ResponseBody`. Return values seedhe response body me likhi jati hain. Plain `@Controller` aam taur par HTML view ka naam return karta hai."},
+    {"q": "DispatcherServlet kya karta hai?", "a": "Wo Spring MVC ka front controller hai. Wo har request receive karta hai, handler method dhundta hai, uske arguments resolve karta hai, use invoke karta hai, aur response banane ke liye message converter ya view use karta hai."},
+    {"q": "PUT ya PATCH?", "a": "PUT poori resource replace karta hai aur idempotent hai. PATCH sirf diye gaye fields badalta hai. PUT accept karte ho to missing fields ko jaan-boojh kar khaali maano ya request reject karo."}
+  ]},
+  {"items": [
+    "URLs resources ke naam rakhte hain, HTTP methods actions ke",
+    "`@PathVariable`, `@RequestParam`, `@RequestBody` aur `@RequestHeader` input padhte hain",
+    "`ResponseEntity` status aur headers control karta hai",
+    "Controllers HTTP translate karte hain; business rules services me rehte hain",
+    "GET kabhi data change nahi karna chahiye"
+  ]}
+ ]
+}

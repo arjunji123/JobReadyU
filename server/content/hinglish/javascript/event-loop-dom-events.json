@@ -1,0 +1,141 @@
+{
+ "title": "Event Loop, DOM aur Events",
+ "summary": "Call stack, Web APIs, microtasks vs macrotasks step by step, phir DOM manipulation, bubbling, delegation aur rendering.",
+ "part": "Part 6 · Async & the Browser",
+ "blocks": [
+  {"text": "Runtime ke pieces"},
+  {"text": "**Call stack** tum Part 1 se jaante ho. Objects ek alag memory area me rehte hain jise **heap** kehte hain. JavaScript *language* tumhe in do ke alawa bahut kam deti hai. Har async cheez (timers, fetch, DOM events) **host environment** se aati hai (wo program jo tumhara code chalata hai: browser ya Node). Browser me in extra features ko **Web APIs** kehte hain. **Event loop** wo coordinator hai jo khatam hua async kaam wapas stack par tab daalta hai jab stack khaali ho."},
+  {"title": "Browser ka event loop", "edges": [{"label": "setTimeout(), fetch()"}, {"label": "timer done / event"}, {"label": "promise settled"}, null, null, {"label": "stack khaali? agla push karo"}, null], "caption": "Stack tumhara code chalata hai. Slow cheezein Web APIs ko de di jaati hain. Jab wo khatam hoti hain, unke callbacks queue me wait karte hain. Loop stack ko tabhi feed karta hai jab wo poori tarah khaali ho."},
+  {"title": "Loop ka ek turn", "items": [
+    {"title": "Ek task chalao", "text": "**Task** (macrotask bhi kehte hain) queue me lagi kaam ki ek piece hai. Sabse purani uthao (initial script, timer callback, click handler) aur use tab tak chalao jab tak call stack khaali na ho jaaye."},
+    {"title": "SAARE microtasks khaali karo", "text": "Queue me lage har microtask ko chalao (promise `.then`, `await` continuation, `queueMicrotask`), un naye ko bhi jo drain karte waqt queue me aaye. Microtask queue khaali hone par hi aage badhte hain."},
+    {"title": "Shayad render", "text": "Agar time ho gaya hai (60Hz ke liye lagbhag har 16ms), to browser `requestAnimationFrame` callbacks chalata hai, phir style, layout aur paint."},
+    {"title": "Repeat", "text": "Agla macrotask uthao. Queue khaali ho to wait karo."}
+  ]},
+  {"text": "Ek clerk socho jiske paas do trays hain. Microtasks urgent tray hai, tasks normal tray. Clerk haath ka kaam khatam karta hai, **poori** urgent tray khaali karta hai, us beech me aaye naye notes ke saath, aur tabhi normal tray se **ek** item uthata hai."},
+  {"title": "Microtasks vs macrotasks", "head": ["", "Microtask", "Macrotask (task)"], "rows": [
+    ["Examples", "`promise.then/catch/finally`, `await` continuation, `queueMicrotask`, `MutationObserver`", "`setTimeout`, `setInterval`, DOM events, I/O (input/output: network, files), `MessageChannel`, `setImmediate` (Node)"],
+    ["Kab chalte hain", "current task ke turant baad, kisi bhi aur cheez se pehle", "har loop turn me ek"],
+    ["Priority", "**zyada**: sab pehle drain hote hain", "kam"],
+    ["Loop ko bhookha rakh sakta hai?", "haan: kabhi na khatam hone wali microtask chain rendering aur timers ko block kar deti hai", "nahi: tasks ke beech render ho sakta hai"]
+  ]},
+  {"text": "Output predict karna: classic"},
+  {"title": "Kya print hoga, aur kis order me?", "notes": [
+    {"text": "Synchronous: stack par turant chalta hai"},
+    {"text": "Timer Web APIs ko diya gaya; 0ms ke baad callback TASK queue me jaata hai"},
+    {"text": "then-callback MICROTASK queue me jaata hai (promise pehle se resolved hai)"},
+    {"text": "Ye doosra then tabhi queue hota hai jab pehla khatam ho jaaye"},
+    {"text": "Sync code pehle khatam hota hai, phir microtasks drain hote hain, phir timer"}
+  ]},
+  {"title": "Wahi program: kaun kisko kaam deta hai", "messages": [
+    {"text": "setTimeout: callback wait karta hai (2: timeout)"},
+    {"text": "then(): promise 1 wait karta hai"},
+    {"text": "queueMicrotask: 5 wait karta hai"},
+    {"text": "script khatam, stack khaali: 3 chalao (4 ko queue karta hai)"},
+    {"text": "5 chalao: microtask"},
+    {"text": "4 chalao: promise 2"},
+    {"text": "microtasks khaali: 2 timeout chalao"}
+  ], "caption": "Sync logs (1 aur 6) kisi bhi queue ko chhoone se pehle stack par ho jaate hain."},
+  {"q": "Output kya hai?\n\n`console.log('A'); setTimeout(() => console.log('B'), 0); Promise.resolve().then(() => console.log('C')); console.log('D');`", "options": ["A B C D", "A D B C", "A D C B", "A C D B"], "why": "Pehle sync (A, D). Phir microtasks (C). Phir macrotask timer (B), chahe uska delay 0 hi kyun na ho."},
+  {"title": "async/await bhi promise machinery hi hai", "notes": [
+    {"text": "b() synchronously chalta hai aur promise return karta hai; await ke baad ka sab kuch microtask ban jaata hai"},
+    {"text": "a() apne await par pause hota hai aur control turant caller ko wapas de deta hai"},
+    {"text": "a2 ke continuation ke BAAD queue hota hai, isliye p, a2 ke baad print hota hai"}
+  ]},
+  {"title": "Stack ko kabhi block mat karo", "text": "Lamba synchronous loop (`for (i < 1e9)`), bahut bada `JSON.parse`, ya heavy sorting clicks, animations aur timers ko freeze kar deta hai, kyunki stack khaali hone tak koi aur cheez chal nahi sakti. Fixes: kaam ko `setTimeout`/`requestIdleCallback` se chunks me todo, use **Web Worker** me daalo, ya server par karo."},
+  {"title": "setTimeout(fn, 0) instant nahi hai", "notes": [
+    {"text": "Delay callback ke eligible hone se pehle ka MINIMUM wait hai"},
+    {"text": "Stack busy hai, isliye timer ko loop ke khatam hone ka wait karna padta hai"}
+  ]},
+  {"text": "Node.js thoda alag hai: `process.nextTick` sabse pehle chalta hai (promises se bhi pehle), phir promise microtasks, aur timers/`setImmediate` event loop ke phases me chalte hain. Node.js topic me ye detail me hai. Browser interviews ke liye upar wala model kaafi hai."},
+  {"text": "DOM 5 minute me"},
+  {"text": "**DOM** (Document Object Model) browser ka live objects ka tree hai jo tumhare HTML se bana hai. JavaScript us tree ko padhti aur edit karti hai aur browser page ko dobara draw karta hai. Elements ko tum **CSS selectors** se dhoondhte ho: `'#todos'` matlab id `todos`, `'.done'` matlab class `done`, `'li'` matlab har `<li>`."},
+  {"title": "HTML ek tree ban jaata hai", "root": {"label": "document", "children": [
+    {"label": "<html>", "children": [
+      {"label": "<head>", "children": [{"label": "<title>"}]},
+      {"label": "<body>", "children": [
+        {"label": "<ul id=\"todos\">", "children": [{"label": "<li>"}, {"label": "<li>"}]},
+        {"label": "<button>"}
+      ]}
+    ]}
+  ]}},
+  {"title": "Select, create, update", "notes": [
+    {"text": "querySelector koi bhi CSS selector leta hai. getElementById thoda fast hai, par shaayad hi matter kare"},
+    {"text": "textContent kabhi HTML parse nahi karta, isliye user input scripts inject nahi kar sakta"},
+    {"text": "data-* attributes dataset object se mil jaate hain"},
+    {"text": "innerHTML HTML parse karta hai: usme kabhi untrusted strings mat daalo"}
+  ]},
+  {"title": "XSS kya hai?", "text": "**Cross-site scripting**: attacker form me HTML ya script type karta hai, tumhara page use `innerHTML` se daal deta hai, aur wo doosre visitors ke browsers me unke login ke saath chal jaata hai. User ne jo type kiya ho uske liye `textContent` use karo."},
+  {"text": "Events: capture, target, bubble"},
+  {"text": "Button click karne par event sirf button par fire nahi hota. Wo window se target tak **neeche** jaata hai (capturing), target par fire hota hai, phir har ancestor se hota hua wapas **upar** aata hai (bubbling). Zyadatar listeners bubbling phase me chalte hain."},
+  {"title": "<ul> ke andar <li> ke andar <button> par click", "layers": [
+    {"label": "window / document", "sub": "1. capture yahin se shuru (sabse upar)"},
+    {"label": "<ul id=\"todos\">", "sub": "2. capture listeners...   6. bubble listeners (delegation yahin rehta hai)"},
+    {"label": "<li>", "sub": "3. capture   5. bubble"},
+    {"label": "<button>  (event.target)", "sub": "4. TARGET phase: asli click"}
+  ], "caption": "Neeche = capturing, sabse niche = target, upar = bubbling. addEventListener(type, fn) bubble wale raaste par sunta hai; neeche jaate waqt sunne ke liye { capture: true } do."},
+  {"text": "Click aise hai jaise kankar girana: event theek us element tak neeche jaata hai, phir har parent se hote hue wapas lehron ki tarah upar aata hai. Wo parent tak waise bhi pahunchta hai, isliye list par ek hi listener saare items ko sambhal sakta hai. `event.target` wo hai jis par click hua, `currentTarget` wo hai jo sun raha hai."},
+  {"text": "**Event listener** ek function hai jo tum `element.addEventListener(type, fn)` se attach karte ho. Browser use ek `event` object deta hai jo batata hai kya hua. Events bubble hote hain, isliye parent par ek listener uske saare children ko handle kar sakta hai. Ise **delegation** kehte hain."},
+  {"title": "Event delegation", "notes": [
+    {"text": "Har child par ek ke bajay parent par EK listener lagao: kam memory, dynamic items ke liye bhi chalta hai"},
+    {"text": "target = sabse gehra clicked element; closest() us button tak chadhta hai jo tumhe chahiye"},
+    {"text": "currentTarget = wo element jis par listener laga hai (ul). target = jis par click hua"},
+    {"text": "preventDefault browser ka default cancel karta hai (navigation, form submit)"},
+    {"text": "stopPropagation event ko aage jaane se rokta hai. Kam use karo, ye analytics aur doosre listeners ko tod deta hai"}
+  ]},
+  {"title": "Event cheat-sheet", "head": ["Cheez", "Matlab"], "rows": [
+    ["`event.target`", "wo element jis par asal me click hua (sabse gehra)"],
+    ["`event.currentTarget`", "wo element jiska listener abhi chal raha hai"],
+    ["`preventDefault()`", "default action cancel karo (links, forms, checkbox)"],
+    ["`stopPropagation()`", "tree me upar/neeche chalna rok do"],
+    ["`{ once: true }`", "pehli call ke baad listener khud hat jaata hai"],
+    ["`{ passive: true }`", "preventDefault na call karne ka vaada: smoother scroll/touch"],
+    ["`focus` / `blur`", "bubble NAHI hote. Delegation ke liye `focusin` / `focusout` use karo"],
+    ["`removeEventListener`", "wahi SAME function reference chahiye jo add kiya tha"]
+  ]},
+  {"q": "Ek `<ul>` par click handler laga hai. Tum `<li>` ke andar ke `<span>` par click karte ho. `event.currentTarget` kya hai?", "options": ["span", "li", "ul", "document"], "why": "currentTarget hamesha wo element hota hai jis par listener laga hai (ul). event.target span hota."},
+  {"text": "Browser me data store karna"},
+  {"text": "Page reload hone par variables ud jaate hain. Browser data rakhne ke kai jagah deta hai, aur inme se chunna interview ka bahut common sawaal hai."},
+  {"title": "Browser cheezein kahan rakh sakta hai?", "head": ["Store", "Kitna chalta hai", "Size (lagbhag)", "Server ko jaata hai?", "Kis liye"], "rows": [
+    ["`localStorage`", "Clear hone tak", "5 MB", "Nahi", "Theme, draft text"],
+    ["`sessionStorage`", "Tab band hone tak", "5 MB", "Nahi", "Ek tab ka multi-step form"],
+    ["Cookie", "Expiry tak", "4 KB each", "Haan, automatically", "Login session"],
+    ["**IndexedDB**", "Clear hone tak", "Bahut bada", "Nahi", "Offline data, files"]
+  ]},
+  {"title": "localStorage sirf strings rakhta hai", "notes": [
+    {"text": "stringify ke bina object text [object Object] ban kar save hota hai"},
+    {"text": "Missing key null deti hai, jo parse hokar null hi rehta hai, isliye [] ka fallback rakho"},
+    {"text": "Purana ya haath se edit kiya data tumhara page tod na de"}
+  ]},
+  {"title": "Secrets ke liye nahi", "text": "Tumhare page ki koi bhi script `localStorage` padh sakti hai, injected script bhi. Login tokens ko server ke set kiye `httpOnly` cookie me rakho, jise JavaScript padh nahi sakti."},
+  {"text": "Rendering cost aur layout thrashing"},
+  {"text": "**Layout** (reflow bhi kehte hain) wo kaam hai jisme browser har cheez ka size aur position nikaalta hai. Styles likhne ke turant baad layout values padhna (`offsetHeight`, `getBoundingClientRect`) browser ko layout **synchronously** dobara calculate karne par majboor karta hai. Ye loop me karna layout thrashing kehlata hai."},
+  {"left": {"title": "Thrashing"}, "right": {"title": "Pehle saari reads, phir writes"}},
+  {"items": [
+    {"title": "requestAnimationFrame", "text": "Agle paint se theek pehle chalta hai. Animation ke liye ise use karo, setTimeout nahi."},
+    {"title": "IntersectionObserver", "text": "Batata hai kab koi element viewport me aata hai: lazy images, infinite scroll, scroll listener ki zarurat nahi."},
+    {"title": "DocumentFragment", "text": "Bahut saare nodes off-screen banao, ek baar insert karo: sainkdon reflows ki jagah ek."},
+    {"title": "Web Workers", "text": "CPU-heavy kaam ke liye asli doosra thread. postMessage se baat karta hai, DOM access nahi."}
+  ]},
+  {"title": "Real life me", "text": "Ek chef jiske sirf do haath hain. Ovens aur timers (Web APIs) apne aap pakate hain. Jab koi beep kare, to ek ticket queue me lag jaata hai, aur chef use tabhi uthata hai jab haath ki dish khatam kar le."},
+  {"title": "Khud try karo", "text": "Ek HTML page banao jisme input, Add button aur khaali list ho. Items `textContent` se add karo, **ek** delegated listener se remove karo, aur list ko `localStorage` me save karo. Sahi tab hai jab items reload ke baad bhi bache rahein, aur `<b>hi</b>` type karne par bold text ki jagah wahi characters dikhein."},
+  {"title": "Interview round", "items": [
+    {"q": "Event loop samjhao.", "a": "JS ek thread par call stack ke saath chalta hai. Async operations Web APIs ko de di jaati hain; khatam hone par callbacks queue ho jaate hain. Event loop dekhta hai ki stack khaali hai ya nahi, phir saare microtasks (promises) chalata hai, shayad render karta hai, aur agla macrotask (timers, events) uthata hai. To microtasks hamesha agle macrotask se pehle chalte hain."},
+    {"q": "Promise callback setTimeout(fn, 0) se pehle kyun chalta hai?", "a": "Promise reactions microtasks hain aur current task ke turant baad drain hote hain. setTimeout macrotask hai aur agle loop turn ka wait karta hai."},
+    {"q": "Event delegation kya hai aur kyun use karte hain?", "a": "Ek common ancestor par ek listener lagana aur `event.target` (`closest` ke saath) se asli child dhoondhna. Kam memory, dynamically add hue elements bhi handle, cleanup aasan."},
+    {"q": "Capturing vs bubbling?", "a": "Events window se target tak jaate hain (capture), target par chalte hain, phir wapas upar aate hain (bubble). `addEventListener` default me bubble par hota hai; neeche jaate waqt sunne ke liye `{ capture: true }` do. `stopPropagation` safar rok deta hai."},
+    {"q": "target vs currentTarget?", "a": "`target` sabse andar wala element hai jisne event trigger kiya; `currentTarget` wo element hai jis par chalta hua listener laga hai."},
+    {"q": "Heavy computation ke dauran UI freeze hone se kaise bachate ho?", "a": "Kaam ko chunks me todo jo `setTimeout`/`requestIdleCallback` se schedule hon, Web Worker ko do, ya server par le jao. Main thread par lambe synchronous loops kabhi mat chalao."}
+  ]},
+  {"items": [
+    "Ek thread, ek call stack. Async Web APIs aur queues se aata hai.",
+    "Loop turn: ek macrotask, phir SAARE microtasks, phir shayad render.",
+    "Microtasks: promises, `await`, `queueMicrotask`. Macrotasks: timers, events, I/O.",
+    "`setTimeout(fn, 0)` ka matlab \"current kaam aur saare microtasks ke baad\".",
+    "Lamba sync kaam sab kuch block kar deta hai: chunks me todo, ya Worker use karo.",
+    "Events: capture, target, bubble. `target` vs `currentTarget`.",
+    "Delegation: parent par ek listener + `event.target.closest(...)`.",
+    "User text ke liye `textContent`; user input ke saath `innerHTML` XSS hai. DOM reads aur writes ko batch karo."
+  ]}
+ ]
+}

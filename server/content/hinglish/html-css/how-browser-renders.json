@@ -1,0 +1,127 @@
+{
+ "title": "Browser HTML ko pixels me kaise badalta hai",
+ "summary": "DOM, CSSOM, render tree, layout, paint, composite — wo pipeline jo tumhare banaye har page ke peeche chalti hai.",
+ "part": "Part 5 · Responsive and Beyond",
+ "blocks": [
+  {"text": "Tumne HTML aur CSS likhi hai aur browser ko unhe draw karte dekha hai. Ab us step ke andar jhaank ke dekho. Bahut saare performance bugs, \"mera layout kyun jump kar raha hai\" wale bugs aur interview questions ek hi cheez par aate hain: **rendering pipeline**."},
+  {"title": "Yahan ke JavaScript ke baare me", "text": "`<script>` tag **JavaScript** load karta hai, wo language jo pages ko react karna sikhati hai. Ye tum JavaScript topic me seekhoge. Yahan bas itna jaanna kaafi hai ki ye chalte waqt page ko padh bhi sakti hai aur badal bhi sakti hai, to code ko skim karke baad me wapas aa sakte ho."},
+  {"text": "URL se pehle pixel tak"},
+  {"text": "Tum ek URL type karte ho. Browser server se ek document maangta hai. Server plain text me jawab deta hai — HTML. Phir browser ko us text ko screen par coloured rectangles me badalna hota hai. Ye wo stages ki ek fixed series me karta hai."},
+  {"title": "Critical rendering path", "edges": [
+    {"label": "parse"},
+    {"label": "parse"},
+    null,
+    null,
+    null,
+    null,
+    null
+  ], "caption": "HTML aur CSS saath-saath process hote hain. Render tree ko dono chahiye."},
+  {"items": [
+    {"title": "HTML parse karo → DOM", "text": "Parser bytes padhta hai, unhe tokens me badalta hai (`<p>`, text, `</p>`), phir nodes banata hai aur unhe **Document Object Model** tree me jodta hai."},
+    {"title": "CSS parse karo → CSSOM", "text": "Har stylesheet (aur `<style>`, aur browser ki default stylesheet) **CSS Object Model** me parse hoti hai. HTML ke ulat, browser aadhi parse hui stylesheet use nahi kar sakta, kyunki baad wala rule pehle wale ko override kar sakta hai."},
+    {"title": "Render tree banao", "text": "DOM + CSSOM ko jodo. Sirf wahi nodes rakhe jate hain jo sach me draw honge. `display: none` wale elements aur `<head>` andar nahi aate. `visibility: hidden` wale aate hain, kyunki wo phir bhi space lete hain."},
+    {"title": "Layout (reflow)", "text": "Har box ki exact width, height aur x/y (horizontal aur vertical position) compute hoti hai. Percentages aur `auto` yahan real pixels me resolve hote hain."},
+    {"title": "Paint", "text": "Har box ko draw instructions me badalo: backgrounds, borders, text, shadows."},
+    {"title": "Composite", "text": "Page ke kuch hisse alag **layers** par paint hote hain, transparent sheets ki tarah. GPU (graphics chip) unhe sahi order me stack karta hai. Poori sheet ko hilane ya fade karne ke liye repaint nahi chahiye, isiliye `transform` (move, scale, rotate) aur `opacity` (see-through level) ko animate karna sasta padta hai."}
+  ]},
+  {"title": "Real life me", "text": "Socho ek building bana rahe ho. HTML = architect ka **structure plan** (kitne rooms, kaun sa room kiske andar). CSS = **interior design** file (colors, sizes, furniture). Layout = contractor jo sab kuch naap raha hai. Paint = painter jo deewarein rang raha hai. Composite = saari floors ko ek ke upar ek rakhna taaki building khadi ho."},
+  {"text": "DOM tumhari HTML file nahi hai"},
+  {"text": "Log kehte hain \"HTML hi DOM hai\". Bilkul nahi. HTML file **text** hai. DOM ek **live in-memory object tree** hai jo browser us text se banata hai. Parser galtiyan bhi *theek* kar deta hai — `</p>` bhool gaye ya `<tr>` ko table ke bahar rakh diya, to browser chupchap use repair kar deta hai. JavaScript DOM badalti hai, file nahi."},
+  {"title": "index.html", "notes": [
+    {"text": "Doctype ke bina browser quirks mode me chala jata hai aur boxes 1990s ke IE jaise behave karte hain. Hamesha lagao."},
+    {"text": "lang screen readers ko sahi voice chunne me aur translation tools ki madad karta hai."},
+    {"text": "Jaldi aana zaruri hai, warna text galat decode ho sakta hai (garbled characters)."},
+    {"text": "Iske bina phones ~980px chaude hone ka natak karte hain aur tumhare page ko zoom out kar dete hain. Responsive design ke liye mandatory."},
+    {"text": "Head me CSS link render-blocking hota hai: page uska intezaar karta hai, jo tum chahte ho (flash of unstyled content nahi aata)."},
+    {"text": "defer: parallel me download, HTML parse hone ke baad run, order maintain."}
+  ]},
+  {"title": "Us page se bana DOM", "root": {
+    "label": "document",
+    "children": [
+      {"label": "html", "children": [
+        {"label": "head", "children": [
+          {"label": "meta"},
+          {"label": "title"},
+          {"label": "link"}
+        ]},
+        {"label": "body", "children": [
+          {"label": "h1", "sub": "\"Welcome\""},
+          {"label": "p", "children": [
+            {"label": "\"Fresh \""},
+            {"label": "em", "sub": "\"masala\""},
+            {"label": "\" chai.\""}
+          ]},
+          {"label": "script"}
+        ]}
+      ]}
+    ]
+  }},
+  {"text": "Tumhari HTML file script hai, DOM wo play hai jo perform ho raha hai. JavaScript performance badalti hai, script nahi. Isiliye \"View source\" kabhi DevTools ke Elements panel se alag cheez dikha sakta hai."},
+  {"q": "Kaun sa element DOM me hai par render tree me NAHI?", "options": ["visibility: hidden wala element", "display: none wala element", "opacity: 0 wala element", "height: 0 wala element"], "why": "`display: none` box ko poori tarah hata deta hai. visibility:hidden aur opacity:0 phir bhi layout space lete hain, isliye wo render tree me hote hain."},
+  {"text": "Blocking: script aur CSS ki placement kyun matter karti hai"},
+  {"text": "CSS **rendering** ko block karti hai (iske bina browser paint nahi karega). Ek classic synchronous `<script>` **parsing** ko block karta hai (parser ruk jata hai, script download karta hai, chalata hai, phir aage badhta hai), kyunki script `document.write` call kar sakti hai ya styles padh sakti hai. Isiliye purani salah thi \"scripts neeche rakho\"."},
+  {"title": "Script loading cheat-sheet", "head": ["Tag", "Kab chalta hai", "Order maintain?", "Kis liye"], "rows": [
+    ["`<script>`", "turant; parser intezaar karta hai", "haan", "kam hi zarurat padti hai"],
+    ["`<script defer>`", "HTML parse hone ke baad", "**haan**", "tumhara app code"],
+    ["`<script async>`", "download hote hi", "nahi", "independent scripts (analytics)"],
+    ["`<script type=\"module\">`", "by default deferred", "haan", "modern JavaScript files"]
+  ]},
+  {"text": "Socho parser tumhara page zor se padh raha hai. Ek plain `<script>` bolta hai \"ruko, mujhe fetch karo, mujhe chalao, phir aage badho\". `defer` bolta hai \"padhte raho, jab khatam ho jao to mujhe order me chalana\". `async` bolta hai \"jaise hi main aa jaun, mujhe chala do, tum kuch bhi kar rahe ho\"."},
+  {"text": "`defer`, `async` aur `module` ke saath file background me download hoti hai aur HTML parsing chalti rehti hai. `DOMContentLoaded` event, jo batata hai \"HTML poori padh li gayi\", deferred scripts chalne ke baad fire hota hai."},
+  {"text": "Reflow, repaint, composite — kya mehenga hai?"},
+  {"text": "Jab JavaScript ya CSS kuch badalti hai, to browser pipeline ka *kuch hissa* dobara chalata hai. Jitne pehle wale stage se restart karna pade, utna zyada cost."},
+  {"title": "Tum kya badalte ho, ye decide karta hai ki browser kitna kaam dobara karega", "head": ["Change", "Kahan se restart", "Cost", "Examples"], "rows": [
+    ["Geometry", "Layout → Paint → Composite", "High", "`width`, `height`, `margin`, `top`, `font-size`, nodes add karna"],
+    ["Sirf looks", "Paint → Composite", "Medium", "`color`, `background`, `box-shadow`, `border-radius`"],
+    ["Sirf compositor", "Composite", "Low", "`transform`, `opacity`"]
+  ]},
+  {"text": "Neeche ke JavaScript me, `querySelectorAll` CSS selector se match hone wale saare elements dhoondta hai, `offsetWidth` box ki width **padhta** hai, aur `style.width = ...` nayi width **likhta** hai."},
+  {"title": "layout-thrashing.js", "notes": [
+    {"text": "offsetWidth padhne par browser layout abhi compute karta hai taaki number sahi ho."},
+    {"text": "Phir likhne se layout dobara dirty ho jata hai. Loop = kai forced layouts = \"layout thrashing\"."},
+    {"text": "Pehle sab padho, baad me likho. N ki jagah ek layout."}
+  ]},
+  {"q": "Loop ke andar `offsetWidth` jaise reads ko style writes ke saath mix karna slow kyun hai?", "options": ["Width padhne se element delete ho jata hai", "Write ke baad har read browser ko turant layout recalculate karne par majboor karta hai", "Loops styles nahi badal sakte", "Browser har baar page reload karta hai"], "why": "Browser changes ko batch karna pasand karta hai. Kuch badalne ke baad size maangoge to use usi waqt layout dobara karna padta hai, baar baar."},
+  {"text": "Animate karne ke liye transform/opacity use karo, left/top/width nahi. Ye ek line interviews me kaam aati hai, aur asli jank se bhi bachati hai."},
+  {"title": "Khud dekho", "text": "Chrome DevTools → **Performance** tab → scroll karte waqt record karo. Tumhe style recalculation, layout aur paint ke coloured blocks dikhenge. **Rendering** drawer (⋮ → More tools) paint areas ko live flash kar sakta hai."},
+  {"text": "Walkthrough: Chai Corner page ka load hona"},
+  {"title": "Kya kis order me hota hai", "messages": [
+    {"text": "<link> milta hai: styles.css fetch karo"},
+    {"text": "DOM banata rehta hai"},
+    {"text": "<script defer> milta hai: app.js fetch karo"},
+    {"text": "styles.css aa gayi: CSSOM ban gaya"},
+    {"text": "DOM + CSSOM: first paint ho sakta hai"},
+    {"text": "app.js aa gayi"},
+    {"text": "parsing done, app.js chalao, DOMContentLoaded"}
+  ], "caption": "Deferred script aur first paint kisi bhi order me ho sakte hain, ye is par depend karta hai ki pehle kya aata hai."},
+  {"title": "Symptom, cause, fix", "head": ["Kya dikhta hai", "Likely cause", "Fix"], "rows": [
+    ["Kai second tak blank white page", "head me badi ya slow CSS aur scripts", "CSS chhoti karo, `defer` lagao"],
+    ["`querySelector` `null` return karta hai", "element parse hone se pehle script chal gayi", "`defer` ya `type=\"module\"`"],
+    ["Images load hote hi content jump karta hai", "`width` aur `height` nahi hain", "dono attributes set karo"],
+    ["Animation atakti hai", "`left` ya `width` animate ho rahi hai", "`transform` use karo"],
+    ["Text pehle invisible, phir aata hai", "web font abhi load ho raha hai", "`font-display: swap`"]
+  ]},
+  {"text": "Aur kuch terms jo jaan lene chahiye"},
+  {"items": [
+    {"title": "FOUC", "text": "Flash of unstyled content — CSS aane se pehle page paint ho jata hai. Head me render-blocking CSS se bachta hai."},
+    {"title": "Critical CSS", "text": "Sirf above-the-fold content ke liye zaruri CSS inline karo, baaki baad me load karo, taaki first paint tez ho."},
+    {"title": "CLS", "text": "Cumulative Layout Shift: content kitna idhar-udhar jump karta hai. Ye **Core Web Vitals** me se ek hai, Google ke user-experience measurements. Target 0.1 ya usse kam."},
+    {"title": "LCP", "text": "Largest Contentful Paint — sabse badi hero image ya text block kab dikhta hai. Target 2.5 s ya usse kam."},
+    {"title": "INP", "text": "Interaction to Next Paint: clicks aur key presses par page kitni jaldi visibly respond karta hai. Target 200 ms ya usse kam."}
+  ]},
+  {"title": "Khud try karo", "text": "Apna banaya koi bhi page kholo, phir DevTools, Network tab, throttling ko slow profile par set karo aur reload karo. Dekho kaun si file pehle aati hai aur page pehli baar kab paint hota hai. Phir apna `script` `head` me bina `defer` ke daalo aur use ek element padhne do. Ye sahi hai agar console me `null` dikhe aur `defer` lagane par element dikhe."},
+  {"title": "Interview Q&A", "items": [
+    {"q": "DOM aur CSSOM me kya fark hai?", "a": "DOM HTML ke structure aur content ka tree representation hai; CSSOM saare style rules aur computed styles ka tree hai. Dono milkar render tree banate hain."},
+    {"q": "Reflow aur repaint me kya fark hai?", "a": "Reflow (layout) sizes aur positions dobara calculate karta hai aur mehenga hai kyunki doosre elements ko affect kar sakta hai. Repaint sirf appearance badalne par (colour) pixels redraw karta hai, geometry badle bina. Har reflow se repaint hota hai, ulta nahi."},
+    {"q": "Animation ke liye transform kyun prefer hota hai?", "a": "Ise compositor GPU par apni alag layer me handle karta hai, layout aur paint skip karke, isliye main thread (jo tumhari JavaScript aur layout chalata hai) busy ho tab bhi smooth rehta hai."},
+    {"q": "defer vs async?", "a": "Dono parsing ko block kiye bina download hote hain. defer parsing khatam hone ke baad, document order me chalta hai. async file aate hi, kisi bhi order me chalta hai, to parsing ko beech me rok sakta hai."}
+  ]},
+  {"items": [
+    "HTML → DOM, CSS → CSSOM, dono milkar → render tree → layout → paint → composite.",
+    "CSS rendering ko block karti hai; synchronous JS parsing ko. Apni scripts ke liye `defer` use karo.",
+    "display:none render tree se bahar hai; visibility:hidden aur opacity:0 andar hain.",
+    "Geometry changes mehenge hain; transform aur opacity sasti hain.",
+    "Core Web Vitals: LCP (loading), INP (responsiveness), CLS (visual stability)."
+  ]}
+ ]
+}

@@ -1,0 +1,132 @@
+{
+ "title": "Bits aur bytes: sab kuch store kaise hota hai",
+ "summary": "Photos, songs aur messages sab bas numbers hain, aur numbers bas on aur off hain.",
+ "part": "Part 1 · The machine",
+ "blocks": [
+  {"text": "Bas do hi choices"},
+  {"text": "Computer chips arabon chhote electric switches se bani hoti hain. Ek switch ki do states hoti hain: off ya on. Hum unhe `0` aur `1` likhte hain. Aisa ek 0 ya 1 **bit** kehlata hai."},
+  {"text": "Sirf do kyun? Kyunki \"on\" aur \"off\" me farq karna aasaan aur bharosemand hai. Bijli ki das alag alag strength pehchanne me toh lagatar galtiyan hotin."},
+  {"title": "Real life me", "text": "Ek light bulb do message bhej sakta hai: haan ya na. Aath bulbs ki ek row 256 alag patterns dikha sakti hai. Ye tay kar lo ki har pattern ka matlab kya hai, to tum light bulbs se letters aur numbers bhej sakte ho."},
+  {"title": "Jitne zyada bits, utne zyada patterns", "head": ["Bits", "Patterns", "Count"], "rows": [
+    ["1", "0, 1", "2"],
+    ["2", "00, 01, 10, 11", "4"],
+    ["3", "000 se 111 tak", "8"],
+    ["8", "00000000 se 11111111 tak", "256"]
+  ]},
+  {"text": "**8 bits** ke group ko **byte** kehte hain. Byte data naapne ki basic unit hai."},
+  {"text": "Binary me numbers"},
+  {"text": "Hum normally das digits (0 se 9) se ginti karte hain. Ise **decimal** kehte hain. Sirf 0 aur 1 se ginti karna **binary** kehlata hai. Binary me har position ki value apne daayein wali position se double hoti hai."},
+  {"title": "Number 13 ek byte me", "rows": [
+    {"label": "value"},
+    {"label": "bits"}
+  ], "caption": "Jahan bit 1 hai wahan ki values jodo: 8 + 4 + 1 = 13."},
+  {"text": "Isse paise ki tarah padho. Har dabba ek sikka hai jiski value 128, 64, 32, 16, 8, 4, 2 ya 1 hai. `1` ka matlab \"ye sikka le lo\", `0` ka matlab \"chhod do\". 13 ke liye tum 8, 4 aur 1 lete ho. Jo sikke liye unhe jodo, number mil gaya."},
+  {"q": "Binary pattern 101 kaun sa number hai?", "options": ["3", "5", "101", "6"], "why": "Positions ki values 4, 2 aur 1 hain. Bits 1, 0, 1 se 4 + 0 + 1 = 5 banta hai."},
+  {"text": "Number ko binary me badalna, step by step"},
+  {"text": "Ulta jaane ke liye, yaani decimal se binary me, position values par left se right chalo aur har baar ek hi sawaal pucho: kya ye value abhi bache hue number me fit hoti hai?"},
+  {"title": "45 ko ek byte me likhna", "head": ["Value", "Bache hue me fit hota hai?", "Bit", "Bacha hua"], "rows": [
+    ["128", "Nahi", "`0`", "45"],
+    ["64", "Nahi", "`0`", "45"],
+    ["32", "Haan", "`1`", "13"],
+    ["16", "Nahi", "`0`", "13"],
+    ["8", "Haan", "`1`", "5"],
+    ["4", "Haan", "`1`", "1"],
+    ["2", "Nahi", "`0`", "1"],
+    ["1", "Haan", "`1`", "0"]
+  ]},
+  {"text": "Bit column ko upar se neeche padho: `00101101`. Check karo: 32 + 8 + 4 + 1 = 45. Ek byte me sabse bada number sab ones wala hai, yaani 255. Isse bada ginna ho to bas aur bytes use karo: 2 bytes 65,535 tak jaate hain aur 4 bytes 4 billion se thoda upar tak."},
+  {"text": "Hexadecimal: bytes likhne ka chhota tarika"},
+  {"text": "Zeros aur ones ki lambi rows padhna mushkil hota hai, isliye developers aksar unhe **hexadecimal** (short me hex) me likhte hain. Hex 16 digits se ginta hai: `0` se `9`, phir das se pandrah ke liye `A` se `F`. Ek hex digit bilkul 4 bits ko represent karta hai, isliye ek byte hamesha do hex digits ka hota hai."},
+  {"title": "Ek byte, teen tareeke", "rows": [
+    {"label": "bits"},
+    {"label": "hex digit"}
+  ], "caption": "Left ke chaar bits F (15) banate hain. Right ke chaar A (10) banate hain. To ye byte hex me FA hai aur decimal me 250."},
+  {"text": "Agar tumne kabhi kisi website par colour code dekha hai, to hex pehle hi dekh chuke ho. `#FF0000` teen bytes hain: red `FF` (255), green `00`, blue `00`."},
+  {"text": "Text: har character ke liye ek number"},
+  {"text": "Koi letter store karne ke liye sab log uske liye ek number tay kar lete hain. In numbers ki worldwide list ko **Unicode** kehte hain. Isme English, Hindi script, Chinese aur bahut saari aur languages aati hain. In numbers ko bytes me badalne ka sabse common tarika **UTF-8** kehlata hai."},
+  {"head": ["Character", "Number", "Byte"], "rows": [
+    ["`A`", "65", "`01000001`"],
+    ["`a`", "97", "`01100001`"],
+    ["`0` (character wala)", "48", "`00110000`"],
+    ["space", "32", "`00100000`"]
+  ]},
+  {"title": "Word Hi memory me", "rows": [
+    {"label": "letter"},
+    {"label": "number"},
+    {"label": "byte"}
+  ]},
+  {"text": "Do milte julte naam: **Unicode** wo list hai jo batati hai ki kaun sa number kis character ka hai. **UTF-8** wo rule hai jo us number ko bytes me likhta hai. Pehle number dhundho, phir use pack karo."},
+  {"title": "Hamesha ek byte nahi", "text": "UTF-8 me simple English letters ek ek byte lete hain. Bahut saari doosri writing systems aur symbols ke characters 2 se 4 bytes lete hain."},
+  {"text": "Computer se khud pucho"},
+  {"text": "Tumhara browser ye conversions kar sakta hai. Uska console kholo (Windows par Chrome me: `Ctrl + Shift + J`, Mac par: `Cmd + Option + J`). Console ek panel hai jahan tum JavaScript language ki ek line type karte ho aur jawab dekhte ho. Har line type karo aur Enter dabao."},
+  {"title": "Binary, hex aur character numbers", "notes": [
+    {"text": "13 ko base 2 (binary) me likh ke dikhao."},
+    {"text": "Text 1101 ko binary number ki tarah padho."},
+    {"text": "Letter A ka number kaun sa hai?"},
+    {"text": "Text ke asli UTF-8 bytes, decimal numbers me."}
+  ]},
+  {"text": "Pictures: chhote dots ka grid"},
+  {"text": "Kisi photo ko zoom karo to chhote chhote squares dikhte hain. Har ek **pixel** hai. Ek pixel me aam taur par teen numbers hote hain: usme kitni **red**, **green** aur **blue** light hai, har ek 0 se 255 tak. Yaani ek pixel ke 3 bytes."},
+  {"head": ["Colour", "Red", "Green", "Blue"], "rows": [
+    ["Pure red", "255", "0", "0"],
+    ["Yellow", "255", "255", "0"],
+    ["White", "255", "255", "255"],
+    ["Black", "0", "0", "0"]
+  ]},
+  {"text": "1920 by 1080 ki picture me lagbhag 2 million pixels hote hain, yaani shrink karne se pehle lagbhag 6 million bytes. **Compression** ka matlab wahi cheez kam bytes me store karna. JPEG photos ko chhota karta hai wo detail hata kar jo tumhari aankh ko mushkil se dikhti hai. PNG bina koi detail khoye chhota karta hai."},
+  {"text": "Sound bhi kuch aise hi kaam karta hai. Computer sound wave ko ek second me hazaaron baar naapta hai aur har naap ko ek number ki tarah store karta hai. Video bahut saari pictures ka tez chalna hai, saath me sound."},
+  {"text": "Wahi bytes, alag matlab"},
+  {"text": "Computer har byte ke saath ye note nahi rakhta ki \"ye text hai\". Matlab file type aur use padhne wala program tay karta hai."},
+  {"title": "Do bytes, teen tareeke se padhna", "rows": [
+    {"label": "bytes"},
+    {"label": "text ki tarah"},
+    {"label": "numbers ki tarah"},
+    {"label": "red aur green ki tarah"}
+  ]},
+  {"title": "Symptom, kaaran, fix", "head": ["Symptom", "Kaaran", "Fix"], "rows": [
+    ["Text ajeeb symbols ki tarah dikhta hai, jaise `Ã¼`", "UTF-8 me save hua tha par doosre rule se padha gaya", "File ko UTF-8 me kholo aur save karo"],
+    ["Characters ki jagah khaali dabbe", "Font me us character ki picture hi nahi hai", "Aisa font use karo jo us script ko support kare"],
+    ["Photo blocky lagti hai", "JPEG bahut strong compression ke saath save hua", "Original se dobara higher quality me export karo"],
+    ["Program kehta hai `0.1 + 0.2` barabar hai `0.30000000000000004`", "Zyadatar fractions binary me exactly likhe nahi ja sakte", "Ye expected behaviour hai. Paise ke liye sabse chhoti unit me ginti karo, jaise paise ya cents"]
+  ]},
+  {"text": "Ye aakhri row lagbhag sabko hairan karti hai, aur interviewers ise pasand karte hain. Ye wahi problem hai jaise ek-tihaai ko decimal me likhna: 0.333 aur aage bhi, kabhi khatam nahi hota."},
+  {"text": "Units: KB, MB, GB, TB"},
+  {"title": "Size cheat sheet", "head": ["Unit", "Lagbhag", "Example"], "rows": [
+    ["1 byte", "8 bits", "Ek English letter"],
+    ["1 KB (kilobyte)", "1,000 bytes", "Ek chhota note"],
+    ["1 MB (megabyte)", "1,000 KB", "Ek photo aksar 2 se 5 MB ki hoti hai"],
+    ["1 GB (gigabyte)", "1,000 MB", "Ek film aksar 1 se 5 GB ki hoti hai"],
+    ["1 TB (terabyte)", "1,000 GB", "Ek bada drive"]
+  ]},
+  {"title": "1000 ya 1024?", "text": "Computers ko powers of two pasand hain, isliye kuch software 1 KB ko **1024** bytes ginte hain. Iska exact naam KiB (kibibyte) hai. Windows isi tarah ginta hai par likhta \"GB\" hai, isliye 1 TB ka drive lagbhag **931 GB** dikhta hai. Kuch gayab nahi hua hai. macOS hazaaron me ginta hai."},
+  {"title": "Chhota b aur bada B", "text": "**B** matlab byte, **b** matlab bit. Internet speed aam taur par **Mbps** (megabits per second) me hoti hai. 100 Mbps line zyada se zyada lagbhag 12.5 **MB** per second download karti hai."},
+  {"text": "Wahi bytes ek letter, ek number ya ek colour ho sakte hain. Kaun sa hai, ye unhe padhne wala program decide karta hai. Ye yaad rakho, isse bahut saare ajeeb bugs samajh aate hain."},
+  {"q": "Ideal 100 Mbps connection par 100 MB ki file lagbhag kitni der leti hai?", "options": ["1 second", "8 seconds", "100 seconds", "800 seconds"], "why": "100 megabytes matlab 800 megabits. 100 megabits per second par ye 8 seconds hai. Real downloads aksar thode slow hote hain."},
+  {"title": "Khud try karo", "text": "Kagaz par apna pehla initial ek byte ki tarah likho. Console me uska number `'R'.charCodeAt(0)` se nikalo (apna letter lagao), phir us number ko 128, 64, 32 wale method se convert karo. Sahi result: tumhari aath bits ki row wahi hai jo tumhare number ke liye `(82).toString(2)` print karta hai, bas ek leading zero ko chhodkar jo console nahi dikhata."},
+  {"text": "Sizes khud nikalna"},
+  {"text": "Raw data ka size tum multiplication se andaza laga sakte ho. Isse ye bhi samajh aata hai ki compression kitni zaroori hai."},
+  {"title": "Kisi compression se pehle ka size", "head": ["Cheez", "Calculation", "Result"], "rows": [
+    ["2,000 characters ka English note", "2,000 x 1 byte", "lagbhag 2 KB"],
+    ["Ek 1920 x 1080 picture", "1920 x 1080 x 3 bytes", "lagbhag 6 MB"],
+    ["CD quality stereo sound ka ek minute", "44,100 samples x 2 bytes x 2 channels x 60", "lagbhag 10.6 MB"],
+    ["1080p video ka ek second, 30 pictures per second par", "6 MB x 30", "lagbhag 187 MB"]
+  ]},
+  {"text": "Ghar par koi har second 187 MB stream nahi kar sakta. Video formats zyadatar ek picture se agli picture ke beech ke **changes** store karte hain, isiliye poori film kuch GB me aa jaati hai."},
+  {"title": "Compression ke do kism", "steps": [
+    {"label": "Original data", "sub": "cyan"},
+    {"label": "Lossless: har bit wapas aata hai", "sub": "ZIP, PNG"},
+    {"label": "Lossy: kuch detail hamesha ke liye chali jaati hai", "sub": "JPEG, MP3, zyadatar video"}
+  ], "caption": "Ye do options hain, do steps nahi. Text, code aur diagrams ke liye lossless use karo. Photos aur music ke liye lossy chalta hai."},
+  {"title": "Interview style", "items": [
+    {"q": "Bit aur byte me kya difference hai?", "a": "Bit ek akela 0 ya 1 hai. Byte 8 bits ka hota hai aur 256 alag values dikha sakta hai."},
+    {"q": "Text kaise store hota hai?", "a": "Har character ka Unicode me ek number hota hai, aur UTF-8 jaisi encoding us number ko bytes me badalti hai."}
+  ]},
+  {"items": [
+    "**Bit** 0 ya 1 hai. **Byte** 8 bits ka hota hai.",
+    "Binary positions ki values 1, 2, 4, 8, 16 aur aage aise hi hoti hain.",
+    "Text **Unicode** ke numbers hain, aam taur par **UTF-8** me store hote hain.",
+    "Picture **pixels** ka grid hai, har pixel me red, green aur blue numbers hote hain.",
+    "KB, MB, GB, TB har step lagbhag 1000 guna badhta hai. **B** byte hai, **b** bit hai."
+  ]}
+ ]
+}

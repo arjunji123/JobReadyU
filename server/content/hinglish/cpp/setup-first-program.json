@@ -1,0 +1,138 @@
+{
+ "title": "Setup aur tumhara pehla C++ program",
+ "summary": "C++ kya hai, tumhara text running program kaise banta hai, aur pehla program compile kaise karte hain.",
+ "part": "Part 1 · Shuruaat",
+ "blocks": [
+  {"text": "C++ kya hai aur log ise aaj bhi kyun seekhte hain"},
+  {"text": "Computer ka processor sirf **machine code** samajhta hai: numbers ki lambi lines, jinme har number ek chhota sa kaam hota hai, jaise do values add karna ya ek value copy karna. Isliye log **source code** likhte hain, jo padhne layak text hota hai, aur ek tool use translate kar deta hai."},
+  {"title": "Text ke do roop", "steps": [
+    {"label": "Source code", "sub": "tum ise padh sakte ho"},
+    {"label": "Compiler", "sub": "translate karta hai"},
+    {"label": "Machine code", "sub": "processor ise chalata hai"}
+  ]},
+  {"text": "**C++** wo language hai jisme ye source code likha jata hai. Ye C language se nikli hai, aur 1979 ke aas-paas Bell Labs me Bjarne Stroustrup ne ise shuru kiya tha. Isme tum high level code likh sakte ho, aur phir bhi memory aur speed par seedha control milta hai."},
+  {"text": "Isi mix ki wajah se ye har us jagah hai jahan speed matter karti hai: game engines, web browsers, database engines, trading systems, video editing tools, gaadiyon ke andar ka software, aur kai AI tools ke neeche wali libraries. Competitive programming me bhi ye sabse common language hai."},
+  {"title": "C++ kab achha choice hai", "head": ["Situation", "Sahi fit?", "Kyun"], "rows": [
+    ["Game engine ya physics simulation", "Haan", "Har frame ka har millisecond count karta hai"],
+    ["Competitive programming aur DSA practice", "Haan", "Fast hai, aur ready containers aur algorithms ka bada set milta hai"],
+    ["Chhote device ka firmware", "Haan", "Kam memory, hardware tak seedha access"],
+    ["Ek simple company website", "Nahi", "JavaScript ya Python se wahan bahut jaldi pahunch jaate ho"],
+    ["Files rename karne ki quick script", "Nahi", "Python ya shell script kaafi chhoti padegi"]
+  ]},
+  {"title": "Manual gearbox", "text": "Automatic car khud gear badalti hai. Manual car me tumhe karna padta hai, aur achhe haathon me isse zyada control milta hai. C++ manual gearbox hai: memory kaise use hogi ye tum decide karte ho, aur galti hone par zimmedari bhi tumhari hai."},
+  {"text": "Tumhara text program kaise banta hai"},
+  {"text": "C++ ek **compiled** language hai. Kuch bhi chalne se pehle **compiler** naam ka program tumhara poora source code machine code me translate kar deta hai. Result ek **executable** file hoti hai jise tumhara operating system seedha start kar sakta hai."},
+  {"title": "main.cpp se running program tak", "steps": [
+    {"label": "main.cpp", "sub": "jo text tum likhte ho"},
+    {"label": "Preprocessor", "sub": "headers paste karta hai"},
+    {"label": "Compiler", "sub": "check aur translate karta hai"},
+    {"label": "Linker", "sub": "pieces ko jodta hai"},
+    {"label": "Executable", "sub": "tum ise run karte ho"}
+  ]},
+  {"items": [
+    {"title": "Preprocessing", "text": "`#` se shuru hone wali lines pehle handle hoti hain. `#include <iostream>` ka matlab: us **header** ka content yahin paste kar do. Header ek file hoti hai jo batati hai ki kya kya available hai, jaise printing ke tools."},
+    {"title": "Compiling", "text": "Compiler grammar aur types check karta hai, phir ek **object file** banata hai: sirf us ek source file ka machine code, jisme wahan gaps rehte hain jahan wo kisi aur jagah rakhe code ko call karta hai."},
+    {"title": "Linking", "text": "**Linker** un gaps ko bharta hai, tumhari object files ko libraries ke saath jodkar, aur executable likh deta hai."},
+    {"title": "Running", "text": "Tum executable start karte ho. Ab compiler ka koi role nahi bachta."}
+  ]},
+  {"title": "Error kis stage ne report kiya?", "head": ["Tumhe dikha", "Stage", "Aam wajah"], "rows": [
+    ["`fatal error: 'iostrem' file not found`", "Preprocessor", "Header ka naam galat spell hua"],
+    ["`error: expected ';' after expression`", "Compiler", "Grammar ki galti"],
+    ["`undefined reference to` ya `Undefined symbols`", "Linker", "Function announce hua par kabhi likha nahi gaya, ya command me koi file chhoot gayi"],
+    ["`Segmentation fault`", "Running", "Program ne wo memory chhui jo nahi chhuni chahiye thi"]
+  ]},
+  {"text": "Compiler install karo"},
+  {"text": "Tumhe ek compiler aur ek editor chahiye. Teen compilers lagbhag sabke kaam aa jaate hain: **GCC** (command `g++`), **Clang** (command `clang++`) aur Microsoft ka **MSVC**. Apne system ki line chuno."},
+  {"title": "Compiler kaise milega", "head": ["System", "Install kaise karein", "Milne wali command"], "rows": [
+    ["Ubuntu ya Debian Linux", "`sudo apt install build-essential`", "`g++`"],
+    ["macOS", "`xcode-select --install`", "`clang++` (`g++` uska alias hai)"],
+    ["Windows", "Visual Studio Community with the C++ workload, ya WSL aur phir Linux wali line", "`cl`, ya WSL ke andar `g++`"],
+    ["Kuch install nahi karna", "Online compiler jaise Compiler Explorer (godbolt.org)", "Browser me hi chalta hai"]
+  ]},
+  {"title": "Check karo ki kaam kar raha hai", "notes": [
+    {"text": "Agar version number ke saath reply aaye, to compiler ready hai."}
+  ]},
+  {"text": "Language har teen saal me revise hoti hai, aur har version ka naam uske saal par hota hai: C++11, C++14, C++17, C++20, C++23. **C++11** ne language ka style itna badal diya ki uske baad ki sab cheezon ko log **modern C++** kehte hain. Ye course C++20 aur C++23 sikhata hai."},
+  {"text": "Tumhara pehla program"},
+  {"text": "`hello.cpp` naam ki file banao aur ye type karo. Khud type karna zaroori hai: tumhari ungliyan seekh jaati hain ki semicolon kahan lagta hai."},
+  {"title": "hello.cpp", "notes": [
+    {"text": "Input aur output ke tools le aao."},
+    {"text": "Har program `main` se shuru hota hai. `int` ka matlab ye ek whole number wapas deta hai."},
+    {"text": "`std::cout` screen hai. `<<` text ko uski taraf bhejta hai. `\\n` line khatam karta hai."},
+    {"text": "Zero operating system ko batata hai ki sab theek raha."}
+  ]},
+  {"title": "Pehle compile, phir run", "notes": [
+    {"text": "C++23 ke rules use karo. `-Wall -Wextra` warnings on karte hain. `-o hello` output file ka naam deta hai."},
+    {"text": "Executable run karo. Windows par MSVC ke saath `hello.exe` run karte ho."}
+  ]},
+  {"title": "Wo flags jo tum use karoge", "head": ["Flag", "Kya karta hai"], "rows": [
+    ["`-std=c++23`", "Language version chunta hai. Iske bina purana version mil sakta hai"],
+    ["`-Wall -Wextra`", "Shaky code ke baare me warnings dikhata hai"],
+    ["`-o name`", "Executable ka naam deta hai. Default `a.out` hai"],
+    ["`-g`", "Wo information rakhta hai jo debugger ko chahiye"],
+    ["`-O2`", "Speed ke liye optimise karta hai. Program ko time karte waqt use karo"]
+  ]},
+  {"text": "Ek ek tukda padhna"},
+  {"title": "Program kaise nest hota hai", "caption": "Statements function ke andar rehte hain. Braces batate hain ki function kahan shuru aur khatam hota hai.", "root": {
+    "label": "hello.cpp", "sub": "ek source file", "children": [
+      {"label": "#include <iostream>", "sub": "preprocessor line"},
+      {"label": "int main()", "sub": "ek function", "children": [
+        {"label": "std::cout << ...;", "sub": "statement 1"},
+        {"label": "return 0;", "sub": "statement 2"}
+      ]}
+    ]
+  }},
+  {"items": [
+    "**Function** steps ka ek naam wala block hota hai. `main` special hai, wahin se execution shuru hota hai.",
+    "`{` aur `}` ek block kholte aur band karte hain.",
+    "**Statement** ek instruction hai. Ye `;` par khatam hota hai.",
+    "`std` ek **namespace** hai: ek family ka naam jo standard library ko group karta hai, taaki uska `cout` tumhare kisi `cout` se na takraye. `std::cout` ko aise padho: wo `cout` jo `std` ka hai."
+  ]},
+  {"title": "using namespace std", "text": "Kai tutorials upar `using namespace std;` likhte hain taaki sirf `cout` type karna pade. Competitive programming me ye common hai. Real projects me ye sainkdon names tumhare code me kheench laata hai aur confusing clashes karta hai, khaaskar header ke andar. `std::` likho, to tumhe wo debug kabhi nahi karna padega."},
+  {"text": "Doosra program jo thoda kaam karta hai"},
+  {"title": "bill.cpp: values, calculation aur printing", "notes": [
+    {"text": "Compiler comments ko ignore karta hai."},
+    {"text": "Ek naam wali value jo whole number rakhti hai."},
+    {"text": "`*` multiply karta hai."},
+    {"text": "`<<` ko chain karke text aur values ek ke baad ek print karo."}
+  ]},
+  {"text": "Dhyan do, is baar `return 0;` nahi hai. `main` akela function hai jisme ise chhodna allowed hai, aur compiler ise khud jod deta hai."},
+  {"text": "Walkthrough: run karne par kya hota hai"},
+  {"title": "Values, line by line", "head": ["Step", "`cups`", "`pricePerCup`", "`total`", "Screen"], "rows": [
+    ["`int cups = 3;`", "3", "bana nahi", "bana nahi", "khaali"],
+    ["`int pricePerCup = 20;`", "3", "20", "bana nahi", "khaali"],
+    ["`int total = ...`", "3", "20", "60", "khaali"],
+    ["pehla `std::cout`", "3", "20", "60", "`Cups: 3`"],
+    ["doosra `std::cout`", "3", "20", "60", "`Total: 60 rupees` jud jata hai"]
+  ]},
+  {"text": "Print karne ka C++23 tarika"},
+  {"text": "C++23 me `std::println` aaya, jo har value ke liye `{}` ko placeholder banata hai. Ye chhota hai aur padhne me aasaan. `std::cout` abhi bhi aana chahiye, kyunki lagbhag saara purana code aur kai online judges use hi use karte hain."},
+  {"title": "print.cpp", "notes": [
+    {"text": "Ek naya header. Iske liye recent compiler chahiye: GCC 14, Clang 18 ya MSVC 2022."},
+    {"text": "`{}` ki jagah value aati hai, aur ek new line jud jati hai."}
+  ]},
+  {"title": "Agar <print> nahi mil raha", "text": "Tumhara compiler purana hai, ya tum `-std=c++23` lagana bhool gaye. Uski jagah `std::cout` use karo. Program me aur kuch badalne ki zarurat nahi."},
+  {"text": "Apna pehla compile error padhna"},
+  {"title": "broken.cpp", "notes": [
+    {"text": "Is line ke end me semicolon missing hai."}
+  ]},
+  {"title": "Compiler kya bolta hai (Clang)"},
+  {"text": "Ise left se padho: file, line 4, column 24, phir kya galat hai. C++ ke error messages bahut lambe ho sakte hain, khaaskar templates ke aas-paas. Wo aadat jo tumhe bachayegi: ==sirf pehla error fix karo, phir dobara compile karo.=="},
+  {"text": "Warning aisa hai jaise compiler tumhara kandha thapthapa raha ho. Har warning ko aisa bug samjho jisse abhi tumhari mulakat nahi hui."},
+  {"title": "Khud try karo", "text": "`me.cpp` likho jo ek line me tumhara naam aur agli line me tumhara city print kare. Ise `-std=c++23 -Wall -Wextra` ke saath compile karo. Phir ek semicolon delete karo aur message padho. Sahi result ye hai: do lines ka output, koi warning nahi, aur ek error jo sahi line ka naam le."},
+  {"q": "Kaun sa tool tumhari compiled files ko libraries ke saath jodkar executable banata hai?", "options": ["Preprocessor", "Linker", "Editor", "Operating system"], "why": "Compiler object files banata hai. Linker unhe aapas me aur libraries ke saath connect karta hai."},
+  {"q": "`main` me `return 0;` system ko kya batata hai?", "options": ["Program ne kuch print nahi kiya", "Program successfully khatam hua", "Program restart hona chahiye", "Memory khaali hai"], "why": "`main` jo value return karta hai wo exit status hota hai. Zero ka matlab success, koi aur number problem ka signal hai."},
+  {"title": "Interview questions", "items": [
+    {"q": "Compiler aur interpreter me kya difference hai?", "a": "Compiler poore program ko chalne se pehle machine code me translate kar deta hai. Interpreter program chalte waqt code padhta aur execute karta hai. C++ aam taur par compiled hoti hai, isliye wo fast hai aur kai galtiyan pehle hi pakdi jaati hain."},
+    {"q": "C++ program banane ke stages kya hain?", "a": "Preprocessing (`#include` aur `#define` handle karta hai), compilation (har source file ko object file banata hai) aur linking (object files aur libraries ko jodkar executable banata hai)."},
+    {"q": "`#include <file>` aur `#include \"file\"` me kya difference hai?", "a": "Angle brackets system aur library include folders me dhundhte hain. Quotes pehle current file ke paas dhundhte hain, phir system folders me. Apne headers ke liye quotes use karo."}
+  ]},
+  {"items": [
+    "C++ compiled hai: preprocessor, compiler, linker, phir tum executable run karte ho",
+    "Har program `main` se shuru hota hai, aur statements `;` par khatam hote hain",
+    "`-std=c++23 -Wall -Wextra` ke saath compile karo",
+    "`std::cout <<` print karta hai, aur C++23 me `std::println` aaya",
+    "Pehle pehla error fix karo"
+  ]}
+ ]
+}

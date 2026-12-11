@@ -1,0 +1,170 @@
+{
+ "title": "Project Structure, Patterns aur Testing",
+ "summary": "Folder structure, patterns, portals, TypeScript basics, accessibility, testing, aur production ke liye build karna.",
+ "part": "Part 7 · Shipping",
+ "blocks": [
+  {"text": "React project ko structure karna"},
+  {"text": "Koi official folder layout nahi hota. (Neeche file names `.tsx` aur `.ts` par khatam hote hain, jo TypeScript hain; JavaScript project me wo `.jsx` aur `.js` hote hain.) Galti ye hai ki *file type* ke hisaab se organise karna (`components/`, `hooks/`, `utils/` me sau unrelated files). Pehle hafte tak chalta hai aur teesre mahine tak dard deta hai. **Feature** ke hisaab se organise karo, aur sach me shared cheezein ek chhote `shared/` area me rakho."},
+  {"title": "Feature-based structure", "root": {
+    "label": "src/",
+    "children": [
+     {"label": "app/", "sub": "providers, router, root layout", "children": [
+       {"label": "App.tsx"}, {"label": "router.tsx"}, {"label": "providers.tsx"}
+     ]},
+     {"label": "features/", "sub": "har domain ka ek folder", "children": [
+       {"label": "cart/", "children": [
+         {"label": "CartPage.tsx"}, {"label": "useCart.ts"}, {"label": "cartApi.ts"}, {"label": "cart.test.tsx"}
+       ]},
+       {"label": "auth/", "children": [
+         {"label": "LoginForm.tsx"}, {"label": "AuthContext.tsx"}
+       ]}
+     ]},
+     {"label": "shared/", "sub": "features ke across reusable", "children": [
+       {"label": "ui/", "sub": "Button, Modal, Input"},
+       {"label": "hooks/", "sub": "useDebounce..."},
+       {"label": "lib/", "sub": "api client, formatters"}
+     ]}
+    ]
+  }, "caption": "Rule: features shared/ se import kar sakte hain, ek doosre ke internals se kabhi nahi. Related code saath rakho; feature delete karna ho to folder delete karo."},
+  {"title": "Ye kahan jaana chahiye?", "head": ["Code", "Jagah"], "rows": [
+    ["Sirf ek component use karta hai", "Same file ya sibling file. Jaldi extract mat karo."],
+    ["Ek feature ke across use hota hai", "Us feature ke folder ke andar"],
+    ["Generic UI (Button, Modal)", "`shared/ui`"],
+    ["API calls", "Ek `featureApi.ts` jo data return kare; components kabhi raw `fetch` URLs nahi likhte"],
+    ["Constants, types", "Us code ke paas jiske wo hain"],
+    ["Global providers (Router, QueryClient, Auth)", "`app/providers`"]
+  ]},
+  {"text": "Rule of three: kuch bhi shared folder me tabhi le jao jab wo teen jagah use ho. Pehle copy karna theek hai; galat abstraction mehenga padta hai."},
+  {"title": "Ek saaf-suthri workshop", "text": "File type se organise karna matlab saare screws ka ek drawer aur saare manuals ka doosra. Feature se organise karna matlab har project ka ek box jisme uske screws aur manual saath me. Cart par kaam karte ho to cart ki sab cheezein ek hi jagah milti hain."},
+  {"text": "Wo patterns jo components ko saaf rakhte hain"},
+  {"items": [
+    {"title": "Container / presentational", "text": "Data logic ko visuals se alag karo. Aaj custom hook aam taur par container ka role nibhata hai, aur component bas render karta hai."},
+    {"title": "Compound components", "text": "Components ka ek set jo Context ke through hidden state share karta hai: `<Tabs><Tabs.Tab/><Tabs.Panel/></Tabs>`."},
+    {"title": "Controlled aur uncontrolled API", "text": "Consumers ko `value/onChange` ya sirf `defaultValue` pass karne do. Native inputs ki tarah."},
+    {"title": "HOCs aur render props ki jagah hooks", "text": "**Higher-order component** (HOC) ek function hai jo component leta hai aur naya component return karta hai. Custom hooks ne zyadatar HOCs aur render props ki jagah le li."}
+  ]},
+  {"title": "Compound component: Tabs", "notes": [
+    {"text": "Shared state parent me rehti hai; children use context se padhte hain"},
+    {"text": "Sub-components static properties ki tarah jude hain taaki API saaf rahe"},
+    {"text": "Accessibility roles/ARIA pattern ka hissa hain"},
+    {"text": "Consumers 12 config props pass karne ki jagah freely compose karte hain"}
+  ]},
+  {"text": "Higher-order component, taaki tum ek padh sako"},
+  {"title": "withAuth.jsx", "notes": [
+    {"text": "Input me ek component leta hai"},
+    {"text": "Saare props wrapped component ko pass kar deta hai"},
+    {"text": "Ise top level par banao, kabhi kisi doosre component ke andar nahi"}
+  ]},
+  {"text": "Portals: kahin aur render karna"},
+  {"text": "`overflow: hidden` wale card ke andar ka modal kat jaata hai. **Portal** elements ko kisi doosre DOM node me draw karta hai, jaise `document.body`, jabki wo tumhare component tree me usi jagah rehte hain. Context aur events aise kaam karte hain jaise kuch hila hi nahi."},
+  {"text": "Portal ye badalta hai ki elements **page** me kahan baithte hain, ye nahi ki component **React** me kahan baitha hai. Modal screen par clip karne wale card se bach jaata hai, phir bhi use wahi context milta hai, aur uske click events apne React parents tak bubble karte hain."},
+  {"title": "Modal.jsx", "notes": [
+    {"text": "createPortal(kya draw karna hai, kahan draw karna hai)"},
+    {"text": "Real modal ko focus handling aur Esc se close bhi chahiye. Native <dialog> element ya UI library iska bahut kuch sambhal leti hai."}
+  ]},
+  {"text": "React ke saath TypeScript"},
+  {"text": "**TypeScript** JavaScript hai jisme type labels hote hain jo code chalne se pehle galtiyan pakad lete hain. Iska yahan apna topic hai, aur jab tak wo na padho tab tak ye section skip kar sakte ho. React me tum mainly props, state, events aur refs ko type karte ho."},
+  {"title": "Typed component", "notes": [
+    {"text": "Props ko type alias se describe karo. React.FC ki zarurat nahi."},
+    {"text": "ReactNode har renderable cheez accept karta hai"},
+    {"text": "Generic argument jab TS khaali array se infer na kar sake"},
+    {"text": "DOM element ka ref: element type pass karo"},
+    {"text": "Event types element par generic hote hain"}
+  ]},
+  {"text": "Accessibility: wo hissa jo logon ko hire karwata hai"},
+  {"items": [
+    "**Semantic HTML** use karo: actions ke liye `<button>`, navigation ke liye `<a>`, `<nav>`, `<main>`, `<label htmlFor>`. Clickable `<div>` me keyboard support ya role nahi hota.",
+    "Har input ko visible ya `aria-label` label chahiye. Har image ko `alt`.",
+    "Route changes aur modals me **focus** manage karo (focus trap karo, close par restore karo).",
+    "Sirf colour par depend mat karo; body text ke liye contrast ratio kam se kam 4.5:1 rakho.",
+    "Pehle sirf keyboard se test karo (Tab, Enter, Esc), phir ek baar screen reader se."
+  ]},
+  {"text": "React apps ko test karna"},
+  {"text": "Wo test karo jo user dekhta aur karta hai, implementation details nahi. Standard stack: runner ke liye **Vitest** (ya Jest), render aur query ke liye **React Testing Library**, real interactions simulate karne ke liye **user-event**, network mock karne ke liye **MSW**, aur kuch end-to-end (E2E) flows ke liye **Playwright/Cypress**. Test runner tumhare tests dhoondhta aur chalata hai; **jsdom** Node ke andar browser ki nakal karta hai; **mock** karna matlab kisi asli cheez ko control kiye ja sakne wale fake se replace karna."},
+  {"title": "React app ke liye testing pyramid", "layers": [
+    {"label": "E2E (Playwright, Cypress)", "sub": "kam; real browser, real flows: sign up, checkout"},
+    {"label": "Integration / component tests (RTL + MSW)", "sub": "zyadatar value yahin: screen render karo, click karo, text assert karo"},
+    {"label": "Unit tests (Vitest)", "sub": "pure functions, reducers, utils, custom hooks"}
+  ]},
+  {"title": "Ek baar ka setup", "notes": [
+    {"text": "Tests ko browser jaisa document deta hai"},
+    {"text": "it, expect aur beforeAll ko global banata hai, aur Testing Library ko tests ke beech cleanup karne deta hai"},
+    {"text": "toBeInTheDocument jaise matchers add karta hai"}
+  ]},
+  {"text": "Pehla test state lecture ke `Counter` component ko check karta hai (`Counter.jsx` me `export default` ke saath save kiya hua)."},
+  {"title": "Counter.test.jsx", "notes": [
+    {"text": "userEvent real typing/clicking (focus, hover) ko fireEvent se behtar mimic karta hai"},
+    {"text": "jsdom me render karta hai, yaani nakli browser me"},
+    {"text": "Wo query karo jo user dekhta hai"},
+    {"text": "getByRole accessibility bhi check karta hai. Preferred query."}
+  ]},
+  {"text": "Test ko kisi insaan ko di gayi instructions ki tarah likho: \"Increment naam ka button dhoondho, click karo, check karo ki screen par ab 1 likha hai\". Insaan kabhi nahi puchta ki state variable ka naam kya hai. Tumhara test bhi na puche, to andar ka sab kuch rewrite kar do tab bhi wo pass hota rahega."},
+  {"title": "Testing Library query priority", "head": ["Query", "Kab use karein", "Example"], "rows": [
+    ["`getByRole`", "**Pehli choice**: accessible name se buttons, headings, inputs", "`getByRole('button', { name: /save/i })`"],
+    ["`getByLabelText`", "Form fields", "`getByLabelText('Email')`"],
+    ["`getByPlaceholderText`, `getByText`", "Non-interactive text", "`getByText('Welcome')`"],
+    ["`getByTestId`", "Aakhri raasta, query karne ko kuch semantic nahi", "`getByTestId(\"chart\")`"],
+    ["`findBy...`", "Async: element aane tak wait karta hai", "`await screen.findByText('Saved')`"],
+    ["`queryBy...`", "Assert karo ki kuch wahan NAHI hai", "`expect(screen.queryByText('x')).toBeNull()`"]
+  ]},
+  {"text": "**MSW** (Mock Service Worker) tumhari app ki network requests ka jawab fake data se deta hai. `Users` Data Fetching lecture wala component hai."},
+  {"title": "Mocked network (MSW) ke saath async test", "notes": [
+    {"text": "Requests ko network level par intercept karta hai: tumhara component code waise ka waisa rehta hai"},
+    {"text": "findBy async UI ke liye wait karta hai (default 1 s)"},
+    {"text": "Error cases ke liye har test me handler override karo"}
+  ]},
+  {"q": "Component test me network ko mock kyun karte hain?", "options": ["Tests me async code chalana allowed nahi hai", "Isse production app tez ho jaati hai", "Real servers JSON return nahi kar sakte", "Test tez aur repeatable rehta hai aur tum jab chaho errors force kar sakte ho"], "why": "Real server slow, down ya badalta hua ho sakta hai. Mock har run me same jawab deta hai aur failure cases test karna aasaan kar deta hai."},
+  {"left": {"title": "Brittle tests", "items": [
+    "State variables ya internal method calls par assert",
+    "Bade trees ke snapshot tests jinhe koi review nahi karta",
+    "CSS class ya DOM depth se query",
+    "Har child component ko mock karna"
+  ]}, "right": {"title": "Resilient tests", "items": [
+    "Text, roles, visible results par assert",
+    "Internals freely refactor karo, tests phir bhi pass",
+    "Sirf network boundary mock karo",
+    "User flows cover karo: happy path, error, empty"
+  ]}},
+  {"title": "Custom hook ko test karna", "text": "Testing Library ka `renderHook` use karo: `const { result } = renderHook(() => useCounter()); act(() => result.current.increment()); expect(result.current.count).toBe(1);`. Reducers ko React ki bilkul zarurat nahi: wo plain functions hain."},
+  {"q": "Save button ke liye Testing Library me kaun si query preferred hai?", "options": ["getByTestId('save')", "getByRole('button', { name: /save/i })", "container.querySelector('.btn-save')", "getByClassName('save')"], "why": "Role queries wahi tareeka follow karti hain jisse users aur assistive tech elements dhoondhte hain, aur wo accessibility checks ka bhi kaam karti hain."},
+  {"text": "Playwright ke saath end-to-end tests"},
+  {"text": "Component tests ye saabit nahi kar sakte ki login, API aur database saath me kaam karte hain. **End-to-end** test real browser kholta hai aur tumhari chalti hui app use karta hai. `npm init playwright@latest` se setup karo, ye tests kam rakho, aur wo journeys cover karo jo toot jaayein to sabse zyada nuksaan ho."},
+  {"title": "e2e/login.spec.js", "notes": [
+    {"text": "Wahi user-first queries jo Testing Library me: label aur role se"},
+    {"text": "Actions element ke ready hone ka wait karte hain, isliye sleeps add nahi karne padte"},
+    {"text": "expect tab tak retry karta hai jab tak item aa jaye ya time out ho"}
+  ]},
+  {"title": "Flaky tests se bacho", "text": "Har test ko apna data do, test order par kabhi depend mat karo, aur fixed seconds ki jagah kisi visible cheez ka wait karo."},
+  {"text": "Build aur deploy"},
+  {"title": "Source se users tak", "steps": [
+    {"label": "src/", "sub": "JSX, CSS"},
+    {"label": "npm run build", "sub": "compile, minify"},
+    {"label": "dist/", "sub": "plain files"},
+    {"label": "Static host", "sub": "Vercel, Netlify..."}
+  ], "edges": ["input", "output", "upload"]},
+  {"title": "terminal", "notes": [
+    {"text": "Optimised dist/ folder banata hai"},
+    {"text": "Us folder ko locally serve karke check karo"},
+    {"text": "Sirf VITE_ se shuru hone wale names tumhare code tak pahunchte hain"}
+  ]},
+  {"title": "React app me koi secrets nahi", "text": "Bundle me jo kuch hai use koi bhi padh sakta hai, `VITE_` variables bhi. API secret keys server par hi rehni chahiye. Aur client-side routing ke saath apne host ko unknown paths par `index.html` return karne ke liye set karo, warna `/products/5` refresh karne par 404 aata hai."},
+  {"title": "Khud try karo", "text": "Counter ke liye React Testing Library se ek test likho: button ko uske role aur name se dhoondho, `userEvent` se click karo, aur text check karo. Sahi result: test pass hota hai, aur internal state variables ka naam badalne ke baad bhi pass hota hai, kyunki wo sirf wahi use karta hai jo user dekhta hai."},
+  {"title": "Interview check", "items": [
+    {"q": "Bade React codebase ko kaise structure karte ho?", "a": "Feature ke hisaab se: har folder me uska UI, hooks, API aur tests. Common UI aur utilities ke liye ek chhoti shared layer. Providers/router app level par. Cross-feature internal imports se bacho."},
+    {"q": "Compound component kya hota hai?", "a": "Components ka group jo Context ke through state share karta hai aur consumer unhe compose karta hai, jaise Tabs, Tabs.Tab, Tabs.Panel. Ye prop explosion ke bina flexible APIs deta hai."},
+    {"q": "Data fetch karne wale component ko kaise test karte ho?", "a": "Testing Library se render karo, boundary par MSW se network mock karo, loading state assert karo, phir loaded UI ke liye findBy queries use karo aur error path bhi test karo."},
+    {"q": "getByRole kyun preferred hai?", "a": "Ye real user/assistive tech ki tarah query karta hai aur markup accessible na ho to fail ho jaata hai."},
+    {"q": "HOC vs hooks vs render props?", "a": "Sab logic share karte hain. HOCs components ko wrap karte hain, render props functions ko children ki tarah pass karte hain, hooks bina extra nesting ke logic nikalte hain. Hooks modern default hain."}
+  ]},
+  {"items": [
+    "Feature se organise karo; chhoti shared layer rakho; abstract karne se pehle rule of three lagao",
+    "Custom hooks ne zyadatar HOCs aur render props ki jagah li; compound components flexible APIs dete hain",
+    "Props ko aliases se type karo; useState/useRef ke liye generics; events ke liye React.ChangeEvent",
+    "Portals doosre DOM node me draw karte hain; npm run build dist/ banata hai aur bundles me kabhi secrets nahi hote",
+    "Semantic HTML, labels, keyboard support aur focus management baseline accessibility hain",
+    "Behaviour test karo, implementation nahi: Vitest + RTL + user-event + MSW",
+    "getByRole prefer karo; async ke liye findBy; sirf network mock karo",
+    "Kuch Playwright/Cypress tests critical end-to-end flows cover karte hain"
+  ]}
+ ]
+}

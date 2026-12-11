@@ -1,0 +1,109 @@
+{
+ "title": "Advanced DP: states, intervals, trees & bitmasks",
+ "summary": "DP ke chaar shapes jo simple array jaise nahi dikhte: modes, ranges, trees aur items ke sets.",
+ "part": "Part 5 · Graphs & DP",
+ "blocks": [
+  {"text": "Jab ek index kaafi nahi hota"},
+  {"text": "Pichle lecture me state aksar ek position ya ek amount thi. Mushkil problems me **kuch aur** bhi yaad rakhna padta hai: tum kaun se mode me ho, kaun si range solve kar rahe ho, tree ke kaun se node par ho, ya kaun se items pehle hi use ho chuke hain. Recipe nahi badalti. Sirf state badalti hai."},
+  {"title": "State ke chaar shapes", "head": ["Shape", "State ka matlab", "Typical problems"], "rows": [
+    ["**State machine**", "din i par mode m me hote hue best result", "cooldown ya fees ke saath stock trading"],
+    ["**Interval**", "range l..r ka best result", "palindromes, burst balloons, matrix chain"],
+    ["**Tree**", "is node ke subtree ka best result", "tree par house robber, tree diameter"],
+    ["**Bitmask**", "bilkul isi set ko use karke best result", "saari cities visit karo, n jobs n logon ko do"]
+  ]},
+  {"title": "Aise socho", "text": "Road trip plan karte waqt \"main Pune me hoon\" itna kaafi nahi hai ye decide karne ke liye ki aage kya karna hai. \"Main Pune me hoon, aadhe tank ke saath, aur fort pehle hi dekh chuka hoon\" kaafi hai. DP state bilkul wahi facts hain jo tumhare future choices badalte hain, aur kuch nahi."},
+  {"text": "State machine: cooldown ke saath stock"},
+  {"text": "Tumhe har din ka price milta hai. Tum kai baar buy aur sell kar sakte ho, zyada se zyada ek share hold kar sakte ho, aur sell karne ke baad **ek din rest** karna padta hai. Har shaam tum teen modes me se kisi ek me hote ho. Har mode ke liye best paisa rakho."},
+  {"title": "Teen modes aur unke beech ki moves", "edges": [
+    {"label": "buy"},
+    {"label": "sell"},
+    {"label": "cooldown"}
+  ], "caption": "Kuch na karke tum \"rest\" ya \"holding\" me bane bhi reh sakte ho."},
+  {"title": "stockCooldown.js", "notes": [
+    {"text": "-Infinity ka matlab ye mode abhi tak impossible hai"},
+    {"text": "Buy sirf rest se allowed hai: yahi cooldown rule hai"},
+    {"text": "Teeno ko ek saath update karo, taaki har ek kal ki value padhe"},
+    {"text": "Kabhi aise mat khatam karo ki share abhi bhi hold me ho"}
+  ]},
+  {"title": "Dry run: prices [1, 2, 3, 0, 2]", "head": ["price", "rest", "hold", "sold"], "rows": [
+    ["1", "0", "-1", "impossible"],
+    ["2", "0", "-1", "1"],
+    ["3", "1", "-1", "2"],
+    ["0", "2", "1", "-1"],
+    ["2", "2", "1", "3"]
+  ]},
+  {"text": "Jeetne wala plan hai: 1 par buy, 2 par sell, rest, 0 par buy, 2 par sell: profit 3."},
+  {"q": "Har sale par lagne wali fee add karni ho to kaun si line badlegi?", "options": [
+    "nextRest",
+    "nextHold me fee add karni hogi",
+    "nextSold = hold + price - fee",
+    "Koi change possible nahi"
+  ], "why": "Fee sell karte waqt di jaati hai, isliye wo sirf \"sell\" move se katti hai."},
+  {"text": "Interval DP: pehle chhoti ranges solve karo"},
+  {"text": "*Longest Palindromic Subsequence:* kam se kam letters delete karo taaki baaki dono taraf se same padhe, aur jitne rakhe unki length batao. State: `dp[l][r]` = `l` se `r` tak ke letters ka answer. Agar dono end letters match karein to dono rakho aur andar wala solve karo. Nahi to ek end hata do. Har cell ko **chhoti** ranges chahiye, isliye length badhate hue (ya `l` ko right se left) bharo."},
+  {"title": "palindromeSubseq.js", "notes": [
+    {"text": "l ulta chalta hai, to row l + 1 pehle hi bhari hai"},
+    {"text": "Ek letter length 1 ka palindrome hai"},
+    {"text": "Dono ends palindrome ka hissa hain"},
+    {"text": "Kam se kam ek end use nahi hua"}
+  ]},
+  {"title": "\"bbbab\" ke liye dp[l][r] (rows = l, columns = r)", "rows": [
+    {"label": "l=0 b"},
+    {"label": "l=1 b"},
+    {"label": "l=2 b"},
+    {"label": "l=3 a"},
+    {"label": "l=4 b"}
+  ], "caption": "Answer top-right corner me hai: poori string."},
+  {"text": "Split point wale intervals: Burst Balloons"},
+  {"text": "Balloon `i` phodne par `left x nums[i] x right` milta hai, jahan left aur right us waqt ke uske neighbours hain. Agar tum **pehle** kaun phodna hai ye chuno, to dono sides ek doosre par depend karne lagti hain. Iske bajaye **sabse aakhir me** kaun phodna hai ye chuno: tab dono sides independent ranges ban jaati hain."},
+  {"title": "burstBalloons.js", "notes": [
+    {"text": "Chhoti ranges pehle"},
+    {"text": "Har balloon ko is range ka aakhri maan kar try karo"},
+    {"text": "Jab k aakhri ho, to uske neighbours range ki borders hain. O(n³)"}
+  ]},
+  {"text": "Tree DP: har node do answers return kare"},
+  {"text": "*House Robber III:* houses ek binary tree banate hain, aur parent aur child dono rob nahi ho sakte. Har node apne parent ko do numbers batata hai: agar ye node rob **hota** hai to best total, aur agar **nahi** hota to best."},
+  {"title": "Har node [robbed, not robbed] dikhata hai", "root": {"label": "3", "sub": "[7, 6]", "children": [
+    {"label": "2", "sub": "[2, 3]", "children": [
+      {"label": "3", "sub": "[3, 0]"}
+    ]},
+    {"label": "3", "sub": "[3, 1]", "children": [
+      {"label": "1", "sub": "[1, 0]"}
+    ]}
+  ]}, "caption": "Root par: rob karne se 3 + 3 + 1 = 7, skip karne se 3 + 3 = 6."},
+  {"title": "robTree.js", "notes": [
+    {"text": "Is node ko rob karne se dono children ko skip karna padta hai"},
+    {"text": "Ise skip karne par har child ko free choice milti hai"},
+    {"text": "Post-order: pehle children. O(n)"}
+  ]},
+  {"text": "Bitmask DP: visited set state ka hissa hai"},
+  {"text": "*Travelling salesman:* city 0 se shuru karo, har city ek baar visit karo aur sabse sasti me wapas aao. Saare orders try karna `O(n!)` hai. Lekin baaki trip ke liye sirf ye matter karta hai ki **kaun si cities visit ho chuki hain** aur **tum abhi kahan ho**, ye nahi ki kis order me aaye. Set ko bitmask me store karo (bit `i` on = city `i` visited)."},
+  {"title": "tsp.js", "notes": [
+    {"text": "City add karne se mask hamesha bada hota hai, to badhte order me chalna safe hai"},
+    {"text": "Route ko u se v tak extend karo"},
+    {"text": "Aakhir me city 0 par wapas aao. O(2ⁿ x n²), lagbhag n = 18 tak theek hai"}
+  ]},
+  {"title": "Har shape kitna bada chal sakta hai?", "head": ["Shape", "States", "Typical time", "Comfortable n"], "rows": [
+    ["State machine", "n x modes", "`O(n)`", "10⁶"],
+    ["Interval (sirf ends)", "n²", "`O(n²)`", "5,000"],
+    ["Split point ke saath interval", "n²", "`O(n³)`", "500"],
+    ["Tree", "har node par ek ya do", "`O(n)`", "10⁶ (recursion depth dekho)"],
+    ["Bitmask", "2ⁿ x n", "`O(2ⁿ x n²)`", "lagbhag 18"]
+  ]},
+  {"title": "Common galtiyan aur fixes", "text": "(1) Ek mode ko tab overwrite karna jab baaki use padh nahi chuke: pehle saari nayi values compute karo. (2) Interval table ko `l` upar ki taraf badhate hue bharna: chhoti ranges ready nahi hoti. (3) Tree node se sirf ek value return karna jabki parent ko do chahiye. (4) `mask & (1 << v) === 0` brackets ke bina likhna. (5) Bade `n` ke liye bitmask use karna: 2⁴⁰ states kabhi khatam nahi honge."},
+  {"title": "Khud try karo", "text": "Stock problem **bina cooldown** ke par har sale par fee ke saath likho, sirf do modes `cash` aur `hold` use karke. Sahi result: fee 2 ke saath prices `[1, 3, 2, 8, 4, 9]` par 8 aata hai."},
+  {"title": "Practice & interview", "items": [
+    {"q": "State me kya jaayega ye kaise decide karte ho?", "a": "Puchho ki past ke kaun se facts ye badalte hain ki aage tum kya kar sakte ho ya uski value kya hai. Baaki sab chhod do. Agar do histories same state deti hain, to unka future bilkul same hona chahiye."},
+    {"q": "Matrix Chain Multiplication.", "a": "Matrices l..r par interval DP: har split k try karo, cost = best(l, k) + best(k+1, r) + rows(l) x cols(k) x cols(r). O(n³)."},
+    {"q": "Best Time to Buy and Sell Stock with at most K transactions.", "a": "State (day, kitne transactions use hue, holding ya nahi). K + 1 size ke do arrays rakho aur har price par unhe update karo: O(n x K)."},
+    {"q": "Tree me longest path.", "a": "Tree DP: har node apna longest downward path return karta hai; answer kisi node par mud jaata hai aur do sabse lambe child paths ko jodta hai. Ye trees lecture wala diameter hai."}
+  ]},
+  {"items": [
+    "State me bilkul wahi facts hote hain jo future choices ko affect karte hain.",
+    "State machine: har mode ke liye ek variable, sabko ek saath update karo.",
+    "Interval DP: pehle chhoti ranges solve karo; split problems me chuno ki aakhir me kya hota hai.",
+    "Tree DP: post-order, ek chhota tuple return karo.",
+    "Bitmask DP O(n!) orderings ko O(2ⁿ x n²) states me badal deta hai, sirf chhote n ke liye."
+  ]}
+ ]
+}

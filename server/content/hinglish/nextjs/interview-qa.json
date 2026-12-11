@@ -1,0 +1,187 @@
+{
+ "title": "Next.js Interview Playbook",
+ "summary": "Wo sawaal jo freshers se sach me puchhe jaate hain, scenario practice aur last-day revision sheet.",
+ "part": "Part 4 · Production",
+ "blocks": [
+  {"text": "Next.js interviews me shayad hi kabhi APIs ratne ko kaha jaata hai. Wo ye check karte hain ki tumhe pata hai ki **code kahan chalta hai, HTML kab banta hai aur kya cache hota hai**. In teeno ka jawab saaf do, to tum alag dikhoge."},
+  {"text": "Har answer ka ek shape"},
+  {"items": [
+    {"title": "Define karo", "text": "Ek seedha sentence."},
+    {"title": "Kyun exist karta hai batao", "text": "Wo problem jo ye solve karta hai."},
+    {"title": "Example do", "text": "Best hai agar tumhare banaye project se ho."},
+    {"title": "Ek trade-off batao", "text": "Iski kya cost hai, ya kab use nahi karna chahiye."}
+  ]},
+  {"text": "Ek page ki revision sheet"},
+  {"title": "Special files", "head": ["File", "Kaam"], "rows": [
+    ["`page.js`", "Ek URL ka UI"],
+    ["`layout.js` / `template.js`", "Shared shell: bana rehta hai / reset hota hai"],
+    ["`loading.js`", "Suspense fallback"],
+    ["`error.js`", "Error boundary (client)"],
+    ["`not-found.js`", "`notFound()` ke liye UI"],
+    ["`route.js`", "HTTP endpoint"],
+    ["`proxy.js`", "Routes se pehle chalta hai"]
+  ]},
+  {"title": "Directives", "head": ["Directive", "Matlab"], "rows": [
+    ["`'use client'`", "Browser code me boundary"],
+    ["`'use server'`", "Wo functions jinhe browser server par call kar sakta hai"],
+    ["`'use cache'`", "Result save karo aur reuse karo"]
+  ]},
+  {"title": "UI ka ek hissa kaise render karna hai ye chunna", "steps": [
+    {"label": "Clicks ya state chahiye?", "sub": "client component"},
+    {"label": "Sabke liye same hai?", "sub": "'use cache'"},
+    {"label": "Personal ya live hai?", "sub": "Suspense aur stream"},
+    {"label": "Data hi nahi hai?", "sub": "apne aap static"}
+  ]},
+  {"title": "\"User page kholta hai to kya hota hai?\" ek picture me", "messages": [
+    {"text": "GET /products"},
+    {"text": "redirect, rewrite ya continue"},
+    {"text": "static shell, fallbacks ke saath"},
+    {"text": "per-request parts chalao"},
+    {"text": "cart, stock"},
+    {"text": "bacha hua HTML + RSC payload stream karo"},
+    {"text": "client JavaScript load karo aur hydrate karo"}
+  ]},
+  {"text": "Isi order me bolo aur har arrow par ek sentence jodo. Shell pehle se bana tha, isliye turant aa jaata hai. Slow parts usi response me apne `<Suspense>` holes me stream hote hain. Sirf Client Components hydrate hote hain, isliye sirf wahi browser JavaScript ka kharcha karte hain."},
+  {"text": "Recent versions me kya badla"},
+  {"text": "Interviewers ko ye pasand aata hai kyunki isse dikhta hai ki tum current ho. \"Pehle aur ab\" ke jode seekh lo."},
+  {"text": "Jab purana answer aur naya answer alag ho, to dono batao: \"Next.js 14 me `fetch` default me cache hota tha, current versions me nahi\". Isse dikhta hai ki tumne real codebases me kaam kiya hai, jo aksar ek ya do version peeche hote hain."},
+  {"head": ["Topic", "Pehle", "Next.js 16"], "rows": [
+    ["Request APIs", "Synchronous (15 se pehle)", "Hamesha awaited"],
+    ["fetch caching", "Default me cached (13, 14)", "Default me cached nahi"],
+    ["Caching model", "fetch options, segment config", "Cache Components, `'use cache'`"],
+    ["Middleware", "`middleware.js`", "`proxy.js`"],
+    ["Bundler", "Webpack", "Default me Turbopack"],
+    ["Linting", "`next lint`", "ESLint ya Biome khud chalao"]
+  ]},
+  {"text": "Core concepts, rapid fire"},
+  {"title": "Foundations", "items": [
+    {"q": "Vite ke saath React ki jagah Next.js kyun?", "a": "File-based routing, speed aur SEO ke liye server rendering, server-side data access aur built-in optimisations. Bina SEO needs ke private dashboard ke liye Vite simple ho sakta hai."},
+    {"q": "Hydration kya hai, aur hydration error kya?", "a": "Hydration React ko server-rendered HTML se jodta hai. Error tab aata hai jab browser ka pehla render server HTML se alag ho, jaise current time ya localStorage ki wajah se."},
+    {"q": "RSC payload kya hai?", "a": "Rendered Server Component tree ka serialized description, Client Components ke placeholders aur props ke saath."},
+    {"q": "Client-side navigation page load se kaise alag hai?", "a": "Sirf badle hue segments fetch hote hain aur swap hote hain. Shared layouts aur unki state bani rehti hai."},
+    {"q": "Dynamic segment kya hai?", "a": "Bracket wala folder jaise [id] jo kisi bhi value se match karta hai, aur await params se padha jaata hai."}
+  ]},
+  {"title": "Rendering aur data", "items": [
+    {"q": "SSR, SSG, ISR aur CSR samjhao.", "a": "SSR: har request par HTML. SSG: build par HTML. ISR: pehle se bana aur background me refresh hota hai. CSR: browser JavaScript se UI banata hai."},
+    {"q": "Partial Prerendering kya hai?", "a": "Ek static shell jo turant serve hota hai, aur Suspense holes request time par stream hote hain, sab ek hi route me."},
+    {"q": "Update ke baad cached data kaise refresh karte ho?", "a": "Use cacheTag se tag karo, phir Server Action me updateTag ya handler se revalidateTag(tag, \"max\") call karo."},
+    {"q": "Server data ke liye prop drilling se kaise bachte ho?", "a": "Jis component ko chahiye wahin fetch karo. Identical fetches memoize hote hain, aur React cache() database calls ke liye wahi karta hai."},
+    {"q": "Kya Server Component me useState use kar sakte ho?", "a": "Nahi. Wo server par ek baar render hota hai aur uska koi browser lifecycle nahi hota. Wo hissa Client Component me le jao."}
+  ]},
+  {"title": "Actions, APIs aur security", "items": [
+    {"q": "Server Action kya hai aur ise secure kaise karte ho?", "a": "Ek server function jise UI mutations ke liye call kar sakta hai. Ye ek public POST endpoint hai, isliye uske andar authenticate, authorise aur validate karo."},
+    {"q": "Form par pending state kaise dikhate ho?", "a": "useActionState pending flag return karta hai, ya form ke child ke andar useFormStatus."},
+    {"q": "Optimistic update kya hai?", "a": "useOptimistic se expected result turant dikhana, aur request fail ho to asli value par wapas aa jaana."},
+    {"q": "Secret API key kahan rakhoge?", "a": "Server environment variable me, NEXT_PUBLIC_ prefix ke bina, aur sirf server code me use karo."},
+    {"q": "Dashboard ko protect kaise karte ho?", "a": "Chaho to proxy me early redirect, aur hamesha data ke paas aur har action aur handler me verified session check."}
+  ]},
+  {"title": "Performance aur tooling", "items": [
+    {"q": "Core Web Vitals ke naam batao.", "a": "Loading ke liye LCP (2.5 s ya kam), responsiveness ke liye INP (200 ms ya kam) aur visual stability ke liye CLS (0.1 ya kam)."},
+    {"q": "Next.js JavaScript kaise kam karta hai?", "a": "Server Components kuch ship nahi karte, code har route ke hisaab se split hota hai, aur next/dynamic bhaari client parts ko der se load kar sakta hai."},
+    {"q": "Turbopack kya hai?", "a": "Next.js ke liye bana bundler, Rust me likha hua, aur version 16 se dev aur build dono ke liye default."},
+    {"q": "Kya Pages Router ab bhi chalta hai?", "a": "Haan. Existing apps dono chala sakte hain aur route-by-route App Router par ja sakte hain."}
+  ]},
+  {"title": "Difference samjhao", "items": [
+    {"q": "params vs searchParams?", "a": "params me path ke dynamic folder names ki values hoti hain. searchParams me question mark ke baad ki query string hoti hai. Dono awaited hote hain."},
+    {"q": "loading.js vs Suspense?", "a": "loading.js ek segment ke poore page ko tumhare liye boundary me wrap karta hai. JSX me Suspense se tum exactly chun sakte ho ki kaun sa hissa wait karega."},
+    {"q": "redirect vs router.push?", "a": "redirect render ke dauran ya server par actions aur handlers ke andar use hota hai. router.push browser code se kisi event ke baad call hota hai."},
+    {"q": "revalidate time vs expire time?", "a": "Revalidate ke baad, cached value tab bhi serve hoti hai jab tak nayi ban rahi ho. Expire ke baad, purani value serve nahi hoti aur request wait karti hai."}
+  ]},
+  {"text": "Problem pakdo"},
+  {"text": "Kai rounds me code dikhate hain aur puchhte hain ki kya galat hai. Notes padhne se pehle har ek khud try karo."},
+  {"title": "Puzzle 1", "notes": [
+    {"text": "Is kaam ke liye galat. Client Component async nahi ho sakta aur database tak nahi pahunch sakta."},
+    {"text": "Directive hata do taaki ye server par chale."}
+  ]},
+  {"title": "Puzzle 2", "notes": [
+    {"text": "params ek Promise hai. Likho: const { slug } = await params."},
+    {"text": "Missing post par crash hota hai. Pehle notFound() call karo."}
+  ]},
+  {"title": "Puzzle 3", "notes": [
+    {"text": "Na authentication na validation: koi bhi ise call kar sakta hai."},
+    {"text": "try ke andar hai, isliye catch redirect signal ko nigal jaata hai. Ise block ke baad le jao."}
+  ]},
+  {"text": "Puzzles, fix ke saath"},
+  {"tabs": [
+    {"label": "1: server page"},
+    {"label": "2: awaited params"},
+    {"label": "3: safe action"}
+  ]},
+  {"title": "Kisi bhi \"yahan kya galat hai?\" sawaal ka tarika", "head": ["Is order me poochho", "Typical finding"], "rows": [
+    ["Ye file kahan chalti hai?", "Client code me database ya secret use hua"],
+    ["Kya har request value awaited hai?", "`params`, `searchParams`, `cookies()` seedhe padhe gaye"],
+    ["Ise call karne ki ijazat kise hai?", "Action ya handler me session check nahi"],
+    ["Agar data missing ya kharab ho to?", "`notFound()` nahi, validation nahi"],
+    ["Kya cache hai, aur kiske liye?", "Shared cache key ke neeche personal data"]
+  ]},
+  {"text": "Scenario questions"},
+  {"title": "Khud try karo", "text": "Khud ko record karo aur do minute me samjhao ki URL type karne se leke aisa Next.js page dikhne tak kya hota hai jo partly static aur partly per request ho. Sahi result: tum isi order me prerendered shell, `Suspense` parts ki streaming, RSC payload aur Client Components ki hydration ka zikr karte ho."},
+  {"title": "Zor se sochkar bolo", "items": [
+    {"q": "E-commerce product page ke liye rendering design karo.", "a": "Name, images aur description product tag ke saath cached aur prerendered. Price aur stock ya to kuch der ke liye cached ya streamed. Cart aur recommendations personal, Suspense ke andar. Popular products ke liye generateStaticParams, aur admin edit kare to updateTag."},
+    {"q": "Ek page dikhne me paanch second leta hai. Kya karoge?", "a": "Server logs ya timings se slow hissa dhundo. Independent queries parallel me chalao, shared data cache karo, slow sections ko Suspense me wrap karo, aur database indexes lagao."},
+    {"q": "Edit ke baad users ko stale data dikhta hai. Kyun?", "a": "Cache invalidate nahi hua, ya max ke saath revalidateTag ne ek baar purani value serve ki. Action me updateTag use karo aur check karo ki tag names match karte hain."},
+    {"q": "Ek user ko doosre user ka data dikh raha hai. Kya galat hua?", "a": "Sabse zyada chance hai ki kisi cached function ne arguments me user ID ke bina personal data return kiya, ya kisi query me ownership filter nahi tha."},
+    {"q": "Build uncached data outside Suspense ke saath fail hota hai. Fix karo.", "a": "Decide karo ki data shared ho sakta hai ya nahi. Haan to cache use karo. Nahi to use Suspense ya loading.js ke peeche daalo."},
+    {"q": "Browser bundle bahut bada hai. Kahan dekhoge?", "a": "next analyze chalao, tree me upar rakhe use client aur bhaari libraries dhundo, boundaries neeche le jao aur next/dynamic se lazy load karo."}
+  ]},
+  {"text": "Machine-coding round"},
+  {"text": "Tumse 60 se 90 minute me kuch chhota banane ko kaha ja sakta hai, jaise notes app. Patle, chalte hue slices me kaam karo taaki hamesha dikhane ko kuch ho."},
+  {"items": [
+    {"title": "Clarify karo (5 min)", "text": "Pucho ki kya kaam karna zaroori hai. Kya database chahiye, ya in-memory data chalega?"},
+    {"title": "Routes (10 min)", "text": "Layout aur links ke saath `/notes` aur `/notes/[id]` banao."},
+    {"title": "Read (15 min)", "text": "Ek data file, ek list page aur `notFound()` ke saath detail page."},
+    {"title": "Write (20 min)", "text": "Validation aur revalidation ke saath ek Server Action."},
+    {"title": "States (10 min)", "text": "`loading.js`, `error.js`, khali list aur pending button."},
+    {"title": "Samjhao", "text": "Batao ki aur kya jodoge: auth, tests, asli database."}
+  ]},
+  {"title": "app/notes/actions.js: ek compact answer", "notes": [
+    {"text": "Sirf spaces note nahi hote."},
+    {"text": "Expected problems values ban jaati hain."},
+    {"text": "List cached nahi hai, isliye re-render hi kaafi hai."}
+  ]},
+  {"title": "In-memory array se practice kar rahe ho?", "text": "Agar `getNotes` sirf ek array padhta hai, to Next.js ko wait karne ko kuch nahi dikhta aur wo list ko build time par ek baar prerender kar deta hai. `getNotes` ki shuruaat me `await connection()` (`next/server` se) daalo taaki wo har request par chale."},
+  {"title": "app/notes/page.js: iske saath ki screen", "notes": [
+    {"text": "Akela Client Component: ye useActionState use karta hai."},
+    {"text": "Heading aur form list se pehle aa jaate hain."},
+    {"text": "Interviewers dhyan dete hain jab tum empty case handle karte ho."}
+  ]},
+  {"text": "Chalte chalte apni reasoning bolo: \"list Server Component hai kyunki wo sirf data padhti hai, aur form Client Component hai kyunki wo pending aur error states dikhata hai\". Wo commentary aksar code se zyada kaam ki hoti hai."},
+  {"text": "Upar ki screen do files import karti hai. Ye rahi wo, taaki poora answer chale."},
+  {"tabs": [
+    {"label": "lib/notes.js"},
+    {"label": "app/notes/NoteForm.js"}
+  ]},
+  {"title": "Limits zor se bolo", "text": "Memory me rakha array har restart par khali ho jaata hai aur servers ke beech share nahi hota, aur is action me login check nahi hai. Interviewer se pehle dono ka naam lena unhe chhupane se zyada value deta hai."},
+  {"text": "Project dikhao"},
+  {"text": "Ek chhota poora hua app buzzwords ki lambi list se behtar hai. Blog ya expense tracker kaafi hai agar tum har choice samjha sako."},
+  {"items": [
+    "Protected pages aur ownership checks ke saath login.",
+    "Validation ke saath Server Actions se create, edit aur delete.",
+    "Kam se kam ek cached page aur ek streamed section, aur tum bata sako kyun.",
+    "Loading, error aur not-found states.",
+    "Live URL aur saaf README ke saath deployed."
+  ]},
+  {"title": "Jab tumhe nahi pata", "text": "Batao ki tumhe kya pata hai aur kaise check karoge: \"Maine kisi project me parallel routes use nahi kiye. Mujhe samajh hai ki wo ek layout me named slots render karte hain, aur details docs me confirm karunga.\" Imaandar aur specific hona confident guessing se behtar hai."},
+  {"title": "Route ko recipe ki tarah samjhana", "text": "Ek achha cook bata sakta hai ki subah kya taiyaar hota hai, kya order par pakta hai aur kyun. Apne project ke ek page ke liye yahi karo aur tum zyadatar follow-ups ke liye ready ho."},
+  {"text": "Answers ko zor se bolkar practice karo. Jaanna aur samjhana do alag skills hain."},
+  {"q": "Kaun sa statement sahi hai?", "options": [
+    "Server Components ko 'use server' directive chahiye",
+    "'use server' un functions ko mark karta hai jo browser se callable hain",
+    "Client Components server par kabhi render nahi hote",
+    "proxy.js Route Handlers ki jagah leta hai"
+  ], "why": "Server Components default hain aur unhe koi directive nahi chahiye. 'use server' Server Functions ko expose karta hai."},
+  {"q": "Tumhe aisa data chahiye jo personal hai aur lagatar badalta hai. Samajhdaar choice kya hai?", "options": [
+    "max profile ke saath 'use cache'",
+    "Static export",
+    "Suspense ke andar Server Component me uncached fetch",
+    "generateStaticParams"
+  ], "why": "Ye fresh aur private rehta hai, jabki page ka baaki hissa phir bhi turant aa jaata hai."},
+  {"title": "Andar jaane se pehle", "items": [
+    "Server vs client components ek example ke saath samjhao.",
+    "Static, dynamic, ISR aur streaming ko pehle bina jargon ke samjhao.",
+    "Chaaron cache tools jaano aur ye ki har ek kab fit hota hai.",
+    "Har action aur handler ko public entry point maano.",
+    "Ek deployed project rakho jiska tum har choice ke saath bachav kar sako."
+  ]}
+ ]
+}

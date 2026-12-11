@@ -1,0 +1,101 @@
+{
+ "title": "Views, procedures, functions aur triggers",
+ "summary": "Logic ko database ke andar store karo, aur ye bhi jaano ki kab nahi karna chahiye.",
+ "part": "Part 4 · MySQL in real applications",
+ "blocks": [
+  {"text": "Views: naam wali saved query"},
+  {"text": "**View** ek stored `SELECT` hai jise tum table ki tarah query kar sakte ho. Isme apna koi data nahi hota; query har baar chalti hai. Views complicated joins chhupa dete hain aur logon ko sirf kuch columns dikha sakte hain."},
+  {"title": "order totals ke liye view", "notes": [
+    {"text": "Sirf definition store hoti hai"},
+    {"text": "Bilkul table ki tarah use hota hai"}
+  ]},
+  {"text": "Ek table par simple view, bina grouping, `DISTINCT` ya `UNION` ke, **updatable** hota hai: tum uske through rows change kar sakte ho. `WITH CHECK OPTION` aise changes rok deta hai jinse row view se bahar chali jaye. MySQL me materialised views (jo apne results store karte hain) nahi hote; aam substitute ek summary table hai jise tum khud refresh karte ho."},
+  {"title": "updatable view", "notes": [
+    {"text": "View ke through likhi har row ko ab bhi uski WHERE satisfy karni hogi"},
+    {"text": "Book view se gayab ho jati, isliye change refuse ho gaya"}
+  ]},
+  {"text": "Stored procedures"},
+  {"text": "**Stored procedure** database me saved ek program hai jo `CALL` se chalta hai. Isme variables, `IF` conditions, loops aur transactions ho sakte hain. Iski body me bahut saare semicolons hote hain, isliye mysql client me tum temporarily **delimiter** badalte ho, wo mark jo batata hai \"statement yahan khatam\"."},
+  {"title": "procedure: ek-book ka order place karo", "notes": [
+    {"text": "Ab // statement khatam karta hai, isliye andar ke semicolons body ka hissa rehte hain"},
+    {"text": "IN value andar bhejta hai. OUT result wapas deta hai"},
+    {"text": "Agar koi statement fail ho, sab undo karo aur error aage pass karo"},
+    {"text": "ROW_COUNT() aakhri statement ne jitni rows badli unki ginti hai"},
+    {"text": "SIGNAL tumhara apna error raise karta hai. 45000 user-defined errors ka code hai"},
+    {"text": "SELECT ... INTO result ko variable me store karta hai"}
+  ]},
+  {"text": "`DELIMITER` `mysql` client ke liye instruction hai, server ke liye nahi. Client normally `;` dikhte hi tumhara text bhej deta hai, jisse procedure tukdon me kat jata. End mark badalne se poori body ek saath jaati hai."},
+  {"title": "ise call karna", "notes": [
+    {"text": "Book 3 ka stock 0 hai, isliye procedure mana kar deta hai aur kuch nahi badalta"},
+    {"text": "Is database ke procedures ki list"}
+  ]},
+  {"text": "Walkthrough: place_order ke andar"},
+  {"title": "CALL place_order(5, 3, 1, @new_id)", "messages": [
+    {"text": "customer 5, book 3, quantity 1"},
+    {"text": "transaction start karo, stock lo"},
+    {"text": "0 rows changed (stock 0 hai)"},
+    {"text": "Not enough stock raise karo"},
+    {"text": "rollback, ERROR 1644"}
+  ], "caption": "Koi order row nahi banti, kyunki handler sab roll back kar deta hai. Book 4 ke saath, jiska stock hai, flow aage badhkar `orders` aur `order_items` me insert karta hai aur commit kar deta hai."},
+  {"text": "Stored functions"},
+  {"text": "**Stored function** ek value return karta hai aur statement ke andar use hota hai, built-in function ki tarah. Tumhe batana padta hai wo kya karta hai: `DETERMINISTIC` (same input, same output), `NO SQL` ya `READS SQL DATA`. Binary logging on ho (default, lecture 14) to MySQL ise banane ke liye administrator bhi maang sakta hai."},
+  {"title": "ek function", "notes": [
+    {"text": "MySQL se ek promise: koi randomness nahi, time par koi dependence nahi"},
+    {"text": "Ek-statement body ko BEGIN, END ya DELIMITER nahi chahiye"}
+  ]},
+  {"title": "Procedure versus function", "head": ["", "Procedure", "Function"], "rows": [
+    ["Kaise chalta hai", "`CALL name(...)`", "Expression ke andar"],
+    ["Kya return karta hai", "Result sets aur OUT parameters", "Bilkul ek value"],
+    ["Transactions", "START, COMMIT, ROLLBACK kar sakta hai", "Allowed nahi"],
+    ["WHERE me use ho sakta hai", "Nahi", "Haan (par index use rok sakta hai)"]
+  ]},
+  {"q": "Kaun si object `CALL` statement se chalti hai?", "options": ["View", "Trigger", "Stored function", "Stored procedure"], "why": "Procedures CALL se invoke hote hain. Functions expressions ke andar use hote hain, views se select karte hain, aur triggers khud fire hote hain."},
+  {"text": "Triggers"},
+  {"text": "**Trigger** wo code hai jo server har row insert, update ya delete hone se **pehle** ya **baad** apne aap chalata hai. Uske andar `OLD` row jaisi thi waisi hai aur `NEW` row jaisi hone wali hai."},
+  {"title": "har price change record karo", "notes": [
+    {"text": "books par update ke baad chalta hai"},
+    {"text": "Har changed row par ek baar, isliye bulk update ise kai baar fire karta hai"},
+    {"text": "Sirf asli price changes log karo. <=> NULL ke saath bhi safely compare karta hai"},
+    {"text": "Insert usi transaction ka hissa hai: update roll back karo to log entry bhi chali jati hai"}
+  ]},
+  {"text": "`OLD` aur `NEW` ek row ki pehle aur baad ki photos hain. Update me dono hote hain. Insert me sirf `NEW`, kyunki pehle koi row nahi thi. Delete me sirf `OLD`, kyunki baad me koi nahi hai."},
+  {"title": "Ek UPDATE kya kya trigger kar sakta hai", "steps": [
+    {"label": "UPDATE books"},
+    {"label": "BEFORE UPDATE trigger", "sub": "NEW values adjust kar sakta hai"},
+    {"label": "Row change hui", "sub": "constraints check hue"},
+    {"label": "AFTER UPDATE trigger", "sub": "price_history me likhta hai"}
+  ]},
+  {"title": "Invisible behaviour", "text": "Triggers tumhare application code me dikhte nahi, isliye log unhe bhool jaate hain. Ye har write me extra kaam jodte hain, aur foreign key cascades ya `TRUNCATE` par fire nahi hote."},
+  {"text": "Logic database me ya app me?"},
+  {"left": {"title": "Database ke achhe reasons", "items": ["Aisa rule jo har client ko maanna hi hai", "Bhaari data work jisme warna bahut saari rows network par bhejni padti", "Audit trails jo skip nahi hone chahiye"]}, "right": {"title": "App ke achhe reasons", "items": ["Test, review aur version karna aasaan", "Debug karna aur app servers badhakar scale karna aasaan", "Jo kuch email, payments ya doosri services call kare"]}},
+  {"text": "MySQL me ek **event scheduler** bhi hai jo timetable par statement chalata hai, jaise `CREATE EVENT ... ON SCHEDULE EVERY 1 DAY DO DELETE ...`. 8.0 se ye default me on hai."},
+  {"text": "Har view, procedure aur trigger ke liye apni repository me .sql file rakho. Jo logic sirf server par rehta hai, use koi review nahi karta."},
+  {"q": "`AFTER UPDATE` trigger ke andar `OLD.price` kya refer karta hai?", "options": ["Is update se pehle ki value", "Is update ke baad ki value", "Column ki default value", "Sabse pehle insert wala price"], "why": "OLD change se pehle ki row hai aur NEW uske baad ki."},
+  {"title": "Interview corner", "items": [
+    {"q": "View kya hai? Kya wo data store karta hai?", "a": "Naam wali, stored query. Normal view koi data store nahi karta aur use hone par apni query chalata hai. MySQL me materialised views nahi hote."},
+    {"q": "Kya view query ko fast banata hai?", "a": "Apne aap nahi. Optimizer jahan ho sake view ko outer query me merge kar deta hai; grouping ya DISTINCT wale views aksar temporary table me materialise hote hain, jo slow ho sakta hai."},
+    {"q": "Stored procedure versus function?", "a": "Procedure CALL se bulaya jata hai, kai result sets aur OUT values return kar sakta hai aur transactions manage kar sakta hai. Function ek value return karta hai, expressions me use hota hai aur commit nahi kar sakta."},
+    {"q": "Triggers ke drawbacks kya hain?", "a": "Hidden side effects, debugging mushkil, har row write par extra cost, aur cascades me ye skip ho jaate hain."}
+  ]},
+  {"title": "Trigger action me", "head": ["Statement", "OLD.price", "NEW.price", "price_history me row judi?"], "rows": [
+    ["`UPDATE books SET price = 375 WHERE id = 1`", "350.00", "375.00", "haan"],
+    ["`UPDATE books SET stock = 11 WHERE id = 1`", "375.00", "375.00", "nahi: price badla nahi"],
+    ["`UPDATE books SET price = 375 WHERE id = 1`", "375.00", "375.00", "nahi"]
+  ]},
+  {"title": "Speed dial, vending machine aur CCTV", "text": "View speed dial hai: lambe number ka ek naam. Procedure vending machine hai: `CALL` dabao aur actions ki ek fixed series ho jati hai. Trigger security camera hai: wo record karta hai chahe tumhe yaad ho ki wo wahan hai ya nahi, jo kaam ka hai aur kabhi kabhi surprise bhi deta hai."},
+  {"title": "Khud try karo", "text": "Ek view `customer_spend` banao jo har customer ka naam aur cancelled orders ko chhodkar total spend de, jinke koi order nahi unke liye 0. Sahi result: Aarav 2549.00, Diya 899.00, Kabir 0, Meera 1249.00, Rohan 0. Phir view drop kar do."},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["`CREATE PROCEDURE` ke beech me syntax error", "Client ne pehle `;` par text bhej diya", "Pehle `DELIMITER //` set karo"],
+    ["Function banate waqt `ERROR 1418`", "Binary logging on hai aur function nahi batata ki wo kya karta hai", "`DETERMINISTIC`, `NO SQL` ya `READS SQL DATA` declare karo"],
+    ["`ERROR 1288` the target of the UPDATE is not updatable", "View rows ko group ya deduplicate karta hai", "Base table update karo"],
+    ["Aisi rows aati hain jo kisi code ne insert nahi ki", "Ek trigger", "`SHOW TRIGGERS;`"]
+  ]},
+  {"items": [
+    "View ek saved query hai; usme data nahi hota.",
+    "Procedures CALL hote hain aur transactions chala sakte hain; functions ek value return karte hain.",
+    "Body me semicolons ho to client me DELIMITER use karo.",
+    "Triggers per row chalte hain, OLD aur NEW ke saath.",
+    "Jo rules kabhi bypass nahi hone chahiye unke liye database logic use karo; use version control me rakho."
+  ]}
+ ]
+}

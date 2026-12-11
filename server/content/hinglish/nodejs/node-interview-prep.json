@@ -1,0 +1,135 @@
+{
+ "title": "Node.js interview Q&A aur mini-project plan",
+ "summary": "Rapid-fire answers, tricky output questions, common bugs aur ek portfolio project ka outline.",
+ "part": "Part 6 · Interview Ready",
+ "blocks": [
+  {"text": "Node interview aam taur par aise chalta hai: pehle runtime kaise kaam karta hai, phir Express aur databases, phir ek chhota coding task, aur phir tumhara project. Ye lecture har part ki practice hai. Jawab dhak do, apna jawab **zor se bolo**, phir compare karo."},
+  {"text": "Interview ki taiyari us akele waiter ki rehearsal jaisi hai jisse tum pehle mile the: tumhe menu (facts) pata hai, par judge is baat par hota hai ki jab kitchen slow ho ya order bigad jaye to tum kitne sukoon se samjhate ho ki kya hota hai."},
+  {"title": "Har round kya check karta hai", "head": ["Round", "Typical sawaal", "Strong answer me kya hota hai"], "rows": [
+    ["Fundamentals", "Kya Node single-threaded hai?", "JavaScript hai; libuv threads aur OS wait ka kaam karte hain"],
+    ["Output puzzle", "Kya print hoga, kis order me?", "Lines ko sync, nextTick, microtasks, loop phases me baantna"],
+    ["Express aur data", "Is route ko review karo", "Missing return, validation, ownership check, error handling"],
+    ["Coding", "Rate limiter likho", "Pehle working code, phir uski limits aur unhe fix kaise karein"],
+    ["Scenario", "API slow ho gayi", "Pehle measure karo, batao kya dekhoge, phir action lo"],
+    ["Project", "Jo banaya uske baare me batao", "Tumhara liya hua ek decision aur kyun, aur ek cheez jo badloge"]
+  ]},
+  {"text": "Rapid-fire fundamentals"},
+  {"title": "Round 1: concepts", "items": [
+    {"q": "Node.js architecture 30 seconds me samjhao.", "a": "Node V8 par JavaScript chalata hai. Ek single main thread JS execute karta hai aur libuv ka diya hua event loop chalata hai. Async operations delegate hote hain: network I/O OS ko (epoll/kqueue/IOCP), file/DNS/crypto libuv ke 4 threads ke pool ko. Jab wo khatam hote hain, callbacks queue me aate hain aur loop unhe phases me chalata hai: timers, pending, poll, check, close, aur callbacks ke beech microtasks drain hote hain."},
+    {"q": "Blocking vs non-blocking?", "a": "Blocking code (jaise `readFileSync`, lambe loops) khatam hone tak main thread ko pakde rakhta hai, isliye koi aur request serve nahi hoti. Non-blocking code operation start karta hai, turant return hota hai aur result baad me callback/promise se handle karta hai, jisse loop doosron ko serve karta rehta hai."},
+    {"q": "process.nextTick, Promise.then aur setImmediate me kya fark hai?", "a": "CommonJS script me order: sync code, phir nextTick queue, phir promise microtasks, phir loop phases (timers, poll, check jahan setImmediate rehta hai). nextTick aur promises operations ke beech chalte hain; setImmediate check phase me chalta hai."},
+    {"q": "Global objects kya hain: global, process, module?", "a": "`globalThis` (alias `global`) top scope hai. `process` environment, args, exit, signals, memory deta hai. `module`, `exports`, `require`, `__dirname` CommonJS wrapper variables hain (asli globals nahi) aur ESM me nahi hote."},
+    {"q": "Node 10k concurrent connections kaise handle karta hai?", "a": "Connections halke sockets hain jinhe OS monitor karta hai; JS tabhi chalta hai jab data ready ho. Threads ke muqable har connection ki memory kam hai. Limit CPU work per request aur file descriptors ban jati hai, waiting nahi."},
+    {"q": "Middleware kya hai aur next() kaise kaam karta hai?", "a": "Request pipeline ka ek function. next() call karne se control agle middleware/route ko jata hai; next(err) error handlers par skip karta hai; na call karna aur na respond karna request ko hang kar deta hai."},
+    {"q": "CORS kya hai aur use enable kaise karte hain?", "a": "Browsers cross-origin fetches tab tak block karte hain jab tak server Access-Control-Allow-Origin headers na bheje (aur non-simple requests ke liye preflight OPTIONS handling). Express me `cors` package explicit origin allow-list ke saath use karo; credentials ke saath kabhi `*` nahi."},
+    {"q": "package-lock.json aur npm ci ka kya purpose hai?", "a": "Lockfile exact versions aur integrity hashes pin karti hai; `npm ci` CI/Docker me reproducible builds ke liye bilkul wahi install karta hai."}
+  ]},
+  {"text": "Output predict karo"},
+  {"title": "Kisi bhi Node output puzzle ko trace karne ka order (CommonJS)", "steps": [
+    {"label": "Synchronous code", "sub": "async functions bhi apne pehle await tak"},
+    {"label": "process.nextTick queue", "sub": "poori tarah khaali hoti hai"},
+    {"label": "Promise microtasks", "sub": "then callbacks aur await ke baad ka code"},
+    {"label": "Event loop phases", "sub": "timers, I/O, setImmediate, aur har callback ke baad dono queues drain"}
+  ], "caption": "Jawab bolne se pehle har console.log ko inme se kisi ek box me daalo."},
+  {"title": "puzzle 1 (puzzle.cjs ke naam se save karo)"},
+  {"text": "Kyun: A, E (async function pehle `await` tak synchronously chalta hai) aur G sync hain. Phir nextTick (D). Phir microtasks queue hue order me: `.then` (C), phir `await` ke baad ka continuation (F). Aakhir me timer (B). ES module file me order A, E, G, C, F, D, B hota, kyunki top-level code pehle se ek promise job ke andar chal raha hota hai."},
+  {"q": "fs.readFile ke callback ke andar tum setTimeout(0) aur setImmediate schedule karte ho. Pehle kaun chalega?", "options": ["setTimeout", "setImmediate", "Random", "Koi nahi chalega"], "why": "Poll phase (jahan I/O callbacks chalte hain) ke baad loop check phase me jata hai, jahan setImmediate rehta hai, aur uske baad wapas timers par ghoomta hai."},
+  {"title": "puzzle 2: bug dhundo", "notes": [
+    {"text": "return missing hai: 404 bhejne ke baad code aage chalta rehta hai"},
+    {"text": "Doosra response ERR_HTTP_HEADERS_SENT (\"Cannot set headers after they are sent\") throw karta hai"}
+  ]},
+  {"text": "`async` errors ko gayab nahi karta, aur unhe handle bhi nahi karta. Route code review karte waqt teen sawaal pucho: agar cheez na mile to kya, agar call throw kare to kya, aur kya koi sensitive cheez wapas bheji ja rahi hai?"},
+  {"title": "Puzzle 1, ek ek box karke", "head": ["Step", "Kya chalta hai", "Ab tak print hua", "Uske baad wait me"], "rows": [
+    ["1", "Main code", "A E G", "timer B, promise C, tick D, async function ka baaki hissa (F)"],
+    ["2", "nextTick queue", "A E G D", "timer B, C, F"],
+    ["3", "Promise microtasks, sabse purana pehle", "A E G D C F", "timer B"],
+    ["4", "Timers phase", "A E G D C F B", "kuch nahi"]
+  ]},
+  {"title": "puzzle 2, fixed", "notes": [
+    {"text": "return pehle response ke baad function ko rok deta hai"},
+    {"text": "Fields chuno. Poori row bhejne se password hash leak ho sakta hai"}
+  ]},
+  {"title": "puzzle 3: forEach ke andar await (p3.mjs ke naam se save karo)", "notes": [
+    {"text": "forEach returned promises ko ignore karta hai, isliye wo kisi ka wait nahi karta"},
+    {"text": "Fix: is line se pehle await Promise.all([1, 2].map(save))"}
+  ]},
+  {"text": "Common bugs checklist"},
+  {"title": "Symptom se cause tak", "head": ["Symptom", "Sambhavit wajah", "Fix"], "rows": [
+    ["Request hamesha ke liye hang", "Middleware me `next()` / response nahi; await kabhi resolve nahi hota", "Hamesha respond karo ya next call karo; timeouts lagao"],
+    ["`Cannot set headers after they are sent`", "Do responses (`return` missing)", "`return res.json(...)`"],
+    ["`req.body` undefined hai", "`express.json()` missing (Express 5) ya galat Content-Type", "Parser ko routes se pehle register karo"],
+    ["`EADDRINUSE`", "Port pehle se kisi aur process ne le rakha hai", "`lsof -i :3000`, use kill karo ya PORT badlo"],
+    ["Local file ke liye `ERR_MODULE_NOT_FOUND`", "ESM import me `.js` extension missing", "Extension jodo"],
+    ["`Cannot find module` / `require is not defined`", "CJS/ESM ka mix-up", "Ek chuno; package.json me `\"type\"` check karo"],
+    ["Browser me CORS error", "Server us origin ke liye CORS headers nahi deta", "`cors({ origin: [...] })`, OPTIONS handle karo"],
+    ["App kuch ghanton me slow ho jati hai", "Memory leak ya leaked DB clients", "Heap snapshots; hamesha `release()`"],
+    ["Unhandled rejection crash", "Bina catch ka promise (jaise `forEach(async)`)", "`await Promise.all`, central error handler"]
+  ]},
+  {"text": "Jab bhi interviewer pooche 'Node.js me kaun si problems aati hain?', event loop blocking, memory leaks aur unhandled errors ka zikr zaroor karo. Ye senior-level signal hai."},
+  {"text": "Machine-coding style sawaal"},
+  {"items": [
+    "**Rate limiter** middleware banao (Map se per IP fixed window; kai instances ke liye Redis ka zikr karo).",
+    "**Simple EventEmitter** implement karo (`on`, `off`, `emit`, `once`) arrays ke object se.",
+    "**Debounce / throttle** utilities aur server par ye kahan lagte hain.",
+    "**Streams se bada CSV padho**, rows transform karo, results likho: `pipeline(createReadStream, parser, transform, createWriteStream)`.",
+    "**Promise utilities**: `Promise.all`, `retry(fn, n)`, `pLimit(concurrency)` likho.",
+    "**URL shortener API**: POST /shorten, GET /:code redirect, collision handling, expiry."
+  ]},
+  {"title": "rate limiter (fixed window)", "notes": [
+    {"text": "In-memory state: sirf EK process ke liye kaam karta hai. Bolo \"kai instances ke liye Redis INCR + EXPIRE use karunga\""},
+    {"text": "unref() taaki ye timer shutdown par process ko zinda na rakhe"},
+    {"text": "429 + Retry-After clients ko back off karne ko kehne ka standard tareeka hai"}
+  ]},
+  {"q": "Is rate limiter ki counts `Map` me hain. Kai server instances ke saath iski kamzori kya hai?", "options": ["Map numbers store nahi kar sakta", "Express sirf ek middleware allow karta hai", "Window kabhi khatam nahi hoti", "Har instance alag ginta hai, isliye asli limit zyada ho jati hai"], "why": "Memory processes ke beech share nahi hoti. Redis jaisa shared store sabke liye ek hi count rakhta hai."},
+  {"text": "Agle do aksar aate hain. Padhne se pehle khud likhne ki koshish karo."},
+  {"title": "ek chhota EventEmitter", "notes": [
+    {"text": "Har baar naya array, taaki chal raha emit disturb na ho"},
+    {"text": "Pehle hatao, phir call karo: fn dobara emit kare tab bhi safe"},
+    {"text": "off(name, originalFn) se once listener bhi cancel ho jata hai"}
+  ]},
+  {"title": "ek baar me zyada se zyada N async tasks chalao", "notes": [
+    {"text": "Race nahi: ek waqt me JS ka sirf ek hissa chalta hai"},
+    {"text": "limit workers start karo jo ek hi position counter share karte hain"}
+  ]},
+  {"text": "Ye bhi batao ki ye fail kaise hota hai, sirf ye nahi ki kaam kaise karta hai"},
+  {"text": "Interviewers aksar ek request lekar puchte hain \"aur agar ye step fail ho jaye?\". Poore path par jawab dene ki practice karo."},
+  {"title": "POST /api/notes, har failure ke jawab ke saath", "messages": [
+    {"text": "POST (token nahi: 401)"},
+    {"text": "body validate karo (bad: 400)"},
+    {"text": "createNote(user, input)"},
+    {"text": "INSERT with $1, $2"},
+    {"text": "row (duplicate: 409)"},
+    {"text": "note (unexpected error: 500)"},
+    {"text": "201 + JSON"}
+  ]},
+  {"title": "Jo follow-up sawaal aayenge", "head": ["Wo puchte hain", "Chhota jawab"], "rows": [
+    ["Tumhara limiter teen servers par chalta hai. Ab kya?", "Counter ko Redis me `INCR` aur `EXPIRE` ke saath rakho, taaki sab share karein"],
+    ["Fixed window me kya galat hai?", "Client ek window ke end me poori limit use kar sakta hai aur agli window ke start me phir se"],
+    ["Kya tumhara `mapLimit` ek task fail hone par ruk jata hai?", "Returned promise reject ho jata hai, par doosre workers baaki items ke saath chalte rehte hain. Agar ye matter karta hai to task ke andar catch karo"],
+    ["`fn` call karne se pehle `once` wrapper kyun hatate ho?", "Agar `fn` wahi event dobara emit kare, to wo doosri baar nahi chalna chahiye"]
+  ]},
+  {"text": "Portfolio project jo prove kare ki tum ye kar sakte ho"},
+  {"items": [
+    {"title": "Auth ke saath Notes / Tasks API", "text": "Express 5 + Postgres (`pg`) + zod validation + JWT ya session login. Layered folders: routes, controllers, services, repositories."},
+    {"title": "Production touches", "text": "Central error handler, request id ke saath pino logging, helmet + CORS + rate limit, `/health`, graceful shutdown, env validation."},
+    {"title": "Tests", "text": "Dockerised test Postgres par supertest ke saath vitest ya node:test. Har endpoint par happy + unhappy paths ka target rakho. CI har push par unhe chalata hai."},
+    {"title": "Ship karo", "text": "Dockerfile, Render/Railway/Fly par deploy, Swagger/OpenAPI docs aur curl examples aur architecture diagram wala README jodo."},
+    {"title": "Stretch", "text": "Pagination, streams ke saath file upload, email ke liye BullMQ job, hot reads ke liye Redis cache."}
+  ]},
+  {"title": "Is baare me baat kaise karein", "text": "'Maine ek CRUD app banayi' mat bolo. Bolo: 'Maine layered architecture wali REST API banayi, zod se input validate kiya, errors centrally handle kiye, integration tests se cover kiya, aur health checks ke saath Docker me deploy kiya.' Same project, bilkul alag impression."},
+  {"title": "Khud try karo", "text": "20 minute me yaad se ek rate limiter middleware banao: per IP har minute 5 requests, `Map` me stored. Sahi result: chhathi request `Retry-After` header ke saath 429 paati hai, window ke baad wo recover ho jata hai, aur tum samjha sakte ho ki kai servers ke saath `Map` kaafi kyun nahi hai."},
+  {"title": "Round 2: scenario questions", "items": [
+    {"q": "Tumhari API sirf peak hours me slow hoti hai. Kaise investigate karoge?", "a": "Pehle metrics dekho: event loop lag, CPU, memory, DB pool wait time, slow-query logs. autocannon/k6 se reproduce karo. Profile karo (`--cpu-prof`), sync work, N+1 queries, missing indexes, saturated pool dhundo. Bottleneck fix karo, caching jodo ya horizontally scale karo."},
+    {"q": "1 GB videos ke liye file upload kaise design karoge?", "a": "Memory me buffer mat karo. Disk/object storage me stream karo (multer disk storage, busboy) ya behtar: pre-signed S3 URL do taaki client seedha upload kare, phir metadata store karo. Type aur size validate karo, zarurat ho to scan karo, background worker me process karo."},
+    {"q": "Express app ko secure kaise karte ho?", "a": "helmet headers, CORS allow-list, rate limiting, input validation, parameterised queries, bcrypt/argon2 se password hashing, short-lived JWT ya secure httpOnly cookies, HTTPS, dependency audits, secrets code se bahar, least-privilege DB user, responses me stack traces nahi."},
+    {"q": "Kya Node.js microservices ke liye use ho sakta hai?", "a": "Haan: startup time chhota, memory halki, I/O services aur API gateways ke liye mast. Versions/dependency sprawl ka dhyan rakho, services ke beech observability, health checks aur timeouts jodo, aur CPU-heavy kaam alag workers me rakho."}
+  ]},
+  {"items": [
+    "Architecture story se shuru karo: V8 + libuv, single JS thread, phases, microtasks",
+    "Output-order puzzles ki practice karo: sync, nextTick, promises, timers, immediate",
+    "Common bug table yaad rakho: missing return, missing next, ESM extension, unreleased clients",
+    "3 machine-coding items taiyar rakho: rate limiter, EventEmitter, promise pool",
+    "Ek deployed, tested, documented API das tutorial clones se behtar hai"
+  ]}
+ ]
+}

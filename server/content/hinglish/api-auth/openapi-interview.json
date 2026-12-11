@@ -1,0 +1,120 @@
+{
+ "title": "API Docs, Testing aur Interview Playbook",
+ "summary": "OpenAPI/Swagger, APIs ko test karna, observability, aur poore topic ko cover karne wala rapid-fire interview section.",
+ "part": "Part 4 · Ship & Interview",
+ "blocks": [
+  {"text": "Documentation API ka hissa kyun hai"},
+  {"text": "Undocumented API ek guessing game hai, aur guessing har frontend dev, mobile dev aur partner ke liye mehengi padti hai. **OpenAPI** (pehle Swagger) REST API ka industry-standard, machine-readable description hai. Ek YAML ya JSON file (YAML indentation-based text format hai) interactive docs, client SDK generation, mock servers, request validation aur contract tests chala sakti hai."},
+  {"title": "Ek spec, kai use"},
+  {"title": "openapi.yaml (OpenAPI 3.1)", "notes": [
+    {"text": "Spec ka apna version (3.1 JSON Schema 2020-12 ke saath aligned hai)"},
+    {"text": "Auth kaise chalta hai ye ek baar declare karo; Swagger UI phir Authorize button dikhata hai"},
+    {"text": "$ref se reusable schemas copy-paste drift se bachate hain"},
+    {"text": "Global security requirement; public endpoints ke liye per operation override karo"},
+    {"text": "Paths, phir methods, phir parameters aur har status code jo return kar sakte ho"},
+    {"text": "Errors ko bhi document karo, sirf happy path nahi"}
+  ]},
+  {"text": "OpenAPI file ek menu hai jo aise likha hai ki machines bhi use padh sakein: har path, kya bhej sakte ho aur kya wapas aayega. Us ek file se tumhe docs page aur client code milta hai. Ye tabhi kaam ka hai jab ye reality se match kare, isliye ise apne tests me check karo ya code se generate karo."},
+  {"text": "Sabse naya version OpenAPI 3.2 hai. Example 3.1 use karta hai, jise tools bahut widely support karte hain aur jo aasaani se upgrade hota hai."},
+  {"text": "Request body describe karna"},
+  {"text": "`POST` ko ek aur key chahiye, `requestBody`: client ko kya bhejna zaroori hai. Ise `paths` ke neeche, `/orders/{id}` ke paas add karo."},
+  {"title": "openapi.yaml: order create karna", "notes": [
+    {"text": "Bina body wali request invalid hai"},
+    {"text": "Unknown fields reject hote hain, jisse mass assignment bhi block hota hai"},
+    {"text": "Docs page apna test box isse pre-fill karta hai"},
+    {"text": "Components ke neeche ek baar declare kiye gaye Order schema ko reuse karta hai"}
+  ]},
+  {"title": "Request ka har part kahan describe hota hai", "head": ["Request ka part", "OpenAPI key"], "rows": [
+    ["`/orders/{id}`, yani id", "`in: path` ke saath `parameters`"],
+    ["`?status=paid`", "`in: query` ke saath `parameters`"],
+    ["`Idempotency-Key` jaisa header", "`in: header` ke saath `parameters`"],
+    ["JSON body", "`requestBody`"],
+    ["Token", "`security` aur `securitySchemes`"]
+  ]},
+  {"text": "Spec-first vs code-first"},
+  {"left": {"title": "Spec-first (design-first)", "items": ["openapi.yaml likho, frontend/partners ke saath review karo", "Server stubs aur clients generate karo", "Contract hi source of truth hai", "Public/partner APIs aur badi teams ke liye best"]}, "right": {"title": "Code-first", "items": ["Routes/DTOs annotate karo; spec generate hota hai (NestJS Swagger, FastAPI, tsoa, zod-to-openapi)", "Spec code se kabhi drift nahi karta", "Chhoti teams ke liye fast", "Risk: accidental breaking changes ka pata nahi chalta"]}},
+  {"title": "Express se docs serve karna", "notes": [
+    {"text": "Raw spec publish karo taaki tools usse clients generate kar sakein"},
+    {"text": "Interactive \"Try it out\" docs. Private APIs ke liye production me protect ya disable karo"}
+  ]},
+  {"title": "Aise docs jo logon ko pasand aate hain", "text": "Har endpoint ke liye copy-paste hone layak curl, ek asli example response, har error code, auth steps, rate limits, pagination rules aur ek changelog dikhao. Postman collections aur sandbox environment kitne bhi prose se behtar hain."},
+  {"title": "Product ka manual", "text": "Documentation ke bina API aisa appliance hai jiske buttons par label nahi hai. OpenAPI file manual hai, jo aise likha hai ki insaan aur tools dono padh sakein."},
+  {"title": "Ek spec file se tumhe kya milta hai", "steps": [
+    {"label": "openapi.yaml", "sub": "ek akela description"},
+    {"label": "Docs page", "sub": "browser me calls try karo"},
+    {"label": "Client code", "sub": "generated types aur functions"},
+    {"label": "CI me checks", "sub": "breaking changes par fail"}
+  ]},
+  {"text": "API ko test karna"},
+  {"text": "Chhote pieces ko aksar test karo aur poori journeys ko kam. **Integration test** tumhare routes se real requests bhejta hai; **contract test** check karta hai ki responses ab bhi spec se match karte hain."},
+  {"title": "API test pyramid", "head": ["Level", "Kya", "Tools"], "rows": [
+    ["Unit", "Pure functions, validators, permission logic", "Vitest, Jest"],
+    ["Integration", "Route + middleware + real test DB, in-process", "Supertest + Testcontainers"],
+    ["Contract", "Provider ab bhi OpenAPI spec / consumer expectations se match karta hai", "Schemathesis, Dredd, Pact"],
+    ["E2E / smoke", "Deployed environment, key journeys", "Playwright, k6, Postman/Newman"],
+    ["Security", "Dependency audit, DAST scan", "npm audit, OWASP ZAP"],
+    ["Load", "Traffic me behaviour", "k6, Artillery"]
+  ]},
+  {"q": "Kaun sa test tumhare routes, middleware aur ek test database se real requests bhejta hai?", "options": ["Unit test", "Integration test", "Type check", "Lint run"], "why": "Integration test check karta hai ki pieces milkar kaam kar rahe hain. Unit test ek function ko akele check karta hai."},
+  {"title": "Supertest + Vitest ke saath integration tests", "notes": [
+    {"text": "App ko listen() call kiye bina export karo; supertest use ephemeral port par start karta hai"},
+    {"text": "Auth tests sasti hain aur sabse mehenge bugs pakadti hain"},
+    {"text": "Negative case ko explicitly test karo: doosra user ise na dekh sake"}
+  ]},
+  {"text": "Observability: ye jaanna ki API kya kar rahi hai"},
+  {"items": [
+    {"title": "Structured logs", "text": "requestId, userId, route, status, latency ke saath JSON logs (pino). console.log ka khichdi nahi."},
+    {"title": "Metrics", "text": "RED set: Rate, Errors, Duration (p50/p95/p99 latency). Prometheus + Grafana."},
+    {"title": "Tracing", "text": "OpenTelemetry request ko services ke across follow karta hai taaki slow hop mil sake."},
+    {"title": "Health checks", "text": "Load balancers aur Kubernetes ke liye `/healthz` (zinda hai) aur `/readyz` (DB reachable hai)."}
+  ]},
+  {"text": "Mega revision: poora topic ek page par"},
+  {"title": "Cheat-sheet", "head": ["Topic", "Yaad rakho"], "rows": [
+    ["Methods", "GET/PUT/DELETE idempotent; POST nahi; GET/HEAD/OPTIONS safe"],
+    ["Status", "201 create, 204 empty, 400/422 bad input, 401 kaun, 403 nahi, 404 missing, 409 conflict, 429 rate limit"],
+    ["Caching", "ETag + If-None-Match = 304; no-store vs no-cache; user data ke liye private"],
+    ["CORS", "Sirf browser ke liye; non-simple ke liye preflight; credentials ke saath origin kabhi reflect mat karo"],
+    ["Pagination", "Limit cap karo; scale ke liye cursor"],
+    ["Idempotency", "Idempotency-Key header + atomic store"],
+    ["Passwords", "Argon2id ya bcrypt; salt built-in; unknown user ke liye same error"],
+    ["Sessions", "Opaque id + Redis; login par regenerate; instant revoke"],
+    ["JWT", "signed hai encrypted nahi; alg pin karo; chhoti exp; refresh rotate karo; httpOnly cookie"],
+    ["OAuth/OIDC", "Code + PKCE + state + nonce; ID token = identity, access token = API"],
+    ["AuthZ", "RBAC + ownership scoped queries; deny by default"],
+    ["Security", "Parameterise, escape, SameSite+CSRF token, rate limit, secrets manager"]
+  ]},
+  {"text": "Rapid-fire interview round"},
+  {"title": "Fundamentals", "items": [
+    {"q": "Stateless ka matlab kya hai aur ye kyun matter karta hai?", "a": "Server requests ke beech koi per-client conversation state nahi rakhta; har request apne saath wo sab laati hai jo chahiye. Isse horizontal scaling aur load balancing aasaan ho jaata hai, kyunki koi bhi instance koi bhi request serve kar sakta hai."},
+    {"q": "Idempotency kya hai? Examples do.", "a": "Call repeat karne par server ki state wahi aati hai jo ek baar karne par aati. Same body ke saath PUT /users/7, DELETE /orders/9. POST /orders nahi hai; use safe banane ke liye Idempotency-Key use karo."},
+    {"q": "Request body ke saath GET, allowed hai?", "a": "HTTP GET body ko koi defined meaning nahi deta, aur kuch clients aur proxies use drop ya reject kar dete hain. Query parameters use karo. Badi search ke liye POST use karo, ya naya `QUERY` method (RFC 10008, 2026: body ke saath safe aur idempotent) jahan tumhare tools support karte hon."},
+    {"q": "Badi file upload karne ke liye API kaise design karoge?", "a": "Pre-signed URL: API authorise karke ek short-lived S3/GCS URL return karti hai, client seedha object storage me upload karta hai, phir API ko notify karta hai (ya webhook fire hota hai). Badi files ke liye multipart/resumable uploads use karo."},
+    {"q": "Long-running task, jaise video processing: kaun sa response?", "a": "Job URL ke saath `202 Accepted` (`Location: /jobs/77`). Client use poll karta hai, ya khatam hone par webhook/SSE/WebSocket notification milta hai."},
+    {"q": "Webhooks kya hain aur unhe secure kaise karte hain?", "a": "Events par server-to-server HTTP callbacks. Shared secret se HMAC signature header verify karo (aur replay rokne ke liye timestamp), jaldi 2xx se reply karo, async process karo, aur idempotent raho kyunki senders retry karte hain."}
+  ]},
+  {"title": "Auth aur security", "items": [
+    {"q": "JWT access + refresh tokens ke saath login par kya hota hai, mujhe walk through karao.", "a": "Password hash verify karo, 15 min ka access JWT aur ek random refresh token issue karo (DB me hashed, HttpOnly cookie ke roop me bheja). Client access token Bearer ke roop me bhejta hai. 401-expired par wo /refresh call karta hai; server refresh token rotate karta hai aur reuse detect karta hai. Logout refresh token family revoke karta hai."},
+    {"q": "Tumhare project ke liye session ya JWT, aur kyun?", "a": "Apna constraint batao. Same-site frontend wali single web app: cookie sessions (simple, instantly revocable). Kai services / mobile clients: short JWT + refresh. Dikhao ki tum trade-off jaante ho, dogma nahi."},
+    {"q": "Public REST API ko end to end secure kaise karoge?", "a": "HTTPS + HSTS, strong auth (scopes ke saath OAuth/JWT ya API keys), per-object authorization, input validation, parameterised queries, rate limiting, CORS allow-list, security headers, secrets manager, dependency scanning, audit logs, least-privilege DB user aur monitoring/alerts."},
+    {"q": "Third parties ke liye API keys kaise store karte ho?", "a": "Key ek baar dikhao, sirf hash store karo (high-entropy keys ke liye SHA-256 theek hai), lookup aur display ke liye prefix rakho (`jru_live_ab12...`), scopes, rotation aur revocation support karo, aur last-used time track karo."},
+    {"q": "Logout everywhere / password change kaise handle karte ho?", "a": "Per-user token version store karo ya user ke saare refresh tokens/sessions revoke karo; access tokens minutes me mar jaate hain (ya sensitive routes par version check karo)."},
+    {"q": "Encoding, encryption aur hashing me kya difference hai?", "a": "Encoding (Base64) reversible formatting hai, security nahi. Encryption key ke saath reversible hai (confidentiality). Hashing one-way hai (integrity, password storage). JWT payloads encoded aur signed hote hain, encrypted nahi."}
+  ]},
+  {"title": "Khud try karo", "text": "`GET /products/{id}` aur `POST /products` ke liye OpenAPI description likho, 400 aur 404 replies samet, aur use Swagger Editor jaise OpenAPI viewer me kholo. Sahi result: koi validation errors nahi, aur ek teammate tumse kuch puchhe bina API call kar sake."},
+  {"title": "Design aur scenario", "items": [
+    {"q": "Users shikayat karte hain ki \"Login with Google\" chalta hai par wo kisi aur account se logged in ho jaate hain. Kaaran?", "a": "Shayad accounts ko email se match kiya ja raha hai bina `email_verified` check kiye, ya kisi mutable field se key kiya ja raha hai. (provider, sub) se key karo aur accounts sirf verified-email flow se link karo."},
+    {"q": "Tumhari API par ek client hathode maar raha hai. Kya karoge?", "a": "Key/IP se 429 + Retry-After ke saath rate limit karo, caching add karo, pagination limits enforce karo, heavy kaam queue karo, per plan quotas aur API gateway/WAF consider karo; investigate karo ki ye abuse hai ya buggy retry loop (clients par exponential backoff + jitter)."},
+    {"q": "API ko backward compatible kaise rakhte ho?", "a": "Sirf additive changes, tolerant readers (unknown fields ignore karo), fields ko kabhi repurpose mat karo, CI me pichhle spec ke against contract tests (oasdiff), aur ek versioning/deprecation policy."},
+    {"q": "Login endpoint ke liye rate limiting design karo.", "a": "Layered: per IP, per account aur global; Redis me atomic Lua/INCR+EXPIRE ke saath token bucket; failures ke baad progressive delays; CAPTCHA/MFA step-up; generic errors; spikes par alerting."}
+  ]},
+  {"q": "Ek mobile app network timeout ke baad `POST /payments` retry karti hai. Double charge kya rokta hai?", "options": ["Use GET me badal do", "Server-side store kiya gaya Idempotency-Key, pehle result ke saath", "Lamba timeout", "CORS headers"], "why": "Server repeated key pehchaan leta hai aur dobara charge karne ki jagah stored response return karta hai."},
+  {"text": "Aakhri salah: ye sab ek baar apne project me khud implement karo (signup, login, refresh, Google login, RBAC, rate limiting). Jisne ye banaya hota hai wo interview me bilkul alag level ke jawab deta hai."},
+  {"title": "Tum ho gaye: final recap", "items": [
+    "OpenAPI 3.1 docs, clients, mocks aur tests ke liye single source of truth hai.",
+    "Negative auth cases ko explicitly test karo: token nahi, galat user, galat role.",
+    "Structured logs, RED metrics aur tracing se observe karo; health endpoints add karo.",
+    "Interview approach: define karo, attack ya failure batao, phir fix batao.",
+    "Session flow, JWT refresh flow, OAuth code flow aur CORS preflight yaad se draw kar sako."
+  ]}
+ ]
+}

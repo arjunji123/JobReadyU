@@ -1,0 +1,134 @@
+{
+ "title": "Dockerfiles likhna: layers aur caching",
+ "summary": "Apni app ko image me badlo, samjho ki builds slow kyun hote hain, aur lines ka order theek karke unhe fast banao.",
+ "part": "Part 2 · Docker",
+ "blocks": [
+  {"text": "Dockerfile ek recipe hai"},
+  {"text": "Ab tak tumne wo images chalayi jo doosron ne banayi thi. **Dockerfile** ek plain text file hai, jiska naam bilkul `Dockerfile` hota hai, jisme apni image banane ke steps likhe hote hain. Har line capital letters wale **instruction** se shuru hoti hai."},
+  {"text": "Hamari app me ab bahar ka kuch code install karna hai. **npm** Node ke saath aane wala installer hai, aur **dependency** wo library hai jo tumhari app ko chahiye. `package.json` dependencies list karta hai, aur `package-lock.json` (**lock file**) exact versions record karta hai jo install hue the. `npm install` ek baar chalane se lock file aur `node_modules` folder dono ban jaate hain."},
+  {"title": "Project folder", "root": {
+    "label": "notes-api",
+    "children": [
+     {"label": "Dockerfile"},
+     {"label": ".dockerignore"},
+     {"label": "package.json"},
+     {"label": "package-lock.json"},
+     {"label": "server.js"},
+     {"label": "node_modules", "sub": "installed libraries, copy nahi hoti"}
+    ]
+  }},
+  {"title": "Dockerfile", "notes": [
+    {"text": "Starting image: Alpine par Node 26, ek bahut chhota Linux. Har Dockerfile kisi base se shuru hota hai."},
+    {"text": "Image ke andar ka folder jahan aage ki lines kaam karti hain. Na ho to ban jata hai."},
+    {"text": "Pehle sirf do dependency files copy karo. Iski wajah neeche ki poori caching story hai."},
+    {"text": "RUN build ke dauran execute hota hai. npm ci wahi install karta hai jo lock file kehti hai; --omit=dev wo tools chhod deta hai jo sirf development me chahiye."},
+    {"text": "Ab baaki source code copy karo."},
+    {"text": "Readers aur tools ke liye ek note. Ye port OPEN NAHI karta; -p karta hai."},
+    {"text": "Root bane rehna band karo. Official Node images me node naam ka user hota hai."},
+    {"text": "Container start hone par chalne wala command."}
+  ]},
+  {"title": "Build karo aur chalao", "notes": [
+    {"text": "-t image ko naam aur tag deta hai. Aakhri dot build context hai: wo folder jo builder ko bheja jata hai."},
+    {"text": "Apni hi image se naya container."},
+    {"text": "Pehle lecture ke chhote server ke saath koi bhi path chalega. Real apps checks ke liye /health address rakhti hain."}
+  ]},
+  {"text": "docker build ke end me wo akela dot sajawat nahi hai. Bhool gaye to command fail hoga; home folder se chala diya to Docker tumhari poori zindagi builder ko bhejne ki koshish kar sakta hai."},
+  {"title": "Layer cake aur recipe card", "text": "Har instruction cake me ek layer jodta hai. Beech ki filling badalni ho to uske upar ki sab cheez dobara bake karni padegi, par neeche ki layers jaisi hain waisi rahengi. Isliye jo filling baar baar badalti hai use upar rakho."},
+  {"text": "Builder har line ke saath kya karta hai"},
+  {"title": "Har instruction ke liye, order me", "steps": [
+    {"label": "line padho"},
+    {"label": "pehle dekhi hai?", "sub": "wahi line, wahi input files, wahi parent"},
+    {"label": "haan: reuse", "sub": "CACHED likha aata hai"},
+    {"label": "nahi: chalao", "sub": "temporary container me"},
+    {"label": "changes save karo", "sub": "nayi layer ki tarah"}
+  ]},
+  {"text": "To `RUN` ek baar hota hai, build ke dauran. `CMD` sirf image me likh diya jata hai aur baad me hota hai, har baar jab container start hota hai."},
+  {"title": "Build time aur run time", "messages": [
+    {"text": "docker build"},
+    {"text": "FROM, COPY, RUN npm ci"},
+    {"text": "layers aur CMD ka note save karo"},
+    {"text": "docker run"},
+    {"text": "nayi writable layer, CMD execute karo"}
+  ]},
+  {"text": "Build context aur .dockerignore"},
+  {"text": "**Build context** un files ka set hai jinhe builder copy kar sakta hai. `.dockerignore` file batati hai ki kya chhodna hai. Isse builds fast rehte hain aur, zyada important, secrets tumhari image se bahar rehte hain."},
+  {"title": ".dockerignore", "notes": [
+    {"text": "Tumhare laptop ki libraries galat system ke liye bani ho sakti hain. Unhe image ke andar install karo."},
+    {"text": "Project history badi hoti hai aur app chalane ke liye chahiye nahi."},
+    {"text": "Passwords ko kabhi image me bake mat karo."}
+  ]},
+  {"text": "Layers"},
+  {"text": "Image **layers** ka stack hoti hai. Layer ek step ke kiye hue file changes ka set hai. Layers read-only aur shared hoti hain: dus images ek hi base se shuru hon to base ek baar hi store hota hai. Container chalte time Docker upar ek patli **writable layer** jod deta hai."},
+  {"title": "Hamari image, upar se neeche", "layers": [
+    {"label": "Writable container layer", "sub": "sirf jab tak container hai"},
+    {"label": "COPY . .", "sub": "tumhara source code, aksar badalta hai"},
+    {"label": "RUN npm ci", "sub": "libraries, kam badalti hain"},
+    {"label": "COPY package files"},
+    {"label": "FROM node:26-alpine", "sub": "base layers, images ke beech shared"}
+  ]},
+  {"text": "Build cache"},
+  {"text": "Time bachane ke liye builder pichhli layer reuse karta hai agar instruction aur uski input files nahi badli. Ye **cache** hai. Pench ye hai: ek step badla to **uske baad ka har step dobara chalta hai**."},
+  {"left": {"title": "Slow: pehle sab kuch copy"}, "right": {"title": "Fast: pehle dependencies"}},
+  {"title": "Tum server.js ki ek line badalte ho. Kya dobara chalta hai?", "head": ["Step", "Slow version", "Fast version"], "rows": [
+    ["Dependency files copy", "`COPY . .` ka hissa", "Cached"],
+    ["`npm ci`", "**Dobara chalta hai**", "Cached"],
+    ["Source copy", "Dobara chalta hai", "Dobara chalta hai (quick)"]
+  ]},
+  {"text": "Rule of thumb: jo sabse kam badalta hai use upar rakho, jo sabse zyada badalta hai use neeche. Bag pack karne jaisa: jo cheez har paanch minute me chahiye wo upar jati hai."},
+  {"q": "Ek Dockerfile do package files copy karta hai, npm ci chalata hai, phir baaki source copy karta hai. Kaunsa change npm ci ko dobara chalne par majboor karta hai?", "options": ["server.js edit karna", "README me comment add karna", "Library add karna, jo package-lock.json badal deta hai", "Naya container chalana"], "why": "`npm ci` ka cache un files par depend karta hai jo usse pehle copy hui hain, yaani do package files."},
+  {"text": "Walkthrough: doosra build padho"},
+  {"text": "Tum `server.js` ki ek line edit karke dobara build karte ho. Ye output ka shape hai, chhota kiya hua."},
+  {"title": "Code change ke baad rebuild"},
+  {"text": "`CACHED` change ke upar ke har step par dikhta hai. Sirf tumhare source ki copy dobara chalti hai, isliye build seconds me ho jata hai aur library layer do baar store nahi hoti."},
+  {"text": "Jaanne layak instructions"},
+  {"head": ["Instruction", "Kab kaam karta hai", "Maksad"], "rows": [
+    ["`FROM`", "Build", "Base image choose karna"],
+    ["`RUN`", "Build", "Command execute karke result ko layer ki tarah save karna"],
+    ["`COPY`", "Build", "Context se files copy karna (`ADD` se behtar)"],
+    ["`ARG`", "Sirf build", "Ek value jo `--build-arg` se de sakte ho"],
+    ["`ENV`", "Build aur run", "Image me store hua environment variable"],
+    ["`EXPOSE`", "Documentation", "App kaunsa port use karti hai"],
+    ["`USER`", "Build aur run", "Aage ke steps aur app kaunsa user chalayega"],
+    ["`ENTRYPOINT`", "Run", "Fixed program jo start hoga"],
+    ["`CMD`", "Run", "Default command ya default arguments"]
+  ]},
+  {"text": "CMD, ENTRYPOINT aur do forms"},
+  {"text": "Bracket style `[\"node\", \"server.js\"]` **exec form** hai: Docker program ko seedha start karta hai. Plain style `CMD node server.js` **shell form** hai: pehle ek shell start hota hai aur tumhari app uske neeche chal sakti hai. Tab stop signal tumhari app tak pahunchne me fail ho sakta hai, aur har stop me poora 10 second wait lagta hai."},
+  {"tabs": [
+    {"label": "Sirf CMD"},
+    {"label": "ENTRYPOINT + CMD"}
+  ]},
+  {"title": "Related RUN steps ko jodo", "text": "Baad ki layer me delete ki hui files pehli layer me abhi bhi jagah leti hain. Install aur clean-up **ek hi** `RUN` me karo, jaise `apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*`."},
+  {"text": "Jab cache chaunka deta hai"},
+  {"title": "Cache ke sawaal", "head": ["Situation", "Kya hota hai", "Kya karna hai"], "rows": [
+    ["Ek `RUN` kisi cheez ka \"newest\" download karta hai", "Line ka text nahi badla, isliye purana result reuse hota hai", "Specific version maango"],
+    ["Tum sab kuch rebuild karna chahte ho", "Cache normally use hota hai", "`docker build --no-cache .`"],
+    ["Base image me security fix aaya", "Tum ab bhi purani local copy par build kar sakte ho", "`docker build --pull .`"],
+    ["Tum har step poora dekhna chahte ho", "Output default me folded hota hai", "`docker build --progress=plain .`"]
+  ]},
+  {"q": "CMD node server.js ke badle CMD [\"node\", \"server.js\"] ko prefer kyun karte hain?", "options": ["Isse image kaafi chhoti ho jati hai", "Ye port apne aap open kar deta hai", "Ye build cache enable karta hai", "App ko stop signals seedhe milte hain"], "why": "Exec form program ko khud start karta hai, beech me shell nahi hota jo signals kha sakta hai."},
+  {"title": "Build failures: symptom, cause, fix", "head": ["Message", "Cause", "Fix"], "rows": [
+    ["`npm ci` can only install with an existing lock file", "`package-lock.json` missing hai ya ignore ho rahi hai", "Ek baar `npm install` chalao aur lock file commit karo"],
+    ["`COPY failed` ya \"not found\"", "File build context ke bahar hai ya `.dockerignore` me listed hai", "Project folder se build karo; ignore file check karo"],
+    ["App file likhe to `EACCES`", "`/app` root ka hai aur app `node` ki tarah chalti hai", "Data folder banao aur `USER node` se pehle use `node` ko `chown` karo"],
+    ["Container `Cannot find module` ke saath exit hota hai", "Source ya libraries image tak pahunchi hi nahi", "`docker run --rm -it image sh` chalao aur dekho"]
+  ]},
+  {"title": "Non-root app ke liye writable folder", "notes": [
+    {"text": "Folder banao aur hand over karo jab tak build abhi root hai."},
+    {"text": "Yahan se aage, aur jab container chalta hai, user node hai."}
+  ]},
+  {"title": "Khud try karo", "text": "`.env` wali ek `.dockerignore` add karo, `SECRET=test` ke saath ek file `.env` banao, build karo, aur `docker run --rm notes-api:1.0 ls -a` chalao. Sahi result me `server.js` aur `node_modules` dikhenge par `.env` nahi. Phir `.dockerignore` se wo line hatao, rebuild karo, aur secret ko dikhte dekho. Line wapas daal do."},
+  {"title": "Interview questions", "items": [
+    {"q": "Docker layer caching kaise kaam karta hai?", "a": "Har step reuse hota hai agar uska instruction aur inputs pichhle build se match karein. Jo pehla step alag ho, aur uske baad ke saare steps, dobara bante hain. Isliye order kam badalne wale se zyada badalne wale ki taraf rakho."},
+    {"q": "RUN, CMD aur ENTRYPOINT me kya difference hai?", "a": "`RUN` build ke dauran execute hota hai aur layer banata hai. `CMD` aur `ENTRYPOINT` batate hain ki container start hone par kya chalega: `ENTRYPOINT` fixed program hai, `CMD` default command ya arguments deta hai jinhe override kiya ja sakta hai."},
+    {"q": "Dockerfile me npm install ke badle npm ci kyun?", "a": "`npm ci` wahi install karta hai jo lock file me record hai aur `package.json` se mismatch par fail ho jata hai, isliye builds repeatable rehte hain."}
+  ]},
+  {"items": [
+    "Dockerfile recipe hai; `docker build -t name:tag .` use pakata hai.",
+    "Kachra aur secrets bahar rakhne ke liye `.dockerignore` use karo.",
+    "Images layers ke stacks hain; ek change uske baad sab kuch rebuild karata hai.",
+    "Source copy karne se pehle dependency files copy karo aur install karo.",
+    "`CMD` ke liye exec form use karo."
+  ]}
+ ]
+}

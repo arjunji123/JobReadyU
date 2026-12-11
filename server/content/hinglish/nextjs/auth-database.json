@@ -1,0 +1,136 @@
+{
+ "title": "Database Access aur Authentication",
+ "summary": "PostgreSQL ko safely connect karo, users ko sign up karao, unhe logged in rakho aur unka data protect karo.",
+ "part": "Part 4 · Production",
+ "blocks": [
+  {"text": "Yahin tumhara app ek real product banta hai. Kyunki Server Components aur Server Actions server par chalte hain, tum usi project se database se baat kar sakte ho. Iska doosra side: ab security tumhari zimmedari hai."},
+  {"text": "PostgreSQL se connect karna"},
+  {"text": "**Database** data ko tables me rows aur columns ke roop me permanently store karta hai. Hum **PostgreSQL** aur **SQL** use karte hain, jo uski query language hai (SQL & PostgreSQL topic dono sikhata hai). Ise locally chalao ya hosted service use karo, phir uska address, yaani **connection string**, `.env.local` me daalo."},
+  {"title": "Install aur configure karo", "notes": [
+    {"text": "pg Postgres se baat karta hai, bcryptjs passwords hash karta hai, jose sessions sign karta hai."},
+    {"text": "Ek generate karo: openssl rand -base64 32"}
+  ]},
+  {"title": "schema.sql", "notes": [
+    {"text": "Database khud ek email par do accounts banane se mana kar deta hai."},
+    {"text": "Aisa column kabhi nahi jisme asli password ho."},
+    {"text": "Har post ka ek owner hai. Hum ise permissions ke liye use karte hain."}
+  ]},
+  {"title": "lib/db.js", "notes": [
+    {"text": "Agar browser code ne kabhi ise import kiya to build fail ho jaata hai."},
+    {"text": "Pool har query par naya connection kholne ki jagah kuch connections reuse karta hai."},
+    {"text": "Hot reloading ko har save par naya pool banane se rokta hai."}
+  ]},
+  {"title": "SQL kabhi string joining se mat banao", "text": "`db.query('... WHERE email = $1', [email])` likho. Agar tum user ka text SQL me chipkaoge, to koi apni SQL type kar sakta hai. Us attack ko **SQL injection** kehte hain."},
+  {"text": "Bahut saari teams **ORM** use karti hain (ek library jisse tum JavaScript objects se query kar sakte ho), jaise Prisma ya Drizzle. Yahan ke ideas wahi hain. Serverless hosting ek saath bahut saare instances khol sakti hai, isliye wahan apne database provider ki pooled connection string use karo."},
+  {"text": "Authentication aur authorisation"},
+  {"head": ["Term", "Sawaal", "Failure"], "rows": [
+    ["**Authentication**", "Tum kaun ho?", "401 Unauthorized"],
+    ["**Authorisation**", "Kya tumhe ye karne ki ijazat hai?", "403 Forbidden"]
+  ]},
+  {"text": "Hum ek chhota version banayenge taaki tum moving parts samajh sako. Password ek **hash** ke roop me store hota hai: ek one-way scramble. Login par tum attempt ko hash karte ho aur compare karte ho. bcrypt jaanbujhkar slow hai, jisse guess karna mehenga ho jaata hai."},
+  {"text": "**Hash** ek meat grinder jaisa hai: ek taraf jaana aasaan, wapas aane ka koi raasta nahi. Login par tum stored value ko \"decode\" nahi karte. Abhi type kiye password ko usi tarah grind karte ho aur dekhte ho ki results match karte hain. Isliye tum bhi kisi user ko uska password nahi bata sakte."},
+  {"text": "Login ke baad, aage ki requests par browser ko proof chahiye. Hum use ek **session** cookie dete hain jisme ek signed **token** hota hai (ek **JWT**, JSON Web Token). *Signed* ka matlab hai ki secret ke bina koi use badal nahi sakta. Ye encrypted nahi hai, isliye jiske paas ho wo ise padh sakta hai. Andar sirf ek ID rakho."},
+  {"title": "Login aur uske baad ki request", "messages": [
+    {"text": "Email + password"},
+    {"text": "Email se user dhundo"},
+    {"text": "Hash wali row"},
+    {"text": "Signed cookie set karo"},
+    {"text": "GET /dashboard + cookie"},
+    {"text": "Us user ka data query karo"}
+  ]},
+  {"text": "Signed cookie ek wristband hai jis par tamper seal laga hai. Koi bhi uspar likha **padh** sakta hai, lekin badalne se seal toot jaati hai aur server use mana kar deta hai. Isliye usme user id rakho, secret kabhi nahi."},
+  {"title": "lib/session.js", "notes": [
+    {"text": "Signed token banata hai."},
+    {"text": "Page ka JavaScript cookie ko padh nahi sakta."},
+    {"text": "Production me sirf HTTPS par bheji jaati hai."},
+    {"text": "Doosri sites se shuru hui zyadatar requests ke saath nahi bheji jaati."},
+    {"text": "Edited ya expired tokens ko reject karta hai."}
+  ]},
+  {"title": "app/(auth)/actions.js", "notes": [
+    {"text": "Sirf hash save hota hai."},
+    {"text": "Email pehle se li ho to koi row wapas nahi aati."},
+    {"text": "Attempt ko stored hash se check karta hai."},
+    {"text": "Dono ke liye same message, taaki koi pata na laga sake ki kaun si emails exist karti hain."}
+  ]},
+  {"text": "Login form ka shape wahi hai jo lecture 6 ke form ka tha: `useActionState(login, null)`, `name=\"email\"` aur `name=\"password\"` wale do inputs, aur errors ke liye `state?.message`."},
+  {"title": "Checks kahan baithte hain", "layers": [
+    {"label": "Proxy", "sub": "cookie na ho to quick redirect: sirf convenience"},
+    {"label": "Page ya action", "sub": "shared check call karta hai"},
+    {"label": "Data access function", "sub": "session verify karta hai aur owner se filter karta hai: asli guard"},
+    {"label": "Database", "sub": "sirf us user ki rows return karta hai"}
+  ]},
+  {"text": "Ek jagah jo user check karti hai"},
+  {"text": "Cookie code ko har jagah repeat mat karo. Ek function likho aur jahan bhi private data chhua jaye wahan use call karo. Aise functions ke folder ko aksar **Data Access Layer** (DAL) kehte hain."},
+  {"title": "lib/auth.js", "notes": [
+    {"text": "Kai components ise call kar sakte hain, lekin ye page render me ek hi baar chalta hai."},
+    {"text": "Signature verify karta hai, sirf ye nahi ki cookie hai."},
+    {"text": "Is line ke baad ka code sirf signed-in users ke liye chalta hai."}
+  ]},
+  {"title": "app/dashboard/page.js", "notes": [
+    {"text": "Cookies padhna request-time ka kaam hai."},
+    {"text": "Data chhune se pehle check karo."},
+    {"text": "Har user sirf apni rows dekhta hai."}
+  ]},
+  {"title": "Checks kahan rehne chahiye?", "head": ["Jagah", "Kiske liye achha", "Akela kaafi hai?"], "rows": [
+    ["Proxy", "Jaldi redirect", "Nahi"],
+    ["Layout", "User menu dikhana", "Nahi, navigation par dobara nahi chalta"],
+    ["Page / component", "Kya display karna hai", "Sirf us content ke liye"],
+    ["Data functions", "Har read", "Haan, sabse strong jagah"],
+    ["Actions aur handlers", "Har write", "Har ek me zaroori"]
+  ]},
+  {"text": "**Ownership** ke liye, query me user ID jodo, jaise `deletePost` ne lecture 6 me kiya tha. Iske bina, ek user ID badalkar kisi aur ke record tak pahunch sakta hai. **Roles** ke liye, jaise admin, role ko database se padho aur usi functions me check karo."},
+  {"title": "Columns ka leak", "text": "`SELECT *` ke baad row ko Client Component ko pass karne se `password_hash` browser tak ja sakta hai. Sirf wahi columns select karo jo tum dikhate ho. UI ke liye banaye gaye trimmed object ko **DTO** (data transfer object) kehte hain."},
+  {"text": "Forms aur logout button"},
+  {"title": "app/(auth)/login/page.js", "notes": [
+    {"text": "(auth) group in sabko ek saath rakhta hai bina URL badle."},
+    {"text": "Jo type ho wo chhupa deta hai. Server phir bhi validate karta hai."},
+    {"text": "Screen readers error announce karte hain."}
+  ]},
+  {"title": "components/LogoutButton.js", "notes": [
+    {"text": "POST hai, link nahi. Logout link ko prefetch karne se log sign out ho sakte hain."}
+  ]},
+  {"text": "Roles"},
+  {"title": "lib/auth.js (requireUser ke neeche add karo)", "notes": [
+    {"text": "Pehle authentication."},
+    {"text": "Fresh padho. Iske liye role column add karo aur db import karo."},
+    {"text": "Jab tak saaf allowed na ho, deny karo."}
+  ]},
+  {"title": "Threats aur tumhari defence", "head": ["Threat", "Defence"], "rows": [
+    ["SQL injection", "`$1` jaise placeholders"],
+    ["Password guessing", "Rate limiting aur slow hashing"],
+    ["Script se cookie chori", "`httpOnly`, aur raw user HTML kabhi render mat karo"],
+    ["Doosri sites se forged requests", "`sameSite` aur action origin check"],
+    ["Doosre logon ka data padhna", "Har query me ownership filter"]
+  ]},
+  {"text": "Real projects me"},
+  {"text": "Password reset, email verification, social login aur rate limiting ko sahi karna bahut mehnat ka kaam hai. Zyadatar teams auth library ya service use karti hain, jaise Better Auth, Auth.js ya Clerk. Signed cookies ko expire hone se pehle cancel bhi nahi kiya ja sakta. Agar tumhe \"har jagah se log out\" chahiye, to sessions ko database table me store karo aur wahin check karo."},
+  {"title": "Event ka wristband", "text": "Authentication gate par apna ticket dikhakar wristband lena hai. Session cookie hi wristband hai. Authorisation backstage ke darwaze ka guard hai jo uska colour check karta hai. Wristband tumhe andar le jaata hai, har jagah nahi."},
+  {"text": "Do accounts se test karo. User B ke roop me logged in rehkar user A ka data kholne aur delete karne ki koshish karo."},
+  {"q": "Auth ko sirf `app/dashboard/layout.js` me check karna risky kyun hai?", "options": [
+    "Layouts cookies nahi padh sakte",
+    "Layouts har navigation par dobara nahi chalte aur actions ya data ko guard nahi karte",
+    "Isse CSS fail ho jaata hai",
+    "Layouts browser me chalte hain"
+  ], "why": "Check data ke paas aur har action ke andar hona chahiye."},
+  {"q": "JWT ko sign karne se kya guarantee milti hai?", "options": [
+    "Koi use padh nahi sakta",
+    "Secret ke bina use badla nahi ja sakta",
+    "Wo kabhi expire nahi hota",
+    "Wo database me store hota hai"
+  ], "why": "Signature integrity protect karti hai. Contents padhne ke liye khule rehte hain."},
+  {"title": "Khud try karo", "text": "`/dashboard` aur ek \"delete note\" action ko usi session check se protect karo. Sahi result: logged out hone par page login par redirect hota hai aur action fail hota hai; user A ke roop me logged in rehkar user B ki note id delete karne se kuch nahi badalta."},
+  {"title": "Auth aur data ke sawaal", "items": [
+    {"q": "Passwords ko encrypt karne ki jagah hash kyun karte hain?", "a": "Encryption ko key se reverse kiya ja sakta hai. Password hash reverse nahi hota, isliye leak hua database seedha passwords nahi batata."},
+    {"q": "localStorage ki jagah HttpOnly cookies kyun?", "a": "Page scripts HttpOnly cookie nahi padh sakte, isliye injected script token chura nahi sakta."},
+    {"q": "Stateless vs database sessions?", "a": "Stateless data ko signed cookie me rakhta hai: fast, par revoke karna mushkil. Database sessions cookie me ek ID rakhte hain aur kabhi bhi cancel kiye ja sakte hain."},
+    {"q": "Bahut saare database connections se kaise bachte ho?", "a": "Har server process ke liye ek pool use karo, use hot reloads me reuse karo, aur serverless hosts par pooled endpoint use karo."}
+  ]},
+  {"items": [
+    "Database code ko server-only files me rakho aur placeholders use karo.",
+    "Password hashes store karo, passwords kabhi nahi.",
+    "Session cookies: HttpOnly, Secure, SameSite, expiry ke saath.",
+    "User ko data ke paas aur har action me check karo.",
+    "Production ke liye proven auth library ko prefer karo."
+  ]}
+ ]
+}

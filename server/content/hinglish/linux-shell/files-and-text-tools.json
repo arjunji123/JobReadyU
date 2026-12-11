@@ -1,0 +1,140 @@
+{
+ "title": "Files padhna aur text slice karna",
+ "summary": "Logs aur settings plain text hote hain. Wo chhote tools seekho jo chain karne par ek line me asli sawaalon ke jawab de dete hain.",
+ "part": "Part 1 · Raasta dhoondhna",
+ "blocks": [
+  {"text": "Editor khole bina dekhna"},
+  {"text": "**Log** ek text file hoti hai jisme program likhta hai ki kya hua. Server par tum din bhar logs aur settings padhte ho, aur kuch bahut bade hote hain. Size ke hisaab se tool chuno."},
+  {"title": "Padhne ke chaar tarike", "notes": [
+    {"text": "cat poori file print karta hai. Chhoti files ke liye theek hai."},
+    {"text": "less ek baar me ek screen dikhata hai. / se search, G se end par jump, q se quit."},
+    {"text": "Pehli 5 lines."},
+    {"text": "Aakhri 50 lines, jahan sabse naye events hote hain."},
+    {"text": "Nayi lines follow karte raho. Capital F tab bhi chalta hai jab file ki jagah nayi file aa jaaye. Ctrl + C rokta hai."}
+  ]},
+  {"text": "Kuch files padhne ke liye administrator rights chahiye hote hain. \"Permission denied\" dikhe to aage `sudo` lagao, jo ek command ko administrator ki tarah chalata hai. Agla lecture ise achhe se samjhata hai. Edit karne ke liye `nano file` narm choice hai: `Ctrl + O` save karta hai aur `Ctrl + X` exit. Galti se editor `vim` me pahunch jao to `Esc` dabao, `:q!` type karo aur Enter dabao, bina save kiye bahar aa jaoge."},
+  {"title": "Ghar ki paani ki pipes", "text": "Har program ek fitting hai jisme ek inlet aur do outlets hain. Main outlet results laata hai, doosra complaints. Redirection ek outlet ko bucket (file) me daal deta hai. Pipe ek fitting ka outlet seedha agle ke inlet me kas deta hai."},
+  {"text": "Alag readers kyun, hamesha editor kyun nahi? Bahut se editors poori file memory me load kar lete hain. `less`, `head` aur `tail` sirf wahi hissa padhte hain jo dikhana hai, isliye wo chhote server par bhi 20 GB ka log aaram se khol lete hain."},
+  {"text": "Streams, redirection aur pipes"},
+  {"text": "Har program ko teen channels milte hain. **Standard input** (number 0) wo hai jo wo padhta hai. **Standard output** (1) uske normal results hain. **Standard error** (2) uski complaints hain. Default me teeno tumhare terminal se jude hote hain, aur tum unhe dobara connect kar sakte ho."},
+  {"title": "Pipe output ko input se jodta hai", "caption": "Error messages plain pipe se nahi guzarte. Wo phir bhi tumhari screen par aate hain.", "steps": [
+    {"label": "cat access.log", "sub": "stdout par likhta hai"},
+    {"label": "grep \" 500 \"", "sub": "matching lines rakhta hai"},
+    {"label": "wc -l", "sub": "lines gintata hai"}
+  ], "edges": ["|", "|"]},
+  {"title": "Redirection cheat sheet", "head": ["Syntax", "Matlab"], "rows": [
+    ["`cmd > out.txt`", "Output file me bhejo, uska purana content replace karke"],
+    ["`cmd >> out.txt`", "File ke end me add karo"],
+    ["`cmd 2> errors.txt`", "Sirf error messages file me bhejo"],
+    ["`cmd > all.txt 2>&1`", "Dono ek hi file me bhejo"],
+    ["`cmd < input.txt`", "File ko standard input ki tarah do"],
+    ["`cmd > /dev/null`", "Output phenk do. `/dev/null` ek bottomless dustbin hai"],
+    ["`cmd | tee out.txt`", "Screen par dikhao aur file me save karo"]
+  ]},
+  {"text": "Ek > mita deta hai, do >> jodte hain. Maine ek settings file ek chhote se missing character ki wajah se khaali hote dekhi hai."},
+  {"q": "Tum `./build.sh > build.log` chalate ho aur phir bhi error messages screen par aate hain. Kyun?", "options": ["File read-only hai", "Redirect sirf pipes ke saath kaam karta hai", "Log file full hai", "Errors standard error me jaate hain, jo redirect nahi hua"], "why": "> sirf standard output redirect karta hai. Errors bhi pakadne ke liye uske baad 2>&1 lagao."},
+  {"text": "Pipe ke andar kya hota hai"},
+  {"text": "Shell pipeline ke saare programs **ek saath** start karta hai aur unhe ek chhote buffer se jodta hai jo kernel memory me rakhta hai. Disk par kuch nahi likha jaata. Buffer full ho to writer ruk jaata hai, aur khaali ho to reader wait karta hai. Isi wajah se `tail -F app.log | grep ERROR` aise log par bhi chalta hai jo kabhi khatam nahi hota."},
+  {"title": "Pipeline ek team ki tarah chalti hai", "messages": [
+    {"text": "lines ka ek chunk likho"},
+    {"text": "chunk padho"},
+    {"text": "matching lines print karo"},
+    {"text": "agla chunk likho"},
+    {"text": "agla chunk padho"},
+    {"text": "end of file: close karo"},
+    {"text": "kuch bacha nahi: grep khatam"}
+  ]},
+  {"title": "Redirection, ek ek step me", "notes": [
+    {"text": "printf do lines likhta hai; \\n matlab nayi line. File ban jaati hai."},
+    {"text": ">> teesri line jodta hai."},
+    {"text": "Ek command, do destinations: results out.txt me, complaint err.txt me."},
+    {"text": "Ek classic trap. Shell list.txt ko writing ke liye khaali kar deta hai sort ke padhna shuru karne se PEHLE."},
+    {"text": "Data gaya. Doosri file me likho, ya sort -o list.txt list.txt use karo."}
+  ]},
+  {"text": "Ek aur detail jo logon ko chaunkati hai: `cmd > all.txt 2>&1` me order matter karta hai. Ise left se right padho. Pehle output file me jaata hai. Phir errors wahan jaate hain jahan output abhi point kar raha hai. Ulta likho, `2>&1 > all.txt`, to errors phir bhi tumhari screen par aate hain."},
+  {"text": "grep: kaam ki lines dhoondho"},
+  {"text": "`grep` wo lines print karta hai jo pattern se match karti hain. Pattern plain text ho sakta hai ya **regular expression**, text ki shapes describe karne ki ek chhoti language: `^` matlab line ka start, `$` line ka end, `.` koi bhi ek character aur `[0-9]` koi bhi digit."},
+  {"title": "Searching", "notes": [
+    {"text": "-i capital letters ignore karta hai. -n line numbers dikhata hai."},
+    {"text": "-v ulta karta hai: har wo line jo match NAHI karti. Noise hatane ke liye mast."},
+    {"text": "Matching lines gino."},
+    {"text": "-r directory ke neeche har file search karta hai."},
+    {"text": "-E richer patterns allow karta hai, jaise (this|that)."},
+    {"text": "Har match ke 2 lines pehle aur 5 baad, context ke liye."}
+  ]},
+  {"text": "find: files ko unki properties se dhoondho"},
+  {"text": "`grep` files ke andar dekhta hai. `find` khud files dhoondhta hai, naam, umar, size ya type se."},
+  {"title": "Files dhoondhna", "notes": [
+    {"text": "Pattern ko quote karo taaki find ko mile, shell ko nahi."},
+    {"text": "Regular files jo 100 megabytes se badi hain."},
+    {"text": "7 din se pehle last modified. Ye pehle chalao aur list padho."},
+    {"text": "Wahi search, ab delete ke saath. -delete sabse last me aana chahiye."}
+  ]},
+  {"title": "find me order matter karta hai", "text": "Conditions left se right check hoti hain. Agar `-delete` `-name` se pehle aaye, to naam check hone se pehle hi files hat jaati hain."},
+  {"text": "Regular expressions jo tum sach me use karoge"},
+  {"title": "grep -E ke liye patterns", "head": ["Pattern", "Kya match karta hai", "Example hit"], "rows": [
+    ["`^ERROR`", "Line ke start me ERROR", "`ERROR disk full`"],
+    ["`failed$`", "Line ke end me failed", "`login failed`"],
+    ["`a.c`", "a, koi ek character, c", "`abc`, `a-c`"],
+    ["`[0-9]+`", "Ek ya zyada digits", "`4821`"],
+    ["`colou?r`", "u optional hai", "`color`, `colour`"],
+    ["`(GET|POST) /orders`", "Koi ek word, phir path", "`POST /orders`"],
+    ["`10\\.0\\.`", "Asli dot, backslash ki wajah se", "`10.0.1.5`"]
+  ]},
+  {"title": "Wildcard regular expression nahi hota", "text": "Shell me `*.log` ka matlab hai \"koi bhi cheez jo .log par khatam ho\". Regular expression me `*` ka matlab hai \"mere pehle wali cheez repeat karo\", aur \"koi bhi text\" `.*` likha jaata hai. Apne grep patterns ko quote karo taaki shell unhe chhede nahi."},
+  {"text": "Text toolbox"},
+  {"title": "Chhote tools, har ek ka ek kaam", "head": ["Tool", "Kaam", "Example"], "rows": [
+    ["`wc -l`", "Lines gino", "`wc -l users.csv`"],
+    ["`sort`", "Lines ko order me lagao (`-n` number se, `-r` ulta)", "`sort -nr scores.txt`"],
+    ["`uniq -c`", "Paas-paas baithi repeats ko ek karo aur gino", "`sort ips.txt | uniq -c`"],
+    ["`cut`", "Separator se columns nikalo", "`cut -d \",\" -f 2 users.csv`"],
+    ["`awk`", "Columns nikalo aur sums karo", "`awk '{s+=$10} END {print s}' access.log`"],
+    ["`sed`", "Text ke guzarte waqt replace karo", "`sed 's/staging/production/g' app.conf`"],
+    ["`tar`", "Kai files ko ek me bundle karo, chaaho to compress bhi", "`tar -czf logs.tar.gz logs/`"]
+  ]},
+  {"text": "Yahan faayda dikhta hai. Web server har visit par ek line likhta hai, jo visitor ke network address se shuru hoti hai. Kaun se paanch visitors tumhe sabse zyada hit kar rahe hain?"},
+  {"title": "Ek asli sawaal, ek line me", "notes": [
+    {"text": "$1 pehla column hai, spaces par split hua. Yahan wo address hai."},
+    {"text": "Ek jaise addresses ko saath laao."},
+    {"text": "Har group gino."},
+    {"text": "Sabse bada count pehle."}
+  ]},
+  {"text": "Pipelines ek ek step me banao. Pehla command chalao, dekho, agla jodo. Koi bhi poori cheez ek baar me sahi nahi likhta."},
+  {"title": "sed copy edit karta hai jab tak tum kuch aur na kaho", "text": "`sed` result print karta hai aur file ko chhodta hai. `sed -i.bak` file ko wahin edit karta hai aur original ko naam me `.bak` jodkar rakhta hai. Backup rakho."},
+  {"q": "`uniq -c` se pehle aam taur par `sort` kyun chalate hain?", "options": ["uniq file se padh hi nahi sakta", "uniq sirf wahi identical lines merge karta hai jo paas-paas hon", "sort khaali lines hata deta hai", "uniq ko input me numbers chahiye"], "why": "uniq padosi lines compare karta hai, isliye barabar lines ka pehle adjacent hona zaroori hai."},
+  {"text": "Walkthrough: top-visitors pipeline ko trace karo"},
+  {"text": "Chhe visits kaafi hain ye dekhne ke liye ki har stage agle ko kya deta hai."},
+  {"title": "Har stage par data", "caption": "Letters addresses ki jagah hain.", "rows": [
+    {"label": "input addresses"},
+    {"label": "sort ke baad"},
+    {"label": "uniq -c ke baad"},
+    {"label": "sort -nr ke baad"},
+    {"label": "head -n 2 ke baad"}
+  ]},
+  {"text": "Ab wahi tarika ek alag sawaal par: **kaun se pages ne server error diya, aur kitni baar?** Common web log format me, spaces par split karne par column 7 path hai aur column 9 status code."},
+  {"title": "Raw log se jawab tak", "notes": [
+    {"text": "Here-document: END wali line tak sab kuch file ban jaata hai. Test data banane ke liye kaam ka."},
+    {"text": "awk sirf wahi rows rakhta hai jinka 9th column 500 ya usse zyada hai, phir path aur status print karta hai."}
+  ]},
+  {"title": "Jab text command galat behave kare", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["`grep` kuch print nahi karta jabki word maujood hai", "Capital letters alag hain", "`-i` lagao"],
+    ["`uniq -c` ek hi line kai baar dikhata hai", "Input sorted nahi tha", "Pehle `sort`"],
+    ["`sort` 100 ko 9 se pehle rakhta hai", "Text ki tarah sort ho raha hai", "`sort -n`"],
+    ["`find` bolta hai \"paths must precede expression\"", "Bina quote wala `*` shell ne expand kar diya", "Quote karo: `-name \"*.log\"`"],
+    ["`cmd file > file` ke baad file khaali hai", "Shell ne pehle hi use truncate kar diya", "Nayi file me likho, phir `mv` karo"]
+  ]},
+  {"title": "Khud try karo", "text": "Upar wali `access.log` banao aur do sawaalon ke jawab ek-ek line me nikalo: kitne requests GET the, aur kis address ne sabse zyada requests kiye? Sahi results: `grep -c '\"GET' access.log` `3` print karta hai; `awk`, `sort` aur `uniq -c` se ranking me do addresses 2-2 par tie dikhte hain."},
+  {"title": "Interview questions", "items": [
+    {"q": "Ek directory ki saari `.log` files me \"ERROR\" wali lines ki count kaise nikaloge?", "a": "`grep -h \"ERROR\" *.log | wc -l` ek total deta hai. `grep -c \"ERROR\" *.log` har file ka alag count deta hai. `-h` output me file names chhupata hai."},
+    {"q": "`2>&1` ka matlab kya hai?", "a": "Stream 2, standard error, ko wahan bhejo jahan stream 1, standard output, abhi point kar raha hai. Order matter karta hai: `> file 2>&1` dono pakadta hai, jabki `2>&1 > file` errors ko screen par chhod deta hai."},
+    {"q": "`grep`, `awk` aur `sed` kab use karoge?", "a": "`grep` lines select karne ke liye, `awk` columns ke saath kaam karne aur calculate karne ke liye, aur `sed` stream me text substitute ya delete karne ke liye."}
+  ]},
+  {"items": [
+    "Bade ya badhte files ke liye `less` aur `tail -F` use karo.",
+    "Programs ki teen streams hoti hain: input 0, output 1, errors 2.",
+    "`>` replace karta hai, `>>` append karta hai, `|` programs ko jodta hai.",
+    "`grep` files ke andar search karta hai, `find` files ko search karta hai.",
+    "Kuch bhi rank karne ke liye `awk`, `sort`, `uniq -c` aur `head` chain karo."
+  ]}
+ ]
+}

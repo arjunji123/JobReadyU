@@ -1,0 +1,95 @@
+{
+ "title": "Discovery: asli problem dhundhna",
+ "summary": "Sawaal kaise poochein, logon ko kaam karte hue kaise dekhein, aur request ko uske neeche chhupi need se kaise alag karein.",
+ "part": "Part 2 · Understand the problem",
+ "blocks": [
+  {"text": "Request hi problem nahi hoti"},
+  {"text": "Customers aksar ek solution lekar aate hain: \"hume ek chatbot chahiye\". Tumhara pehla kaam hai uske peeche ka dard dhundhna. **Discovery** ka matlab hai ye seekhna ki aaj kaun kya karta hai, kahan takleef hoti hai, kitni baar hoti hai, aur uski cost kya hai."},
+  {"text": "Is topic me hum ek invented company ko follow karenge. **BrightHome** warranty ke saath home appliances bechti hai. Uska support lead bolta hai: \"Hume customers ke liye ek AI chatbot chahiye\". BrightHome ke saare details aur numbers sirf samjhane ke liye banaye gaye hain."},
+  {"title": "Real life me", "text": "Ek patient bolta hai \"mujhe sar dard ki koi dawa de do\". Achha doctor poochta hai ki dard kab shuru hota hai, kitna tez hai aur kya badla, aur ho sakta hai asli wajah sirf chashme ka number nikle. Pehle sentence par hi dawa likh dena tez hai, aur aksar galat."},
+  {"title": "Ek request ke neeche khodna", "root": {"label": "\"Hume chatbot chahiye\"", "children": [
+   {"label": "Slow replies", "children": [{"label": "Kyun?", "sub": "rules dhundhna mushkil hai"}]},
+   {"label": "Wrong replies", "children": [{"label": "Kyun?", "sub": "policy ki purani copies"}]},
+   {"label": "Lambi queue", "children": [{"label": "Kyun?", "sub": "baar baar wahi sawaal"}]}
+  ]}},
+  {"text": "Kis se baat karni hai"},
+  {"title": "Ek typical engagement ke log", "head": ["Person", "Wo kya jaante hain", "Ek sawaal jo unhe khol deta hai"], "rows": [
+   ["**Sponsor** (paise deta hai aur decide karta hai)", "Business ke liye ye kyun matter karta hai", "\"Agar ye kaam kar gaya to chhe mahine me aapke liye kya badlega?\""],
+   ["**Daily users**", "Kaam asal me kaise hota hai", "\"Aakhri mushkil case dikhao jo aapne handle kiya\""],
+   ["**IT aur data owners**", "Systems, access aur limits", "\"Ye data kahan rehta hai, aur ise kaun padh sakta hai?\""],
+   ["**Security aur legal**", "Wo rules jo todne nahi hain", "\"Kaun si cheez isse live hone se rok sakti hai?\""],
+   ["**Sceptic**", "Pehle ki koshishen kyun fail hui", "\"Pehle kya kya try kiya ja chuka hai?\""]
+  ]},
+  {"text": "Sceptic ko jaldi dhundho. Jo banda kehta hai \"hamne ye do saal pehle try kiya tha\", wo tumhe traps ki free list de raha hai."},
+  {"title": "BrightHome project ko kaun influence karta hai", "edges": [
+   {"label": "goal tay karta hai"},
+   {"label": "manage karta hai"},
+   {"label": "access deta hai"},
+   {"label": "rules tay karta hai"},
+   {"label": "nazar rakhta hai"}
+  ], "caption": "Ye har engagement ke liye banao. Jis arrow ko tum bhar nahi paate, wo ek aisa insaan hai jisse tum abhi mile nahi."},
+  {"text": "Jab do log alag cheezein chahte hon, to winner khud mat chuno. Dono ki wishes evidence ke saath likh lo, dikhao ki har dard kitni baar hota hai, aur sponsor se kaho ki wo decide kare kaun pehle jaayega. Tumhara kaam hai trade ko saaf dikhana."},
+  {"text": "Aise sawaal jo kaam karte hain"},
+  {"left": {"title": "Kamzor sawaal", "items": ["\"Kya aap AI assistant use karoge?\"", "\"Kya search ek problem hai?\"", "\"Aapko kaun se features chahiye?\"", "\"Isme time lagta hai, hai na?\""]}, "right": {"title": "Mazboot sawaal", "items": ["\"Aakhri ticket jo aapne solve kiya, wo step by step dikhao\"", "\"Kahan ruk kar aapko kuch dhundhna pada?\"", "\"Ye ek hafte me kitne aate hain?\"", "\"Jab answer galat ho to kya hota hai?\""]}},
+  {"text": "Kamzor sawaal logon se future guess karwate hain ya tumse agree karwate hain. Mazboot sawaal aisi cheez ke baare me hote hain jo **pehle hi ho chuki hai**. Log ye predict karne me kamzor hote hain ki wo kya use karenge, lekin kal kya hua ye batane me kaafi achhe hote hain."},
+  {"items": [
+   {"title": "Wide se shuru karo", "text": "\"Mujhe batao aapki team subah se shaam tak kya karti hai.\""},
+   {"title": "Ek real case chuno", "text": "\"Aakhri wo ticket kholo jisme aapko expected se zyada time laga.\""},
+   {"title": "Screens ko follow karo", "text": "Har khuli system, har copy paste, colleague ko bheja har message note karo."},
+   {"title": "Mota mota naapo", "text": "\"Isme kitna time laga? Ye kitni baar hota hai?\""},
+   {"title": "Wapas sunao", "text": "\"To slow hissa ye check karna hai ki kaun sa warranty version lagta hai. Maine sahi samjha?\""}
+  ]},
+  {"text": "Wapas sunana repetitive lagta hai. Phir bhi karo. Log galat summary ko jitni aasani se correct karte hain, utni aasani se chhute hue details khud nahi batate."},
+  {"q": "Ek manager bolta hai: \"Hume ek dashboard chahiye.\" Pehle kya poochna chahiye?", "options": ["Charts ke liye kaun se colours use karein?", "Aapko kaun si chart library pasand hai?", "Kya hum ab build karna shuru kar sakte hain?", "Isse koi kaun sa decision lega, aur aaj wo uske bajay kya karta hai?"], "why": "Dashboard ek solution hai. Wo decision jise ye support karta hai batata hai ki asal me kya chahiye, jo ek alert ya sirf ek number bhi ho sakta hai."},
+  {"text": "Sirf suno mat, dekho bhi"},
+  {"text": "Log wo steps bata nahi paate jo ab unhe dikhte hi nahi. Jab tum BrightHome ke ek agent ke paas baithte ho, to dekhte ho ki wo order system kholti hai, phir ek shared folder jisme chaar files hain aur sabka naam \"warranty\" ka koi na koi version hai, phir ek senior colleague se poochti hai ki kaun sa current hai. Usne colleague ka zikr kabhi kiya hi nahi tha."},
+  {"title": "Aaj ek warranty question (BrightHome me dekha gaya)", "caption": "Illustrative timings. Slow step sahi rule dhundhna hai, reply type karna nahi.", "steps": [
+   {"label": "Ticket padho", "sub": "lagbhag 1 minute"},
+   {"label": "Order dhundho", "sub": "lagbhag 1 minute"},
+   {"label": "Sahi warranty rule dhundho", "sub": "lagbhag 6 minutes, aksar colleague se poochti hai"},
+   {"label": "Reply likho", "sub": "lagbhag 2 minutes"}
+  ]},
+  {"text": "Ab problem zyada saaf hai. Customer-facing chatbot risky hai aur rules ki gadbad ko theek nahi karega. Ek tool jo **agents ko sahi warranty rule uske source ke saath dhundhne me madad kare**, wo slow step par hamla karta hai, aur har reply ko ab bhi insaan check karta hai."},
+  {"title": "Apne pehle idea se pyaar ho jaana", "text": "Agar tumhe sunai dene wala har jawab usi cheez ka saboot lagta hai jo tum banana chahte the, to tumne discovery karna band kar diya hai. Poocho ki kaun si cheez dikhayegi ki tumhara idea galat hai."},
+  {"text": "Kya ise solve karna worth hai? Hisaab lagao"},
+  {"text": "Ek aisa dard jo annoying hai par kabhi kabhar hota hai, uske liye project banta nahi. Kitni baar hota hai ko kitne time se multiply karo. Ye BrightHome ka observation hours me badla hua hai, aur numbers pehle ki tarah invented hain."},
+  {"title": "Problem ka mota size", "notes": [
+   {"text": "Volume guna time. Do candidate problems ko compare karne ke liye itna kaafi hai."},
+   {"text": "Ek modest case bhi batao. Best case par bana promise disappoint karta hai."}
+  ]},
+  {"text": "Time akela cost nahi hai. Expired rule quote karne wali reply se refund ya customer ka nuksan ho sakta hai. Aisi costs bhi note karo, chahe unpar number na laga sako."},
+  {"title": "Evidence kahan milta hai", "head": ["Source", "Kya dikhata hai", "Kis baat se savdhan rahein"], "rows": [
+   ["Users ke paas baithna", "Real steps aur workarounds", "Dekhe jaane par log thoda alag behave karte hain"],
+   ["Ticket ya order exports", "Volume, time, baar baar aane wale topics", "Categories laparwahi se chuni gayi hon"],
+   ["Maujooda documents aur training notes", "Official process", "Ho sakta hai asal me wahi na ho jo hota hai"],
+   ["Team ke share kiye chat messages", "Kaun se sawaal experts ke paas jaate hain", "Permission maango, personal baatein avoid karo"]
+  ]},
+  {"title": "Symptom, cause, fix", "head": ["Discovery me kya galat hota hai", "Kyun", "Fix"], "rows": [
+   ["Sab har cheez par agree karte hain", "Tumhare sawaalon ne hi answer suggest kar diya", "Aakhri real example maango"],
+   ["Tum sirf managers se mile", "Users ko bulaya hi nahi gaya", "Do users ke saath ek ghanta baithne ko kaho"],
+   ["Wishes ki list badhti jaati hai", "Koi ek problem chuni hi nahi", "Frequency, cost aur kya test ho sakta hai, us hisaab se rank karo"],
+   ["Hafte guzar jaate hain par output nahi aata", "Poori understanding ka intezaar", "Ek page ka note bhejo aur unhe correct karne do"]
+  ]},
+  {"title": "Khud try karo", "text": "Apne aas-paas koi aisa kaam chuno jo koi aksar karta ho, jaise dukaan par orders lena ya class me notes share karna. Unse kaho ki aakhri baar jab kiya tha tab dikhaye, aur chhe line ka problem note likho. Sahi result: Problem line me koi technology ka naam nahi, kam se kam ek number hai, aur Unknown line khaali nahi hai. Phir unhe padhkar sunao aur likho ki unhone kya correct kiya."},
+  {"text": "Problem ko likh lo"},
+  {"title": "Ek page ka problem note", "notes": [
+   {"text": "Dard ke baare me ek sentence. Kisi technology ka naam nahi."},
+   {"text": "People aur volume batate hain ki ise solve karna worth hai ya nahi."},
+   {"text": "Khulkar bolo ki tumhe abhi kya nahi pata. Wahi tumhari task list ban jaati hai."},
+   {"text": "Jo tum nahi karoge wo likhna project ko bachata hai."}
+  ]},
+  {"q": "Discovery ke dauran ek agent kehti hai ki wo tricky cases ki apni personal spreadsheet se ghante bachati hai. Ise kaise treat karna chahiye?", "options": ["Use kaho ki use band kare", "Ise study karo, kyunki isme wo knowledge hai jo official tools me missing hai", "Ignore karo, kyunki ye official system nahi hai", "Kisi se poochhe bina ise production me copy kar do"], "why": "Workarounds dikhate hain ki official systems kahan fail hote hain. Ye test cases ka ready source bhi hai, bas permission ke saath use karo."},
+  {"title": "Interview angle", "items": [
+   {"q": "Ek customer AI chatbot maangta hai. Tum pehle kya karte ho?", "a": "Poochta hu ki wo kaun si problem solve karna chahte hain, use kaun feel karta hai aur kitni baar, phir kaam ko dekhta hu. Uske baad hi decide hota hai ki chatbot, search tool, form change ya kuch nahi, kya sahi hai."},
+   {"q": "Do stakeholders alag cheezein chahte hon to kaise handle karoge?", "a": "Dono ke goals likhunga, shared outcome dhundhunga, aur sponsor se priority decide karwaunga. Chupke se dono nahi banaunga."},
+   {"q": "Kaise pata chale ki discovery kaafi hai?", "a": "Jab tum problem, user, volume, current process, constraints aur success naapne ka tarika bata sako, aur customer wording se agree ho."}
+  ]},
+  {"items": [
+   "Request aksar ek **proposed solution** hoti hai. Uske neeche ki problem dhundho.",
+   "Real past cases ke baare me poocho, imagined future ke baare me nahi.",
+   "Logon ko kaam karte dekho: chhupe hue steps hi sabse keemti hote hain.",
+   "Sponsor, users, data owners, security aur sceptic se baat karo.",
+   "End me ek chhota likha hua problem note rakho jise customer correct kare."
+  ]}
+ ]
+}

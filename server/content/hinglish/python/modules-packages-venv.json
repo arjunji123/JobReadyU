@@ -1,0 +1,151 @@
+{
+ "title": "Modules, Packages, venv, pip aur uv",
+ "summary": "Code ko alag-alag files me baanto, doosre logon ki libraries install karo, aur har project ki dependencies ko alag rakho.",
+ "part": "Part 3 · Building Blocks",
+ "blocks": [
+  {"text": "Module bas ek file hoti hai"},
+  {"text": "**Module** ek `.py` file hoti hai jiske names ko tum doosri file se `import` karke use kar sakte ho. Isse program tidy rehta hai: related functions ek jagah rehte hain aur sirf ek baar likhne padte hain."},
+  {"title": "pricing.py", "notes": [
+   {"text": "CAPITALS ka matlab constant hai, jo badalna nahi chahiye"},
+   {"text": "round(x, 2) do decimals rakhta hai"},
+   {"text": "Ye sirf tab True hota hai jab ye file seedhi run ki jaye"}
+  ]},
+  {"title": "app.py (same folder me)", "notes": [
+   {"text": "Module import karo; use karne ke liye pricing. prefix lagao"},
+   {"text": "Ya phir specific names seedhe kheench lo"}
+  ]},
+  {"title": "Import ke styles", "head": ["Style", "Kaise use karein", "Salah"], "rows": [
+   ["`import math`", "`math.sqrt(9)`", "origin sabse clear dikhta hai"],
+   ["`from math import sqrt`", "`sqrt(9)`", "kuch names ke liye theek hai"],
+   ["`import numpy as np`", "`np.array(...)`", "standard chhota alias"],
+   ["`from math import *`", "`sqrt(9)`", "avoid karo: pata nahi chalta names kahan se aaye"]
+  ]},
+  {"text": "__name__ == \"__main__\" ka matlab kya hai"},
+  {"text": "Python har module me ek special variable `__name__` set karta hai. Jo file tum run karte ho usme ye `\"__main__\"` hota hai; import ki hui file me ye module ka naam hota hai. Module import karne par uska **top-level code chal jata hai**, isliye ye `if` test ya startup code ko import par chalne se rokta hai."},
+  {"title": "import pricing karne par kya hota hai", "steps": [
+   {"label": "Pehle se loaded hai?", "sub": "to wahi reuse karo"},
+   {"label": "File dhundo", "sub": "sys.path me search"},
+   {"label": "Ek baar run karo", "sub": "upar se neeche"},
+   {"label": "Name bind karo", "sub": "pricing"}
+  ], "caption": "`sys.path` un folders ki list hai jinme Python search karta hai: tumhare script ka folder, standard library, phir installed packages."},
+  {"text": "File import karna matlab use upar se neeche tak run karna, jaise play button dabana. `if __name__ == \"__main__\":` wali line kehti hai \"ye hissa tabhi chalao jab mujhe seedha run kiya gaya ho\". Isse tumhare quick checks tab chup rehte hain jab koi doosri file tumhare functions udhaar leti hai."},
+  {"title": "Library ko shadow mat karo", "text": "Apni file ka naam `random.py`, `json.py` ya `email.py` rakhoge to `import random` asli wali ki jagah **tumhari** file utha sakta hai. Uske baad jo error aata hai wo bahut confusing hota hai."},
+  {"text": "Packages: modules ke folders"},
+  {"text": "**Package** modules ka folder hota hai. Convention ke hisaab se usme `__init__.py` naam ki file hoti hai (khaali bhi ho sakti hai), jo use regular package mark karti hai."},
+  {"title": "Ek chhota project", "root": {"label": "shop/", "children": [
+   {"label": "main.py", "sub": "ise tum run karte ho"},
+   {"label": "billing/", "sub": "package", "children": [
+    {"label": "__init__.py"},
+    {"label": "tax.py"}
+   ]}
+  ]}},
+  {"title": "main.py jo package use kar raha hai", "notes": [
+   {"text": "Dots folders ke andar le jaate hain: package.module"}
+  ]},
+  {"text": "Python ke saath ek bada **standard library** bhi aata hai, jisme ready modules hain (`math`, `random`, `datetime`, `json`). Inhe install nahi karna padta. Uska tour baad ke lecture me aayega."},
+  {"text": "Third-party packages aur pip"},
+  {"text": "Doosre developers libraries **PyPI** (Python Package Index) par publish karte hain. **pip** standard tool hai jo unhe download aur install karta hai. Tumhare project ko jo library chahiye, use **dependency** kehte hain."},
+  {"text": "Virtual environment kyun chahiye"},
+  {"text": "Maan lo project A ko library ka version 1 chahiye aur project B ko version 2. Sab kuch global install karoge to dono ko satisfy nahi kar sakte. **Virtual environment** (venv) ek private folder hota hai jisme uske apne installed packages hote hain, har project ke liye ek."},
+  {"title": "Alag-alag toolboxes", "text": "Har project ka apna toolbox hota hai. Ek box me spanner upgrade karne se doosre box wali repair kharab nahi hoti."},
+  {"items": [
+   {"title": "Create", "text": "Apne project folder ke andar `python3 -m venv .venv` chalao. `-m` flag ek module ko program ki tarah run karta hai."},
+   {"title": "Activate", "text": "macOS/Linux: `source .venv/bin/activate`. Windows PowerShell: `.venv\\Scripts\\Activate.ps1`. Ab tumhare prompt me `(.venv)` dikhega."},
+   {"title": "Install", "text": "`python -m pip install requests`. Ye sirf `.venv` me jayega."},
+   {"title": "Leave", "text": "Kaam khatam hone par `deactivate` type karo."}
+  ]},
+  {"title": "Poora session (macOS ya Linux)", "notes": [
+   {"text": "python -m pip se pakka hota hai ki pip isi Python ka hai"},
+   {"text": "Dikhata hai yahan kya-kya installed hai"},
+   {"text": "> exact versions ko ek file me save kar deta hai"},
+   {"text": "Teammate isse wahi same setup dobara bana leta hai"}
+  ]},
+  {"text": "Venv bas ek folder hai, `.venv`, jisme uske apne installed packages hain. \"Activate\" karna sirf is ek terminal window ko bolta hai ki us folder wala Python use karo. Naya terminal khologe to dobara activate karna padega."},
+  {"title": "externally-managed-environment", "text": "Kai Linux aur Homebrew wale Python global `pip install` ko is error ke saath mana kar dete hain. Wo tumhare system ko bacha raha hai. Fix ye hai ki venv banao aur activate karo, install ko force mat karo."},
+  {"title": ".venv ko kabhi commit mat karo", "text": "`.venv` folder bada hota hai aur tumhare computer ke liye specific hota hai. Use `.gitignore` me daalo (Git & GitHub topic dekho) aur uski jagah dependencies ki list commit karo."},
+  {"text": "uv: tez aur modern workflow"},
+  {"text": "**uv** Astral ka ek fast tool hai jo Python versions, virtual environments aur packages ek hi jagah handle karta hai. Kaafi naye projects ise use karte hain. Pehle `venv` aur `pip` seekho, kyunki wo har jagah milte hain; phir uv ka maza lo."},
+  {"title": "uv install karo (apna system chuno)", "notes": [
+   {"text": "Official install script download karke chalata hai"}
+  ]},
+  {"title": "Ek uv project", "notes": [
+   {"text": "pyproject.toml aur main.py ke saath folder banata hai"},
+   {"text": "Dependency install karta hai aur record bhi karta hai"},
+   {"text": "--dev: sirf development ke time chahiye"},
+   {"text": "Project environment ke andar run hota hai, activate ki zarurat nahi"},
+   {"text": "Lock file se environment dobara bana deta hai"}
+  ]},
+  {"text": "`pyproject.toml` wo standard file hai jo Python project aur uski dependencies describe karti hai. uv `uv.lock` bhi likhta hai, ek **lock file** jisme har cheez ka exact version record hota hai, taki har machine par same result mile. Dono ko commit karo."},
+  {"title": "pip aur venv vs uv", "head": ["Kaam", "venv + pip", "uv"], "rows": [
+   ["naya environment", "`python -m venv .venv`", "automatic"],
+   ["library add karna", "`pip install x`", "`uv add x`"],
+   ["versions record karna", "`pip freeze > ...`", "automatic (`uv.lock`)"],
+   ["script run karna", "activate karo, phir `python`", "`uv run file.py`"],
+   ["Python version lena", "installer", "`uv python install`"]
+  ]},
+  {"title": "Package ka naam check karo", "text": "PyPI par koi bhi publish kar sakta hai, aur milte-julte naam wale fake packages bhi hote hain. Install se pehle library ki official documentation se exact naam copy karo."},
+  {"text": "Install karne ke baad bhi 'ModuleNotFoundError' aa raha hai? Das me se nau baar wajah ye hoti hai ki install ek Python me kiya aur run doosre se kiya. Dekho kaun sa environment active hai."},
+  {"text": "Walkthrough: Python ko import ki hui cheez kaise milti hai"},
+  {"text": "Jab `import requests` aata hai, Python ek chhoti checklist follow karta hai. Ye samajh lo to zyadatar import errors mystery nahi rehte, do minute ka fix ban jaate hain."},
+  {"items": [
+   {"title": "Pehle se import hai?", "text": "Python `sys.modules` dekhta hai, uska cache. Module wahan mil gaya to wahi reuse hota hai aur uski file dobara nahi chalti."},
+   {"title": "Path me search", "text": "Nahi mila to pehle built-in modules, phir `sys.path` ke har folder ko order me check karta hai. Sabse pehle tumhare run kiye script ka folder, phir standard library, phir `site-packages`, jahan pip install karta hai."},
+   {"title": "Ek baar run karo", "text": "Pehla match upar se neeche tak execute hota hai aur cache me store ho jata hai."},
+   {"title": "Name bind karo", "text": "Ab tumhari file me `requests` naam us module object ko point karta hai. Kisi bhi step par match nahi mila to `ModuleNotFoundError` aata hai."}
+  ]},
+  {"title": "Khud dekh lo", "notes": [
+   {"text": "Import ne json ko cache me rakh diya"},
+   {"text": "__file__ batata hai ki asal me kaun si file load hui. Import ajeeb behave kare to ise print karo"}
+  ]},
+  {"text": "Aisa project layout jo scale kare"},
+  {"text": "Koi ek zaroori layout nahi hai, par ye layout code, tests aur settings ko alag rakhta hai aur learning projects ke liye achha chalta hai."},
+  {"title": "Ek typical project folder", "root": {"label": "expense-app/", "children": [
+   {"label": "pyproject.toml", "sub": "settings"},
+   {"label": ".gitignore"},
+   {"label": "expenses/", "sub": "tumhara package"},
+   {"label": "tests/", "sub": "test files"}
+  ]}},
+  {"title": "pyproject.toml", "notes": [
+   {"text": "Tumhare apne project ka version"},
+   {"text": "Sabse purana Python jo tum support karte ho"},
+   {"text": "Ye version ya usse naya"},
+   {"text": "~=14.0 ka matlab 14.x, par 15 nahi"}
+  ]},
+  {"text": "Kai packages releases ko **MAJOR.MINOR.PATCH** number dete hain. Major change tumhara code tod sakta hai, minor features add karta hai aur patch bugs fix karta hai. Is convention ko **semantic versioning** kehte hain; har project ise strictly follow nahi karta, aur lock file use karne ki ye ek aur wajah hai."},
+  {"title": "Version specifiers", "head": ["Likha hua", "Kya accept karta hai"], "rows": [
+   ["`==2.31.0`", "bilkul wahi version"],
+   ["`>=2.31`", "wo ya usse naya"],
+   ["`>=2,<3`", "koi bhi 2.x"],
+   ["`~=2.31`", "2.31 ya naya, 3.0 se neeche"]
+  ]},
+  {"text": "Apne script ko options dena"},
+  {"text": "File name ke baad jo words type karte ho wo tumhare program me `sys.argv` me aate hain, strings ki ek list. Pehla item khud script ka naam hota hai."},
+  {"title": "greet.py", "notes": [
+   {"text": "python3 greet.py Asha se \"Asha\" index 1 par aa jata hai"},
+   {"text": "Script shuru karne ka usual tarika"}
+  ]},
+  {"text": "Install ki problems troubleshoot karna"},
+  {"title": "Symptom aur ilaaj", "head": ["Symptom", "Sambhavit wajah", "Fix"], "rows": [
+   ["`ModuleNotFoundError`", "venv active nahi hai, ya yahan install nahi hua", "activate karo, phir `python -m pip install`"],
+   ["`pip: command not found`", "pip tumhare path me nahi hai", "`python3 -m pip` use karo"],
+   ["Windows par activation block ho gaya", "script execution policy", "`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`"],
+   ["`ensurepip is not available`", "Linux me packaging alag-alag hoti hai", "`python3-venv` install karo"]
+  ]},
+  {"text": "Exactly kaun sa Python chal raha hai ye dekhne ke liye `which python` (macOS, Linux) ya `where python` (Windows) use karo, ya program ke andar se `sys.executable` print karo. VS Code me \"Python: Select Interpreter\" use karo aur `.venv` ke andar wala chuno."},
+  {"q": "Jab ek file doosri file se import hoti hai, to uska `__name__` kya hota hai?", "options": ["`\"__main__\"`", "Module ka naam", "`None`", "Poora file path"], "why": "Sirf wahi file `\"__main__\"` paati hai jise tum seedha run karte ho."},
+  {"q": "Har project ke liye ek virtual environment kyun use karte hain?", "options": ["Isse Python tez chalta hai", "Taaki projects alag-alag library versions rakh sakein", "`import` use karne ke liye ye zaroori hai", "Source code chhupane ke liye"], "why": "Isolation se ek project ka upgrade doosre project ko nahi todta."},
+  {"title": "Interview questions", "items": [
+   {"q": "Module vs package vs library?", "a": "Module ek `.py` file hoti hai. Package modules ka folder hota hai. \"Library\" ek dheela word hai reusable code ke liye jo tum install karte ho, aam taur par ek ya zyada packages."},
+   {"q": "Circular import kya hota hai?", "a": "Do modules jo ek doosre ko import karte hain, isliye ek module apne load hone se pehle hi use ho jata hai. Fix: shared code ko teesre module me daalo, ya structure badlo."},
+   {"q": "Build ko reproducible kaise banate ho?", "a": "Isolated environment use karo aur exact versions ko lock file (`uv.lock`) ya frozen requirements file se pin karo."}
+  ]},
+  {"title": "Khud try karo", "text": "`shapes.py` banao jisme `area(width, height)` ho aur ek `__main__` check ho jo test value print kare. Phir `app.py` banao jo use import kare aur `area(3, 4)` print kare. Sahi result: `python3 shapes.py` tumhara test print karega, jabki `python3 app.py` sirf `12` print karega. Agar test bhi dikhe to guard missing hai."},
+  {"items": [
+   "Module ek file hai, package modules ka folder hai.",
+   "`if __name__ == \"__main__\":` us code ko guard karta hai jo sirf seedhe run hone par chalna chahiye.",
+   "Har project ke liye venv banao aur `python -m pip` se install karo.",
+   "uv wahi kaam tez karta hai, `uv add` aur `uv run` ke saath.",
+   "Dependency list ya lock file commit karo, `.venv` kabhi nahi."
+  ]}
+ ]
+}

@@ -1,0 +1,134 @@
+{
+ "title": "Limits, cost, latency aur model chunna",
+ "summary": "Ek call ka cost nikaalo, wo slow kyun hai, limits se kaise bachein, aur model kaise chunein.",
+ "part": "Part 3 · Using LLMs",
+ "blocks": [
+  {"text": "Cost = tokens x price"},
+  {"text": "APIs per token bill karti hain. Prices **million tokens** (aksar MTok likha jata hai) ke hisaab se quote hote hain, input aur output ke alag rates ke saath. **Output aam taur par input se kai guna mehnga hota hai**, aksar lagbhag paanch guna."},
+  {"title": "cost.js", "notes": [
+    {"text": "Sirf example numbers; live pricing page padho"},
+    {"text": "Input aur output ki pricing alag hai"},
+    {"text": "Ek call ka chhota sa cost volume par asli paisa ban jata hai"},
+    {"text": "Yahan input 10x hone ka matlab total cost 5x"}
+  ]},
+  {"title": "Cost aur speed kis se chalte hain", "head": ["Cause", "Effect", "Kya karna hai"], "rows": [
+    ["Lamba system prompt ya history", "Har call par pay karna padta hai", "Trim karo, summarise karo, caching use karo"],
+    ["Lambe answers", "Mehnge tokens, slow", "Short rehne ko kaho; output cap karo"],
+    ["Bada model", "Zyada price, aksar slow", "Wo sabse chhota use karo jo tumhare tests pass kare"],
+    ["Zyada thinking", "Extra output tokens aur delay", "Effort wahin badhao jahan madad kare"],
+    ["Ek task me kai calls", "Costs jud jate hain", "Combine karo, parallelise karo ya steps kaato"]
+  ]},
+  {"text": "Build karne se pehle ek mahine ka estimate lagao"},
+  {"title": "estimate.js", "notes": [
+    {"text": "Jab ho sake to real usage figures se ye naapo"},
+    {"text": "Mahine me 150,000 calls, example prices par lagbhag 2,025 USD"}
+  ]},
+  {"text": "Ye launch se pehle karo, phir har hafte reality se compare karo. Har call par `usage` ko feature name aur user ke saath log karo, taaki *kaun sa feature paisa kha raha hai?* ka jawab de sako. Aur per user usage cap karo, nahi to ek script tumhari app par toot padkar bill badha sakti hai."},
+  {"text": "Prompt caching"},
+  {"text": "Agar kai requests ek **same** lambe text se shuru hoti hain (instructions, ek manual, tool descriptions), to providers us shuruaat ka processed form save karke dobara use kar sakte hain. Cached input normal rate ke chhote hisse par bill hota hai aur reply jaldi shuru hota hai. Kuch providers ye automatically karte hain; doosre chahte hain ki tum cache wala hissa mark karo, aur use store karne ke liye thoda extra charge kar sakte hain."},
+  {"title": "Cache prompt ke shuru se match karta hai", "caption": "Prompt me shuru me koi bhi change (timestamp bhi) uske baad ki har cheez ka match tod deta hai.", "rows": [
+    {"label": "call 1"},
+    {"label": "call 2"}
+  ]},
+  {"text": "Provider sirf utna hi aage skip kar sakta hai jitna tumhara naya prompt purane se upar se padhte hue **bilkul** same ho. Page ek par ek character badlo aur saved kaam bekaar hai, chahe agle pachaas pages identical hon."},
+  {"title": "Caching ke liye apna prompt order karo", "text": "**Stable** content pehle rakho aur **badalne wala** content aakhir me. Phir reply me usage figures check karo: agar cached tokens zero hi rehte hain, to shuru ke paas kuch badalta rehta hai, ya prefix us minimum se chhota hai jo provider cache karega."},
+  {"text": "Cache mark karna aur check karna ki kaam kiya"},
+  {"text": "Anthropic ki API me tum stable hisse ke end ko `cache_control` se mark karte ho. Request ek fixed order me padhi jati hai (tools, phir system, phir messages), aur mark tak sab kuch dobara use ho sakta hai."},
+  {"title": "cached.mjs", "notes": [
+    {"text": "Lamba, na badalne wala text, cacheable mark kiya hua"},
+    {"text": "Badalne wala sawaal mark ke baad aata hai"},
+    {"text": "Pehli call: manual cache me likha jata hai"},
+    {"text": "Baad ki calls: ye bada hona chahiye. Hamesha zero matlab koi reuse nahi"},
+    {"text": "Sirf mark ke baad wala hissa. Total input teeno ka jod hai"}
+  ]},
+  {"text": "Cache entry kuch minutes use na hone par expire ho jati hai (Anthropic ka default 5 minutes hai, ek lamba 1-hour option bhi hai). Likhna normal input se thoda mehnga padta hai aur padhna bahut sasta, isliye ye tab faayda deta hai jab wahi prefix jaldi dobara use ho."},
+  {"title": "cache-math.js: kya caching worth it hai?", "notes": [
+    {"text": "Ek write, phir reads, maan kar ki har call expiry se pehle aati hai"},
+    {"text": "Ek baar use karne par caching zyada mehngi padti hai. Doosri call se hi wo jeet jati hai"}
+  ]},
+  {"text": "Batch processing"},
+  {"text": "Jo kaam koi wait nahi kar raha (jaise pichle mahine ke tickets tag karna) wo **batch API** se ja sakta hai: tum kai requests ek saath submit karte ho aur results baad me lete ho, aam taur par ek din ke andar. Bade providers iske liye bada discount dete hain, aksar aadhi price."},
+  {"text": "Latency: do numbers jo matter karte hain"},
+  {"text": "**Latency** matlab delay. **Time to first token (TTFT)** wo hai ki kuch bhi dikhne se pehle kitna time laga; ye prompt length aur thinking ke saath badhta hai. **Tokens per second** ye hai ki baaki kitni tezi se aata hai."},
+  {"title": "Ek streamed response", "messages": [
+    {"text": "request (streaming on)"},
+    {"text": "prompt padho, shayad socho"},
+    {"text": "pehla piece: TTFT khatam"},
+    {"text": "aur pieces, steadily"},
+    {"text": "done + usage"}
+  ]},
+  {"text": "Lagbhag, **total time = TTFT + output tokens / tokens per second**. 1 second TTFT aur 50 tokens per second par 500-token answer me lagbhag 11 seconds lagte hain. Streaming us total ko nahi badalti, par intezaar kaafi chhota lagta hai."},
+  {"q": "TTFT 2 seconds hai aur model 100 tokens per second likhta hai. 1,000-token answer me lagbhag kitna time lagega?", "options": ["2 seconds", "10 seconds", "12 seconds", "100 seconds"], "why": "2 + 1000 / 100 = 12 seconds."},
+  {"text": "Limits jo tumhe milengi"},
+  {"items": [
+    {"title": "Rate limits", "text": "Per minute requests aur tokens par caps. Paar karne par HTTP 429 milta hai."},
+    {"title": "Timeouts", "text": "Tumhari hosting ya proxy lambi requests kaat sakti hai. Stream karo, ya kaam background job me chalao."},
+    {"title": "Maximum output", "text": "Har model ka apna cap hota hai, uske context window se kaafi chhota."},
+    {"title": "Knowledge cutoff", "text": "Naye facts tumhe khud supply karne padte hain."},
+    {"title": "Refusals", "text": "Safety systems request decline kar sakte hain. Design karo ki tab user ko kya dikhe."},
+    {"title": "Deprecation", "text": "Purane model versions announced dates par band kar diye jate hain."}
+  ]},
+  {"text": "Rate limit ke neeche rehna"},
+  {"text": "Agar tumhare paas process karne ke liye 500 documents hain, to 500 requests ek saath mat daago. Sirf kuch ko in flight rakho. Ise **concurrency** limit karna kehte hain."},
+  {"title": "limit.js", "notes": [
+    {"text": "Har worker agla unclaimed item le leta hai"},
+    {"text": "Utne hi workers shuru karo jitni limit hai"},
+    {"text": "Results input order me rehte hain, chahe calls out of order khatam hon"}
+  ]},
+  {"text": "Rate limits aam taur par per minute requests aur tokens ke liye alag alag count hoti hain, isliye kuch bahut lambi requests utni hi aasani se limit hit kar sakti hain jitni bahut saari chhoti. Tumhare account ke current numbers provider ke console me hain."},
+  {"text": "Tameez se retry karna"},
+  {"text": "Temporary errors ke liye wait karo aur dobara try karo, har baar wait double karte hue (**exponential backoff**) aur thoda random amount jodte hue (**jitter**), taaki hazaaron clients ek hi pal par retry na karein. Agar reply me `retry-after` header ho to uska maan rakho. SDKs ye tumhare liye karte hain; ye raha idea."},
+  {"title": "retry.js", "notes": [
+    {"text": "Sirf rate limits aur server errors; 400 kabhi apne aap theek nahi hoga"},
+    {"text": "Backoff double hota hai; random jitter clients ko bikhera deta hai"},
+    {"text": "Ek fake call jo do baar fail hoti hai, ye saabit karne ke liye ki loop kaam karta hai"}
+  ]},
+  {"text": "Backoff ka matlab: jis darwaze par \"busy\" likha hai use har second khatkhatate mat raho. Thoda ruko, phir aur zyada. Jitter ka matlab hai sab thoda alag time wait karte hain, taaki hazaar clients saath me dobara na khatkhatayein."},
+  {"title": "Retries ko stack mat karo", "text": "Agar SDK do baar retry karta hai aur tumhara loop chaar baar, to ek user click kai billed calls ban sakta hai. Retry karne ke liye ek hi layer chuno."},
+  {"text": "Model chunna"},
+  {"text": "Providers aam taur par sizes dete hain: ek chhota tez, ek balanced aur ek sabse capable. Bada apne aap sahi nahi hota."},
+  {"title": "Shuruaati points", "head": ["Task", "Pehle ye try karo", "Kyun"], "rows": [
+    ["Sorting, extraction, routing", "Small, fast tier", "Sasta aur aam taur par kaafi accurate"],
+    ["Chat, summaries, roz ki coding", "Middle tier", "Achha balance"],
+    ["Mushkil reasoning, lambe multi-step tasks", "Top tier, higher effort", "Quality sabse zyada matter karti hai"],
+    ["Data tumhare servers par hi rehna chahiye", "Open-weight, self-hosted", "Control tumhara hai, aur hardware bhi tum chalate ho"],
+    ["Images, PDFs, audio", "Aisa model jo unhe leta ho", "Supported formats aur sizes check karo"]
+  ]},
+  {"title": "Ek routing pattern", "caption": "Zyadatar requests sasta model par hi ruk jati hain. Naapo ki check bharosemand hai, aur dhyan rakho ki do models ek prompt cache share nahi kar sakte.", "steps": [
+    {"label": "Request"},
+    {"label": "Chhota model answer deta hai"},
+    {"label": "Code answer check karta hai", "sub": "format, rules, confidence signals"},
+    {"label": "Pass: return karo", "sub": "fail: bade model ko bhejo"}
+  ]},
+  {"title": "Transport chunna", "text": "Tum ek chitthi pahunchane ke liye truck nahi bulaate, ya sofa cycle par nahi bhejte. Wo sabse chhota vehicle chuno jo load bharosemand tareeke se le jaye. Tumhara eval set (test inputs ki ek fixed list) hi batata hai ki \"bharosemand\" ka matlab kya hai."},
+  {"title": "pick-model.js: sabse sasta candidate jo bar clear kare", "notes": [
+    {"text": "p95 = 95% calls itne seconds se tez thi"},
+    {"text": "Results dekhne se pehle bar likh lo"},
+    {"text": "Jo qualify karte hain unme se sabse sasta lo"}
+  ]},
+  {"text": "Kuch models par apne 30 se 50 real inputs test karke chuno. Public leaderboard tumhara task nahi jaanta."},
+  {"title": "Aam galtiyan", "text": "Model name ko ek config value ki jagah bees jagah likhna, koi timeout nahi, per-feature cost tracking nahi, deprecation notices ignore karna aur sirf aasaan examples test karna."},
+  {"title": "Production problems: symptom, cause, fix", "head": ["Symptom", "Likely cause", "Fix"], "rows": [
+    ["Bill badh gaya, traffic nahi", "History ya output lamba hua, ya retries stack ho gaye", "Per feature logged `usage` compare karo"],
+    ["Cached tokens hamesha zero", "Prompt me shuru ke paas kuch badalta hai, ya prefix bahut chhota hai", "Dates aur IDs ko end me le jao"],
+    ["429 sirf peak hours me", "Requests ya tokens ka burst", "Queue karo aur concurrency limit karo"],
+    ["429 jo kabhi nahi hatta", "Spending cap pahunch gaya", "Insaan ko alert karo; retry se madad nahi milegi"],
+    ["Requests theek 30 ya 60 seconds par mar jati hain", "Proxy ya host timeout", "Stream karo, ya background job use karo"],
+    ["Feature ek khaas date par toota", "Model retire ho gaya", "Deprecation notices dekho; ID ko config me rakho"]
+  ]},
+  {"title": "Khud try karo", "text": "`cost.js` se apne ek feature ka estimate lagao: 200 users, har ek ki din me 3 calls, har call me 4,000 input aur 600 output tokens, example prices par. Sahi result: **0.0210** per call aur 30 din ke liye **378** (18,000 calls). Phir input ko aadha karo aur dekho ki total aadhe se kitna kam girta hai, kyunki output wala hissa mehnga hai."},
+  {"q": "Tumhare feature ka har sawaal wahi 6,000-token policy document ke saath bheja jata hai. Sabse achhi bachat kya hai?", "options": ["Output cap badhao", "Document ko prompt ki stable shuruaat ki tarah cache karo", "Document do baar bhejo", "User ka sawaal hata do"], "why": "Baar baar ek jaisi shuruaat hi wo cheez hai jis par prompt caching discount deti hai, aur ye TTFT bhi kam karti hai."},
+  {"title": "Interview corner", "items": [
+    {"q": "Ek LLM feature ka cost kaise kam karoge?", "a": "Pehle token usage naapo. Phir prompts chhote karo, repeated prefixes cache karo, output cap karo, jahan quality tike wahan effort kam karo, jo kaam wait kar sakta hai use batch karo aur chhota model try karo, har baar tests se quality check karte hue."},
+    {"q": "Output tokens input se slow aur mehnge kyun hain?", "a": "Input zyadatar parallel me ek pass me process hota hai. Output ek ek token karke generate hota hai, har ek ko apna pass chahiye."},
+    {"q": "429s kaise handle karte ho?", "a": "Jitter ke saath exponentially back off karo, retry-after ka maan rakho, concurrency limit karo ya requests queue karo, aur zarurat ho to zyada limits maango."}
+  ]},
+  {"items": [
+    "Cost = input tokens x price + output tokens x zyada price",
+    "Latency = time to first token + output tokens / speed",
+    "Stable shuruaat cache karo; jo wait kar sakta hai use batch karo",
+    "Rate limits, timeouts, refusals aur retirements ka plan rakho",
+    "Wo sabse sasta model chuno jo tumhare apne tests pass kare"
+  ]}
+ ]
+}

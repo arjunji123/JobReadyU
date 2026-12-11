@@ -1,0 +1,136 @@
+{
+ "title": "Server aur Client Components",
+ "summary": "App Router ka sabse important idea: kaunsa code kahan chalta hai, aur kyun.",
+ "part": "Part 2 · How Next.js Renders",
+ "blocks": [
+  {"text": "React topic me tumne Server Components ko ek \"big idea\" ki tarah dekha tha. Next.js me ye roz ka default hain. Ye ek lecture achhe se samajh liya, to zyadatar confusing error messages ka matlab samajh aane lagega."},
+  {"text": "Do tarah ke component"},
+  {"text": "**Server Component** sirf server par chalta hai. Uska code kabhi browser ko nahi bheja jaata; sirf uska *output* jaata hai. **Client Component** wahi React hai jo tum pehle se jaante ho: uska code browser ko bheja jaata hai, isliye wo state use kar sakta hai aur clicks ka response de sakta hai."},
+  {"title": "Kitchen aur table", "text": "Restaurant ki kitchen (server) me ingredients, recipes aur tez chhuriyan hoti hain. Tumhari table tak sirf taiyar dish aati hai. Table par rakha namak daani (client) isliye hai kyunki use tumhe khud use karna hai."},
+  {"title": "Dono kya kar sakte hain", "head": ["Kaam", "Server", "Client"], "rows": [
+    ["`await` wala `async` component", "Haan", "Nahi"],
+    ["Database ya secret keys padhna", "Haan", "Nahi"],
+    ["`useState`, `useEffect`", "Nahi", "Haan"],
+    ["`onClick`, `onChange`", "Nahi", "Haan"],
+    ["`window`, `localStorage`", "Nahi", "Haan"],
+    ["Download me JavaScript badhata hai", "Nahi", "Haan"]
+  ]},
+  {"title": "Rule of thumb", "text": "Server Component se shuru karo. Client Component par sirf us chhote hisse ke liye jao jise state, event handler, effect ya browser API chahiye."},
+  {"text": "Server Component action me"},
+  {"text": "Ek banane ke liye kuch likhna nahi padta. `app/` ka har component Server Component hai, jab tak kuch use alag mark na kare. Wo seedha tumhare data se baat kar sakta hai, bina `useEffect`, bina loading state variable aur bina beech ki API ke."},
+  {"title": "app/users/page.js", "notes": [
+    {"text": "Ek database connection. Lecture 9 ye file banata hai."},
+    {"text": "Server par chalta hai. Query kabhi browser tak nahi pahunchti."},
+    {"text": "User ko sirf natija list bheji jaati hai."}
+  ]},
+  {"text": "Real build me is page ko `loading.js` ya `<Suspense>` boundary chahiye, kyunki data fresh fetch hota hai. Lectures 4 aur 5 is choice ko samjhate hain. Yahan dhyan is par rakho ki code *kahan* chalta hai."},
+  {"text": "'use client' se browser me opt in karna"},
+  {"title": "components/LikeButton.js", "notes": [
+    {"text": "Ek directive: sabse upar ki ek string jo file ko treat karne ka tarika badal deti hai."},
+    {"text": "Data Server Component se props ke roop me aa sakta hai."},
+    {"text": "Event handlers ke liye Client Component chahiye."}
+  ]},
+  {"title": "app/blog/[slug]/page.js", "notes": [
+    {"text": "Server ka kaam: post fetch karna."},
+    {"text": "Plain HTML. Iske liye koi JavaScript ship nahi hoti."},
+    {"text": "Is page ka ek akela interactive island."}
+  ]},
+  {"text": "'use client' ek boundary mark karta hai"},
+  {"text": "Directive ka matlab \"ye ek component\" nahi hai. Matlab hai \"**is file se aage hum browser code me hain**\". File jo bhi modules import karti hai wo sab browser bundle me kheench liye jaate hain, isliye un files me directive dobara nahi likhte."},
+  {"text": "`'use client'` ko ek darwaza samjho. Us se guzro to us file se **import** hui har cheez bhi browser ki taraf hai. Tum use darwaze par ek baar likhte ho, uske peeche ki har file me nahi. Matlab ye rakhta hai ki kaun kisko import karta hai, ye nahi ki file kis folder me hai."},
+  {"title": "Boundary kahan girti hai", "root": {"label": "PostPage", "sub": "server", "children": [
+    {"label": "Article", "sub": "server"},
+    {"label": "CommentBox", "sub": "'use client'", "children": [
+      {"label": "EmojiPicker", "sub": "ye bhi client"},
+      {"label": "SendButton", "sub": "ye bhi client"}
+    ]}
+  ]}, "caption": "Boundary ke neeche jo bhi import hota hai wo browser bundle me chala jaata hai."},
+  {"title": "Sabse common galti", "text": "Kisi page ya layout ke upar `'use client'` laga dena kyunki ek button ko wo chahiye tha. Ab poora subtree browser ko ship hota hai aur seedha data fetch nahi kar sakta. Button ko apni alag file me le jao aur sirf usi file ko mark karo."},
+  {"text": "Network par asal me kya jaata hai"},
+  {"text": "Server, Server Components ko UI ke ek compact description me render karta hai jise **RSC payload** (React Server Component payload) kehte hain. Isme rendered output, ye batane wale placeholders ki Client Components kahan jaayenge, aur unke props hote hain."},
+  {"title": "Pehli visit, phir link click", "messages": [
+    {"text": "GET /blog/hello"},
+    {"text": "HTML + RSC payload"},
+    {"text": "GET client JavaScript"},
+    {"text": "Islands hydrate karo"},
+    {"text": "Link click: payload maango"},
+    {"text": "Sirf RSC payload"}
+  ], "caption": "Baad ki navigations page ko reload kiye bina update karti hain."},
+  {"text": "Ek baat jo kai logon ko chauka deti hai: **Client Components pehle HTML ke liye server par bhi render hote hain**. \"Client\" ka matlab \"browser me bhi chalta hai\", ye nahi ki \"sirf browser me chalta hai\". Isliye render ke dauran `window` ko chhoona toot jaata hai."},
+  {"left": {"title": "Server par crash hota hai"}, "right": {"title": "Mount ke baad padho"}},
+  {"text": "Effects sirf browser me chalte hain, isliye fixed version safe hai. Yahi soch **hydration mismatch** par bhi lagti hai: agar server kuch aur render kare aur browser kuch aur (random number, local time, `localStorage` ki value), to React error deta hai. Pehla browser render server jaisa rakho, phir effect me update karo."},
+  {"text": "Boundary ke paar data bhejna"},
+  {"text": "Server Component se Client Component ko bheje gaye props network par travel karte hain. Unhe **serializable** hona chahiye: data me badle ja sakein aur doosri taraf wapas bana liye jaayein."},
+  {"head": ["Bhej sakte ho", "Nahi bhej sakte"], "rows": [
+    ["Strings, numbers, booleans, null", "Ordinary functions"],
+    ["Plain objects aur arrays", "Class instances"],
+    ["`Date`, `Map`, `Set`, Promises", "Database connections"],
+    ["JSX elements, Server Functions", "`Symbol()` se bane symbols"]
+  ]},
+  {"text": "**Server Function** functions ke liye exception hai: wo server par hi rehta hai aur browser ko ek reference milta hai jo use call karta hai. Wo lecture 6 hai. Ye bhi yaad rakho ki tumhara bheja har prop user ko page source me dikhta hai."},
+  {"title": "Fields bhejo, poore records nahi", "text": "`<Profile user={user} />` har column bhej deta hai, aur object me password hash ho to wo bhi. Uski jagah `<Profile name={user.name} />` bhejo."},
+  {"text": "Client Component ke andar server content"},
+  {"text": "Client file kisi Server Component ko **import** karke use server par nahi rakh sakti. Lekin Server Component use `children` ki tarah **pass** kar sakta hai. Server use pehle render karta hai, aur client component bas natija rakh deta hai."},
+  {"text": "Client box me ek khaali jagah ho sakti hai. Server us jagah ko pehle se rendered content se bharta hai aur dono saath me thama deta hai. Box (client) decide karta hai ki use dikhana hai ya nahi, par use uska code kabhi nahi chahiye. `children` ke roop me pass karna allowed hai, client file ke andar import karna alag cheez hai."},
+  {"title": "components/Collapsible.js", "notes": [
+    {"text": "Ek taiyar slot. Ye file kabhi nahi jaanti ki andar kya hai."},
+    {"text": "Client wala hissa sirf visibility control karta hai."}
+  ]},
+  {"title": "app/faq/page.js", "notes": [
+    {"text": "Server Component hi rehta hai: database padh sakta hai."}
+  ]},
+  {"text": "Yahi pattern **context** bhi solve karta hai. Server Components React context use nahi kar sakte, isliye tum provider ko ek Client Component ki tarah likhte ho jo `children` leta hai, aur apne layout ko usme wrap kar dete ho. Tumhare pages server par hi rehte hain."},
+  {"title": "components/ThemeProvider.js", "notes": [
+    {"text": "Context ko React ka browser wala hissa chahiye."},
+    {"text": "React 19 context ko hi provider ki tarah render karne deta hai."}
+  ]},
+  {"text": "Agar kisi library component me hooks hain par uski file me `'use client'` nahi hai, to use apni ek chhoti file se re-export karo jo directive se shuru ho, aur wahi file import karo."},
+  {"text": "Client boundary ko neeche patton (leaves) tak dhakel do. Users kam download karenge, aur tumhare pages simple rahenge."},
+  {"text": "Server code ko server par rakhna"},
+  {"text": "**Environment variables** tumhare code ke bahar rakhi settings hain, jaise passwords aur API keys, aam taur par `.env.local` file me. Next.js kisi ko browser ko tabhi bhejta hai jab uska naam `NEXT_PUBLIC_` se shuru ho."},
+  {"title": ".env.local", "notes": [
+    {"text": "Sirf server ke liye. Browser code me padho to khaali milta hai."},
+    {"text": "Browser ki JavaScript me copy ho jaata hai. Yahan secrets kabhi mat rakho."}
+  ]},
+  {"text": "Galti ko zor se bolne ke liye, un files ke upar `import 'server-only';` laga do jo kabhi browser tak nahi pahunchni chahiye. Agar koi Client Component unme se kisi ko import kare, chahe indirectly, to build ek saaf message ke saath fail ho jaata hai."},
+  {"text": "Practice: ek product page ko split karo"},
+  {"text": "Screen likhne se pehle har piece ko mark karo. Paanch minute ki ye aadat zyadatar boundary mistakes rok deti hai."},
+  {"head": ["Piece", "Kind", "Kyun"], "rows": [
+    ["Product ka naam aur description", "Server", "Bas screen par data"],
+    ["Thumbnails wali image gallery", "Client", "Chuni hui image yaad rakhti hai"],
+    ["Database se price", "Server", "Data access chahiye"],
+    ["Quantity stepper", "Client", "State aur clicks"],
+    ["Reviews list", "Server", "Read-only data"],
+    ["Reviews par \"Show more\" toggle", "Client wrapper", "Reviews ko `children` me pass karo"]
+  ]},
+  {"text": "Jo errors tumhe milenge"},
+  {"head": ["Message me hota hai", "Matlab", "Fix"], "rows": [
+    ["`useState` only works in Client Components", "Server file me hook use hua", "Us component ki file me `'use client'` add karo"],
+    ["Event handlers cannot be passed", "Server file ne `onClick` neeche pass kiya", "Handler client file ke andar define karo"],
+    ["Only plain objects can be passed", "Class instance ko prop banaya", "Plain object me convert karo"],
+    ["`window is not defined`", "Render ke dauran browser API use hui", "Use effect ya handler me le jao"],
+    ["Hydration failed", "Server aur browser ka HTML alag hai", "Pehla render ek jaisa banao"]
+  ]},
+  {"title": "Handler wali galti aur uska fix", "notes": [
+    {"text": "Plain function server se browser tak travel nahi kar sakta."},
+    {"text": "Uski jagah data pass karo."},
+    {"text": "Aur behaviour client side par define karo."}
+  ]},
+  {"q": "Ek page ko database se products list karne hain aur har product par \"Add to cart\" button hai. Sabse achha design kaunsa hai?", "options": ["Poore page ko 'use client' mark karo aur useEffect me fetch karo", "Fetch karne wala Server Component page, saath me ek chhota client AddToCart component", "Database query button ke andar rakho", "Sirf Client Components aur context use karo"], "why": "Server list fetch aur render karta hai; browser code sirf button ko chahiye."},
+  {"q": "Kya 'use client' wala component server par bilkul chalta hai?", "options": ["Nahi, kabhi nahi", "Haan, pehli load par wo HTML me pre-render hota hai", "Sirf development me", "Sirf agar wo async ho"], "why": "Client Components initial HTML ke liye server par render hote hain aur phir browser me hydrate hote hain."},
+  {"title": "Khud try karo", "text": "Product page par product details ko Server Component me rakho aur sirf \"Add to cart\" button ko Client Component banao. Dono me `console.log` lagao. Sahi result: server ka log terminal me dikhe, button ka click log browser me dikhe, aur details wali file me `use client` na ho."},
+  {"title": "Wo sawaal jo tumse lagbhag pakka puchhe jaayenge", "items": [
+    {"q": "Server Components vs server-side rendering (SSR)?", "a": "SSR matlab server par HTML banana; component ka code phir bhi browser ko ship hota hai aur hydrate hota hai. Server Components apna code kabhi ship nahi karte aur kabhi hydrate nahi hote. Dono saath me kaam karte hain."},
+    {"q": "'use client' kya karta hai?", "a": "Ye server aur client module graphs ke beech ki boundary mark karta hai. Wo module aur jo kuch wo import karta hai, sab browser bundle me jaata hai."},
+    {"q": "Kya Client Component kisi Server Component ko render kar sakta hai?", "a": "Import karke nahi. Wo ek ko Server Component se `children` ya kisi aur prop ke roop me receive kar sakta hai."},
+    {"q": "Kya 'use server' 'use client' ka ulta hai?", "a": "Nahi. Server Components ko koi directive nahi chahiye. 'use server' un functions ko mark karta hai jinhe browser server par call kar sakta hai."}
+  ]},
+  {"items": [
+    "Server Components default hain aur koi JavaScript ship nahi karte.",
+    "'use client' sirf state, events, effects aur browser APIs ke liye lagao.",
+    "Directive ek boundary hai: uske neeche ke imports client code ban jaate hain.",
+    "Boundary ke paar props serializable hone chahiye aur users ko dikhte hain.",
+    "Client wrappers ke andar server content rakhne ke liye `children` use karo."
+  ]}
+ ]
+}

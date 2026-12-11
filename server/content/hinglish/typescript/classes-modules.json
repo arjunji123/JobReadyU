@@ -1,0 +1,156 @@
+{
+ "title": "Classes, modules & declaration files",
+ "summary": "Access modifiers, abstract classes, parameter properties, ES modules, import type, .d.ts aur @types.",
+ "part": "Part 4 · Real projects",
+ "blocks": [
+  {"text": "Types ke saath classes"},
+  {"text": "JavaScript classes waise hi kaam karti hain jaise hamesha. TypeScript usme **field declarations**, **access modifiers**, `readonly`, `abstract` aur `implements` jodta hai. `strictPropertyInitialization` me har field ko constructor me assign karna padta hai ya uska initialiser hona chahiye."},
+  {"text": "**Access modifier** ek keyword hai jo batata hai ki kaun ek member use kar sakta hai. **Encapsulation** ka matlab internal data ko chhupa kar rakhna, taaki bahar ka code sirf tumhare methods ke through hi aa sake. **Field** ek variable hai jo har object ka apna hota hai."},
+  {"title": "account.ts", "notes": [
+   {"text": "Sirf yahan ya constructor me assign ho sakta hai"},
+   {"text": "Sirf is class ke andar ka code (checked hai, enforced nahi)"},
+   {"text": "Ye class aur uski subclasses"},
+   {"text": "this return karne se calls chain ho sakte hain"},
+   {"text": "Getter padhne ki access deta hai, likhne ka raasta nahi"},
+   {"text": "Sirf compile error: private erase ho jaata hai"}
+  ]},
+  {"title": "private vs #private", "text": "TS `private` erase ho jaata hai, isliye runtime par field ek normal property hi rehti hai jise koi bhi padh sakta hai. JavaScript ka `#balance` sach me private hai (engine enforce karta hai). Real encapsulation chahiye to `#` use karo."},
+  {"text": "TypeScript `private` ek \"Staff only\" board hai: compiler tumhe andar jaane se rokta hai, lekin program chalne par darwaza locked nahi hota. `#field` ek locked darwaza hai jise JavaScript khud enforce karta hai. Jin secrets ko runtime par leak nahi hona chahiye, unke liye lock use karo."},
+  {"title": "Modifier cheat-sheet", "head": ["Modifier", "Kahan se accessible", "Runtime par enforce?"], "rows": [
+   ["`public` (default)", "har jagah se", "n/a"],
+   ["`protected`", "class + subclasses", "nahi"],
+   ["`private`", "sirf class", "nahi"],
+   ["`#field`", "sirf class", "**haan**"],
+   ["`readonly`", "kahin bhi padho, constructor me likho", "nahi"],
+   ["`static`", "class par hi, instances par nahi", "haan (normal JS)"]
+  ]},
+  {"title": "private-and-setter.ts", "notes": [
+   {"text": "JavaScript private field: sach me hidden"},
+   {"text": "Setter save karne se pehle validate kar sakta hai"},
+   {"text": "TypeScript private ek ordinary property hai"}
+  ]},
+  {"title": "Ek bank branch", "text": "`public` front counter hai jise koi bhi use kar sakta hai. `private` vault hai: sirf branch khud andar jaati hai. `protected` staff room hai, jo is branch aur isse bani branches ke liye khula hai. `interface` un services ki list hai jo har branch dene ka promise karti hai."},
+  {"text": "Parameter properties, implements, abstract"},
+  {"items": [
+   "`implements SomeInterface` compiler se kehta hai ki check karo class me wo sab hai jo interface list karta hai.",
+   "**Abstract class** ek aadhi bani base class hai: use create nahi kar sakte, sirf extend kar sakte ho.",
+   "**Parameter property** constructor parameter par likha gaya modifier hai, jo tumhare liye ek field bana kar bhar deta hai."
+  ]},
+  {"title": "oop.ts", "notes": [
+   {"text": "implements: class ko shape satisfy karni hogi"},
+   {"text": "Fields declare bhi karta hai aur ek line me assign bhi"},
+   {"text": "Body nahi: har subclass ko ise dena padega"},
+   {"text": "Abstract class ko directly create nahi kar sakte"}
+  ]},
+  {"title": "Parts badalna aasaan ho jaata hai", "text": "Class ko jo cheezein chahiye wo bahar se dena **dependency injection** kehlata hai. Kyunki `Service` `Logger` *interface* par depend karti hai, test me ek fake `{ log() {} }` pass kar sakte ho. Structural typing ki wajah se class hierarchy ki zarurat nahi. (Parameter properties non-erasable syntax hain; Node type stripping use karte ho to inhe skip karo.)"},
+  {"text": "override, aur implements ke do surprises"},
+  {"title": "override.ts", "notes": [
+   {"text": "Batata hai ki parent method ko replace karna hai"},
+   {"text": "Typos aur rename hue parent methods pakad leta hai"},
+   {"text": "implements sirf check karta hai; types supply nahi karta"}
+  ]},
+  {"text": "`override` keyword ko compulsory banane ke liye `noImplicitOverride` on karo. Ye bhi yaad rakho ki class ka naam ek saath do cheezein hai: ek **value** jise `new` se call kar sakte ho, aur ek **type** jo uske instances describe karta hai."},
+  {"title": "interface ya abstract class?", "head": ["Sawaal", "interface", "abstract class"], "rows": [
+   ["Runtime par exist karta hai?", "Nahi", "Haan"],
+   ["Working code rakh sakta hai?", "Nahi", "Haan"],
+   ["Ek class kitne use kar sakti hai?", "Kai", "Ek"],
+   ["`instanceof` ke saath chalta hai?", "Nahi", "Haan"]
+  ]},
+  {"title": "Classes ko bhi shape se compare kiya jaata hai", "text": "Same public members wali do classes interchangeable hoti hain. `private`, `protected` ya `#` member add karte hi ye badal jaata hai: fit hone ke liye value ko usi class (ya subclass) se aana padega."},
+  {"text": "Decorators"},
+  {"text": "**Decorator** ek function hai jo class ya class member ke upar `@` ke saath likha jaata hai. Wo apne neeche wali cheez ko wrap ya register kar sakta hai. Angular aur NestJS me inhe tum baar-baar padhoge: `@Component`, `@Injectable`, `@Get`. TypeScript 5.0 ne **standard** decorators ka support add kiya, aur ab koi flag nahi chahiye."},
+  {"title": "Ek logging method decorator", "notes": [
+   {"text": "context batata hai ki kya decorate hua hai: naam, kind aur bahut kuch"},
+   {"text": "Return kiya hua function method ki jagah le leta hai. Normal function this ko rakhta hai"},
+   {"text": "Ek baar apply hota hai, jab class define hoti hai, har call par nahi"}
+  ]},
+  {"title": "Decorators ke do kisam", "text": "Bahut se purane Angular aur NestJS projects `tsconfig.json` me `experimentalDecorators` set karte hain. Wo purana design hai, jisme function signatures alag hain; usme parameters ko bhi decorate kar sakte hain. Ek style ke liye likha decorator aksar doosre me kaam nahi karta, isliye wahi follow karo jo tumhare framework ka project use karta hai. Decorators ko compile step bhi chahiye: Node ki built-in type stripping unhe nahi chala sakti."},
+  {"text": "Modules"},
+  {"text": "Jis bhi file me top-level `import` ya `export` ho, wo ek **module** hai jiska apna scope hota hai. Jinme nahi hota wo *scripts* hain, jinke declarations global scope me leak ho jaate hain. Isi wajah se classic error aata hai \"Cannot redeclare block-scoped variable\". Module mode force karne ke liye `export {}` add karo."},
+  {"text": "`import` aur `export` tum JavaScript se jaante ho. TypeScript ek cheez jodta hai: tum **types** ko bhi export aur import kar sakte ho. Node me do module systems hain, modern **ESM** (`import`) aur purana **CommonJS** (`require`); `module` setting decide karti hai ki kaun se rules lagenge."},
+  {"tabs": [
+   {"label": "models.ts", "notes": [
+    {"text": "Types values ki tarah export hote hain, phir gayab ho jaate hain"}
+   ]},
+   {"label": "app.ts", "notes": [
+    {"text": "module nodenext me .js likhte ho, jo emit hone wala naam hai"},
+    {"text": "Output se poori tarah hat jaata hai"},
+    {"text": "type modifier ek hi naam par bhi lag sakta hai"}
+   ]}
+  ]},
+  {"title": "Path ke baad kya likhein", "head": ["Tumhara setup", "Relative import"], "rows": [
+   ["`tsc` output jo Node chalaye", "`\"./models.js\"`"],
+   ["Bundler (Vite aur saathi)", "`\"./models\"` chalta hai"],
+   ["Node jo `.ts` seedha chalaye", "`\"./models.ts\"` (`allowImportingTsExtensions` aur `noEmit` set karo)"],
+   ["`.ts` imports, phir bhi JS emit karna", "`rewriteRelativeImportExtensions` add karo (TS 5.7+)"]
+  ]},
+  {"title": "import type kyun hai", "text": "`verbatimModuleSyntax` (recommended) ya `isolatedModules` me, jo tools ek-ek file compile karte hain unhe pata nahi chalta ki import type hai ya value. `import type` se types mark karne par ye confusion khatam ho jaata hai aur wo code nahi kheenchta jo sirf typing ke liye chahiye tha."},
+  {"q": "Emitted JavaScript me `import type { Course } from \"./models\"` ka kya hota hai?", "options": ["Wo `require` call ban jaata hai", "Wo interface ko file me copy kar deta hai", "Runtime error aata hai", "Wo poori tarah hat jaata hai"], "why": "import type sirf types laata hai, jo runtime par exist hi nahi karte, isliye poora statement erase ho jaata hai."},
+  {"title": "Imports files ka ek graph banate hain", "edges": [
+   {"label": "import"},
+   {"label": "import"},
+   {"label": "import type (erased)"},
+   {"label": "import"}
+  ]},
+  {"text": "CommonJS packages ke saath mix karna"},
+  {"text": "Bahut se purane packages CommonJS me likhe hain. ES module me tum aam taur par default import use kar sakte ho, `import pkg from \"name\"`, aur TypeScript ise out of the box allow karta hai (`esModuleInterop` ab hamesha on hai). **Default export** file ka ek bina naam wala main export hota hai; **named exports** braces ke saath import hote hain."},
+  {"title": "Common import errors", "head": ["Message", "Aam wajah"], "rows": [
+   ["TS2307 Cannot find module", "Install nahi hai, ya path galat hai"],
+   ["TS2835 needs an explicit file extension", "`nodenext` me `.js` missing hai"],
+   ["TS1484 must use a type-only import", "`type` add karo (`verbatimModuleSyntax`)"],
+   ["TS2305 has no exported member", "Naam galat hai, ya wo default export hai"]
+  ]},
+  {"text": "Declaration files (.d.ts) aur @types"},
+  {"text": "`.d.ts` file me **sirf types** hote hain, implementation nahi. Wo TS ko batati hai ki ek JavaScript library kaisi dikhti hai. TS me likhi libraries apni `.d.ts` khud ship karti hain (`package.json` ka `types` field). Plain-JS libraries ke liye community **DefinitelyTyped** maintain karti hai, jo `@types/*` ke roop me install hota hai."},
+  {"title": "import x from \"lib\" ke types TS kaise dhoondhta hai", "steps": [
+   {"label": "lib package", "sub": "apni .d.ts ship karta hai?"},
+   {"label": "@types/lib", "sub": "community types?"},
+   {"label": "Tumhari .d.ts", "sub": "declare module?"},
+   {"label": "TS7016", "sub": "koi types nahi mile"}
+  ], "edges": ["agar nahi", "agar nahi", "agar nahi"]},
+  {"text": "Kisi cheez ko **declare** karna matlab use banaye bina describe karna: \"ye runtime par exist karta hai, ye uska type hai\". Poore module ka declaration **ambient module** kehlata hai. Kisi aur ke define kiye type me members jodna **augmentation** kehlata hai."},
+  {"text": "`.d.ts` file ek menu hai bina kitchen ke. Wo batati hai ki library kya offer karti hai aur har item kya leta aur deta hai, lekin pakata kuch nahi. Menu galat ho to bhi checker use maan leta hai, aur surprise runtime par milta hai."},
+  {"title": "math-lib.d.ts", "notes": [
+   {"text": "Naam wahi hona chahiye jo tum import karte ho"},
+   {"text": "Bina body wala signature"}
+  ]},
+  {"tabs": [
+   {"label": "global.d.ts (no imports)", "notes": [
+    {"text": "Isse jo bhi import hoga wo any hoga"},
+    {"text": "Images, CSS aur aisi cheezon ke liye wildcard"},
+    {"text": "Sirf describe karta hai; koi code emit nahi hota"},
+    {"text": "Built-in Window ke saath merge ho jaata hai"}
+   ]},
+   {"label": "express.d.ts (a module)", "notes": [
+    {"text": "Is file ko module bana deta hai"},
+    {"text": "Module se global types tak pahunchne ke liye zaroori"},
+    {"text": "Express request type me ek field merge karta hai"}
+   ]}
+  ]},
+  {"title": "Dono ko mix mat karo", "text": "Jaise hi `.d.ts` file me top-level `import` ya `export` aata hai, wo module ban jaati hai. Uska `declare const` phir file ke andar hi private ho jaata hai, aur `declare module \"legacy-chart-lib\"` ab naya module nahi banata. Global declarations ko aisi file me rakho jisme imports ya exports na ho, aur dhyan rakho ki `include` use cover kare. (**Namespace**, jo upar dikha, names ko group karne ka purana tarika hai jo zyadatar type declarations me milta hai.)"},
+  {"q": "Tum `import chart from \"some-js-lib\"` add karte ho aur TS7016 \"Could not find a declaration file\" milta hai. Sabse achha pehla step kya hai?", "options": ["strict ko false kar do", "Agar `@types/some-js-lib` exist karta hai to install karo, warna ek chhota `declare module` likho", "Library import ko require() me badal do", "Har jagah // @ts-ignore lagao"], "why": "Types package se khud aate hain, DefinitelyTyped (`@types/...`) se, ya tumhari likhi local declaration se."},
+  {"text": "Yaad rakho: `@types/node`, `@types/express` aur `@types/react` ko **devDependencies** me rakho. Inki runtime par zarurat nahi, sirf compile time par hai."},
+  {"text": "Real repos me aur kya dikhega"},
+  {"items": [
+   "**Triple-slash directives** (`/// <reference types=\"vite/client\" />`) global type definitions kheench laate hain.",
+   "**Project references** aur `tsc --build` bade monorepos ko incremental pieces me baant dete hain.",
+   "**Path aliases** (`\"paths\": { \"@/*\": [\"./src/*\"] }`) sirf type checking par asar daalte hain; tumhare bundler ya runtime ko bhi unhe resolve karna padega. Purana `baseUrl` option TypeScript 7 me hata diya gaya.",
+   "**`// @ts-expect-error`** `@ts-ignore` se behtar hai: agar problem baad me khatam ho jaaye to ye error deta hai.",
+   "**Decorators** classes aur members par lagne wale `@name` labels hain. Standard JavaScript proposal TS 5.0 se supported hai; Angular aur NestJS jaise frameworks purana `experimentalDecorators` mode use kar sakte hain."
+  ]},
+  {"title": "Khud try karo", "text": "Ek interface `Storage` likho jisme `get` aur `set` ho, ek class `MemoryStorage implements Storage` jisme `private` Map ho, aur dono ko `storage.ts` se export karo. Interface ko `import type` se import karo. Sahi result: bahar se Map padhna compile error ho, aur doosri class jo `set` bhool jaaye wo `implements` line par fail ho."},
+  {"title": "Interview round", "items": [
+   {"q": "Kya TS `private` sach me private hai?", "a": "Sirf compile time par. Wo erase ho jaata hai, isliye JS code (ya `as any`) phir bhi field padh sakta hai. Real runtime privacy ke liye ES `#private` fields use karo."},
+   {"q": "Contracts ke liye interface vs abstract class?", "a": "Interface sirf ek type hai (runtime output zero) aur ek class kai implement kar sakti hai. Abstract class runtime par exist karti hai, shared implementation aur state rakh sakti hai, lekin tum sirf ek hi extend kar sakte ho."},
+   {"q": "`.d.ts` file kya hoti hai?", "a": "Ek declaration file jisme JS code ke baare me sirf type information hoti hai: functions, classes aur modules ki shapes. Wo kuch emit nahi karti; isi se TS plain-JS libraries ko samajhta hai."},
+   {"q": "`import type` kis kaam ka hai?", "a": "Ye ek naam ko sirf type usage ke liye import karta hai aur pakka remove hota hai. Isse accidental runtime imports aur circular dependencies se bachte ho, aur ye single-file transpilers ke saath bhi kaam karta hai."}
+  ]},
+  {"items": [
+   "Class features: `readonly`, `private`, `protected`, `static`, `abstract`, `implements`, parameter properties.",
+   "TS `private` sirf compile-time hai; `#field` runtime-private hai.",
+   "File tabhi module hai jab usme top-level import/export ho; type-only imports ke liye `import type` use karo.",
+   "`.d.ts` files JS code ko describe karti hain; `@types/*` ko devDependencies me install karo ya `declare module` likho.",
+   "`@ts-ignore` ki jagah `@ts-expect-error` lo; module ke andar `declare global` se globals augment karo."
+  ]}
+ ]
+}

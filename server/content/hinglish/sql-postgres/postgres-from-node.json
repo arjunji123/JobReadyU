@@ -1,0 +1,146 @@
+{
+ "title": "Postgres from Node.js, migrations & Neon",
+ "summary": "pg driver, parameterized queries, connection pooling, code me transactions, migrations, aur Neon par serverless Postgres.",
+ "part": "Part 8 · Real-world usage",
+ "blocks": [
+  {"title": "Is lecture ke liye thodi JavaScript chahiye", "text": "Isme JavaScript aur Node.js use hota hai, jo JavaScript aur Node.js topics me sikhaye gaye hain. Dono me naye ho? To abhi diagrams, SQL injection section aur migrations section padho, aur code ke liye baad me wapas aana."},
+  {"text": "Stack: Express → pg → Postgres"},
+  {"text": "**Node.js** server par JavaScript chalata hai. **Express** web requests ka jawab dene wali library hai. **pg** (node-postgres) *driver* hai: wo library jo tumhara SQL Postgres ko bhejti hai aur rows wapas laati hai. Inhe `npm install express pg` se install karo."},
+  {"title": "Ek API request", "messages": [
+    {"text": "GET /courses/1/students"},
+    {"text": "pool.query(sql, [1])"},
+    {"text": "khuli hui connection reuse karo"},
+    {"text": "rows"},
+    {"text": "{ rows, rowCount }"},
+    {"text": "JSON response"}
+  ]},
+  {"text": "node-postgres (pg) se connect karna"},
+  {"title": "db.js", "notes": [
+    {"text": "Pool khuli connections ka ek set rakhta hai. Postgres connection kholna mehenga hai (TCP + TLS + auth, poora backend process) — har request par kabhi connect mat karo"},
+    {"text": "Environment variable ek setting hai jo program ko bahar se milti hai. URL ko kabhi git me mat daalo"},
+    {"text": "Postgres ki connection limit hoti hai (default max_connections = 100). 10 app instances x max 10 = 100: plan karo!"},
+    {"text": "Jaldi fail ho, aisi error ki tarah jo dikhe, hamesha wait karne ki jagah"},
+    {"text": "Is listener ke bina idle connection par aayi error tumhara process crash kar sakti hai"}
+  ]},
+  {"text": "Cloud databases ko **TLS** (encrypted connection) chahiye hota hai. URL me hi `?sslmode=verify-full` se maango, jo server ki identity bhi check karta hai. Agar URL me `sslmode` aur code me `ssl` option dono set karo, to URL jeetta hai."},
+  {"text": "Parameterized queries — SQL injection ka kaal"},
+  {"text": "**SQL injection** tab hota hai jab user ka type kiya text tumhare SQL ke hisse ki tarah chal jata hai. Ilaaj hai SQL aur values ko alag bhejna, placeholders `$1`, `$2` se."},
+  {"left": {"title": "KABHI NAHI: string building"}, "right": {"title": "HAMESHA: placeholders"}},
+  {"text": "String building me database ko ek hi vaakya milta hai aur wo samajh nahi sakta ki kaun se words tumhare hain aur kaun se user se aaye. `$1` ke saath use vaakya aur value alag milte hain, jaise printed form me ek khaali dabba. Dabbe me jo bhi jaye, wo value hi rehta hai."},
+  {"title": "Placeholders sirf VALUES ke liye hain", "text": "Table names, column names ya `ORDER BY` direction ko parameterize nahi kar sakte (`ORDER BY $1` constant se sort karta hai). Inke liye code me whitelist banao: `const col = {name:'name', score:'score'}[req.query.sort] ?? 'id'`, phir whitelisted string ko interpolate karo."},
+  {"text": "Ye do API endpoints hain. Is router ko `app.use('/courses', router)` se mount karo, `app.use(express.json())` ke baad, taaki `req.body` bhar jaye."},
+  {"title": "routes/courses.js", "notes": [
+    {"text": "Static SQL text ke liye template literal theek hai; $1.. user input ko usse bahar rakhte hain"},
+    {"text": "LIMIT/OFFSET ke liye bhi wahi parameter style. pg values text ke roop me bhejta hai aur Postgres unhe coerce karta hai"},
+    {"text": "Params array order me $1, $2, $3 se map hota hai. Result { rows, rowCount, fields } hota hai; rows plain objects ka array hai"},
+    {"text": "RETURNING banai gayi row ko id aur defaults ke saath EK round trip me deta hai"},
+    {"text": "Postgres error codes: 23505 unique_violation, 23503 foreign_key_violation, 23502 not_null, 23514 check_violation"}
+  ]},
+  {"title": "Type ke surprises", "text": "`bigint` aur `numeric` `pg` me **strings** ke roop me aate hain (JS numbers unhe safely hold nahi kar sakte), aur `timestamptz` JS `Date` ke roop me aata hai. SQL me cast karo (display ke liye `COUNT(*)::int`, `fee::float8`) ya `pg.types.setTypeParser` configure karo."},
+  {"q": "`pg` library ki default settings ke saath tum `SELECT COUNT(*) AS total FROM students` chalate ho. JavaScript me `rows[0].total` ka type kya hai?", "options": [
+    "Number",
+    "BigInt",
+    "String",
+    "Ek number wala array"
+  ], "why": "COUNT `bigint` return karta hai, jise `pg` string ke roop me deta hai taaki koi digit na khoye. Count chhota ho to `COUNT(*)::int` se cast karo."},
+  {"text": "Code me transactions — EK client use karo"},
+  {"text": "`pool.query` har call ko **alag** connection par chala sakta hai, to BEGIN aur COMMIT alag sessions par pahunch sakte hain. Transactions ke liye ek client check out karo aur `finally` me release karo."},
+  {"text": "`BEGIN` ek khaas connection yaad rakhti hai, jaise ek phone line par kahi gayi baat. `pool.query` har baar alag line use kar sakta hai, isliye tumhara `COMMIT` aisi line par pahunch sakta hai jisne `BEGIN` suna hi nahi. Ek line udhaar lo aur usi par raho."},
+  {"title": "enrollStudent.js", "notes": [
+    {"text": "Pool se ek connection udhaar lo"},
+    {"text": "Neeche ke saare statements is session ko share karte hain, isliye transaction bhi share karte hain"},
+    {"text": "FOR SHARE hamare khatam hone tak doosron ko is course row ko badalne se rokta hai"},
+    {"text": "balance >= $1 check aur debit ko ek atomic step bana deta hai"},
+    {"text": "Zero rows change hui to debit nahi hua, isliye enroll nahi karna chahiye"},
+    {"text": "Koi bhi error → sab undo karo, phir rethrow karo taaki caller dekhe"},
+    {"text": "HAMESHA finally me release karo, warna connections leak hote hain aur pool aakhir me freeze ho jata hai"}
+  ]},
+  {"text": "Connection leak chupa hua killer hai: client.release() bhool gaye to tumhari app lagbhag 10 requests ke baad hang ho jayegi. Hamesha finally block me release karo."},
+  {"text": "Walkthrough: do buyers aur pool"},
+  {"title": "Transaction ko apna client kyun chahiye", "messages": [
+    {"text": "pool.connect()"},
+    {"text": "ye lo connection A"},
+    {"text": "BEGIN, SELECT, INSERT"},
+    {"text": "COMMIT"},
+    {"text": "client.release()"},
+    {"text": "tab tak doosri requests B use karti hain"}
+  ]},
+  {"title": "Handle karne layak database error codes", "head": ["err.code", "Matlab", "Jawab me bhejo"], "rows": [
+    ["`23505`", "unique violation (pehle se enrolled, email le li gayi)", "409"],
+    ["`23503`", "foreign key violation (aisa koi course nahi)", "400 ya 404"],
+    ["`23502`", "zaruri value missing hai", "400"],
+    ["`23514`", "check constraint fail hua", "400"],
+    ["`40001` / `40P01`", "serialization failure ya deadlock", "poora transaction retry karo"]
+  ]},
+  {"text": "Migrations — tumhare schema ka version control"},
+  {"text": "Production schema ko kabhi haath se SQL type karke mat badlo. **Migration** ek numbered, ordered script file (`001_create_students.sql`) hai jo schema ko aage badhati hai; ek tool record rakhta hai ki kaun si chal chuki hain. Sab — laptop, CI, staging, production — same schema par pahunchte hain."},
+  {"title": "Node duniya me migration tooling", "head": ["Tool", "Style", "Kab chuno"], "rows": [
+    ["`node-pg-migrate`", "Plain SQL ya JS migrations, up/down", "Tumhe raw SQL aur chhota tool pasand hai"],
+    ["**Drizzle** (`drizzle-kit`)", "TypeScript schema → generated SQL migrations, typed query builder", "TS project, SQL jaisi type-safe queries"],
+    ["**Prisma** (`prisma migrate`)", "Schema file → migrations, bada ORM client", "Generated types wala ORM chahiye"],
+    ["`Knex` migrations", "JS migration files + query builder", "Purane Knex codebases"],
+    ["Flyway / Liquibase / dbmate", "Language-neutral SQL files", "Polyglot teams"]
+  ]},
+  {"title": "migrations/003_add_course_level.sql", "notes": [
+    {"text": "Constant DEFAULT ke saath ye PG 11+ par tez hai, badi table par bhi"},
+    {"text": "Column drop karne se uska data nasht hota hai, isliye \"down\" hamesha asli undo nahi hota"}
+  ]},
+  {"title": "Live table par indexes", "text": "`CREATE INDEX CONCURRENTLY` use karo, apni alag migration me. Ye transaction ke andar nahi chal sakta, isliye kai tools me us file ke liye \"no transaction\" setting chahiye."},
+  {"title": "Zero-downtime schema changes", "text": "**expand → migrate → contract** pattern use karo: (1) naya column jodo (nullable), (2) aisa code deploy karo jo dono me likhe, purani rows ko batches me backfill karo, (3) reads switch karo, (4) baad me purana column drop karo. Jis deploy me column use karna band karte ho, usi me use rename ya drop kabhi mat karo."},
+  {"text": "ORM ya raw SQL?"},
+  {"text": "**ORM** (object-relational mapper) tumhe rows ko JavaScript objects ki tarah use karne deta hai aur SQL khud likhta hai. **Query builder** beech ka raasta hai: tum function calls se SQL banate ho."},
+  {"left": {"title": "Raw SQL / query builder", "items": [
+    "Poori power: windows, CTEs, JSONB, locks",
+    "Predictable performance",
+    "Mapping aur types tum sambhalte ho",
+    "Seekhne aur reporting queries ke liye badhiya"
+  ]}, "right": {"title": "ORM (Prisma, Drizzle, TypeORM)", "items": [
+    "CRUD development tez",
+    "Schema se generated types",
+    "N+1 queries se bacho (loop me har row ke liye ek query)",
+    "Raw SQL ka escape hatch phir bhi chahiye"
+  ]}},
+  {"title": "N+1 problem", "text": "50 courses load karke loop me `await query(\"... WHERE course_id = $1\")` chalane se **51** queries chalti hain. Ek JOIN se fix karo, ya array parameter ke saath `WHERE course_id = ANY($1)` use karo aur JS me group karo."},
+  {"text": "Neon — serverless Postgres"},
+  {"text": "**Neon** free tier ke saath asli PostgreSQL host karta hai, isliye side projects aur Vercel/Next.js apps ke liye bahut popular hai. Plain VM-hosted Postgres se kya alag hai:"},
+  {"items": [
+    {"title": "Scale to zero", "text": "Idle compute suspend ho jata hai aur agle connection par jag jata hai. Default me ye 5 idle minutes ke baad hota hai. Agli query jagne tak kuch sau ms extra wait karti hai (*cold start*)."},
+    {"title": "Branching", "text": "Tumhare data ki copy-on-write branches seconds me. Har pull request ya developer ke liye ek branch — production jaise data par migrations safely test karo."},
+    {"title": "Pooled connection string", "text": "`-pooler` wala host PgBouncer se jata hai, ek alag pooler jo kam real connections ko kai clients me baant deta hai. Serverless apps ke liye use karo jo bahut saari chhoti connections kholti hain. Migrations aur session features ke liye direct string use karo."},
+    {"title": "Serverless driver", "text": "`@neondatabase/serverless` HTTP/WebSockets par baat karta hai un runtimes ke liye jahan raw TCP available nahi hai (Edge, Workers)."}
+  ]},
+  {"title": ".env", "notes": [
+    {"text": "Host me -pooler dekho. Transaction mode: asli connection sirf ek transaction ke liye di jati hai"},
+    {"text": "Wahi database, pooler nahi. Migration tools ko aksar yahi chahiye"}
+  ]},
+  {"title": "Pooling ki saavdhani", "text": "Transaction-mode pooling me **session state** (SET variables, advisory session locks, LISTEN/NOTIFY, temp tables) statements ke beech tik nahi sakta. Normal queries aur BEGIN…COMMIT blocks theek chalte hain kyunki connection poore transaction ke liye pakdi rehti hai."},
+  {"q": "Node me email se query karne ka SAFE tarika kaun sa hai?", "options": [
+    "`${email}` wale template literal se SQL banana",
+    "Concatenate karna: `\"... email = '\" + email + \"'\"`",
+    "`query(\"SELECT * FROM students WHERE email = $1\", [email])`",
+    "`.replace(\"'\", \"\")` se haath se quotes escape karna"
+  ], "why": "Sirf parameterized queries data ko SQL text se bahar rakhti hain. Haath se escape karna error-prone hai aur pehle do textbook SQL injection hain."},
+  {"title": "Interview corner", "items": [
+    {"q": "Connection pool kyun use karte hain?", "a": "Postgres connection kholna costly hai aur servers connections ki limit lagate hain. Pool khuli connections ke limited set ko requests me reuse karta hai, latency kam karta hai aur DB ko bachata hai."},
+    {"q": "SQL injection kaise rokte ho?", "a": "Parameterized queries / prepared statements, string concatenation kabhi nahi; identifiers whitelist karo; least-privilege DB role; input validate karo."},
+    {"q": "pool.query se transaction kyun nahi chala sakta?", "a": "Har call alag connection use kar sakti hai. Transactions per-connection hote hain, isliye `pool.connect()` se ek client lo, uspar BEGIN…COMMIT chalao, aur release karo."},
+    {"q": "Database migration kya hai?", "a": "Versioned script jo schema ko evolve karti hai, ek table me track hoti hai taaki har ek ek baar aur order me chale — har environment me reproducible schema."}
+  ]},
+  {"title": "Taxi rank", "text": "Database connection kholna aisa hai jaise car banwane ka order dena. Pool ek rank hai jahan kuch taxis pehle se khadi hain: ek lo, use karo, wapas lao. Agar passengers gaadiyan rakh lein (`release` nahi), to rank khaali ho jata hai aur baaki sab khade intezaar karte hain."},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["App kuch requests ke baad hang ho jati hai", "Clients kabhi release nahi hue", "`finally` me `client.release()`"],
+    ["`too many clients already`", "Kai pools, ya app ki kai copies", "Har process me ek pool; pooler use karo"],
+    ["`count` text jaisa behave karta hai: `\"5\" + 1` `\"51\"` hai", "`bigint` string ban kar aata hai", "SQL me cast karo (`::int`) ya `Number()` use karo"],
+    ["`bind message supplies 1 parameters, but ... requires 2`", "Placeholders aur array match nahi karte", "`$1`, `$2` ko values se gino"]
+  ]},
+  {"title": "Khud try karo", "text": "`GET /courses/:id` jodo jo ek course return kare ya 404, aur `id` whole number na ho to 400. Sahi result: `/courses/1` SQL Basics row deta hai jisme `fee` string `\"999.00\"` hai, `/courses/99` 404 deta hai, aur `/courses/1%20OR%201=1` database tak pahunche bina 400 deta hai."},
+  {"items": [
+    "Har process me ek baar `pg.Pool` use karo; use Postgres `max_connections` ke hisaab se size karo.",
+    "Values ke liye hamesha `$1, $2` parameters; identifiers whitelist karo. Isi se SQL injection rukta hai.",
+    "Transactions ko `pool.connect()` se ek single `client` chahiye aur `finally` me `release()`.",
+    "DB errors ko sahi HTTP responses me badalne ke liye `err.code` (23505 etc.) check karo; `bigint`/`numeric` strings ke roop me aate hain.",
+    "Migrations schema ka version control hain; zero downtime ke liye expand → migrate → contract pasand karo.",
+    "Neon: scale-to-zero, branching, pooled vs direct connection strings, edge ke liye serverless driver."
+  ]}
+ ]
+}

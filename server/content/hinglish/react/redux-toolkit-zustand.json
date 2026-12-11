@@ -1,0 +1,108 @@
+{
+ "title": "Redux Toolkit aur Zustand ke saath Shared State",
+ "summary": "Ek hi cart store ko do tareeko se banao, usme data load karo, aur jaano ki interview me kaun sa tool bolna hai.",
+ "part": "Part 4 · State Architecture",
+ "blocks": [
+  {"text": "`useState`, `useReducer` aur Context tum jaante ho. Ye lecture agle step ke liye hai: wo state jise bahut door door ke components padhte hain aur baar baar badalte hain. Bahut saari job posts me **Redux Toolkit** (RTK) ka naam aata hai, aur kai naye projects **Zustand** use karte hain. Dono ek **store** rakhte hain: ek object jo tumhare components ke bahar rehta hai."},
+  {"title": "Redux loop: data ek hi direction me jaata hai", "steps": [
+    {"label": "Component", "sub": "user Add par click karta hai"},
+    {"label": "dispatch(action)", "sub": "cart/added"},
+    {"label": "Reducer", "sub": "agli state compute karta hai"},
+    {"label": "Store", "sub": "state ko sambhal kar rakhta hai"},
+    {"label": "useSelector", "sub": "value badli to re-render"}
+  ], "caption": "Component store ko kabhi seedha edit nahi karta. Wo batata hai ki kya hua aur result reducer decide karta hai."},
+  {"title": "Ek dukaan, ek billing counter", "text": "Dukaan me koi bhi price board ko **dekh** sakta hai (select). Kuch badalna ho to billing counter par parchi deni padti hai (action dispatch). Kyunki har change ek hi counter se guzarta hai, tumhare paas poori list hoti hai ki kya hua aur kis order me. Wahi list Redux DevTools tumhe dikhata hai."},
+  {"text": "Redux Toolkit: slice, store, hooks"},
+  {"text": "`npm install @reduxjs/toolkit react-redux` se install karo. **Slice** ek feature ki state plus usse badalne wale reducers hote hain. `createSlice` action types aur action creators tumhare liye likh deta hai."},
+  {"title": "src/features/cartSlice.js", "notes": [
+    {"text": "Slice ka name action types ke aage lagta hai: cart/added, cart/removed"},
+    {"text": "Mutation jaisa dikhta hai, par RTK Immer use karta hai: tum draft edit karte ho aur Immer naya object bana deta hai"},
+    {"text": "Naya array assign karna bhi theek hai. Ek tareeka chuno, return ke saath dono mat karo"},
+    {"text": "added(product) se { type: \"cart/added\", payload: product } ban jaata hai"},
+    {"text": "Selectors state ki shape ko ek hi jagah rakhte hain. Derived values compute hoti hain, store nahi hoti"}
+  ]},
+  {"title": "store.js, main.jsx aur ek component", "notes": [
+    {"text": "reducer ke neeche har key state ki ek branch ban jaati hai. DevTools aur thunk support pehle se set hota hai"},
+    {"text": "Provider store ko tree me pahunchata hai. Ye Context par bana hai, par uske through sirf store ka reference jaata hai"},
+    {"text": "Sirf tab re-render hota hai jab selected result badle (=== se compare hota hai)"},
+    {"text": "Tum dispatch karte ho ki kya hua, total khud kabhi set nahi karte"}
+  ]},
+  {"title": "Selector jo har baar naya object return karta hai", "text": "`useSelector((s) => s.cart.items.map((i) => i.name))` har check par naya array banata hai, isliye component **har** action ke baad re-render hota hai. Stored value select karo aur render ke time derive karo, ya `createSelector` se memoise karo."},
+  {"q": "`createSlice` reducer ke andar tum `state.items.push(product)` likhte ho. Ye safe kyun hai?", "options": ["Immer draft par change record karta hai aur naya state object banata hai", "Redux Toolkit real state ko seedha mutate karne deta hai", "React har push par apne aap re-render karta hai", "Array ko Provider copy kar deta hai"], "why": "Immer reducer ko ek draft deta hai. Tumhare edits ek immutable update me badal jaate hain. Slice reducer ke bahar state mutate karna ab bhi bug hai."},
+  {"text": "Ek click ko loop me follow karo"},
+  {"items": [
+    {"title": "\"Add mouse\" par click", "text": "`added({ id: \"m1\", price: 799 })` se `{ type: \"cart/added\", payload: {...} }` banta hai."},
+    {"title": "dispatch", "text": "Store current state aur action ko har slice reducer ko deta hai. `cart/added` sirf cart slice jaanta hai."},
+    {"title": "Nayi state", "text": "Immer tumhare draft edits ko naye object me badal deta hai: `{ cart: { items: [{ id: \"m1\", price: 799, qty: 1 }] } }`."},
+    {"title": "Selectors chalte hain", "text": "`selectTotal` 0 ki jagah 799 return karta hai. Value badli, isliye `Cart` dobara render hota hai. Jin components ki selected value same hai wo nahi hote."}
+  ]},
+  {"title": "Wahi click, teen baar", "head": ["Click", "Item mila?", "Reducer kya karta hai", "`selectTotal`"], "rows": [
+    ["1", "Nahi", "`qty: 1` ke saath push", "799"],
+    ["2", "Haan", "`qty += 1`", "1598"],
+    ["3", "Haan", "`qty += 1`", "2397"]
+  ]},
+  {"text": "Data load karna: createAsyncThunk"},
+  {"text": "Reducers pure hone chahiye, isliye network call unme nahi ho sakti. **Thunk** ek function hai jo async kaam karta hai aur beech beech me actions dispatch karta hai. `createAsyncThunk` tumhare liye teen dispatch karta hai: **pending**, **fulfilled** aur **rejected**."},
+  {"title": "productsSlice.js", "notes": [
+    {"text": "Yahan throw karne par wo rejected action ban jaata hai"},
+    {"text": "extraReducers un actions par react karta hai jo is slice ke bahar bane hain"},
+    {"text": "Thunk ne jo return kiya wo action.payload me aata hai"},
+    {"text": "action.error throw hui error ki plain copy hai"}
+  ]},
+  {"title": "Status field waqt ke saath", "edges": [
+    {"label": "pending"},
+    {"label": "fulfilled"},
+    {"label": "rejected"},
+    {"label": "retry"}
+  ]},
+  {"text": "RTK Query: built-in data layer"},
+  {"text": "Har endpoint ke liye loading flags haath se likhna jaldi hi thaka deta hai. **RTK Query** Redux Toolkit ke andar hi aati hai aur Redux apps ke liye wahi karti hai jo TanStack Query baaki jagah karti hai: caching, duplicate requests hatana aur change ke baad refetch."},
+  {"title": "RTK Query ke saath api.js", "notes": [
+    {"text": "Is query result par Product ka label laga hai"},
+    {"text": "Add successful hone ke baad Product label wali har query dobara fetch hoti hai"},
+    {"text": "Hooks endpoint names se generate hote hain"},
+    {"text": "Middleware caching aur cleanup manage karta hai. Ise bhool jaana classic setup error hai"}
+  ]},
+  {"text": "Zustand: wahi cart, bahut kam setup"},
+  {"text": "Zustand me na Provider hota hai na dispatch karne ke liye actions. Tum ek hook banate ho aur store usi ke andar rehta hai. `npm install zustand` se install karo."},
+  {"title": "useCart.js", "notes": [
+    {"text": "persist store ko localStorage me save karta hai aur reload par restore karta hai"},
+    {"text": "Default me Immer nahi hota: naye arrays aur objects khud return karo"},
+    {"text": "Storage key. Yahan secrets ya tokens kabhi persist mat karo"},
+    {"text": "Sirf wahi select karo jo chahiye, taaki unrelated changes par re-render na ho"},
+    {"text": "useShallow array ke contents compare karta hai, isliye naya bana array extra renders nahi karwata"}
+  ]},
+  {"title": "Kaun sa, aur kyun", "head": ["Sawaal", "Redux Toolkit", "Zustand", "Context"], "rows": [
+    ["Setup", "Store, slices, Provider", "Ek hook", "Har context ka Provider"],
+    ["Re-render control", "Selectors", "Selectors", "Koi nahi: saare consumers re-render hote hain"],
+    ["Debugging", "DevTools me kamaal ki action history", "Middleware ke through DevTools", "Sirf React DevTools"],
+    ["Server data", "RTK Query saath me hai", "TanStack Query ke saath jodo", "Suit nahi karta"],
+    ["Best fit", "Bade teams, kai interacting features, existing Redux code", "Chhoti se medium apps, kam ceremony", "Theme, locale, current user"]
+  ]},
+  {"text": "Kisi company ke existing codebase me tumhe zyada chance hai Redux milega, kabhi kabhi purane style me switch statements aur action constants ke saath. Loop wahi hai, bas typing zyada. Pehle hafte me ise rewrite mat karna."},
+  {"title": "Store ko chhota rakho", "text": "Menus ka open/closed aur input text `useState` me rehte hain. Filters aur page numbers URL me rehte hain. Store me sirf wahi daalo jo app ke kai door door ke hisse sach me share karte hain."},
+  {"q": "RTK Query me, naya product save hone ke baad product list refetch honi chahiye. Kya configure karoge?", "options": ["Component ke andar setInterval", "Doosra Redux store", "Query par providesTags aur mutation par invalidatesTags", "Mutation ke baad manual page reload"], "why": "Tags inhe jodte hain. Mutation Product tag ko stale mark karta hai, aur jo queries wo tag provide karti hain wo dobara fetch hoti hain."},
+  {"text": "Interview me achha lagne wala project idea: client state ke liye RTK ya Zustand wala cart, aur products ke liye ek query library. Phir samjhao ki dono alag kyun rakhe hain."},
+  {"title": "Store ki problems", "head": ["Symptom", "Likely cause", "Fix"], "rows": [
+    ["`could not find react-redux context value`", "Component `<Provider>` ke bahar render hua", "App ko wrap karo (aur apne test renders ko bhi)"],
+    ["`state.cart is undefined`", "Slice reducer `configureStore` me add nahi hua", "`cart: cartReducer` add karo"],
+    ["`A non-serializable value was detected`", "State me Date, class instance ya function daal diya", "Strings, numbers aur plain objects store karo"],
+    ["Zustand component endlessly render hota hai ya error deta hai", "Selector har baar naya object ya array return karta hai", "Single values select karo, ya `useShallow` se wrap karo"]
+  ]},
+  {"title": "Khud try karo", "text": "Ek `quantityChanged` reducer add karo jo `{ id, qty }` le aur `qty` 0 hone par line hata de. Bina React ke test karo: `cartReducer(startState, quantityChanged({ id: \"m1\", qty: 0 }))`. Sahi result: return hua `items` khaali hai aur `startState` me mouse ab bhi hai, jo saabit karta hai ki Immer ne original ko nahi badla."},
+  {"title": "Interview questions", "items": [
+    {"q": "Redux ke teen core ideas batao.", "a": "Ek store shared state rakhta hai, state sirf actions dispatch karne se badalti hai, aur reducers pure functions hain jo current state aur action se agli state compute karte hain."},
+    {"q": "Plain Redux ke upar Redux Toolkit kya add karta hai?", "a": "Sensible defaults ke saath configureStore, actions aur reducers generate karne ke liye createSlice, simple updates ke liye Immer, async kaam ke liye createAsyncThunk aur server data ke liye RTK Query. Redux likhne ka ye officially recommended tareeka hai."},
+    {"q": "Redux me middleware kya hota hai?", "a": "Ek function jo dispatch aur reducer ke beech baithta hai. Wo log kar sakta hai, async logic (thunks) chala sakta hai ya caching (RTK Query) handle kar sakta hai."},
+    {"q": "Redux ya Context?", "a": "Context sirf ek value ko tree me neeche pahunchata hai aur badalne par har consumer re-render hota hai. Redux selectors, middleware aur DevTools wala store hai. Kam badalne wali values ke liye Context, aur jo shared state aksar badalti hai uske liye store use karo."}
+  ]},
+  {"items": [
+    "Store shared state ko components ke bahar rakhta hai; selectors decide karte hain kaun re-render hoga",
+    "RTK: createSlice, configureStore, Provider, useSelector, useDispatch",
+    "Immer slice reducers ko draft \"mutate\" karne deta hai; aur kahin nahi",
+    "createAsyncThunk pending, fulfilled aur rejected deta hai; RTK Query server data ko tags ke saath handle karta hai",
+    "Zustand: ek hook, Provider nahi, narrow select karo",
+    "Local UI state ya URL state ko global store me mat daalo"
+  ]}
+ ]
+}

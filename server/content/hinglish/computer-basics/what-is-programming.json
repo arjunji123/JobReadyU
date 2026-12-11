@@ -1,0 +1,156 @@
+{
+ "title": "Programming kya hai",
+ "summary": "Tumhara type kiya hua text CPU ka kaam kaise ban jata hai, aur tumhara bilkul pehla chhota program.",
+ "part": "Part 3 · Coding ki taraf",
+ "blocks": [
+  {"text": "Exact instructions dena"},
+  {"text": "**Programming** (ya coding) ka matlab hai computer ke liye instructions likhna jinhe wo follow kare. Tum jo text likhte ho use **code** ya **source code** kehte hain. Mushkil hissa type karna nahi hai. Mushkil hissa hai problem ko chhote, exact steps me todna."},
+  {"title": "Real life me", "text": "Dost ko \"chai bana do\" bolo to wo samajh jata hai. Computer ko chahiye: kettle me 200 ml paani bharo, on karo, ubalne tak ruko, cup me ek tea bag daalo, ungel do. Ek step miss hua to cup khali hi milega."},
+  {"title": "\"Kya ye insaan vote de sakta hai?\" ke steps", "steps": [
+    {"label": "Umar pucho"},
+    {"label": "18 ya usse zyada?", "sub": "ek decision"},
+    {"label": "Jawab dikhao", "sub": "haan ya na"}
+  ], "caption": "Steps ki ek saaf list jo problem solve kare, algorithm kehlati hai."},
+  {"text": "Isi tarah steps ki wo list jo saaf ho, khatam ho, aur problem solve kare, **algorithm** kehlati hai. Pehle algorithm sochte ho, aksar kaagaz par. Phir use code me likhte ho."},
+  {"text": "Machine code aur programming languages"},
+  {"text": "CPU sirf **machine code** samajhta hai: numbers me likhe instructions, yaani bits. Ise haath se likhna bahut dukhdayi hai. Isliye logon ne **programming languages** banayi jo insaan padh sakein, aur translator programs jo unhe aisi cheez me badal dein jo machine chala sake."},
+  {"title": "Insaan se machine tak", "layers": [
+    {"label": "Tumhara idea", "sub": "do prices jodo"},
+    {"label": "Source code", "sub": "total = a + b"},
+    {"label": "Translator", "sub": "ek program"},
+    {"label": "Machine code", "sub": "bits jo CPU chalata hai"}
+  ]},
+  {"title": "Languages jinke naam tum sunoge", "head": ["Language", "Aksar kis kaam me"], "rows": [
+    ["**JavaScript**", "Browser me websites, aur servers bhi"],
+    ["**Python**", "Seekhna, automation, data aur AI"],
+    ["**Java**", "Badi company systems aur Android"],
+    ["**C aur C++**", "Operating systems, games, devices"],
+    ["**SQL**", "Databases (data ke organised stores) se sawaal poochna"]
+  ]},
+  {"text": "**HTML** aur **CSS** bhi languages hain, par wo batati hain ki page kaisa dikhta hai aur kaise organised hai. Unhe aam taur par programming languages nahi kehte."},
+  {"text": "Compiler aur interpreter"},
+  {"left": {"title": "Compiler", "items": [
+    "Poore program ko chalne se pehle translate karta hai",
+    "Ek nayi file banata hai jise tum phir chalate ho",
+    "Kai galtiyan chalane se pehle hi pakad me aa jati hain",
+    "Typical: C, C++, Rust"
+  ]}, "right": {"title": "Interpreter", "items": [
+    "Tumhara code padhta hai aur seedha chalata hai",
+    "Tumhare liye alag step nahi",
+    "Kai galtiyan tabhi dikhti hain jab wo hissa chalta hai",
+    "Typical: Python, JavaScript"
+  ]}},
+  {"title": "Real life me", "text": "Compiler aisa hai jaise poori kitaab ko padhne se pehle translate kar dena. Interpreter aisa hai jaise live translator jo har sentence tumhare saath-saath bolta jata hai."},
+  {"title": "Asal duniya me dono mix hote hain", "text": "Python pehle tumhare code ko ek simple beech wale form me badalta hai jise **bytecode** kehte hain, phir use interpret karta hai. Java bytecode me compile hota hai, jise koi aur program chalata hai. JavaScript engines busy hisson ko program chalte-chalte compile kar dete hain. Ise **JIT** (just in time) compiling kehte hain."},
+  {"text": "Tumhara pehla chhota program"},
+  {"text": "Ye ek shop ka bill nikalta hai. Ise line by line padho. Wahi program do languages me dikhaya gaya hai."},
+  {"tabs": [
+    {"label": "JavaScript", "notes": [
+      {"text": "`price` naam ke neeche 40 store karo. Naam wali value ko **variable** kehte hain. `const` ka matlab hai ki wo naam kisi nayi value ki taraf point nahi karega."},
+      {"text": "`*` ka matlab multiply. Result `total` ke naam se save hota hai."},
+      {"text": "`console.log` screen par print karta hai. Text quotes ke andar jata hai."}
+    ]},
+    {"label": "Python", "notes": [
+      {"text": "Na `const`, na semicolon. Har language ke likhne ke apne rules hote hain."},
+      {"text": "Python `print` se print karta hai."}
+    ]}
+  ]},
+  {"title": "Dono versions kya dikhate hain"},
+  {"text": "**Variable** ek label lagi dabbi hai. `price = 40` ka matlab maths wala \"price barabar 40\" nahi hai. Iska matlab hai \"price label wali dabbi me 40 rakh do\". Pehle right side padho, phir result ko left wale naam me daalo."},
+  {"text": "Abhi try karo"},
+  {"text": "Tumhara browser JavaScript chala sakta hai. Usme developers ke liye ek panel hota hai jise **console** kehte hain."},
+  {"items": [
+    {"title": "Chrome me console kholo", "text": "Windows: `Ctrl + Shift + J`. Mac: `Cmd + Option + J`."},
+    {"title": "Lines type karo", "text": "JavaScript version ek-ek line type karo aur har line ke baad Enter dabao."},
+    {"title": "Reply padho", "text": "Tumhe `Total to pay: 120` dikhega. `undefined` jaisi lines normal hain: us line ke paas wapas dene ko kuch tha hi nahi."},
+    {"title": "Khelo", "text": "Page reload karo, naye price ke saath dobara type karo, aur total ko badalte dekho."}
+  ]},
+  {"title": "Kisi ajnabi ka code kabhi paste mat karo", "text": "Console me chalaya gaya code us website par **tumhari** tarah act kar sakta hai. Agar koi message bole \"prize unlock karne ke liye yahan paste karo\", to wo scam hai."},
+  {"text": "Har program ke chaar building blocks"},
+  {"text": "Languages alag dikhti hain, par tum jo kuch likhoge wo lagbhag chaar ideas se bana hota hai. Inhe ek baar seekh lo to har nayi language zyadatar nayi spelling ban jati hai."},
+  {"title": "Chaar building blocks", "head": ["Block", "Kya karta hai", "Roz-marra ka version"], "rows": [
+    ["**Variable**", "Ek value ko naam ke saath yaad rakhta hai", "Bill ka total parchi par likhna"],
+    ["**Decision** (`if`)", "Ek raasta chunta hai", "Baarish ho to chhatri le lo"],
+    ["**Loop** (`for`, `while`)", "Steps ko repeat karta hai", "Plates ke dher me har plate dhona"],
+    ["**Function**", "Steps ke ek group ko naam deta hai taaki dobara use kar sako", "Ek recipe jise tum \"dough\" bol kar baar-baar use kar sako"]
+  ]},
+  {"title": "Loop kaise chalta hai", "steps": [
+    {"label": "total = 0 se shuru karo", "sub": "cyan"},
+    {"label": "List me koi price bachi hai?", "sub": "ek decision"},
+    {"label": "Haan: use total me jodo, phir wapas jao aur dobara pucho", "sub": "violet"},
+    {"label": "Nahi: total dikhao", "sub": "green"}
+  ]},
+  {"title": "Chaaron blocks ek chhote program me", "notes": [
+    {"text": "billTotal naam ka ek function. Use prices ki list di jati hai."},
+    {"text": "Ek variable. `let` ka matlab hai ki uski value baad me badal sakti hai."},
+    {"text": "Ek loop: andar wali lines har price ke liye ek baar chalao."},
+    {"text": "Ek decision: sirf bade bills par 50 ki chhoot milti hai."},
+    {"text": "Result usko wapas de do jisne maanga tha."},
+    {"text": "Function ko teen prices ke saath use karo, aur jo wapas aaye use print karo."}
+  ]},
+  {"title": "Ise line by line trace karo", "head": ["Pal", "price", "total"], "rows": [
+    ["Loop se pehle", "abhi koi nahi", "0"],
+    ["Pehli baar", "200", "200"],
+    ["Doosri baar", "150", "350"],
+    ["Teesri baar", "300", "650"],
+    ["`if`: kya 650, 500 ya usse zyada hai? Haan", "-", "600"],
+    ["`return`", "-", "600 print hota hai"]
+  ]},
+  {"text": "Is table ko **trace** kehte hain. Jab tumhara code ajeeb behave kare, to haath se ek trace banao. Ye slow hai, par lagbhag har baar bug pakad leta hai."},
+  {"text": "Values ke kinds"},
+  {"title": "Basic data types", "head": ["Type", "Examples", "Dhyan rakho"], "rows": [
+    ["**Number**", "`40`, `3.5`", "Fractions thode se off ho sakte hain"],
+    ["**Text** (jise **string** kehte hain)", "`'Asha'`, `'42'`", "`'42'` text hai, number nahi"],
+    ["**True ya false** (jise **boolean** kehte hain)", "`true`, `false`", "Python inhe `True`, `False` likhta hai"],
+    ["**List**", "`[200, 150, 300]`", "Positions ki ginti 0 se shuru hoti hai"]
+  ]},
+  {"text": "Type badalne se operation ka matlab badal jata hai. JavaScript me `2 + 2` ka answer `4` hai, par `'2' + '2'` ka answer `'22'` hai, kyunki do text jodne se wo chipak jate hain. Insaan ka type kiya input aam taur par text banke aata hai, isliye maths karne se pehle use convert karo."},
+  {"text": "Problem se code tak"},
+  {"text": "Beginners aksar khali file ko ghurte rehte hain. Code se shuru mat karo. Problem se shuru karo aur use chhota karo."},
+  {"items": [
+    {"title": "Ek sentence me bolo", "text": "\"Restaurant ka bill barabar baanto aur dikhao ki har insaan kitna dega.\""},
+    {"title": "Jawab ke saath ek example likho", "text": "Bill 900, teen log: har ek 300 dega."},
+    {"title": "Input aur output ki list banao", "text": "Input: bill, logon ki sankhya. Output: ek amount."},
+    {"title": "Steps ko saadi bhasha me likho", "text": "Dono numbers padho. Agar logon ki sankhya 0 ho to ruk jao. Divide karo. Result dikhao."},
+    {"title": "Ajeeb cases socho", "text": "Zero log, negative bill, 100 ko teen me baantna."},
+    {"title": "Ab code likho", "text": "Ek saada step ek ya kuch lines ban jata hai. Apne example se test karo."}
+  ]},
+  {"title": "Steps jo code ban gaye", "notes": [
+    {"text": "Ajeeb case sabse pehle handle hota hai."},
+    {"text": "`toFixed(2)` number ko do decimal places wale text me badal deta hai."}
+  ]},
+  {"text": "Errors normal hain"},
+  {"text": "**Bug** program me ek galti hai. Use dhoondhna aur theek karna **debugging** kehlata hai."},
+  {"head": ["Galti ka type", "Example", "Tum kya dekhte ho"], "rows": [
+    ["**Syntax error**: likhne ke rules todta hai", "Ek quote missing", "Ek error message, kuch nahi chalta"],
+    ["**Runtime error**: chalte waqt fail hota hai", "Aisa naam use karna jo exist nahi karta", "Beech me ruk jata hai"],
+    ["**Logic error**: instructions galat hain", "Jahan `*` chahiye tha wahan `+`", "Chalta hai, par answer galat aata hai"]
+  ]},
+  {"text": "Har professional roz error messages dekhta hai. Message ko aaram se padho. Wo aksar line aur problem dono bata deta hai."},
+  {"q": "Upar wale program me agar `quantity` 5 ho to kya print hoga?", "options": ["Total to pay: 45", "Total to pay: 200", "Total to pay: total", "120"], "why": "40 ko 5 se multiply karo to 200 aata hai."},
+  {"q": "Ek program bina kisi shikayat ke chalta hai par galat bill dikhata hai. Ye kis type ki galti hai?", "options": ["Syntax error", "Logic error", "Network error", "Hardware fault"], "why": "Likhne ke rules theek the, isliye computer ne chala diya. Instructions hi galat the."},
+  {"text": "Computer toota hua grammar pakad sakta hai, par galat idea nahi pakad sakta. \"Price me quantity jodo\" ek bilkul valid instruction hai. Sirf tumhe pata hai ki tumhara matlab multiply tha. Isliye hamesha aise numbers se test karo jinka answer tumhe pehle se pata ho."},
+  {"text": "Error message padhna"},
+  {"text": "Ye ek asli example hai. Program ki aakhri line me spelling ki chook hai."},
+  {"title": "Galti wala bill.py", "notes": [
+    {"text": "`totl` ko `total` hona chahiye."}
+  ]},
+  {"items": [
+    {"title": "Pehle aakhri line padho", "text": "`NameError`: Python ko ek aisa naam mila jo wo nahi jaanta. Wo sahi naam ka suggestion bhi deta hai."},
+    {"title": "Kahan hai, ye dhoondho", "text": "`File \"bill.py\", line 4`. Seedha usi line par jao."},
+    {"title": "Ek cheez theek karo, dobara chalao", "text": "Sirf wahi badlo, taaki pata rahe ki kis cheez ne solve kiya."}
+  ]},
+  {"title": "Khud try karo", "text": "Browser console me `billTotal` function ki apni type ki hui copy paste karo (type karo, ajnabiyon ka code paste mat karo) aur use `[100, 100]` aur phir `[400, 200]` ke saath call karo. Sahi result: pehle ke liye `200`, kyunki wo 500 se kam hai, aur doosre ke liye `550`. Phir rule ko badal kar 100 off kar do aur apne naye answers check karo."},
+  {"title": "Interview style", "items": [
+    {"q": "Compiler aur interpreter me kya difference hai?", "a": "Compiler poore program ko pehle hi translate kar deta hai. Interpreter code ko seedha chalata hai, tumhare liye alag build step ke bina. Kai modern languages dono ideas ko mila deti hain."},
+    {"q": "Algorithm kya hota hai?", "a": "Steps ki ek saaf, khatam hone wali list jo ek problem solve kare."}
+  ]},
+  {"items": [
+    "**Code** wo instructions hain jo **programming language** me likhe jate hain.",
+    "CPU sirf **machine code** chalata hai, isliye code ko translate karna padta hai.",
+    "**Compiler**: pehle translate karo. **Interpreter**: padhte-padhte chalao.",
+    "**Variable** ek naam wali value hai.",
+    "Bugs normal hain. **Debugging** kaam ka hissa hai."
+  ]}
+ ]
+}

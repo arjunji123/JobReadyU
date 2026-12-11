@@ -1,0 +1,150 @@
+{
+ "title": "Sessions vs JWT: Full Flows",
+ "summary": "Server-side sessions, JWT anatomy, rotation ke saath access + refresh tokens, aur inhe exactly kahan store karna hai.",
+ "part": "Part 2 · Authentication",
+ "blocks": [
+  {"text": "Core problem: logged-in user ko yaad rakhna"},
+  {"text": "HTTP stateless hai, phir bhi login ke baad user expect karta hai ki har request \"wahi\" ho. Iske do families ke solutions hain. **Stateful**: server ek record rakhta hai aur client ko ek opaque ID deta hai (**session**). **Stateless**: server client ko ek signed, self-contained saboot deta hai jise wo bina kisi lookup ke verify kar sakta hai (**JWT**)."},
+  {"title": "Cloakroom ka ticket ya stamp wala pass", "text": "Session cloakroom ticket hai: sirf ek number, aur details counter ke peeche rehti hain, isliye counter use cancel kar sakta hai. JWT stamp wala pass hai jis par tumhari details likhi hain: koi bhi guard stamp padhkar bharosa kar sakta hai, par expire hone se pehle koi use wapas nahi le sakta."},
+  {"text": "Session-based auth"},
+  {"title": "Session login flow", "messages": [
+    {"text": "POST /login {email, password}"},
+    {"text": "password hash verify karo"},
+    {"text": "SET sess:ab12 = {userId:7, role:\"user\"} EX 7d"},
+    {"text": "200  Set-Cookie: sid=ab12; HttpOnly; Secure; SameSite=Lax"},
+    {"text": "GET /api/me  Cookie: sid=ab12"},
+    {"text": "GET sess:ab12"},
+    {"text": "{userId:7, role:\"user\"}"},
+    {"text": "200 {id:7, ...}"},
+    {"text": "POST /logout"},
+    {"text": "DEL sess:ab12  (instant revocation)"}
+  ]},
+  {"title": "express-session + Redis ke saath sessions", "notes": [
+    {"text": "nginx/ELB ke peeche Express ko proxy par trust karna batao, warna Secure cookies set nahi hongi"},
+    {"text": "Session data Redis me rehta hai; browser tak sirf ek id jaati hai"},
+    {"text": "Anonymous visitors ke liye empty sessions mat banao"},
+    {"text": "HTTP lecture ke cookie flags: JS ise padh nahi sakti; sirf HTTPS; zyada tar CSRF-safe"},
+    {"text": "regenerate() login par NAYI id deta hai: session fixation attacks rokta hai"},
+    {"text": "Server record delete karna = asli logout"}
+  ]},
+  {"text": "`secret` cookie ko sign karta hai, isliye banayi hui session id kisi lookup se pehle hi reject ho jaati hai. Redis shared store hai: tumhari app ki har copy wahi sessions dekhti hai."},
+  {"text": "JWT: JSON Web Token"},
+  {"text": "Chaar words hamesha mix ho jaate hain. Token dekhne se pehle inhe alag kar lo."},
+  {"title": "Encode, encrypt, hash, sign", "head": ["Operation", "Reversible?", "Key chahiye?", "Purpose"], "rows": [
+    ["**Encoding** (Base64URL)", "Haan, kisi se bhi", "Nahi", "Data ko URL-safe text me likhna"],
+    ["**Encryption**", "Haan, key ke saath", "Haan", "Data ko secret rakhna"],
+    ["**Hashing**", "Nahi", "Nahi", "Data ka fingerprint banana"],
+    ["**Signing** (HMAC ya private key)", "Lagu nahi", "Haan", "Prove karna ki kisne banaya aur ki badla nahi"]
+  ]},
+  {"text": "JWT teen Base64URL strings hai jo dots se jude hain: **header.payload.signature**. Server pehle do parts ko secret ya private key se sign karta hai. Payload ko koi bhi *padh* sakta hai; valid payload sirf key rakhne wala *bana ya badal* sakta hai."},
+  {"title": "JWT anatomy: xxxxx.yyyyy.zzzzz", "layers": [
+    {"label": "HEADER", "sub": "{ \"alg\": \"RS256\", \"typ\": \"JWT\", \"kid\": \"2026-key-1\" }: kaise sign hua, kaun si key"},
+    {"label": "PAYLOAD (claims)", "sub": "{ \"sub\": \"u_7\", \"role\": \"user\", \"iat\": 1760000000, \"exp\": 1760000900, \"iss\": \"api.jobreadyu.com\", \"aud\": \"web\" }"},
+    {"label": "SIGNATURE", "sub": "RSASHA256( base64url(header) + \".\" + base64url(payload), privateKey )"}
+  ]},
+  {"text": "**Session** cloakroom token hai: ek bematlab number, aur cloakroom tumhara coat aur details rakhta hai. **JWT** ek signed ID card hai: details usi par likhi hain, aur guard sirf signature check karta hai. Card ko lookup nahi chahiye, par ek baar de diya to wapas nahi le sakte."},
+  {"text": "Payload ke fields **claims** kehlate hain. Tum sirf Node se ek token bana bhi sakte ho aur attack bhi kar sakte ho:"},
+  {"title": "jwt-by-hand.js", "notes": [
+    {"text": "Signature header aur payload dono ko ek saath cover karti hai"},
+    {"text": "Ise padhne ke liye secret nahi chahiye"},
+    {"text": "Ek claim badlo aur purani signature match nahi karti"}
+  ]},
+  {"title": "Jaanne layak registered claims", "head": ["Claim", "Matlab", "Check karein?"], "rows": [
+    ["`sub`", "Subject: user id", "Identity ke roop me use karo"],
+    ["`exp`", "Expiry (unix seconds)", "**Hamesha**; libraries kar deti hain"],
+    ["`iat` / `nbf`", "Issued at / not before", "Optional"],
+    ["`iss`", "Issuer", "Verify karo ki tumhare auth server ke barabar hai"],
+    ["`aud`", "Audience: ye kiske liye hai", "Verify karo; tokens ko doosri API par replay hone se rokta hai"],
+    ["`jti`", "Unique token id", "Revocation lists / replay detection ke liye chahiye"]
+  ]},
+  {"title": "JWT signed hai, encrypted NAHI", "text": "Koi bhi JWT jwt.io par paste karo aur tum use padh sakte ho. Payload me passwords, card numbers ya sensitive PII kabhi mat daalo. (Encrypted tokens ke liye JWE hota hai par uski kam hi zarurat padti hai.)"},
+  {"title": "HS256 vs RS256 / ES256", "head": ["", "HS256 (HMAC)", "RS256 / ES256 (asymmetric)"], "rows": [
+    ["Keys", "Ek shared secret", "Ek pair: private key sign karti hai, public key sirf verify kar sakti hai"],
+    ["Tokens kaun bana sakta hai", "Jiske paas secret ho", "Sirf auth server"],
+    ["Best for", "Single app jo issue aur verify dono karti hai", "Microservices, third-party verification, JWKS (`/.well-known/jwks.json`) se key rotation"]
+  ]},
+  {"text": "Real code me library use karo. Public keys aksar **JWKS** (JSON Web Key Set) ke roop me publish hoti hain, ek list jo verifier download karta hai."},
+  {"title": "jsonwebtoken se sign aur verify", "notes": [
+    {"text": "Payload chhota aur non-sensitive rakho; ye har request par jaata hai"},
+    {"text": "Chhoti life (5-15 min) chori hone ka nuksaan limit karti hai"},
+    {"text": "Algorithm list pin karo. Warna attackers alg:none try karte hain ya tumhari public key ko secret bana kar RS256 ko HS256 se swap karte hain"},
+    {"text": "Hamesha iss aur aud validate karo, sirf signature nahi"},
+    {"text": "Client 401 + \"expired\" ko refresh endpoint call karne ka signal maanta hai"}
+  ]},
+  {"q": "Verification code ko allowed algorithm ka naam kyun dena chahiye, jaise `algorithms: [\"HS256\"]`?", "options": ["Token ko chhota karne ke liye", "Payload ko encrypt karne ke liye", "Taaki token ye na chun sake ki use kaise verify kiya jaaye", "Expiry time badhane ke liye"], "why": "Header wahi likhta hai jisne token banaya. Server ko khud decide karna chahiye ki kaun sa algorithm accept karna hai aur baaki reject karne hain."},
+  {"title": "Stateless JWT request", "messages": [
+    {"text": "GET /api/me  Authorization: Bearer eyJ..."},
+    {"text": "signature, exp, iss, aud verify karo (na DB, na Redis)"},
+    {"text": "200 {id: 7}"}
+  ]},
+  {"text": "Catch: tum JWT ko revoke nahi kar sakte"},
+  {"text": "Valid JWT `exp` tak valid rehta hai. Kisi employee ko nikaal diya? Kisi user ko ban kiya? Unka access token abhi 15 minute aur chalega. Standard jawab hai **short-lived access tokens + long-lived refresh tokens**."},
+  {"text": "Rotation ke saath access + refresh token flow"},
+  {"items": [
+    "**Access token**: chhoti life (lagbhag 15 minute), har API call ke saath bheja jaata hai.",
+    "**Refresh token**: lambi life, sirf refresh endpoint ko bheja jaata hai naya access token paane ke liye.",
+    "**Family**: ek login se nikle saare refresh tokens."
+  ]},
+  {"title": "Access / refresh lifecycle", "messages": [
+    {"text": "POST /auth/login"},
+    {"text": "hash(refresh R1), family F, expires 30d store karo"},
+    {"text": "access JWT (15m) + Set-Cookie refresh=R1 (HttpOnly, Path=/auth)"},
+    {"text": "GET /api/data  Bearer access"},
+    {"text": "200"},
+    {"text": "(15m baad) GET /api/data  Bearer expired"},
+    {"text": "401 token expired"},
+    {"text": "POST /auth/refresh  Cookie: refresh=R1"},
+    {"text": "R1 valid aur unused? used mark karo, R2 store karo (same family)"},
+    {"text": "naya access + Set-Cookie refresh=R2"},
+    {"text": "attacker R1 replay karta hai"},
+    {"text": "R1 pehle hi used -> POORI family F revoke"},
+    {"text": "401, sab ko dobara login karna padega"}
+  ]},
+  {"text": "**Refresh token rotation**: har refresh ek bilkul naya refresh token return karta hai aur purane ko invalidate kar deta hai. Agar purana kabhi dobara dikhe, to kisi ne use chura liya hai, isliye poori family revoke karo. Refresh tokens tumhare DB me (hashed) store hote hain, jisse tumhe wo revocation power milti hai jo JWTs me nahi hoti."},
+  {"text": "Refresh token har baar kyun badalte hain? Taaki chori hui copy khud ko pakda de. Har ek sirf ek baar use ho sakta hai. Agar ek already used token dobara aaye, to do log wahi token pakde hain, aur tum nahi bata sakte ki chor kaun hai. Isliye poori family cancel karo aur fresh login maango."},
+  {"text": "Cookie padhne ke liye Express ko `cookie-parser` middleware chahiye, jo `req.cookies` bharta hai."},
+  {"title": "Rotation + reuse detection ke saath refresh endpoint", "notes": [
+    {"text": "Refresh tokens opaque random strings hain, JWTs nahi: decode karne ko kuch nahi, revoke karna aasaan"},
+    {"text": "Hash se lookup karo; DB leak se use hone layak tokens nahi khulte"},
+    {"text": "Used token ka wapas aana = chori ya bug. Family khatam karo"},
+    {"text": "path: /auth ka matlab browser ye cookie sirf refresh/logout ko bhejta hai"}
+  ]},
+  {"text": "Race condition alert: do browser tabs ek hi moment par refresh karte hain aur doosra \"reuse\" jaisa dikhta hai. Real apps ek chhoti grace window (10-30 s) allow karti hain ya client par refresh ko serialise karti hain."},
+  {"text": "Client ko tokens kahan store karne chahiye?"},
+  {"text": "**SPA** (single-page application, jaise React app) browser me chalti hai aur JavaScript se tumhari API call karti hai. `localStorage` aur `sessionStorage` chhote browser stores hain jinhe page ki koi bhi script padh sakti hai."},
+  {"title": "Storage options", "head": ["Jagah", "XSS padh sakta hai?", "CSRF risk?", "Verdict"], "rows": [
+    ["`localStorage` / `sessionStorage`", "**Haan**", "Nahi (manual header)", "Aasaan par ek XSS = token chori. Long-lived tokens ke liye avoid karo"],
+    ["JS memory (variable)", "Sirf tab jab chalti script page par ho", "Nahi", "Chhote access token ke liye achha; reload par kho jaata hai (refresh wapas la deta hai)"],
+    ["`HttpOnly` cookie", "Nahi", "Haan, SameSite + CSRF token se kam karo", "Refresh token ya session id ke liye **best**"]
+  ]},
+  {"title": "SPA + API ke liye ek solid default", "text": "Access JWT memory me (15 min). Refresh token `HttpOnly; Secure; SameSite=Strict; Path=/auth` cookie me, use hone par rotate. Page load par app chupchaap `/auth/refresh` call karke fresh access token le leti hai. `SameSite=Strict` tab chalta hai jab frontend aur API same site hon (`app.shop.com` aur `api.shop.com`). Us setup me plain cookie sessions aur bhi simple hain aur utne hi achhe."},
+  {"title": "Zyada strong option: backend-for-frontend (BFF)", "text": "Sensitive apps ke liye *saare* tokens apne ek chhote server par rakho aur browser ko sirf `HttpOnly` session cookie do. Tab XSS ke paas churane ko token nahi hota, haalaanki page khula hone par wo requests bhej sakta hai."},
+  {"text": "Sessions vs JWT: imaandaar comparison"},
+  {"head": ["", "Server session", "JWT (stateless)"], "rows": [
+    ["State", "Server store karta hai (Redis/DB)", "Client carry karta hai; lookup nahi"],
+    ["Revocation", "**Instant** (record delete karo)", "Mushkil: exp ka wait karo ya denylist rakho (phir wo dobara stateful ho jaata hai)"],
+    ["Scaling", "Instances ke beech shared store chahiye", "Koi bhi instance independently verify karta hai"],
+    ["Har request ka payload size", "Chhoti si id", "Bada (sau-do sau bytes)"],
+    ["Permissions badli", "Turant dikhti hain", "Expiry tak purani rehti hain"],
+    ["Best for", "Classic web apps, same-site SPAs, admin panels", "Microservices, mobile apps, cross-domain APIs, short-lived delegated access"]
+  ]},
+  {"title": "Mature jawab", "text": "\"JWTs sessions se behtar nahi hain; wo revocation ke badle statelessness lete hain. Agar mujhe instant logout chahiye to main sessions rakhunga. Agar services ko auth service ko call kiye bina identity verify karni ho, to main refresh tokens ke saath short-lived JWTs use karunga.\""},
+  {"q": "Ek access token 15 minute ke liye valid hai. Minute 2 par user ka account ban ho jaata hai. Pure stateless JWT check me kya hota hai?", "options": ["Request turant fail ho jaati hai", "Token expire hone tak chalta rehta hai", "Server user ko email bhejta hai", "Refresh token apne aap invalidate ho jaata hai aur API calls block ho jaati hain"], "why": "Stateless verification sirf signature aur expiry check karta hai. Ban agle refresh par (ya denylist check se) lagu hota hai."},
+  {"title": "Khud try karo", "text": "Ek test JWT (kabhi real wala nahi) ek script me paste karo aur uska beech ka part `Buffer.from(part, \"base64url\").toString()` se decode karo. Sahi result: tum har claim bina kisi secret ke padh sakte ho, aur ek character badalne se tumhare server ki verify call fail ho jaati hai."},
+  {"title": "Interview round", "items": [
+    {"q": "Session fixation kya hai?", "a": "Attacker victim ke browser me ek jaani-pehchani session id daal deta hai, victim login karta hai, aur ab attacker authenticated session share kar raha hota hai. Fix: login par nayi session id do (`regenerate`)."},
+    {"q": "`alg: none` attack kya hai?", "a": "Purani libraries aise tokens accept kar leti thi jinke header me likha hota tha ki signature nahi hai. Attackers koi bhi payload forge kar lete the. Verify ke waqt algorithms whitelist karke aur up-to-date libraries use karke rokte hain."},
+    {"q": "JWT ko localStorage me kyun nahi rakhte?", "a": "Koi bhi XSS (compromised npm dependency ya ad script samet) use padh kar bahar bhej sakta hai. HttpOnly cookies JavaScript se padhi nahi ja sakti."},
+    {"q": "JWTs ke saath logout kaise implement karoge?", "a": "Client ke tokens delete karo, refresh token server-side revoke karo, aur optionally access token ka `jti` ek short-TTL denylist (Redis) me daalo jab tak wo expire hota."},
+    {"q": "Kya HttpOnly CSRF rokta hai?", "a": "Nahi. HttpOnly JS ko cookie padhne se rokta hai (XSS chori). Browser phir bhi use cross-site requests ke saath apne aap laga deta hai, isliye SameSite aur/ya CSRF tokens chahiye."}
+  ]},
+  {"items": [
+    "Sessions: cookie me opaque id, state Redis me; instant revocation, shared store chahiye.",
+    "JWT = header.payload.signature; signed hai encrypted nahi; alg, exp, iss, aud verify karo.",
+    "JWT ko jaldi revoke nahi kar sakte; 5-15 minute ke access tokens plus rotating, hashed, server-stored refresh tokens use karo.",
+    "Purane refresh token ka reuse matlab chori: poori family revoke karo.",
+    "Long-lived credentials ke liye HttpOnly cookies prefer karo; access tokens memory me rakho.",
+    "Fixation rokne ke liye login par session id regenerate karo."
+  ]}
+ ]
+}

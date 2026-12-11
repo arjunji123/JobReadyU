@@ -1,0 +1,155 @@
+{
+ "title": "Threads, Synchronisation aur Virtual Threads",
+ "summary": "Kaam ek saath chalao, bina data corrupt kiye.",
+ "part": "Part 5 · Under the hood",
+ "blocks": [
+  {"text": "Thread kya hota hai"},
+  {"text": "**Thread** program ke andar execution ka ek independent raasta hai. Kai threads heap share karte hain, jo fayda bhi hai aur khatra bhi."},
+  {"text": "Normal program ek time par ek hi kaam karta hai, upar se neeche. Do threads ho to instructions ki do lists saath saath aage badhti hain. Kaun aage niklega ye tumhare control me nahi hai: operating system jab chahe unke beech switch kar deta hai, ek line ke beech me bhi."},
+  {"title": "start aur join", "messages": [
+    {"text": "start(): worker shuru hota hai"},
+    {"text": "join(): main intezaar karta hai"},
+    {"text": "\"working\" print karta hai"},
+    {"text": "khatam"},
+    {"text": "\"done\" print karta hai"}
+  ]},
+  {"title": "Thread start karna", "notes": [
+    {"text": "Lambda ek Runnable hai: jo kaam karna hai."},
+    {"text": "`start` naya thread banata hai. `run` call karoge to kaam current thread par hi chalega."},
+    {"text": "Uske khatam hone ka intezaar karo. `join` InterruptedException throw kar sakta hai."}
+  ]},
+  {"text": "Thread ko kaam dene ke do tareeke"},
+  {"title": "Names se logs readable bante hain", "notes": [
+    {"text": "Kaam, ye alag se describe kiya gaya ki kaun chalayega."},
+    {"text": "Naam stack dumps aur logs me dikhta hai."},
+    {"text": "Yahin chalta hai, main thread par."}
+  ]},
+  {"text": "`join` aur `sleep` ko bahar se interrupt kiya ja sakta hai, isliye wo checked `InterruptedException` declare karte hain. Unhe aise method me rakho jo `throws InterruptedException` likhta ho, ya use catch karke `Thread.currentThread().interrupt()` call karo taaki signal bana rahe."},
+  {"text": "Race conditions"},
+  {"text": "`count++` ek step lagta hai lekin teen hain: read, add, write. Do threads same purani value padh sakte hain aur ek update kho jaata hai. Ise **race condition** kehte hain."},
+  {"title": "Ek lost update", "messages": [
+    {"text": "read 5"},
+    {"text": "read 5"},
+    {"text": "write 6"},
+    {"text": "write 6"}
+  ]},
+  {"text": "Socho do log whiteboard par ek number update kar rahe hain. Dono ne 5 padha, dono ne dimaag me 6 nikaala, dono ne 6 likh diya. Do visits hui aur board par ek dikh rahi hai. Akele me kisi ne kuch galat nahi kiya."},
+  {"text": "Lost update, measure karke"},
+  {"title": "Ise kuch baar chalao", "notes": [
+    {"text": "Read, add, write. Beech me doosra thread ghus sakta hai."},
+    {"text": "Result padhne se pehle dono ka intezaar karo."}
+  ]},
+  {"text": "Jo number print hota hai wo ek example hai. Wo har run me alag hota hai aur aam taur par 200000 se kam hota hai, haalaanki kabhi kabhi ittefaq se bilkul sahi bhi aa jaata hai. Ye randomness hi in bugs ko mushkil banati hai: test kai baar pass ho sakta hai aur production me fail."},
+  {"title": "Sahi hone ke teen tareeke", "notes": [
+    {"text": "Unsafe: updates kho sakte hain."},
+    {"text": "Ek hi object ke liye is block me ek time par sirf ek thread ghus sakta hai."},
+    {"text": "Lock free atomic update, single counter ke liye ideal."}
+  ]},
+  {"text": "Table me do words aate hain. **Atomicity** ka matlab hai ki poora operation ek step me hota hai jise koi doosra thread tod nahi sakta. **Visibility** ka matlab hai ki jab ek thread value likhta hai to doosre threads ko sach me nayi value dikhti hai, purani cached copy nahi."},
+  {"title": "Tools aur wo kya promise karte hain", "head": ["Tool", "Visibility", "Atomicity", "Kis liye"], "rows": [
+    ["`volatile`", "Haan", "Nahi (`++` abhi bhi unsafe)", "Stop flag"],
+    ["`synchronized`", "Haan", "Haan, block ke liye", "Kai related fields"],
+    ["`AtomicInteger`", "Haan", "Haan, ek variable", "Counters"],
+    ["`ReentrantLock`", "Haan", "Haan", "Timeouts, interruptible locking"],
+    ["`ConcurrentHashMap`", "Haan", "Har operation par", "Shared maps"]
+  ]},
+  {"title": "volatile ke saath stop flag", "notes": [
+    {"text": "`volatile` ke bina, loop chalane wala thread shayad change kabhi notice hi na kare."},
+    {"text": "Har round me dobara check hota hai."},
+    {"text": "Alag thread se call hota hai. Ek plain write hai, isliye lock ki zarurat nahi."}
+  ]},
+  {"title": "synchronized kya karta hai", "caption": "Sirf wahi code roka jaata hai jo same lock leta hai. Jo method bina lock ke count ko chhoota hai wo ab bhi interfere kar sakta hai.", "messages": [
+    {"text": "acquire"},
+    {"text": "acquire karne ki koshish, intezaar karna padega"},
+    {"text": "count++"},
+    {"text": "release"},
+    {"text": "ab tumhara"},
+    {"text": "count++"}
+  ]},
+  {"text": "Deadlock"},
+  {"text": "**Deadlock** tab hota hai jab thread A lock 1 pakde hai aur lock 2 ka intezaar kar raha hai, aur thread B lock 2 pakde hai aur lock 1 ka intezaar kar raha hai. Simple ilaaj ye hai ki locks hamesha ek hi order me lo."},
+  {"title": "Intezaar ka ek circle", "steps": [
+    {"label": "A ke paas lock 1", "sub": "lock 2 chahiye"},
+    {"label": "B ke paas lock 2", "sub": "lock 1 chahiye"},
+    {"label": "Koi nahi hilta", "sub": "deadlock"}
+  ]},
+  {"tabs": [
+    {"label": "Deadlock ho sakta hai"},
+    {"label": "Hamesha same order"}
+  ]},
+  {"text": "Pehle version me ek thread A se B ko bhejta hai aur doosra B se A ko. Har ek apna `from` pakad leta hai aur doosre ke wale ka intezaar karta hai. Chhoti id wala lock pehle lene se dono pehle same lock ke liye haath badhate hain, to ek bas apni baari ka intezaar karta hai."},
+  {"text": "Executors"},
+  {"text": "Har task ke liye haath se thread mat banao. **Executor** pool manage karta hai aur har result ke liye ek `Future` wapas deta hai."},
+  {"title": "Ek thread pool", "notes": [
+    {"text": "Chaar reusable threads. Java 19 se executors ko try with resources se close kiya ja sakta hai."},
+    {"text": "Submit karte hi turant return ho jaata hai."},
+    {"text": "`get` result ka intezaar karta hai. Real code me ye checked exceptions throw karta hai."}
+  ]},
+  {"text": "`CompletableFuture` aur aage jaata hai: tum aise steps chain karte ho jo pichhle steps khatam hone par chalte hain, `thenApply`, `thenCombine` aur `exceptionally` ke saath."},
+  {"text": "Virtual threads (Java 21)"},
+  {"text": "Normal **platform thread** operating system ka thread hota hai, isliye kuch hazaar practical limit hai. **Virtual thread** JVM manage karta hai aur bahut sasta hota hai, isliye tumhare paas unki bahut badi sankhya ho sakti hai. Jab ek network ya database ka intezaar karta hai, to uska carrier thread kisi doosre ko chalata hai."},
+  {"title": "Har task ke liye ek virtual thread", "notes": [
+    {"text": "Tune karne ke liye koi pool size nahi. Har task ko apna virtual thread milta hai."},
+    {"text": "Sleep karne se carrier thread free ho jaata hai. Dus hazaar ke dus hazaar lagbhag ek second me khatam ho jaate hain."}
+  ]},
+  {"title": "Platform aur virtual threads", "head": ["", "Platform thread", "Virtual thread"], "rows": [
+    ["Kaun manage karta hai", "Operating system", "JVM"],
+    ["Banane ka cost", "Zyada, isliye pool karte hain", "Bahut kam, isliye har task ke liye ek banao"],
+    ["I/O ka intezaar karte waqt", "Occupied rehta hai", "Apne carrier se utar jaata hai"],
+    ["Sabse achha kis liye", "Heavy calculation", "Aise bahut se tasks jo zyada tar intezaar karte hain"]
+  ]},
+  {"text": "Java 24 se, jo virtual thread `synchronized` block ke andar wait karta hai wo bhi apna carrier release kar deta hai. Is wajah se har `synchronized` ko `ReentrantLock` se badalne ki purani salah ab out of date hai."},
+  {"title": "Wo kya nahi karte", "text": "Virtual threads us kaam me help karte hain jo **intezaar** karta hai. Wo heavy calculation ko tez nahi karte, aur shared data me abhi bhi wahi savdhani chahiye."},
+  {"title": "Restaurant ke waiters", "text": "Waiter kitchen me tab tak khada nahi rehta jab tak ek dish ready na ho. Wo is beech doosre orders le leta hai. Virtual thread bhi apna carrier isi tarah free kar deta hai."},
+  {"text": "Thread ki zindagi"},
+  {"title": "States", "steps": [
+    {"label": "NEW", "sub": "bana"},
+    {"label": "RUNNABLE", "sub": "ready ya running"},
+    {"label": "BLOCKED", "sub": "lock ka intezaar"},
+    {"label": "WAITING", "sub": "signal ka intezaar"},
+    {"label": "TIMED_WAITING", "sub": "time limit ke saath intezaar"},
+    {"label": "TERMINATED", "sub": "khatam"}
+  ]},
+  {"text": "CompletableFuture se chaining"},
+  {"title": "Do calls ek saath, phir combine", "notes": [
+    {"text": "Turant background thread par shuru ho jaata hai."},
+    {"text": "Tab chalta hai jab dono results ready ho jayein."},
+    {"text": "Koi bhi pichhla step fail ho to fallback."},
+    {"text": "Final result ka intezaar karo."}
+  ]},
+  {"text": "Threads ke beech map share karna"},
+  {"title": "Safely count karna", "notes": [
+    {"text": "Kai threads se access ke liye bana hai."},
+    {"text": "Read aur update ek atomic step me. Alag get phir put updates kho deta."},
+    {"text": "try block se bahar nikalte hi saare tasks ka intezaar hota hai."}
+  ]},
+  {"text": "Producer aur consumer"},
+  {"title": "Blocking queue intezaar tumhare liye karti hai", "notes": [
+    {"text": "Queue full ho to `put` intezaar karta hai."},
+    {"text": "Interrupt flag wapas set karo taaki callers use abhi bhi dekh sakein."},
+    {"text": "Queue khaali ho to `take` intezaar karta hai."}
+  ]},
+  {"title": "Symptom, wajah, fix", "head": ["Symptom", "Wajah", "Fix"], "rows": [
+    ["Totals kabhi kabhi bahut kam aate hain", "Race condition", "Atomic class ya lock"],
+    ["Loop ko flag ka change kabhi dikhta hi nahi", "Visibility ki guarantee nahi", "`volatile`"],
+    ["Program hang ho gaya, CPU idle", "Deadlock", "Fixed lock order, thread dump padho"],
+    ["Program exit nahi hota", "Thread pool kabhi shut down nahi hua", "try with resources ya `shutdown()`"],
+    ["Exception gayab ho gaya", "Wo ek `Future` me stored hai jise kisi ne padha nahi", "`get()` call karo aur `ExecutionException` handle karo"]
+  ]},
+  {"title": "Khud try karo", "text": "Ek plain int ko do threads se 100,000 baar badhao aur result kuch baar print karo. Phir use do tareeke se fix karo: ek baar `synchronized` se aur ek baar `AtomicInteger` se."},
+  {"text": "Sabse aasaani se fix hone wala concurrent bug wo hai jo tumne mutable data share na karke hone hi nahi diya."},
+  {"q": "`volatile` kya guarantee deta hai?", "options": ["Ki `count++` atomic hai", "Ki sirf ek thread chalta hai", "Ki doosre threads ko latest write dikhta hai", "Ki deadlock nahi hoga"], "why": "Ye visibility deta hai, atomic compound updates nahi."},
+  {"q": "`thread.start()` ki jagah `thread.run()` call karo to kya hoga?", "options": ["Compile error", "Do threads start honge", "Kuch bhi nahi", "Code current thread par chalega"], "why": "`run` ek aam method call hai."},
+  {"title": "Interview questions", "items": [
+    {"q": "`synchronized` aur `ReentrantLock` me kya fark hai?", "a": "Dono mutual exclusion dete hain. `synchronized` simple hai aur apne aap release ho jaata hai. `ReentrantLock` me timed aur interruptible acquisition aur kai conditions milti hain, aur unlock `finally` me karna padta hai."},
+    {"q": "`wait` aur `sleep` me kya fark hai?", "a": "`sleep` thread ko pause karta hai aur locks pakde rakhta hai. `wait` monitor pakde hue call hota hai, use release karta hai aur notify hone ka intezaar karta hai."},
+    {"q": "Virtual threads kab chunoge?", "a": "Aise servers ke liye jo bahut saari blocking calls karte hain, jaise har request ek thread jo databases aur APIs se baat karti hai. CPU bound kaam ke liye processor count ke size ka pool use karo."}
+  ]},
+  {"items": [
+    "Shared mutable state ko protection chahiye",
+    "Atomics, locks ya concurrent collections use karo",
+    "Locks hamesha ek jaise order me lo",
+    "Executors threads manage karte hain, aur virtual threads intezaar wale kaam ke liye theek hain"
+  ]}
+ ]
+}

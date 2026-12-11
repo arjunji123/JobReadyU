@@ -1,0 +1,140 @@
+{
+ "title": "Modules aur core APIs",
+ "summary": "ESM vs CommonJS, aur wo core modules jo tum roz use karoge: fs, path, events, buffers, streams aur ek raw http server.",
+ "part": "Part 2 · Runtime Internals",
+ "blocks": [
+  {"text": "ESM vs CommonJS"},
+  {"text": "Node me do module systems hain. **CommonJS (CJS)** original hai: `require()` aur `module.exports`. **ES Modules (ESM)** JavaScript ka standard hai: `import` aur `export`. **Module** bas ek file hoti hai jiska apna private scope hota hai; wo sirf wahi share karti hai jo wo export kare. Naye projects me ESM use karo. CJS tumhe purane codebases aur bahut saare tutorials me abhi bhi milega."},
+  {"tabs": [
+    {"label": "ESM", "notes": [
+      {"text": "ESM me relative imports me file extension likhna ZARURI hai"},
+      {"text": "node: prefix se saaf pata chalta hai ki module built-in hai"},
+      {"text": "Top-level await sirf ESM me chalta hai"}
+    ]},
+    {"label": "CommonJS", "notes": [
+      {"text": "require synchronous hai aur kahin bhi call ho sakta hai, if ke andar bhi"},
+      {"text": "ESM me __dirname nahi hota: import.meta.dirname use karo (Node 20.11+)"}
+    ]}
+  ]},
+  {"title": "ESM vs CJS aamne-saamne", "head": ["", "CommonJS", "ES Modules"], "rows": [
+    ["Syntax", "`require` / `module.exports`", "`import` / `export`"],
+    ["Loading", "Synchronous, runtime par", "Static analysis, async loading"],
+    ["Enable kaise karein", "`.js` ke liye default, ya `.cjs`", "package.json me `\"type\": \"module\"`, ya `.mjs`"],
+    ["Top-level await", "Nahi", "Haan"],
+    ["`__dirname`", "Haan", "Nahi - `import.meta.dirname` / `import.meta.url` use karo"],
+    ["Tum kya import karte ho", "`module.exports` ki value (destructuring use copy kar leta hai)", "Live bindings: baad ke changes bhi dikhte hain"],
+    ["Tree-shaking (build me unused code hatana)", "Mushkil", "Aasaan"],
+    ["Interop", "CJS se `import()` chalta hai", "22.12 aur 20.19 se `require()` ESM load kar sakta hai, agar usme top-level await na ho"]
+  ]},
+  {"title": "Bahut common error", "text": "`SyntaxError: Cannot use import statement outside a module` ka matlab Node ne tumhari file ko CJS maana. Fix: package.json me `\"type\": \"module\"` daalo ya file ko `.mjs` rename karo. Ulta error, `require is not defined in ES module scope`, matlab tumne ESM file me `require` use kiya."},
+  {"text": "Module caching aur wrapper"},
+  {"text": "Module **sirf ek baar** execute hota hai. Node exports ko cache kar leta hai, isliye ek hi module import karne wali das files ek hi instance share karti hain. To shared object, jaise database connection, ek file me ban sakta hai aur har jagah reuse hota hai (**singleton**: poori app ke liye ek hi instance)."},
+  {"title": "teen chhoti files", "notes": [
+    {"text": "Sirf ek baar print hota hai, bhale hi do files db.js import karti hain"},
+    {"text": "a.js aur main.js ke paas bilkul wahi object hai"}
+  ]},
+  {"text": "Pehla import file ko chalata hai aur result rakh leta hai. Har baad ke import ko **wahi object** milta hai, nayi copy nahi. Ek shared database connection ke liye ye kaam ka hai, aur agar tumne socha tha ki har file zero se shuru hogi to hairaani hogi."},
+  {"text": "**Circular imports** (A, B ko import kare, B, A ko) asli jaal hain. CommonJS me tumhe wahi milta hai jo *ab tak* export hua, aksar `undefined`. ESM me `const` ko bahut jaldi chhune par `ReferenceError` throw hota hai. Cycle todne ke liye shared hissa teesri file me daal do."},
+  {"title": "Import string ka matlab", "head": ["Tum likhte ho", "Node dhoondta hai"], "rows": [
+    ["`node:fs`", "Node me built-in module"],
+    ["`./math.js` ya `../x.js`", "Current file ke relative ek file"],
+    ["`express`", "`node_modules` folder ke andar ek package, upar ki taraf search karte hue"]
+  ]},
+  {"text": "path: file paths ke liye kabhi strings jodo mat"},
+  {"title": "paths.js", "notes": [
+    {"text": "import.meta.url ek file:// URL hai; use path me convert karo"},
+    {"text": "join har OS ke hisaab se sahi separator (/ ya \\\\) lagata hai - kabhi dir + \"/\" + name mat karo"},
+    {"text": "resolve hamesha absolute path deta hai"}
+  ]},
+  {"text": "fs: callbacks ke upar promises, badi files ke liye streams"},
+  {"text": "`fs` module ke teen flavours hain: callback (`fs.readFile`), sync (`fs.readFileSync`) aur promise (`fs/promises`). Servers me **promise** wala use karo. Sync startup scripts aur CLIs ke liye theek hai, request handler ke andar kabhi nahi."},
+  {"title": "notes-store.js", "notes": [
+    {"text": "recursive:true mkdir ko idempotent bana deta hai"},
+    {"text": "writeFile file ko replace karta hai; append karne ke liye appendFile ya flag \"a\" use karo"},
+    {"text": "Hamesha encoding do, warna Buffer milta hai"},
+    {"text": "Message text ki jagah err.code (ENOENT, EACCES, EEXIST) check karo"}
+  ]},
+  {"text": "readFile POORI file RAM me load karta hai. 2 GB ki log file = crash. Badi files ke liye streams use karo (neeche)."},
+  {"text": "events: observer pattern built-in"},
+  {"text": "**Event** ek named signal hai ki kuch hua. `EventEmitter` wo object hai jo events announce kar sakta hai; **listeners** wo functions hain jo unka wait karte hain. Streams, HTTP servers aur `process` sab emitters hain. Listener `on` se register hota hai aur event `emit` se fire hota hai."},
+  {"title": "order-events.js", "notes": [
+    {"text": "emit listeners ko synchronously chalata hai, register hone ke order me"},
+    {"text": "once pehli call ke baad apne aap hat jata hai"},
+    {"text": "Bina listener wala 'error' event throw karta hai aur process crash kar sakta hai"}
+  ]},
+  {"title": "Memory leak ki chetavani", "text": "`MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 listeners added` ka matlab tum baar-baar `on()` call kar rahe ho (aksar request handler ke andar) aur listener kabhi hata nahi rahe. Registration ko handler ke bahar le jao ya `off()` / `once()` use karo."},
+  {"text": "Buffers: raw bytes"},
+  {"text": "`Buffer` bytes ka fixed-size chunk hai, `Uint8Array` ki subclass. Files, network packets, images ya crypto ke saath kaam karte waqt ye milta hai. Strings text hain; buffers bytes. **Encoding** (jaise UTF-8) dono ke beech convert karne ka rule hai."},
+  {"title": "buffers.js", "notes": [
+    {"text": "Accent wale letter ko UTF-8 me 2 bytes lagte hain: length bytes ginti hai"},
+    {"text": "Base64 aur hex bytes ko plain text me likhte hain, tokens aur hashes me common"},
+    {"text": "Jab tak har byte overwrite na karo, allocUnsafe ki jagah alloc use karo"}
+  ]},
+  {"q": "`Buffer.from(\"Café\", \"utf8\").length` 4 nahi, 5 kyun hai?", "options": ["Buffers ek hidden ending byte jodte hain", "Word me paanch letters hain", "UTF-8 har character ke liye do bytes use karta hai", "Length bytes ginti hai, aur `é` UTF-8 me do bytes leta hai"], "why": "Buffer bytes rakhta hai, characters nahi. Plain English letters ek-ek byte lete hain, jabki é do leta hai."},
+  {"text": "Streams: data ko chunks me process karo"},
+  {"title": "Real life me", "text": "Poori paani ki tanki bharke ship karna (readFile) versus paani ko pipe se behne dena (stream). **Stream** wahi pipe hai: data ek chhote tukde (**chunk**) ke hisaab se handle hota hai. Pipe ko tanki jitni memory nahi chahiye: jo aata hai wo seedha aage chala jata hai. Badi file ka matlab zyada memory nahi."},
+  {"title": "Chaar stream types", "head": ["Type", "Role", "Example"], "rows": [
+    ["Readable", "Data ka source", "`fs.createReadStream`, server par `http` request, `process.stdin`"],
+    ["Writable", "Destination", "`fs.createWriteStream`, `http` response, `process.stdout`"],
+    ["Duplex", "Dono, independent", "Network connection (TCP socket)"],
+    ["Transform", "Duplex jo data modify karta hai", "`zlib.createGzip()`, crypto ciphers"]
+  ]},
+  {"title": "gzip-file.js", "notes": [
+    {"text": "pipeline ka promise version aaj ka modern default hai"},
+    {"text": "pipeline chain jodta hai AUR error par saari streams destroy karta hai - koi leak nahi"},
+    {"text": "64 KB chunks padhta hai, isliye 5 GB file bhi kuch MB RAM me chal jati hai"}
+  ]},
+  {"text": "**Backpressure** pipes ko safe banata hai: agar writable side readable side se slow hai, to wo 'pause' ka signal deta hai taaki buffer fat na jaye. `.pipe()` aur `pipeline()` ye tumhare liye sambhalte hain. Manual `write()` calls jo return value `false` ko ignore karti hain, nahi sambhalti."},
+  {"text": "Backpressure matlab bade bucket se patli funnel me paani daalna. Daalte rahoge to overflow hoga, jo yahan memory bhar jana hai. `pipeline` funnel ko dekhta rehta hai aur jab tak jagah na bane daalna rok deta hai, isliye tumhe ise khud manage nahi karna padta."},
+  {"title": "Backpressure: fast reader, slow writer", "messages": [
+    {"text": "write(chunk) true return karta hai"},
+    {"text": "write(chunk) false return karta hai"},
+    {"text": "buffer full: pause"},
+    {"text": "'drain' event: resume"},
+    {"text": "write(agla chunk)"}
+  ]},
+  {"text": "Apna **Transform** likhna chhota sa kaam hai. Tumhe ek chunk milta hai, aur badla hua chunk tum `callback` ko de dete ho."},
+  {"title": "shout.js", "notes": [
+    {"text": "Pehla argument error hai (null = sab theek), doosra output chunk"},
+    {"text": "process.stdout ek Writable hai: tumhara terminal"}
+  ]},
+  {"title": "Stream pipeline ek samay me sirf ek chunk rakhti hai", "steps": [
+    {"label": "File padho", "sub": "64 KB chunk"},
+    {"label": "Gzip", "sub": "chunk ko compress karta hai"},
+    {"label": "File likho", "sub": "slow ho to reading ruk jati hai (backpressure)"}
+  ]},
+  {"text": "Badi file ko line by line padhna"},
+  {"text": "Stream tumhe chunks deti hai, aur ek chunk line ke beech me bhi khatam ho sakta hai. Jab lines matter karti hain, jaise log files aur CSV files me, built-in `readline` module use karo. Ye stream ke upar baithta hai aur tumhe ek time par ek poori line deta hai, isliye file kitni bhi badi ho memory chhoti rehti hai."},
+  {"title": "warnings.js", "notes": [
+    {"text": "Bas padhne ke liye ek chhoti file banane ke liye. Asli log pehle se hota hai"},
+    {"text": "Windows ke line ending \\r\\n ko ek hi break maanta hai"},
+    {"text": "for await agli line tab leta hai jab wo ready ho. Sirf current line hold hoti hai"}
+  ]},
+  {"text": "http: bina kisi framework ke server"},
+  {"text": "Tumne pehle lecture me ek basic server banaya tha. Ab wo hissa jodo jo missing tha: request body padhna. **Express**, jis framework se tum jaldi milne wale ho, bilkul isi ke upar ek patli layer hai, isliye raw version se tum jawab de paoge ki 'Express mere liye kya karta hai?'"},
+  {"title": "raw-server.js", "notes": [
+    {"text": "Routing manual hai: URL tum parse karte ho aur compare bhi khud karte ho"},
+    {"text": "Request body chunks ki stream ki tarah aati hai"},
+    {"text": "Kharab JSON par JSON.parse throw karta hai. Yahan use koi pakadta nahi, isliye process crash ho jata hai"},
+    {"text": "Fallback 404 - Express ye free me deta hai"}
+  ]},
+  {"title": "Built-in fetch", "text": "Node se *doosre* servers ko call karne ke liye wahi global `fetch` use karo jo tum browser se jaante ho (undici naam ki library par bana hai). Global ye bhi hain: `AbortController`, `URL`, `structuredClone`, `crypto.randomUUID()` aur `Blob`. Simple calls ke liye tumhe shayad hi kisi extra HTTP client package ki zarurat padti hai."},
+  {"q": "Server me tumhe 4 GB ka video ek folder se doosre me copy karna hai. Sabse achha approach?", "options": ["fs.readFileSync phir writeFileSync", "fs.promises.readFile phir writeFile", "stream.pipeline(createReadStream, createWriteStream)", "Use JSON.parse se padho"], "why": "Streaming memory ko constant rakhti hai aur backpressure sambhalti hai. Baaki options poori file memory me load karte hain (ya loop ko block karte hain)."},
+  {"title": "Khud try karo", "text": "Ek script likho jo text file ko line by line stream kare (`node:readline` use karo) aur `ERROR` wali lines ginke number `report.txt` me likhe. Sahi result: wo aisi file par bhi chale jo memory me rakhne layak badi ho, aur input file na mile to saaf message print kare aur exit code 1 ke saath band ho."},
+  {"items": [
+    {"q": "require vs import - asli farak kya hain?", "a": "`require` synchronous aur dynamic hai aur wahi return karta hai jo `module.exports` me ho. `import` statically analyse hota hai, asynchronous hai aur live bindings deta hai; ye top-level await aur tree-shaking support karta hai. ESM ko explicit file extensions chahiye aur usme `__dirname` nahi hota."},
+    {"q": "Buffer kya hai?", "a": "V8 heap ke bahar raw memory ka fixed-length block, jo Uint8Array subclass ki tarah milta hai. Binary data ke liye use hota hai: files, sockets, crypto. Ye utf8, base64 aur hex jaisi encodings se strings me aur strings se convert hota hai."},
+    {"q": "Streams kya hain aur kyun use karein?", "a": "Wo data ke liye abstractions jo samay ke saath aata hai. Ye data ko chunk by chunk process karti hain taaki memory constant rahe, aur backpressure support karti hain. Chaar types: readable, writable, duplex, transform. Unhe safely jodne ke liye `pipeline` use karo."},
+    {"q": "Agar EventEmitter bina listener ke error emit kare to kya hota hai?", "a": "Node us error ko throw karta hai. Uncaught rahe to process terminate ho jata hai. Jo streams aur emitters tum banao unpar hamesha `error` listener lagao."}
+  ]},
+  {"items": [
+    "ESM (\"type\": \"module\") ko prefer karo, core modules ke liye `node:` prefix lagao",
+    "ESM me relative imports me extensions chahiye; `__dirname` ki jagah `import.meta.dirname` use karo",
+    "Paths ke liye path.join / path.resolve, servers me `fs/promises`, sync fs sirf startup par",
+    "EventEmitter: `on`, `once`, `emit`, `off`; hamesha `error` handle karo; listener leaks par nazar rakho",
+    "Buffer = bytes; convert karte waqt hamesha encoding batao",
+    "Bade data ke liye Streams + `pipeline`, ye constant memory aur backpressure dete hain",
+    "Express `http.createServer` ke upar ek convenience layer hai"
+  ]}
+ ]
+}

@@ -1,0 +1,157 @@
+{
+ "title": "Express fundamentals",
+ "summary": "Routing, middleware chain, built-in parsers, error handling aur Express 5 ke changes.",
+ "part": "Part 3 · Tooling & Express",
+ "blocks": [
+  {"text": "Express kyun"},
+  {"text": "Express `http` ke upar ek minimal web framework hai. Ye tumhe teen cheezein deta hai: **routing** (method + URL match karna), **middleware** (pipeline me functions) aur behtar `req`/`res` (`res.json`, `res.status`, `req.params`). Baaki sab (auth, validation, DB) tum khud laate ho. **Route** ek rule hai jaise 'jab /api/notes ke liye GET aaye, ye function chalao'. Express **5** npm par default hai (`npm i express`), isliye ye lecture uske rules use karta hai."},
+  {"text": "REST ek minute me"},
+  {"text": "**API** un URLs ka set hai jo tumhara server doosre programs ko offer karta hai. Common style **REST** hai: URLs cheezon ka naam batate hain (**resources**, jaise notes) aur HTTP method batata hai ki unke saath kya karna hai. **CRUD** ka matlab create, read, update, delete. REST APIs and Auth topic aur aage jata hai."},
+  {"title": "Notes ke liye ek REST API", "head": ["Request", "Kya karta hai", "Success status"], "rows": [
+    ["`GET /api/notes`", "Notes ki list", "200"],
+    ["`GET /api/notes/5`", "Ek padhna", "200"],
+    ["`POST /api/notes`", "Create karna", "201"],
+    ["`PATCH /api/notes/5`", "Kuch fields badalna", "200"],
+    ["`DELETE /api/notes/5`", "Hatana", "204 (bina body)"]
+  ]},
+  {"title": "src/server.js", "notes": [
+    {"text": "Is line ke bina Express 5 me req.body undefined hota hai"},
+    {"text": "Handler signature: (req, res). Theek ek response bhejo."},
+    {"text": ":id ek route parameter hai - hamesha string, use convert karo"},
+    {"text": "return function ko rokta hai; bhoolne par \"headers already sent\" aata hai"},
+    {"text": "Successful POST ke liye 201 Created sahi code hai"}
+  ]},
+  {"title": "update aur delete (app.listen ke upar add karo)", "notes": [
+    {"text": "Sirf wahi fields lo jo tum allow karte ho. ?? {} bina body wali request ko cover karta hai"},
+    {"text": "204 ka matlab success, wapas bhejne ko kuch nahi"}
+  ]},
+  {"title": "Doosre terminal se try karo", "notes": [
+    {"text": "-X method set karta hai"},
+    {"text": "Is header ke bina express.json() body ko ignore kar deta hai"},
+    {"text": "-d request body hai"}
+  ]},
+  {"title": "Ye data temporary hai", "text": "`notes` array server ki memory me rehta hai. Server restart karo aur tumhare changes gayab. Database ye theek karta hai, do lectures baad. Ye bhi dhyan do ki `notes.length + 1` delete ke baad id repeat kar sakta hai; database ids sahi tarah se generate karta hai."},
+  {"title": "Ek airport", "text": "Request ek passenger hai. Middleware order me stations hain: ticket check, security, passport. Route gate hai. Koi bhi station passenger ko wapas bhej sakta hai, aur error handler help desk hai jahan problem wale sabhi bheje jate hain."},
+  {"text": "Routing gehrai me"},
+  {"title": "Request ka data kahan rehta hai", "head": ["Source", "Property", "Example URL / request", "Value"], "rows": [
+    ["Path params", "`req.params`", "`/users/42`, route `/users/:id` ke saath", "`{ id: \"42\" }`"],
+    ["Query string", "`req.query`", "`/search?q=node&page=2`", "`{ q: \"node\", page: \"2\" }`"],
+    ["Body", "`req.body`", "POST JSON `{ \"name\": \"Asha\" }`", "`{ name: \"Asha\" }`"],
+    ["Headers", "`req.get(\"x\")` / `req.headers`", "Authorization: Bearer ...", "string"],
+    ["Cookies", "`req.cookies` (cookie-parser chahiye)", "Cookie: sid=abc", "object"]
+  ]},
+  {"text": "Related routes ko `express.Router()` se group karo aur ek prefix ke neeche mount (attach) karo. Agle example me `listNotes`, `getNote` aur baaki tumhare handler functions ki jagah hain. Routers apne **middleware** ke saath mini-apps hain, yaani aise functions jo tumhare handler tak jaate raaste me chalte hain; agla section unhe cover karta hai."},
+  {"title": "src/routes/notes.routes.js", "notes": [
+    {"text": "Yahan ke paths mount point /api/notes ke relative hain"},
+    {"text": "route() ek hi path par verbs ko bina path dohraye chain karta hai"},
+    {"text": "router.param jab bhi :id aata hai ek baar chalta hai, validation ke liye achhi jagah"},
+    {"text": "Mounting prefix: GET /api/notes/5 getNote tak pahunchta hai"}
+  ]},
+  {"q": "Ek router `app.use(\"/api/notes\", router)` se mount hai. `router.get(\"/:id\")` kaun sa URL match karta hai?", "options": ["`/5`", "`/api/notes/5`", "`/api/5`", "`/api/notes`"], "why": "Mount prefix router ke andar ke har path ke aage jod diya jata hai."},
+  {"title": "Express 5 me route-syntax changes", "text": "Wildcards ka naam hona zaruri hai: `'*'` ki jagah `app.get('/*splat', ...)`. `'/*splat'` khud `/` ko match nahi karta; uske liye `'/{*splat}'` use karo. Optional segments braces use karte hain: `/:file{.:ext}`. Path strings me regex characters ab supported nahi hain. Saath me: `req.query` ek getter hai, `res.status()` sirf valid integer codes leta hai, aur `app.del()` hata diya gaya hai."},
+  {"text": "Middleware: Express ka dil"},
+  {"text": "Middleware ek function `(req, res, next)` hai. Wo `req`/`res` padh ya badal sakta hai, response bhej kar request khatam kar sakta hai, ya `next()` call karke control agle function ko de sakta hai. `app.use` aur route definitions ka order hi execution order **hota hai**."},
+  {"title": "Middleware chain (upar se neeche, registration order me)", "steps": [
+    {"label": "Request", "sub": "GET /api/notes/5"},
+    {"label": "logger", "sub": "next()"},
+    {"label": "cors / helmet", "sub": "next()"},
+    {"label": "express.json()", "sub": "req.body bharta hai"},
+    {"label": "auth", "sub": "token nahi? 401 bhejo aur ruk jao"},
+    {"label": "route handler", "sub": "res.json(...)"},
+    {"label": "Response"}
+  ], "edges": ["", "", "", "authorized", "", ""]},
+  {"text": "Middleware checkpoints ki ek line hai. Har ek request ko dekh sakta hai, stamp laga sakta hai, wapas bhej sakta hai, ya `next()` se aage jaane de sakta hai. Tum `app.use` jis order me likhte ho wahi line ka order hai, isliye JSON reader us route se **pehle** khada hona chahiye jise `req.body` chahiye."},
+  {"title": "Pyaaz: kya kab chalta hai", "messages": [
+    {"text": "GET /notes/5"},
+    {"text": "next()"},
+    {"text": "next() (token OK)"},
+    {"text": "throw / next(err)"},
+    {"text": "500 JSON error"}
+  ]},
+  {"text": "Neeche ke example me **token** ek string hai jo client ye saabit karne ke liye bhejta hai ki wo kaun hai, aam taur par `Authorization` header me. `verifyToken`, `requireAdmin` aur `adminRouter` tumhare apne code ki jagah hain. Tokens kaise bante aur check hote hain ye REST APIs and Auth topic me hai."},
+  {"title": "middleware.js", "notes": [
+    {"text": "'finish' event tab fire hota hai jab response bhej diya jata hai - total time yahin naapo"},
+    {"text": "next() bhool gaye to request tab tak atki rehti hai jab tak client timeout na kare"},
+    {"text": "Ya to respond karo YA next() call karo: dono kabhi nahi"},
+    {"text": "req.user se middleware aage data pass karta hai"},
+    {"text": "Final handler se pehle kai middleware list kiye ja sakte hain"}
+  ]},
+  {"title": "Middleware jo tum lagbhag har project me use karoge", "head": ["Package / built-in", "Kis liye"], "rows": [
+    ["`express.json()` / `express.urlencoded({ extended: true })`", "JSON aur HTML form bodies parse karna"],
+    ["`express.static(\"public\")`", "Static files serve karna"],
+    ["`cors`", "Doosre origin se browser calls allow karna"],
+    ["`helmet`", "Security headers set karta hai (HSTS, X-Content-Type-Options, ...)"],
+    ["`compression`", "Responses ka gzip (aksar nginx/CDN par behtar hota hai)"],
+    ["`express-rate-limit`", "Abusive clients ko throttle karna"],
+    ["`morgan` / `pino-http`", "Request logging"],
+    ["`multer`", "multipart file uploads"],
+    ["`cookie-parser`", "Cookies ko req.cookies me parse karna"]
+  ]},
+  {"text": "CORS: browser tumhara frontend kyun block karta hai"},
+  {"text": "**Origin** matlab protocol + host + port. `http://localhost:5173` par React app aur `http://localhost:3000` par tumhari API alag origins hain. Default me browser page ko doosre origin ka response padhne nahi deta. **CORS** (Cross-Origin Resource Sharing) wo tarika hai jisse server response headers se kehta hai 'is origin ko allow hai'."},
+  {"title": "JSON ke saath ek cross-origin POST", "messages": [
+    {"text": "OPTIONS (preflight): kya main aa sakta hu?"},
+    {"text": "Allow-Origin, Allow-Methods"},
+    {"text": "POST /api/notes"},
+    {"text": "201 + Allow-Origin"}
+  ]},
+  {"text": "CORS **browser** ka lagaya hua rule hai, tumhare server ke charon taraf deewar nahi. Browser tumhari API se poochta hai \"kya us doosre origin ka page ye padh sakta hai?\" aur tumhare reply ke headers maanta hai. curl jaise tools kabhi poochte hi nahi, isliye CORS authentication ka replacement nahi hai."},
+  {"title": "security basics (npm i cors helmet)", "notes": [
+    {"text": "Sensible defaults ke saath protective response headers lagata hai"},
+    {"text": "Ek allow-list. CORS sirf browser users ko protect karta hai: curl ise ignore karta hai"}
+  ]},
+  {"q": "Ek middleware na next() call karta hai na response bhejta hai. Kya hota hai?", "options": ["Express agle par skip kar deta hai", "Request tab tak atki rehti hai jab tak client timeout na kare", "Express 500 return karta hai", "Express 404 return karta hai"], "why": "Express ka apna koi timeout nahi hai; control sirf next() ya response se aage badhta hai. Hamesha ek na ek karo."},
+  {"text": "Error handling"},
+  {"text": "Error-handling middleware me **chaar** arguments hote hain: `(err, req, res, next)`. Express use parameters ki isi ginti (uski **arity**) se pehchanta hai. Use saare routes ke **baad** register karna hai. Express 4 me throw karne wale async handlers pakde nahi jaate the (`next(err)` ya wrapper chahiye tha). **Express 5** me async handler me rejected promise ya thrown error apne aap error handler ko pass ho jata hai."},
+  {"title": "errors.js", "notes": [
+    {"text": "Ek chhoti custom error class HTTP status saath le jati hai"},
+    {"text": "Express 5: async errors bina try/catch ke error handler tak pahunch jate hain"},
+    {"text": "Catch-all 404 handler routes ke baad baithta hai"},
+    {"text": "4-parameter signature hi use error handler banata hai"},
+    {"text": "Agar headers pehle hi chale gaye, to default handler ko delegate karo"},
+    {"text": "5xx par kabhi stack traces ya DB messages clients ko leak mat karo"}
+  ]},
+  {"title": "Express 4 projects", "text": "Agar tum Express 4 code maintain karte ho, to `async` handler me throw hua error pakda nahi jata: wo unhandled promise rejection ban jata hai, jo default me poore process ko rok deta hai. Unhe wrap karo (`const wrap = (fn) => (req, res, next) => fn(req, res, next).catch(next)`) ya `express-async-errors` package use karo. Express 5 me ye wrapper zaruri nahi."},
+  {"text": "Ek chhoti app, paanch requests, trace ke saath"},
+  {"text": "Ab sab pieces jodo aur dekho har request kahan jati hai. Ye file complete hai. Ye apni test requests khud bhejti hai, isliye tum use `node app.js` se chala ke compare kar sakte ho."},
+  {"title": "app.js", "notes": [
+    {"text": "Validation: kabhi ye mat maano ki client ne wahi bheja jo tum expect karte ho"},
+    {"text": "Bug ya fail hui database call aisi dikhti hai"},
+    {"text": "express.json() ke errors me status 400 hota hai"},
+    {"text": "Asli wajah tumhare log me jati hai, client ko nahi"}
+  ]},
+  {"title": "Har request ka raasta", "head": ["Request", "Kin se guzri", "Kisne jawab diya"], "rows": [
+    ["Sahi POST", "logger, json, POST route", "Route: 201"],
+    ["POST `{}`", "logger, json, POST route", "Route: 400, kyunki `title` missing hai"],
+    ["POST `{oops`", "logger, json (parse fail), error handler", "Error handler: 400. Route kabhi chala hi nahi"],
+    ["GET `/api/notes/99`", "logger, json (body nahi, skip), GET route", "Route: 404"],
+    ["GET `/api/boom`", "logger, json, route throw karta hai, error handler", "Error handler: 500"]
+  ]},
+  {"text": "Jaise app badhti hai, ek handler aksar do hisson me baant diya jata hai. **Controller** wo hissa hai jo `req` aur `res` se deal karta hai. **Service** me asli rules hote hain (jaise \"free user 100 notes rakh sakta hai\") aur use HTTP ke baare me kuch nahi pata. Neeche ka diagram in dono words ko use karta hai, aur folders ek baad ke lecture me banenge."},
+  {"text": "Request lifecycle shuru se aakhir tak"},
+  {"title": "User jab POST /api/notes call karta hai to kya hota hai", "steps": [
+    {"label": "TCP + HTTP parse hota hai", "sub": "llhttp req / res objects banata hai"},
+    {"label": "Global middleware", "sub": "logger, helmet, cors, json body parser"},
+    {"label": "Router match", "sub": "method + path se sahi handler tak"},
+    {"label": "Route middleware", "sub": "auth, input validation"},
+    {"label": "Controller phir service phir DB", "sub": "business logic, await db.query"},
+    {"label": "res.status(201).json(...)", "sub": "serialize karke bhejo"}
+  ], "edges": ["", "", "", "", ""]},
+  {"text": "Yaad rakhne wale status codes: 200 OK, 201 Created, 204 No Content, 400 Bad Request, 401 Unauthenticated, 403 Forbidden, 404 Not Found, 409 Conflict, 422 Unprocessable, 429 Too Many Requests, 500 Server Error."},
+  {"title": "Khud try karo", "text": "`/api/notes` ke liye `GET`, `POST` aur `DELETE` banao, ek logger middleware aur ek error handler ke saath. Sahi result: har request ek baar log ho, title missing ho to 400, unknown id par 404, aur thrown error par stack trace ke bina 500 JSON reply."},
+  {"items": [
+    {"q": "Express me middleware kya hai?", "a": "Ek function jisko req, res aur next tak access hai. Ye register hone ke order me chalta hai; ye request/response badal sakta hai, cycle khatam kar sakta hai, ya next() call kar sakta hai. Examples: logging, auth, body parsing, CORS."},
+    {"q": "Express error-handling middleware ko kaise pehchanta hai?", "a": "Usme theek chaar parameters hone se (err, req, res, next). Use un routes ke baad register karna hota hai jinke errors wo handle kare."},
+    {"q": "app.use aur app.get me farak?", "a": "`app.use(path, fn)` kisi bhi HTTP method aur prefix se shuru hone wale kisi bhi path ko match karta hai. `app.get(path, fn)` sirf GET aur poore path pattern ko match karta hai."},
+    {"q": "put vs patch?", "a": "PUT poore resource ko replace karta hai (idempotent), PATCH sirf diye gaye fields badalta hai. **Idempotent** ka matlab request ko dohrane se wahi result rehta hai jo ek baar bhejne se hota. PUT aur DELETE idempotent define hain; POST nahi hai, aur PATCH ke liye guarantee nahi (socho 'count me 1 jodo')."}
+  ]},
+  {"items": [
+    "Express = `http` ke upar routing + middleware + friendlier req/res",
+    "Registration ka order hi execution ka order hai; har middleware ko respond karna ya `next()` call karna hi hai",
+    "req.params (path), req.query (?x=1), req.body (`express.json()` chahiye)",
+    "Routes ko baantne ke liye `Router` use karo; `app.use(prefix, router)` se mount karo",
+    "Error handler me 4 args hote hain aur wo sabse last me jata hai; Express 5 async errors apne aap forward karta hai",
+    "Sahi status codes use karo; production me kabhi stack traces expose mat karo"
+  ]}
+ ]
+}

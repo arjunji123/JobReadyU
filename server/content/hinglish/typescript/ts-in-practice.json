@@ -1,0 +1,148 @@
+{
+ "title": "TypeScript in React & Express, plus interview prep",
+ "summary": "Components, hooks, events aur Express handlers ko type karna, requests validate karna, coding challenges aur ek poora interview round.",
+ "part": "Part 4 · Real projects",
+ "blocks": [
+  {"title": "Do aage ke topics ka preview", "text": "**React** (user interfaces banane ki library) aur **Express** (Node par web servers banane ki library) ke apne topics aage aayenge. Ye lecture abhi padh kar dekh sakte ho ki TypeScript kaise kaam karta hai, ya unhe seekhne ke baad wapas aa sakte ho. End ka interview section dono ke bina bhi chalta hai."},
+  {"text": "TypeScript ke saath React"},
+  {"text": "Modern React + TS zyadatar plain function components hote hain jinme typed props object hota hai. `React.FC` ki shayad hi zarurat padti hai; bas parameter ko type karo."},
+  {"title": "Neeche use hue React words", "head": ["Word", "Simple matlab"], "rows": [
+   ["**Component**", "Ek function jo screen ka ek hissa return karta hai"],
+   ["**JSX** (`.tsx` file)", "HTML jaisa syntax jo TypeScript ke andar likha jaata hai"],
+   ["**Props**", "Component ko pass kiye gaye inputs ka object"],
+   ["**State**", "Wo data jo component redraws ke beech yaad rakhta hai"],
+   ["**Hook**", "`useState` jaisa function jo component ko ek feature deta hai"]
+  ]},
+  {"title": "Button.tsx", "notes": [
+   {"text": "Props ek interface ke roop me: public contract"},
+   {"text": "Union prop se autocomplete aur typo safety milti hai"},
+   {"text": "Parameter ko type karo; React.FC ki zarurat nahi"},
+   {"text": "\"\" as string se infer hua"},
+   {"text": "Akela null infer karne ke liye kaafi nahi, isliye type batao"},
+   {"text": "Event types us element ka naam lete hain jisse wo aate hain"}
+  ]},
+  {"title": "React typing cheat-sheet", "head": ["Zarurat", "Type"], "rows": [
+   ["Children", "`ReactNode`"],
+   ["Click handler", "`React.MouseEvent<HTMLButtonElement>`"],
+   ["Input change", "`React.ChangeEvent<HTMLInputElement>`"],
+   ["Form submit", "`React.SubmitEvent<HTMLFormElement>`"],
+   ["Native element ke saare props", "`React.ComponentProps<\"button\">`"],
+   ["DOM node ka ref", "`useRef<HTMLInputElement>(null)`"],
+   ["Reducer actions", "Discriminated union (`{ type: \"add\" } | { type: \"remove\"; id: number }`)"],
+   ["Context value", "`createContext<Ctx | null>(null)` + ek hook jo null hone par throw kare"]
+  ]},
+  {"title": "FormEvent deprecated hai", "text": "Bahut se tutorials form submit handler ko `React.FormEvent` se type karte hain. Current React type definitions ise deprecated mark karti hain; uski jagah `React.SubmitEvent` use karo."},
+  {"title": "hooks.tsx", "notes": [
+   {"text": "Discriminated union: har action ki ek shape"},
+   {"text": "Narrowing; TS jaanta hai ki har case return karta hai"},
+   {"text": "Input aane tak null se shuru hota hai"},
+   {"text": "Galat type name ya missing title error hai"}
+  ]},
+  {"text": "**Context** React ka tarika hai jisse ek value bahut saare components ko share ki jaati hai bina har level se props pass kiye. Use ek starting value chahiye, jo aksar `null` hoti hai, isliye use ek chhote hook me wrap karo jo baaki sabke liye `null` hata de."},
+  {"title": "auth-context.tsx", "notes": [
+   {"text": "Imaandaar raho: ho sakta hai koi provider hi na ho"},
+   {"text": "Return type me null nahi hai"},
+   {"text": "Har component me nahi, yahan ek baar narrow karo"}
+  ]},
+  {"title": "generic-list.tsx", "notes": [
+   {"text": "Generic reusable component ko type-safe rakhta hai"},
+   {"text": "T items se aata hai, jo phir dono callbacks ko type karta hai"}
+  ]},
+  {"text": "Generic component list ko apne helpers ke types decide karne deta hai. Users ka array do aur `render` ko apne aap user milta hai. Ye tumne kahin aur likha nahi: `T` `items` se padha gaya aur baaki props tak pahunch gaya."},
+  {"text": "TypeScript ke saath Express"},
+  {"text": "Express server ek method aur path ko **handler** se map karta hai, ek function jo `req` (aati hui request) aur `res` (tumhara reply) leta hai. `req.params` me URL ke hisse hote hain jaise `:id`, aur `req.body` me client ka bheja data. **DTO** (data transfer object) wo shape hai jo tum network par bhejte ho. Express types ke liye `npm i -D @types/express @types/node` chahiye."},
+  {"title": "server.ts", "notes": [
+   {"text": "Slots is order me: Params, ResBody, ReqBody, Query"},
+   {"text": "Typed hai, lekin runtime par check NAHI hota"},
+   {"text": "req.params.id string type ka hai"},
+   {"text": "Error handlers 4 parameters lete hain; err ko narrow karo"}
+  ]},
+  {"title": "Types requests validate nahi karte", "text": "`Request<{}, {}, CreateUserBody>` ek claim hai. Client phir bhi `{\"name\": 5}` POST kar sakta hai. Boundary par validate karo (Zod, Valibot, Joi, class-validator) aur **type ko schema se derive karo** taaki source of truth ek hi rahe."},
+  {"title": "zod-boundary.ts", "notes": [
+   {"text": "Type schema se derive hua hai"},
+   {"text": "Asli check, jo har request par chalta hai"},
+   {"text": "Yahin ruk jao taaki neeche ka code sirf achha data dekhe"},
+   {"text": "Typed AUR verified"}
+  ]},
+  {"title": "Types kahan khatam hote hain aur runtime kahan shuru", "messages": [
+   {"text": "POST /users {json}"},
+   {"text": "safeParse(req.body)"},
+   {"text": "success + typed data | error"},
+   {"text": "insert(validated input)"},
+   {"text": "201 / 400"}
+  ]},
+  {"text": "Full-stack tip: frontend aur backend ke beech types **share** karo (monorepo, tRPC, ya generated OpenAPI client). Ek side badlo aur doosri compile nahi hogi, isliye API mismatch bugs gayab ho jaate hain."},
+  {"q": "Server ek response field ka naam badal deta hai. Shared type file kab madad karti hai?", "options": ["Type checker us client code ko flag karta hai jo ab bhi purana naam use kar raha hai", "Browser field ka naam apne aap badal deta hai", "Purane deployed clients khud update ho jaate hain", "Wo live response ko runtime par validate karti hai"], "why": "Dono sides same type ke against compile hote hain, isliye mismatched code check me fail hota hai. Ye phir bhi compile-time tool hai: pehle se deployed code aur bura data cover nahi hota."},
+  {"title": "Ek signed contract", "text": "Shared type ek contract hai jiski copy dono sides ke paas hoti hai. Ye tumhare apne front end aur back end ko alag hone se rokta hai. Ye kisi anjaan ko bakwaas bhejne se nahi rok sakta, isliye darwaze par runtime check ab bhi khada rehta hai."},
+  {"text": "Client aur server ke beech types share karna"},
+  {"text": "Jab dono sides TypeScript hon, request aur response shapes ko ek shared file me rakho aur dono jagah se import karo. `import type` use karo, taaki koi server code browser bundle me na pahunche."},
+  {"tabs": [
+   {"label": "shared/api.ts", "notes": [
+    {"text": "Har endpoint ke liye ek generic discriminated union"}
+   ]},
+   {"label": "client.ts", "notes": [
+    {"text": "Sirf types; bundle se erase ho jaate hain"},
+    {"text": "Phir bhi ek promise hai, tabhi theek hai jab dono ends tumhare hon"},
+    {"text": "Dono outcomes handle karne padenge"}
+   ]}
+  ]},
+  {"title": "Ek schema, do baar use", "steps": [
+   {"label": "Shared schema", "sub": "ek baar likha"},
+   {"label": "Inferred type", "sub": "client aur server isi ke against compile hote hain"},
+   {"label": "Runtime parse", "sub": "server asli request check karta hai"},
+   {"label": "Trusted value", "sub": "typed aur verified"}
+  ]},
+  {"title": "Network ke across types share karne ke tarike", "head": ["Approach", "Ye kya hai", "Kab fit hota hai"], "rows": [
+   ["**Shared folder** ya **monorepo**", "Ek repository jisme client, server aur types ka ek shared package ho", "Dono sides ek hi team ki hain"],
+   ["**tRPC**", "Ek library jisme client server functions call karta hai aur unke types infer hote hain, code generation ke bina", "Dono sides TypeScript hain"],
+   ["**OpenAPI client**", "API ki ek description file, jisse types aur functions generate hote hain", "Doosri languages ya bahar ki teams API call karti hain"]
+  ]},
+  {"text": "Coding challenges"},
+  {"text": "Interviewer aksar ek chhoti utility ko type karne ko kehte hain. Solution padhne se pehle har ek khud try karo."},
+  {"title": "debounce.ts", "notes": [
+   {"text": "A poori parameter list ko tuple ke roop me pakadta hai"},
+   {"text": "Browser aur Node dono me chalta hai"},
+   {"text": "Original function ke same parameters"}
+  ]},
+  {"title": "classics.ts", "notes": [
+   {"text": "Key ko never me remap karne se wo hat jaati hai"},
+   {"text": "Recursion har Promise layer ko utaar deti hai"}
+  ]},
+  {"text": "Best practices checklist"},
+  {"items": [
+   {"title": "strict: true", "text": "Naye projects me saath me `noUncheckedIndexedAccess`."},
+   {"title": "any ko ban karo", "text": "`unknown` use karo aur narrow karo. ESLint `no-explicit-any`."},
+   {"title": "Boundaries validate karo", "text": "API, env vars, localStorage, JSON par Zod/Valibot."},
+   {"title": "Types derive karo", "text": "`typeof`, `z.infer`, `ReturnType`, utility types use karo."},
+   {"title": "Flags ki jagah unions", "text": "States ke liye discriminated unions; exhaustive switch."},
+   {"title": "CI me tsc", "text": "Pipeline me `tsc --noEmit`; output ke liye bundler."}
+  ]},
+  {"q": "Tumhara Express handler `req.body: CreateUserBody` declare karta hai. Ek client galat JSON fields bhejta hai. Tumhari raksha kaun karta hai?", "options": ["Runtime par TypeScript", "`Request` generic", "Zod jaisa runtime validator", "Kuch nahi chahiye kyunki types match karte hain"], "why": "Types erase ho jaate hain aur sirf wo describe karte hain jo tum *expect* karte ho. Bahar ke input ke liye asli runtime validation chahiye."},
+  {"text": "Interview Q&A round"},
+  {"title": "Khud try karo", "text": "Ek generic React `Table<T extends { id: string }>` likho jisme `columns` prop ki `key` `keyof T` honi chahiye. Sahi result: column key me typo compile error ho, aur `render` function ko pass hui row bina kisi cast ke `T` type ki ho."},
+  {"title": "Top TypeScript interview questions", "items": [
+   {"q": "TypeScript kya hai aur use kyun karein?", "a": "JavaScript ka typed superset jo plain JS me compile hota hai. Fayde: compile time par errors pakadta hai, behtar autocomplete aur refactoring, self-documenting code, bade codebases zyada safe. Keemat: build step, learning curve, aur types runtime par exist nahi karte."},
+   {"q": "Type erasure kya hai?", "a": "JavaScript emit karte waqt compiler saare type annotations, interfaces aur aliases hata deta hai. Isliye runtime type information aur runtime type checking nahi hoti."},
+   {"q": "interface vs type?", "a": "Dono shapes describe karte hain. Interfaces declaration merging aur `extends` support karte hain; type aliases unions, tuples, mapped aur conditional types bhi express kar sakte hain. Object contracts ke liye interface, baaki ke liye type; consistent raho."},
+   {"q": "any vs unknown vs never?", "a": "`any` checking se bahar nikal jaata hai; `unknown` safe top type hai jisme narrowing chahiye; `never` empty bottom type hai, impossible values aur exhaustive checks ke liye."},
+   {"q": "Generics kya hain? Example do.", "a": "Type parameters jo code ko kai types par chalne dete hain aur relationships bhi bachaye rakhte hain: `function first<T>(a: T[]): T | undefined`. Constraints `extends` se lagte hain; `keyof` safe property access deta hai."},
+   {"q": "Partial, Pick, Omit, Record samjhao.", "a": "Partial saari properties optional banata hai; Pick chuni hui keys rakhta hai; Omit chuni hui keys hata deta hai; Record key union aur value type se object type banata hai. Partial, Pick aur Record mapped types hain; Omit Pick ko Exclude ke saath jodta hai."},
+   {"q": "Union type ko narrow kaise karte hain?", "a": "typeof, instanceof, `in`, equality, truthiness, switch me discriminant properties, user-defined type guards (`x is T`) aur assertion functions se."},
+   {"q": "`strict` kya karta hai?", "a": "Checks ka ek family enable karta hai: noImplicitAny, strictNullChecks, strictFunctionTypes, strictBindCallApply, strictPropertyInitialization, noImplicitThis, useUnknownInCatchVariables, strictBuiltinIteratorReturn aur alwaysStrict. TypeScript 6.0 se ye default me on hai."},
+   {"q": "API se aaye data ko type kaise karte hain?", "a": "Ek interface define karo ya, behtar, Zod schema aur type ko `z.infer` se derive karo. Response ko boundary par parse karo; sirf `as` se cast mat karo."},
+   {"q": "`as` aur type guard me kya difference hai?", "a": "`as` ek unchecked compile-time claim hai. Type guard runtime code hai jise compiler narrow karne ke liye trust karta hai, isliye wo value ko sach me verify karta hai."},
+   {"q": "Declaration file kya hai?", "a": "Ek `.d.ts` file jisme JavaScript code ko describe karne wale type-only declarations hote hain. Libraries unhe ship karti hain ya `@types/*` se milte hain."},
+   {"q": "enum vs literals ka union?", "a": "Enums runtime objects emit karte hain (aur erasable syntax nahi hain). String-literal unions erase ho jaate hain, simple hain, aur JSON-friendly hain; `as const` objects value aur type dono dete hain."},
+   {"q": "Kya TS tumhara code tez banata hai?", "a": "Nahi. Output plain JS hota hai jisme type overhead nahi, aur koi speedup bhi nahi. Fayda correctness aur developer productivity me hai."}
+  ]},
+  {"title": "Coding-round ka favourite", "text": "`MyPick`, `MyOmit`, `MyReadonly`, `MyReturnType`, ek typed `groupBy` aur ek typed `debounce` implement karne ke liye ready raho. Agar whiteboard par mapped + conditional types likh sakte ho, to fresher roles me alag dikhoge."},
+  {"text": "Aakhri salah: TS seekhne ka sabse achha tarika hai ek chhota JS project lo, use TS me convert karo, `strict` on rakho, aur har error ko samajh kar fix karo (`any` ki taraf haath badha kar nahi). Ek hafte me tumhara confidence kaafi badh jaayega."},
+  {"items": [
+   "React: props ko interface se type karo, state ko `useState<T>` se, events ko `ChangeEvent<HTMLInputElement>` aur saathiyon se; `React.FC` ki zarurat nahi.",
+   "Express: `Request<Params, ResBody, ReqBody, Query>`; types claims hain, isliye input ko Zod se validate karo aur types schemas se derive karo.",
+   "State aur actions ko discriminated unions ki tarah model karo.",
+   "API drift khatam karne ke liye frontend aur backend ke beech types share karo.",
+   "Interview ke staples jaano: erasure, interface vs type, any/unknown/never, generics, utility types, narrowing, strict flags."
+  ]}
+ ]
+}

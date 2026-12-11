@@ -1,0 +1,154 @@
+{
+ "title": "Relational model aur Postgres setup",
+ "summary": "Tables, rows, keys, aur psql me tumhara pehla session. Ye wo mental model hai jis par baaki sab kuch khada hai.",
+ "part": "Part 1 · Foundations",
+ "blocks": [
+  {"text": "Yahin se shuru karo: database kya hota hai?"},
+  {"text": "Ek app ko cheezein yaad rakhni padti hain: kisne signup kiya, kisne kya kharida, kisne kitne marks laaye. **Database** us data ka ek organised store hota hai. Jo program use sambhalta hai use **database server** kehte hain. Ye data ko disk par safe rakhta hai aur requests ka jawab deta hai."},
+  {"text": "Un files ko tum khud kabhi nahi kholte. Tum server ko ek request bhejte ho, jise **query** kehte hain, aur wo ek language me likhi hoti hai jiska naam **SQL** hai (Structured Query Language, bolte hain \"sequel\" ya \"S-Q-L\"). Jis program me tum type karte ho, ya jo app use bhejti hai, wo **client** hai."},
+  {"title": "Har database conversation aisi dikhti hai", "messages": [
+   {"text": "SQL: Pune ke students dikhao"},
+   {"text": "stored rows padho"},
+   {"text": "raw data"},
+   {"text": "result: Aarav, Kabir"}
+  ]},
+  {"title": "Shuru karne se pehle kya chahiye", "text": "Kuch nahi. Programming ka koi experience nahi chahiye. Lectures order me padho aur queries khud type karo, kyunki har lecture pichhle lectures ke data par bana hai. (Sirf end ke paas wale Node.js lecture me thodi JavaScript chahiye.)"},
+  {"text": "Relational databases aaj bhi duniya kyun chala rahe hain"},
+  {"text": "Tumhari lagbhag har app, jaise UPI, IRCTC, Swiggy, college portal, apna important data **relational database** me rakhti hai. Data **tables** me rehta hai, tables **keys** se jude hote hain, aur unse baat **SQL** me hoti hai. Ye idea 1970 ka hai (E. F. Codd) aur aaj tak chal raha hai kyunki ye ek mushkil problem solve karta hai: bahut saare log ek saath data badal rahe hon, tab bhi data *sahi* rakhna."},
+  {"text": "**PostgreSQL** (bolo \"post-gres-Q-L\", log bas Postgres bolte hain) ek open-source relational database hai jise aaj zyadatar startups aur kai badi companies choose karti hain. Ye strict hai, standards ko follow karta hai, aur isme wo features hain jinke liye doosre databases paise lete hain: JSONB, full-text search, window functions, aur PostGIS aur pgvector jaisi extensions."},
+  {"title": "Aise socho", "text": "Table ek Excel sheet jaisi hai, bas rules ke saath. Har column ka ek fixed type hota hai (number wale column me \"abc\" nahi ja sakta), har row ki unique pehchaan hoti hai (roll number), aur ek sheet doosri sheet ko us roll number se point kar sakti hai. Excel me koi kuch bhi type kar sakta hai. Database ye hone nahi deta."},
+  {"text": "Do tables par pehli nazar"},
+  {"text": "**Relational database** data ko tables me store karta hai. Ye ek chhota `students` table hai. Har **row** ek student hai. Har **column** us student ke baare me ek fact hai."},
+  {"title": "students", "head": ["id", "name", "city"], "rows": [
+   ["1", "Aarav", "Pune"],
+   ["2", "Diya", "Delhi"],
+   ["5", "Rohan", "NULL"]
+  ]},
+  {"text": "Aarav ne kaun se courses liye? Ye hum usi row me thoosne nahi baithte. Ek doosra table, `enrollments`, \"student ne course liya\" ki ek line rakhta hai."},
+  {"title": "enrollments", "head": ["student_id", "course_id", "score"], "rows": [
+   ["1", "1", "85"],
+   ["1", "2", "72"],
+   ["2", "1", "91"]
+  ]},
+  {"items": [
+   "`students.id` har row me alag hota hai. Rows ko aise pehchanne wala column **primary key** kehlata hai.",
+   "`enrollments.student_id = 1` ka matlab \"Aarav\". Jo column kisi doosre table ki primary key ko point karta hai wo **foreign key** hai.",
+   "`NULL` ka matlab \"koi value nahi / pata nahi\". Humein Rohan ka city nahi pata. Ye empty text ya zero se alag cheez hai.",
+   "Har column ka ek **data type** hota hai: `id` me whole numbers aate hain, `name` me text.",
+   "**Constraint** ek rule hai jo database khud enforce karta hai, jaise \"id unique honi chahiye\" (lecture 2)."
+  ]},
+  {"text": "Foreign key aisa hai jaise poora student dobara copy karne ki jagah roll number likh dena. Aarav ka naam sirf ek jagah rehta hai, aur uski har enrollment bas \"1\" likhti hai. Spelling ek baar theek karo, to har jagah theek ho jaati hai."},
+  {"text": "Wo vocabulary jo tumhe aani chahiye"},
+  {"title": "Relational terms, formal vs everyday", "head": ["Everyday word", "Formal word", "Matlab"], "rows": [
+   ["Table", "Relation", "Rows ka ek set jinke columns same hote hain"],
+   ["Row", "Tuple / record", "Ek entity: ek student, ek order"],
+   ["Column", "Attribute / field", "Ek property jiska data type fixed hota hai"],
+   ["Primary key (PK)", "Row identifier", "Unique aur kabhi NULL nahi. Ek row ko naam deta hai"],
+   ["Foreign key (FK)", "Reference", "Aisa column jiski value kisi doosre table me PK ke roop me maujood honi chahiye"],
+   ["Schema", "Namespace", "Database ke andar tables ka ek folder (default: `public`)"]
+  ]},
+  {"title": "Hamara sample database (har lecture me use hoga)", "caption": "students aur courses many-to-many hain, isliye enrollments beech me baithta hai aur do foreign keys rakhta hai.", "edges": [
+   {"label": "student_id"},
+   {"label": "course_id"},
+   {"label": "instructor_id"}
+  ]},
+  {"text": "Ye 4 tables poore course me aate rahenge. Inhe ek baar dimaag me achhe se baitha lo; joins, indexes aur transactions sab inhi par chalenge."},
+  {"text": "Postgres kaise organised hota hai"},
+  {"text": "Ek chalta hua Postgres **server** (docs me ise *cluster* kehte hain) kai **databases** rakhta hai. Har database me **schemas** (folders) hote hain, aur har schema me tumhare **tables**. Usme *views* (saved queries), *indexes* (lookup helpers) aur *functions* bhi ho sakte hain, jo aage cover honge. **Role** ek user account ya group hota hai. Tum hamesha *ek* database se *ek* role ki tarah connect hote ho."},
+  {"title": "Postgres object hierarchy", "layers": [
+   {"label": "Cluster (ek chalta hua server)", "sub": "port 5432 · kai databases · kai roles"},
+   {"label": "Database", "sub": "jobreadyu, postgres, template1 …"},
+   {"label": "Schema", "sub": "public (default), analytics, auth …"},
+   {"label": "Objects", "sub": "tables · views · indexes · sequences · functions"}
+  ]},
+  {"text": "Install karna aur prompt tak pahunchna"},
+  {"text": "Tumhare paas teen aasaan options hain. Koi ek pakdo. Teeno me SQL type karne ki jagah mil jaati hai."},
+  {"title": "PostgreSQL lene ke tareeke", "head": ["Option", "Kya karna hai", "Kab achha hai"], "rows": [
+   ["**Neon** (cloud, free tier)", "neon.com par sign up karo aur browser me uska SQL editor use karo", "Tumhe zero installation chahiye"],
+   ["**Installer**", "postgresql.org se download karo. macOS par: `brew install postgresql@18` phir `brew services start postgresql@18`", "Tumhe apne laptop par chahiye"],
+   ["**Docker**", "Ek command Postgres ko ek isolated box me chala deti hai", "Tum pehle se Docker use karte ho"]
+  ]},
+  {"text": "**Terminal** wo text window hai jisme tum commands type karte ho (macOS/Linux par Terminal, Windows par PowerShell). **psql** official Postgres client hai jo uske andar chalta hai. Browser ka SQL editor SQL theek chala deta hai, lekin neeche wale backslash commands sirf psql me chalte hain. Ye notes PostgreSQL 15 ya naye version par kaam karte hain. Docker wala version:"},
+  {"title": "terminal", "notes": [
+   {"text": "Password set karta hai aur port 5432 kholta hai, wo numbered \"darwaza\" jis par Postgres sunta hai"},
+   {"text": "psql official command-line client hai. Isse seekho, ye fast hai"},
+   {"text": "URL form: user:password@host:port/database. Tumhari Node app bhi yahi format use karegi"}
+  ]},
+  {"text": "psql survival kit"},
+  {"text": "psql me do tarah ki commands hoti hain. **SQL** statements semicolon par khatam hote hain. **Meta-commands** backslash se shuru hote hain, sirf psql me chalte hain, aur semicolon nahi chahiye."},
+  {"title": "psql meta-commands jo yaad rakhne layak hain", "head": ["Command", "Kya karta hai"], "rows": [
+   ["`\\l`", "Databases ki list"],
+   ["`\\c jobreadyu`", "Ek database se connect karo"],
+   ["`\\dt`", "Current schema ke tables ki list"],
+   ["`\\d students`", "Table describe karo: columns, types, indexes, FKs"],
+   ["`\\d+ students`", "Wahi, extra detail ke saath (size, storage)"],
+   ["`\\du`", "Roles ki list"],
+   ["`\\x`", "Expanded (vertical) output on/off. Wide rows ke liye mast"],
+   ["`\\pset null '<null>'`", "NULL ko blank ki jagah `<null>` dikhao"],
+   ["`\\timing`", "Har query me kitna time laga ye dikhao"],
+   ["`\\i file.sql`", "Ek SQL file run karo"],
+   ["`\\q`", "Quit"]
+  ]},
+  {"text": "Sabse zyada tum `SELECT` type karoge, jiska matlab hai \"dikhao\". Basic shape ye hai: `SELECT which_columns FROM which_table WHERE which_rows;`. Text values single quotes me jaati hain. `--` ke baad jo bhi likha ho wo comment hai aur Postgres use ignore karta hai."},
+  {"title": "first session", "notes": [
+   {"text": "Naya database banata hai. Convention me naam lowercase hote hain"},
+   {"text": "Meta-command: naye database me switch karo"},
+   {"text": "Postgres me SELECT bina FROM ke bhi chalta hai. Calculator ki tarah kaam aata hai"},
+   {"text": "|| strings ko jodta hai. AS output column ko naam deta hai"}
+  ]},
+  {"title": "SQL case-insensitive hai... lagbhag", "text": "Keywords (`select`, `SELECT`) case-insensitive hain. Bina quotes wale identifiers **lowercase me fold** ho jaate hain, isliye `Students` aur `students` same table hain. Keywords UPPERCASE me likho, identifiers `snake_case` me, aur quoting se kabhi nahi ladna padega."},
+  {"q": "Tum psql me `\\dt` type karte ho. Kya milta hai?", "options": [
+   "Saare databases ki list",
+   "Current schema ke tables ki list",
+   "Last query me laga time",
+   "Ek table ka description"
+  ], "why": "`\\dt` = describe tables. `\\l` databases list karta hai, `\\timing` duration dikhata hai aur `\\d name` ek table describe karta hai."},
+  {"text": "Walkthrough: tumhare SELECT ke saath server kya karta hai"},
+  {"title": "Text se rows tak", "steps": [
+   {"label": "Parse", "sub": "kya SQL sahi likha hai?"},
+   {"label": "Check names", "sub": "kya table aur columns maujood hain?"},
+   {"label": "Plan", "sub": "sabse sasta tareeka chuno"},
+   {"label": "Execute", "sub": "pages se rows padho"},
+   {"label": "Send", "sub": "rows client ko wapas"}
+  ], "caption": "Errors batate hain ki kaun sa step fail hua: \"syntax error\" step 1 hai, \"column does not exist\" step 2 hai."},
+  {"title": "Symptom, cause, fix", "head": ["Tumhe kya dikhta hai", "Wajah", "Fix"], "rows": [
+   ["psql `postgres-#` dikhata hai aur kuch run nahi hota", "Statement me abhi semicolon nahi hai", "`;` type karo aur Enter dabao"],
+   ["`relation \"students\" does not exist`", "Abhi bana nahi, ya tum kisi doosre database me ho", "`\\dt` aur `\\c jobreadyu` se check karo"],
+   ["`column \"pune\" does not exist`", "Text double quotes me likha hai", "Text ke liye single quotes use karo: `'Pune'`"],
+   ["`connection refused`", "Server chal nahi raha, ya port galat hai", "Use start karo; Postgres 5432 use karta hai"],
+   ["`password authentication failed`", "User ya password galat hai", "Connection URL check karo"]
+  ]},
+  {"title": "Single quotes aur double quotes", "text": "SQL me `'Pune'` ek **value** (text) hai. `\"Pune\"` kisi table ya column ka **naam** hai. Inhe mix karna pehle din ki sabse common galti hai."},
+  {"text": "SQL declarative hai"},
+  {"text": "Zyadatar programming languages me tum *kaise* likhte ho: list me ek-ek karke jao, har item check karo, matches jama karo. SQL me tum bas likhte ho ki *kya* chahiye. Postgres ka ek hissa, **query planner**, decide karta hai ki use kaise laana hai. Aage tum indexes se uski help kar sakte ho, aur uske decisions padh bhi sakte ho (lecture 9)."},
+  {"left": {"title": "Haath se karna (\"kaise\")", "items": [
+   "Pehla student record uthao",
+   "Kya city Pune hai? Agar haan, naam likh lo",
+   "Agle record par jao",
+   "Tab tak dohrao jab tak koi na bache"
+  ]}, "right": {"title": "Declarative SQL (\"kya\")"}},
+  {"text": "Ye khana order karne jaisa hai. Tum batate ho plate me kya chahiye, ye nahi ki kaun si kadhai use karni hai. Planner cook hai, aur wo alag tarah se pakata hai jab table me paanch rows hon, aur alag jab paanch million hon."},
+  {"title": "SQL families", "text": "Tum **DDL** (CREATE/ALTER/DROP: structure define karna), **DML** (INSERT/UPDATE/DELETE/SELECT: data ke saath kaam), **DCL** (GRANT/REVOKE: permissions) aur **TCL** (BEGIN/COMMIT/ROLLBACK: transactions, yaani changes ka ek group jo saath me save ya undo hota hai) sunoge. Har command tum aage seekhoge. Interviewers ko ye classification bahut pasand hai."},
+  {"title": "Interview corner", "items": [
+   {"q": "Primary key aur unique key me kya difference hai?", "a": "Dono uniqueness enforce karte hain. Ek table me sirf **ek** primary key hoti hai aur wo kabhi NULL nahi ho sakti. Ek table me kai UNIQUE constraints ho sakte hain, aur UNIQUE column me NULLs aa sakte hain (Postgres multiple NULLs allow karta hai kyunki NULL, NULL ke barabar nahi hota)."},
+   {"q": "Foreign key kis liye hota hai?", "a": "Ye **referential integrity** enforce karta hai: `enrollments.student_id` ki value `students.id` me maujood honi chahiye. Tum aise student ko enroll nahi kar sakte jo hai hi nahi, aur (by default) aise student ko delete nahi kar sakte jiski enrollments abhi baaki hain."},
+   {"q": "MySQL ki jagah Postgres kyun? (Aage ke lectures ke baad ise dobara dekhna.)", "a": "Dono theek hain. Postgres aam taur par strict standards compliance, richer types (JSONB, arrays, ranges), behtar window/CTE support, extensions (PostGIS, pgvector) aur transactional DDL ki wajah se chuna jaata hai. MySQL ka simple web hosting me lamba history hai."}
+  ]},
+  {"q": "`enrollments.student_id`, `students.id` ka foreign key hai. Tum student 99 ke liye enrollment insert karte ho, lekin kisi student ki id 99 nahi hai. Normal foreign key ke saath kya hoga?", "options": [
+   "Database error ke saath insert reject kar deta hai",
+   "id 99 wala student apne aap ban jaata hai",
+   "Row `student_id` NULL set hokar store ho jaati hai",
+   "Row store ho jaati hai aur raat ko baad me dobara check hoti hai"
+  ], "why": "Foreign key guarantee karta hai ki value referenced table me maujood hai. Database kabhi missing parent apne aap nahi banata."},
+  {"title": "Khud try karo", "text": "psql se connect karo aur `SELECT 7 * 6 AS answer, upper('pune') AS city, current_date AS today;` run karo. Sahi result ek row hai jisme teen columns hain: `42`, `PUNE` aur aaj ki date. Phir `\\l` run karo aur list me `jobreadyu` dhundho."},
+  {"items": [
+   "Database server data store karta hai; client use SQL queries bhejta hai.",
+   "Relational DB = tables + rows + typed columns + tables ko jodne wali keys.",
+   "PK row ko pehchanta hai; FK doosre table ki PK ko point karta hai aur integrity enforce karta hai.",
+   "Hierarchy: cluster > database > schema > objects. Default schema `public` hai.",
+   "psql: SQL ko `;` chahiye, meta-commands (`\\dt`, `\\d table`, `\\x`) backslash se shuru hote hain.",
+   "SQL declarative hai: tum result batate ho, planner plan chunta hai.",
+   "Hamari sample schema: students, courses, enrollments, instructors."
+  ]}
+ ]
+}

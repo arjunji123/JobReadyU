@@ -1,0 +1,122 @@
+{
+ "title": "Union-Find (disjoint sets)",
+ "summary": "Connections aate rehte hain aur tumhe track rakhna hai ki kaun kisse juda hai: ek chhote array aur do smart ideas se.",
+ "part": "Part 5 · Graphs & DP",
+ "blocks": [
+  {"text": "Ye kaunsa sawaal solve karta hai"},
+  {"text": "Log dost banate rehte hain, aur kisi bhi pal tum jaanna chahte ho: \"Kya A aur B same friend circle me hain?\" **Union-Find** (jise **Disjoint Set Union**, DSU bhi kehte hain) items ko non-overlapping groups me rakhta hai, do operations ke saath: **find(x)** (x kis group me hai?) aur **union(a, b)** (do groups ko merge karo)."},
+  {"title": "Aise socho", "text": "Har club ka ek leader hota hai. Do log same club me hain ya nahi, ye check karne ke liye dono pochte hain \"tumhara leader kaun hai?\" aur chain me upar jaate hain, jab tak koi apna hi leader na nikle. Do clubs merge karne ke liye ek leader doosre ko report karna shuru kar deta hai."},
+  {"text": "Hum ise `parent` array me store karte hain. `parent[x]` batata hai x kisko report karta hai. **Root** (leader) apna hi parent hota hai. Har group ek chhota tree hai, aur root us group ka naam hai."},
+  {"title": "6 items ke saath dry run (cells me parent[i] hai)", "rows": [
+    {"label": "index"},
+    {"label": "start"},
+    {"label": "union(0, 1)"},
+    {"label": "union(2, 3)"},
+    {"label": "union(1, 3)"}
+  ], "caption": "union(1, 3) roots 0 aur 2 dhundhta hai, phir 2 ko 0 ko report karwa deta hai. Ab groups: {0,1,2,3}, {4}, {5}."},
+  {"text": "`parent` ko \"main kisko report karta hoon?\" ki list ki tarah padho. `[0, 0, 0, 2, 4, 5]` kehta hai ki item 3 2 ko report karta hai, 2 0 ko, aur 0 khud ko, to 0 boss hai. Dhyan do ki union ne sirf doosre group ka **boss** hilaya. Uske neeche sab apne aap saath aa gaye."},
+  {"title": "Bada group ek tree ki tarah", "root": {"label": "0", "sub": "root", "children": [
+    {"label": "1"},
+    {"label": "2", "children": [
+      {"label": "3"}
+    ]}
+  ]}, "caption": "find(3) 3 → 2 → 0 chadhta hai."},
+  {"text": "Do ideas jo ise fast banate hain"},
+  {"items": [
+    {"title": "Union by size", "text": "Hamesha **chhote** tree ko bade tree ke neeche latkao. Isse trees chhote rehte hain."},
+    {"title": "Path compression", "text": "Root tak chadhte waqt nodes ko root ke aur paas re-point kar do, taaki agla find chhota ho."}
+  ]},
+  {"text": "Path compression phone number save karne jaisa hai. Pehli baar tum puchte phirte ho: tumhara manager, unka manager, head tak. Raaste me tum apni contact list update kar lete ho taaki agli baar logon ko skip kar sako. Group nahi badalta, bas route chhota ho jaata hai."},
+  {"title": "Path halving: ek find(3) ke baad chain 3, 2, 1, 0", "edges": [
+    null,
+    {"label": "new"},
+    null
+  ], "caption": "Pehle: 3 2 ko point karta tha. find(3) 3 ko uske grandparent 1 par re-point karta hai, phir 1 par kudta hai, to ab aur agli baar walk chhota hai."},
+  {"title": "unionFind.js", "notes": [
+    {"text": "Shuru me har koi apna hi leader hai"},
+    {"text": "Upar chadhte waqt x ko uske grandparent par point karo (path halving, path compression ka ek roop)"},
+    {"text": "false return karna bahut kaam ka hai: ye edge loop bana degi"},
+    {"text": "ra ko bada group banao, phir rb ko uske neeche latkao"},
+    {"text": "Har successful merge group count ko ek se ghata deta hai"}
+  ]},
+  {"text": "Dono ideas ke saath, har operation ka cost amortized (bahut calls par average) **lagbhag `O(1)`** hota hai. Exact bound `O(α(n))` likha jaata hai, jahan α inverse Ackermann function hai: kisi bhi input ke liye jo tum kabhi dekhoge, ye zyada se zyada 4 ke aas paas rehta hai. Space `O(n)` hai."},
+  {"q": "union(a, b) false return karta hai. Isse kya pata chalta hai?", "options": [
+    "Items exist nahi karte",
+    "a aur b pehle se same group me the",
+    "Structure full hai",
+    "a, b se bada hai"
+  ], "why": "Dono finds ne same root diya, to merge karne ko kuch tha hi nahi."},
+  {"text": "Use 1: groups gino"},
+  {"text": "Graph ki bhasha me (pichle lecture se), items **nodes** hain, connections **edges** hain, aur har group ek **connected component** hai."},
+  {"title": "provinces.js", "notes": [
+    {"text": "Roads dono taraf chalti hain, to har pair ek hi baar check karo"},
+    {"text": "Bache hue groups ki sankhya hi answer hai"}
+  ]},
+  {"text": "Use 2: wo edge dhundho jo loop band karti hai"},
+  {"text": "Edges ek ek karke add karo. Pehli edge jiske dono sire **pehle se connected** hain, wo **cycle** (loop) banati hai."},
+  {"title": "redundantConnection.js", "notes": [
+    {"text": "Ek extra slot taaki node numbers ko seedha indices ki tarah use kar sako"},
+    {"text": "Fail hua union matlab cycle pakdi gayi"}
+  ]},
+  {"text": "Use 3: sabko jodne ka sabse sasta tarika (Kruskal)"},
+  {"text": "Saare offices ko kam se kam total cable se jodo. Result ek **minimum spanning tree** hota hai: wo har node ko jodta hai, usme loops nahi hote, aur uska total weight (cost) sabse chhota hota hai. **Kruskal's algorithm** greedy hai: edges ko sasti se mehngi tak lo, aur edge tabhi rakho jab wo do alag groups ko jode."},
+  {"title": "Paanch possible cables aur unke costs", "edges": [
+    {"label": "4"},
+    {"label": "1"},
+    {"label": "2"},
+    {"label": "5"},
+    {"label": "8"}
+  ], "caption": "1 (A-C) lo, 2 (B-C) lo, 4 skip karo (A aur B pehle se connected), 5 (B-D) lo. Total 8."},
+  {"title": "kruskal.js", "notes": [
+    {"text": "Sasti pehle. Sorting sabse bhaari hai: E edges ke liye O(E log E)"},
+    {"text": "union un edges ko mana kar deta hai jo loop banayengi"}
+  ]},
+  {"title": "Dry run: paanch cables par Kruskal (A=0, B=1, C=2, D=3)", "head": ["Edge", "Cost", "Pehle se connected?", "Total", "Bache groups"], "rows": [
+    ["A-C", "1", "nahi, le lo", "1", "3"],
+    ["B-C", "2", "nahi, le lo", "3", "2"],
+    ["A-B", "4", "**haan**, skip", "3", "2"],
+    ["B-D", "5", "nahi, le lo", "8", "1"],
+    ["C-D", "8", "**haan**, skip", "8", "1"]
+  ]},
+  {"text": "Doosra spanning tree method: Prim"},
+  {"text": "**Prim's algorithm** ek start node se ek tree ugata hai. Har step me wo **tree se bahar jaane wali sabse sasti edge** add karta hai, jo min-heap se milti hai. Ye Dijkstra jaisa dikhta hai, ek farq ke saath: priority ek single edge ka cost hai, start se total distance nahi."},
+  {"title": "prim.js", "notes": [
+    {"text": "Kahin se bhi shuru karo; pehla node jodne me kuch cost nahi"},
+    {"text": "Heap me aisi purani entry jo ab tak tree me aa chuke node ki hai"},
+    {"text": "Ab tree se bahar jaane wali har edge offer karo. O(E log E)"}
+  ]},
+  {"title": "Kruskal ya Prim?", "head": ["", "Kruskal", "Prim"], "rows": [
+    ["Idea", "kahin ki bhi sabse sasti edge jo loop na banaye", "ugte hue ek tree se bahar jaane wali sabse sasti edge"],
+    ["Tools", "sort + Union-Find", "adjacency list + min-heap"],
+    ["Kab natural hai", "jab edge list di gayi ho", "jab neighbours diye hon, ya graph dense ho"]
+  ]},
+  {"title": "Union-Find ya graph search?", "head": ["Situation", "Behtar choice"], "rows": [
+    ["Edges time ke saath aati hain, \"connected?\" ke bahut sawaal", "Union-Find"],
+    ["Ek fixed graph, components ek baar gino", "DFS/BFS ya Union-Find, dono"],
+    ["Do nodes ke beech ka actual path chahiye", "BFS ya DFS"],
+    ["Edges hatai jaati hain", "plain Union-Find groups ko split nahi kar sakta"]
+  ]},
+  {"text": "Ye do methods yaad kar lo. Ye chhote hain, aur inhe tezi se type kar paane se tumhara dimaag asli problem ke liye free rehta hai."},
+  {"q": "Plain Union-Find inme se kya efficiently NAHI kar sakta?", "options": [
+    "Do groups merge karna",
+    "Groups gina",
+    "Connection hata kar group ko split karna",
+    "Edges add karte waqt cycle detect karna"
+  ], "why": "Structure sirf ye yaad rakhta hai ki kaun kisko lead karta hai, ye nahi ki kin connections ki wajah se, isliye wo merge ko undo nahi kar sakta."},
+  {"title": "Common galtiyan aur fixes", "text": "(1) `find(a) === find(b)` ke bajaye `parent[a] === parent[b]` compare karna. (2) `a` ko seedha `b` se link karna, unke **roots** link karne ke bajaye. (3) Union kuch na kare tab bhi group count ghatana. (4) Nodes `1..n` numbered hon aur `n` slots allocate karna. (5) **Directed** graph me cycles dhundhne ke liye ise use karna: ye direction ignore karta hai."},
+  {"title": "Khud try karo", "text": "Class me `largestGroup()` add karo: ek field rakho jo `union` ke andar `size[ra]` se update hota ho. Sahi result: 6 items ke saath, `union(0,1)`, `union(2,3)`, `union(1,3)` ke baad ye 4 return karta hai."},
+  {"title": "Practice & interview", "items": [
+    {"q": "Accounts Merge: jo accounts email share karte hain unhe jodo.", "a": "Har account ko ek index do. Email se pehle account tak ka map rakho; repeat par dono ko union karo. Aakhir me emails ko root ke hisaab se collect karo."},
+    {"q": "Number of Islands II: land ek ek cell karke add hota hai.", "a": "Har naya land cell ek naya island hai (count + 1). Use har land neighbour ke saath union karo, aur har successful union par count ghatao."},
+    {"q": "Union by size AUR path compression dono kyun?", "a": "Akele akele dono se lagbhag O(log n) amortized milta hai. Saath me milkar wo near-constant inverse Ackermann bound dete hain."},
+    {"q": "Names jaise string items ko kaise handle karein?", "a": "Pehle har name ko ek index se map karo, ya parent table ki jagah Map use karo."}
+  ]},
+  {"items": [
+    "Union-Find groups track karta hai: find leader deta hai, union merge karta hai.",
+    "Ek parent array kaafi hai; root apna hi parent hota hai.",
+    "Union by size aur path compression se operations lagbhag O(1) amortized ho jaate hain.",
+    "Fail hua union undirected graph me cycle ka matlab hai.",
+    "Kruskal = edges ko cost se sort karo + Union-Find."
+  ]}
+ ]
+}

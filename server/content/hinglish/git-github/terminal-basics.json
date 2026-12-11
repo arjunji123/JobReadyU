@@ -1,0 +1,140 @@
+{
+ "title": "Git se pehle: terminal me tumhare pehle kadam",
+ "summary": "Kabhi command nahi type ki? Yahin se shuru karo. Terminal kholo, folders ke beech move karo, files banao aur us kaali window se darna band karo.",
+ "part": "Part 1 · Yahan se shuru karo",
+ "blocks": [
+  {"text": "Terminal kya hota hai?"},
+  {"text": "Normally tum computer ko click karke chalate ho. **Terminal** ek aisi window hai jahan tum click ki jagah **commands type karke** computer ko chalate ho. Ek line type karo, **Enter** dabao, computer wo kaam karta hai aur ek reply print kar deta hai. Git zyadatar isi tarah use hota hai, isliye yahan ke das shaant minute baad ke har lecture ko aasaan bana denge."},
+  {"title": "Chaar words jo tumhe har jagah dikhenge", "head": ["Word", "Seedha matlab"], "rows": [
+    ["**Terminal**", "Wo window jisme tum type karte ho"],
+    ["**Shell**", "Window ke andar ka wo program jo tumhari line padhta hai aur chalata hai (`bash` aur `zsh` common hain)"],
+    ["**Command**", "Ek instruction, jaise `pwd`"],
+    ["**Directory**", "Folder ka doosra naam"]
+  ]},
+  {"title": "Real life me", "text": "Click karna matlab menu card par ungli rakhna. Terminal matlab waiter ko shabdon me bata dena ki tumhe exactly kya chahiye. Pehle din ye slow lagta hai, aur jab das-barah phrases aa jayen to bahut tez."},
+  {"text": "Apna terminal kholo"},
+  {"title": "Ye kahan milega", "head": ["Computer", "Kya kholna hai", "Kaise"], "rows": [
+    ["macOS", "Terminal", "Cmd + Space dabao, \"Terminal\" type karo, Enter dabao"],
+    ["Windows", "**Git Bash**", "Pehle Git for Windows install karo (steps neeche), phir Start menu se \"Git Bash\" kholo"],
+    ["Linux (Ubuntu)", "Terminal", "Ctrl + Alt + T dabao"]
+  ]},
+  {"text": "Windows ke apne terminals hain (PowerShell aur Command Prompt), lekin wahan kuch commands alag hoti hain. **Git Bash** wahi commands samajhta hai jo macOS aur Linux samajhte hain, isliye is course ka har example tumhare liye chalega."},
+  {"items": [
+    {"title": "Sirf Windows: download", "text": "`git-scm.com` par jao, Windows download chuno aur installer chalao. Isse **Git** aur **Git Bash** dono ek saath install ho jate hain."},
+    {"title": "Defaults accept kar lo", "text": "Installer bahut saare sawaal puchta hai. Seekhne ke liye suggested answers theek hain."},
+    {"title": "Git Bash kholo", "text": "Ise Start menu me dhundo. Blinking cursor wali window dikhe to tum ready ho."}
+  ]},
+  {"text": "Screen kaise padhein"},
+  {"title": "Ek prompt, ek command aur ek reply", "notes": [
+    {"text": "$ (ya %) tak ka sab kuch PROMPT hai: shell keh raha hai \"ab tumhari baari\". Tum sirf wahi type karte ho jo uske baad aata hai."},
+    {"text": "Reply: tumhara home folder. Git Bash ise /c/Users/asha dikhata hai, Linux /home/asha."}
+  ]},
+  {"text": "Ab se code boxes me sirf commands dikhengi, prompt ke bina. Replies ek alag output area me aayenge. Kisi line me `#` ke baad jo bhi hai wo **comment** hai: insaano ke liye ek note, jise shell ignore kar deta hai."},
+  {"title": "Ek command ki anatomy", "caption": "Pieces spaces se alag hote hain. Quotes kai words ko ek piece ki tarah saath rakhte hain.", "rows": [
+    {"label": "Tum type karte ho"},
+    {"label": "Wo hai"}
+  ]},
+  {"text": "Ek **option** (flag bhi kehte hain) command ka behaviour badal deta hai. Chhote options me ek dash hota hai (`-m`), lambe options me do (`--help`). Abhi ye fikar mat karo ki `git commit` kya karta hai. Bas shape pe dhyan do."},
+  {"text": "Command ko ek sentence ki tarah padho: **command** verb hai (\"list karo\"), **options** batate hain kaise karna hai (\"hidden cheezein bhi\") aur **arguments** batate hain kis par karna hai (\"is folder par\"). Words spaces se alag hote hain, isliye jis file ke naam me space ho uske charon taraf quotes lagana padta hai."},
+  {"text": "Main kahan hu? Idhar-udhar move karna"},
+  {"text": "Terminal hamesha kisi ek folder ke andar \"khada\" hota hai, jise **current directory** kehte hain. Commands usi folder par kaam karti hain, isliye koi bhi important kaam karne se pehle check karo ki tum kahan ho."},
+  {"title": "Dekho aur move karo", "notes": [
+    {"text": "Print Working Directory: dikhata hai ki tum kis folder me ho."},
+    {"text": "Yahan ki files aur folders ki list dikhao."},
+    {"text": "-a hidden items bhi dikhata hai. Jin names ki shuruaat dot se hoti hai wo hidden hote hain."},
+    {"text": "Change Directory: Desktop folder ke andar jao."},
+    {"text": "Do dots ka matlab \"is folder ke upar wala folder\"."},
+    {"text": "~ sign tumhara home folder hai. Wapas aane ka tez tarika."}
+  ]},
+  {"title": "Ek folder tree", "caption": "Agar tum projects me ho, to \"cd todo-app\" neeche le jata hai aur \"cd ..\" upar asha tak.", "root": {
+    "label": "asha",
+    "sub": "~ (home)",
+    "children": [
+     {"label": "Desktop"},
+     {"label": "projects", "children": [
+       {"label": "todo-app", "children": [
+         {"label": "app.js"}
+       ]}
+     ]}
+    ]
+  }},
+  {"title": "Paths likhna", "head": ["Tum likhte ho", "Matlab", "Example"], "rows": [
+    ["`~`", "Tumhara home folder", "`cd ~/projects`"],
+    ["`.`", "Current folder", "`ls .`"],
+    ["`..`", "Ek folder upar", "`cd ../..` do upar jata hai"],
+    ["`name/inner`", "Jahan ho wahan se path (relative)", "`cd projects/todo-app`"],
+    ["`/...`", "Sabse upar se poora path (absolute)", "`cd /Users/asha/projects`"]
+  ]},
+  {"text": "Files banana, padhna aur hataana"},
+  {"title": "Tumhara pehla chhota project folder", "notes": [
+    {"text": "Make Directory: ek naya folder banata hai."},
+    {"text": "echo text print karta hai. > use file me bhej deta hai, aur jo pehle se wahan tha use REPLACE kar deta hai."},
+    {"text": "Do arrows >> file ke end me ADD karte hain."},
+    {"text": "File ka content dikhao."},
+    {"text": "Move ya rename karo."},
+    {"text": "Remove. Yahan koi recycle bin nahi hai."}
+  ]},
+  {"text": "`>` aur `>>` dekhne me ek jaise hain par kaam me bahut alag. Ek arrow ka matlab \"page saaf karo aur ye likho\". Do arrows ka matlab \"ye neeche jod do\". Dono kuch bhi puchhe bina kar dete hain."},
+  {"title": "rm ke saath dhyan rakho", "text": "`rm` turant delete kar deta hai, undo nahi hota. `rm -r folder` folder aur uske andar sab kuch delete kar deta hai. Internet par mili `rm -rf` command tab tak mat chalao jab tak uska har hissa na samajh lo."},
+  {"text": "Copy karna, aur cheezein safely try karna"},
+  {"text": "Do aur commands set poora karti hain. `cp` copy banata hai, aur `mv` (jise tumne file rename karte dekha) file ko kisi folder ke andar move bhi kar sakta hai."},
+  {"title": "Copy aur move", "notes": [
+    {"text": "Agar ye folder tumne upar pehle hi bana liya hai to ye line skip kar do."},
+    {"text": "Pehle copy karne wali file, phir copy ka naam. Us naam ki existing file bina puchhe replace ho jati hai."},
+    {"text": "End ka slash kehta hai \"is folder ke andar\"."}
+  ]},
+  {"title": "Har file command kya karti hai", "head": ["Command", "Matlab", "Kya ye kuch destroy kar sakti hai?"], "rows": [
+    ["`mkdir name`", "Folder banao", "Nahi"],
+    ["`cp a b`", "File `a` ko `b` me copy karo", "Haan, agar `b` pehle se exist karti ho"],
+    ["`cp -r dir copy`", "Folder aur uska content copy karo", "Andar ki files overwrite ho sakti hain"],
+    ["`mv a b`", "Move ya rename", "Haan, agar `b` pehle se exist karti ho"],
+    ["`rm file`", "File delete karo", "Haan, undo nahi hota"]
+  ]},
+  {"title": "Tumhari ek type ki hui line par shell kya karta hai", "steps": [
+    {"label": "Tum Enter dabate ho: cp list.txt backup.txt", "sub": "cyan"},
+    {"label": "Shell use spaces par todta hai", "sub": "teen words"},
+    {"label": "Pehla word: cp naam ka program dhundo", "sub": "amber"},
+    {"label": "Use chalao, baaki do words use pakda do", "sub": "violet"},
+    {"label": "Program reply print karta hai, ya kuch nahi", "sub": "green"},
+    {"label": "Prompt wapas aa jata hai", "sub": "gray"}
+  ]},
+  {"text": "Isse common errors samajh aate hain. Agar pehla word aisa program nahi hai jo shell dhundh sake, to `command not found` aata hai. Agar program chal gaya par tumhari batayi file nahi mili, to **program khud** `No such file or directory` ki shikayat karta hai."},
+  {"text": "Ek code editor"},
+  {"text": "Real files tum ek **code editor** me edit karoge. **Visual Studio Code** install karo (free, `code.visualstudio.com` se). Phir `code .` current folder ko usme khol deta hai. macOS par agar terminal `command not found: code` bole, to VS Code kholo, Cmd + Shift + P dabao aur **Shell Command: Install 'code' command in PATH** chalao."},
+  {"text": "Walkthrough: har line ke baad main kahan hu?"},
+  {"title": "Current directory follow karo (tum home se shuru karte ho, `/Users/asha`)", "head": ["Command", "Baad me current directory", "Kyun"], "rows": [
+    ["`cd projects`", "`/Users/asha/projects`", "neeche gaye"],
+    ["`mkdir todo-app`", "`/Users/asha/projects`", "folder banane se tum usme enter nahi hote"],
+    ["`cd todo-app`", "`/Users/asha/projects/todo-app`", "neeche gaye"],
+    ["`cd ../..`", "`/Users/asha`", "do level upar"],
+    ["`cd projects/todo-app`", "`/Users/asha/projects/todo-app`", "ek saath do step neeche"],
+    ["`cd`", "`/Users/asha`", "`cd` ke baad kuch na likho to home chala jata hai"],
+    ["`cd -`", "`/Users/asha/projects/todo-app`", "pichhle folder me wapas (bash uska naam bhi print karta hai)"]
+  ]},
+  {"text": "Wo keys jo bachati hain"},
+  {"title": "Survival kit", "head": ["Key ya command", "Kya karta hai"], "rows": [
+    ["Up arrow", "Tumhari pichhli command wapas laata hai"],
+    ["Tab", "Aadhe type kiye file ya folder ke naam ko complete kar deta hai"],
+    ["Ctrl + C", "Chalti command ko rok deta hai, ya aadhi type ki line saaf kar deta hai"],
+    ["`q`", "Full-screen text viewer se bahar nikalta hai (ek se tumhari mulakat `git log` me hogi)"],
+    ["`clear`", "Screen saaf karta hai (tumhari files waisi hi rehti hain)"],
+    ["`a && b`", "`b` tabhi chalata hai jab `a` successful ho"]
+  ]},
+  {"title": "Teen aam errors", "text": "`command not found`: spelling mistake, ya program install nahi hai. `No such file or directory`: tum us folder me nahi ho jisme sochte ho, isliye `pwd` aur `ls` chalao. Space wale naam ko quotes chahiye: `cd \"My Projects\"`. Capital letters bhi matter kar sakte hain."},
+  {"text": "Command ke baad koi message na aaye to matlab aam taur par wo chal gayi. Terminal khush hota hai to chup rehta hai."},
+  {"q": "Tum ~/projects/todo-app me ho aur cd .. chalate ho. Ab tum kahan ho?", "options": ["~/projects", "Tumhara home folder", "~/projects/todo-app", "Disk ke sabse upar"], "why": "Do dots ka matlab current folder se ek folder upar."},
+  {"q": "list.txt me do lines hain. echo \"Eggs\" > list.txt kya karta hai?", "options": ["Eggs ko teesri line ki tarah jodta hai", "Poori file ko Eggs se replace kar deta hai", "Eggs sirf screen par print karta hai", "Error dikhata hai"], "why": "Akela > file ko overwrite kar deta hai. End me jodne ke liye >> use karo."},
+  {"title": "Khud try karo", "text": "Apne home folder ke andar `git-practice` banao, usme jao, `echo` se do lines wali `notes.txt` banao, use `notes-copy.txt` me copy karo, aur copy ka naam `old.txt` kar do. Sahi result: `ls` me `notes.txt` aur `old.txt` dikhein, aur `cat old.txt` tumhari do lines dikhaye."},
+  {"title": "Khud ko check karo", "items": [
+    {"q": "Kaise pata karein ki tum kis folder me ho?", "a": "`pwd` chalao. Phir `ls` dikhata hai ki uske andar kya hai."},
+    {"q": "Relative aur absolute path me kya fark hai?", "a": "Relative path current folder se shuru hota hai (`projects/todo-app`). Absolute path disk ke sabse upar se shuru hota hai (`/Users/asha/projects/todo-app`) aur kahin se bhi kaam karta hai."}
+  ]},
+  {"items": [
+    "Terminal type ki hui commands chalata hai; Windows par is course ke liye Git Bash use karo.",
+    "`pwd` batata hai tum kahan ho, `ls` list dikhata hai, `cd` move karta hai.",
+    "`mkdir` folders banata hai; `>` ya `>>` ke saath `echo` files likhta hai; `cat` unhe padhta hai.",
+    "`rm` ka koi undo nahi hai.",
+    "Up arrow, Tab, Ctrl + C aur `q` tumhari survival keys hain."
+  ]}
+ ]
+}

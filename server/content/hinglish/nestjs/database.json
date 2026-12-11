@@ -1,0 +1,138 @@
+{
+ "title": "TypeORM aur Prisma ke saath database access",
+ "summary": "Entities, repositories, relations, transactions aur migrations, plus Prisma kaise alag hai.",
+ "part": "Part 3 · A real application",
+ "blocks": [
+  {"text": "Ab in-memory array ko hata kar real database lagane ka time aa gaya hai. SQL haath se bhi likh sakte ho, par zyada tar Nest teams **ORM** (object-relational mapper) use karti hain: ek library jo table rows ko JavaScript objects se map karti hai aur common SQL tumhare liye khud likh deti hai. Do ORM tumhe milenge: **TypeORM** aur **Prisma**."},
+  {"title": "Ek interpreter", "text": "Tum TypeScript bolte ho, database SQL bolta hai. ORM dono taraf translate karta hai. Achha interpreter ghanton bachata hai, par doosri language itni to aani chahiye ki pata chal jaye kab translation kharab hua."},
+  {"title": "ORM kahan baithta hai", "layers": [
+    {"label": "TasksController", "sub": "HTTP"},
+    {"label": "TasksService", "sub": "business rules"},
+    {"label": "Repository<Task>", "sub": "find, save, delete"},
+    {"label": "TypeORM aur pg driver", "sub": "SQL banata hai, connections pool karta hai"},
+    {"label": "PostgreSQL"}
+  ]},
+  {"text": "Connect karna"},
+  null,
+  {"title": "app.module.ts", "notes": [
+    {"text": "forFeature se register hui entities apne aap pick ho jaati hain"},
+    {"text": "true tumhari classes ke hisaab se tables alter kar dega: data destroy ho sakta hai"}
+  ]},
+  {"text": "Entities"},
+  {"text": "**Entity** ek class hoti hai jo table se map hoti hai. Har decorated property ek column hai."},
+  {"title": "tasks/task.entity.ts", "notes": [
+    {"text": "Table ka naam"},
+    {"text": "Bahut saare tasks ek user ke hote hain; foreign key yahan rehti hai"},
+    {"text": "Relation<> ESM projects me circular import crash se bachata hai"},
+    {"text": "Insert par apne aap fill hota hai"}
+  ]},
+  {"title": "users/user.entity.ts (doosri side)", "notes": [
+    {"text": "Uniqueness database enforce karta hai, sirf tumhara code nahi"},
+    {"text": "Tab tak load nahi hota jab tak tum maango nahi"},
+    {"text": "Inverse side: is table me koi column nahi"}
+  ]},
+  {"text": "Repositories"},
+  {"text": "**Repository** wo object hai jo ek entity ko query karta hai. `forFeature` use module me register karta hai, aur `@InjectRepository` use maangta hai."},
+  {"tabs": [
+    {"label": "tasks.module.ts"},
+    {"label": "tasks.service.ts", "notes": [
+      {"text": "Hamesha owner se filter karo taaki users ek doosre ki rows na padh sakein"},
+      {"text": "create memory me object banata hai; save use likhta hai"}
+    ]}
+  ]},
+  {"title": "Repository methods", "head": ["Method", "SQL idea", "Note"], "rows": [
+    ["`find({ where, order, take, skip })`", "SELECT", "Lists ko hamesha paginate karo"],
+    ["`findOneBy({ id })`", "SELECT LIMIT 1", "Missing ho to `null` deta hai"],
+    ["`create(data)`", "koi nahi", "Sirf object banata hai"],
+    ["`save(entity)`", "INSERT ya UPDATE", "Pehle SELECT kar sakta hai"],
+    ["`update(where, values)`", "UPDATE", "Entity hooks nahi, relation cascade nahi"],
+    ["`delete(where)`", "DELETE", "`affected` check karo"]
+  ]},
+  {"title": "TypeORM 1.x ke differences", "text": "Version 1 ne string forms `relations: [\"owner\"]` aur `select: [\"id\"]` hata diye; `relations: { owner: true }` likho. Ye bhi **throw** karta hai agar `where` ki value `null` ya `undefined` ho, ignore nahi karta; nulls dhoondhne ke liye `IsNull()` use karo. Purane projects 0.3 par hain."},
+  {"text": "Ek request ko SQL tak follow karo"},
+  {"text": "Development me `logging: true` on karo aur dekho ORM kya bhej raha hai. Ye table SQL ka shape dikhati hai, simplified."},
+  {"head": ["Request", "Repository call", "SQL, lagbhag"], "rows": [
+    ["`GET /tasks?page=2`", "`find` with `take: 20, skip: 20`", "`SELECT ... WHERE owner_id = $1 ORDER BY created_at DESC LIMIT 20 OFFSET 20`"],
+    ["`GET /tasks/5`", "`findOneBy`", "`SELECT ... WHERE id = $1 AND owner_id = $2 LIMIT 1`"],
+    ["`POST /tasks`", "`save`", "`INSERT INTO tasks (...) VALUES (...) RETURNING ...`"],
+    ["`DELETE /tasks/5`", "`delete`", "`DELETE FROM tasks WHERE id = $1 AND owner_id = $2`"]
+  ]},
+  {"text": "`$1` jaise markers **parameters** hain: values SQL text se alag travel karti hain, aur yahi tumhe injection se bachata hai. Real column names tumhari naming settings par depend karte hain; default me TypeORM property names rakhta hai, jaise `\"createdAt\"`."},
+  {"text": "Pages ko total chahiye"},
+  {"notes": [
+    {"text": "Do queries: rows aur ek COUNT"},
+    {"text": "Doosra sort key pages ko stable rakhta hai jab times barabar ho"}
+  ]},
+  {"text": "Jin columns par filter aur sort karte ho unpar index lagao, yahan entity par `@Index([\"owner\", \"createdAt\"])`. Iske bina database har page ke liye poori table padhta hai. Connections bhi limited hote hain: TypeORM open connections ka ek **pool** rakhta hai, aur das app instances me das das connections ho to sau pehle hi use ho gaye."},
+  {"text": "Relations aur N+1 problem"},
+  {"text": "Related rows tab tak load nahi hoti jab tak tum maango nahi. Unhe loop me ek ek karke load karoge to list ke liye ek query jaati hai aur har row ke liye ek aur: ye hai **N+1 problem**."},
+  {"left": {"title": "1 + 20 queries"}, "right": {"title": "Join ke saath 1 query"}},
+  {"text": "Reports aur complex filters ke liye query builder par aa jao: `repo.createQueryBuilder(\"task\").where(\"task.title ILIKE :q\", { q }).getMany()`. Values hamesha `:parameters` ke roop me pass karo, strings jodkar kabhi nahi, warna SQL injection ka hole khul jata hai."},
+  {"text": "Transactions"},
+  {"text": "**Transaction** writes ko group karta hai taaki ya to sab succeed hon ya koi nahi. Task ko doosre user ko move karna aur ek audit row likhna iska achha example hai."},
+  {"notes": [
+    {"text": "Throw hui error sab kuch rollback kar deti hai"},
+    {"text": "manager use karo, apna injected repository nahi, warna write transaction se bahar nikal jata hai"}
+  ]},
+  {"title": "Doosra write fail ho jata hai", "messages": [
+    {"text": "transaction(callback)"},
+    {"text": "BEGIN"},
+    {"text": "UPDATE tasks"},
+    {"text": "INSERT audit_log (fail)"},
+    {"text": "ROLLBACK"},
+    {"text": "error throw hui, task jaisa tha waisa"}
+  ]},
+  {"text": "Migrations"},
+  {"text": "**Migration** ek versioned file hai jo schema badalti hai (`up`) aur use undo bhi kar sakti hai (`down`). Isi se production database tumhare code ke saath safely chalta hai. TypeORM command line Nest ke bahar chalti hai, isliye use apni `DataSource` file chahiye."},
+  {"title": "npm run build se build karne ke baad", "notes": [
+    {"text": "Entities ko database se compare karke difference likhta hai. Bharosa karne se pehle file padho"},
+    {"text": "Aakhri migration ko undo karta hai"}
+  ]},
+  {"tabs": [
+    {"label": "data-source.ts (CLI ke liye)", "notes": [
+      {"text": "CLI ConfigModule use nahi karti, isliye .env khud load karo"},
+      {"text": "Ye built files padhti hai"}
+    ]},
+    {"label": "Ek migration", "notes": [
+      {"text": "Naam me timestamp order fix karta hai"},
+      {"text": "Null allow karne wala naya column purani rows aur purane code ke liye safe hai"}
+    ]}
+  ]},
+  {"text": "Database ek table rakhta hai jisme apply ho chuki migrations hoti hain, isliye har ek sirf ek baar chalti hai. Jo migration kahin aur chal chuki ho use kabhi edit mat karo; nayi likho."},
+  {"text": "Prisma ka tareeka"},
+  {"text": "Prisma decorated classes ki jagah schema file se shuru karta hai, aur fully typed client generate karta hai. Nest me client ko ek provider me wrap kar dete hain."},
+  {"tabs": [
+    {"label": "schema.prisma"},
+    {"label": "prisma.service.ts"},
+    {"label": "usage"}
+  ]},
+  {"text": "Ye examples Prisma 7 ke liye hain: explicit `@7` ke saath install karo, connection URL ko us Prisma config file me daalo jo `prisma init` banata hai, aur schema badalne ke baad `npx prisma migrate dev` phir `npx prisma generate` chalao."},
+  {"title": "TypeORM ya Prisma", "head": ["", "TypeORM", "Prisma"], "rows": [
+    ["Model kahan define hota hai", "Decorated TypeScript classes", "schema.prisma"],
+    ["Style", "Repository pattern, query builder", "Generated client, object queries"],
+    ["Results ki type safety", "Achhi, par partial loads gumrah kar sakte hain", "Bahut precise"],
+    ["Nest integration", "Official `@nestjs/typeorm`", "Ek chhota service jo tum likhte ho"],
+    ["Kab chunein", "Codebase ya team pehle se use karti hai", "Naya project jo types ko value deta hai"]
+  ]},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["`No metadata for \"Task\" was found`", "Entity register nahi hui", "Use `forFeature` me add karo"],
+    ["`owner` `undefined` hai", "Relation maangi nahi gayi", "`relations: { owner: true }`"],
+    ["Column apne data ke saath gayab ho gaya", "Property rename ke baad `synchronize: true`", "Sirf migrations"],
+    ["List endpoint slow hai", "N+1 queries, index nahi, pagination nahi", "Join, index, `take`"]
+  ]},
+  {"q": "Production me `synchronize: true` khatarnak kyun hai?", "options": ["Type karna slow hai", "Ye startup par schema ko entities ke hisaab se badal deta hai aur columns aur data drop kar sakta hai", "Ye transactions disable kar deta hai", "Ye sirf MySQL ke saath chalta hai"], "why": "Schema changes apne aap aur bina review ke ho jaate hain. Migrations use karo."},
+  {"title": "Interview questions", "items": [
+    {"q": "N+1 query problem kya hai?", "a": "Ek query list laati hai aur phir har item ke related data ke liye ek extra query chalti hai. Join (`relations`) ya batched query se fix karo."},
+    {"q": "Repository tumhe kya deta hai?", "a": "Ek entity ko query karne ke liye ek single object. Ye injectable hai, isliye tests me use fake se replace kar sakte hain."},
+    {"q": "Do writes ko atomic kaise banate hain?", "a": "Dono ko ek transaction ke andar transaction ke manager ya client se chalao; throw hui error rollback kar deti hai."}
+  ]},
+  {"title": "Khud try karo", "text": "Apni task API ko PostgreSQL par le jao. Sahi result: restart ke baad bhi tasks bache rehte hain, `GET /tasks/999` ab bhi 404 deta hai, aur TypeORM options me `logging: true` ke saath owners wali list ek hi SELECT with join print karti hai."},
+  {"items": [
+    "Entities tables se map hoti hain; repositories unhe query karti hain.",
+    "`forRoot` ek baar connect karta hai, `forFeature` har module me entities register karta hai.",
+    "Production me `synchronize` kabhi mat use karo; migrations use karo.",
+    "N+1 se bachne ke liye relations soch samajh kar load karo.",
+    "Transaction ke andar sirf transaction ka manager use karo."
+  ]}
+ ]
+}

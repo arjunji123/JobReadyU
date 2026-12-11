@@ -1,0 +1,109 @@
+{
+ "title": "Resources, probes aur autoscaling",
+ "summary": "Scheduler ko batao tumhe kya chahiye, Kubernetes ko batao tum healthy ho ya nahi, aur sahi signal par scale karo.",
+ "part": "Part 2 · Kubernetes",
+ "blocks": [
+  {"text": "Requests aur limits"},
+  {"text": "**Request** wo hai jo container ko guaranteed milta hai, aur scheduler use node chunne me use karta hai. **Limit** wo ceiling hai jo node chalte waqt enforce karta hai. Is ceiling par CPU aur memory bahut alag behave karte hain."},
+  {"left": {"title": "Limit se upar CPU", "items": ["Container throttle (slow) ho jata hai", "Kuch restart nahi hota", "Symptom: app zinda dikhti hai par latency badhti hai", "Unit: `500m` aadha core hai"]}, "right": {"title": "Limit se upar memory", "items": ["Process kill ho jata hai", "Status me `OOMKilled` dikhta hai, exit code 137", "Container restart hota hai, shayad baar baar", "Unit: `512Mi` mebibytes hai"]}},
+  {"title": "Quality of service decide karti hai ki pehle kaun evict hoga", "head": ["Class", "Kaise milti hai", "Node memory pressure me"], "rows": [
+    ["`Guaranteed`", "Har container ke CPU aur memory limits requests ke barabar hain", "Sabse baad me evict hota hai"],
+    ["`Burstable`", "Kuch request ya limit set hai", "Beech me, khaaskar agar requested se zyada use kar raha ho"],
+    ["`BestEffort`", "Kuch set nahi hai", "Sabse pehle evict hota hai"]
+  ]},
+  {"text": "Aam starting point: memory request ko limit ke barabar rakho, CPU request real usage se set karo, aur CPU limits ke saath savdhan raho. Phir measure karo aur adjust karo."},
+  {"title": "Restaurant me table book karna", "text": "Request ek reservation hai: seats tumhare liye roki jati hain chahe tum bharo ya nahi, aur host room se zyada booking nahi leta. Limit wo sabse zyada khana hai jo tumhari table ko milega. Zyada CPU maangne ka matlab apni plate ka wait karna. Zyada memory lene ka matlab darwaza dikha diya jana."},
+  {"text": "Walkthrough: kya ye pod fit hoga?"},
+  {"text": "Ek node pods ko 2000m CPU aur 4000Mi memory de sakta hai. Scheduler **requests** jodta hai, live usage nahi."},
+  {"title": "Aise pods schedule karna jo har ek 500m aur 384Mi request karta hai", "head": ["Pods place hue", "CPU requested", "Memory requested", "Agla fit hoga?"], "rows": [
+    ["2", "1000m", "768Mi", "Haan"],
+    ["3", "1500m", "1152Mi", "Haan"],
+    ["4", "2000m", "1536Mi", "Nahi: CPU poora reserved hai"]
+  ]},
+  {"text": "Paanchva pod `Pending` rehta hai chahe chaaron idle hon aur node 5 percent CPU use dikha raha ho. Real usage se bahut upar set kiye requests poore nodes barbaad kar dete hain."},
+  {"text": "Poore namespace ke liye limits"},
+  {"title": "Do guard objects", "head": ["Object", "Kya karta hai", "Kise rokta hai"], "rows": [
+    ["`LimitRange`", "Containers ko default aur maximum requests aur limits deta hai", "Jin pods me kuch set nahi, ya jo bekaar bade hain"],
+    ["`ResourceQuota`", "Namespace ka total cap karta hai", "Ek team ka poora cluster use kar lena"]
+  ]},
+  {"title": "quota.yaml", "notes": [
+    {"text": "Saare pods milkar zyada se zyada 4 cores request kar sakte hain."},
+    {"text": "Kisi bhi total se upar jaane wala naya pod creation par hi refuse ho jata hai. Deployment ke liye ReplicaSet ke events dekho."}
+  ]},
+  {"text": "Teen probes, teen sawaal"},
+  {"title": "Har probe fail hone par kya hota hai", "head": ["Probe", "Sawaal", "Fail hone par"], "rows": [
+    ["`startupProbe`", "Kya start hona khatam hua?", "Container restart hota hai. Baaki probes tab tak wait karte hain jab tak ye pass na ho"],
+    ["`readinessProbe`", "Kya ye abhi traffic serve kar sakta hai?", "Service endpoints se hata diya jata hai, restart nahi hota"],
+    ["`livenessProbe`", "Kya ye aise atka hai ki recover nahi hoga?", "Container restart hota hai"]
+  ]},
+  {"title": "Deployment pod template ka container section", "notes": [
+    {"text": "Scheduler itna reserve karta hai. Node full hai ya nahi, ye requests decide karte hain, actual usage nahi."},
+    {"text": "Yahan CPU limit nahi hai, isliye burst me spare CPU use ho sakta hai."},
+    {"text": "5 second par 30 tries slow application ko start hone ke liye 150 seconds tak ka time deti hain."},
+    {"text": "Alag readiness path check kar sakta hai ki app kaam accept kar sakti hai."},
+    {"text": "Liveness ko shallow rakho. Wo tabhi fail ho jab restart karna madad kare."},
+    {"text": "SIGTERM se pehle chhota sa pause routing ko time deta hai ki is pod ko requests bhejna band kar de."}
+  ]},
+  {"title": "Wo liveness probe jo outage karwata hai", "text": "Agar liveness database check kare aur database slow ho jaye, to Kubernetes har healthy application pod ko ek saath restart kar deta hai. Chhoti problem poori problem ban jati hai. Liveness sirf process ko check karta hai."},
+  {"q": "Tumhari API jis database par depend karti hai wo thodi der ke liye unreachable hai. Kaun sa probe, agar database check kare, to tumhare saare API pods restart kar dega?", "options": ["Readiness probe", "Startup probe, pass hone ke baad bhi", "Koi nahi, probes kabhi containers restart nahi karte", "Liveness probe"], "why": "Failed liveness probe container restart karta hai. Readiness sirf use endpoints se hatata hai, aur startup probe succeed hone ke baad chalna band kar deta hai."},
+  {"title": "Slow start, protected", "messages": [
+    {"text": "startup probe"},
+    {"text": "abhi nahi (data load ho raha hai)"},
+    {"text": "startup probe phir se"},
+    {"text": "200: start ho gaya"},
+    {"text": "readiness probe"},
+    {"text": "200: mujhe Service me add karo"},
+    {"text": "liveness probe, har 10 seconds"},
+    {"text": "200"}
+  ]},
+  {"text": "Horizontal Pod Autoscaler"},
+  {"text": "**HPA** replicas ki sankhya badalta hai taaki koi metric target ke paas rahe. CPU ke liye target **request** ka percentage hota hai, isliye requests ke bina ye kaam nahi kar sakta. Wo resource metrics **metrics-server** se padhta hai."},
+  {"text": "Core formula simple hai: desired replicas = current replicas ko (current value divided by target value) se multiply karo, aur round up karo. 4 pods 90 percent par aur target 60 ho, to 6 milte hain."},
+  {"title": "hpa.yaml", "notes": [
+    {"text": "Teen se kam kabhi nahi, taaki ek zone ya node fail hone par bhi capacity bache."},
+    {"text": "Ek ceiling jo tumhare bill aur database connection limit ko protect karti hai."},
+    {"text": "Requested CPU ka 60 percent, taaki naye pods start hote waqt headroom rahe."},
+    {"text": "Chhota karne se pehle paanch minute wait karo, taaki upar neeche flapping na ho."},
+    {"text": "Planned kaam jaise node upgrades ke dauran zyada se zyada ek pod down kiya ja sakta hai. Ye crashes nahi rok sakta."}
+  ]},
+  {"text": "Jab HPA Deployment manage kare, to manifest se replicas hata do. Warna har apply count reset kar deta hai aur autoscaler se ladta hai."},
+  {"text": "Scaling ek stack hai"},
+  {"title": "Traffic spike me kya hota hai", "steps": [
+    {"label": "Load badhta hai", "sub": "requests per second chadhte hain"},
+    {"label": "HPA replicas add karta hai", "sub": "ek metric se"},
+    {"label": "Kuch pods Pending hain", "sub": "kisi node me unke requests ki jagah nahi"},
+    {"label": "Node autoscaler nodes add karta hai", "sub": "Cluster Autoscaler ya Karpenter"},
+    {"label": "Pods Ready ho jate hain", "sub": "traffic baant jata hai"}
+  ]},
+  {"title": "Kaun sa autoscaler kis kaam ke liye", "head": ["Tool", "Kya badalta hai", "Kab use karein"], "rows": [
+    ["HPA", "Pods ki sankhya", "Stateless services jinka load signal clear ho"],
+    ["Vertical Pod Autoscaler", "Pods ke requests aur limits", "Right-sizing; sirf advice ke liye `Off` mode use karo"],
+    ["KEDA", "Events ke hisaab se pods, zero tak bhi", "Queue length, stream lag, schedules"],
+    ["Cluster Autoscaler ya Karpenter", "Nodes ki sankhya aur type", "Jagah ki kami se pods Pending hain"]
+  ]},
+  {"text": "Naye versions running pod ka CPU aur memory **in place** resize bhi kar sakte hain, bina hamesha recreate kiye. Ye Kubernetes 1.35 se stable hai. Application ko extra memory dikhegi ya nahi ye runtime par depend karta hai, isliye test karo."},
+  {"title": "Us par scale karo jo users feel karte hain", "text": "CPU achha start hai. Queue workers ke liye queue depth use karo, aur I/O heavy APIs ke liye requests per pod. Custom aur external metrics ke liye adapter ya KEDA chahiye."},
+  {"q": "Ek HPA ka target 50 percent CPU hai. Chaar pods abhi apne request ka average 100 percent chala rahe hain. Maximum allow kare to wo kitne replicas ka target rakhega?", "options": ["5", "8", "6", "16"], "why": "Desired replicas = ceil(4 x 100 / 50) = 8."},
+  {"title": "Resource problems: symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["`OOMKilled`", "Limit real need se kam hai, ya leak hai", "Measure karo, limit badhao, growth fix karo"],
+    ["Slow hai par restart kabhi nahi hota", "CPU throttling", "CPU limit badhao ya hata do"],
+    ["HPA target `<unknown>`", "metrics-server nahi hai ya CPU request nahi hai", "Use install karo; requests set karo"],
+    ["Start-up par restart loop", "App ready hone se pehle liveness fire ho jata hai", "Startup probe add karo"],
+    ["Node drain atka rehta hai", "PodDisruptionBudget koi disruption allow nahi karta", "Budget ki zarurat se zyada replicas chalao"]
+  ]},
+  {"title": "Khud try karo", "text": "In ke liye HPA result nikalo: 5 replicas, average 30 percent, target 60, `minReplicas: 3`. Sahi jawab: 5 x 30 / 60 = 2.5, round up karke 3, jo minimum ke barabar bhi hai, aur change sirf 300 seconds ki scale-down window ke baad hota hai."},
+  {"title": "Interview questions", "items": [
+    {"q": "Requests aur limits me kya difference hai?", "a": "Requests reserve hote hain aur scheduling aur HPA percentages me use hote hain. Limits runtime par enforce hote hain: CPU throttle hota hai aur memory zyada use hone par process kill ho jata hai."},
+    {"q": "Tumhara pod baar baar OOMKilled dikha raha hai. Kya karoge?", "a": "Describe aur previous logs se confirm karo, memory over time dekho, decide karo ki leak hai ya limit bas chhoti hai, heap size jaisi runtime settings check karo, phir code fix karo ya evidence ke saath limit badhao."},
+    {"q": "HPA apne target ke liye unknown dikha raha hai. Kyun?", "a": "Aam taur par metrics-server missing ya unhealthy hai, ya containers me CPU request nahi hai, ya custom metrics adapter wo metric serve nahi kar raha. kubectl describe hpa apni conditions me wajah dikha deta hai."},
+    {"q": "Zero-downtime deploys kaise milte hain?", "a": "Ek se zyada replica, sahi readiness probe, maxUnavailable zero, SIGTERM handle karna aur in-flight requests ko drain karna, chhota preStop pause, aur backward compatible database changes."}
+  ]},
+  {"items": [
+    "Requests scheduling chalate hain; limits CPU ko throttle karte hain aur memory par kill karte hain.",
+    "Readiness traffic control karta hai, liveness restart karta hai, startup slow boots ko protect karta hai.",
+    "Liveness probe me kabhi dependencies mat daalo.",
+    "HPA ko requests aur ek metrics source chahiye; nodes alag se scale hote hain.",
+    "PodDisruptionBudget sirf planned disruption ko guard karta hai."
+  ]}
+ ]
+}

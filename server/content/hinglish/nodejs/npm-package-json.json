@@ -1,0 +1,127 @@
+{
+ "title": "npm, package.json aur semver",
+ "summary": "Dependencies, lockfiles, scripts aur version ranges, taaki tum npm commands ko andhe ho kar copy-paste karna band karo.",
+ "part": "Part 3 · Tooling & Express",
+ "blocks": [
+  {"text": "npm tumhe kya deta hai"},
+  {"text": "npm teen cheezein hai: ek **registry** (packages ka bahut bada public database), ek **CLI** (`npm install`, `npm run`), aur ek **convention** (`package.json`). **Package** reusable code ka folder hai jo kisi ne publish kiya. **Dependency** wo package hai jo tumhare project ko chahiye. `package.json` **manifest** hai: ye list ki tumhara project kya hai aur use kya chahiye."},
+  {"items": [
+    {"title": "Manifest banao", "text": "`npm init -y` ek starter `package.json` likh deta hai."},
+    {"title": "Package add karo", "text": "`npm install express` use download karta hai aur `dependencies` ke neeche record kar deta hai."},
+    {"title": "Aas-paas dekho", "text": "Ek `node_modules/` folder (download hua code) aur `package-lock.json` (exact versions) aa jate hain."},
+    {"title": "Use karo", "text": "`import express from 'express';` aur Node use `node_modules` ke andar dhoondh leta hai."}
+  ]},
+  {"title": "Tumhari dependencies ki bhi dependencies hoti hain", "root": {"label": "notes-api", "children": [
+    {"label": "express", "sub": "tumne maanga tha", "children": [
+      {"label": "body-parser", "sub": "transitive"},
+      {"label": "router", "sub": "transitive"}
+    ]},
+    {"label": "zod", "sub": "tumne maanga tha"}
+  ]}},
+  {"title": "package.json", "notes": [
+    {"text": "private:true tumhe galti se app ko npm par publish karne se rokta hai"},
+    {"text": "Is package ki har .js file ko ESM bana deta hai"},
+    {"text": "engines galat Node version par warning deta hai (ya engine-strict ke saath fail karta hai)"},
+    {"text": "npm run dev: watch mode plus native .env loading, koi extra package nahi"},
+    {"text": "\"start\" aur \"test\" bina run likhe chal jate hain: npm start, npm test"},
+    {"text": "dependencies production me jaati hain"},
+    {"text": "devDependencies sirf build/testing ke liye hain (tests, linters, types)"}
+  ]},
+  {"text": "Install aur import karne par kya hota hai"},
+  {"title": "Bike ke parts mangwana", "text": "Tum order par likhte ho \"ek chain, ek brake set\". Dukaan jaanti hai ki har part ko chhote parts chahiye, aise versions dhoondhti hai jo aapas me fit hon, boxes deliver karti hai aur tumhe receipt pakda deti hai. `package.json` order hai, registry warehouse hai, `node_modules` delivered boxes hain aur lockfile receipt hai."},
+  {"title": "npm install express, step by step", "steps": [
+    {"label": "package.json aur lockfile padho", "sub": "kya chahiye, pehle kya chuna gaya tha"},
+    {"label": "Registry se poocho", "sub": "kaun se versions hain, har ek ko kya chahiye?"},
+    {"label": "Dependency tree banao", "sub": "aise versions chuno jo har range ko satisfy karein"},
+    {"label": "Download karke unpack karo", "sub": "node_modules me, stored fingerprint se check karke"},
+    {"label": "Install scripts chalao, lockfile likho", "sub": "aur package.json me dependencies update karo"}
+  ]},
+  {"text": "Jab tumhara code `import express from 'express'` kehta hai, to usme koi path nahi hota, isliye Node search karta hai. Wo file ke folder me `node_modules/express` dhoondhta hai, phir parent folder me, aur aise hi sabse upar tak. Package ke andar uska apna `package.json` batata hai ki kaun si file load karni hai (`exports` ya `main` field)."},
+  {"title": "Node import string ko kaise padhta hai", "head": ["Tum likhte ho", "Node ise maanta hai", "Kahan dhoondhta hai"], "rows": [
+    ["`'./db.js'` ya `'../db.js'`", "Tumhari apni file", "Current file ke relative. ESM me extension zaruri hai"],
+    ["`'node:fs'`", "Node me built-in", "Disk par install karne ke liye kuch nahi"],
+    ["`'express'`", "Ek package", "`node_modules`, folders me upar chadhte hue"],
+    ["`'date-fns/format'`", "Package ka ek hissa", "Jo package ka `exports` field allow kare"]
+  ]},
+  {"title": "package-lock.json ki ek entry (trimmed)", "notes": [
+    {"text": "Chuna hua exact version, range nahi"},
+    {"text": "Kahan se download hua"},
+    {"text": "File ka fingerprint. Download alag ho to install fail ho jata hai"}
+  ]},
+  {"text": "Semantic versioning"},
+  {"text": "Version aisa dikhta hai `MAJOR.MINOR.PATCH`, jaise `5.1.2`. Is scheme ko **semver** (semantic versioning) kehte hain. Patch = bug fix, minor = naya feature jo chalte hue code ko nahi todta, major = breaking change. Version ke aage ke symbols npm ko batate hain ki kaun se upgrades acceptable hain."},
+  {"title": "Version range cheat-sheet", "head": ["Range", "Matlab", "Match karta hai (1.4.2 se)"], "rows": [
+    ["`1.4.2`", "Bilkul yahi", "Sirf 1.4.2"],
+    ["`^1.4.2`", "Caret: sabse left ke non-zero digit me badlaav nahi (default)", "1.4.2 se 2.0.0 tak, 2.0.0 shaamil nahi"],
+    ["`~1.4.2`", "Tilde: sirf patch updates", "1.4.2 se 1.5.0 tak, 1.5.0 shaamil nahi"],
+    ["`^0.4.2`", "0.x ke saath caret zyada strict hota hai", "0.4.2 se 0.5.0 tak, 0.5.0 shaamil nahi"],
+    ["`>=1.4 <2`", "Explicit range", "1.4.0 se 1.x tak"],
+    ["`*` ya `latest`", "Kuch bhi", "Production me khatarnak"]
+  ]},
+  {"text": "Version ko aise padho `breaking . features . fixes`. Caret kehta hai \"naye features aur fixes chalenge, lekin aisa kuch nahi jo mujhe tod sake\". Tilde zyada strict hai: \"sirf fixes\". Ye package authors ka kiya hua vaada hai, isliye update ke baad bhi tests zaruri hain."},
+  {"text": "Lockfile optional nahi hai"},
+  {"text": "`package.json` batata hai ki tum *kaun si range* accept karte ho. `package-lock.json` **exact** installed versions record karta hai, har transitive dependency samet. Use commit karo. Phir tumhara laptop, teammate aur CI server sabko ek jaisa `node_modules` milta hai. (**Transitive** matlab dependency ki dependency. **CI**, continuous integration, ek server hai jo har push par tumhara code install aur test karta hai.)"},
+  {"text": "`package.json` ek shopping list hai jo kehti hai \"koi bhi chawal, lagbhag 5 kg\". Lockfile wo receipt hai jisme exact brand aur batch likha hai jo kharida gaya. Receipt ke saath tumhare laptop, teammate ke laptop aur server ko ek jaisi ingredients milti hain."},
+  {"left": {"title": "npm install", "items": ["Ranges resolve karta hai, lockfile update kar sakta hai", "Apni machine par package add karte waqt use karo", "Jahan ho sake maujooda node_modules rakhta hai"]}, "right": {"title": "npm ci", "items": ["Bilkul wahi install karta hai jo lockfile kehti hai", "package.json aur lockfile me mismatch ho to fail", "Pehle node_modules delete karta hai: clean, repeatable", "CI aur Docker builds me use karo (Docker app ko uski saari zarurat ke saath package karta hai)"]}},
+  {"title": "Commands jo tum har hafte type karoge", "head": ["Command", "Maksad"], "rows": [
+    ["`npm install express`", "Runtime dependency add karo"],
+    ["`npm i -D vitest`", "Dev dependency add karo"],
+    ["`npm uninstall pkg`", "Use hatao"],
+    ["`npm outdated`", "Dekho kin packages ke naye versions hain"],
+    ["`npm update`", "Allowed ranges ke andar upgrade karo"],
+    ["`npm audit` / `npm audit fix`", "Tumhare tree me known vulnerabilities check karo"],
+    ["`npm ls express`", "Ye package kyun install hai, aur kaun se versions?"],
+    ["`npx some-tool`", "Globally install kiye bina package ka binary chalao"],
+    ["`npm run <script>`", "scripts field ki entry chalao"]
+  ]},
+  {"text": "node_modules ko kabhi git me commit mat karo. Pehle din se hi node_modules aur .env dono .gitignore me daalo."},
+  {"title": "Supply-chain safety", "text": "Jo bhi package tum add karte ho wo tumhari machine par aur production me code chalata hai. Weekly downloads, maintenance aur naam ki spelling check karo (typosquatting asli cheez hai, jaise `expresss`). Ek-line ke kaam ke liye chhote packages se bacho (`is-odd`). Untrusted packages ke liye `npm install --ignore-scripts` socho aur CI me `npm audit` review karo."},
+  {"text": "Scripts practice me"},
+  {"title": "Scripts chalana", "notes": [
+    {"text": "Scripts ke andar node_modules/.bin ke tools naam se mil jate hain"},
+    {"text": "-- ke bina npm flag ko apne paas rakh leta"},
+    {"text": "Tez hai, lekin pre aur post hooks skip ho jate hain"}
+  ]},
+  {"text": "npm naam ke hisaab se **hooks** bhi chalata hai: agar tum `pretest` define karo to wo `test` se pehle chalta hai, aur `posttest` baad me. Aur yaad rakho ki `.env` aur `node_modules` `.gitignore` me jaate hain, wo file jo Git ko batati hai ki kya track nahi karna (Git and GitHub topic dekho)."},
+  {"text": "Local, global aur one-off tools"},
+  {"title": "Tool kahan install hota hai", "head": ["Tarika", "Command", "Kab use karein"], "rows": [
+    ["Local (default)", "`npm i -D eslint`", "Project ko chahiye: version team ke saath shared hota hai"],
+    ["One-off", "`npx create-vite@latest`", "Ek baar chalane ke liye, jaise project generator"],
+    ["Global", "`npm i -g <tool>`", "Personal command jo har folder me chahiye"]
+  ]},
+  {"q": "vitest jaisi testing library kahan jaani chahiye?", "options": ["`devDependencies` me", "`dependencies` me", "Sirf globally install", "Apne source folder me copy"], "why": "Ye development aur testing ke waqt chahiye, production me app chalane ke liye nahi."},
+  {"text": "Bina surprise ke upgrade karna"},
+  {"items": [
+    {"title": "Dekho kya purana hai", "text": "`npm outdated` current, wanted (tumhari range ke hisaab se sabse high) aur latest versions list karta hai."},
+    {"title": "Safe updates", "text": "`npm update` tumhari ranges ke andar chalta hai. Tests chalao, phir lockfile commit karo."},
+    {"title": "Major upgrades", "text": "Changelog ya migration guide padho, phir alag branch par `npm install express@5` karo. Ek time par ek hi major."},
+    {"title": "Deep dependency fix karna", "text": "Agar kisi transitive package me bug hai, to `package.json` ka `overrides` field parent ke update hone tak ek fixed version force kar sakta hai."}
+  ]},
+  {"title": "package-lock.json me merge conflict", "text": "Lockfile ko haath se edit mat karo. Pehle `package.json` resolve karo, phir `npm install` chalao: npm tumhare liye ek consistent lockfile dobara bana deta hai."},
+  {"text": "Jab installs galat ho jayein"},
+  {"title": "Common npm errors", "head": ["Symptom", "Sambhavit wajah", "Fix"], "rows": [
+    ["`Cannot find package 'express'`", "Yahan kabhi install nahi hua, ya tumne doosre project se chalaya", "Jis folder me `package.json` hai wahan `npm install`"],
+    ["`ERESOLVE unable to resolve dependency tree`", "Do packages ek **peer dependency** ke aise versions maangte hain jo dono sach nahi ho sakte", "Pichhde hue package ko upgrade karo. `--legacy-peer-deps` sirf problem chhupata hai"],
+    ["Global install par `EACCES`", "System folder me likh rahe ho", "nvm jaisa version manager use karo. `sudo npm` se bacho"],
+    ["`npm ci` fail: lockfile out of sync", "`package.json` haath se edit hua tha", "Local me `npm install` chalao aur naya lockfile commit karo"],
+    ["Local me chalta hai, production me missing", "Runtime package `devDependencies` me baitha hai", "`npm install <pkg>` bina `-D` ke"]
+  ]},
+  {"text": "**Peer dependency** wo package hai jo library expect karti hai ki *tum* install karo, taaki sirf ek copy rahe. React component library `react` ko peer ke roop me list karti hai: use tumhara React use karna hai, apna lana nahi."},
+  {"title": "Khud try karo", "text": "Ek khaali folder me `npm init -y` chalao, phir `npm install express`, phir `npm ls --all`. Sahi result: `package.json` me `\"express\": \"^5...\"` dikhta hai, tree me bahut saare packages hote hain jo tumne nahi maange the, aur `node_modules` delete karne ke baad `npm ci` bilkul wahi versions wapas le aata hai."},
+  {"text": "Doosre package managers"},
+  {"text": "**pnpm** har package ko disk par ek baar store karta hai aur link karta hai, isliye installs tez aur disk-light hote hain aur phantom dependencies block hoti hain. **Yarn** purana alternative hai. **Bun** ek alag runtime hai jiska apna installer hai. Concepts (lockfile, semver, scripts) ek jaise hain, isliye jo yahan seekhoge wo transfer hoga. **Corepack**, ek helper jo har project ke liye package manager version pin karta hai, Node version 24 tak ke saath aata tha. Node 25 se ye include nahi hai, isliye zarurat ho to `npm i -g corepack` se install karo."},
+  {"q": "package.json me \"lodash\": \"^4.17.20\" hai. npm kaun sa version install kar sakta hai?", "options": ["5.0.0", "4.18.1", "3.9.0", "Sirf 4.17.20"], "why": "Caret wo minor/patch update allow karta hai jo major version nahi badalta (4.x.x, kam se kam 4.17.20)."},
+  {"items": [
+    {"q": "dependencies vs devDependencies?", "a": "dependencies production me runtime par chahiye. devDependencies sirf development/build ke waqt chahiye (test frameworks, linters, TypeScript). `npm install --omit=dev` (ya purane setups me NODE_ENV=production) baad wale ko skip karta hai."},
+    {"q": "package-lock.json commit kyun karein?", "a": "Ye exact resolved tree (nested deps samet) ko integrity hashes ke saath pin karta hai, isliye har environment ek jaisa code install karta hai. Iske bina, jab koi transitive dep naya version release karta hai to 'mere machine par chal raha hai' wale bugs aate hain."},
+    {"q": "^ aur ~ me kya farak hai?", "a": "Caret minor aur patch upgrades allow karta hai; tilde sirf patch upgrades. Dono major version ko fixed rakhte hain (0.x versions me caret tilde jaisa behave karta hai)."}
+  ]},
+  {"items": [
+    "`package.json` = manifest + scripts; `package-lock.json` = exact tree, hamesha commit karo",
+    "semver: MAJOR.MINOR.PATCH; `^` minor+patch allow karta hai, `~` patch",
+    "CI aur Docker ke liye `npm ci`, development ke liye `npm install`",
+    "`\"type\": \"module\"`, `engines` aur `scripts` wo fields hain jo roz kaam aate hain",
+    "Dependencies ko audit karo; node_modules ya .env kabhi commit mat karo"
+  ]}
+ ]
+}

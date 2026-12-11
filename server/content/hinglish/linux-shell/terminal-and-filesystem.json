@@ -1,0 +1,155 @@
+{
+ "title": "Terminal aur filesystem",
+ "summary": "Command type karne par kya hota hai, aur bina mouse wali machine par kabhi kho kaise nahi jaana hai.",
+ "part": "Part 1 · Raasta dhoondhna",
+ "blocks": [
+  {"text": "Chaar words jinko log mix kar dete hain"},
+  {"text": "**Operating system** wo software hai jo computer ko chalata hai aur hardware ko programs ke beech baant deta hai. **Linux** ek aisa hi OS hai, aur strictly bolein to ye naam uske core, yaani **kernel**, ka hai: wo hissa jo processor, memory aur disks se baat karta hai. **Distribution** matlab kernel plus kuch tools ka set, jo install karne ke liye ready ho. Ubuntu, Debian aur Amazon Linux wo distributions hain jo tumhe servers par milenge."},
+  {"text": "**Terminal** wo window hai jahan tum type karte ho. **Shell** uske andar chalne wala program hai jo tumhari line padhta hai, samajhta hai tumne kya chaha, aur doosre programs start karta hai. Servers par sabse common shell **bash** hai. Ye sab isliye zaroori hai kyunki zyadatar servers me screen hoti hi nahi. Unhe chalane ka tarika type karna hi hai."},
+  {"title": "Tumhara typing kahan jaata hai", "layers": [
+    {"label": "Terminal", "sub": "text draw karta hai, tumhari keys bhejta hai"},
+    {"label": "Shell (bash)", "sub": "line padhta hai, program dhoondhta hai"},
+    {"label": "Programs (ls, cp, python)", "sub": "asli kaam karte hain"},
+    {"label": "Kernel", "sub": "files, memory, network control karta hai"},
+    {"label": "Hardware", "sub": "processor, disk, network card"}
+  ]},
+  {"text": "Terminal window hai. Shell wo hai jisse tum baat kar rahe ho. Bash ki jagah koi aur shell lagao, window wahi rehti hai."},
+  {"title": "Restaurant ka waiter", "text": "Terminal wo table hai jahan tum baithe ho. Shell waiter hai jo tumhara order leta hai, check karta hai ki sense banta hai ya nahi, aur kitchen tak le jaata hai. Programs cooks hain. Kernel khud kitchen ka maalik hai: stoves, fridge, aur ye rule ki kisko kya chhoona hai. Tum kabhi kitchen me nahi ghuste. Tum bas order dete ho."},
+  {"text": "Command ki anatomy"},
+  {"text": "Jab shell ready hota hai to wo ek **prompt** dikhata hai, jaise `asha@web1:~$`. Ise aise padho: user `asha`, machine `web1` par, abhi `~` me (tumhara apna folder). `$` ka matlab hai tum normal user ho. Yahan `#` dikhe to aam taur par tum administrator ho, to dhyan se chalo."},
+  {"text": "Command ek program ka naam hota hai, uske baad **options** (wo switches jo behaviour badalte hain, `-` se shuru hote hain) aur **arguments** (jin cheezon par kaam karna hai). Inhe spaces alag karte hain, aur capital letters matter karte hain."},
+  {"title": "Tumhare pehle commands", "notes": [
+    {"text": "Main kaun sa user hu?"},
+    {"text": "Print working directory: main kaun se folder me khada hu?"},
+    {"text": "Yahan jo hai uski list."},
+    {"text": "-l long, detailed view hai. -a hidden names bhi dikhata hai, jo dot se shuru hote hain. /var argument hai."},
+    {"text": "Single-letter options jod sakte ho. Upar wali line ke same."},
+    {"text": "Manual page. Arrows se scroll karo, / se search karo, q se bahar niklo."}
+  ]},
+  {"text": "Enter dabane par kya hota hai"},
+  {"text": "Ye steps jaan lo to \"ye chala kyun nahi?\" wale zyadatar moments obvious ho jaate hain. Maan lo tumne `ls -l ~/shop` type kiya aur Enter dabaya."},
+  {"items": [
+    {"title": "Split", "text": "Shell line ko spaces par kaat kar words banata hai: `ls`, `-l`, `~/shop`."},
+    {"title": "Expand", "text": "Koi bhi program chalne se pehle wo special characters ko rewrite kar deta hai. `~` ban jaata hai `/home/asha`."},
+    {"title": "Find", "text": "Pehla word command hota hai. Shell folders ki ek list me us naam ki file dhoondhta hai."},
+    {"title": "Start", "text": "Wo kernel se kehta hai ki wo program start karo, aur baaki words use arguments ke roop me de deta hai."},
+    {"title": "Wait", "text": "Program apne results tumhari screen par print karta hai. Shell uske khatam hone tak wait karta hai."},
+    {"title": "Report", "text": "Program peeche ek number chhod jaata hai jise **exit status** kehte hain. Phir prompt wapas aa jaata hai."}
+  ]},
+  {"title": "Ek command, shuru se aakhir tak", "messages": [
+    {"text": "ls -l ~/shop"},
+    {"text": "words split karo, ~ expand karo"},
+    {"text": "/usr/bin/ls start karo"},
+    {"text": "-l aur /home/asha/shop ke saath chalo"},
+    {"text": "listing print karta hai"},
+    {"text": "status 0 ke saath exit"},
+    {"text": "prompt dobara dikhao"}
+  ]},
+  {"text": "Step 3 me jin folders me dhoondha jaata hai, unki list ek setting me rakhi hoti hai jiska naam **PATH** hai. Aisi named setting jo shell yaad rakhta hai, use **variable** kehte hain, aur use padhne ke liye naam ke aage `$` lagate hain."},
+  {"title": "Shell program kaise dhoondhta hai", "notes": [
+    {"text": "echo apne arguments print karta hai. PATH folders ki list hai, colon se alag, left se right search hoti hai."},
+    {"text": "type batata hai ki kisi naam ke liye shell kya chalayega."},
+    {"text": "cd builtin hai: shell ka hi hissa. Alag program tumhare shell ka folder badal hi nahi sakta."},
+    {"text": "$? me pichhle command ka exit status hota hai. 0 matlab success, baaki kuch bhi matlab failure."},
+    {"text": "Typo. Shell ne PATH ke har folder me dhoondha aur kuch nahi mila."}
+  ]},
+  {"text": "Isi wajah se tumhara khud ka likha program, jo current folder me pada hai, naam likhne se start nahi hota. Safety ke liye current folder PATH me nahi hota. Tumhe batana padta hai ki wo kahan hai: `./backup.sh`, jo aise padhta hai \"file backup.sh, bilkul yahin\"."},
+  {"text": "Spaces aur quotes"},
+  {"text": "Shell spaces par split karta hai, isliye words ko saath rakhne ke liye quoting karte hain. Quote do tarah ke hote hain aur dono alag behave karte hain."},
+  {"title": "Shell me quoting", "head": ["Tum type karte ho", "Program ko kya milta hai", "Kyun"], "rows": [
+    ["`echo My   Notes`", "`My` aur `Notes`, ek space ke saath print", "Do alag words; extra spaces kho jaate hain"],
+    ["`echo \"My   Notes\"`", "`My   Notes`", "Ek word, spaces bache rehte hain"],
+    ["`echo \"Home is $HOME\"`", "`Home is /home/asha`", "Double quotes me bhi `$` variables expand hote hain"],
+    ["`echo 'Home is $HOME'`", "`Home is $HOME`", "Single quotes har character jaisa type kiya waisa hi rakhte hain"],
+    ["`ls *.txt`", "Match karne wale file names", "Star ko shell expand karta hai"],
+    ["`ls '*.txt'`", "Literal text `*.txt`", "Quotes expansion band kar dete hain"]
+  ]},
+  {"text": "Ek tree, koi drive letter nahi"},
+  {"text": "Folders ko **directories** kehte hain. Sab ek hi directory se latakte hain jise `/` likhte hain, aur use **root** kehte hain. Doosri disk ko naya letter nahi milta. Use usi tree ke andar kisi directory par attach, yaani **mount**, kar diya jaata hai."},
+  {"title": "Standard directories", "caption": "Har distribution lagbhag isi layout ko follow karti hai.", "root": {
+    "label": "/", "sub": "tree ka root", "children": [
+      {"label": "home", "sub": "har user ka ek folder", "children": [{"label": "asha", "sub": "asha ke liye ye ~ hai"}]},
+      {"label": "etc", "sub": "settings files"},
+      {"label": "var", "sub": "badhta rehne wala data", "children": [{"label": "log", "sub": "programs ne jo likh kar rakha"}]},
+      {"label": "usr", "sub": "installed programs", "children": [{"label": "bin"}, {"label": "local", "sub": "haath se install kiye hue"}]},
+      {"label": "tmp", "sub": "scratch space"}
+    ]
+  }},
+  {"title": "Kya kahan dhoondhein", "head": ["Tumhe chahiye", "Yahan jao"], "rows": [
+    ["Kisi program ki settings", "`/etc`"],
+    ["Failure samjhane wale messages", "`/var/log`"],
+    ["Tumhari apni files", "`/home/yourname`"],
+    ["Wo program jo tumne khud download aur install kiya", "`/usr/local/bin` ya `/opt`"],
+    ["Chalte hue system ki live information", "`/proc` (kernel banata hai, disk par stored nahi hota)"]
+  ]},
+  {"text": "Paths: absolute aur relative"},
+  {"text": "**Path** file ka address hota hai. **Absolute path** `/` se shuru hota hai aur kahin se bhi same matlab rakhta hai. **Relative path** us directory se shuru hota hai jisme tum abhi ho. Do shortcuts kaam aate hain: `.` matlab \"yahan\" aur `..` matlab \"ek level upar\"."},
+  {"title": "Idhar-udhar jaana", "notes": [
+    {"text": "cd matlab change directory. Ye absolute path hai."},
+    {"text": "Ek level upar, /var/log se /var tak."},
+    {"text": "Home. Sirf cd likho, aage kuch nahi, to bhi wahi hota hai."},
+    {"text": "Jahan abhi the wahan wapas jao, back button ki tarah."},
+    {"text": "Spaces wale naam ko quotes chahiye, warna shell ko do alag arguments dikhte hain."}
+  ]},
+  {"q": "Tum /var/log me ho. Command `cd ../..` tumhe kahan le jaata hai?", "options": ["/var", "Tumhari home directory", "/", "/var/log hi rehta hai"], "why": "Har .. ek level upar jaata hai: pehle /var, phir /."},
+  {"text": "Banana, copy, move aur remove karna"},
+  {"title": "Ek chhota project folder banao", "notes": [
+    {"text": "mkdir directories banata hai. -p missing parents bhi bana deta hai aur pehle se hon to complain nahi karta."},
+    {"text": "Khaali file banata hai, ya pehle se maujood file ka time stamp update karta hai."},
+    {"text": "Copy: pehle source, phir destination."},
+    {"text": "mv move bhi karta hai aur rename bhi. Dono ek hi operation hain."},
+    {"text": "-r matlab recursive: directory aur uske andar sab kuch."},
+    {"text": "Hamesha ke liye gaya. Terminal me recycle bin nahi hota."}
+  ]},
+  {"title": "Wo space jo sab kuch delete kar deta hai", "text": "`rm -rf /srv/app /logs` aur `rm -rf /srv/app/logs` same nahi hain. Ek bhatke hue space se `rm` ko do targets mil jaate hain. `-f` ka matlab \"puchho mat\", isliye Enter dabane se pehle line do baar padho."},
+  {"text": "Meri aadat: pehle wahi path ke saath ls type karta hu. List me wahi dikhe jo expect kiya, to up arrow dabata hu aur ls ko rm bana deta hu."},
+  {"text": "Walkthrough: tree me khud ko follow karo"},
+  {"text": "`asha` ban kar apne home folder se shuru karo aur har line ke baad dekho ki \"current directory\" me kya hai. Relative paths tabhi samajh aate hain jab ye value pata ho."},
+  {"title": "Har line ke baad main kahan hu?", "head": ["Command", "Baad me current directory", "Kya hua"], "rows": [
+    ["`cd`", "`/home/asha`", "Sirf cd home le jaata hai"],
+    ["`mkdir -p shop/logs`", "`/home/asha`", "Folders banate hain, tum move nahi hote"],
+    ["`cd shop`", "`/home/asha/shop`", "Relative: jahan ho wahin se shuru"],
+    ["`touch logs/app.log`", "`/home/asha/shop`", "File `/home/asha/shop/logs/app.log` hai"],
+    ["`cd logs`", "`/home/asha/shop/logs`", "Ek level aur andar"],
+    ["`ls ../..`", "`/home/asha/shop/logs`", "`/home/asha` ki list dikhata hai; ls tumhe move nahi karta"],
+    ["`cd /etc`", "`/etc`", "Absolute: pehle kahan the, farak nahi padta"],
+    ["`cd -`", "`/home/asha/shop/logs`", "Pichhli jagah par wapas"]
+  ]},
+  {"title": "Un lines ne kya banaya", "root": {"label": "/home/asha", "sub": "tumne yahan se shuru kiya", "children": [
+    {"label": "shop", "children": [{"label": "logs", "children": [{"label": "app.log", "sub": "touch ne banayi"}]}]}
+  ]}},
+  {"text": "Wildcards aur speed"},
+  {"text": "Shell program chalne se pehle patterns expand karta hai. `*` kisi bhi lambai ke characters ke liye hai aur `?` bilkul ek character ke liye. To `ls *.log` ban jaata hai `ls app.log db.log`, aur `ls` ko star kabhi dikhta hi nahi. Is expansion ko **globbing** kehte hain."},
+  {"title": "Wo keys jo ghante bachati hain", "head": ["Key", "Kya karti hai"], "rows": [
+    ["`Tab`", "Command ya file name complete karti hai. Do baar dabao to choices dikhte hain"],
+    ["Up arrow", "Pehle ke commands wapas laata hai"],
+    ["`Ctrl + R`", "Type karte-karte command history search karta hai"],
+    ["`Ctrl + C`", "Chalta hua command rok deta hai"],
+    ["`Ctrl + L`", "Screen saaf karta hai"],
+    ["`Ctrl + A` / `Ctrl + E`", "Line ke start ya end par jump"]
+  ]},
+  {"q": "Ek directory me a.txt, b.txt aur notes.md hain. Wahan `rm *.txt` chalane par program `rm` ko kya milta hai?", "options": ["Do naam a.txt aur b.txt", "Literal text *.txt", "Teeno files", "Directory ka naam"], "why": "Shell rm start karne se pehle pattern ko matching names me expand kar deta hai."},
+  {"text": "Pehle hafte me milne wale errors"},
+  {"title": "Symptom, cause, fix", "head": ["Message", "Cause", "Fix"], "rows": [
+    ["`command not found`", "Typo, program installed nahi, ya PATH me nahi", "Spelling check karo; is folder ki file ke liye `./name` use karo"],
+    ["`No such file or directory`", "Tum jahan khade ho wahan se path galat hai", "`pwd` aur `ls` chalao, phir Tab completion use karo"],
+    ["`Permission denied`", "Tumhara user ye nahi kar sakta", "`sudo` uthane se pehle ownership check karo"],
+    ["`Is a directory`", "Folder par file wala command chala diya", "`cp` aur `rm` ke liye `-r` lagao, ya koi file ka naam do"],
+    ["`Directory not empty`", "`rmdir` sirf khaali folders hatata hai", "Contents ki list dekhne ke baad `rm -r` use karo"],
+    ["Prompt `>` ban gaya aur kuch nahi ho raha", "Quote khola tha, band nahi kiya", "`Ctrl + C` dabao aur dobara type karo"]
+  ]},
+  {"title": "Khud try karo", "text": "Apne home folder me ek hi command se `practice/reports` aur `practice/images` banao. `reports` ke andar `jan.txt` aur `feb.txt` banao. `images` me jao aur wahan se bahar nikle bina relative path se dono reports ki list dekho. Sahi run: `ls ../reports` me `feb.txt` aur `jan.txt` dikhein, aur `pwd` ab bhi `/practice/images` par khatam ho."},
+  {"title": "Interview questions", "items": [
+    {"q": "Terminal, shell aur kernel me kya difference hai?", "a": "Terminal wo window hai jo text dikhati hai aur keys leti hai. Shell wo program hai jo tumhara type kiya hua interpret karta hai aur doosre programs launch karta hai. Kernel operating system ka core hai jo hardware control karta hai, aur jisse har program files, memory aur network access maangta hai."},
+    {"q": "Absolute aur relative path me kya difference hai?", "a": "Absolute path `/` se shuru hota hai aur kahin se bhi same jagah point karta hai. Relative path current directory se resolve hota hai. Scripts me aam taur par absolute paths use karne chahiye kyunki pakka nahi hota ki script kahan se start hogi."},
+    {"q": "Jab tum `ls` type karte ho to shell program kaise dhoondhta hai?", "a": "Wo `PATH` me likhi directories me search karta hai. PATH ek setting hai jisme dekhne ki jagahon ki list hoti hai, order me, us naam ki executable file ke liye. Kuch commands, jaise `cd`, shell ke andar hi built-in hote hain. `type ls` ya `command -v ls` dikhata hai ki kya chalega."}
+  ]},
+  {"items": [
+    "Shell tumhari line padhta hai aur programs start karta hai; terminal bas window hai.",
+    "Ek hi directory tree hai jo `/` se shuru hota hai.",
+    "Settings `/etc` me, logs `/var/log` me, tumhari files `/home` me.",
+    "Delete karne se pehle `pwd`. `rm` ka koi undo nahi.",
+    "Tab completion aur `Ctrl + R` tumhe fast banate hain aur typos se bachate hain."
+  ]}
+ ]
+}

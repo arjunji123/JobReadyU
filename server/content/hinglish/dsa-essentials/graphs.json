@@ -1,0 +1,187 @@
+{
+ "title": "Graphs: BFS, DFS, topological sort & Dijkstra",
+ "summary": "Maps, networks aur grids ko nodes aur edges ki tarah model karo, phir sahi traversal chuno: shortest hops ke liye BFS, exploration ke liye DFS, ordering ke liye Kahn, weights ke liye Dijkstra.",
+ "part": "Part 5 · Graphs & DP",
+ "blocks": [
+  {"text": "Sab kuch ek graph hai"},
+  {"text": "**Graph** **nodes** (vertices) ka ek set hota hai jo **edges** se jude hote hain. Cities aur roads, log aur dosti, web pages aur links, courses aur prerequisites, even ek maze grid. Edges **directed** ho sakti hain (ek taraf, jaise Instagram follow) ya **undirected** (dosti), aur **weighted** (distance, cost) ya bina weight ki."},
+  {"text": "Graph ke interview questions sirf isliye darawne lagte hain kyunki graph aksar **chhupa hua** hota hai: word ladder jisme words nodes hain aur ek letter ka change edge hai, ya grid jisme har cell apne 4 neighbours se judta hai. Nodes aur edges pehchan lo, baaki sab standard hai. Neeche table me `V` nodes ki sankhya hai, `E` edges ki, aur **degree** `deg u` ka matlab hai node u se kitni edges nikalti hain."},
+  {"title": "Aise socho", "text": "Ek metro map. Stations nodes hain, paas ke stations ke beech ki tracks edges hain, aur travel time weights hain. Drawing ko jaise chaaho kheench lo: matter sirf ye karta hai ki **kaun kisse juda hai**."},
+  {"title": "Graph store karne ke teen tarike", "head": ["Representation", "Space", "Edge u→v? / neighbours list", "Kab use karein"], "rows": [
+    ["**Adjacency list** (node → neighbours ka array)", "`O(V + E)`", "`O(deg u)` / `O(deg u)`", "default; zyadatar real graphs"],
+    ["Adjacency matrix (`V × V` grid)", "`O(V²)`", "`O(1)` / `O(V)`", "edges bahut, nodes kam"],
+    ["Edge list (pairs ka array)", "`O(E)`", "`O(E)` / `O(E)`", "input data, Kruskal (agla lecture)"]
+  ]},
+  {"title": "buildGraph.js", "notes": [
+    {"text": "Undirected: edge ko DONO directions me store karo"},
+    {"text": "Directed: v ko phir bhi register karo taaki sink nodes bhi keys ki tarah maujood rahein"}
+  ]},
+  {"title": "Wo graph jo hum explore karenge"},
+  {"text": "BFS: ripple ki tarah failna"},
+  {"text": "**Breadth-first search** pehle 1 edge door ke saare nodes visit karta hai, phir 2 edges door ke, aur aise hi, **queue** use karke. **Unweighted** graph me BFS jab pehli baar kisi node tak pahunchta hai, to wo shortest path se hi hota hai. Isiliye \"minimum number of steps/moves/hops\" ke liye BFS *the* tool hai."},
+  {"title": "Upar ke graph par A se BFS", "rows": [
+    {"label": "queue start"},
+    {"label": "pop A → add B, C   (dist 1)"},
+    {"label": "pop B → add D, pop C → add E   (dist 2)"},
+    {"label": "pop D → add F   (dist 3), E bhi F add karta par F visited hai"}
+  ], "caption": "dist(F) = 3. Dekho kaise nodes distance ke order me queue se nikalte hain: 0, 1, 1, 2, 2, 3."},
+  {"text": "Pehli visit hi shortest kyun hoti hai? BFS **1 step door wale sabko** khatam karta hai, tab jaake 2 step door wale ko dekhta hai. To jab koi node pehli baar dikhta hai, koi chhota route chhupa nahi ho sakta: saari chhoti distances pehle hi poori check ho chuki hain."},
+  {"title": "bfs.js", "notes": [
+    {"text": "Head index aage badhane se queue.shift() ka O(n) cost bach jaata hai"},
+    {"text": "dist visited set ka kaam bhi karta hai. Visited check ke bina cycle BFS ko hamesha ke liye ghumata rahega"},
+    {"text": "ENQUEUE karte waqt mark karo, dequeue ke waqt nahi, warna ek node kai baar queue me aa sakta hai"}
+  ]},
+  {"text": "Complexity: har node ek baar enqueue hota hai aur har edge ek baar examine hoti hai (undirected me do baar) → **`O(V + E)`** time, `O(V)` space."},
+  {"title": "BFS ya DFS?", "text": "**Unweighted** graph me shortest path, fewest steps, level-by-level, nearest X → **BFS**. Saare paths explore karna, connected components, cycle detection, backtracking, topological order, \"path hai ya nahi\" → **DFS** (ya BFS, dono theek hain). Weighted shortest path → Dijkstra."},
+  {"text": "Multi-source BFS: Rotting Oranges"},
+  {"text": "Grid me `2` rotten orange hai, `1` fresh hai aur `0` khaali hai. Har minute rot chaaron neighbours me phail jaata hai. Kitne minute baad koi fresh nahi bachega? **Shuru me saare rotten cells queue me daal do**. BFS phir sabse ek saath phailta hai, aur queue ka har round ek minute hai."},
+  {"title": "rottingOranges.js", "notes": [
+    {"text": "Har rotten orange ek starting point hai, distance 0 ke saath"},
+    {"text": "Ek poora round = ek minute"},
+    {"text": "Queue me daalte hi rotten mark karo, ye visited marker bhi hai"},
+    {"text": "Jis fresh orange tak rot kabhi nahi pahunch sakta, uska answer -1 aata hai"}
+  ]},
+  {"title": "Har orange kis minute rot hota hai (pehla example)", "rows": [
+    {"label": "row 0"},
+    {"label": "row 1"},
+    {"label": "row 2"}
+  ], "caption": "Har number nearest source se BFS distance hai. Answer sabse bada number hai: 4."},
+  {"text": "DFS: gehra jao, phir backtrack karo"},
+  {"text": "**Depth-first search** ek path par jahan tak ja sake jaata hai, phir peeche aakar agli branch try karta hai. Recursion se implement hota hai (call stack hi stack ka kaam karta hai). **Grid** me har cell ke up to 4 neighbours hote hain. Classic: *Number of Islands* — `\"1\"` ke connected blobs gino."},
+  {"title": "Upar ke graph par A se DFS: current path", "rows": [
+    {"label": "go deep"},
+    {"label": "visit number"}
+  ], "caption": "A se B, D, F, E, phir C. DFS tabhi peeche hatta hai jab kisi node ka koi unvisited neighbour na bache."},
+  {"title": "dfs.js", "notes": [
+    {"text": "Explore karne se pehle mark karo, warna graph me loop ho to recursion kabhi khatam nahi hogi"},
+    {"text": "Recursive call hi \"aur gehra jao\" wala step hai"}
+  ]},
+  {"title": "numIslands.js", "notes": [
+    {"text": "Grid ko index karne se PEHLE bounds check karo"},
+    {"text": "Cell ko overwrite karna hi visited marker hai. Agar caller ko grid sahi chahiye to pehle copy bana lo"},
+    {"text": "Har unvisited land cell ek naya island shuru karta hai; sink karne se uska baaki hissa hat jaata hai"}
+  ]},
+  {"title": "Recursion depth", "text": "1000 × 1000 ka poora land wala grid DFS recursion ko ek million frames gehra bana deta hai: stack overflow. Aise me explicit stack ya BFS use karo. Ye bhi yaad rakho ki grids ka time `O(rows × cols)` hota hai."},
+  {"q": "Queue me duplicates se bachne ke liye BFS me node ko visited kahan mark karte hain?", "options": [
+    "Jab use dequeue karte hain",
+    "Jab use enqueue karte hain",
+    "Poora BFS khatam hone ke baad",
+    "Zarurat hi nahi hai"
+  ], "why": "Agar dequeue tak ruke, to process hone se pehle wahi node kai neighbours add kar sakte hain, jisse queue phool jaati hai (aur worst case me time bhi bahut badh jaata hai)."},
+  {"text": "Topological sort: dependencies ke saath order"},
+  {"text": "Tumhare paas prerequisites wale courses hain: ek **DAG** (directed acyclic graph). **Topological order** har node ko un nodes se pehle list karta hai jo us par depend karte hain. **Kahn's algorithm**: har node ki **in-degree** (aane wali edges) gino; baar baar in-degree 0 wale nodes lo (jinhe ab kuch rok nahi raha), unhe output karo, aur unke neighbours ki in-degree ghatao. Agar saare nodes output nahi ho paate, to **cycle** hai (jaise A ko B chahiye, B ko A chahiye) aur koi valid order exist nahi karta."},
+  {"title": "Course prerequisites (arrow = \"pehle ho jaana chahiye\")", "caption": "In-degrees: DSA 0, DBMS 1, OS 1, System Design 2. DSA se shuru karo, phir DBMS aur OS free ho jaate hain, phir System Design."},
+  {"title": "topoSort.js", "notes": [
+    {"text": "Edge ki direction: prerequisite → course"},
+    {"text": "Un sabse shuru karo jinka koi prerequisite nahi"},
+    {"text": "Ek prerequisite poora hua: count 0 hote hi course unlock ho jaata hai"},
+    {"text": "Jitne nodes hain unse kam output hue = cycle = impossible. Ye \"Course Schedule\" ek line me hai"}
+  ]},
+  {"text": "Wahi kaam DFS se, aur cycles dhundhna"},
+  {"text": "Directed graph me \"visited\" kaafi nahi hai: finished node tak pahunchna theek hai, lekin aise node tak pahunchna jo **abhi current path par hai** matlab cycle. Isliye har node ko teen states do. Bonus: nodes ka **finish** hone ka order, ulta kar do, to topological order ban jaata hai."},
+  {"title": "DFS ke dauraan ek node ki zindagi", "steps": [
+    {"label": "new", "sub": "abhi dekha nahi"},
+    {"label": "in path", "sub": "neighbours explore ho rahe hain"},
+    {"label": "done", "sub": "finish list me add hua"}
+  ], "edges": [
+    "visit",
+    "saare neighbours done"
+  ], "caption": "Jo edge \"in path\" node ki taraf jaati hai wo loop band kar deti hai."},
+  {"title": "topoDfs.js", "notes": [
+    {"text": "Directed cycle pakadne wala test"},
+    {"text": "Node tabhi add hota hai jab uspar depend karne wali har cheez ho chuki ho"},
+    {"text": "To ulta karne par \"prerequisites pehle\" mil jaata hai. Kai orders valid ho sakte hain"}
+  ]},
+  {"text": "Do colours: kya graph bipartite hai?"},
+  {"text": "Graph **bipartite** hai agar uske nodes ko do teams me baanta ja sake taaki har edge alag teams ko jode. Ek start node ko colour do, har neighbour ko doosra colour do, aur clash dhundho."},
+  {"title": "isBipartite.js", "notes": [
+    {"text": "Graph ke alag alag pieces ho sakte hain, isliye har start try karo"},
+    {"text": "Neighbours ka colour same: odd-length cycle maujood hai"},
+    {"text": "1 se -1 aur wapas"}
+  ]},
+  {"text": "Dijkstra: weights ke saath shortest path"},
+  {"text": "BFS edges ginta hai, lekin **weights** (km, minutes, cost) ho to kam edges wala path lamba ho sakta hai. **Dijkstra** (sirf non-negative weights) `[distance, node]` ki **priority queue** rakhta hai: hamesha sabse paas ka unsettled node settle karo, phir uske neighbours ko improve karne ki koshish karo (edges ko \"relax\" karna)."},
+  {"text": "Har distance ek **guess** se shuru hota hai. Edge ko \"relax\" karne ka matlab: \"Kya mere through jaana tumhare current guess se sasta hai? Haan to update kar do.\" Sabse paas ka unfinished node lock kiya ja sakta hai: koi bhi detour kisi aisi jagah se shuru hoga jo pehle se door hai, aur kisi road ki length negative nahi hoti."},
+  {"title": "Weighted graph: A → D ka shortest?", "edges": [
+    {"label": "4"},
+    {"label": "1"},
+    {"label": "2"},
+    {"label": "1"},
+    {"label": "5"}
+  ], "caption": "A→B seedha 4 ka hai, lekin A→C→B 1 + 2 = 3 ka hai. Best A→D = A→C→B→D = 4."},
+  {"title": "A se dry run (B, C, D tak distances)", "head": ["Settle", "B", "C", "D"], "rows": [
+    ["A (0)", "4", "1", "unknown"],
+    ["C (1)", "3", "1", "6"],
+    ["B (3)", "3", "1", "4"],
+    ["D (4)", "3", "1", "4"]
+  ]},
+  {"title": "dijkstra.js", "notes": [
+    {"text": "Heap distance ke order me hai taaki sabse paas wala node pehle pop ho"},
+    {"text": "Keys decrease karne ke bajaye duplicates push karte hain; purane wale yahan skip ho jaate hain"},
+    {"text": "v tak sasta route mila → yaad rakho aur queue me daalo"}
+  ]},
+  {"text": "Sirf distance nahi, path bhi nikalna"},
+  {"text": "Interviewer aksar follow-up puchte hain \"kaun sa route?\". Har node ke liye yaad rakho ki **uski best distance kisne di** (uska parent). Phir goal se parents ko peeche follow karo aur ulta kar do. Ye same trick BFS me bhi chalti hai."},
+  {"title": "dijkstraPath.js", "notes": [
+    {"text": "Yahan ruk jaana safe hai: goal pop hone par uski distance final hoti hai"},
+    {"text": "Jab bhi sasta raasta mile, overwrite ho jaata hai"},
+    {"text": "Goal se parents ko peeche ki taraf follow karo"}
+  ]},
+  {"text": "Negative weights: Bellman-Ford"},
+  {"text": "Shortest path kisi node ko ek se zyada baar visit nahi karta, to wo zyada se zyada `V - 1` edges use karta hai. **Bellman-Ford** seedha **har edge** ko `V - 1` baar relax karta hai. Agar uske baad bhi koi edge improve ho sakti hai, to **negative cycle** hai: aisa loop jo har chakkar me sasta hota jaata hai, to \"shortest\" ka koi answer nahi hota."},
+  {"title": "bellmanFord.js", "notes": [
+    {"text": "V - 1 rounds hamesha kaafi hote hain"},
+    {"text": "Wahi \"relax\" step jo Dijkstra me hai; Infinity + w Infinity hi rehta hai"},
+    {"text": "Kuch nahi badla: jaldi khatam"},
+    {"text": "V - 1 rounds ke baad bhi improve hona sirf negative cycle se possible hai"}
+  ]},
+  {"text": "\"At most K stops ke saath sabse sasti flight\" wala question Bellman-Ford hai `K + 1` rounds ke saath, jahan har round pichli distances ki **copy** se padhta hai taaki ek round me sirf ek flight add ho."},
+  {"text": "Saare pairs ek saath: Floyd-Warshall"},
+  {"text": "Chhote graph (kuch sau nodes) me tum teen loops se har shortest distance nikal sakte ho. Har middle node `k` ke liye sawaal ye hai: \"kya `i` se `j` tak **k ke through** jaana mere current answer se chhota hai?\""},
+  {"title": "floydWarshall.js", "notes": [
+    {"text": "Middle node k ZAROOR outer loop hona chahiye"},
+    {"text": "DP: sirf middle nodes 0..k use karke i se j tak best path. O(V³) time, O(V²) space"}
+  ]},
+  {"title": "Kaun sa shortest-path tool?", "head": ["Situation", "Use", "Time"], "rows": [
+    ["Saari edges ka cost same", "BFS", "`O(V + E)`"],
+    ["Weights sirf 0 ya 1", "0-1 BFS: 0-edges deque ke front me jaati hain", "`O(V + E)`"],
+    ["Non-negative weights", "Dijkstra", "`O((V + E) log V)`"],
+    ["Negative weights, ya edges par limit", "Bellman-Ford", "`O(V x E)`"],
+    ["Har pair, chhota V", "Floyd-Warshall", "`O(V³)`"],
+    ["Bina cycles wala directed graph", "edges ko topological order me relax karo", "`O(V + E)`"]
+  ]},
+  {"title": "Complexity cheat-sheet", "text": "BFS / DFS: `O(V + E)`. Topological sort: `O(V + E)`. Binary heap ke saath Dijkstra: `O((V + E) log V)`. Bellman-Ford (negative edges handle karta hai): `O(V·E)`. Floyd-Warshall (all pairs): `O(V³)`. **Dijkstra negative edge weights ke saath fail ho jaata hai.**"},
+  {"text": "Graph problem me pehle 3 cheezein likho: nodes kya hain, edges kya hain, aur directed hai ya nahi. Uske baad BFS ya DFS chunne me 10 second lagte hain."},
+  {"q": "Maze me shortest path jahan har move ka cost 1 hai. Best algorithm?", "options": [
+    "DFS",
+    "BFS",
+    "Heap ke saath Dijkstra (zaroori)",
+    "Topological sort"
+  ], "why": "Saari edges ka weight barabar hai, to BFS shortest paths O(V + E) me dhundh leta hai. Dijkstra bhi chalta hai par bekaar ka overhead hai."},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["Search kabhi khatam nahi hota", "visited set nahi hai", "nodes ko expand karne se pehle mark karo"],
+    ["Queue bahut badi ho jaati hai", "dequeue par mark kiya", "enqueue par mark karo"],
+    ["Path sirf ek direction me mila", "undirected edge ek hi baar store ki", "`u to v` aur `v to u` dono add karo"],
+    ["Jahan cycle nahi wahan cycle report hua", "directed graph ko sirf \"visited\" se check kiya", "teen states use karo, ya Kahn"],
+    ["Shortest distance galat", "weighted edges par BFS, ya negative ke saath Dijkstra", "upar ki table se chuno"]
+  ]},
+  {"title": "Khud try karo", "text": "`buildGraph` use karke `countComponents(n, edges)` likho jo nodes `0..n-1` wale undirected graph ke alag pieces ki sankhya return kare. Yaad rakho bina edges wala node bhi ek piece hai. Sahi result: `(5, [[0,1],[1,2],[3,4]])` par 2 aur `(4, [])` par 4."},
+  {"title": "Practice & interview", "items": [
+    {"q": "Undirected graph me cycle detect karo.", "a": "DFS me parent saath rakho: agar koi visited node mile jo parent NAHI hai, to cycle hai. Ya Union-Find use karo (agla lecture): agar koi edge aise do nodes ko jodti hai jo pehle se same set me hain, to wo cycle banati hai."},
+    {"q": "Directed graph me cycle detect karo.", "a": "Kahn's algorithm (V se kam nodes output hue), ya teen states wala DFS: unvisited, in current path, done. In-path node tak pahunchna matlab cycle."},
+    {"q": "Rotting Oranges / 01 Matrix / Word Ladder.", "a": "Multi-source BFS: SAARE starting cells ko distance 0 ke saath ek saath queue me daalo aur rounds me expand karo. Rounds ki sankhya hi answer hai. Word Ladder me words nodes hain, ek-letter ke edits edges."},
+    {"q": "Clone Graph / Number of Provinces / Is Graph Bipartite?", "a": "Sab traversals hain, visited map ke saath. Clone: map old node → new node. Provinces: DFS ke starts gino. Bipartite: BFS/DFS se 2-colouring; conflict matlab odd cycle."},
+    {"q": "Interview: Dijkstra negative edges ke saath fail kyun hota hai?", "a": "Wo maanta hai ki node pop hone par uski distance final hai, kyunki koi bhi doosra route sirf non-negative cost add kar sakta hai. Negative edge baad me use ghata sakti hai. Iske bajaye Bellman-Ford use karo."},
+    {"q": "Strongly connected components aur bridges kya hain?", "a": "Directed graph me strongly connected component aisa group hai jisme har node har doosre tak pahunch sake (Kosaraju ya Tarjan se O(V + E) me milta hai). Bridge ek undirected edge hai jise hatane se graph disconnect ho jaata hai (Tarjan low-link values). Fresher interviews me aksar definitions jaanna kaafi hota hai."},
+    {"q": "Interview: BFS vs DFS memory?", "a": "BFS poora frontier store karta hai (sabse wide level tak); DFS current path store karta hai (depth tak). Wide aur kam gehre graphs me DFS halka hai; gehre aur patle graphs me BFS."}
+  ]},
+  {"items": [
+    "Problem ko model karo: nodes, edges, directed?, weighted?. Grids aur word puzzles chhupe hue graphs hain.",
+    "Adjacency list (O(V + E) space) default representation hai.",
+    "BFS (queue) = unweighted graphs me fewest edges; enqueue karte waqt visited mark karo; O(V + E).",
+    "DFS (recursion/stack) = components, paths, cycles; bade grids par deep recursion se savdhan.",
+    "Kahn's topological sort: indegree 0 wali queue; output size < V matlab cycle.",
+    "Dijkstra = priority queue + relaxation, sirf non-negative weights, O((V + E) log V)."
+  ]}
+ ]
+}

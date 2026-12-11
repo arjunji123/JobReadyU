@@ -1,0 +1,103 @@
+{
+ "title": "Classes aur Objects zero se",
+ "summary": "Class, object, constructor, self aur this, static members, references aur tumhari pehli inheritance, ek chhota kadam ek baar me.",
+ "part": "Part 4 · OOP & Design",
+ "blocks": [
+  {"text": "Wo problem jo objects solve karte hain"},
+  {"text": "Maan lo tum students track kar rahe ho. Tum names ki ek list aur marks ki doosri list rakh sakte ho, aur ummeed kar sakte ho ki dono me position 3 wahi insaan ho. Ye jaldi hi fragile ho jaata hai. **Object-oriented programming** (OOP) ek cheez ka data aur us data par hone wale actions ek hi bundle me rakhta hai."},
+  {"title": "Real life me", "text": "**Class** khaali admission form hai: wo batata hai ki kaun si fields hain. **Object** ek bhara hua form hai. Ek design se hazaar forms print ho sakte hain, aur Asha ke form par likhne se Ravi ke form par kuch nahi badalta."},
+  {"text": "Tumhari pehli class"},
+  {"title": "student.py", "notes": [
+   {"text": "Class: ek blueprint, abhi koi student exist nahi karta"},
+   {"text": "Object banne par apne aap chalta hai"},
+   {"text": "self ka matlab \"ye wala object\""},
+   {"text": "Ek object banata hai, jise instance bhi kehte hain"},
+   {"text": "Do naam, ek object"}
+  ]},
+  {"text": "`self` bas \"**main**\" hai. Class me method `has_passed` ki ek hi copy hoti hai, jo sab share karte hain. Jab tum `ravi.has_passed()` likhte ho, Python Ravi ko `self` ke roop me pass karta hai, isliye `self.marks` ka matlab Ravi ke marks."},
+  {"title": "Vocabulary", "head": ["Word", "Matlab", "Code me"], "rows": [
+   ["**Class**", "Objects ka blueprint", "`Student`"],
+   ["**Object / instance**", "Usse bani ek asli cheez", "`asha`, `ravi`"],
+   ["**Attribute / field**", "Object ka rakha hua data (uski **state**)", "`name`, `marks`"],
+   ["**Method**", "Class ka function (uska **behaviour**)", "`has_passed()`"],
+   ["**Constructor**", "Naya object set up karta hai", "`__init__`"],
+   ["**self / this**", "Wo object jis par method call hua", "`self.marks`"]
+  ]},
+  {"text": "Objects reference se handle hote hain"},
+  {"text": "Variable ke andar object nahi hota; wo uska **reference** (socho: address) pakadta hai. Ek variable ko doosre me assign karne par reference copy hota hai. Isi liye `same.marks` badalne se `asha.marks` bhi badal gaya."},
+  {"text": "Object ek TV hai aur variable ek remote. `same = asha` tumhe **usi TV** ka doosra remote deta hai, doosra TV nahi. Kisi bhi remote se channel badlo, picture dono ke liye badal jaati hai."},
+  {"title": "Do naam, ek object"},
+  {"text": "Java, JavaScript aur Python me jis object tak ab koi variable pahunch nahi sakta, use **garbage collector** apne aap saaf kar deta hai. C++ me ye tum khud control karte ho, aur object destroy hone par **destructor** chalta hai."},
+  {"q": "Python me tum `a = Student(\"Asha\", 82)` chalate ho, phir `b = a`, phir `b = Student(\"Ravi\", 35)`. Ab `a.name` kya hai?", "options": ["\"Ravi\"", "None, kyunki b reassign hua", "\"Asha\"", "Error, kyunki object replace ho gaya"], "why": "b ko reassign karne se bas wo naam ek alag object ki taraf point karta hai. Pehla object chhua nahi gaya aur a ab bhi usi ko refer karta hai."},
+  {"text": "Object copy karna: shallow aur deep"},
+  {"text": "Agar assignment copy nahi karta, to asli doosra object kaise milega? **Shallow copy** naya outer object banati hai par andar ke objects ki taraf wahi purane pointers rakhti hai. **Deep copy** andar waale objects ko bhi copy karti hai."},
+  {"title": "copies.py", "notes": [
+   {"text": "Naya object, andar wahi list"},
+   {"text": "Naya object aur nayi list"},
+   {"text": "Shallow copy ko ye change dikhta hai, deep copy ko nahi"}
+  ]},
+  {"title": "Kaun kis list ko point karta hai", "edges": [{"label": "subjects"}, {"label": "subjects"}, {"label": "subjects"}]},
+  {"text": "Objects ko functions me pass karna"},
+  {"text": "Java, Python aur JavaScript **reference ko value se** pass karte hain: function ko reference ki apni copy milti hai. Uske through object badalna caller ko dikhta hai. Parameter ko naye object ki taraf point karna nahi dikhta."},
+  {"title": "passing.js", "notes": [
+   {"text": "Wahi object pakadta hai aur use badalta hai"},
+   {"text": "Sirf local naam ko rebind karta hai"}
+  ]},
+  {"text": "Java aur JavaScript me wahi class"},
+  {"tabs": [{"label": "Java"}, {"label": "JavaScript"}]},
+  {"title": "Static members", "text": "**Static** field ya method class ka hota hai, kisi ek object ka nahi. Iski ek hi shared copy hoti hai, aur tum use class name se pahunchte ho (`Student.college`). Static method me `this` nahi hota, isliye wo instance fields ko seedha use nahi kar sakta."},
+  {"title": "Constructor ke kinds", "head": ["Kind", "Kya leta hai", "Kis kaam me"], "rows": [
+   ["**Default**", "Kuch nahi", "Java aur C++ tabhi dete hain jab tum koi constructor na likho"],
+   ["**Parameterised**", "Values", "Aam case: `new Student(\"Asha\", 82)`"],
+   ["**Copy**", "Same class ka doosra object", "Duplicate banane ke liye; C++ me common"]
+  ]},
+  {"text": "Method ke teen kinds"},
+  {"title": "method_kinds.py", "notes": [
+   {"text": "Ek shared counter, class name se update hota hai"},
+   {"text": "Aksar alternative constructor ki tarah use hota hai"},
+   {"text": "Ek simple function jo tidiness ke liye class me rehta hai"}
+  ]},
+  {"text": "Inheritance: pehle se maujood class par build karna"},
+  {"text": "**Inheritance** se nayi class wo sab kuch lekar shuru hoti hai jo existing class ke paas hai. Original **parent** (base, superclass) hai aur nayi **child** (derived, subclass). Child cheezein add kar sakta hai, ya koi method **override** kar sakta hai, yaani parent ka version hata kar apna lagana."},
+  {"title": "accounts.py", "notes": [
+   {"text": "Bracket me jo naam hai wahi parent hai"},
+   {"text": "super() parent class tak pahunchta hai"},
+   {"text": "Method ka naam same, behaviour naya"},
+   {"text": "describe() inherit hua hai, phir bhi child ka method call karta hai"}
+  ]},
+  {"title": "Ek chhoti class hierarchy", "root": {"label": "Account", "sub": "owner, balance, describe()", "children": [
+   {"label": "SavingsAccount", "sub": "rate add karta hai, interest override karta hai"},
+   {"label": "CurrentAccount", "sub": "overdraft limit add kar sakta hai"}
+  ]}},
+  {"title": "Access modifiers (Java)", "head": ["Modifier", "Same class", "Subclass", "Sab log"], "rows": [
+   ["`private`", "Haan", "Nahi", "Nahi"],
+   ["*(none)*", "Haan", "Sirf same package", "Sirf same package"],
+   ["`protected`", "Haan", "Haan", "Sirf same package"],
+   ["`public`", "Haan", "Haan", "Haan"]
+  ]},
+  {"text": "Java me package related classes ka ek naam wala folder hota hai. Table padhne ke liye isse zyada jaanne ki zarurat nahi."},
+  {"q": "Python example me Ravi ka interest 60 kyun print hota hai jabki describe() sirf Account me likha hai?", "options": ["describe() copy karke edit hua", "self SavingsAccount object hai, isliye uska apna monthly_interest chalta hai", "Account.monthly_interest 60 return karta hai", "super() har method ke liye chalta hai"], "why": "Method run time par asli object par dhoondha jaata hai. Ise polymorphism kehte hain, jise agla lecture explore karega."},
+  {"text": "Aam galtiyan"},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [
+   ["Saare objects ek hi list share karte hain", "List class body me define hui thi, `__init__` me nahi", "Use constructor me `self.items = []` ki tarah banao"],
+   ["`TypeError: ... takes 0 positional arguments but 1 was given`", "Method me `self` nahi hai", "`self` ko pehla parameter banao"],
+   ["Java: constructor kabhi chalta hi nahi", "Tumne `void Student()` likha, jo ek aam method hai", "Constructor ka koi return type nahi hota"],
+   ["Java: do barabar dikhne wale objects `==` nahi hain", "`==` references compare karta hai", "`equals` (aur `hashCode`) override karo aur `equals` call karo"],
+   ["JavaScript method ke andar `Cannot read properties of undefined`", "Method ko idhar udhar pass kiya gaya aur uska `this` kho gaya", "`obj.method.bind(obj)` ya arrow function use karo"]
+  ]},
+  {"title": "Khud try karo", "text": "Ek `Counter` class likho jisme constructor `value` ko 0 set kare aur method `tick()` 1 jode. Do counters banao, pehle ko do baar tick karo aur doosre ko ek baar. Sahi result 2 aur 1 print karta hai. Agar dono ke liye 3 aaya, to tumne number `self` ki jagah class par store kiya."},
+  {"title": "Interview round: class basics", "items": [
+   {"q": "Class vs object?", "a": "Class fields aur methods ki definition hai; object usse bana ek specific instance hai jiski memory me apni state hoti hai."},
+   {"q": "Constructor kya hai?", "a": "Ek special method jo naye object ko initialise karta hai. Java me uska naam class ka naam hota hai aur return type nahi hota; agar tum koi nahi likhte, to ek default no-argument wala mil jaata hai."},
+   {"q": "Instance vs static members?", "a": "Instance members har object ke paas hote hain; static members class ke liye ek hi baar hote hain aur saare objects share karte hain."},
+   {"q": "Shallow copy vs deep copy?", "a": "Shallow copy naya outer object banati hai par uski fields ab bhi wahi inner objects refer karti hain. Deep copy inner objects ko bhi duplicate karti hai."}
+  ]},
+  {"items": [
+   "Class = blueprint, object = apni state wala instance.",
+   "Constructor object set up karta hai; self ya this usi ko refer karta hai.",
+   "Variables references rakhte hain, isliye do naam ek object ko point kar sakte hain.",
+   "Static members class ke hote hain.",
+   "Child class parent se inherit karti hai aur uske methods override kar sakti hai."
+  ]}
+ ]
+}

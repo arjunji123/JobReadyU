@@ -1,0 +1,160 @@
+{
+ "title": "Methods",
+ "summary": "Logic ko reusable pieces me package karo aur samjho ki arguments kaise pass hote hain.",
+ "part": "Part 1 · Shuruaat",
+ "blocks": [
+  {"text": "Methods kyun"},
+  {"text": "**Method** code ka ek naam wala block hai. Tum use ek baar likhte ho aur jab bhi zarurat ho use **call** karte ho. Ye **parameters** accept kar sakta hai aur ek **return value** wapas de sakta hai."},
+  {"text": "Method ko ek chhoti machine ki tarah socho jisme input slot aur output slot hai. Tum values andar daalte ho, wo apna kaam karti hai, aur ek result bahar aata hai. Use use karne wale ko andar dekhne ki zarurat nahi."},
+  {"title": "Wo words jo mix ho jaate hain", "head": ["Word", "Matlab", "`withTax(1000, 0.18)` me"], "rows": [
+    ["Parameter", "Method declaration me likha naam", "`amount`, `rate`"],
+    ["Argument", "Asli value jo tum pass karte ho", "`1000`, `0.18`"],
+    ["Return type", "Jawab ka type", "`double`"],
+    ["Return value", "Asli jawab", "`1180.0`"]
+  ]},
+  {"title": "Declare karna aur call karna", "notes": [
+    {"text": "Return type `double`, naam, phir parameters. `static` se `main` ise bina object banaye call kar sakta hai."},
+    {"text": "`return` method ko khatam karta hai aur value wapas bhejta hai."},
+    {"text": "Values 1000 aur 0.18 arguments hain."}
+  ]},
+  {"text": "`return` aur print karna ek cheez nahi hai. Print karna insaan ko value dikhata hai aur program use bhool jaata hai. Return karna value tumhare code ko wapas deta hai, jisse tum use store kar sakte ho, usme kuch jod sakte ho ya test kar sakte ho."},
+  {"text": "Jo method kuch return nahi karta wo `void` use karta hai."},
+  {"text": "Pehle signature design karna"},
+  {"text": "Method ki pehli line, uska return type, naam aur parameter list, caller se ek vaada hai. Body se pehle ise likho aur teen sawaal poocho: method ko kya chahiye, wo kya wapas deta hai, aur kaun sa naam dono batata hai?"},
+  {"title": "Ek sentence se signature tak", "head": ["Tumhe chahiye", "Signature"], "rows": [
+    ["Kya ye number even hai?", "`static boolean isEven(int n)`"],
+    ["Teen marks ka average", "`static double average(int a, int b, int c)`"],
+    ["Screen par kisi person ko greet karna", "`static void greet(String name)`"],
+    ["Kisi word ka pehla letter", "`static char firstLetter(String word)`"]
+  ]},
+  {"title": "Methods jo methods ko call karte hain", "notes": [
+    {"text": "`.0` decimals ko bachaye rakhta hai."},
+    {"text": "Ek method me kai returns ho sakte hain. Jo pehla pahunche wahi use khatam kar deta hai."},
+    {"text": "Andar wala call pehle chalta hai aur uska result argument ban jaata hai."}
+  ]},
+  {"title": "grade(average(40, 35, 45)) me kya hota hai", "steps": [
+    {"label": "average(40,35,45)", "sub": "pehle chalta hai"},
+    {"label": "40.0 return karta hai", "sub": "value wapas aati hai"},
+    {"label": "grade(40.0)", "sub": "ab call hota hai"},
+    {"label": "\"C\" return karta hai", "sub": "print hota hai"}
+  ]},
+  {"text": "Overloading"},
+  {"title": "Same naam, alag parameters", "notes": [
+    {"text": "Compiler tumhare pass kiye arguments ke hisaab se ek version chunta hai."},
+    {"text": "Do methods ko alag batane ke liye akela return type kaafi nahi hai."},
+    {"text": "`int...` kitne bhi ints accept karta hai. Andar se ye ek array hai."},
+    {"text": "For-each loop har element ko visit karta hai."}
+  ]},
+  {"text": "Java pass by value karta hai"},
+  {"text": "Java hamesha argument ki copy banata hai. Primitive ke liye copy value hoti hai. Object ke liye copy **reference** hoti hai, isliye dono ek hi object ko point karte hain."},
+  {"text": "Agla example ek **array** use karta hai, jo numbered slots ki ek row hai. `int[] data = { 10 };` ek slot wali row banata hai, aur `data[0]` wo pehla slot hai. Arrays ka poora lecture agla hai. Abhi bas itna chahiye ki array ek object hai, isliye variable uska reference hold karta hai."},
+  {"title": "Method kya badal sakta hai aur kya nahi", "notes": [
+    {"text": "Sirf local copy badalta hai."},
+    {"text": "Shared array badalta hai, isliye caller ko dikhta hai."},
+    {"text": "Local copy ko kahin aur point kara deta hai. Caller par asar nahi padta."}
+  ]},
+  {"title": "Do references, ek array", "rows": [
+    {"label": "caller data"},
+    {"label": "method data"},
+    {"label": "array"}
+  ]},
+  {"text": "Socho tumne dost ko apne ghar ke address ki photocopy di. Agar wo copy par scribble kare, to tumhara ghar theek hai. Agar wo us address par jaakar darwaze par paint kar de, to tumhe dikhega. `data[0]` badalna darwaze par paint karna hai. `data = ...` likhna sirf copy par scribble karna hai."},
+  {"title": "Method caller ke liye kya badal sakta hai", "head": ["Method ke andar tum likhte ho", "Caller ko change dikhta hai?", "Kyun"], "rows": [
+    ["`number = 5;` jahan `number` ek `int` parameter hai", "Nahi", "Sirf copy badli"],
+    ["`text = \"new\";` jahan `text` ek `String` hai", "Nahi", "Copy hua reference kahin aur point kar diya gaya"],
+    ["`array[0] = 5;`", "Haan", "Dono references ek hi array tak pahunchte hain"],
+    ["`array = new int[3];`", "Nahi", "Sirf reference ki copy hili"]
+  ]},
+  {"text": "To method badla hua number wapas kaise de? Wo use return karta hai, aur caller result store karta hai: `count = increase(count);`. Ye caller ki peeth peeche cheezein badalne se kahin saaf hai."},
+  {"text": "Recursion aur call stack"},
+  {"text": "Ek method khud ko call kar sakta hai. Ise **recursion** kehte hain. Har call ko **call stack** par apna frame milta hai, isliye ek aisa case chahiye jo ruk jaye."},
+  {"title": "Factorial", "notes": [
+    {"text": "Base case. Iske bina StackOverflowError milta hai."},
+    {"text": "Har call chhote wale ke khatam hone ka wait karta hai."}
+  ]},
+  {"title": "factorial(3) ke liye call stack", "layers": [
+    {"label": "factorial(1)", "sub": "1 return karta hai"},
+    {"label": "factorial(2)", "sub": "wait kar raha hai"},
+    {"label": "factorial(3)", "sub": "wait kar raha hai"},
+    {"label": "main", "sub": "wait kar raha hai"}
+  ]},
+  {"items": [
+    {"title": "`factorial(3)` shuru hota hai", "text": "3, 1 se bada hai, isliye use `3 * factorial(2)` chahiye. Wo ruk jaata hai aur wait karta hai."},
+    {"title": "`factorial(2)` shuru hota hai", "text": "Use `2 * factorial(1)` chahiye. Wo bhi ruk jaata hai."},
+    {"title": "`factorial(1)` 1 return karta hai", "text": "Ye base case hai. Aur koi call nahi."},
+    {"title": "Stack unwind hota hai", "text": "`factorial(2)` banta hai `2 * 1 = 2`, phir `factorial(3)` banta hai `3 * 2 = 6`."}
+  ]},
+  {"title": "Calls ke andar calls: fib(4)", "caption": "`fib(n) = fib(n-1) + fib(n-2)` aur `fib(1) = fib(2) = 1` ke saath wahi kaam dohraya jaata hai. Yahan `fib(2)` do baar compute hota hai, aur n badhne par ye bahut bura ho jaata hai.", "root": {"label": "fib(4)", "sub": "3", "children": [
+    {"label": "fib(3)", "sub": "2", "children": [
+      {"label": "fib(2)", "sub": "1"},
+      {"label": "fib(1)", "sub": "1"}
+    ]},
+    {"label": "fib(2)", "sub": "1"}
+  ]}},
+  {"title": "Recursion ya loop", "head": ["", "Recursion", "Loop"], "rows": [
+    ["Kiske liye achha padhta hai", "Trees, nested folders, divide and conquer", "Counting aur list par chalna"],
+    ["Memory", "Har pending call ke liye ek stack frame", "Kuch variables"],
+    ["Bahut gehra input", "Stack overflow ho sakta hai", "Safe"]
+  ]},
+  {"text": "Varargs method ko call karna"},
+  {"title": "Kitne bhi arguments", "notes": [
+    {"text": "Koi argument na ho to khaali array milta hai, null nahi."},
+    {"text": "Tum ready-made array bhi pass kar sakte ho."}
+  ]},
+  {"text": "Ek method me sirf ek varargs parameter ho sakta hai, aur wo aakhri hona chahiye: `log(String level, Object... values)`. Agar tumne kabhi `String.format` use kiya hai, to aisa method tum pehle hi call kar chuke ho."},
+  {"title": "Kaun sa overload chuna jaata hai", "head": ["Call", "Available versions", "Chuna gaya", "Kyun"], "rows": [
+    ["`f(5)`", "`f(long)`, `f(Integer)`", "`f(long)`", "Widening ko boxing par prefer kiya jaata hai"],
+    ["`f(5)`", "`f(Integer)`, `f(int...)`", "`f(Integer)`", "Boxing ko varargs par prefer kiya jaata hai"],
+    ["`f('a')`", "`f(int)`, `f(String)`", "`f(int)`", "Char, int me widen hota hai"]
+  ]},
+  {"text": "Ek call ki anatomy"},
+  {"items": [
+    {"title": "Arguments evaluate hote hain", "text": "Java brackets ki har value ko left se right nikalta hai."},
+    {"title": "Ek naya frame banta hai", "text": "Parameters ko un values ki copies milti hain."},
+    {"title": "Body chalti hai", "text": "Local variables is frame ke andar rehte hain aur bahar dikhte nahi."},
+    {"title": "Return", "text": "Result caller ko wapas jaata hai aur frame phenk diya jaata hai."}
+  ]},
+  {"text": "Early return code ko flat rakhta hai"},
+  {"title": "Guard clauses", "notes": [
+    {"text": "Pehle ajeeb cases sambhalo aur nikal jao."},
+    {"text": "Is line tak pahunchne ka matlab hai ki pehle ke sab checks fail hue."},
+    {"text": "Square root tak check karna kaafi hai."},
+    {"text": "Divisor mil gaya, isliye turant ruk jao."}
+  ]},
+  {"text": "Abhi static, instance baad me"},
+  {"text": "Ab tak ka har method `static` hai, matlab wo class ka hai aur tum use bina kuch banaye call kar sakte ho. Jab objects milenge, zyadatar methods `static` hata denge aur kisi ek particular object ke data par kaam karenge. Dono tarah ke tum pehle hi use kar chuke ho: `Math.max(3, 9)` static hai, jabki `name.length()` ek particular string se poochta hai."},
+  {"title": "Helpers jo tumhe likhne nahi padte", "notes": [
+    {"text": "`pow` aur `sqrt` hamesha `double` return karte hain."},
+    {"text": "`round` sabse nazdeek whole number deta hai. Cast karne se 2 milta."}
+  ]},
+  {"text": "Achha method kaisa hota hai"},
+  {"title": "Wo aadatein jo reviewers notice karte hain", "head": ["Aadat", "Kyun"], "rows": [
+    ["Wo ek hi kaam karta hai", "Naam dena, test karna aur reuse karna aasaan"],
+    ["Chhoti parameter list", "Values galat order me pass karna mushkil"],
+    ["Print karne ki jagah result return karta hai", "Caller tay karta hai ki uska kya karna hai"],
+    ["Shared data me koi chhupe badlav nahi", "Kam surprises"]
+  ]},
+  {"title": "Method errors jo tumhe milenge", "head": ["Message ya symptom", "Wajah", "Fix"], "rows": [
+    ["`missing return statement`", "Method ka ek path kuch return nahi karta", "Har path ke liye return lagao"],
+    ["`non-static method ... cannot be referenced from a static context`", "`main` aisa method call kar raha hai jo `static` nahi hai", "Abhi ke liye use `static` karo, ya kisi object par call karo"],
+    ["`method area in class X cannot be applied to given types`", "Arguments ki ginti ya type galat hai", "Call ko signature se compare karo"],
+    ["Result gayab sa lagta hai", "Tumne method call kiya par return value store nahi ki", "`double t = withTax(100, 0.18);`"],
+    ["`StackOverflowError`", "Recursion kabhi base case tak nahi pahunchta", "Har call ko base case ki taraf badhao"]
+  ]},
+  {"title": "Ek vending machine", "text": "Tum ek code dabate ho aur paisa daalte ho (arguments), machine nazar se door apna kaam karti hai (body), aur ek item bahar girta hai (return value). Tum use sau baar use kar sakte ho bina jaane ki spring kaise ghoomti hai."},
+  {"title": "Khud try karo", "text": "`max(int a, int b, int c)` likho. Phir ek recursive method likho jo 1 se n tak ke numbers jode, aur n = 3 ke liye stack trace karo."},
+  {"text": "Methods ko unke kaam ke naam se pukaro, verb ke saath: `findUser`, `calculateTotal`."},
+  {"q": "Kaun sa pair valid overload hai?", "options": ["`int f(int a)` aur `long f(int a)`", "`void f(int a)` aur `void f(int b)`", "`void f(int a)` aur `void f(String a)`", "`void f()` aur `int f()`"], "why": "Overloads parameter list me alag hone chahiye, sirf names ya return type me nahi."},
+  {"q": "Ek method ko array milta hai aur wo element 0 ko 7 set karta hai. Caller ko kya dikhta hai?", "options": ["Purani value", "Compile error", "7 wale array ki copy", "7"], "why": "Reference ki copy hui thi, par dono ek hi array ko refer karte hain."},
+  {"title": "Interview questions", "items": [
+    {"q": "Kya Java pass by reference hai?", "a": "Nahi. Java hamesha pass by value hai. Objects ke liye jo value copy hoti hai wo reference hai, isiliye mutations dikhte hain par reassignment nahi."},
+    {"q": "StackOverflowError kis wajah se aata hai?", "a": "Bahut zyada nested calls, aam taur par aisa recursion jisme base case tak pahunchna possible nahi. Har call stack memory use karta hai jab tak wo khatam na ho jaye."}
+  ]},
+  {"items": [
+    "Method ka ek return type, ek naam aur parameters hote hain",
+    "Overloads parameters se alag hote hain",
+    "Arguments copy hote hain, references samet",
+    "Recursion ko base case chahiye"
+  ]}
+ ]
+}

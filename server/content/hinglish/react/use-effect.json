@@ -1,0 +1,123 @@
+{
+ "title": "useEffect: bahar ki duniya ke saath sync",
+ "summary": "Dependency arrays, cleanup, classic bugs, aur wo zaruri skill ki effect kab use NAHI karna chahiye.",
+ "part": "Part 3 · Effects & Refs",
+ "blocks": [
+  {"text": "Effect asal me kis liye hai"},
+  {"text": "Rendering pure honi chahiye (koi side effects nahi). Lekin real apps ko un cheezon se baat karni padti hai jinhe React control nahi karta: network, `document.title`, WebSocket, `setInterval`, map library, `localStorage`. **Effects** wahi escape hatch hain: aisa code jo React ke screen par commit karne ke *baad* chalta hai, taaki tumhare **component ko kisi external system ke saath synchronise** kare."},
+  {"title": "Sahi mental model", "text": "\"Mount par chalao / update par chalao\" mat socho. Socho: \"**is external cheez ko in values ke saath sync me rakho**\". Dependency array values ki list hai; cleanup pichle sync ko undo karta hai."},
+  {"text": "Shape ye hai `useEffect(setup, dependencies)`: tumhara setup function, ek optional **cleanup** function jo wo return karta hai, aur dekhne wali values ki list. Example me `createConnection` ek banaya hua helper hai jo kisi bhi chat library ko represent karta hai, aur `MessageList` ek component hai jo messages dikhata hai."},
+  {"title": "ChatRoom.jsx", "notes": [
+    {"text": "Render paint/commit hone ke BAAD chalta hai"},
+    {"text": "Functional update, taaki effect ko deps me messages na chahiye"},
+    {"text": "Cleanup: agle effect se pehle aur unmount par chalta hai"},
+    {"text": "Dependency array: roomId badalne par dobara sync karo"}
+  ]},
+  {"title": "roomId \"a\" → \"b\" hone par effect lifecycle", "messages": [
+    {"text": "roomId = \"a\" ke saath render"},
+    {"text": "commit, phir effect chalao: connect(\"a\")"},
+    {"text": "state/props badle: roomId = \"b\" ke saath render"},
+    {"text": "pichle effect ka cleanup chalao: disconnect(\"a\")"},
+    {"text": "naya effect chalao: connect(\"b\")"},
+    {"text": "unmount par: cleanup, disconnect(\"b\")"}
+  ], "caption": "Cleanup hamesha usi render ki values use karta hai jiska wo hissa hai (us render ke snapshot par closure)."},
+  {"text": "Dependency array, bilkul sahi tarah"},
+  {"title": "useEffect ke teen forms", "head": ["Form", "Kab chalta hai", "Typical use"], "rows": [
+    ["`useEffect(fn)`", "**Har** render ke baad", "Rare. Aksar ek smell."],
+    ["`useEffect(fn, [])`", "Mount ke baad ek baar (unmount par cleanup)", "Ek baar ka setup: subscribe, library init"],
+    ["`useEffect(fn, [a, b])`", "Mount ke baad, aur har us render ke baad jisme `a` ya `b` badla (`Object.is`)", "Specific values ke saath sync"]
+  ]},
+  {"text": "Rule simple hai: **effect jo bhi reactive value padhta hai (props, state, component me declare kiye variables ya functions) wo array me honi chahiye.** Ye tumhari choice nahi hai. Agar kuch include karne se loop banta hai, to fix code restructure karna hai, use array se hataana nahi. **Linter** (jo type karte waqt galtiyan flag karta hai) use karo, `eslint-plugin-react-hooks` ke `exhaustive-deps` rule ke saath; ye tumhara sabse achha dost hai."},
+  {"text": "Us rule ko `eslint-disable` comment se chup karana matlab bug ko kaalin ke neeche chhupana. Seniors code review me ise turant pakad lete hain."},
+  {"text": "Stale closure: classic bug"},
+  {"title": "Timer jo 1 se aage tick nahi karta", "notes": [
+    {"text": "Is closure ne pehle render ka count = 0 hamesha ke liye pakad liya"},
+    {"text": "Empty deps = effect dobara nahi banta = closure kabhi refresh nahi hota"}
+  ]},
+  {"text": "Timer callback pehle render ke dauran bana tha, isliye wo us render ka `count` pakde rehta hai, jo hamesha 0 hai. Wo ek purani photograph padh raha hai. Updater form photo padhta hi nahi: wo React se latest value maangta hai."},
+  {"title": "Fix: updater function, dependency ki zarurat nahi", "notes": [
+    {"text": "Closure ke bajay React ki queue se latest value padhta hai"}
+  ]},
+  {"text": "Cleanup optional nahi hai"},
+  {"text": "Effect me jo kuch bhi tum start karte ho, uske cleanup me use stop karte ho: `removeEventListener`, `clearInterval`, `unsubscribe`, `abort()`. Iske bina memory leaks, duplicate listeners aur stale data par updates milte hain. **Mount** karna matlab component ko screen par add karna, **unmount** matlab hataana. Development me StrictMode mount par ek extra setup aur cleanup round chalata hai, isi liye ki missing cleanup pakda ja sake."},
+  {"text": "Agla example `useWindowWidth` naam ka function hai. Jo function `use` se shuru hota hai aur hooks call karta hai wo **custom hook** hai; aage ke lecture me aur likhoge."},
+  {"title": "Window listener sahi tareeke se", "notes": [
+    {"text": "Add aur remove me same function reference, warna removal chupchaap fail ho jata hai"},
+    {"text": "Setup line ka mirror image"}
+  ]},
+  {"title": "Effects dev me do baar chalte hain. Kya ye bug hai?", "text": "Nahi. Development me StrictMode setup → cleanup → setup chalata hai ye prove karne ke liye ki tumhara effect resilient hai. Agar wo toot jaye (double POST, duplicate subscription), to tumhara cleanup missing hai. Production me ye kabhi nahi hota. Ise ref flag se \"fix\" mat karo; cleanup fix karo."},
+  {"q": "Effect ke deps [userId] hain. userId 1 → 2 hota hai. Cheezein kis order me chalti hain?", "options": ["Pehle naya effect, phir purana cleanup", "Pehle purana cleanup, phir naya effect", "Sirf naya effect", "Sirf cleanup"], "why": "React pehle pichle effect ka cleanup karta hai (userId = 1 wale closure ke saath), phir userId = 2 ke saath naya effect chalata hai."},
+  {"text": "Effect me fetching: race conditions"},
+  {"text": "Effect me data fetch karna sabse common (aur sabse bug-prone) use hai. Agar `query` tezi se badle to responses **out of order** aa sakte hain: \"rea\" ka jawab \"react\" ke baad aakar use overwrite kar deta hai. Cleanup me cancel flag ya `AbortController` use karo."},
+  {"tabs": [
+    {"label": "Buggy", "notes": [{"text": "PURANI query ka slow response nayi wali ko overwrite kar sakta hai"}]},
+    {"label": "AbortController", "notes": [
+      {"text": "signal ko fetch me pass karo"},
+      {"text": "Abort karne par AbortError ke saath reject hota hai. Ye expected hai, ignore karo."},
+      {"text": "Cleanup pichli query ki chalti request cancel kar deta hai"}
+    ]},
+    {"label": "ignore flag", "notes": [
+      {"text": "Stale response bas drop ho jata hai"},
+      {"text": "Sirf fetch nahi, kisi bhi async source ke liye kaam karta hai"}
+    ]}
+  ]},
+  {"title": "Reality check", "text": "Effects me hand-rolled fetching me caching, retries, deduping aur loading states bhi nahi hote. Real apps ke liye TanStack Query ya apne framework ki data layer use karo (Data Fetching lecture dekho). Effect wala version dikhata hai ki ye tools kya solve karte hain."},
+  {"text": "Shayad tumhe Effect ki zarurat hi nahi"},
+  {"text": "Zyada tar effect bugs aise jagah effect lagane se aate hain jahan zarurat hi nahi thi. Effects bahar se baat karne ke liye hain. Agar bas apne hi data ko transform kar rahe ho, to render me ya event handler me karo."},
+  {"title": "Effect smells aur unke fixes", "head": ["Tumne likha", "Kyun galat hai", "Iske bajay ye karo"], "rows": [
+    ["`useEffect(() => setFull(first + \" \" + last), [first, last])`", "Extra render, derived state", "Render ke dauran `const full = first + \" \" + last`"],
+    ["Effect list ko filter karke doosri state me daalta hai", "Wahi: derived state + extra render pass", "Render me compute karo; `useMemo` (agla lecture) se cache tabhi karo jab slow measure ho"],
+    ["Effect `submitted` state par react karke POST karta hai", "Logic user action ka hai", "API ko `onSubmit` handler ke andar call karo"],
+    ["Prop badalne par effect state reset karta hai", "Stale UI ki jhalak, extra render", "Component ko `key={prop}` do"],
+    ["Effect setState ke baad parent ka `onChange(value)` call karta hai", "Renders ki chain", "Parent callback ko usi event handler me call karo"],
+    ["One-time app init ke liye effect (analytics, token read)", "Dev strict mode me do baar chalta hai", "Module-level code, ya once-only logic ko components ke bahar guard karo"],
+    ["External store ko manually subscribe karna", "\"Tearing\" ka risk: ek screen ke hisse alag alag values dikhate hain", "`useSyncExternalStore`"]
+  ]},
+  {"left": {"title": "Effect chain (anti-pattern)"}, "right": {"title": "Render ke dauran derive karo"}},
+  {"text": "Rule: events vs effects"},
+  {"text": "Poochho: **ye code chalta kyun hai?** Agar wo *isliye chalta hai ki user ne kuch specific kiya* (click, submit, type), to use event handler me rakho. Agar wo *isliye chalta hai ki component screen par hai aur sync me rehna hai* (roomId ka connection, current page ka title), to effect use karo."},
+  {"text": "Ye rule yaad rakho: *user ne kuch kiya = event handler. Component screen par hai aur sync me rehna hai = effect.*"},
+  {"title": "Subscribe aur unsubscribe", "text": "Effect aisa hai jaise apne current address ke liye newspaper subscribe karna. Jab tum shift hote ho (dependency badalti hai), to pehle purani delivery cancel karte ho (cleanup) aur phir nayi shuru karte ho (effect dobara chalta hai)."},
+  {"title": "[roomId] ke saath Effect", "steps": [
+    {"label": "roomId = \"a\" ke saath mount", "sub": "render, paint, phir a se connect"},
+    {"label": "Unrelated state badalti hai", "sub": "render, roomId same: effect skip"},
+    {"label": "roomId \"b\" ho jata hai", "sub": "a disconnect, phir b connect"},
+    {"label": "Unmount", "sub": "b disconnect"}
+  ]},
+  {"text": "Doosre effect hooks aur tools"},
+  {"head": ["Hook", "Timing", "Use"], "rows": [
+    ["`useEffect`", "Paint ke baad (browser ke liye async)", "Default choice: fetch, subscriptions, logging"],
+    ["`useLayoutEffect`", "DOM update ke baad, paint se **pehle**", "DOM measure karo (tooltip position) aur flicker ke bina re-render karo. Painting block karta hai, kam use karo."],
+    ["`useInsertionEffect`", "DOM mutations se pehle", "Sirf CSS-in-JS library authors ke liye"],
+    ["`useSyncExternalStore`", "Render/commit ke dauran", "External stores ko safely subscribe karo (Redux, Zustand ye use karte hain)"],
+    ["`useEffectEvent` (React 19.2)", "n/a (ek function wrapper)", "Effect ke andar latest props/state ko dependencies banaye bina padho. Ise sirf effects ke andar se call karo."]
+  ]},
+  {"title": "useEffectEvent (React 19.2): effect ke andar non-reactive logic", "notes": [
+    {"text": "Hamesha latest theme dekhta hai, par reactive nahi hai"},
+    {"text": "theme badalne se chat reconnect NAHI hoga. Sirf roomId se hona chahiye."}
+  ]},
+  {"text": "useSyncExternalStore: React ke bahar rehne wala data padhna"},
+  {"title": "Kya browser online hai?", "notes": [
+    {"text": "React ko batao changes kaise sunne hain, aur kaise rokna hai"},
+    {"text": "Doosra argument current value padhta hai. Value badalne par React re-render karta hai."}
+  ]},
+  {"q": "Form ko server par POST karne ki sabse achhi jagah kaun si hai?", "options": ["submitted flag ko dekhne wala useEffect", "onSubmit event handler", "Rendering ke dauran", "useLayoutEffect"], "why": "Ye isliye hota hai kyunki user ne submit kiya. User se trigger hone wale side effects ka sahi ghar event handlers hain."},
+  {"title": "Khud try karo", "text": "Ek component banao jo `userId` ke liye user fetch kare, aur Network tab me \"Slow 3G\" set karke ids tezi se badlo. Sahi result: `AbortController` cleanup ke saath screen kabhi aisa user nahi dikhati jo current id se match na kare, aur purani requests cancelled dikhti hain."},
+  {"title": "Interview check", "items": [
+    {"q": "Empty dependency array ka matlab kya hai?", "a": "Effect pehle commit ke baad ek baar chalta hai (dev StrictMode me do baar) aur unmount par cleanup hota hai. Wo kabhi re-sync nahi karta, isliye use koi reactive value nahi padhni chahiye."},
+    {"q": "useEffect vs useLayoutEffect?", "a": "useEffect browser ke paint karne ke baad chalta hai; useLayoutEffect DOM mutations ke baad par paint se pehle synchronously chalta hai. Layout effect sirf flicker se bachne ke liye layout measure/adjust karne me use karo."},
+    {"q": "Effect me fetch karte waqt race condition se kaise bachoge?", "a": "Cleanup me cancel karo: AbortController, ya ignore flag, taaki stale responses kabhi setState call na karein. Behtar: TanStack Query use karo."},
+    {"q": "Mera effect do baar kyun chalta hai?", "a": "Development me StrictMode component ko re-mount karta hai ye check karne ke liye ki effects sahi se cleanup karte hain. Missing cleanup fix karo; production me ye nahi hota."},
+    {"q": "Stale closure kya hai?", "a": "Aisa callback jisne purane render ki values pakad li aur unhi ko use karta rehta hai. Fix: value ko dependencies me jodo ya functional state updates / refs use karo."}
+  ]},
+  {"items": [
+    "Effects component ko external system ke saath synchronise karte hain; ye commit ke baad chalte hain",
+    "Dependencies optional nahi hain: jo bhi reactive value padho use list karo",
+    "Hamesha ek cleanup return karo jo setup ka mirror ho",
+    "Dev me StrictMode ka double-run missing cleanup pakadne ka feature hai",
+    "Async kaam ko AbortController ya ignore flag se races se bachao",
+    "Derived data render me, user-triggered kaam event handlers me, resets key me",
+    "useLayoutEffect = paint se pehle; external stores ke liye useSyncExternalStore; non-reactive reads ke liye useEffectEvent"
+  ]}
+ ]
+}

@@ -1,0 +1,118 @@
+{
+ "title": "Lifecycle, Change Detection aur Performance",
+ "summary": "Tumhara code kab chalta hai, Angular kaise decide karta hai ki kya redraw karna hai, aur screens ko fast kaise rakhein.",
+ "part": "Part 6 · Production ready",
+ "blocks": [
+  {"text": "Component ki zindagi"},
+  {"text": "Angular ek component banata hai, use up to date rakhta hai, aur screen se hatne par destroy kar deta hai. Ye uski **lifecycle** hai. Special naam wale methods jinhe Angular un moments par call karta hai, **lifecycle hooks** kehlate hain."},
+  {"title": "Events ka order", "steps": [
+    {"label": "constructor", "sub": "object bana, inputs abhi set nahi"},
+    {"label": "ngOnChanges", "sub": "inputs mile ya badle"},
+    {"label": "ngOnInit", "sub": "ek baar, inputs ready"},
+    {"label": "ngAfterContentInit", "sub": "projected content ready"},
+    {"label": "ngAfterViewInit", "sub": "apna template ready"},
+    {"label": "ngOnDestroy", "sub": "cleanup"}
+  ]},
+  {"title": "Kya kahan jata hai", "head": ["Jagah", "Kis kaam ke liye achhi", "Kya avoid karein"], "rows": [
+    ["`constructor`", "`inject`, `effect` banana", "Inputs padhna"],
+    ["`ngOnInit`", "Wo setup jise inputs chahiye", "Elements ko chhoona"],
+    ["`afterNextRender`", "Elements measure ya focus karna, chart shuru karna", "Server rendering ka kaam: ye sirf browser me chalta hai"],
+    ["`DestroyRef`", "Timers aur listeners rokna", "Ise bhool jana"]
+  ]},
+  {"title": "sales-chart.ts", "notes": [
+    {"text": "Template me <canvas #canvas> hai"},
+    {"text": "DestroyRef setup ke bagal me hi cleanup register karne deta hai"},
+    {"text": "Ek baar chalta hai, jab elements sach me page me aa jaayein"},
+    {"text": "Iske bina observer mare hue component ko zinda rakhta hai"},
+    {"text": "Yahan required input padhna safe hai, setup ke baad"}
+  ]},
+  {"text": "Signal inputs ke saath tumhe `ngOnChanges` kam hi chahiye. Input padhne wala `computed` khud update ho jata hai."},
+  {"text": "Jab bhi kuch aisa likho jo kuch shuru karta hai, aage badhne se pehle use rokne wali line bhi likh do."},
+  {"text": "Walkthrough: order khud dekho"},
+  {"title": "life.ts", "notes": [
+    {"text": "Parent ki value abhi aayi nahi, to ye default dikhata hai. (Required input yahan error throw karta.)"},
+    {"text": "Cleanup wahin register karo jahan setup karte ho."},
+    {"text": "Inputs ab tak set ho chuke hain."},
+    {"text": "show ko off karne se component hat jata hai aur onDestroy fire hota hai."}
+  ]},
+  {"text": "Change detection"},
+  {"text": "**Change detection** Angular ka wo pass hai jo template values ko screen par jo hai usse compare karta hai aur DOM update karta hai. Do sawaal matter karte hain: pass kya **shuru** karta hai, aur usme kaun se components **check** hote hain."},
+  {"text": "Purana Angular **Zone.js** naam ki library use karta tha jo har timer, click aur network reply ko notice karti thi, aur bas aise hi ek pass shuru kar deti thi. Angular 21 se naye apps **zoneless** hain: Angular pass tabhi shuru karta hai jab use bataya jaye ki kuch badla hai."},
+  {"title": "Zoneless app ko redraw karne ke liye kya batata hai", "head": ["Trigger", "Example"], "rows": [
+    ["Template ka padha hua signal badalta hai", "`count.set(5)`"],
+    ["Template event fire hota hai", "`(click)=\"save()\"`"],
+    ["Input ko nayi value milti hai", "Parent binding badalti hai"],
+    ["`async` pipe ko value milti hai", "`items$ | async`"],
+    ["Tum khud maangte ho", "`ChangeDetectorRef.markForCheck()`"]
+  ]},
+  {"text": "Angular 22 se components by default **OnPush** strategy use karte hain: component tabhi check hota hai jab un me se koi reason uspar ya uske neeche lagu ho. Purana har baar check karne wala behaviour ab **Eager** kehlata hai, aur upgrade tool use un maujooda components me add kar deta hai jo us par depend karte the."},
+  {"title": "Sirf CartBadge me signal badalta hai", "root": {"label": "App", "sub": "se guzra", "children": [
+    {"label": "Header", "sub": "se guzra", "children": [
+      {"label": "CartBadge", "sub": "refresh hua"}
+    ]},
+    {"label": "ProductList", "sub": "skip hua"},
+    {"label": "Footer", "sub": "skip hua"}
+  ]}},
+  {"tabs": [
+    {"label": "Stale rehta hai", "notes": [
+      {"text": "Timer se badla hua plain field koi notification nahi bhejta"}
+    ]},
+    {"label": "Update hota hai", "notes": [
+      {"text": "Signal set karne se value store bhi hoti hai aur redraw schedule bhi hota hai"}
+    ]}
+  ]},
+  {"title": "NG0100", "text": "`ExpressionChangedAfterItHasBeenCheckedError` ka matlab hai ki template ki use ki hui value usi pass me badal gayi jisme abhi use padha gaya tha. Data flow fix karo: `computed` se derive karo, ya value ko pehle set karo. Use `setTimeout` se chhupao mat."},
+  {"title": "Real life me", "text": "Eager checking ek security guard hai jo kahin bhi koi darwaza khulte hi har floor par chakkar lagata hai. Signals ke saath OnPush ek sensor hai jo theek-theek bata deta hai ki kaunsa kamra badla."},
+  {"text": "Wo performance jo kaam aati hai"},
+  {"text": "Yaad rakho ki **bundle** wo JavaScript hai jo browser download karta hai. Chhote first bundles aur kam repeated kaam sabse bada farak daalte hain. `@defer` template ke ek hisse ko, aur uske code ko, tab tak delay karta hai jab tak koi trigger na ho."},
+  {"title": "dashboard.html", "notes": [
+    {"text": "Tab load karo jab area scroll karke view me aaye. Doosre triggers: idle (default), interaction, hover, timer, when."},
+    {"text": "Loading shuru hone se pehle dikhta hai. Ye main bundle ka hissa hai."},
+    {"text": "minimum spinner ke jhat se flash hone se bachata hai"}
+  ]},
+  {"title": "NgOptimizedImage ke saath images", "notes": [
+    {"text": "NgOptimizedImage ko imports me add karo. priority us sabse badi image ke liye hai jo ek saath dikhti hai."},
+    {"text": "Default se lazy loaded. width aur height page ko kudne se rokte hain."}
+  ]},
+  {"title": "Performance checklist", "head": ["Symptom", "Try karo"], "rows": [
+    ["Slow first load", "Lazy routes, `@defer`, bundle size check karo"],
+    ["List flicker ya lag karti hai", "Sahi `track`, paginate, virtual scrolling (sirf visible rows draw karo)"],
+    ["Typing slow lagti hai", "Template method calls ko `computed` se replace karo"],
+    ["Images der se load hoti hain ya kudti hain", "sizes ke saath `ngSrc`"],
+    ["Memory badhti jati hai", "Timers aur subscriptions clean up karo"]
+  ]},
+  {"text": "Pehle measure karo. Angular DevTools browser extension dikhata hai ki kaun se components time le rahe hain. Andaaza lagane se aksar galat cheez optimise ho jati hai."},
+  {"title": "@defer triggers", "head": ["Trigger", "Kab load hota hai", "Kis liye achha"], "rows": [
+    ["`on idle` (default)", "browser free ho", "jaldi chahiye wale widgets"],
+    ["`on viewport`", "placeholder scroll karke view me aaye", "neeche wale charts"],
+    ["`on interaction`", "user us par click ya type kare", "comment boxes"],
+    ["`on hover`", "pointer uske upar ho", "rich previews"],
+    ["`on timer(2s)`", "delay ke baad", "low priority extras"],
+    ["`when ready()`", "tumhari condition true ho jaye", "feature switches"]
+  ]},
+  {"text": "Purane hooks jo tum phir bhi padhoge"},
+  {"text": "Maujooda projects hooks par bahut zyada depend karte hain, to tumhe unhe padh paana aana chahiye, bhale hi naya code signals zyada use kare. Class method likhkar hook declare karti hai, aam taur par `implements OnInit` jaise matching interface ke saath taaki TypeScript spelling check kare."},
+  {"title": "Purani aadat, nayi option", "head": ["Maujooda code", "Nayi option"], "rows": [
+    ["Recalculate karne ke liye `ngOnChanges`", "Input se `computed`"],
+    ["id se fetch karne ke liye `ngOnInit`", "Input padhne wala `httpResource`"],
+    ["Unsubscribe karne ke liye `ngOnDestroy`", "`takeUntilDestroyed` ya `DestroyRef`"],
+    ["Element use karne ke liye `ngAfterViewInit`", "`afterNextRender`"],
+    ["Async kaam ke baad `markForCheck`", "Value ko signal me rakho"]
+  ]},
+  {"text": "Chalte hue code ko sirf modern dikhne ke liye rewrite mat karo. Component tab convert karo jab tum use waise bhi badal rahe ho, aur pehle aur baad me uske tests chalao."},
+  {"q": "Zoneless Angular app me `setTimeout` ke andar ek plain class field badla jata hai. Aam taur par kya result hota hai?", "options": ["Screen turant update hoti hai", "Screen update nahi bhi ho sakti, kyunki Angular ko kisi ne notify nahi kiya", "Angular compile error deta hai", "Poora page reload hota hai"], "why": "Zoneless Angular notifications par redraw karta hai, jaise signal changes aur template events. Signal use karo."},
+  {"q": "Angular ka `@defer (on viewport)` block kya karta hai?", "options": ["Chhoti screens par content chhupata hai", "Block ko sirf server par chalata hai", "Scrolling ruke tak poora page draw karna delay karta hai", "Area scroll karke view me aane par apna content load aur render karta hai"], "why": "Deferred component ka code alag nikal diya jata hai aur trigger fire hone par hi fetch hota hai, tab tak placeholder dikhta hai."},
+  {"title": "Khud try karo", "text": "`Life` component ko ek toggle button ke peeche lagao, phir ek `setInterval` add karo jo har second log kare aur jise clear na kiya gaya ho. Teen baar toggle karo aur logs ko multiply hote dekho. Ye sahi tab hai jab `DestroyRef` se `clearInterval` register karne ke baad, visible rehte hue sirf ek timer log kare aur hidden hone par koi nahi."},
+  {"items": [
+    {"q": "OnPush aur Eager change detection me kya difference hai?", "a": "Eager components har change detection pass me check hote hain. OnPush components tabhi check hote hain jab input reference badle, unke subtree me koi event fire ho, template ka padha hua signal badle, `async` ko value mile, ya unhe check ke liye mark kiya jaye. OnPush Angular 22 se default hai."},
+    {"q": "Zoneless change detection kya hai?", "a": "Angular Zone.js se browser APIs patch karne ki jagah apni notifications se, mainly signals aur template events se, change detection schedule karta hai. Isse bundles chhote hote hain, stack traces saaf hote hain aur bekaar passes kam hote hain. Ye Angular 21 se default hai."},
+    {"q": "Lifecycle me data kahan load karna chahiye ya DOM ko kahan chhoona chahiye?", "a": "Inputs chahiye wala setup `ngOnInit` me jata hai, ya behtar hai `computed` aur `httpResource` jaise reactive primitives me. DOM ka kaam `afterNextRender` ya `ngAfterViewInit` me. Cleanup `DestroyRef` ya `ngOnDestroy` me."}
+  ]},
+  {"items": [
+    "Inputs constructor me ready nahi hote.",
+    "Zoneless plus OnPush ka matlab: signals ke zariye Angular ko batao.",
+    "Speed ke liye `@defer`, lazy routes aur `ngSrc` use karo.",
+    "Jo shuru karo use clean up karo, aur optimise karne se pehle measure karo."
+  ]}
+ ]
+}

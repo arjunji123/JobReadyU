@@ -1,0 +1,130 @@
+{
+ "title": "Interview Q&A: AI app developer",
+ "summary": "Fresher AI full-stack ke common questions, ek design walkthrough aur ek quick-revision sheet.",
+ "part": "Part 5 · Ship it",
+ "blocks": [
+  {"text": "Ye interviews aam taur par kaise chalte hain"},
+  {"text": "Teen tarah ke sawaal expect karo: **fundamentals** (APIs, tokens, embeddings), ek **project deep-dive** (tumhari app ka har choice) aur ek **practical task** (chhota endpoint banao, ya kharab answer debug karo). Failure modes aur costs jaanna frameworks ke naam lene se zyada matter karta hai. Pehle apna answer bolo, phir trade-off samjhao."},
+  {"title": "Fundamentals", "items": [
+    {"q": "Token kya hota hai aur kyun matter karta hai?", "a": "Text ka ek tukda, aksar word ka hissa, jo model padhta aur likhta hai. Price, context limits aur speed tokens me gine jaate hain."},
+    {"q": "Context window kya hai?", "a": "Ek request me model jitne zyada se zyada tokens handle kar sakta hai, input aur output milakar. Lambe inputs ko trim, summarise ya retrieval chahiye, aur bahut lambe prompts me facts chhoot sakte hain."},
+    {"q": "Temperature kya karta hai, aur kya use hamesha set kar sakte ho?", "a": "Ye agla token chunte waqt randomness control karta hai. Kam ho to zyada repeatable, par guarantee nahi. Kuch naye APIs aur models, Anthropic ke current API version samet, ise ab accept nahi karte."},
+    {"q": "Models hallucinate kyun karte hain?", "a": "Wo likely continuations banate hain, verified facts nahi. Ise retrieval, citations, validation aur \"I do not know\" kehne ki ijazat se kam karo."},
+    {"q": "System prompt vs user message?", "a": "System prompt lasting role aur rules set karta hai; user messages task laate hain. Ye security boundary nahi hai, isliye secrets isse bahar rakho."}
+  ]},
+  {"title": "Backend aur streaming", "items": [
+    {"q": "API keys safe kaise rakhte ho?", "a": "Sirf server side, env ya secret manager se, git ya browser bundle me kabhi nahi. Alag keys, spend limits, leak par revoke."},
+    {"q": "Tokens ko React UI tak stream kaise karoge?", "a": "Server provider ko streaming ke saath call karta hai aur deltas ko SSE ki tarah forward karta hai. Client `fetch` aur reader use karta hai, adhure events buffer karta hai, functional setState se last message update karta hai, aur provider tak abort support karta hai."},
+    {"q": "Rate limits aur outages kaise handle karte ho?", "a": "429 aur 5xx ko backoff ke saath retry karo (SDKs karte hain), timeouts lagao, per user limit karo, jo kaam ruk sakta hai use queue karo, aur fallback model socho. Baaki 4xx errors retry mat karo."},
+    {"q": "LLM cost kaise kam karte ho?", "a": "Aasaan tasks ke liye chhote models ya kam effort, prompt caching, trimmed history, kam aur behtar chunks, batch APIs, per-user budgets aur ek cost dashboard."},
+    {"q": "Reliable JSON kaise paate ho?", "a": "Schema ke saath native structured outputs, business rules samet zod validation, aur ek bounded retry jo error wapas feed kare."}
+  ]},
+  {"q": "Ek API call 400 \"prompt is too long\" ke saath fail hoti hai. Sahi reaction kya hai?", "options": [
+    "Exponential backoff ke saath retry karo",
+    "Input ko trim ya summarise karo, phir dobara bhejo",
+    "API key rotate karo",
+    "retry-after header ka intezaar karo"
+  ], "why": "400 har baar waise hi fail hoga. Request badlo."},
+  {"title": "RAG, tools aur agents", "items": [
+    {"q": "RAG samjhao aur batao ise kab use nahi karoge.", "a": "Question ke waqt relevant text retrieve karo aur usi se answer do. Tab skip karo jab poora corpus sasti me prompt me aa jaye, task ko bahari knowledge na chahiye, ya sawaal asal me database query ho (tool use karo)."},
+    {"q": "Chunk size kaise chunte ho?", "a": "Kuch sau tokens se shuru karo, structure par thode overlap ke saath split karo, phir apne questions par recall@k se tune karo."},
+    {"q": "Rerank kyun?", "a": "Vector search ek tez approximation hai. Reranker question aur chunk ko saath padhta hai, isliye tum kai retrieve karke sirf best kuch bhej sakte ho."},
+    {"q": "Cosine vs dot product vs Euclidean?", "a": "Cosine angle compare karta hai. Length 1 wale vectors ke liye teeno ka ranking same hota hai. Wahi use karo jo embedding model recommend kare."},
+    {"q": "pgvector ya dedicated vector database?", "a": "Zyadatar apps ke liye pgvector: ek datastore, SQL filters, transactions. Bahut bade scale par ya special features ke liye dedicated engine socho."},
+    {"q": "Tool calling me kya model tumhara function chalata hai?", "a": "Nahi. Wo maangta hai; tumhara code validate, authorize, run aur result return karta hai."},
+    {"q": "Agent vs workflow?", "a": "Developer ke defined steps vs model-driven loop. Workflows ko prefer karo; agents ko limits aur checks ke saath open-ended tasks ke liye use karo."},
+    {"q": "MCP kya hai?", "a": "Model Context Protocol, tools, resources aur prompts ko AI apps ke saamne stdio ya Streamable HTTP par expose karne ka ek open JSON-RPC standard."}
+  ]},
+  {"text": "Agar \"rerank\" abhi bhi dhundhla lage: vector search job applications ki quick shortlist hai, aur reranker har shortlisted application ko job ke saamne sach me padhta hai. Har application ko itni gehrai se padhna bahut slow hai, isliye sirf shortlist ko ye milta hai."},
+  {"title": "Safety, quality aur production", "items": [
+    {"q": "Prompt injection kya hai aur ise kaise limit karte ho?", "a": "User input ya retrieved content me chupaye gaye instructions. Least-privilege tools, code me authorization, approvals, output filtering aur monitoring use karo. Sirf prompt wording ise nahi rok sakti."},
+    {"q": "LLM feature ko kaise evaluate karte ho?", "a": "Golden set, automated scorers, human labels se check kiya hua judge, regressions par gate, aur user feedback."},
+    {"q": "Personal data kaise handle karte ho?", "a": "Kam se kam bhejo, identifiers redact karo, provider ki retention terms check karo, logs me raw prompts se bacho, deletion support karo aur jo kanoon lagta ho use follow karo."},
+    {"q": "Tumhare pichhle change ke baad answers kharab ho gaye. Ab kya?", "a": "Traces aur prompt ya model versions compare karo, eval set purane aur naye par chalao, retrieved chunks dekho, rollback karo, phir fail hue cases ko set me jodo."}
+  ]},
+  {"text": "Practical round: chhota code, zor se bolkar"},
+  {"text": "Ek pasandida task hai \"utni hi history bhejo jitni fit ho\". Pehle apni assumptions bolo: yahan token ka andaza English ke 4 characters se lagaya gaya hai, jo rough hai, aur provider ka token counting endpoint asli number deta hai."},
+  {"title": "fit-history.js", "notes": [
+    {"text": "Sabse naye message se peeche ki taraf chalo: recent turns sabse zyada matter karte hain."},
+    {"text": "Sabse naya message hamesha rakho, chahe wo akela budget se bada ho. Aise input ko pehle hi saaf error ke saath reject karo."},
+    {"text": "Window assistant reply se shuru nahi honi chahiye."}
+  ]},
+  {"text": "Aage ke sawaal jo aayenge: \"Kya khota hai?\" (purane facts, isliye unhe summarise karo) aur \"Messages me tool calls ho to?\" (`tool_use` ko uske `tool_result` se kabhi alag mat karo)."},
+  {"title": "Debugging scenarios", "head": ["Interviewer bolta hai", "Pehle kya check karein", "Possible fix"], "rows": [
+    ["\"Deploy ke baad streaming kaam karna band ho gayi\"", "Kya proxy buffering kar raha hai?", "Is route ke liye buffering band karo"],
+    ["\"Is hafte bill double ho gaya\"", "User, feature aur model ke hisaab se usage", "Loop, abuser ya khoya hua cache dhundho"],
+    ["\"Cache reads zero hain\"", "Prompt ki shuruat me kya badalta hai?", "Badalne wali values ko end me le jao"],
+    ["\"Agent ek hi tool repeat karta hai\"", "Tool result kya kehta hai?", "Behtar result ya error; step limit"],
+    ["\"Ye doosre user ka data return karta hai\"", "Kya har query me owner filter hai?", "Session user id se filter karo; ise incident maano"]
+  ]},
+  {"text": "Design walkthrough"},
+  {"text": "Question: \"Ek online shop ke liye support bot design karo jo policy questions ka jawab de aur orders check kare.\" Is order me chalo."},
+  {"title": "Hamla karne ka ek bharosemand order", "steps": [
+    {"label": "Clarify", "sub": "users, volume, risk"},
+    {"label": "Sabse simple design", "sub": "prompt, RAG, tools"},
+    {"label": "Failure modes", "sub": "galat answers, abuse, cost"},
+    {"label": "Measure", "sub": "evals aur traces"}
+  ], "edges": ["phir", "phir", "phir"]},
+  {"items": [
+    {"title": "Clarify", "text": "Roz kitni chats? Kya bot kuch badal sakta hai? Jab wo unsure ho to kya hota hai?"},
+    {"title": "Design", "text": "Policies chhoti hain: unhe cached system prompt me rakho, ya badhein to RAG use karo. Orders ek read-only tool se aate hain jo logged-in user tak scoped hai. Replies SSE par stream karo."},
+    {"title": "Protect", "text": "Refunds sirf approval step se. Rate limits, budgets, safe Markdown, ek \"talk to a human\" raasta."},
+    {"title": "Measure", "text": "Asli tickets se eval cases, unme wo bhi jo bot ko refuse karne hain. Har request trace karo aur hand-off rate dekho."}
+  ]},
+  {"title": "Whiteboard par support bot", "edges": [
+    {"label": "SSE"},
+    {"label": "policies + tools"},
+    {"label": "is user ke roop me"},
+    {"label": "hand-off"}
+  ], "caption": "Model kabhi database ko nahi chhuta. Data ki taraf har arrow tumhari API se shuru hota hai."},
+  {"text": "Cost ka andaza zor se bolkar lagao"},
+  {"text": "Interviewers ko ek rough number pasand aata hai. **Banaye hue** prices use karo aur bol do: maan lo input 2 dollars aur output 10 dollars per million tokens hai. 3 turns ki ek chat lagbhag 12,000 input aur 1,200 output tokens leti hai, to 0.024 + 0.012 = 0.036 dollars. Roz 1,000 chats par ye lagbhag 36 dollars roz, mahine ke lagbhag 1,100. Phir apne levers batao: policies ko cache karna, aasaan sawaalon ke liye chhota model, chhoti history. Asli prices provider ke pricing page par hain."},
+  {"title": "Project round survival kit", "text": "EK project bahut achhe se jaano: architecture, schema, har library kyun, tumhare eval numbers, teen bugs jo tumne fix kiye, aur 100 guna traffic par kya badloge."},
+  {"items": [
+    {"title": "Measurements dikhao", "text": "recall@k, cost per chat, p95 latency."},
+    {"title": "Safety soch dikhao", "text": "Injection, user isolation, personal data."},
+    {"title": "Cost sense dikhao", "text": "Caching, model choice, budgets."}
+  ]},
+  {"q": "\"Kya yahan agent use karoge?\" ke liye kaun sa answer sabse fit baithta hai?", "options": [
+    "Haan, agents hi future hain",
+    "Sirf tab jab fixed workflow open-ended raaste ko handle na kar sake, aur tab bhi limits aur approvals ke saath",
+    "Agents kabhi use mat karo",
+    "Sirf sabse bade model ke saath"
+  ], "why": "Badhe hue cost aur risk ko justify karo. Simple se shuru karo aur sabut maange tab upar jao."},
+  {"title": "Kamzor answer vs strong answer", "head": ["Question", "Kamzor", "Strong"], "rows": [
+    ["\"Hallucinations kaise rokte ho?\"", "\"Main use bolta hu ki cheezein na gadhe\"", "\"Main use retrieval se ground karta hu, use kehne deta hu ki use pata nahi, sources dikhata hu aur faithfulness naapta hu\""],
+    ["\"Kya tumhari app secure hai?\"", "\"System prompt misuse mana karta hai\"", "\"Permissions code me check hoti hain, risky actions ko approval chahiye, output filter hota hai\""],
+    ["\"Kya tumhara RAG achha kaam karta hai?\"", "\"Haan, maine try kiya hai\"", "\"Mere 25 labelled questions par hybrid search jodne ke baad recall@5 A se B hua\" (apne asli numbers ke saath)"],
+    ["\"Tumne kaun sa model use kiya?\"", "Bas naam", "Naam, kyun, per request kitna kharch hua, aur kis se compare kiya"]
+  ]},
+  {"title": "Khud try karo", "text": "10 minute ka timer lagao aur design question ka answer zor se bolo, kagaz par boxes banate hue. Khud ko record karo. **Sahi result:** tumne kam se kam do clarifying questions poochhe, sabse simple design pehle bataya, do failure modes fixes ke saath diye, aur bataya ki quality kaise naapoge."},
+  {"text": "Quick-revision sheet"},
+  {"title": "Har ek ki ek line", "head": ["Topic", "Yaad rakho"], "rows": [
+    ["LLM call", "Stateless; messages + max_tokens; stop_reason check karo; key server par"],
+    ["Errors", "429 aur 5xx backoff ke saath retry karo; baaki 4xx fix karo"],
+    ["Streaming", "fetch se SSE; adhure events buffer karo; end to end abort"],
+    ["Structured output", "Schema + zod + bounded retry"],
+    ["Tools", "Model maangta hai, tum chalate ho, tool_result lautate ho; validate aur authorize"],
+    ["Embeddings", "Meaning vectors ki tarah; dono taraf wahi model"],
+    ["pgvector", "vector(N), `<=>` distance, HNSW, SQL me filter"],
+    ["RAG", "Chunk, retrieve, rerank, cite, \"I do not know\" ki ijazat"],
+    ["Agents", "Limits ke saath loop; pehle workflow"],
+    ["Evals", "Golden set; retrieval aur answer alag score"],
+    ["Security", "Least privilege, approvals, filtered output"]
+  ]},
+  {"title": "Real life me", "text": "Interviewer ek customer jaisa hai jo tumhari banayi gaadi test-drive kar raha hai. Chamakdar paint job (achha demo) dhyaan kheenchta hai, par wo brakes check karenge: model galat ho, API down ho ya user hostile ho to kya hota hai."},
+  {"text": "\"I do not know\" kehna theek hai, bas saath me jodo ki pata kaise lagaoge: docs padhoge, phir ek chhota test chalaoge. Ye field tezi se badalti hai, aur ye aadat logon ko job dilati hai."},
+  {"q": "Interviewer: \"Tumhara RAG bot galat answers deta hai. Pehla step?\"", "options": [
+    "Bade model par switch karo",
+    "Fail hone wale questions ke retrieved chunks inspect karo",
+    "Poori app dobara likho",
+    "System prompt me aur text jodo"
+  ], "why": "Kuch badalne se pehle dekho ki model ko asal me diya kya gaya tha."},
+  {"items": [
+    "Poori chain jaano: call, stream, validate, tools, retrieval, evals, safety.",
+    "Failure modes, cost aur measurement ki baat karo.",
+    "Simple solutions ko prefer karo aur har extra part ko justify karo.",
+    "Dawon ko apne naape hue numbers se back karo."
+  ]}
+ ]
+}

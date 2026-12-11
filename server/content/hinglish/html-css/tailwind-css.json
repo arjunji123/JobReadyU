@@ -1,0 +1,125 @@
+{
+ "title": "Tailwind CSS: Utility-First Styling",
+ "summary": "Utility class approach jo bahut saari React teams use karti hain, us CSS par bana jo tum pehle se jaante ho.",
+ "part": "Part 5 · Responsive and Beyond",
+ "blocks": [
+  {"text": "**Tailwind CSS** tumhe hazaaron chhoti classes deta hai, har ek sirf ek kaam karti hai: `p-4` padding add karta hai, `flex` `display: flex` set karta hai. Tum unhe apne markup me combine karke style karte ho. Ye bahut saari frontend job posts me dikhta hai. Ye CSS ki knowledge ki jagah nahi leta: har class ek CSS declaration hai jo tum pehle seekh chuke ho."},
+  {"left": {"title": "Plain CSS"}, "right": {"title": "Tailwind"}},
+  {"title": "Tailwind CSS kaise banata hai", "steps": [
+    {"label": "Tumhari files", "sub": "HTML, JSX"},
+    {"label": "Scan", "sub": "class names ko plain text ki tarah dhoondo"},
+    {"label": "Generate", "sub": "sirf wahi classes jo mili"},
+    {"label": "Ek chhoti CSS file", "sub": "browser ko ship hoti hai"}
+  ]},
+  {"text": "Pehle do tools chahiye. **npm** packages download karta hai (ye Node.js ke saath aata hai), aur **Vite** ek tool hai jo development server chalata hai aur tumhari files ko bundle karta hai. JavaScript aur React topics dono cover karte hain, to pehli baar me bas itna jaanna kaafi hai ki Tailwind build ke dauran chalta hai, browser me nahi."},
+  {"text": "CSS rule se classes tak, ek declaration ek baar me"},
+  {"title": "Walkthrough: ek button ko translate karna", "head": ["Jo CSS tum likhte", "Utility", "Ye number kyun"], "rows": [
+    ["`padding: 0.5rem 1rem`", "`py-2 px-4`", "1 step = 0.25rem"],
+    ["`border-radius: 0.375rem`", "`rounded-md`", "named size"],
+    ["`background: #4f46e5` (indigo)", "`bg-indigo-600`", "colour ka naam aur shade"],
+    ["`color: white`", "`text-white`", ""],
+    ["`font-weight: 600`", "`font-semibold`", ""],
+    ["`:hover { background: #6366f1 }`", "`hover:bg-indigo-500`", "prefix = kab apply hoga"]
+  ]},
+  {"title": "Kya generate hota hai (simplified)", "notes": [
+    {"text": "--spacing by default 0.25rem hai, to ye 1rem hua."},
+    {"text": "Class name me sach me colon hota hai. CSS use backslash se escape karti hai."},
+    {"text": "Version 4 hover styles sirf un devices par lagata hai jo hover kar sakte hain."}
+  ]},
+  {"text": "Vite ke saath setup (version 4)"},
+  {"title": "Install, configure, import", "notes": [
+    {"text": "Apne doosre plugins, jaise react(), usi array me rakho"},
+    {"text": "Version 4 me shuru karne ke liye tailwind.config.js nahi chahiye. Purane projects me ek hota hai, saath me teen @tailwind lines"}
+  ]},
+  {"title": "Class names padhna", "head": ["Class", "CSS me matlab", "Pattern"], "rows": [
+    ["`p-4` `px-2` `mt-6`", "padding, horizontal padding, top margin", "0.25rem ke spacing steps: 4 matlab 1rem"],
+    ["`w-full` `max-w-md` `h-screen`", "width, maximum width, viewport height", "Size"],
+    ["`flex items-center justify-between gap-3`", "Flexbox alignment", "CSS ke same names"],
+    ["`grid grid-cols-3`", "teen equal columns", "Grid"],
+    ["`text-sm font-bold text-slate-700`", "size, weight, colour", "Colour shades 50 se 950 tak chalte hain"],
+    ["`bg-white border rounded-lg shadow-md`", "background, border, corners, shadow", "Surface"],
+    ["`w-[347px]`", "width: 347px", "Ek baar ki value ke liye square brackets"]
+  ]},
+  {"text": "Lambi class list padhna"},
+  {"text": "Ise left se right ek dhundhle blur ki tarah mat padho. Classes ko dimaag me groups me baant lo."},
+  {"title": "`flex items-center gap-3 rounded-lg border bg-white p-4 text-sm md:p-6`", "head": ["Group", "Classes", "Matlab"], "rows": [
+    ["Layout", "`flex items-center gap-3`", "ek row, vertically centred, 0.75rem door"],
+    ["Box", "`rounded-lg border p-4`", "rounded, bordered, 1rem padding"],
+    ["Colour aur text", "`bg-white text-sm`", "white background, chhota text"],
+    ["Responsive", "`md:p-6`", "48rem se upar 1.5rem padding"]
+  ]},
+  {"text": "Variants: responsive, hover, dark"},
+  {"text": "Prefix ek class ko sirf kisi situation me lagata hai. Tailwind **mobile first** hai: bina prefix wali class har jagah lagti hai, aur `md:` medium breakpoint se **aur upar** lagta hai."},
+  {"title": "Ek responsive product grid", "notes": [
+    {"text": "Phones par ek column, 40rem se do, 64rem se chaar"},
+    {"text": "dark: by default system setting follow karta hai"},
+    {"text": "Keyboard users ke liye visible focus ring rakho"}
+  ]},
+  {"title": "Container queries built-in hain", "text": "Parent par `@container` lagao, phir child par `@md:flex-row` use karo. Ab child apne box ki width par respond karta hai, window ki nahi."},
+  {"q": "Ek element par `hidden md:block` classes hain. Wo kab visible hoga?", "options": ["Sirf chhoti screens par", "Medium breakpoint se upar", "Sirf exactly medium width par", "Kabhi nahi, dono classes cancel ho jati hain"], "why": "hidden har jagah lagta hai. md:block medium breakpoint aur upar se use override kar deta hai, kyunki Tailwind mobile first hai."},
+  {"text": "Prefixes kaise stack hote hain"},
+  {"title": "class=\"grid-cols-1 sm:grid-cols-2 lg:grid-cols-4\" chaar widths par", "rows": [
+    {"label": "window"},
+    {"label": "columns"}
+  ], "caption": "Default breakpoints: sm 40rem (640px), md 48rem (768px), lg 64rem (1024px), xl 80rem (1280px)."},
+  {"text": "Aur variants jo job code me milenge"},
+  {"title": "Prefixes", "head": ["Prefix", "Kab lagta hai"], "rows": [
+    ["`hover:` `focus-visible:` `active:`", "element us state me ho"],
+    ["`disabled:` `checked:` `invalid:`", "form control us state me ho"],
+    ["`first:` `last:` `odd:` `even:`", "siblings ke beech position"],
+    ["`group-hover:`", "`group` mark kiya hua parent hover ho"],
+    ["`peer-checked:`", "`peer` mark kiya hua pehle wala sibling checked ho"],
+    ["`sm:` `md:` `lg:`", "window kam se kam itni chaudi ho"],
+    ["`dark:`", "dark mode"],
+    ["`motion-reduce:`", "visitor ne kam motion maanga ho"]
+  ]},
+  {"title": "Parent hover hone par child ko style karo", "notes": [
+    {"text": "group parent ko mark karta hai. block link ko poora box bana deta hai."},
+    {"text": "Card par kahin bhi hover karo to title ka colour badal jata hai."}
+  ]},
+  {"text": "Tumhare apne design tokens"},
+  {"text": "**Design token** ek named design value hota hai, jaise tumhara brand colour. Version 4 me tum tokens ko CSS me `@theme` se declare karte ho, aur matching classes apne aap aa jati hain."},
+  {"title": "src/index.css", "notes": [
+    {"text": "--color- prefix is colour ke liye bg-, text- aur border- classes bana deta hai"},
+    {"text": "Naya breakpoint naya prefix ban jata hai"}
+  ]},
+  {"text": "React me: components se reuse karo"},
+  {"text": "Lambi class lists ka har jagah repeat hona ek smell hai. React me iska fix **component** hai, nayi CSS class nahi."},
+  {"title": "Button.jsx", "notes": [
+    {"text": "Poore class names likhe hain, taaki scanner unhe dhoondh sake"},
+    {"text": "Callers mt-4 jaisi layout classes add kar sakte hain"}
+  ]},
+  {"title": "Tukdon se class names banana", "text": "`'bg-' + color + '-500'` final CSS me kuch nahi banata, kyunki Tailwind tumhari files ko text ki tarah padhta hai aur kabhi chalata nahi. Har option ko ek poore class name se map karo."},
+  {"text": "Do classes jo same property set karti hain, jaise p-2 aur p-6, tumhari string ke order se resolve nahi hoti. tailwind-merge jaisi libraries bilkul isi ke liye bani hain."},
+  {"title": "Ready-cut building blocks", "text": "Plain CSS har shelf ke liye naap ke lakdi kaatna hai. Tailwind fixed sizes ke blocks ka ek dibba hai. Tum tez banate ho, aur sab line me rehta hai kyunki chunne ke liye sizes hi limited hain."},
+  {"title": "Sachche trade-offs", "head": ["Strength", "Cost"], "rows": [
+    ["Class names invent nahi karne padte", "Markup lamba ho jata hai"],
+    ["Consistent spacing aur colours", "Seekhne ke liye ek vocabulary"],
+    ["App badhne par bhi CSS chhoti rehti hai", "Build step chahiye"],
+    ["Component delete karo to uske styles bhi chale jate hain", "Repeated styles ke liye components chahiye"]
+  ]},
+  {"text": "Interviews me dikhao ki tumhe pata hai class neeche kya karti hai. 'items-center cross axis par align-items: center hai' bolna class names ratne se behtar hai."},
+  {"q": "Tailwind project me `\"text-\" + tone + \"-600\"` aksar unstyled element kyun deta hai?", "options": ["Tailwind runtime par string concatenation ban karta hai", "React unknown classes hata deta hai", "600 shade exist nahi karta", "Class scanner ko tumhare source me poora class name kabhi dikhta hi nahi"], "why": "CSS un class names se generate hoti hai jo build time par plain text ki tarah mile. Poore names likho aur unme se chuno."},
+  {"title": "Symptom, cause, fix", "head": ["Kya dikhta hai", "Likely cause", "Fix"], "rows": [
+    ["Koi class kaam hi nahi karti", "CSS file me `@import \"tailwindcss\";` nahi hai ya kabhi import hi nahi hui", "add karo aur apni entry file me CSS import karo"],
+    ["Ek class ka koi asar nahi", "typo, ya tukdon se bani class", "docs me spelling check karo; poora naam likho"],
+    ["`sm:` styles phone par nahi dikhte", "`sm:` ka matlab \"640px aur upar\"", "phone ke styles bina prefix ke rakho"],
+    ["Do conflicting classes, galat wali jeet jati hai", "generated CSS ka order decide karta hai, string ka order nahi", "dono me se sirf ek pass karo"],
+    ["Borders v3 tutorial se zyada gehre ya halke dikhte hain", "v4 ka default border colour `currentColor` hai", "`border-slate-200` jaisi colour class lagao"]
+  ]},
+  {"title": "Khud try karo", "text": "Colours lecture ka profile card sirf utilities se dobara banao: fixed maximum width, centred, padded, bordered, rounded, bada name, gray description, aur ek button jo hover par shade badle. Narrow screens par avatar aur text stack karo aur `sm:` se upar unhe side by side rakho. Ye sahi tab hai jab window resize karne par layout palat jaye aur Tab dabane par button par visible focus ring dikhe. Bina project ke quick test ke liye Tailwind ek online playground deta hai."},
+  {"title": "Version 3 versus version 4", "text": "Bahut saare existing projects version 3 use karte hain. Tum use `tailwind.config.js` aur `@tailwind base; @tailwind components; @tailwind utilities;` lines se pehchan sakte ho. Version 4 configuration ko `@theme` ke saath CSS me le aata hai. Wahi documentation use karo jo `package.json` ke version se match kare."},
+  {"title": "Interview questions", "items": [
+    {"q": "Utility-first ka kya matlab hai?", "a": "Tum har element ke liye custom class likhne ki jagah markup me chhoti single-purpose classes se design compose karte ho."},
+    {"q": "Tailwind inline styles se kaise alag hai?", "a": "Utilities ek fixed design scale se aati hain aur hover, focus, media aur dark variants support karti hain, jo inline styles express nahi kar sakte."},
+    {"q": "Lambi class lists ka repeat hona kaise rokte ho?", "a": "Variants ke saath ek component extract karo. Custom class ya @apply kam use karo, un cases ke liye jaise aisa markup style karna jo tumhare control me nahi."}
+  ]},
+  {"items": [
+    "Har utility ek ya kuch CSS declarations hoti hai",
+    "Mobile first: bina prefix wali base hai, prefixes ek breakpoint se upar lagte hain",
+    "Version 4: import \"tailwindcss\" aur tokens @theme se define karo",
+    "Poore class names likho; unhe kabhi fragments se mat jodo",
+    "Components se reuse karo, aur focus styles visible rakho"
+  ]}
+ ]
+}

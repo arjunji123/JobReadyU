@@ -1,0 +1,86 @@
+{
+ "title": "Rebase vs merge: history ko tidy rakho, safely",
+ "summary": "Rebase tumhare commits ke saath asal me kya karta hai, safai ke liye interactive rebase, aur wo golden rule jo tumhe musibat se bachata hai.",
+ "part": "Part 4 · Rewriting and repairing history",
+ "blocks": [
+  {"text": "Integrate karne ke do tareeke"},
+  {"text": "Tumhari feature branch `main` se peeche hai. Tumhe `main` ke latest changes apni branch me chahiye. **Merge** dono histories ko ek naye merge commit se jod deta hai. **Rebase** tumhare commits ko `main` ke naye tip ke upar *replay* karta hai, jaise tumne apna kaam aaj hi shuru kiya ho."},
+  {"title": "Pehle: feature diverge ho chuki hai", "caption": "feature ke C2 se branch hone ke baad main aage badh gaya (C3, C4)."},
+  {"title": "git rebase main ke baad (feature par)", "caption": "F1 aur F2 ki COPY banti hai F1' aur F2' ke naam se, C4 ke upar. Changes same, hashes bilkul naye. Originals chhod diye jaate hain."},
+  {"text": "Rebase tumhare commits ko move nahi karta. Wo unhe **dobara banata** hai: tumhara har change lekar naye base ke upar phir se apply karta hai, aur naye hashes ke saath naye commits banta hai. Isiliye jinke paas purane commits hain wo confuse ho jaate hain."},
+  {"title": "Apni branch ko latest main par rebase karo", "notes": [
+    {"text": "Pehle remote ki sabse nayi state laao (GitHub lecture dekho). Remote nahi hai? Ise skip karo aur git rebase main chalao."},
+    {"text": "Mere commits ko origin/main ke upar replay karo. Conflicts ek ek commit karke resolve hote hain."},
+    {"text": "Result: ek seedhi line."}
+  ]},
+  {"title": "Merge vs rebase", "head": ["", "Merge", "Rebase"], "rows": [
+    ["History", "Jo hua wahi preserve karta hai, merge commits ke saath", "Linear aur tidy, lekin rewritten"],
+    ["Commit hashes", "Badalte nahi", "Replay hue commits ke **naye hashes**"],
+    ["Conflicts", "Ek baar resolve karo", "Har replay hue commit par resolve karna pad sakta hai"],
+    ["Shared branches par safe?", "**Haan**", "**Nahi**: ye history rewrite karta hai"],
+    ["Typical use", "Finished PR ko main me merge karna", "Apni local feature branch update karna; commits saaf karna"],
+    ["Undo (agla lecture)", "`git revert -m 1 <merge>`", "`git reset --hard ORIG_HEAD` ya reflog"]
+  ]},
+  {"title": "Rebase ka golden rule", "text": "**Aise commits ko kabhi rebase mat karo jo doosron ke paas pehle se hain** (pushed shared branches jaise main ya teammate ki branch). Tum same commits ke duplicate, diverging versions bana doge aur unki zindagi mushkil kar doge. Sirf wahi history rewrite karo jo sirf tumhari private hai."},
+  {"text": "Yaad rakhne ka aasaan tareeka: rebase = \"apna ghar saaf karo\", merge = \"kisi aur ke ghar jaakar milkar kaam karo\". Private branch par rebase, shared par merge."},
+  {"text": "Interactive rebase: apni kahani khud edit karo"},
+  {"text": "PR kholne se pehle aksar commits aise hote hain: \"wip\", \"typo\", \"fix again\". `git rebase -i` se tum unhe reorder, squash, reword ya drop kar sakte ho. `HEAD~1` ka matlab \"current commit se ek pehle wala\", to `HEAD~4` chaar peeche, aur wahan se rebase karne par tumhare last 4 commits cover hote hain. List me **sabse purana pehle** dikhta hai."},
+  {"title": "Last chaar commits saaf karo"},
+  {"text": "Apne editor me list edit karo. Line ke shuru ka word badlo, save karo, close karo. Jaise, do chhote fixes ko pehle commit me fold kar do:"},
+  {"title": "Edit ki hui todo list", "notes": [
+    {"text": "fixup is commit ko upar wale me ghol deta hai aur iska message phenk deta hai."},
+    {"text": "Order matter karta hai: commit sirf apni upar wali line me squash ho sakta hai."}
+  ]},
+  {"title": "Autosquash workflow", "text": "Kaam karte waqt corrections ko `git commit --fixup <hash>` se commit karo. Baad me `git rebase -i --autosquash main` unhe automatically arrange aur mark kar deta hai. Bahut clean."},
+  {"title": "Real life me", "text": "Tumne ek shared report ke page 10 par notes likhe. Is beech doosron ne page 10 se 12 add kar diye. **Merge** tumhare pages aur unke pages ko staple kar deta hai aur likh deta hai ki ye jode gaye the. **Rebase** tumhare notes ko saaf-suthre tareeke se unke page 12 ke baad dobara likh deta hai, jaise tumne wo aaj hi likhe ho."},
+  {"text": "Walkthrough: replay kya karta hai"},
+  {"text": "Tumhari branch me F1 aur F2 hain. `main` me C3 aur C4 aa gaye. Jab tum feature branch se `git rebase main` chalate ho, to ye hota hai."},
+  {"title": "git rebase main, step by step", "steps": [
+    {"label": "Dhoondo ki branches kahan alag hui thi: C2", "sub": "amber"},
+    {"label": "Apne commits F1 aur F2 ko ek taraf rakh do", "sub": "gray"},
+    {"label": "Starting point ko C4 par le jao", "sub": "cyan"},
+    {"label": "F1 ka change apply karo: naya commit F1'", "sub": "violet"},
+    {"label": "F2 ka change apply karo: naya commit F2'", "sub": "violet"},
+    {"label": "Apni branch ko F2' par point karo", "sub": "green"}
+  ]},
+  {"title": "Baad me kiske paas kya hai", "head": ["Item", "Pehle", "Baad me"], "rows": [
+    ["`main`", "C4", "C4 (rebase ne ise kabhi move nahi kiya)"],
+    ["tumhari branch", "F2", "F2'"],
+    ["F1 aur F2", "tumhari branch par", "koi branch inhe point nahi karti, kuch der reflog me rehte hain"],
+    ["Tumhare pehle commit ka parent", "C2", "C4"]
+  ]},
+  {"text": "Jab rebase beech me bigad jaye"},
+  {"items": [
+    {"title": "Conflict rebase ko rok deta hai", "text": "Git \"CONFLICT\" aur \"could not apply <hash>\" bolta hai. Tum rebase ke beech me ho, aur HEAD temporarily detached hai."},
+    {"title": "Fix karo, phir continue karo", "text": "Files edit karo, `git add` karo, phir `git rebase --continue`. Yahan `git commit` mat chalana."},
+    {"title": "Skip karo ya bahar nikal jao", "text": "`git rebase --skip` pareshaan karne wale commit ko drop kar deta hai. `git rebase --abort` sab kuch waisa kar deta hai jaisa shuru karne se pehle tha."}
+  ]},
+  {"title": "Conflict me \"ours\" aur \"theirs\" ulte ho jaate hain", "text": "**Rebase** ke dauran \"ours\" wo branch hai jiske UPAR tum rebase kar rahe ho (jaise main) aur \"theirs\" TUMHARA commit hai jo replay ho raha hai. Merge me iska ulta hota hai. Shabdon par bharosa mat karo; diff padho."},
+  {"q": "Tum conflicts ke saath rebase ke beech me ho aur apni branch waisi hi wapas chahte ho jaisi pehle thi. Kya chalaoge?", "options": ["`git rebase --continue`", "`git commit --amend`", "`git rebase --abort`", "`git pull`"], "why": "abort poora rebase cancel kar deta hai aur original branch wapas la deta hai. continue to commits ko replay karte rehta."},
+  {"text": "Rebase ke baad push karna"},
+  {"text": "Rebase ne naye commits banaye hain, isliye pehle se pushed branch ko push karne par reject hoga. Agar (aur sirf agar) branch tumhari hai, to force push careful tareeke se karo."},
+  {"left": {"title": "git push --force", "items": ["Remote ko andhadhund overwrite karta hai", "Agar teammate ne beech me push kiya ho to uske naye commits tabaah kar deta hai"]}, "right": {"title": "git push --force-with-lease", "items": ["Agar tumhare last fetch ke baad remote branch aage badh gayi ho to mana kar deta hai", "Jab branch par sach me tum akele ho to result same", "Isse apni default aadat bana lo"]}},
+  {"text": "Seedha `--force` bolta hai \"remote ko mere wale se replace kar do, wahan jo bhi ho\". `--force-with-lease` bolta hai \"sirf tab replace karo jab wo ab bhi waisa hi dikhe jaisa pichli baar maine dekha tha\". Agar beech me teammate ne push kiya, to dusra wala mana kar deta hai."},
+  {"q": "Tumne ek aisi branch rebase kar di jo pehle push ho chuki thi aur teammate bhi use kar raha tha. Sabse sambhav result kya hoga?", "options": ["Kuch nahi, rebase invisible hota hai", "Duplicate commits aur teammate ke liye dardnaak conflicts", "Git rebase ko block kar deta hai", "Remote branch apne aap update ho jaati hai"], "why": "Rebase ne naye hashes ke saath naye commits banaye. Tumhare teammate ke paas ab bhi purane hain, to unki history rewritten branch se diverge ho jaati hai."},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["Same commit log me do baar dikhta hai", "Shared commits rebase hue aur dono versions merge ho gaye", "Tay karo kisne rebase kiya, ek version par reset karo, missing kaam dobara apply karo"],
+    ["Baar baar conflicts", "Bahut saare chhote commits same lines chhuate hain", "Pehle unhe squash karo, ya merge use karo. `git config --global rerere.enabled true` resolutions yaad rakhta hai"],
+    ["`cannot rebase: You have unstaged changes`", "Working folder clean nahi hai", "Commit ya stash karo, phir rebase karo"],
+    ["Rebase ke baad push rejected", "History rewrite hui hai", "Agar branch sirf tumhari hai, to `git push --force-with-lease`"]
+  ]},
+  {"title": "Khud try karo", "text": "Ek practice repo me teen commits wali branch banao (ek ka naam \"wip\"), `main` par ek commit add karo, phir branch ko `main` par rebase karo aur `git rebase -i main` se \"wip\" ko uske pehle wale commit me fold kar do. Sahi result: `git log --oneline --graph --all` ek seedhi line dikhata hai, tumhari branch `main` se do commits upar hai, aur \"wip\" nahi hai."},
+  {"title": "Interview corner", "items": [
+    {"q": "Merge ya rebase: tum kya prefer karte ho?", "a": "Review se pehle apni feature branch ko current aur tidy rakhne ke liye locally rebase; shared branches me PR ke through merge (ya squash-merge). Public history kabhi rewrite nahi karte. Imaandaar jawab hai \"team convention par depend karta hai\"."},
+    {"q": "Rebase hue commits ko naye hashes kyun milte hain?", "a": "Commit hash me uska parent hash, tree aur metadata shamil hota hai. Commit ko naye parent par le jaane se uska content badal jaata hai, to hash bhi badal jaata hai."},
+    {"q": "Interactive rebase me squash aur fixup me kya difference hai?", "a": "Dono ek commit ko pichle me fuse karte hain. Squash me tum messages combine kar sakte ho; fixup fuse hue commit ka message discard kar deta hai."}
+  ]},
+  {"items": [
+    "Rebase commits ko naye base par replay karta hai: linear history, naye hashes.",
+    "Merge history ko sach sach preserve karta hai; rebase use rewrite karta hai.",
+    "Golden rule: shared/public commits ko kabhi rebase mat karo.",
+    "pick/reword/squash/fixup/drop ke saath `rebase -i` review se pehle PR ko saaf karta hai.",
+    "Rebase ke beech me: fix karo, `add`, `rebase --continue` (ya `--skip` / `--abort`).",
+    "Pushed kaam rebase karne ke baad `--force-with-lease` use karo, seedha `--force` kabhi nahi."
+  ]}
+ ]
+}

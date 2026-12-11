@@ -1,0 +1,82 @@
+{
+ "title": "String matching: KMP & Rabin-Karp",
+ "summary": "Ek lambe text ke andar pattern dhundo, bina har mismatch ke baad shuru se start kiye.",
+ "part": "Part 2 · Core patterns",
+ "blocks": [
+  {"text": "Problem kya hai"},
+  {"text": "Tumhare paas ek lamba **text** hai aur ek chhota **pattern**. Pattern text ke andar sabse pehle kahan aata hai? Editors, search boxes aur virus scanners sab yahi karte hain. Roz ke kaam me tum `text.indexOf(pattern)` call kar dete ho, lekin interview me poochha jata hai ki ek achha version andar kya karta hai (ya use likhne ko kaha jata hai). Text ki length ko `n` bolo aur pattern ki length ko `m`."},
+  {"title": "Aise socho", "text": "Tum shor wale radio par phone number 12 12 13 sun rahe ho. Tumne 12 12 suna aur phir 12 aa gaya, 13 nahi. Tum sab kuch bhoolte nahi: jo \"12 12\" abhi suna wo already ek nayi shuruaat hai, to wahin se aage chalte ho."},
+  {"text": "Simple tarika: har start try karo"},
+  {"title": "naiveSearch.js", "notes": [
+    {"text": "Har wo position jahan pattern abhi bhi fit ho sakta hai"},
+    {"text": "Letter by letter compare karo jab tak mismatch na aaye"},
+    {"text": "Worst case O(n x m): text aaaaaaaa aur pattern aaab socho"}
+  ]},
+  {"text": "Waste saaf dikhta hai. `abab` match karne ke baad paanchve letter par fail hone par simple method wo saari knowledge phenk deta hai aur ek step aage se dobara shuru karta hai. Lekin hume pata hai ki text ke wo chaar letters kya hain: wo pattern ke apne pehle chaar letters hain."},
+  {"title": "Mismatch, aur KMP kahan se resume karta hai", "rows": [
+    {"label": "text"},
+    {"label": "pattern (try 1)"},
+    {"label": "pattern (2 se shifted)"}
+  ], "caption": "Matched hissa \"abab\" \"ab\" par khatam hota hai, aur pattern bhi \"ab\" se hi shuru hota hai. To pattern ko 2 jagah slide karo aur text ko i se aage padhte raho. Text pointer kabhi peeche nahi jaata."},
+  {"text": "KMP: sabse lamba prefix jo suffix bhi ho"},
+  {"text": "**Prefix** string ka shuruaati hissa hota hai aur **suffix** aakhri hissa. **KMP** (Knuth-Morris-Pratt) sirf pattern se ek array banata hai, jise **LPS** kehte hain: `lps[i]` `pattern[0..i]` ke sabse lambe proper prefix ki length hai jo uska suffix bhi ho. \"Proper\" ka matlab wo poora piece nahi hona chahiye. `j` letters match hone ke baad mismatch aaye to `lps[j - 1]` batata hai ki kitne letters abhi bhi sahi hain."},
+  {"title": "Pattern \"ababc\" ka LPS", "head": ["i", "Piece `pattern[0..i]`", "Sabse lamba prefix jo suffix bhi ho", "`lps[i]`"], "rows": [
+    ["0", "`a`", "(koi nahi)", "0"],
+    ["1", "`ab`", "(koi nahi)", "0"],
+    ["2", "`aba`", "`a`", "1"],
+    ["3", "`abab`", "`ab`", "2"],
+    ["4", "`ababc`", "(koi nahi)", "0"]
+  ]},
+  {"title": "kmp.js", "notes": [
+    {"text": "Extend nahi ho sakta: agle chhote prefix-suffix par fall back karo aur dobara try karo"},
+    {"text": "LPS banana matlab pattern ko khud se match karna"},
+    {"text": "Mismatch par sirf j ko hilao. Text index i kabhi peeche nahi jaata"},
+    {"text": "Poora pattern match hua: batao wo kahan se shuru hua tha. Total O(n + m), space O(m)"}
+  ]},
+  {"title": "Dry run: \"abababca\" me \"ababc\" search karo", "head": ["i", "text[i]", "j pehle", "Kya hota hai", "j baad me"], "rows": [
+    ["0", "a", "0", "match", "1"],
+    ["1", "b", "1", "match", "2"],
+    ["2", "a", "2", "match", "3"],
+    ["3", "b", "3", "match", "4"],
+    ["4", "a", "4", "c chahiye tha: lps[3] = 2 par fall back, phir a match hua", "3"],
+    ["5", "b", "3", "match", "4"],
+    ["6", "c", "4", "match, poora pattern mil gaya: start 6 - 5 + 1 = 2", "5"]
+  ]},
+  {"text": "`for` ke andar `while` hai, phir bhi ye linear kyun hai? `j` har text letter par zyada se zyada ek baar badhta hai, aur har fall-back use neeche laata hai. Wo badhne se zyada baar neeche nahi aa sakta."},
+  {"q": "\"aaaa\" ka LPS array kya hoga?", "options": ["[0, 0, 0, 0]", "[0, 1, 2, 3]", "[1, 2, 3, 4]", "[0, 1, 1, 1]"], "why": "\"aa\" ke liye prefix \"a\" suffix bhi hai (1), \"aaa\" ke liye \"aa\" (2), aur aise hi aage. Poora piece kabhi count nahi hota."},
+  {"text": "Rabin-Karp: strings ki jagah numbers compare karo"},
+  {"text": "Ek aur idea: pattern ko ek number (**hash**) me badlo, aur text ki har `m` letters ki window ko bhi usi tarah number me badlo. Letters tabhi compare karo jab numbers match karein. Ise fast banane wali trick hai **rolling hash**: window slide ho to purane letter ka hissa hatao, shift karo, aur naya letter jodo, `O(1)` me."},
+  {"title": "Hash ko ek letter se slide karna", "steps": [
+    {"label": "\"abc\" ka hash"},
+    {"label": "a hatao", "sub": "a x base² ghatao"},
+    {"label": "shift", "sub": "base se multiply karo"},
+    {"label": "d jodo", "sub": "\"bcd\" ka hash"}
+  ], "caption": "Wahi idea jo fixed sliding window me hai: naya item jodo, purana nikalo."},
+  {"title": "rabinKarp.js", "notes": [
+    {"text": "MOD number ko itna chhota rakhta hai ki JavaScript me exact rahe"},
+    {"text": "Hash barabar hona coincidence (collision) bhi ho sakta hai, isliye letters check karo"},
+    {"text": "Sabse left wala letter hatao; + MOD negative result se bachata hai"},
+    {"text": "Shift karo aur naya letter jodo"}
+  ]},
+  {"title": "Kaunsa method?", "head": ["Method", "Time", "Extra space", "Kis ke liye best"], "rows": [
+    ["Simple", "`O(n x m)` worst, aam text par aksar `O(n)` ke paas", "`O(1)`", "chhote patterns, quick code"],
+    ["KMP", "`O(n + m)` guaranteed", "`O(m)`", "ek pattern, koi bad case allowed nahi"],
+    ["Rabin-Karp", "`O(n + m)` average, `O(n x m)` worst", "`O(1)`", "ek hi length ke kai patterns, duplicate substrings"],
+    ["Trie / Aho-Corasick", "text me lagbhag linear", "saare patterns ka size", "patterns ki poori dictionary (tries lecture)"],
+    ["Built-in `indexOf` / `includes`", "engine par depend", "-", "real application code"]
+  ]},
+  {"title": "Common galtiyan aur fix", "text": "(1) Mismatch par `j` ko `lps[j - 1]` ki jagah 0 kar dena: fix ye hai ki `while` me LPS chain follow karo. (2) KMP me `i` ko peeche le jaana: kabhi zarurat nahi. (3) Rabin-Karp me hash match par bharosa kar lena: text hamesha compare karo. (4) Hash ko modulus ke bina badhne dena: bade numbers precision kho dete hain. (5) Empty pattern aur text se lamba pattern bhool jaana."},
+  {"title": "Khud try karo", "text": "`repeatedPattern(s)` likho: kya `s` ek chhote piece ko do ya zyada baar repeat karke bana hai? `k = buildLps(s)[s.length - 1]` lo, to answer hai `k > 0 && s.length % (s.length - k) === 0`. Sahi result: `abab` aur `abcabcabc` par true, `aba` aur `abcd` par false."},
+  {"title": "Practice & interview", "items": [
+    {"q": "KMP text me kabhi peeche kyun nahi jaata?", "a": "Matched letters pattern se pehle se pata hain, aur LPS batata hai ki unme se kitne abhi bhi pattern ki shuruaat bana rahe hain. Unhe dobara padhne se kuch naya nahi seekhne ko milta."},
+    {"q": "s me p ke saare anagrams dhundo (Find All Anagrams).", "a": "Ye exact matching nahi hai: order matter nahi karta. s par p.length ki fixed sliding window lo, 26 letter counts ke saath, aur jab counts p ke counts ke barabar ho to start record karo. O(n)."},
+    {"q": "Sabse lamba substring dhundo jo do baar aata ho.", "a": "Length L par binary search karo (agar L ka repeat hai to chhote wale bhi honge), aur har L ke liye saari windows ke rolling hashes ek set me daalo, matches verify karte hue. Average me lagbhag O(n log n)."}
+  ]},
+  {"items": [
+    "Simple search worst case me O(n x m) hai kyunki wo jo match kiya use bhool jaata hai.",
+    "KMP LPS (sabse lamba proper prefix jo suffix bhi ho) pehle se nikalta hai aur text me kabhi peeche nahi jaata: O(n + m).",
+    "Rabin-Karp rolling hashes compare karta hai aur match par verify karta hai.",
+    "Real code me built-in search use karo; interviews ke liye ideas jaano."
+  ]}
+ ]
+}

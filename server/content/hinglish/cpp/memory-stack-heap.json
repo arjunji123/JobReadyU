@@ -1,0 +1,125 @@
+{
+ "title": "Memory: Stack, Heap, new aur delete",
+ "summary": "Tumhare variables kahan rehte hain, kitni der tak rehte hain, aur unhe free kisko karna hai.",
+ "part": "Part 2 · Building blocks",
+ "blocks": [
+  {"text": "Cheezein rakhne ki do jagah"},
+  {"text": "Program chalte waqt operating system use memory deta hai. Tumhare variables ke liye do areas matter karte hain. **Stack** me local variables rehte hain aur ye automatically manage hota hai. **Heap** (jise free store bhi kehte hain) ek bada pool hai jisme se tum program chalte waqt tukde maangte ho."},
+  {"title": "Desk aur storage unit", "text": "Tumhari desk stack hai: cheezein haath ke paas, chhoti si, aur kaam khatam hone par tum use saaf kar dete ho. Kiraye ka storage unit heap hai: bahut bada, tum jagah maangte ho, aur jab tak chaabi wapas nahi karte tab tak kiraya dete rehte ho. Chaabi kho di to hamesha ke liye kiraya."},
+  {"title": "Memory me program (simplified)", "layers": [
+    {"label": "Stack", "sub": "local variables, har active call ka ek frame"},
+    {"label": "Free space", "sub": "stack aur heap isi me badhte hain"},
+    {"label": "Heap", "sub": "jo objects tum allocate karte ho"},
+    {"label": "Static data", "sub": "global aur static variables"},
+    {"label": "Code", "sub": "tumhari compiled instructions"}
+  ]},
+  {"text": "Stack: automatic aur fast"},
+  {"text": "Har function call ko ek **stack frame** milta hai jisme uske parameters aur local variables hote hain. Function return hota hai to frame fenk diya jaata hai. Tumhe kuch free nahi karna padta, aur frame banane me lagbhag kuch cost nahi lagti."},
+  {"title": "lifetime.cpp: objects ko paida hote aur marte dekho", "notes": [
+    {"text": "Ek helper jo apni zindagi announce karta hai. Dono special functions constructors wale lecture me samjhaye gaye hain."},
+    {"text": "Object marte hi apne aap chalta hai."},
+    {"text": "Sirf `work` khatam hone tak zinda rehta hai."},
+    {"text": "`main` khatam hone tak zinda rehta hai."}
+  ]},
+  {"title": "Events ka order", "messages": [
+    {"text": "outer banao"},
+    {"text": "work() call karo"},
+    {"text": "inside banao"},
+    {"text": "inside destroy"},
+    {"text": "return, frame hata"},
+    {"text": "outer destroy"}
+  ]},
+  {"text": "Ye **automatic storage duration** hai: object bilkul utni der rehta hai jitna uska block. Ye rule yaad rakho, kyunki C++ ka sabse important idea isi par bana hai."},
+  {"text": "Stack chhota hota hai, main thread ke liye aksar lagbhag 8 MB. Function ke andar `int grid[10'000'000];` ko 40 MB chahiye aur wo crash ho jaata hai. Bahut deep recursion bhi yahi karti hai. Ise **stack overflow** kehte hain."},
+  {"text": "Heap: lifetime tum choose karte ho"},
+  {"text": "Kabhi object ko us function se zyada jeena hota hai jisne use banaya, ya uska size bada hota hai ya run time par hi pata chalta hai. `new` heap par object banata hai aur uska pointer return karta hai. Wo tab tak rehta hai jab tak koi `delete` call na kare."},
+  {"title": "new-delete.cpp", "notes": [
+    {"text": "Heap par ek `int` allocate karo aur use 42 set karo."},
+    {"text": "Memory wapas de do. Pointer me abhi bhi purana address hai."},
+    {"text": "Taaki koi galti se purana address follow na kar le."},
+    {"text": "Ek array jiska size run time par decide hota hai."},
+    {"text": "`new[]` se bane arrays ko `delete[]` se free karna zaroori hai."}
+  ]},
+  {"title": "Stack par pointer, heap par uska object", "caption": "Pointer apne block ke saath mar jaata hai. Heap ka object nahi marta.", "edges": [
+    {"label": "point karta hai"}
+  ]},
+  {"title": "Stack aur heap aamne-saamne", "head": ["", "Stack", "Heap"], "rows": [
+    ["Free kaun karta hai", "Block ke end par automatic", "Tum (ya koi owner object)"],
+    ["Memory milne ki speed", "Bahut fast", "Slow"],
+    ["Size", "Chhota, kuch MB", "Bada, machine se limited"],
+    ["Size kab pata hota hai", "Aam taur par compile time par", "Chalte waqt kabhi bhi"],
+    ["Typical bug", "Overflow, local ka dangling address", "Leak, double delete, use after free"]
+  ]},
+  {"text": "Heap ke chaar bugs"},
+  {"tabs": [
+    {"label": "Leak"},
+    {"label": "Use after free"},
+    {"label": "Double delete"},
+    {"label": "Wrong delete"}
+  ]},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["Memory use ghanton tak badhta rehta hai", "Leak", "Memory ka owner koi object banao"],
+    ["`delete` ke andar crash", "Double delete ya corrupted heap", "Har allocation ka ek hi owner"],
+    ["Purana data dikhta hai, ya rahasyamay tareeke se badalta hai", "Use after free", "Owner ke marne ke baad pointers mat rakho"]
+  ]},
+  {"text": "Sirf careful delete kaafi kyun nahi hai"},
+  {"text": "Tum soch sakte ho: bas `delete` likhna yaad rakho. Par function `return` se jaldi nikal sakta hai, ya error throw hone se. Un sab raaston par bhi `delete` chahiye."},
+  {"title": "Wo leak jo dikhta nahi", "steps": [
+    {"label": "new", "sub": "memory li"},
+    {"label": "kaam karo", "sub": "kuch fail hota hai"},
+    {"label": "jaldi nikal gaye", "sub": "return ya throw"},
+    {"label": "delete skip hua", "sub": "leak"}
+  ]},
+  {"title": "leak-on-early-return.cpp", "notes": [
+    {"text": "`delete[]` se pehle nikal gaya, isliye block kabhi free nahi hua."},
+    {"text": "Vector ek stack object hai jo heap memory ka owner hai. Uski memory **har** raaste se nikalne par free hoti hai."}
+  ]},
+  {"text": "`std::vector` ko dekho. Vector object khud stack par rehta hai. Uske elements heap par. Vector marta hai to wo unhe free kar deta hai. Tumhe heap ki flexibility mili stack ki safety ke saath, aur tumne `delete` likha hi nahi."},
+  {"title": "Vector kaisa dikhta hai", "rows": [
+    {"label": "stack: vector"},
+    {"label": "heap: elements"}
+  ]},
+  {"title": "Modern rule", "text": "Roz ke C++ me tumhe `new` ya `delete` lagbhag kabhi likhna hi nahi chahiye. `std::vector`, `std::string` aur smart pointers (`std::unique_ptr`, `std::shared_ptr`) use karo. `new` aur `delete` isliye seekho kyunki interviews me puchhe jaate hain, purana code unhe use karta hai, aur ye samajhne ke liye ki wo tools tumhare liye kya karte hain."},
+  {"text": "Cheezein kitni jagah leti hain"},
+  {"text": "`sizeof` kisi type ya object ke bytes batata hai. Ye containers ke baare me ek important baat dikhata hai: stack par rakha object utna hi bada rehta hai chahe usme kitne bhi elements hon."},
+  {"title": "sizes.cpp", "notes": [
+    {"text": "100 guna 4 bytes: elements hi array hain."},
+    {"text": "Dono objects sirf bookkeeping rakhte hain."},
+    {"text": "Lagbhag 4 MB, heap par."}
+  ]},
+  {"text": "Agar heap request poori nahi kar paata, to `new` ek exception `std::bad_alloc` throw karta hai. Leaks aur bad accesses pakadne ke liye program ko **AddressSanitizer** (`-fsanitize=address`) ya Linux par **Valgrind** (`valgrind --leak-check=full ./app`) ke neeche chalao."},
+  {"text": "static: ek copy jo bani rehti hai"},
+  {"title": "static.cpp", "notes": [
+    {"text": "Ek baar banta hai, calls ke beech apni value rakhta hai, program khatam hone tak zinda rehta hai."}
+  ]},
+  {"title": "Storage durations", "head": ["Kind", "Kab banta hai", "Kab destroy hota hai"], "rows": [
+    ["Automatic (local)", "Jab execution wahan pahunche", "Block ke end par"],
+    ["Dynamic (`new`)", "`new` par", "`delete` par"],
+    ["Static (global ya `static`)", "Ek baar, local ho to pehli use par", "Jab program khatam ho"]
+  ]},
+  {"text": "Walkthrough: ek call jo dono areas use karti hai"},
+  {"text": "`makeScores()` ko follow karo, ek function jo `std::vector<int> s{90, 80}; return s;` karta hai."},
+  {"title": "Stack aur heap step by step", "head": ["Step", "Stack", "Heap"], "rows": [
+    ["`main`, `makeScores` ko call karta hai", "frames: main, makeScores", "khaali"],
+    ["`s` banta hai", "`s` me pointer, size 2, capacity 2", "90, 80 wala block"],
+    ["`return s`", "result `main` me bana (moved ya elided)", "wahi block, copy nahi hua"],
+    ["`makeScores` ka frame hata", "sirf main, jo vector ka owner hai", "block abhi zinda hai"],
+    ["`main` khatam", "vector destroy", "block free"]
+  ]},
+  {"text": "Har object ke baare me pucho: iska owner kaun hai, aur ye kab marega? Jawab nahi de paaye to bug wahin milega."},
+  {"title": "Khud try karo", "text": "Ek function likho jo `new int{7}` banaye, use print kare aur flag true hone par jaldi return kar jaaye. Padh kar leak dhundo, phir raw pointer ko local `int` se badal do. Sahi result `7` print karega aur koi `new` nahi bachega."},
+  {"q": "`new int{1}` se bana object kahan rehta hai?", "options": ["Stack par", "Heap par", "Code section me", "Sirf CPU register me"], "why": "`new` free store, yaani heap se allocate karta hai. Uska address rakhne wala pointer variable aam taur par stack par hota hai."},
+  {"q": "`new int[50]` ki memory kisse release karni chahiye?", "options": ["`delete p;`", "`delete[] p;`", "`free(p);`", "Kisi se nahi"], "why": "`new` ka array form `delete` ke array form ke saath jodi banata hai."},
+  {"title": "Interview questions", "items": [
+    {"q": "Memory leak kya hota hai?", "a": "Heap memory jo program ko ab reachable nahi hai par kabhi free nahi hui. Lambe samay tak chalne wali service dheere dheere machine ki memory khaa leti hai."},
+    {"q": "`new` aur `malloc` me kya difference hai?", "a": "`new` allocate karke constructor chalata hai, typed pointer return karta hai aur fail hone par `std::bad_alloc` throw karta hai. `malloc` sirf raw bytes deta hai aur fail hone par null return karta hai. `new` ko `delete` ke saath jodo, aur `malloc` ko `free` ke saath."},
+    {"q": "Stack allocation heap allocation se tez kyun hai?", "a": "Stack me bas ek pointer move hota hai. Heap allocator ko suitable block dhundna padta hai aur records rakhne padte hain, kabhi threads ke beech locking ke saath bhi."}
+  ]},
+  {"items": [
+    "Stack objects apne block ke end par automatically mar jaate hain",
+    "Heap objects delete hone tak zinda rehte hain",
+    "`new` ko `delete` ke saath aur `new[]` ko `delete[]` ke saath jodo",
+    "Raw `new` ki jagah containers aur smart pointers ko prefer karo"
+  ]}
+ ]
+}

@@ -1,0 +1,158 @@
+{
+ "title": "OOP Pillars aur SOLID Principles",
+ "summary": "Encapsulation, abstraction, inheritance, polymorphism real code me, phir SOLID, har ek ka bura version aur achha version.",
+ "part": "Part 4 · OOP & Design",
+ "blocks": [
+  {"text": "Objects: data ko behaviour ke saath bundle karna"},
+  {"text": "Pichhle lecture se tum classes, objects aur inheritance jaan chuke ho. OOP ko aam taur par chaar ideas me summarise karte hain, jinhe pillars kehte hain. Maqsad har jagah classes use karna nahi hai. Maqsad complexity manage karna hai, har data ke liye ek clear owner dekar."},
+  {"items": [
+   {"title": "Encapsulation", "text": "State chhupao, ek chhota safe interface expose karo."},
+   {"title": "Abstraction", "text": "Dikhao ki ye *kya* karta hai, chhupao ki *kaise*."},
+   {"title": "Inheritance", "text": "Existing type ko reuse aur specialise karo (is-a)."},
+   {"title": "Polymorphism", "text": "Call same, behaviour object ke hisaab se alag."}
+  ]},
+  {"title": "Real life me", "text": "ATM. Cash aur ledger andar locked hain (encapsulation). Tumhe chaar paanch buttons dikhte hain, machinery nahi (abstraction). Naya model purane design se shuru hota hai aur deposit jodta hai (inheritance). Kisi bhi bank ki machine par Withdraw dabao, har machine apne tareeke se karti hai (polymorphism)."},
+  {"text": "Encapsulation"},
+  {"text": "Object ke **invariants** ko protect karo, yaani wo rules jo hamesha true rehne chahiye (balance kabhi negative nahi). Agar `balance` public field hai to koi bhi use −1,000,000 set kar sakta hai. Use private banao, aur sirf wahi methods use badlein jo rules enforce karte hain."},
+  {"tabs": [
+   {"label": "Java", "notes": [
+    {"text": "private: sirf ye class ise chhu sakti hai"},
+    {"text": "Saare rules ek jagah rehte hain"},
+    {"text": "Setter ke bina getter = read-only"}
+   ]},
+   {"label": "Python", "notes": [
+    {"text": "Python convention (_x) par chalta hai; __x name-mangling karta hai, phir bhi asli privacy nahi"},
+    {"text": "@property attribute jaisa syntax deta hai aur method jaisa control"}
+   ]},
+   {"label": "JavaScript", "notes": [
+    {"text": "# fields language enforce karti hai, convention nahi"},
+    {"text": "Sirf getter: acc.balance assign karna fail hota hai (strict mode me TypeError)"}
+   ]}
+  ]},
+  {"text": "Abstraction: interface vs implementation"},
+  {"text": "Tum car steering wheel aur pedals se chalate ho; tumhe fuel injector ke baare me jaanne ki zarurat nahi. Code me abstraction ek **interface** ya **abstract class** hai jo contract batata hai, jabki concrete classes decide karti hain ki kaise. Encapsulation *data* chhupata hai; abstraction *complexity* chhupata hai."},
+  {"title": "Abstract class vs interface (Java style)", "head": ["", "Abstract class", "Interface"], "rows": [
+   ["State (fields)", "Haan", "Sirf constants"],
+   ["Constructors", "Haan", "Nahi"],
+   ["Inheritance", "Sirf ek class", "Ek class kai implement kar sakti hai"],
+   ["Methods", "Abstract + concrete", "Abstract + `default` / static"],
+   ["Kab use karein", "Related classes code/state share karti hain (\"is-a\")", "Unrelated classes ek capability share karti hain (\"can-do\": `Comparable`, `Runnable`)"]
+  ]},
+  {"text": "Inheritance aur polymorphism"},
+  {"text": "Subclass parent ko reuse aur extend karti hai. **Polymorphism** iska fayda hai: parent type ke liye likha code kisi bhi child ke saath kaam karta hai, aur sahi method program chalte time chuna jaata hai (**dynamic dispatch**; C++ aur Java aam taur par har class ki method addresses ki table use karte hain). **Compile time** wo hai jab code translate hota hai; **runtime** jab wo chalta hai. Compile-time wala roop = method **overloading**; runtime wala roop = method **overriding**."},
+  {"text": "Polymorphism rozmarra ke words me: tum **play** dabate ho, aur song app audio chalata hai jabki video app film. Tumne ek hi instruction di. Jisne receive kiya usne decide kiya ki uska matlab kya hai. Tumhara code `pay()` waise hi bol sakta hai, ye puchhe bina ki kis tarah ka payment hai."},
+  {"title": "Payments.java — runtime polymorphism", "notes": [
+   {"text": "Abstraction: contract"},
+   {"text": "Sirf interface par depend karta hai, concrete classes par kabhi nahi"},
+   {"text": "Dynamic dispatch asli object type se UpiPayment.pay ya CardPayment.pay chunta hai"}
+  ]},
+  {"title": "Calculator.java: overloading", "notes": [
+   {"text": "Naam same, tumhare diye arguments se chuna jaata hai"},
+   {"text": "Compiler decide karta hai, program chalne se pehle"}
+  ]},
+  {"text": "Wahi idea C++ me: virtual keyword"},
+  {"text": "Java aur Python me overridden methods asli object se apne aap chune jaate hain. C++ me tumhe parent method ko **virtual** mark karna padta hai. Uske bina choice pointer ke type se hota hai."},
+  {"title": "virtual_demo.cpp", "notes": [
+   {"text": "virtual: run time par asli object se decide karo"},
+   {"text": "Is tarah use hone wali base class ko virtual destructor chahiye"},
+   {"text": "override compiler se check karwata hai ki sach me kuch override ho raha hai"},
+   {"text": "Virtual nahi hai, isliye pointer ka type (Animal) jeet jaata hai"}
+  ]},
+  {"title": "pet->sound() Dog ko kaise dhoondhta hai", "caption": "Aam implementation: virtual methods wale har object me apni class table (vtable) ka ek hidden pointer hota hai.", "steps": [
+   {"label": "pet", "sub": "type Animal*"},
+   {"label": "Dog object", "sub": "hidden vtable pointer"},
+   {"label": "Dog vtable", "sub": "sound() ki entry"},
+   {"label": "Dog::sound", "sub": "chalta hai, Woof return karta hai"}
+  ], "edges": ["point karta hai", "follow karo", "call"]},
+  {"text": "Abstract classes aur Python me diamond"},
+  {"title": "abstract_and_mro.py", "notes": [
+   {"text": "Har concrete child ko ye method dena zaroori hai"},
+   {"text": "Do parents jinka ek common grandparent hai"},
+   {"text": "Method resolution order: Python left se right dhoondhta hai"}
+  ]},
+  {"title": "Kya override ho sakta hai aur kya nahi (Java)", "head": ["Member", "Override hota hai?", "Kyun"], "rows": [
+   ["Aam instance method", "Haan", "Run time par object se chuna jaata hai"],
+   ["`static` method", "Nahi, sirf **hide** hota hai", "Ye class ka hai, isliye reference type decide karta hai"],
+   ["`private` method", "Nahi", "Child use dekh hi nahi sakta"],
+   ["`final` method", "Nahi", "Badalne layak nahi declare kiya gaya"],
+   ["Constructor", "Nahi", "Inherit nahi hota; child use `super(...)` se call karta hai"],
+   ["Field", "Nahi, sirf hide hoti hai", "Fields run time par dispatch nahi hoti"]
+  ]},
+  {"text": "Composition: parts se banana"},
+  {"title": "composition.js", "notes": [
+   {"text": "Part haath me diya jaata hai, inherit nahi hota"},
+   {"text": "Car kaam apne part ko pass kar deti hai"}
+  ]},
+  {"left": {"title": "Inheritance (is-a)", "items": [
+   "Parent se tight coupling",
+   "Parent me change child ko tod sakta hai (fragile base class)",
+   "Sachchi taxonomy ke liye achha: `Dog` ek `Animal` hai"
+  ]}, "right": {"title": "Composition (has-a)", "items": [
+   "Chhote parts se behaviour assemble karo",
+   "Parts ko runtime par badlo",
+   "**Inheritance se zyada composition prefer karo** — standard salah"
+  ]}},
+  {"title": "Overloading vs overriding", "text": "**Overloading**: method ka naam same, parameters alag, same class — compile time par resolve hota hai. **Overriding**: subclass parent ke method ko same signature ke saath dobara define karti hai — runtime par resolve hota hai. Aur: Java me classes ki multiple inheritance nahi hoti (diamond problem) par multiple interfaces allowed hain; Python MRO (C3 linearisation) use karta hai."},
+  {"q": "Runtime polymorphism ke baare me kaun sa statement sahi hai?", "options": ["Ise compiler declared type se resolve karta hai", "Ise method overloading chahiye", "Jo method chalta hai wo asli object type par depend karta hai", "Ye sirf abstract classes ke saath kaam karta hai"], "why": "Dynamic dispatch runtime par asli object dekhta hai; ye interfaces, abstract classes ya aam overridden methods, sab ke saath kaam karta hai."},
+  {"title": "Do words jo kisi bhi design ko judge karte hain", "head": ["Word", "Matlab", "Tumhe chahiye"], "rows": [
+   ["**Cohesion**", "Ek class ke andar ki cheezein ek doosre se kitni closely belong karti hain", "High"],
+   ["**Coupling**", "Ek class doosri ke andar ki cheezon par kitni depend karti hai", "Low"]
+  ]},
+  {"text": "SOLID: badlaav jhelne wale code ke paanch rules"},
+  {"text": "Robert C. Martin ne ye words diye. Ye guidelines hain, kanoon nahi — par interviewers inhe pasand karte hain, aur ye badhte codebases me sach me dard kam karte hain."},
+  {"text": "S — Single Responsibility"},
+  {"text": "Class ke badalne ki **sirf ek wajah** honi chahiye. Agar wahi class tab bhi badalti hai jab tax rule badle *aur* tab bhi jab email template badle, to wo do kaam kar rahi hai."},
+  {"tabs": [{"label": "Bura"}, {"label": "Achha"}]},
+  {"text": "O — Open/Closed"},
+  {"text": "**Extension** ke liye open, **modification** ke liye closed: naya behaviour code add karke lao, tested code edit karke nahi. Pehchaan wala smell hai type par badhta hua `if/else` ya `switch`."},
+  {"tabs": [{"label": "Bura"}, {"label": "Achha"}]},
+  {"text": "L — Liskov Substitution"},
+  {"text": "Jahan bhi tum parent use karte ho, wahan child bhi **bina surprise ke** use hona chahiye. Classic violation: `Square extends Rectangle`. Rectangle me width aur height alag alag set karo aur `area = w*h`; Square ko dono barabar rakhne padte hain, isliye jo code kisi bhi Rectangle ke liye chalta hai wo Square ke liye toot jaata hai."},
+  {"title": "LiskovViolation.java", "notes": [
+   {"text": "Surprise: width set karne se height bhi badal jaati hai"},
+   {"text": "Rectangle ke liye likha code 5 x 4 maanta hai"},
+   {"text": "Uski jagah Square rakhne par ye assumption toot jaata hai"}
+  ]},
+  {"text": "Fix: Square aur Rectangle ko ek 'Shape' interface ke peeche alag rakho (har ek area() implement kare). 'Is-a' real life me sach hai, behaviour me zaroori nahi. Inherit tabhi karo jab behaviour sach me compatible ho."},
+  {"q": "`Bird` me `fly()` method hai. `Penguin extends Bird` hai aur `fly()` ko error throw karwata hai. Kaun sa SOLID principle toota?", "options": ["Liskov Substitution", "Single Responsibility", "Open/Closed", "Dependency Inversion"], "why": "Jo code kisi bhi Bird ke saath chalta hai wo Penguin milne par fail hoga, yaani child parent ki jagah nahi le sakta."},
+  {"text": "I — Interface Segregation"},
+  {"text": "Kai chhote, specific interfaces ek mote interface se behtar hain. Class ko aise methods implement karne par majboor mat karo jo wo support nahi kar sakti."},
+  {"left": {"title": "Bura: ek mota interface"}, "right": {"title": "Achha: role interfaces"}},
+  {"text": "D — Dependency Inversion"},
+  {"text": "High-level logic **abstractions** par depend kare, concrete low-level details par nahi; details bahar se *inject* hon. Isi se code testable banta hai: asli database ya mail server ki jagah fake laga do."},
+  {"text": "Wall socket socho. Tumhara charger kisi ek khaas power station se khud ko wire nahi karta. Wo bolta hai \"is plug shape wali koi bhi cheez\", aur jo fit ho jaye wo chalegi. Yahan plug shape hai \"jisme `send` method ho\"."},
+  {"tabs": [{"label": "Bura"}, {"label": "Achha"}]},
+  {"title": "Dependency inversion: dono sides contract ko point karte hain", "edges": [{"label": "use karta hai"}, {"label": "poora karta hai"}, null], "caption": "SignupService kabhi kisi concrete mailer ka naam nahi leta. JavaScript me contract bas \"send() wala object\" hai."},
+  {"title": "SOLID ka ek page ka summary", "head": ["Letter", "Rule", "Kaun sa smell fix karta hai", "Ek line me"], "rows": [
+   ["**S**", "Single Responsibility", "God classes", "Badalne ki ek hi wajah"],
+   ["**O**", "Open/Closed", "Type par giant if/else", "Add karke extend karo, edit karke nahi"],
+   ["**L**", "Liskov Substitution", "Subclass jo throw kare ya surprise de", "Children ko parent ka contract nibhana hai"],
+   ["**I**", "Interface Segregation", "Khaali / throw karne wale methods", "Chhote focused interfaces"],
+   ["**D**", "Dependency Inversion", "Har jagah `new`, untestable code", "Abstractions par depend karo, details inject karo"]
+  ]},
+  {"text": "Aam galtiyan"},
+  {"title": "Smell, kyun nuksaan, fix", "head": ["Smell", "Kyun nuksaan hota hai", "Fix"], "rows": [
+   ["Har field ke liye getter aur setter", "Data pehle jitna hi exposed hai", "Rules ke saath actions do (`withdraw`)"],
+   ["Sirf do methods reuse karne ke liye inherit karna", "Child ko baaki sab bhi mil jaata hai, aur wo sach me \"is-a\" nahi hai", "Doosra object hold karo aur delegate karo"],
+   ["Paanch level gehri hierarchy", "Ek change har jagah asar daalta hai", "Use flat karo; compose karo"],
+   ["Subclasses ke bagal me `if type == ...` chains", "Polymorphism ko bypass kiya ja raha hai", "Behaviour ko classes ke andar le jao"],
+   ["Har class ke liye ek interface", "Extra files, koi fayda nahi", "Tab add karo jab doosri implementation ho, ya test ko fake chahiye"]
+  ]},
+  {"title": "Khud try karo", "text": "`area()` method wali ek `Shape` base likho, saath me `Rectangle` aur `Circle`. Ek list par loop chalao jisme har ek ek ek hai aur areas jodo. 3 by 4 rectangle aur radius 1 ke circle ke liye sahi solution lagbhag **15.14** print karta hai, aur `Triangle` class jodne par loop me **koi change** nahi chahiye."},
+  {"title": "Interview round: OOP aur SOLID", "items": [
+   {"q": "OOP ke chaar pillars ek ek example ke saath samjhao.", "a": "Encapsulation: BankAccount apna balance validated methods ke peeche chhupata hai. Abstraction: PaymentMethod interface chhupata hai ki payment kaise hota hai. Inheritance: SavingsAccount Account ko extend karke uska code reuse karta hai. Polymorphism: PaymentMethod par pay() call karne se asli object ke hisaab se UPI ya card ka logic chalta hai."},
+   {"q": "Abstraction vs encapsulation?", "a": "Abstraction design ke baare me hai: sirf relevant cheez expose karna aur complexity chhupana (interfaces, abstract classes). Encapsulation implementation ke baare me hai: data chhupana aur access control ke peeche invariants protect karna."},
+   {"q": "Inheritance se zyada composition kyun prefer karein?", "a": "Inheritance child ko parent ke internals se couple karti hai aur compile time par fix hoti hai; composition behaviour ko runtime par assemble aur swap karne deti hai, deep hierarchies aur fragile base class problem se bachati hai."},
+   {"q": "Diamond problem kya hai?", "a": "Jab class do aisi classes se inherit kare jinka common ancestor ho, to ye ambiguous ho jaata hai ki inherited method ka kaun sa version use karein. Java multiple class inheritance forbid karta hai (default methods wale interfaces me explicit override chahiye); C++ virtual inheritance use karta hai; Python MRO se resolve karta hai."},
+   {"q": "Liskov Substitution Principle todne ka ek example do.", "a": "Square jo Rectangle ko extend kare aur setters sides ko barabar rakhein, ya ReadOnlyList subclass jiska add() throw kare. Base type use karne wala code subtype milne par toot jaata hai."},
+   {"q": "Dependency injection ka Dependency Inversion se kya rishta hai?", "a": "Dependency Inversion principle hai (abstractions par depend karo). Dependency Injection wo technique hai jisme un dependencies ko constructors/parameters ke through bahar se diya jaata hai, aksar Spring jaise container ki madad se."}
+  ]},
+  {"items": [
+   "Encapsulation invariants protect karta hai; abstraction complexity chhupata hai; inheritance is-a reuse hai; polymorphism runtime par behaviour chunta hai.",
+   "Inheritance se zyada composition prefer karo.",
+   "SRP: badalne ki ek wajah. OCP: extend karo, edit mat karo. LSP: subtypes substitutable hone chahiye.",
+   "ISP: chhote interfaces. DIP: abstractions par depend karo aur unhe inject karo.",
+   "SOLID badlaav manage karne ka guide hai, andhadhundh lagane wali checklist nahi."
+  ]}
+ ]
+}

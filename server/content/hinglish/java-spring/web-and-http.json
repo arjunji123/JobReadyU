@@ -1,0 +1,153 @@
+{
+ "title": "Web Applications aur HTTP kaise kaam karte hain",
+ "summary": "Servers, ports, requests, responses aur status codes, ek chhote se plain Java web server ke saath.",
+ "part": "Part 1 · Foundations",
+ "blocks": [
+  {"text": "Ek program jo khatam ho jata hai se, ek program jo intezaar karta hai tak"},
+  {"text": "Ab tak jitne Java programs tumne likhe, wo sab `main` se start hote hain, apna kaam karte hain aur ruk jate hain. **Web application** alag hoti hai. Wo start hoti hai, phir **wait** karti hai. Doosre programs network par usse sawaal bhejte hain, wo har ek ka jawab deti hai, aur tab tak wait karti rehti hai jab tak tum use band na karo."},
+  {"text": "Jo program sawaal poochta hai wo **client** hai: browser, mobile app ya koi doosri service. Jo program wait karke jawab deta hai wo **server** hai. Server shabd us computer ke liye bhi use hota hai jis par wo chal raha hai, to dhyaan do ki kaunsa matlab hai."},
+  {"title": "Bookshop ki ek visit", "caption": "Database ek alag program hai jiska kaam data ko safely store karna hai. Client kabhi seedha usse baat nahi karta.", "messages": [
+    {"text": "Mujhe book 7 do"},
+    {"text": "id 7 wali row dhundo"},
+    {"text": "ek row"},
+    {"text": "book text ke roop me"}
+  ]},
+  {"title": "Dukaan ka counter", "text": "Dukaandaar subah dukaan kholta hai aur intezaar karta hai. Customer kuch maangta hai, jawab paata hai aur chala jata hai. Dukaandaar ek sale ke baad dukaan band nahi kar deta. Tumhara server wahi dukaandaar hai."},
+  {"text": "Addresses: IP, port aur URL"},
+  {"text": "Server tak pahunchne ke liye jaanna padta hai wo hai kahan. **IP address** network par ek computer ka number hota hai. **Port** ek number hai jo us computer par ek program ko chunta hai, kyunki kai programs ek saath wait kar sakte hain. Tumhara apna computer hamesha `localhost` naam se mil jata hai."},
+  {"text": "**URL** poora address ek line me jod deta hai. `http://localhost:8080/books?author=Martin`, parts hain: scheme, host, port, path aur query."},
+  {"title": "URL kaise padhein", "head": ["Part", "Example me", "Ye kya batata hai"], "rows": [
+    ["Scheme", "`http`", "Hum kaunse rules me baat kar rahe hain?"],
+    ["Host", "`localhost`", "Kaunsa computer?"],
+    ["Port", "`8080`", "Us par kaunsa program?"],
+    ["Path", "`/books`", "Tumhe kaunsi cheez chahiye?"],
+    ["Query", "`author=Martin`", "Koi extra filters ya options?"]
+  ]},
+  {"text": "HTTP: baat-cheet ke rules"},
+  {"text": "**HTTP** (HyperText Transfer Protocol) sawaal ka, jise **request** kehte hain, aur jawab ka, jise **response** kehte hain, tay kiya hua format hai. Dono plain text hain aur shape same hai: pehli line, phir **headers** (name aur value ke jode jo message ko describe karte hain), ek khaali line, aur optional **body** jo data le jati hai."},
+  {"title": "Ek request aur uska response", "notes": [
+    {"text": "Method batata hai tum kya karna chahte ho. Path batata hai kis cheez par."},
+    {"text": "Ek header jo doosri taraf ko batata hai body ko kaise padhna hai."},
+    {"text": "Body, JSON me likhi hui."},
+    {"text": "Status code: response ka chhota sa verdict."},
+    {"text": "Nayi book ab kahan rakhi hai."}
+  ]},
+  {"text": "**JSON** data ke liye ek text format hai: objects curly braces me, lists square brackets me, aur keys double quotes me. Ye popular isliye hai ki har language ise padh aur likh sakti hai. Jo server doosre programs ko aise data ke saath jawab deta hai use **web API** kehte hain."},
+  {"text": "HTTP request sirf text hai. Ye baat samajh aa gayi to web framework magic jaisa nahi lagta. Wo text padhta hai, tumhara method call karta hai, aur text wapas likh deta hai."},
+  {"text": "Request se pehle kya-kya travel karta hai"},
+  {"text": "Enter dabane aur tumhare server ko request dikhne ke beech kai cheezein hoti hain. Inke liye tumhe code nahi likhna padta, lekin har ek apne error message ke saath fail ho sakti hai."},
+  {"title": "https://shop.example/books ke liye connection kholna", "caption": "DNS internet ki phone book hai. TCP bytes ko reliably aur order me deliver karta hai. TLS unhe encrypt karta hai, aur TLS ke upar HTTP ko HTTPS kehte hain.", "messages": [
+    {"text": "shop.example kahan hai?"},
+    {"text": "ek IP address"},
+    {"text": "port 443 par TCP connection kholo"},
+    {"text": "encryption (TLS) tay karo aur certificate check karo"},
+    {"text": "GET /books"},
+    {"text": "200 aur data"}
+  ]},
+  {"title": "Kaunsa step fail hua?", "head": ["Jo error dikhe", "Fail hua step", "Kya check karein"], "rows": [
+    ["`Could not resolve host`", "DNS", "Host name ki spelling"],
+    ["`Connection refused`", "TCP", "Server chal raha hai, aur usi port par?"],
+    ["`Connection timed out`", "TCP", "Firewall ya galat address"],
+    ["Certificate warning", "TLS", "Expired ya galat certificate"],
+    ["404 ya 500 jaisa status code", "Koi nahi, HTTP chal gaya", "Tumhari application"]
+  ]},
+  {"text": "JSON padhna aur likhna"},
+  {"title": "JSON ke building blocks", "notes": [
+    {"text": "Numbers par quotes nahi hote."},
+    {"text": "null ka matlab koi value nahi."},
+    {"text": "Square brackets ek list rakhte hain."},
+    {"text": "Ek object doosre object ke andar ho sakta hai."}
+  ]},
+  {"text": "Methods aur status codes"},
+  {"title": "Paanch methods jo tum use karoge", "head": ["Method", "Matlab", "Body hoti hai?", "Repeat karna safe hai?"], "rows": [
+    ["`GET`", "Kuch read karna", "Nahi", "Haan, aur kuch change nahi hota"],
+    ["`POST`", "Kuch create karna, ya action chalana", "Haan", "**Nahi**, do baar bhejne par do ban sakte hain"],
+    ["`PUT`", "Kuch poora replace karna", "Haan", "Haan, result same"],
+    ["`PATCH`", "Kuch ka ek hissa badalna", "Haan", "Guaranteed nahi"],
+    ["`DELETE`", "Kuch hata dena", "Aksar nahi", "Haan, wo hata hi rehta hai"]
+  ]},
+  {"text": "\"Do baar karne ka wahi effect jo ek baar karne ka\" ke liye shabd hai **idempotent**. Ye tab kaam aata hai jab network toot jaye aur client soche ki dobara try kare ya nahi."},
+  {"title": "Status codes jo ratt lene layak hain", "head": ["Code", "Naam", "Kab use karein"], "rows": [
+    ["200", "OK", "Read ya update chal gaya"],
+    ["201", "Created", "Kuch naya ban gaya"],
+    ["204", "No Content", "Kaam ho gaya aur wapas bhejne ko kuch nahi"],
+    ["400", "Bad Request", "Client ne aisa data bheja jo accept nahi kar sakte"],
+    ["401", "Unauthorized", "Pata nahi caller kaun hai"],
+    ["403", "Forbidden", "Pata hai wo kaun hai, aur use ye karne ki ijazat nahi"],
+    ["404", "Not Found", "Aisi koi cheez nahi hai"],
+    ["409", "Conflict", "Jo pehle se hai usse takra raha hai"],
+    ["500", "Internal Server Error", "Tumhara code fail hua"]
+  ]},
+  {"text": "Families yaad rakho: **2xx** matlab kaam ho gaya, **4xx** matlab client se kuch galat hua, aur **5xx** matlab server se."},
+  {"q": "Client `/books/999` maangta hai aur aisi koi book nahi hai. Kaunsa status code sabse sahi hai?", "options": ["200 ek khaali body ke saath", "404 Not Found", "500 Internal Server Error", "401 Unauthorized"], "why": "Request theek thi, lekin wo cheez exist nahi karti. 500 galat tareeke se keh dega ki tumhara server toot gaya."},
+  {"text": "Plain Java me ek web server"},
+  {"text": "JDK ke saath ek chhota HTTP server aata hai. Kaam par tum ise use nahi karoge, lekin haath se ek likhne se pata chalta hai ki framework tumhe kya-kya bachata hai."},
+  {"title": "MiniShop.java", "notes": [
+    {"text": "Port 8080 claim karo. Ek time par ek port ek hi program rakh sakta hai."},
+    {"text": "Ek lambda jo har us request ke liye chalta hai jiska path /books se shuru hota hai."},
+    {"text": "Method tumhe khud check karna padta hai. 405 matlab method allowed nahi."},
+    {"text": "JSON tum haath se banate ho aur use bytes me badalte ho."},
+    {"text": "Headers tum khud set karte ho."},
+    {"text": "Program ab zinda rehta hai, wait karta hua."}
+  ]},
+  {"title": "Doosre terminal se call karo", "notes": [
+    {"text": "Single file ko seedha run karta hai."},
+    {"text": "curl ek command line HTTP client hai. -i status aur headers bhi print karta hai."}
+  ]},
+  {"text": "Ab socho pachaas endpoints ho jayein (**endpoint** matlab ek method plus ek path). Tumhe har handler me path values padhni padengi, JSON ko objects me badalna padega, input check karna padega, errors report karne padenge, database connections kholne padenge aur logins check karne padenge. Ye baar-baar ka kaam framework apne upar le leta hai."},
+  {"text": "Ye exercise sach me karo: path badlo, Content-Type tod do, aur dekho curl kya dikhata hai. Yahan ke das minute baad ke ghanton ki andaazebaazi bacha lete hain."},
+  {"text": "MiniShop se guzarti ek request"},
+  {"items": [
+    {"title": "curl connect karta hai", "text": "Wo `localhost` ke port 8080 par connection kholta hai, jo tumhare program ne claim kiya tha."},
+    {"title": "curl text bhejta hai", "text": "`GET /books HTTP/1.1`, ek `Host` header aur ek khaali line."},
+    {"title": "Server match karta hai", "text": "Path `/books` se shuru hota hai, to tumhara lambda ek `exchange` object ke saath call hota hai jisme ye ek request aur uska response hai."},
+    {"title": "Tumhara code jawab deta hai", "text": "Wo method check karta hai, bytes banata hai, `Content-Type` set karta hai, status 200 bhejta hai aur body likhta hai."},
+    {"title": "Server phir wait karne lagta hai", "text": "Program khatam nahi hua. Ctrl+C dabao use rokne ke liye."}
+  ]},
+  {"title": "curl options jo roz use hongi", "head": ["Option", "Matlab"], "rows": [
+    ["`-i`", "Body ke saath status line aur headers dikhao"],
+    ["`-v`", "Jo bheja aur jo mila sab dikhao"],
+    ["`-X POST`", "Method chuno"],
+    ["`-H \"Name: value\"`", "Ek header jodo"],
+    ["`-d '{...}'`", "Body bhejo"]
+  ]},
+  {"text": "Headers aur ye yaad rakhna ki caller kaun hai"},
+  {"text": "Headers message **ke baare me** information le jate hain. HTTP do requests ke beech sab kuch bhool jata hai, ise **stateless** hona kehte hain. Agar server ko pata hona chahiye ki tum kaun ho, to request ko har baar ye batana padega, aksar header me."},
+  {"title": "Headers jo baar-baar milenge", "head": ["Header", "Kaun bhejta hai", "Kya kehta hai"], "rows": [
+    ["`Content-Type`", "Dono", "Main jo body bhej raha hu uska format"],
+    ["`Accept`", "Client", "Mujhe wapas kaunsa format chahiye"],
+    ["`Authorization`", "Client", "Meri identity ka saboot"],
+    ["`Location`", "Server", "Nayi ya hilayi hui cheez kahan hai"],
+    ["`Cache-Control`", "Dono", "Ye jawab store karke dobara use ho sakta hai ya nahi"]
+  ]},
+  {"text": "Ek saath kai callers"},
+  {"text": "Asli dukaan me ek hi waqt par kai customers hote hain. Java web server aam taur par har incoming request ko apne alag **thread** ko de deta hai, jisse tum Java topic me mil chuke ho. Phir kai threads tumhara handler code saath-saath chalate hain."},
+  {"title": "Ek server, kai requests", "steps": [
+    {"label": "Requests aati hain", "sub": "same port par"},
+    {"label": "Server threads chunta hai", "sub": "ek request par ek, pool se"},
+    {"label": "Handlers saath chalte hain", "sub": "shared objects me dhyaan rakho"},
+    {"label": "Responses wapas jate hain", "sub": "har ek apne caller ko"}
+  ]},
+  {"text": "Ye picture yaad rakho. Isse samajh aata hai ki handlers ke beech shared ek aam `HashMap` unsafe kyun hai, aur web applications ek caller ka data shared fields me store karne se kyun bachti hain."},
+  {"title": "Beginners ki aam galtiyan", "head": ["Symptom", "Wajah", "Fix"], "rows": [
+    ["`Address already in use`", "Pichhli run ne abhi bhi port pakda hua hai", "Use band karo, ya doosra port chuno"],
+    ["Browser sirf GET bhej pata hai", "Address bar me koi aur method nahi hota", "POST aur DELETE ke liye curl ya API client use karo"],
+    ["curl URL me `&` command kaat deta hai", "Shell use apna symbol samajhta hai", "URL ko quotes me rakho"],
+    ["Errors status 200 ke saath aa rahe hain", "Sirf body bolti hai ki fail hua", "Wo status code chuno jo sach bole"]
+  ]},
+  {"title": "Khud try karo", "text": "MiniShop me ek doosra path `/health` jodo jo `text/plain` me `ok` se jawab de. Sahi result: `curl -i http://localhost:8080/health` status 200, tumhara content type aur ok shabd dikhaye, jabki `/nothing` 404 dikhaye bina tumhare uske liye ek line code likhe."},
+  {"q": "Kaunsa HTTP method idempotent NAHI hai, jisse bina soche retry karne par duplicates ban sakte hain?", "options": ["POST", "GET", "PUT", "DELETE"], "why": "Do ek jaisi POST requests do records bana sakti hain. GET, PUT aur DELETE chahe jitni baar bhejo, server same state me rehta hai."},
+  {"title": "Interview questions", "items": [
+    {"q": "URL type karke Enter dabane par kya hota hai?", "a": "Host name ko IP address me badla jata hai (DNS), us address aur port par connection khola jata hai, `https` ke liye encryption set hota hai, HTTP request bheji jati hai, server use process karke response deta hai, aur browser use render karta hai."},
+    {"q": "HTTP stateless hai, iska kya matlab hai?", "a": "Har request alag se handle hoti hai. Protocol pichhli requests yaad nahi rakhta, to client ko har baar wo bhejna padta hai jo use identify kare: ek cookie (chhoti value jo browser store karke apne aap wapas bhejta hai) ya ek token (text pass jo client khud lagata hai)."},
+    {"q": "401 aur 403 me kya fark hai?", "a": "401 matlab server ko nahi pata tum kaun ho (credentials missing ya invalid). 403 matlab use pata hai tum kaun ho aur tumhe ijazat nahi hai."}
+  ]},
+  {"items": [
+    "Server ek program hai jo requests ka intezaar karke jawab deta hai",
+    "IP computer chunta hai, port program chunta hai, path cheez chunta hai",
+    "Request aur response text hain: pehli line, headers, khaali line, body",
+    "4xx client ki galti hai, 5xx server ki",
+    "Framework isliye hai ki tumhari asli logic ke aas-paas ka baar-baar wala kaam hata de"
+  ]}
+ ]
+}

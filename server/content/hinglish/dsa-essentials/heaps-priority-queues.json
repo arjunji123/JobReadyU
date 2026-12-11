@@ -1,0 +1,116 @@
+{
+ "title": "Heaps & priority queues",
+ "summary": "Hamesha agla sabse chhota (ya sabse bada) item pao. Heap scratch se banao aur use top-K, merging aur medians ke liye use karo.",
+ "part": "Part 4 · Sorting & trees",
+ "blocks": [
+  {"text": "Problem: \"mujhe agla sabse chhota do\""},
+  {"text": "Hospital ka emergency room logon ko aane ke order me treat nahi karta. Sabse urgent patient pehle jata hai, aur naye patients aate rehte hain. **Priority queue** wahi idea data structure ke roop me hai: tum ek item **add** kar sakte ho, aur kisi bhi waqt **sabse chhota nikaal** sakte ho (ya sabse bada)."},
+  {"title": "Aise socho", "text": "Company ka ek pyramid jahan har manager neeche walon se \"zyada urgent\" hai. Sabse urgent insaan hamesha top par hota hai. Ek hi level ke do colleagues ke beech order kisi ko nahi chahiye."},
+  {"title": "Sirf array kyun nahi?", "head": ["Structure", "Add", "Sabse chhota nikalo"], "rows": [
+    ["Unsorted array", "`O(1)`", "`O(n)` (sab scan karo)"],
+    ["Sorted array", "`O(n)` (items shift karo)", "`O(1)` end se"],
+    ["**Binary heap**", "`O(log n)`", "`O(log n)`"]
+  ]},
+  {"text": "**Binary heap** priority queue banane ka aam tarika hai. Ye ek binary tree hai (har node ke zyada se zyada do children) jisme do rules hote hain. **Shape:** har level full hota hai, sirf aakhri ko chhodkar, jo left se bharta hai (**complete** tree). **Order:** **min-heap** me har parent apne children se `<=` hota hai. Max-heap isse ulta karta hai."},
+  {"title": "Min-heap [1, 3, 2, 7, 5, 4]", "root": {
+    "label": "1", "children": [
+      {"label": "3", "children": [{"label": "7"}, {"label": "5"}]},
+      {"label": "2", "children": [{"label": "4"}]}
+    ]}, "caption": "Har parent apne children se chhota hai. Heap poora sorted NAHI hota: 3, 2 ke left me baitha hai, aur ye theek hai."},
+  {"text": "Shape me koi gap nahi hota, isliye hum ise **plain array** me level by level store kar sakte hain, aur relatives ko pointers ke bajaye arithmetic se dhoondh sakte hain."},
+  {"title": "Wahi heap array ki tarah", "rows": [
+    {"label": "index"},
+    {"label": "value"}
+  ], "caption": "Index i ke liye: parent = Math.floor((i - 1) / 2), left child = 2i + 1, right child = 2i + 2."},
+  {"q": "Array-based min-heap me index 2 ke children kahan hote hain...", "options": ["1 aur 2", "5 aur 6", "4 aur 5", "3 aur 4"], "why": "left = 2·2 + 1 = 5 aur right = 2·2 + 2 = 6."},
+  {"text": "Push aur pop, step by step"},
+  {"items": [
+    {"title": "peek()", "text": "Sabse chhota item index 0 par hota hai. Bas padh lo: `O(1)`."},
+    {"title": "push(x)", "text": "End me append karo, phir **sift up**: jab tak wo apne parent se chhota hai, dono ko swap karo. Zyada se zyada `log n` swaps, kyunki tree ki height utni hi hai."},
+    {"title": "pop()", "text": "Root save karo, **last** item ko root par le aao, phir **sift down**: jab tak order rule wapas sahi na ho, chhote child se swap karte raho."},
+    {"title": "heapify", "text": "Maujooda array ko heap me badalna: beech se peeche ki taraf sift down karne par `O(n)` lagta hai."}
+  ]},
+  {"title": "Dry run: [1, 3, 2, 7, 5, 4] me 0 push karo", "rows": [
+    {"label": "append"},
+    {"label": "0 < parent 2"},
+    {"label": "0 < parent 1"}
+  ], "caption": "Index 6 ka parent 2 hai, aur index 2 ka parent 0. Do swaps aur naya minimum top par aa gaya."},
+  {"title": "Dry run: [1, 3, 2, 7, 5, 4] se pop", "rows": [
+    {"label": "root 1 hatao"},
+    {"label": "2 se swap"}
+  ], "caption": "4 ka chhota child 2 tha. Index 2 par item ke aur children nahi bache, isliye ruk gaye."},
+  {"title": "minHeap.js", "notes": [
+    {"text": "cmp(a, b) negative ho to a pehle nikalega. Max-heap ke liye (a, b) => b - a use karo"},
+    {"text": "Index math pointers ki jagah leta hai. (i - 1) >> 1 aadha karke neeche round karta hai"},
+    {"text": "Root ko last item se overwrite karne se tree complete rehta hai"},
+    {"text": "CHHOTA child chuno, warna doosri side par order rule toot jata hai"}
+  ]},
+  {"title": "JavaScript me built-in heap nahi hai", "text": "Python me `heapq` hai, Java me `PriorityQueue`, C++ me `priority_queue`. JavaScript interviews me tum upar jaisi chhoti class khud likhte ho. Isse tab tak practise karo jab tak memory se type na kar sako."},
+  {"text": "Maujooda array se heap banana"},
+  {"text": "`n` items ko ek-ek karke push karne me `O(n log n)` lagta hai. Agar saare items pehle se tumhare paas hain, to array ko **last parent se peeche ki taraf** theek karo, har ek ko sift down karke. Aadhe nodes leaves hain aur unhe kaam nahi chahiye, ek chauthai zyada se zyada ek level move kar sakte hain, ek aathwa hissa zyada se zyada do: total `n` se neeche rehta hai."},
+  {"title": "heapify.js", "notes": [
+    {"text": "Last parent floor(n / 2) - 1 par hota hai"},
+    {"text": "Sift down: jab tak rule sahi na ho, chhote child se swap karo"}
+  ]},
+  {"title": "Dry run: heapify([9, 5, 8, 1, 2, 3])", "head": ["Sift index", "Swap", "Baad me array"], "rows": [
+    ["2 (value 8)", "8 ka child 3 se", "[9, 5, 3, 1, 2, 8]"],
+    ["1 (value 5)", "5 ka chhote child 1 se", "[9, 1, 3, 5, 2, 8]"],
+    ["0 (value 9)", "9 ka 1 se, phir 9 ka 2 se", "[1, 2, 3, 5, 9, 8]"]
+  ]},
+  {"text": "Pattern: top K"},
+  {"text": "K **sabse bade** values dhoondhne ke liye size k ka **min**-heap rakho. Wo ab tak ke best k rakhta hai, aur uska root unme sabse kamzor hai. Jab naya value heap ko bada kar de, to root ko hata do."},
+  {"text": "**Largest** dhoondhne ke liye **min**-heap? Ek team socho jisme sirf k seats hain. Jab koi naya andar aata hai, to sabse kamzor member ko jana padta hai, isliye sabse kamzor ko dhoondhna aasaan hona chahiye. Min-heap wahi insaan top par rakhta hai."},
+  {"tabs": [
+    {"label": "K-th largest", "notes": [
+      {"text": "O(n log k) time, O(k) space. k chhota ho to sorting se behtar"}
+    ]},
+    {"label": "Top K frequent", "notes": [
+      {"text": "Heap counts compare karta hai, values nahi"},
+      {"text": "Bache hue k hi answer hain, kisi khaas order me nahi"}
+    ]}
+  ]},
+  {"text": "Pattern: K sorted lists ko merge karna"},
+  {"text": "Tumhare paas k sorted arrays hain aur ek sorted result chahiye. Agla output value hamesha k current heads me sabse chhota hota hai, isliye un heads ko heap me rakho."},
+  {"title": "mergeKSorted.js", "notes": [
+    {"text": "Har list ke pehle item se shuru karo"},
+    {"text": "Jo item liya uski jagah usi list ka agla item daalo. Total N items: O(N log k)"}
+  ]},
+  {"text": "Pattern: do heaps se running median"},
+  {"text": "**Median** sorted data ka beech wala value hota hai. Numbers ki stream ke liye chhota aadha hissa max-heap me aur bada aadha hissa min-heap me rakho. Dono ke sizes barabar rakho (ya pehla 1 se bada). Median tab tops par hota hai."},
+  {"text": "Sabko value ke hisaab se line me lagao aur line ko beech se kaat do. Tumhe sirf cut par khade do logon ki parwah hai: **left half ka sabse bada** aur **right half ka sabse chhota**. Max-heap pehla deta hai aur min-heap doosra, bina poori line sorted rakhe."},
+  {"title": "runningMedian.js", "notes": [
+    {"text": "Pehle low se guzarne par guarantee hota hai ki low ka har value <= high ke har value"},
+    {"text": "Even count: beech ke do values ka average"}
+  ]},
+  {"title": "Kaun sa structure kaun se kaam ke liye?", "head": ["Zarurat", "Use karo", "Cost"], "rows": [
+    ["Baar-baar smallest/largest, saath me inserts", "Heap / priority queue", "`O(log n)` push/pop"],
+    ["Top K elements", "Size K ka min-heap (ya quickselect)", "`O(n log k)`"],
+    ["Ordered iteration + range queries", "Balanced BST / TreeMap", "`O(log n)`"],
+    ["K sorted lists merge karna", "K heads ka min-heap", "`O(N log k)`"],
+    ["Running median", "Do heaps (low half ka max-heap, high half ka min-heap)", "`O(log n)` per insert"]
+  ]},
+  {"text": "Agar \"k largest\", \"k closest\" ya \"next most urgent\" sunai de, to sort se pehle heap socho."},
+  {"q": "Tumhe ek-ek karke aate 10 million numbers me se 10 sabse bade values chahiye. Sabse achha choice?", "options": ["Har baar sab kuch sort karo", "Poore 10 million ka max-heap", "Size 10 ka min-heap", "Hash map"], "why": "Size 10 ka min-heap lagbhag koi memory nahi leta aur har number ka cost zyada se zyada O(log 10) hai. Uska root current top 10 me sabse kamzor hai."},
+  {"title": "Doosri languages me heaps", "head": ["Language", "Min-heap", "Max-heap"], "rows": [
+    ["Python", "`heapq.heappush(h, x)`, `heapq.heappop(h)`, `heapq.heapify(h)`", "`-x` push karo aur pop karte waqt negate karo"],
+    ["Java", "`new PriorityQueue<>()` with `offer` / `poll`", "`new PriorityQueue<>(Comparator.reverseOrder())`"],
+    ["C++", "`priority_queue<int, vector<int>, greater<int>>`", "`priority_queue<int>` (max default hai)"]
+  ]},
+  {"title": "Common galtiyan aur fixes", "text": "(1) Heap array ke sorted hone ki ummeed rakhna: sirf top ki guarantee hai. (2) Objects ya pairs par `new MinHeap()`: comparator pass karo. (3) \"k largest\" ke liye max-heap use karna: size k ka min-heap use karo. (4) Min-heap me bade child se swap karna: chhota chuno. (5) Khali heap ka `peek()` padhna: pehle `size()` check karo."},
+  {"title": "Khud try karo", "text": "`MinHeap` ko `x*x + y*y` par **max**-heap ki tarah use karke aur sirf `k` points rakhkar `kClosest(points, k)` likho. Sahi result: `[[1,3],[-2,2]]` aur `k = 1` ke liye `[-2,2]` milta hai (squared distance 8, 10 ko harata hai)."},
+  {"title": "Practice & interview", "items": [
+    {"q": "Heap banana O(n) kyun hai jabki n pushes O(n log n) hain?", "a": "Sift-down heapify neeche se kaam karta hai, jahan zyadatar nodes hain aur jo bahut kam levels move kar sakte hain. Saare levels ka kaam jodne par O(n) aata hai. Har push poori height tak travel kar sakta hai."},
+    {"q": "Last Stone Weight.", "a": "Saare weights ka max-heap. Do pop karo, fark zero na ho to push karo, jab tak ek ya koi na bache dohrao. O(n log n)."},
+    {"q": "Origin ke K closest points.", "a": "Squared distance se ordered size k ka max-heap (square root ki zarurat nahi). Size k se zyada hote hi sabse door wala hata do. O(n log k)."},
+    {"q": "Interview: Heap vs balanced search tree?", "a": "Heap sirf ek end (min ya max) tak fast access deta hai, lekin compact array aur simple hai. Balanced search tree sab kuch ordered rakhta hai, isliye wo range aur \"next bigger\" queries ka bhi jawab deta hai."}
+  ]},
+  {"items": [
+    "Priority queue sabse chhota (ya sabse bada) item pehle serve karta hai.",
+    "Binary heap ek complete tree hai jo array me store hota hai.",
+    "peek O(1); push sift up karta hai aur pop sift down, dono O(log n).",
+    "i ke children 2i + 1 aur 2i + 2 hain.",
+    "Top K largest: size K ka min-heap, O(n log K).",
+    "Do heaps running median dete hain."
+  ]}
+ ]
+}

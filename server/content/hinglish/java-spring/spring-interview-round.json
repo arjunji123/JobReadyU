@@ -1,0 +1,164 @@
+{
+ "title": "Interview Round: Revise aur Practise",
+ "summary": "Poora topic ek page par, scenario questions aur wo traps jo interviewers ko pasand hain.",
+ "part": "Part 5 · Production and beyond",
+ "blocks": [
+  {"text": "Apna project ek minute me samjhao"},
+  {"text": "Zyadatar interviews \"tell me about a project\" se shuru hote hain. Annotations ki list mat gino. Batao wo kya karta hai, kaise bana hai, aur ek mushkil problem jo tumne solve ki."},
+  {"title": "Ek sample answer", "text": "\"Maine Spring Boot 4 aur PostgreSQL ke saath ek bookshop API banayi. Isme controller, service aur repository layers hain, Flyway migrations aur JWT security. Sabse interesting hissa ordering tha: maine use transactional banaya aur optimistic locking add ki, taaki do buyers aakhri copy na le sakein. Maine book list par ek N+1 query bhi fix ki jo mujhe SQL log me mili.\""},
+  {"title": "Tumhari banayi har cheez se guzarti ek request", "caption": "Kisi bhi box ke baare me, aur ye ki fail hone par kya hota hai, baat karne ke liye taiyaar raho.", "steps": [
+    {"label": "Filters", "sub": "request id, JWT check"},
+    {"label": "Controller", "sub": "binding aur validation"},
+    {"label": "Service", "sub": "transaction me rules"},
+    {"label": "Repository", "sub": "JPA se SQL"},
+    {"label": "PostgreSQL", "sub": "constraints enforce hote hain"}
+  ]},
+  {"text": "Wo kahani timer lagake zor se bolne ki practice karo. Use jaanna aur shaanti se bol paana alag skills hain."},
+  {"text": "Cheat sheet"},
+  {"title": "Annotations jinhe tumhe explain karna aana chahiye", "head": ["Annotation", "Ek line"], "rows": [
+    ["`@SpringBootApplication`", "Configuration, auto-configuration aur component scanning"],
+    ["`@Component` `@Service` `@Repository`", "Bean register karo"],
+    ["`@Configuration` `@Bean`", "Code me beans banao"],
+    ["`@RestController`", "Web handler jiski return value hi body hoti hai"],
+    ["`@PathVariable` `@RequestParam` `@RequestBody`", "Path, query, body se input padho"],
+    ["`@Valid`", "Validation rules chalao"],
+    ["`@RestControllerAdvice` `@ExceptionHandler`", "Central error handling"],
+    ["`@ConfigurationProperties` `@Profile`", "Typed settings, har environment ke liye beans"],
+    ["`@Entity` `@Id` `@ManyToOne`", "Database mapping"],
+    ["`@Transactional`", "Ya sab, ya kuch nahi"],
+    ["`@WebMvcTest` `@SpringBootTest` `@MockitoBean`", "Testing"]
+  ]},
+  {"title": "Recent major versions me kya badla", "head": ["Topic", "Purana code", "Spring Boot 4"], "rows": [
+    ["Standard packages", "`javax.*` (Boot 2)", "`jakarta.*` (Boot 3 se)"],
+    ["Web starter", "`spring-boot-starter-web`", "`spring-boot-starter-webmvc`"],
+    ["Test mocks", "`@MockBean`", "`@MockitoBean`"],
+    ["Security config", "`WebSecurityConfigurerAdapter` extend karo", "`SecurityFilterChain` bean declare karo"],
+    ["HTTP client", "`RestTemplate`", "`RestClient` aur HTTP interfaces"],
+    ["JSON library", "Jackson 2", "Jackson 3"]
+  ]},
+  {"text": "Request path yaad se draw karo"},
+  {"title": "POST /api/orders, end to end", "messages": [
+    {"text": "token ke saath request"},
+    {"text": "identity verified"},
+    {"text": "bind aur validate"},
+    {"text": "placeOrder"},
+    {"text": "begin, select, insert, update"},
+    {"text": "commit"},
+    {"text": "order id"},
+    {"text": "201 Created"}
+  ]},
+  {"title": "Har hop ke liye \"yahan kya galat ho sakta hai?\"", "head": ["Hop", "Failure", "Bheja gaya jawab"], "rows": [
+    ["Filters", "Token missing ya expired", "401"],
+    ["Binding aur validation", "Kharab JSON ya tuta rule", "400"],
+    ["Service", "Unknown book", "404"],
+    ["Service", "Out of stock, ya version conflict", "409"],
+    ["Database", "Unreachable", "500, request id ke saath logged"]
+  ]},
+  {"text": "Scenario 1: list page slow hai"},
+  {"items": [
+    {"title": "Measure karo", "text": "Response time check karo aur SQL logging on karo."},
+    {"title": "Queries ginno", "text": "Darjanon milti julti selects ka matlab N+1. Entity graph ya join fetch se fix karo."},
+    {"title": "Size check karo", "text": "Kya poori table return ho rahi hai? Paging add karo."},
+    {"title": "Plan check karo", "text": "Slow query par `explain analyze` chalao aur missing index add karo."},
+    {"title": "Phir cache", "text": "Query sahi hone ke baad hi, kam badalne wale data ke liye caching sochna."}
+  ]},
+  {"text": "Scenario 2: bugs dhoondho"},
+  {"title": "Ek service jisme chaar problems hain", "notes": [
+    {"text": "Singleton me mutable state: thread safe nahi, aur har instance par alag. Use database me store karo."},
+    {"text": "Field injection dependency ko chhupata hai. Constructor aur final field use karo."},
+    {"text": "Self call: neeche wala @Transactional ignore ho jaata hai."},
+    {"text": "Logger use karo."}
+  ]},
+  {"title": "Sahi kiya hua", "notes": [
+    {"text": "Ek baar inject hua, kabhi badla nahi."},
+    {"text": "Us method par jo callers use karte hain, taaki proxy use apply kare."},
+    {"text": "Coupon code khud log nahi hota, kyunki usme value hai."}
+  ]},
+  {"text": "Code review karne ko kaha jaye to sirf ye mat batao ki kaun sa rule tuta, ye bhi batao ki user ke liye kya galat ho sakta hai. Senior aisa hi sunai deta hai."},
+  {"q": "Ek service current user ko field me store karti hai. Load me users ek doosre ka data dekh lete hain. Kyun?", "options": [
+    "Database me index nahi hai",
+    "Service ek singleton hai jo saare request threads share karte hain",
+    "JWT tokens bahut chhote hain",
+    "Jackson objects ko mix kar deta hai"
+  ], "why": "Ek hi object har request ko serve karta hai, isliye field shared state hai."},
+  {"text": "Scenario 3: do log aakhri book kharidte hain"},
+  {"title": "Optimistic locking decide karti hai", "messages": [
+    {"text": "stock 1, version 4 padha"},
+    {"text": "stock 1, version 4 padha"},
+    {"text": "update where version = 4"},
+    {"text": "1 row, ab version 5"},
+    {"text": "update where version = 4"},
+    {"text": "0 rows: conflict, jawab 409"}
+  ]},
+  {"title": "Concert ka aakhri ticket", "text": "Do log ek hi ticket ki taraf haath badhate hain. Counter check karta hai ki wo dene ke moment par bhi table par hai, na ki tab jab har insaan ne use pehli baar dekha tha."},
+  {"text": "Pairs ko zor se compare karo"},
+  {"title": "Pairs jo interviewers ko pasand hain", "head": ["Pair", "Ek line me fark"], "rows": [
+    ["`@Component` ya `@Bean`", "Apni class par, ya aise method par jo object banata hai"],
+    ["`@RequestParam` ya `@PathVariable`", "`?` ke baad ka filter, ya path ka hissa"],
+    ["Singleton ya prototype scope", "Ek shared object, ya har baar maangne par naya"],
+    ["Lazy ya eager loading", "Touch karne par fetch, ya owner ke saath fetch"],
+    ["`@Mock` ya `@MockitoBean`", "Plain Mockito, ya Spring context ke andar replacement"],
+    ["`save` ya dirty checking", "New objects ke liye explicit, transaction me managed ke liye automatic"]
+  ]},
+  {"text": "Teen parts me jawab do"},
+  {"title": "Ek shape jo lagbhag har sawaal par kaam karta hai", "caption": "@Transactional ke liye: ya sab ya kuch nahi; proxy begin aur commit karta hai; self calls ise skip karte hain; maine ise orders place karte waqt use kiya.", "steps": [
+    {"label": "What", "sub": "ek sentence ki definition"},
+    {"label": "How", "sub": "andar kya hota hai"},
+    {"label": "Trade-off", "sub": "kab dard deta hai"},
+    {"label": "Tumhara example", "sub": "bookshop se"}
+  ]},
+  {"text": "Java side ke sawaal"},
+  {"text": "Spring interviews lagbhag hamesha core Java me wapas gote lagate hain. Java topic se `HashMap` internals, `equals` aur `hashCode`, checked versus unchecked exceptions, streams, records aur thread safety revise karo."},
+  {"title": "Spring core Java ideas ko kaise use karta hai", "head": ["Java idea", "Spring kahan use karta hai"], "rows": [
+    ["Interfaces", "Injection aur generated repositories"],
+    ["Annotations aur reflection", "Scanning aur configuration"],
+    ["Proxies", "`@Transactional`, method security, retries"],
+    ["Threads", "Ek shared bean jo kai requests serve karta hai"],
+    ["Unchecked exceptions", "Rollback aur central error handling"]
+  ]},
+  {"text": "Agar jawab nahi pata, to batao jo pata hai aur kaise pata karoge. Confidence ke saath andaza lagana ek hi cheez hai jise interviewers kharab tarah se yaad rakhte hain."},
+  {"text": "Chhoti coding drill"},
+  {"text": "Ek typical live task: baat karte hue ek chhota endpoint add karo. Ye wala practise karo: kitni books ka stock low hai wo return karo."},
+  {"title": "Ek jawab jo layers dikhata hai", "notes": [
+    {"text": "Derived query: database ginta hai, isliye koi row load nahi hoti."},
+    {"text": "Limit configuration se aati hai, kisi magic number se nahi."}
+  ]},
+  {"text": "Phir khud point uthao: pehle wale security rule ke saath, `/api/books/**` ke neeche har GET public hai. Agar stock levels private hain, to is path ko apna rule chahiye jo us line ke **upar** ho. Ye notice karna code se zyada keemat rakhta hai."},
+  {"text": "Error messages aur unka matlab"},
+  {"title": "Wajah aur fix batao", "head": ["Message ya symptom", "Wajah", "Fix"], "rows": [
+    ["`NoSuchBeanDefinitionException`", "Us type ka kuch register ya scan nahi hua", "Annotation add karo, package check karo"],
+    ["`NoUniqueBeanDefinitionException`", "Kai beans match karte hain", "`@Primary` ya `@Qualifier`"],
+    ["`LazyInitializationException`", "Transaction khatam hone ke baad lazy data touch kiya", "Use service ke andar fetch karo"],
+    ["Har request 401 return karti hai", "Security on hai aur valid token nahi bheja", "Header, expiry aur open paths check karo"],
+    ["Valid token ke saath POST 403 deta hai", "Role missing, ya CSRF protection abhi bhi on", "Authorities aur CSRF setting check karo"],
+    ["Startup par schema validation failure", "Entity aur migration me ikhtilaaf", "Migration add karo ya mapping fix karo"]
+  ]},
+  {"title": "App start na ho to kahan se shuru karein", "root": {"label": "Startup fail hua", "sub": "aakhri Caused by padho", "children": [
+    {"label": "Bean problem", "sub": "missing, duplicate ya circular"},
+    {"label": "Configuration problem", "sub": "property missing ya galat value"},
+    {"label": "Database problem", "sub": "unreachable, migration ya validation"},
+    {"label": "Port problem", "sub": "pehle se use me hai"}
+  ]}},
+  {"q": "`@Transactional` annotated ek method checked `IOException` throw karta hai. Default settings ke saath database changes ka kya hota hai?", "options": [
+    "Wo commit ho jaate hain",
+    "Wo rollback ho jaate hain",
+    "Application ruk jaati hai",
+    "Unhe retry kiya jaata hai"
+  ], "why": "Default me sirf unchecked exceptions aur errors rollback trigger karte hain. Checked ke liye `rollbackFor` use karo."},
+  {"title": "Khud try karo", "text": "\"POST aane par kya hota hai?\" ka jawab do minute me record karo. Achha jawab filter chain, binding aur validation, service transaction, repository aur status code ka naam leta hai, aur kam se kam do failures mention karta hai."},
+  {"title": "Interview questions", "items": [
+    {"q": "Mujhe batao Spring Boot application start hone par kya hota hai.", "a": "`SpringApplication.run` properties aur profiles se environment taiyaar karta hai, application context banata hai, components scan karta hai, auto-configuration apply karta hai, singleton beans banata aur wire karta hai, embedded server start karta hai aur koi bhi `CommandLineRunner` beans chalata hai."},
+    {"q": "Spring proxies kyun use karta hai, aur unki kya limits hain?", "a": "Proxies tumhara code badle bina method calls ke around transactions ya security jaisa behaviour add karte hain. Wo sirf un calls par lagte hain jo proxy se guzarti hain, isliye self calls aur private methods intercept nahi hote."},
+    {"q": "Endpoint ko aise kaise protect karoge ki users sirf apne orders dekhein?", "a": "Authentication maango, identity ko verified token se lo, aur order id aur owner dono se query karo. Match na ho to 404 return karo, taaki existence reveal na ho."},
+    {"q": "POST ko retry karne ke liye safe kaise banate ho?", "a": "Client se idempotency key lo, use result ke saath unique constraint ke neeche store karo, aur wahi key dobara aaye to stored result return karo."},
+    {"q": "Apne project me agla kya improve karoge?", "a": "Kuch concrete batao, wajah ke saath: refresh tokens, login par rate limiting, metrics aur alerts, ya order flow ke integration tests."}
+  ]},
+  {"items": [
+    "Apna project kahani ki tarah batao, ek solve ki hui problem ke saath",
+    "Filter se database tak request path jaano",
+    "Singletons, proxies aur lazy loading zyadatar trick questions samjha dete hain",
+    "Pehle measure karke debug karo, phir fix",
+    "Saaf batao ki tumhari knowledge kin versions par lagu hoti hai"
+  ]}
+ ]
+}

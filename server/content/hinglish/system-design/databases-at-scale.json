@@ -1,0 +1,179 @@
+{
+ "title": "Databases at Scale",
+ "summary": "Replication, sharding, consistent hashing, CAP/PACELC aur SQL vs NoSQL kaise choose karein.",
+ "part": "Part 2 · Building Blocks",
+ "blocks": [
+  {"text": "Tumhara app tier aasani se clone ho jaata hai. Database nahi hota, kyunki sach uske paas hai. Data ke liye har scaling trick **performance, consistency aur complexity** ke beech ek trade hai. Ye lecture toolbox hai: reads aur safety ke liye replicate karo, writes aur size ke liye shard karo, aur har baar jaano ki tum kya chhod rahe ho."},
+  {"text": "SQL topic se ek quick recap: **index** ek sorted lookup structure hai jo database ko poori table scan kiye bina rows dhoondne deta hai, aur **transaction** changes ka ek group hai jo ya to sab succeed hote hain ya sab fail (**ACID** ka dil). Is page par kuch bhi karne se pehle sahi indexes lagao."},
+  {"text": "Step 1: Replication"},
+  {"text": "Wahi data kai machines par copies me rakho. Fayde: **read scaling**, **high availability** (primary mar jaye to replica ko promote karo), aur **geo-locality**. Classic setup **leader-follower** hai: saari writes leader ko jaati hain, jo apne changes ka log (Postgres me write-ahead log ya **WAL**) followers ko stream karta hai; reads followers par ja sakti hain. Primary/replica ka matlab leader/follower wahi hai."},
+  {"title": "Sync aur async replicas ke saath leader-follower", "edges": [{"label": "writes"}, {"label": "WAL stream"}, null, null, {"label": "reads"}]},
+  {"title": "Replication styles", "head": ["Style", "Kaise", "Pros", "Cons"], "rows": [
+    ["Synchronous", "Leader commit se pehle follower ack ka wait karta hai", "Failover par data loss nahi", "Slow writes; ek slow follower writes rok deta hai"],
+    ["Asynchronous", "Leader commit karta hai, baad me bhejta hai", "Tez writes, slow followers sahan", "Replication lag, failover par loss sambhav"],
+    ["Semi-sync", "Kam se kam ek follower ka wait", "Safety aur speed ka balance", "Baaki par ab bhi thoda lag"],
+    ["Multi-leader", "Kai nodes writes accept karte hain", "Multi-region writes, offline-friendly", "Write conflicts resolve karne padte hain"],
+    ["Leaderless (Dynamo style)", "Writes kai replicas ko jaati hain; kaafi ko confirm karna padta hai (quorum)", "Failover ke liye leader nahi; consistency adjustable", "Conflicts aur out-of-date copies ki repair"]
+  ]},
+  {"title": "Replication lag kaat sakta hai", "text": "User comment post karta hai, page reload hota hai, read ek lagging follower par jaati hai, aur comment gayab hai. Fixes: **read-your-writes** (write ke baad kuch seconds ke liye us user ko leader par route karo), ya monotonic reads (user ko ek replica se chipka do)."},
+  {"title": "Replication lag, trace kiya hua", "messages": [
+    {"text": "comment post karo \"nice!\""},
+    {"text": "INSERT comment"},
+    {"text": "committed"},
+    {"text": "saved"},
+    {"text": "page reload (50 ms baad)"},
+    {"text": "SELECT comments"},
+    {"text": "purani list: change abhi apply nahi hua"},
+    {"text": "change aata hai (200 ms late)"}
+  ]},
+  {"title": "PostgreSQL: followers kitne peeche hain? (leader par chalao)", "notes": [
+    {"text": "Dikhata hai ki har follower `sync` hai ya `async` (ya sync banne ka candidate)."},
+    {"text": "Recent changes us follower par visible hone me kitna time lage. Ise dekho aur is par alert lagao."}
+  ]},
+  {"text": "Leader mar jaye to: failover"},
+  {"items": [
+    {"title": "Detect", "text": "Nodes regular *heartbeats* bhejte hain (\"main zinda hu\"). Kuch seconds ki chuppi leader ko dead mark kar deti hai."},
+    {"title": "Elect", "text": "Sabse up-to-date follower chuno. Nodes ke majority ko **consensus** algorithm (jaise Raft) se agree karna padta hai."},
+    {"title": "Redirect", "text": "Writes ko naye leader par point karo, aur pakka karo ki purana leader writes accept karta na rahe."}
+  ]},
+  {"text": "Khatra **split brain** hai: do nodes dono sochte hain ki wo leader hain aur alag-alag writes accept karte hain. Majority vote maangne se ye rukta hai, isliye clusters me aam taur par voters ki sankhya odd hoti hai, jaise 3 ya 5."},
+  {"title": "3 ya 5 voters kyun", "head": ["Voting nodes", "Majority chahiye", "Kitne failures bach sakte hain"], "rows": [
+    ["2", "2", "0"],
+    ["3", "2", "1"],
+    ["4", "3", "1"],
+    ["5", "3", "2"]
+  ]},
+  {"text": "Quorums"},
+  {"text": "**N** copies ke saath, maan lo ek write tab succeed hoti hai jab **W** copies confirm karein, aur ek read **R** copies se puchti hai. Agar `R + W > N`, to har read kam se kam ek aisi copy ko chhooti hai jisme latest confirmed write hai. Common choice N=3, W=2, R=2 hai."},
+  {"text": "Teen doston ke saath try karo. Tum 2 ko ek secret batate ho. Baad me kisi bhi 2 se pucho ki wo kya jaante hain. Dost sirf 3 hain, isliye jin se tum puchoge unme se kam se kam ek **zaroor** wahi hoga jise tumne bataya tha. Ye forced overlap hi `R + W > N` ka matlab hai."},
+  {"title": "N=3: write set aur read set overlap karte hain", "rows": [
+    {"label": "copies"},
+    {"label": "write W=2"},
+    {"label": "read R=2"}
+  ], "caption": "Read v2 aur v1 dono dekhta hai aur naya wala rakhta hai. B overlap hai."},
+  {"text": "Step 2: Partitioning (sharding)"},
+  {"text": "Replication *saara* data har jagah copy karta hai, isliye jab data ya write volume ek machine se bada ho jaye to ye madad nahi karta. **Sharding** data ko pieces (shards) me todta hai taaki har machine sirf ek slice rakhe. Ab writes aur storage bhi horizontally scale hote hain. Keemat asli hai: cross-shard joins, cross-shard transactions, aur resharding ka dard."},
+  {"title": "Sharding strategies", "head": ["Strategy", "Rule", "Achha", "Bura"], "rows": [
+    ["Range", "user_id 1-1M shard A par, 1M-2M B par", "Range queries aasaan", "Hot spots (sabse naye ids ek hi shard par)"],
+    ["Hash", "shard = hash(key) mod N", "Even distribution", "Range queries bikhar jaati hain; N badalne par lagbhag sab kuch hilta hai"],
+    ["Directory / lookup", "Ek service key ko shard se map karti hai", "Flexible, rebalancing aasaan", "Lookup service bottleneck/SPOF hai"],
+    ["Geo", "Region ke hisaab se shard", "Latency, data residency laws", "Uneven load, cross-region users"],
+    ["Consistent hashing", "Keys aur nodes ring par", "Node jodne par sirf ~1/N keys hilti hain", "Zyada machinery; virtual nodes chahiye"]
+  ]},
+  {"text": "Shard key tumhara sabse bada decision hai. Kharab key ka matlab hot shard, aur hot shard poore system ko slow kar deta hai. Aisi key chuno jiski cardinality high ho aur jo tumhari main query me aati ho (jaise user_id)."},
+  {"text": "Hash mod N kyun toot'ta hai aur consistent hashing kaise fix karta hai"},
+  {"text": "`hash(key) % 4` ke saath 5 servers par jaane se lagbhag 80% keys ka result badal jaata hai. Cache ke liye iska matlab lagbhag sab kuch ek saath miss; database ke liye iska matlab bada data migration. **Consistent hashing** servers aur keys dono ko ek circular hash space par rakhta hai. Key us se clockwise pehle server ki hoti hai. Server jodo ya hatao to sirf padosi arc hilta hai, lagbhag **K/N keys**."},
+  {"title": "Hash ring: har server (A, B, C) do baar dikhta hai", "caption": "Key K, A-v1 aur B-v1 ke beech baithi hai, isliye clockwise chalne par wo server B ki hai. Repeat hue points virtual nodes kehlaate hain.", "edges": [null, null, null, null, null, null, {"label": "owner"}]},
+  {"text": "Ring ko haath se trace karo"},
+  {"text": "Ring ko 0 se 99 ke numbers tak chhota kar do. Hashing server A ko 10 par, B ko 40 par aur C ko 70 par rakhti hai. Key **clockwise** chalti hai (bade numbers ki taraf, 99 ke baad wapas wrap) aur pehle mile server tak jaati hai. Ab server D ko 60 par jodo."},
+  {"head": ["Key kahan girti hai", "A, B, C ke saath owner", "D jodne ke baad owner", "Hili?"], "rows": [
+    ["5", "A (10 par)", "A", "Nahi"],
+    ["25", "B (40 par)", "B", "Nahi"],
+    ["55", "C (70 par)", "D (60 par)", "**Haan**"],
+    ["65", "C (70 par)", "C", "Nahi"],
+    ["90", "A (99 ke paar wrap)", "A", "Nahi"]
+  ]},
+  {"text": "Sirf B aur naye D ke beech ki keys ka owner badla, aur wo sab C se aayi. Har server ke ek hi point ke saath arcs bahut uneven ho sakte hain aur ek padosi saara badlav utha leta hai. Har server ko kai points (virtual nodes) dene se dono problems fix ho jaati hain."},
+  {"title": "consistent-hash.js", "notes": [
+    {"text": "Virtual nodes: har server kai chhote arcs ka owner hai, isliye load barabar ho jaata hai aur fail hua node apni keys kai bache hue nodes me phaila deta hai."},
+    {"text": "Node name + index ko hash karo taaki points ring par bikhar jaayein."},
+    {"text": "Binary search clockwise pehla server dhoondhta hai: O(log n)."},
+    {"text": "Modulo end ke baad wapas pehle point par wrap karta hai: yahi ise ring banata hai."}
+  ]},
+  {"text": "\"80% versus 20%\" ko aankh band karke maan mat lo. `consistent-hash.js` ki aakhri line ko neeche ki lines se badlo aur khud naapo."},
+  {"title": "measure.js - HashRing class ke neeche jodo", "notes": [
+    {"text": "Ek lakh sample keys."},
+    {"text": "Simple modulo rule me har key ka owner."},
+    {"text": "Dono ring measurements ke beech ka ekmatra change: ek aur server."}
+  ]},
+  {"q": "Tum 4 se 5 cache servers par jaate ho. Consistent hashing vs hash mod N me lagbhag kitni keys hilti hain?", "options": ["Dono ~100%", "Consistent ~20%, mod N ~80%", "Consistent ~80%, mod N ~20%", "Dono ~20%"], "why": "Consistent hashing sirf lagbhag 1/N keys ko naye node par reassign karta hai. Mod N lagbhag (N-1)/N keys ko reshuffle karta hai."},
+  {"text": "Query apna shard kaise dhoondhti hai"},
+  {"title": "Shard key ke saath, ek shard. Uske bina, sab.", "caption": "Har shard se puchhna aur jawabon ko merge karna scatter-gather kehlata hai. Ye sabse slow shard jitna slow hota hai.", "edges": [null, null, {"label": "code X9?"}, {"label": "user 42, code X9?"}, {"label": "code X9?"}]},
+  {"text": "Router tumhari app ke andar ek library, ek proxy, ya khud database ho sakta hai (Cassandra, MongoDB aur DynamoDB tumhare liye route karte hain). Agar tum aksar aisi cheez se search karte ho jo shard key nahi hai, to us value se shard key tak ka doosra lookup table ya index rakho, aur extra write ko accept karo."},
+  {"title": "1,024 logical shards ke saath resharding", "head": ["Step", "Machines", "Har ek par logical shards", "Kya hilta hai"], "rows": [
+    ["Start", "4", "256", "Kuch nahi"],
+    ["Double karo", "8", "128", "Aadhe logical shards, poori unit ki tarah"],
+    ["Key se logical shard", "koi bhi", "`hash(user_id) % 1024`", "Ye formula **kabhi** nahi badalta"],
+    ["Logical shard se machine", "koi bhi", "config me ek chhota map", "Sirf ye map update hota hai"]
+  ]},
+  {"text": "Sharding ki keemat"},
+  {"items": [
+    "**Cross-shard joins aur transactions** dardnaak hain. Kuch data ki copies saath rakho (*denormalise*), maan lo ki copies baad me catch up karti hain (*eventual consistency*), ya sagas use karo (Microservices lecture dekho).",
+    "**Hot partitions**: ek celebrity user ya trending key ek shard ko overload kar deti hai. Us key ko kai me todo (random suffix jodo, jise *salting* kehte hain) ya use dedicated shard do.",
+    "**Resharding** ka plan pehle din se chahiye. Bahut saare logical shards (maan lo 1024) ko kam machines par map karo.",
+    "**Unique IDs** ab ek auto-increment counter se nahi aa sakte. Neeche dekho.",
+    "**Operational load**: backups, schema migrations aur monitoring shard count se multiply ho jaate hain."
+  ]},
+  {"text": "Central counter ke bina unique IDs"},
+  {"head": ["Option", "Ye kya hai", "Trade-off"], "rows": [
+    ["UUIDv4", "128-bit random value", "Coordination nahi; random order indexes ke liye unfriendly"],
+    ["UUIDv7", "128 bits jo timestamp se shuru hote hain", "Time se sort hota hai; creation time reveal karta hai"],
+    ["Snowflake style", "64 bits: time + machine number + sequence", "Compact aur sortable; unique machine numbers aur sahi clocks chahiye"],
+    ["ID ranges", "Ek central service har server ko numbers ka block deti hai", "Chhote IDs; chalaye rakhne ke liye ek aur service"]
+  ]},
+  {"title": "Classic Snowflake layout", "rows": [
+    {"label": "bits"},
+    {"label": "matlab"}
+  ], "caption": "Milliseconds ke 41 bits lagbhag 69 saal chalte hain. 12 bits har machine par har millisecond me 4,096 IDs allow karte hain."},
+  {"title": "Ise der se karo", "text": "Pehle sasti options khatam karo: indexes, caching, read replicas, purana data archive karna, bada hardware. Kai products ek achhe-tune Postgres with replicas par karodon users serve karte hain. Shard tabhi karo jab numbers majboor karein."},
+  {"text": "CAP theorem aur PACELC"},
+  {"text": "Kai machines par phaile database me **network partition** (kuch nodes baaki tak nahi pahunch paate; sharding se iska koi lena-dena nahi) kabhi na kabhi hoga hi. **CAP** kehta hai ki partition ke dauran tumhe chunna padega: **Consistent** rehna (har read latest write dekhe, isliye kuch requests refuse karni padengi) ya **Available** rehna (har request ko jawab mile, shayad stale). Partition tolerance optional nahi hai, isliye asli choice C vs A hai *jab network tootta hai*."},
+  {"title": "Partition ke dauran choice: stock 1 tha, node B ko node A sunai nahi deta", "messages": [
+    {"text": "last wala kharido"},
+    {"text": "ok, stock ab 0"},
+    {"text": "B ko batao: LOST (network cut)"},
+    {"text": "last wala kharido"},
+    {"text": "CP: \"confirm nahi kar sakte, baad me try karo\""},
+    {"text": "AP: \"ok\" (do baar bik gaya, baad me fix karenge)"}
+  ]},
+  {"text": "Aakhri do arrows **alternatives** hain: B inme se ek hi karta hai. (CP system me A pehli sale accept kare, iske liye use us side par hona chahiye jiske paas ab bhi copies ka majority ho.) Refuse karne se thodi der ke liye ek sale jaati hai. Accept karne ka matlab hai tumhe double sale ka plan chahiye, jaise maafi aur refund."},
+  {"left": {"title": "CP system", "items": ["Partition ke dauran refuse karta hai ya error deta hai", "Kabhi stale data return nahi karta", "Examples: etcd, ZooKeeper, HBase, Spanner, MongoDB with majority reads and writes", "Use karo: paisa, inventory, leader election"]}, "right": {"title": "AP system", "items": ["Partition ke dauran jawab dena jaari rakhta hai", "Stale data de sakta hai, baad me reconcile karta hai", "Examples: Cassandra, DynamoDB (eventual reads), Riak, CouchDB", "Use karo: feeds, carts, likes, sessions"]}},
+  {"text": "CAP sirf failures ki baat karta hai. **PACELC** normal case jodta hai: agar **P**artition hai to **A** ya **C** chuno; **E**lse (partition nahi) to **L**atency ya **C**onsistency chuno. Healthy network par bhi synchronously replicate karne me latency lagti hai. Isliye DynamoDB lagbhag PA/EL hai (tez aur default me eventually consistent), jabki Spanner jaisa strongly consistent system PC/EC hai (correctness ke liye latency bharta hai)."},
+  {"title": "Consistency models, lagbhag sabse kamzor se sabse strong tak", "head": ["Model", "Guarantee", "Example"], "rows": [
+    ["Eventual", "Writes ruk jaayein to copies barabar ho jaati hain", "DNS, Cassandra level ONE par"],
+    ["Read-your-writes", "Tum apne khud ke updates dekhte ho", "Profile edit phir reload"],
+    ["Monotonic reads", "Time kabhi peeche jaata nahi dikhta", "Sticky replica"],
+    ["Causal", "Effects causes ke baad aate hain (comment ke baad reply)", "Chat threads, MongoDB causal sessions"],
+    ["Linearizable", "Ek copy jaisa behave karta hai, real-time order", "Bank balance, locks, etcd"]
+  ]},
+  {"text": "SQL vs NoSQL: kaise choose karein"},
+  {"title": "Database families aur wo kahan chamakti hain", "head": ["Family", "Examples", "Model", "Kab chuno"], "rows": [
+    ["Relational", "PostgreSQL, MySQL", "Tables, joins, ACID", "Structured data, transactions, ad hoc queries (default choice)"],
+    ["Document", "MongoDB, Firestore", "JSON docs", "Flexible schema, aggregates jo saath padhe jaate hain"],
+    ["Key-value", "Redis, DynamoDB", "key -> blob", "Sessions, caches, simple massive-scale lookups"],
+    ["Wide-column", "Cassandra, HBase, Bigtable", "Partition key + clustering", "Huge write throughput, time series, messages"],
+    ["Graph", "Neo4j", "Nodes aur edges", "Gehre relationship traversal (recommendations, fraud)"],
+    ["Search", "Elasticsearch, OpenSearch", "Inverted index", "Full-text, filters, log search"],
+    ["Object store", "S3, GCS", "Key se blobs", "Images, video, backups"],
+    ["Time series", "InfluxDB, TimescaleDB", "Timestamped points", "Metrics, IoT"]
+  ]},
+  {"text": "Kuch databases tez write kyun karte hain"},
+  {"left": {"title": "B-tree (Postgres, MySQL)", "items": ["Disk par sorted tree ko wahin update karta hai", "Bahut achhi, predictable reads", "Har write random jagahon ko chhoo sakti hai"]}, "right": {"title": "LSM tree (Cassandra, HBase)", "items": ["Writes ko memory me buffer karta hai, phir sorted files likhta hai", "Bahut high write throughput", "Reads ko kai files check karni pad sakti hain; background merging chahiye"]}},
+  {"text": "Interview me \"NoSQL scale karta hai, SQL nahi\" mat bolo. Ye galat hai. Modern SQL (Postgres, Spanner, CockroachDB) bhi scale hota hai. Access pattern, consistency needs aur team skill ke hisaab se decide karo."},
+  {"title": "Real life me", "text": "Sharding ek bade library ko alag mohallon me branches me todna hai (A-F ki kitabein yahan, G-M wahan). Replication har branch ki photocopy rakhna hai, taaki ek branch jal jaye to kaam chalta rahe. Dono saath kaam karte hain: har shard ke apne replicas hote hain."},
+  {"q": "Ek payments ledger kabhi stale balance nahi dikha sakta, chahe network split ke dauran requests reject karni padein. Kaun sa fit hai?", "options": ["AP, eventual consistency", "CP, strong consistency", "Koi replication nahi", "Cache-only"], "why": "Availability se zyada correctness ka matlab partition ke dauran consistency chunna (CP)."},
+  {"title": "Symptom, wajah, fix", "head": ["Symptom", "Sambhavit wajah", "Fix"], "rows": [
+    ["Table badhne par queries slow hoti hain", "Index missing, isliye har row scan hoti hai", "Query plan padho aur index lagao"],
+    ["User ko wo nahi dikhta jo usne abhi save kiya", "Replication lag", "Apni recent writes leader se padho"],
+    ["\"Too many connections\" errors", "Kai app servers, har ek ka bada pool", "Chhote pools; PgBouncer jaisa connection pooler"],
+    ["Ek shard 90% par, baaki 20% par", "Hot key ya kharab chuni gayi shard key", "Hot key ko todo; mushkil hone se pehle key badlo"],
+    ["Failover ke baad data lost", "Asynchronous replication: naya leader peeche tha", "Jo writes matter karti hain unpar kam se kam ek follower ka wait karo"],
+    ["Ek record ki do alag values", "Multi-leader ya leaderless store me concurrent writes", "Conflict rule tay karo: last write wins, merge, ya user se pucho"]
+  ]},
+  {"title": "Khud try karo", "text": "`measure.js` me ring ko `new HashRing(1)` (har server ka ek point) se banao aur print karo ki chaaron servers me se har ek kitni keys ka owner hai. Sahi result me shares bahut uneven honge (ek server ko lagbhag 70% aur doosre ko 5% se kam), jabki har server ke 100 points har ek ko lagbhag 20% se 30% ke beech dete hain."},
+  {"items": [
+    {"q": "Replication vs sharding: kab kaun sa?", "a": "Jab data ek machine me fit ho tab read scaling aur availability ke liye replication. Jab data size ya write throughput ek machine se zyada ho tab sharding. Bade systems dono use karte hain: har shard replicate hota hai."},
+    {"q": "Shard key kaise chunte ho?", "a": "High cardinality, even distribution, zyada tar queries me maujood (taaki wo ek shard par jaayein), aur monotonically badhne wali nahi. Example: user data ke liye user_id ka hash. Timestamps ya akela country avoid karo."},
+    {"q": "Kya CAP hamesha 3 me se 2 chunne ki baat hai?", "a": "Nahi. Partition ke bina tum C aur A dono pa sakte ho. CAP partition ke dauran ki choice batata hai. PACELC normal operation me latency vs consistency ka trade-off jodta hai."},
+    {"q": "Quorum kya hota hai?", "a": "N replicas ke saath, W par likho aur R se padho aise ki R + W > N. Read aur write sets overlap karte hain, isliye read kam se kam ek aisi copy tak pahunchti hai jisme latest successful write hai. N=3, W=2, R=2 common hai. Ye khud concurrent writes ko resolve nahi karta."}
+  ]},
+  {"items": [
+    "Reads aur availability ke liye replicate karo; storage aur write scale ke liye shard karo.",
+    "Async replication ka matlab lag; read-your-writes se handle karo.",
+    "Virtual nodes ke saath consistent hashing topology badalne par sirf ~1/N keys hilata hai.",
+    "Shard key ka choice sabse critical decision hai; hot keys aur cross-shard queries se bacho.",
+    "CAP: partition me C ya A chuno. PACELC baaki time latency vs consistency jodta hai.",
+    "DB ko access patterns aur consistency needs se chuno; jab tak galat sabit na ho, Postgres default rakho."
+  ]}
+ ]
+}

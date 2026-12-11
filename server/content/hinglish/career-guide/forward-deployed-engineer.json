@@ -1,0 +1,125 @@
+{
+ "title": "Forward Deployed Engineer",
+ "summary": "Ek engineer jo customers ke saath kaam karta hai aur unke business ke andar hi solutions banata hai, aksar AI ke saath.",
+ "part": "Part 2 · The roles in this app",
+ "blocks": [
+  {"text": "Ye role kya hai"},
+  {"text": "**Forward Deployed Engineer** (FDE) ek software engineer hota hai jo seedha customer ke saath kaam karta hai, pata lagata hai ki unka kaam asal me kis cheez se slow ho raha hai, aur uska fix banata hai. **Forward deployed** ka matlab hai wahan tainaat hona jahan kaam hota hai."},
+  {"text": "Ye role sabse zyada Palantir se jaana jata hai, jo ek data software company hai. AI companies aur doosre log jab businesses ko **language models** (AI programs jo text padhte aur likhte hain) real kaam me lagane me madad karte hain, tab se ye role tezi se badha hai."},
+  {"title": "Ek chhota sa engagement", "caption": "Engineer customer se bhi baat karta hai aur apni product team se bhi.", "messages": [
+    {"text": "Replies slow hain"},
+    {"text": "Mujhe ek dikhao"},
+    {"text": "Pehla version banao"},
+    {"text": "Apne cases par try karo"},
+    {"text": "Ye do fail ho rahe hain"},
+    {"text": "Ek feature missing hai"}
+  ]},
+  {"title": "Real life me", "text": "Ek shop ready-made shelves bechti hai. Ek fitter tumhare ghar aata hai, dekhta hai ki deewar seedhi nahi hai, aur shelves ko wahan fit karwa deta hai. Phir wo shop ko batata hai ki customers ko baar baar kya chahiye hota hai."},
+  {"text": "Ek din me tum kya karte ho"},
+  {"items": [
+    {"title": "Users se baat karo", "text": "Pucho ki unka time kahan jaata hai, aur unhe kaam karte hue dekho."},
+    {"title": "Kuch chhota plan karo", "text": "Ek aisa goal tay karo jise measure kar sako, jaise minutes per ticket."},
+    {"title": "Unke data par build karo", "text": "Aksar messy data hota hai, aise systems se nikala hua jinhe tumne design nahi kiya."},
+    {"title": "Dikhao", "text": "Demo do, failures collect karo aur jo important hain unhe fix karo."},
+    {"title": "Use dependable banao", "text": "Log us par bharosa karein, usse pehle checks, access control aur monitoring lagao."}
+  ]},
+  {"text": "Aadha skill code hai aur aadha sunna. Agar customer bole \"hume chatbot chahiye\", to tumhari sabse achhi chaal ek sawaal hai, chatbot nahi."},
+  {"text": "Walkthrough: complaint se measure tak"},
+  {"title": "Ek engagement, kalpanik numbers ke saath", "head": ["Stage", "Kya kaha ya kiya gaya", "Kaise likha gaya"], "rows": [
+    ["Complaint", "\"Replies slow hain\"", "Abhi problem statement nahi hai"],
+    ["Watching", "Zyada time sahi policy dhundhne me jaata hai", "Slow step"],
+    ["Baseline", "20 recent tickets ka time naapa, median 11 minutes", "Starting point"],
+    ["Goal", "Median 7 minutes se kam, bina galat replies badhaye", "Measure aur guardrail"],
+    ["Slice", "Policy documents par search, source dikhate hue", "Pehle kya banega"],
+    ["Result", "Do hafte baad wahi measure compare karo", "Rakho, badlo ya band karo"]
+  ]},
+  {"title": "Measure, kuch lines me", "notes": [
+    {"text": "Median ek bahut lambe ticket se bigadta nahi hai."}
+  ]},
+  {"text": "Sabse lamba ticket ab bhi lamba hai (18 minutes). Use chhupao mat. Pucho ki wo ticket alag kyun tha, kyunki wahi tumhara agla kaam ho sakta hai."},
+  {"text": "Jo tum nahi karte"},
+  {"left": {"title": "Job ka hissa", "items": [
+    "Customer ki asli problem samajhna",
+    "APIs, data aur AI models ke saath build karna",
+    "Existing systems se connect karna",
+    "Demo dena, measure karna aur report karna"
+  ]}, "right": {"title": "Job ka hissa nahi", "items": [
+    "Selling, bhale hi customers se aksar milte ho",
+    "Sirf support tickets ka jawab dena",
+    "Perfect likhi hui requirement ka intezaar karna",
+    "Naye models par research aur training karna"
+  ]}},
+  {"title": "Paas wale roles se ye kaise alag hai", "head": ["Role", "Ek line me"], "rows": [
+    ["Software engineer", "Bahut saare customers ke liye product banata hai"],
+    ["Solutions engineer", "Dikhata hai ki product kisi need me kaise fit hota hai, aksar sale ke aas-paas"],
+    ["Consultant", "Client ko salah deta hai ya unka project deliver karta hai"],
+    ["Forward deployed engineer", "Ek customer ke operation ke andar kaam karta hua result build karke ship karta hai"]
+  ]},
+  {"q": "Ek customer bolta hai: \"Hamare process me AI laga do.\" Forward deployed engineer ko sabse pehle kya karna chahiye?", "options": [
+    "Sabse bada model chuno",
+    "Price list bhej do",
+    "Pata lagao ki kaun sa task painful hai, kiske liye aur kitni baar",
+    "Detailed specification ka intezaar karo"
+  ], "why": "Is job me vague request normal hai. Koi bhi technology chunne se pehle problem samajhna aata hai."},
+  {"text": "Beginners kahan galti karte hain"},
+  {"title": "Galti aur behtar move", "head": ["Galti", "Kya hota hai", "Behtar move"], "rows": [
+    ["Jo pehli cheez maangi gayi wahi bana dena", "Ek aisa tool jo koi use nahi karta", "Pehle kaam ko dekho"],
+    ["Wahin ke wahin promise kar dena", "Tumhari company deliver nahi kar paati", "\"Main Friday tak confirm karunga\""],
+    ["Sirf happy cases test karna", "Users ke saamne fail ho jaata hai", "Real, mushkil examples collect karo"],
+    ["Project ke baad koi owner nahi", "Toot jaata hai aur toota hi rehta hai", "Tay karo ki maintain kaun karega"]
+  ]},
+  {"title": "Ek finished solution me kya chahiye", "layers": [
+    {"label": "Users kya dekhte hain", "sub": "unke normal tool ke andar"},
+    {"label": "Rules aur AI", "sub": "sources aur limits ke saath"},
+    {"label": "Unke systems se connections", "sub": "kam se kam access jo chahiye"},
+    {"label": "Monitoring aur ek owner", "sub": "taaki ye chalta rahe"}
+  ]},
+  {"text": "Sabse neeche wali layer wahi hai jise demos chhod dete hain. **Forward Deployed Engineering** topic in sab par ek worked story ke saath chalta hai."},
+  {"text": "Kya seekhna hai, order me"},
+  {"title": "FDE roadmap, upar se neeche padho", "layers": [
+    {"label": "1. Yahan se shuru karo", "sub": "Computer Basics, Tech Careers Explained"},
+    {"label": "2. Code", "sub": "Git & GitHub, Python"},
+    {"label": "3. Data aur APIs", "sub": "SQL & PostgreSQL, FastAPI & Django, REST APIs & Auth"},
+    {"label": "4. AI", "sub": "LLMs & Prompting, Building AI Apps"},
+    {"label": "5. Customer ka craft", "sub": "Forward Deployed Engineering"},
+    {"label": "6. Bade systems", "sub": "System Design"}
+  ]},
+  {"text": "Nice to have: **JavaScript**, **TypeScript**, **React**, **Docker & Deployment** aur **Cloud & AWS**. Roadmap screen par **Python** yahan ke order se neeche dikh sakta hai. Use jaldi seekho. Kuch topics abhi bhi \"Coming soon\" dikha sakte hain."},
+  {"text": "Interviews me kya poochte hain"},
+  {"title": "FDE interview areas", "head": ["Area", "Kaisa dikhta hai"], "rows": [
+    ["Coding", "Python ya TypeScript, aksar data ya APIs ke saath"],
+    ["Data", "APIs, SQL aur messy records clean karna"],
+    ["AI", "LLMs, RAG (retrieve kiye documents se jawab dena), agents aur quality test karna"],
+    ["Case study", "Ek vague customer problem ko zor se bolkar scope karna"],
+    ["Communication", "Ek technical idea ko simple tarike se samjhana"]
+  ]},
+  {"text": "Ye role kahan tak le jaa sakta hai"},
+  {"items": [
+    {"title": "Senior ya lead FDE", "text": "Bade engagements aur doosron ko guide karna."},
+    {"title": "Product engineering ya product management", "text": "Tumhe pata hota hai ki customers ko asal me kya chahiye."},
+    {"title": "Solutions architect", "text": "Systems kaise ek saath fit hon, ye design karna."},
+    {"title": "Founder", "text": "Kuch log real problems ke baare me jo seekhte hain, usse apni company shuru kar dete hain."}
+  ]},
+  {"title": "Maangi gayi experience check karo", "text": "Is role ki bahut saari openings kai saal ka kaam maangti hain, aur kuch me regular travel hota hai. Agar tum abhi shuru kar rahe ho, to ek developer role jo tumhari base banaye, ek samajhdaar pehla kadam hai."},
+  {"text": "Tum abhi practise kar sakte ho: ek real shop ya club ki ek chhoti problem me madad karo, aur likho ki tumne kya pucha, kya banaya aur kya measure kiya."},
+  {"q": "Ye role kis insaan ko sabse zyada pasand aayega?", "options": [
+    "Jise coding pasand hai aur jo unclear problems par users se baat karna bhi enjoy karta hai",
+    "Jise fixed, poore likhe hue tasks chahiye aur koi meeting nahi",
+    "Jise sirf logos design karna hai",
+    "Jise apna kaam explain karna pasand nahi"
+  ], "why": "Is job me hands-on engineering ke saath un logon se close aur baar baar contact hota hai jinki needs abhi clear nahi hain."},
+  {"title": "Khud try karo", "text": "Ye sentence lo: \"Hamare stock counts hamesha galat rehte hain\". Kuch bhi build karne se pehle paanch sawaal likho jo tum poochoge. Sahi set me ye sab aate hain: ek real recent example, kise ye dikhta hai, kitni baar hota hai, numbers kahan se aate hain, aur galat hone par kya hota hai. Paanch me se kisi me bhi koi technology ka naam nahi hota."},
+  {"title": "Interview angle", "items": [
+    {"q": "Aap customers ke saath kaam kyun karna chahte ho?", "a": "Ek sachchi kahani batao jisme user se baat karne se tumne jo banaya wo badal gaya, aur uska result kya raha."},
+    {"q": "Kya ye sales role hai?", "a": "Nahi. Tum kisi sale me madad kar sakte ho ye dikhakar ki kuch kaam karta hai, lekin core hai software build aur ship karna jo customer ki problem solve kare."},
+    {"q": "Aap manager ko API kaise samjhaoge?", "a": "Ye ek tay kiya hua tarika hai jisse ek system doosre se information maangta hai ya kuch karwata hai, jaise menu se order karna."}
+  ]},
+  {"items": [
+    "FDE **customer ke business ke andar solutions banata hai**.",
+    "Kaam me discovery, coding, integration aur communication sab milte hain.",
+    "Python, data, APIs aur AI core skills hain.",
+    "Ye sales job nahi hai aur sirf support bhi nahi.",
+    "Bahut saari openings experience expect karti hain, isliye route plan karo."
+  ]}
+ ]
+}

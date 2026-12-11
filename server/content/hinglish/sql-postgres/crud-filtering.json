@@ -1,0 +1,168 @@
+{
+ "title": "CRUD, filtering aur sorting",
+ "summary": "INSERT, SELECT, UPDATE, DELETE, WHERE, NULL logic, LIKE, ORDER BY, LIMIT, aur saath me UPSERT aur RETURNING.",
+ "part": "Part 2 · Querying",
+ "blocks": [
+  {"text": "Seed data jis par hum poore course me queries chalayenge"},
+  {"text": "**CRUD** ka matlab Create, Read, Update, Delete: data ke saath tum yahi chaar kaam karte ho. SQL me ye `INSERT`, `SELECT`, `UPDATE` aur `DELETE` hain. Hum sample (\"seed\") data insert karke shuru karte hain. Ye **ek hi baar** chalao, lecture 2 ki schema ke turant baad."},
+  {"title": "seed.sql", "notes": [
+   {"text": "Multi-row INSERT: ek round trip, alag-alag statements se kaafi fast"},
+   {"text": "Hum columns explicitly list karte hain; id aur joined_at apne aap bhar jaate hain"},
+   {"text": "Rohan ka koi city nahi hai: NULL ka matlab \"unknown\", empty string nahi"},
+   {"text": "DSA ka koi instructor nahi hai, aur usme koi enrolled nahi hai. Baad ke join demos ke liye perfect"}
+  ]},
+  {"title": "Data kaisa dikhta hai (enrollments)", "caption": "Highlighted: 90 se upar ke scores. Rohan (5) ki koi enrollment nahi hai; DSA (4) me koi student nahi hai.", "rows": [
+   {"label": "student_id"},
+   {"label": "course_id"},
+   {"label": "score"}
+  ]},
+  {"text": "SELECT: asli workhorse"},
+  {"title": "basic reads", "notes": [
+   {"text": "psql me SELECT * theek hai, lekin code me ye columns add hone par toot jaata hai aur bandwidth waste karta hai"},
+   {"text": "SELECT me compute bhi kar sakte ho. AS output column ka naam badalta hai"},
+   {"text": "DISTINCT duplicate result rows hata deta hai"}
+  ]},
+  {"title": "Teesri query ka result (title aur GST ke saath fee)", "head": ["course", "fee_with_gst"], "rows": [
+   ["SQL Basics", "1178.8200"],
+   ["Node.js", "1768.8200"],
+   ["React", "1532.8200"],
+   ["DSA", "2358.8200"]
+  ]},
+  {"text": "`SELECT *` paanchon students ko har column ke saath deta hai, doosri query unhi paanch ke sirf `name` aur `city` deti hai, aur `SELECT DISTINCT city` chaar values deta hai: Pune, Delhi, Mumbai aur NULL, kisi guaranteed order ke bina."},
+  {"text": "Execution ka logical order"},
+  {"text": "Tum SELECT pehle *likhte* ho, lekin database use pehle *chalata* nahi. **Alias** wo naya naam hai jo tum `AS` se dete ho. Asli order jaan lo to \"WHERE me apna alias kyun use nahi kar sakta?\" wale 90% sawaalon ka jawab mil jaata hai. (JOIN, GROUP BY aur HAVING lectures 4 aur 5 me aayenge.)"},
+  {"title": "SELECT ka logical processing order", "steps": [
+   {"label": "FROM / JOIN", "sub": "tables chuno"},
+   {"label": "WHERE", "sub": "rows filter karo"},
+   {"label": "GROUP BY", "sub": "groups banao"},
+   {"label": "HAVING", "sub": "groups filter karo"},
+   {"label": "SELECT", "sub": "columns compute karo"},
+   {"label": "ORDER BY", "sub": "sort karo"},
+   {"label": "LIMIT", "sub": "kaat do"}
+  ]},
+  {"text": "WHERE, SELECT se pehle chalta hai, isliye tum WHERE ke andar SELECT alias use nahi kar sakte. ORDER BY baad me chalta hai, isliye wahan aliases kaam karte hain."},
+  {"text": "WHERE: rows filter karna"},
+  {"title": "Operators jo tum roz use karoge", "head": ["Operator", "Example", "Matlab"], "rows": [
+   ["`= <> != < <= > >=`", "`fee >= 1300`", "Comparison (`<>` aur `!=` dono ka matlab not equal)"],
+   ["`AND OR NOT`", "`city = 'Pune' AND score > 80`", "Conditions combine karo. AND, OR se tight bandhta hai: parentheses use karo"],
+   ["`BETWEEN a AND b`", "`score BETWEEN 80 AND 90`", "Dono ends inclusive"],
+   ["`IN (...)`", "`city IN ('Pune','Delhi')`", "List ki kisi bhi value se match karta hai"],
+   ["`LIKE` / `ILIKE`", "`name ILIKE 'a%'`", "`%` koi bhi chars, `_` ek char. ILIKE case ignore karta hai (sirf Postgres)"],
+   ["`IS NULL`", "`city IS NULL`", "NULL test karne ka SIRF ek sahi tareeka"],
+   ["`IS DISTINCT FROM`", "`a IS DISTINCT FROM b`", "NULL-safe not-equal"],
+   ["`~`, `~*`", "`email ~ '^a.*com$'`", "Regular expression (text pattern) match; `~*` case ignore karta hai"]
+  ]},
+  {"text": "NULL: jo sabko kaat leta hai"},
+  {"text": "NULL zero nahi hai, empty string nahi hai. Iska matlab **unknown** hai. Unknown se jo bhi compare karo, result unknown aata hai. SQL **three-valued logic** use karta hai: TRUE, FALSE, UNKNOWN. `WHERE` sirf wahi rows rakhta hai jinme condition TRUE ho, isliye UNKNOWN wali rows chupchap gayab ho jaati hain."},
+  {"title": "NULL ke traps", "notes": [
+   {"text": "= NULL kabhi match nahi karta, NULL ko bhi nahi"},
+   {"text": "NULL <> 'Pune' UNKNOWN hai, isliye Rohan filter ho jaata hai. Classic bug"},
+   {"text": "COALESCE pehla non-NULL argument return karta hai"},
+   {"text": "NULLIF(a,b) a = b hone par NULL deta hai. 1 / NULLIF(x,0) ke liye mast"}
+  ]},
+  {"text": "NULL ko \"mujhe nahi pata\" ki tarah padho. Kya ek unknown city Pune se alag hai? Tum keh nahi sakte. To Postgres haan nahi kehta, aur `WHERE` sirf saaf haan ko aage jaane deta hai."},
+  {"title": "UNKNOWN, AND / OR ke saath kaise combine hota hai", "head": ["a", "b", "a AND b", "a OR b"], "rows": [
+   ["TRUE", "UNKNOWN", "UNKNOWN", "TRUE"],
+   ["FALSE", "UNKNOWN", "FALSE", "UNKNOWN"],
+   ["UNKNOWN", "UNKNOWN", "UNKNOWN", "UNKNOWN"]
+  ]},
+  {"q": "Hamare seed data ke saath `SELECT * FROM students WHERE city <> 'Pune'` kitni rows return karta hai?", "options": [
+   "3 (Diya, Meera, Rohan)",
+   "2 (Diya, Meera)",
+   "0",
+   "5"
+  ], "why": "Rohan ka city NULL hai; NULL <> 'Pune' UNKNOWN hai, isliye wo bahar ho jaata hai. Tumhe `OR city IS NULL` lagana padega."},
+  {"title": "NULL queries kya return karti hain", "head": ["Condition", "Returned rows"], "rows": [
+   ["`city = NULL`", "koi nahi"],
+   ["`city IS NULL`", "Rohan"],
+   ["`city <> 'Pune'`", "Diya, Meera"],
+   ["`city <> 'Pune' OR city IS NULL`", "Diya, Meera, Rohan"]
+  ]},
+  {"text": "Roz ke functions aur CASE"},
+  {"text": "**Function** values leta hai aur ek result return karta hai, jaise `lower(name)`. Functions ko `SELECT`, `WHERE` aur `ORDER BY` me use kar sakte ho. `CASE` SQL ka if/else hai: conditions ke hisaab se ek value chunta hai."},
+  {"title": "Functions jo baar-baar milenge", "head": ["Function", "Kya karta hai", "Example result"], "rows": [
+   ["`lower(x)`, `upper(x)`", "Letter case badalta hai", "`upper('pune')` → PUNE"],
+   ["`length(x)`, `trim(x)`", "Characters gino, bahar ke spaces hatao", "`length('SQL')` → 3"],
+   ["`round(n, 1)`", "1 decimal place tak round karo", "`round(87.25, 1)` → 87.3"],
+   ["`now()`, `current_date`", "Abhi ka moment, aaj ka din", "Tumne kab run kiya us par depend karta hai"],
+   ["`date_trunc('month', t)`", "Timestamp ko month tak kaat do", "us month ka pehla din"],
+   ["`EXTRACT(YEAR FROM t)`", "Ek hissa nikaalo", "2026"],
+   ["`value::type`", "Type me convert (cast) karo", "`'42'::int` → 42"]
+  ]},
+  {"title": "CASE aur date maths", "notes": [
+   {"text": "Conditions upar se neeche check hoti hain; pehli TRUE wali jeet jaati hai"},
+   {"text": "ELSE fallback hai. Iske bina, koi match na ho to NULL milta hai"},
+   {"text": "Interval time ki ek lambai hai jise tum date me jod ya ghata sakte ho"}
+  ]},
+  {"q": "Ek table me Diya (Delhi), Aarav (Pune) aur Kabir (Pune) hain. `WHERE city = 'Delhi' OR city = 'Pune' AND name = 'Kabir'` kaun se names return karta hai?", "options": [
+   "Sirf Kabir",
+   "Diya, Aarav aur Kabir",
+   "Diya aur Kabir",
+   "Koi row nahi"
+  ], "why": "AND, OR se pehle apply hota hai, isliye ye aise padha jaata hai: Delhi ka koi bhi, ya Pune ka koi jiska naam Kabir ho. OR ke around brackets lagane se matlab badal jaata."},
+  {"title": "CASE query ka result", "head": ["student_id", "course_id", "score", "grade"], "rows": [
+   ["4", "2", "95", "excellent"],
+   ["2", "1", "91", "excellent"],
+   ["2", "3", "88", "good"],
+   ["1", "1", "85", "good"],
+   ["3", "1", "85", "good"],
+   ["1", "2", "72", "keep practising"]
+  ]},
+  {"text": "ORDER BY, LIMIT, OFFSET"},
+  {"title": "sorting aur paging", "notes": [
+   {"text": "Multiple sort keys. Deterministic pages ke liye hamesha ek unique tie-breaker lagao"},
+   {"text": "NULLS FIRST / NULLS LAST decide karta hai ki NULLs kahan aayenge"},
+   {"text": "OFFSET 20 bhi 20 rows padhta hai aur fenk deta hai. Page 10,000 dardnaak hai"},
+   {"text": "Keyset (cursor) pagination: aakhri dekhi hui id yaad rakho. Index (lecture 9) seedha wahan kood jaata hai"}
+  ]},
+  {"title": "ORDER BY nahi = order nahi", "text": "`ORDER BY` ke bina row order **guaranteed nahi** hai, chahe aaj wo sorted dikhe. Aisa code kabhi mat likho jo uspar depend kare."},
+  {"title": "Top 3 scores (upar ki pehli query)", "head": ["student_id", "score"], "rows": [
+   ["4", "95"],
+   ["2", "91"],
+   ["2", "88"]
+  ]},
+  {"title": "Paanch sorted ids par LIMIT 2 OFFSET 2", "rows": [
+   {"label": "sorted ids"}
+  ], "caption": "OFFSET wali rows bhi padhi jaati hain aur phir fenk di jaati hain, isliye deep pages slow ho jaate hain."},
+  {"text": "INSERT, UPDATE, DELETE aur RETURNING"},
+  {"text": "Postgres `RETURNING` se wo rows wapas de sakta hai jo tumne abhi badli hain. Isse ek doosri query bachti hai, aur app generated `id` isi tarah wapas leti hai."},
+  {"text": "Hum practice karna chahte hain bina seed data bigaade, kyunki aage ke lectures ko wo chahiye. Isliye ek safety net use karte hain: `BEGIN;` ek trial run shuru karta hai, aur `ROLLBACK;` `BEGIN` ke baad kiye har change ko fenk deta hai. (`COMMIT;` unhe rakh leta. Zyada lecture 10 me.)"},
+  {"title": "data likhna", "notes": [
+   {"text": "RETURNING bina SELECT ke generated id + defaults de deta hai"},
+   {"text": "WHERE bhool gaye to HAR row update ho jaayegi. Pehle wahi WHERE lagakar SELECT chalao"},
+   {"text": "DELETE ke saath bhi yahi: WHERE ke bina poori table delete ho jaati hai"}
+  ]},
+  {"title": "Safe habit", "text": "psql me kisi bhi risky UPDATE/DELETE se pehle `BEGIN;` type karo. Dekho kitni rows badli aur SELECT se unhe dekho. Sab theek? `COMMIT;`. Gadbad? `ROLLBACK;`. Is ek aadat ne kai careers bachaye hain."},
+  {"text": "UPSERT: INSERT ... ON CONFLICT"},
+  {"text": "Normal `INSERT` fail ho jaata hai agar row UNIQUE ya primary key rule tod de. **Upsert** ka matlab \"insert karo, ya agar pehle se hai to uski jagah kuch aur karo\"."},
+  {"title": "insert-or-update", "notes": [
+   {"text": "Conflict target: wo unique/PK columns jo takra sakte hain"},
+   {"text": "EXCLUDED wo row hai jo tumne insert karne ki koshish ki. Uska score existing row par copy karo"},
+   {"text": "DO NOTHING duplicate ko chupchap skip kar deta hai, isliye do baar chalana harmless hai"}
+  ]},
+  {"text": "`EXCLUDED` wo row hai jo darwaze se wapas bhej di gayi. Purani row table me hi rehti hai, aur `EXCLUDED.score` se tum newcomer ki value uspar copy kar sakte ho."},
+  {"title": "Interview corner", "items": [
+   {"q": "DELETE vs TRUNCATE vs DROP?", "a": "**DELETE** rows hatata hai (WHERE se filter kar sakte ho; ye row by row chalta hai aur row triggers chalata hai, jo automatic actions hain aur lecture 11 me aayenge). **TRUNCATE** poori table ko tezi se khaali karta hai aur id counter rakhta hai, jab tak `RESTART IDENTITY` na lagao. Postgres me dono rollback ho sakte hain. **DROP** table ko hi hata deta hai: structure aur data dono."},
+   {"q": "`WHERE col = NULL` kuch return kyun nahi karta?", "a": "NULL ka matlab unknown hai, isliye `= NULL` UNKNOWN evaluate hota hai, aur WHERE sirf TRUE rows rakhta hai. `IS NULL` use karo."},
+   {"q": "LIKE vs ILIKE vs regex?", "a": "LIKE case-sensitive hai, `%` aur `_` ke saath. ILIKE uska case-insensitive Postgres variant hai. `~` aur `~*` full regex karte hain. Leading-wildcard patterns (`%abc`) normal index use nahi kar sakte (lecture 9)."}
+  ]},
+  {"text": "Common mistakes"},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Wajah", "Fix"], "rows": [
+   ["Har row update ho gayi", "`WHERE` ke bina `UPDATE`", "`BEGIN` ke andar chalao, count check karo, galat ho to `ROLLBACK`"],
+   ["NULL wali rows gayab hain", "NULL ke against `<>` ya `NOT IN`", "`OR col IS NULL` jodo"],
+   ["Pages me ek row do baar dikhti hai", "Sort column me ties hain", "Koi unique tie-breaker jodo, jaise `id`"],
+   ["WHERE me `column \"grade\" does not exist`", "WHERE, SELECT se pehle chalta hai", "Expression dohrao ya subquery me wrap karo"],
+   ["`LIKE 'a%'` kuch nahi dhundta", "`LIKE` case-sensitive hai", "`ILIKE` use karo"]
+  ]},
+  {"title": "Form wala librarian", "text": "Query ek request slip hai. `FROM` batata hai kaun si shelf, `WHERE` kaun si books nikaalni hain, `ORDER BY` unhe kaise lagana hai aur `LIMIT` kitni deni hain. Librarian steps isi order me bharta hai, chahe tumne jo dekhna hai (`SELECT`) wo pehle likha ho."},
+  {"title": "Khud try karo", "text": "1000 se 1500 ke beech ki fee wale courses ka title aur fee list karo, sabse sasta pehle. Sahi result do rows hai: `React 1299.00` phir `Node.js 1499.00`."},
+  {"items": [
+   "Multi-row INSERT aur RETURNING round trips kam karte hain.",
+   "Logical order: FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT.",
+   "NULL = unknown. IS NULL, IS DISTINCT FROM, COALESCE, NULLIF use karo.",
+   "ORDER BY nahi to order guaranteed nahi. Tie-breaker lagao. Deep OFFSET ki jagah keyset prefer karo.",
+   "UPDATE/DELETE me hamesha WHERE lagao, aur pehle BEGIN/ROLLBACK ke andar test karo.",
+   "ON CONFLICT se UPSERT milta hai: DO UPDATE ya DO NOTHING."
+  ]}
+ ]
+}

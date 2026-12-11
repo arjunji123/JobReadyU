@@ -1,0 +1,116 @@
+{
+ "title": "Multi-stage builds: chhoti aur secure images",
+ "summary": "Sirf wahi ship karo jo chahiye, root ke bina chalao, secrets leak hona band karo aur tameez se shut down karo.",
+ "part": "Part 2 · Docker",
+ "blocks": [
+  {"text": "Size aur contents kyun matter karte hain"},
+  {"text": "Tumhari image ki har file store hoti hai, har naye server par download hoti hai, aur use security holes se bachakar rakhna padta hai. Production image me baitha compiler tumhare users ke kisi kaam ka nahi, par intruder ki madad karta hai."},
+  {"text": "Bahut si apps me ek **build step** hota hai: ek command jo source code ko un files me badalta hai jo asal me chalti hain. Jaise **TypeScript** (type checks wala JavaScript) ko `dist` jaise folder me plain JavaScript me convert kiya jata hai. Convert karne wale tools build ke time chahiye, baad me nahi."},
+  {"title": "Workshop aur showroom", "text": "Workshop me aariyan, gond aur kataran hoti hai. Customers sirf showroom dekhte hain, jahan taiyaar kursi rakhi hoti hai. Multi-stage build kaam workshop me karta hai aur sirf kursi ko saaf showroom me le jata hai."},
+  {"text": "Multi-stage builds"},
+  {"text": "Ek Dockerfile me kai `FROM` lines ho sakti hain. Har ek nayi **stage** shuru karti hai. Bhaari kaam ek stage me karo aur sirf results ko saaf final stage me copy karo. Baaki sab peeche chhoot jata hai."},
+  {"title": "Sirf aakhri stage tumhari image banti hai", "steps": [
+    {"label": "deps", "sub": "production libraries"},
+    {"label": "build", "sub": "saari libraries + compiler"},
+    {"label": "runtime", "sub": "libraries + built files"}
+  ], "edges": ["", "copy dist"], "caption": "Runtime stage node_modules deps se aur dist build se leti hai."},
+  {"title": "Ek production Dockerfile", "notes": [
+    {"text": "AS stage ko naam deta hai taaki aage ki lines use refer kar sakein."},
+    {"text": "Ek stage jisme sirf chalane ke liye zaroori libraries hain."},
+    {"text": "Build stage sab kuch install karti hai, compiler bhi."},
+    {"text": "package.json me defined build script chalata hai."},
+    {"text": "Naya start. Pichhli stages ka kuch saath nahi aata jab tak tum copy na karo."},
+    {"text": "--from tumhare folder ki jagah doosri stage se copy karta hai."},
+    {"text": "Upar ki files root ki hain, isliye app unhe padh sakti hai par rewrite nahi kar sakti. Ye achhi baat hai."}
+  ]},
+  {"text": "Cooking ki tarah socho: kitchen tawon aur belan se bhari hai, par table par sirf plate jati hai. Runtime stage wo plate hai."},
+  {"title": "Jo banaya use inspect karo", "notes": [
+    {"text": "Apne tags ke sizes compare karo."},
+    {"text": "Har layer, uska size aur use banane wala instruction dikhata hai."},
+    {"text": "Ek named stage par ruk jao. Tab kaam aata hai jab build step khud fail ho raha ho."}
+  ]},
+  {"text": "Stages ke beech kya jata hai"},
+  {"title": "Har folder kahan paida hota hai, aur kaun bachta hai", "root": {"label": "runtime", "sub": "ek fresh base plus do copies"}},
+  {"text": "Stages upar se neeche ek fixed order me nahi chalti. Builder pata lagata hai ki final stage ko kya chahiye aur sirf wahi banata hai, aur jab ho sake `deps` aur `build` ek saath chalata hai. Jis stage ko koi refer nahi karta wo skip ho jati hai."},
+  {"title": "Walkthrough: har stage me kya hai", "head": ["Stage", "`node_modules`", "Source", "`dist`", "Final image me?"], "rows": [
+    ["`base`", "koi nahi", "nahi", "nahi", "Sirf agli do ke parent ki tarah"],
+    ["`deps`", "sirf production", "nahi", "nahi", "Iski `node_modules` copy hoti hai"],
+    ["`build`", "sab kuch", "haan", "haan", "Sirf `dist` copy hota hai"],
+    ["`runtime`", "sirf production", "nahi", "haan", "Yehi image hai"]
+  ]},
+  {"text": "Base image choose karna"},
+  {"head": ["Base", "Andar kya hai", "Kab choose karo", "Dhyan rakho"], "rows": [
+    ["`node:26`", "Bahut tools ke saath Debian", "Compilers chahiye aur koi surprise nahi chahiye", "Bada"],
+    ["`node:26-slim`", "Bilkul minimum ke saath Debian", "Zyadatar apps ke liye safe default", "Debugging ke tools kam"],
+    ["`node:26-alpine`", "Alpine Linux, bahut chhota", "Size matter karta hai aur tumhari libraries isme chalti hain", "Alag C library (musl) use karta hai, jisse kuch native add-ons toot sakte hain"],
+    ["Distroless ya hardened images", "Sirf wahi jo app ko chahiye, aksar shell nahi", "Security bahut matter karti hai", "`docker exec ... sh` shayad na chale"]
+  ]},
+  {"text": "Specific version chuno. `FROM node:latest` tumhare pairon ke neeche se badal sakta hai. Poori tarah repeatable builds ke liye tum **digest** pin kar sakte ho, exact image ka fingerprint jo `node:26-alpine@sha256:...` ki tarah likha jata hai, aur Dependabot (ek GitHub helper) jaise tool se updates propose karwa sakte ho."},
+  {"q": "Multi-stage build me default roop se final image me kya aata hai?", "options": ["Aakhri stage aur jo kuch usme copy hua", "Saari stages mili hui", "Sirf pehli stage", "Sirf .dockerignore ki files"], "why": "Pehle ki stages building ke liye use hoti hain aur phir chhod di jaati hain, jab tak tum unse files copy na karo."},
+  {"text": "Security basics"},
+  {"items": [
+    {"title": "Root ki tarah mat chalao", "text": "Agar attacker tumhari app me ghus gaya, to container ke andar root use kahin zyada karne ka mauka deta hai."},
+    {"title": "Base ko fresh rakho", "text": "Regularly rebuild karo taaki base image ke security fixes tum tak pahunchein."},
+    {"title": "Scan karo", "text": "`docker scout cves notes-api:2.0` image ki known vulnerabilities (publish hue security holes) list karta hai."},
+    {"title": "Secrets bahar rakho", "text": "Build ke dauran jo bhi copy ya set hua, wo image se wapas nikala ja sakta hai."}
+  ]},
+  {"text": "Kabhi kabhi build ko khud password chahiye hota hai, jaise private library download karne ke liye. `ARG` aur `ENV` nishaan chhod dete hain. **Build secret** use karo, jo sirf ek step ke liye available hota hai aur layer me save nahi hota."},
+  {"title": "Build secret, do hisson me", "notes": [
+    {"text": "File sirf is RUN ke chalne tak dikhti hai. .npmrc wo file hai jisme npm apna access token rakhta hai."},
+    {"text": "Tumhari local file ko npmrc id ke saath build ko deta hai."}
+  ]},
+  {"text": "Layer me kya bach jata hai"},
+  {"title": "Baad me delete karne se hatta nahi", "caption": "Image wala koi bhi layer 2 unpack karke key padh sakta hai.", "layers": [
+    {"label": "Layer 3: RUN rm key.pem", "sub": "file ko bas hidden mark karta hai"},
+    {"label": "Layer 2: COPY key.pem .", "sub": "file abhi bhi yahin store hai"},
+    {"label": "Layer 1: base image"}
+  ]},
+  {"text": "Tameez se shut down karo"},
+  {"text": "Naya version release hone par purane container ko SIGTERM milta hai. Achhi app naya kaam lena band karti hai, jo chal raha hai use poora karti hai, apne database connections close karti hai aur exit hoti hai. Container ke andar tumhari app **PID 1** hai, pehla process, aur Linux PID 1 par default signal behaviour lagu nahi karta. Isliye signal ko khud handle karo."},
+  {"title": "Graceful shutdown", "notes": [
+    {"text": "app ek Express app hai (Express web servers ke liye ek popular Node library hai). listen server object return karta hai."},
+    {"text": "Tab chalta hai jab docker stop, ya deployment, app ko khatam hone ko kehta hai."},
+    {"text": "Naye connections lena band karo aur maujooda ke khatam hone ka wait karo."},
+    {"text": "pool open database connections ka set hai. Unhe saaf tareeke se close karo."}
+  ]},
+  {"text": "Agar docker stop hamesha das second leta hai, to tumhari app darwaze ki dastak sun hi nahi rahi. Docker wait karta hai, phir darwaza tod deta hai."},
+  {"title": "Apple Silicon aur Intel servers", "text": "Processors alag designs me aate hain. Naya Mac **arm64** images banata hai, jabki kai servers **amd64** hote hain. Mismatch aksar `exec format error` ki tarah dikhta hai. Target ke liye `docker build --platform linux/amd64 ...` se build karo, ya apne build server ko karne do."},
+  {"text": "docker stop kya karta hai"},
+  {"title": "Tameez wala stop, aur badtameez wala", "messages": [
+    {"text": "SIGTERM"},
+    {"text": "lena band karo, requests poori karo"},
+    {"text": "exit 0, 10 second se kaafi pehle"},
+    {"text": "(10s baad bhi chal raha ho to) SIGKILL"},
+    {"text": "exit 137, requests beech me kat gayi"}
+  ]},
+  {"text": "Shutdown code me ek detail: `server.close` open connections ke khatam hone ka wait karta hai. Ek safety timer jodo, jaise `setTimeout(() => process.exit(1), 8000).unref()`, taaki ek atki hui request tumhe limit se aage na rok sake. Agar app badal nahi sakte, to `docker run --init` PID 1 ki jagah ek chhota helper daal deta hai jo signals aage pass karta hai."},
+  {"text": "Image ship karne se pehle checklist"},
+  {"head": ["Check", "Kaise verify karein"], "rows": [
+    ["Normal user ki tarah chalti hai", "`docker run --rm notes-api:2.0 id` me `uid=0` nahi dikhna chahiye"],
+    ["Andar koi secret file nahi", "`docker run --rm notes-api:2.0 ls -a` me `.env` nahi dikhta"],
+    ["Koi surprise layers nahi", "`docker history` me koi anjaana bada step nahi"],
+    ["Jaldi stop hoti hai", "`docker stop` 10 second limit se kaafi pehle return karta hai"],
+    ["Known holes review hue", "Scan report padhi, base image rebuild hui"]
+  ]},
+  {"q": "Build ke dauran chahiye private download token ko kahan rakhna safe hai?", "options": ["Dockerfile me ENV", "--mount=type=secret se mount kiya hua build secret", "COPY karo, phir baad ke RUN me delete karo", "Default value ke saath ARG"], "why": "Secret mount kisi layer me likha nahi jata. File ko baad me delete karne se wo pehli layer me rah jati hai."},
+  {"title": "Image problems: symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["Image 1 GB se bhi badi hai", "Poori base image, dev libraries, ya kachra copy ho gaya", "Slim base, multi-stage, `.dockerignore`"],
+    ["`Cannot find module` sirf final image me", "Pichhli stage se kuch copy nahi hua, ya runtime library dev dependency me listed hai", "Copy karo; use `dependencies` me le jao"],
+    ["`exec format error`", "Doosre processor ke liye build hua", "`--platform linux/amd64`"],
+    ["`docker stop` 10 second leta hai", "Signal handle nahi hota, ya shell form `CMD`", "SIGTERM handle karo, exec form use karo"]
+  ]},
+  {"title": "Khud try karo", "text": "`node:26` par single-stage Dockerfile se ek image banao, aur `node:26-alpine` par multi-stage file se ek. `docker images notes-api` se compare karo. Sahi result me multi-stage image kai guna chhoti dikhegi, aur `docker run --rm notes-api:2.0 id` `uid=1000(node)` print karega."},
+  {"title": "Interview questions", "items": [
+    {"q": "Image ka size kaise kam karoge?", "a": "Chhota base use karo, multi-stage build use karo taaki sirf runtime files bachein, sirf production dependencies install karo, `.dockerignore` lagao, aur package caches ko usi `RUN` me clean karo jisme wo bane the."},
+    {"q": "Containers ko non-root user ki tarah kyun chalate hain?", "a": "Agar app compromise ho jaye to nuksaan limit hota hai, aur container escape se host par jo ho sakta hai wo kam ho jata hai."},
+    {"q": "Tumhari app ka PID 1 hona kya matlab rakhta hai?", "a": "Wo container ka pehla process hai, isliye use stop signal milta hai aur default signal handling nahi milti. Use SIGTERM handle karna chahiye, ya `docker run --init` ke saath start karna chahiye, jo ek chhota supervisor process add karta hai."}
+  ]},
+  {"items": [
+    "Multi-stage builds build tools ko peeche chhod dete hain.",
+    "Specific, chhota base chuno aur use regularly rebuild karo.",
+    "Non-root user ki tarah chalao aur images scan karo.",
+    "Secrets ko kabhi layers me bake mat karo; build secrets use karo.",
+    "SIGTERM handle karo aur sahi processor ke liye build karo."
+  ]}
+ ]
+}

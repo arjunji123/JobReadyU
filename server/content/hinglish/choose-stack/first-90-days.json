@@ -1,0 +1,120 @@
+{
+ "title": "Tumhare pehle 90 din",
+ "summary": "JobReadyU topics par based ek realistic 13-week plan, projects, interview prep aur un galtiyon ke saath jinse bachna hai.",
+ "part": "Part 3 · Tumhara plan",
+ "blocks": [
+  {"text": "Ek plan jo tum sach me follow kar sako"},
+  {"text": "Nabbe din tumhe expert nahi banayenge. Lekin ye tumhe aisa banda bana sakte hain jo web request ka poora safar samajhta hai, jiske paas do-teen deployed projects hain, aur jo unke baare me confidence se baat kar sakta hai. Apply karna shuru karne ke liye itna kaafi hai."},
+  {"title": "Assumption", "text": "Ye plan maanta hai ki tum weekdays me lagbhag 2 se 3 focused ghante aur weekends par 4 se 5 ghante doge. Agar full time padhte ho to ise compress karo. Time kam hai to stretch karo. Speed se zyada order matter karta hai."},
+  {"title": "90 din ek nazar me", "caption": "Har phase ka ek clear output hai jo tum kisi ko dikha sako.", "steps": [
+    {"label": "Weeks 1-3", "sub": "HTML, CSS, JavaScript ki shuruaat"},
+    {"label": "Weeks 4-5", "sub": "JavaScript depth, Git"},
+    {"label": "Weeks 6-8", "sub": "TypeScript aur React"},
+    {"label": "Weeks 9-10", "sub": "Node.js, REST APIs aur auth"},
+    {"label": "Weeks 11-12", "sub": "SQL aur PostgreSQL, full stack project"},
+    {"label": "Week 13", "sub": "Polish, DSA, resume, apply"}
+  ]},
+  {"title": "MEAN, Java ya Python follow kar rahe ho?", "text": "Ye plan React, Node.js aur PostgreSQL use karta hai. Wahi rhythm rakho aur apne tools lagao, apni roadmap ke order me. Java ya Angular seekh rahe ho to extra weeks rakho, kyunki shuru me zyada samajhna padta hai. DevOps aur Forward Deployed goals ke topics alag hain, isliye unki roadmaps use karo."},
+  {"text": "Week-by-week table"},
+  {"title": "13-week plan", "head": ["Weeks", "Study (JobReadyU topics)", "Build", "Output"], "rows": [
+    ["1 to 2", "**HTML & CSS**: semantic HTML, Flexbox, Grid, responsive design", "Ek personal page aur ek landing page", "Do deployed static pages"],
+    ["3 to 4", "**JavaScript**: functions, arrays, objects, async, DOM, fetch; **Git**: commits, branches, GitHub", "Ek to-do app aur public API use karne wala weather app", "Clean commit history wali do repositories"],
+    ["5", "**JavaScript** deep dive: closures, promises, modules; **DSA Essentials** shuru karo (arrays, strings)", "Tests ke saath chhote utility functions", "Async code me comfort"],
+    ["6 to 7", "**TypeScript** basics; **React**: components, props, state, hooks, forms", "Ek React app jo API se data list aur filter kare", "Ek deployed React app"],
+    ["8", "**React** patterns: routing, data fetching, state sharing", "App ko types aur behtar structure ke saath refactor karo", "Ek cleaner doosra version"],
+    ["9 to 10", "Express ke saath **Node.js**; **REST APIs & Auth**: routes, validation, errors, sessions ya JWT se login", "Signup, login aur protected routes wali API", "Ek kaam karta hua backend"],
+    ["11", "**SQL & PostgreSQL**: tables, joins, indexes, transactions", "Apni API ko in-memory data se PostgreSQL par le jao", "Real persistence"],
+    ["12", "Sab kuch connect karo", "Login aur deployment ke saath full stack app (React, Node, PostgreSQL)", "Tumhara flagship project"],
+    ["13", "DSA practice, resume, portfolio, mock interviews", "READMEs likho; ek chhota demo record karo", "Apply karne ke liye ready"]
+  ]},
+  {"text": "Agar ek week slip ho jaye to ek week ki ghabrahat mat jodo. Agle week me scope kaato aur order wahi rakho."},
+  {"title": "Har phase kya unlock karta hai", "steps": [
+    {"label": "Ek page jo log dekh sakein", "sub": "HTML, CSS"},
+    {"label": "Ek page jo react kare", "sub": "JavaScript"},
+    {"label": "Ek bada app jo tum sambhal sako", "sub": "React, TypeScript"},
+    {"label": "Data jo doosre share karein", "sub": "Node, APIs"},
+    {"label": "Data jo bacha rahe", "sub": "PostgreSQL"}
+  ]},
+  {"text": "Ek week detail me"},
+  {"title": "Week 9, example ke taur par (lagbhag 18 ghante)", "head": ["Day", "Study", "Do"], "rows": [
+    ["Monday", "Server aur route kya hote hain", "Ek health endpoint chalao"],
+    ["Tuesday", "Request data padhna", "Notes ke liye `GET` aur `POST`, memory me rakhe hue"],
+    ["Wednesday", "Validation aur status codes", "Khaali note ko `400` se reject karo"],
+    ["Thursday", "Error handling", "Poore app ke liye ek error handler"],
+    ["Friday", "Review", "Tuesday ke routes bina dekhe dobara banao"],
+    ["Saturday", "Haath se testing", "Har route try karo, galat input ke saath bhi"],
+    ["Sunday", "Share", "README likho, push karo, jo confuse kiya wo list karo"]
+  ]},
+  {"title": "Ek weekly check-in jo tum copy kar sako", "notes": [
+    {"text": "Tumhara stuck log. Ye interview material ban jata hai."},
+    {"text": "Agar ye line nahi bhar pa rahe, to aage badhne se pehle week ka kuch hissa dohrao."}
+  ]},
+  {"title": "Wo flagship project jiski taraf tum badh rahe ho", "layers": [
+    {"label": "React screens", "sub": "weeks 6 se 8"},
+    {"label": "Login wali Node API", "sub": "weeks 9 se 10"},
+    {"label": "PostgreSQL", "sub": "week 11"},
+    {"label": "Deployment aur README", "sub": "weeks 12 se 13"}
+  ]},
+  {"text": "Ek typical week"},
+  {"items": [
+    {"title": "Learn (lagbhag 30 percent)", "text": "Ek focused topic padho ya dekho. Apne shabdon me chhote notes banao."},
+    {"title": "Build (lagbhag 50 percent)", "text": "Use turant apne project me lagao. Kuch tod do. Phir fix karo."},
+    {"title": "Review (lagbhag 10 percent)", "text": "Weekends par ek cheez bina dekhe memory se dobara karo."},
+    {"title": "Share (lagbhag 10 percent)", "text": "GitHub par push karo, deploy karo, ya concept kisi dost ko ya ek chhoti post me samjhao."}
+  ]},
+  {"text": "Building ko sabse bada hissa kisi wajah se milta hai. Jab tum dekhte ya padhte ho, tab koi aur har decision le chuka hota hai. Jis pal tum khaali file ke saamne hote ho, tab pata chalta hai ki tum sach me kya jaante ho. Wahi uncomfortable pal wo hai jahan seekhna hota hai."},
+  {"q": "Tum week 7 me ho aur peeche feel kar rahe ho. Sabse achha response kya hai?", "options": ["Naye stack ke saath week 1 se dobara shuru karo", "Agle project ka scope ghatao, order wahi rakho, aur building jaari rakho", "Pehle paanch aur tutorials dekho", "Git aur SQL poori tarah skip kar do"], "why": "Order aur consistency speed se zyada matter karte hain. Scope kaatne se momentum bana rehta hai aur tumhara progress reset nahi hota."},
+  {"text": "Projects: teen jo ek kahani sunate hain"},
+  {"items": [
+    {"title": "Project 1: Sirf Frontend", "text": "Ek responsive, accessible site jo real data fetch kare. HTML, CSS, JavaScript aur API use dikhata hai."},
+    {"title": "Project 2: React aur TypeScript", "text": "Filters, forms, routing, loading aur error states. Dikhata hai ki tum component thinking samajhte ho."},
+    {"title": "Project 3: Full stack", "text": "Login, ek database, ek deployed URL, aur architecture sketch wala README. Interviewers isi ke baare me puchenge."}
+  ]},
+  {"title": "Project ko interview-ready kya banata hai", "text": "Ek live link, saaf README (problem, stack, kaise chalayein, screenshots), kuch meaningful commits, handle kiye hue error states, aur \"main kya improve karunga\" par ek imaandaar section. Depth ginti se jeetti hai."},
+  {"q": "Interview me dikhane ke liye kaun sa project zyada kaam ka hai?", "options": ["Ek deployed app jisme error handling aur saaf README ho aur jo tum samjha sako", "Aath aadhe-adhoore tutorial copies", "Kisi repository se copy kiya bada app jo tumne padha nahi", "Un projects ki list jo tum banane ka plan rakhte ho"], "why": "Interviewers ek project me ghus kar puchte hain ki kyun. Chhota app jo tum poori tarah samajhte ho, adhoore ya udhaar ke code ke dher se behtar jawab dilata hai."},
+  {"text": "90 din ke andar interview prep"},
+  {"title": "Kya aur kab prepare karein", "head": ["Kab", "Prepare karo", "Kaise"], "rows": [
+    ["Week 3 se", "DSA Essentials: arrays, strings, hash maps", "Hafte me 3 easy problems; apna approach zor se bolkar samjhao"],
+    ["Week 6 se", "JavaScript aur React questions", "Apne shabdon me chhote jawab likho"],
+    ["Week 10 se", "API, auth aur SQL questions", "Apna request flow kaagaz par draw karo"],
+    ["Week 13", "Project walkthrough aur mock interviews", "Apne flagship project ki 3-minute kahani practise karo"]
+  ]},
+  {"items": [
+    "Ek \"stuck log\" rakho: har problem jo solve ki, cause aur fix ke saath. Ye achha interview material ban jata hai.",
+    "\"Mujhe nahi pata, par main ye aise pata lagaunga\" kehne ki practice karo. Ye strong answer hai.",
+    "Ready feel karne se pehle apply karo. Interviews sabse achhe teacher hain ki kya kam hai."
+  ]},
+  {"text": "Common galtiyan aur unse kaise bachein"},
+  {"head": ["Galti", "Kaisi dikhti hai", "Fix"], "rows": [
+    ["Tutorial hell", "Das courses, zero deployed projects", "Pehle build karo, baad me dekho; memory se dobara banao"],
+    ["Stack hopping", "Har do hafte me naya framework", "3 mahine ek stack par tike raho"],
+    ["Fundamentals skip karna", "JavaScript se pehle React, SQL se pehle ORM", "Plan ka order follow karo"],
+    ["Perfectionism", "Bas polishing, kuch publish nahi", "Har project ke pehle hafte me rough version deploy karo"],
+    ["Git ki aadat nahi", "Code sirf ek laptop par", "Roz commit aur push karo"],
+    ["DSA ko poori tarah ignore karna", "Online assessments clear nahi hote", "Week 3 se chhoti regular practice"],
+    ["Mahino akele padhna", "Koi feedback nahi, buri aadatein chhupi rehti hain", "Code share karo, study group join karo, review maango"]
+  ]},
+  {"title": "Comparison ka jaal", "text": "Social media par jo log 30 din me sab kuch seekhne ka daava karte hain, unhe dekhkar tum khud ko slow feel karoge. Usme se zyadatar edited hota hai. Apne aap ko pichhle mahine ke tumse compare karo, kisi highlight reel se nahi."},
+  {"title": "Real life me", "text": "Khana banana seekhna 100 recipes ratna nahi hai. Ye aanch, namak aur timing samajhna hai, phir ek dish ko baar baar banana jab tak wo achhi na bane. Tumhara pehla stack wahi ek dish hai."},
+  {"title": "Peeche pad gaye: kya kaatein aur kya rakhein", "head": ["Pehle kaato", "Rakho"], "rows": [
+    ["Extra styling", "Ek kaam karta hua login"],
+    ["Chautha project", "Ek deployed flagship"],
+    ["Optional topics", "JavaScript, SQL aur Git"],
+    ["Perfect tests", "Obvious errors ko handle karna"]
+  ]},
+  {"title": "Khud try karo", "text": "13 weeks ko real dates ke saath calendar me daalo, aur week 1 ka check-in pehle se target ke roop me likh do. Sahi result: har week me ek cheez hai jo tum dikha sakoge, aur exam ya kaam wale weeks ignore karne ki jagah lighter mark kiye gaye hain."},
+  {"title": "Interview angle", "items": [
+    {"q": "Mujhe batao tumne web development kaise seekhi.", "a": "Ek structured path batao: pehle fundamentals, phir React aur TypeScript, phir Node aur PostgreSQL, har stage par ek project ke saath. Ek bug ka zikr karo jisne kuch sikhaya. Isse discipline aur imaandaari dikhti hai."},
+    {"q": "Tumhe kaun sa project sabse zyada pasand hai aur kyun?", "a": "Full stack wala chuno. Problem batao, ek technical decision, ek mushkil bug, aur ye ki zyada time hota to kya improve karte."},
+    {"q": "Aage tum kya seekhoge?", "a": "Role se juda ek realistic agla step chuno: testing aur CI, system design basics, ya deeper PostgreSQL. Isse growth plan dikhta hai, random list nahi."}
+  ]},
+  {"items": [
+    "Order follow karo: HTML aur CSS, JavaScript, Git, TypeScript, React, Node.js, REST aur auth, SQL, aur saath me DSA practice.",
+    "Har phase kuch deployed ya push kiye hue ke saath khatam hota hai.",
+    "Teen projects ek clear kahani sunate hain; full stack wala tumhara flagship hai.",
+    "DSA practice week 3 se chhoti regular doses me shuru karo.",
+    "Peeche ho to scope kaato, order nahi.",
+    "Ready feel karne se pehle apply karo, aur apne stack choice ko 3 mahine baad hi review karo."
+  ]}
+ ]
+}

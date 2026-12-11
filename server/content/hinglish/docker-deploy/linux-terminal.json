@@ -1,0 +1,159 @@
+{
+ "title": "Linux aur terminal essentials",
+ "summary": "Zyadatar servers Linux par chalte hain aur unme screen nahi hoti. Seekho ki kaise move karna hai, files padhni hain, processes manage karni hain aur door se login karna hai.",
+ "part": "Part 1 · Yahan se shuru",
+ "blocks": [
+  {"text": "Linux hi kyun?"},
+  {"text": "**Linux** ek free operating system hai, Windows ya macOS jaisa, aur ye zyadatar servers aur lagbhag saare containers (packaged apps, agle lecture me explain karenge) chalata hai. Ye packaged flavours me aata hai jinhe **distributions** kehte hain. Servers ke liye **Ubuntu** aur **Debian** common choices hain, aur yahan ke commands dono par chalte hain."},
+  {"text": "Server ko tum **terminal** se control karte ho, ek window jisme commands type hote hain. Jo program tumhari line padhkar use chalata hai wo **shell** hai (aam taur par `bash`). macOS par Terminal app use karo. Windows par administrator PowerShell me `wsl --install` chalakar **WSL** (Windows Subsystem for Linux) install karo, aur tumhe asli Ubuntu terminal mil jayega."},
+  {"title": "Doosre kamre ki machine ka remote control", "text": "Server ek locked kamre me rakha computer hai jisme screen nahi hai. SSH us kamre tak jati ek bolne wali nali hai, shell udhar baitha assistant hai, aur har command ek saaf sentence hai jo tum use bolte ho. Wo bilkul wahi karta hai jo tumne kaha, wo nahi jo tumhara matlab tha."},
+  {"title": "Tumhari type ki hui ek line ke saath kya hota hai", "steps": [
+    {"label": "tum Enter dabate ho", "sub": "ls -la /srv"},
+    {"label": "shell use todta hai", "sub": "program, options, path"},
+    {"label": "PATH par ls dhundhta hai", "sub": "program folders ki list"},
+    {"label": "kernel use chalata hai", "sub": "tumhari permissions check karta hai"},
+    {"label": "output aur exit code", "sub": "0 ka matlab success"}
+  ]},
+  {"text": "Disk ka naksha"},
+  {"text": "Linux me folders (jinhe **directories** kehte hain) ka ek hi tree hota hai jo `/` se shuru hota hai, tree ka **root**. Drive letters nahi hote."},
+  {"title": "Wo folders jahan tum sach me jaoge", "caption": "/var/log/nginx jaisa path tree ke upar se neeche ki taraf padha jata hai.", "root": {
+    "label": "/",
+    "sub": "root",
+    "children": [
+     {"label": "home", "sub": "personal folders", "children": [{"label": "asha"}]},
+     {"label": "etc", "sub": "settings files"},
+     {"label": "var", "sub": "badalta rehne wala data", "children": [{"label": "log", "sub": "log files"}]},
+     {"label": "srv", "sub": "apps ke liye saaf jagah"},
+     {"label": "tmp", "sub": "temporary files"}
+    ]
+  }},
+  {"title": "Move karna aur files handle karna", "notes": [
+    {"text": "Print working directory: main kahan hu?"},
+    {"text": "Sab kuch list karo, hidden files (dot se shuru hone wale naam) ke saath, details me."},
+    {"text": "~ tumhara apna home folder hai."},
+    {"text": "-p parent folders bhi bana deta hai aur agar wo pehle se hon to shikayat nahi karta."},
+    {"text": "File copy karo. Pehla naam source hai."},
+    {"text": "Folder aur uske andar sab kuch delete karo. Recycle bin nahi hota."}
+  ]},
+  {"text": "Kisi bhi rm se pehle pwd chalao. Mazak nahi kar raha. Sahi folder ko galat jagah delete kar dena ek classic kahani hai, aur use koi muskurakar nahi sunata."},
+  {"text": "Files padhna aur search karna"},
+  {"text": "**Log** ek text file hai jisme program likhta hai ki kya hua. Logs padhna server ke kaam ka aadha hissa hai. `|` sign, jise **pipe** kehte hain, ek command ka output agle command ko input ki tarah deta hai."},
+  {"title": "Andar dekho", "notes": [
+    {"text": "Poori file print karo. Ye tumhe batata hai ki tum kaunsa Linux use kar rahe ho."},
+    {"text": "Lambi file me scroll karo. Bahar nikalne ke liye q dabao."},
+    {"text": "Follow: nayi lines aate hi print karta rehta hai. Ctrl + C se rukta hai."},
+    {"text": "Sirf wo lines dikhao jinme \"error\" ho, capital letters ignore karke."},
+    {"text": "Terminal me ek simple editor. Ctrl + O save karta hai, Ctrl + X exit."}
+  ]},
+  {"text": "Output redirect karna"},
+  {"title": "Output kahan jata hai", "head": ["Tum type karte ho", "Effect"], "rows": [
+    ["`node server.js > app.log`", "Normal output file me jata hai, use replace karke"],
+    ["`node server.js >> app.log`", "End me add karta hai"],
+    ["`node server.js >> app.log 2>&1`", "Errors bhi file me jate hain"],
+    ["`env | sort`", "Ek pipe: output `sort` ka input ban jata hai"]
+  ]},
+  {"text": "Users, root aur permissions"},
+  {"text": "Linux users ko alag rakhta hai. Sabse powerful user ko **root** bhi kehte hain. Tum aam taur par ordinary user ki tarah kaam karte ho aur jis command ko administrator rights chahiye uske aage `sudo` laga dete ho."},
+  {"text": "Har file ke teen sets of permissions hote hain: uske **owner** ke liye, uske **group** (users ka ek named set) ke liye aur **baaki sabke** liye. Har set **r**ead (4), **w**rite (2) aur e**x**ecute (1) allow kar sakta hai. Numbers jodo to har set ka ek digit milta hai."},
+  {"title": "rwx r-x r-- padhna (matlab 754)", "rows": [
+    {"label": "Kaun"},
+    {"label": "Letters"},
+    {"label": "Number"}
+  ]},
+  {"title": "Permission numbers jo yaad rakhne layak hain", "head": ["Command", "Matlab", "Typical use"], "rows": [
+    ["`chmod 600 file`", "Owner padh aur likh sakta hai, aur koi nahi", "Secret keys, aur `.env` files jisme passwords hote hain"],
+    ["`chmod 644 file`", "Owner likh sakta hai, sab padh sakte hain", "Ordinary files"],
+    ["`chmod 755 file`", "Owner likh sakta hai, sab padh aur chala sakte hain", "Scripts aur folders"],
+    ["`chmod +x deploy.sh`", "Use chalane ka right add karta hai", "Nayi script"],
+    ["`sudo chown asha:asha file`", "Owner aur group badalta hai", "\"permission denied\" fix karna"]
+  ]},
+  {"title": "chmod 777 koi fix nahi hai", "text": "Isse har user aur har program file badal sakta hai. Pehle pata karo ki kisko access chahiye, phir sirf utna hi do."},
+  {"q": "Ek file ki permission 640 hai. Use kaun padh sakta hai?", "options": ["Sirf owner", "Machine par sab log", "Owner aur uske group ke members", "Jab tak chmod +x na chale, koi nahi"], "why": "6 owner ke liye read aur write hai, 4 group ke liye read hai, 0 baaki sabke liye kuch nahi."},
+  {"text": "Processes, ports aur services"},
+  {"text": "Chalta hua program ek **process** hota hai, aur har ek ka ek number hota hai jise **PID** kehte hain. Process ko rokne ke liye use ek **signal** bhejte ho. `SIGTERM` tameez se kehta hai ki khatam karo. `SIGKILL` use turant khatam kar deta hai, bina safai ka mauka diye."},
+  {"title": "Kya chal raha hai?", "notes": [
+    {"text": "Saare processes list karo, phir sirf wo lines rakho jinme node ho."},
+    {"text": "CPU aur memory use ka live view. Bahar nikalne ke liye q dabao."},
+    {"text": "Kaunse programs kaunse ports par sun rahe hain. Jab port \"already in use\" ho to sabse pehle ye command chalao."},
+    {"text": "PID 4821 ko SIGTERM bhejta hai. Pehle ye try karo."},
+    {"text": "SIGKILL bhejta hai. Aakhri raasta."},
+    {"text": "Free disk space. Bhara hua disk hairan karne wali cheezein tod deta hai."}
+  ]},
+  {"text": "Jo program hamesha background me chalna chahiye wo **service** hai. Ubuntu par **systemd** naam ka manager services ko boot par start karta hai aur restart karta hai. Tum usse `systemctl` se baat karte ho."},
+  {"title": "Services aur packages", "head": ["Command", "Kya karta hai"], "rows": [
+    ["`sudo systemctl status nginx`", "Kya chal raha hai? Haal ke messages dikhata hai"],
+    ["`sudo systemctl restart nginx`", "Stop karke dobara start karta hai"],
+    ["`sudo systemctl enable nginx`", "Reboot ke baad apne aap start karta hai"],
+    ["`sudo journalctl -u nginx -f`", "Us service ke logs follow karta hai"],
+    ["`sudo apt update`", "Available software ki list refresh karta hai"],
+    ["`sudo apt install nginx`", "Program install karta hai. Packaged program ko **package** kehte hain"]
+  ]},
+  {"text": "Walkthrough: app reach nahi ho rahi"},
+  {"text": "Tum server par ho aur notes app jawab nahi de rahi. Saboot ke peeche chalo."},
+  {"title": "Chaar sawaal, chaar commands", "notes": [
+    {"text": "Kya port 3000 par kuch sun raha hai? Output na aaye to matlab nahi."},
+    {"text": "Kya process zinda hai? [s] trick grep ko apni hi line match karne se rokti hai."},
+    {"text": "Usne aakhir me kya kaha?"},
+    {"text": "Kya likhne ki jagah hai?"}
+  ]},
+  {"title": "Jawab order me padhna", "head": ["Command", "Yahan ka output", "Matlab"], "rows": [
+    ["`ss`", "Kuch nahi", "Port 3000 kisi program ke paas nahi hai"],
+    ["`ps`", "Kuch nahi", "App chal hi nahi rahi"],
+    ["`tail`", "`ENOSPC`", "Wo isliye mari kyunki likh nahi pa rahi thi"],
+    ["`df`", "100%", "Disk hi asli wajah hai: jagah khali karo, phir restart"]
+  ]},
+  {"text": "App ko chalte rakhna"},
+  {"text": "Haath se start kiya hua program tumhara session khatam hote hi khatam ho jata hai. Use service banane ke liye tum ek chhoti file me describe karte ho jise systemd padhta hai."},
+  {"title": "/etc/systemd/system/notes.service", "notes": [
+    {"text": "Ordinary user ki tarah chalao, kabhi root nahi."},
+    {"text": "node ka full path. Apna check karo: command -v node"},
+    {"text": "Crash ho jaye to dobara start karo."},
+    {"text": "Isliye chahiye ki \"enable\" use boot par start kar sake."}
+  ]},
+  {"text": "Phir `sudo systemctl daemon-reload` chalao taaki systemd use padh le, aur `sudo systemctl enable --now notes` se use abhi aur har boot par start karo."},
+  {"title": "File se chalti hui service tak", "steps": [
+    {"label": "unit file likho"},
+    {"label": "daemon-reload", "sub": "systemd use padhta hai"},
+    {"label": "enable --now", "sub": "abhi aur boot par start"},
+    {"label": "status", "sub": "kya active hai?"},
+    {"label": "journalctl -u notes", "sub": "usne kya print kiya?"}
+  ]},
+  {"text": "SSH: door se login karna"},
+  {"text": "**SSH** (Secure Shell) tumhe doosre computer par encrypted terminal deta hai. Password ke badle tumhe **key pair** use karni chahiye: ek **private key** jo tumhare laptop se kabhi bahar nahi jati, aur ek **public key** jo tum server par copy karte ho."},
+  {"title": "Key banao aur login karo", "notes": [
+    {"text": "Pair banata hai. ed25519 ek modern, compact key type hai. Poochne par passphrase set karo."},
+    {"text": "Tumhari public key server par add karta hai. Ek aakhri baar password poochta hai."},
+    {"text": "user@address. Ab tum server par type kar rahe ho."},
+    {"text": "Wahi secure channel se file copy karo."}
+  ]},
+  {"title": "Key password se safe kyun hai", "messages": [
+    {"text": "Main asha hu, ye meri public key hai"},
+    {"text": "saabit karo ki tumhare paas private hissa hai"},
+    {"text": "private key se bana signature"},
+    {"text": "signature sahi hai, welcome"}
+  ]},
+  {"text": "Public key ek taala hai jo tum kisi ko bhi de sakte ho. Private key akeli cheez hai jo use kholti hai. Private wali ko kabhi chat me paste mat karna, kabhi bhi nahi."},
+  {"title": "Help built-in hai", "text": "Zyadatar commands ke saath `--help` lagao, ya manual padhne ke liye `man ls` chalao (bahar nikalne ke liye `q` dabao). Naam complete karne ke liye Tab key dabao, aur pichhla command wapas laane ke liye up arrow."},
+  {"q": "Tumhari app \"address already in use\" ke saath port 3000 par start nahi ho rahi. Kaunsa command sabse zyada madad karega?", "options": ["`df -h`", "`chmod 755 server.js`", "`ssh-keygen`", "`sudo ss -tlnp`"], "why": "`ss -tlnp` listening ports aur har port ko pakadne wala process list karta hai."},
+  {"title": "Terminal problems: symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["`command not found`", "Install nahi hai ya typo hai", "`sudo apt install ...`, spelling check karo"],
+    ["`Permission denied`", "Galat owner ya right missing", "`ls -l`, phir `chown` ya `chmod` narrowly"],
+    ["`Permission denied (publickey)`", "Galat user ya key", "`ssh -v` dikhata hai kaunsi keys offer hui"],
+    ["`UNPROTECTED PRIVATE KEY FILE`", "Doosre key padh sakte hain", "`chmod 600 ~/.ssh/id_ed25519`"],
+    ["Terminal frozen lagta hai", "Koi program wait kar raha hai, ya tumne `Ctrl + S` daba diya", "`Ctrl + C`, ya `Ctrl + Q`"]
+  ]},
+  {"title": "Khud try karo", "text": "`~/practice/app.log` banao jisme teen lines hon, ek me ERROR word ho (`echo \"...\" >> app.log` use karo). Phir sirf error wali line print karo, saari lines count karo, aur file ko aisa banao ki sirf tum padh sako. Sahi results: `grep ERROR app.log` ek line dikhata hai, `wc -l app.log` `3` dikhata hai, aur `ls -l` `-rw-------` se shuru hota hai."},
+  {"title": "Interview questions", "items": [
+    {"q": "SIGTERM aur SIGKILL me kya difference hai?", "a": "SIGTERM ko catch kiya ja sakta hai, isliye program requests poori kar sakta hai aur files close kar sakta hai. SIGKILL ko catch ya ignore nahi kar sakte aur wo process ko turant khatam kar deta hai. Hamesha pehle SIGTERM try karo."},
+    {"q": "Server ka disk kya bhar raha hai ye kaise dhundhoge?", "a": "`df -h` se shuru karo ki kaunsa disk full hai, phir `sudo du -sh /var/* | sort -h` se dekho ki kaunse folders sabse bade hain. Logs aur tools ke rakhe purane downloads aksar wajah hote hain."},
+    {"q": "SSH keys ko passwords par kyun prefer karte hain?", "a": "Private key kabhi bheji nahi jati, use realistically guess nahi kiya ja sakta, aur phir tum password login poori tarah band kar sakte ho."}
+  ]},
+  {"items": [
+    "Linux me ek hi folder tree hota hai jo `/` se shuru hota hai.",
+    "`ls`, `cd`, `tail -f` aur `grep` roz ke zyadatar kaam cover karte hain.",
+    "Permissions owner, group, others ke hote hain; secrets ko `600` par rakho.",
+    "`ss -tlnp` ports dikhata hai, `systemctl` services manage karta hai.",
+    "SSH keys se login karo aur private key kabhi share mat karo."
+  ]}
+ ]
+}

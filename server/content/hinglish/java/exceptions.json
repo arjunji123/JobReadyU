@@ -1,0 +1,162 @@
+{
+ "title": "Exceptions",
+ "summary": "Failures ko saaf tarike se handle karo, checked aur unchecked ka farak jaano, aur cause kabhi mat khoo.",
+ "part": "Part 3 · Core library",
+ "blocks": [
+  {"text": "Jab cheezein galat ho jati hain"},
+  {"text": "File missing hai, network gir gaya, kisi number ko zero se divide kar diya. Java aise problems ko **exception throw karke** report karta hai, ek object jo failure ko describe karta hai. Agar koi use handle na kare, to thread ruk jata hai aur ek **stack trace** print hota hai."},
+  {"text": "Exceptions ke bina har method ko ek khaas \"fail ho gaya\" return value deni padti, aur har caller ko use check karna yaad rakhna padta. Exception ko aise bhoola nahi ja sakta. Wo normal flow ko rok deta hai aur upar ki taraf safar karta hai jab tak koi use handle na kar le."},
+  {"title": "Handling ke saath aur bina same program", "notes": [
+    {"text": "Failure yahan hota hai."},
+    {"text": "`try` block ka baaki hissa skip ho jata hai."},
+    {"text": "Control matching `catch` par jump karta hai."},
+    {"text": "Handle hone ke baad program normal tarah se aage chalta hai."}
+  ]},
+  {"title": "Family tree", "root": {
+    "label": "Throwable",
+    "children": [
+     {"label": "Error", "sub": "JVM ki gambhir problem", "children": [
+       {"label": "OutOfMemoryError"}
+     ]},
+     {"label": "Exception", "sub": "checked", "children": [
+       {"label": "IOException"},
+       {"label": "RuntimeException", "sub": "unchecked"}
+     ]}
+    ]
+  }},
+  {"title": "Checked aur unchecked", "head": ["", "Checked", "Unchecked"], "rows": [
+    ["Parent", "`Exception`", "`RuntimeException`"],
+    ["Compiler handle karne par force karta hai", "Haan", "Nahi"],
+    ["Aam matlab", "Bahar ki duniya fail hui", "Bug ya galat argument"],
+    ["Examples", "`IOException`, `SQLException`", "`NullPointerException`, `IllegalArgumentException`"]
+  ]},
+  {"text": "Checked aur unchecked sirf compiler ke rawaiye ki baat hai. Checked exception ke liye wo kehta hai \"build karne se pehle apna plan dikhao\". Unchecked ke liye wo chup rehta hai, kyunki asli fix aksar code sudharna hota hai."},
+  {"text": "Throw ke andar kya hota hai"},
+  {"items": [
+    {"title": "Object banao", "text": "`new` exception banata hai, aur wo method calls ki current chain record kar leta hai. Wahi record stack trace hai."},
+    {"title": "Normal flow roko", "text": "`throw` current line chhod deta hai. Is block me iske baad kuch nahi chalta."},
+    {"title": "Is method me dhundo", "text": "Kya ye line kisi `try` ke andar hai jiska `catch` type se ya type ke parent se match karta hai? Haan to wahan jump karo."},
+    {"title": "Nahi to method chhod do", "text": "Method ka frame hata diya jata hai aur search us line par dobara hoti hai jisne use call kiya tha, raaste me jo bhi `finally` blocks hain unhe chalate hue."},
+    {"title": "Kisi ne nahi pakda", "text": "Thread khatam ho jata hai aur JVM trace print karta hai."}
+  ]},
+  {"title": "Order dhyan se dekho", "notes": [
+    {"text": "Safar yahan se shuru hota hai."},
+    {"text": "Skip ho jata hai, kyunki inner normally return nahi hua."},
+    {"text": "Bahar jaate waqt chalta hai, chahe middle catch nahi karta."},
+    {"text": "Chain me upar pehla matching handler."}
+  ]},
+  {"text": "try, catch, finally"},
+  {"title": "Failure handle karna", "notes": [
+    {"text": "Wo code jo fail ho sakta hai."},
+    {"text": "Wahi specific type catch karo jise tum handle kar sako."},
+    {"text": "Exception ho ya na ho, chalta hai, `return` ke baad bhi."}
+  ]},
+  {"title": "Exception se puchna ki kya hua", "head": ["Call", "Kya milta hai"], "rows": [
+    ["`e.getMessage()`", "Chhota sa description"],
+    ["`e.getClass().getSimpleName()`", "Type, jaise `NumberFormatException`"],
+    ["`e.getCause()`", "Wo exception jisse ye hua, ya `null`"],
+    ["`e.printStackTrace()`", "Poora trail print karta hai. Seekhte waqt theek hai, real services me logger use karo"]
+  ]},
+  {"text": "try with resources"},
+  {"text": "Files aur database connections close karne padte hain. Unhe `try` ke brackets me declare karo aur Java unhe tumhare liye close kar deta hai, ulte order me."},
+  {"text": "Is example me `Path` ek file ki location hai aur `BufferedReader` ek object hai jo usse line by line text padhta hai. Dono standard library se aate hain."},
+  {"title": "Automatic closing", "notes": [
+    {"text": "`throws` checked exception ko caller ko pass kar deta hai."},
+    {"text": "Reader automatically close hota hai, padhna fail ho jaye tab bhi."}
+  ]},
+  {"left": {"title": "Haath se close karna"}, "right": {"title": "try with resources"}},
+  {"text": "Jab closing bhi fail ho"},
+  {"text": "Try with resources kai resources leta hai, semicolons se alag, aur jo sabse aakhir me khula wo pehle close hota hai. Agar body aur `close` dono throw karein, to tumhe body ki exception milti hai, aur `close` wali uske saath **suppressed** exception ki tarah juda di jati hai. Haath se likha `finally` block pehli aur zyada kaam ki exception kho deta."},
+  {"title": "Closing order, dikhta hua", "notes": [
+    {"text": "Is interface wali koi bhi cheez try ke brackets me use ho sakti hai."},
+    {"text": "Doosra khula, isliye pehle close hota hai."}
+  ]},
+  {"text": "Apni khud ki throw karna"},
+  {"title": "Ek meaningful custom exception", "notes": [
+    {"text": "Rule violations ke liye RuntimeException extend karo."},
+    {"text": "`throw` exception ko yahin raise karta hai."},
+    {"text": "`e` ko cause ki tarah pass karo taaki original stack trace bachi rahe."}
+  ]},
+  {"title": "Exception kaise safar karti hai", "steps": [
+    {"label": "method C", "sub": "throw karta hai"},
+    {"label": "method B", "sub": "catch nahi"},
+    {"label": "method A", "sub": "catch karta hai"},
+    {"label": "continue", "sub": "program zinda hai"}
+  ]},
+  {"title": "Silent catch", "text": "Khali `catch` block problem chhupa deta hai aur use dhundna bahut mushkil bana deta hai. Use handle karo, log karo ya upar jaane do."},
+  {"title": "Fire alarm", "text": "Bajte hue alarm par tape nahi lagate. Ya to aag bujhate ho, ya kisi ko bulate ho jo bujha sake."},
+  {"title": "C ke throw karne par call stack", "caption": "Catch ke neeche ke methods aage chalte hain. Throw aur catch ke beech ke methods chhod diye jate hain.", "layers": [
+    {"label": "C: throw", "sub": "yahin turant ruk jata hai"},
+    {"label": "B: no catch", "sub": "ye bhi ruk jata hai, aage pass karta hai"},
+    {"label": "A: catch", "sub": "ise handle karta hai"},
+    {"label": "main", "sub": "ise kabhi pata nahi chalta"}
+  ]},
+  {"text": "Jab tum exception ko naye exception me wrap karo, to purani bhi saath me do. Ye aisa hai jaise email forward karte waqt original attach karna. Uske bina tumhe pata hota hai ki loading fail hui, par kyun, ye nahi."},
+  {"text": "Ek se zyada catch karna"},
+  {"title": "Order aur multi catch", "notes": [
+    {"text": "Zyada specific type pehle rakho. Ulta order compile nahi hota."},
+    {"text": "Baaki har input aur output failure ko catch karta hai."},
+    {"text": "Do unrelated types ke liye ek block."}
+  ]},
+  {"text": "Apne types ke liye checked ya unchecked"},
+  {"title": "Jaldi ka decision", "head": ["Situation", "Kya chunein"], "rows": [
+    ["Caller ne galat argument diya", "`IllegalArgumentException`"],
+    ["Object is call ke liye galat state me hai", "`IllegalStateException`"],
+    ["Business rule toota", "Tumhari apni `RuntimeException`"],
+    ["Bahar ki ek expected failure jiske liye caller ko plan karna chahiye", "Ek checked exception"]
+  ]},
+  {"title": "Tumhari apni checked exception", "notes": [
+    {"text": "`Exception` extend karne se (`RuntimeException` nahi) ye checked ban jati hai."},
+    {"text": "Method ko ise announce karna padta hai."},
+    {"text": "Aur caller ko ise catch karna ya announce karna padta hai. Ye chhodoge to code compile nahi hoga."}
+  ]},
+  {"text": "Edge par validate karna"},
+  {"text": "Real programs me ek kaam ka pattern: input jahan aata hai wahin check karo, aise message ke saath throw karo jo galat value ka naam le, aur use ek aisi jagah handle karo jo user se baat kar sake."},
+  {"title": "Check, throw, handle", "notes": [
+    {"text": "Idhar-udhar ke spaces maaf karo."},
+    {"text": "Original failure ko cause ki tarah rakhta hai."},
+    {"text": "Dono tarah ke bad input ke liye ek handler, aur loop aage chalta hai."}
+  ]},
+  {"text": "Stack trace padhna"},
+  {"title": "Exceptions jo tumhe sabse zyada milengi", "head": ["Exception", "Aam wajah", "Fix"], "rows": [
+    ["`NullPointerException`", "`null` par kuch call karna", "Dhundo ki kaun sa reference kabhi set hi nahi hua"],
+    ["`ArrayIndexOutOfBoundsException`", "Index 0 se neeche ya `length` aur usse upar", "Loop ke bounds check karo"],
+    ["`NumberFormatException`", "Text jo number nahi hai", "Validate karo, ya catch karke user ko batao"],
+    ["`ClassCastException`", "Galat downcast", "`instanceof` se check karo"],
+    ["`ConcurrentModificationException`", "Collection par loop chalate hue use badalna", "`removeIf` ya iterator"],
+    ["`IllegalStateException`", "Call abhi allowed nahi hai", "Message padho aur calls ka order check karo"]
+  ]},
+  {"title": "Ek typical trace", "notes": [
+    {"text": "Failure ka type aur ek message jo batata hai ki exactly kya null tha."},
+    {"text": "Kahan hua: class, method, file aur line."},
+    {"text": "Us method ko kisne call kiya."}
+  ]},
+  {"title": "Ek baar log karo", "text": "Exception ko ya to handle karke log karo, ya aage pass kar do. Har level par dono karne se logs me wahi error kai baar bhar jata hai."},
+  {"text": "Cause wala trace padhna"},
+  {"title": "Ek wrapped failure", "notes": [
+    {"text": "Program kya karne ki koshish kar raha tha."},
+    {"text": "Kyun fail hua. Lambe traces me aakhri Caused by hi asli origin hota hai."}
+  ]},
+  {"title": "Catching: achhi aur buri", "head": ["Aadat", "Faisla"], "rows": [
+    ["`catch (NumberFormatException e)` aur message dikhana", "Achha: specific aur handled"],
+    ["`catch (Exception e) {}`", "Bura: har bug chhupa deta hai"],
+    ["`catch (Exception e) { log it; }` request ya job ke bilkul top par", "Theek: ek aakhri safety net"],
+    ["Aam loop ko khatam karne ke liye exceptions use karna", "Bura: unclear aur slow"],
+    ["`catch (Throwable t)`", "Lagbhag kabhi nahi: ye `Error` ko bhi nigal leta hai"]
+  ]},
+  {"title": "Khud try karo", "text": "Ek method likho jo text se age parse kare. Negative numbers aur non numbers ke liye `IllegalArgumentException` throw karo, aur `main` me ek friendly message ke saath catch karo."},
+  {"text": "Stack trace upar se padho: pehli line batati hai kya hua, aur tumhare apne package ki pehli line batati hai kahan hua."},
+  {"q": "Compiler ke rules ke hisaab se kise handle ya declare karna zaroori hai?", "options": ["NullPointerException", "ArithmeticException", "IOException", "IllegalArgumentException"], "why": "IOException ek checked exception hai."},
+  {"q": "`finally` block kab chalta hai?", "options": ["Sirf exception ke baad", "Sirf jab exception na ho", "Agar try return kar de to kabhi nahi", "Try aur catch ke baad, normal aur failing dono cases me"], "why": "Ye dono cases me chalta hai, return ke baad bhi."},
+  {"title": "Interview questions", "items": [
+    {"q": "`throw` aur `throws` me kya difference hai?", "a": "`throw` ek exception object raise karta hai. Method signature me `throws` declare karta hai ki kaun si checked exceptions bahar nikal sakti hain."},
+    {"q": "Kya `finally` return value ko override kar sakta hai?", "a": "`finally` ke andar `return` pehle wale return ko replace kar deta hai aur exceptions ko nigal leta hai. Isi wajah se ye bad practice hai."}
+  ]},
+  {"items": [
+    "Wahi specific exceptions catch karo jo tum handle kar sako",
+    "Jo bhi close hota hai uske liye try with resources use karo",
+    "Wrap karte waqt cause rakho",
+    "Exceptions ko kabhi chupchaap mat nigalo"
+  ]}
+ ]
+}

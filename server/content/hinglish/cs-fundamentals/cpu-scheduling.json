@@ -1,0 +1,144 @@
+{
+ "title": "CPU Scheduling Algorithms",
+ "summary": "FCFS, SJF, SRTF, Round Robin, Priority aur MLFQ: ek hi example par real Gantt charts ke saath solve kiye hue.",
+ "part": "Part 1 · Operating Systems",
+ "blocks": [
+  {"text": "Problem: ek CPU, kai ready processes"},
+  {"text": "Kisi bhi pal kai processes **ready queue** me baithe hote hain. **Short-term scheduler** ek chunta hai; **dispatcher** context switch karke use CPU thama deta hai. Sawaal ye hai ki *kaun sa* chune, aur iska jawab decide karta hai ki tumhara system kitna fast, fair aur responsive lagega."},
+  {"text": "Processes CPU use karne aur I/O ka wait karne ke beech badalte rehte hain. CPU use ka ek stretch **CPU burst** kehlata hai. **CPU-bound** process ke bursts lambe hote hain (video encoding); **I/O-bound** ke bursts chhote hote hain aur wo zyada wait karta hai (text editor). **Gantt chart** ek timeline hai jo dikhati hai ki kab kiske paas CPU tha."},
+  {"title": "Wo terms jo ratne se pakke hone chahiye", "head": ["Term", "Matlab", "Formula"], "rows": [
+    ["Arrival time (AT)", "Process ready queue me kab aaya", "—"],
+    ["Burst time (BT)", "Use kitna CPU time chahiye", "—"],
+    ["Completion time (CT)", "Wo kab khatam hua", "—"],
+    ["Turnaround time (TAT)", "Aane se khatam hone tak ka total time", "`CT − AT`"],
+    ["Waiting time (WT)", "Ready queue me baithe rehne ka time", "`TAT − BT`"],
+    ["Response time (RT)", "Pehli baar CPU milne tak ki der", "`first run − AT`"],
+    ["Throughput", "Per unit time kitne processes khatam hue", "—"]
+  ]},
+  {"text": "Bank ka visit socho. **Turnaround** andar aane se bahar jaane tak sab kuch hai. **Burst** wo time hai jo clerk asal me tumpar lagata hai. **Waiting** baaki sab hai: ye saara baithe rehna. **Response** sirf wo intezaar hai jab tak koi clerk pehli baar hello na bole."},
+  {"title": "Preemptive vs non-preemptive", "text": "**Non-preemptive**: process ko CPU mil gaya to wo use tab tak rakhta hai jab tak khatam ya block na ho. **Preemptive**: OS CPU wapas le sakta hai (timer interrupt, higher-priority ka aana). Aaj ka har desktop/server OS preemptive hai."},
+  {"title": "Real life me", "text": "Ek doctor aur ek waiting room. FCFS patients ko usi order me dekhta hai jisme wo aaye. SJF lambe check-up se pehle jaldi wala prescription renewal nipta deta hai. Priority sabse pehle seene ke dard wale ko leta hai. Round Robin sabko paanch minute deta hai aur zyada chahiye to wapas seat par bhej deta hai."},
+  {"text": "Hamara running example"},
+  {"title": "Chaar processes", "head": ["Process", "Arrival", "Burst"], "rows": [
+    ["P1", "0", "5"],
+    ["P2", "1", "3"],
+    ["P3", "2", "1"],
+    ["P4", "3", "2"]
+  ]},
+  {"text": "Total CPU work = 11 units hai, to neeche ka har algorithm t = 11 par khatam hota hai. Jo badalta hai wo hai *kaun wait karta hai*. Charts me har cell ek time unit hai: pehla cell time 0 se 1, aakhri 10 se 11."},
+  {"text": "FCFS: first come, first served"},
+  {"text": "Sabse simple: ek FIFO queue, non-preemptive. 'Ticket counter ki line' wale matlab me fair, par ek lamba job apne peeche sabko wait karwa deta hai. Ise **convoy effect** kehte hain."},
+  {"title": "FCFS Gantt chart", "caption": "P1 5 units tak CPU pakde rehta hai jabki P3 (jise sirf 1 chahiye) 6 wait karta hai.", "rows": [
+    {"label": "CPU"}
+  ]},
+  {"text": "Completion: P1=5, P2=8, P3=9, P4=11. Turnaround (CT − AT): 5, 7, 7, 8, average 6.75. P1 se P4 ka waiting (TAT − BT): 0, 4, 6, 6, to **average WT = 4.0**."},
+  {"q": "Ek process time 4 par aata hai, use 5 units CPU chahiye, aur wo time 15 par khatam hota hai. Uska waiting time kya hai?", "options": ["11", "10", "6", "4"], "why": "Turnaround = completion − arrival = 15 − 4 = 11. Waiting = turnaround − burst = 11 − 5 = 6."},
+  {"text": "SJF aur SRTF: shortest job first"},
+  {"text": "Hamesha sabse chhote burst wala process chalao. Ye **average waiting time ke liye provably optimal** hai. Non-preemptive SJF, CPU free hone par un me se sabse chhota chunta hai jo *pehle se aa chuke* hain. Iska preemptive twin, **SRTF** (shortest remaining time first), har baar jab kuch naya aata hai tab dobara check karta hai."},
+  {"title": "SJF (non-preemptive) vs SRTF (preemptive)", "rows": [
+    {"label": "SJF"},
+    {"label": "SRTF"}
+  ]},
+  {"items": [
+    "**SJF**: t=0 par P1 akela hai, to wo 5 tak chalta hai. Phir ready = P2(3), P3(1), P4(2) → P3, phir P4, phir P2. WT = 0, 7, 3, 3 → **avg 3.25**.",
+    "**SRTF**: P2, t=1 par P1 ko preempt karta hai (3 < 4 bacha), P3, t=2 par P2 ko preempt karta hai. t=3 par P2 aur naye P4 dono ko 2 chahiye, aur pehle aaya hua (P2) tie jeet jata hai. WT = 6, 1, 0, 2 → **avg 2.25**, yahan sabse best."
+  ]},
+  {"title": "Catch", "text": "SJF/SRTF ko burst time pehle se pata hona chahiye, jo kisi ko nahi pata hota. Systems use sirf pichhle bursts se *predict* kar sakte hain. Saath hi, chhote jobs ki lagataar stream ek lambe job ko hamesha ke liye **starve** kar sakti hai."},
+  {"text": "Aam prediction **exponential averaging** hai: `next = a × last burst + (1 − a) × previous prediction`, jahan `a` 0 aur 1 ke beech hota hai. `a = 0.5`, pehla guess 10 aur actual bursts 6, 4, 6, 4 ho to predictions 8, 6, 6, 5 ban jati hain. Haal ka behaviour sabse zyada count hota hai, purana dheere dheere phika padta hai."},
+  {"text": "Round Robin: time slice se fairness"},
+  {"text": "FCFS plus ek timer. Har process ko ek **time quantum** (time slice, maan lo 2 units) milta hai; agar kaam poora nahi hua to wo queue ke peeche chala jata hai. Har time-sharing system ka dil yahi hai."},
+  {"title": "Round Robin trace (q = 2): har slice ke baad queue", "head": ["Time", "Ran", "Beech me aaye", "Baad me queue"], "rows": [
+    ["0 to 2", "P1 (3 bache)", "P2, P3", "P2, P3, P1"],
+    ["2 to 4", "P2 (1 bacha)", "P4", "P3, P1, P4, P2"],
+    ["4 to 5", "P3 (done)", "koi nahi", "P1, P4, P2"],
+    ["5 to 7", "P1 (1 bacha)", "koi nahi", "P4, P2, P1"],
+    ["7 to 9", "P4 (done)", "koi nahi", "P2, P1"],
+    ["9 to 10", "P2 (done)", "koi nahi", "P1"],
+    ["10 to 11", "P1 (done)", "koi nahi", "khaali"]
+  ]},
+  {"title": "Round Robin, quantum = 2", "caption": "Order: P1 P2 P3 P1 P4 P2 P1. Naye aane wale preempt hue process se pehle queue me judte hain.", "rows": [
+    {"label": "RR"}
+  ]},
+  {"text": "Completion: P1=11, P2=10, P3=5, P4=9. WT = 6, 6, 2, 4 → **average 4.5**. Waiting me FCFS se kharab, par koi starve nahi hota aur **response time** kaafi better hai: pehle runs 0, 2, 4, 7 par hain, to average response 1.75 hai jabki FCFS ka 4.0."},
+  {"text": "Round Robin average me **zyada** wait karke bhi tez kaise lagta hai? Waiting har us pause ko jodti hai jab tak job khatam na ho. Response sirf pehla pause ginta hai. Typing karne wale ko bas ye chahiye ki \"key dabane par kuch hua ya nahi?\", aur Round Robin sabko jaldi pakad leta hai."},
+  {"title": "Quantum hi knob hai (wahi chaar processes)", "head": ["Quantum", "Avg WT", "Avg response", "Switches"], "rows": [
+    ["1", "3.75", "0.75", "9"],
+    ["2", "4.50", "1.75", "6"],
+    ["4", "4.75", "3.25", "4"],
+    ["100 (FCFS jaisa)", "4.00", "4.00", "3"]
+  ]},
+  {"text": "Switches free nahi hote. Agar har ek ki cost 0.1 ms hai aur quantum 1 ms, to lagbhag 0.1 / 1.1 = **9%** CPU barbaad hota hai. 10 ms quantum par ye lagbhag 1% rah jata hai."},
+  {"q": "Round Robin me agar quantum bahut bada kar diya jaye to kya hota hai?", "options": ["Ye SJF ban jata hai", "Ye FCFS jaisa behave karta hai", "Ye priority scheduling ban jata hai", "Context switches badh jate hain"], "why": "Agar quantum har burst time se bada ho, to koi process kabhi preempt nahi hota, to processes arrival order me poore chalte hain, yaani FCFS. Bahut chhota karne par ulta hota hai: lagataar context switching."},
+  {"title": "Hamare example par side by side", "head": ["Algorithm", "Preemptive?", "Avg WT / Avg TAT", "Starvation?"], "rows": [
+    ["FCFS", "Nahi", "4.00 / 6.75", "Nahi"],
+    ["SJF", "Nahi", "3.25 / 6.00", "Haan (lambe jobs)"],
+    ["SRTF", "Haan", "**2.25** / **5.00**", "Haan (lambe jobs)"],
+    ["Round Robin (q=2)", "Haan", "4.50 / 7.25", "Nahi"],
+    ["Priority (neeche)", "Haan", "3.50 / 6.25", "Haan (low priority)"]
+  ]},
+  {"text": "HRRN: starvation ke bina shortest job first"},
+  {"text": "**Highest response ratio next** non-preemptive hai. Jab bhi CPU free hota hai wo har ready process ke liye `ratio = (waiting time + burst) / burst` nikalta hai, aur sabse high wala chalata hai. Chhote job ko shuru me advantage milta hai, par lambe job ka ratio wait karte karte badhta rehta hai."},
+  {"title": "Hamare chaar processes par HRRN", "head": ["CPU free hua", "Ready processes ke ratios", "Runs"], "rows": [
+    ["0", "sirf P1 yahan hai", "P1 (0 to 5)"],
+    ["5", "P2 = (4+3)/3 = 2.33, P3 = (3+1)/1 = **4.0**, P4 = (2+2)/2 = 2.0", "P3 (5 to 6)"],
+    ["6", "P2 = (5+3)/3 = **2.67**, P4 = (3+2)/2 = 2.5", "P2 (6 to 9)"],
+    ["9", "sirf P4 bacha hai", "P4 (9 to 11)"]
+  ]},
+  {"text": "Waiting times 0, 5, 3, 6 hain, to average **3.5** hai: SJF (3.25) aur FCFS (4.0) ke beech, aur starvation bhi nahi."},
+  {"text": "Priority scheduling, starvation aur aging"},
+  {"text": "Har process ka ek priority number hota hai aur sabse high priority pehle chalti hai. Dekh lo ki numbers kis direction me hain: yahan, kai textbooks ki tarah, **chhota number matlab higher priority**. P1 se P4 ko priorities 3, 1, 4, 2 do aur arrival par preempt karo: P1 0 se 1, P2 1 se 4, P4 4 se 6, P1 6 se 10, P3 10 se 11 chalte hain. WT = 5, 0, 8, 1, average 3.5. Low-priority kaam starve ho sakta hai. Iska fix **aging** hai: process jitna zyada wait karta hai, uski priority utni upar bump hoti hai, to aakhir me sabse low ko bhi baari mil jati hai. **Lock** ek flag hai jo ek time par sirf ek task hold kar sakta hai (agla lecture ise properly cover karta hai). Mars Pathfinder bug (1997) ek famous *priority inversion* tha: ek low-priority task ne wo lock pakda hua tha jo high-priority task ko chahiye tha, aur ek medium task low wale ko baar baar preempt karta raha. Fix **priority inheritance** tha."},
+  {"title": "Priority inversion, step by step", "messages": [
+    {"text": "lock leta hai"},
+    {"text": "wahi lock chahiye, wait karna padega"},
+    {"text": "Low ko preempt karta hai (use lock nahi chahiye)"},
+    {"text": "chalta hi rehta hai aur High atka hua hai"}
+  ], "caption": "High asal me Medium ka wait kar raha hai. Priority inheritance Low ko High ki priority udhaar deta hai, wo apna kaam khatam karke lock release kar deta hai."},
+  {"text": "Exam tip: Gantt chart banate waqt pehle arrival table likho, phir chalte chalte har time unit par ready queue likho. Zyada tar galtiyan ye bhoolne se hoti hain ki kaun ready hai."},
+  {"text": "Multilevel Feedback Queue: jise real OSes approximate karte hain"},
+  {"text": "MLFQ me alag priorities aur quanta wali kai queues hoti hain. Naya process sabse upar (chhota quantum) se shuru hota hai. Agar wo poora quantum jala de to demote ho jata hai, kyunki CPU-bound lagta hai. Agar wo I/O ke liye jaldi block ho jaye to upar hi rehta hai, kyunki interactive lagta hai. To interactive programs snappy lagte hain aur compute jobs bhi aage badhte rehte hain; periodic boosts starvation rokte hain. Windows aur macOS isi spirit me feedback ke saath priority queues use karte hain. Linux alag raasta leta hai, **fair scheduling**: iska current scheduler, **EEVDF** (jisne kernel 6.6 se CFS ki jagah li), track karta hai ki har task ko kitna CPU mila, aur jinka zyada baaki hai unhe favour karta hai."},
+  {"title": "MLFQ idea", "layers": [
+    {"label": "Queue 0 — quantum 8 ms", "sub": "naye aur interactive tasks yahin se shuru hote hain"},
+    {"label": "Queue 1 — quantum 16 ms", "sub": "ek baar poora slice use kiya → demote"},
+    {"label": "Queue 2 — FCFS", "sub": "lambe CPU-bound jobs, sabse low priority"}
+  ]},
+  {"text": "Multilevel queue (bina feedback)"},
+  {"text": "Ise MLFQ se mat milao. Plain **multilevel queue** processes ko fixed classes me baantti hai, jaise system, interactive aur batch. Har class ki apni queue aur apna algorithm hota hai, aur **process kabhi doosri queue me nahi jata**. Aam taur par upar wali queue jeet jati hai, to batch kaam starve ho sakta hai jab tak har queue ko CPU time ka share na diya jaye."},
+  {"text": "Apne Gantt charts check karna"},
+  {"text": "Jab pata ho ki har process kab khatam hua, baaki sab ghataana hai. Ye program ek chart leta hai jo har time unit ke liye ek letter ki tarah likha ho, aur averages print karta hai, to tum koi bhi practice question check kar sakte ho."},
+  {"title": "metrics.py", "notes": [
+    {"text": "A, B, C, D running example ke P1 se P4 hain"},
+    {"text": "Letter ki last position completion time deti hai"},
+    {"text": "First position response time deti hai"}
+  ]},
+  {"title": "round_robin.py: khud simulate karo", "notes": [
+    {"text": "Har process ka remaining burst track karo"},
+    {"text": "Idle CPU handle karo: agle arrival par jump karo"},
+    {"text": "min(quantum, jo bacha hai) tak chalao"},
+    {"text": "Tie-break rule: naye aane wale preempt hue process se pehle queue me aate hain"}
+  ]},
+  {"text": "Aam galtiyan"},
+  {"title": "Marks kahan kat-te hain", "head": ["Galti", "Galat answer kyun aata hai", "Fix"], "rows": [
+    ["Waiting time ko completion minus burst likhna", "Ye bhool jata hai ki process der se aaya tha", "Pehle TAT = CT − AT nikalo, phir WT = TAT − BT"],
+    ["SJF me aisa job chunna jo abhi aaya hi nahi", "Scheduler future nahi dekh sakta", "Har decision time par ready processes ki list banao"],
+    ["SRTF me poore burst times compare karna", "SRTF wo compare karta hai jo **bacha** hai", "Remaining-time ka ek column rakho"],
+    ["Round Robin me preempt hue process ko naye aane wale se aage rakhna", "Aam textbook rule iska ulta hai", "Apna tie rule likho, aur arrivals pehle jodo"],
+    ["Clock ko pehle process se shuru karna jabki abhi kuch aaya hi nahi", "CPU idle ho sakta hai", "Chart me ek idle block banao"]
+  ]},
+  {"title": "Khud try karo", "text": "Teen processes sab time 0 par aate hain, bursts P1 = 8, P2 = 4, P3 = 1. FCFS (isi order me) aur SJF draw karo. Waiting time ke sahi averages: FCFS = (0 + 8 + 12) / 3 = **6.67**, SJF = (0 + 1 + 5) / 3 = **2.0**. Phir quantum 2 ke saath Round Robin try karo: waiting times 5, 5 aur 4 aane chahiye."},
+  {"title": "Interview round: scheduling", "items": [
+    {"q": "Kaun sa scheduling algorithm minimum average waiting time deta hai?", "a": "SJF (aur uska preemptive version SRTF) average waiting time ke liye provably optimal hai, par use burst-time ka pata hona chahiye aur wo lambe processes ko starve kar sakta hai."},
+    {"q": "Convoy effect kya hai?", "a": "FCFS me ek lamba CPU-bound process apne peeche queue me lage kai chhote processes ko delay kar deta hai, jisse average waiting time bigadta hai aur I/O devices idle rehte hain."},
+    {"q": "Round Robin me time quantum kaise choose karte hain?", "a": "Ye ek trade-off hai. Bahut chhota matlab bahut saare context switches aur overhead hawi; bahut bada matlab FCFS me badal jana aur response time kharab. Textbook ka rule of thumb ye hai ki lagbhag 80% CPU bursts quantum se chhote hone chahiye."},
+    {"q": "Starvation kya hai aur aging use kaise solve karti hai?", "a": "Starvation tab hai jab ek ready process ko CPU kabhi nahi milta kyunki higher-priority wale aate rehte hain. Aging waiting processes ki priority dheere dheere badhati hai taaki aakhir me wo chal sakein."},
+    {"q": "Priority inversion samjhao.", "a": "Ek high-priority task us lock ka wait kar raha hai jo low-priority task ke paas hai, aur wo low task chal nahi paata kyunki medium-priority task use baar baar pre-empt karta hai. Priority inheritance se solve hota hai: lock holder ko temporarily waiter ki priority mil jati hai."},
+    {"q": "Dispatcher vs scheduler?", "a": "Scheduler decide karta hai ki agla kaun sa process chalega; dispatcher asli switch karta hai (context switch, user mode me switch, sahi instruction par jump). Dispatch latency wo time hai jo dispatcher leta hai."}
+  ]},
+  {"items": [
+    "TAT = CT − AT, WT = TAT − BT. Ye do pakke yaad rakho.",
+    "FCFS simple hai par convoy effect se jujhta hai; SJF/SRTF average waiting minimise karte hain par prediction chahiye aur starve kar sakte hain.",
+    "Round Robin thodi throughput ke badle fairness aur badhiya response time deta hai; quantum size hi knob hai.",
+    "Priority scheduling ko starvation se bachne ke liye aging chahiye; priority inversion inheritance se theek hota hai.",
+    "Real schedulers interactive tasks ko responsive rakhte hain, feedback queues ya fair sharing se."
+  ]}
+ ]
+}

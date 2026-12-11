@@ -1,0 +1,128 @@
+{
+ "title": "Apni API ko test karna",
+ "summary": "pytest se bina running server ke apni app call karo, ek throwaway database lagao aur mehenge hisson ko fake karo.",
+ "part": "Part 3 · AI and Production",
+ "blocks": [
+  {"text": "API ko test kyun karein"},
+  {"text": "Har change ke baad `/docs` me click karke dekhna ek din chalta hai. Jaldi hi bees endpoints ho jaate hain, aur ek me fix karne se doosra chupchap toot jata hai. **Test** wo code hai jo tumhare code ko call karke result check karta hai. Har push se pehle tum sabko kuch seconds me chala lete ho."},
+  {"title": "Tests ka healthy mix", "layers": [
+    {"label": "Kuch end-to-end tests", "sub": "real deployment, real services: slow"},
+    {"label": "API tests", "sub": "request andar, response bahar, test database"},
+    {"label": "Bahut saare unit tests", "sub": "pure functions aur validators: instant"}
+  ]},
+  {"title": "Install", "notes": [
+    {"text": "TestClient ek HTTP client library par bana hai. Current Starlette httpx2 prefer karta hai"},
+    {"text": "test_*.py naam ki files aur test_* naam ke functions dhundhta hai"}
+  ]},
+  {"text": "TestClient"},
+  {"text": "`TestClient` requests ko test process ke andar seedha tumhari app me bhejta hai. Na server, na port, na network."},
+  {"title": "test_basics.py: app aur tests ek hi file me", "notes": [
+    {"text": "App ko wrap karta hai. Ye HTTP client ki tarah behave karta hai"},
+    {"text": "json= dict ko encode karta hai aur Content-Type header set karta hai"},
+    {"text": "Plain assert. Fail hone par pytest dono sides print karta hai"},
+    {"text": "Failures ko utni hi dhyaan se test karo jitna success ko"}
+  ]},
+  {"text": "Test ka naam behaviour ke hisaab se rakho: `test_user_cannot_read_another_users_ticket`. Jab wo shaam 6 baje fail ho, to sirf naam hi bata deta hai ki kya toota."},
+  {"text": "Har test teen steps follow karta hai, jinhe aksar **arrange, act, assert** kehte hain: data set up karo, ek call karo, jo wapas aaya use check karo."},
+  {"title": "Ek flight simulator", "text": "Pilots engine failure ki practice simulator me karte hain, passengers ke saath nahi. Simulator me controls wahi hote hain, aur khatarnak hisse safe wale se replace ho jaate hain jo predictably behave karte hain. `TestClient` aur dependency overrides wahi simulator hain: same routes, same validation, fake database aur fake model."},
+  {"text": "Walkthrough: ek test fixtures ke saath kya karta hai"},
+  {"title": "test_created_ticket_is_saved", "messages": [
+    {"text": "ek fresh in-memory database banao"},
+    {"text": "get_session ko override karo"},
+    {"text": "POST /tickets"},
+    {"text": "test database me INSERT"},
+    {"text": "201 aur naya id"},
+    {"text": "check karo row exist karti hai, phir dispose"}
+  ]},
+  {"text": "Har test ko is sequence ki apni copy milti hai. Isi wajah se `test_list_is_empty_at_first` tab bhi pass hota hai jab kisi doosre test ne abhi abhi ticket banaya ho."},
+  {"text": "Ek throwaway database"},
+  {"text": "Tests real data ko touch nahi karne chahiye, aur ek test doosre par depend nahi karna chahiye. Kyunki tumhari session ek dependency se aati hai, tum use replace kar sakte ho. `app.dependency_overrides` original dependency ko substitute se map karta hai."},
+  {"title": "tests/conftest.py", "notes": [
+    {"text": "Fixture reusable setup hota hai. Tests use parameter name se maangte hain"},
+    {"text": "Khali URL path ka matlab memory me database"},
+    {"text": "Ek hi connection reuse karo, warna har connection ko khali database dikhega"},
+    {"text": "Ab se app ko test session milti hai"},
+    {"text": "with block lifespan startup aur shutdown bhi chalata hai"},
+    {"text": "Override undo karo taaki doosre tests clean shuru hon"}
+  ]},
+  {"title": "tests/test_tickets.py", "notes": [
+    {"text": "pytest parameter names dekhta hai aur dono fixtures bana deta hai"},
+    {"text": "Sirf response nahi, effect bhi check karo"},
+    {"text": "Kisi bhi order me pass hota hai, kyunki har test ko naya database milta hai"}
+  ]},
+  {"title": "Real database engine kab use karein", "text": "Memory me SQLite fast hai, par types aur constraints me PostgreSQL se alag hai. Agar tum PostgreSQL features par rely karte ho, to tests real PostgreSQL ke against chalao, jaise apni CI pipeline me ek container."},
+  {"q": "FastAPI test real app se alag database kaise use kar sakta hai?", "options": [
+    "Har run se pehle production connection string edit karo",
+    "Session dependency ko `app.dependency_overrides` se override karo",
+    "Tests sirf raat ko chalao",
+    "Har test ke baad tables delete karo"
+  ], "why": "Overrides test ke liye ek dependency replace karte hain, isliye na application code touch hota hai na real data."},
+  {"text": "Jo slow, costly ya random hai use fake karo"},
+  {"text": "Normal tests me real model ya payment service call mat karo. Us call ko dependency banao, phir use aise fake se override karo jo predictably behave kare."},
+  {"title": "test_summary.py", "notes": [
+    {"text": "Real app me ye ek function return karta hai jo model ko call karta hai"},
+    {"text": "Endpoint ko summarizer banane ke bajay mil jata hai"},
+    {"text": "Is test ke liye fake lagao"},
+    {"text": "Ye bhi check karo ki tumhare code ne model ko kya bheja"}
+  ]},
+  {"title": "Har endpoint ke liye kya test karein", "head": ["Case", "Kya expect karein"], "rows": [
+    ["Valid request", "Sahi status, body aur stored effect"],
+    ["Invalid input", "422, kuch save nahi hua"],
+    ["Token nahi", "401"],
+    ["Kisi aur ka object", "404 ya 403"],
+    ["Missing object", "404"],
+    ["Dependency fail (model, email)", "Clear error, aadha-save data nahi"],
+    ["Sensitive fields", "Response me nahi hone chahiye"]
+  ]},
+  {"text": "Async tests"},
+  {"text": "`TestClient` `async def` endpoints ke liye bhi kaam karta hai. Async client tabhi use karo jab test ko khud `await` karna ho, jaise async session se database check karne ke liye."},
+  {"title": "tests/test_async.py", "notes": [
+    {"text": "FastAPI ke saath install hone wala anyio plugin coroutine ko chalata hai"},
+    {"text": "client fixture maangne se app test database par point ho jati hai"},
+    {"text": "App ko seedha call karta hai. Dhyaan rakho ki ye lifespan events nahi chalata"}
+  ]},
+  {"title": "Tests ek gate ki tarah", "steps": [
+    {"label": "Tum push karte ho"},
+    {"label": "CI install karke pytest chalata hai"},
+    {"label": "Pass: merge aur deploy"},
+    {"label": "Fail: pehle fix karo"}
+  ]},
+  {"text": "Production me bug mila? Failing test **pehle** likho, phir fix karo. Ab wo bug kabhi chupke se wapas nahi aa sakta."},
+  {"text": "Bahut saare inputs, ek test"},
+  {"text": "Validation rules ke edges hote hain: theek teen characters, do characters, sirf spaces. **Parametrize** ek test body ko har case ke liye ek baar chalata hai, aur har case alag report karta hai."},
+  {"title": "test_titles.py", "notes": [
+    {"text": "Dono edges jo pass hone chahiye"},
+    {"text": "Har edge ke bilkul bahar, plus galat types"},
+    {"text": "Test tabhi pass hota hai jab ye exception raise ho"}
+  ]},
+  {"text": "Jab test fail ho"},
+  {"text": "Failing test ek information hai, isliye kuch badalne se pehle use padho. `pytest -x` pehli failure par ruk jata hai, `pytest -k ticket` sirf wahi tests chalata hai jinke naam match karein, aur `pytest --lf` pichli baar fail hue tests dobara chalata hai. API test unexpected status de to `response.json()` print karo: wajah aksar wahin likhi hoti hai."},
+  {"title": "Test ke common surprises", "head": ["Symptom", "Likely cause"], "rows": [
+    ["201 ke bajay 422", "Jahan endpoint `json=` expect karta hai wahan `data=` (form) bheja"],
+    ["`no such table`", "`create_all` se pehle models import nahi hue, ya `StaticPool` ke bina memory database"],
+    ["Akela pass, doosron ke saath fail", "Shared state: overrides clear nahi hue, global list, real database"],
+    ["Startup code chala hi nahi", "`TestClient` ko context manager ki tarah use nahi kiya"],
+    ["`ModuleNotFoundError: app`", "Project root se chalao, ya pytest config me `pythonpath = [\".\"]` set karo"]
+  ]},
+  {"q": "Roz ke API tests me language model ko fake karne ki sabse achhi wajah kya hai?", "options": [
+    "Models ko Python se call nahi kiya ja sakta",
+    "Fakes prove karte hain ki answers accurate hain",
+    "pytest network access block karta hai",
+    "Real calls slow hoti hain, paisa lagta hai aur output badalta rehta hai"
+  ], "why": "API tests tumhare code ka behaviour check karte hain. Answer quality alag se evaluations se naapi jati hai."},
+  {"title": "Interview round", "items": [
+    {"q": "Unit test versus integration test?", "a": "Unit test ek function ko akele check karta hai. Integration test check karta hai ki pieces saath me kaam karte hain, jaise validation aur real ya test database ke saath ek endpoint."},
+    {"q": "pytest fixture kya hota hai?", "a": "Ek function jo setup aur teardown deta hai. Tests use parameter ke naam se maangte hain, aur `yield` ke baad ka code cleanup karta hai."},
+    {"q": "Tests ko independent kaise rakhte ho?", "a": "Har test ko fresh state do, jaise naya database ya rolled back transaction, overrides clear karo, aur execution order par kabhi rely mat karo."},
+    {"q": "LLM feature ko test kaise karoge?", "a": "Plumbing ko fake se test karo: prompts sahi bane, errors handle hue, output parse hua. Quality ko alag evaluation set se test karo jo rules ya graders se score ho, aur prompt ya model badalne par chalao."}
+  ]},
+  {"title": "Khud try karo", "text": "`test_unknown_ticket_returns_404` aur `test_title_is_required` likho. Sahi result: `pytest -q` unhe passing dikhata hai. Phir jaanbujhkar endpoint tod do (missing ticket par 200 return karo) aur check karo ki bas wahi 404 wala test fail hota hai."},
+  {"items": [
+    "`TestClient` bina server chalaye tumhari app ko call karta hai.",
+    "Status, body aur stored effect assert karo.",
+    "Database aur external services ke liye dependencies override karo.",
+    "Bad input, missing login aur doosron ke data ke access ko test karo.",
+    "Har push par tests automatically chalao."
+  ]}
+ ]
+}

@@ -1,0 +1,116 @@
+{
+ "title": "useReducer, Context aur State Management ka sahi choice",
+ "summary": "Complex transitions ke liye reducers, perf ke jaal ke bina Context, aur ye ki Zustand, Redux ya TanStack Query kab sahi tool hai.",
+ "part": "Part 4 · State Architecture",
+ "blocks": [
+  {"text": "State kahan rehni chahiye?"},
+  {"text": "Library chunne se pehle state ko classify karo. (**Server state** matlab wo data jo asal me server par rehta hai aur tumhari app ke paas bas uski ek copy hoti hai.) \"State management\" ka zyadatar dard isliye hota hai kyunki sab kuch ek hi bucket me daal diya jaata hai."},
+  {"title": "State ke kinds aur unka natural ghar", "head": ["Kind", "Example", "Best tool"], "rows": [
+    ["**Local UI state**", "Dropdown khula hai ya nahi? Input text", "Usi component me `useState`"],
+    ["**Complex local state**", "Multi-step form, bahut saare actions wala cart", "`useReducer`"],
+    ["**Shared UI state**", "Theme, sidebar, current user", "Lift up, ya Context, ya Zustand"],
+    ["**Server state**", "API se products ki list", "**TanStack Query** ya kisi similar library se (Data Fetching lecture)"],
+    ["**URL state**", "Filters, page number, selected tab", "Query string, jaise `?page=2` (Data Fetching lecture)"],
+    ["**Form state**", "Values, errors, touched", "Local state ya form library (Custom Hooks and Forms lecture)"]
+  ]},
+  {"text": "Sabse badi galti: server data ko Redux/useState me copy karke haath se sync karna. Server state alag cheez hai, isliye uski caching aur refetching library ko handle karne do."},
+  {"text": "useReducer: state transitions ko named events ki tarah likhna"},
+  {"text": "Jab ek hi state ke badalne ke kai tareeke hon, ya agli state kai fields par depend kare, to alag alag handlers me `setX` calls bikhre hone se mess ho jaata hai. **Reducer** ek function hota hai jisme wo saari logic rehti hai: `(state, action) => newState`. **Action** ek plain object hota hai jo batata hai ki kya hua, aur **dispatch** wo function hai jo action ko reducer tak bhejta hai."},
+  {"title": "Reducer loop", "steps": [
+    {"label": "UI event", "sub": "\"Add\" par click"},
+    {"label": "dispatch(action)", "sub": "{ type: 'added', id: 7 }"},
+    {"label": "reducer(state, action)", "sub": "pure function, NEW state return karta hai"},
+    {"label": "React re-render karta hai", "sub": "nayi state ke saath"}
+  ], "edges": ["batao", "compute karo", "schedule karo"]},
+  {"title": "cartReducer.js + Cart.jsx", "notes": [
+    {"text": "Pure: koi fetch nahi, Date.now() nahi, mutation nahi. Unit test karna aasaan."},
+    {"text": "Actions ka naam events jaisa rakho ('added'), setters jaisa nahi ('setItems')"},
+    {"text": "Unknown action = bug, zor se fail karo"},
+    {"text": "Signature useState jaisi hi hai, bas setter ki jagah dispatch milta hai"},
+    {"text": "total derived hai, store nahi kiya"},
+    {"text": "Handler sirf batata hai ki KYA hua"}
+  ]},
+  {"text": "Bank counter ke jaisa socho. Tum vault me ghus kar balance nahi badalte. Tum ek slip dete ho jisme likha hota hai ki **kya hua** (\"item added\", details ke saath). Reducer wo ek clerk hai jise pata hai ki har slip balance ko kaise badalti hai. Saare rules ek hi jagah hain."},
+  {"title": "useState vs useReducer", "head": ["", "useState", "useReducer"], "rows": [
+    ["Best kab", "Independent, simple values", "Kai related fields, bahut saare transitions"],
+    ["Logic kahan rehti hai", "Event handlers me", "Ek reducer function me (akele test ho sakta hai)"],
+    ["Debugging", "Trace karna mushkil", "Har action log karo; replay karo"],
+    ["Boilerplate", "Bahut kam", "Shuru me zyada code"]
+  ]},
+  {"q": "Reducer pure kyun hona chahiye?", "options": ["Kyunki JavaScript ye zaroori karta hai", "React ise do baar call kar sakta hai (StrictMode) aur same input par same output expect karta hai", "Chhota banane ke liye", "Taaki async/await use kar sake"], "why": "React reducers ko dobara run kar sakta hai (dev me double-invoke, concurrent rendering). Side effects ya mutation se inconsistent results aayenge."},
+  {"text": "Reducer ko haath se trace karo"},
+  {"text": "Reducer ek plain function hai, isliye ise bina React ke bhi run kar sakte ho. Ye loop wahi karta hai jo React har `dispatch` par karta hai: current state ke saath reducer ko call karo, phir jo wo return kare use rakh lo."},
+  {"title": "trace.js (upar wala cartReducer, file me copy kiya hua)", "notes": [
+    {"text": "Last value har baar NEW array dikhati hai. React render karna hai ya nahi, ye references compare karke decide karta hai"}
+  ]},
+  {"title": "Reducer ki galtiyan", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["Dispatch chalta hai par screen nahi badalti", "`state.push(...)` phir `return state`: same array", "Naya array ya object return karo"],
+    ["State `undefined` ho jaati hai", "Kisi `case` me `return` nahi hai", "Har branch me return karo"],
+    ["Development me items do baar add ho rahe hain", "Reducer mutate karta hai, aur Strict Mode ise do baar call karke ye pakad leta hai", "Ise pure rakho"],
+    ["`dispatch` ke turant baad `items` padhne par purani value dikhti hai", "Nayi state agle render me aati hai", "Action se hi calculate karo, ya agle render me react karo"]
+  ]},
+  {"title": "Side effects kahan jaate hain", "text": "Kuch add hone par server me save karna hai? API ko **event handler** me call karo, phir result ko `dispatch` karo. Reducer sirf purani state plus action ko nayi state me badalta hai."},
+  {"text": "Context: prop-drilling se bachna"},
+  {"text": "`user` ko chhe aise components se pass karwana jo use use hi nahi karte, isse **prop drilling** kehte hain. **Context** me koi bhi descendant apne upar wale nearest provider se value seedha padh sakta hai. Ye un values ko deliver karne ka tareeka hai jo poore tree me chahiye hoti hain: theme, locale, current user, auth."},
+  {"title": "Context beech ke components ko skip kar deta hai", "root": {
+    "label": "<ThemeContext.Provider value=\"dark\">",
+    "children": [
+     {"label": "<Layout />", "sub": "theme ke baare me kuch nahi jaanta", "children": [
+       {"label": "<Sidebar />", "children": [
+         {"label": "<ThemeToggle />", "sub": "useContext(ThemeContext)"}
+       ]}
+     ]},
+     {"label": "<Page />", "children": [
+       {"label": "<Card />", "sub": "useContext(ThemeContext)"}
+     ]}
+    ]
+  }},
+  {"title": "AuthContext.jsx: production pattern", "notes": [
+    {"text": "null default, taaki missing provider pakda ja sake"},
+    {"text": "Value ko memoize karo: har render par naya object banega to har consumer re-render hoga"},
+    {"text": "React 19: context ko seedha provider ki tarah render karo. <Context.Provider> bhi abhi kaam karta hai."},
+    {"text": "useContext ko custom hook me wrap karo: API achhi lagti hai aur error message helpful milta hai"}
+  ]},
+  {"title": "Value badalne par Context ke SAARE consumers re-render hote hain", "text": "Isme koi selector nahi hota. Agar tumhare context me ek hi object me `{ user, cart, theme, notifications }` hai, to ek nayi notification aane par wo har component re-render hota hai jo inme se *koi bhi* ek padhta hai. Fixes: kai chhote contexts me todo, value ko memoize karo, fast-changing state ko Context se bahar rakho, ya **selectors** wala store use karo (selector ek function hai jo component ko sirf wahi slice deta hai jo use chahiye, to wo tabhi re-render hota hai jab wahi slice badle)."},
+  {"title": "State + dispatch contexts (reducer + context combo)", "notes": [
+    {"text": "dispatch hamesha stable rehta hai, isliye jo components sirf dispatch karte hain wo items badalne par re-render nahi hote"},
+    {"text": "Do providers = alag update frequency wali do subscriptions"}
+  ]},
+  {"text": "Context state management tool nahi hai, ye ek *transport* hai. State to useState/useReducer me hi rehti hai; Context use bas tree me neeche tak pahuncha deta hai."},
+  {"title": "Building ka announcement system", "text": "Props matlab ek desk se doosre desk tak parchi pakdana. Context ek speaker system hai: building me jo bhi sun raha hai use seedha sunai deta hai. Pakad ye hai ki har announcement har listener tak pahunchta hai, chahe un me se sirf ek ko parwah ho."},
+  {"text": "Jab Context kaafi nahi hota"},
+  {"text": "**Store** ek aisa object hai jo tumhare components ke bahar rehta hai, shared state rakhta hai, aur components ko uski subscription lene deta hai. Ye aam choices hain. Inme se koi tabhi install karo jab zarurat ho (jaise `npm install zustand`)."},
+  {"title": "State-management options", "head": ["Tool", "Best for", "Trade-off"], "rows": [
+    ["`useState` + lifting", "Zyadatar apps, zyadatar time", "Tree gehra ho to prop drilling"],
+    ["Context + `useReducer`", "Kam badalne wali global values: theme, auth, locale", "Saare consumers re-render hote hain; selectors nahi"],
+    ["**Zustand**", "Chhoti API, selectors aur bina providers ke shared client state", "Ek aur dependency; store ki shape par discipline chahiye"],
+    ["**Redux Toolkit**", "Bade teams, complex client state, strict patterns, mast DevTools", "Zyada setup code aur seekhne ke liye zyada concepts"],
+    ["**Jotai** (state ki chhoti units jinhe atoms kehte hain)", "Fine-grained derived state", "Soch ka tareeka alag hai"],
+    ["**TanStack Query / SWR**", "**Server state**: caching, refetching, mutations", "Pure client state ke liye nahi"],
+    ["URL / router state", "Filters, pagination, tabs", "Sirf serialisable values"]
+  ]},
+  {"title": "12 lines me Zustand", "notes": [
+    {"text": "Provider ki zarurat nahi. Store React ke bahar rehta hai."},
+    {"text": "Selector: CartBadge sirf tab re-render hota hai jab length badle, jo Context nahi kar sakta"}
+  ]},
+  {"title": "\"Redux ya Context?\" ka jawab kaise dein", "text": "Aise bolo: \"Pehle main server state (TanStack Query) ko client state se alag karta hu. Client state ke liye local state aur lifting se shuru karta hu. Theme aur auth jaise kam badalne wale globals ke liye Context. Agar bahut saare components fast-changing state share karte hain, to selectors aur tooling ki wajah se Zustand ya Redux Toolkit uthata hu.\" Isse samajhdaari dikhti hai, kisi tool ki andhbhakti nahi."},
+  {"left": {"title": "Sab kuch global store me", "items": ["API responses Redux me copy", "Haath se likhe isLoading/isError flags", "Manual cache invalidation", "Form field values global state me"]}, "right": {"title": "Har kind ke liye sahi tool", "items": ["Server data TanStack Query se", "Form state form ke andar local", "Filters URL me", "Sirf sach me global client state store me"]}},
+  {"q": "Ek Context provider inline value={{ user, setUser }} pass karta hai. Issue kya hai?", "options": ["Kuch nahi", "Har render par naya object banta hai, isliye provider ke har render par saare consumers re-render hote hain", "Context objects nahi rakh sakta", "setUser undefined ho jaata hai"], "why": "Object identity har render par badal jaati hai. Consumers reference se compare karte hain, isliye sab re-render hote hain. Value ko memoize karo ya context ko split karo."},
+  {"title": "Khud try karo", "text": "`theme` aur `toggle` wala ek `ThemeProvider` banao, use tree me gehre ek button me read karo, aur us button me tatha beech ke ek component me `console.log` daalo. Sahi result: toggle karne par button (consumer) log hoga, par `memo` me wrapped beech ka component nahi. Phir button ko provider ke bahar render karo aur check karo ki tumhara custom hook helpful message ke saath throw karta hai."},
+  {"title": "Interview check", "items": [
+    {"q": "Prop drilling kya hai aur isse kaise bachte hain?", "a": "Props ko aise components se guzaarna jo unhe use nahi karte, bas kisi gehre child tak pahunchane ke liye. Bachne ke tareeke: composition (children/slots), Context, ya state library."},
+    {"q": "useState ki jagah useReducer kab chunte ho?", "a": "Jab state related fields wala object ho, agli state pichli par complex tareeke se depend kare, ya bahut saare named transitions hon. Testable aur centralised logic ke liye bhi."},
+    {"q": "Kya Context Redux ko replace kar deta hai?", "a": "Poori tarah nahi. Context values pass karta hai; usme selectors, middleware ya devtools nahi hote, aur badalne par saare consumers re-render hote hain. Kam badalne wale globals ke liye theek hai; complex ya high-frequency shared state ke liye Redux/Zustand use karo."},
+    {"q": "Server state Redux me kyun nahi rehni chahiye?", "a": "Server data ko caching, deduping, background refetch, invalidation aur retries chahiye. TanStack Query ye sab deta hai; Redux me copy karne ka matlab ye sab haath se dobara banana."}
+  ]},
+  {"items": [
+    "Pehle state classify karo: local, shared, server, URL, form",
+    "useReducer complex transitions ko ek pure function me centralise karta hai; dispatch events batata hai",
+    "Context values pahunchata hai; value badalne par har consumer re-render hota hai",
+    "Provider values memoize karo, contexts split karo, useContext ko custom hook me wrap karo",
+    "React 19: <Context value> provider ki tarah kaam karta hai",
+    "Selectors wale shared client state ke liye Zustand / Redux Toolkit",
+    "Server state TanStack Query ya SWR ki hai, filters URL ke hain"
+  ]}
+ ]
+}

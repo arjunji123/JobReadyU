@@ -1,0 +1,147 @@
+{
+ "title": "Embeddings aur vector search",
+ "summary": "Meaning ko numbers me badalna: cosine similarity, pgvector, indexes, filtering aur Node se querying.",
+ "part": "Part 3 · Knowledge & retrieval",
+ "blocks": [
+  {"text": "Text space me ek point ban jata hai"},
+  {"text": "Embeddings se tumhari mulaqat LLMs & Prompting topic me transformer ke andar hui thi. Yahan tum unhe ek product feature ki tarah use karoge. **Embedding model** text ka ek tukda leta hai aur numbers ki ek list return karta hai, jise **vector** kehte hain, aam taur par kuch sau se kuch hazaar numbers lamba. Is count ko **dimensions** kehte hain."},
+  {"text": "Kaam ki baat ye hai: jin texts ka *meaning* milta-julta ho, unke vectors milti-julti direction me point karte hain, chahe unme ek bhi word common na ho. \"When will I get my money?\" \"Refunds take 7 days\" ke paas aata hai, aur pasta recipe se door. Is tarah meaning se search karna **semantic search** hai."},
+  {"title": "Embedding space ki ek toy 2-D picture", "edges": [
+    {"label": "paas"},
+    {"label": "paas"},
+    {"label": "door"}
+  ], "caption": "Asli vectors me do nahi, saikdon dimensions hoti hain."},
+  {"text": "Ye numbers aate kahan se hain?"},
+  {"text": "Inhe koi haath se nahi likhta, aur koi ek position \"money\" ya \"food\" ka matlab nahi rakhti. Embedding model ko bahut saare related aur unrelated text pairs par train kiya gaya, aur tab tak nudge kiya gaya jab tak related texts paas na aa gaye. Isliye numbers ka matlab sirf **usi model ke doosre vectors ke relative** hota hai."},
+  {"title": "Semantic search do phases me", "steps": [
+    {"label": "Documents embed karo", "sub": "ek baar, pehle se"},
+    {"label": "Vectors store karo", "sub": "text ke bagal me"},
+    {"label": "Question embed karo", "sub": "search ke waqt"},
+    {"label": "Nearest k", "sub": "compare karo aur sort karo"}
+  ], "edges": ["save", "baad me", "compare"]},
+  {"title": "Keyword search vs semantic search", "head": ["", "Keyword", "Semantic"], "rows": [
+    ["Match karta hai", "Wahi words", "Wahi meaning"],
+    ["Isme best", "Ids, names, error codes", "Paraphrases, dhundhle sawaal"],
+    ["Isme chook jata hai", "Synonyms", "Exact codes jaise `E-4012`"],
+    ["Postgres me", "Full-text search", "pgvector extension"]
+  ]},
+  {"text": "Cosine similarity, intuition"},
+  {"text": "Do vectors ko compare karne ke liye hum unke beech ka **angle** dekhte hain. Cosine similarity 1 hoti hai jab dono ek hi taraf point karein, 0 jab right angle par hon, aur -1 jab ulte hon. **Dot product** (matching positions ko multiply karo, phir jodo) calculation ka core hai."},
+  {"title": "cosine.js: scratch se", "notes": [
+    {"text": "`norm` vector ki length hai: Pythagoras, bas zyada directions ke saath."},
+    {"text": "Lengths se divide karne par size hat jata hai, isliye sirf direction compare hoti hai."},
+    {"text": "1 ke paas: lagbhag same direction."}
+  ]},
+  {"text": "Do arrows socho jo ek hi point se shuru hote hain. Ek taraf point karein to score 1, right angle par 0. Sirf direction gino, har arrow kitna lamba hai ye nahi."},
+  {"text": "Kai embedding models **normalised** vectors dete hain (length bilkul 1). Tab division kuch nahi badalta, aur akela dot product wahi result deta hai, tez."},
+  {"q": "Do vectors ki cosine similarity 1 ke paas hai. Isse kya pata chalta hai?", "options": [
+    "Dono texts bilkul wahi words use karte hain",
+    "Is model ke hisaab se dono texts meaning me paas hain",
+    "Dono texts ki length same hai",
+    "Dono statements sahi hain"
+  ], "why": "Similarity wahi dikhati hai jo embedding model related maanta hai. Wo shared words, length ya sach ke baare me kuch nahi batati."},
+  {"text": "Poora search engine bees lines me"},
+  {"text": "Search ka matlab: har stored text ko question ke against score karo, sort karo, aur sabse achhe **k** rakho (jitne results chahiye, jise aksar top-k kehte hain). Neeche ke vectors banaye hue teen-number wale hain, isliye ise bina API ke chala sakte ho."},
+  {"title": "tiny-search.js", "notes": [
+    {"text": "Har document score hota hai. Ye **exact** search hai."},
+    {"text": "Sabse zyada similarity pehle."},
+    {"text": "Top 2 hamesha milta hai, chahe kuch sach me relevant na ho. Nearest ka matlab achha nahi hota."}
+  ]},
+  {"text": "pgvector: Postgres ke andar vector search"},
+  {"text": "Tumhe hazaaron vectors store karne aur sabse paas wale dhundhne ki jagah chahiye. **pgvector** PostgreSQL database ka ek extension (add-on) hai. Ye `vector` column type aur distance operators jodta hai. Phir tumhare users, documents aur vectors ek hi database me rehte hain, ek backup ke saath aur normal SQL filters ke saath."},
+  {"text": "Hosted Postgres services jaise Supabase, Neon, AWS RDS aur Google Cloud SQL ise offer karti hain. Dedicated **vector databases** (Qdrant, Pinecone, Weaviate aur doosre) bahut bade scale par ya unke special features chahiye to dekhne layak hain."},
+  {"title": "schema.sql: do tables aur ek index", "notes": [
+    {"text": "pgvector on karo, har database me ek baar."},
+    {"text": "**Chunk** document ka ek chhota piece hota hai, jaise kuch paragraphs. Hum har chunk ko alag embed karte hain."},
+    {"text": "Document delete hone par uske chunks bhi delete ho jaate hain."},
+    {"text": "Ye number tumhare embedding model ki dimensions se MATCH karna ZAROORI hai."},
+    {"text": "Wo index jo search ko fast banata hai (neeche samjhaya hai). Operator class wahi honi chahiye jis operator se tum query karte ho."}
+  ]},
+  {"text": "Size ka ek chhota hisaab karna banta hai. Ek `vector` har dimension ke 4 bytes leta hai, isliye 1,024 dimensions lagbhag 4 KB per row lete hain. 100,000 chunks ke sirf vectors hi lagbhag 400 MB ho jaate hain, text aur index se pehle. Kam dimensions ya `halfvec` isse chhota kar dete hain."},
+  {"title": "pgvector me distance operators", "head": ["Operator", "Metric", "Index operator class"], "rows": [
+    ["`<=>`", "Cosine distance (1 minus similarity)", "`vector_cosine_ops`"],
+    ["`<->`", "Euclidean (seedhi line) distance", "`vector_l2_ops`"],
+    ["`<#>`", "Negative dot product", "`vector_ip_ops`"]
+  ]},
+  {"title": "query.sql: ek user ke 5 sabse paas wale chunks", "notes": [
+    {"text": "`$1` question ka vector hai. Distance ko ek friendly similarity score me badlo."},
+    {"text": "JOIN documents table se har chunk ka owner le aata hai."},
+    {"text": "Har user sirf apna data search karta hai. Filter SQL me lagao, baad me JavaScript me kabhi nahi."},
+    {"text": "Sabse chhoti distance pehle. Operator se hi order karne par index use ho sakta hai."}
+  ]},
+  {"text": "Query ko trace karo"},
+  {"title": "User 42 paise wapas ke baare me poochta hai to kya hota hai (banaye hue scores)", "head": ["Stage", "Kaun si rows chal rahi hain"], "rows": [
+    ["`FROM` aur `JOIN`", "Har chunk, ab apne owner ke saath"],
+    ["`WHERE d.user_id = $2`", "Sirf user 42 ke chunks, jaise unme se 3"],
+    ["Har row par `<=>`", "refund text 0.18, receipt text 0.31, pasta text 0.74"],
+    ["`ORDER BY` phir `LIMIT 5`", "Wahi order, sabse chhoti distance pehle; sirf 3 rows hain, isliye 3 aati hain"],
+    ["`1 - distance`", "similarity 0.82, 0.69, 0.26"]
+  ]},
+  {"title": "Distance similarity nahi hoti", "text": "`<=>` ek **distance** return karta hai: chhota matlab paas. Ise `DESC` se sort karoge to SABSE KAM relevant chunks aayenge, aur koi error nahi aayega."},
+  {"text": "Indexes: search \"approximate\" kyun hota hai"},
+  {"text": "Index ke bina Postgres tumhari query ko har row se compare karta hai. Ye exact hai par bade tables par slow. **Approximate nearest neighbour** index sirf promising candidates check karta hai. Tum kya chhod rahe ho, iska naap **recall** hai: asli sabse paas wali rows me se tumhe kitna hissa mila?"},
+  {"text": "**HNSW** (Hierarchical Navigable Small World) layers me paas wale vectors ka ek graph banata hai. Search ek sparse top layer se shuru hota hai, target ke kareeb kood jata hai, phir ghani layers me refine karta hai."},
+  {"title": "HNSW search, upar se neeche", "layers": [
+    {"label": "Top layer: kam points", "sub": "query ki taraf bade jumps"},
+    {"label": "Middle layer: zyada points", "sub": "chhote hops, aur paas"},
+    {"label": "Bottom layer: saare points", "sub": "best candidates jama karo"}
+  ]},
+  {"title": "Exact scan vs HNSW vs IVFFlat", "head": ["", "Index nahi", "HNSW", "IVFFlat"], "rows": [
+    ["Recall", "100%", "High, tunable", "Kam, tunable"],
+    ["Bade data par query speed", "Slow", "Fast", "Fast"],
+    ["Build", "Banane ko kuch nahi", "Slow, zyada memory", "Tez; pehle data load karo"],
+    ["Query knob (default)", "koi nahi", "`hnsw.ef_search` (40)", "`ivfflat.probes` (1; pgvector 1.0 se `sqrt(lists)`)"]
+  ]},
+  {"text": "Kuch hazaar rows tak bina index ke shuru karo, phir HNSW jodo. pgvector me `vector` column par HNSW index zyada se zyada **2,000 dimensions** support karta hai. Lambi embeddings ke liye model se kam dimensions maango ya `halfvec` type use karo (half precision, 4,000 tak)."},
+  {"text": "Filtering ka jaal"},
+  {"text": "Approximate index ke saath pgvector tumhara `WHERE` filter index scan ke *baad* lagata hai. Index 40 candidates dhundh sakta hai jinme se sirf 2 is user ke hain, isliye tumne 5 maange the par 2 rows milti hain. Ilaaj hai **iterative index scan**: tab tak scan karte raho jab tak kaafi rows pass na ho jayein. pgvector 0.8 ne ise ek setting ke roop me joda jise tum on karte ho, aur pgvector 1.0 (December 2026) HNSW ke liye ise default me on rakhta hai. Kai hosted databases kuch samay purana version chalayenge, isliye apna check karo: `SELECT extversion FROM pg_extension WHERE extname = 'vector';`."},
+  {"text": "Ye aisa hai jaise librarian se apne topic ke sabse paas wali 40 kitaabein maango, aur **phir** jo kitaabein tumhe lene ki ijazat nahi unhe hata do. Tumhare paas do bach sakti hain, jabki kai achhi kitaabein shelf par thodi aage rakhi hain."},
+  {"title": "iterative scan", "notes": [
+    {"text": "`strict_order` results ko distance se sorted rakhta hai. `relaxed_order` thoda mixed order ke saath tez hai."},
+    {"text": "Badi candidate list recall badhati hai aur time leti hai. Ye settings per database connection lagti hain."}
+  ]},
+  {"text": "Ek saada `SET` utni der chalta hai jitni der wo connection. Pool me tumhe nahi pata agli query ko kaun sa connection milega, isliye use transaction ke andar `SET LOCAL` se set karo, usi client par jo search chalata hai. Aur maan mat lo ki index use ho raha hai: apni query ke aage `EXPLAIN ANALYZE` lagao aur plan me index ka naam dhundo. Chhote table par Postgres sahi me plain scan ko prefer karta hai."},
+  {"title": "tune-and-check.sql", "notes": [
+    {"text": "`CONCURRENTLY` writes ko block kiye bina build karta hai. Ye transaction ke andar nahi chal sakta."},
+    {"text": "`m` = har point ke links, `ef_construction` = unhe kitni dhyaan se chuna jata hai. Zyada ho to recall behtar, build slow aur memory zyada."},
+    {"text": "`$1` wo query vector hai jo tumhara driver bhejta hai. `psql` me uski jagah ek literal vector use karo."}
+  ]},
+  {"text": "Node se embed karna aur query karna"},
+  {"text": "Anthropic embedding model offer nahi karta, isliye tum alag provider use karte ho. Uski documentation ek option ke taur par Voyage AI ki taraf ishara karti hai; OpenAI, Google, Cohere aur open-source models doosre hain. Call ka idea hamesha same hai: texts andar, vectors bahar. `pg` (Postgres driver) aur `pgvector` (ek chhota helper) install karo."},
+  {"title": "embed.js", "notes": [
+    {"text": "Kuch providers (Voyage, Cohere) questions aur documents ko thoda alag embed karte hain. Tumhare provider me aisa option na ho to ye field hata do."},
+    {"text": "**Batching**: kai texts ke liye ek request, har chunk ke liye ek request se kahin tez hai. Apne provider ki batch limit ka dhyaan rakho."},
+    {"text": "JavaScript array ko us text form me badalta hai jo Postgres expect karta hai."},
+    {"text": "Documents aur questions ke liye wahi model use karo. Alag models ke vectors compare nahi ho sakte."},
+    {"text": "Optional filter: ek document search karo, ya user ke saare documents."}
+  ]},
+  {"text": "Embedding model badalne ka matlab har row ko dobara embed karna hai. Isi liye table `embedding_model` store karta hai: migration ke dauran tum dekh sakte ho kaun si rows purani hain."},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Possible cause", "Fix"], "rows": [
+    ["`expected 1024 dimensions, not 1536`", "Column ka size aur model ka output alag hain", "`vector(N)` ko model se match karo"],
+    ["Results random lagte hain", "Documents aur questions alag models se embed hue", "Ek model se dobara embed karo"],
+    ["k se kam rows", "Filter index scan ke baad laga", "Iterative scan, bada `ef_search`, partitioning"],
+    ["Search slow hai aur plan me sequential scan dikhta hai", "Index nahi hai, operator class galat hai, ya `1 - distance DESC` se order ho raha hai", "Operator se hi `ORDER BY` karo, ascending, `LIMIT` ke saath"],
+    ["`E-4012` jaisa exact code nahi milta", "Embeddings meaning pakadte hain, spelling nahi", "Keyword search jodo (agla lecture)"]
+  ]},
+  {"title": "Khud try karo", "text": "`tiny-search.js` me chautha document jodo jiska vector refund wale se bilkul double ho, `[1.8, 0.2, 0.4]`, aur top 3 print karo. **Sahi result:** wo 0.987 score karta hai, bilkul refund line jaisa, kyunki cosine length ko ignore karta hai. Phir `cosine` ki jagah `dot` lagao aur dekho lamba vector aage kood jata hai."},
+  {"title": "Real life me", "text": "Achha librarian kitaabein alphabet se nahi, subject se lagata hai. Usse bolo \"paise wapas milne ke baare me kuch\" aur wo sahi shelf par chala jata hai, chahe kisi title me ye words na hon. Embeddings wahi shelving system hain, jo ek model ne nikaala hai."},
+  {"q": "pgvector me cosine se SABSE similar 3 rows kaun si query deti hai?", "options": [
+    "ORDER BY embedding <=> $1 DESC LIMIT 3",
+    "ORDER BY embedding <=> $1 LIMIT 3",
+    "ORDER BY embedding <#> $1 DESC LIMIT 3",
+    "WHERE embedding = $1 LIMIT 3"
+  ], "why": "`<=>` cosine distance hai, isliye ascending order (default) sabse paas wale pehle rakhta hai."},
+  {"title": "Interview check", "items": [
+    {"q": "Keyword search vs vector search?", "a": "Keyword search terms match karta hai aur ids aur codes ke liye bahut achha hai. Vector search meaning match karta hai aur paraphrases sambhalta hai. Kai production systems dono ko milate hain (hybrid search)."},
+    {"q": "Approximate index kyun use karte hain?", "a": "Exact search query ko har vector se compare karta hai. HNSW ya IVFFlat thoda recall chhodkar queries ko kahin tez bana dete hain."},
+    {"q": "Filtered vector query kam rows kyun de sakti hai?", "a": "Filter approximate index scan ke baad lagta hai. Iterative index scans, bada `ef_search`, ya partial indexes aur partitioning use karo."}
+  ]},
+  {"items": [
+    "Embedding ek vector hai jo meaning represent karta hai; paas wale vectors matlab related text.",
+    "Cosine similarity direction compare karti hai. pgvector me `<=>` cosine distance hai.",
+    "pgvector: `vector(N)` column aur `vector_cosine_ops` ke saath HNSW index.",
+    "Documents aur questions ke liye wahi model; model ka naam store karo.",
+    "Owner se filter SQL me karo, aur jaan lo ki filters approximate scan ke baad chalte hain."
+  ]}
+ ]
+}

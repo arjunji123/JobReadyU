@@ -1,0 +1,132 @@
+{
+ "title": "Async patterns, parallelism, logging aur debugging",
+ "summary": "Promise patterns, worker threads vs cluster vs child processes, structured logging aur debugger.",
+ "part": "Part 5 · Production Skills",
+ "blocks": [
+  {"text": "Async patterns jo tumhe ratta maar ke aane chahiye"},
+  {"text": "Node ki history me pehle callbacks aaye, phir promises, phir async/await. async/await ke neeche bhi promises hi hain; `await` bas *us function* ko pause karta hai aur event loop ko doosra kaam karne deta hai. (Promises aur async/await JavaScript topic me sikhaye gaye hain.) Sabse badi practical galti hai cheezein ek ke baad ek await karna jabki wo saath me chal sakti thi."},
+  {"text": "Purane Node APIs error-first callback leti hain. `node:util` ka `promisify` aise function ko aisa bana deta hai jise tum `await` kar sako. Yahan ye `node:child_process` ke `execFile` se doosra program bhi chalata hai."},
+  {"title": "promisify.js", "notes": [
+    {"text": "Kisi bhi function ke liye kaam karta hai jiska last argument (err, result) => ... ho"},
+    {"text": "Arguments array me jaate hain, isliye user input ko shell kabhi parse nahi karta"}
+  ]},
+  {"tabs": [
+    {"label": "Sequential (slow)", "notes": [{"text": "Ye teeno ek doosre par depend nahi karte, phir bhi line me lage hain"}]},
+    {"label": "Parallel", "notes": [{"text": "Promise.all tabhi reject ho jata hai jab EK bhi fail ho"}]},
+    {"label": "Tolerate failure"}
+  ]},
+  {"text": "Lagatar teen awaits `await` ki wajah se slow nahi hain. Wo isliye slow hain kyunki doosri request tab tak **start** hi nahi hoti jab tak pehli khatam na ho jaye. Independent kaam ek saath start karo, phir sabka wait karo."},
+  {"title": "Promise combinators", "head": ["Method", "Kab resolve hota hai", "Kab reject hota hai"], "rows": [
+    ["`Promise.all`", "sab fulfil ho jaye (values ka array)", "koi bhi reject ho (pehla rejection)"],
+    ["`Promise.allSettled`", "sab khatam ho jaye (outcomes ka array)", "kabhi nahi"],
+    ["`Promise.race`", "pehla settle ho (kisi bhi tarah)", "pehla rejection ke saath settle ho"],
+    ["`Promise.any`", "pehla **fulfil** ho", "sab reject ho (AggregateError)"]
+  ]},
+  {"title": "forEach await nahi karta", "text": "`items.forEach(async (i) => await save(i))` sab kuch fire kar deta hai aur turant return ho jata hai; errors unhandled rejections ban jaate hain. Sequential ke liye `for (const i of items) await save(i)` use karo, parallel ke liye `await Promise.all(items.map(save))` (10 000 items ho to dhyan rakhna: unhe batches me baanto, ya `p-limit` package se limit karo ki ek saath kitne chalein)."},
+  {"q": "Tumhe 10 items save karne hain aur sab save hone ke baad hi aage badhna hai. Kaun sa kaam karega?", "options": ["`items.forEach(async (i) => await save(i))`", "`items.map((i) => save(i))` bina kisi aur cheez ke", "`await Promise.all(items.map((i) => save(i)))`", "`await items.forEach(save)`"], "why": "map promises ikattha karta hai aur Promise.all unka wait karta hai. forEach kuch return nahi karta jiska wait kiya ja sake."},
+  {"text": "Doosri services ko calls slow ho sakti hain ya fail ho sakti hain. Har call par time limit lagao, aur badhte hue gap ke saath retry karo (**exponential backoff**). Sirf wahi requests retry karo jinhe repeat karna safe hai, jaise GET."},
+  {"title": "timeout + retry helper", "notes": [
+    {"text": "AbortSignal.timeout request cancel kar deta hai; iske bina fetch minutes tak hang ho sakta hai"},
+    {"text": "fetch 404/500 par reject NAHI hota, isliye res.ok khud check karo"},
+    {"text": "Retries ke beech back off karo, taaki struggling service par hathode na pado"}
+  ]},
+  {"text": "Ek saath kitne chalein, ye limit karna"},
+  {"text": "1000 items par `Promise.all` 1000 calls ek saath start kar deta hai, jisse tumhara database pool khatam ho sakta hai ya koi doosri service tumhe block kar sakti hai. Sabse simple limit **batches** hai: kuch lo, unka wait karo, phir agle kuch lo."},
+  {"title": "batches.js", "notes": [
+    {"text": "slice kabhi end se aage nahi jata, isliye last batch chhota ho sakta hai"},
+    {"text": "Batch ke andar parallel, ek batch ke baad doosra"}
+  ]},
+  {"text": "Saat inserts of 100 ms ek ek karke lagbhag 700 ms lete hain, sab ek saath 100 ms, aur 3 ke batches me 300 ms. Batch apne sabse slow member ka wait karta hai; `p-limit` jaisi libraries jaise hi koi ek task khatam hota hai naya start kar deti hain, jisse kam time waste hota hai."},
+  {"text": "Errors ke do prakaar"},
+  {"left": {"title": "Operational errors", "items": [
+    "Real life me expected: bad input, record not found, network timeout",
+    "Unhe handle karo: 4xx/5xx return karo, retry karo, message dikhao",
+    "Process ab bhi healthy hai"
+  ]}, "right": {"title": "Programmer errors", "items": [
+    "Bugs: `undefined` ki property padhna, galat argument",
+    "Meaningful tareeke se handle nahi ho sakte; code fix karo",
+    "Agar koi saare handlers se bach nikle, to log karo aur restart karo"
+  ]}},
+  {"text": "Unhandled errors aur graceful shutdown"},
+  {"text": "Jo rejected promise koi catch nahi karta use **unhandled rejection** kehte hain. Node 15 se ye process crash kar deta hai (exit code 1). Ye jaan-boojhkar hai: anjaan error ke baad state corrupt ho sakti hai. Use log karo aur **process manager** (PM2, systemd, Docker, Kubernetes: aise tools jo program mar jaye to dobara start karte hain) ko naya start karne do. **Graceful shutdown** matlab bahar nikalne se pehle jo requests chal rahi hain unhe khatam karna. `SIGTERM` jaisa **signal** ek message hai jo operating system tumhare process ko deta hai. Neeche wala `logger` aage logging section me set up hota hai."},
+  {"title": "shutdown.js", "notes": [
+    {"text": "SIGTERM wo tareeka hai jisse orchestrators tameez se tumse rukne ko kehte hain"},
+    {"text": "server.close naye connections lena band karta hai aur maujooda requests ka wait karta hai"},
+    {"text": "Safety net, taaki ek atka hua connection deploys ko hamesha ke liye na rok sake; unref process ko jaldi exit karne deta hai agar ho sake"}
+  ]},
+  {"text": "Graceful shutdown closing time par dukaan jaisa hai: front door lock karo taaki naye customers na aayein, andar walon ko serve karke khatam karo, phir lights band karo. Timeout bhi lagao, taaki ek customer jo kabhi nahi jata wo dukaan ko hamesha khula na rakh sake."},
+  {"title": "Raat ko band hota restaurant", "text": "Graceful shutdown matlab naye guests ke liye front door lock karna, baithe hue guests ko khana khatam karne dena, bartan dhona, phir lights band karna. Process ko kill karna dinner ke beech me bijli kaat dene jaisa hai."},
+  {"title": "Graceful shutdown ka order", "steps": [
+    {"label": "SIGTERM aata hai", "sub": "safety timer start karo"},
+    {"label": "server.close()", "sub": "naye connections nahi; maujooda requests khatam hoti hain"},
+    {"label": "Database aur queue connections band karo"},
+    {"label": "process exit hota hai", "sub": "forced tabhi jab timer pehle fire ho jaye"}
+  ]},
+  {"text": "Ek se zyada core use karna"},
+  {"text": "CPU ke kai **cores** hote hain, har ek ek saath code chala sakta hai. Ek Node process tumhare JS ke liye ek hi core use karta hai. 8-core server par ek process chalana 7 cores waste karta hai. Teen tools hain aur interviewers inhe compare karwana pasand karte hain. **Process** ek chalta hua program hai jiski apni memory hoti hai; **threads** process ke andar rehte hain. **IPC** matlab inter-process communication."},
+  {"title": "worker_threads vs cluster vs child_process", "head": ["", "`worker_threads`", "`cluster`", "`child_process`"], "rows": [
+    ["Ye kya hai", "Ek process me threads, har ek ka apna JS engine aur event loop", "Kai Node processes jo ek server port share karte hain", "Koi bhi program spawn karo (Node, python, ffmpeg)"],
+    ["Memory", "Alag heaps; `SharedArrayBuffer` share kar sakte hain / ArrayBuffers transfer kar sakte hain", "Poori tarah alag", "Poori tarah alag"],
+    ["Communication", "`postMessage`, shared memory", "IPC messages", "stdio, IPC"],
+    ["Kis ke liye best", "**CPU-bound** JS: image resize, parsing, hashing", "HTTP server ko cores par scale karna", "External tools chalana"],
+    ["Aaj ka typical choice", "Worker pool (jaise `piscina`)", "PM2 cluster mode ya ek core par ek container", "ffmpeg, git, scripts call karna"]
+  ]},
+  {"title": "Cluster: ek port, kai processes", "edges": [{"label": ":3000"}, {"label": "round robin"}, null, null]},
+  {"text": "`cluster` program chhota hota hai. Pehla process (**primary**) usi file ki copies start karta hai, aur har copy server chalati hai."},
+  {"title": "cluster.js", "notes": [
+    {"text": "Har available core ke liye ek worker"},
+    {"text": "Crash hue worker ko replace karo. Real code ko tez crash loop rokna chahiye"},
+    {"text": "Har worker 3000 par \"listen\" karta hai; connections unke beech baante jaate hain"}
+  ]},
+  {"title": "worker_threads: hashing ko main thread se bahar karna", "notes": [
+    {"text": "Har Worker ek naya JavaScript engine instance boot karta hai: har request par ek banane ki jagah unka pool banao"},
+    {"text": "workerData worker ko copy hota hai (structured clone)"},
+    {"text": "error AUR exit dono handle karo"},
+    {"text": "postMessage se result wapas bhejna job khatam kar deta hai"}
+  ]},
+  {"text": "Cluster = process-level copies, aur memory share nahi hoti. In-memory sessions/cache cluster ke across kaam nahi karenge: Redis jaisa shared store use karo. Aajkal containers me log aam taur par 'ek container = ek process' chalate hain aur scaling orchestrator par chhod dete hain."},
+  {"q": "Tumhe Express server par ek minute me 200 uploaded images resize karni hain. Sabse fit kya hai?", "options": ["Route ke andar sync loop se resize karna", "sharp ke saath worker_threads (ya queue + worker)", "Sirf cluster", "setTimeout 0"], "why": "Image processing CPU-bound hai. Use main thread se bahar karo, worker pool ya background job se; akela cluster blocking ko bas processes me phaila deta hai."},
+  {"text": "Kya event loop block hai? Naap ke dekho"},
+  {"text": "**Event loop delay** (ya lag) ye hai ki callbacks apne sahi time se kitni der baad chalte hain. Agar ye badhta hai, to koi synchronous kaam thread ko ghere hue hai. Node tumhare liye ise naap sakta hai."},
+  {"title": "loop-lag.js", "notes": [
+    {"text": "p99: 99% samples is value par ya isse neeche the. Values nanoseconds me aati hain"},
+    {"text": "unref: sirf ye timer program ko chalta nahi rakhega"}
+  ]},
+  {"text": "Logging jo raat ke 3 baje kaam aaye"},
+  {"text": "`console.log` seekhne ke liye theek hai. **Production** (live system jise real users use karte hain) me tumhe levels aur **request id** ke saath **structured logs** (JSON, ek line me ek object) chahiye, taaki Loki, Datadog ya CloudWatch jaise tools unhe filter kar sakein. **pino** fast aur popular choice hai (`npm i pino pino-http`); winston doosra common hai."},
+  {"title": "logger.js", "notes": [
+    {"text": "Secrets redact karo: tokens aur passwords kabhi logs tak nahi pahunchne chahiye"},
+    {"text": "Request id ek request ki saari log lines ko jod deta hai"},
+    {"text": "Pehle context object, phir message: ye pino ki convention hai"}
+  ]},
+  {"title": "Log levels", "head": ["Level", "Kis ke liye use karein"], "rows": [
+    ["`fatal`", "Process marne wala hai"],
+    ["`error`", "Operation fail hua, dhyan chahiye"],
+    ["`warn`", "Ajeeb par handle ho gaya (retry, deprecated usage)"],
+    ["`info`", "Business events: server started, order placed"],
+    ["`debug` / `trace`", "Development ke liye details; production me off"]
+  ]},
+  {"text": "Sahi tareeke se debugging"},
+  {"items": [
+    {"title": "Inspector se shuru karo", "text": "`node --inspect src/server.js` chalao (ya pehli line par pause karne ke liye `--inspect-brk`). `chrome://inspect` kholo ya VS Code ka \"JavaScript Debug Terminal\" use karo aur breakpoints lagao."},
+    {"title": "Stack ko upar se neeche padho", "text": "Pehla frame jo TUMHARE code me ho (node_modules ya node:internal me nahi) wahi aksar dekhne ki jagah hota hai."},
+    {"title": "Sahi env set karo", "text": "NODE_DEBUG=http,net core module internals print karta hai; `DEBUG=express:*,router,router:*` Express aur router internals dikhata hai."},
+    {"title": "Chhoti request se reproduce karo", "text": "curl ya Postman jaisa API client use karo. Hazaar console.logs ki jagah request id wala ek log lagao."},
+    {"title": "Slow ho to profile karo", "text": "`node --cpu-prof` ek .cpuprofile likhta hai jo DevTools me khul sakti hai; memory ke liye `--heap-prof`; flame graphs ke liye `clinic.js` ya `0x`."}
+  ]},
+  {"title": "Khud try karo", "text": "20 URLs (ya 20 fake delays) teen tareeke se fetch karo: ek ek karke, sab `Promise.all` se, aur ek baar me zyada se zyada 5. Total time log karo. Sahi result: sequential lagbhag saare delays ka sum hai, `Promise.all` lagbhag sabse lamba wala, aur limited version beech me aata hai."},
+  {"items": [
+    {"q": "cluster vs worker_threads?", "a": "Cluster poore processes fork karta hai jo ek server port share karte hain, mainly HTTP server ke liye saare cores use karne ke liye; memory share nahi hoti. worker_threads ek process ke andar threads me JS chalata hai, CPU-heavy tasks ke liye ideal, aur SharedArrayBuffer se memory share kar sakta hai. I/O-bound waiting ke liye dono ki zarurat nahi."},
+    {"q": "Unhandled promise rejection par kya hota hai?", "a": "Node 15 se default mode `throw` hai: wo uncaught exception ban jata hai aur process ko exit code 1 ke saath terminate kar deta hai, jab tak `unhandledRejection` handler register na ho."},
+    {"q": "Structured logging kyun?", "a": "JSON logs machine-parseable hote hain: level, request id ya user se filter karo, aggregate karo, alert lagao. Plain text strings fragile regexes ke liye majboor karti hain. Secrets leak na ho isliye redaction jodo."}
+  ]},
+  {"items": [
+    "await sequence me tabhi karo jab dependency ho; warna Promise.all / allSettled",
+    "fetch ko timeout (`AbortSignal.timeout`) aur manual `res.ok` check chahiye",
+    "SIGTERM handle karo: accept karna band, drain, DB pool band, phir exit",
+    "CPU kaam: worker_threads ya queue; cores par scaling: cluster, PM2 ya kai containers",
+    "pino se JSON log karo, request id daalo, secrets redact karo",
+    "`--inspect` se debug karo, stacks upar se neeche padho, `--cpu-prof` se profile karo"
+  ]}
+ ]
+}

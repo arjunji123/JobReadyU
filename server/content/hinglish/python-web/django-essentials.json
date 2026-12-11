@@ -1,0 +1,166 @@
+{
+ "title": "Django Essentials: Models, Admin aur Views",
+ "summary": "Batteries-included framework: ek model define karo, admin panel pao, aur views se pages serve karo.",
+ "part": "Part 4 · Django and Interviews",
+ "blocks": [
+  {"text": "Ek alag philosophy"},
+  {"text": "FastAPI tumhe ek chhota core deta hai aur database layer, migrations aur auth tum khud chunte ho. **Django** ye sab saath me deta hai: ORM, migrations, login system, admin panel, forms, templates aur security protections. Tum uski conventions follow karte ho aur tezi se aage badhte ho. Bahut si companies ke bade Django codebases hain, isliye tumhara usse milna lagbhag tay hai."},
+  {"title": "FastAPI aur Django side by side", "head": ["Zarurat", "FastAPI", "Django"], "rows": [
+    ["Database layer", "Tum chunte ho, aksar SQLAlchemy", "Built-in ORM"],
+    ["Migrations", "Alembic", "Built in"],
+    ["Admin panel", "Banao ya library jodo", "Built in"],
+    ["Users aur login", "Tum khud assemble karte ho", "Built in"],
+    ["Input checking", "Pydantic models", "Forms, ya Django REST framework me serializers"],
+    ["Kisme best", "APIs, AI services, streaming", "Data-heavy web apps aur internal tools"]
+  ]},
+  {"title": "Furnished flat ya khali flat", "text": "Django ek furnished flat hai: bed, cooker aur wiring shifting ke din hi tayyar hain, landlord ke tarike se lagi hui. FastAPI ek khali, achhe se bana flat hai: har cheez tum khud chunte ho, jo azaadi bhi hai aur mehnat bhi."},
+  {"text": "Project aur app"},
+  {"title": "Project banao", "notes": [
+    {"text": "Django 6.1 ko Python 3.12 ya usse naya chahiye"},
+    {"text": "Project me settings aur top-level URLs hote hain. Dot extra folder banne se bachata hai"},
+    {"text": "App ek feature area hai. Ek project me kai hote hain"},
+    {"text": "Sirf development server, http://127.0.0.1:8000 par"}
+  ]},
+  {"text": "`helpdesk/settings.py` me `INSTALLED_APPS` me `\"tickets\"` jodo. Jab tak ye nahi karoge, Django app ke models ko ignore karta hai."},
+  {"title": "Tumhe kya milta hai", "root": {
+    "label": "project root",
+    "children": [
+      {"label": "manage.py", "sub": "command runner"},
+      {"label": "helpdesk/", "children": [
+        {"label": "settings.py", "sub": "database, apps, security"},
+        {"label": "urls.py", "sub": "top-level routes"}
+      ]},
+      {"label": "tickets/", "children": [
+        {"label": "models.py", "sub": "tables"},
+        {"label": "admin.py", "sub": "admin setup"},
+        {"label": "views.py", "sub": "request handlers"},
+        {"label": "migrations/"}
+      ]}
+    ]
+  }},
+  {"text": "Models"},
+  {"title": "tickets/models.py", "notes": [
+    {"text": "Har model class ek table hai. id column tumhare liye khud jud jata hai"},
+    {"text": "blank=True ka matlab forms ise khali chhod sakte hain"},
+    {"text": "User delete karne par uske tickets bhi delete ho jaate hain. Ye soch samajhkar chuno"},
+    {"text": "Tumhe user.tickets.all() likhne deta hai"},
+    {"text": "Default me sabse naya pehle"},
+    {"text": "Admin me dikhne wala readable naam"}
+  ]},
+  {"title": "Migrate karo aur admin user banao", "notes": [
+    {"text": "Tumhare model changes se migration files likhta hai"},
+    {"text": "Unhe database par apply karta hai"}
+  ]},
+  {"title": "ORM se querying (try karo: python manage.py shell me)", "notes": [
+    {"text": "Abhi tak koi query nahi chali. QuerySets lazy hote hain"},
+    {"text": "Double underscore ek lookup jodta hai: greater than or equal"},
+    {"text": "select_related owner ko join karta hai, har ticket ke liye alag query se bachata hai"},
+    {"text": "Ek UPDATE statement. Ye model ka save method aur signals skip karta hai"}
+  ]},
+  {"text": "`select_related` foreign key ko join se follow karta hai. `prefetch_related` many-to-many aur reverse relations ko doosri query se handle karta hai. Interviewers ko ye bahut pasand hai."},
+  {"q": "Django me `makemigrations` aur `migrate` kya karte hain?", "options": [
+    "Dono database par changes apply karte hain",
+    "makemigrations model changes se migration files likhta hai; migrate unhe apply karta hai",
+    "makemigrations data copy karta hai; migrate use delete karta hai",
+    "migrate database se models banata hai"
+  ], "why": "Ek versioned scripts generate karta hai, doosra unhe database par chalata hai."},
+  {"text": "Walkthrough: queries gino"},
+  {"text": "QuerySet **lazy** hota hai: `Ticket.objects.filter(...)` likhne se kuch nahi jata. SQL tabhi chalta hai jab tum us par loop karo, print karo ya `len` call karo. Dekho do customers ke teen orders ki kya cost aati hai."},
+  {"title": "Loop karna aur order.customer.name padhna", "head": ["Code", "SQL queries", "Kyun"], "rows": [
+    ["`Order.objects.all()`", "4", "Orders ke liye 1, phir har order ke customer ke liye 1"],
+    ["`Order.objects.select_related(\"customer\")`", "1", "Join har customer ko uske order ke saath le aata hai"],
+    ["`Order.objects.prefetch_related(\"customer\")`", "2", "Orders, phir saare zaroori customers ek saath"]
+  ]},
+  {"title": "select_related ke peeche ki ek query", "notes": [
+    {"text": "Kisi bhi QuerySet ka SQL print(queryset.query) se dekho"}
+  ]},
+  {"title": "ORM lookups jo roz use karoge", "head": ["Lookup", "Matlab"], "rows": [
+    ["`filter(priority=2)`", "barabar"],
+    ["`filter(priority__gte=2)`", "greater than or equal"],
+    ["`filter(title__icontains=\"vpn\")`", "contain karta hai, case ignore karke"],
+    ["`filter(owner__username=\"asha\")`", "relation follow karo (ek join)"],
+    ["`get(pk=7)`", "bilkul ek row, ya error"],
+    ["`annotate(n=Count(\"tickets\"))`", "har row ke liye count jodo (ek GROUP BY)"]
+  ]},
+  {"text": "Admin"},
+  {"text": "Ek model register karo aur Django tumhari team ko records search, filter, create aur edit karne ke liye ek working screen de deta hai. Internal tools ke liye ye akela hi hafton bacha sakta hai."},
+  {"title": "tickets/admin.py", "notes": [
+    {"text": "List page ke columns"},
+    {"text": "Filter sidebar"},
+    {"text": "Ek search box, relations ke across bhi"},
+    {"text": "User ne jin rows par tick kiya unpar bulk action"}
+  ]},
+  {"title": "Admin trusted staff ke liye hai", "text": "Ye tumhara customer-facing interface nahi hai. Strong passwords use karo, jahan ho sake two-factor sign-in lagao, aur staff ko sirf wahi permissions do jo unhe chahiye."},
+  {"text": "Views, URLs aur templates"},
+  {"text": "**View** ek request leta hai aur response return karta hai. Django apne pattern ko **MTV** kehta hai: Model (data), Template (HTML), View (logic)."},
+  {"title": "Ek Django request", "steps": [
+    {"label": "Middleware", "sub": "sessions, auth, CSRF"},
+    {"label": "URLconf", "sub": "view dhundho"},
+    {"label": "View", "sub": "tumhara logic"},
+    {"label": "ORM", "sub": "data padho"},
+    {"label": "Template ya JSON", "sub": "response"}
+  ]},
+  {"title": "tickets/views.py", "notes": [
+    {"text": "Anonymous visitors ko login page par redirect kiya jata hai"},
+    {"text": "Template ko data se bharo aur HTML return karo"},
+    {"text": "Missing ho ya kisi aur ka ho to 404"}
+  ]},
+  {"title": "helpdesk/urls.py", "notes": [
+    {"text": "Ready-made login aur logout views. registration/login.html tum dete ho"},
+    {"text": "int:pk ek number capture karke view ko pass karta hai"}
+  ]},
+  {"title": "tickets/templates/tickets/list.html", "notes": [
+    {"text": "Values automatically escape hoti hain, jo script injection se bachata hai"},
+    {"text": "List khali ho to ye dikhta hai"}
+  ]},
+  {"text": "In **function views** ke alawa Django me **class-based views** bhi hain, jaise `ListView` aur `CreateView`, jo kuch attributes se common pages cover kar dete hain. Django me JSON API banane ke liye zyadatar teams **Django REST framework** ya **Django Ninja** jodti hain."},
+  {"text": "Live jaane se pehle `DEBUG = False` set karo, `SECRET_KEY` ko environment me le jao, `ALLOWED_HOSTS` set karo, aur `python manage.py check --deploy` chalao. Public site par debug page tumhare andar ka sab kuch sabko dikha deta hai."},
+  {"title": "Versions", "text": "December 2026 tak 6.1 sabse nayi series hai, 5.2 long-term support release hai jise abhi bhi security fixes milte hain, aur agla LTS (6.2) April 2027 ke liye planned hai. Kisi codebase ke docs padhne se pehle check karo ki wo kaun sa version use karta hai."},
+  {"text": "Forms aur tests, ye bhi included"},
+  {"text": "**ModelForm** tumhare model se validation banata hai, aur Django ka test runner tumhare liye ek temporary database banata hai."},
+  {"title": "Form ke saath ek create view", "notes": [
+    {"text": "Allowed fields list karo, taaki koi apna owner value post na kar sake"},
+    {"text": "Validation yahan chalti hai aur errors form par rakhe jaate hain"},
+    {"text": "Owner server decide karta hai"},
+    {"text": "Successful POST ke baad redirect karo, taaki refresh se do baar submit na ho"}
+  ]},
+  {"text": "Ise use karne ke liye `urls.py` me `tickets/new/` path jodo aur ek `form.html` template banao jisme `method=\"post\"` wala form, `csrf_token` tag aur `form.as_p` ho."},
+  {"text": "Existing codebase me rasta dhundhna"},
+  {"text": "Job par tumhe aksar nayi shuru karne ke bajay ek chalta hua Django project milega. `urls.py` se shuru karo ye dhundhne ke liye ki kaun sa view page serve karta hai, use `views.py` me follow karo, phir `models.py` padho taaki data samajh aaye. `python manage.py showmigrations` batata hai ki database me kya apply hua hai, aur `python manage.py shell` se tum real queries ke saath explore kar sakte ho. Dhyaan rakho: wo shell wahi database use karti hai jis par settings point karti hain."},
+  {"title": "Kahan dekhein", "head": ["Sawaal", "Kholo"], "rows": [
+    ["Is address par kaun sa code chalta hai?", "`urls.py`, phir wo view jiska naam hai"],
+    ["Kaun si tables hain?", "Har app ka `models.py`"],
+    ["Har request par kya chalta hai?", "`settings.py` me `MIDDLEWARE`"],
+    ["Save par kuch kyun hua?", "Model ka `save` method aur `signals.py`"],
+    ["HTML kahan hai?", "`templates/` folders"],
+    ["Ye kaun sa version hai?", "`requirements.txt` ya `pyproject.toml`"]
+  ]},
+  {"q": "Ek Django page 100 orders list karta hai aur foreign key se har order ka customer name dikhata hai, 101 queries chal rahi hain. Kya fix karega?", "options": [
+    "Customer par `select_related`",
+    "Admin ko cache karna",
+    "DEBUG band karna",
+    "`filter` ke bajay `exclude` use karna"
+  ], "why": "`select_related` related row ko usi query me join se le aata hai."},
+  {"title": "Interview round", "items": [
+    {"q": "Django ka MTV pattern samjhao.", "a": "Models data aur database access define karte hain, templates presentation define karte hain, aur views wo request logic rakhte hain jo dono ko jodta hai. URL configuration paths ko views se map karti hai."},
+    {"q": "Django me middleware kya hota hai?", "a": "Layers jo har request ko andar aate waqt aur har response ko bahar jaate waqt process karti hain, sessions, authentication, CSRF protection aur security headers ke liye use hoti hain."},
+    {"q": "CSRF kya hai aur Django ise kaise handle karta hai?", "a": "Ek malicious site logged-in user ke browser se uski cookies use karke request submit karwa deti hai. Django unsafe requests me ek secret token maangta hai, jo forms me `csrf_token` tag se jodta hai aur middleware check karta hai."},
+    {"q": "Django ko FastAPI par kab choose karoge?", "a": "Jab product ko jaldi database-driven site, user management aur admin panel chahiye. FastAPI lean APIs, async-heavy kaam aur model serving ke liye fit hai. Teams kabhi kabhi dono chalati hain."}
+  ]},
+  {"title": "Khud try karo", "text": "`Ticket` ko foreign key wala ek `Comment` model jodo (`related_name=\"comments\"`), migrate karo, admin me register karo aur wahan teen comments jodo. Phir shell me `Ticket.objects.first().comments.count()` print karo. Sahi result `3` hai agar teeno us ticket par gaye, aur tumhari nayi migration file `tickets/migrations/` me dikhti hai."},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["`no such table` ya `relation does not exist`", "Migrations bani nahi ya apply nahi hui", "`makemigrations`, phir `migrate`"],
+    ["`makemigrations` kehta hai no changes", "App `INSTALLED_APPS` me nahi hai", "Use jodo"],
+    ["`TemplateDoesNotExist`", "Galat folder", "`app/templates/app/name.html` use karo"],
+    ["403 CSRF verification failed", "Form me token nahi hai", "Form ke andar `csrf_token` tag jodo"],
+    ["`DisallowedHost`", "Domain list me nahi hai", "Use `ALLOWED_HOSTS` me jodo"]
+  ]},
+  {"items": [
+    "Django me ORM, migrations, auth, admin aur security default me hain.",
+    "Models tables define karte hain; `makemigrations` phir `migrate`.",
+    "Model register karne se ek kaam ki admin screen mil jati hai.",
+    "Views requests handle karte hain, URLconf unhe route karta hai, templates HTML render karte hain.",
+    "`select_related` aur `prefetch_related` se N+1 se bacho."
+  ]}
+ ]
+}

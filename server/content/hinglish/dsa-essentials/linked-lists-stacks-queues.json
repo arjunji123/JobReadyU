@@ -1,0 +1,191 @@
+{
+ "title": "Linked lists, stacks & queues",
+ "summary": "Pointer manipulation bina darr ke, aur monotonic stack: \"next greater element\" jaise questions ke peeche ki trick.",
+ "part": "Part 3 · Structures & recursion",
+ "blocks": [
+  {"text": "Linked list: boxes ki ek chain"},
+  {"text": "Linked list har value ko ek **node** me rakhti hai, jisme agle node ka pointer bhi hota hai. Nodes memory me kahin bhi ho sakte hain. Tum sirf **head** apne paas rakhte ho. Isse arrays se ulta trade-off milta hai: `O(1)` insert/delete **agar node tumhare haath me pehle se hai**, lekin random access nahi hota. Index `i` tak pahunchne me `O(i)` lagta hai."},
+  {"title": "Aise socho", "text": "Ek treasure hunt. Har clue me ek prize hota hai aur ye bhi likha hota hai ki agla clue kahan chhupa hai. Tum sirf pehle clue se shuru kar sakte ho, lekin naya stop jodne ke liye bas ek note badalna padta hai, baaki sab ko hilana nahi padta."},
+  {"title": "Singly linked list 1 → 2 → 3", "steps": [
+    {"label": "head", "sub": "pointer"},
+    {"label": "1", "sub": "next →"},
+    {"label": "2", "sub": "next →"},
+    {"label": "3", "sub": "next → null"}
+  ]},
+  {"text": "Is lecture me \"pointer\" ka matlab ek variable hai jo kisi node ko refer karta hai (JavaScript me object reference). `head` pehle node ko refer karta hai, aur aakhri node ka `next` `null` hota hai, yaani \"kuch nahi\". Ye rahe basic operations."},
+  {"title": "listBasics.js", "notes": [
+    {"text": "O(1): naya node purane head ko point karta hai"},
+    {"text": "O(n): end tak pahunchne ka shortcut nahi hai, jab tak tail pointer bhi na rakho"},
+    {"text": "Delete karna = pichhle node se is node ko skip karwa dena"},
+    {"text": "Har node visit karne ka standard tarika"}
+  ]},
+  {"title": "3 ko delete karna: sirf ek arrow badalta hai", "rows": [
+    {"label": "pehle"},
+    {"label": "baad me"}
+  ]},
+  {"title": "Array vs linked list", "head": ["", "Array", "Linked list"], "rows": [
+    ["`i`-th element access", "`O(1)`", "`O(n)`"],
+    ["Front par insert/delete", "`O(n)`", "`O(1)`"],
+    ["Known node par insert/delete", "`O(n)` (shift)", "`O(1)` (rewire, delete ke liye doubly linked)"],
+    ["Search", "`O(n)`", "`O(n)`"],
+    ["Memory / cache", "compact, cache-friendly", "pointer overhead, bikhra hua"],
+    ["Kab use karein", "lagbhag hamesha", "baar-baar splicing, LRU cache, doosre structures banane me"]
+  ]},
+  {"text": "Linked list ke 90% bugs null check bhoolne se aate hain. Har `.next.next` likhne se pehle poocho: \"Kya ye null ho sakta hai?\""},
+  {"text": "List ko reverse karna (wo question jo sabko milta hai)"},
+  {"text": "List me chalte jao aur har arrow ko palat kar peeche ki taraf kar do. Tumhe **teen names** chahiye: `prev` (jo hissa reverse ho chuka), `cur` (jo node abhi palat rahe ho) aur ek saved `next`. Ise `cur.next` overwrite karne se *pehle* save karo, warna baaki list kho jayegi."},
+  {"text": "Socho logon ki ek chain hai, har banda agle ki taraf point kar raha hai. Kisi ko peeche ki taraf ghumane se pehle **likh lo ki wo kiski taraf point kar raha tha**. Uska haath hilte hi, wahi note baaki chain tak pahunchne ka tumhara akela raasta hai."},
+  {"title": "Reverse 1 → 2 → 3  (pehla slot = null)", "rows": [
+    {"label": "start"},
+    {"label": "1st flip ke baad: 1 → null"},
+    {"label": "2nd flip ke baad: 2 → 1"},
+    {"label": "3rd flip ke baad: 3 → 2, cur = null"}
+  ], "caption": "Boxes original positions dikhate hain; highlight wale already reverse ho chuke hain. Jab cur end se gir jata hai, prev naya head hota hai."},
+  {"tabs": [
+    {"label": "JavaScript", "notes": [
+      {"text": "next save karna skip kiya to overwrite karte hi baaki list kho jati hai"},
+      {"text": "Ye ek line hi reversal hai"},
+      {"text": "prev purani tail par pahunchta hai = naya head. O(n) time, O(1) space"}
+    ]},
+    {"label": "Python"},
+    {"label": "Java"}
+  ]},
+  {"text": "Slow aur fast pointers"},
+  {"text": "Har turn me `slow` ko ek step aur `fast` ko do step chalao. Jab `fast` end par pahunchta hai, `slow` **beech** me hota hai. Agar **cycle** hai, to `fast` ek na ek din `slow` ko lap kar leta hai aur dono mil jate hain (Floyd's tortoise and hare). Har step me gap ek se kam hota hai, isliye wo ek doosre ko skip karke nikal nahi sakte."},
+  {"title": "cycle-and-middle.js", "notes": [
+    {"text": "Do step jump karne se pehle fast AUR fast.next dono check karo, warna null.next crash karta hai"},
+    {"text": "Node identity (===) compare karo, values nahi; do nodes me same value ho sakti hai"},
+    {"text": "O(n) time, O(1) space; visited nodes ka Set bhi cycle detect karta hai, par O(n) memory leta hai"}
+  ]},
+  {"text": "Cycle shuru kahan se hoti hai?"},
+  {"text": "Slow aur fast ke milne ke baad, ek pointer ko wapas head par rakho aur **dono ko ek-ek step** chalao: wo cycle ke pehle node par milenge. Kyun: agar head cycle se `a` steps pehle hai, to milne par fast slow se double doori chal chuka hota hai, aur extra doori poore laps ke barabar hoti hai. Isliye head se `a` steps aur meeting point se `a` steps, dono ek hi node par khatam hote hain."},
+  {"title": "cycleStart.js", "notes": [
+    {"text": "Phase 1: saabit karo ki cycle hai"},
+    {"text": "Phase 2: head se aur meeting point se barabar speed"},
+    {"text": "fast end se gir gaya: cycle nahi hai"}
+  ]},
+  {"title": "Code wali list: tail wapas 2 ko point karti hai", "edges": [null, null, null, {"label": "wapas"}]},
+  {"text": "Dummy head: do sorted lists ko merge karna"},
+  {"text": "Jab bhi head khud badal sakta ho (merge, remove node, partition), ek nakli **dummy** node se shuru karo aur `dummy.next` return karo. Isse \"kya ye pehla node hai?\" wale saare special cases khatam ho jate hain."},
+  {"title": "mergeTwoLists.js", "notes": [
+    {"text": "Dummy tail ko shuru karne ki jagah deta hai"},
+    {"text": "<= merge ko stable rakhta hai (barabar items me list a wale pehle aate hain)"},
+    {"text": "Zyada se zyada ek list me leftovers bachte hain aur wo already sorted hai, isliye ek baar me jod do"}
+  ]},
+  {"text": "LRU cache: hash map plus doubly linked list"},
+  {"text": "**Cache** recent results ko paas rakhta hai. **LRU (least recently used) cache** zyada se zyada `capacity` items rakhta hai aur full hone par us item ko nikal deta hai jise sabse zyada der se kisi ne touch nahi kiya. Interviewer chahte hain ki `get` aur `put` dono `O(1)` me ho. **Map** key ko turant dhoondh leta hai. **Doubly linked list** (har node ko `prev` aur `next` pata hota hai) use ka order rakhti hai, aur kisi bhi node ko `O(1)` me unlink karne deti hai."},
+  {"title": "Map seedha list ke andar point karta hai", "caption": "Do dummy nodes ki wajah se \"pehla node\" ya \"aakhri node\" wale special cases kabhi nahi aate."},
+  {"title": "lruCache.js", "notes": [
+    {"text": "Node hatane ke liye dono neighbours chahiye: isiliye list doubly linked hai"},
+    {"text": "Read bhi use maana jata hai, isliye node ko front me le jao"},
+    {"text": "Tail dummy se pehle wala node least recently used hai"},
+    {"text": "Har node apni key store karta hai taaki Map entry bhi hata sako"}
+  ]},
+  {"title": "Capacity 2 ke saath dry run (newest left me)", "head": ["Call", "Baad me list", "Returns"], "rows": [
+    ["`put(1, 10)`", "1", "-"],
+    ["`put(2, 20)`", "2, 1", "-"],
+    ["`get(1)`", "1, 2", "10"],
+    ["`put(3, 30)`", "3, 1 (2 evicted)", "-"],
+    ["`get(2)`", "3, 1", "-1"],
+    ["`get(3)`", "3, 1", "30"]
+  ]},
+  {"title": "Chhota JavaScript version", "text": "JavaScript ka `Map` insertion order yaad rakhta hai, to tum key ko delete karke dobara set kar sakte ho taaki wo newest ban jaye, aur `map.keys().next().value` ko evict kar sakte ho. Isse mention karo, lekin linked list banane ke liye ready raho: question wahi test kar raha hota hai."},
+  {"q": "Tum ek node delete kar rahe ho aur tumhare paas sirf us se PEHLE wale node ka pointer hai. Cost?", "options": ["O(n)", "O(1)", "O(log n)", "O(n²)"], "why": "prev.next = prev.next.next ek pointer rewire karta hai. Linked-list deletion me mehnga kaam node ko DHOONDHNA hai, hatana nahi."},
+  {"text": "Stacks aur queues"},
+  {"text": "Ye dono rules hain ki **agla item kaun sa nikalega**. **Stack** plates ka dher hai: tum top par add aur remove karte ho, isliye jo last me aaya wo pehle nikalta hai (**LIFO**). **Queue** ticket counter ki line hai: tum peeche jud te ho aur aage se nikalte ho, yaani first in, first out (**FIFO**)."},
+  {"title": "A, B, C add karo, phir ek remove karo", "rows": [
+    {"label": "stack"},
+    {"label": "queue"}
+  ]},
+  {"items": [
+    {"title": "Stack operations", "text": "`push` (add), `pop` (top hatao), `peek` (top dekho). Sab O(1). JS array me `push` aur `pop` ek ready-made stack hai."},
+    {"title": "Queue operations", "text": "`enqueue` (join), `dequeue` (leave). O(1) hona chahiye. `array.shift()` O(n) hai, isliye head index aage badhao ya linked list use karo."},
+    {"title": "Deque", "text": "Double-ended queue (\"deck\" bolo): dono ends par add aur remove. Neeche sliding-window maximum me use hota hai."}
+  ]},
+  {"title": "queue.js", "notes": [
+    {"text": "Har item ko shift karne ke bajaye head ko aage badhao"},
+    {"text": "Safai kabhi-kabhi karne se dequeue average me O(1) rehta hai"}
+  ]},
+  {"title": "isValid(\"{[]}\") ka dry run: har character ke baad stack", "rows": [
+    {"label": "read {"},
+    {"label": "read ["},
+    {"label": "read ] pops ["},
+    {"label": "read } pops {"}
+  ], "caption": "End me stack khali ho to matlab har bracket match ho gaya."},
+  {"title": "validParentheses.js", "notes": [
+    {"text": "Closing bracket: use SABSE RECENT unclosed opener se match karna hai, jo stack bilkul wahi deta hai"},
+    {"text": "Khali stack par pop() undefined deta hai jo match nahi hoga → false, crash nahi"},
+    {"text": "\"((\" jaise bache hue openers ka matlab unbalanced"}
+  ]},
+  {"title": "Stack problem kab hota hai?", "text": "Jahan bhi **nesting** ho ya \"sabse recent unresolved cheez\": brackets, undo, expression evaluation, recursion ke bina depth-first search (graphs lecture), decode string `3[a2[c]]`, browser ka back button. Agar current item ko latest pending item se match karna hai, to stack uthao."},
+  {"text": "Min Stack: minimum O(1) me"},
+  {"title": "minStack.js", "notes": [
+    {"text": "Har level apne neeche ki sab cheezon ka minimum yaad rakhta hai"},
+    {"text": "Scan nahi karna: pop karte hi purana minimum apne aap wapas aa jata hai"}
+  ]},
+  {"text": "Monotonic stack"},
+  {"text": "Question: har din ke liye, **garm** temperature aane me kitne din lagenge? Brute force: har din ke liye right me scan karo, `O(n²)`. Behtar: un dino ka stack rakho jo abhi garm din ka **intezaar** kar rahe hain. Unke temperatures bottom se top tak hamesha decreasing order me hote hain (yahi \"monotonic\" wala hissa hai). Jab naya, garm din aata hai, wo stack ke top par baithe saare thande waiting dino ko jawab de deta hai."},
+  {"text": "Stack ek **waiting room** hai. Har din andar aata hai aur pehle dekhta hai kaun intezaar kar raha hai: \"Kya main tumse garm hu? To tumhara intezaar khatam.\" Wo un logon ko bahar bhej deta hai, phir khud intezaar karne baith jata hai. Koi bhi do baar andar ya bahar nahi aata, isliye ye fast rehta hai."},
+  {"title": "temps = [73, 74, 75, 71, 69, 72, 76, 73]: i = 5 (72) process ho raha hai", "rows": [
+    {"label": "temps"},
+    {"label": "stack PEHLE (temps)"},
+    {"label": "pop 69 (ans[4]=1), pop 71 (ans[3]=2)"},
+    {"label": "push 72"}
+  ], "caption": "72, 69 aur 71 se garm hai, to dono ko apna jawab (din ki doori) mil jata hai. 75 se garm nahi hai, isliye popping ruk jati hai aur 72 waiting line me jud jata hai."},
+  {"title": "dailyTemperatures.js", "notes": [
+    {"text": "INDICES store karo, values nahi: doori nikalne ke liye position chahiye"},
+    {"text": "Current din stack ke top par baithe har thande din ko resolve kar deta hai"},
+    {"text": "Har index ek baar push aur ek baar pop hota hai → andar while hone par bhi total O(n)"},
+    {"text": "End me stack me bache dino ko garm din kabhi nahi milta, isliye unka 0 hi rehta hai"}
+  ]},
+  {"title": "Monotonic stack ke variants", "head": ["Tumhe chahiye", "Stack rakhta hai", "Pop tab tak", "Classic problems"], "rows": [
+    ["Next greater element", "decreasing values", "`cur > top`", "Daily Temperatures, Next Greater Element"],
+    ["Next smaller element", "increasing values", "`cur < top`", "Final Prices With a Discount, Remove K Digits"],
+    ["Largest rectangle", "increasing heights", "`cur < top`", "Largest Rectangle in Histogram, Maximal Rectangle"],
+    ["Trapping water (alt.)", "decreasing heights", "`cur > top`", "Trapping Rain Water"]
+  ]},
+  {"text": "Histogram me sabse bada rectangle"},
+  {"text": "Width 1 ke bars side by side khade hain; unke andar fit hone wala sabse bada rectangle dhoondho. **Increasing** heights wale indices ka stack rakho. Jab chhota bar aata hai, to pop hone wala har lamba bar apni right limit pa chuka hota hai, aur stack me uske neeche bacha bar uski left limit hota hai."},
+  {"title": "largestRectangle.js", "notes": [
+    {"text": "Aakhri me height 0 ka ek nakli bar stack me bache sab kuch flush kar deta hai"},
+    {"text": "Is height ka rectangle agle chhote bar ke thik baad tak peeche jaata hai"},
+    {"text": "Width left se i - 1 tak jaati hai. O(n)"}
+  ]},
+  {"title": "heights = [2, 1, 5, 6, 2, 3]", "rows": [
+    {"label": "index"},
+    {"label": "height"}
+  ], "caption": "Sabse achha rectangle height 5 par bars 2 aur 3 use karta hai: 5 x 2 = 10. Ye tab naapa jata hai jab index 4 par height 2 wala bar unhe pop karta hai."},
+  {"text": "Deque ke saath sliding window maximum"},
+  {"text": "Size `k` ki har window me sabse bada value report karo. **Indices** ka deque rakho jinki values decreasing hon. Naya value back se saare chhote values hata deta hai (wo kabhi maximum nahi ban sakte), aur front tab hat jata hai jab wo window se bahar slide ho jaye."},
+  {"title": "nums = [1, 3, -1, -3, 5], k = 3: deque (values me dikhaya)", "rows": [
+    {"label": "i=0"},
+    {"label": "i=1"},
+    {"label": "i=2: max 3"},
+    {"label": "i=3: max 3"},
+    {"label": "i=4: max 5"}
+  ], "caption": "Deque ka front hamesha current window ka maximum hota hai."},
+  {"title": "maxSlidingWindow.js", "notes": [
+    {"text": "Bada value aate hi chhote, purane values bekaar ho jate hain"},
+    {"text": "Head index front se O(1) removal deta hai"},
+    {"text": "Har index ek baar enter aur ek baar leave karta hai: O(n)"}
+  ]},
+  {"title": "Common galtiyan", "text": "(1) `next` save na karne se list ki tail kho dena. (2) Empty list / single node handle na karna. (3) Hot loop me `array.shift()` ko queue banana (har baar O(n)). (4) Monotonic stack me duplicates matter karte hon to `>=` aur `>` galat chun lena. (5) `dummy.next` return karna bhool jana."},
+  {"q": "For loop ke andar while loop hone par bhi monotonic stack solution O(n) kyun hai?", "options": ["While loop kabhi chalta hi nahi", "Har element ek baar push hota hai aur zyada se zyada ek baar pop", "Stacks hamesha O(1) hote hain", "Array sorted hai"], "why": "Total pops total pushes (n) se zyada nahi ho sakte. To saare while-loop iterations ka combined kaam zyada se zyada n hai, har element ke liye n nahi."},
+  {"title": "Khud try karo", "text": "Dummy node ke saath `removeNthFromEnd(head, n)` likho: `fast` ko `n` nodes aage badhao, phir dono ko tab tak chalao jab tak `fast.next` null na ho jaye, aur `slow.next` ko skip karo. Sahi result: `1,2,3,4,5` me end se 2nd hatane par `1,2,3,5` aata hai, aur one-node list se 1st hatane par empty list."},
+  {"title": "Practice & interview", "items": [
+    {"q": "Do Stacks se ek Queue implement karo.", "a": "Push `inStack` me jata hai. Pop/peek ke liye, agar `outStack` khali hai, to `inStack` ka sab kuch `outStack` me daal do (order reverse ho jata hai); `outStack` se pop karo. Har element zyada se zyada ek baar move hota hai, isliye operations O(1) amortized hain."},
+    {"q": "Min Stack: push/pop/top/getMin sab O(1) me.", "a": "Pairs `[value, minSoFar]` store karo ya minimums ka doosra stack rakho. Har push `min(value, previous min)` nikalta hai."},
+    {"q": "End se N-th node remove karo.", "a": "Dummy head + do pointers: `fast` ko n+1 steps aage badhao, phir dono ko tab tak chalao jab tak `fast` null na ho; `slow.next = slow.next.next`. Ek pass, O(1) space."},
+    {"q": "Linked list me cycle ka start dhoondho.", "a": "Slow aur fast ke milne ke baad ek pointer ko head par reset karo; dono ko ek-ek step chalao; wo cycle start par dobara milenge (ye Floyd's algorithm ke distance equations se nikalta hai)."},
+    {"q": "Interview: LRU Cache design?", "a": "LRU (least recently used) cache fixed number of items rakhta hai aur jo sabse zyada der se untouched hai use hata deta hai. Key se node ka hash map + recency ke order me doubly linked list (har node ke paas next aur previous) use karo. get/put node ko O(1) me front par le jate hain; tail se evict karo. Do structures ka classic combination."}
+  ]},
+  {"items": [
+    "Linked list: known node par O(1) splice, O(n) access; arrays iske ulta hain.",
+    "Reverse prev / cur / saved next se. Hamesha pehle next save karo.",
+    "Slow/fast pointers O(1) space me middle dhoondhte hain aur cycles detect karte hain.",
+    "Jab bhi head badal sakta ho dummy head use karo; dummy.next return karo.",
+    "Stack = latest unresolved item (brackets, nesting); queue = FIFO, performance ke liye shift() avoid karo.",
+    "Monotonic stack next greater/smaller O(n) me nikalta hai kyunki har element ek baar push aur ek baar pop hota hai."
+  ]}
+ ]
+}

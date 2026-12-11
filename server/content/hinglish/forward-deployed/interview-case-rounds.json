@@ -1,0 +1,107 @@
+{
+ "title": "Interview aur case rounds",
+ "summary": "Loop me aam taur par kya hota hai, open case question ko kaise handle karein, aur wo portfolio jo tumhe believable banata hai.",
+ "part": "Part 5 · Put it together",
+ "blocks": [
+  {"text": "Process aam taur par kaisa dikhta hai"},
+  {"text": "Koi standard process nahi hai, aur companies apna badalti rehti hain. Candidates ki reports me aam taur par neeche ke pieces batay jaate hain. Recruiter se poocho ki tumhare liye kaun se lagu hain."},
+  {"title": "Rounds jo mil sakte hain", "head": ["Round", "Kya check karta hai", "Taiyari kaise karein"], "rows": [
+   ["**Coding**", "Working, readable code, aksar data ya APIs ke saath", "Python ya TypeScript, DSA basics, messy input parse karna"],
+   ["**Technical depth**", "SQL, APIs, system design, LLMs, RAG, evals", "Apna project failures tak samjhao"],
+   ["**Case ya decomposition**", "Vague problem ko plan me badalna", "Dost ko customer banakar bolkar practise karo"],
+   ["**Take-home ya build**", "Ek chhota working solution aur tumhara judgement", "Chhota rakho, test karo, limits likho"],
+   ["**Behavioural aur customer**", "Ownership, conflict, communication", "Apne actions ke saath sachchi kahaniyan taiyar rakho"]
+  ]},
+  {"text": "Case round"},
+  {"text": "Tumhe kuch aisa milta hai: \"Ek hospital missed appointments kam karna chahta hai. Tum kya karoge?\" Koi ek sahi answer nahi hota. Interviewer dekhta hai ki tum kaise poochte ho, structure karte ho, chunte ho aur uncertainty maante ho."},
+  {"title": "Kisi bhi case me ek raasta", "caption": "Har step bolkar karo, taaki interviewer follow kar sake aur steer kar sake.", "steps": [
+   {"label": "Goal clarify karo", "sub": "Kiski problem hai, aur behtar ka matlab kya hai?"},
+   {"label": "Users aur process map karo", "sub": "Aaj kya hota hai, step by step"},
+   {"label": "Data aur limits list karo", "sub": "Kya maujood hai, use kaun use kar sakta hai"},
+   {"label": "Options compare karo", "sub": "Bina AI wala ek simple option bhi rakho"},
+   {"label": "Ek first slice propose karo", "sub": "Measures aur timeline ke saath"},
+   {"label": "Risks ka naam lo", "sub": "Aur jaldi kaise pata karoge"}
+  ]},
+  {"text": "Pehle minute me hi solution par kudo mat. \"Kuch design karne se pehle, kya main poochh sakta hu ki kaun appointments miss karta hai aur kyun?\" aksar kamre ka sabse mazboot sentence hota hai."},
+  {"title": "Hospital case ke kamzor aur mazboot answers", "head": ["Moment", "Kamzor", "Mazboot"], "rows": [
+   ["Shuruaat", "\"Main no-shows predict karne ke liye model train karunga\"", "\"Kaun se clinics, kitne miss hote hain, aur patients kya kehte hain?\""],
+   ["Options", "Ek idea", "Reminders, aasaan rescheduling, phir bhi zarurat ho to prediction"],
+   ["Data", "\"Hum saara patient data use karenge\"", "\"Sirf appointment history, health data ke rules check karne ke baad\""],
+   ["Success", "\"Kam misses\"", "\"Ek clinic me aath hafte me missed rate ko current value se agreed target tak\""],
+   ["Risk", "Koi zikr nahi", "\"Prediction kuch groups ko kharab slots me na dhakele\""]
+  ]},
+  {"q": "Interviewer ek vague case deta hai aur detail kam. Pehle kya karna chahiye?", "options": ["Goal, users aur success ka matlab ke baare me sawaal poochho", "Ek detailed architecture present karo", "Bolo ki sawaal anyayapurn hai", "Code likhna shuru karo"], "why": "Vagueness jaanbujhkar hoti hai. Clarify karna us cheez ka bada hissa hai jise test kiya ja raha hai."},
+  {"text": "Ek sample baat-cheet"},
+  {"text": "Hospital case ke shuruaati minutes aise sunai de sakte hain. Ye shape ka example hai, ratne ki script nahi."},
+  {"items": [
+   {"title": "Interviewer", "text": "\"Ek hospital missed appointments kam karna chahta hai. Tum kya karoge?\""},
+   {"title": "Tum clarify karte ho", "text": "\"Kya ye ek department hai ya poora hospital? Aur dard khaali slot hai, ya patients ko care nahi mil rahi?\""},
+   {"title": "Interviewer", "text": "\"Outpatient eye clinic. Khaali slots.\""},
+   {"title": "Tum map karte ho", "text": "\"Appointment kaise book hota hai, kaun sa reminder jaata hai, aur koi cancel kaise karta hai?\""},
+   {"title": "Interviewer", "text": "\"Phone se book hota hai. Koi reminder nahi. Cancel karne ke liye office hours me call karna padta hai.\""},
+   {"title": "Tum propose karte ho", "text": "\"To kisi bhi model se pehle, main ek reminder try karunga jisme ek tap se cancel ho, aur khaali hue slots ek waiting list ko offer karunga. Main is clinic me missed rate ko pichhle teen mahine se compare karke naapunga.\""},
+   {"title": "Tum ek risk batate ho", "text": "\"Har koi messages nahi padhta. Main older patients ke results alag check karunga aur phone option rakhunga.\""}
+  ]},
+  {"text": "Dhyan do ki facts aate gaye aur answer simple hota gaya. \"Isko abhi AI ki zarurat nahi\" bolna judgement ki nishani hai, impress karne ka kho diya hua mauka nahi."},
+  {"title": "Coding round, FDE wala flavour", "head": ["Tumhe kya mil sakta hai", "Kya dikhana hai"], "rows": [
+   ["Ek messy CSV aur ek sawaal", "Parse karo, bad rows handle karo, batao kya reject kiya"],
+   ["Ek API jo kabhi kabhi fail hoti hai", "Timeouts, limited retries, saaf errors"],
+   ["Ek vague function request", "Type karne se pehle inputs aur edge cases ke baare me poochho"],
+   ["Bug wala code", "Pehle reproduce karo, phir fix, phir test jodo"]
+  ]},
+  {"title": "Behaviour story ki taiyari", "head": ["Hissa", "Kya bolo"], "rows": [
+   ["Situation", "Kahan aur kya daav par tha, do sentences me"],
+   ["Task", "Tum kis cheez ke zimmedaar the"],
+   ["Action", "**Tumne** kya kiya, step by step"],
+   ["Result", "Kya badla, number sirf tab jab sach ho"],
+   ["Learning", "Tum kya alag karte"]
+  ]},
+  {"text": "Jab interviewer dhakelta hai"},
+  {"text": "Twist ki umeed rakho: \"Data scanned forms me hai\", ya \"Doctors nayi screen use nahi karenge\". Apne pehle plan ka bachav mat karo. Bolo ki nayi baat kya badalti hai aur kya wahi rehta hai. Shaanti se adjust karna wahi hai jo real customers ke saath hota hai."},
+  {"title": "Real life me", "text": "Case round anjaan sadkon par driving test jaisa hai. Examiner ye umeed nahi karta ki tum shehar jaante ho. Wo dekhta hai ki tum dekhte ho, signal dete ho aur samajhdari se react karte ho ya nahi."},
+  {"text": "Taiyari ke chaar hafte"},
+  {"title": "Ek plan jise tum adjust kar sako", "head": ["Week", "Practise", "Banao"], "rows": [
+   ["1", "Files aur APIs ke saath coding, SQL joins aur grouping", "Dus solved exercises jo tum samjha sako"],
+   ["2", "RAG, evals, ek chhota system design", "Eval set ke saath ek project"],
+   ["3", "Case rounds bolkar, dost ke saath do baar", "Apne clarifying questions ka ek page"],
+   ["4", "Behaviour stories, project walkthrough", "Paanch sachchi kahaniyan, ek teen minute ka demo"]
+  ]},
+  {"title": "Unse poochne ke achhe sawaal", "head": ["Sawaal", "Kya pata chalta hai"], "rows": [
+   ["\"Is role me pichhle bande ne kya ship kiya?\"", "Ye engineering hai ya presales"],
+   ["\"Aapke jaane ke baad ise kaun maintain karta hai?\"", "Handover asal me kaise hota hai"],
+   ["\"Kitna travel, aur ek saath kitne customers?\"", "Tumhare hafte ka shape"],
+   ["\"Field ka kaam product team tak kaise pahunchta hai?\"", "Lessons use hote hain ya nahi"]
+  ]},
+  {"title": "Hospital case, tukdon me", "root": {"label": "Kam khaali slots", "children": [
+   {"label": "Patients bhool jaate hain", "sub": "reminders bhejo"},
+   {"label": "Aasani se cancel nahi kar sakte", "sub": "ek tap cancel"},
+   {"label": "Slot khaali rehta hai", "sub": "waiting list ko offer karo"},
+   {"label": "Phir bhi miss", "sub": "tabhi prediction par socho"}
+  ]}, "caption": "Goal ko causes me todne se options milte hain, jinme se har ek ko akele test kiya ja sakta hai."},
+  {"text": "Ek portfolio jo saabit kare"},
+  {"items": [
+   {"title": "Ek real insaan dhundho jiske paas problem ho", "text": "Dukaan ka malik, koi club, family business. Permission lo aur unke data ka samman karo."},
+   {"title": "Problem note likho aur naapo", "text": "Baseline dikhao, chahe wo rough ho."},
+   {"title": "Kuch build karo aur connect karo", "text": "Ek API, ek database aur retrieval wala model kaafi hai."},
+   {"title": "Ek eval set jodo", "text": "Expected results ke saath bees se pachaas real cases."},
+   {"title": "Imaandaar kahani likho", "text": "Kya kaam kiya, kya fail hua, aage kya karoge."}
+  ]},
+  {"text": "Ek chhota project jise ek real insaan ne use kiya, paanch copy kiye hue chat apps se zyada kehta hai."},
+  {"title": "Agar tum fresher ho", "text": "Bahut se forward deployed openings kai saal ka experience maangte hain. Kuch companies early-career engineers bhi hire karti hain, par ise maan kar mat chalo. Pehle developer role me ek mazboot software base banana andar aane ka samajhdaar raasta hai."},
+  {"q": "Is role ke liye sabse mazboot portfolio item kaun sa hai?", "options": ["Bees tools ki list jinke naam suna ho", "Ek copy kiya hua tutorial chatbot", "Ek real user ke liye bana chhota tool, measured result aur uski failures par ek note ke saath", "Akela certificate"], "why": "Isme discovery, building, measuring aur honesty dikhte hain, jo milkar hi job hai."},
+  {"title": "Khud try karo", "text": "15 minute ka timer lagao aur bolkar jawab do: \"Ek school chahta hai ki late fee payments kam ho.\" Khud ko record karo. Sahi result: kuch propose karne se pehle tumne kam se kam teen sawaal poochhe, bina AI ka ek option diya, baseline ke saath ek measure ka naam liya, aur ek risk ka naam liya."},
+  {"title": "Practice questions", "items": [
+   {"q": "Ek retailer kehta hai ki unka AI assistant stock ke galat answers deta hai. Mujhe apna pehla din samjhao.", "a": "Real failing examples collect karunga, check karunga ki stock data kahan se aata hai aur kitna purana hai, retrieval errors ko model errors se alag karunga, tay karunga ki sahi ka matlab kya hai, aur findings ko ek chhote fix plan ke saath report karunga."},
+   {"q": "Ek customer apne documents par model fine-tune karna chahta hai. Kya kahoge?", "a": "Poochunga ki wo isse kya hasil karna chahte hain. Jo facts badalte hain aur jinhe sources chahiye, unke liye retrieval aam taur par behtar fit hota hai. Decide karne se pehle real questions par simple approach test karne ko kahunga."},
+   {"q": "Kaise decide karte ho ki product me kya banaya jaaye aur kya custom rahe?", "a": "Kai customers me wahi need dhundhta hu, check karta hu ki wo product direction me fit hoti hai ya nahi aur product team ke saath agree karta hu. Sach me one-off rules ko ek saaf owned custom layer me rakhta hu."},
+   {"q": "Koi aisa waqt batao jab requirements unclear thi.", "a": "Batao ki tumne kaise poochha, assumptions likhe, reaction paane ke liye chhota version banaya, aur uske result me kya badla."}
+  ]},
+  {"items": [
+   "**Coding, technical depth, case round aur behaviour questions** ki umeed rakho, company ke hisaab se alag.",
+   "Case me: clarify, map, compare, slice, measure, risks ka naam lo.",
+   "Bina AI wala simple option hamesha socho.",
+   "Naye facts aane par apna plan khulkar badlo.",
+   "Measured result wala ek real project tumhara sabse achha evidence hai."
+  ]}
+ ]
+}

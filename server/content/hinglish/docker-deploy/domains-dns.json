@@ -1,0 +1,151 @@
+{
+ "title": "Domains aur DNS",
+ "summary": "Naam kharido, use apni app par point karo, aur jab change dikhne me time le to hairan hona band karo.",
+ "part": "Part 4 · Ship it",
+ "blocks": [
+  {"text": "Domain name padhna"},
+  {"text": "Naam right se left padhe jaate hain, sabse broad hisse se sabse specific tak."},
+  {"title": "api.example.com", "rows": [
+    {"label": "Hissa"},
+    {"label": "Naam"},
+    {"label": "Kisne chuna"}
+  ]},
+  {"text": "Akela `example.com` **apex** ya **root domain** kehlata hai. Uske neeche tum jitne chaho **subdomains** bana sakte ho, jaise `www`, `api` ya `staging`, bina extra kharche ke."},
+  {"title": "Kaun kya karta hai", "head": ["Role", "Kaam", "Note"], "rows": [
+    ["**Registrar**", "Wo dukaan jahan se tum domain saalana kiraye par lete ho", "Auto-renew on karo"],
+    ["**DNS provider**", "Tumhare records rakhta hai aur unke baare me sawaalon ka jawab deta hai", "Aksar registrar hi hota hai, par koi doosri company bhi ho sakti hai"],
+    ["**Name servers**", "Wo computers jo official jawab dete hain", "Registrar par set hote hain"],
+    ["**Hosting**", "Jahan tumhari app asal me chalti hai", "Domain se alag cheez"]
+  ]},
+  {"title": "Real life me", "text": "Domain tumhari dukaan ka naam hai, DNS wo directory hai jisme uska street address likha hai, aur hosting building hai. Dukaan shift karna matlab directory update karna, naam badalna nahi."},
+  {"text": "Expire hua domain tumhari website aur email dono le jata hai, aur koi aur use utha sakta hai. Auto-renew wo sabse sasta insurance hai jo tum kabhi kharidoge."},
+  {"text": "Record types"},
+  {"title": "DNS records jo tum use karoge", "head": ["Type", "Map karta hai", "Example value"], "rows": [
+    ["`A`", "Naam ko IPv4 address se", "`203.0.113.10`"],
+    ["`AAAA`", "Naam ko IPv6 address se (naya, lamba form)", "`2001:db8::10`"],
+    ["`CNAME`", "Naam ko doosre naam se", "`notes.onrender.com`"],
+    ["`MX`", "Email kaunse servers receive karte hain", "`10 mail.example.net`"],
+    ["`TXT`", "Free text, ownership prove karne aur email protect karne ke liye", "`v=spf1 include:...`"],
+    ["`NS`", "Kaunse name servers ke charge me hain", "`ns1.example.net`"],
+    ["`CAA`", "Kaunsi authorities certificates issue kar sakti hain", "`0 issue \"letsencrypt.org\"`"]
+  ]},
+  {"title": "Records ka ek typical set", "notes": [
+    {"text": "@ ka matlab apex khud."},
+    {"text": "www apex ka alias hai. Aakhri dot complete naam ka nishaan hai."},
+    {"text": "Do naam ek address share kar sakte hain. Reverse proxy unhe naam se alag karta hai."},
+    {"text": "Managed platforms aam taur par aisa hi CNAME maangte hain."}
+  ]},
+  {"title": "Apex par CNAME nahi", "text": "DNS ke rules `example.com` par hi `CNAME` allow nahi karte, kyunki apex par doosre records bhi hone chahiye. Kai providers ek workaround dete hain jise `ALIAS`, `ANAME` ya CNAME flattening kehte hain. Nahi to `A` record use karo."},
+  {"q": "Ek platform tumse app.example.com ko myapp.host.example naam par point karne ko kehta hai. Kaunsa record banaoge?", "options": ["CNAME", "A", "MX", "AAAA"], "why": "CNAME ek naam ko doosre naam par point karta hai. A aur AAAA IP addresses par point karte hain."},
+  {"text": "Naam kaise lookup hota hai"},
+  {"title": "Pehli baar ka lookup", "messages": [
+    {"text": "api.example.com ka A record?"},
+    {"text": ".com kaun sambhalta hai?"},
+    {"text": "inse poochho"},
+    {"text": "example.com kaun sambhalta hai?"},
+    {"text": "ye name servers"},
+    {"text": "api ka A record?"},
+    {"text": "203.0.113.10, TTL 300"},
+    {"text": "203.0.113.10"}
+  ]},
+  {"text": "**Resolver** wo server hai jo tumhare liye bhaag-daud karta hai, tumhare internet provider ya `1.1.1.1` ya `8.8.8.8` jaisi public service dwara chalaya jata hai."},
+  {"title": "Kaun kiske charge me hai", "root": {
+    "label": ".",
+    "sub": "root",
+    "children": [
+     {"label": "com", "sub": "top-level domain", "children": [
+       {"label": "example.com", "sub": "tumhare name servers yahan se neeche jawab dete hain", "children": [
+         {"label": "www"},
+         {"label": "api"}
+       ]}
+     ]}
+    ]
+  }},
+  {"text": "Walkthrough: dig output padhna"},
+  {"title": "Poora jawab, sirf chhota nahi", "notes": [
+    {"text": "+short ke bina tumhe ye bhi dikhta hai ki jawab kitni der cache ho sakta hai."}
+  ]},
+  {"title": "Answer line ko alag alag karna", "head": ["Hissa", "Value", "Matlab"], "rows": [
+    ["Name", "`api.example.com.`", "Kya poocha gaya; aakhri dot root hai"],
+    ["TTL", "`217`", "Is cached copy ke bache hue seconds; dobara poocho to ye ginti ghatti hai"],
+    ["Class", "`IN`", "Internet, lagbhag hamesha"],
+    ["Type", "`A`", "IPv4 address record"],
+    ["Value", "`203.0.113.10`", "Jawab"],
+    ["SERVER line", "`192.168.1.1`", "Wo resolver jisne tumhe jawab diya, aksar tumhara router"]
+  ]},
+  {"text": "TTL aur intezaar ka khel"},
+  {"text": "Har jawab ke saath ek **TTL** (time to live) hota hai: kitne seconds tak use yaad rakha ja sakta hai. Jawab yaad rakhne ko **caching** kehte hain. Isiliye change \"dheere phailta\" lagta hai: log purana jawab tab tak pakde rehte hain jab tak unki copy expire na ho."},
+  {"items": [
+    {"title": "Move se ek din pehle", "text": "TTL ko 300 seconds par lao, aur purane, lambe TTL ke khatam hone ka wait karo."},
+    {"title": "Move", "text": "Naye server par app start karo, phir record badlo."},
+    {"title": "Purana server on rakho", "text": "Kuch visitors kuch der tak wahin pahunchenge."},
+    {"title": "Uske baad", "text": "TTL dobara badhao."}
+  ]},
+  {"text": "\"Maine badla aur kuch nahi hua\" ka matlab aksar \"purana jawab abhi cache me hai\" hota hai. Paanch baar aur badalne se pehle dekho ki authority kya keh rahi hai."},
+  {"text": "DNS khud check karna"},
+  {"title": "Seedhe sawaal poochho", "notes": [
+    {"text": "dig standard DNS question tool hai. +short sirf jawab print karta hai."},
+    {"text": "@ chunta hai ki kaunsa resolver poochna hai, cached answers compare karne ke liye kaam ka."},
+    {"text": "Charge wale name servers dhundho, phir unme se ek se seedha sach poochho."},
+    {"text": "Root se poori chain par chalo."},
+    {"text": "Ek simple tool, Windows par bhi available."}
+  ]},
+  {"title": "Symptoms aur causes", "head": ["Symptom", "Sambhavit wajah"], "rows": [
+    ["Naam resolve hi nahi hota", "Record missing, typo, ya registrar par galat name servers"],
+    ["Purani site abhi bhi dikhti hai", "Cached answer; TTL ka wait karo"],
+    ["Certificate issue nahi ho pa raha", "Naam kahin aur point karta hai, koi bhatka hua `AAAA` record, port 80 blocked, ya `CAA` record mana karta hai"],
+    ["`www` ke saath chalta hai, uske bina nahi", "Apex record missing hai"],
+    ["Sahi resolve hota hai par kuch load nahi hota", "DNS problem nahi: firewall, proxy aur app check karo"]
+  ]},
+  {"text": "Ek address, kai sites"},
+  {"text": "DNS kai naamon ko ek hi IP address par point kar sakta hai. Browser phir request ke `Host` header me (aur TLS handshake ke dauran) batata hai ki use kaunsa naam chahiye, aur reverse proxy use dekhkar app chunta hai."},
+  {"title": "Proxy naam se chunta hai", "edges": [
+    {"label": "Host header"},
+    {"label": "notes.example.com"},
+    {"label": "docs.example.com"}
+  ]},
+  {"title": "DNS badalne se pehle naye server ko test karo", "notes": [
+    {"text": "--resolve curl ko is ek command ke liye is naam par wahi IP use karwata hai. Kisi aur par asar nahi padta. Certificate naye server par pehle se valid hona chahiye."}
+  ]},
+  {"text": "Wo records jo tumhara email protect karte hain"},
+  {"text": "Koi bhi tumhare domain ko message ki \"From\" line me likh sakta hai. Teen `TXT` based records receiving servers ko ise check karne dete hain. Exact values tumhara email provider deta hai."},
+  {"title": "Email authentication", "head": ["Record", "Kahan rehta hai", "Kya jawab deta hai"], "rows": [
+    ["SPF", "Domain khud", "Hamari taraf se mail kaunse servers bhej sakte hain?"],
+    ["DKIM", "`selector._domainkey` subdomain", "Kya ye message hamari key se signed hai aur badla nahi?"],
+    ["DMARC", "`_dmarc` subdomain", "Checks fail ho to kya karna hai, aur reports kahan bhejni hain"]
+  ]},
+  {"title": "Wo kaise dikhte hain", "notes": [
+    {"text": "-all ka matlab: is list ke bahar ka koi server nahi bhej sakta. Ek domain ka sirf ek SPF record hota hai."},
+    {"text": "quarantine failures ko spam me bhejta hai. Teams aksar p=none se shuru karke pehle reports dekhti hain."}
+  ]},
+  {"text": "Naya domain connect karna, shuru se aakhir tak"},
+  {"items": [
+    {"title": "Naam kharido", "text": "Kisi bhi registrar se. Auto-renew aur two-step login on karo, kyunki jo domain control karta hai wo tumhari site aur email control karta hai."},
+    {"title": "Dhundho ki records kahan rehte hain", "text": "Check karo ki domain kaunse name servers use karta hai. Kahin aur records edit karne se kuch nahi hota."},
+    {"title": "Record add karo", "text": "Tumhare server IP par `A` record, ya wo `CNAME` jo tumhara platform deta hai."},
+    {"title": "Verify karo", "text": "Jab tak expected value na dikhe tab tak `dig +short` chalao."},
+    {"title": "HTTPS on karo", "text": "Platform ya tumhara proxy certificate maangta hai."},
+    {"title": "Ek main address chuno", "text": "`example.com` ya `www.example.com` me se ek chuno aur doosre ko usi par redirect karo."}
+  ]},
+  {"title": "Caddyfile me www ko apex par redirect karo", "notes": [
+    {"text": "Redirect browser ko kahin aur jane ko kehta hai. {uri} path aur query rakhta hai."},
+    {"text": "Wo ek address jo app serve karta hai."}
+  ]},
+  {"title": "Email mat todna", "text": "Website move karne ka matlab sirf `A` ya `CNAME` records badalna hai. `MX` aur email `TXT` records ko mat chhedo. Agar DNS providers badal rahe ho to name servers badalne se pehle **har** record copy karo."},
+  {"q": "Tumne ek A record badla jiska TTL 86400 tha. Do ghante baad bhi kuch users purane server tak pahunch rahe hain. Kyun?", "options": ["A records badle nahi ja sakte", "Resolvers purana jawab 24 ghante tak rakh sakte hain", "HTTPS DNS updates block karta hai", "Domain dobara kharidna padega"], "why": "86400 seconds 24 ghante hote hain, aur caches purani value expire hone tak rakh sakte hain."},
+  {"title": "Records galat jagah edit karna", "text": "Registrar DNS page tab bhi dikhata hai jab name servers kisi doosri company ko point karte hon. Wahan ke edits save hote hain aur ignore ho jaate hain. Pehle `dig +short NS yourdomain` chalao aur jis company ka naam aaye wahan edit karo."},
+  {"title": "Khud try karo", "text": "Koi bhi jaana-maana domain chuno aur uske liye `dig +short A`, `dig +short MX` aur `dig +short NS` chalao. Phir kuch second ke gap par `dig` do baar chalao. Sahi result me kam se kam ek address aur name server dikhta hai, aur doosre poore run me TTL number aam taur par chhota hota hai, jo caching ka kaam hai."},
+  {"title": "Interview questions", "items": [
+    {"q": "A record aur CNAME me kya difference hai?", "a": "A record IPv4 address deta hai. CNAME kehta hai \"ye naam us naam ka alias hai\", aur resolver phir doosra naam lookup karta hai. CNAME ek hi naam par doosre records ke saath nahi baith sakta."},
+    {"q": "TTL kya control karta hai?", "a": "Resolvers jawab ko kitni der cache kar sakte hain. Kam TTL se changes jaldi effect me aate hain, zyada lookups ki keemat par."},
+    {"q": "Kya ek IP address kai websites serve kar sakta hai?", "a": "Haan. Browser host name bhejta hai, TLS setup ke dauran (jise SNI kehte hain) aur HTTP `Host` header me, aur reverse proxy sahi site chunta hai."}
+  ]},
+  {"items": [
+    "Registrar naam kiraye par deta hai; DNS provider uska jawab deta hai; hosting app chalati hai.",
+    "`A` aur `AAAA` addresses par point karte hain, `CNAME` naam par.",
+    "Apex plain CNAME nahi ho sakta.",
+    "TTL delays samjhata hai; planned move se pehle use kam karo.",
+    "Sach dekhne ke liye `dig` use karo."
+  ]}
+ ]
+}

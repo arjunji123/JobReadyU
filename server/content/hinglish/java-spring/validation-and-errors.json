@@ -1,0 +1,123 @@
+{
+ "title": "Request Validation aur Error Handling",
+ "summary": "Kharab input ko jaldi reject karo aur har failure ka saaf, consistent message do.",
+ "part": "Part 2 · Building the API",
+ "blocks": [
+  {"text": "Client par kabhi bharosa mat karo"},
+  {"text": "Abhi koi bhi khaali title aur negative price ke saath book add kar sakta hai. Tumhari mobile app form check kar sakti hai, lekin koi bhi curl se seedha tumhari API call kar sakta hai. Server par **validation** hi wo ek check hai jo count karta hai."},
+  {"text": "Java me iske liye ek standard hai **Jakarta Bean Validation**: tum rules ko data par annotations ke roop me likhte ho. Wo starter jodo jo ise deta hai."},
+  {"title": "pom.xml me jodo", "notes": [
+    {"text": "Iske bina kuch setups me annotations compile ho jate hain lekin kuch check nahi hota."}
+  ]},
+  {"text": "Request object par rules"},
+  {"title": "CreateBookRequest.java", "notes": [
+    {"text": "Text is regular expression se match hona chahiye, text ki shapes ke liye ek mini language."},
+    {"text": "Null nahi, sirf spaces nahi, aur zyada se zyada 200 characters."},
+    {"text": "Zero se bada, zyada se zyada do decimal places ke saath."},
+    {"text": "int nahi, Integer, taaki missing value @NotNull saaf message ke saath pakad le."}
+  ]},
+  {"title": "Constraint cheat sheet", "head": ["Annotation", "Kab pass hota hai", "Note"], "rows": [
+    ["`@NotNull`", "Value null nahi hai", "Khaali string pass ho jati hai"],
+    ["`@NotEmpty`", "Null nahi aur khaali nahi", "Text aur collections ke liye"],
+    ["`@NotBlank`", "Koi non-space character hai", "Sirf text"],
+    ["`@Size(min, max)`", "Length ya size range me hai", "null pass ho jata hai"],
+    ["`@Min`, `@Max`, `@Positive`", "Number range me hai", "null pass ho jata hai"],
+    ["`@Email`", "Email address jaisa dikhta hai", "Ye saabit nahi kar sakta ki mailbox exist karta hai"],
+    ["`@Valid`", "Nested object apne rules pass karta hai", "Nested validation ke liye chahiye"]
+  ]},
+  {"text": "Zyadatar constraints null ko valid maan lete hain. Agar field required hai, to `@NotNull` ya `@NotBlank` bhi lagao. Log ye production me jaakar seekhte hain."},
+  {"title": "Controller me check on karo", "notes": [
+    {"text": "Method chalne se pehle rules check karo. Koi bhi fail ho to method kabhi call nahi hota aur client ko 400 milta hai."}
+  ]},
+  {"title": "Service ab request type leti hai", "notes": [
+    {"text": "Ise interface me jodo. In memory ye values par stream anyMatch hai."},
+    {"text": "Jis rule ko stored data chahiye wo annotation nahi ban sakta, isliye service use check karti hai."}
+  ]},
+  {"q": "Ek field par sirf `@Size(max = 50)` hai aur client koi value nahi bhejta. Kya hota hai?", "options": ["Validation fail hoti hai", "Application startup par crash hoti hai", "Spring ek khaali string daal deta hai", "Pass ho jata hai, kyunki ye constraint null ko valid maanta hai"], "why": "`@Size` null ko ignore karta hai. Value required ho to `@NotNull` ya `@NotBlank` jodo."},
+  {"text": "Nested objects aur lists"},
+  {"text": "Validation doosre objects ke andar tab tak nahi jati jab tak tum na kaho. Field par `@Valid` lagao, ya list ke elements ke liye angle brackets ke andar."},
+  {"title": "Andar ka bhi check karna", "notes": [
+    {"text": "Iske bina blank city wala address pass ho jata."},
+    {"text": "Rule har item par lagta hai; @NotEmpty list par khud lagta hai."}
+  ]},
+  {"text": "Apna rule likhna"},
+  {"text": "Jab koi built-in annotation fit na ho, ek bana lo. Iske do hisse hain: annotation khud, aur ek validator class jo haan ya na me jawab deti hai. Yahan ISBN-13 ka check digit verify hota hai, jo regular expression nahi kar sakti."},
+  {"title": "ValidIsbn.java aur IsbnValidator.java (do files)", "notes": [
+    {"text": "Annotation ko us class se jodta hai jo check karti hai."},
+    {"text": "groups aur payload standard ke hisaab se chahiye, chahe use na ho rahe hon."},
+    {"text": "Convention follow karo: missing values ko @NotNull sambhalne do."},
+    {"text": "ISBN-13 ka rule: weights 1 aur 3 baari-baari aate hain aur total 10 se divide hona chahiye."}
+  ]},
+  {"text": "Ise kisi bhi aur ki tarah use karo: `@NotBlank @ValidIsbn String isbn`."},
+  {"text": "Saare errors ke liye ek jagah"},
+  {"text": "Bina madad ke, har controller ko apne try aur catch blocks chahiye honge, aur clients ko alag-alag shape ke errors milenge. Iske bajay, jahan problem mile wahan exception **throw** karo, aur use ek hi class me response me translate karo."},
+  {"title": "Tumhare apne exceptions", "notes": [
+    {"text": "Unchecked, isliye beech ke methods ko throws clauses nahi chahiye."}
+  ]},
+  {"text": "Error ki shape ke liye ek internet standard hai **Problem Details** (RFC 9457): ek chhota JSON object jisme `title`, `status`, `detail` aur koi bhi extra fields hote hain jo tumhe chahiye. Spring ke paas iske liye ek class hai, `ProblemDetail`."},
+  {"title": "ApiExceptionHandler.java", "notes": [
+    {"text": "Ye class sab controllers par lagti hai."},
+    {"text": "Spring ki base class apne web exceptions ko pehle se Problem Details me badal deti hai."},
+    {"text": "Ye method tab chalao jab wo exception controller se bahar nikle."},
+    {"text": "@Valid fail hone par call hota hai. Hum field messages ki list jodte hain."},
+    {"text": "JSON me ek extra field jodta hai."}
+  ]},
+  {"title": "Reject hui request", "caption": "Tumhara controller method kabhi call nahi hota.", "messages": [
+    {"text": "price -5 ke saath POST"},
+    {"text": "CreateBookRequest check karo"},
+    {"text": "price 0 se bada hona chahiye"},
+    {"text": "MethodArgumentNotValidException"},
+    {"text": "400 problem details"}
+  ]},
+  {"title": "Client ko kya milta hai", "notes": [
+    {"text": "Is error shape ka standard media type."},
+    {"text": "Tumhari extra property, form fields highlight karne ke kaam ki."}
+  ]},
+  {"title": "Bank ka form", "text": "Achha clerk tumhara poora form padhta hai aur saare galat boxes ek saath circle kar deta hai. Bura clerk pehli galti par ghar bhej deta hai, paanch baar. Saare field errors ek saath return karo."},
+  {"title": "Andar ki baatein leak karna", "text": "Stack traces, SQL text ya class names clients ko kabhi mat bhejo. Ye attackers ki madad karte hain. Details server par log karo aur chhota, safe message return karo."},
+  {"text": "Agar tum `Exception` ke liye catch-all handler jodte ho, to uske andar exception ko log karo. Jo handler chupchap errors nigal jaye wo na hone se bhi bura hai."},
+  {"title": "Kaunsa exception, kaunsa status", "head": ["Situation", "Status"], "rows": [
+    ["Input ek rule todta hai", "400"],
+    ["Cheez exist nahi karti", "404"],
+    ["Duplicate, ya data tumhare neeche badal gaya", "409"],
+    ["Unexpected bug", "500, generic message ke saath"]
+  ]},
+  {"title": "Har failure kahan response me badalti hai", "caption": "Har stage tabhi chalta hai jab usse pehle wala safal hua ho.", "steps": [
+    {"label": "JSON padhna", "sub": "tuta hua JSON: 400"},
+    {"label": "@Valid", "sub": "rule tuta: 400"},
+    {"label": "Controller aur service", "sub": "tumhare exceptions: 404, 409"},
+    {"label": "Baaki sab", "sub": "catch-all: 500"}
+  ]},
+  {"text": "Path aur query values par rules, aur ek safety net"},
+  {"text": "Constraints seedhe method parameters par bhi lag sakte hain. Phir Spring `HandlerMethodValidationException` report karta hai, jise tumhari base class pehle se 400 me badal deti hai."},
+  {"title": "Parameter rules aur last-resort handler", "notes": [
+    {"text": "Limit ke bina client das lakh rows maang sakta hai."},
+    {"text": "Ek chhota service method jo price se sort karke pehli count books leta hai."},
+    {"text": "Logger application log me messages likhta hai. Iske baare me topic me aage aur."},
+    {"text": "Wo sab pakadta hai jise koi aur specific handler ne nahi sambhala."},
+    {"text": "Ajnabiyon ke liye safe. Details tumhare log me hain."}
+  ]},
+  {"text": "Spring hamesha sabse specific handler pehle chunta hai, isliye ye wala 404 ya 409 ke cases nahi chheenta."},
+  {"q": "Rule \"ISBN unique honi chahiye\" kahan check karna chahiye?", "options": ["Sirf mobile app me", "@NotBlank ke saath", "Service me, aur database me unique constraint ke backing ke saath", "main method me"], "why": "Ye stored data par depend karta hai. Service friendly message deti hai, aur database tab bhi guarantee deta hai jab do requests ek saath aayein."},
+  {"title": "Aam galtiyan", "head": ["Symptom", "Wajah", "Fix"], "rows": [
+    ["Invalid data accept ho raha hai", "`@Valid` missing hai, ya validation starter nahi", "Dono jodo"],
+    ["400 lekin koi kaam ka detail nahi", "Default handler sirf ek general message deta hai", "Upar jaisi apni `errors` property jodo"],
+    ["`UnexpectedTypeException`", "Galat type par constraint, jaise number par `@NotBlank`", "`@NotNull` ya `@Positive` use karo"],
+    ["`stock` chupchap 0 ho jata hai", "Primitive `int` aur missing value, JSON settings par depend karta hai", "`@NotNull` ke saath `Integer` use karo"],
+    ["Tumhara 404 500 ban jata hai", "Exception controller call ke bahar throw hua, ya advice scan nahi hui", "Advice class ka package check karo"]
+  ]},
+  {"title": "Khud try karo", "text": "Ek hi request me blank title aur price 0 wali book bhejo. Sahi result ek hi 400 hai jiske `errors` object me `title` aur `price` dono ke naam hon. Phir wahi ISBN do baar bhejo aur doosri baar 409 expect karo."},
+  {"title": "Interview questions", "items": [
+    {"q": "Spring Boot me exceptions globally kaise handle karte ho?", "a": "`@ExceptionHandler` methods wali `@RestControllerAdvice` class, aksar `ResponseEntityExceptionHandler` ko extend karke, aur `ProblemDetail` return karke."},
+    {"q": "`@Valid` ya `@Validated`?", "a": "`@Valid` Jakarta standard hai aur validation trigger karta hai, nested objects ki bhi. `@Validated` Spring ka variant hai jo validation groups bhi support karta hai aur class par lag sakta hai."},
+    {"q": "Front end pehle se validate karta hai to server par validate kyun karein?", "a": "Front end ke checks user ki suvidha ke liye hain aur bypass ho sakte hain. Server hi wo ek jagah hai jo tumhare control me hai."}
+  ]},
+  {"items": [
+    "Rules Jakarta annotations se declare karo aur `@Valid` se on karo",
+    "Zyadatar constraints null ko ignore karte hain",
+    "Matlab wale exceptions throw karo aur ek `@RestControllerAdvice` me translate karo",
+    "Ek consistent error shape ke liye `ProblemDetail` use karo",
+    "Error messages me internals kabhi expose mat karo"
+  ]}
+ ]
+}

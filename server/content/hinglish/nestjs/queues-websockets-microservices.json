@@ -1,0 +1,139 @@
+{
+ "title": "Queues, WebSockets aur microservices",
+ "summary": "Slow kaam ko background me bhejo, live updates push karo, aur jaano ki services me todne ki kya keemat hai.",
+ "part": "Part 4 · Shipping it",
+ "blocks": [
+  {"text": "Ab tak har baat-cheet ek jaisi thi: \"client poochta hai, server turant jawab deta hai\". Real products ko teen aur shapes chahiye: wo kaam jo **baad me** hota hai, wo messages jo server **khud** bhejta hai, aur wo services jo **aapas me** baat karti hain."},
+  {"title": "Problem dekh kar chuno", "head": ["Problem", "Tool", "Example"], "rows": [
+    ["Request slow hai kyunki aisa kaam ho raha hai jiske liye user ko wait nahi karna chahiye", "Queue", "Email bhejna, images resize karna, PDF banana"],
+    ["Browser ko changes turant pata chalne chahiye", "WebSocket gateway", "Chat, live dashboard"],
+    ["Alag deploy hone wali services ko baat karni hai", "Microservice transport", "Orders service billing ko batati hai"],
+    ["Kuch timetable par chalana hai", "`@nestjs/schedule`", "Raat ka cleanup"]
+  ]},
+  {"text": "BullMQ ke saath Queues"},
+  {"title": "Coffee shop", "text": "Cashier tumhara order leta hai, ek number thama deta hai aur agle bande ko serve karta hai. Barista slips ke hisaab se kaam karta hai. Barista se cup gir jaye to slip wahin hai aur drink phir banta hai. Slips hi queue hain, jo kisi safe jagah rakhi hain."},
+  {"text": "**Producer** queue me ek **job** add karta hai. **Consumer** (worker) use uthata hai aur kar deta hai. **BullMQ** queue ko **Redis** me store karta hai, isliye app restart hone par bhi jobs bachi rehti hain."},
+  {"title": "Welcome email ke saath sign-up", "steps": [
+    {"label": "POST /auth/register"},
+    {"label": "Job add karo", "sub": "kuch milliseconds"},
+    {"label": "User ko 201"},
+    {"label": "Redis queue"},
+    {"label": "Worker mail bhejta hai", "sub": "kuch seconds baad, retries ke saath"}
+  ]},
+  null,
+  {"tabs": [
+    {"label": "Setup", "notes": [
+      {"text": "Redis connection, app me ek baar (aam taur par AppModule me)"},
+      {"text": "Processor provider hona chahiye, warna koi job consume nahi hoti"}
+    ]},
+    {"label": "Producer", "notes": [
+      {"text": "Ids bhejo, poore objects nahi: job chalte waqt fresh data padho"},
+      {"text": "5 tries tak retry, har baar zyada wait ke saath"}
+    ]},
+    {"label": "Consumer", "notes": [
+      {"text": "Yahan throw karne se attempt failed mark hota hai aur retry trigger hota hai"},
+      {"text": "BullMQ me ek hi process method hota hai; job name par branch karo"}
+    ]}
+  ]},
+  {"title": "Job states", "edges": [
+    null,
+    {"label": "ok"},
+    {"label": "error, retry"},
+    null,
+    {"label": "tries khatam"}
+  ]},
+  {"title": "Jobs idempotent honi chahiye", "text": "Job ek se zyada baar chal sakti hai (email jaane ke baad retry, worker crash). **Idempotent** ka matlab hai ki use do baar chalana ek baar chalane jaisa hi effect de. \"Welcome sent\" record karo aur pehle use check karo, ya bahari service ke saath idempotency key use karo."},
+  {"title": "Kaam ke job options", "head": ["Option", "Effect"], "rows": [
+    ["`attempts`", "Total tries ki ginti"],
+    ["`backoff`", "Tries ke beech wait: fixed ya exponential"],
+    ["`delay`", "Itne milliseconds se pehle shuru mat karo"],
+    ["`jobId`", "Jis id ki job pehle se hai use dobara add nahi kiya jata"],
+    ["`removeOnComplete`", "Khatam hui jobs ko Redis me jama hone se rokta hai"]
+  ]},
+  {"text": "Exponential backoff aur 1000 ke delay ke saath waits lagbhag 1, 2, 4 aur 8 seconds hote hain. Workers default me ek time par ek job karte hain; `@Processor(\"mail\", { concurrency: 5 })` isse badhata hai. Bhaari kaam ke liye workers ko alag process me chalao, `NestFactory.createApplicationContext(WorkerModule)` se, jo HTTP server ke bina providers banata hai."},
+  {"text": "Scheduled tasks"},
+  {"notes": [
+    {"text": "App process ke andar chalta hai"}
+  ]},
+  {"title": "Cron aur kai instances", "text": "App ke teen instances ho to task teen baar chalega. Use repeat hone par bhi safe banao, lock lo, ya queue ke through ek hi baar schedule karo."},
+  {"text": "WebSockets: gateways"},
+  {"text": "HTTP request response ke baad khatam ho jati hai. **WebSocket** ek connection hai jo khula rehta hai taaki dono taraf se kabhi bhi bhej sakein. Nest me ise handle karne wali class **gateway** hoti hai. Is example me Socket.IO use hua hai."},
+  null,
+  {"title": "chat/board.gateway.ts", "notes": [
+    {"text": "Default me HTTP port share karta hai"},
+    {"text": "@Get jaisa, par ek named message ke liye"},
+    {"text": "Return value acknowledgement ke roop me wapas bheji jati hai"},
+    {"text": "Service ise call karke project dekh rahe sab logon ko push karti hai"}
+  ]},
+  {"title": "Shared board par live update", "messages": [
+    {"text": "emit 'join' 3"},
+    {"text": "PATCH /tasks/9"},
+    {"text": "'task:changed'"},
+    {"text": "200 OK"}
+  ]},
+  {"text": "Do cheezein sahi karni hain. **Connection ko authenticate karo** (token ko Socket.IO middleware ya guard me check karo, aur ye bhi ki user us project me join kar sakta hai ya nahi). Aur **ek se zyada server instances** ho to Redis adapter lagao, warna message sirf usi instance se jude clients tak pahunchta hai. Gateways me `HttpException` nahi, `WsException` throw karo. Agar sirf server se browser tak updates chahiye, to Server-Sent Events (`@Sse()`) zyada simple hain."},
+  {"title": "Connection ko authenticate karna", "notes": [
+    {"text": "Har connection par ek baar chalta hai, kisi bhi message se pehle"},
+    {"text": "Client connect karte waqt { auth: { token } } pass karta hai"},
+    {"text": "Connection refuse ho jata hai"}
+  ]},
+  {"text": "Microservices ka overview"},
+  {"text": "**Monolith** ek deployable app hai. **Microservices** use kai apps me todte hain jo alag deploy hoti hain aur network par baat karti hain. Nest communication channel ko **transporter** kehta hai: TCP, Redis, NATS, MQTT, RabbitMQ, Kafka ya gRPC."},
+  {"tabs": [
+    {"label": "Billing service", "notes": [
+      {"text": "Request aur reply"},
+      {"text": "Event: reply nahi"}
+    ]},
+    {"label": "API service (client)", "notes": [
+      {"text": "send Observable return karta hai; jab tak koi subscribe na kare kuch nahi bheja jata"},
+      {"text": "emit turant fire ho jata hai"}
+    ]}
+  ]},
+  {"title": "send ya emit", "head": ["", "`send`", "`emit`"], "rows": [
+    ["Style", "Request aur response", "Event"],
+    ["Handler", "`@MessagePattern`", "`@EventPattern`"],
+    ["Caller wait karta hai", "Haan", "Nahi"],
+    ["Use", "\"Price kya hai?\"", "\"Ek user register hua\""]
+  ]},
+  {"text": "Ek app ek saath HTTP serve kar sakta hai aur transporter sun bhi sakta hai, `app.connectMicroservice()` aur phir `app.startAllMicroservices()` se. Isse **hybrid application** kehte hain."},
+  {"left": {"title": "Modular monolith", "items": [
+    "Ek deploy, ek database, simple debugging",
+    "Modules ke beech function calls",
+    "Transactions seedha kaam karte hain",
+    "Zyada tar teams ke liye sahi shuruaat"
+  ]}, "right": {"title": "Microservices", "items": [
+    "Teams alag alag deploy karti hain",
+    "Hisson ko alag scale kar sakte ho",
+    "Network failures, timeouts, retries",
+    "Shared transaction nahi; tracing aur testing mushkil"
+  ]}},
+  {"text": "Achhe se alag kiye hue Nest modules microservices ki sabse sasti taiyari hain, jo shayad tumhe kabhi chahiye hi na pade."},
+  {"text": "Ek app ke andar events"},
+  {"text": "Aksar tumhe network ke bina decoupling chahiye hoti hai: \"ek user register hua, jise parwah hai wo react kare\". `@nestjs/event-emitter` ye memory me karta hai. Queue ke ulat, kuch save nahi hota aur kuch retry nahi hota."},
+  {"notes": [
+    {"text": "AuthService ko nahi pata ki kaun sun raha hai"},
+    {"text": "AuthService ko chhue bina aur listeners jodo"},
+    {"text": "Jo cheez khoni nahi chahiye use queue ko do"}
+  ]},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["Jobs waiting me jama ho rahi hain", "Processor register nahi hai ya worker nahi chal raha", "`providers` me add karo"],
+    ["Users ko do emails mil rahe hain", "Job retry hui, idempotent nahi hai", "Jo ho chuka use record karo aur check karo"],
+    ["Kuch users ko live updates nahi milte", "Kai instances, shared adapter nahi", "Socket.IO Redis adapter"],
+    ["`send()` kuch karta hua nahi lagta", "Observable ko kabhi subscribe nahi kiya", "`firstValueFrom`"],
+    ["Ek slow service baaki sabko hang kar deti hai", "Timeout nahi hai", "`timeout()`, retries, fallbacks"]
+  ]},
+  {"q": "Registration endpoint slow hai kyunki wo email provider ka wait karta hai. Sabse achha fix kya hai?", "options": ["await hata do aur errors ignore karo", "Email job ko queue me daalo aur turant respond karo", "App ko microservices me tod do", "Registration ke liye WebSocket use karo"], "why": "Queue request ko fast rakhti hai aur failed emails ko retry bhi karti hai. await hatane se failures aur restart par jobs kho jaate hain."},
+  {"title": "Interview questions", "items": [
+    {"q": "Promise ko await na karne ki jagah queue kyun use karein?", "a": "Queue job ko persist karti hai, retry karti hai, concurrency limit karti hai aur alag workers ko process karne deti hai. Floating promise restart par kho jata hai aur uski errors ka pata bhi nahi chalta."},
+    {"q": "`@MessagePattern` versus `@EventPattern`?", "a": "Pehla request aur response handle karta hai; doosra fire-and-forget events."},
+    {"q": "WebSockets ko horizontally scale kaise karte hain?", "a": "Redis jaisa pub/sub adapter use karo taaki instances ek doosre ko messages forward karein, aur agar long-polling fallback on hai to sticky sessions."}
+  ]},
+  {"title": "Khud try karo", "text": "Redis chalu karke `mail` queue add karo aur processor ko pehli attempt par throw karwao (`if (job.attemptsMade === 0) throw new Error(\"boom\")`). Sahi result: endpoint turant jawab deta hai, failure ek baar log hota hai, aur lagbhag ek second baad retry succeed ho jata hai."},
+  {"items": [
+    "Queues slow kaam ko request se bahar nikaalti hain aur retry karti hain; jobs idempotent honi chahiye.",
+    "Gateways open connections handle karte hain; unhe authenticate karo aur instances ke beech messages share karo.",
+    "Microservices transporters use karti hain: reply ke liye `send`, events ke liye `emit`.",
+    "Modular monolith se shuru karo."
+  ]}
+ ]
+}

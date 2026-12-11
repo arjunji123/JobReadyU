@@ -1,0 +1,135 @@
+{
+ "title": "Agent frameworks, SDKs aur protocols",
+ "summary": "Libraries tumhare liye kya karti hain, LangGraph aur AI SDK kaise dikhte hain, aur MCP, A2A aur Agent Skills kahan fit hote hain.",
+ "part": "Part 4 · Agents & production",
+ "blocks": [
+  {"text": "Tumne tool loop haath se likha hai, isliye ab koi framework tumhe confuse nahi kar sakta. Job posts me phir bhi inke naam aate hain, aur real team me tum ek use karoge. Ye lecture dikhata hai ki wo kya jodte hain, code me do common styles, aur wo open formats jinse agents aur tools saath kaam karte hain. Yahan ki libraries tezi se badalti hain, isliye exact names ko late 2026 ke maano aur current docs check karo."},
+  {"title": "Wo sabse neechi layer chuno jo kaam kar de", "layers": [
+    {"label": "Hosted ya ready-made agent", "sub": "sabse kam code, sabse kam control"},
+    {"label": "Graph ya workflow framework", "sub": "LangGraph jaise: saved state, pauses, branches"},
+    {"label": "Agent SDK", "sub": "AI SDK, OpenAI Agents SDK, Claude Agent SDK: loop chalata hai"},
+    {"label": "Model API plus tumhara apna loop", "sub": "sabse zyada control, sab kuch banana tumhare zimme"}
+  ]},
+  {"title": "Job posts me dikhne wale naam", "head": ["Library", "Kis liye jaani jaati hai"], "rows": [
+    ["**Vercel AI SDK**", "TypeScript, model providers ke upar ek hi interface, strong React streaming support"],
+    ["**LangChain**", "Ready building blocks aur integrations, Python aur JavaScript me agents"],
+    ["**LangGraph**", "Agents ko graphs ki tarah, saved state aur human approval steps ke saath"],
+    ["**LlamaIndex**", "Documents ko load, index aur query karna (RAG)"],
+    ["**OpenAI Agents SDK**", "Agents, agents ke beech handoffs aur guardrails"],
+    ["**Claude Agent SDK**", "Claude Code ke peeche wala agent harness: files, commands, subagents"]
+  ]},
+  {"text": "Har framework feature ko us loop se map karna madad karta hai jo tumne likha tha. Yahan kuch naya kaam nahi hai; ye tumhara hi kaam hai, jo koi aur kar deta hai."},
+  {"title": "Tumhara haath ka loop vs framework", "head": ["Tumhare loop me", "Agent SDK me", "Graph framework me"], "rows": [
+    ["`for (step < 5)`", "Stop condition jaise `isStepCount(5)`", "Run par ek recursion limit"],
+    ["`tools` array plus `runTool` switch", "Schema aur `execute` wale tool objects", "Ek tool node, ya tumhara apna node"],
+    ["`messages` array", "Call ke andar rakha jata hai", "Saved **state** ka hissa"],
+    ["Approval `if` aur ek pending table", "Tool call par ek approval option", "`interrupt()` aur resume"],
+    ["Tumhari log lines", "Lifecycle callbacks aur telemetry", "Per-node traces"]
+  ]},
+  {"text": "Style 1: SDK loop chalata hai"},
+  {"text": "AI SDK ke saath tum tools aur instructions describe karte ho, step limit set karte ho, aur wo call, tool chalao, wapas feed karo ko repeat karta hai. `npm install ai zod` se install karo (version 7 ko Node 22 ya naya chahiye)."},
+  {"title": "support-agent.ts", "notes": [
+    {"text": "Ek provider/model string jo Vercel AI Gateway se route hoti hai. Iski jagah tum provider object bhi de sakte ho"},
+    {"text": "Schema model ko dikhaya jata hai aur tumhara function chalne se pehle check bhi hota hai"},
+    {"text": "Real app me check karo ki logged-in user hi is order ka owner hai"},
+    {"text": "Loop turns par tumhari hard limit. Ise soch samajhkar set karo"}
+  ]},
+  {"title": "SDK use safe nahi banata", "text": "Authorization, spending limits, risky actions ke liye approval aur logging tumhara kaam rehta hai. Tool ko permissions tumhare session ki identity se check karni chahiye, model ke likhe kisi cheez se nahi."},
+  {"text": "`generate` par kya hota hai: SDK tumhare instructions, tools aur prompt bhejta hai; model `getOrderStatus` maangta hai; SDK zod se arguments validate karta hai, `execute` chalata hai, result append karta hai aur dobara call karta hai; model text likhta hai; loop khatam. Ye do model calls hain, aur `result.steps` dono list karta hai. `stopWhen` ke bina AI SDK 20 steps ke baad ruk jata hai."},
+  {"title": "AI SDK 7 me approval maangna", "notes": [
+    {"text": "Refund execute nahi hota. Result me ek approval request hoti hai jo tumhari app kisi insaan ko dikhati hai, phir follow-up call me jawab deti hai. Purane tutorials tool par `needsApproval` use karte hain, jise version 7 deprecate karta hai."}
+  ]},
+  {"q": "Agent SDK tumhare liye tool loop chalata hai. In me se kaun sa abhi bhi tumhari zimmedari hai?", "options": [
+    "Tool results ko model ko wapas bhejna",
+    "Provider ke liye tool schema ko format karna",
+    "Check karna ki is user ko maanga gaya record dekhne ki ijazat hai",
+    "Tool chalne ke baad model ko dobara call karna"
+  ], "why": "SDK loop ki mechanics sambhalta hai. Sirf tumhara code jaanta hai ki user kaun hai aur use kya access karne ki ijazat hai."},
+  {"text": "Style 2: saved state wala graph"},
+  {"text": "Kuch processes me fixed steps hote hain, branches hote hain, aur ek aisa point jahan kisi insaan ko haan bolna hota hai, ho sakta hai ghanton baad. **LangGraph** ise ek **graph** ki tarah model karta hai: **nodes** functions hain, **edges** batate hain agla kya chalega, aur ek **checkpointer** state save karta hai taaki run ruk sake aur resume ho sake."},
+  {"title": "Approval ke saath ek refund", "steps": [
+    {"label": "draft", "sub": "amount nikaalo"},
+    {"label": "approve", "sub": "insaan ke liye pause"},
+    {"label": "refund", "sub": "sirf approve hone par"}
+  ], "caption": "Neeche ka code amount ko input ki tarah leta hai, isliye wo approve se shuru hota hai."},
+  {"text": "\"Saved state\" ka asli matlab"},
+  {"text": "Asli library se pehle, idea plain JavaScript me. Har step ke baad tum state aur agle step ka naam store karte ho. Pause matlab jaldi return kar jana; resume matlab load karke aage badhna."},
+  {"title": "mini-graph.js: plain code me ek checkpointer", "notes": [
+    {"text": "Dekho ye thread kahan tha, ya naya shuru karo."},
+    {"text": "Pause karne se `at` usi node par rehta hai, isliye resume par wo node dobara chalta hai."},
+    {"text": "Ye checkpoint hai. Asli database ke saath ye server restart ke baad bhi bacha rehta hai."}
+  ]},
+  {"title": "refund-graph.ts", "notes": [
+    {"text": "Execution yahan tab tak ruka rehta hai jab tak koi resume na kare. Resume par ye node apne top se dobara chalta hai"},
+    {"text": "Route plain code decide karta hai, model nahi"},
+    {"text": "MemorySaver seekhne ke liye hai. Production me database-backed checkpointer use karo"},
+    {"text": "Wahi thread_id saved run ko dhundh leta hai"}
+  ]},
+  {"text": "Kyunki ruka hua node resume par shuru se chalta hai, card charge karne jaise side effects pause ke baad ya kisi aage ke node me rakho, interrupt se pehle kabhi nahi."},
+  {"title": "Refund graph, trace kiya hua", "head": ["Moment", "Kaun sa node chal raha hai", "Kya state save hai"], "rows": [
+    ["Pehla `invoke`", "`approve` `interrupt` tak pahunchta hai aur ruk jata hai", "`amount: 499`; result me sawaal ke saath `__interrupt__` bhi hota hai"],
+    ["Ghante baad", "Kuch nahi chalta", "Unchanged, thread `ticket-88` ke under intezaar karta hai"],
+    ["`Command({ resume: true })`", "`approve` dobara chalta hai; `interrupt` ab `true` return karta hai", "`outcome: \"approved\"`"],
+    ["Agla", "`refund`", "`outcome: \"refunded 499\"`"]
+  ]},
+  {"text": "Protocols aur shared formats"},
+  {"text": "Frameworks wo code hain jo tum import karte ho. **Protocols** alag programs ko, aksar alag companies ke, saath kaam karne dete hain. **MCP** se tum pichhle lecture me mile. Do aur naam jaanne layak hain."},
+  {"title": "Teen alag problems", "head": ["Standard", "Kisse jodta hai", "Ek line me"], "rows": [
+    ["**MCP**", "Ek AI app ko tools aur data se", "Tool server ek baar likho, kai apps me use karo"],
+    ["**A2A** (Agent2Agent)", "Ek agent ko doosre agent se", "Remote agent se task karwao aur uski progress follow karo"],
+    ["**Agent Skills**", "Ek agent ko likhe hue know-how se", "Instructions ka ek folder jo sirf tab load hota hai jab relevant ho"]
+  ]},
+  {"text": "**A2A** Linux Foundation host karta hai aur 2026 me version 1.0 par pahuncha. Ek server **agent card** publish karta hai, ek JSON description ki wo kya kar sakta hai, aam taur par `/.well-known/agent-card.json` par. Client use message bhejta hai, aur lamba kaam ek **task** ban jata hai jiski states working, input required, completed ya failed jaisi hoti hain. Remote agent ek black box rehta hai: tum uske prompts ya tools nahi dekhte."},
+  {"title": "Ek A2A exchange", "messages": [
+    {"text": "GET /.well-known/agent-card.json"},
+    {"text": "name, skills, kaise connect karein, kaise authenticate karein"},
+    {"text": "SendMessage: find a flight on Friday"},
+    {"text": "task: input required (kaun sa city?)"},
+    {"text": "SendMessage: from Pune"},
+    {"text": "task: completed, results ke saath"}
+  ]},
+  {"title": "refund-policy/SKILL.md (ek Agent Skill)", "notes": [
+    {"text": "Folder ke naam se match hona chahiye: lowercase letters, numbers aur hyphens"},
+    {"text": "Shuru me sirf name aur description load hote hain, isliye batao ki ise kab use karna hai"},
+    {"text": "Extra files sirf zaroorat par padhi jaati hain. Isse context chhota rehta hai"}
+  ]},
+  {"title": "Ek naya colleague", "text": "MCP unhe company systems ka access dena hai. Skill unki desk par rakhi likhi hui procedure hai, jo us kaam ke aane par kholi jati hai. A2A doosre department ko phone karke kehna hai ki wo uska ek hissa sambhal le."},
+  {"title": "Bahar se aane wali har cheez untrusted hai", "text": "Remote agent ka reply, download ki hui skill aur MCP tool description, sab me chhupe instructions ho sakte hain. Skills ko install karne se pehle padho, khaas kar unki scripts, aur cheezein badalne wali actions par approval rakho."},
+  {"text": "Interview shortcut: 'MCP agent se tool ke liye hai, A2A agent se agent ke liye.' Phir jodo ki zyadatar products ko sirf pehla chahiye."},
+  {"text": "Kaise chunein"},
+  {"items": [
+    "Ek sawaal, ek jawab: ek single API call. Framework nahi.",
+    "Chhote loop me kuch tools: ek agent SDK.",
+    "Approvals aur recovery ke saath lambe chalne wale steps: ek graph ya workflow engine.",
+    "Kai apps me share hone wale tools: MCP servers.",
+    "Doosron ke agents ke saath cooperate karna: A2A."
+  ]},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Possible cause", "Fix"], "rows": [
+    ["Tutorial ka import ya option exist nahi karta", "Wo purane major version ke liye hai", "Installed version aur uski migration guide check karo"],
+    ["Run tool call hone par ruk jata hai par answer nahi aata", "Step limit aa gayi", "Badhao, ya dhundho ki agent loop kyun karta hai"],
+    ["Resume shuru se start hota hai", "Alag `thread_id`, ya restart ke baad in-memory checkpointer", "Wahi id aur database checkpointer"],
+    ["Customer se do baar paisa kata", "`interrupt` se pehle rakha side effect dobara chala", "Use pause ke baad rakho aur dohrane par safe banao"],
+    ["Pata nahi chalta kaun sa prompt bheja gaya", "Framework use tumhare liye banata hai", "Tracing on karo aur raw requests padho"]
+  ]},
+  {"title": "Khud try karo", "text": "`mini-graph.js` chalao, phir `run('ticket-89', { amount: 100 })` call karo aur uske baad `run('ticket-89', { answer: false })`. **Sahi result:** pehla `at: 'approve'` print karta hai, doosra `at: 'end'` print karta hai bina `outcome` ke. Ticket 88 aur 89 ek doosre ko affect nahi karte."},
+  {"q": "Tumhari company chahti hai ki uska assistant ek supplier ke apne AI agent se quote maange aur job khatam hone tak track kare. Kaun sa standard iske liye hai?", "options": [
+    "Agent Skills",
+    "JSON Schema",
+    "Server-Sent Events",
+    "A2A"
+  ], "why": "A2A agent se agent communication ke liye hai, discoverable capabilities aur lambe chalne wale tasks ke saath. Skills ek agent ke liye likhi instructions hain."},
+  {"title": "Interview questions", "items": [
+    {"q": "Agent framework kab use nahi karoge?", "a": "Jab ek ya do model calls se kaam ho jaye, ya jab har request par tight control chahiye. Framework dependencies jodta hai, prompts chhupata hai aur debugging mushkil karta hai."},
+    {"q": "Checkpointer tumhe kya deta hai?", "a": "Wo run ki state save karta hai, taaki tum approval ke liye pause kar sako, restart ke baad resume kar sako aur dekh sako ki kya hua."},
+    {"q": "MCP aur tool calling ka aapas me kya rishta hai?", "a": "Tool calling wo tareeka hai jisse model action maangta hai. MCP app ko tools offer karne ka standard tareeka hai, jo phir unhe model ko tool definitions ki tarah pass karti hai."},
+    {"q": "Framework lock-in kam kaise rakhte ho?", "a": "Business logic aur tools ko plain functions rakho, framework ke liye unhe patle se wrap karo, aur apne evals rakho taaki replacement compare kar sako."}
+  ]},
+  {"items": [
+    "Frameworks loop chalate hain aur state manage karte hain; safety tumhare paas rehti hai",
+    "AI SDK: tools aur step limit ke saath ToolLoopAgent",
+    "LangGraph: nodes, edges, checkpointer, interrupt aur resume",
+    "MCP tools ko jodta hai, A2A agents ko, Agent Skills know-how ko package karti hain",
+    "Simple se shuru karo aur ek layer upar sirf kisi wajah se jao"
+  ]}
+ ]
+}

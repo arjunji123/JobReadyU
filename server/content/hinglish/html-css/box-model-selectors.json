@@ -1,0 +1,138 @@
+{
+ "title": "Box Model, Selectors, Specificity aur Cascade",
+ "summary": "Sab kuch ek box hai. Samjho ki sizes kaise jud ti hain, kaun sa selector jeetta hai, aur tumhari style \"kaam kyun nahi karti\".",
+ "part": "Part 3 · CSS Core",
+ "blocks": [
+  {"text": "Padding, border, margin aur basic selectors tumse Part 1 me mil chuke hain. Ye lecture unhe precise banata hai, taaki tum sizes predict kar sako aur jaan sako ki ek rule doosre ko kyun harata hai."},
+  {"text": "Sab kuch ek box hai"},
+  {"text": "Har element, chahe circle ho ya text ki ek line, ek rectangular box hota hai. Har box me andar se bahar chaar layers hoti hain: **content**, **padding**, **border** aur **margin**."},
+  {"title": "CSS box model (bahar → andar)", "layers": [
+    {"label": "margin", "sub": "border ke BAHAR ki jagah, transparent, vertically collapse ho sakta hai"},
+    {"label": "border", "sub": "dikhne wala kinara: width, style, colour"},
+    {"label": "padding", "sub": "border aur content ke beech ki jagah; background dikhta hai"},
+    {"label": "content", "sub": "text, images; width aur height se size hota hai"}
+  ]},
+  {"text": "Ek kadwa surprise: default me `width` sirf **content** box ko set karta hai. Padding aur border jodo to tumhara element tumhari maangi hui width se zyada chaura ho jata hai."},
+  {"title": "box-sizing width ka matlab badal deta hai", "head": ["", "content-box (default)", "border-box"], "rows": [
+    ["`width: 200px; padding: 20px; border: 5px solid`", "Total = 200 + 40 + 10 = **250px**", "Total = **200px** (content 150 tak sikud jata hai)"],
+    ["Percent widths + padding", "Overflow ki dikkat", "Predictable"],
+    ["Kaun use karta hai", "Browser default", "Har modern reset"]
+  ]},
+  {"text": "Socho tumne \"200 wide\" ka parcel box order kiya. `content-box` me 200 us item ka size hai, aur bubble wrap aur cardboard uske upar se jud jaate hain. `border-box` me 200 poore parcel ka size hai aur item ko jitni jagah bachti hai utni milti hai. Tum lagbhag hamesha doosra wala hi chahte ho."},
+  {"text": "Browsers apni default styles ke saath aate hain. **Reset** tumhare stylesheet ke upar ka ek chhota CSS block hota hai jo inme se pareshaan karne wali styles hata deta hai."},
+  {"title": "reset.css", "notes": [
+    {"text": "Pseudo-elements samet sab par border-box lagao. Zyada tar codebases me ye sabse pehli cheez hoti hai."},
+    {"text": "Body ka default 8px margin shayad hi kisi ko chahiye."},
+    {"text": "Images ko apne container se bahar nikalne se rokta hai; display:block inline images ke neeche ka chhota gap hata deta hai."},
+    {"text": "Form controls default me fonts inherit nahi karte. Ye use fix karta hai."}
+  ]},
+  {"text": "Margin collapsing aur margin ke baare me baaki facts"},
+  {"items": [
+    "**Paas-paas ke block siblings ke vertical margins collapse ho jaate hain**: ek box ke neeche 30px + agle box ke upar 20px = 30px ka gap (jo bada hai wo), 50 nahi.",
+    "Jab parent aur first/last child ke beech kuch na ho (na padding, na border, na `overflow` setting, jo us content ko control karti hai jo fit nahi hota), to unke margins collapse hokar bahar tak aa sakte hain.",
+    "Horizontal margins kabhi collapse nahi hote. Flexbox aur Grid layouts (Part 4) ke andar ke items bhi collapse nahi karte.",
+    "`margin: 0 auto` fixed width wale block ko center karta hai. Negative margins allowed hain.",
+    "`gap` (Flexbox aur Grid ki property) siblings ke beech spacing ka modern tarika hai, first/last-child ke jugaad ke bina."
+  ]},
+  {"text": "Margin-collapse ka sabse common bug: tum child ko margin-top dete ho aur parent bhi uske saath neeche khisak jata hai. Fix: parent me padding ya border lagao, ya `display: flow-root` use karo (ek aisa block jo apne children ke margins aur floats ko apne andar rakhta hai)."},
+  {"title": "Display values aur box par unka asar", "head": ["display", "Nayi line shuru hoti hai?", "width / height kaam karte hain?", "Vertical margin kaam karta hai?"], "rows": [
+    ["`block`", "haan", "haan", "haan"],
+    ["`inline`", "nahi", "**nahi**", "nahi (sirf horizontal)"],
+    ["`inline-block`", "nahi", "haan", "haan"],
+    ["`none`", "layout se hat jata hai", "-", "-"],
+    ["`flex` / `grid`", "haan (block-level container)", "haan", "haan"]
+  ]},
+  {"q": "Tumne ek `<span>` par `width: 200px` lagayi aur kuch nahi badla. Kyun?", "options": ["Inline element width aur height ko ignore karta hai", "Spans ko style nahi kiya ja sakta", "Value rem me honi chahiye", "Width sirf images par kaam karti hai"], "why": "Inline boxes ka size unke text se tay hota hai. Width set karni ho to `display: inline-block` ya `block` use karo."},
+  {"text": "Walkthrough: ye box screen par kitna chaura hai?"},
+  {"title": "size.css", "notes": [
+    {"text": "content-box me content ki width."},
+    {"text": "Margin kabhi box size ka hissa nahi hota, par uske aas-paas jagah leta hai."}
+  ]},
+  {"title": "Horizontal pixels, left se right (content-box)", "rows": [
+    {"label": "hissa"},
+    {"label": "px"}
+  ], "caption": "Dikhne wala box 250px ka hai. Line me wo jitni jagah ghera hai wo 270px hai. box-sizing: border-box ke saath dikhne wala box 200px ka aur content 150px ka hota hai."},
+  {"title": "Real life me", "text": "Specificity ek address match karne jaisi hai. \"Is gali ke sab log\" kamzor hai, \"neele ghar wala parivaar\" usse majboot hai, \"is ID card wala insaan\" sabse majboot hai. Zor se bola hua ya lamba instruction nahi jeetta; jo zyada precise hota hai wo jeetta hai."},
+  {"text": "Selectors"},
+  {"text": "Selector batata hai ki rule *kin elements* par lagta hai. In par tumhari pakad achhi honi chahiye, kyunki ye har codebase aur har interview me aate hain."},
+  {"title": "Selector cheat-sheet", "head": ["Selector", "Example", "Kise match karta hai"], "rows": [
+    ["Type", "`p`", "saare `<p>`"],
+    ["Class", "`.card`", "`class=\"card\"` wale elements"],
+    ["ID", "`#hero`", "us id wala element"],
+    ["Universal", "`*`", "sab kuch"],
+    ["Attribute", "`a[target=\"_blank\"]`, `[href$=\".pdf\"]`", "attribute ke hisaab se (`^=` se shuru, `$=` par khatam, `*=` me shamil)"],
+    ["Descendant", "`nav a`", "`nav` ke andar kisi bhi depth ka koi bhi `a`"],
+    ["Child", "`ul > li`", "sirf direct children"],
+    ["Adjacent sibling", "`h2 + p`", "`h2` ke turant baad wala `p`"],
+    ["General sibling", "`h2 ~ p`", "baad ke saare `p` siblings"],
+    ["Grouping", "`h1, h2, h3`", "inme se koi bhi"],
+    ["Compound", "`button.primary:hover`", "ek hi element par saari conditions"]
+  ]},
+  {"text": "Pseudo-classes aur pseudo-elements"},
+  {"text": "Ek colon = element ki ek **state** (`:hover`, `:focus-visible`, `:first-child`, `:nth-child(2n+1)`, `:not(.x)`, `:disabled`, `:checked`). Do colons = ek **virtual element** jise tum style kar sakte ho (`::before`, `::after`, `::placeholder`, `::first-line`, `::selection`, `::marker`)."},
+  {"text": "Do naye helpers neeche aayenge. `:not(x)` ka matlab \"x ko chhodkar\", aur `:has(x)` ka matlab \"sirf tab jab usme x ho ya uske baad x aaye\"."},
+  {"title": "selectors-in-action.css", "notes": [
+    {"text": "nth-child(even) ya (2n); odd ke liye (2n+1)."},
+    {"text": "::after ko render hone ke liye content chahiye; ye ek asli generated box hai."},
+    {"text": ":has() \"parent selector\" hai: aisa label jiske turant baad required input aata ho."}
+  ]},
+  {"text": "Specificity: kaun jeetega?"},
+  {"text": "Jab do rules ek hi element ki ek hi property ko target karte hain, to browser ko ek tiebreaker chahiye. Use is baat se matlab nahi ki kaun sa rule lamba hai ya kaun zyada important dikhta hai. Wo **specificity** compare karta hai, jo teen hisson ke number se score hoti hai: (IDs, classes/attributes/pseudo-classes, types/pseudo-elements). Left se right compare karo, version numbers ki tarah."},
+  {"title": "Specificity scoreboard", "head": ["Selector", "Score (A,B,C)", "Kya gina gaya"], "rows": [
+    ["`p`", "0,0,1", "ek type"],
+    ["`.card`", "0,1,0", "ek class"],
+    ["`p.card`", "0,1,1", "class + type"],
+    ["`nav ul li a:hover`", "0,1,4", "ek pseudo-class, chaar types"],
+    ["`.menu .item.active`", "0,3,0", "teen classes"],
+    ["`#hero`", "1,0,0", "ek id"],
+    ["`#hero .title`", "1,1,0", "id + class"],
+    ["`style=\"...\"` attribute", "saare selectors se upar", "inline style"],
+    ["`!important`", "alag, ooncha tier", "normal declarations ko harata hai"]
+  ]},
+  {"text": "Score ko ek number nahi, teen alag counters ki tarah padho: ids, phir classes, phir tags. Pehla counter compare karo. Sirf wo barabar ho tabhi agla dekho. To ek id bees classes ko harata hai, jaise ek gold medal bees silver se upar hota hai."},
+  {"text": "`!important` value ke baad likha jane wala ek flag hai, jaise `color: red !important;`."},
+  {"title": "Zero-specificity helpers", "text": "`:where(...)` hamesha 0 gina jata hai. `:is()`, `:not()` aur `:has()` apne sabse specific argument ki specificity lete hain. `*` aur combinators kuch add nahi karte. `:where` resets aur library defaults ke liye perfect hai jinhe override karna aasaan hona chahiye."},
+  {"q": "CSS: `.box p { color: red; }` pehle aata hai, phir `p.note { color: blue; }`. HTML: <div class=\"box\"><p class=\"note\">. Text ka colour kya hoga?", "options": ["red", "blue", "Browser error dega", "HTML ke order par depend karta hai"], "why": "Dono selectors ka score (0,1,1) hai, yaani tie. Tie me wo rule jeetta hai jo CSS me **baad** me aata hai, isliye blue jeetega. HTML ka order matter nahi karta."},
+  {"text": "Cascade: specificity se bhi zyada"},
+  {"text": "Specificity sirf ek step hai. Poora algorithm, jise **cascade** kehte hain, neeche ke order me compare karta hai. Pehla difference hi decide kar deta hai. **Origin** ka matlab hai rule kisne likha: browser (user-agent), visitor (user) ya tumne (author). (Ek naya `@scope` tie-breaker specificity aur order ke beech aata hai.)"},
+  {"items": [
+    {"title": "Origin aur importance", "text": "Transition > `!important` user-agent > `!important` user > `!important` author > animations > normal author > normal user > browser default. Dekho kaise `!important` order ko ulta kar deta hai."},
+    {"title": "Inline style", "text": "`style` attribute same importance ke stylesheet rules ko harata hai."},
+    {"title": "Cascade layers", "text": "Phir `@layer` ka order decide karta hai. Layers rules ke named groups hote hain, jo Variables aur Modern CSS lecture me aayenge. Normal rules ke liye baad ki layers pehle wali ko harati hain, aur unlayered layered ko harata hai."},
+    {"title": "Specificity", "text": "Jiska (A,B,C) zyada hai wo jeetta hai."},
+    {"title": "Order of appearance", "text": "Baaki sab same? Source me jo rule aakhir me hai wo jeetta hai."}
+  ]},
+  {"text": "Inheritance aur value pipeline"},
+  {"text": "Kuch properties parent se **inherit** hoti hain (`color`, `font-*`, `line-height`, `text-align`, `cursor`, `visibility`) aur kuch nahi hoti (`margin`, `padding`, `border`, `background`, `width`). Ise keywords se control kar sakte ho: `inherit` (parent ki value lo), `initial` (CSS ka default), `unset` (property normally inherit hoti ho to inherit, warna initial) aur `revert` (browser style par wapas)."},
+  {"title": "cascade-debugging.css", "notes": [
+    {"text": "Ek hi element par do classes."},
+    {"text": "Ye bhi do classes. Tie hai, isliye source order decide karta hai."},
+    {"text": "Specificity utni hi badhao jitni jeetne ke liye chahiye. !important ki taraf mat bhaago."},
+    {"text": "* score me kuch add nahi karta; sirf .card gina jata hai."}
+  ]},
+  {"title": "!important ka spiral", "text": "Ek ladai jeetne ke liye `!important` lagaoge to hathiyaaron ki race shuru ho jati hai, aur baad ke overrides ko bhi `!important` chahiye hone lagta hai. Sahi use: utility classes (`.hidden`), third-party inline styles ko override karna, user-preference overrides. Warna selectors ko restructure karo ya `@layer` use karo."},
+  {"title": "Symptom, cause, fix", "head": ["Tumhe kya dikhta hai", "Shayad cause", "Fix"], "rows": [
+    ["`width: 100%` wala box sideways scrolling karata hai", "padding aur border upar se jud gaye", "`box-sizing: border-box`"],
+    ["Do blocks ke beech ka gap margins ke jod se chhota hai", "margin collapsing", "expected hai; ek hi margin rakho, ya flex ke saath `gap` use karo"],
+    ["Child ko dhakelte ho to parent neeche khisak jata hai", "margin parent ke through bahar aa gaya", "parent par padding ya `display: flow-root`"],
+    ["DevTools me tumhara rule kata hua dikhta hai", "koi zyada specific ya baad ka rule hai", "uski specificity match karo ya layers use karo"],
+    ["Image ke neeche chhota gap", "images inline hoti hain aur text baseline par baithti hain", "`display: block`"]
+  ]},
+  {"title": "Khud try karo", "text": "`width: 300px; padding: 24px; border: 4px solid` wale do boxes banao, ek par `box-sizing: border-box` ke saath. Dono ko inspect karo. Sahi tab hai jab DevTools total widths 356px aur 300px bataye. Phir ek link ko `.nav a` se colour do aur use `a.active` se override karne ki koshish karo; refresh karne se pehle winner predict karo (dono ka score 0,1,1 hai, to baad wala rule jeetta hai)."},
+  {"title": "Interview Q&A", "items": [
+    {"q": "Box model samjhao.", "a": "Content, padding, border, margin. Total width box-sizing par depend karti hai: content-box me padding+border width ke upar jud jaate hain; border-box me wo width ke andar hi aate hain."},
+    {"q": "Specificity kaise calculate hoti hai?", "a": "Inline style > IDs > classes/attributes/pseudo-classes > types/pseudo-elements. Columns ke hisaab se left se right compare hota hai. Tie ko order se resolve kiya jata hai. !important priority ko palat deta hai."},
+    {"q": "Margin collapse kya hai?", "a": "Block boxes ke paas-paas ke vertical margins milkar ek ho jaate hain jiska size sabse bade ke barabar hota hai. Ye flex/grid items me nahi hota, beech me padding/border ho to nahi hota, aur floats aur absolutely positioned elements ke liye bhi nahi hota."},
+    {"q": "`>`, space, `+` aur `~` me kya difference hai?", "a": "Child (sirf direct), descendant (kisi bhi depth ka), adjacent sibling (agla wala), general sibling (baad ke saare siblings)."},
+    {"q": "Pseudo-class vs pseudo-element?", "a": "Pseudo-class kisi state me element ko select karta hai (:hover). Pseudo-element element ke ek hisse ko select/create karta hai (::before, ::first-letter)."},
+    {"q": "inline vs inline-block vs block?", "a": "Display table dekho: inline width/height ignore karta hai; inline-block unhe maanta hai par inline flow karta hai; block poori line bharta hai."}
+  ]},
+  {"items": [
+    "Har jagah border-box sizing; margins reset karo aur images ko max-width 100% do.",
+    "Cascade order: origin/importance → layers → specificity → source order.",
+    "Specificity (IDs, classes, types) hai, left se right compare hoti hai; :where() 0 hai.",
+    "Vertical margins collapse hote hain; flex/grid me gap is problem se bacha leta hai.",
+    "Selectors ko flat aur low-specificity rakho taaki overrides aasaan rahein."
+  ]}
+ ]
+}

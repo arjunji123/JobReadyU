@@ -1,0 +1,125 @@
+{
+ "title": "Joins: tables ko combine karna",
+ "summary": "Inner, left, right, cross, self aur anti joins, aur wo full outer join jo MySQL me nahi hota.",
+ "part": "Part 2 · Querying and design",
+ "blocks": [
+  {"text": "Joins kyun hote hain"},
+  {"text": "Normalised data kai tables me phaila hota hai. Order row me `customer_id = 1` hota hai, naam nahi. **Join** values match karke rows ko result me wapas jod deta hai, aksar foreign key ko primary key se match karke."},
+  {"text": "INNER JOIN"},
+  {"text": "`INNER JOIN` (ya sirf `JOIN`) sirf wahi pairs rakhta hai jo `ON` condition se match karte hain. Chhote naam `o` aur `c` **table aliases** hain, aur `o.id` ka matlab \"o ka id column\"."},
+  {"title": "customer names ke saath orders", "notes": [
+    {"text": "Table aliases ke liye AS optional hai: FROM orders o bhi chalta hai"},
+    {"text": "Har order ke liye wo customer dhoondho jiski id match kare"}
+  ]},
+  {"text": "Rohan missing hai, kyunki uska koi order match karne ko nahi hai. Aarav do baar aata hai, kyunki uske do orders hain. Join har **matching pair** ke liye ek row return karta hai."},
+  {"text": "LEFT JOIN"},
+  {"text": "`LEFT JOIN` **left table ki har row** rakhta hai. Jahan right side par kuch match nahi karta, wahan right ke columns NULL se bhar diye jaate hain."},
+  {"title": "har customer, orders ke saath ya bina", "notes": [
+    {"text": "Left table: paanchon customers bache rehte hain"},
+    {"text": "Right table: jahan ho sake wahan match hui"}
+  ]},
+  {"text": "Socho ki tum left table me ek ek row neeche ja rahe ho aur right side par partners dhoondh rahe ho. `JOIN` us row ko hata deta hai jiska partner nahi. `LEFT JOIN` use rakhta hai aur partner ke columns NULL se bhar deta hai. Do partners ka matlab do result rows."},
+  {"title": "Join types ek nazar me", "head": ["Join", "Result me rows", "MySQL me"], "rows": [
+    ["INNER", "Sirf matching pairs", "`JOIN` ya `INNER JOIN`"],
+    ["LEFT OUTER", "Saari left rows, match na ho to NULLs", "`LEFT JOIN`"],
+    ["RIGHT OUTER", "Saari right rows, match na ho to NULLs", "`RIGHT JOIN` (tables swap karke LEFT JOIN ke barabar)"],
+    ["FULL OUTER", "Dono sides ki saari rows", "Available nahi. Do joins ko `UNION` se combine karo"],
+    ["CROSS", "Har left row har right row ke saath", "`CROSS JOIN`"],
+    ["SELF", "Table apne aap se joined", "Ordinary join, do aliases ke saath"]
+  ]},
+  {"text": "Bina match wali rows dhoondhna (anti-join)"},
+  {"title": "wo customers jinhone kabhi order nahi kiya", "notes": [
+    {"text": "Pehle har customer rakho"},
+    {"text": "Phir sirf wahi rakho jinke saath koi order attach nahi hua. Aisa column test karo jo real rows me kabhi NULL nahi hota, jaise primary key"}
+  ]},
+  {"text": "LEFT JOIN me ON versus WHERE"},
+  {"text": "Ye wo join mistake hai jo interviewers ko bahut pasand hai. `ON` decide karta hai ki **kaunsi right rows match karti hain**. `WHERE` **tayyar result** ko filter karta hai. Inner joins me dono ek jaise behave karte hain; outer joins me nahi."},
+  {"tabs": [
+    {"label": "Condition ON me", "notes": [
+      {"text": "Sirf delivered orders attach ho sakte hain. Paanchon customers rehte hain"}
+    ]},
+    {"label": "Condition WHERE me", "notes": [
+      {"text": "NULL = delivered unknown hota hai, isliye unmatched customers bahar fenk diye jaate hain. Ab ye inner join ban gaya"}
+    ]}
+  ]},
+  {"text": "`ON` decide karta hai ki kaun saath baithega. `WHERE` baad me ghoom kar rows ko ghar bhej deta hai. Kabir khaali kursi ke paas baithta hai, phir `WHERE o.status = 'delivered'` use ghar bhej deta hai, kyunki khaali kursi ka koi status nahi hota."},
+  {"q": "Tum `authors` ko `books` se LEFT JOIN karte ho aur `WHERE books.year = 2025` jodte ho. Jin authors ki koi book nahi, unka kya hota hai?", "options": [
+    "Wo result se hat jaate hain",
+    "Wo book columns me NULL ke saath aate hain",
+    "Wo har year ke liye ek baar aate hain",
+    "Query error deti hai"
+  ], "why": "Unke book columns NULL hain, isliye WHERE condition true nahi hoti. Unhe rakhne ke liye condition ko ON me le jao."},
+  {"text": "Walkthrough: LEFT JOIN apni rows kaise banata hai"},
+  {"title": "Ek time par ek customer, status filter ON ke andar", "head": ["Left row", "Matching orders (sirf delivered)", "Rows jo bani"], "rows": [
+    ["Aarav", "101 (103 shipped hai, isliye match nahi)", "`Aarav, 101`"],
+    ["Diya", "102", "`Diya, 102`"],
+    ["Kabir", "koi nahi (104 cancelled hai)", "`Kabir, NULL`"],
+    ["Meera", "koi nahi (105 pending hai)", "`Meera, NULL`"],
+    ["Rohan", "koi nahi (koi order nahi)", "`Rohan, NULL`"]
+  ]},
+  {"text": "Self join aur cross join"},
+  {"title": "kisne kisko refer kiya", "notes": [
+    {"text": "Wahi table doosre alias ke saath \"referrer\" ka role nibhati hai"}
+  ]},
+  {"text": "`CROSS JOIN` sabko sabse pair karta hai: 5 customers aur 6 books se 30 rows banti hain. Grids banane me kaam aata hai (har shop ke saath har mahina) aur galti se khatarnak hai, jo tab hota hai jab join condition likhna bhool jao."},
+  {"text": "Kai tables ko join karna"},
+  {"title": "Customer se book tak join chain", "steps": [
+    {"label": "orders", "sub": "id, customer_id"},
+    {"label": "customers", "sub": "name"},
+    {"label": "order_items", "sub": "quantity, unit_price"},
+    {"label": "books", "sub": "title"}
+  ], "edges": ["customer_id", "order id", "book_id"]},
+  {"title": "ek invoice view", "notes": [
+    {"text": "Har JOIN ek table jodta hai aur batata hai ki wo kaise connect hoti hai"},
+    {"text": "Yahan ek order kai rows ban jata hai: har item ki ek"},
+    {"text": "Filter combined rows par lagta hai"}
+  ]},
+  {"title": "Fan-out trap", "text": "Orders ko items se join karne ke baad har order apne items ki ginti jitni baar repeat hota hai. Tab `COUNT(o.id)` orders nahi, lines gintega. `COUNT(DISTINCT o.id)` use karo, ya join se pehle subquery me items ka total nikaalo. Do alag \"many\" tables ko ek saath join karne se rows multiply ho jaati hain aur har SUM phool jata hai."},
+  {"title": "har customer ka spend, sahi tarike se", "notes": [
+    {"text": "DISTINCT item rows ki wajah se hui repetition ko undo karta hai"},
+    {"text": "Filter ON me hai, isliye jinke sirf cancelled orders hain wo customers bache rehte hain"},
+    {"text": "Id se group karo: do customers ka naam same ho sakta hai"}
+  ]},
+  {"title": "Self join: kisne kisko refer kiya", "edges": [
+    {"label": "referred"},
+    {"label": "referred"},
+    {"label": "referred"}
+  ], "caption": "Paanchon naam ek hi table me hain; arrows `referred_by` column hain."},
+  {"text": "FULL OUTER JOIN aur UNION"},
+  {"text": "`UNION` do queries ke results ko stack karta hai jinke columns ki ginti same ho, aur duplicate rows hata deta hai. `UNION ALL` duplicates rakhta hai aur tez hota hai. Full outer join ki nakal karne ke liye ek left join aur ek right join ko stack karo."},
+  {"title": "MySQL me full outer join", "notes": [
+    {"text": "Saare customers"},
+    {"text": "Wo pairs hata deta hai jo dono halves ne dhoondhe. Ye sach me identical rows ko bhi merge kar deta, isliye columns me ek key shamil karo"},
+    {"text": "Saare orders. Hamari foreign key ke saath koi order unmatched nahi hai, isliye result chhe rows ka hai"}
+  ]},
+  {"title": "UNION ka result", "head": ["name", "order_id"], "rows": [
+    ["Aarav", "101"],
+    ["Aarav", "103"],
+    ["Diya", "102"],
+    ["Kabir", "104"],
+    ["Meera", "105"],
+    ["Rohan", "`NULL`"]
+  ]},
+  {"text": "`UNION` apna koi order nahi deta, isliye order matter kare to doosri query ke baad `ORDER BY` jodo. Yahan har order ka customer hai, isliye right join kuch naya nahi jodta. Agar kisi order ka customer ke bina exist karna possible hota, to jodta."},
+  {"text": "MySQL asal me join kaise karta hai"},
+  {"text": "MySQL zyadatar **nested loop join** use karta hai: ek table se row padho, agle me matches dhoondho, repeat. Lookup column par index ho to har step tez hota hai. Jab equality join me koi index madad nahi karta, to 8.0.18 aur naye versions **hash join** use kar sakte hain: ek side se in-memory lookup table banao aur doosri side se usme dhoondho."},
+  {"text": "Apne join columns par index lagao. InnoDB foreign keys ke liye ye khud karta hai, lekin un doosre columns ke liye nahi jin par tum join karte ho."},
+  {"q": "Table A me 4 rows hain aur table B me 5 rows. `A CROSS JOIN B` kitni rows return karta hai?", "options": ["9", "5", "4", "20"], "why": "Cross join A ki har row ko B ki har row se pair karta hai: 4 guna 5."},
+  {"title": "Interview corner", "items": [
+    {"q": "INNER JOIN versus LEFT JOIN?", "a": "INNER sirf matching pairs return karta hai. LEFT left table ki har row return karta hai, aur match na ho to right side ke liye NULLs."},
+    {"q": "MySQL me FULL OUTER JOIN kaise karte hain?", "a": "MySQL me wo nahi hai. Ek LEFT JOIN lo, phir usme `UNION ALL` se ek RIGHT JOIN jodo jo sirf bina left match wali rows tak filter ho (ya `UNION` use karo jab selected columns me unique key ho)."},
+    {"q": "Self join kya hota hai? Ek use batao.", "a": "Table ka apne aap se join, do aliases ke saath. Employee aur manager jaisi hierarchies ke liye, ya same table ki rows ko compare karne ke liye use hota hai."},
+    {"q": "Join ke baad SUM phool kyun sakta hai?", "a": "Agar ek row joined table ki kai rows se match kare to wo repeat hoti hai, aur uski values baar baar add hoti hain. Join se pehle subquery me aggregate karo."}
+  ]},
+  {"title": "Do registers ko match karna", "text": "Ek register me students ki list hai, doosre me roll number ke hisaab se library loans. Inner join sirf wahi students padh kar sunata hai jinhone kuch uthaya. Left join har student padhta hai aur jinhone nahi uthaya unke liye \"kuch nahi\" bolta hai. Matching rule bhool jana matlab har student ko har loan ke saath padhna."},
+  {"title": "Khud try karo", "text": "Har book title ke saath total ordered quantity list karo, saare statuses ginte hue, aur jo books kabhi order nahi hui unhe 0 ginte hue. Sahi result: The Silent River 3, Learning SQL by Doing 2, Night Train 1, Cooking at Home 2, Data Systems Basics 2, Poems for Rain 0."},
+  {"items": [
+    "Join rows ko condition se match karta hai, aksar FK se PK.",
+    "INNER matches rakhta hai; LEFT saari left rows rakhta hai.",
+    "Anti-join: LEFT JOIN phir `WHERE right.id IS NULL`.",
+    "Outer joins me right table ke filters ON me jaate hain.",
+    "MySQL me FULL OUTER JOIN nahi hai: UNION use karo.",
+    "SUM ya COUNT se pehle row multiplication par nazar rakho."
+  ]}
+ ]
+}

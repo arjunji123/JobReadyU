@@ -1,0 +1,149 @@
+{
+ "title": "Design Patterns: Singleton, Factory, Observer, Strategy",
+ "summary": "Chaar patterns jo tumhe code aur interviews me sach me milenge, working implementations ke saath aur ye bhi ki kab use nahi karne.",
+ "part": "Part 4 · OOP & Design",
+ "blocks": [
+  {"text": "Design pattern kya hai?"},
+  {"text": "Design pattern kisi baar baar aane wali design problem ka **naam wala, reusable solution** hai — koi library nahi jise import karo, balki ek shape jise tum pehchante ho. 1994 ki 'Gang of Four' ki kitaab ne 23 patterns ko teen families me catalog kiya. Naam jaanne se team ko ek shared vocabulary milti hai: 'ise Strategy bana do' das minute ke explanation ki jagah le leta hai."},
+  {"items": [
+   {"title": "Creational", "text": "Objects kaise bante hain: Singleton, Factory, Builder, Prototype."},
+   {"title": "Structural", "text": "Objects kaise compose hote hain: Adapter, Decorator, Facade, Proxy."},
+   {"title": "Behavioural", "text": "Objects kaise baat karte aur kaam baantte hain: Observer, Strategy, Command, State, Iterator."}
+  ]},
+  {"title": "Real life me", "text": "Chess openings ke naam hote hain. 'Hum Sicilian khel rahe hain' bolne se player ko ek word me position ki shape pata chal jaati hai, aur chaalein phir bhi achhi khelni padti hain. Design patterns isi tarah ki naam wali shapes hain."},
+  {"text": "Singleton: bilkul ek hi instance"},
+  {"text": "Guarantee do ki class ka sirf ek instance ho aur ek global access point do: config object, logger, connection pool. Trick hai private constructor (taaki bahar wale `new` use na kar sakein) aur ek static method jo wahi ek instance return kare. *Thread-safe* ka matlab ye ki kai threads ek saath call karein tab bhi sahi chale."},
+  {"tabs": [
+   {"label": "Java (thread-safe)", "notes": [
+    {"text": "volatile rokta hai ki doosra thread aadha-bana object dekh le"},
+    {"text": "Private constructor: koi aur new call nahi kar sakta"},
+    {"text": "Double-checked locking har call par lock hone se bachata hai"}
+   ]},
+   {"label": "JavaScript (module)", "notes": [
+    {"text": "Module cache tumhe ek instance free me de deta hai"}
+   ]},
+   {"label": "Python", "notes": [
+    {"text": "__new__ __init__ se pehle chalta hai aur object creation control karta hai"}
+   ]}
+  ]},
+  {"text": "Do baar check kyun? Pehla check ek jhalak hai: \"kya ye pehle se bana hai? to utha lo\". Doosra un do threads ke liye hai jinhone ek saath khaali shelf dekhi. Wo locked room me ek ke baad ek jaate hain, aur doosre ko dobara dekhna padta hai, warna wo doosri copy bana dega."},
+  {"title": "Singleton sabse zyada galat use hone wala pattern hai", "text": "Ye suit pehna hua global variable hai: chhupi hui dependencies, test karna mushkil (tests ke beech state leak hoti hai), multiple threads ya processes me problem. Behtar hai startup par ek object banao aur use **inject** karo. Sachchi singleton sirf unhi cheezon ke liye use karo jo sach me unique hain, jaise connection pool ya logger."},
+  {"title": "Do threads ke saath double-checked locking", "steps": [
+   {"label": "A aur B dono ko instance nahi dikhta", "sub": "pehla check, lock nahi"},
+   {"label": "A lock leta hai", "sub": "B bahar intezaar karta hai"},
+   {"label": "A dobara check karke use banata hai", "sub": "phir lock chhodta hai"},
+   {"label": "B lock leta hai aur dobara check karta hai", "sub": "instance hai, kuch nahi banata"},
+   {"label": "Dono same object return karte hain", "sub": "baad ke callers kabhi lock nahi karte"}
+  ]},
+  {"text": "Factory: ek jagah decide kare ki kaun si class banani hai"},
+  {"text": "Callers maangte hain *kuch jo X kare*; factory decide karti hai ki concrete class kaun si hogi. Isse business logic se `new ConcreteClass()` (aur uske imports) hat jaate hain aur naye types add karne ke liye ek hi jagah milti hai."},
+  {"title": "notifier-factory.js", "notes": [
+   {"text": "Registry map factory ko extension ke liye open rakhta hai (ek line add karo, if/else chain nahi)"},
+   {"text": "Unknown input par zor se fail karo"},
+   {"text": "Business code kabhi concrete classes ka naam nahi leta"}
+  ]},
+  {"title": "Simple Factory vs Factory Method vs Abstract Factory", "head": ["Naam", "Idea", "Example"], "rows": [
+   ["Simple factory", "Ek function/class jisme switch objects return karta hai", "`createNotifier(\"sms\")`"],
+   ["**Factory Method**", "Base class `create()` define karti hai; subclasses type decide karti hain", "`Dialog.createButton()` jo `WindowsDialog` / `WebDialog` override karte hain"],
+   ["**Abstract Factory**", "Related objects ki *families* ki factory", "UIFactory → Dark ya Light theme ke liye (Button, Checkbox)"]
+  ]},
+  {"text": "Observer: kuch ho to mujhe batao"},
+  {"text": "Ek **subject** **observers** ki list rakhta hai aur state badalne par un sabko notify karta hai — bina jaane ki wo kaun hain. Yahi idea DOM `addEventListener`, Node ke `EventEmitter`, Redux subscriptions, RxJS aur har pub-sub system ke peeche hai."},
+  {"title": "Observer action me", "messages": [
+   {"text": "subscribe()"},
+   {"text": "subscribe()"},
+   {"text": "subscribe()"},
+   {"text": "status = PAID"},
+   {"text": "notify(order)"},
+   {"text": "notify(order)"},
+   {"text": "notify(order)"}
+  ]},
+  {"title": "observer.js", "notes": [
+   {"text": "Unsubscribe function return karne se classic leaked-listener bug bachta hai"},
+   {"text": "Subject observers par loop chalata hai; use unke baare me kuch pata nahi"},
+   {"text": "Observers ko kabhi bhi hataya ja sakta hai"}
+  ]},
+  {"text": "Observer ka catch: observers ko kabhi us order par rely nahi karna chahiye jisme unhe call kiya jaata hai, ek slow ya fail hone wala observer baakiyon ko affect kar sakta hai, aur unsubscribe bhoolne se memory leak hota hai. Production me message queue (Kafka, RabbitMQ) isi idea ka bada bhai hai."},
+  {"q": "Ek UI button click hone par kai widgets ko notify karta hai, bina jaane ki wo kaun hain. Ye kaun sa pattern hai?", "options": ["Singleton", "Factory", "Observer", "Strategy"], "why": "Button (subject) listeners (observers) ki list rakhta hai aur events par unhe notify karta hai: Observer pattern."},
+  {"text": "Strategy: runtime par algorithm swap karo"},
+  {"text": "Har algorithm ko ek common interface ke peeche rakho aur caller (**context**) ko ek chunne do. Ye 'X kaise karna hai' wali badi if/else chains ko replace karta hai — pricing rules, sorting, payment, compression, route finding. Ye Open/Closed ka action me roop hai."},
+  {"title": "Strategy ka structure", "edges": [{"label": "has-a"}, {"label": "implements"}, null, null]},
+  {"title": "strategy.py", "notes": [
+   {"text": "\"Interface\" yahan bas ek function type hai"},
+   {"text": "Context strategy rakhta hai, type switch nahi"},
+   {"text": "Strategy program chalte hue bhi swap ho sakti hai"}
+  ]},
+  {"q": "Checkout screen customer ko chunne deti hai ki delivery fee kaise calculate ho: flat, distance se ya free. Naya rule add karne par cart code nahi badalna chahiye. Kaun sa pattern sabse fit baithta hai?", "options": ["Singleton", "Strategy", "Adapter", "Builder"], "why": "Ye ek kaam karne ke interchangeable tareeke hain. Har rule same interface ke peeche jaata hai aur cart bas wahi use karta hai jo use diya jaye."},
+  {"text": "Teen aur jinke baare me poochha jayega: Builder, Decorator, Adapter"},
+  {"text": "Builder: step by step construct karo"},
+  {"text": "Jab object ki bahut saari optional settings hon, to aath arguments wala constructor padhne layak nahi rehta. **Builder** unhe ek ek naam wale step me set karta hai."},
+  {"title": "builder.js", "notes": [
+   {"text": "this return karne se chaining ho paati hai"},
+   {"text": "Taiyaar object wapas do"}
+  ]},
+  {"text": "Decorator: lapet kar behaviour jodo"},
+  {"text": "**Decorator** ka interface wahi hota hai jo wo lapete hue object ka hai, wo kuch add karta hai, phir call aage pass kar deta hai. Kai ko stack kar sakte ho."},
+  {"text": "Decorator aisa hai jaise ek letter ko ek envelope me, phir us envelope ko doosre me rakhna. Har envelope ek stamp jod sakta hai, par bahar se tum bas \"envelope bhejte\" ho. Wahi sameness tumhe jitne chaho utne stack karne deti hai."},
+  {"title": "decorator.js", "notes": [
+   {"text": "Kuch add karo, phir delegate karo"},
+   {"text": "Bahar wala wrapper pehle chalta hai"}
+  ]},
+  {"text": "Adapter: mismatch wali API ko fit karo"},
+  {"title": "adapter.js", "notes": [
+   {"text": "Sirf naam aur unit translate karo, aur kuch nahi"}
+  ]},
+  {"text": "Proxy aur Facade"},
+  {"text": "**Proxy** kisi object ki jagah khada hota hai, same interface ke saath, aur decide karta hai ki asli object kab ya call hoga ya nahi. **Facade** kai parts ke aage ek simple method deta hai, jinhe warna sahi order me call karna padta."},
+  {"title": "proxy_and_facade.js", "notes": [
+   {"text": "Asli object tabhi call karo jab zarurat ho"},
+   {"text": "Doosri call memory se serve hoti hai: koi query line print nahi hoti"},
+   {"text": "Caller ko ab teen parts aur unka order jaanne ki zarurat nahi"}
+  ]},
+  {"title": "Wo naam jo tumse puchhe ja sakte hain", "head": ["Pattern", "Ek line", "Example"], "rows": [
+   ["**Command**", "Request ko object me wrap karo, taaki queue ya undo ho sake", "Editor me undo aur redo"],
+   ["**State**", "Behaviour internal state object ke saath badalta hai", "Order: placed, paid, shipped"],
+   ["**Iterator**", "Collection me bina jaane ki wo kaise store hai, ghoomo", "`for ... of`"],
+   ["**Template Method**", "Parent steps fix karta hai; children kuch bharte hain", "Report jo hamesha load, format, send kare"],
+   ["**MVC** (architectural)", "Model data rakhta hai, View dikhata hai, Controller input handle karta hai", "Kai web frameworks"]
+  ]},
+  {"title": "Milte-julte patterns", "head": ["Pattern", "Caller ko dikhne wala interface", "Maqsad"], "rows": [
+   ["**Adapter**", "Badal deta hai", "Compatibility"],
+   ["**Decorator**", "Wahi rakhta hai", "Behaviour add karna"],
+   ["**Proxy**", "Wahi rakhta hai", "Access control (cache, lazy load, permissions)"],
+   ["**Facade**", "Naya, simpler", "Complicated subsystem chhupana"]
+  ]},
+  {"title": "Pattern chooser", "head": ["Tumhari problem", "Pattern", "Real-world example"], "rows": [
+   ["Bilkul ek shared instance chahiye", "Singleton (ya DI)", "Logger, connection pool, config"],
+   ["Object ka type input par depend karta hai; callers ko fark nahi padna chahiye", "Factory", "Payment gateway selector, har file type ka parser"],
+   ["Ek change par kai parties ko react karna hai", "Observer", "DOM events, EventEmitter, Redux, stock tickers"],
+   ["Ek kaam karne ke kai interchangeable tareeke", "Strategy", "Sorting comparator, pricing rules, login methods (Google, password)"],
+   ["Subclassing ke bina behaviour jodna", "Decorator", "Java I/O streams, logging ya retry wrappers"],
+   ["Incompatible API ko fit karna", "Adapter", "Third-party SDK ko wrap karna"]
+  ]},
+  {"title": "Pattern dhoondhte mat phiro", "text": "Sabse simple code se shuru karo. Jab *dard* dikhe (har sprint badhta switch, aisi class jise test karna naamumkin hai), tab wo pattern uthao jo use theek kare. 50 line ki script par pehle se patterns lagana over-engineering hai, aur over-engineering bhi ek design smell hai."},
+  {"text": "Aam galtiyan"},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [
+   ["Tests akele pass hote hain par saath me fail", "Singleton tests ke beech state rakhta hai", "Object inject karo; har test ke liye fresh banao"],
+   ["Event handler do baar chalta hai, phir teen baar", "Unsubscribe kiye bina dobara subscribe kiya", "Unsubscribe function rakho aur use call karo"],
+   ["Lambe `switch` wali factory jise sab edit karte hain", "Creation rules registered nahi hain", "Naam se creator ka map use karo"],
+   ["Wrappers ki paanch layers aur koi nahi jaanta kya chal raha hai", "Bahut zyada decorators", "Stack chhota rakho aur use ek hi jagah banao"],
+   ["`...Strategy` naam ki class jiski sirf ek implementation hai", "Zarurat se pehle pattern use hua", "Doosra variant aane tak plain function likho"]
+  ]},
+  {"title": "Khud try karo", "text": "`strategy.py` me ek `member` rule (5% off) jodo aur use 800 aur 450 ke cart par lagao. Sahi result `1187.5` print karta hai, aur `ShoppingCart` class ko bilkul edit nahi karna padta. Agar tumhe class chhoona pada, to algorithm context me leak ho gaya."},
+  {"title": "Interview round: design patterns", "items": [
+   {"q": "GoF patterns ki teen categories examples ke saath batao.", "a": "Creational (Singleton, Factory, Builder), Structural (Adapter, Decorator, Facade), Behavioural (Observer, Strategy, Command)."},
+   {"q": "Singleton ko thread-safe kaise banate hain?", "a": "Eager initialisation (static field jo class load par ban jaye), initialisation-on-demand holder idiom, Java me enum singleton, ya volatile field ke saath double-checked locking. JS/Python me module-level instances waise hi ek baar bante hain."},
+   {"q": "Kuch log Singleton ko anti-pattern kyun maante hain?", "a": "Ye hidden global state laata hai, tight coupling, unit tests ko order-dependent aur mock karna mushkil bana deta hai, aur processes ya class loaders ke beech alag behave karta hai. Ek shared instance ke saath dependency injection behtar hai."},
+   {"q": "Strategy vs State pattern?", "a": "Structure me lagbhag same (context ek interchangeable object ko delegate karta hai). Strategy ko client chunta hai ki kaam kaise ho; State objects khud badalte hain jab context states ke beech move karta hai, jaise vending machine."},
+   {"q": "Factory vs Abstract Factory?", "a": "Factory ek tarah ka product banati hai; abstract factory related products ki families banati hai jo saath me use hone chahiye (jaise matching dark-theme button aur checkbox)."},
+   {"q": "Observer tumne real systems me kahan dekha hai?", "a": "DOM events, Node EventEmitter, React/Redux subscriptions, RxJS, database triggers, aur architecture scale par message brokers (pub/sub)."}
+  ]},
+  {"items": [
+   "Patterns baar baar aane wali problems ke naam wale solutions hain, zaroori building blocks nahi.",
+   "Singleton: ek instance, par ek shared object inject karna behtar hai.",
+   "Factory centralise karti hai ki kaun si concrete class bane; callers abstraction use karte hain.",
+   "Observer publisher ko kai subscribers se decouple karta hai; unsubscribe hamesha do.",
+   "Strategy interface ke peeche algorithms swap karti hai aur type-switch chains ko replace karti hai."
+  ]}
+ ]
+}

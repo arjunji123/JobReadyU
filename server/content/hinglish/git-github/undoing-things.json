@@ -1,0 +1,120 @@
+{
+ "title": "Cheezein safely undo karna",
+ "summary": "restore, reset (soft, mixed, hard), revert, amend, stash, cherry-pick aur wo reflog jo tab bachata hai jab sab kuch kho gaya lagta hai.",
+ "part": "Part 4 · Rewriting and repairing history",
+ "blocks": [
+  {"text": "Situation ke hisaab se sahi undo chuno"},
+  {"text": "Git me undo ke bahut tools hain, aur beginners ghabra jaate hain kyunki samajh nahi aata kaun sa use karein. Poochne wala sawaal ye hai: **galti kahan hai?** Working directory me, staging area me, local commit me, ya aise commit me jo pehle se push ho chuka hai? Neeche \"Rewrites history\" ka matlab hai ki maujooda commits branch se replace ya hata diye jaate hain, jo tabhi safe hai jab tak kisi aur ke paas wo na ho. `HEAD~1` ka matlab current commit se ek pehle wala."},
+  {"title": "Mujhe kaun sa undo chahiye?", "head": ["Situation", "Command", "History rewrite hoti hai?"], "rows": [
+    ["Ek file ke edits discard karna (unstaged)", "`git restore file`", "Nahi"],
+    ["File ko unstage karna par edits rakhna", "`git restore --staged file`", "Nahi"],
+    ["Last commit ka message theek karna / bhooli hui file add karna", "`git commit --amend`", "Haan (last commit)"],
+    ["Last local commit undo karna, kaam rakhna", "`git reset --soft HEAD~1`", "Haan"],
+    ["Commits undo karna AUR kaam bhi phenk dena", "`git reset --hard <hash>`", "Haan"],
+    ["Aisa commit undo karna jo pehle se pushed/shared hai", "`git revert <hash>`", "**Nahi** (naya commit add hota hai)"],
+    ["Adhura kaam thodi der ke liye side me rakhna", "`git stash`", "Nahi"],
+    ["Ek commit ko is branch par copy karna", "`git cherry-pick <hash>`", "Nahi"],
+    ["\"Lost\" commits ya deleted branch wapas laana", "`git reflog`", "Nahi"]
+  ]},
+  {"title": "Undo chunna: ye sawaal is order me poochho", "steps": [
+    {"label": "Abhi commit nahi kiya?", "sub": "restore, ya rakhna ho to stash"},
+    {"label": "Commit kiya, par push nahi kiya?", "sub": "amend ya reset"},
+    {"label": "Pehle se pushed ya shared hai?", "sub": "revert"},
+    {"label": "Commits gayab lag rahe hain?", "sub": "reflog"}
+  ]},
+  {"text": "restore: working tree aur index ki files"},
+  {"title": "Changes phenkna ya unstage karna", "notes": [
+    {"text": "KHATRA: app.js ke uncommitted edits hamesha ke liye discard ho jaate hain. Git unhe wapas nahi la sakta."},
+    {"text": "Safe: app.js ko staging se bahar nikalta hai, tumhare edits bache rehte hain."},
+    {"text": "File ka 2 commits pehle wala version wapas laao."},
+    {"text": "-n dry run hai. Untracked files delete karne se pehle HAMESHA preview karo."},
+    {"text": "-f force, -d directories. Untracked files hamesha ke liye delete kar deta hai."}
+  ]},
+  {"title": "Uncommitted kaam ka koi safety net nahi hota", "text": "Git wo sab recover kar sakta hai jo **commit** hua tha (chahe tumne delete kar diya ho). Jo edits kabhi staged ya committed nahi hue wo object database me hote hi nahi. Unpar `restore`, `reset --hard` aur `clean` final hain. Shak ho to pehle commit ya stash kar lo."},
+  {"text": "amend: last commit theek karo"},
+  {"title": "File bhool gaye, message me typo", "notes": [
+    {"text": "Last commit ko naye commit (naya hash) se replace karta hai, jisme naye staged files aur naya message shamil hote hain."},
+    {"text": "Message waisa hi rakho, bas jo staged hai use add kar do."}
+  ]},
+  {"text": "Amend sirf tab karo jab commit abhi push nahi hua. Agar push ho chuka hai, to amend = history rewrite = teammates ke saath jhanjhat."},
+  {"text": "reset: branch pointer ko move karo"},
+  {"text": "`git reset <commit>` current branch ko us commit par le jaata hai. Teeno flavours is baat me alag hain ki wo baaki do zones ke saath kya karte hain. Ye **wahi** classic interview question hai."},
+  {"title": "reset --soft / --mixed / --hard kya chhuate hain", "caption": "Left se right padho: branch pointer, staging area, working directory. Marked cells target commit par reset ho jaate hain.", "rows": [{"label": "--soft"}, {"label": "--mixed (default)"}, {"label": "--hard"}]},
+  {"text": "Socho teen jagah hain jahan tumhara kaam rehta hai: history, staging, aur tumhari files. `--soft` sirf history ko rewind karta hai, to changes commit hone ke liye ready rehte hain. `--mixed` (default) staging ko bhi khaali kar deta hai, to changes tumhari files me rehte hain. `--hard` teeno ko rewind kar deta hai, aur tumhare edits nazar se gayab ho jaate hain."},
+  {"title": "Teen resets, ek ke baad ek", "notes": [
+    {"text": "Last commit undo ho gaya, uske changes STAGED rehte hain. \"Oops, inhe ek commit me jod do\" ke liye perfect."},
+    {"text": "Mixed: changes files me rehte hain par unstaged. Chun chun kar dobara stage karo."},
+    {"text": "Hard: files ko zabardasti target jaisa bana diya jaata hai. Tracked files ke uncommitted edits chale jaate hain."}
+  ]},
+  {"title": "Published history ko kabhi reset mat karo", "text": "Aisi branch reset karna jise doosron ne pull kar rakha hai, sabko uska ulajhan suljhane par majboor karta hai. Jo kuch pushed hai uske liye **revert** use karo."},
+  {"text": "revert: safe, public undo"},
+  {"text": "`git revert` history ko chhedta nahi aur ek **naya commit add karta hai jo ulte changes apply karta hai**. Sab use normally pull kar sakte hain, aur record me galti aur fix dono dikhte hain."},
+  {"text": "**reset** diary ke pages faad dena hai. **revert** ek nayi line likhna hai ki \"mangalwar ko jo likha tha use ignore karo\". Agar doosron ke paas tumhari diary ki copy pehle se hai, to sirf doosra tareeka sabko consistent rakhta hai."},
+  {"title": "Bad commit aur bad merge revert karna", "notes": [
+    {"text": "\"Revert ...\" commit banata hai. History ke kisi bhi commit par chalta hai, sirf latest par nahi."},
+    {"text": "Latest commit ko revert karo aur default message accept karo."},
+    {"text": "MERGE commit revert karne ke liye -m 1 chahiye: chuno ki kaun sa parent mainline hai jo rakhna hai (aam taur par 1 = wo branch jisme tumne merge kiya)."}
+  ]},
+  {"title": "Revert hui branch ko dobara merge karna", "text": "Git ab bhi reverted merge ko merged maanta hai, isliye wahi branch dobara merge karne se changes wapas nahi aayenge. Pehle revert commit ko revert karo, phir aage badho."},
+  {"text": "stash: kaam ko shelf par rakho"},
+  {"text": "Boss ka message aata hai: \"main par urgent bug hai\". Tum kuch beech me kar rahe ho aur commit nahi kar sakte. `git stash` tumhare uncommitted changes ko ek stack par save kar deta hai aur clean working tree de deta hai."},
+  {"title": "Stash workflow", "notes": [
+    {"text": "Tracked changes ko label ke saath save karta hai. Untracked (nayi) files bhi chahiye to -u lagao."},
+    {"text": "main se fix branch banao. Yahan fix karo, commit karo aur share karo."},
+    {"text": "Shelves ka stack, sabse naya stash@{0} hai."},
+    {"text": "pop = sabse naye stash ko wapas laao AUR list se hata do."}
+  ]},
+  {"title": "Aur stash commands", "head": ["Command", "Ye kya karta hai"], "rows": [
+    ["`git stash apply stash@{1}`", "Chuna hua stash wapas laata hai par list me rakhta hai"],
+    ["`git stash drop stash@{0}`", "Ek stash phenk deta hai"],
+    ["`git stash show -p`", "Sabse naye stash ke andar ke changes dikhata hai"]
+  ]},
+  {"text": "cherry-pick: bas ek commit le lo"},
+  {"text": "Tumne feature branch par ek bug fix kiya, aur `main` ko wo fix abhi chahiye, baaki feature ke bina. `cherry-pick` ek commit ko tumhari current branch par copy karta hai (naye commit ki tarah, naye hash ke saath)."},
+  {"title": "Cherry-pick", "notes": [
+    {"text": "Us commit ko yahan copy karta hai. Conflicts ho sakte hain aur merge ki tarah resolve hote hain."},
+    {"text": "Ek range (A shamil nahi, B shamil)."},
+    {"text": "-x message me \"(cherry picked from ...)\" jod deta hai, hotfix backports ke liye useful."}
+  ]},
+  {"text": "reflog: black box recorder"},
+  {"text": "Git chupchap har baar record karta hai jab HEAD move hota hai (commits, resets, checkouts, rebases), **reflog** me. Ye tumhari machine par local hota hai. Default me Git entries 90 din rakhta hai, par jo commits ab branch ka hissa nahi hain unke liye sirf 30 din, aur yahi to \"lost\" wale hote hain. Agar galat reset kiya ya branch delete ki, to commits aam taur par database me ab bhi hote hain; reflog se unke hashes milte hain."},
+  {"title": "Oops: reset --hard zyada door tak kar diya", "notes": [
+    {"text": "Teen commits git log se \"gayab\" ho gaye."},
+    {"text": "HEAD@{n} entries: galti SE PEHLE wali state dhoondo."},
+    {"text": "Wapas jump karo. Committed kaam poora restore ho jaata hai."},
+    {"text": "Zyada safe tareeka: khoye hue commit par bas ek nayi branch laga do."}
+  ]},
+  {"title": "Real life me", "text": "Reflog CCTV footage jaisa hai. Tumne kuch chhupa diya (reset), lekin camera ne record kar liya ki kab aur kya hua. Footage dekhkar pata chal jaata hai ki cheezein pehle kahan thi. Bas yaad rakho ki footage sirf **tumhare** laptop par hai, remote par nahi, aur kuch hafton ya mahino me expire ho jaati hai."},
+  {"text": "bisect: wo commit dhoondo jisne sab tod diya"},
+  {"text": "Pichle hafte chal raha tha, aaj toota hua hai, aur beech me 100 commits hain. `git bisect` **binary search** karta hai: wo beech wala commit checkout karta hai, tum good ya bad batate ho, aur wo range aadhi kar deta hai. Lagbhag 7 checks me 100 commits cover ho jaate hain."},
+  {"title": "Bug ka shikaar", "notes": [
+    {"text": "Current commit toota hua hai."},
+    {"text": "Ye purana point chal raha tha. Commit ID ya tag (release ka naam) dono chalte hain."},
+    {"text": "Git ne jo checkout kiya use test karo, phir good ya bad batao. Tab tak repeat karo jab tak wo culprit ka naam na bata de."},
+    {"text": "Khatam karo aur wahin wapas jao jahan se shuru kiya tha."}
+  ]},
+  {"q": "Ek buggy commit origin/main par hai aur teammates use pull kar chuke hain. Kya karna chahiye?", "options": ["git reset --hard HEAD~1 phir force push", "git revert <hash> aur normally push", "git commit --amend", "Repo delete karke dobara clone karo"], "why": "Revert ek ulta naya commit add karta hai, to shared history intact rehti hai aur sab bas pull kar sakte hain."},
+  {"q": "Tumne git reset --hard chalaya aur teen COMMITTED changes kho gaye. Sabse pehla kadam kya hoga?", "options": ["Code yaad se dobara likh do", "git reflog aur purane hash par reset karo", "git stash pop", "Kuch nahi ho sakta"], "why": "Committed kaam object database me bacha rehta hai; reflog batata hai HEAD pehle kahan tha."},
+  {"title": "Kuch risky chalane se pehle", "text": "Ek bookmark bana lo. `git branch backup` ki koi cost nahi hai aur ye tumhare current commit ko point karta hai. Agar reset ya rebase bigad jaye, to tumhara committed kaam us naam ke neeche safe hai."},
+  {"title": "Destroy karne se pehle check karo", "head": ["Chalane se pehle", "Isse dekho", "Tum kya check kar rahe ho"], "rows": [
+    ["`git restore file`", "`git diff file`", "Tum kya khone wale ho"],
+    ["`git clean -fd`", "`git clean -n`", "Kaun si files delete hongi"],
+    ["`git reset --hard`", "`git status` aur `git log --oneline -5`", "Uncommitted edits, aur tum kahan pahunchoge"],
+    ["`git push --force-with-lease`", "`git log origin/main..HEAD` aur `HEAD..origin/branch`", "Kya add hoga aur kya hat sakta hai"]
+  ]},
+  {"title": "Khud try karo", "text": "Ek practice repo me teen commits banao. `git reset --hard HEAD~2` chalao, `git log` se confirm karo ki do commits chale gaye, phir sirf `git reflog` se unhe wapas laao. Sahi result: `git log --oneline` teeno commits ko dobara list karta hai, pehle wale hi IDs ke saath."},
+  {"title": "Interview corner", "items": [
+    {"q": "Reset vs revert?", "a": "Reset branch pointer ko move karta hai (history rewrite karta hai; locally theek hai). Revert ek naya commit banata hai jo purane ko undo karta hai (history preserved; pushed commits ke liye sahi choice)."},
+    {"q": "Soft, mixed aur hard reset samjhao.", "a": "Teeno branch ko target commit par le jaate hain. Soft index aur working tree ko chhedta nahi, mixed (default) index reset karta hai par files rakhta hai, hard index aur working tree dono reset karta hai, uncommitted changes discard karke."},
+    {"q": "Kya deleted branch recover ho sakti hai?", "a": "Haan, agar uske commits garbage collect nahi hue: `git reflog` me tip ka hash dhoondo aur `git branch name <hash>` chalao."}
+  ]},
+  {"items": [
+    "`restore` files/staging theek karta hai; `amend` last commit theek karta hai; `reset` branch move karta hai; `revert` ulta commit add karta hai.",
+    "`reset --soft/--mixed/--hard` bas isme alag hain ki teen zones me kitna neeche tak reset karte hain.",
+    "Pushed commits: revert. Sirf local commits: reset ya amend theek hai.",
+    "`stash` uncommitted kaam ko shelf par rakhta hai; `cherry-pick` ek ek commit copy karta hai.",
+    "`reflog` bure resets, rebases aur deleted branches ke baad committed kaam bachata hai.",
+    "`restore`, `reset --hard` ya `clean` se destroy hue uncommitted changes recover nahi ho sakte."
+  ]}
+ ]
+}

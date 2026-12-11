@@ -1,0 +1,152 @@
+{
+ "title": "NestJS kyun, aur tumhari pehli app",
+ "summary": "Nest, Express ke upar kya add karta hai, decorators kaise kaam karte hain, aur generate hui har file kya karti hai.",
+ "part": "Part 1 · The building blocks",
+ "blocks": [
+  {"text": "Express se API banana tumhe pehle se aata hai. Route likho, `req.body` padho, database se baat karo aur `res.json()` call karo. Das routes ke liye ye mast hai. Lekin aath logon ke likhe do sau routes ke liye sawaal badal jata hai: \"request kaise handle karun\" se \"==ye code kahan rakhun, aur isko test kaise karun==\"?"},
+  {"text": "**NestJS** Node.js ka ek framework hai, TypeScript me likha hua, jo isi sawaal ka jawab deta hai. Ye Express ko replace nahi karta. Default me ye ==Express ke upar chalta hai== (chaho to Fastify laga sakte ho) aur uske aaspaas sab kuch organise karne ka ek fixed tarika deta hai."},
+  {"title": "Ghar ki kitchen aur restaurant ki kitchen", "text": "Ghar me tum kahin bhi khana banate ho: ek counter, ek banda, sab kuch haath ke paas. Restaurant kitchen me stations hote hain. Ek banda orders leta hai, ek pakata hai, ek stock sambhalta hai, aur naya cook pehle din hi jaanta hai ki kahan khada hona hai. Express ek khaali kamra hai jisme achha stove hai. Nest wahi stove hai, bas stations pehle se floor par mark kiye hue hain."},
+  {"text": "Problem, code me dekho"},
+  {"text": "Ye ek Express route hai jo task create karta hai. Padho aur gino ki ye kitne alag alag kaam kar raha hai."},
+  {"tabs": [
+    {"label": "Express", "notes": [
+      {"text": "Kaam 1: security"},
+      {"text": "Kaam 2: input check karna"},
+      {"text": "Kaam 3: database ka kaam, global db use karke, jise test me fake karna mushkil hai"},
+      {"text": "Kaam 4: error handling, jo har route me repeat hoti hai"}
+    ]},
+    {"label": "NestJS", "notes": [
+      {"text": "Security ek guard me rehti hai, jo kisi bhi controller par reuse ho sakta hai"},
+      {"text": "Database ka code ek service me rehta hai jo Nest tumhe de deta hai"},
+      {"text": "Input ke rules CreateTaskDto class par rehte hain"},
+      {"text": "Bas value return karo; Nest use response bana deta hai aur errors pakad leta hai"}
+    ]}
+  ]},
+  {"text": "Nest wala version isliye chhota nahi hai ki wo kam kaam karta hai. Har kaam apni alag naam wali jagah par chala gaya. Is course ka baaki hissa un jagahon ka tour hai, har lecture me ek."},
+  {"title": "Kaun sa kaam kahan jata hai", "head": ["Kaam", "Plain Express me", "NestJS me", "Lecture"], "rows": [
+    ["Ek feature ko group karna", "Ek folder, agar team maan jaye", "**Module**", "Modules"],
+    ["URL ko code se map karna", "`router.get()`", "**Controller**", "Controllers"],
+    ["Business logic", "Jahan bhi fit ho jaye", "**Provider** (service)", "Providers and DI"],
+    ["Input check karna", "Haath se `if`s ya koi library", "**DTO** aur **pipe**", "Validation"],
+    ["Errors handle karna", "Error middleware", "**Exception filter**", "Validation and errors"],
+    ["Allow ya refuse karna", "Middleware", "**Guard**", "Request lifecycle"],
+    ["Request ko wrap karna (timing, shaping)", "Middleware ke jugaad", "**Interceptor**", "Request lifecycle"]
+  ]},
+  {"text": "Decorators: syntax ka ek hi naya hissa"},
+  {"text": "Ye jo `@Something` wali lines hain, inhe **decorators** kehte hain. Decorator bas ek function hai jo class ke *define* hone par ek baar chalta hai, aur jis cheez ke upar likha hai wo use mil jati hai. Zyadatar Nest decorators ek chhota kaam karte hain: ==class ya method par ek label (metadata) laga dete hain==. Baad me startup par Nest wo labels padhta hai aur sab kuch jod deta hai."},
+  {"title": "Apna ek chhota decorator, jaadu hatane ke liye", "notes": [
+    {"text": "Get(\"/tasks\") asli decorator function return karta hai"},
+    {"text": "Ye bas ek baat likh deta hai. Ye findAll ko call nahi karta"},
+    {"text": "Class define hote hi chal jata hai, kisi bhi request se pehle"}
+  ]},
+  {"text": "Is example ke liye `tsconfig.json` me `experimentalDecorators: true` chahiye, jo har Nest project me pehle se hota hai. Doosri zaruri setting `emitDecoratorMetadata: true` hai. Ye TypeScript ko ==constructor parameter types== compile hue JavaScript me save karwati hai. Isi se Nest `constructor(tasks: TasksService)` dekhkar jaan jata hai ki tumhe kaun si class deni hai."},
+  {"title": "Nest app start hone par kya hota hai", "steps": [
+    {"label": "main.ts, NestFactory.create(AppModule) call karta hai"},
+    {"label": "Modules scan karo", "sub": "AppModule se shuru karo aur har imports array ko follow karo"},
+    {"label": "Providers aur controllers banao", "sub": "pehle dependencies, har ek ka ek hi instance"},
+    {"label": "Routes map karo", "sub": "@Controller aur @Get labels padho, unhe Express par register karo"},
+    {"label": "app.listen(3000)", "sub": "ab requests aa sakti hain"}
+  ], "caption": "Saari wiring startup par ek baar hoti hai. Koi dependency missing ho to yahin fail hota hai, user ki request par nahi."},
+  {"text": "Project banao"},
+  {"text": "Ye course **NestJS 12** follow karta hai. Nest 12 app chalane ke liye Node.js 20.19+ ya 22.12+ chahiye. CLI generators ko naya Node chahiye (22.22.3+, 24.15+ ya 26+), isliye current LTS install kar lo, kaam ho jayega."},
+  {"title": "CLI install karo, create karo aur run karo", "notes": [
+    {"text": "ESM projects Vitest se test hote hain, CommonJS projects Jest se"},
+    {"text": "Development ke time ye use karo"}
+  ]},
+  {"title": "Jo files matter karti hain", "root": {"label": "taskflow/", "children": [
+    {"label": "src/", "children": [
+      {"label": "main.ts", "sub": "server start karta hai"},
+      {"label": "app.module.ts", "sub": "root module"},
+      {"label": "app.controller.ts", "sub": "routes"},
+      {"label": "app.service.ts", "sub": "logic"},
+      {"label": "app.controller.spec.ts", "sub": "unit test"}
+    ]},
+    {"label": "test/app.e2e-spec.ts", "sub": "HTTP level test"},
+    {"label": "nest-cli.json", "sub": "CLI settings"},
+    {"label": "tsconfig.json", "sub": "decorator settings yahin hoti hain"}
+  ]}},
+  {"title": "src/main.ts", "notes": [
+    {"text": "ESM projects me relative imports me .js likhte hain, chahe file .ts ho"},
+    {"text": "Root module se poora object graph bana deta hai"},
+    {"text": "Jahan deploy karte ho wo platform aam taur par PORT set karta hai"}
+  ]},
+  {"title": "ESM ya CommonJS", "text": "Nest 12 packages ES modules ki tarah publish hote hain. Naye projects default me ESM hote hain. Purane company codebases aam taur par CommonJS hote hain: decorators aur classes same, bas imports me `.js` ending nahi hoti aur tests Jest se chalte hain. Ye course ESM style me likha gaya hai."},
+  {"text": "Ek request, trace karke"},
+  {"text": "Starter app me ek controller aur ek service hai. `GET /` ko un dono se follow karo."},
+  {"tabs": [
+    {"label": "app.module.ts"},
+    {"label": "app.controller.ts"},
+    {"label": "app.service.ts"}
+  ]},
+  {"title": "GET /", "messages": [
+    {"text": "GET /"},
+    {"text": "getHello()"},
+    {"text": "appService.getHello()"},
+    {"text": "'Hello World!'"},
+    {"text": "return value"},
+    {"text": "200 Hello World!"}
+  ]},
+  {"text": "Tumne kabhi `new AppService()` nahi likha aur `res` ko haath bhi nahi lagaya. Nest ne service banayi, controller me pass ki, aur return hui value bhej di. Ye do aadatein, ==framework ko objects banane do, aur response likhne ki jagah values return karo==, Express se aane wale mental shift ka bada hissa hain."},
+  {"text": "Nest ko kaise pata chalta hai kya inject karna hai"},
+  {"text": "Ek baar dekh lena achha hai, kyunki ye baad ke bahut saare errors samjhata hai. `emitDecoratorMetadata` on ho to compiler har decorated class me ek hidden note jod deta hai jisme uske constructor parameter types hote hain. Chhoti si `reflect-metadata` library un notes ko store aur read karti hai."},
+  {"title": "Compile hone ke baad controller kaisa dikhta hai (lagbhag)", "notes": [
+    {"text": "Tumhara TypeScript type ek asli runtime value ban gaya: AppService class"}
+  ]},
+  {"title": "Compilation ke baad kya bachta hai", "head": ["Constructor me tum likhte ho", "Nest runtime par dekhta hai", "Result"], "rows": [
+    ["Ek class: `AppService`", "`AppService`", "Inject ho jata hai"],
+    ["Ek interface: `Mailer`", "`Object`", "Fail; token chahiye"],
+    ["`import type` se import ki hui class", "`Object` ya kuch nahi", "Fail; normal import use karo"],
+    ["Ek primitive: `string`", "`String`", "Fail; token ke saath `@Inject` use karo"]
+  ]},
+  {"text": "Tumhara Express ka knowledge ab bhi kaam aata hai"},
+  {"text": "Nest, Express se ek **adapter** ke through baat karta hai. Ye ek patli layer hai jo \"ye route register karo\" aur \"ye response bhejo\" ko Express calls me translate karti hai. Is layer ki wajah se tum Express middleware pehle ki tarah use kar sakte ho, aur zarurat par Express ke features tak pahunch sakte ho."},
+  {"notes": [
+    {"text": "Type argument Express-only methods dikhata hai"},
+    {"text": "Aam Express middleware"}
+  ]},
+  {"text": "Fastify par switch karne ke liye `NestFactory.create` ko `new FastifyAdapter()` pass karna hota hai. Controllers aur services same rehte hain, bas wo Express objects seedhe use na karte hon. Ye ek aur wajah hai ki values return karo aur `res` ko mat chhedo."},
+  {"text": "Startup log padho"},
+  {"text": "Nest print karta hai ki usne kya banaya. Kuch missing ho to sabse pehle yahi log dekho."},
+  {"title": "Typical lines (timestamps hata diye)", "notes": [
+    {"text": "Jo module bana, uski ek line"},
+    {"text": "Tumhara route yahan listed nahi hai to wo exist hi nahi karta"}
+  ]},
+  {"text": "Express ya Nest?"},
+  {"left": {"title": "Express ke saath raho", "items": [
+    "Chhoti service ya webhook receiver",
+    "Ek ya do developers",
+    "Har library tum khud chunna chahte ho",
+    "Cold start size bahut matter karta hai"
+  ]}, "right": {"title": "Nest uthao", "items": [
+    "Bahut saare features aur badhti hui team",
+    "Pehle din se testing aur structure chahiye",
+    "Auth, validation, queues, websockets ek hi style me chahiye",
+    "Java Spring ya Angular se aane wale log"
+  ]}},
+  {"title": "Pehle hafte ki aam galtiyan", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["Naya route 404 deta hai", "Controller kisi module me listed nahi hai", "Use kisi module ke `controllers` me add karo"],
+    ["`Nest can't resolve dependencies`", "Class use ho rahi hai par provide ya import nahi hui", "Lecture 4 me bataya hai ye error kaise padhein"],
+    ["Runtime par `Cannot find module ./x`", "ESM import bina `.js` ke", "`'./x.js'` likho"],
+    ["File edit karne se kuch nahi badalta", "`npm run start` chal raha hai, jo watch nahi karta", "`npm run start:dev` use karo"]
+  ]},
+  {"q": "NestJS default me HTTP handle karne ke liye kya use karta hai?", "options": [
+    "Apna scratch se likha HTTP server",
+    "Express, ek adapter ke through",
+    "Sirf Fastify",
+    "Browser fetch API"
+  ], "why": "Nest ek HTTP adapter ke upar baitha hai. Express default hai aur Fastify supported alternative hai. Tumhara Express ka knowledge ab bhi lagu hota hai."},
+  {"title": "Interview questions", "items": [
+    {"q": "NestJS kaun si problem solve karta hai jo Express nahi karta?", "a": "Express unopinionated hai: wo requests route karta hai aur middleware chalata hai. Nest ek architecture (modules, controllers, providers), dependency injection, aur validation, authorization aur error handling ke liye standard jagahein add karta hai, taaki bade codebases consistent aur testable rahein."},
+    {"q": "Decorator kya hota hai?", "a": "Ek function jo `@` ke saath class, method, property ya parameter par lagaya jata hai. Ye class define hone par chalta hai. Nest decorators zyadatar metadata store karte hain jise framework startup par ya har request par padhta hai."}
+  ]},
+  {"title": "Khud try karo", "text": "Ek project banao, `AppController` me `@Get(\"health\")` method add karo jo `{ status: \"ok\" }` return kare, aur use curl se call karo. Sahi result: status 200, JSON body `{\"status\":\"ok\"}`, aur `Content-Type` `application/json`, jabki tumne ye kabhi set nahi kiya."},
+  {"text": "Aaj decorators ratne ki zarurat nahi. Bas ye samjho ki kaun sa kaam kahan rehta hai. Naam apne aap yaad ho jayenge."},
+  {"items": [
+    "Nest, Express (ya Fastify) ke upar ek structured layer hai, TypeScript ke liye likhi hui.",
+    "Decorators classes aur methods par label lagate hain; Nest startup par wo labels padhta hai.",
+    "Modules group karte hain, controllers requests receive karte hain, providers logic rakhte hain.",
+    "Handlers se values return karo; Nest response bana deta hai.",
+    "Nest 12 projects default me ESM aur Vitest use karte hain; kai purane projects CommonJS aur Jest wale hain."
+  ]}
+ ]
+}

@@ -1,0 +1,166 @@
+{
+ "title": "Case Study: Chat System (WhatsApp)",
+ "summary": "Real-time messaging: WebSockets, message flow, delivery receipts, offline users, groups aur storage.",
+ "part": "Part 4 · Case Studies",
+ "blocks": [
+  {"text": "Chat **real-time, stateful connections** ke liye sabse achha case study hai. Request/response web app se alag, yahan server ko users ko messages *push* karne padte hain jinke connections lambe samay tak khule rehte hain, aur recipient offline ho tab bhi kabhi koi message lose nahi hona chahiye. Chalo WhatsApp jaisa 1:1 aur group chat design karte hain."},
+  {"text": "Requirements aur scope"},
+  {"items": [
+    {"title": "Functional", "text": "1:1 aur group chat (~500 members tak), sent / delivered / read receipts, online presence, offline delivery, media messages, multi-device."},
+    {"title": "Non-functional", "text": "Low latency (in-region <200 ms), messages kabhi lose na hon, ek conversation ke andar ordered, high availability, end-to-end encryption."},
+    {"title": "Out of scope", "text": "Voice/video calls, status stories, payments."}
+  ]},
+  {"title": "Estimation", "head": ["Quantity", "Math", "Result"], "rows": [
+    ["Users", "500M DAU", "Har ek ~40 messages/day bhejta hai"],
+    ["Messages", "500M x 40", "Din me 20 billion = ~230k messages/sec avg, ~700k peak"],
+    ["Concurrent connections", "~20% ek saath online", "~100M simultaneous WebSockets"],
+    ["Har server par connections", "tuning ke saath ~100k maan lo", "~1,000 chat servers, plus spares"],
+    ["Message size", "~100 B text plus metadata", "20B x 100 B = ~2 TB/day text. Media alag object storage me"],
+    ["5 saal ka storage", "2 TB x 365 x 5", "~3.65 PB (3 copies ke saath ~11 PB): sharded, write-friendly store"],
+    ["Incoming text", "230k msg/s x 100 B", "~23 MB/s: bandwidth problem nahi hai, connections hain"]
+  ]},
+  {"text": "Transport: server push kaise karta hai?"},
+  {"head": ["Technique", "Kaise", "Verdict"], "rows": [
+    ["Short polling", "Client har kuch seconds me poochta hai", "Wasteful, high latency"],
+    ["Long polling", "Request tab tak latki rehti hai jab tak message na aaye", "Har jagah chalta hai, par har message ek nayi request ki keemat par"],
+    ["Server-Sent Events", "HTTP par server se client ko stream", "Sirf one-way; notifications ke liye theek"],
+    ["WebSocket", "Persistent full-duplex TCP connection", "Chat ke liye best fit: low latency, bidirectional"]
+  ]},
+  {"text": "**Polling** matlab baar baar poochna. **Full-duplex** matlab dono taraf ek saath bhej sakte hain."},
+  {"text": "Ek baar ke handshake (HTTP Upgrade) ke baad WebSocket ek khula pipe ban jaata hai. Koi bhi side kabhi bhi message bhej sakta hai. Isiliye chat servers stateful hote hain: unhe pata hona chahiye ki kaun kis connection par hai."},
+  {"text": "High-level architecture"},
+  {"title": "Chat architecture", "caption": "Session store record karta hai ki har user kis chat server se connected hai. Ek alag HTTP API (drawn nahi hai) login, groups aur media handle karti hai.", "edges": [
+    {"label": "WS"},
+    {"label": "WS"},
+    {"label": "pehle save"},
+    {"label": "phir publish"},
+    {"label": "B ko dhundho"},
+    {"label": "register"},
+    {"label": "route"},
+    {"label": "agar offline"}
+  ]},
+  {"items": [
+    "**Chat servers** WebSocket connections hold karte hain aur messages route karte hain. Stateful hain, isliye aur servers jodkar users ko phailakar scale karo.",
+    "**Session store** (Redis) `userId` ko us chat server se map karta hai jo uska connection hold kar raha hai, TTL aur heartbeat refresh ke saath.",
+    "**Message store**: write-heavy, time-ordered, conversation ke hisaab se partitioned. Cassandra/HBase fit hain. (Real products alag choose karte hain; WhatsApp Erlang use karne ke liye famous hai.)",
+    "**Push gateway** (Android ke liye FCM, iOS ke liye APNs) offline devices ko jagata hai.",
+    "**HTTP service tier** (stateless) login, profile, group management aur media upload links ke liye. **Message bus** (Kafka ya Redis pub/sub) chat servers ke beech messages le jaata hai."
+  ]},
+  {"text": "Tumhara phone sirf **ek** chat server me plugged hai. Bob tak pahunchne ke liye Alice ke server ko pehle pata hona chahiye ki wo kis me plugged hai. Session store wahi seating chart hai: \"Bob, server 7\". Entry nahi hai matlab wo offline hai."},
+  {"text": "Phone chat server par kaise pahunchta hai"},
+  {"title": "Connect karna", "steps": [
+    {"label": "HTTPS login", "sub": "token lo"},
+    {"label": "Load balancer", "sub": "jagah wala chat server chunta hai"},
+    {"label": "HTTP Upgrade", "sub": "WebSocket ban jaata hai"},
+    {"label": "Route register", "sub": "userId -> server, TTL ke saath"},
+    {"label": "Sync", "sub": "jo miss hua wo fetch karo"}
+  ]},
+  {"text": "Yahan round robin nahi, least connections use karo: connections ghanton chalte hain, isliye counts alag alag hote jaate hain. Naya joda gaya server khaali shuru hota hai aur tabhi bharta hai jab log reconnect karte hain. Deploy se pehle server ko drain karo, uske clients ko random delays ke saath **dheere dheere** reconnect karne bol ke. 100,000 ko ek saath girane se wo sab ek hi second me login aur sync paths par aa jaate hain."},
+  {"text": "Message flow"},
+  {"title": "Delivery receipts ke saath 1:1 message", "messages": [
+    {"text": "send(msgId, to=Bob, text)"},
+    {"text": "message persist karo (durable)"},
+    {"text": "ACK: single tick (server ke paas hai)"},
+    {"text": "route: Bob server B par hai"},
+    {"text": "WebSocket par push"},
+    {"text": "delivered ack"},
+    {"text": "delivered (bus se)"},
+    {"text": "delivered"},
+    {"text": "double tick (delivered)"},
+    {"text": "read receipt"},
+    {"text": "read (wahi route wapas)"},
+    {"text": "read"},
+    {"text": "blue ticks (read)"}
+  ]},
+  {"text": "Ordering aur duplicates"},
+  {"text": "Clients ek **client-generated message ID** lagate hain (UUID, ek random unique identifier) taaki kharab network ke baad resend dedupe ho jaye (phir se idempotency). Ordering ke liye server ka diya **per-conversation sequence number** use karo, ya Snowflake jaisi time-sortable ID, aur client use se sort kare. Device clocks par bharosa mat karo. Global ordering ki zarurat nahi; users ko jo dikhta hai wo *chat ke andar* ki ordering hai."},
+  {"text": "Dono numbers ka kaam alag hai. **Message ID** phone banata hai aur jawab deta hai \"kya ye mujhe pehle mil chuka hai?\". **Sequence number** server deta hai aur jawab deta hai \"pehle kaun aaya?\". Resend me wahi ID rehti hai, isliye use line me doosri jagah kabhi nahi milti."},
+  {"q": "Ek phone message bhejta hai, ack aane se pehle network kho deta hai, aur dobara bhejta hai. Chat me wo do baar dikhne se kya rokta hai?", "options": ["Device clock timestamp", "WebSocket connection ID", "Client-generated message ID, jo resend me wahi hota hai", "Resend ko naya sequence number dena"], "why": "Server us ID ko pehchaan leta hai jo wo pehle store kar chuka hai aur maujooda copy wapas karta hai. Naya connection ya naya timestamp use naye message jaisa dikha dete."},
+  {"text": "Iska dil, itna chhota ki chala sako"},
+  {"text": "Neeche ka server `store.saveOnce` par depend karta hai. Ye raha wahi idea memory me, catch-up query ke saath. Chalao aur dekho ki resend kyun harmless hai."},
+  {"title": "chat-store.js - sequence numbers, resends aur catch-up", "notes": [
+    {"text": "Same message ID: stored copy wapas do, to sender ko wahi sequence number dobara milta hai."},
+    {"text": "Chat ke andar order server decide karta hai, phone nahi."},
+    {"text": "Device ke paas jo last number hai usse naya sab kuch. Ye ek query offline delivery handle karti hai."}
+  ]},
+  {"text": "Kai servers ke saath, \"ID check karo, phir agla number lo\" ki ye jodi atomic honi chahiye. Ek common tareeka ye hai ki ek chat ke saare messages ek owner se guzaro (log ka ek partition, chat ID se keyed), taaki us chat ke numbers sirf ek writer de."},
+  {"title": "chat-server.js - WebSocket routing (simplified)", "notes": [
+    {"text": "Connect par ek baar authenticate karo; har message ke saath credentials nahi. Chhota rakhne ke liye yahan ek user ka ek device hai."},
+    {"text": "TTL se crash hue server ke routes apne aap gayab ho jaate hain."},
+    {"text": "Jab tak socket zinda hai, heartbeat route ko renew karta rehta hai."},
+    {"text": "saveOnce message store karta hai aur is chat ka agla sequence number deta hai."},
+    {"text": "Ack SAVE ke BAAD hi do, taaki single tick ka matlab ho ki message safe hai."},
+    {"text": "Recipient doosre server par hai: bus se forward karo."},
+    {"text": "Offline: message pehle se stored hai. Push device ko jagata hai, jo phir sync karta hai."},
+    {"text": "Phone is server ko purana socket band hone ka pata chalne se pehle kisi aur server se reconnect kar sakta hai. Simple delete tab naya route mita dega, aur user offline dikhega."}
+  ]},
+  {"text": "Listing sirf bhejne wala side dikhati hai. Har server ko apne channel par **sunna** bhi hota hai aur aate hue messages sahi socket ko dene hote hain."},
+  {"title": "Receiving side (same file; bus tumhara pub/sub wrapper hai)", "notes": [
+    {"text": "Har chat server ka ek channel, taaki message sirf usi machine tak jaye jise chahiye."},
+    {"text": "Bus ka ek message kho jaana survive kiya ja sakta hai kyunki source of truth storage hai, bus nahi. Isiliye Redis pub/sub, jo messages rakhta nahi, yahan acceptable hai."}
+  ]},
+  {"text": "Lift me ghusa phone bina connection band kiye gayab ho sakta hai. Isliye WebSocket servers thodi thodi der me **ping** bhejte hain aur jo socket pong se jawab nahi deta use band kar dete hain. Tabhi route saaf hota hai aur push notifications kaam sambhalte hain."},
+  {"title": "Reconnect sync mat bhoolna", "text": "Phones lagatar connectivity khote rehte hain. Reconnect par client har chat ka apna last known sequence number bhejta hai aur server usse naya sab kuch wapas deta hai. Tumhara design pull-to-catch-up hona chahiye, sirf push nahi."},
+  {"q": "Alice jab message bhejti hai tab Bob offline hai. Server ko kya karna chahiye?", "options": ["Drop karo aur Alice ko batao", "Persist karo, push notification bhejo, reconnect par deliver karo", "Sirf chat server memory me rakho", "WebSocket hamesha retry karo"], "why": "Messages pehle durably store hone chahiye; push notification sirf ek nudge hai, aur client reconnect par unseen messages sync kar leta hai."},
+  {"title": "Offline recipient, phir catch-up", "messages": [
+    {"text": "m-b Bob ko bhejo"},
+    {"text": "save: seq 2"},
+    {"text": "single tick"},
+    {"text": "Bob ka route nahi: notify karo"},
+    {"text": "\"Alice ka naya message\""},
+    {"text": "connect hota hai: \"mere paas seq 1 tak hai\""},
+    {"text": "1 ke baad ke messages"},
+    {"text": "m-b (seq 2)"}
+  ]},
+  {"title": "End-to-end encryption me notifications", "text": "Agar sirf devices messages padh sakte hain, to server push notification me text nahi likh sakta. Wo ek generic ya encrypted notice bhejta hai, aur phone ka app jitna decrypt kar sake karta hai."},
+  {"text": "Groups, presence aur media"},
+  {"head": ["Feature", "Approach", "Note"], "rows": [
+    ["Chhote groups (<500)", "Fan-out on write: server message ko har member ke inbox/route me copy karta hai", "Simple aur read me fast; cost members ke saath badhti hai"],
+    ["Bade channels", "Ek baar store karo, members sequence number se pull karte hain", "Millions of copies se bachata hai (Telegram channels jaisa)"],
+    ["Presence (online/last seen)", "Har N sec ka heartbeat TTL ke saath Redis update karta hai; changes sirf unhe publish karo jo dekh rahe hain", "Har flap broadcast mat karo, bahut bada fan-out banta hai"],
+    ["Typing indicator", "Chhota-sa event, store nahi, retry nahi", "Ek lose ho jaye to theek"],
+    ["Multi-device", "Route table me user ke saare devices; har device apna last sequence number yaad rakhta hai", "Sabko bhejo, har ek ko alag sync karo"],
+    ["Media", "Client chhote-samay ke signed link se seedha object storage me upload karta hai; message me file ka address jaata hai", "Chat servers halke rehte hain; blob ko encrypt karo, key message me share karo"],
+    ["End-to-end encryption", "Keys sirf devices ke paas hoti hain (jaise Signal protocol); servers ko scrambled text dikhta hai", "Server content search ya moderate nahi kar sakta, ek soch-samajh ka trade-off"]
+  ]},
+  {"text": "Data model"},
+  {"text": "Hum Cassandra jaisa wide-column store use karte hain. Uski query language (**CQL**) SQL jaisi dikhti hai, par har table ek query ke around design hoti hai. **Partition key** decide karti hai ki rows kaun si machine par rahengi, aur **clustering key** wahan unka order decide karti hai."},
+  {"title": "messages (Cassandra-style CQL)", "notes": [
+    {"text": "Partition key = conversation; clustering key = seq uske andar messages sort karti hai."},
+    {"text": "Sabse naya pehle, to latest page load karna ek partition se sasta sequential read hai."},
+    {"text": "Resend ka message_id same hota hai, isliye lookup wo sequence number dhoondh leta hai jo use pehle mil chuka tha."}
+  ]},
+  {"title": "Bahut bade chats", "text": "Ek busy chat ek bahut bada partition ban sakta hai. Partition key me time bucket jodo, jaise `((conversation_id, month), seq)`."},
+  {"text": "Trade-offs ka summary"},
+  {"head": ["Decision", "Choice", "Cost"], "rows": [
+    ["Connection", "WebSocket", "Stateful servers; route registry aur deploy par graceful draining chahiye"],
+    ["Delivery", "At-least-once + messageId se client dedupe", "Duplicates ho sakte hain par dikhte nahi"],
+    ["Ordering", "Per-conversation seq", "Har chat ka ek sequencer (partition leader); theek hai kyunki chat chhota hota hai"],
+    ["Storage", "Wide-column, conversation se partitioned", "Cross-chat joins nahi; search ke liye alag index chahiye (aur E2EE se takrata hai)"],
+    ["Group fan-out", "Chhote ke liye write fan-out, bade ke liye pull", "Maintain karne ko do code paths"],
+    ["Consistency", "Availability ko prefer karo; devices catch up karte hain", "Message late aa sakta hai, par acknowledged wala kai nodes par stored hota hai"]
+  ]},
+  {"title": "Real life me", "text": "Hotel front desk tumhara parcel leta hai, agle number ke saath book me likhta hai, aur tumhe receipt deta hai (single tick). Guest andar hai to porter upar le jaata hai (delivered). Nahi hai to ek note chhod diya jaata hai (push notification) aur guest wapas aate waqt desk par poochta hai, \"12 ke baad kuch aaya?\". Book hi maayne rakhti hai, porter nahi."},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Likely cause", "Fix"], "rows": [
+    ["Same message do baar dikhta hai", "Resend ko nayi ID mil gayi", "ID ek baar banao, jab user send dabata hai"],
+    ["Do phones par messages alag order me dikhte hain", "Device clocks se sort kiya", "Server sequence number se sort karo"],
+    ["Network switch ke dauran bheja message kabhi nahi aata", "Sirf push, catch-up nahi", "Reconnect par last sequence number se sync karo"],
+    ["Online user offline treat hua", "Route expire hua ya purane connection ne delete kar diya", "Route ka heartbeat do; sirf apna delete karo"],
+    ["Deploy ke baad servers overwhelm ho gaye", "Saare clients ek saath reconnect hue", "Dheere drain karo; jitter ke saath backoff"]
+  ]},
+  {"title": "Khud try karo", "text": "`chat-store.js` me `markRead(chatId, userId, seq)` aur `unreadCount(chatId, userId)` jodo. Sahi design har user ke har chat ke liye ek number store karta hai (sabse bada read sequence), use kabhi peeche nahi jaane deta, aur uske baad ke messages ginta hai. Har message par read flag ki zarurat nahi padni chahiye."},
+  {"items": [
+    {"q": "100M concurrent connections tak scale kaise karoge?", "a": "Users ko lagbhag hazaar chat servers me phailao aur registry me record karo ki har ek kahan hai. Har server async IO aur tuned OS limits ke saath ~100k sockets handle karta hai. Load balancer ya gateway naye connections route karta hai. Khule connections ke alawa sab kuch chat servers ke bahar rakho."},
+    {"q": "Chat server crash ho jaye to kaise handle karoge?", "a": "Clients dropped socket detect karte hain aur LB ke through doosre server se reconnect karte hain. Route TTL expire hota hai, naya route register hota hai, client last sequence number se missed messages sync karta hai. Persisted messages lose nahi hote."},
+    {"q": "Ack se pehle message store kyun karte hain?", "a": "Single tick vaada karta hai ki server ke paas message hai. Agar pehle ack karke crash ho gaye, to user ko lagta hai bhej diya gaya par wo gayab hai."}
+  ]},
+  {"items": [
+    "WebSocket low-latency bi-directional push deta hai; chat servers stateful hain, isliye user-to-server route registry rakho.",
+    "Pehle persist, phir ack, phir route; offline users ke liye push notifications aur reconnect par sync.",
+    "Idempotency ke liye client-generated message IDs; ordering ke liye per-conversation sequence.",
+    "Message store ko conversation se partition karo; wide-column write-heavy time-ordered data ko fit hota hai.",
+    "Chhote groups ke liye fan-out on write; bade channels ke liye pull.",
+    "Presence aur typing events ephemeral aur design se lossy hain."
+  ]}
+ ]
+}

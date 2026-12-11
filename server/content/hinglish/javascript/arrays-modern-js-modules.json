@@ -1,0 +1,166 @@
+{
+ "title": "Arrays, Modern Syntax aur Modules",
+ "summary": "map/filter/reduce, destructuring, spread, Map/Set, immutable updates, aur ES modules vs CommonJS.",
+ "part": "Part 4 · Objects & Data",
+ "blocks": [
+  {"text": "Arrays andar se kaise kaam karte hain"},
+  {"text": "JS array ek object hota hai jisme numeric keys aur ek magic `length` hoti hai. **Engine** wo program hai jo tumhari JavaScript chalata hai; V8 jaise engines (Chrome aur Node me) same type ke dense arrays ko fast contiguous memory me rakhte hain, to jab tak tum holes nahi chhodte ya bahut alag-alag types mix nahi karte, ye bilkul waise behave karta hai jaisa tumne C ya Java me dekha hai."},
+  {"title": "Jo array tum imagine karte ho", "rows": [{"label": "marks"}, {"label": "index"}], "caption": "at(-1) end se ginta hai. marks.length 5 hai, last valid index length - 1 hota hai."},
+  {"text": "Transformation ki teen taakat: map, filter, reduce"},
+  {"text": "Ye teeno zyadatar `for` loops ki jagah le lete hain. Ye original array ko mutate nahi karte, aur aasaani se chain ho jaate hain. Inhe achhe se seekho, kyunki har React component aur har interview me ye use hote hain."},
+  {"title": "Real jaisa data par pipeline", "notes": [
+    {"text": "filter: callback true/false deta hai, result chhota array hota hai"},
+    {"text": "map: output hamesha input jitna hi lamba, har input ke liye ek output"},
+    {"text": "reduce: ek accumulator saath le jaata hai; end ka 0 initial value hai"},
+    {"text": "Destructuring seedha parameter list me"},
+    {"text": "reduce kisi bhi shape ko bana sakta hai: objects, groups, counts"}
+  ]},
+  {"text": "Method chunne ke liye teen sawaal. Items utne hi par badle hue? `map`. Kam items, badle nahi? `filter`. Poori list se ek hi answer? `reduce`, jisme callback ka pehla argument running total hota hai jo tum item se item tak aage le jaate ho."},
+  {"title": "Initial value ke bina reduce", "text": "`[].reduce((a, b) => a + b)` empty array par TypeError throw karta hai. Initial value hamesha do (upar wala `0`). Aur ek baat: sirf loop chalane ke liye `map` use mat karo. Agar tum returned array ignore kar rahe ho, to tumhe `forEach` ya `for...of` chahiye tha."},
+  {"title": "Array methods ki cheat-sheet", "head": ["Goal", "Method", "Mutates?", "Returns"], "rows": [
+    ["Har item ko transform karna", "`map`", "no", "new array"],
+    ["Kuch items rakhna", "`filter`", "no", "new array"],
+    ["Ek value me collapse karna", "`reduce`", "no", "anything"],
+    ["Pehla match / index", "`find` / `findIndex` (`findLast`)", "no", "item / index, ya undefined / -1"],
+    ["Koi / sab pass hue?", "`some` / `every`", "no", "boolean"],
+    ["Contains hai?", "`includes`", "no", "boolean"],
+    ["Flatten karna", "`flat(depth)`, `flatMap`", "no", "new array"],
+    ["End me add/remove", "`push` / `pop`", "**yes**", "new length / removed"],
+    ["Start me add/remove", "`unshift` / `shift`", "**yes**", "new length / removed"],
+    ["Kahin se bhi kaatna ya insert karna", "`splice`", "**yes**", "removed items"],
+    ["Ek range ki copy", "`slice(start, end)`", "no", "new array"],
+    ["Sort", "`sort` (in place) / `toSorted`", "yes / no", "array"],
+    ["Reverse", "`reverse` / `toReversed`", "yes / no", "array"],
+    ["Group", "`Object.groupBy(arr, fn)`", "no", "object of arrays"]
+  ]},
+  {"title": "sort ka ek ganda default hai", "notes": [
+    {"text": "Default sort items ko strings bana deta hai. Numbers ke liye HAMESHA comparator do"},
+    {"text": "Comparator: negative = a pehle, positive = b pehle, zero = order same"},
+    {"text": "toSorted (ES2023) copy return karta hai: original array touch nahi hota. Tie hone par name se decide"},
+    {"text": "Object.groupBy (ES2024; Node 21+, current browsers) reduce-grouping ka boilerplate hata deta hai"}
+  ]},
+  {"q": "`[\"1\", \"2\", \"3\"].map(parseInt)` kya return karta hai?", "options": ["[1, 2, 3]", "[1, NaN, NaN]", "[NaN, NaN, NaN]", "[\"1\",\"2\",\"3\"]"], "why": "map (value, index, array) pass karta hai, to parseInt ko index radix ki tarah mil jaata hai: parseInt('1',0) 1 hai, parseInt('2',1) NaN hai (radix 1 invalid), parseInt('3',2) NaN hai ('3' binary digit nahi hai). `.map(Number)` use karo."},
+  {"text": "Walkthrough: revenue pipeline"},
+  {"title": "Chaar orders filter, map, reduce se guzarte hue", "steps": [
+    {"label": "orders", "sub": "ids 1, 2, 3, 4"},
+    {"label": "filter paid", "sub": "ids 1, 3, 4"},
+    {"label": "map to totals", "sub": "3000, 9000, 600"},
+    {"label": "reduce", "sub": "0, 3000, 12000, 12600"}
+  ]},
+  {"text": "Destructuring aur spread/rest"},
+  {"text": "Destructuring arrays aur objects ko ek line me variables me khol deta hai. Spread (`...`) ek **iterable** ko expand karta hai (jis par `for...of` chal sake, jaise array ya string); rest (`...`) bache hue ko ikattha karta hai. Teen dots wahi, direction ulti."},
+  {"title": "Destructuring patterns jo har codebase me milenge", "notes": [
+    {"text": "Hole se skip karo, = se default do, ... se baaki ikattha karo"},
+    {"text": "Temporary variable ke bina swap"},
+    {"text": "Nested pattern + rename (name: userName) + default (retry = 3) + rest"},
+    {"text": "Params me destructuring se defaults ke saath named arguments mil jaate hain"},
+    {"text": "entries() + destructuring: ek loop me index aur value"}
+  ]},
+  {"title": "Immutable updates ke liye spread", "notes": [
+    {"text": "Kabhi mutate mat karo: naya object banao. React/Redux isi se changes pakadte hain"},
+    {"text": "Jo bhi nested level badalni ho, uske liye alag spread chahiye"},
+    {"text": "array.with(i, v) (ES2023) \"arr[i] = v\" ka non-mutating version hai"}
+  ]},
+  {"text": "Mutating methods (push, pop, splice, sort, reverse) aur non-mutating methods (map, filter, slice, toSorted) ka fark React me bahut matter karta hai. State mutate karoge to UI update nahi hogi."},
+  {"q": "Kaun si line original array `nums` ko unchanged chhodti hai?", "options": ["`[...nums].sort((a, b) => a - b)`", "`nums.sort()`", "`nums.push(4)`", "`nums.splice(0, 1)`"], "why": "Spread pehle copy bana deta hai, to sort us copy ko reorder karta hai. Baaki teen nums ko hi badal dete hain."},
+  {"text": "Map, Set aur unke saathi"},
+  {"items": [
+    {"title": "Map", "text": "Key-value store jisme KOI BHI key type chalta hai aur insertion order bachta hai. Dynamic keys ke liye `{}` ki jagah use karo. `.get/.set/.has/.size`."},
+    {"title": "Set", "text": "Sirf unique values. `new Set(arr)` ek line me duplicates hata deta hai. `.has` average O(1) hai."},
+    {"title": "WeakMap / WeakSet", "text": "Keys objects hi hone chahiye aur weakly hold hoti hain, to garbage-collect ho sakti hain. Metadata caches ke liye perfect."},
+    {"title": "Symbol", "text": "Unique, collision-proof property keys. `Symbol.iterator` jaise protocols me use hota hai."}
+  ]},
+  {"title": "Map aur Set practice me", "notes": [
+    {"text": "Set duplicates hata deta hai, spread use wapas array bana deta hai"},
+    {"text": "set Map hi return karta hai, isliye calls chain ho jaati hain"},
+    {"text": "Classic frequency counter: DSA ka staple"}
+  ]},
+  {"title": "Object vs Map", "head": ["", "Object", "Map"], "rows": [
+    ["Key types", "string / symbol", "kuch bhi"],
+    ["Order", "pehle integer-like keys, phir insertion", "strictly insertion"],
+    ["Size", "`Object.keys(o).length`", "`map.size`"],
+    ["Inherited keys", "clash ho sakta hai (`toString`)", "none"],
+    ["JSON support", "yes", "no (pehle convert karo)"],
+    ["Best for", "fixed-shape records", "dynamic dictionaries, caches"]
+  ]},
+  {"text": "Baaki ES6+ features jo jaan lene chahiye"},
+  {"head": ["Feature", "Example", "Since"], "rows": [
+    ["Template literals", "`${a} + ${b}`", "ES2015"],
+    ["Default / rest / spread", "`(a = 1, ...r)`", "ES2015"],
+    ["`for...of`", "kisi bhi iterable par loop", "ES2015"],
+    ["`Array.includes`, `**`", "`arr.includes(x)`, `2 ** 8`", "ES2016"],
+    ["`async/await`, `Object.entries`", "async lecture dekho", "ES2017"],
+    ["Object spread, `finally`", "`{ ...a }`, `promise.finally()`", "ES2018"],
+    ["`flat`, `flatMap`, `fromEntries`", "`arr.flat()`", "ES2019"],
+    ["`?.`, `??`, `BigInt`, `dynamic import()`", "`a?.b ?? c`", "ES2020"],
+    ["`??=`, `replaceAll`, `Promise.any`", "`x ??= 5`", "ES2021"],
+    ["`#private`, `at()`, top-level await, `Object.hasOwn`", "`arr.at(-1)`", "ES2022"],
+    ["`toSorted`, `findLast`, `with`", "copy-based array methods", "ES2023"],
+    ["`Object.groupBy`, `Promise.withResolvers`", "grouping, deferred promises", "ES2024"],
+    ["Iterator helpers, `Set` methods, `Promise.try`", "`a.union(b)`", "ES2025"]
+  ]},
+  {"text": "Regular expressions"},
+  {"text": "**Regular expression** (regex) ek pattern hota hai jo text ko describe karta hai. Isse input check karte hain, pieces nikaalte hain aur replace karte hain. Ye slashes ke beech likha jaata hai, flags baad me: `/pattern/flags`."},
+  {"title": "Sabse zyada kaam aane wale pieces", "head": ["Pattern", "Matches"], "rows": [
+    ["`\\d` `\\w` `\\s`", "ek digit, ek letter/digit/underscore, ek space"],
+    ["`.`", "line break ke alawa koi bhi character"],
+    ["`[abc]` `[^abc]`", "inme se ek, inke alawa koi bhi"],
+    ["`+` `*` `?`", "ek ya zyada, zero ya zyada, optional"],
+    ["`{3}` `{2,4}`", "exactly 3, 2 se 4 ke beech"],
+    ["`^` `$`", "text ki shuruaat aur end"],
+    ["`(?<name>...)`", "named group jise baad me padh sakte ho"],
+    ["`g` `i` `m`", "saare matches, case ignore, line by line"]
+  ]},
+  {"title": "test, match, replace", "notes": [
+    {"text": "^ aur $ poori string ko match karne par majboor karte hain. Inke bina lambi string bhi pass ho jaati"},
+    {"text": "Kuch na mile to match null return karta hai, real input ke liye check zaroor karo"},
+    {"text": "g flag spaces ke har run ko replace karta hai, sirf pehle ko nahi"},
+    {"text": "matchAll har match ko uske groups ke saath deta hai"}
+  ]},
+  {"title": "Do traps", "text": "`g` flag wala regex yaad rakhta hai ki wo kahan ruka tha, isliye same string par `test` do baar chalane se `true` phir `false` aa sakta hai. Aur `(a+)+$` jaise nested repetition wale patterns hostile input par bahut zyada time le sakte hain. Patterns simple rakho aur input length limit karo."},
+  {"text": "Modules: code ko files me baantna"},
+  {"text": "Modules se pehle sab kuch ek hi global scope share karta tha aur files aapas me takrati thi. **ES Modules (ESM)** har file ko apna scope dete hain. Jo public hai use tum explicitly `export` karte ho aur jo chahiye use `import`. **Bundlers** (wo tools jo browser ke liye tumhari files ko combine karte hain) phir wo code hata sakte hain jise koi import nahi karta, ise **tree-shaking** kehte hain."},
+  {"tabs": [
+    {"label": "math.js (exports)", "notes": [
+      {"text": "Named export: braces me wahi naam likhkar import hota hai"},
+      {"text": "Default export: ek file me ek hi, kisi bhi naam se import ho sakta hai"}
+    ]},
+    {"label": "app.js (imports)", "notes": [
+      {"text": "Default bina braces ke, named braces ke saath, as se rename"},
+      {"text": "Namespace import: sab kuch ek object ki tarah"},
+      {"text": "import() ek promise return karta hai (ek result jo baad me aata hai, async lecture dekho): code on demand load karo"}
+    ]},
+    {"label": "HTML me", "notes": [
+      {"text": "Browser me import/export ke liye type=\"module\" zaroori hai"}
+    ]}
+  ]},
+  {"text": "Module ek band darwaze wala kamra hai. Andar sab kuch private hai jab tak tum `export` na karo, aur doosri file ko kuch nahi milta jab tak wo `import` na kare. Named exports braces me exact naam se maange jaate hain. Default export \"main cheez\" hai, aur importer uska naam khud chunta hai."},
+  {"title": "ESM vs CommonJS", "head": ["", "ES Modules", "CommonJS (Node classic)"], "rows": [
+    ["Syntax", "`import` / `export`", "`require()` / `module.exports`"],
+    ["Loading", "static, chalne se pehle analyse hota hai (tree-shakable)", "dynamic, call hone par chalta hai"],
+    ["Imports hain", "**live bindings**: baad ke changes dikhte hain", "exports object; destructured values copies hoti hain"],
+    ["Async?", "yes, top-level `await` support karta hai", "no"],
+    ["Node setup", "`\"type\": \"module\"` ya `.mjs`", "`.cjs`, ya `.js` with `\"type\": \"commonjs\"`"],
+    ["Kahan", "browsers, modern Node, bundlers", "purane Node packages"]
+  ]},
+  {"title": "Real-world aadatein", "text": "Named exports ko prefer karo (auto-import aur refactoring behtar hoti hai). Node ESM me file extension hamesha likho (`'./math.js'`). Circular imports se bacho: file A, B ko import kare aur B, A ko, to bindings aadhe-initialised reh jaate hain. Recent Node versions (20.19+, 22.12+) ES module ko `require()` bhi kar sakte hain, bas usme top-level `await` nahi hona chahiye."},
+  {"title": "Real life me", "text": "map, filter aur reduce ek assembly line ke stations hain. Ek station har item ko paint karta hai, ek kharab wale reject karta hai, aur aakhri sab kuch ek crate me pack kar deta hai. Koi bhi station warehouse ke original dher ko nahi badalta."},
+  {"title": "Khud try karo", "text": "`[\"pear\", \"apple\", \"pear\", \"fig\"]` se banao: alphabetically sorted unique fruits, aur har fruit ka count. Sahi tab hai jab tumhe `[\"apple\", \"fig\", \"pear\"]` mile aur `pear` do baar count ho, aur tumhara starting array unchanged rahe."},
+  {"title": "Interview round", "items": [
+    {"q": "map vs forEach?", "a": "`map` callback ke results ka naya array return karta hai aur transformations ke liye hai. `forEach` `undefined` return karta hai aur sirf side effects ke liye hai. Dono ko `break` se beech me roka nahi ja sakta; rokna ho to `for...of`, `some` ya `every` use karo."},
+    {"q": "Array se duplicates kaise hatate ho?", "a": "Primitives ke liye `[...new Set(arr)]`. Objects ke liye `Map` ya `reduce` se id ko key banao, kyunki objects reference se compare hote hain."},
+    {"q": "Spread vs rest?", "a": "Dono `...` use karte hain. Call, array literal ya object literal me ye values ko **spread** (expand) karta hai. Parameter list ya destructuring pattern me ye bachi hui values ko **collect** karta hai (rest)."},
+    {"q": "ESM vs CommonJS?", "a": "ESM standard hai (`import/export`), statically analyse ho sakta hai, async-capable hai, live bindings ke saath. CommonJS Node ka purana `require` system hai jo synchronously load hota hai aur copies export karta hai. Naya code ESM me likho."},
+    {"q": "Kya `sort` mutate karta hai? Default ordering ka kya?", "a": "Haan, `sort` mutate karta hai aur default me elements ko strings ki tarah compare karta hai, to `[10, 9, 1].sort()` `[1, 10, 9]` deta hai. Comparator do ya copy ke liye `toSorted` use karo."}
+  ]},
+  {"items": [
+    "`map` transform karta hai, `filter` select karta hai, `reduce` fold karta hai. `reduce` ko hamesha initial value do.",
+    "`sort()` string-based aur mutating hai: comparator do, ya `toSorted` use karo.",
+    "Jaano kaun se methods mutate karte hain: push/pop/shift/unshift/splice/sort/reverse.",
+    "Destructuring + defaults + rest function signatures aur data access ko chhota aur saaf bana dete hain.",
+    "Spread naye objects/arrays banata hai: immutable updates ki jad.",
+    "Uniqueness ke liye `Set`, dynamic key-value data ke liye `Map`.",
+    "ES modules: named vs default exports, live bindings, `type=\"module\"`, dynamic `import()`."
+  ]}
+ ]
+}

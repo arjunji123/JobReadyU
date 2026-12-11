@@ -1,0 +1,130 @@
+{
+ "title": "Node ke saath PostgreSQL",
+ "summary": "pg driver, connection pools, parameterised queries, transactions, aur ORM kab kaam aata hai.",
+ "part": "Part 4 · Building Real APIs",
+ "blocks": [
+  {"text": "Bas utna SQL jitna follow karne ke liye chahiye"},
+  {"text": "**Database** data ko disk par safely rakhta hai, taaki restart ke baad bhi data bacha rahe. **PostgreSQL** (ya Postgres) ek **relational** database hai: data **tables** me rehta hai, jo **rows** aur **columns** se bani hoti hain, aur tum usse **SQL** naam ki language me baat karte ho. SQL and PostgreSQL topic me ye achhe se sikhaya gaya hai; yahan sirf wo hai jo is lecture ko chahiye."},
+  {"title": "Paanch SQL statements", "head": ["Statement", "Kya karta hai"], "rows": [
+    ["`CREATE TABLE ...`", "Table aur uske columns define karta hai"],
+    ["`SELECT ... FROM t WHERE ...`", "Match karne wali rows padhta hai"],
+    ["`INSERT INTO t (...) VALUES (...)`", "Ek row add karta hai"],
+    ["`UPDATE t SET ... WHERE ...`", "Match karne wali rows badalta hai"],
+    ["`DELETE FROM t WHERE ...`", "Match karne wali rows hata deta hai"]
+  ]},
+  {"title": "schema.sql: neeche use hone wali tables", "notes": [
+    {"text": "Database rows ko khud number deta hai. PRIMARY KEY = unique identifier"},
+    {"text": "NOT NULL: value dena zaroori hai"},
+    {"text": "timestamptz = time zone ke saath date aur time"},
+    {"text": "CHECK: database khud negative balance ko mana kar deta hai"}
+  ]},
+  {"items": [
+    {"title": "Postgres le aao", "text": "postgresql.org se install karo, ya koi free hosted use karo (Neon, Supabase), ya Docker se chalao: `docker run -e POSTGRES_PASSWORD=secret -p 5432:5432 -d postgres`."},
+    {"title": "Connection string note kar lo", "text": "`postgres://user:password@host:5432/dbname`. Yahi tumhara `DATABASE_URL` hai."},
+    {"title": "Tables banao", "text": "Ek database banao (`createdb notes`, ya apne provider ke dashboard se), phir `psql \"$DATABASE_URL\" -f schema.sql` chalao."},
+    {"title": "Driver add karo", "text": "`npm install pg`. **Driver** wo library hai jo database ka network protocol bolti hai."}
+  ]},
+  {"text": "Postgres se baat karne ke teen tareeke"},
+  {"title": "Driver vs query builder vs ORM", "head": ["Level", "Examples", "Tum kya likhte ho", "Kis ke liye achha hai"], "rows": [
+    ["Driver", "`pg` (node-postgres), `postgres`", "Raw SQL strings", "Seekhne ke liye, full control, performance-critical queries"],
+    ["Query builder", "Knex, Kysely", "JS chain jo SQL banati hai", "Dynamic filters, type safety (Kysely)"],
+    ["ORM", "Prisma, Drizzle, Sequelize, TypeORM", "Models ya schema file", "Fast CRUD, migrations, typed results"]
+  ]},
+  {"text": "**ORM** matlab Object-Relational Mapper: tum JavaScript objects ke saath kaam karte ho aur wo SQL khud likh deta hai. **Migration** ek file hoti hai jo table structure ke ek change ko describe karti hai."},
+  {"text": "`pg` driver se shuru karo, taaki samajh aaye ki har ORM ke neeche kya ho raha hai. ORMs bhi SQL ek connection pool ko hi bhejte hain; bas wo SQL tumhare liye likh dete hain."},
+  {"title": "Ek taxi stand", "text": "Har request ke liye database connection kholna aisa hai jaise har trip ke liye nayi car khareedna. Pool ek stand hai jisme kuch taxis hain: ek lo, trip karo, wapas laa do. Wapas laana bhool gaye to jaldi hi stand khaali ho jayega aur sab intezaar karte rahenge."},
+  {"text": "Connection pool: har request par naya connection kabhi mat kholo"},
+  {"text": "Postgres connection kholne me TCP handshake, auth aur database side par ek naya server process lagta hai. `Pool` kuch connections khule rakhta hai aur unhe udhaar deta hai. **Ek process ke liye ek hi pool** banao aur use share karo."},
+  {"title": "Node aur Postgres ke beech Pool", "edges": [null, null, null, {"label": "queued"}, {"label": "reused connections"}]},
+  {"text": "Pool database ki already-khuli phone lines ka ek chhota rack hai. Request ek line leti hai, baat karti hai, aur wapas laga deti hai. Agar tumhara code line wapas dena bhool gaya, to rack dheere dheere khaali ho jata hai aur har nayi request bina kisi error ke hamesha ke liye wait karti rehti hai."},
+  {"title": "db/pool.js", "notes": [
+    {"text": "Ek process ke liye max connections. Postgres ka default total 100 hai, isliye max x instances us se kam rehna chahiye"},
+    {"text": "Free connection ka hamesha wait karne ki jagah error de do"},
+    {"text": "Is listener ke bina idle client ka error poora process crash kar sakta hai"}
+  ]},
+  {"text": "Parameterised queries: SQL injection se bachne ki dhaal"},
+  {"left": {"title": "Ye kabhi mat karo"}, "right": {"title": "Hamesha ye karo"}},
+  {"text": "`$1, $2` placeholders ke saath SQL text aur values alag alag jaate hain; database user input ko kabhi code nahi samajhta. Placeholders sirf **values** ke liye kaam karte hain, table ya column names ke liye nahi (unhe tum khud whitelist karo)."},
+  {"q": "`$1` placeholders SQL injection se safe kyun hain?", "options": ["Wo tumhare data ke saare quotes hata dete hain", "Wo query ko encrypt kar dete hain", "Wo sirf numbers allow karte hain", "Values alag bheji jaati hain aur unhe kabhi SQL ki tarah padha nahi jata"], "why": "Database ko command aur data alag alag milte hain, isliye user ka type kiya hua text hamesha sirf data hi rehta hai."},
+  {"title": "repositories/notes.repo.js", "notes": [
+    {"text": "Template literal sirf multi-line SQL ke liye; values phir bhi params array me jaati hain"},
+    {"text": "RETURNING se insert hui row bina doosri query ke mil jati hai"},
+    {"text": "pg { rows, rowCount, fields } return karta hai; jo chahiye wo destructure kar lo"},
+    {"text": "Ownership WHERE clause me check karo: authorisation query ke andar rehti hai"}
+  ]},
+  {"title": "Types ka gotcha", "text": "`BIGINT` aur `NUMERIC` **strings** ban kar aate hain (JS numbers 64-bit ints ko safely hold nahi kar sakte). `TIMESTAMPTZ` JS `Date` ban jata hai. (`bigint` column ek bahut badi whole number hota hai.) `COUNT(*)` bigint hota hai, isliye tumhe `'42'` milta hai: SQL me `::int` se cast karo ya JS me `Number()` se."},
+  {"text": "Injection asal me karta kya hai"},
+  {"text": "Attack ko ek baar follow karo, us text ke saath jo database ko milta hai. Attacker email box me `' OR '1'='1` type karta hai."},
+  {"title": "Same input, do bilkul alag queries", "head": ["Method", "Bheja gaya SQL text", "Result"], "rows": [
+    ["String joining", "`SELECT * FROM users WHERE email = '' OR '1'='1'`", "Condition hamesha true hoti hai: **har user** return ho jata hai"],
+    ["`$1` placeholder", "`SELECT * FROM users WHERE email = $1` aur value alag se", "Aisa user dhundta hai jiski email literally wahi ajeeb text ho: koi row nahi"]
+  ]},
+  {"text": "Pehle case me attacker ke type kiye quote ne tumhari string ko jaldi band kar diya, aur uska baaki input command ka hissa ban gaya."},
+  {"text": "User se sort order: allow-list use karo"},
+  {"title": "safe ORDER BY", "notes": [
+    {"text": "User sirf ek key chunta hai. SQL ke words hamesha tumhare apne hote hain"}
+  ]},
+  {"text": "Database errors ko HTTP responses me badalna"},
+  {"text": "Postgres kharab data ko ek error se reject karta hai jisme paanch characters ka `code` hota hai. Jin errors ki tumhe ummeed hai unhe helpful statuses me badlo, baaki ko 500 ban jaane do."},
+  {"title": "services/users.service.js", "notes": [
+    {"text": "Maan kar chal rahe hain ki users table me UNIQUE email column hai"},
+    {"text": "23505 = unique_violation. 23503 = foreign_key_violation"},
+    {"text": "Unknown errors central handler tak safar karte rehte hain"}
+  ]},
+  {"text": "Dhyan do, humne pehle SELECT chalakar ye check nahi kiya ki email already hai ya nahi. Do requests ek hi moment me us check ko pass kar sakti hain. Database ka unique rule us race me nahi haara ja sakta."},
+  {"text": "Transactions: ya sab ya kuch nahi"},
+  {"text": "**Transaction** statements ka ek group hai jo ya to sab succeed hote hain ya sab undo ho jaate hain: `BEGIN` shuru karta hai, `COMMIT` save karta hai, `ROLLBACK` cancel karta hai. Pool queries har baar alag connection use kar sakti hain, isliye transaction ko pool se nikala hua **ek dedicated client** chahiye. Use hamesha `finally` me release karo."},
+  {"text": "Transaction ke saare statements **ek hi borrowed connection** se jaane chahiye. `pool.query` har baar alag line utha sakta hai, to tumhara `BEGIN` aur tumhara update alag alag conversations me ho sakte hain. Ek `client` lo, sab kuch usi se karo, phir release kar do."},
+  {"title": "transfer-credits.js", "notes": [
+    {"text": "pool.connect() poori transaction ke liye ek client nikalta hai"},
+    {"text": "UPDATE ke andar credits >= $1 ka check read-then-write race se bachata hai"},
+    {"text": "Receiver na milna bhi fail hona chahiye, warna credits gayab ho jaate hain"},
+    {"text": "Koi bhi failure dono updates ko rollback kar deta hai"},
+    {"text": "release() bhool gaye to connections leak hote rehte hain jab tak pool khatam na ho jaye aur app freeze na ho jaye"}
+  ]},
+  {"title": "Aadhe raste me fail hone wali transaction", "messages": [
+    {"text": "pool.connect()"},
+    {"text": "BEGIN"},
+    {"text": "UPDATE: A se paisa lo"},
+    {"text": "UPDATE: B ko paisa do (fail ho gaya)"},
+    {"text": "ROLLBACK: A phir se pehle jaisa ho gaya"},
+    {"text": "client.release()"}
+  ]},
+  {"text": "Migrations aur ORMs"},
+  {"text": "Schema changes **versioned files** hone chahiye jo order me apply hon (migrations), production me kabhi manual edits nahi. Tools: `node-pg-migrate`, Knex migrations, Prisma Migrate, Drizzle Kit. ORM models aur typed results deta hai; iska trade-off hai chhupa hua SQL, isliye jo queries wo banata hai unhe padhna seekho. Classic trap hai **N+1 problem**: list ke liye ek query, phir us list ke har item ke liye ek aur query."},
+  {"tabs": [{"label": "Prisma 7"}, {"label": "Drizzle"}, {"label": "Raw pg"}]},
+  {"text": "Interview tip: 'ORM vs raw SQL?' ka answer hai 'dono, situation ke hisaab se'. 90% CRUD ke liye ORM, reports aur tuned queries ke liye raw SQL. Koi ek side lene ki jagah trade-offs samjhao."},
+  {"q": "Tumhari API load me hang ho jati hai aur logs me koi error nahi dikhta. Pool max 10 hai. Ek sambhavit wajah kya hai?", "options": ["Postgres down hai", "Koi code path pool.connect() call karta hai aur client.release() kabhi call nahi karta", "SELECT queries bahut fast hain", "Semicolons missing hain"], "why": "Leak hue clients kabhi wapas nahi aate, isliye 10 leaks ke baad har nayi query free connection ke liye hamesha wait karti rehti hai."},
+  {"text": "N+1 problem, gin kar"},
+  {"text": "Tumhe notes ki list chahiye, har note ke author ke naam ke saath. Seedha loop database se list ke liye ek baar puchta hai aur phir **har note ke liye** ek baar aur. Yahan ek fake database queries gin leta hai, to tum ise Postgres ke bina chala sakte ho."},
+  {"title": "nplus1.js", "notes": [
+    {"text": "Ye line har note ke liye ek baar chalti hai"},
+    {"text": "Set repeated ids hata deta hai"},
+    {"text": "id se user ka Map banane se dono lists ko jodna sasta ho jata hai"}
+  ]},
+  {"text": "3 notes ke saath fark 4 bana 2 ka hai. 500 notes ke saath ye 501 bana 2 hai, aur har query network par ek round trip hai. Real SQL me doosri query `SELECT id, name FROM users WHERE id = ANY($1)` hai, ya dono ko ek saath `JOIN` se le aao."},
+  {"text": "Migration file, concretely"},
+  {"text": "Tumhari app live hai aur notes me ek `done` flag chahiye. Tum ye change production database me haath se type nahi karte. Tum project me ek numbered file add karte ho, taaki database ki har copy (tumhari, teammate ki, live wali) wahi change wahi order me paaye."},
+  {"title": "migrations/002_add_done_to_notes.sql", "notes": [
+    {"text": "Default existing rows ko bhar deta hai, isliye NOT NULL fail nahi hota"}
+  ]},
+  {"items": [
+    {"title": "File likho", "text": "Use agla number do. Jo migration kahin chal chuki hai use kabhi edit mat karo: nayi likho."},
+    {"title": "Tool chalao", "text": "Wo tumhare database ki ek chhoti table padhta hai jisme likha hota hai kaun si migrations chal chuki hain."},
+    {"title": "Jo baaki hain unhe apply karo", "text": "Order me, phir unhe usi table me record karo. Tool do baar chalane par doosri baar kuch nahi hota."}
+  ]},
+  {"title": "Khud try karo", "text": "`transfer(fromId, toId, amount)` likho jisme ek client aur `BEGIN` / `COMMIT` / `ROLLBACK` ho, aur table par `CHECK (credits >= 0)` ho. Sahi result: valid transfer dono rows badalta hai, overdraft kisi ko nahi badalta, aur dono baar client `finally` me release hota hai."},
+  {"items": [
+    {"q": "Connection pool kyun use karte hain?", "a": "Connections banana mehenga hota hai. Pool limited number me unhe reuse karta hai, jisse latency kam hoti hai aur database connection storms se bachta hai. Limit se zyada requests Postgres ko overload karne ki jagah queue me lag jaati hain."},
+    {"q": "SQL injection se kaise bachte ho?", "a": "Parameterised queries ($1, $2) use karo ya aisa ORM/query builder jo ye karta ho; user input ko kabhi concatenate mat karo. ORDER BY jaise dynamic identifiers (column names) whitelist karo. Least-privilege DB users lagao."},
+    {"q": "N+1 query problem kya hai?", "a": "List ke liye ek query chalana, phir har item ke liye ek aur (jaise loop me har note ka author fetch karna). Fix: JOIN, `WHERE id = ANY($1)` batching, ya ORM eager loading (`include`)."}
+  ]},
+  {"items": [
+    "Ek process ke liye ek shared `pg.Pool`; size aisa rakho ki instances x max < DB limit",
+    "Hamesha parameterise karo: values ke liye `$1` placeholders, identifiers whitelist karo",
+    "Transactions ko `pool.connect()` + BEGIN/COMMIT/ROLLBACK + finally me `release()` chahiye",
+    "bigint/numeric strings ban kar aate hain; timestamptz Date ban kar aata hai",
+    "Migrations versioned files hain; ORMs control ke badle development speed dete hain"
+  ]}
+ ]
+}

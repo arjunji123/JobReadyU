@@ -1,0 +1,117 @@
+{
+ "title": "Database kaise choose karein",
+ "summary": "PostgreSQL, MySQL ya MongoDB, saath me Redis, SQLite aur vector databases. Pehle SQL seekho, aur apne data ki shape dekh kar choose karo.",
+ "part": "Part 2 · Apni layers chuno",
+ "blocks": [
+  {"text": "Database tumhare liye kya decide kar deta hai"},
+  {"text": "Database wo jagah hai jahan tumhare product ki memory rehti hai: users, orders, messages, payments. Code ek weekend me dobara likha ja sakta hai. Data nahi. Isiliye database chunne par CSS library chunne se thoda zyada sochna banta hai."},
+  {"title": "SQL hamesha", "text": "Aur kuch bhi seekho, SQL zarur seekho. Ye lagbhag har full stack, backend aur software interview me puchi jati hai, aur PostgreSQL, MySQL, SQL Server, Oracle aur SQLite tak me kaam karti hai. Pehle SQL seekh lo to baaki har database samajhna aasaan ho jata hai."},
+  {"text": "Relational vs document: data model karne ke do tarike"},
+  {"left": {"title": "Relational (PostgreSQL, MySQL)", "items": ["Data rows aur columns wali tables me rehta hai", "Relationships foreign keys aur joins se bante hain", "Strict schema, strong constraints", "Transactions (ACID) paise jaisa data protect karte hain"]}, "right": {"title": "Document (MongoDB)", "items": ["Data JSON jaise documents me rehta hai", "Related data aksar ek document ke andar nested hota hai", "Flexible schema, shuru me badalna tez", "Bahut achha jab har record self-contained ho"]}},
+  {"title": "Wahi order do tarike se stored", "caption": "Relational data ko tables me baant deta hai jo ids se joode hote hain. Document store poora order ek saath rakhta hai.", "root": {"label": "Order #42", "sub": "jo hum store karna chahte hain", "children": [
+    {"label": "Relational", "sub": "tables", "children": [
+      {"label": "orders", "sub": "id, user_id, total"},
+      {"label": "order_items", "sub": "order_id, product_id, qty"},
+      {"label": "users", "sub": "id, name, email"}
+    ]},
+    {"label": "Document", "sub": "ek JSON document", "children": [
+      {"label": "order", "sub": "{ user, items: [...], total }"}
+    ]}
+  ]}},
+  {"text": "Ek picture yaad rakho: **relational** database jude hue spreadsheets ka set hai, jahan har fact ek hi baar likha hota hai aur baaki uski taraf point karte hain. **Document** database har cheez ke liye ek folder rakhta hai jisme sab kuch andar hota hai. Folder uthana tez hai. Lekin agar ek fact 500 folders me copy hai, to use badalne ka matlab 500 jagah badalna."},
+  {"text": "Walkthrough: ek customer ka address badalna"},
+  {"title": "Ek customer, teen orders", "head": ["Step", "Relational", "Document, jisme address har order me copy hai"], "rows": [
+    ["Kaise stored hai", "1 user row, uski taraf point karti 3 order rows", "3 order documents, har ek me address"],
+    ["Address badalta hai", "1 row update karo", "3 documents update karo, ya differences accept karo"],
+    ["Purane invoices par purana address chahiye", "Tumhe jaan-boojh kar copy karna padega", "Wo tumhare paas pehle se hai"]
+  ]},
+  {"text": "Aakhri row matter karti hai: copy karna hamesha galti nahi hota. Invoice me us waqt ka address rehna chahiye. Achha design har fact ke baare me puchta hai: kya ye baad ke changes follow kare, ya freeze rahe?"},
+  {"title": "Ek order ka document version", "notes": [
+    {"text": "Ek reference: user doosri collection me rehta hai."},
+    {"text": "Ek snapshot, jo order ke saath jaan-boojh kar freeze kiya gaya."},
+    {"text": "Items embedded hain kyunki wo hamesha order ke saath hi padhe jate hain."}
+  ]},
+  {"text": "Teeno bade databases ki tulna"},
+  {"title": "Database cheat-sheet", "head": ["", "PostgreSQL", "MySQL", "MongoDB"], "rows": [
+    ["**Type**", "Relational (SQL)", "Relational (SQL)", "Document (NoSQL)"],
+    ["**Strengths**", "Rich features, JSON support, extensions, strong standards compliance", "Simple, fast reads, bahut bada existing usage", "Flexible schema, JSON ke liye natural fit, horizontal scaling ke aasaan options"],
+    ["**Consistency**", "Full ACID transactions", "InnoDB engine ke saath full ACID", "Multi-document transactions supported hain, par data model denormalise karne ko encourage karta hai"],
+    ["**Best for**", "Zyadatar naye products, SaaS, analytics, relations wala kuch bhi", "Web apps, content sites, legacy aur WordPress-based systems", "Content, catalogues, event data, quick prototypes"],
+    ["**Aam taur par kaun use karta hai**", "Kai start-ups aur modern SaaS; Instagram ne Postgres ke baare me publicly baat ki hai", "Meta, Uber, Shopify aur web ka bada hissa (WordPress)", "Kai start-ups aur product teams, aksar Node.js stacks me"],
+    ["**Learning curve**", "Basics ke liye gentle, advanced ke liye deep", "Gentle", "Shuru me gentle, scale par modelling aur queries tricky"],
+    ["**Ek baar sochna agar**", "Tumhe bas ek chhota local file store chahiye", "Tumhe advanced SQL features aur extensions chahiye", "Tumhara data bahut relational hai (users, orders, payments, inventory)"]
+  ]},
+  {"text": "MongoDB shuru karna aasaan hai aur buri tarah model karna bhi aasaan. Relational data ko document store me rakhoge to collections ke across reports chahiye hone par takleef hogi."},
+  {"title": "Popularity check", "text": "Stack Overflow Developer Survey 2025 me PostgreSQL sabse zyada use hone wala database hai (saare respondents me lagbhag 56 percent aur professional developers me 58 percent), MySQL aur SQLite se aage. MongoDB bhi widely use hota hai. Numbers reports ke beech thode alag hote hain, isliye unhe ek direction samjho."},
+  {"text": "Baaki ke baare me chhote notes"},
+  {"items": [
+    {"title": "Redis", "text": "In-memory store jo caching, sessions, rate limiting aur queues ke liye use hota hai. Ise stack me add karte hain; main database ki tarah shayad hi use karte hain."},
+    {"title": "SQLite", "text": "Ek single file me chhota sa database. Seekhne, prototypes, mobile apps aur local tools ke liye perfect. Kai concurrent writers ke liye nahi bana."},
+    {"title": "Vector databases", "text": "AI apps me similarity search ke liye embeddings store karte hain. Options me dedicated stores aur PostgreSQL ka pgvector extension hain. Inhe normal databases seekhne ke baad seekho."},
+    {"title": "Managed services", "text": "Cloud providers se hosted PostgreSQL ya MongoDB lene par server setup skip karke apne product par focus kar sakte ho."}
+  ]},
+  {"text": "Step by step decide kaise karein"},
+  {"title": "Database decision flow", "caption": "Shak ho to left path jeetta hai: PostgreSQL se shuru karo.", "steps": [
+    {"label": "Kya tumhara data connected hai? (users, orders, payments)", "sub": "Zyadatar products me haan"},
+    {"label": "Strict correctness aur reports chahiye?", "sub": "Paisa, inventory, bookings"},
+    {"label": "PostgreSQL chuno (ya MySQL agar tumhari company use karti hai)", "sub": "SQL aur joins seekho"},
+    {"label": "Zarurat ho to caching ya sessions ke liye Redis jodo", "sub": "Baad me, jab slowness feel ho"},
+    {"label": "Vector store sirf AI search ke liye jodo", "sub": "pgvector achha pehla kadam hai"}
+  ]},
+  {"q": "Tum users, orders, products aur payments wala e-commerce app bana rahe ho. Kaun sa database best default hai?", "options": ["MongoDB, kyunki JSON aasaan hai", "PostgreSQL, kyunki data relational hai aur transactions chahiye", "Redis, kyunki wo fast hai", "Ek text file"], "why": "Orders, payments aur inventory related hote hain aur unhe transactional guarantees chahiye. Relational database natural fit hai."},
+  {"text": "Pehle kya seekhein"},
+  {"items": [
+    {"title": "SQL basics", "text": "`SELECT`, `WHERE`, `ORDER BY`, `GROUP BY`, `JOIN`, `INSERT`, `UPDATE`, `DELETE`."},
+    {"title": "Data modelling", "text": "Tables, primary keys, foreign keys, one-to-many aur many-to-many, normalisation basics."},
+    {"title": "Indexes aur transactions", "text": "Queries slow kyun hoti hain, index kya karta hai, aur ACID ka practice me matlab kya hai."},
+    {"title": "Code se use karo", "text": "Node.js se query builder ya ORM ke through connect karo. Samjho ki wo kaunsi SQL generate karta hai."},
+    {"title": "Phir explore karo", "text": "Compare karne ke liye ek chhote project me MongoDB try karo. Caching ke liye Redis jodo."}
+  ]},
+  {"title": "Pehli kaam ki query: spend ke hisaab se top customers", "notes": [
+    {"text": "JOIN rows ko foreign key se connect karta hai."},
+    {"text": "Grouping se pehle filter karo."},
+    {"text": "Har customer ke liye ek result row."},
+    {"text": "LIMIT result ko chhota rakhta hai."}
+  ]},
+  {"text": "**ACID** aur \"transaction\" jaldi hi aayenge, isliye idea ye hai: **transaction** kai changes ko ek group me rakhta hai taaki ya to sab ho jayein ya koi nahi. Paisa ek account se nikle aur doosre me pahunche, ya kuch bhi na hile. Ye beech me kabhi nahi atakta."},
+  {"q": "Upar ki query me `JOIN orders o ON o.user_id = u.id` kya karta hai?", "options": ["Saare orders ko users table me permanently copy kar deta hai", "Bina orders wale users ko delete kar deta hai", "Orders ko date ke hisaab se sort karta hai", "Har order ko us user se match karta hai jisne wo place kiya"], "why": "Join sirf is query ke liye, matching id se, do tables ki rows ko line up karta hai. Stored tables me kuch nahi badalta."},
+  {"text": "Real values ke saath query ko trace karo"},
+  {"title": "Orders table", "rows": [
+    {"label": "id"},
+    {"label": "user"},
+    {"label": "total"},
+    {"label": "status"}
+  ]},
+  {"title": "Har clause ke baad kya bachta hai", "head": ["Clause", "Bachi hui rows"], "rows": [
+    ["`JOIN`", "5 rows, ab har ek me user ka naam bhi"],
+    ["`WHERE o.status = 'paid'`", "orders 101, 102, 103"],
+    ["`GROUP BY u.name`", "Asha (500, 300), Ravi (900)"],
+    ["`SUM` aur `ORDER BY spent DESC`", "Ravi 900, phir Asha 800"]
+  ]},
+  {"text": "Meena kahin dikhti hi nahi, kyunki uska koi paid order nahi hai. Agar tumhe har customer chahiye, zero wale bhi, to tum `LEFT JOIN` use karoge aur status condition `ON` wale hisse me daaloge. Interviewers ye follow-up bahut pasand karte hain."},
+  {"text": "Company-type mapping"},
+  {"head": ["Company type", "Likely database", "Interview me kis par zor"], "rows": [
+    ["Start-ups aur SaaS", "PostgreSQL, MongoDB, Redis", "Schema design, joins, basic indexing"],
+    ["IT-services aur enterprises", "Oracle, SQL Server, MySQL, PostgreSQL", "SQL queries, normalisation, joins, stored procedures"],
+    ["Big tech", "Alag-alag, kai internal systems", "Data structures; screening ke liye SQL"],
+    ["AI-first", "PostgreSQL plus vector search", "Embeddings, retrieval, plain SQL"],
+    ["Agencies", "MySQL, PostgreSQL, MongoDB", "Kaam karta hua product ship karna"]
+  ]},
+  {"title": "Real life me", "text": "Relational database catalogue wali library hai: har book ek hi baar listed hai aur loans uski taraf point karte hain. Document store ready packed lunch boxes ka set hai: ek uthao aur sab kuch andar hai, par recipe badalni ho to har box dobara pack karna padega."},
+  {"title": "Khud try karo", "text": "Kaagaz par college library ke liye tables design karo: students, books aur loans. Sahi result: loans me `student_id` aur `book_id` hain, usme koi student ka naam copy nahi hua, aur tum wo query bata sakte ho jo abhi tak return na hui books list karti hai."},
+  {"title": "Interview angle", "items": [
+    {"q": "Tumne MongoDB ki jagah PostgreSQL kyun chuna?", "a": "Mera data relational hai: users, orders aur items, jinke beech clear relationships hain aur transactions chahiye. PostgreSQL constraints aur joins deta hai, aur jab mujhe flexible fields chahiye to JSON columns bhi support karta hai."},
+    {"q": "ACID kya hai?", "a": "Atomicity (sab ya kuch nahi), Consistency (valid state se valid state), Isolation (concurrent transactions ek doosre ko corrupt nahi karte), Durability (commit hua data crash ke baad bhi bacha rehta hai)."},
+    {"q": "Document database kab chunoge?", "a": "Jab records self-contained hon aur alag-alag shape ke hon, jaise content catalogue ya event logs, aur jab mujhe schema par jaldi iterate karna ho. Phir bhi main ye sochunga ki baad me data par query aur reporting kaise karunga."},
+    {"q": "Index kya karta hai aur uski keemat kya hai?", "a": "Wo ek sorted structure, aksar B-tree, rakh kar kisi column par lookups tez karta hai. Keemat hai extra storage aur slow writes, isliye wahi index karo jo tum aksar query karte ho."}
+  ]},
+  {"items": [
+    "Pehle SQL seekho; ye lagbhag har interview me kaam aati hai.",
+    "Naye products ke liye PostgreSQL best default hai; MySQL legacy aur bade web systems me common hai.",
+    "MongoDB flexible, self-contained documents ke liye hai, bahut relational data ke liye nahi.",
+    "Redis caching aur sessions ke liye add-on hai, SQLite chhote local use ke liye.",
+    "Vector databases ya pgvector baad me aate hain, AI similarity search ke liye.",
+    "Data ki shape aur consistency ki zarurat se choose karo, hype se nahi."
+  ]}
+ ]
+}

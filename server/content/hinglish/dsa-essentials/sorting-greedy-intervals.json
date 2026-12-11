@@ -1,0 +1,183 @@
+{
+ "title": "Sorting, greedy & intervals",
+ "summary": "Merge sort aur quicksort asal me kaise kaam karte hain, stability ka matlab kya hai, aur \"pehle sort karo, phir greedy chalo\" interval problems ko kaise tod deta hai.",
+ "part": "Part 4 · Sorting & trees",
+ "blocks": [
+  {"text": "Jab sort() maujood hai to sorting kyun seekhein?"},
+  {"text": "Real code me tum lagbhag hamesha built-in sort hi call karoge. Phir bhi algorithms seekhte hain kyunki (1) interviewer poochte hain, (2) merge sort aur quicksort **divide and conquer** sikhate hain jo har jagah aata hai, aur (3) ye jaanna ki tumhe *kaun si* property chahiye (stable? in-place? worst-case guaranteed?) tumhe achha choice karne deta hai."},
+  {"text": "Simple methods se shuru karte hain. **Bubble sort** galat order me padhe neighbours ko baar-baar swap karta hai. **Selection sort** bache hue items me sabse chhota chunta hai aur use agle slot me rakhta hai. **Insertion sort** wahi hai jaise tum haath me taash ke patte sort karte ho: agla patta lo aur use left me khisaka kar sahi jagah par lagao."},
+  {"title": "[5, 2, 4, 1] par insertion sort (highlight = sorted hissa)", "rows": [
+    {"label": "start"},
+    {"label": "insert 2"},
+    {"label": "insert 4"},
+    {"label": "insert 1"}
+  ]},
+  {"title": "insertionSort.js", "notes": [
+    {"text": "Sorted input par ye loop kabhi chalta hi nahi, isse O(n) best case milta hai"},
+    {"text": "Patta gap me daal do"}
+  ]},
+  {"tabs": [
+    {"label": "Bubble sort", "notes": [
+      {"text": "Har round ke baad sabse bada bacha hua value bubble hoke position end par pahunch jata hai"},
+      {"text": "Ye early exit sorted input par O(n) deta hai"}
+    ]},
+    {"label": "Selection sort", "notes": [
+      {"text": "Jo bacha hai usme sabse chhota dhoondho"},
+      {"text": "Zyada se zyada n - 1 swaps, lekin comparisons hamesha O(n²). Lamba swap barabar items ka order badal sakta hai, isliye ye stable nahi hai"}
+    ]}
+  ]},
+  {"title": "Sorting algorithms ek nazar me", "head": ["Algorithm", "Average / worst time", "Extra space, stable?", "Aise yaad rakho"], "rows": [
+    ["Bubble", "`O(n²)` / `O(n²)`", "`O(1)`, stable", "neighbours swap karo; sirf padhai ke liye"],
+    ["Selection", "`O(n²)` / `O(n²)`", "`O(1)`, not stable", "har round me minimum chuno"],
+    ["Insertion", "`O(n²)` / `O(n²)`", "`O(1)`, stable", "chhote ya lagbhag sorted input ke liye mast"],
+    ["**Merge**", "`O(n log n)` / `O(n log n)`", "`O(n)`, **stable**", "split karo, halves sort karo, merge karo"],
+    ["**Quick**", "`O(n log n)` / `O(n²)`", "`O(log n)` average, not stable", "pivot ke around partition"],
+    ["Heap", "`O(n log n)` / `O(n log n)`", "`O(1)`, not stable", "baar-baar sabse bada nikalo (heaps lecture)"],
+    ["Counting", "`O(n + k)` / `O(n + k)`", "`O(n + k)`, stable", "chhote integers ki ginti (k = value range)"]
+  ]},
+  {"text": "**Stable** ka matlab hai ki barabar keys wale items apna original order rakhte hain. Iske baare me neeche aur hai."},
+  {"title": "Lower bound", "text": "Jo bhi algorithm sirf elements ko **compare** karke sort karta hai, use worst case me `Ω(n log n)` comparisons chahiye. Counting/radix sort ise tabhi harate hain jab wo keys ke baare me extra jaankari use karte hain (chhota integer range)."},
+  {"text": "Merge sort: divide, conquer, combine"},
+  {"text": "Array ko aadha todo, har aadhe ko recursively sort karo, phir dono sorted halves ko **merge** karo (pehle wala two-pointer merge). Ek element ka array already sorted hota hai: wahi base case hai."},
+  {"title": "[5, 2, 4, 1] par merge sort: neeche split, upar merge", "root": {
+    "label": "[5,2,4,1]", "sub": "merged → [1,2,4,5]", "children": [
+      {"label": "[5,2]", "sub": "merged → [2,5]", "children": [{"label": "[5]"}, {"label": "[2]"}]},
+      {"label": "[4,1]", "sub": "merged → [1,4]", "children": [{"label": "[4]"}, {"label": "[1]"}]}
+    ]}, "caption": "log₂(n) levels, aur har level total O(n) merge kaam karta hai → har baar O(n log n) (best = worst)."},
+  {"text": "`n log n` kahan se aata hai? Splitting tree ki ek row dekho: ek row ke saare pieces milke saare n items rakhte hain, isliye poori row merge karne ka cost lagbhag n hai. Aadha karte jao to lagbhag log n rows banti hain. Har row ka cost guna rows ki ginti."},
+  {"title": "[2, 5] aur [1, 4] ko merge karna", "rows": [
+    {"label": "1 lo (right)"},
+    {"label": "2 lo (left)"},
+    {"label": "4 lo (right)"},
+    {"label": "baaki copy karo: 5"}
+  ], "caption": "Har half ka sirf front item compare karo aur chhota wala le lo."},
+  {"title": "mergeSort.js", "notes": [
+    {"text": "Base case: 0 ya 1 elements definition se hi sorted hain"},
+    {"text": "Tie hone par LEFT se pehle lo. Barabar elements apna original order rakhte hain = stable"},
+    {"text": "In dono loops me se sirf ek chalta hai: bacha hua tail copy karo"}
+  ]},
+  {"text": "Quicksort: pivot ke around partition"},
+  {"text": "Ek **pivot** chuno, array ko aise rearrange karo ki jo chhota hai wo uske left me ho aur jo bada hai wo right me (pivot ab apni final position par hai), phir dono sides ko recursively sort karo. Extra array nahi chahiye, aur cache-friendly in-place kaam ki wajah se ye practice me aam taur par sabse tez hota hai."},
+  {"title": "[7, 2, 9, 4, 3] ka Lomuto partition, pivot = last (3)", "rows": [
+    {"label": "start (i=0)"},
+    {"label": "j=1: 2 < 3 → swap a[i], a[j]; i=1"},
+    {"label": "j=2,3: 9 aur 4 not < 3"},
+    {"label": "finish: pivot ko a[i] me swap karo"}
+  ], "caption": "Index 1 ke left me: {2} (< 3). Right me: {9, 4, 7} (>= 3). Ab dono sides par recurse karo."},
+  {"text": "Quicksort ek baar me kuch bada sort nahi karta. Ye har item se bas ek sawaal poochta hai: \"pivot se chhota ho ya nahi?\" `i` batata hai ki agla chhota item kahan jayega. End me pivot dono groups ke beech aa jata hai, aur use dobara kabhi hilna nahi padta."},
+  {"title": "quickSort.js", "notes": [
+    {"text": "Random pivot O(n²) worst case (already-sorted input aur last-element pivot) ko bahut hi na-mumkin bana deta hai"},
+    {"text": "Invariant: a[lo..i-1] sab < pivot hain"},
+    {"text": "Pivot ko uski final sorted position me daalo aur uska index return karo"}
+  ]},
+  {"title": "Quick vs Merge", "text": "Quicksort: in place, practice me fast, lekin `O(n²)` worst case aur **not stable**. Merge sort: guaranteed `O(n log n)`, stable, lekin `O(n)` extra space chahiye. Linked lists ke liye merge sort natural choice hai (random access nahi chahiye). Quickselect (sirf ek side partition karna) k-th smallest ko average `O(n)` me dhoondhta hai. Dhyan rahe: `quickSort.js` wala partition tab `O(n²)` ho jata hai jab zyada values barabar hon; three-way partition (less, equal, greater) isse theek kar deta hai."},
+  {"text": "Quickselect: bina sort kiye k-th smallest"},
+  {"text": "Ek partition ke baad pivot apni final position `p` par hota hai. Agar tumhe position `k` chahiye, to wo sirf **ek side** me ho sakta hai, doosri ko ignore karo. Kaam lagbhag `n + n/2 + n/4 + ...` hota hai, jo average me `O(n)` hai."},
+  {"title": "quickSelect.js", "notes": [
+    {"text": "Quicksort jaisa hi partition step"},
+    {"text": "Sirf wahi side rakho jisme chahiye wala index hai. k-th LARGEST ke liye target = n - k use karo"}
+  ]},
+  {"text": "Heap sort: max-heap se in place sort"},
+  {"text": "**Max-heap** ek array hai jo aise arranged hota hai ki index `i` ka har parent apne children (`2i + 1` aur `2i + 2`) se kam se kam utna bada ho (heaps lecture me poora samjhaya hai). To sabse bada value index 0 par hota hai. Heap sort array ko heap bana deta hai, phir baar-baar sabse bade value ko end me swap karta hai aur uske aage ke chhote heap ko repair karta hai."},
+  {"title": "heapSort.js", "notes": [
+    {"text": "Item dono children se bada hai: heap rule sahi hai"},
+    {"text": "Max-heap ko last parent se peeche ki taraf banao: O(n)"},
+    {"text": "Maximum ko uski final jagah par le jao"},
+    {"text": "Heap ab ek se chhota hai. n repairs, har ek O(log n)"}
+  ]},
+  {"title": "heapSort([5, 2, 9, 1, 7]); highlight = finished", "rows": [
+    {"label": "max-heap banane ke baad"},
+    {"label": "9 end me, repair"},
+    {"label": "7 end me, repair"},
+    {"label": "5 end me, repair"},
+    {"label": "2 end me"}
+  ]},
+  {"text": "Counting sort aur radix sort: bina compare kiye sorting"},
+  {"text": "Agar keys chhote whole numbers hain, to **ginti karo** ki har ek kitni baar hai aur nikalo ki har group kahan se shuru hoga. Kisi bhi do items ko kabhi compare nahi karna padta."},
+  {"title": "countingAndRadix.js", "notes": [
+    {"text": "Har key ki ginti karo"},
+    {"text": "Ginti ko starting positions me badlo (prefix sum)"},
+    {"text": "Original order me padhne se barabar keys order me rehti hain: stable"},
+    {"text": "Radix sort: har digit ke liye ek stable pass, sabse chhote digit se pehle"}
+  ]},
+  {"title": "Dry run: countingSort([4, 1, 3, 1, 4, 0], 5)", "head": ["key v", "0", "1", "2", "3", "4"], "rows": [
+    ["kitne", "1", "2", "0", "1", "2"],
+    ["start index", "0", "1", "3", "3", "4"]
+  ]},
+  {"text": "Ek pass me teen groups: Dutch national flag"},
+  {"text": "*Sort Colors:* array me sirf 0, 1 aur 2 hain. Teen zones rakho: zeroes `lo` se pehle, ones `lo` aur `mid` ke beech, twos `hi` ke baad. Unknown hissa `mid..hi` hai. Yahi **three-way partition** hai jo quicksort ko bahut saare barabar values se bachata hai."},
+  {"title": "sortColors.js", "notes": [
+    {"text": "Jab koi unknown item na bache to ruk jao"},
+    {"text": "Jo lo se aaya wo 1 hai (ya mid khud), isliye aage badhna safe hai"},
+    {"text": "mid ko aage MAT badhao: hi se aaye value ko abhi dekha nahi gaya"}
+  ]},
+  {"text": "Stability aur custom comparators"},
+  {"text": "Sort **stable** hai agar barabar keys apna original relative order rakhein. Ye tab matter karta hai jab kai fields se sort karna ho: pehle name se sort karo, phir city se stable-sort karo, to har city ke andar alphabetical order bacha rehta hai. JavaScript ka `Array.prototype.sort` ES2019 se stable guaranteed hai (V8 TimSort use karta hai). Java primitives ko dual-pivot quicksort se aur objects ko TimSort (stable) se sort karta hai."},
+  {"tabs": [
+    {"label": "JavaScript", "notes": [
+      {"text": "Comparator negative (a pehle), 0 (tie), positive (b pehle) return karta hai"},
+      {"text": "|| agle key par tabhi jata hai jab pehla compare barabar (0) ho"}
+    ]},
+    {"label": "Java"},
+    {"label": "Python"}
+  ]},
+  {"q": "Quicksort ke baare me kaun sa statement sahi hai?", "options": ["Hamesha O(n log n)", "Default se stable", "Bad pivot ke saath worst case O(n²), lekin average O(n log n)", "Merge sort ki tarah O(n) extra space chahiye"], "why": "Bad pivot (hamesha min ya max) unbalanced splits aur n levels deta hai, yaani O(n²). Random ya median-of-three pivots isse rare bana dete hain. Recursion average me O(log n) stack use karta hai."},
+  {"text": "Greedy: abhi ka best local choice lo, peeche mudke mat dekho"},
+  {"text": "**Greedy** algorithm answer ko step by step banata hai, har baar wo chunta hai jo abhi sabse achha dikhta hai, aur kabhi dobara sochta nahi. Ye fast hota hai (aam taur par ek sort plus ek pass), lekin tabhi sahi hai jab problem me **greedy-choice property** ho: locally optimal choice ko hamesha global optimum tak badhaya ja sake. Aam proof **exchange argument** hota hai: \"agar optimal solution ne kuch aur kiya hota, to meri choice se swap karne par wo kharab nahi hota\"."},
+  {"title": "Aise socho", "text": "Tumhe 87 rupaye ka change dena hai 50/20/10/5/2/1 ke notes aur coins se: sabse bada pehle lo. Ye greedy hai, aur INR ke liye chalta hai. Lekin agar coins {1, 3, 4} hon aur amount 6, to greedy 4+1+1 (3 coins) deta hai jabki 3+3 (2 coins) behtar hai. To bina proof ke greedy par bharosa mat karo; yahin DP aata hai."},
+  {"title": "jumpGame.js", "notes": [
+    {"text": "Agar farthest reachable index peeche reh gaya, to koi path aage nahi ja sakta"},
+    {"text": "Greedy choice: hume parwah nahi ki i tak KAISE pahunche, bas ab tak ki best reach chahiye. O(n) time, O(1) space"}
+  ]},
+  {"text": "Intervals: pehle sort karo, phir sweep"},
+  {"text": "Interval problems (meetings, bookings, ranges) tab aasaan ho jate hain jab intervals **start time se sorted** hon (kabhi-kabhi end time se): tab overlaps sirf *neighbours* ke beech ho sakte hain."},
+  {"title": "Merge Intervals: [[1,3],[2,6],[8,10],[15,18]]", "rows": [
+    {"label": "sorted"},
+    {"label": "[2,6] overlap karta hai (2 <= 3): end ko max(3,6) tak badhao"},
+    {"label": "[8,10] 6 ke baad shuru hota hai: naya interval"},
+    {"label": "result"}
+  ]},
+  {"title": "mergeIntervals.js", "notes": [
+    {"text": "Sort se pehle copy karo taaki caller ka array mutate na ho"},
+    {"text": "Strict < ka matlab [1,4] aur [4,5] merge HOTE hain (touch karte hain). Interviewer se poocho unhe kya chahiye"},
+    {"text": "max use karo: naya interval last wale ke poori tarah andar ho sakta hai, jaise [1,10] ke baad [2,3]"}
+  ]},
+  {"text": "Minimum rooms aur non-overlapping intervals"},
+  {"tabs": [
+    {"label": "Meeting Rooms II", "notes": [
+      {"text": "Starts aur ends ko ALAG-ALAG sort karo: hume sirf ye parwah hai ki kitne active hain, ye nahi ki kaun sa meeting kaun sa hai"},
+      {"text": "Jo meeting thik tab khatam hoti hai jab doosri shuru hoti hai, wo room free kar deti hai (>=)"}
+    ]},
+    {"label": "Erase overlaps", "notes": [
+      {"text": "Greedy: sabse pehle khatam hone wala baad ke intervals ke liye sabse zyada jagah chhodta hai. START se sort karna yahan galat hoga"},
+      {"text": "Agar ye last rakhe gaye se clash nahi karta to le lo"}
+    ]}
+  ]},
+  {"title": "Pitfalls", "text": "(1) Numbers par bina comparator ke `arr.sort()`. (2) Jab greedy ko end chahiye (activity selection) tab start se sort karna. (3) Input intervals ko mutate karna. (4) Ye maan lena ki greedy chalega kyunki kuch examples pass ho gaye; pehle coin-change ka counterexample {1,3,4} try karo. (5) Touching intervals ko inconsistent treat karna (`<` vs `<=`)."},
+  {"text": "Jab greedy lalchaye, to khud se poocho: \"Kya main counter-example bana sakta hu?\" Greedy solution tabhi likho jab 2 minute me counter-example na mile; warna DP socho."},
+  {"q": "Activity selection (non-overlapping meetings ki max ginti): kaun sa sort order greedy ko sahi banata hai?", "options": ["Start time ascending", "Duration ascending", "End time ascending", "Random"], "why": "Sabse pehle khatam hone wala meeting chunne se sabse badi remaining window bachti hai. Start-time aur duration dono orders ke simple counter-examples hain."},
+  {"title": "Built-in sort asal me kya karta hai", "head": ["Language", "Algorithm", "Stable?"], "rows": [
+    ["JavaScript (V8)", "TimSort: merge sort jo already-sorted runs ka fayda uthata hai", "yes (ES2019 se required)"],
+    ["Python `sorted` / `list.sort`", "TimSort family (3.11 se Powersort merge order)", "yes"],
+    ["Java objects", "TimSort", "yes"],
+    ["Java primitive arrays", "dual-pivot quicksort", "plain values ke liye matter nahi karta"],
+    ["C++ `std::sort`", "introsort (quicksort, heap sort par fall back)", "no; `std::stable_sort` use karo"]
+  ]},
+  {"title": "Khud try karo", "text": "*Assign Cookies* ko greedy se solve karo: har bachhe ko kam se kam `greed[i]` size ka cookie chahiye, har bachhe ko ek cookie. Dono lists sort karo aur har cookie ko, chhote se shuru karke, sabse kam demanding unserved bachhe ko do agar wo kaafi bada hai. Sahi result: greed `[1,2,3]` aur cookies `[1,1]` se 1 bachha serve hota hai; greed `[1,2]` aur cookies `[1,2,3]` se 2."},
+  {"title": "Practice & interview", "items": [
+    {"q": "Sort Colors (0,1,2) ek pass me, O(1) space.", "a": "Dutch national flag: pointers `lo`, `mid`, `hi`. 0 ho to lo se swap karo aur dono aage badhao; 1 ho to mid badhao; 2 ho to hi se swap karo aur hi ghatao (mid ko aage MAT badhao, swap hua value abhi check nahi hua)."},
+    {"q": "Sorted non-overlapping list me Insert Interval.", "a": "Teen phases: wo intervals copy karo jo naye ke shuru hone se pehle khatam hote hain; jo overlap karte hain unhe min start / max end lekar merge karo; baaki copy karo. O(n)."},
+    {"q": "Task Scheduler / Gas Station / Assign Cookies / Partition Labels (greedy classics).", "a": "Sabka ek simple local rule hai: sabse frequent task pehle; tank negative hone par start reset karo; sabse chhota kaafi cookie sabse kam greedy bachhe ko do; partition ko dekhe gaye har letter ke last occurrence tak badhao."},
+    {"q": "Interview: Linked lists ke liye merge sort aur arrays ke liye quicksort kyun pasand kiya jata hai?", "a": "Merge ko sirf sequential access chahiye aur wo lists ko O(1) extra space me merge karta hai; quicksort in-place partitioning aur cache locality ke liye O(1) random access par depend karta hai."},
+    {"q": "Interview: Counting sort O(n + k) me chalta hai: ye kab bura idea hai?", "a": "Jab key range k, n ke mukable bahut bada ho (jaise 10⁹ tak ke 100 numbers sort karna); tab memory aur time k par depend ho jate hain."}
+  ]},
+  {"items": [
+    "Table yaad rakho: merge `O(n log n)` stable `O(n)` space; quick avg `O(n log n)` worst `O(n²)` in place, unstable.",
+    "Merge sort = split, recurse, two-pointer merge; tie par <= stability rakhta hai.",
+    "Quicksort = pivot ke around partition; pivot randomise karo; quickselect k-th element O(n) avg me deta hai.",
+    "JS sort stable hai lekin numbers ke liye comparator chahiye; keys ko `||` se chain karo.",
+    "Greedy ko greedy-choice property chahiye; bharosa karne se pehle counter-examples se test karo.",
+    "Intervals: merge ke liye start se sort, non-overlapping chunne ke liye end se; room counts ke liye starts/ends sweep karo."
+  ]}
+ ]
+}

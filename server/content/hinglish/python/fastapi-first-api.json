@@ -1,0 +1,158 @@
+{
+ "title": "Your First Web API with FastAPI",
+ "summary": "HTTP simple words me, phir ek chhoti notes API validation, errors, automatic docs aur tests ke saath.",
+ "part": "Part 6 · Build & Interview",
+ "blocks": [
+  {"text": "Web API kya hoti hai?"},
+  {"text": "Jab tumhare phone ki app tumhare orders dikhati hai, to wo kisi doosre computer par chal rahe program se unhe maangti hai. Jo maangta hai wo **client** hai; jo jawab deta hai wo **server**. **Web API** un requests ka set hai jinka jawab dene ke liye server agree karta hai, aur reply me data aata hai, aam taur par JSON me."},
+  {"text": "Ye dono **HTTP** se baat karte hain, jo web ka protocol hai. **Request** me ek **method** hota hai (tum kya karna chahte ho), ek **path** (kis cheez par), aur kabhi kabhi ek **body** (jo data tum bhejte ho). **Response** me ek **status code** aur ek body hoti hai."},
+  {"title": "Ek request, ek response", "messages": [
+   {"text": "GET /notes/1"},
+   {"text": "run your function"},
+   {"text": "200 + JSON"}
+  ]},
+  {"title": "Methods aur status codes", "head": ["Method ya code", "Matlab"], "rows": [
+   ["`GET`", "data padhna"],
+   ["`POST`", "kuch naya banana"],
+   ["`PUT` / `PATCH`", "replace karna / thoda sa update karna"],
+   ["`DELETE`", "hata dena"],
+   ["`200`, `201`, `204`", "OK, created, bina body ke done"],
+   ["`404`", "not found"],
+   ["`422`", "bheja gaya data invalid tha"],
+   ["`500`", "server crash ho gaya"]
+  ]},
+  {"title": "Restaurant", "text": "Tum (client) waiter ko menu (API) me se order dete ho. Kitchen (server) pakata hai aur waiter ya to dish laata hai ya bolta hai ki available nahi hai (status code). Tum kabhi seedha kitchen me nahi ghuste."},
+  {"text": "**FastAPI** APIs banane ka ek popular **framework** hai (ek ready structure jisme tum apna code plug karte ho). Ye wahi type hints use karta hai jo tumne seekhe, incoming data check karne ke liye aur tumhare liye documentation likhne ke liye."},
+  {"text": "Project set up karo"},
+  {"tabs": [
+   {"label": "uv"},
+   {"label": "venv + pip"}
+  ]},
+  {"text": "`[standard]` wala hissa kuch kaam ke extras maangta hai, jisme **Uvicorn** server (wo program jo requests sunta hai aur tumhare code ko pass karta hai) aur `fastapi` command shamil hain. Quotes rakhna, taaki terminal brackets ko galat na samjhe."},
+  {"title": "main.py: hello API", "notes": [
+   {"text": "Application object"},
+   {"text": "Decorator: / par GET requests aane par home() chalao"},
+   {"text": "Dict apne aap JSON ban kar wapas jata hai"}
+  ]},
+  {"text": "`@app.get(\"/\")` wali line ek signpost hai. Ye `home()` ko call nahi karti. Ye FastAPI ko batati hai \"jab koi is address ko maange, to ye function chalao\". Call FastAPI baad me karta hai, har request par ek baar."},
+  {"title": "Start karo", "notes": [
+   {"text": "Development mode: file save karte hi restart ho jata hai"}
+  ]},
+  {"text": "Browser me `http://127.0.0.1:8000` kholo. `127.0.0.1` ka matlab \"ye computer\" aur `8000` **port** hai, ek numbered darwaza jis par server sunta hai. Phir ye kholo `http://127.0.0.1:8000/docs`: ek interactive page jisme tumhare endpoints ki list hai, aur wahin click karke requests bhej sakte ho. **Endpoint** ek method aur path ki jodi hai."},
+  {"text": "Path aur query parameters"},
+  {"title": "main.py: URL se values padhna", "notes": [
+   {"text": "{book_id} ek path parameter hai"},
+   {"text": "int hint \"2\" ko 2 bana deta hai aur \"abc\" ko 422 ke saath reject kar deta hai"},
+   {"text": "Path me nahi hain, isliye ye ?q=d&limit=1 se aate hain"}
+  ]},
+  {"title": "Wapas kya milta hai", "head": ["Request", "Status", "Body"], "rows": [
+   ["`/books/2`", "200", "`{\"id\":2,\"title\":\"Emma\"}`"],
+   ["`/books/abc`", "422", "batata hai ki `book_id` integer hona chahiye"],
+   ["`/books?q=d&limit=1`", "200", "`[\"Dune\"]`"]
+  ]},
+  {"text": "Request bodies, validation aur errors"},
+  {"text": "Data receive karne ke liye uski shape ko **Pydantic model** se describe karo: ek class jiske annotated fields apne aap check hote hain. Pydantic FastAPI ke saath hi install ho jata hai."},
+  {"title": "main.py: ek notes API", "notes": [
+   {"text": "Client kya bhej sakta hai"},
+   {"text": "Tumhara function chalne se pehle check hone wale rules"},
+   {"text": "Hum kya wapas bhejte hain: wahi fields plus ek id"},
+   {"text": "Memory storage: har restart par saaf ho jata hai"},
+   {"text": "Model parameter JSON body se padha jata hai"},
+   {"text": "model_dump() model ko dict banata hai; ** use failata hai"},
+   {"text": "Ruko aur is status aur message ke saath reply karo"}
+  ]},
+  {"title": "Doosre terminal se call karo", "notes": [
+   {"text": "curl terminal se HTTP requests bhejta hai"},
+   {"text": "Ek header jo server ko batata hai ki body JSON hai"}
+  ]},
+  {"title": "Windows par", "text": "PowerShell quotes ko alag tarike se handle karta hai, isliye wahan POST requests try karne ka sabse aasaan tarika `/docs` page hai."},
+  {"title": "POST request ke andar", "steps": [
+   {"label": "Uvicorn", "sub": "HTTP receive karta hai"},
+   {"label": "Route match", "sub": "POST /notes"},
+   {"label": "Validation", "sub": "bad data: 422"},
+   {"label": "create_note", "sub": "tumhara code"},
+   {"label": "response_model", "sub": "filter, JSON me"}
+  ]},
+  {"title": "Input aur output models alag rakho", "text": "Clients ko apna `id` khud choose nahi karna chahiye. Aur output model secrets, jaise password hash, ko responses me leak hone se rokta hai: sirf uske declared fields hi wapas jate hain."},
+  {"text": "def ya async def?"},
+  {"title": "Kaise choose karein", "head": ["Tumhara code", "Likho"], "rows": [
+   ["aisi libraries call karta hai jinhe `await` kar sakte ho", "`async def`"],
+   ["blocking libraries call karta hai", "`def` (FastAPI use thread me chalata hai)"],
+   ["pata nahi", "`def`"]
+  ]},
+  {"text": "Bachne wali galti hai `async def` ke andar blocking call, jo baaki har request ko atka deti hai, jaisa tumne pichle lecture me dekha."},
+  {"text": "API ko test karo"},
+  {"text": "FastAPI me `TestClient` aata hai jo bina server start kiye tumhari app ko requests bhejta hai. pytest add karo (`uv add --dev pytest` ya `pip install pytest`)."},
+  {"title": "test_main.py", "notes": [
+   {"text": "Ek fake client jo seedha tumhari app se juda hai"},
+   {"text": "json= JSON body bhejta hai"},
+   {"text": "min_length rule use tumhare liye reject kar deta hai"}
+  ]},
+  {"text": "Walkthrough: ek bad request aur ek good request"},
+  {"text": "`POST /notes` ko notes API me do baar follow karo. Dekhne wali baat ye hai ki tumhara function sirf us data ke saath chalta hai jo har rule pass kar chuka ho."},
+  {"title": "Do requests, step by step", "head": ["Step", "Body `{\"title\": \"Buy milk\"}`", "Body `{\"title\": \"\"}`"], "rows": [
+   ["Uvicorn bytes padhta hai", "Ek request object ban jata hai", "Same"],
+   ["FastAPI method aur path match karta hai", "`POST /notes` mil gaya", "Same"],
+   ["Pydantic `NoteIn` check karta hai", "Pass; `body` ko uski default `\"\"` mil jati hai", "`min_length=1` me fail"],
+   ["Tumhara function", "Chalta hai aur note banata hai", "**Kabhi nahi chalta**"],
+   ["Response", "`201` aur note JSON me", "`422` aur field ke saath wajah"]
+  ]},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [
+   ["Tumhare likhe route par `404 Not Found`", "Path ya prefix alag hai, ya server koi aur file chala raha hai", "`/docs` ki list se compare karo"],
+   ["`405 Method Not Allowed`", "Path sahi, method galat", "Browser address bar sirf `GET` bhejta hai"],
+   ["Har POST par `422`", "Body JSON nahi hai ya field ka naam alag hai", "Reply me `detail[0].loc` padho"],
+   ["`Address already in use`", "Koi aur server port 8000 pakde hue hai", "Use band karo, ya `--port 8001` lagao"],
+   ["File save karte hi data gayab ho jata hai", "Auto-reload ne process restart kar diya", "In-memory data me ye expected hai; database use karo"]
+  ]},
+  {"title": "Khud try karo", "text": "`DELETE /notes/{note_id}` add karo jo status `204` return kare aur unknown id par `404` raise kare. `/docs` me sahi behaviour: ek note banao, use delete karo (204, khaali body), phir dobara delete karo (404)."},
+  {"text": "Real users aane se pehle"},
+  {"items": [
+   "**Database**: dict ko replace karo. Memory ka data gayab ho jata hai, aur kai server processes use share nahi karte. PostgreSQL topic dekho.",
+   "**Configuration**: secrets environment variables se padho (`os.environ[\"API_KEY\"]`: code ke bahar se program ko di gayi settings). Inhe kabhi commit mat karo.",
+   "**Authentication**: check karo ki call kaun kar raha hai. API & Auth topic me ye ideas samjhaye gaye hain.",
+   "**Production me chalana**: `fastapi run main.py` use karo (auto-reload ke bina), HTTPS ke peeche."
+  ]},
+  {"text": "Python web ke doosre bade options: **Django** ek full kit hai jisme database layer, admin panel aur logins already milte hain; **Flask** ek chhota, minimal framework hai."},
+  {"text": "Ye banao, phir khud ek feature add karo, jaise note edit karne ke liye ek PUT endpoint. Ye ek exercise lecture ko do baar padhne se zyada kaam ki hai."},
+  {"text": "Data update karna aur logic share karna"},
+  {"text": "Lagbhag har real API me do cheezein aati hain: `PATCH` se partial updates, aur logic ka ek tukda jo kai routes ko chahiye. Doosre ko FastAPI **dependencies** se handle karta hai: ek function jiska naam tum route ke parameters me likhte ho, aur FastAPI use tumhare liye chalata hai."},
+  {"title": "main.py: PATCH aur Depends", "notes": [
+   {"text": "Partial update me har field optional hota hai"},
+   {"text": "Dependency: ye path parameters bhi padh sakti hai"},
+   {"text": "Annotated type ke saath extra information jodta hai"},
+   {"text": "Sirf wahi fields badalte hain jo client ne sach me bheje"}
+  ]},
+  {"text": "`Depends(find_task)` ka matlab hai \"mera route chalane se pehle ise chalao aur mujhe jawab do\". Agar `find_task` 404 raise kare, to tumhara route start hi nahi hota. To route ke andar tum bharosa kar sakte ho ki task exist karta hai."},
+  {"title": "Dependency ke saath PATCH /tasks/1", "steps": [
+   {"label": "validate body", "sub": "TaskPatch"},
+   {"label": "find_task(1)", "sub": "ya 404 ke saath ruk jao"},
+   {"label": "update_task", "sub": "dono milte hain"}
+  ]},
+  {"title": "Parameter kahan se aata hai?", "head": ["Aise declare kiya", "Yahan se padha jata hai"], "rows": [
+   ["naam path me hai", "path se"],
+   ["simple type, path me nahi", "query string se"],
+   ["Pydantic model", "JSON body se"],
+   ["`Annotated[str, Header()]`", "request header se"],
+   ["`Annotated[x, Depends(f)]`", "`f` ke result se"]
+  ]},
+  {"text": "Environment se settings"},
+  {"text": "Code version control me jata hai; passwords nahi jane chahiye. Unhe program ke bahar set karo aur start-up par padho."},
+  {"title": "Environment variable padhna", "notes": [
+   {"text": "Doosri value sirf development ke liye ek safe default hai"}
+  ]},
+  {"q": "Client `POST /notes` par `{\"title\": \"\"}` bhejta hai. Kya hota hai?", "options": ["201, khaali note save ho gaya", "404", "422, tumhara function kabhi nahi chalta", "500"], "why": "`min_length=1` ki validation function call hone se pehle hi fail ho jati hai."},
+  {"q": "`@app.get(\"/users/{user_id}\")` aur `def f(user_id: int, full: bool = False)` me `full` kahan se aata hai?", "options": ["Path se", "Query string se", "Request body se", "Header se"], "why": "Jo simple parameter path me nahi hota wo query parameter hota hai: `?full=true`."},
+  {"title": "Interview questions", "items": [
+   {"q": "FastAPI popular kyun hai?", "a": "Type hints se validation aur serialisation, automatic OpenAPI docs, async support aur kam boilerplate."},
+   {"q": "WSGI aur ASGI me kya fark hai?", "a": "Dono Python web servers aur apps ke beech ke standard interfaces hain. WSGI synchronous hai; ASGI async aur WebSockets jaise long-lived connections support karta hai. FastAPI ASGI hai."},
+   {"q": "FastAPI me dependency injection kya hai?", "a": "Route ko jo chahiye (database session, current user) use tum `Depends(...)` se declare karte ho aur FastAPI use supply kar deta hai. Isse routes chhote rehte hain aur tests me override karna aasaan hota hai."}
+  ]},
+  {"items": [
+   "API HTTP requests ka jawab deti hai, aam taur par JSON me.",
+   "Decorators method aur path ko function se map karte hain.",
+   "Type hints aur Pydantic models input validate karte hain.",
+   "`HTTPException` error status codes return karta hai.",
+   "`/docs` tumhare liye generate hota hai; `TestClient` bina server ke test karta hai."
+  ]}
+ ]
+}

@@ -1,0 +1,112 @@
+{
+ "title": "`this`, call, apply aur bind",
+ "summary": "Wo chaar rules jo decide karte hain ki `this` kya hai, wo \"kho\" kyun jata hai, aur arrow functions aur bind use kaise fix karte hain.",
+ "part": "Part 3 · Functions in Depth",
+ "blocks": [
+  {"text": "Ek line jo yaad rakhni hai"},
+  {"title": "this CALL time par decide hota hai", "text": "Regular function me `this` is se related nahi hai ki function kahan *likha* gaya. Ye is par depend karta hai ki use **kaise call kiya gaya**. Call site par dot ke left me dekho. (Arrow functions exception hain: wo apne aas-paas ke code ka `this` use karte hain.)"},
+  {"text": "Zyadatar `this` ke bugs isse bhoolne se aate hain. Method bas ek function hai, aur jis pal use object se alag karte ho, wo bhool jata hai ki wo kiska tha."},
+  {"text": "Ek kaam ka test: call ke waqt **dot ke left** me kya hai dekho. `student.hi()` me wo `student` hai, to wahi `this` hai. Akele `fn()` me dot ke left me kuch nahi hai, to koi owner nahi, chahe `fn` kabhi kisi object se aaya ho."},
+  {"title": "Is lecture ke liye zaruri words", "head": ["Word", "Seedha matlab"], "rows": [
+    ["method", "object par stored function: `user.greet()`"],
+    ["call site", "code me wo exact jagah jahan function call hota hai"],
+    ["`new Foo()`", "naya object banata hai aur use bharne ke liye `Foo` chalata hai"],
+    ["`class`", "`new` se milte-julte objects banane ka template; banate waqt uska `constructor` chalta hai (poori kahani agle lecture me)"],
+    ["`globalThis`", "global object: browser me `window`, Node me `global`"]
+  ]},
+  {"text": "Chaar binding rules"},
+  {"title": "Kaun sa rule lagega? Is order me check karo", "steps": [
+    {"label": "1. new Foo()", "sub": "this = wo bilkul naya object jo ban raha hai"},
+    {"label": "2. call / apply / bind", "sub": "this = jo tumne pass kiya (explicit)"},
+    {"label": "3. obj.method()", "sub": "this = obj, dot ke left wali cheez (implicit)"},
+    {"label": "4. plain fn()", "sub": "this = strict mode / modules me undefined, warna globalThis (default)"}
+  ], "edges": ["nahi to", "nahi to", "nahi to"], "caption": "Arrow functions chaaron skip karte hain: wo this ko lexically aas-paas ke scope se inherit karte hain."},
+  {"title": "Chaaron rules ek file me", "notes": [
+    {"text": "student dot ke left me hai, isliye this = student"},
+    {"text": "Wahi function, bina owner ke call hua: this undefined hai (strict) ya window/global (sloppy)"},
+    {"text": "call() se tum this khud choose kar sakte ho"},
+    {"text": "new naya object banata hai aur this ko usse bind karta hai"}
+  ]},
+  {"text": "Modules aur classes ke andar ka code apne aap strict mode me chalta hai. Isliye wahan kho gaya `this` chup-chaap window par nahi girta. Tumhe seedha TypeError milta hai: Cannot read properties of undefined."},
+  {"text": "this kho dena: number one bug"},
+  {"title": "Method apna owner kho dene ke teen tarike", "notes": [
+    {"text": "setTimeout function ko khud call karta hai, dot ke left me kuch nahi hota"},
+    {"text": "Destructuring function ki copy banata hai, object se connection toot jata hai"},
+    {"text": "DOM handlers this ko element par set karte hain, tumhare object par nahi"}
+  ]},
+  {"tabs": [
+    {"label": "Arrow wrapper", "notes": [
+      {"text": "Call ab bhi t.tick() jaisi dikhti hai, isliye dot rule se this = t"}
+    ]},
+    {"label": "bind", "notes": [
+      {"text": "bind ek NAYA function return karta hai jisme this hamesha ke liye t par fix hota hai"}
+    ]},
+    {"label": "Arrow class field", "notes": [
+      {"text": "Har instance ko apna arrow function milta hai, jiska this wo instance hai. React class components me popular. Har instance ke liye ek function ka kharcha."}
+    ]}
+  ]},
+  {"text": "Walkthrough: ek function, this ki chaar values"},
+  {"title": "setTimeout(t.tick, 1000) fail kyun hota hai", "messages": [
+    {"text": "function t.tick saunp do (t nahi)"},
+    {"text": "1000 ms ruko"},
+    {"text": "use akele call karo"},
+    {"text": "this t nahi hai"}
+  ], "caption": "Sirf function safar karta hai. Dot ke left wala object peeche reh jata hai. (Browser me timer use this = window ke saath call karta hai.)"},
+  {"text": "call, apply, bind"},
+  {"text": "Teeno `this` ko haath se set karne ke liye hain. `call` aur `apply` function ko **turant** chalate hain. `bind` ek **naya function** return karta hai jo baad me call hoga."},
+  {"title": "call vs apply vs bind", "head": ["Method", "Abhi chalta hai?", "Arguments", "Return"], "rows": [
+    ["`fn.call(thisArg, a, b)`", "haan", "ek-ek karke", "fn ka result"],
+    ["`fn.apply(thisArg, [a, b])`", "haan", "array me", "fn ka result"],
+    ["`fn.bind(thisArg, a)`", "**nahi**", "kuch pehle se bhar sakte hain (partial application)", "ek naya bound function"]
+  ]},
+  {"text": "`call` aur `apply` ka matlab \"abhi chalao, aur maan lo ki this owner hai\". `bind` ka matlab \"abhi mat chalao, mujhe ek copy do jo baad ke liye owner yaad rakhe\". Isiliye buttons aur timers ke liye `bind` wala use hota hai."},
+  {"title": "Methods udhaar lena aur partial application", "notes": [
+    {"text": "Arguments alag-alag likhe: \"Comma\" C se shuru hota hai"},
+    {"text": "Arguments array me: \"Array\" A se shuru hota hai"},
+    {"text": "bind this AUR pehla argument fix karta hai, baaki tum baad me doge"},
+    {"text": "Bound function baad me call/apply se this badalne ki koshish ko ignore karta hai"}
+  ]},
+  {"text": "Arrow functions aur lexical this"},
+  {"left": {"title": "Regular callback: this kho gaya"}, "right": {"title": "Arrow callback: this inherit hua"}},
+  {"title": "Arrow = apni koi personality nahi", "text": "Regular function wo insaan hai jo har baar call dekhkar decide karta hai ki uska 'boss' (this) kaun hai. Arrow function ek intern hai jiska apna koi boss nahi. Wo hamesha usi cabin (scope) ke manager ko follow karta hai jisme wo paida hua. Call/bind bhi us boss ko nahi badal sakte."},
+  {"title": "Arrows ISKE liye use MAT karo", "text": "Object methods jinhe `this` chahiye (`hi: () => this.name`), constructors (`new` nahi chalta), prototype methods, aur DOM handlers jahan tum chahte ho ki `this` element ho (uski jagah `e.currentTarget` use karo)."},
+  {"q": "Ye kya print karega?\n\n`const user = { name: 'Dev', hi() { return this.name; } };\nconst fn = user.hi;\nconsole.log(fn());` (module / strict mode me)", "options": ["'Dev'", "undefined", "TypeError", "''"], "why": "Detached call, strict mode: `this` undefined hai, isliye `this.name` TypeError throw karta hai. Sloppy script me `this` global object hota aur tumhe uski jagah `undefined` milta."},
+  {"text": "Khaas jagahon par this"},
+  {"head": ["Kahan", "`this` hai"], "rows": [
+    ["Script ka top level (browser)", "`window` (`globalThis` ke same)"],
+    ["ES module ka top level", "`undefined`"],
+    ["CommonJS (Node) file ka top level", "`module.exports` (ek khali object)"],
+    ["Class method ke andar", "instance, jab `instance.method()` ki tarah call ho"],
+    ["DOM event handler (regular function)", "element (`e.currentTarget`)"],
+    ["Method ke andar arrow me", "enclosing method ke `this` ke same"]
+  ]},
+  {"text": "`new` par ek aur nazar. Jo function iske saath use hone ke liye bana hota hai use **constructor** kehte hain, aur convention se wo capital letter se shuru hota hai. Neeche jo `prototype` aaya hai wo ek shared object hai jisse instances methods udhaar le sakte hain; agla lecture ise poora samjhata hai."},
+  {"title": "new: asal me kya hota hai", "notes": [
+    {"text": "new ek khali object banata hai jo Student.prototype se linked hota hai"},
+    {"text": "Constructor body this = us naye object ke saath chalti hai"},
+    {"text": "Object apne aap return ho jata hai"}
+  ]},
+  {"q": "`bind` tumhe kya wapas deta hai?", "options": ["Function ek baar chalane ka result", "Original object", "Kuch nahi, wo original function ko badal deta hai", "`this` fix kiya hua ek naya function, jo abhi chala nahi hai"], "why": "bind sirf taiyari karta hai. Return hua function tum baad me call karte ho. Original function jaisa tha waisa hi rehta hai."},
+  {"title": "Symptom, cause, fix", "head": ["Tum kya dekhte ho", "Sambhavit cause", "Fix"], "rows": [
+    ["`Cannot read properties of undefined (reading 'name')`", "method apne object se alag ho gaya", "arrow me wrap karo, ya `bind`"],
+    ["Object method me `this.name` `undefined` hai", "method arrow ki tarah likha gaya", "`name() {}` syntax use karo"],
+    ["Timer ke andar counter se `NaN`", "`this` `window` hai, jisme counter nahi hai", "arrow callback"],
+    ["`removeEventListener` kuch nahi karta", "har `bind` naya function banata hai", "bound wala store karo aur wahi remove karo"]
+  ]},
+  {"title": "Khud try karo", "text": "`const cart = { items: [10, 20], total() { ... } }` banao. Use `cart.total()` ki tarah call karo, phir `const t = cart.total; t()` ki tarah, phir doosre ko `bind` se fix karo. Ye sahi hai jab pehle 30 mile, phir TypeError (module me ya `\"use strict\"` ke saath), phir dobara 30."},
+  {"title": "Interview round", "items": [
+    {"q": "`this` kaise determine hota hai?", "a": "Function kaise call hua is se: `new` binding, explicit (`call/apply/bind`), implicit (`obj.fn()` se `obj` milta hai), ya default (strict mode me undefined, warna global). Arrow functions ka apna `this` nahi hota aur wo enclosing wala use karte hain."},
+    {"q": "call, apply aur bind me kya fark hai?", "a": "`call` aur `apply` turant invoke karte hain; `call` arguments alag-alag leta hai aur `apply` array leta hai. `bind` ek naya function return karta hai jisme `this` (aur chahe to shuru ke arguments) fix hote hain, jo baad me invoke hota hai."},
+    {"q": "Callback ke andar `this` undefined kyun ho jata hai?", "a": "Callback ko koi aur plain function ki tarah invoke karta hai, isliye default rule lagta hai. Arrow function se, `bind` se, ya `obj.method()` call karne wale arrow me wrap karke fix karo."},
+    {"q": "Kya call/bind se arrow function ka `this` badal sakte hain?", "a": "Nahi. `call`, `apply` aur `bind` arguments de sakte hain par arrow function ka lexical `this` nahi badal sakte."}
+  ]},
+  {"items": [
+    "`this` call site par depend karta hai, definition par nahi (arrows ko chhodkar).",
+    "Priority: `new` > `bind/call/apply` > `obj.method()` > default.",
+    "Method ko object se nikaalne (callback, destructuring) se `this` kho jata hai.",
+    "Arrow wrappers, `bind`, ya arrow class fields se fix karo.",
+    "`call`/`apply` abhi chalate hain (args alag / array). `bind` baad ke liye function return karta hai.",
+    "Arrow functions ka `this` lexical hota hai aur unhe rebind ya `new` nahi kar sakte."
+  ]}
+ ]
+}

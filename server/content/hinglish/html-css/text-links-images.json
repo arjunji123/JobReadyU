@@ -1,0 +1,161 @@
+{
+ "title": "Headings, Lists, Links aur Images",
+ "summary": "Wo elements jo tum har ek page par use karoge, aur file paths kaise kaam karte hain.",
+ "part": "Part 1 · Start Here",
+ "blocks": [
+  {"text": "Bas kuch elements se tum web ka zyadatar content bana sakte ho. Is lecture ka saara code `<body>` ke andar jata hai."},
+  {"text": "Headings aur text"},
+  {"title": "text.html", "notes": [
+    {"text": "Headings h1 (sabse important) se h6 tak chalti hain. Page ke topic ke liye ek hi h1 use karo."},
+    {"text": "h2 h1 ke neeche ek section hai. h3 h2 ke neeche ka sub-section hai."},
+    {"text": "strong importance dikhata hai (bold dikhta hai). em emphasis dikhata hai (italic dikhta hai)."},
+    {"text": "br paragraph ke andar line tod deta hai. Blocks ke beech space daalne ke liye isse use mat karo."},
+    {"text": "hr topics ke beech ek break draw karta hai."},
+    {"text": "< > ya & ko text ki tarah dikhane ke liye &lt; &gt; &amp; likho. In codes ko entities kehte hain."}
+  ]},
+  {"text": "Heading uske level ke hisaab se chuno, size ke hisaab se kabhi nahi. Size badalna tum kuch lectures baad CSS se seekhoge."},
+  {"text": "Headings se outline banta hai"},
+  {"text": "Headings ko apne page ka table of contents samjho. Numbers batate hain ki kya kiske neeche aata hai, bilkul kitab ke chapters aur sections ki tarah."},
+  {"title": "Headings se bana outline", "root": {
+    "label": "h1 My Cooking Blog", "children": [
+      {"label": "h2 Today: lemon rice", "children": [{"label": "h3 Why I love it"}, {"label": "h3 Ingredients"}]},
+      {"label": "h2 Last week: dosa", "children": [{"label": "h3 The batter"}]}
+    ]}, "caption": "Har h3 apne upar wale h2 ka hota hai. h1 se seedha h4 par kood jaoge to is outline me gaddhe reh jaate hain."},
+  {"title": "Text elements jo tum baar baar use karoge", "head": ["Element", "Kis liye", "Dikhta kaisa hai"], "rows": [
+    ["`p`", "ek paragraph", "ek block jiske aas-paas space hota hai"],
+    ["`strong`", "kuch important", "bold"],
+    ["`em`", "zor dena, jaise bolte waqt", "italic"],
+    ["`code`", "code ka tukda ya file name", "monospace font"],
+    ["`pre`", "wo text jahan spaces aur line breaks matter karte hain", "monospace, bilkul waise hi rehta hai"],
+    ["`blockquote`", "kahin aur se liya hua quote", "indented block"]
+  ]},
+  {"title": "entities.html", "notes": [
+    {"text": "Entities ke bina browser < ko tag ki shuruaat samajh sakta hai."},
+    {"text": "pre tumhari spacing rakhta hai, collapsing rule ka ekmaatra exception."}
+  ]},
+  {"text": "Lists"},
+  {"text": "Bullets ke liye `<ul>` (unordered list) use karo aur jab order matter kare tab `<ol>` (ordered list). Har entry ek `<li>` (list item) hoti hai. List ko nest karna ho to use ek `<li>` ke **andar** rakho."},
+  {"title": "lists.html", "notes": [
+    {"text": "ul: bullet points. Iske direct children sirf li elements ho sakte hain."},
+    {"text": "Nested list us li ke andar rehti hai jiski wo hai."},
+    {"text": "ol: browser items ko khud number kar deta hai."}
+  ]},
+  {"text": "Lists ke do aur tricks"},
+  {"title": "ordered aur description lists", "notes": [
+    {"text": "start pehla number set karta hai. reversed ulta ginta hai: 4, phir 3."},
+    {"text": "Description list me name aur value ke pairs hote hain."},
+    {"text": "dt term hai, dd uska description hai."}
+  ]},
+  {"text": "Links"},
+  {"text": "`<a>` (anchor) element link banata hai. Uski `href` attribute destination hai. Links ki wajah se hi web, web hai."},
+  {"title": "links.html", "notes": [
+    {"text": "Absolute URL: poora address, doosri websites ke liye."},
+    {"text": "Relative URL: tumhare apne project ki file, current file se dhundi jati hai."},
+    {"text": "# ke baad id likhne par usi page par us element tak scroll hota hai."},
+    {"text": "mailto: visitor ki email app kholta hai. tel: phone calls ke liye wahi karta hai."},
+    {"text": "download file ko kholne ke bajay save kar deta hai."},
+    {"text": "target=\"_blank\" naya tab kholta hai. Kam use karo."},
+    {"text": "id page par ek element ka unique naam hai."}
+  ]},
+  {"text": "File paths"},
+  {"title": "Ek chhota project folder", "root": {
+    "label": "my-site/", "children": [
+      {"label": "index.html"},
+      {"label": "images/", "children": [{"label": "rice.jpg"}]},
+      {"label": "pages/", "children": [{"label": "about.html"}]}
+    ]}},
+  {"title": "Paths kaise likhein", "head": ["Tum kahan ho", "Tumhe kya chahiye", "Likho"], "rows": [
+    ["`index.html`", "photo", "`images/rice.jpg`"],
+    ["`index.html`", "about page", "`pages/about.html`"],
+    ["`pages/about.html`", "photo", "`../images/rice.jpg`"],
+    ["server par koi bhi page", "photo", "`/images/rice.jpg`"]
+  ]},
+  {"text": "Relative path **us file ke folder** se padha jata hai jisme tum likh rahe ho, wahan se nahi jahan tumne project save kiya. Isliye ek hi image ko ek page me `images/rice.jpg` chahiye ho sakta hai aur doosre me `../images/rice.jpg`."},
+  {"text": "`../` ka matlab \"ek folder upar jao\". `/` se shuru hone wala path website ke sabse upar se start hota hai, jo site server par aane ke baad kaam karta hai, file par double-click karne par nahi."},
+  {"text": "Link click karne par kya hota hai"},
+  {"title": "Relative link par click", "messages": [
+    {"text": "\"About me\" par click"},
+    {"text": "href ko current address se jodo"},
+    {"text": "mujhe /pages/about.html bhejo"},
+    {"text": "ye lo HTML"},
+    {"text": "naya page draw karo"}
+  ], "caption": "#link ke liye koi request jati hi nahi. Browser bas scroll karta hai."},
+  {"title": "https://example.com/blog/post.html se relative href kaise resolve hota hai", "head": ["href", "Ban jata hai"], "rows": [
+    ["`photo.jpg`", "`https://example.com/blog/photo.jpg`"],
+    ["`images/photo.jpg`", "`https://example.com/blog/images/photo.jpg`"],
+    ["`../about.html`", "`https://example.com/about.html`"],
+    ["`/about.html`", "`https://example.com/about.html`"],
+    ["`#comments`", "`https://example.com/blog/post.html#comments`"],
+    ["`https://other.org/x`", "`https://other.org/x` (already complete)"]
+  ]},
+  {"title": "Aisa link text jo akele bhi samajh aaye", "text": "Screen reader users aksar link se link par kood jaate hain aur sirf link text sunte hain. \"click here\" se bhara page unhe kuch nahi batata. Aise likho `<a href=\"menu.pdf\">Download the menu (PDF)</a>`, aise nahi `To download the menu <a href=\"menu.pdf\">click here</a>`."},
+  {"text": "Images"},
+  {"title": "image.html", "notes": [
+    {"text": "src picture ka path ya URL hai."},
+    {"text": "alt text alternative hai: nabeena users ko padh kar sunaya jata hai, aur image fail ho to dikhta hai."},
+    {"text": "Image ka size pixels me. Browser jagah pehle se rakh leta hai, isliye text idhar-udhar nahi kudta."}
+  ]},
+  {"text": "`alt` wahi hai jo tum phone par kisi ko page padh kar sunate waqt bologe: \"yahan lemon rice ka ek bowl hai\". Ye image load na ho to dikhta hai aur screen readers use zor se padhte hain. Picture sirf decoration ho to `alt=\"\"` likho taaki use skip kar diya jaye."},
+  {"title": "Common image formats", "head": ["Format", "Kis ke liye best"], "rows": [
+    ["JPEG", "photos"],
+    ["PNG", "screenshots, sharp edges, transparency"],
+    ["SVG", "logos aur icons (kisi bhi size par sharp rehta hai)"],
+    ["WebP, AVIF", "modern, bahut chhoti photos aur graphics"]
+  ]},
+  {"q": "Sirf decoration wali swirl image ka `alt` kya hona chahiye?", "options": [
+    "`alt` attribute hata do",
+    "`alt=\"image\"`",
+    "Khali value: `alt=\"\"`",
+    "File ka naam"
+  ], "why": "Khali alt screen readers ko batata hai ki ise skip karo. Bilkul alt na ho to kuch readers file ka naam bol dete hain, jo bas noise hai."},
+  {"title": "Image toot gayi?", "text": "Spelling aur capital letters check karo. Zyadatar servers par `Rice.JPG` aur `rice.jpg` alag files hain, bhale tumhara laptop unhe same maane. File names lowercase me rakho, hyphens ke saath, spaces ke bina."},
+  {"title": "Real life me", "text": "Relative path ka matlab hai \"yahan se do darwaze aage\". Absolute URL poora postal address hai jo kahin se bhi kaam karta hai."},
+  {"q": "Tum `pages/about.html` me ho aur upar ke folder tree se `images/rice.jpg` chahiye. Kaun sa path chalega?", "options": [
+    "images/rice.jpg",
+    "../images/rice.jpg",
+    "pages/images/rice.jpg",
+    "./rice.jpg"
+  ], "why": "`../` `pages/` se upar `my-site/` tak jata hai, phir tum `images/` me jaate ho."},
+  {"title": "Symptom, cause, fix", "head": ["Tumhe kya dikhta hai", "Sambhavit wajah", "Fix"], "rows": [
+    ["Toota hua picture icon", "galat path, spelling ya capital letters", "path ko asli folder tree se compare karo"],
+    ["Link \"file not found\" page kholta hai", "path galat folder se likha gaya", "current file ke folder se shuru karo"],
+    ["Link `google.com` ek missing file kholta hai", "`https://`, ye nahi hai, isliye relative path samjha gaya", "ye likho: `https://google.com`"],
+    ["Image bahut badi hai", "width nahi di, isliye apne natural size me dikhti hai", "`width`/`height` add karo, aur baad me CSS `max-width: 100%`"],
+    ["Image kheenchi hui lagti hai", "width aur height uski shape se match nahi karte", "asli proportions use karo"],
+    ["`#method` link kuch nahi karta", "kisi element par `id=\"method\"` nahi hai", "id add karo, spelling same rakhna"]
+  ]},
+  {"title": "Khud try karo", "text": "`my-site` folder banao jisme `index.html`, `pages/about.html` aur `images/` ho jisme koi bhi photo ho. Dono pages ko ek doosre se link karo, photo **dono** par dikhao, aur id use karne wala \"Jump to bottom\" link add karo. Ye sahi hai jab file par double-click karne ke baad dono links kaam karein, photo dono pages par dikhe (doosre me `../` lagega), aur photo ka naam badalne par tumhara `alt` text dikhe."},
+  {"text": "Sab ko jodkar"},
+  {"title": "Ek chhote recipe page ki body", "notes": [
+    {"text": "Page ke andar ka link, lambe pages par kaam ka."},
+    {"text": "alt picture describe karta hai, width aur height uski jagah reserve karte hain."},
+    {"text": "Wo id jis par line 2 ka link point karta hai."},
+    {"text": "Sub-folder ke andar ka relative link."}
+  ]},
+  {"title": "Naya tab safely kholna", "text": "`target=\"_blank\"` ke saath aaj ke browsers naye page ko purane page par control nahi dene dete. Phir bhi codebases me `rel=\"noopener noreferrer\"` dikhega: `noopener` wo protection thi jo purane browsers ko chahiye thi, aur `noreferrer` ye bhi chhupata hai ki visitor kis page se aaya."},
+  {"text": "Pictures ko halka rakhna"},
+  {"text": "Page par pictures aksar sabse bhaari cheez hoti hain. Phone se seedhi li gayi photo kai megabytes ki ho sakti hai, aur mobile data par visitor poori photo ka wait karta hai, chahe tum use chhota dikhao."},
+  {"title": "Web ke liye photo taiyaar karna", "steps": [
+    {"label": "Original", "sub": "4000px wide, kai MB"},
+    {"label": "Resize", "sub": "display width ka lagbhag double"},
+    {"label": "Compress", "sub": "JPEG ya WebP"},
+    {"label": "Page me add karo", "sub": "alt, width, height"}
+  ], "caption": "Squoosh jaise free tools browser me hi resizing aur compressing kar dete hain."},
+  {"title": "caption aur lazy loading", "notes": [
+    {"text": "figure picture ko uske caption se jodta hai."},
+    {"text": "loading=\"lazy\" download tab tak rokta hai jab tak visitor uske paas scroll na kare. Sabse upar wali picture par ise mat lagao."},
+    {"text": "Caption sabko dikhta hai. Ye alt ki jagah nahi leta."}
+  ]},
+  {"title": "Interview Q&A", "items": [
+    {"q": "ul aur ol me kya difference hai?", "a": "ul un items ke liye hai jinka koi matlab wala order nahi; ol sequences ke liye hai, aur browser unhe number karta hai."},
+    {"q": "Relative vs absolute URL?", "a": "Absolute URL me protocol aur domain hota hai. Relative URL current page ke address se resolve hota hai."},
+    {"q": "alt kyun important hai?", "a": "Screen readers use padhte hain, image load na ho to wo dikhta hai, aur search engines picture samajhne ke liye use karte hain."}
+  ]},
+  {"items": [
+    "h1 se h6 structure dikhate hain; p, strong aur em text sambhalte hain.",
+    "ul aur ol me li items hote hain; list ko li ke andar nest karo.",
+    "`<a href>` doosri sites, tumhari apni files, ya page par kisi id se link karta hai.",
+    "Har img ko src aur alt chahiye; width aur height add karo."
+  ]}
+ ]
+}

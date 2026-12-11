@@ -1,0 +1,139 @@
+{
+ "title": "Two pointers aur sliding window",
+ "summary": "Do indices ko samajhdari se chalakar O(n²) pair aur subarray searches ko ek hi pass me badlo.",
+ "part": "Part 2 · Core patterns",
+ "blocks": [
+  {"text": "Wahi kaam baar-baar karna band karo"},
+  {"text": "Ek brute-force subarray problem dekho: har start `i` ke liye, har end `j` ke liye, kuch compute karo. Paas-paas ki windows lagbhag poori overlap karti hain, phir bhi hum scratch se dobara compute karte hain. **Two pointers** aur **sliding window** isi ko fix karte hain: do indices rakho, unhe control se chalao, aur jo pehle se pata hai use reuse karo. Result: `O(n²)` → `O(n)`."},
+  {"title": "Aise socho", "text": "Train ki khidki se bahar dekho. Train chalti hai to nayi scene aati hai aur purani peeche chhoot jati hai. Tum poori scene dobara nahi dekhte; ek taraf naya hissa judta hai aur doosri taraf purana nikal jata hai. Yahi sliding window hai."},
+  {"text": "Yahan **pointer** ka matlab bas ek aisa variable hai jisme index hota hai. **Subarray** (ya substring) consecutive items ka ek tukda hota hai."},
+  {"title": "Teen flavours", "head": ["Flavour", "Pointers kahan se shuru", "Move rule", "Examples"], "rows": [
+    ["**Opposite ends** (sorted ya mirrored data)", "left = 0, right = n-1", "wahi move karo jo answer behtar kar sake", "sorted Two Sum, palindrome, 3Sum"],
+    ["**Same direction** (in place edit)", "dono 0 par", "fast scan karta hai, slow result mark karta hai", "remove duplicates, move zeroes"],
+    ["**Sliding window** (consecutive items)", "left = right = 0", "right badhao, zarurat par left ghatao", "longest substring, min subarray sum"]
+  ]},
+  {"text": "Opposite ends: sorted array par Two Sum"},
+  {"text": "Array ascending sorted hai, aise do numbers dhundho jinka sum `target` ho. `L` ko sabse chhote par aur `R` ko sabse bade par rakho. Agar sum bahut bada hai, to use ghatane ka ek hi tareeka hai `R` ko left karna. Bahut chhota hai to `L` ko right karo. **Har step ek element ko hamesha ke liye hata deta hai**, to zyada se zyada `n` steps hote hain."},
+  {"title": "nums = [1, 3, 4, 6, 8, 11], target = 10", "rows": [
+    {"label": "step 1: 1+11=12 > 10"},
+    {"label": "step 2: 1+8=9 < 10"},
+    {"label": "step 3: 3+8=11 > 10"},
+    {"label": "step 4: 3+6=9 < 10"},
+    {"label": "step 5: 4+6=10 mil gaya"}
+  ], "caption": "Hatana safe kyun hai: jab 1+11 pehle se bada hai, to 11 KISI bhi doosre number ke saath bada hi rahega (sab >= 1 hain), isliye 11 kabhi answer ka hissa nahi ban sakta."},
+  {"text": "Sorted order tumhare liye sochne ka kaam kar raha hai. Tumhare haath me sabse chhota aur sabse bada hai. Agar milke wo bahut bade hain, to sabse bada *kisi ke saath* kaam nahi karega, use phenk do. Bahut chhote hain to sabse chhota kisi ke saath kaam nahi karega. Har step me ek number bahar."},
+  {"title": "twoSumSorted.js", "notes": [
+    {"text": "Strict < taaki ek hi element do baar use na ho"},
+    {"text": "Sum bahut chhota → bada value chahiye → left (chhote) pointer ko right karo"},
+    {"text": "Sum bahut bada → right pointer ko left karo"},
+    {"text": "O(n) time, O(1) space; hash approach se compare karo jisme O(n) space lagta hai"}
+  ]},
+  {"text": "Container With Most Water"},
+  {"text": "Heights `h[i]`; do lines chuno jo sabse zyada paani rakh sakein: `area = min(h[l], h[r]) × (r - l)`. Sabse chaude container se shuru karo. Ab se width sirf ghat sakti hai, to behtar karne ka ek hi tareeka hai ek lambi **limiting** deewar. Isliye hamesha **chhoti** side ko move karo."},
+  {"title": "maxArea.js", "notes": [
+    {"text": "Paani ka level chhoti deewar se limit hota hai"},
+    {"text": "Lambi deewar ko move karne se kabhi fayda nahi hota: width ghatti hai aur limit phir bhi chhoti deewar hi rehti hai"}
+  ]},
+  {"text": "Trapping Rain Water"},
+  {"text": "Alag-alag heights ki bars saath-saath khadi hain; baarish ke baad unke beech kitna paani rukega? Bar `i` ke upar ka paani `min(tallest on the left, tallest on the right) - height[i]` hai. Two pointers se tumhe dono maximums nahi chahiye: jis side ka maximum **chhota** hai wahi side paani ko limit karti hai, to us side ko settle karo aur andar ki taraf badho."},
+  {"title": "trapWater.js", "notes": [
+    {"text": "Right side me kam se kam itna lamba kuch hai, isliye is bar ko sirf leftMax limit kar sakta hai"},
+    {"text": "Is bar par paani = deewar ka level minus uski apni height (kabhi negative nahi)"},
+    {"text": "Ek pass, O(n) time aur O(1) space"}
+  ]},
+  {"title": "height = [4, 2, 0, 3, 2, 5]", "rows": [{"label": "height"}, {"label": "har bar ke upar paani"}], "caption": "Left deewar (4) neechi hai, isliye har bar level 4 tak bharti hai: 2 + 4 + 1 + 2 = 9."},
+  {"text": "3Sum: sort karo, ek fix karo, baaki par two-pointer"},
+  {"text": "Wo saare unique triplets dhundho jinka sum 0 hai. Pehle sort karo (`O(n log n)`). `nums[i]` fix karo, phir baaki par Two Sum II solve karo target `-nums[i]` ke saath. Total `O(n²)`. Tricky hissa **duplicates skip karna** hai taaki triplets unique rahein."},
+  {"title": "Dry run: sorted [-4, -1, -1, 0, 1, 2]", "rows": [{"label": "i=1: sum 0"}, {"label": "agla: sum 0"}], "caption": "i = 0 (-4) par kuch nahi milta. i = 1 par dono triplets mil jate hain. i = 2 phir ek -1 hai, isliye skip hota hai."},
+  {"title": "threeSum.js", "notes": [
+    {"text": "Sorting hi pointer movement ko valid banati hai AUR duplicates ko paas-paas laati hai"},
+    {"text": "Wahi anchor value dobara aaye to wo wahi triplets dubara banayegi jo hum pehle dhundh chuke hain"},
+    {"text": "Hit ke baad, dono taraf ke equal neighbours skip karo"}
+  ]},
+  {"q": "Two-pointer Two Sum ke liye sorted array kyun chahiye?", "options": ["Nahi chahiye", "Sorted order se hum sum aur target ki tulna karke tay kar sakte hain ki kaunsa pointer move karna hai", "Kyunki sorted hone par arrays tez hote hain", "Extra variables se bachne ke liye"], "why": "\"Bahut chhota → left move karo, bahut bada → right move karo\" ka faisla tabhi valid hai jab values left se right badh rahi hon. Unsorted input ke liye hash map use karo."},
+  {"text": "Sliding window"},
+  {"text": "**Window** ek contiguous range `[left, right]` hai. `right` ko chalakar use badhate hain, aur `left` ko chalakar ghatate hain. Do types: **fixed size** (window ki length `k` hai) aur **variable size** (jab tak condition toote / poori ho tab tak badhao, phir ghatao)."},
+  {"text": "Fixed window: k consecutive elements ka max sum"},
+  {"title": "maxSumK.js", "notes": [
+    {"text": "Pehli window ek baar slow tareeke se compute karo"},
+    {"text": "Slide: k numbers dobara jodne ki jagah O(1) update. Total O(n·k) ki jagah O(n)"}
+  ]},
+  {"text": "Variable window: bina repeat hue characters wala sabse lamba substring"},
+  {"text": "Har step `right` badhao. Agar `s[right]` window ke andar pehle se hai, to `left` ko uski pichhli position ke ek aage kud do. Hum har character ka **last index** store karte hain."},
+  {"title": "s = \"abcabcbb\", window = highlighted", "rows": [
+    {"label": "r=2  \"abc\" len 3"},
+    {"label": "r=3  a repeat → L=1"},
+    {"label": "r=4  b repeat → L=2"},
+    {"label": "r=6  b repeat → L=5"}
+  ], "caption": "Window me kabhi duplicate nahi hota. Dekhi gayi best length: 3."},
+  {"tabs": [
+    {"label": "JavaScript", "notes": [
+      {"text": "Bas ye dekho ki pichhla occurrence window ke ANDAR hai (>= left); purane irrelevant hain"},
+      {"text": "Ek-ek step chalne ki jagah left ko seedha kuda do"},
+      {"text": "Window length right - left + 1 hai"}
+    ]},
+    {"label": "Python"}
+  ]},
+  {"text": "Shrink loop ke saath variable window: minimum size subarray sum"},
+  {"text": "Positive numbers hain, sabse chhota subarray dhundho jiska sum `>= target` ho. Target tak pahunchne ke liye expand karo, phir left se **jab tak valid rahe** shrink karo, har baar length record karte hue."},
+  {"title": "Dry run: target 7, nums = [2, 3, 1, 2, 4, 3]", "rows": [
+    {"label": "sum 8, len 4"},
+    {"label": "sum 10, len 4"},
+    {"label": "sum 7, len 3"},
+    {"label": "sum 9, len 3"},
+    {"label": "sum 7, len 2"}
+  ], "caption": "Har row ek window hai jo target tak pahunchi. Sabse chhoti, [4, 3], ki length 2 hai."},
+  {"title": "minSubArrayLen.js", "notes": [
+    {"text": "while, if nahi: ek naya element kai shrinks allow kar sakta hai"},
+    {"text": "Jab tak window valid hai tab tak record karo"},
+    {"text": "Koi window qualify nahi hui → 0 return karo, Infinity nahi"}
+  ]},
+  {"text": "Aisi window jo letter counts track kare: Minimum Window Substring"},
+  {"text": "*`s` ka sabse chhota tukda dhundho jisme `t` ka har character ho, repeats ginte hue.* Window ki state ek map hai jo batata hai **har character ke kitne aur chahiye**, saath me ek number `missing`. Jab `missing` 0 ho jaye to window valid hai, to use left se tab tak shrink karo jab tak wo valid rehna band na kar de."},
+  {"title": "minWindow.js", "notes": [
+    {"text": "Window me abhi bhi kitne required characters kam hain"},
+    {"text": "Sirf wo character jo abhi chahiye missing ghatata hai; extra copies nahi"},
+    {"text": "Negative count ka matlab hai \"window me spare copies hain\""},
+    {"text": "Valid window: record karo, phir use chhota karne ki koshish karo"},
+    {"text": "Abhi ek zaroori copy gir gayi, to window phir invalid hai"}
+  ]},
+  {"title": "Dry run: \"ADOBECODEBANC\" me mili valid windows", "head": ["right yahan pahunchta hai", "Pehli valid window", "Shrink ke baad", "Ab tak ka best"], "rows": [
+    ["index 5 (C)", "`ADOBEC` (0..5)", "A girao, ab invalid", "`ADOBEC` (6)"],
+    ["index 10 (A)", "`DOBECODEBA` (1..10)", "`CODEBA` (5..10) tak shrink, C girao", "`ADOBEC` (6)"],
+    ["index 12 (C)", "`ODEBANC` (6..12)", "`BANC` (9..12) tak shrink, B girao", "`BANC` (4)"]
+  ]},
+  {"title": "Variable-window ka template", "text": "for right in range: nums[right] ko state me jodo → while window invalid (ya minimise karna ho to jab tak valid hai): state se nums[left] hatao, left++ → answer update karo. Har pointer sirf aage badhta hai, isliye loop ke andar loop hone par bhi total kaam `O(n)` hai."},
+  {"text": "Loops mat gino, **pointer moves** gino. `right` poore run me zyada se zyada n baar aage badh sakta hai, aur `left` bhi. Inner loop har `right` ke liye restart nahi hota; wo wahin se aage chalta hai jahan ruka tha. Total zyada se zyada 2n steps."},
+  {"title": "Ye kahan toot jata hai", "text": "Shrink wali sliding window ke liye window property **monotonic** honi chahiye (window badhane se wo sirf ek hi taraf jaye, jaise sum sirf upar jaye). **Negative numbers** ke saath element jodne se sum ghat sakta hai, to \"jab tak sum >= target shrink karo\" fail ho jata hai. Unke liye prefix sums + hash map use karo (agli lecture)."},
+  {"text": "Window ki state hamesha chhoti rakho (ek sum, ek map). Agar har step par poori window dobara scan karte ho, to wo sliding window nahi, brute force hai."},
+  {"q": "Zyada se zyada 2 distinct characters wala sabse lamba substring. Kaunsa approach fit baithta hai?", "options": ["Sorting", "Variable sliding window + frequency map", "Index par binary search", "Recursion"], "why": "Contiguous substring + window ke contents par condition = variable window. Map me counts track karo, distinct count 2 se zyada ho to left se shrink karo."},
+  {"title": "Kaunsi technique? Is order me pucho", "steps": [
+    {"label": "Consecutive items chahiye (subarray / substring)?"},
+    {"label": "Window size fixed hai?", "sub": "haan: naya jodo, purana hatao"},
+    {"label": "Kya badhane se condition sirf ek hi taraf jaati hai?", "sub": "haan: variable window"},
+    {"label": "Nahi (negative numbers)", "sub": "prefix sums + hash map"}
+  ], "caption": "Agar pehle sawaal ka jawab nahi hai aur data sorted hai, to opposite-end pointers socho."},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["Ek hi element do baar use hua", "pair search me loop condition `left <= right`", "`left < right` use karo"],
+    ["3Sum me duplicate triplets", "equal values skip nahi hui", "equal anchor aur hit ke baad equal neighbours skip karo"],
+    ["`left` peeche kud jata hai", "window ke bahar ki purani position use hui", "sirf tab kudo jab `last.get(ch) >= left`"],
+    ["Minimum length bahut lambi aati hai", "shrink karte waqt `while` ki jagah `if` use hua", "`while` loop me shrink karo"],
+    ["`Infinity` return hota hai", "koi window kabhi qualify nahi hui", "us case me 0 ya empty string return karo"]
+  ]},
+  {"title": "Khud try karo", "text": "`longestWithKDistinct(s, k)` likho: zyada se zyada `k` alag characters wale sabse lambe substring ki length, counts ke Map se. Sahi result: `(\"eceba\", 2)` ka 3 (`ece`), `(\"aa\", 1)` ka 2 aur `(\"abc\", 0)` ka 0. Yaad rakho ki count 0 hone par key delete karo, warna `map.size` jhooth bolega."},
+  {"title": "Practice problems", "items": [
+    {"q": "Valid Palindrome (non-alphanumerics aur case ignore karo).", "a": "Opposite-end pointers: har side par non-alphanumeric characters skip karo, lowercase me compare karo, andar badho. O(n) time, O(1) space."},
+    {"q": "Sorted Array se in place Duplicates hatao.", "a": "Same-direction pointers: `slow` aakhri unique position mark karta hai; jab `nums[fast] !== nums[slow]` ho to `nums[++slow] = nums[fast]` karo. `slow + 1` return karo."},
+    {"q": "Longest Repeating Character Replacement (zyada se zyada k letters replace karo).", "a": "Count map aur `maxFreq` ke saath variable window; jab tak `len - maxFreq <= k` hai window valid hai, warna left++. O(n). Shrink karte waqt maxFreq ka na ghatana theek hai."},
+    {"q": "Interview: Sliding window me nested loops phir bhi O(n) kaise hain?", "a": "Kyunki left aur right dono sirf aage badhte hain aur n se zyada nahi hote. Inner while `left` ko aage badhata hai aur poore run me left ki moves ka total zyada se zyada n hai. To total zyada se zyada 2n steps."}
+  ]},
+  {"items": [
+    "Two pointers: opposite ends (sorted/symmetric), same direction (in-place), fast/slow (linked lists lecture).",
+    "Opposite-end rule: current value ko goal se compare karke move tay karo, har step ek element hatate hue.",
+    "Sliding window = contiguous subarray/substring; fixed me naya jodo-purana hatao, variable me pehle expand phir shrink.",
+    "Dono pointers sirf aage badhte hain, isliye nested dikhne wala loop bhi O(n) hai.",
+    "Order na diya ho to pehle sort karo (3Sum), aur anchor aur pointers dono par duplicates skip karo.",
+    "Negative numbers shrink-based windows ko tod dete hain; prefix sums par jao."
+  ]}
+ ]
+}

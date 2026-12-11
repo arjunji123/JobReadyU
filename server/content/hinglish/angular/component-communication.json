@@ -1,0 +1,122 @@
+{
+ "title": "Component Communication",
+ "summary": "Inputs se data neeche bhejo, outputs se events upar bhejo, content project karo, aur child element tak pahuncho.",
+ "part": "Part 2 · Components",
+ "blocks": [
+  {"text": "Data neeche, events upar"},
+  {"text": "Real screens kai components se bani hoti hain, isliye unhe aapas me baat karni padti hai. Jo component apne template me doosre ko use karta hai wo **parent** hai, aur jo use ho raha hai wo **child**. Usual rule simple hai: parent data neeche pass karta hai, aur child batata hai ki kya hua."},
+  {"title": "Cart me product add karna", "messages": [
+    {"text": "input: product"},
+    {"text": "Add click hota hai"},
+    {"text": "output: added(product)"},
+    {"text": "cart update karo"}
+  ]},
+  {"text": "Pehle ek naya word. **Signal** ek box hai jisme ek value hoti hai jise Angular watch kar sakta hai. Ise function ki tarah call karke padhte ho: `product()`. Inputs signals hote hain, to abhi bas itna jaanna kaafi hai. Agla lecture signals ko achhe se cover karta hai."},
+  {"text": "input() aur output()"},
+  {"text": "**Input** wo value hai jo parent child par set karta hai. **Output** ek custom event hai jo child fire kar sakta hai."},
+  {"title": "product-card.ts (child)", "notes": [
+    {"text": "Input ko padhne ke liye use call karo"},
+    {"text": "emit event bhejta hai, product ko payload bana kar"},
+    {"text": "required: parent bhool jaye to build fail hota hai"},
+    {"text": "Ek optional input jiski default value hai. Uska type string infer hota hai."},
+    {"text": "Ek custom event jo Product leke jaata hai"}
+  ]},
+  {"title": "product-list.ts (parent)", "notes": [
+    {"text": "[product] input ko feed karta hai, (added) output ko sunta hai. $event wo hai jo child ne emit kiya."},
+    {"text": "Data parent ka hai"},
+    {"text": "Add karne ka matlab kya hai ye parent tay karta hai. Card reusable rehta hai."}
+  ]},
+  {"text": "Jo child khud cart edit kare wo sirf ek page par chalta hai. Jo child bas bata de ki click hua, wo har page par chalta hai."},
+  {"title": "Child ke liye inputs read-only hote hain", "text": "Signal input me `set` method nahi hota. Child ko badla hua version chahiye to wo output se parent ko batata hai, ya neeche wala `model()` use karta hai."},
+  {"text": "Walkthrough: \"Add to cart\" par ek click"},
+  {"items": [
+    {"title": "User click karta hai", "text": "Card ka `(click)` handler `added.emit(product())` chalata hai."},
+    {"title": "Card ka kaam khatam", "text": "Use nahi pata ki kaun sun raha hai, ya koi sun bhi raha hai ya nahi."},
+    {"title": "Parent receive karta hai", "text": "`(added)=\"addToCart($event)\"` parent ka method call karta hai. `$event` wahi product hai."},
+    {"title": "Parent apna data badalta hai", "text": "`cartCount` 0 se 1 ho jata hai."},
+    {"title": "Angular redraw karta hai", "text": "Click template se shuru hua, isliye Angular ko refresh karna pata hai aur \"In cart: 1\" dikhta hai."}
+  ]},
+  {"title": "Parent jo pass kare use convert karna", "notes": [
+    {"text": "Plain attribute string hota hai. numberAttribute \"4\" ko 4 bana deta hai."},
+    {"text": "booleanAttribute akele word compact ko true bana deta hai."},
+    {"text": "Square brackets nahi: ye fixed text values hain."}
+  ]},
+  {"text": "model() ke saath two-way"},
+  {"text": "Kuch controls, jaise quantity stepper, value receive bhi karte hain aur badalte bhi hain. `model()` ek writable input banata hai aur uske naam me `Change` jodkar ek matching output."},
+  {"title": "stepper.ts", "notes": [
+    {"text": "Parents [value] bind kar sakte hain, (valueChange) sun sakte hain, ya dono ke liye [(value)] use kar sakte hain"},
+    {"text": "update purani value se nayi value nikalta hai aur parent ko batata hai"},
+    {"text": "Banana in a box parent ki quantity aur stepper ko sync me rakhta hai"}
+  ]},
+  {"title": "Kaun kis se baat karta hai", "root": {"label": "ProductList ", "sub": " products aur cartCount ka owner", "children": [
+    {"label": "ProductCard ", "sub": " input neeche, output upar", "children": [
+      {"label": "Stepper ", "sub": " model: dono taraf"}
+    ]},
+    {"label": "ProductCard ", "sub": " doosra, alag instance"}
+  ]}, "caption": "Is tree ka har arrow ek parent aur uske direct child ke beech hai."},
+  {"text": "Content projection"},
+  {"text": "Kabhi parent value nahi, **markup** pass karna chahta hai. Child `<ng-content />` se ek hole mark karta hai, aur child ke tags ke beech jo bhi hai wo wahan dikhta hai. Ise **content projection** kehte hain."},
+  {"title": "Ek reusable card", "notes": [
+    {"text": "Ek named slot: ye wo elements leta hai jin par card-title attribute ho"},
+    {"text": "Default slot baaki sab leta hai. Andar ka text fallback hai."},
+    {"text": "Ye heading header slot me jaati hai"}
+  ]},
+  {"title": "Real life me", "text": "Inputs chhape hue greeting card ke blanks bharna hain. Content projection ek photo frame hai: frame fixed hai, aur andar kaunsi picture jaaye ye tum decide karte ho."},
+  {"text": "Apne hi template ke andar pahunchna"},
+  {"text": "Kabhi tumhe asli element chahiye hota hai, jaise cursor ko kisi box me le jaana. Use `#name` se mark karo, jise **template reference** kehte hain, aur `viewChild()` se padho."},
+  {"title": "search-box.ts", "notes": [
+    {"text": "#box is template ke andar is element ko naam deta hai"},
+    {"text": "viewChild bhi ek signal hai. Ye class se child component bhi dhoondh sakta hai."},
+    {"text": "ElementRef asli DOM element ko wrap karta hai"}
+  ]},
+  {"title": "Sahi tool chuno", "head": ["Zarurat", "Use karo"], "rows": [
+    ["Child ko data dena", "`input()`"],
+    ["Parent ko batana ki kuch hua", "`output()`"],
+    ["Value dono taraf se edit hoti hai", "`model()`"],
+    ["Child me markup pass karna", "`<ng-content>`"],
+    ["Element ya child ko seedha chhoona", "`viewChild()`"],
+    ["Door door ke components", "Shared service (baad ka lecture)"]
+  ]},
+  {"text": "Purane code me @Input() aur @Output() decorators dikhenge. Idea wahi hai, bas purani spelling. Ek component me dono styles mix mat karo."},
+  {"text": "Siblings parent ke through baat karte hain"},
+  {"title": "List details panel ko batati hai ki kya pick hua", "messages": [
+    {"text": "output: picked(product)"},
+    {"text": "selected.set(product)"},
+    {"text": "input: product"}
+  ], "caption": "Do children kabhi ek doosre ko seedha call nahi karte. Sabse nazdeeki shared parent value rakhta hai."},
+  {"title": "page.html", "notes": [
+    {"text": "Event parent ke ek signal ko update karta hai."},
+    {"text": "\"as product\" value ko naam deta hai, aur block tabhi chalta hai jab kuch selected ho."}
+  ]},
+  {"text": "Smart aur presentational components"},
+  {"text": "Ek pattern jiske baare me sunoge, components ko do kinds me baantta hai. **Container** (ya smart) component data laata hai aur tay karta hai ki actions ka matlab kya hai. **Presentational** component sirf inputs leta hai aur outputs emit karta hai. Is lecture ki product list aur product card bilkul wahi jodi hain."},
+  {"title": "Do roles", "head": ["", "Container", "Presentational"], "rows": [
+    ["Jaanta hai ki data kahan se aata hai", "Haan", "Nahi"],
+    ["Typical members", "Services, handlers", "`input()`, `output()`"],
+    ["Kahin aur reuse hota hai", "Kam hi", "Aksar"],
+    ["Testing", "Fake services chahiye", "Inputs set karo, screen check karo"]
+  ]},
+  {"text": "Ye guideline hai, kanoon nahi. Agar tum ek hi value teen aise levels se pass kar rahe ho jo use use hi nahi karte, to ruk jao. Wahi moment hai data ko shared service me le jaane ka, jo do lectures baad dikhega."},
+  {"q": "Angular child component ko parent ko batana hai ki user ne Delete dabaya. Kaunsa tool fit hai?", "options": ["`input()`", "`viewChild()`", "`<ng-content>`", "`output()`"], "why": "Outputs child se parent tak custom events hain. Parent `(deleted)=\"...\"` se sunta hai aur tay karta hai ki kya karna hai."},
+  {"q": "Angular me ek component `readonly rating = model(0)` declare karta hai. Parent kya likhe taaki uski apni `stars` value aur child dono taraf sync rahein?", "options": ["`[rating]=\"stars\"`", "`[(rating)]=\"stars\"`", "`(rating)=\"stars\"`", "`{{ rating = stars }}`"], "why": "`model()` `rating` input aur `ratingChange` output banata hai, jo two-way binding ko chahiye."},
+  {"title": "Symptom, cause, fix", "head": ["Kya dikhta hai", "Sambhavit wajah", "Fix"], "rows": [
+    ["`Can't bind to 'product' since it isn't a known property`", "child import nahi hua, ya us naam ka input nahi hai", "`imports` me add karo, spelling check karo"],
+    ["`NG0950`: required input ki abhi value nahi hai", "constructor me padh rahe ho", "`computed`, template ya `ngOnInit` me padho"],
+    ["Parent kabhi react nahi karta", "handler galat naam par bind hai", "`(added)` output se match hona chahiye"],
+    ["Child function ya `[object]` dikhata hai", "padhte time brackets bhool gaye: `{{ product.name }}`", "`product().name`"],
+    ["`[(value)]` kuch nahi karta", "child ne `input()` use kiya", "`model()` use karo"]
+  ]},
+  {"title": "Khud try karo", "text": "`ProductCard` ki ek list banao jisme har card me `model()` wala Stepper ho, aur parent items ka total number dikhaye. Sahi tab hai jab kisi bhi card par + dabane se parent total turant badle, count kabhi 1 se neeche na jaye, aur card me khud koi cart logic na ho."},
+  {"items": [
+    {"q": "Angular me parent aur child components kaise baat karte hain?", "a": "Parent se child inputs (`input()` ya `@Input`) se. Child se parent outputs (`output()` ya `@Output`) se. Two-way `model()` se. Parent `viewChild()` se child ko query bhi kar sakta hai. Unrelated components aam taur par service share karte hain."},
+    {"q": "`@Input` decorator ke muqable signal inputs ke kya fayde hain?", "a": "Wo child ke andar read-only hote hain, sahi types ke saath required mark ho sakte hain, seedhe `computed()` aur `effect()` ke saath kaam karte hain, aur changes notice karne ke liye extra code ke bina view update karte hain."},
+    {"q": "Content projection kya hai?", "a": "Parent child component ke tags ke beech markup rakhta hai, aur child use wahan render karta hai jahan uska `<ng-content>` ho. `select` named slots banata hai, aur `ng-content` ke andar ka content fallback hota hai."}
+  ]},
+  {"items": [
+    "Data `input()` se neeche jaata hai, events `output()` se upar.",
+    "`model()` un values ke liye hai jo dono taraf badalti hain.",
+    "`<ng-content>` parent ko markup dene deta hai.",
+    "`viewChild()` un kuch cases ke liye hai jinhe asli element chahiye."
+  ]}
+ ]
+}

@@ -1,0 +1,141 @@
+{
+ "title": "Transactions, ACID, isolation & MVCC",
+ "summary": "Atomic paise transfer, ACID ki chaar guarantees, isolation levels aur anomalies, MVCC snapshots, row locks aur deadlocks.",
+ "part": "Part 6 · Correctness & concurrency",
+ "blocks": [
+  {"text": "Transaction ek all-or-nothing unit hai"},
+  {"text": "Aarav ke wallet se Diya ke wallet me ₹500 transfer karna hai: iske liye do UPDATEs lagte hain. Agar dono ke beech server crash ho gaya, to ₹500 gayab ho jate hain. **Transaction** statements ko group karta hai taaki ya to **sab** apply ho (`COMMIT`) ya **koi nahi** (`ROLLBACK`)."},
+  {"title": "setup: is lecture ke liye do chhoti tables"},
+  {"title": "paise ka transfer", "notes": [
+    {"text": "Transaction shuru karta hai. BEGIN ke bahar har statement apna alag auto-committed transaction hota hai"},
+    {"text": "Yahan ka kuch bhi abhi doosre sessions ko nahi dikhta"},
+    {"text": "COMMIT dono changes ko durable banata hai aur ek saath visible karta hai"}
+  ]},
+  {"title": "Transaction lifecycle", "steps": [
+    {"label": "BEGIN"},
+    {"label": "statements", "sub": "changes private hain"},
+    {"label": "COMMIT", "sub": "disk par save, visible"}
+  ], "edges": ["", "success"]},
+  {"title": "Failure path", "steps": [
+    {"label": "BEGIN"},
+    {"label": "statements"},
+    {"label": "error / ROLLBACK", "sub": "saare changes discard"}
+  ], "edges": ["", "fails"]},
+  {"text": "ACID"},
+  {"items": [
+    {"title": "Atomicity", "text": "Ya to saare statements succeed honge ya koi nahi. Beech me fail hua to rolled back."},
+    {"title": "Consistency", "text": "Transaction DB ko ek valid state se doosri valid state me le jata hai — constraints (CHECK, FK, UNIQUE) commit par hamesha hold karte hain."},
+    {"title": "Isolation", "text": "Ek saath chalte transactions ek doosre ka aadha-adhoora kaam nahi dekhte (kitna, ye isolation level se tay hota hai)."},
+    {"title": "Durability", "text": "COMMIT return hone ke baad data crash se bhi bach jata hai. Postgres pehle change ko **WAL** (write-ahead log, changes ki running journal) me likhta hai aur use disk par force karta hai."}
+  ]},
+  {"text": "Interview tip: yahan \"Consistency\" ka matlab database constraints hai, app-level rules nahi. Aur \"C\" baaki teen (A, I, D) par depend karta hai."},
+  {"text": "Concurrency anomalies"},
+  {"text": "**Session** database se ek connection hota hai. Jab kai sessions ek hi data ko ek saath chhute hain (**concurrency**), to ajeeb cheezein ho sakti hain. In galat results me se har ek ko **anomaly** kehte hain. Ye naam yaad rakho:"},
+  {"title": "Anomalies", "head": ["Anomaly", "Kya hota hai", "Example"], "rows": [
+    ["**Dirty read**", "Tum aisa data padhte ho jo doosre transaction ne commit nahi kiya (aur wo rollback kar sakta hai)", "₹500 ka balance dikha jo baad me rolled back ho gaya"],
+    ["**Non-repeatable read**", "Wahi row dobara padhne par alag value milti hai", "Ek hi transaction me balance 1000 phir 800"],
+    ["**Phantom read**", "Range query dobara chalane par nayi/gayab rows aati hain", "`COUNT(*) WHERE city = 'Pune'` 2 se 3 ho gaya"],
+    ["**Lost update**", "Do read-modify-write cycles ek doosre ko overwrite kar dete hain", "Dono ne stock = 10 padha, dono ne 9 likha"],
+    ["**Write skew**", "Do transactions overlapping data padhte hain, phir alag rows likhte hain, aur ek rule toot jata hai", "Do doctors dono off-call ho gaye, koi on call nahi bacha"]
+  ]},
+  {"title": "Lost update: do buyers, ek stock count", "messages": [
+    {"text": "stock = 10 padhta hai"},
+    {"text": "stock = 10 padhta hai"},
+    {"text": "stock = 9 likhta hai"},
+    {"text": "stock = 9 likhta hai (8 hona chahiye tha)"}
+  ]},
+  {"text": "Postgres me isolation levels"},
+  {"text": "**Isolation level** ek setting hai ki transaction ko doosron se kitna bachaya jaye. Strict levels zyada anomalies rokte hain, par tumhe retry karna pad sakta hai. Neeche **snapshot** ka matlab hai ek moment par committed data ka frozen view."},
+  {"title": "Postgres me phir bhi kya ho sakta hai", "head": ["Level", "Non-repeatable read", "Phantom", "Kaise behave karta hai"], "rows": [
+    ["READ UNCOMMITTED", "Possible", "Possible", "Postgres ise bilkul READ COMMITTED ki tarah treat karta hai"],
+    ["**READ COMMITTED** (default)", "Possible", "Possible", "Har statement wo data dekhta hai jo *us statement* ke shuru hone se pehle commit hua"],
+    ["REPEATABLE READ", "No", "No", "Poore transaction ke liye ek snapshot. Conflicting write \"could not serialize access\" se fail hoti hai; retry karo"],
+    ["SERIALIZABLE", "No", "No", "Jaise transactions ek ke baad ek chale hon. Write skew bhi rokta hai; error 40001 par retry karo"]
+  ]},
+  {"text": "Postgres me koi bhi level dirty reads allow nahi karta. Isolation khud dekhne ke liye `jobreadyu` se connected **do** psql windows kholo: window A neeche ka code line by line chalaye, aur window B dono SELECTs ke beech balance badal de."},
+  {"title": "level chunna", "notes": [
+    {"text": "Ya pehle statement ke roop me SET TRANSACTION ISOLATION LEVEL ..."},
+    {"text": "READ COMMITTED me ye doosra SELECT 800 return karta"}
+  ]},
+  {"text": "Snapshot data ki ek photograph hai. READ COMMITTED har statement ke liye nayi photo leta hai, isliye doosron ke commits tumhare transaction ke beech me dikh sakte hain. REPEATABLE READ tumhari pehli query par ek photo leta hai aur khatam hone tak usi ko dekhta rehta hai."},
+  {"text": "MVCC — Postgres readers ko block kiye bina ye kaise karta hai"},
+  {"text": "**Multi-Version Concurrency Control**: UPDATE kabhi row ko usi jagah overwrite nahi karta. Ye row ka **naya version** likhta hai aur purane ko expired mark kar deta hai. Har row version ke do hidden columns hote hain: `xmin` (jis transaction ne use banaya) aur `xmax` (jis transaction ne delete/replace kiya). Query ek **snapshot** leti hai aur sirf wahi versions dekhti hai jo snapshot ke waqt committed the."},
+  {"title": "1000 se 800 update karne ke baad row versions (transaction 750)", "head": ["version", "balance", "xmin", "xmax"], "rows": [
+    ["old (v1)", "1000", "700", "750"],
+    ["new (v2)", "800", "750", "0 (abhi current)"]
+  ]},
+  {"text": "Postgres ek careful accountant ki tarah books rakhta hai: kabhi mitata nahi, bas purani line kaat deta hai aur nayi likh deta hai. `xmin` batata hai line kisne likhi aur `xmax` batata hai kisne kaati. Purana reader kati hui line ab bhi padh sakta hai, isliye use kabhi wait nahi karna padta."},
+  {"title": "Reader ko writer kabhi block nahi karta", "messages": [
+    {"text": "BEGIN; SELECT balance → v1 = 1000 dikhta hai"},
+    {"text": "UPDATE → v2 = 800 banata hai (v1.xmax = txB)"},
+    {"text": "COMMIT"},
+    {"text": "SELECT dobara (READ COMMITTED) → v2 = 800"},
+    {"text": "REPEATABLE READ me tumhe ab bhi v1 dikhta"}
+  ]},
+  {"title": "Readers writers ko block nahi karte, writers readers ko block nahi karte", "text": "Yahi MVCC ki badi jeet hai. **Ek hi row** par do *writers* phir bhi line me lagte hain. MVCC ki keemat: purane row versions \"dead tuples\" ban kar jama hote jate hain. **VACUUM** (autovacuum apne aap chalata hai) unhe wapas lete hai. Table bloat aur lambe khule transactions jo vacuum ko rok dete hain, production ke common issues hain."},
+  {"text": "Locks: row-level, explicit, aur deadlocks"},
+  {"text": "**Lock** ek \"abhi ye mera hai\" ka nishaan hai. UPDATE aur DELETE transaction khatam hone tak **row lock** lete hain. Us row par doosra writer wait karta hai. Safely read-then-write karne ke liye (lost updates se bachne ke liye) pehle row ko lock karo:"},
+  {"title": "safe read-modify-write", "notes": [
+    {"text": "FOR UPDATE select ki gayi rows ko lock karta hai; competing transactions yahan wait karte hain"},
+    {"text": "Aksar explicit lock chhod sakte ho: UPDATE me AND balance >= 500 jodo aur check karo ki 1 row change hui"},
+    {"text": "SKIP LOCKED Postgres ko ek achhi job queue bana deta hai — har worker ko alag row milti hai"}
+  ]},
+  {"q": "Stock 10 hai. Do sessions default isolation level par ek hi waqt `UPDATE products SET stock = stock - 1 WHERE id = 7` chalate hain. Final stock kya hoga?", "options": [
+    "9, kyunki ek update doosre ko overwrite kar deta hai",
+    "10, kyunki dono rolled back ho jate hain",
+    "Depend karta hai, aur ek session ko hamesha error milta hai",
+    "8, kyunki doosra update wait karta hai aur phir naya value use karta hai"
+  ], "why": "Doosra UPDATE row lock ka wait karta hai, phir latest committed row par kaam karta hai. Lost update tab hota hai jab tumhari app pehle value padhti hai aur phir apni calculation wapas likhti hai."},
+  {"title": "Classic deadlock", "messages": [
+    {"text": "A ko lock karta hai"},
+    {"text": "B ko lock karta hai"},
+    {"text": "B chahiye … wait karta hai"},
+    {"text": "A chahiye … wait karta hai"},
+    {"text": "DEADLOCK: Postgres ek txn abort kar deta hai (error 40P01)"}
+  ]},
+  {"title": "Deadlocks se bachna", "text": "**Deadlock** wo hai jab do transactions ek doosre ka wait kar rahe hon. Rows ko hamesha **consistent order** me chhuo (jaise pehle chhota student_id). Transactions chhote rakho. Deadlock (40P01) aur serialization failure (40001) par retry karo."},
+  {"q": "Default Postgres isolation level READ COMMITTED hai. Ek hi transaction me tum `SELECT COUNT(*)` do baar chalate ho aur beech me doosra session ek INSERT commit kar deta hai. Tumhe kya dikhega?", "options": [
+    "Dono baar same count",
+    "Doosra count zyada hoga (phantom row)",
+    "Error aayega",
+    "Doosra SELECT tumhare commit tak block rahega"
+  ], "why": "READ COMMITTED me har statement ko fresh snapshot milta hai, isliye nayi committed row dikh jati hai. Ek stable snapshot ke liye REPEATABLE READ use karo."},
+  {"text": "Walkthrough: ek transfer jo beech me fail ho jata hai"},
+  {"title": "Balances 1000 aur 1000 se shuru; 1500 move karne ki koshish", "head": ["Step", "Wallet 1", "Wallet 2", "Doosre kya dekhte hain"], "rows": [
+    ["`BEGIN`", "1000", "1000", "1000 / 1000"],
+    ["Wallet 2 me 1500 jodo", "1000", "2500 (not committed)", "1000 / 1000"],
+    ["Wallet 1 se 1500 ghatao", "CHECK fail", "2500 (not committed)", "1000 / 1000"],
+    ["`ROLLBACK`", "1000", "1000", "1000 / 1000"]
+  ]},
+  {"title": "Pehle pencil draft, phir ink", "text": "Transaction tumhari apni copy par pencil se kaam karta hai. Pencil ke nishaan koi aur nahi dekhta. `COMMIT` unhe ek saath shared page par ink kar deta hai. `ROLLBACK` unhe mita deta hai. Aisa koi moment nahi aata jab doosre tumhare aadhe changes dekhein."},
+  {"text": "Kuch aur kaam ki cheezein"},
+  {"items": [
+    "**SAVEPOINT** transaction ka ek hissa rollback karne deta hai: `SAVEPOINT s1; ... ROLLBACK TO s1;`.",
+    "**Advisory locks** (`pg_advisory_xact_lock(key)`) wo locks hain jinka matlab tumhari app tay karti hai, jaise \"raat ka job ek waqt me sirf ek chale\".",
+    "Transaction ke andar ek failed statement use **aborted** state me daal deta hai: ROLLBACK tak sab kuch \"current transaction is aborted\" error deta hai.",
+    "**Optimistic concurrency**: `version` column jodo; `UPDATE ... WHERE id = $1 AND version = $2` (`$1`, `$2` wo values hain jo app bharti hai) aur check karo ki row change hui.",
+    "**Idempotency keys** (har request ke liye unique id, UNIQUE constraint ke saath) retry hue payment ko sirf ek baar count karwate hain."
+  ]},
+  {"title": "Interview corner", "items": [
+    {"q": "ACID ko example ke saath samjhao.", "a": "Bank transfer: Atomicity (debit aur credit dono hote hain ya koi nahi), Consistency (CHECK balance >= 0 hold karta hai), Isolation (doosra session kabhi nahi dekhta ki paise dono accounts se gayab hain), Durability (COMMIT ke baad crash se bhi nahi khota)."},
+    {"q": "MVCC kya hai?", "a": "Readers ke liye rows lock karne ki jagah DB kai row versions rakhta hai aur har transaction snapshot se padhta hai. Readers writers ko aur writers readers ko block nahi karte. Dead versions VACUUM saaf karta hai."},
+    {"q": "Postgres ka default isolation level kya hai aur uski limits kya hain?", "a": "READ COMMITTED. Har statement latest committed data dekhta hai, isliye transaction ke andar non-repeatable reads aur phantoms ho sakte hain."},
+    {"q": "Lost update kaise rokte ho?", "a": "`SELECT ... FOR UPDATE`, atomic `SET x = x - n` statements, optimistic version checks, ya retry ke saath REPEATABLE READ/SERIALIZABLE."},
+    {"q": "Deadlock kya hai aur Postgres use kaise handle karta hai?", "a": "Do transactions ek doosre ko chahiye wala lock pakde hue hain. Postgres cycle detect karta hai (`deadlock_timeout` ke baad, default 1s), ek transaction ko error ke saath abort karta hai, aur doosra aage badhta hai. App ko retry karna chahiye."}
+  ]},
+  {"title": "Khud try karo", "text": "Do psql windows kholo. A me `BEGIN; UPDATE wallets SET balance = balance + 1 WHERE student_id = 1;` chalao. B me wo wallet select karo, phir wahi update try karo. Sahi behaviour: B ka select turant purana balance dikhata hai, B ka update **wait** karta hai, aur A ke commit karte hi poora ho jata hai. Final balance 2 zyada hota hai."},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["`current transaction is aborted, commands ignored`", "Transaction me pehle ka koi statement fail hua", "`ROLLBACK`, phir dobara shuru karo"],
+    ["`could not serialize access due to concurrent update`", "REPEATABLE READ ya SERIALIZABLE ko conflict mila", "Poora transaction retry karo"],
+    ["`deadlock detected`", "Do transactions ne rows ulte order me lock kiye", "Ek agreed order me lock karo aur retry karo"],
+    ["Update hamesha ke liye atka hai", "Doosre session ke paas lock hai aur wo `idle in transaction` hai", "`pg_stat_activity` dekho; jaldi commit karo"]
+  ]},
+  {"items": [
+    "BEGIN … COMMIT/ROLLBACK statements ko atomically group karta hai. Postgres DDL ko bhi transactional banata hai.",
+    "ACID: Atomicity, Consistency, Isolation, Durability (WAL ke through).",
+    "Default READ COMMITTED; REPEATABLE READ = har transaction ka snapshot; SERIALIZABLE me retries chahiye.",
+    "MVCC row versions rakhta hai (xmin/xmax); readers writers ko block nahi karte; VACUUM dead versions saaf karta hai.",
+    "`SELECT … FOR UPDATE` rows lock karta hai; `SKIP LOCKED` queues chalata hai; deadlocks se bachne ke liye consistent order me lock karo."
+  ]}
+ ]
+}

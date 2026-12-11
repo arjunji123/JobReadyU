@@ -1,0 +1,141 @@
+{
+ "title": "Data fetching aur caching",
+ "summary": "Server par fetch karo, waterfalls se bacho, aur decide karo ki kya reuse karna hai aur kitni der ke liye.",
+ "part": "Part 2 · How Next.js Renders",
+ "blocks": [
+  {"text": "Plain React app me tum `useEffect` ke andar ya kisi library se fetch karte ho, aur loading aur error flags sambhalte ho. Server Component me tum bas data ko `await` karte ho aur render kar dete ho. Asli mushkil sawaal ye nahi ki *kaise* fetch karein, balki ye hai ki **jawab kitna fresh chahiye**."},
+  {"text": "Server Component me fetch karna"},
+  {"title": "app/repos/page.js", "notes": [
+    {"text": "Standard web fetch, server par chalta hai."},
+    {"text": "fetch 404 ya 500 par throw nahi karta. Khud check karo."},
+    {"text": "Sabse paas wala error.js ise pakad lega."},
+    {"text": "Na useEffect, na isLoading state."}
+  ]},
+  {"text": "Iske bagal me ek `loading.js` add karo, kyunki by default `fetch` **cache nahi hota**: har visit par request dobara hoti hai aur page ko uska wait karna padta hai."},
+  {"title": "Beech wale ko hatao", "text": "Server Component ko database ya service seedha call karni chahiye. Usme apna hi API endpoint call mat karo. Isse bekaar ka network round trip lagta hai aur build ke dauran fail bhi ho sakta hai, jab tumhara server abhi chal hi nahi raha hota."},
+  {"title": "Ek bakery", "text": "Uncached data wo bread hai jo order karne par baked hoti hai. Cached result aaj subah ki baked tray hai. `cacheLife` batata hai ki tray kitni der tak bechi ja sakti hai, aur tag ko phenk dena matlab tray ko dustbin me daalna kyunki recipe badal gayi."},
+  {"text": "Jahan chahiye wahin fetch karo"},
+  {"text": "Agar header aur page dono ko current post chahiye, to dono ko khud maangne do. Ek hi render ke dauran identical `fetch` calls apne aap ek me mila di jaati hain. Isse **request memoization** kehte hain. Database queries ke liye wahi asar paane ke liye function ko React `cache()` me wrap karo."},
+  {"title": "lib/posts.js", "notes": [
+    {"text": "cache() sirf ek request tak chalta hai. Visitors ke beech kuch share nahi hota."},
+    {"text": "$1 ek placeholder hai jo array se bharta hai. Ye SQL injection rokta hai."},
+    {"text": "Aisa post na ho to null."}
+  ]},
+  {"text": "Request waterfalls se bacho"},
+  {"text": "**Waterfall** tab hota hai jab requests ek ke baad ek chalti hain, jabki unhe aisa karne ki zarurat nahi thi. Do 1-second requests peeche-peeche 2 seconds leti hain, par saath-saath 1 second."},
+  {"left": {"title": "Waterfall: lagbhag 2s"}, "right": {"title": "Parallel: lagbhag 1s"}},
+  {"q": "Do independent requests me se har ek 1 second leti hai. Await karne se pehle dono ko start karna madad kyun karta hai?", "options": ["Har request khud tez ho jaati hai", "Wo ek saath wait karti hain, to total lagbhag 1 second hota hai", "Doosri skip ho jaati hai", "Results hamesha ke liye cache ho jaate hain"], "why": "Agli start karne se pehle ek ko await karne se times jud jaate hain. Dono ko start karne se waiting overlap ho jaati hai."},
+  {"text": "Jab koi hissa baaki se kaafi slow ho, to sabko uska wait mat karwao. Use apna component aur `<Suspense>` boundary do. Fast content pehle dikhta hai aur slow hissa baad me **stream** hota hai, matlab server page ko tukdon me bhejta hai."},
+  {"title": "app/dashboard/page.js", "notes": [
+    {"text": "Turant bhej diya jaata hai."},
+    {"text": "Har boundary apne time par bharti hai."},
+    {"text": "await boundary ke andar rehta hai, uske upar nahi."}
+  ]},
+  {"text": "'use cache' se caching"},
+  {"text": "**Caching** matlab result ko save karke reuse karna, taaki slow kaam dobara na karna pade. Cache Components ke saath, jab tak tum na kaho kuch cache nahi hota. Tum ye `'use cache'` directive se kehte ho, jo async function ya component ke sabse upar likha jaata hai."},
+  {"title": "lib/posts.js", "notes": [
+    {"text": "Is function ki return value ab save hoti hai aur reuse hoti hai."},
+    {"text": "Saved value kitni der tak achhi rehti hai."},
+    {"text": "Ek label, taaki baad me tum is entry ko phenk sako."},
+    {"text": "Arguments cache key ka hissa hain: har slug ki ek entry."}
+  ]},
+  {"text": "**Cache key** saved result ki pehchaan hai. Next.js use function, uske arguments aur jo bhi bahari variables wo use karta hai, unse banata hai. Alag slug, alag entry."},
+  {"text": "**Cache key** rakhe hue jar par laga label hai. Same function, same arguments, same label, to tumhe wahi jar milta hai. Jo bhi cheez jawab badalti hai use label ka hissa hona chahiye, jiska practical matlab hai use argument ke roop me pass karna."},
+  {"text": "Kitni der: cacheLife"},
+  {"text": "Teen timers freshness batate hain. **stale**: browser bina puchhe kitni der use reuse karta hai. **revalidate**: iske baad server use background me refresh karta hai. **expire**: iske baad agar koi visit na ho, to purani value serve nahi hoti."},
+  {"title": "Built-in cacheLife profiles", "head": ["Profile", "stale", "revalidate", "expire"], "rows": [
+    ["`default`", "5 min", "15 min", "kabhi nahi"],
+    ["`seconds`", "30 s", "1 s", "60 s"],
+    ["`minutes`", "5 min", "1 min", "1 hour"],
+    ["`hours`", "5 min", "1 hour", "1 day"],
+    ["`days`", "5 min", "1 day", "1 week"],
+    ["`weeks`", "5 min", "1 week", "30 days"],
+    ["`max`", "5 min", "30 days", "1 year"]
+  ]},
+  {"text": "Tum ek object bhi pass kar sakte ho: `cacheLife({ stale: 60, revalidate: 600, expire: 3600 })`, times seconds me. Har cache ke liye `cacheLife` likho, taaki agle padhne wale ko default yaad na rakhna pade."},
+  {"text": "Cached value ko phenkna"},
+  {"text": "Jab user kuch edit kare aur use dikhne ki ummeed ho, to sirf time limits kaafi nahi hoti. **Revalidation** matlab saved data ko out of date mark karna. Ye tum us server code se call karte ho jo data badalta hai (lectures 6 aur 7 dikhate hain kahan)."},
+  {"title": "Chaar tools", "head": ["Call", "Effect", "Kab use karein"], "rows": [
+    ["`updateTag(tag)`", "Abhi expire ho jaata hai, agla read fresh data ka wait karta hai", "User ko apna change dikhna zaroori ho. Sirf Server Actions me"],
+    ["`revalidateTag(tag, 'max')`", "Refresh karte waqt purani value ek baar aur serve karta hai", "Thoda delay chalega, jaise CMS update"],
+    ["`revalidatePath(path)`", "Poore route ko invalidate karta hai", "Tags pata nahi hain"],
+    ["`refresh()`", "Page ko dobara render karta hai, server caches rakhta hai", "Sirf uncached data badla ho. Sirf Server Actions me"]
+  ]},
+  {"text": "Baasi bread badalne ke do tarike. `updateTag` kehta hai \"abhi phenk do, agla customer fresh loaf ka wait karega\". `revalidateTag(tag, 'max')` kehta hai \"nayi loaf baked hone tak ye wali bechte raho\". Jab user ko apna edit dikhna zaroori ho, pehla use karo."},
+  {"title": "revalidateTag(tag, 'max') ke saath stale-while-revalidate", "steps": [
+    {"label": "Data badalta hai", "sub": "tag stale mark hota hai"},
+    {"label": "Visitor 1", "sub": "purani value jaldi milti hai"},
+    {"label": "Background", "sub": "fresh value ban rahi hai"},
+    {"label": "Visitor 2", "sub": "nayi value milti hai"}
+  ]},
+  {"text": "Ek-argument wala form `revalidateTag(tag)` Next.js 16 me deprecated hai. Hamesha doosra argument do."},
+  {"text": "Rules aur jaal"},
+  {"text": "Cached function **request data** jaise cookies ya headers nahi padh sakta, kyunki ek saved result kai requests me share hota hai. Value ko bahar padho aur argument ke roop me andar pass karo."},
+  {"title": "Cookie padho, phir uski value se cache karo", "notes": [
+    {"text": "Cookies chhoti values hain jo browser har request ke saath bhejta hai."},
+    {"text": "Value argument ke roop me cache me jaati hai."},
+    {"text": "Har currency ki ek entry. <Prices /> ko Suspense me wrap karo."}
+  ]},
+  {"title": "Ek user ka data doosre ko leak hona", "text": "Agar cached function user-specific data return karta hai, to user ID argument **hona hi chahiye**. Bina arguments wala cached `getMyOrders()` ek insaan ke orders sabko serve kar dega."},
+  {"text": "By default, runtime par bani entries ek server ki memory me rehti hain. Serverless hosting (jahan servers zarurat par start aur stop hote hain) par wo requests ke beech bach nahi paati. `'use cache: remote'` unhe tumhare host ke diye shared cache me rakhta hai, ek network hop ki keemat par."},
+  {"text": "Component ya poori file ko cache karna"},
+  {"text": "`'use cache'` component par bhi kaam karta hai, jo uska rendered output save karta hai. File ke top par ho to us file ke har export par lagta hai, aur sab async hone chahiye."},
+  {"title": "components/PopularPosts.js", "notes": [
+    {"text": "Props cache key ka hissa hain."},
+    {"text": "Popularity list ek din purani ho sakti hai."},
+    {"text": "Post queries wala hi tag, to ek call sabko refresh kar deti hai."}
+  ]},
+  {"title": "Lifetime chunna", "head": ["Data", "Sahi choice"], "rows": [
+    ["Legal pages, docs", "`max` plus ek tag"],
+    ["Blog posts", "`hours` ya `days` plus ek tag"],
+    ["Product catalogue", "`hours` plus ek tag"],
+    ["Live scores, stock count", "Cache nahi, stream karo"],
+    ["Personal inbox", "Shared cache nahi"]
+  ]},
+  {"title": "Pehli request, repeat request, update", "messages": [
+    {"text": "/products kholo"},
+    {"text": "getProducts() cached hai?"},
+    {"text": "nahi: query chalao, phir result store karo"},
+    {"text": "/products phir kholo"},
+    {"text": "haan: wahi return karo, query nahi"},
+    {"text": "Server Action ek product save karta hai"},
+    {"text": "updateTag(\"products\"): entry expire"}
+  ]},
+  {"text": "Cache Components ke bina projects"},
+  {"text": "Bahut saare existing apps purana model use karte hain. Tumhe use pehchanna aana chahiye."},
+  {"title": "Purane model se naye model tak", "head": ["Cache Components ke bina", "Cache Components ke saath"], "rows": [
+    ["`fetch(url, { cache: 'force-cache' })`", "`'use cache'`"],
+    ["`fetch(url, { next: { revalidate: 60 } })`", "`cacheLife(...)`"],
+    ["`fetch(url, { next: { tags } })`", "`cacheTag(...)`"],
+    ["DB queries ke liye `unstable_cache(fn)`", "`'use cache'`"],
+    ["`export const revalidate = 60`", "`cacheLife(...)`"],
+    ["`export const dynamic = 'force-dynamic'`", "Uncached data ke liye default"]
+  ]},
+  {"text": "Interviews me history matter karti hai. Next.js 13 aur 14 me `fetch` by default cached tha. Next.js 15 se ye by default cached nahi hai."},
+  {"text": "Browser me fetch karna"},
+  {"text": "Browser-side fetching ki ab bhi jagah hai: live search, infinite scroll, wo data jo har kuch seconds me refresh hota hai. Route Handler ke saath SWR ya TanStack Query (React topic) use karo. Tum server par fetch start karke un-awaited Promise ko Client Component ko bhi de sakte ho, aur wahan `<Suspense>` ke andar React `use()` se padh sakte ho."},
+  {"title": "Browser ko Promise thamao", "notes": [
+    {"text": "await nahi: request start ho jaati hai aur rendering chalti rehti hai."},
+    {"text": "Promise Client Component tak pahunch sakta hai."}
+  ]},
+  {"title": "app/post/Comments.js", "notes": [
+    {"text": "Value aane tak suspend rehta hai."}
+  ]},
+  {"text": "Data ke har piece ke liye ek sawaal poochho: \"paanch minute purani value dikhana kitna galat hai?\""},
+  {"q": "Ek admin Server Action me naya product save karta hai aur use list me turant dikhna chahiye. Kaunsi call sabse sahi hai?", "options": ["revalidateTag('products', 'max')", "updateTag('products')", "cacheLife(\"seconds\")", "router.back()"], "why": "updateTag entry ko turant expire karta hai, jisse read-your-own-writes milta hai. max wala revalidateTag ab bhi purani list dikha sakta hai."},
+  {"title": "Khud try karo", "text": "`use cache` aur `cacheLife(\"minutes\")` wale function se current time dikhao, uske bagal me `Suspense` ke andar ek doosra component rakho jo `await connection()` call karke time dikhaye. `next build` phir `next start` chalao (`cacheComponents` enabled ke saath). Sahi result: refresh karne par uncached time har baar badle, jabki cached wala kuch der tak same rahe."},
+  {"title": "Caching questions", "items": [
+    {"q": "Kya Next.js me fetch by default cached hota hai?", "a": "Nahi, version 15 ke baad se nahi. `use cache` (Cache Components) se cache karo, ya purane model me `cache: \"force-cache\"` se."},
+    {"q": "Request memoization vs caching?", "a": "Memoization ek request ke andar duplicate calls hata deta hai aur phir bhool jaata hai. Caching results ko requests aur users ke beech rakhta hai."},
+    {"q": "revalidateTag vs updateTag?", "a": "updateTag turant expire karta hai aur sirf Server Actions me chalta hai. Profile ke saath revalidateTag refresh karte waqt stale data serve karta hai, aur Route Handlers me bhi chalta hai."},
+    {"q": "Request waterfall kaise fix karte ho?", "a": "Independent requests ko Promise.all se saath me start karo, ya unhe alag Suspense boundaries me baanto."}
+  ]},
+  {"items": [
+    "Server Components me data ko seedha await karo aur `res.ok` check karo.",
+    "Independent requests parallel chalao aur slow hisson ko stream karo.",
+    "Jab tak `'use cache'` nahi likhte kuch cache nahi hota.",
+    "`cacheLife` time set karta hai, `cacheTag` entry ko naam deta hai.",
+    "Instant updates ke liye `updateTag`, background wale ke liye `revalidateTag(tag, 'max')`."
+  ]}
+ ]
+}

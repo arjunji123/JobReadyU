@@ -1,0 +1,135 @@
+{
+ "title": "Compiler errors, runtime validation & migration",
+ "summary": "Lambe errors ko shaanti se padho, bahar se aane wale data ko check karo, aur JavaScript project ko TypeScript me move karo.",
+ "part": "Part 4 · Real projects",
+ "blocks": [
+  {"text": "Compiler errors bina ghabraye padhna"},
+  {"text": "TypeScript errors lambe ho sakte hain, lekin unka ek structure hota hai. **Pehli line** batati hai ki top level par kya fail hua. Har indented line ek step aur gehra jaati hai, aur **sabse gehri line** aksar asli wajah hoti hai. Pehli line (aur uski location) padho taaki pata chale kahan, phir seedha aakhri line par jao taaki pata chale kyun."},
+  {"text": "Lamba error ek hi sentence hai jo zoom levels me bataya gaya hai: \"ye object fit nahi hota, **kyunki** ye property fit nahi hoti, **kyunki** ye type galat hai\". Pehli line se pata karo ki tum kahan ho, phir aakhri aur sabse zyada indented line par jao asli wajah ke liye."},
+  {"title": "long-error.ts", "notes": [
+   {"text": "Asli galti yahan hai: qty text hai"},
+   {"text": "Error yahan report hota hai, jahan dono milte hain"}
+  ]},
+  {"title": "Wo errors jo har hafte dikhenge", "head": ["Code", "Message (short)", "Aam fix"], "rows": [
+   ["TS2322", "Type X is not assignable to type Y", "Value theek karo, ya target type ko widen karo"],
+   ["TS2345", "Argument of type X is not assignable to parameter Y", "Call site ko function signature se compare karo"],
+   ["TS2339", "Property p does not exist on type T", "Typo? Union narrow karna hai? Interface extend karna hai?"],
+   ["TS2532 / TS18048", "Object / value is possibly undefined", "Optional chaining, `??`, ya asli check"],
+   ["TS7006", "Parameter implicitly has an any type", "Parameter annotate karo"],
+   ["TS7053", "Element implicitly has an any type (string index)", "`keyof`, Record use karo, ya key narrow karo"],
+   ["TS2307", "Cannot find module", "Install karo, `@types` install karo, path/moduleResolution theek karo"],
+   ["TS2741", "Property x is missing in type", "Property add karo ya use optional banao"],
+   ["TS2554", "Expected N arguments, but got M", "Signature / overloads check karo"]
+  ]},
+  {"text": "Do errors jo lagbhag sabko confuse karte hain"},
+  {"title": "string-key.ts", "notes": [
+   {"text": "String \"juice\" ho sakti hai, jo yahan hai hi nahi"},
+   {"text": "Requirement caller par daal do"},
+   {"text": "Users ya URLs se aaye text ke liye"}
+  ]},
+  {"title": "object-keys.ts", "notes": [
+   {"text": "string[] type hai, kyunki objects me extra keys ho sakti hain"},
+   {"text": "Aksar tumhe wahi chahiye tha"}
+  ]},
+  {"left": {"title": "Error ko chup karana", "items": ["Har jagah `as any`", "Bina wajah ke `// @ts-ignore`", "`strict` off kar dena"]}, "right": {"title": "Wajah ko theek karna", "items": ["Guard ya schema se narrow karo", "`@ts-expect-error` + comment, sirf jab sach me zarurat ho", "Asli shape ko model karo"]}},
+  {"text": "Debugging tips"},
+  {"items": [
+   "Editor me hover karo: tooltip inferred type dikhata hai. `type X = typeof value` ko scratchpad ki tarah use karo.",
+   "Error ko us line par le jaane ke liye `satisfies` / explicit annotations use karo jo sach me galat hai.",
+   "Files ke across live error list ke liye terminal me `tsc --noEmit --watch` chalao.",
+   "Agar error me bahut bada expanded type aaye, to ek intermediate named `type` alias add karo taaki message chhota ho jaaye.",
+   "`@types` install karne ke baad bhi purane errors? Editor me TS server restart karo."
+  ]},
+  {"q": "Ek error is par khatam hota hai: \"Type 'string | undefined' is not assignable to type 'string'\". Sabse achha fix kya hai?", "options": ["`as any` lagao", "Missing case ko check ya `??` se handle karo", "`strictNullChecks` band kar do", "Variable ka naam badal do"], "why": "Value sach me `undefined` ho sakti hai. Pehle decide karo ki tab kya hona chahiye."},
+  {"text": "Confusing error ke liye ek shaant routine"},
+  {"items": [
+   {"title": "Pehle error ko pehle theek karo", "text": "Ek galat type aksar neeche ke kai aur errors ki chain bana deta hai."},
+   {"title": "Dono sides par hover karo", "text": "Dekho TypeScript value ko kya samajhta hai, aur target kya expect karta hai."},
+   {"title": "Beech me annotate karo", "text": "Kisi intermediate value ko explicit type do. Error wahan chala jaata hai jahan galat value ban rahi hai."},
+   {"title": "Chhota karo", "text": "Kuch relevant lines ko scratch file ya online TypeScript Playground me copy karo."},
+   {"title": "Pehle kyun poocho, phir fix karo", "text": "Agar tumhara jawab `as` hai, to khud ko samjhao ki compiler galat kyun hai. Aksar wo galat nahi hota."}
+  ]},
+  {"title": "Lambe error ko bahar se andar padho", "root": {"label": "Type 'A' is not assignable to type 'B'", "sub": "headline: kaun se do cheezein", "children": [
+   {"label": "Types of property 'user' are incompatible", "sub": "kahan dekhna hai", "children": [
+    {"label": "Type 'string' is not assignable to type 'number'", "sub": "asli wajah sabse gehri line hai"}
+   ]}
+  ]}},
+  {"text": "Bahar ka data unknown hota hai"},
+  {"text": "**Boundary** wo har jagah hai jahan data tumhare program me aata hai: API response, request body, `localStorage`, file, environment variable (bahar se pass ki gayi setting). Types erase ho jaate hain, isliye inhe koi apne aap check nahi karta. Tumhe ek asli check likhna padega jo run ho."},
+  {"title": "Ek baar check karo, darwaze par", "steps": [
+   {"label": "Bahar ka data", "sub": "unknown"},
+   {"label": "Validator", "sub": "runtime par chalta hai"},
+   {"label": "Tumhara code", "sub": "trusted types"}
+  ], "edges": ["andar aata hai", "pass hota hai"]},
+  {"text": "Airport security socho. Bags ko **ek baar**, entrance par check karte hain, aur terminal ke andar sab relax rehte hain. Data ko wahin validate karo jahan wo aata hai, phir types par bharosa kar sakte ho. Is check ke bina andar ka type bas ek ummeed bhara label hai."},
+  {"title": "manual-check.ts", "notes": [
+   {"text": "Haath se likha guard"},
+   {"text": "Har property check karni padti hai"},
+   {"text": "age text ke roop me aata hai, jise cast miss kar deta"}
+  ]},
+  {"text": "Ye kaam karta hai, lekin type aur check do baar likhne padte hain aur wo alag ho sakte hain. **Validation library** isse solve karti hai: tum shape ek baar **schema** (ek object jo values check kar sakta hai) me describe karte ho, aur type use se derive karte ho. Zod ek popular choice hai; `npm i zod` se install karo."},
+  {"title": "zod-basics.ts", "notes": [
+   {"text": "Ek runtime object jo rules jaanta hai"},
+   {"text": "Static type, schema se derive hua"},
+   {"text": "Kabhi throw nahi karta; success true ya false deta hai"},
+   {"text": "Ek discriminated union, isliye narrowing kaam karti hai"}
+  ]},
+  {"text": "Wahi idea tumhe Generics lecture ke typed fetch helper ka safe version deta hai. Type choose karke ummeed rakhne ki jagah, caller ek schema pass karta hai, aur type usse nikalta hai."},
+  {"title": "safe-fetch.ts", "notes": [
+   {"text": "S wahi schema hai jo caller pass kare"},
+   {"text": "Response ko unknown maano"},
+   {"text": "Data match na kare to throw karta hai"},
+   {"text": "Result type schema se aata hai"}
+  ]},
+  {"title": "Environment variables", "text": "Node me har `process.env.X` `string | undefined` hota hai. Inhe startup par ek schema se ek baar validate karo aur typed result export karo. Phir koi missing setting boot par hi fail hogi, request ke beech me nahi."},
+  {"text": "JavaScript project ko TypeScript me move karna"},
+  {"text": "Sab kuch ek saath rewrite karne ki zarurat nahi. `.js` aur `.ts` files ek hi project me reh sakti hain, to tum ek-ek file move kar sakte ho aur ship karte rehte ho."},
+  {"items": [
+   {"title": "Tools add karo", "text": "`typescript` install karo, `tsconfig.json` banao, aur `allowJs: true` set karo taaki `.js` files project ka hissa ban jaayein."},
+   {"title": "JavaScript ko halka check karo", "text": "Kuch rename karne se pehle errors dekhne ke liye ek `.js` file ke upar `// @ts-check` add karo (ya `checkJs` set karo)."},
+   {"title": "Pehle leaf files rename karo", "text": "Un files se shuru karo jo kam import karti hain, jaise helpers aur constants. `.ts` me rename karo aur errors fix karo."},
+   {"title": "Boundaries ko type karo", "text": "Jahan data aata hai wahan types aur validation lagao. Jin libraries ko zarurat hai unke liye `@types/*` install karo."},
+   {"title": "Tight karo", "text": "Agar `strict: false` se shuru kiya tha, to flags ek-ek karke enable karo, aur aakhir me `strict: true`."}
+  ]},
+  {"title": ".js file me JSDoc types", "notes": [
+   {"text": "Is file ke liye type checking on karta hai"},
+   {"text": "JSDoc: comment ke andar likhe types"},
+   {"text": "Square brackets ka matlab optional"}
+  ]},
+  {"title": "Escape hatches, best se worst", "head": ["Tool", "Kya karta hai", "Kab"], "rows": [
+   ["`unknown` + ek check", "Safe rehta hai", "Default choice"],
+   ["`as SomeType`", "Type ko override karta hai", "Tum kuch jaante ho jo TS nahi jaanta"],
+   ["`// @ts-expect-error`", "Agli line ko chup karata hai, aur error na ho to complain karta hai", "Temporary, wajah ke saath"],
+   ["`// @ts-ignore`", "Agli line ko hamesha ke liye chup karata hai", "Avoid karo"],
+   ["`any`", "Checking band kar deta hai aur phailta hai", "Aakhri raasta"]
+  ]},
+  {"text": "Project ko imaandaar rakhna"},
+  {"text": "**CI** (continuous integration) ek server hai jo tumhare har push par checks apne aap chalata hai. Wahan type check add karo, taaki toota hua type kabhi chupchaap main branch tak na pahunch sake."},
+  {"title": "package.json", "notes": [
+   {"text": "Ise locally aur CI me chalao"},
+   {"text": "&& check fail hone par build rok deta hai"},
+   {"text": "Test runners types strip kar dete hain, isliye wo check ki jagah nahi le sakte"}
+  ]},
+  {"title": "Migrate karte waqt temporary settings", "head": ["Setting", "Kyun", "Baad me"], "rows": [
+   ["`allowJs: true`", "`.js` aur `.ts` mix karo", "Hata do"],
+   ["`checkJs: false`", "Purani files ke errors ki baadh nahi aati", "File by file check karo"],
+   ["`strict: false`", "Zaroori: strict ab default hai", "`true` set karo"]
+  ]},
+  {"text": "Linter wo checks jodta hai jo compiler nahi karta. **typescript-eslint** ke saath yahan sabse zaroori rules `no-explicit-any` aur `no-floating-promises` hain, jo us promise ko flag karta hai jise tum `await` karna bhool gaye."},
+  {"title": "Real life me", "text": "Migration ghar me rehte hue uski renovation jaisa hai. Tum ek-ek kamra khatam karte ho, aur baaki ghar chalta rehta hai."},
+  {"text": "Apne `any`s ko kabhi-kabhi gino. Migration tab khatam hota hai jab wo dikhna band ho jaayein, tab nahi jab aakhri file rename ho jaaye."},
+  {"q": "`// @ts-expect-error`, `// @ts-ignore` se behtar kyun hai?", "options": ["Ye tez chalta hai", "Line me problem na rehne par ye error report karta hai", "Ye problem ko fix kar deta hai", "Ye sirf tests me kaam karta hai"], "why": "Taaki purane suppressions saalon tak code me chhupe na rahein."},
+  {"title": "Khud try karo", "text": "Apni ek chhoti JavaScript file lo, use `.ts` me rename karo aur `strict` on karo. `any` likhe bina errors fix karo. Sahi result: `tsc --noEmit` chup rahe, aur `JSON.parse` ya `fetch` se aane wali har value `unknown` type ki ho aur use karne se pehle check ho."},
+  {"title": "Interview round", "items": [
+   {"q": "Bade JavaScript codebase ko kaise migrate karoge?", "a": "Dheere-dheere: `allowJs` ke saath TypeScript add karo, files ko `@ts-check` se check karo, pehle leaf modules rename karo, boundaries ko type aur validate karo, phir compiler flags tight karo, aur poore time CI me `tsc --noEmit` chalao."},
+   {"q": "`as User` validation kyun nahi hai?", "a": "Wo build time par erase ho jaata hai. Koi code actual value ko type se compare karne ke liye chalta hi nahi."}
+  ]},
+  {"items": [
+   "Error ko pehli line (kahan) se sabse gehri line (kyun) tak padho.",
+   "Bahar se aayi har cheez `unknown` hai jab tak runtime check kuch aur saabit na kare.",
+   "Zod jaisi schema library check aur type dono ke liye ek hi source deti hai.",
+   "`allowJs` aur `@ts-check` ke saath file by file migrate karo.",
+   "`@ts-ignore` aur `any` ki jagah wajah ke saath `@ts-expect-error` lo."
+  ]}
+ ]
+}

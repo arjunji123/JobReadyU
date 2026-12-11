@@ -1,0 +1,117 @@
+{
+ "title": "Window functions",
+ "summary": "Rank, running totals, LAG/LEAD aur moving averages: rows ko collapse kiye bina rows ke beech calculations.",
+ "part": "Part 4 · Advanced querying",
+ "blocks": [
+  {"text": "Wo problem jo GROUP BY solve nahi kar sakta"},
+  {"text": "GROUP BY rows ko *collapse* kar deta hai. Lekin aksar tumhe har row **ke saath** uske padosiyon se nikla ek number chahiye: \"har score aur course me uska rank\", \"har month aur running total\". **Window function** related rows ke ek set (*window*) par compute karta hai aur har row ko rakhta hai."},
+  {"left": {"title": "GROUP BY", "items": [
+   "3 courses → 3 rows",
+   "Individual rows chali jaati hain",
+   "Score ko course average ke bagal me nahi dikha sakte"
+  ]}, "right": {"title": "Window function", "items": [
+   "6 enrollments → 6 rows",
+   "Har row bachti hai",
+   "Score aur course average saath-saath"
+  ]}},
+  {"text": "OVER() ki anatomy"},
+  {"title": "syntax", "notes": [
+   {"text": "PARTITION BY = GROUP BY jaisa, bas collapse kiye bina"},
+   {"text": "ORDER BY \"previous/next\" aur rank order define karta hai"},
+   {"text": "ROWS BETWEEN … AND … moving calculations ke liye window ko chhota karta hai"}
+  ]},
+  {"title": "score vs course average", "notes": [
+   {"text": "OVER ke andar ORDER BY nahi → window poori partition hai"},
+   {"text": "Window functions expressions ke andar use ho sakte hain"}
+  ]},
+  {"text": "`OVER (PARTITION BY course_id)` ko aise padho: is row ke liye, usi course ki saari rows par nazar daalo, number nikaalo, aur mere bagal me likh do. Kisi ko merge nahi kiya jaata. Chhe rows andar jaati hain aur chhe rows bahar aati hain."},
+  {"text": "Ranking: ROW_NUMBER vs RANK vs DENSE_RANK"},
+  {"text": "Ye trio interviews me sabse zyada pucha jaane wala window topic hai. Inme sirf **ties** ko handle karne ka tareeka alag hai. Hamare globally sorted scores me ek tie hai (85, 85):"},
+  {"title": "Saari enrollments par ORDER BY score DESC", "caption": "Meera 95, Diya 91, Diya 88, Aarav 85, Kabir 85, Aarav 72. Tied pair highlighted hai.", "rows": [
+   {"label": "score"},
+   {"label": "ROW_NUMBER"},
+   {"label": "RANK"},
+   {"label": "DENSE_RANK"}
+  ]},
+  {"title": "Ranking functions", "head": ["Function", "Ties ko milta hai", "2 ki tie ke baad", "Kis liye"], "rows": [
+   ["`ROW_NUMBER()`", "Alag numbers (tie-break na lagao to arbitrary order)", "…4, 5, 6", "Dedupe, pagination, \"har group se ek chuno\""],
+   ["`RANK()`", "Same number", "…4, 4, **6** (gap)", "Olympic style ranking"],
+   ["`DENSE_RANK()`", "Same number", "…4, 4, **5** (gap nahi)", "\"Nth highest salary\""],
+   ["`NTILE(n)`", "n buckets me baant deta hai", "—", "Quartiles, percentiles"]
+  ]},
+  {"title": "har course ka top scorer", "notes": [
+   {"text": "Har course ke liye numbering dobara shuru karo"},
+   {"text": "student_id par tie-break lagao taaki result deterministic ho"},
+   {"text": "Window function par WHERE me filter nahi kar sakte: pehle subquery/CTE me wrap karo, phir filter karo"}
+  ]},
+  {"text": "\"Har group ke Top N\" ek aisa pattern hai jo jitna practise karoge utna kaam aayega. ROW_NUMBER + PARTITION BY + bahar WHERE rn <= N. Bas itna hi."},
+  {"q": "Scores 100, 90, 90, 80 hain. DENSE_RANK() 80 ko kya deta hai?", "options": [
+   "3",
+   "4",
+   "2",
+   "1"
+  ], "why": "DENSE_RANK: 100 → 1, dono 90 → 2, 80 → 3. RANK 4 deta (tie ke baad gap). ROW_NUMBER bhi 4 deta."},
+  {"text": "Walkthrough: ek partition, teen ranking functions"},
+  {"title": "Course 1, teen tareeko se ranked", "head": ["student_id", "score", "row_number", "rank", "dense_rank"], "rows": [
+   ["2", "91", "1", "1", "1"],
+   ["1", "85", "2", "2", "2"],
+   ["3", "85", "3", "2", "2"]
+  ]},
+  {"text": "Students 1 aur 3 dono ne 85 score kiya. `ROW_NUMBER` phir bhi unhe alag numbers deta hai, isliye tie-breaker decide karta hai ki kaun 2 hai aur kaun 3. `RANK` aur `DENSE_RANK` dono ko 2 dete hain."},
+  {"title": "Har course ka top scorer (upar ki query ka result)", "head": ["course_id", "student_id", "score"], "rows": [
+   ["1", "2", "91"],
+   ["2", "4", "95"],
+   ["3", "2", "88"]
+  ]},
+  {"text": "Running totals aur frames"},
+  {"text": "Jab tum `OVER` ke andar `ORDER BY` jodte ho, aggregate cumulative ho jaata hai. **Frame** partition ka wo hissa hai jo function sach me padhta hai. `ORDER BY` ke saath default frame hota hai \"partition ke start se current row aur uske *peers* tak\" (wo rows jo ORDER BY me uske saath tie hain). Moving averages ke liye frame khud likho: `1 PRECEDING` ka matlab ek row pehle."},
+  {"title": "cumulative aur moving", "notes": [
+   {"text": "OVER ke andar ORDER BY SUM ko running sum bana deta hai"},
+   {"text": "Explicit frame: current row aur uske pehle wali. ROWS rows ginta hai; doosra mode, RANGE, tied rows ko ek block maanta hai"}
+  ]},
+  {"title": "Frame: ROWS BETWEEN 1 PRECEDING AND CURRENT ROW", "caption": "React wali row ke liye window sarak kar Node.js aur React ko cover karti hai.", "rows": [
+   {"label": "fee"}
+  ]},
+  {"text": "Frame ek chhota viewing slot hai jo tumhare saath table me neeche sarakta hai. Har row par wo alag padosiyon ko cover karta hai, aur function sirf wahi dekhta hai jo andar hai. Running total ek aisa slot hai jo upar se badhta hi rehta hai."},
+  {"q": "Ek table me roz ki ek row hai, teen alag dinon par amounts 10, 20 aur 30. `SUM(amount) OVER (ORDER BY day)` un rows par kya dikhata hai?", "options": [
+   "60, 60, 60",
+   "10, 30, 60",
+   "10, 20, 30",
+   "30, 50, 30"
+  ], "why": "OVER ke andar ORDER BY sum ko cumulative bana deta hai. Iske bina har row par poora total 60 dikhta."},
+  {"text": "LAG, LEAD, FIRST_VALUE"},
+  {"title": "padosiyon ko dekhna", "notes": [
+   {"text": "LAG(x) = pichhli row ki value; pehli row ke liye NULL"},
+   {"text": "LAG(x, offset, default): 3rd argument NULL ki jagah leta hai"},
+   {"text": "ORDER BY DESC ke saath FIRST_VALUE har row par max-fee wale course ka naam deta hai"}
+  ]},
+  {"title": "Window function menu", "head": ["Family", "Functions", "Typical sawaal"], "rows": [
+   ["Ranking", "`ROW_NUMBER`, `RANK`, `DENSE_RANK`, `NTILE`", "Har group ke Top N"],
+   ["Offset", "`LAG`, `LEAD`", "Pichhle month se change"],
+   ["Value", "`FIRST_VALUE`, `LAST_VALUE`, `NTH_VALUE`", "Best/first se compare karo"],
+   ["Aggregate as window", "`SUM`, `AVG`, `COUNT`, `MIN`, `MAX` … `OVER`", "Running totals, total me hissa"],
+   ["Distribution", "`PERCENT_RANK`, `CUME_DIST`", "Score ka percentile"]
+  ]},
+  {"title": "LAST_VALUE ka surprise", "text": "`ORDER BY` ke saath default frame *current row* par khatam hota hai, isliye `LAST_VALUE(x) OVER (ORDER BY ...)` bas current row ki value hi return karta hai. `ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING` jodo."},
+  {"title": "Window reuse karo", "text": "Use ek baar naam do: `... SUM(fee) OVER w, AVG(fee) OVER w FROM courses WINDOW w AS (ORDER BY id)`."},
+  {"title": "Interview corner", "items": [
+   {"q": "GROUP BY vs window function?", "a": "GROUP BY har group ki ek row return karta hai. Window function saari rows rakhta hai aur related rows ki window se ek computed column jodta hai."},
+   {"q": "LIMIT/OFFSET ke bina 3rd highest score dhundo.", "a": "`SELECT DISTINCT score FROM (SELECT score, DENSE_RANK() OVER (ORDER BY score DESC) r FROM enrollments) t WHERE r = 3;`"},
+   {"q": "Window function ko WHERE me kyun nahi rakh sakte?", "a": "Windows WHERE/GROUP BY/HAVING ke baad compute hote hain (logical order). Subquery ya CTE me compute karo, phir bahar filter karo."}
+  ]},
+  {"title": "Window functions kahan chalte hain", "steps": [
+   {"label": "FROM, WHERE"},
+   {"label": "GROUP BY, HAVING"},
+   {"label": "Window functions", "sub": "bachi hui rows dekhte hain"},
+   {"label": "ORDER BY, LIMIT"}
+  ], "caption": "Kyunki `WHERE` pehle chalta hai, tum wahan window result par filter nahi kar sakte. Query ko wrap karo aur bahar filter karo."},
+  {"title": "Class average wala report card", "text": "`GROUP BY` ek sheet deta hai jisme class average hai, aur usme se students gayab hain. Window function har student ko uska apna report card deta hai, aur uske ek kone me class average aur uska rank print karta hai."},
+  {"title": "Khud try karo", "text": "Har enrollment ke liye student_id, score aur us course ke best score se difference dikhao. Sahi result me 6 rows hain; har course ka best student `0` dikhata hai, student 1 course 1 me `-6` aur course 2 me `-23` dikhata hai."},
+  {"items": [
+   "`func() OVER (PARTITION BY … ORDER BY … frame)`: rows ke beech compute karta hai, rows rakhta hai.",
+   "ROW_NUMBER unique hai; RANK me ties ke baad gaps aate hain; DENSE_RANK me nahi.",
+   "OVER me ORDER BY aggregates ko cumulative banata hai; ROWS frames moving averages dete hain.",
+   "LAG/LEAD padosiyon ko dekhte hain; window result par filter karne ke liye use CTE/subquery me wrap karo."
+  ]}
+ ]
+}

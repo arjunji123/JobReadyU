@@ -1,0 +1,129 @@
+{
+ "title": "Volumes aur networking",
+ "summary": "Containers marne par bhi apna data bachao, aur containers ko ek doosre ko dhundhne aur safely baat karne do.",
+ "part": "Part 3 · Real applications",
+ "blocks": [
+  {"text": "Containers bhool jaate hain"},
+  {"text": "Container jo kuch bhi likhta hai wo uski writable layer me jata hai. Container hatao to layer bhi chali jati hai. Temporary files ke liye ye theek hai, par **database** ke liye tabahi hai, wo program jo tumhare users ka data rakhta hai."},
+  {"text": "Solution ye hai ki zaroori files container ke **bahar** store karo, aur us storage ko container ke andar ek folder par plug kar do. Isse **mounting** kehte hain."},
+  {"title": "Mount ke teen kisam", "head": ["Kind", "Data kahan rehta hai", "Kiske liye best"], "rows": [
+    ["**Named volume**", "Storage area jise Docker manage karta hai", "Databases aur uploaded files"],
+    ["**Bind mount**", "Host machine par tumhara chuna hua folder", "Development me live source code, settings files"],
+    ["**tmpfs mount**", "Sirf memory, container rukte hi gayab (Linux)", "Sensitive temporary data"]
+  ]},
+  {"title": "Container mar sakta hai, volume bacha rehta hai", "edges": [
+    {"label": "data likha"},
+    {"label": "wahi data padhta hai"}
+  ]},
+  {"title": "Database jo bach jaye", "notes": [
+    {"text": "Line ke end me backslash ka matlab \"command neeche continue hota hai\"."},
+    {"text": "Official PostgreSQL image password ke bina start hone se mana kar deti hai. Ye sirf local practice ke liye hai."},
+    {"text": "volume-name:path-inside. PostgreSQL 18 se image data /var/lib/postgresql ke neeche rakhti hai. Version 17 aur purane /var/lib/postgresql/data use karte the."},
+    {"text": "Major version pin karo. Database ko naye major version par le jane ke liye upgrade procedure chahiye, sirf naya tag nahi."}
+  ]},
+  {"text": "Har baar image documentation me data folder check karo. Galat path mount kiya to sab theek dikhega, us din tak jab tak tum container dobara nahi banate."},
+  {"title": "Development ke liye bind mounts", "notes": [
+    {"text": "$(pwd) tumhara current folder hai. Laptop par file edit karo aur container use turant dekh leta hai. -w working folder set karta hai."},
+    {"text": "--watch files badalne par Node ko restart karwata hai."}
+  ]},
+  {"title": "Volume backup nahi hai", "text": "Ye hataye hue container se bachata hai, delete hue volume, kharab disk ya galat `DELETE` query se nahi. Databases ka backup unke apne tool se lo, jaise `docker exec db pg_dump -U postgres postgres > backup.sql`, copies kahin aur rakho, aur restore karne ki practice karo."},
+  {"q": "Kaunsa choice container hatane aur dobara banane par bhi database files rakhta hai?", "options": ["Unhe container ki writable layer me likhna", "Environment variable set karna", "Data folder par mount kiya hua named volume", "Dockerfile me EXPOSE 5432 add karna"], "why": "Named volume kisi ek container ke bahar rehta hai."},
+  {"title": "Hotel ka kamra aur locker", "text": "Container hotel ka kamra hai: aate time saaf, jaate time khali. Volume station ka locker hai. Tum jitni baar chaho hotel badlo aur tumhara saaman locker me hi hai, par andar jo hai uski doosri copy kisi ne nahi banayi."},
+  {"text": "Mounting andar kya karta hai"},
+  {"text": "Mount point par container apna folder dekhna band kar deta hai aur wo storage dekhta hai jo tumne plug kiya. Wahan likha hua seedha usi storage me jata hai aur writable layer skip ho jati hai. Dono kinds me ek rule alag hai."},
+  {"title": "Jis folder me pehle se files hain us par mount karna", "head": ["Mount", "Storage khali hai", "Storage me files hain"], "rows": [
+    ["Named volume", "Docker image ki files ek baar volume me copy kar deta hai", "Volume ka content image ki files ko chhupa deta hai"],
+    ["Bind mount", "Container ke andar folder khali dikhta hai", "Tumhara folder image ki files ko chhupa deta hai"]
+  ]},
+  {"title": "Likha hua kahan jata hai", "layers": [
+    {"label": "Path /var/lib/postgresql", "sub": "host disk ke volume me jata hai"},
+    {"label": "Koi bhi doosra path", "sub": "writable layer me jata hai, hatane par gayab"},
+    {"label": "Image layers", "sub": "read-only"}
+  ]},
+  {"text": "Walkthrough: prove karo ki data bachta hai"},
+  {"title": "Likho, tabah karo, dobara padho", "notes": [
+    {"text": "psql PostgreSQL ka command tool hai. Ye ek table (rows ka grid) banata hai jisme ek row hai."},
+    {"text": "Container chala gaya. Volume nahi gaya."},
+    {"text": "Bilkul naya container, wahi volume."},
+    {"text": "Tab tak wait karo jab tak wo na bole ki connections accept kar raha hai."}
+  ]},
+  {"text": "Backup lena aur restore karna"},
+  {"title": "Dump lo, phir prove karo ki dump chalta hai", "notes": [
+    {"text": "pg_dump database ko SQL me likh deta hai, databases ki language me. > use tumhari machine par save karta hai."},
+    {"text": "Ek scratch database, taaki asli wala kabhi risk me na ho."},
+    {"text": "Tab tak repeat karo jab tak wo na kahe ki connections accept kar raha hai. Naye database ko kuch second lagte hain."},
+    {"text": "-i input open rakhta hai taaki file andar feed ho sake."},
+    {"text": "-v is scratch container ka banaya unnamed volume bhi hata deta hai."}
+  ]},
+  {"text": "Jis backup ko tumne kabhi restore nahi kiya wo sirf ek umeed hai. Dump ko schedule karo, use kisi doosri machine ya storage service par copy karo, kai dinon ki copies rakho, aur kabhi kabhi restore ki rehearsal karo."},
+  {"text": "Networking: containers kaise baat karte hain"},
+  {"text": "Har container ko apna private network space milta hai, apne `localhost` aur apne IP address ke saath. Docker **network** ek private virtual cable hai jo containers ko jodta hai."},
+  {"title": "App aur database ko ek network par rakho", "notes": [
+    {"text": "User-defined network. Isme containers ek doosre ko naam se dhundh sakte hain."},
+    {"text": "Pehle se chal rahe database container ko attach karo."},
+    {"text": "Sirf API tumhari machine par publish hoti hai."},
+    {"text": "Host wala hissa db hai, container ka naam. DATABASE_URL user, password, host, port aur database name ko ek line me pack karta hai."}
+  ]},
+  {"title": "Ek public darwaza, andar private kamre", "edges": [
+    {"label": "published port"},
+    {"label": "naam: db"},
+    {"label": "mounted"}
+  ]},
+  {"text": "Container ke andar localhost ka matlab wo container hai, aur kuch nahi. Maine bahut samajhdaar logon ko is ek word par poori dopahar barbaad karte dekha hai."},
+  {"title": "Kaunsa address use karun?", "head": ["Kahan se", "Kahan tak", "Address"], "rows": [
+    ["Tumhari machine", "Published container port", "`localhost:3000`"],
+    ["Ek container", "Same network ka doosra container", "Uska naam, jaise `db:5432`"],
+    ["Ek container", "Khud", "`localhost`"],
+    ["Ek container", "Tumhari machine ka program (Docker Desktop)", "`host.docker.internal`"],
+    ["Linux par ek container", "Host ka program", "`--add-host=host.docker.internal:host-gateway` ke saath chalao"]
+  ]},
+  {"text": "Jab api db ko lookup karta hai tab kya hota hai"},
+  {"title": "User-defined network par name lookup", "messages": [
+    {"text": "\"db\" kahan hai?"},
+    {"text": "172.18.0.2"},
+    {"text": "172.18.0.2:5432 se connect karo"},
+    {"text": "connection accept hua"}
+  ]},
+  {"text": "Docker har user-defined network ke liye ek chhoti DNS service chalata hai, isliye tumhe settings me kabhi IP address likhna nahi padta. Container dobara banane par address badal sakte hain, aur naam phir bhi use dhundh leta hai. Built-in default network ye nahi deta, isliye apna network banate hain. Dikhaya gaya address sirf ek example hai."},
+  {"text": "Ports ko dhyan se publish karna"},
+  {"text": "`-p 5432:5432` host ke **har** network connection par sunta hai, jisme cloud server par public internet bhi aata hai. Same network ke containers ko published port ki zarurat hi nahi hoti."},
+  {"left": {"title": "Duniya ke saamne exposed"}, "right": {"title": "Sirf is machine se"}},
+  {"title": "Tumhara firewall shayad tumhe na bachaye", "text": "**Firewall** ek filter hai jo unwanted connections block karta hai. Docker ke publish kiye ports `ufw` ke rules ko bypass kar dete hain, jo Ubuntu ka aam firewall tool hai. `127.0.0.1` par bind karo, ya port publish hi mat karo."},
+  {"text": "Jab do containers baat nahi kar paate"},
+  {"items": [
+    {"title": "Kya dono chal rahe hain?", "text": "`docker ps` unhe dikhata hai. Crash hue container ka koi naam nahi hota jo lookup ho."},
+    {"title": "Same network?", "text": "`docker network inspect notes-net` us se attached containers list karta hai."},
+    {"title": "Sahi naam aur andar ka port?", "text": "Container ka naam aur wo port use karo jis par program **andar** sun raha hai, published wala nahi."},
+    {"title": "Kya program saare interfaces par sun raha hai?", "text": "Container ke andar `127.0.0.1` par bind server apne padosiyon ko mana kar deta hai. Use `0.0.0.0` use karna chahiye."}
+  ]},
+  {"title": "Andar se test karo", "notes": [
+    {"text": "Kya api container ke andar se naam db kisi address me resolve hota hai?"},
+    {"text": "Kya us port par connection khul sakta hai? nc Alpine images me included hai."}
+  ]},
+  {"title": "Volume ki safai", "head": ["Command", "Dhyan rakho kyunki"], "rows": [
+    ["`docker volume ls`", "Safe: sirf list karta hai"],
+    ["`docker volume rm pgdata`", "Wo data hamesha ke liye mita deta hai. Container use kar raha ho to mana karta hai"],
+    ["`docker volume prune`", "Unused unnamed volumes hata deta hai. `--all` ke saath unused named wale bhi"]
+  ]},
+  {"q": "Ek API container database container tak localhost:5432 se pahunchne ki koshish karta hai aur \"connection refused\" milta hai. Kyun?", "options": ["PostgreSQL container me chal nahi sakta", "Volume missing hai", "Image ko EXPOSE chahiye", "localhost khud API container ko refer karta hai"], "why": "Shared network par database container ka naam use karo."},
+  {"title": "Volume aur network problems", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["Database dobara banane ke baad data gayab", "Volume nahi tha, ya galat path par mount tha", "Image documentation check karo aur mounts ko `docker inspect` karo"],
+    ["`could not translate host name \"db\"`", "Same user-defined network par nahi hai", "`docker network connect`"],
+    ["Password change ka koi asar nahi", "Variable sirf tab use hota hai jab volume pehli baar set up hota hai", "Database ke andar badlo, ya data disposable ho to khali volume se start karo"],
+    ["Bind mount ke saath `node_modules` missing", "Tumhara folder image wale ko chhupa deta hai", "`/app/node_modules` par ek unnamed volume add karo"]
+  ]},
+  {"title": "Khud try karo", "text": "Ek network banao aur `alpine` se `a` aur `b` naam ke do containers banao, har ek `sleep 300` chalaye. `docker exec a ping -c 1 b` chalao. Sahi result ek reply hai `0% packet loss` ke saath. Phir dono hatao, unhe `--network` ke bina dobara start karo, aur wahi command `bad address` ke saath fail hoga, kyunki default network me name lookup nahi hota."},
+  {"title": "Interview questions", "items": [
+    {"q": "Volume aur bind mount me kya difference hai?", "a": "Volume Docker banata aur manage karta hai aur tum use jis tarah declare karte ho wo machines ke beech portable hai. Bind mount ek specific host path map karta hai, isliye wo host ke folder layout par depend karta hai. Data ke liye volumes use karo, bind mounts mainly development ke liye."},
+    {"q": "Containers ek doosre ko kaise discover karte hain?", "a": "User-defined network par Docker ek internal DNS chalata hai, isliye container name (ya Compose service name) uske IP me resolve hota hai. Default bridge network name lookup nahi deta."},
+    {"q": "Kya EXPOSE port publish karta hai?", "a": "Nahi. Wo port ko document karta hai. Publishing `-p` ya `ports` setting se hoti hai."}
+  ]},
+  {"items": [
+    "Container ki files container ke saath chali jaati hain; data ke liye volume mount karo.",
+    "Bind mounts development me live code ke liye mast hain.",
+    "Ek network ke containers naam se baat karte hain.",
+    "Container me `localhost` ka matlab container khud hai.",
+    "Kam se kam publish karo, aur apne database ka backup lo."
+  ]}
+ ]
+}

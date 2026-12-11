@@ -1,0 +1,162 @@
+{
+ "title": "Problem-solving framework aur Big-O",
+ "summary": "Kisi bhi coding question par hamla karne ka ek repeatable tareeka, aur solution ko run karne se pehle hi judge karna kaise hai.",
+ "part": "Part 1 · Foundations",
+ "blocks": [
+  {"text": "DSA ka matlab kya hai"},
+  {"text": "**DSA** ka matlab hai **Data Structures and Algorithms**. **Data structure** data ko organise karne ka ek tareeka hai taaki kuch kaam tez ho jayein, jaise list ya lookup table. **Algorithm** ek problem ko step-by-step solve karne ka method hai. Shuru karne ke liye bas basic JavaScript chahiye: variables, `if`, loops, functions, arrays aur objects."},
+  {"text": "DSA ratta maarna nahi hai, ye ek method hai"},
+  {"text": "Zyadatar freshers coding round isliye fail nahi hote ki unhe array ya map nahi aate, balki isliye ki wo **bahut jaldi typing shuru kar dete hain**. Problem dekhi, ghabra gaye, aur jo pehle dimaag me aaya wahi likh diya. Strong candidates ek boring aur repeatable kaam karte hain: pehle clarify karte hain, example haath se solve karte hain, ek slow solution nikalte hain, aur *phir* use fast banate hain."},
+  {"text": "Ye poora topic isi habit ke around bana hai. Aage ki har lecture ek **pattern** sikhati hai (hashing, two pointers, DP...), lekin pattern tabhi kaam aata hai jab tum pehchaan sako ki use kab lagana hai. Ye pehchaan neeche ke framework se aati hai, aur ==Big-O== se solution ko napna aane se aati hai."},
+  {"title": "Aise socho", "text": "Maan lo tum Delhi se Jaipur drive kar rahe ho. Pehle map dekhte ho (understand), ek aisa route chunte ho jo pakka pahuncha de (brute force), phir dekhte ho kahan toll ya traffic se bach sakte ho (optimise). Gaadi start karke bas umeed nahi lagate. Coding problem bhi bilkul aise hi kaam karti hai."},
+  {"text": "6-step framework"},
+  {"items": [
+    {"title": "Understand", "text": "Problem ko apne shabdon me dobara bolo. Puchho: input ka size kitna hai? Values negative ya duplicate ho sakti hain? Sorted hai ya nahi? Answer na mile to kya return karna hai? Empty input ho to?"},
+    {"title": "Examples", "text": "Ek normal case aur ek edge case haath se solve karo. Answer khud likhne se aksar algorithm samajh aa jata hai."},
+    {"title": "Brute force", "text": "Seedha-saada solution aur uski complexity zor se bolo. Wo slow ho to bhi ye dikhata hai ki tum problem samajhte ho, aur correctness ka ek baseline mil jata hai."},
+    {"title": "Optimise", "text": "Puchho: kaunsa kaam baar-baar ho raha hai? Kaunsi information store kar sakta hu? Kya koi order hai jiska fayda utha sakun? Yahin patterns kaam aate hain."},
+    {"title": "Code", "text": "Meaningful naam ke saath clean code likho. Code karte waqt bolte raho, kyunki interviewer tumhari soch grade kar raha hai, sirf output nahi."},
+    {"title": "Test", "text": "Apna code pehle example par dry-run karo, phir edge cases par: empty, single element, sab same, max size, negatives."}
+  ]},
+  {"text": "Interview me chup-chaap code mat karo. 30 second ki chuppi bhi bahut lambi lagti hai. Bolte raho: \"Brute force O(n²) hai, aur hash map se ise O(n) kar sakte hain.\""},
+  {"text": "Ek chhoti problem par framework"},
+  {"text": "Problem: \"Array me **pehli value jo dusri baar aati hai** wo return karo, warna -1.\" Dekho final code aane se pehle chhe steps kya-kya dete hain."},
+  {"title": "\"First repeated value\" par 6 steps", "head": ["Step", "Tum kya bolte ya likhte ho"], "rows": [
+    ["Understand", "\"First\" ka matlab wo repeat jo left se right padhte hue pehle mile? Values negative ho sakti hain? Empty array possible hai?"],
+    ["Examples", "`[2, 5, 1, 5, 2]` ka answer `5` hai (dusra 5 dusre 2 se pehle aata hai). `[1, 2, 3]` ka answer `-1`."],
+    ["Brute force", "Har position ke liye pichhle sab elements dekho. Lagbhag n²/2 comparisons, yaani `O(n²)` time, `O(1)` space."],
+    ["Optimise", "Peeche dekhna repeated kaam hai. Jo values dikh chuki hain unhe ek **Set** me yaad rakho (unique values ka collection jisme \"ye hai kya?\" ka check bahut tez hota hai)."],
+    ["Code", "Ek loop: agar Set me value hai to return karo, warna add karo."],
+    ["Test", "Dono examples dry-run karo, phir `[]` (answer -1) aur `[7, 7]` (answer 7)."]
+  ]},
+  {"title": "firstRepeat.js", "notes": [
+    {"text": "Peeche dekhne se bachne ke liye hum ye memory kharch karte hain"},
+    {"text": "Pehle check karo: ye value pehle mili hai kya?"},
+    {"text": "Phir ise aage ke items ke liye record kar lo"},
+    {"text": "Empty array bhi isi se handle ho jata hai"}
+  ]},
+  {"title": "Dry run: firstRepeat([2, 5, 1, 5, 2])", "head": ["x", "Kya `seen` me pehle se hai?", "Action", "`seen` baad me"], "rows": [
+    ["2", "nahi", "add", "{2}"],
+    ["5", "nahi", "add", "{2, 5}"],
+    ["1", "nahi", "add", "{2, 5, 1}"],
+    ["5", "**haan**", "return 5", "-"]
+  ]},
+  {"text": "Big-O asal me kya hai"},
+  {"text": "**Big-O batata hai ki input badhne par kaam kaise badhta hai**, ye nahi ki kitne seconds lagenge. Hum constants aur chhote terms hata dete hain kyunki bade `n` par sirf sabse tez badhne wala term matter karta hai. `3n² + 50n + 7` bas `O(n²)` hai."},
+  {"text": "Ye bhi yaad rakho: Big-O aam taur par **worst case** ke liye bola jata hai. Linear search `O(n)` hai chahe item index 0 par hi mil jaye. Interviewers **space complexity** bhi bahut pasand karte hain, yaani input ke upar tumne kitni extra memory li."},
+  {"text": "Ise \"order of n\" ya \"big O of n\" bolo. Ise ek sawaal ke jawab ki tarah padho: **agar input ka size double kar doon to kaam ka kya hoga?** O(n) me kaam double ho jata hai. O(n²) me chaar guna. O(1) me kuch nahi badalta."},
+  {"text": "Yahan `n` ka matlab hai **input ka size**, jaise array me items ki ginti. Table se pehle ek shabd samjhna zaroori hai. **Logarithm**, jise `log n` likhte hain, wo ginti hai ki `n` ko kitni baar **aadha** kar sakte ho jab tak 1 na bach jaye. 16 ke liye ye 4 hai (16, 8, 4, 2, 1). Ek million ke liye bas lagbhag 20."},
+  {"title": "16 items ko aadha karna: log₂(16) = 4 steps", "rows": [{"label": "step"}, {"label": "bache hue items"}], "caption": "Input ko double karke 32 karo to bas ek step aur badhta hai. Isiliye O(log n) itna tez hai."},
+  {"title": "Ye kitni tez badhte hain? (approx. operations)", "head": ["Class (naam)", "n = 10", "n = 1,000", "n = 1,000,000"], "rows": [
+    ["`O(1)` constant", "1", "1", "1"],
+    ["`O(log n)` logarithmic", "3", "10", "20"],
+    ["`O(n)` linear", "10", "1,000", "1,000,000"],
+    ["`O(n log n)` linearithmic", "33", "10,000", "20,000,000"],
+    ["`O(n²)` quadratic", "100", "1,000,000", "10¹² (bahut slow)"],
+    ["`O(2ⁿ)` exponential", "1,024", "~10³⁰¹ (kabhi nahi)", "kabhi nahi"],
+    ["`O(n!)` factorial", "3,628,800", "kabhi nahi", "kabhi nahi"]
+  ]},
+  {"title": "Har class kahan dikhti hai", "head": ["Class", "Typical example"], "rows": [
+    ["`O(1)`", "position se array ka item padhna"],
+    ["`O(log n)`", "binary search: sorted list ko aadha karte hue value dhundhna"],
+    ["`O(n)`", "data par ek loop"],
+    ["`O(n log n)`", "achha sort, jaise `sort()`"],
+    ["`O(n²)`", "loop ke andar loop"],
+    ["`O(2ⁿ)` / `O(n!)`", "har selection / har ordering try karna"]
+  ]},
+  {"text": "Aage ki tables me hash map, heap, recursion aur backtracking jaise naam dikhenge. Abhi unki chinta mat karo: har ek ki apni lecture hai. Abhi bas growth rates padho."},
+  {"title": "10⁸ rule", "text": "Ek modern machine lagbhag **10⁷ se 10⁸ simple operations per second** karti hai. To agar `n = 10⁵` hai, `O(n²)` solution (10¹⁰) time out ho jayega, lekin `O(n log n)` (~1.7 million) aaram se chalega. Problem ke constraints dekhkar andaza lagao ki intended complexity kya hai."},
+  {"title": "Constraint → expected complexity", "head": ["n kitna hai", "Target karo", "Likely technique"], "rows": [
+    ["≤ 10", "`O(n!)`", "brute-force permutations, backtracking"],
+    ["≤ 20", "`O(2ⁿ)`", "subsets, bitmask, backtracking"],
+    ["≤ 500", "`O(n³)`", "triple loops, shortest paths between all pairs"],
+    ["≤ 5,000", "`O(n²)`", "nested loops, 2D DP"],
+    ["≤ 100,000", "`O(n log n)`", "sorting, heap, binary search"],
+    ["≤ 1,000,000", "`O(n)`", "hash map, two pointers, prefix sums"],
+    ["≤ 10⁹ ya zyada", "`O(log n)` / `O(1)`", "binary search, math formula"]
+  ]},
+  {"text": "Growth ko apni aankhon se dekho"},
+  {"text": "Table par andhe vishwas ki zarurat nahi. Ye program koi kaam ka kaam nahi karta: ye bas **ginta hai ki har loop body kitni baar chali**."},
+  {"title": "countSteps.js", "notes": [
+    {"text": "Har turn me aadha: log n turns"},
+    {"text": "Har item ke liye ek turn: n"},
+    {"text": "Har outer turn ke liye poora inner loop: n x n"}
+  ]},
+  {"text": "Columns ko upar se neeche padho. Jab bhi `n` das guna badhta hai, pehli ginti lagbhag 3 se badhti hai, dusri 10 guna aur teesri 100 guna. **Shape** ka ye farq hi Big-O record karta hai."},
+  {"title": "Big-O nikalne ke rules", "head": ["Rule", "Example", "Result"], "rows": [
+    ["Ek ke baad ek steps: **add** karo, sabse bada rakho", "sort, phir ek loop", "`O(n log n) + O(n)` = `O(n log n)`"],
+    ["Loop ke andar ek step: **multiply** karo", "n ka loop jiske andar `includes`", "`O(n) x O(n)` = `O(n²)`"],
+    ["Constant factors hata do", "n par teen alag loops", "`O(3n)` = `O(n)`"],
+    ["Do alag inputs ke liye do letters rakho", "array a par loop, phir array b par", "`O(a + b)`, `O(n)` nahi"],
+    ["Do inputs par nested", "har user ko har product se compare karo", "`O(a x b)`, `O(n²)` nahi"],
+    ["Fixed turns wala loop constant hota hai", "26 letters par loop", "`O(26)` = `O(1)`"]
+  ]},
+  {"text": "Space complexity, concretely"},
+  {"text": "**Space complexity** input badhne par tumhare code ki maangi hui **extra** memory ginti hai. Input khud aam taur par count nahi hota. Do cheezein memory leti hain: tumhare banaye data structures, aur (khud ko call karne wale functions ke liye) wo adhoori calls jo jawab ka intezaar kar rahi hain."},
+  {"title": "Kya kitni extra memory leta hai", "head": ["Tumhara code rakhta hai", "Extra space"], "rows": [
+    ["Kuch numbers: ek total, do indices", "`O(1)`"],
+    ["Array ki copy, ya uski values ka Set / Map", "`O(n)`"],
+    ["n x n ka grid", "`O(n²)`"],
+    ["n levels gehra khud ko call karta function", "`O(n)`"],
+    ["Input ko aadha karke khud ko ek baar call karne wala function", "`O(log n)`"]
+  ]},
+  {"title": "Har call me do baar aadha karne par n log n kyun lagta hai (n = 8)", "root": {"label": "8 items", "sub": "level 1: 8 work", "children": [
+    {"label": "4 items", "sub": "level 2", "children": [{"label": "2", "sub": "level 3"}, {"label": "2"}]},
+    {"label": "4 items", "sub": "4 + 4 = 8 work", "children": [{"label": "2"}, {"label": "2", "sub": "2+2+2+2 = 8"}]}
+  ]}, "caption": "Har level ka total n work banta hai, aur lagbhag log n levels hote hain. Sorting wali lecture ka merge sort bilkul isi shape ka hai."},
+  {"text": "Asli code se complexity padhna"},
+  {"text": "Ye hai classic **Two Sum** problem: ek array aur ek target diya hai, un do numbers ke indices (positions, 0 se ginte hue) return karo jinka sum target ho. Ek hi problem ke do solutions dekho aur kaam gino."},
+  {"text": "Tez wala solution JavaScript ka `Map` use karta hai: **key se value** ke pairs ki lookup table. `set(key, value)` ek pair store karta hai, `has(key)` puchta hai \"ye key hai kya?\" aur `get(key)` value padhta hai. Map chahe kitna bhi bada ho, har ek me lagbhag same chhota time lagta hai. Hashing wali lecture me dikhega kyun."},
+  {"tabs": [
+    {"label": "Brute force O(n²)", "notes": [
+      {"text": "Outer loop n baar chalta hai"},
+      {"text": "Har i ke liye inner loop zyada se zyada n baar chalta hai, to lagbhag n²/2 pair checks → O(n²)"},
+      {"text": "Har pair par O(1) kaam, extra memory nahi → space O(1)"}
+    ]},
+    {"label": "Hash map O(n)", "notes": [
+      {"text": "Jo pehle dekha use yaad rakhne ke liye hum O(n) memory dete hain"},
+      {"text": "Jo partner chahiye wo bas ek subtraction door hai"},
+      {"text": "Map lookup average me O(1) hai → poora loop O(n)"},
+      {"text": "Check ke BAAD insert karo taaki koi element apne aap se pair na ho"}
+    ]},
+    {"label": "Python"}
+  ]},
+  {"title": "Dry run: nums = [2, 11, 7, 15], target = 9", "rows": [{"label": "nums"}, {"label": "need = 9 - x"}, {"label": "Map me hai?"}], "caption": "Index 2 par jo value chahiye (2) wo pehle index 0 par store ho chuki thi, isliye answer [0, 2] hai. Dry run ka matlab hai code ko aise haath se follow karna."},
+  {"title": "Time aur space ka sauda", "text": "Dekho abhi kya hua: humne memory dekar speed kharidi. `O(n²)` time + `O(1)` space ban gaya `O(n)` time + `O(n)` space. DSA ki lagbhag har optimisation aisa hi sauda hoti hai. Dono hamesha bolo."},
+  {"q": "Time complexity kya hai?\n\nfor (let i = 1; i < n; i *= 2) { work(); }", "options": ["O(n)", "O(log n)", "O(n²)", "O(√n)"], "why": "i har baar double hota hai (1, 2, 4, 8...), to loop lagbhag log₂(n) baar chalta hai. Jab bhi koi variable har step me aadha ya double ho, log n socho."},
+  {"text": "Loops aur recursion ke patterns"},
+  {"title": "Code ki shape → complexity", "head": ["Kya dikhta hai", "Complexity", "Kyun"], "rows": [
+    ["n items par ek loop", "`O(n)`", "har item ek baar chhua gaya"],
+    ["Loop ke andar loop, dono n tak", "`O(n²)`", "n × n pairs"],
+    ["Do loops ek ke baad ek", "`O(n)`", "n + n = 2n, constant hata do"],
+    ["Aisa loop jisme index double ya aadha hota hai", "`O(log n)`", "n geometrically ghatta hai"],
+    ["n ka loop, har step me binary search", "`O(n log n)`", "n × log n"],
+    ["Recursion jo n-1 par 2 calls karti hai", "`O(2ⁿ)`", "tree har level par double hota hai"],
+    ["Recursion jo input aadha karti hai, har level par n work", "`O(n log n)`", "log n levels × n work (merge sort)"],
+    ["Apne function ke andar sorting", "kam se kam `O(n log n)`", "sorting sabse bhaari hai"]
+  ]},
+  {"title": "amortized.js", "notes": [
+    {"text": "Zyadatar push value ko bas ek khali slot me daal dete hain"},
+    {"text": "Capacity double karne se copies ka total ~2n hota hai, n² nahi"},
+    {"text": "**Amortized** = lambi sequence of operations par average cost, har call ka worst case nahi"}
+  ]},
+  {"title": "Aam galtiyan", "text": "(1) Loop ke andar `str.slice()`, `arr.includes()`, `indexOf`, ya spread `[...arr]` ko aise call karna jaise wo free hon, jabki har ek `O(n)` hai, to loop chupke se `O(n²)` ban jata hai. (2) Ye bhoolna ki recursion (function ka khud ko call karna) har adhoori call ke liye memory leti hai: `n` calls gehra matlab `O(n)` space. (3) \"O(2n)\" bolna, constant hata do, `O(n)` bolo."},
+  {"q": "Tumhe 1 second ki limit me n = 200,000 numbers process karne hain. Kaunsi complexity safe hai?", "options": ["O(n²)", "O(n log n)", "O(2ⁿ)", "O(n³)"], "why": "n² = 4×10¹⁰ hai, jo ~10⁸ se bahut upar hai. n log n ≈ 3.5 million operations hai, jo kuch nahi."},
+  {"text": "Practice karte waqt hamesha pehle brute force likho aur uski complexity zor se bolo. Optimise tabhi kar paoge jab dikhega ki kaunsa kaam repeat ho raha hai."},
+  {"title": "Khud try karo", "text": "`hasPairWithSum(nums, target)` do baar likho: pehle do loops se, phir ek loop aur Set se. Dono me ek counter lagao aur 10,000 distinct numbers ke array par chalao, aisa target do jo koi pair bana hi na sake. Sahi result: dono `false` return karte hain, pehla 49,995,000 pair checks ginta hai aur dusra 10,000 loop turns."},
+  {"title": "Interview questions", "items": [
+    {"q": "O(n), Θ(n) aur Ω(n) me kya farq hai?", "a": "O upper bound hai, Ω lower bound, Θ tight bound (dono). Interviews me log \"O\" tab bolte hain jab unka matlab tight worst-case bound hota hai. Θ ka pata hona bonus hai, zarurat nahi."},
+    {"q": "Amortized analysis kya hai? Example do.", "a": "Operations ki ek sequence par cost ka average nikalna. Dynamic array ka push O(1) amortized hai: kabhi-kabhi hone wale O(n) resizes ka kharcha bahut saare sasta pushes utha lete hain. Hash map inserts me rehashing ke saath bhi yahi idea hai."},
+    {"q": "Practice: Ye check karne ki complexity kya hai ki string me duplicate characters hain ya nahi (a) nested loops se, (b) Set se, (c) agar alphabet sirf lowercase a-z ho?", "a": "(a) O(n²) time, O(1) space. (b) O(n) time, O(n) space. (c) 26 se lambi string me duplicate hona hi hai (27 letters 26 alag letters me fit nahi ho sakte), to Set version ka space O(min(n, 26)) = O(1) hai aur check effectively O(1) hai."},
+    {"q": "Practice: n = 10⁶ ke liye kaun tez hai: 100·n ya n·log₂(n)? Kya Big-O ye batata hai?", "a": "log₂(10⁶) ≈ 20, to n log n ≈ 20n, jo 100n se chhota hai. Big-O constants chhupa deta hai, isliye chhote n par \"kharab\" class bhi jeet sakti hai. Big-O bas ye guarantee deta hai ki n infinity ki taraf badhne par ordering wahi rahegi."}
+  ]},
+  {"items": [
+    "Framework follow karo: understand → examples → brute force → optimise → code → test. Andhe hokar typing shuru mat karo.",
+    "Big-O = growth rate, constants aur chhote terms hata do, aam taur par worst case. Hamesha time AUR space dono bolo.",
+    "Constraints se target complexity ka andaza lagao: 10⁵ matlab O(n log n), 10⁶ matlab O(n).",
+    "Har step me value aadha ya double ho to log n; nested full loops se n².",
+    "Loops ke andar chhupi O(n) calls (slice, includes, indexOf, spread) accidental slowdown ka #1 kaaran hain.",
+    "Optimisation aam taur par ek sauda hai: time bachane ke liye memory kharch karo (map, array)."
+  ]}
+ ]
+}

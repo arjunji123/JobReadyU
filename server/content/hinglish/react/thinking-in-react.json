@@ -1,0 +1,129 @@
+{
+ "title": "Thinking in React: JSX, Components & Props",
+ "summary": "JSX asal me kya ban jata hai, pure components, composition, state ko upar lift karna, styling, aur screen ko design kaise karein.",
+ "part": "Part 1 · Foundations",
+ "blocks": [
+  {"text": "React kya hai, aur kya nahi hai?"},
+  {"text": "Ab tum ek chhoti app bana sakte ho. Bade jaane se pehle clear kar lo ki React kya cover karta hai aur kya tumhare upar chhod deta hai. **Library** wo code hai jise tum ek kaam ke liye call karte ho. **Framework** ek bada package hota hai jo tumhari poori app ka structure decide karta hai."},
+  {"title": "React apni sahi jagah par", "head": ["Sawaal", "Jawab"], "rows": [
+    ["Ye hai kya?", "Components se UIs banane ki ek **library**"],
+    ["Ye kya deta hai", "Components, state, hooks, rendering, events, JSX support"],
+    ["Kya tumhare upar chhodta hai", "Routing (kaun si URL par kaun si screen), data caching, styling, build tooling"],
+    ["Isko kaun sambhalta hai", "Linux Foundation ke under React Foundation (Meta ne React banaya aur wo founding member hai)"],
+    ["Kahan chalta hai", "Browser (`react-dom`), server (HTML pehle se banane ke liye), mobile (React Native)"],
+    ["Isse bane frameworks", "Next.js, React Router (framework mode), React Native ke liye Expo"]
+  ]},
+  {"text": "Interview tip: \"React library hai, Angular framework hai\" bolne ke baad *kyun* zarur poochha jayega. Jawab: React view handle karta hai; router, data fetching aur form tools tum khud choose karte ho."},
+  {"title": "Create React App ka kya?", "text": "Purane tutorials `create-react-app` use karte hain. Wo February 2025 me officially deprecate ho gaya. Client-side app ke liye Vite use karo, ya jab server rendering aur routing out of the box chahiye ho to Next.js jaisa framework."},
+  {"title": "Building blocks", "text": "Component ek toy brick hai jiska apna shape aur kaam hai. Props wo colour aur text hain jo tum brick uthate waqt choose karte ho. Screen matlab bricks jo bade bricks me snap hote hain, aur ek hi brick kai baar use ho sakti hai."},
+  {"text": "JSX: na HTML, na string"},
+  {"text": "JSX JavaScript ke andar HTML jaisa dikhta hai, lekin ye function calls ka shorthand hai. Build tool use rewrite karta hai. React 17 se tool import khud add karta hai, isliye har file me `import React` ki zarurat nahi."},
+  {"title": "JSX kis me compile hota hai (simplified)", "notes": [
+    {"text": "Ek expression: tum use store kar sakte ho, return kar sakte ho ya pass kar sakte ho"},
+    {"text": "Bas ek function call (ek child ke liye jsx, kai ke liye jsxs)"},
+    {"text": "UI ka lightweight description. Inka tree aksar virtual DOM kehlata hai."}
+  ]},
+  {"text": "JSX ke poore rules"},
+  {"title": "JSX vs HTML cheat-sheet", "head": ["Topic", "HTML", "JSX"], "rows": [
+    ["CSS class", "`class=\"a\"`", "`className=\"a\"`"],
+    ["Label target", "`for=\"email\"`", "`htmlFor=\"email\"`"],
+    ["Inline style", "`style=\"color:red\"`", "`style={{ color: \"red\" }}`"],
+    ["Events", "`onclick=\"fn()\"`", "`onClick={fn}`"],
+    ["Empty tags", "`<br>`", "`<br />`"],
+    ["Comments", "`<!-- -->`", "`{/* comment */}`"],
+    ["Andar logic", "koi nahi", "sirf `{expression}`, `if` ya `for` statements nahi"]
+  ]},
+  {"text": "`style={{ ... }}` koi special syntax nahi hai: bahar ke braces ka matlab \"yahan JavaScript\" hai aur andar wale ek normal object ke hain jisme camelCase keys hoti hain, jaise `fontSize`."},
+  {"title": "JSX text ko tumhare liye escape karta hai", "text": "**XSS** (cross-site scripting) ek attack hai jisme kisi ka input doosre users ke browsers me code ban kar chal jata hai. `{ }` se rakha gaya text text ki tarah dikhta hai, kabhi HTML ki tarah run nahi hota. `dangerouslySetInnerHTML` ye protection band kar deta hai, aur naam hi warning hai: pehle HTML ko clean karo (jaise DOMPurify se)."},
+  {"text": "Components ko pure rakho"},
+  {"text": "Component **pure** hona chahiye: same props aur state se same JSX mile, aur rendering function ke bahar kuch nahi badalti. Bahar ki kisi cheez ko badalna (global variable, network, DOM, timer) **side effect** kehlata hai. Side effects event handlers me ya effects me jaate hain, jinka apna alag lecture hai."},
+  {"tabs": [
+    {"label": "Impure", "notes": [{"text": "Rendering ke dauran bahar ka variable badalta hai, isliye result is par depend karta hai ki React kitni baar render karta hai"}]},
+    {"label": "Pure", "notes": [{"text": "Jo kuch chahiye wo sab input me aata hai"}]}
+  ]},
+  {"q": "Render ke dauran bahar ke variable me 1 jodne wala component problem kyun hai?", "options": ["JavaScript bahar ke variables allow nahi karta", "React ek render ko ek se zyada baar chala sakta hai, isliye result unpredictable ho jata hai", "Isse JSX invalid ho jata hai", "Components sirf props padh sakte hain"], "why": "Rendering ko sirf ye calculate karna chahiye ki kya dikhana hai. React use dobara call kar sakta hai (StrictMode jaan-bujhkar karta hai), aur har call bahar ki value badal deta."},
+  {"title": "Screen components ka tree hai", "root": {"label": "<App />", "sub": "cart rakhta hai", "children": [
+    {"label": "<Header />", "children": [
+      {"label": "<SearchBar />"},
+      {"label": "<CartIcon />", "sub": "count dikhata hai"}
+    ]},
+    {"label": "<ProductList />", "children": [
+      {"label": "<ProductCard />", "sub": "x N"}
+    ]}
+  ]}, "caption": "Data props ke through neeche bahta hai. Changes upar request hote hain, parent ke diye hue functions ko call karke."},
+  {"title": "ProductCard.jsx", "notes": [
+    {"text": "onAdd ek function hai jo prop ki tarah pass hua, ise aksar callback kehte hain"},
+    {"text": "Raw numbers data me rakho aur format sirf dikhate waqt karo"},
+    {"text": "Child batata hai ki kya hua; parent decide karta hai ki kya karna hai"},
+    {"text": "Component call bhi kisi aur element jaisa hi element hai"}
+  ]},
+  {"text": "Handy shortcut: `<ProductCard {...product} />` `product` object ke har field ko alag prop bana kar pass karta hai."},
+  {"text": "Please `props.price = 0` try mat karna. React ko kabhi pata hi nahi chalta ki tumne kuch badla, to screen aur tumhara data alag alag ho jate hain."},
+  {"text": "Composition: chhote se bada banao"},
+  {"text": "React UI ko **composition** se share karta hai, class inheritance se nahi: components doosri UI ko `children` ya props ke roop me lete hain. Layouts aur wrappers ke liye ye sabse kaam ka pattern hai."},
+  {"tabs": [
+    {"label": "children", "notes": [{"text": "Tags ke beech jo kuch bhi ho wo props.children ban kar aata hai"}]},
+    {"label": "slots via props", "notes": [{"text": "JSX ek value hai, isliye koi bhi prop use le ja sakta hai"}]},
+    {"label": "render prop", "notes": [{"text": "Render prop ek function prop hai jo UI return karta hai: item kaisa dikhe ye parent decide karta hai, loop List chalata hai"}]}
+  ]},
+  {"text": "State ko upar lift karna"},
+  {"text": "Jab do sibling components ko same data chahiye, to do copies sync me rakhne ki koshish mat karo. State ko unke sabse nazdeeki shared parent me le jao, value neeche pass karo, aur use badalne wala function bhi neeche pass karo."},
+  {"title": "Search box aur list ek hi query share karte hain", "notes": [
+    {"text": "Child text ka owner nahi hai; wo parent se use badalne ko kehta hai"},
+    {"text": "Filtered list render ke dauran calculate hoti hai, state me store nahi hoti"},
+    {"text": "Ek source of truth, sabse nazdeeki shared parent me"},
+    {"text": "State setter ko kisi bhi function ki tarah neeche pass kiya ja sakta hai"}
+  ]},
+  {"title": "Ek keystroke par kya hota hai", "steps": [
+    {"label": "SearchBar", "sub": "user type karta hai"},
+    {"label": "onQueryChange", "sub": "callback prop"},
+    {"label": "Shop", "sub": "setQuery"},
+    {"label": "ProductList", "sub": "nayi query"}
+  ], "edges": ["event upar jata hai", "state update hoti hai", "data neeche jata hai"]},
+  {"text": "State props ban kar **neeche** jati hai, aur khabar function calls ban kar wapas **upar** aati hai. Child kabhi parent ka data nahi badalta. Wo parent ko phone karta hai: \"user ne ye type kiya\". Parent apni state update karta hai aur neeche sabko fresh value mil jati hai. Owner ek hai, isliye koi aapas me disagree nahi kar sakta."},
+  {"text": "Screen design karne ke paanch steps"},
+  {"items": [
+    {"title": "Design ko components me todo", "text": "Mock-up ke har hisse ke aas-paas box banao. Ek box, ek kaam."},
+    {"title": "Fixed data se banao", "text": "Sab kuch hard-coded props se render karo. Abhi state nahi."},
+    {"title": "Sabse chhoti state dhundho", "text": "Sirf wahi rakho jo badalta hai aur kisi aur cheez se calculate nahi ho sakta. Search query state hai; filtered list nahi."},
+    {"title": "Tay karo har piece ka owner kaun", "text": "Use padhne wale har component ka sabse nazdeeki common parent."},
+    {"title": "Changes ko wapas upar bhejo", "text": "Setter functions (ya apne callbacks) ko inputs aur buttons tak neeche pass karo."}
+  ]},
+  {"text": "Components ki styling"},
+  {"title": "Style karne ke common tareeke", "head": ["Approach", "Kaise", "Kis ke liye achha"], "rows": [
+    ["Plain CSS file", "`import \"./Card.css\"`", "Chhoti apps. Class names global hote hain."],
+    ["CSS Modules", "`import s from \"./Card.module.css\"`, phir `className={s.card}`", "Class names ek component tak scoped. Vite me built-in."],
+    ["Tailwind CSS", "`className` me utility classes", "Tez, consistent design systems"],
+    ["Inline `style`", "`style={{ width: percent + \"%\" }}`", "Sirf run time par calculate hone wali values"]
+  ]},
+  {"title": "Data se classes badalna", "notes": [
+    {"text": "Vite is file ki har class ko ek unique naam me badal deta hai"},
+    {"text": "className bas ek string hai, isliye use normal JavaScript se banao"}
+  ]},
+  {"q": "In me se kaun sa valid component name hai?", "options": ["productCard", "product-card", "ProductCard", "product_card"], "why": "JSX lowercase tags ko built-in HTML elements maanta hai. Components ka naam capital letter se shuru hona chahiye."},
+  {"title": "Components ke andar components define karna", "text": "Doosre component ki body ke andar `function Row() {}` likhne se **har render par naya component type** ban jata hai. React purana phek deta hai aur naya banata hai, aur uski state aur input focus kho jate hain. Components hamesha file ke top level par define karo."},
+  {"title": "JSX me beginners ko milne wali errors", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["Screen par bhatka hua `0` dikhta hai", "`{items.length && <List />}` 0 hone par number render kar deta hai", "`{items.length > 0 && <List />}`"],
+    ["`Objects are not valid as a React child`", "Tumne `{user}` likha jahan `user` ek object hai", "Ek field dikhao: `{user.name}`"],
+    ["`Each child in a list should have a unique \"key\"`", "`map` bina key ke", "Bahar wale element par `key={item.id}`"],
+    ["`Adjacent JSX elements must be wrapped`", "Component do siblings return karta hai", "Unhe `<>...</>` me wrap karo"],
+    ["Handler rendering ke dauran chal jata hai", "`onClick={remove(id)}` use turant call kar deta hai", "`onClick={() => remove(id)}`"]
+  ]},
+  {"title": "Khud try karo", "text": "`Shop` example me ek \"in stock only\" checkbox add karo. Pehle decide karo ki use kaun sa component own karega. Sahi result: boolean `Shop` me rehta hai, checkbox ko `checked` aur ek change callback milta hai, filtered list ab bhi render ke dauran calculate hoti hai, aur typing aur box tick karna dono milkar list ko narrow karte hain."},
+  {"title": "Interview check", "items": [
+    {"q": "JSX kya hai aur kya browser use samajhta hai?", "a": "HTML jaisi dikhne wali ek syntax extension. Browsers use nahi samajhte. Build tool use jsx() calls me badal deta hai jo plain element objects return karte hain."},
+    {"q": "Component sirf ek root element kyun return kar sakta hai?", "a": "Function ek hi value return karta hai, aur ek JSX tag ek function call hota hai. Extra DOM node nahi chahiye to siblings ko Fragment me wrap karo."},
+    {"q": "Component ko pure kya banata hai?", "a": "Same inputs se same JSX, aur rendering me koi side effect nahi. React is par depend karta hai taaki safely render kare, kaam skip kare aur ek se zyada baar render kar sake."},
+    {"q": "State ko lift up karne ka matlab kya hai?", "a": "Shared state ko sabse nazdeeki common parent me le jana aur value aur change function ko props ki tarah neeche pass karna."}
+  ]},
+  {"items": [
+    "React ek view library hai; routing, data caching aur styling tumhare choices se aate hain",
+    "JSX function calls ban jata hai jo plain objects return karte hain; text escape hota hai",
+    "Rendering pure rakho: rendering ke dauran side effects nahi",
+    "Inheritance ki jagah children, slots aur render props se compose karo",
+    "Data neeche bahta hai, change requests callbacks se upar jaati hain",
+    "Shared state ko sabse nazdeeki common parent me lift karo aur sirf wahi store karo jo calculate nahi ho sakta",
+    "Kabhi bhi component ke andar component define mat karo"
+  ]}
+ ]
+}

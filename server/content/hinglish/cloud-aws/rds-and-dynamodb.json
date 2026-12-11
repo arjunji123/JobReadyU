@@ -1,0 +1,108 @@
+{
+ "title": "Databases: RDS aur DynamoDB",
+ "summary": "Apna database AWS ko chalane do, aur SQL wali tables aur scale ke liye bane key-based store me se chuno.",
+ "part": "Part 3 · Scale aur data",
+ "blocks": [
+  {"text": "Apna khud ka install kyun nahi?"},
+  {"text": "**Database** ek program hai jo data safely store karta hai aur uske baare me sawaalon ka jawab deta hai. Tum use EC2 par install kar sakte ho, lekin phir backups, updates, failover aur disk space tumhari zimmedari hai, raat ko bhi. Managed database isme se zyadatar AWS ko de deta hai."},
+  {"title": "Do alag ideas", "head": ["", "RDS (relational)", "DynamoDB (key-value aur document)"], "rows": [
+    ["Data ka shape", "Fixed columns wali tables aur unke beech links", "Key wale items; baaki fields alag ho sakti hain"],
+    ["Poochte kaise hain", "**SQL**, ek query language", "AWS API se key ke through requests"],
+    ["Strength", "Flexible sawaal, joins, transactions", "Bahut bade scale par steady fast response"],
+    ["Tum kya manage karte ho", "Instance size, storage, settings", "Data design ke alawa lagbhag kuch nahi"],
+    ["Dhyan rakho", "Connection limits, vertical size limits", "Wo sawaal jinke liye tumne keys design nahi ki"]
+  ]},
+  {"title": "Filing office aur cloakroom", "text": "Relational database filing office hai: fixed forms wali almariyan, aur ek clerk jo unhe cross-reference karke lagbhag koi bhi sawaal ka jawab de sakta hai. DynamoDB cloakroom hai: apna ticket number do aur tumhara coat turant aa jata hai, bheed chahe kitni bhi ho. Cloakroom se \"saare neele coats\" maangna matlab har hanger ke paas se chalna."},
+  {"text": "RDS"},
+  {"text": "**RDS** (Relational Database Service) PostgreSQL, MySQL, MariaDB, Oracle aur SQL Server jaise engines chalata hai. **Aurora** AWS ka apna engine hai, PostgreSQL aur MySQL se compatible, alag storage design ke saath. Tumhe connect karne ke liye ek hostname milta hai; neeche ki machine me tum login nahi kar sakte."},
+  {"title": "Private PostgreSQL database", "notes": [
+    {"text": "Database server ka size."},
+    {"text": "AWS password generate karta hai aur Secrets Manager me rakhta hai, ek service jo secrets store karti hai aur rotate karti hai. Wo tumhari command history me kabhi nahi aata."},
+    {"text": "Subnet group un private subnets ki list hai (do ya zyada zones) jo database use kar sakta hai. Pehle use banao."},
+    {"text": "Koi public address nahi."},
+    {"text": "Automatic backups 7 din tak rakho."},
+    {"text": "Doosre zone me standby rakho. Isme zyada cost aati hai; practice ke liye skip karo."},
+    {"text": "Jab tak ye switch off na ho deletion refuse karo."}
+  ]},
+  {"text": "Standby ya read replica?"},
+  {"title": "Copy ke do kinds", "edges": [{"label": "writes"}, {"label": "synchronous"}, {"label": "asynchronous"}, {"label": "reads"}]},
+  {"text": "**Multi-AZ** standby har change confirm hone se pehle receive karta hai (synchronous), aur primary fail hone par apne aap takeover karta hai. Classic setup me wo koi traffic serve nahi karta. **Read replica** changes ko thodi der baad copy karta hai (asynchronous) taaki reading ka kaam baant sake, isliye wo thoda peeche ho sakta hai. Backups teesri cheez hain: **point-in-time recovery** ek **naya** database banata hai jaisa wo chune hue moment par tha, jo tab bachata hai jab kisi ne galat rows delete kar di hon."},
+  {"text": "Standby tumhari galti ki bhi imaandari se copy bana leta hai. High availability aur backup alag bure dino ka jawab hain, aur dono chahiye."},
+  {"q": "Kisi ne Multi-AZ database me bura command chalaya jisse aadhi table delete ho gayi. Data kaun recover karega?", "options": ["Standby par failover", "Primary ko reboot karna", "Read replica add karna", "Galti se pehle ke point par backup se restore karna"], "why": "Standby me wahi deletion hai. Sirf backup ya point-in-time restore time me peeche jaata hai."},
+  {"text": "Multi-AZ failover ke dauran kya hota hai"},
+  {"title": "Primary fail ho jata hai", "messages": [
+    {"text": "shop-db endpoint se connect karo"},
+    {"text": "yahan point karta hai"},
+    {"text": "har commit confirm hone se pehle copy hota hai"},
+    {"text": "failure"},
+    {"text": "AWS naam ko standby par repoint kar deta hai"},
+    {"text": "reconnect"},
+    {"text": "ab primary"}
+  ]},
+  {"text": "Application wahi hostname use karti rehti hai. Open connections toot jaate hain, isliye tumhare code ko reconnect karna hoga, aur purana IP address yaad nahi rakhna chahiye."},
+  {"text": "DynamoDB"},
+  {"text": "**DynamoDB** tables me **items** (rows jaise) store karta hai. Har item **primary key** se milta hai. **Partition key** decide karti hai ki item kahan store hoga. Optional **sort key** un items ko order karti hai jo ek partition key share karte hain. Ek item maximum 400 KB ka ho sakta hai."},
+  {"title": "Orders table", "caption": "Ek customer ke saare orders saath rehte hain, time ke order me.", "rows": [
+    {"label": "partition: customerId"},
+    {"label": "sort: orderedAt"},
+    {"label": "total"}
+  ]},
+  {"title": "Create aur query", "notes": [
+    {"text": "Sirf key fields declare hoti hain. S ka matlab string (text), N number."},
+    {"text": "HASH partition key hai aur RANGE sort key."},
+    {"text": "On-demand billing: har read aur write ka pay. Doosra mode, provisioned, pehle se ek rate reserve karta hai."},
+    {"text": "Query ek partition padhti hai. Fast aur sasti hai."}
+  ]},
+  {"text": "**Scan** poori table padhta hai aur baad me filter karta hai, isliye data badhne par slow aur mehnga hota jata hai. Kisi aur field se items dhundne ke liye **global secondary index** (GSI) add karo, ek doosri copy jo alag key se arranged hoti hai. Default me reads **eventually consistent** hote hain, matlab wo kuch der pehle ka write miss kar sakte hain; table par hi strongly consistent read maang sakte ho."},
+  {"text": "SQL me tum tables design karte ho aur queries baad me sochte ho. DynamoDB me pehle queries ki list banao aur unhe serve karne ke liye keys design karo."},
+  {"q": "DynamoDB me busy orders table ke liye kaun sa choice kharab partition key banata hai?", "options": ["Customer ID", "Order ID", "Ek status field jisme sirf new aur done values hain", "Device ID"], "why": "Sirf do values hone par traffic bahut kam partitions me jama ho jata hai. Achhi partition key me kai values hoti hain jo barabar use hoti hain."},
+  {"text": "Walkthrough: query keys ko kaise use karti hai"},
+  {"text": "Upar ki query customer `C7` ke liye `2026-11-01` ke baad ke orders maangti hai."},
+  {"title": "Items dhundna", "steps": [
+    {"label": "hash C7", "sub": "ek partition chunta hai"},
+    {"label": "us partition par jao", "sub": "baaki kabhi padhe nahi jaate"},
+    {"label": "items orderedAt se sorted"},
+    {"label": "2026-11-01 se start", "sub": "jump, search nahi"},
+    {"label": "2 items return", "sub": "11-15 aur 12-01"}
+  ]},
+  {"title": "Kya keys is sawaal ka jawab de sakti hain?", "head": ["Sawaal", "Kaise", "Cost"], "rows": [
+    ["C7 ke orders", "Partition key par query", "Sasti"],
+    ["December me C7 ke orders", "Sort key condition ke saath query", "Sabse sasti"],
+    ["1000 se zyada ke saare orders", "Scan, ya uske liye design kiya naya index", "Sab kuch padhta hai"],
+    ["C7 ka sabse naya order", "Query, reverse order, limit 1", "Ek item"]
+  ]},
+  {"text": "App se connect karo"},
+  {"text": "Database security group se allowed machine se tum RDS hostname se kisi bhi server ki tarah connect karte ho. Connection ko encrypted rakhne ko kaho, aur address aur password kahan rakha hai ye AWS se pucho."},
+  {"title": "Address dhundo aur connect karo", "notes": [
+    {"text": "Hostname (jise endpoint kehte hain) aur stored password ka ARN return karta hai."},
+    {"text": "Secret padhta hai. Ye password print karta hai, isliye sirf apni screen par karo."},
+    {"text": "psql PostgreSQL ka command line client hai. sslmode=require connection ko encrypt karta hai."}
+  ]},
+  {"title": "Aam database trouble", "head": ["Symptom", "Cause aur fix"], "rows": [
+    ["Connection timeout ho jata hai", "Security group app ko allow nahi karta, ya tum VPC ke bahar ho"],
+    ["Too many connections", "Har app copy kai connections pakadti hai: connection pool (shared, reuse hone wala set) ya RDS Proxy use karo"],
+    ["Storage full", "Storage autoscaling on karo aur free space par alarm lagao"],
+    ["Slow queries", "Index (lookup structure) missing hai; bada server kharidne se pehle database performance tools dekho"]
+  ]},
+  {"text": "Wahi sawaal SQL me"},
+  {"title": "RDS me tum baad me kuch bhi pooch sakte ho", "notes": [
+    {"text": "SUM har group ke totals jodta hai."},
+    {"text": "Koi bhi column filter ho sakta hai; index use fast banata hai."},
+    {"text": "Har customer ke liye ek result row."}
+  ]},
+  {"text": "DynamoDB me is tarah ke joins ya grouping nahi hote. Tum likhte waqt running total rakhte, ya data ko analysis tool me export karte. Uske scale ke badle me tum asli trade yahi karte ho."},
+  {"title": "Khud try karo", "text": "Tum chat messages store kar rahe ho. Partition key aur sort key aise chuno ki \"ek room ke last 20 messages\" ek sasti query ho. Sahi answer: partition key `roomId`, sort key `sentAt` (plus kuch unique collisions se bachne ke liye), reverse order me query, limit 20. Phir ek sawaal batao jiska jawab ye keys sasti me nahi de sakti, jaise \"ek user ke saare messages\"."},
+  {"title": "Interview questions", "items": [
+    {"q": "Multi-AZ versus read replica?", "a": "Multi-AZ availability ke liye hai: synchronous copy aur automatic failover. Read replica read scaling ke liye hai: asynchronous, shayad peeche, readable, aur haath se promote ho sakti hai."},
+    {"q": "RDS ke upar DynamoDB kab chunoge?", "a": "Jab access patterns pata hon aur key-based hon, scale ya spikiness high ho, aur tum chahte ho ki manage karne ke liye koi server na ho. RDS tab chuno jab ad hoc queries, joins aur relational integrity chahiye."},
+    {"q": "Application ko database password kaise milna chahiye?", "a": "Run time par Secrets Manager (ya Systems Manager Parameter Store) se, apne IAM role ke through. Kabhi hard-code mat karo."}
+  ]},
+  {"items": [
+    "Managed databases patching, backups aur failover sambhal lete hain.",
+    "Databases ko private subnets me rakho.",
+    "Availability ke liye standby, reads ke liye replica, galtiyon ke liye backups.",
+    "DynamoDB design queries se shuru hota hai.",
+    "Key se query karo; scans avoid karo."
+  ]}
+ ]
+}

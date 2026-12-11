@@ -1,0 +1,128 @@
+{
+ "title": "Operators aur Conditions",
+ "summary": "Maths karo, values compare karo, yes/no answers ko jodo, aur if, else aur switch se apne program ko choose karna sikhao.",
+ "part": "Part 1 · Programming Basics",
+ "blocks": [
+  {"text": "Arithmetic operators"},
+  {"text": "**Operator** ek symbol hai jo values ke saath kuch karta hai. Code ka wo tukda jo ek value banata hai, jaise `price * qty`, **expression** kehlata hai."},
+  {"title": "Arithmetic", "head": ["Operator", "Matlab", "Example", "Result"], "rows": [
+    ["`+` `-`", "jodna, ghatana", "`7 - 2`", "`5`"],
+    ["`*` `/`", "guna, bhaag", "`7 / 2`", "`3.5`"],
+    ["`%`", "remainder (bacha hua)", "`7 % 2`", "`1`"],
+    ["`**`", "power", "`2 ** 3`", "`8`"]
+  ]},
+  {"title": "Maths aur shortcuts", "notes": [
+    {"text": "Multiplication addition se pehle hota hai, jaise school maths me"},
+    {"text": "Brackets pehle run hote hain"},
+    {"text": "% 2 even numbers ke liye 0 aur positive odd numbers ke liye 1 deta hai"},
+    {"text": "+= -= *= /= variable ko wahin update kar dete hain"},
+    {"text": "x++ ek badhata hai, x-- ek ghatata hai"}
+  ]},
+  {"text": "Comparisons true ya false dete hain"},
+  {"title": "Comparison operators", "head": ["Operator", "Sawaal", "Example", "Result"], "rows": [
+    ["`===`", "same value aur same type?", "`5 === 5`", "`true`"],
+    ["`!==`", "alag hai?", "`5 !== 3`", "`true`"],
+    ["`>` `<`", "bada? chhota?", "`3 > 8`", "`false`"],
+    ["`>=` `<=`", "ya barabar?", "`18 >= 18`", "`true`"]
+  ]},
+  {"title": "=, == aur ===", "text": "`=` **assign** karta hai. `===` **compare** karta hai. Ek `==` bhi hota hai, jo compare karne se pehle types convert karta hai aur surprises deta hai. `===` aur `!==` use karo. Course ka agla part detail me batayega kyun."},
+  {"title": "Answers ko jodna: && || !", "notes": [
+    {"text": "&& tabhi true hai jab left aur right dono true hon"},
+    {"text": "|| tab true hai jab kam se kam ek side true ho"},
+    {"text": "! true ko false aur false ko true bana deta hai"}
+  ]},
+  {"title": "Truth table", "head": ["a", "b", "`a && b`", "`a || b`"], "rows": [
+    ["true", "true", "true", "true"],
+    ["true", "false", "false", "true"],
+    ["false", "true", "false", "true"],
+    ["false", "false", "false", "false"]
+  ]},
+  {"text": "`&&` ek sakht gatekeeper hai: ticket **aur** ID, warna bahar. `||` aasaan wala hai: cash **ya** card chalega. Roz ki bol-chaal ka \"ya\" aksar \"ek par dono nahi\" hota hai, par `||` tab bhi khush rehta hai jab dono true ho."},
+  {"text": "Expression kaise solve hota hai"},
+  {"text": "JavaScript expression ko ek-ek operation karke chhota karta jaata hai jab tak ek hi value na bache. Pehle maths, phir comparisons, phir `&&`, phir `||`. Brackets sabko override kar dete hain, aur unka koi kharcha nahi, isliye jab bhi padhne wale ko hichkichahat ho wahan laga do."},
+  {"items": [
+    {"title": "Start", "text": "`age >= 18 && marks + 5 > 60` jahan `age = 20`, `marks = 57`."},
+    {"title": "Maths", "text": "`age >= 18 && 62 > 60`"},
+    {"title": "Comparisons", "text": "`true && true`"},
+    {"title": "Logic", "text": "`true`"}
+  ]},
+  {"title": "Short-circuiting", "text": "`&&` left side false hote hi ruk jaata hai, aur `||` left side true hote hi ruk jaata hai. Right side phir kabhi run nahi hoti. Isiliye jab user hi na ho tab bhi `user && user.name` safe hai."},
+  {"text": "Text aur numbers compare karna"},
+  {"text": "Strings ko character by character compare kiya jaata hai, dictionary ke words ki tarah, character codes se. Isme do surprises hain: har capital letter har small letter se pehle aata hai, aur strings ke andar ke digits numbers ki tarah compare nahi hote."},
+  {"title": "comparisons.js", "notes": [
+    {"text": "Capital Z ka code small a se chhota hai."},
+    {"text": "Pehle characters decide karte hain: \"1\" \"9\" se pehle aata hai."},
+    {"text": "Numbers ki tarah 10, 9 se chhota nahi hai."},
+    {"text": "Insaan ne jo type kiya use compare karne se pehle dono side lowercase kar lo."}
+  ]},
+  {"text": "if, else if, else"},
+  {"text": "Ab tak har line run hoti thi. **Condition** program ko choose karne deti hai. Curly braces `{ }` ke beech ka code ek **block** hai, aur wo tabhi run hota hai jab brackets ka sawaal true ho."},
+  {"title": "Marks ka grade", "notes": [
+    {"text": "Pehle check hota hai. 72 >= 90 false hai, isliye ye block skip hota hai"},
+    {"text": "Sirf isliye check hua kyunki pehla fail ho gaya. Yahan true hai"},
+    {"text": "else fallback hai jab upar kuch match na kare"}
+  ]},
+  {"title": "Pehli true condition jeet jaati hai", "steps": [
+    {"label": "marks >= 90 ?", "sub": "haan: Grade A"},
+    {"label": "marks >= 60 ?", "sub": "haan: Grade B"},
+    {"label": "else", "sub": "Practice karte raho"}
+  ], "edges": ["nahi", "nahi"]},
+  {"text": "`if / else if` chain sawaalon ki ek queue hai jo pehle \"haan\" par ruk jaati hai. Isliye order matter karta hai. Agar tum \"90 ya zyada?\" se pehle \"60 ya zyada?\" poochho, to 95 ka score pehle wale me pakda jaata hai aur Grade A tak kabhi nahi pahunchta."},
+  {"title": "Truthy aur falsy, ek line me", "text": "Condition ka boolean hona zaruri nahi. `0`, `''`, `null`, `undefined` aur `NaN` (kharab maths ka 'not a number' result) false maane jaate hain. Baaki zyadatar values true maani jaati hain. Values lecture poori list deta hai."},
+  {"q": "`marks = 95` ke saath, upar ke teen messages me se kitne print hote hain?", "options": ["Ek", "Do", "Teen"], "why": "if / else if / else chain me sirf pehla matching branch run hota hai. Baaki skip ho jaate hain, chahe 95 bhi >= 60 hai."},
+  {"text": "Ek realistic decision"},
+  {"title": "delivery.js", "notes": [
+    {"text": "Blocks ke bahar declare kiya taaki unke baad use ho sake."},
+    {"text": "Sabse sakht rule pehle: Pune ke bahar hamesha fee lagti hai."},
+    {"text": "Free delivery ke liye dono me se koi ek wajah kaafi hai."}
+  ]},
+  {"title": "Doosre inputs ke saath trace karna", "head": ["city", "isMember", "cartTotal", "Konsa branch chala", "fee"], "rows": [
+    ["Pune", "false", "450", "else", "40"],
+    ["Pune", "false", "500", "else if (total)", "0"],
+    ["Pune", "true", "90", "else if (member)", "0"],
+    ["Surat", "true", "900", "first if", "120"]
+  ]},
+  {"text": "Value missing ho to default"},
+  {"text": "`??` ka matlab hai \"right side tabhi use karo jab left side `null` ya `undefined` ho\". Default dene ka ye safe tarika hai. `||` bhi default deta hai, par wo **har** falsy value ko replace kar deta hai, ek bilkul sahi `0` ko bhi."},
+  {"title": "Default ke do kism", "notes": [
+    {"text": "0 falsy hai, isliye || use phenk deta hai."},
+    {"text": "0 ek asli value hai, isliye ?? use rakhta hai."},
+    {"text": "coupon undefined hai, isliye default use hota hai."}
+  ]},
+  {"title": "marks ki kaunsi values kis branch tak pahunchti hain", "rows": [
+    {"label": "marks"},
+    {"label": "grade"}
+  ], "caption": "Highlighted cells boundaries hain, 60 aur 90. Test bilkul wahin karo."},
+  {"text": "Ternary aur switch"},
+  {"text": "Choose karne ke do aur tarike. **Ternary** `condition ? a : b` do values me se ek chunta hai. **Switch** ek value ko cases ki list se compare karta hai."},
+  {"title": "Choice ke do aur shape", "notes": [
+    {"text": "Aise padho: kya age >= 18? Haan to \"adult\", warna \"child\""},
+    {"text": "Do cases ek saath rakhne par wo same code share karte hain"},
+    {"text": "break switch se bahar nikalta hai. Iske bina agla case bhi run hota hai (fall-through)"},
+    {"text": "default tab run hota hai jab koi case match na kare"}
+  ]},
+  {"title": "Sadak ka chauraha", "text": "`if` signboard wala chauraha hai: ek sawaal, tum ek sadak pakadte ho. `switch` lift ka panel hai: tum ek floor number dabate ho aur seedhe wahin pahunch jaate ho."},
+  {"text": "Apni conditions ko edges par test karo. Agar rule hai 'adults 18 aur usse upar hain', to 17, 18 aur 19 try karo. Zyadatar bugs bilkul boundary par rehte hain."},
+  {"q": "`10 % 3` kya hai?", "options": ["3", "1", "3.33"], "why": "10 me 3 teen baar jaata hai (9), aur 1 remainder bachta hai."},
+  {"title": "Symptom, wajah, fix", "head": ["Tum kya dekhte ho", "Sambhavit wajah", "Fix"], "rows": [
+    ["`if` block hamesha run hota hai", "`if (x = 5)` compare karne ki jagah assign karta hai", "`===` use karo"],
+    ["`day === \"sat\" || \"sun\"` hamesha true hai", "`\"sun\"` akela truthy hai", "`day === \"sat\" || day === \"sun\"`"],
+    ["`18 <= age <= 30` 50 ke liye true hai", "wo `true <= 30` compare karta hai", "`age >= 18 && age <= 30`"],
+    ["`if` ke baad ka block false hone par bhi run hota hai", "brackets ke turant baad semicolon", "use hata do"],
+    ["Do switch cases run hote hain", "`break` missing hai", "laga do"]
+  ]},
+  {"title": "Khud try karo", "text": "Ek program likho jo bijli ke `units` le aur bill print kare: pehle 100 units 5 ke hisaab se, baaki 8 ke hisaab se, aur bill 300 se kam ho to 10% discount. 50, 100 aur 150 test karo. Wo sahi hai jab tumhe 225, 500 aur 900 mile."},
+  {"title": "Khud ko check karo", "items": [
+    {"q": "Number `n` even hai ya nahi, ye kaise test karte ho?", "a": "`n % 2 === 0`"},
+    {"q": "`&&` aur `||` me kya farak hai?", "a": "`&&` ko dono sides true chahiye. `||` ko kam se kam ek."},
+    {"q": "`switch` case ko `break` kyun chahiye?", "a": "Iske bina execution agle case me chalta rehta hai, chahe wo case match na kare."}
+  ]},
+  {"items": [
+    "Arithmetic: `+ - * / % **`; pehle brackets, phir `**`, phir `* / %`, phir `+ -`.",
+    "`===` aur `!==` se compare karo; wo booleans dete hain.",
+    "`&&`, `||`, `!` se jodo.",
+    "`if / else if / else` sirf pehla matching block run karta hai.",
+    "Ternary ek value chunta hai; `switch` ek value ko cases se match karta hai."
+  ]}
+ ]
+}

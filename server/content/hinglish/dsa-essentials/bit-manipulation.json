@@ -1,0 +1,128 @@
+{
+ "title": "Bit manipulation",
+ "summary": "Numbers ko waise padho jaise computer unhe store karta hai, phir kuch bit tricks seekho jo interviews me baar baar aati hain.",
+ "part": "Part 3 · Structures & recursion",
+ "blocks": [
+  {"text": "Binary me numbers"},
+  {"text": "Computer number ko **bits** me store karta hai: aise digits jo sirf 0 ya 1 hote hain. Normal (decimal) numbers me har position apne right wali position se das guna hoti hai. **Binary** me har position **do** guna hoti hai: 1, 2, 4, 8, 16 aur aage. To `1101` ka matlab `8 + 4 + 0 + 1 = 13`."},
+  {"title": "8 bits me 13", "rows": [
+    {"label": "bit position"},
+    {"label": "worth"},
+    {"label": "13 ke bits"}
+  ], "caption": "Positions right se gine jaate hain, 0 se shuru. Highlighted bits ka sum 8 + 4 + 1 = 13 hai."},
+  {"title": "binary.js", "notes": [
+    {"text": "Debug karte waqt kaam aata hai: bits print karo aur dekho"},
+    {"text": "0b prefix se tum code me seedha bits likh sakte ho"}
+  ]},
+  {"text": "Chhe bit operators"},
+  {"text": "**Bit operator** do numbers par ek ek column karke kaam karta hai. Yahan `a = 12` (`1100`) aur `b = 10` (`1010`) hai."},
+  {"title": "a = 1100 aur b = 1010 ke saath operators", "head": ["Operator", "Har bit ka rule", "Result"], "rows": [
+    ["`a & b` AND", "1 sirf tab jab dono 1 ho", "`1000` = 8"],
+    ["`a | b` OR", "1 agar kam se kam ek 1 ho", "`1110` = 14"],
+    ["`a ^ b` XOR", "1 agar dono bits alag hon", "`0110` = 6"],
+    ["`~a` NOT", "har bit flip karo", "-13 (neeche dekho)"],
+    ["`a << 1` left shift", "bits left khisko, 0 bharo", "24 (2 se guna)"],
+    ["`a >> 1` right shift", "bits right khisko", "6 (aadha, round down)"]
+  ]},
+  {"title": "JavaScript yahan 32 bits use karti hai", "text": "Bit operators pehle number ko **32-bit signed integer** me badalte hain. Sabse left wala bit negative numbers dikhata hai, ek scheme se jise **two's complement** kehte hain, isliye `~a` barabar hai `-a - 1` ke. Lagbhag 2.1 billion se bade values kat jaate hain. `>>>` ek right shift hai jo hamesha 0 se bharta hai. Bade values ke liye `BigInt` use karo (`1n << 40n`)."},
+  {"title": "operators.js", "notes": [
+    {"text": "Even number ka last bit 0 hota hai"},
+    {"text": "=== & se pehle chalta hai, isliye bit operation hamesha brackets me rakho"},
+    {"text": "Value ab signed 32-bit integer me fit nahi hoti aur negative me wrap ho jaati hai"}
+  ]},
+  {"q": "5 ^ 3 kya hai?", "options": ["8", "6", "2", "15"], "why": "5 = 101 aur 3 = 011. XOR wo bits rakhta hai jo alag hain: 110 = 6. (JavaScript me ^ \"power\" nahi hai; uske liye ** use karo.)"},
+  {"text": "Ek bit ke saath kaam: mask"},
+  {"text": "**Mask** ek aisa number hai jo khaas bits chunne ke liye banaya jaata hai. `1 << i` me position `i` par sirf ek 1 hota hai. Ise kisi operator ke saath milao aur theek wahi bit check karo, on karo, off karo ya flip karo."},
+  {"title": "Aise socho", "text": "Light switches ki ek row. Har bit ek switch hai. Mask tumhari ungli hai jo ek switch par point karti hai, taaki tum use bina baaki ko chhue check ya flip kar sako."},
+  {"title": "masks.js", "notes": [
+    {"text": "Mask ke saath AND tabhi non-zero hota hai jab wo bit pehle se 1 tha"},
+    {"text": "OR bit ko 1 bana deta hai"},
+    {"text": "~mask me position i ko chhodkar sab 1 hain, isliye AND sirf wahi bit mitata hai"},
+    {"text": "XOR use flip karta hai"}
+  ]},
+  {"text": "Trick 1: n & (n - 1) sabse neeche wala 1 hata deta hai"},
+  {"text": "1 ghatane se sabse neeche wala `1`, `0` ban jaata hai aur uske baad ke har `0`, `1` ban jaata hai. Original ke saath AND karne se theek wahi sabse neeche wala `1` mit jaata hai. Isse do mashhoor one-liners milte hain."},
+  {"title": "n = 12 ke saath dry run", "rows": [
+    {"label": "n = 12"},
+    {"label": "n - 1 = 11"},
+    {"label": "n & (n-1) = 8"}
+  ], "caption": "12 ka sabse neeche wala 1 (position 2) gaya, uske left ka sab kuch jaisa tha waisa hai."},
+  {"text": "Ye school ki subtraction me borrow karne jaisa hi hai. `1000 - 1` se `0111` banta hai: sabse right wala 1 khud ko de deta hai aur uske right ka sab 1s se bhar jaata hai. AND sirf wahi rakhta hai jo dono numbers me common ho, isliye wo poora right wala hissa gayab ho jaata hai."},
+  {"title": "countBits.js", "notes": [
+    {"text": "Loop har 1 bit par ek baar chalta hai, har bit position par nahi"},
+    {"text": "Power of two me theek ek 1 bit hota hai, to use hatane par 0 bachta hai. n > 0 check zero ko reject karta hai"}
+  ]},
+  {"text": "Trick 2: XOR pairs ko cancel kar deta hai"},
+  {"text": "XOR ki teen kaam ki properties hain: `x ^ x = 0`, `x ^ 0 = x`, aur order matter nahi karta. To agar tum poori list ko XOR kar do, to jo value do baar aati hai wo gayab ho jaati hai."},
+  {"title": "Single Number: [4, 1, 2, 1, 2]", "rows": [
+    {"label": "value"},
+    {"label": "running XOR"}
+  ], "caption": "Pairs 1,1 aur 2,2 cancel ho jaate hain. Sirf 4 bachta hai."},
+  {"title": "xorTricks.js", "notes": [
+    {"text": "O(n) time aur O(1) space. Map ko O(n) space lagta"},
+    {"text": "Saare indices ko saari values ke saath XOR karo: matching numbers cancel ho jaate hain, missing wala bach jaata hai"}
+  ]},
+  {"text": "\"Har element do baar aata hai ek ko chhodkar\" XOR ka sabse saaf signal hai. Ise zor se bolo aur code teen line ka ban jaata hai."},
+  {"text": "Sabse neeche wala 1 alag karo: n & -n"},
+  {"text": "Two's complement me `-n` ka matlab hai \"har bit flip karo, phir 1 jodo\". Flip se har position `n` se alag ho jaati hai; 1 jodne par carry `n` ke sabse neeche wale 1 tak jaata hai aur usse aage nahi. To `n & -n` **sirf** wahi bit rakhta hai. Yahan ye ek mushkil puzzle solve karta hai: har value do baar aati hai, bas **do** values ko chhodkar."},
+  {"title": "twoSingles.js", "notes": [
+    {"text": "Pairs cancel ho gaye, bas dono singles mile hue bache"},
+    {"text": "a aur b alag hain, isliye a ^ b ka kam se kam ek bit 1 hai"},
+    {"text": "Wo bit list ko split karta hai: a aur b alag groups me jaate hain, aur har pair saath rehta hai"}
+  ]},
+  {"title": "Dry run: [1, 2, 1, 3, 2, 5]", "head": ["Step", "Value", "Binary me"], "rows": [
+    ["Sab ka XOR = 3 ^ 5", "6", "`110`"],
+    ["6 ka sabse neeche wala set bit", "2", "`010`"],
+    ["Is bit wale numbers: 2, 3, 2, inhe XOR karo", "3", "`011`"],
+    ["Bina is bit wale: 1, 1, 5, inhe XOR karo", "5", "`101`"]
+  ]},
+  {"text": "Bits aur DP ka milan: har number ke ones gino"},
+  {"title": "countingBits.js", "notes": [
+    {"text": "i >> 1 yaani i bina last bit ke, jo pehle compute ho chuka hai; last bit wapas jodo"}
+  ]},
+  {"text": "Trick 3: number ek set ki tarah (bitmask)"},
+  {"text": "`n` items ke saath, bit `i` ka matlab \"item `i` included hai\" maano. To `0` se `2ⁿ - 1` tak ka har number ek alag **subset** (items ka selection) batata hai. In numbers par loop chalane se saare subsets list ho jaate hain, koi extra technique nahi chahiye."},
+  {"text": "Number ko **yes/no checklist** ki tarah padho. Teen items matlab teen boxes. `000` ka matlab kuch nahi lena, `101` ka matlab pehla aur teesra lena (right se ginte hue), `111` ka matlab sab lena. 0 se 7 tak ginne par har possible combination theek ek baar tick hota hai."},
+  {"title": "items = [a, b, c]: mask 5 = binary 101", "rows": [
+    {"label": "item"},
+    {"label": "bit"}
+  ], "caption": "Bits 0 aur 2 on hain, isliye mask 5 subset {a, c} ko dikhata hai."},
+  {"title": "subsetsByMask.js", "notes": [
+    {"text": "1 << n barabar hai 2ⁿ ke (n 31 se kam ho to safe)"},
+    {"text": "Mask ka bit i on ho to item i rakho. Total O(n x 2ⁿ), n lagbhag 20 tak theek hai"}
+  ]},
+  {"title": "Bits kab kaam ke hain", "text": "Flags aur permissions ke liye use karo, \"kaun se items use ho chuke\" ke liye jab items 20 ya usse kam hon, aur pairs cancel karne wali problems ke liye. Readable arithmetic ko sirf smart dikhne ke liye shifts se replace mat karo."},
+  {"title": "Bit trick kaise chuno", "steps": [
+    {"label": "Kuch ko chhodkar sab pair me aate hain?", "sub": "XOR"},
+    {"label": "1 bits gino ya hatao?", "sub": "n & (n - 1)"},
+    {"label": "Bas sabse neeche wala 1 chahiye?", "sub": "n & -n"},
+    {"label": "20 ya kam items include ya skip karne hain?", "sub": "bitmask"}
+  ]},
+  {"q": "n = 8 ho to n & (n - 1) kya hoga?", "options": ["0", "7", "8", "1"], "why": "8 = 1000 aur 7 = 0111. Kisi position par dono me 1 nahi hai, isliye result 0 hai. Isi se pata chalta hai ki 8 power of two hai."},
+  {"title": "Yaad rakhne layak one-line tricks", "head": ["Chahiye", "Expression", "Example"], "rows": [
+    ["n odd hai?", "`(n & 1) === 1` (n >= 0 ke liye)", "7 par true"],
+    ["2^k se multiply", "`n << k`", "`3 << 2` = 12"],
+    ["2^k se divide, round down", "`n >> k`", "`13 >> 2` = 3"],
+    ["Sabse neeche wala 1 hatao", "`n & (n - 1)`", "12 ban jaata hai 8"],
+    ["Sirf sabse neeche wala 1 rakho", "`n & -n`", "12 ban jaata hai 4"],
+    ["Neeche ke k bits ka mask", "`(1 << k) - 1`", "k = 3 par 7"],
+    ["Item i set me hai?", "`(mask & (1 << i)) !== 0`", "-"]
+  ]},
+  {"title": "Common galtiyan aur fix", "text": "(1) `n & 1 === 0` likhna: brackets lagao, `(n & 1) === 0`. (2) Power ke liye `^` use karna: `**` use karo. (3) JavaScript me `1 << 31` negative hai aur `1 << 32` 1 hai: wide masks ke liye `BigInt` use karo. (4) Power-of-two test me `n > 0` bhool jaana. (5) Jab values **teen** baar aayein tab XOR cancelling use karna: pairs cancel hote hain, triples nahi."},
+  {"title": "Khud try karo", "text": "`hammingDistance(x, y)` likho: wo bit positions ki sankhya jahan do numbers alag hain. Dono ko XOR karo, phir `n & (n - 1)` se ones gino. Sahi result: `(1, 4)` par 2 aur `(7, 7)` par 0."},
+  {"title": "Practice & interview", "items": [
+    {"q": "Counting Bits: 0..n ki har value ke 1 bits ki sankhya.", "a": "`bits[i] = bits[i >> 1] + (i & 1)`: last bit hatao (pehle se compute hai) aur use wapas jodo. Total O(n)."},
+    {"q": "Do numbers ek baar aate hain, baaki do baar. Dono dhundo.", "a": "Sab ko XOR karke `a ^ b` nikalo. Usme koi bhi bit jo 1 ho chuno (`x & -x` sabse neeche wala deta hai). Us bit ke hisaab se numbers ko do groups me baanto aur har group ko XOR karo."},
+    {"q": "Bit operators me decimals ka kya hota hai?", "a": "Bit operators pehle fraction hata dete hain: wo sirf 32-bit integers par kaam karte hain. To `5.9 | 0` 5 hai."},
+    {"q": "Interview: Temporary variable ke bina do integers swap kaise karoge?", "a": "`a ^= b; b ^= a; a ^= b;` do alag variables ke liye kaam karta hai. Ye bhi bolo ki `[a, b] = [b, a]` zyada clear hai, aur agar dono naam ek hi slot ko refer karein to XOR version value ko zero kar deta hai."}
+  ]},
+  {"items": [
+    "Binary positions ki worth 1, 2, 4, 8... hoti hai; positions right se 0 se gine jaate hain.",
+    "`&` dono, `|` koi ek, `^` alag, `<<` double, `>>` aadha.",
+    "JavaScript bit operators 32-bit signed integers par kaam karte hain; comparisons me unhe brackets me rakho.",
+    "`1 << i` bit i ka mask hai.",
+    "`n & (n - 1)` sabse neeche wala 1 bit hata deta hai.",
+    "XOR pairs cancel karta hai; 0 se 2ⁿ - 1 tak ka mask saare subsets list karta hai."
+  ]}
+ ]
+}

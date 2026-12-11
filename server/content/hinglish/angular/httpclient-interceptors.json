@@ -1,0 +1,130 @@
+{
+ "title": "HttpClient, Interceptors aur Tumhari API",
+ "summary": "Node ya Spring backend ko call karo, loading aur errors dikhao, aur har request me token ek hi jagah se lagao.",
+ "part": "Part 5 · Talking to the server",
+ "blocks": [
+  {"text": "Dono sides"},
+  {"text": "Tumhari Angular app browser me chalti hai. Data ek server par rehta hai, jo ek **API** deta hai: URLs ka set jo requests leta hai aur data se jawab deta hai, aam taur par JSON. Server Express ke saath Node (MEAN stack) ho sakta hai ya Spring Boot ke saath Java. Angular ko farak nahi padta."},
+  {"tabs": [
+    {"label": "Express", "notes": [
+      {"text": "JSON request bodies ko req.body me padhta hai"},
+      {"text": "GET list return karta hai. Real app ise MongoDB se padhti hai."},
+      {"text": "Yahan chhota rakha hai. Real code me save karne se pehle body validate karo."}
+    ]},
+    {"label": "Spring Boot", "notes": [
+      {"text": "Express version wala hi /api/products address"},
+      {"text": "Thread-safe list jo database ki jagah khadi hai"},
+      {"text": "Spring JSON body ko Product bana deta hai"}
+    ]}
+  ]},
+  {"text": "Development me Angular port 4200 par chalta hai aur API kisi doosre port par. Browsers ek page ko doosre origin se padhne se rok dete hain jab tak server allow na kare, is rule ko **CORS** kehte hain. Development me aasaan fix ek **proxy** hai: Angular dev server `/api` calls tumhare liye forward kar deta hai."},
+  {"title": "src/proxy.conf.json", "notes": [
+    {"text": "/api ke neeche har address forward karo"},
+    {"text": "Default Spring Boot app ke liye port 8080 use karo"},
+    {"text": "Local target se valid HTTPS certificate mat maango"}
+  ]},
+  {"text": "Is file ko `angular.json` me `serve` ke andar `options` ke neeche `\"proxyConfig\": \"src/proxy.conf.json\"` se point karo, aur `ng serve` restart karo."},
+  {"title": "Real life me", "text": "Interceptor kisi company ka mail room hai. Har bahar jaane wala letter wahan se guzarta hai aur use ek stamp (token) lagta hai, aur har wapas aaya letter pehle wahin check hota hai, to kisi employee ko ye dono kaam yaad nahi rakhne padte."},
+  {"title": "Development me tumhari request kahan jati hai", "steps": [
+    {"label": "Browser me Angular", "sub": "localhost:4200"},
+    {"label": "Dev server proxy", "sub": "/api dekhta hai"},
+    {"label": "Express ya Spring", "sub": "localhost:3000 ya 8080"},
+    {"label": "JSON reply", "sub": "usi raaste se wapas"}
+  ], "caption": "Browser ko sab kuch port 4200 se aata dikhta hai, isliye CORS lagta hi nahi."},
+  {"text": "API ko call karna"},
+  {"text": "`HttpClient` requests ke liye Angular ki service hai. Uske methods ek **Observable** return karte hain: aisi value ka description jo baad me aayegi. Jab tak tum **subscribe** nahi karte kuch nahi bheja jata, jiska matlab hai: shuru karo, aur result aane par meri function call karo."},
+  {"title": "product-api.ts", "notes": [
+    {"text": "Current Angular me HttpClient by default injectable hai"},
+    {"text": "HttpParams query string ko safely encode karta hai"},
+    {"text": "Type argument shape ke baare me tumhara promise hai. Runtime par ye check nahi hota."},
+    {"text": "Object automatically JSON ki tarah bheja jata hai"}
+  ]},
+  {"title": "add-product.ts", "notes": [
+    {"text": "subscribe ke bina koi request browser se nahi nikalti"},
+    {"text": "next ko response body milti hai"},
+    {"text": "Signals, taaki der se aaye reply par screen redraw ho"},
+    {"text": "error network failures aur error status codes ke liye chalta hai"}
+  ]},
+  {"text": "Agar Network tab me koi request dikhe hi nahi, to server ko blame karne se pehle check karo ki subscribe missing to nahi."},
+  {"text": "Update, delete aur retry"},
+  {"title": "ProductApi par aur methods", "notes": [
+    {"text": "Partial ka matlab fields ka koi bhi subset."},
+    {"text": "PATCH kuch fields badalta hai. PUT poora record replace karta hai."},
+    {"text": "retry rxjs se aata hai. Reads ko retry karo, payments ya orders ko nahi: write dobara karne se wo do baar ho sakta hai."}
+  ]},
+  {"title": "Methods aur unka matlab", "head": ["Method", "Kis kaam ke liye", "Body hoti hai", "Repeat karna safe hai?"], "rows": [
+    ["GET", "read", "nahi", "haan"],
+    ["POST", "create", "haan", "nahi"],
+    ["PUT", "replace", "haan", "haan"],
+    ["PATCH", "thoda change", "haan", "change par depend karta hai"],
+    ["DELETE", "remove", "aam taur par nahi", "haan"]
+  ]},
+  {"text": "httpResource se data load karna"},
+  {"text": "Data padhne ke liye `httpResource` simple hai. Tum use ek function dete ho jo address return kare. Wo request bhejta hai, result ko signals ki tarah expose karta hai, aur address me use hua signal badalne par dobara bhejta hai."},
+  {"title": "product-search.ts", "notes": [
+    {"text": "change tab fire hota hai jab user Enter dabata hai ya box chhodta hai"},
+    {"text": "Teeno states handle karo: loading, error aur data"},
+    {"text": "hasValue read ko guard karta hai. Error ke baad value padhne par error throw hota hai."},
+    {"text": "Yahan query() padhne ka matlab hai ki nayi query nayi request bhejti hai"}
+  ]},
+  {"title": "Resource se read karo, HttpClient se write karo", "text": "Fetch karne ke liye `httpResource` use karo. Create, update aur delete ke liye `HttpClient` methods use karo, kyunki ye tabhi hone chahiye jab tum kaho."},
+  {"text": "Walkthrough: search box me \"mo\" type karna"},
+  {"items": [
+    {"title": "Page khulta hai", "text": "`query` empty hai, to ek request `/api/products?q=` par jati hai aur `isLoading()` true hai."},
+    {"title": "Reply aata hai", "text": "`value()` me list hai, `isLoading()` false ho jata hai aur template `@for` par switch ho jata hai."},
+    {"title": "User mo type karke Enter dabata hai", "text": "`query.set(\"mo\")` chalta hai."},
+    {"title": "Resource notice karta hai", "text": "Usne `query()` padha tha, to wo jo kuch pending ho use cancel karke `?q=mo` request karta hai."},
+    {"title": "Ye fail ho jata hai", "text": "`error()` set ho jata hai aur Retry button dikhta hai. `reload()` wahi request dobara bhejta hai."}
+  ]},
+  {"text": "Interceptors"},
+  {"text": "**Interceptor** ek function hai jisse har request bahar jaate waqt aur har response wapas aate waqt guzarta hai. Tokens, logging aur shared error handling ke liye ye ek hi jagah hai. **Token** wo text hai jo server login par deta hai ye prove karne ke liye ki tum kaun ho."},
+  {"title": "Do interceptors ke saath ek request", "messages": [
+    {"text": "GET /api/orders"},
+    {"text": "Authorization header ke saath"},
+    {"text": "bheja gaya"},
+    {"text": "401 Unauthorized"},
+    {"text": "login par jao, error aage pass karo"}
+  ]},
+  {"text": "Neeche, `pipe` Observable par processing steps lagata hai, `catchError` wo step hai jo failure par chalta hai, aur `throwError` failure ko aage pass karta hai. RxJS wala lecture inhe achhe se cover karta hai."},
+  {"title": "interceptors.ts", "notes": [
+    {"text": "Apna token kabhi doosri websites ko mat bhejo"},
+    {"text": "Requests edit nahi ho sakti, to badli hui copy banao"},
+    {"text": "Token ke liye aam header format"},
+    {"text": "401 matlab login nahi hai ya login expire ho gaya"},
+    {"text": "Error aage pass karo taaki caller phir bhi react kar sake"}
+  ]},
+  {"title": "app.config.ts", "notes": [
+    {"text": "Ye bahar jaate waqt isi order me chalte hain, aur wapas aate waqt ulte order me"}
+  ]},
+  {"title": "Handle karne wale status codes", "head": ["Code", "Matlab", "Screen ko kya karna chahiye"], "rows": [
+    ["0", "Koi jawab nahi: offline ya CORS", "Batao ki server tak pahunch nahi paaye"],
+    ["400 / 422", "Galat input", "Field messages dikhao"],
+    ["401", "Signed in nahi hai", "Login par jao"],
+    ["403", "Allowed nahi hai", "Samjhao, retry mat karo"],
+    ["404", "Nahi mila", "Not found state dikhao"],
+    ["500 and up", "Server fail hua", "Sorry bolo aur retry do"]
+  ]},
+  {"text": "Loading aur error screens ko data screen ke saath design karo. Users unse tumhari soch se zyada milte hain."},
+  {"q": "Angular me `http.post('/api/orders', order)` call hua hai lekin result par koi subscribe nahi hai. Kya hota hai?", "options": ["Request bheji jati hai aur reply ignore ho jata hai", "Request do baar bheji jati hai", "Koi request nahi bheji jati", "Angular compile error deta hai"], "why": "HttpClient Observables lazy hote hain. Request sirf subscription par shuru hoti hai."},
+  {"q": "Angular app me har API request par authorization header lagane ki sabse achhi jagah kaunsi hai?", "options": ["Ek HTTP interceptor", "Har wo component jo request karta hai", "Ek route guard", "`index.html` file"], "why": "Interceptor har HttpClient request dekhta hai, to rule ek hi jagah rehta hai."},
+  {"title": "Symptom, cause, fix", "head": ["Tumhe kya dikhta hai", "Possible cause", "Fix"], "rows": [
+    ["`localhost:4200/api/...` se 404", "proxy configure nahi hai ya server restart nahi hua", "`proxyConfig` check karo, `ng serve` restart karo"],
+    ["Console me CORS error", "`http://localhost:3000` ko seedha call kar rahe ho", "proxy ke through `/api/...` call karo"],
+    ["Response JSON ki jagah HTML hai", "galat URL `index.html` tak pahunch gaya", "path fix karo"],
+    ["Interceptor kabhi chalta hi nahi", "`withInterceptors` me listed nahi hai, ya call `fetch` use karti hai", "register karo, `HttpClient` use karo"],
+    ["Do ek jaisi requests", "ek Observable par do subscriptions", "ek hi baar subscribe karo"]
+  ]},
+  {"title": "Khud try karo", "text": "Upar wala Express server chalao aur ek Angular page banao jo `httpResource` se products list kare aur ek button se ek add kare. Ye sahi tab hai jab Network tab load par GET dikhaye aur click par status 201 wala POST, baad me `reload()` call karne par nayi row dikhe, aur server band karne par blank page ki jagah tumhari error state dikhe."},
+  {"items": [
+    {"q": "Angular me HTTP interceptor kya hota hai?", "a": "HttpClient request chain me ek function jo requests aur responses ko inspect ya change kar sakta hai. Typical uses hain authentication headers, logging, retries, loading indicators aur global error handling. `provideHttpClient(withInterceptors([...]))` se register karo."},
+    {"q": "CORS kya hai aur Angular development me ise kaise handle karte hain?", "a": "Browsers ek page ko doosre origin ke responses padhne se rokte hain jab tak wo server permitting headers na bheje. Development me `ng serve` se `/api` ko proxy karo. Production me dono ko ek origin se serve karo ya server par CORS configure karo. Angular code ise band nahi kar sakta."},
+    {"q": "`httpResource` kya hai?", "a": "Data fetch karne ka signal-based tarika. Ye ek reactive request function leta hai aur `value`, `isLoading`, `error` aur `reload` expose karta hai. Jo signals ye padhta hai wo badlein to ye dobara request karta hai. Ye reads ke liye hai, writes ke liye nahi."}
+  ]},
+  {"items": [
+    "HttpClient jab tak tum subscribe nahi karte kuch nahi bhejta.",
+    "`httpResource` loading aur error states ke saath data padhne ka neat tarika hai.",
+    "Interceptors tokens aur errors ko ek hi jagah handle karte hain.",
+    "Development me Express ya Spring Boot ke liye dev proxy use karo."
+  ]}
+ ]
+}

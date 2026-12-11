@@ -1,0 +1,109 @@
+{
+ "title": "Errors aur Response Models",
+ "summary": "Sahi status code ke saath saaf tareeke se fail karo, aur exactly control karo ki kaun se fields tumhare server se bahar jaayein.",
+ "part": "Part 1 · Web Foundations",
+ "blocks": [
+  {"text": "API ko uski failures se judge kiya jata hai"},
+  {"text": "Happy path aasaan hai. Jo banda tumhari API integrate karta hai wo apna zyadatar time isme lagata hai ki kuch galat hone par kya hota hai. Achhe error me **sahi status code** hota hai, ek **aisa message jo insaan samajh sake** aur ek **stable shape** jo code padh sake."},
+  {"title": "Request kahan fail ho sakti hai", "steps": [
+    {"label": "Routing", "sub": "404 ya 405"},
+    {"label": "Validation", "sub": "422"},
+    {"label": "Tumhare checks", "sub": "401, 403, 404, 409"},
+    {"label": "Crash", "sub": "500"},
+    {"label": "Success", "sub": "200, 201, 204"}
+  ]},
+  {"text": "HTTPException raise karo"},
+  {"title": "Not found aur conflict", "notes": [
+    {"text": "raise function ko turant rok deta hai. FastAPI use response me badal deta hai"},
+    {"text": "409: request ka shape sahi hai par wo current state se takra rahi hai"}
+  ]},
+  {"title": "Errors ko status 200 ke saath return karna", "text": "`return {\"error\": \"not found\"}` **200 OK** bhejta hai. Clients, monitoring tools aur retry logic sab maan lete hain ki kaam ho gaya. Iske bajay real status code ke saath exception raise karo."},
+  {"text": "Apni exceptions, ek handler"},
+  {"text": "Business logic ko HTTP ke baare me nahi pata hona chahiye. Wahan ek plain Python exception raise karo aur use ek hi jagah translate karo."},
+  {"title": "Custom exception handler", "notes": [
+    {"text": "Ek ordinary exception. Use web ke baare me kuch nahi pata"},
+    {"text": "Jo bhi endpoint ise raise karta hai wo yahan aa jata hai"},
+    {"text": "Ek chhota machine-readable code aur ek insaani sentence"},
+    {"text": "Achhe behave karne wale client ko batata hai ki dobara kab try karna hai"}
+  ]},
+  {"text": "Client ko kabhi traceback ya database error message mat bhejo. Ye attackers ki madad karta hai aur users ko confuse karta hai. **Detail log karo, summary return karo.** FastAPI pehle se hi unexpected exceptions ko ek plain 500 ke peeche chhupa deta hai."},
+  {"text": "Response models: control karo kya bahar jaata hai"},
+  {"text": "Tumhare stored data me aksar aisi cheezein hoti hain jo caller ko kabhi nahi dikhni chahiye. **Response model** bahar jaate waqt ek filter hai. FastAPI tumhari return value ko usse validate karta hai aur wo har field hata deta hai jo model me declare nahi hai."},
+  {"title": "Input aur output alag models hain", "notes": [
+    {"text": "User ka public view: password fields bilkul nahi"},
+    {"text": "Return annotation hi response model hai"},
+    {"text": "Record me hash hai, par wo filter ho jata hai"}
+  ]},
+  {"title": "Dono directions me filter", "steps": [
+    {"label": "Client JSON"},
+    {"label": "UserCreate", "sub": "input validate karo"},
+    {"label": "Tumhara function", "sub": "poora record"},
+    {"label": "UserOut", "sub": "sirf public fields rakho"},
+    {"label": "Response"}
+  ]},
+  {"text": "Agar tumhara function `UserOut` ke bajay kuch aur return karta hai, jaise dict ya database object, aur tumhara editor annotation par complain kare, to use `@app.post(\"/users\", response_model=UserOut)` ki tarah likho. Dono output filter karte hain. Agar data model ko **satisfy nahi** kar sakta, jaise `id` missing hai, to client ko 500 milta hai, kyunki wo tumhari taraf ka bug hai."},
+  {"title": "FastAPI me status codes", "head": ["Zarurat", "Kaise"], "rows": [
+    ["Route ka default success code", "`@app.post(..., status_code=201)`"],
+    ["Bina body ke success", "`status_code=204` aur kuch return mat karo"],
+    ["Expected failure", "`raise HTTPException(404, \"...\")`"],
+    ["Headers ki zarurat wali failure", "`HTTPException(401, \"...\", headers={...})`"],
+    ["Kai success codes me se ek", "`response: Response` lo aur `response.status_code` set karo"],
+    ["Extra error codes document karna", "`responses={404: {\"description\": \"Not found\"}}`"]
+  ]},
+  {"q": "Ek endpoint ka response model `ProfileOut(name: str)` hai, aur function `{'name': 'Ravi', 'api_key': 'sk-123'}` return karta hai. Client ko kya milta hai?", "options": ["Dono fields", "Extra field ki wajah se 500 error", "Sirf name field", "Khali body"], "why": "Response model ek allow-list hai. Jo fields wo declare nahi karta, wo output se hata diye jaate hain."},
+  {"text": "Lists, pages aur ek consistent shape"},
+  {"text": "List ko bare array ke bajay ek object ke andar return karo. Baad me tum kisi client ko tode bina `total` ya `next_offset` add kar sakte ho."},
+  {"title": "Ek page wrapper", "notes": [
+    {"text": "Nested models bhi validate aur document hote hain"},
+    {"text": "None client ko batata hai ki aur pages nahi hain"}
+  ]},
+  {"title": "Ek sawaal jo tumse poocha jayega", "text": "\"API se sensitive fields leak hone se kaise rokte ho?\" Jawab: alag output models jisme sirf public fields hon, unhe response model ki tarah declare karo, aur ek test jo assert kare ki secret field absent hai. Allow-list keys delete karna yaad rakhne se zyada safe hai."},
+  {"title": "Mail room", "text": "Response model ek mail room hai jo sirf wahi pages post karta hai jo uski checklist me hain. Chahe koi envelope tray me salary sheet chhod de, wo bahar nahi jati."},
+  {"text": "Walkthrough: close endpoint par teen calls"},
+  {"title": "POST /tickets/{id}/close, ticket 1 open se shuru", "head": ["Call", "Decide karne wali line", "Status", "Body"], "rows": [
+    ["`/tickets/1/close`", "Dono checks pass", "200", "`{\"id\": 1, \"title\": \"Printer offline\", \"open\": false}`"],
+    ["`/tickets/1/close` dobara", "`not ticket[\"open\"]`", "409", "`{\"detail\": \"Ticket is already closed\"}`"],
+    ["`/tickets/9/close`", "`ticket is None`", "404", "`{\"detail\": \"Ticket not found\"}`"]
+  ]},
+  {"text": "Dhyan do ki `raise` function ko `return` ki tarah turant khatam kar deta hai, isliye uske baad `else` ki zarurat nahi."},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["Client kehta hai \"ho gaya\" par kuch hua nahi", "Error status 200 ke saath return hua", "`raise HTTPException`"],
+    ["Log me `ResponseValidationError` ke saath 500", "Tumhara data response model me fit nahi hota", "Data ya model theek karo"],
+    ["Reply me ek field missing hai", "Wo response model par declare nahi hai", "Safe ho to use add karo"],
+    ["Custom handler kabhi chalta hi nahi", "Exception ko pehle kisi broad `except` ne pakad liya", "Use upar jaane do, ya dobara `raise` karo"]
+  ]},
+  {"text": "Validation errors ka shape badalna"},
+  {"text": "FastAPI ki 422 body detailed hoti hai. Agar tumhari company ka ek agreed error format hai, to `RequestValidationError` ka handler override karo, taaki validation failures baaki sab errors jaisi dikhein."},
+  {"title": "Har jagah ek hi error shape", "notes": [
+    {"text": "Bad input ke built-in handler ko replace karta hai"},
+    {"text": "Pehla part (body, query) hatao aur baaki ko field name ki tarah jodo"},
+    {"text": "Frontend har message ko uske form field ke paas dikha sakta hai"}
+  ]},
+  {"text": "Error shape **jaldi** decide karo. Jab ek frontend aur do partners us par depend kar rahe hon, tab use badalna ek dheemi, dukhdayi meeting hai."},
+  {"text": "Aise errors jin par tumhara caller action le sake"},
+  {"text": "Endpoint ship karne se pehle har error ko doosri taraf wale insaan ki nazar se padho. Kya wo bata sakta hai ki use apni request theek karni hai, dobara login karna hai, ruk kar retry karna hai, ya tumse contact karna hai? Agar jawab clear nahi hai, to status code ya message par kaam chahiye. Response me request ID hone se ek vague shikayat bhi aisi cheez ban jati hai jo tum apne logs me dhundh sako."},
+  {"title": "Client ko aage kya karna chahiye", "head": ["Status", "Client action", "Jaisa hai waisa retry karein?"], "rows": [
+    ["400, 422", "Jo data bheja use theek karo", "Nahi"],
+    ["401", "Login karo ya token refresh karo", "Naya token milne ke baad"],
+    ["403", "Access maango; retry se kuch nahi hoga", "Nahi"],
+    ["404", "ID ya address check karo", "Nahi"],
+    ["409", "Current state reload karo, phir decide karo", "Bina change ke nahi"],
+    ["429", "Dheere ho jao aur `Retry-After` ka respect karo", "Haan, baad me"],
+    ["500, 502, 503, 504", "Ruko aur retry karo agar action dobara karna safe hai", "Dhyan se, backoff ke saath"]
+  ]},
+  {"q": "Koi aise email se register karne ki koshish karta hai jo pehle se exist karta hai. Kaun sa response sabse achha hai?", "options": ["200 with `ok: false`", "Saaf message ke saath 409 Conflict", "500 Internal Server Error", "204 No Content"], "why": "Request ka shape valid hai par wo existing data se takra rahi hai. 409 yahi describe karta hai."},
+  {"title": "Interview round", "items": [
+    {"q": "400, 422 aur 409 me kya difference hai?", "a": "400 ek general malformed ya unacceptable request hai. 422 ka matlab syntax theek hai par content validation fail karta hai; FastAPI ise automatically use karta hai. 409 ka matlab request resource ki current state se conflict karti hai."},
+    {"q": "Kai endpoints me errors ko consistently kaise handle karte ho?", "a": "Business layer me domain exceptions raise karo aur exception handlers register karo jo har ek ko status code aur ek fixed JSON shape se map karein. Details server side log karo."},
+    {"q": "Agar return kiya data response model se match na kare to kya hota hai?", "a": "FastAPI ek server-side validation error raise karta hai aur client ko 500 milta hai. Ise API ka bug maana jata hai, client ki galti nahi."}
+  ]},
+  {"title": "Khud try karo", "text": "`POST /users` add karo jo users ko ek dict me rakhe aur email pehle se use hui ho to **409** de. Ek `UserOut` return karo. Sahi behaviour: pehli call 201 deti hai sirf `id` aur `email` ke saath; wahi email dobara 409 deta hai; 5 character ka password 422 deta hai."},
+  {"items": [
+    "Real status codes use karo. Failure ko kabhi 200 se report mat karo.",
+    "Expected errors ke liye `raise HTTPException`; domain exceptions ke liye custom handlers.",
+    "Server par poori details log karo aur ek chhota safe message return karo.",
+    "Response models output filter karte hain, isliye secrets andar hi rehte hain.",
+    "Lists ko object me wrap karo taaki response grow kar sake."
+  ]}
+ ]
+}

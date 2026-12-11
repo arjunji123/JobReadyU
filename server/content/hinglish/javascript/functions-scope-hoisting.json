@@ -1,0 +1,128 @@
+{
+ "title": "Functions, Scope aur Hoisting",
+ "summary": "Declarations vs expressions vs arrows, scope chain, hoisting aur temporal dead zone, ek baar achhe se samjhe hue.",
+ "part": "Part 2 · Core Language",
+ "blocks": [
+  {"text": "Functions values hain"},
+  {"text": "Tum functions declare aur call karna pehle se jaante ho. Gehri sachchai ye hai: JavaScript me function bas ek object hai jo callable hota hai. Use variable me rakh sakte ho, argument ki tarah pass kar sakte ho, kisi doosre function se return kar sakte ho aur uspe properties laga sakte ho. Isi ko log **first-class functions** kehte hain, aur ye callbacks, closures, `map/filter` aur har framework ki neev hai jo tum kabhi use karoge."},
+  {"tabs": [
+    {"label": "Declaration", "notes": [
+      {"text": "Poora hoisted: is line se upar bhi call ho sakta hai"}
+    ]},
+    {"label": "Expression", "notes": [
+      {"text": "Sirf variable hoist hota hai, function nahi. Is line se pehle call karoge to error aayega"}
+    ]},
+    {"label": "Arrow", "notes": [
+      {"text": "Expression body: => ke baad ki value apne aap return hoti hai"},
+      {"text": "Object literal ko () me lapeto, warna JS {} ko block samajhta hai"}
+    ]}
+  ]},
+  {"title": "Arrow functions sirf chhota syntax nahi hain", "head": ["", "Regular function", "Arrow function"], "rows": [
+    ["`this`", "*kaise call hua* us se decide hota hai", "aas-paas ke code se aata hai (lexical)"],
+    ["`arguments` object", "haan", "nahi (rest `...args` use karo)"],
+    ["`new` ho sakta hai", "haan", "nahi, TypeError"],
+    ["`prototype` hai", "haan", "nahi"],
+    ["Kiske liye achha", "methods, constructors", "callbacks, chhote helpers"]
+  ]},
+  {"title": "Aage ke lectures ke words", "text": "`this` aur `new` ka apna alag lecture hai (*this, call, apply aur bind*), aur `prototype` *Objects, Prototypes aur Classes* me samjhaya gaya hai. Abhi bas itna yaad rakho ki arrows aur regular functions wahan alag hote hain. `arguments` ek purana built-in, list jaisa object hai jisme function ko pass kiya gaya sab kuch hota hai."},
+  {"text": "Parameters: defaults, rest aur spread"},
+  {"title": "Modern parameter handling", "notes": [
+    {"text": "Default values sirf undefined par kaam karti hain (null par nahi)"},
+    {"text": "Apne defaults wala destructured options object = saaf \"named arguments\""},
+    {"text": "Rest hamesha aakhri parameter hona chahiye"},
+    {"text": "Spread rest ka mirror image hai"}
+  ]},
+  {"title": "Pass-by-sharing", "text": "Primitives function me copy hote hain. Objects me *reference* copy hota hai, isliye function caller ka object mutate kar sakta hai, par parameter ko re-assign karne se caller par koi asar nahi padta. Interviewers ise 'pass by sharing' kehte hain."},
+  {"text": "Scope: ye variable mujhe kahan dikhta hai?"},
+  {"text": "**Scope** decide karta hai ki code ke kaun se hisse kisi variable ko access kar sakte hain. JS **lexical (static) scoping** use karta hai: scope is se fix hota hai ki tumne code *kahan likha*, is se nahi ki use kahan se call kiya. Chaar levels hain: **global** (har jagah dikhta hai), **module** (ek file jo `import` / `export` use karti hai, arrays aur modules ke saath aayega), **function** aur **block**."},
+  {"title": "Block scope vs function scope", "notes": [
+    {"text": "var if/for/while blocks ko ignore karta hai. Wo sirf function ki boundaries maanta hai"},
+    {"text": "let aur const sabse paas wale { } ke andar rehte hain"},
+    {"text": "Classic leak: loop ka counter loop ke baad bhi zinda rehta hai"}
+  ]},
+  {"title": "Scope chain", "root": {
+    "label": "Global scope", "sub": "appName, helper()", "children": [
+      {"label": "outer() scope", "sub": "let count = 0", "children": [
+        {"label": "inner() scope", "sub": "let step = 2", "children": [
+          {"label": "block { } scope", "sub": "const temp = 5"}
+        ]}
+      ]},
+      {"label": "other() scope", "sub": "apne variables, outer ko nahi dikhte"}
+    ]
+  }, "caption": "Name lookup sabse andar ke scope se shuru hota hai aur milne tak tree me UPAR chalta hai. Global tak pahunch ke bhi na mile to: ReferenceError. Lookup kabhi neeche ya side me nahi jaata."},
+  {"text": "Scope ek-tarfa sheeshe jaisa hai, andar-andar bane kamron me. Andar wale kamre se tum apne aas-paas ke har kamre me bahar dekh sakte ho. Bahar se andar nahi dikhta. Aur tumhe kya dikhega ye is par depend karta hai ki function kahan **likha** gaya, is par nahi ki use kaun call karta hai."},
+  {"title": "Chain par chalna", "notes": [
+    {"text": "inner() me count nahi hai, to engine ek level upar chadhta hai aur use dhoondh leta hai"},
+    {"text": "Do level upar: phir bhi mil gaya. Chain wahin fix ho jaati hai jahan tumne inner() likha"},
+    {"text": "Scope ek-tarfa hai: parents children ke andar jhaank nahi sakte"}
+  ]},
+  {"text": "Variable shadowing: agar tum andar ke scope me wahi naam ka variable declare karte ho, to wo bahar wale ko 'shadow' kar deta hai. Legal hai, par confusing. Linters isse warn karte hain."},
+  {"text": "Hoisting, saaf-saaf"},
+  {"text": "Koi bhi code chalane se pehle engine ek creation pass karta hai: wo scope ko scan karke har declaration register kar leta hai. Log ise 'code upar chala jata hai' bolte hain, par kuch bhi nahi hilta. Naam bas **execution shuru hone se pehle hi pata hote hain**. Fark is me hai ki us waqt unme value kya hoti hai."},
+  {"text": "Tumhari file me kuch bhi physically upar nahi jata. Engine scope ko ek baar padhkar naam note kar leta hai, phir use chalata hai. Isliye use naam ka pehle se pata hota hai. Sawaal bas ye hai ki us waqt wo kya pakde hue hai: poora function, `undefined` (`var` ke liye), ya \"abhi haath mat lagao\" (`let` aur `const` ke liye)."},
+  {"title": "Hoisting har declaration ke saath kya karti hai", "head": ["Declaration", "Apni line se pehle pata hai?", "Line se pehle value", "Jaldi use karne par result"], "rows": [
+    ["`function f(){}`", "haan", "poora function", "kaam karta hai"],
+    ["`var x = 1`", "haan", "`undefined`", "undefined (error nahi)"],
+    ["`let x`, `const x`", "haan, lekin TDZ me", "uninitialised", "ReferenceError"],
+    ["`class C {}`", "haan, lekin TDZ me", "uninitialised", "ReferenceError"],
+    ["`var f = function(){}`", "sirf naam", "`undefined`", "TypeError: f is not a function"],
+    ["`const f = () => {}`", "TDZ me", "uninitialised", "ReferenceError"]
+  ]},
+  {"title": "Hoisting demo", "notes": [
+    {"text": "Function declarations apni body ke saath hoist hote hain"},
+    {"text": "var hoist hota hai aur apne aap undefined se initialise hota hai: chup-chaap bugs ki factory"},
+    {"text": "let maujood hai, par uski declaration line chalne tak locked rehta hai"}
+  ]},
+  {"title": "TDZ = reserved table", "text": "Restaurant tumhare naam par ek table reserve kar deta hai (declaration hoist hui), par tum abhi pahunche nahi ho. Jab tak tum andar nahi aate (line `let price = 99` chalti nahi), us table par koi nahi baith sakta. Pehle baithne ki koshish = ReferenceError. `var` me table par ek khali plate (`undefined`) pehle se rakhi hoti hai, isliye error nahi aata, bas confusion hota hai."},
+  {"title": "Temporal Dead Zone", "text": "**TDZ** wo time hai jo scope me enter karne aur us line ke beech hota hai jahan `let`/`const`/`class` initialise hota hai. TDZ ke andar `typeof x` bhi error deta hai. Function declarations ka koi TDZ nahi hota, isliye tum file ke neeche likhe helper function ko upar se call kar sakte ho."},
+  {"q": "Ye kya print karega?\n\n`var x = 1; function f() { console.log(x); var x = 2; } f();`", "options": ["1", "2", "undefined", "ReferenceError"], "why": "f ke andar `var x` f ke top par hoist ho jata hai aur undefined se shuru hota hai. Wo bahar wale x ko shadow karta hai, isliye `x = 2` assignment chalne se pehle console.log ko undefined dikhta hai."},
+  {"text": "Tumhari file par do passes"},
+  {"title": "Engine ek scope ke saath kya karta hai", "steps": [
+    {"label": "Creation pass", "sub": "har declared naam register karo"},
+    {"label": "Functions", "sub": "call karne ke liye ready"},
+    {"label": "var", "sub": "undefined pakde hue"},
+    {"label": "let, const, class", "sub": "apni line tak locked"},
+    {"label": "Execution pass", "sub": "line by line chalao"}
+  ], "caption": "Creation pass har function ke liye har baar dobara hota hai jab wo call hota hai."},
+  {"text": "Functions ke aur kaam ke features"},
+  {"items": [
+    "**IIFE**: `(function () { ... })();` turant chalta hai, modules aane se pehle private scope banane ke liye use hota tha.",
+    "**Callbacks**: ek function jo doosre function ko diya jata hai taaki baad me call ho (`arr.map(fn)`, `setTimeout(fn)`).",
+    "**Higher-order function**: function leta hai aur/ya function return karta hai.",
+    "**Pure function**: same input, same output, koi **side effects** nahi (apne bahar kuch nahi badalta). Test karna aasaan, React aur Redux ka core idea.",
+    "**Recursion**: function khud ko call karta hai; base case chahiye warna `RangeError: Maximum call stack size exceeded` milta hai.",
+    "**Function length / name**: `fn.length` declared params ki ginti hai (defaults/rest se pehle tak), `fn.name` naam."
+  ]},
+  {"title": "Higher-order functions aur pure functions", "notes": [
+    {"text": "action ek callback hai: caller decide karta hai ki har round me kya hoga"},
+    {"text": "multiplyBy ek naya function return karta hai jo factor yaad rakhta hai (closure, agla lecture)"},
+    {"text": "Bahar ki state mutate karne se testing aur debugging dard ban jati hai"}
+  ]},
+  {"left": {"title": "Declaration", "items": ["Body ke saath hoisted", "Apna `this` hota hai", "Top-level named helpers ke liye achha"]}, "right": {"title": "Arrow", "items": ["Apni line se pehle use nahi ho sakta", "Lexical `this`", "Inline callbacks ke liye perfect"]}},
+  {"title": "Arrow object method ki tarah", "text": "`const user = { name: 'Neha', hi: () => this.name }` kaam nahi karta: arrow `this` aas-paas ke scope se leta hai (`user` se nahi), isliye `undefined` milta hai. Method shorthand `hi() { ... }` use karo. Aur detail `this` wale lecture me."},
+  {"q": "Kaun si call chalti hai, jabki wo definition se UPAR likhi hai?", "options": ["`const greet = () => {}` me rakha function", "`var greet = function () {}` me rakha function", "`function greet() {}` se declare kiya function", "`new` ke saath use ki gayi class"], "why": "Sirf function declaration apni line se pehle poori tarah ready hota hai. const wala version temporal dead zone me hai, var wala abhi undefined hai, aur class jaldi use nahi ho sakti."},
+  {"title": "Symptom, cause, fix", "head": ["Error ya behaviour", "Cause", "Fix"], "rows": [
+    ["`Cannot access 'x' before initialization`", "TDZ, aksar andar ka `let` bahar wale ko chhupa deta hai", "use se pehle declare karo, ya rename karo"],
+    ["`x is not a function`", "function expression ko uski line se pehle call kiya", "call ko neeche le jao, ya declaration use karo"],
+    ["Variable achanak `undefined` hai", "`var` hoisting", "`const` ya `let` use karo"],
+    ["`x is not defined`", "kisi block ya doosre function ke andar declare hua", "shared outer scope me declare karo"],
+    ["`Maximum call stack size exceeded`", "bina base case ki recursion", "rukne ki condition jodo"]
+  ]},
+  {"title": "Khud try karo", "text": "`makeGreeter(greeting)` likho jo ek function return kare jo name leta ho, taaki `makeGreeter(\"Hi\")(\"Tara\")` ka result `Hi, Tara` ho. Phir predict karo `console.log(a); var a = 1; console.log(b); let b = 2;` ka output. Agar tumne `undefined` bola, aur uske baad `b` ke liye ReferenceError, to sahi hai."},
+  {"title": "Interview round", "items": [
+    {"q": "Hoisting kya hai?", "a": "Creation phase me engine code chalane se pehle declarations register kar leta hai. `var` `undefined` se initialise hota hai, function declarations apni body ke saath available hote hain, aur `let`/`const`/`class` register hote hain par uninitialised (TDZ). Physically kuch nahi hilta."},
+    {"q": "Scope ke hisaab se var vs let vs const?", "a": "`var` function-scoped hai (blocks ignore karta hai); `let` aur `const` block-scoped hain. `var` re-declare ho sakta hai aur undefined se initialise hota hai; `let`/`const` declaration se pehle access nahi ho sakte (TDZ)."},
+    {"q": "Lexical scope kya hai?", "a": "Scope is se decide hota hai ki functions source me kahan likhe gaye, is se nahi ki kahan call hue. Function apni definition ko gherne wale scopes ke variables access kar sakta hai, jo scope chain me bahar ki taraf chalkar milte hain."},
+    {"q": "Kya function declaration hoist ho sakta hai par function expression nahi?", "a": "Haan. `function f(){}` apni body ke saath hoist hota hai. `var f = function(){}` sirf `var f` (undefined) hoist karta hai, isliye jaldi call karne par TypeError milta hai; `let`/`const` ke saath ReferenceError."}
+  ]},
+  {"items": [
+    "Functions values hain: unhe aaram se store, pass aur return karo.",
+    "Arrow functions sirf lambai me nahi, `this`, `arguments` aur `new` me bhi alag hain.",
+    "Default params, rest (`...args`) aur destructured option objects zyadatar `arguments` ke hacks ki jagah le lete hain.",
+    "Scope lexical hai: lookup andar se bahar chadhta hai, kabhi ulta nahi.",
+    "`var` = function scope; `let`/`const` = block scope.",
+    "Hoisting: functions poore, `var` undefined ke roop me, `let`/`const`/`class` TDZ me rehte hain.",
+    "Pure functions ko pasand karo; side effects saaf-saaf mark ki gayi jagahon par rakho."
+  ]}
+ ]
+}

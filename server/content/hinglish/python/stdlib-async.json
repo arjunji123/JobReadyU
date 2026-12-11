@@ -1,0 +1,144 @@
+{
+ "title": "Standard Library Highlights & Async Basics",
+ "summary": "Python ke saath aane wale tools, GIL, aur async hazaaron waiting tasks ko kaise handle karta hai.",
+ "part": "Part 5 · Professional Python",
+ "blocks": [
+  {"text": "Batteries included"},
+  {"text": "Koi package install karne se pehle **standard library** check karo: wo modules jo Python ke saath hi aate hain. Inme se ye sabse zyada time bachate hain."},
+  {"title": "Kahan dekhein", "head": ["Module", "Kis kaam ke liye"], "rows": [
+   ["`pathlib`, `shutil`", "paths, folders copy aur delete karna"],
+   ["`datetime`, `zoneinfo`", "dates, times, time zones"],
+   ["`collections`", "`Counter`, `defaultdict`, `deque`"],
+   ["`itertools`, `functools`", "looping aur function ke tools"],
+   ["`random`, `secrets`", "randomness; secure tokens"],
+   ["`re`", "text patterns (regular expressions)"],
+   ["`logging`", "program ne kya kiya ye record karna"],
+   ["`argparse`", "command-line options"],
+   ["`sqlite3`", "ek file me chhota sa database"]
+  ]},
+  {"title": "collections aur itertools", "notes": [
+   {"text": "Items ginta hai aur unhe rank karta hai"},
+   {"text": "Missing key apne aap ek khaali list se shuru hoti hai"},
+   {"text": "deque front se jaldi remove karta hai; list nahi karti"},
+   {"text": "batched ko chunks me todta hai (Python 3.12+)"}
+  ]},
+  {"title": "Dates aur times", "notes": [
+   {"text": "timedelta time ki ek length hai"},
+   {"text": "strftime date ko text me format karta hai"},
+   {"text": "strptime text ko datetime me parse karta hai"},
+   {"text": "Times UTC me store karo, sirf dikhane ke time convert karo"}
+  ]},
+  {"text": "**Regular expression** text dhundhne ki ek chhoti si pattern language hai. `\\d` ka matlab digit, `+` ka matlab \"ek ya zyada\", aur brackets ek hissa capture karte hain. Patterns ko raw strings me likho."},
+  {"title": "Patterns aur logging", "notes": [
+   {"text": "Sirf captured digits wapas deta hai"},
+   {"text": "Har match ko replace karo"},
+   {"text": "Program start par ek hi baar configure karo"},
+   {"text": "Chune hue level se neeche hai, isliye dikhega nahi"}
+  ]},
+  {"title": "random secrets ke liye nahi hai", "text": "`random` design se hi predictable hota hai. Passwords, reset links aur tokens ke liye `secrets` module use karo, jaise `secrets.token_urlsafe()`."},
+  {"text": "Ek se zyada kaam ek saath"},
+  {"text": "Programs aksar wait karte hain: web response ka, database ka, file ka. Is waiting ko **I/O-bound** kehte hain (I/O matlab input/output). Bhaari calculation **CPU-bound** hoti hai. Kaun sa tool sahi hai, ye isi par depend karta hai ki tumhare paas kaunsa case hai."},
+  {"title": "Concurrency ke teen types", "head": ["Tool", "Kis ke liye best", "Kaise"], "rows": [
+   ["`asyncio`", "bahut saare network waits", "ek thread, tasks baari-baari chalte hain"],
+   ["threads", "normal libraries ke saath kuch I/O", "system unke beech switch karta hai"],
+   ["processes", "CPU-heavy kaam", "alag cores par alag Pythons"]
+  ]},
+  {"text": "**Thread** program ke andar execution ki ek line hai; **process** poora running program hai jiski apni memory hoti hai. Standard CPython me **GIL** (global interpreter lock) hota hai: ek time par sirf ek thread Python code execute karta hai. Phir bhi threads waiting me madad karte hain, kyunki I/O ke dauran lock release ho jata hai. 3.14 se ek officially supported **free-threaded** build hai jisme GIL nahi hota; wo alag se install hota hai aur default nahi hai."},
+  {"text": "async aur await"},
+  {"title": "Ek chef, bahut saare pots", "text": "Ek chef khade hokar paani ubalte nahi dekhta. Wo chawal chadha deta hai, jab tak wo pakte hain sabzi kaat leta hai, aur ready hone par wapas aa jata hai. Ek worker, koi idle waiting nahi."},
+  {"text": "`async def` ek **coroutine** function banata hai. Use call karne se sirf ek coroutine object banta hai. `await` use chalata hai, aur wait ke dauran doosre tasks ko chalne deta hai. **Event loop** wo scheduler hai jo decide karta hai ki agla kaun chalega. `asyncio.run` use start karta hai."},
+  {"title": "Sequential vs concurrent", "notes": [
+   {"text": "Slow network call ka natak karta hai, bina block kiye"},
+   {"text": "Pehle wale ka wait karta hai, tab doosra shuru karta hai"},
+   {"text": "gather dono ko saath chalata hai aur order same rakhta hai"},
+   {"text": "Event loop start karta hai aur main() chalata hai"}
+  ]},
+  {"text": "`await` ka matlab hai \"isme time lagega, to kisi aur ko kaam karne do\". Lekin do awaits ek ke baad ek likhoge to wo phir bhi line me lagte hain: pehle ka wait karte time doosra job shuru bhi nahi hua hota. Waiting ko overlap karne ke liye dono ko saath start karo, `gather` ya `TaskGroup` se."},
+  {"title": "Do tasks, ek thread", "messages": [
+   {"text": "run"},
+   {"text": "await: waiting"},
+   {"text": "run"},
+   {"text": "await: waiting"},
+   {"text": "timer done, resume"},
+   {"text": "timer done, resume"}
+  ]},
+  {"text": "TaskGroup, timeouts aur limits"},
+  {"title": "Structured concurrency (3.11+)", "notes": [
+   {"text": "Ek time par andar sirf 2 jobs"},
+   {"text": "Saare tasks ka wait karta hai; ek fail ho to baaki cancel ho jate hain"},
+   {"text": "Jo bhi zyada time le use cancel kar do"}
+  ]},
+  {"title": "Event loop ko block karna", "text": "`async def` ke andar `time.sleep(1)` ya koi normal (non-async) network library **sab** tasks ko freeze kar deti hai. Async libraries use karo (jaise `httpx` ka async client), ya blocking kaam ko `await asyncio.to_thread(func)` se bahar nikal do."},
+  {"title": "Threads aur to_thread", "notes": [
+   {"text": "3 worker threads ka pool"},
+   {"text": "Results input ke order me wapas aate hain"},
+   {"text": "Blocking code ko thread me chalao aur await karo"}
+  ]},
+  {"text": "CPU-heavy kaam ke liye `ProcessPoolExecutor` use karo, interface same hai. Ise start karne wala code `if __name__ == \"__main__\":` ke neeche rakho, kyunki naye processes tumhari file ko dobara import kar sakte hain."},
+  {"text": "Async koi speed button nahi hai. Ye tabhi madad karta hai jab tumhara program apna time waiting me bitata hai. Ek slow calculation ke liye isse kuch nahi badalta."},
+  {"text": "Walkthrough: event loop, second by second"},
+  {"text": "**Event loop** `asyncio` ke andar ka scheduler hai. Wo tasks ki list rakhta hai aur hamesha wahi task chalata hai jo ready ho. Task control tabhi chhodta hai jab use ek aise `await` par aana pade jisme wait karna hai."},
+  {"title": "Kab kaun chalta hai", "notes": [
+   {"text": "Yahan task side ho jata hai aur loop doosra task chalata hai"},
+   {"text": "gather dono ko start karta hai aur dono ka wait karta hai"},
+   {"text": "Loop banata hai, main chalata hai, loop band karta hai"}
+  ]},
+  {"title": "In do tasks ki timeline", "head": ["Time", "rice task", "dal task"], "rows": [
+   ["0.0 s", "start print karta hai, phir wait karta hai", "abhi start nahi hua"],
+   ["0.0 s", "waiting", "start print karta hai, phir wait karta hai"],
+   ["0.1 s", "waiting", "jaagta hai, done print karta hai"],
+   ["0.2 s", "jaagta hai, done print karta hai", "khatam"]
+  ]},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [
+   ["`RuntimeWarning: coroutine ... was never awaited`", "`async def` ko bina `await` ke call kiya", "Use await karo ya task me wrap karo"],
+   ["Async code sequential jitna hi slow hai", "Ek call ke baad doosre ko await kar rahe ho", "`gather` ya `TaskGroup` use karo"],
+   ["Kuch der ke liye sab kuch freeze ho jata hai", "Loop ke andar blocking call", "`await asyncio.to_thread(func)`"],
+   ["`asyncio.run() cannot be called from a running event loop`", "Notebooks aur web servers me pehle se loop chal raha hota hai", "Bas `await main()` karo"],
+   ["Counter expected se kam aa raha hai", "Threads bina lock ke update kar rahe hain", "Update ko `Lock` se guard karo"]
+  ]},
+  {"text": "Do aur tools jo tum use karoge"},
+  {"text": "argparse ke saath ek real command-line tool"},
+  {"title": "tip.py", "notes": [
+   {"text": "Ek required value, jo tumhare liye float me convert ho jati hai"},
+   {"text": "Default ke saath ek optional flag"},
+   {"text": "Normally parse_args() bina kuch diye command line padhta hai"}
+  ]},
+  {"text": "sqlite3 ke saath database"},
+  {"text": "**Database** data ko tables me store karta hai aur tumhe **SQL** naam ki language se uske baare me sawaal poochne deta hai (PostgreSQL topic dekho). SQLite poora database ek file me, ya memory me rakhta hai."},
+  {"title": "sqlite3 safely", "notes": [
+   {"text": "Data rakhna ho to file name use karo"},
+   {"text": "Success par save (commit) karta hai, error par undo karta hai; close nahi karta"},
+   {"text": "? ek placeholder hai: SQL kabhi f-strings se mat banao"}
+  ]},
+  {"title": "SQL injection", "text": "Agar user input ko SQL string me seedha paste kar diya, to attacker apna SQL type karke data padh ya barbaad kar sakta hai. Placeholders value ko alag bhejte hain, isliye wo hamesha data ki tarah hi treat hoti hai."},
+  {"text": "Shared data aur locks"},
+  {"text": "Jab do threads ek hi variable badalte hain, to unke steps aapas me mix ho sakte hain aur ek update kho jata hai. Ise **race condition** kehte hain. **Lock** ek time par sirf ek thread ko protected block chalane deta hai."},
+  {"title": "Ek safe counter", "notes": [
+   {"text": "Ek time par andar sirf ek thread ho sakta hai"},
+   {"text": "Thread chalana shuru karo"},
+   {"text": "join tab tak wait karta hai jab tak thread khatam na ho jaye"}
+  ]},
+  {"title": "Lock ke bina ek lost update", "messages": [
+   {"text": "read 5"},
+   {"text": "read 5"},
+   {"text": "write 6"},
+   {"text": "write 6 (7 nahi)"}
+  ]},
+  {"text": "`total += 1` ek step lagta hai par asal me teen hain: read, add, write. Agar tumhare read aur write ke beech koi doosra thread ghus gaya, to dono additions me se ek gayab ho jata hai. Lock kehta hai: teeno khatam karo, tab koi aur shuru karega."},
+  {"q": "Tumhe 500 web pages download karne hain. Kaunsa sabse sahi baithta hai?", "options": ["Ek simple loop", "Concurrency par limit ke saath `asyncio`", "500 processes", "Recursion"], "why": "Kaam lagbhag poora waiting ka hai; async bahut saare waits ko sasta handle karta hai, aur semaphore server ke saath tameez se pesh aane me madad karta hai."},
+  {"q": "`fetch(\"a\", 1)` ko bina `await` ke call karne se kya hota hai?", "options": ["Background me chalta hai", "Ek coroutine object banta hai jo chala nahi hai", "1 second ke liye block karta hai", "SyntaxError aata hai"], "why": "Jab tak await ya task me wrap nahi karte, kuch nahi chalta. Agar kabhi await nahi kiya, to Python warning deta hai."},
+  {"title": "Interview questions", "items": [
+   {"q": "GIL kya hai?", "a": "Standard CPython ka ek lock jo ek time par sirf ek thread ko Python bytecode execute karne deta hai. Ye threads ke saath CPU parallelism ko limit karta hai, I/O concurrency ko nahi. Free-threaded builds me ye hata diya jata hai."},
+   {"q": "Concurrency vs parallelism?", "a": "Concurrency me kai tasks ke beech switch karke sab par progress hoti hai. Parallelism me wo kai cores par ek hi instant me chalte hain."},
+   {"q": "Kya GIL hone se code thread-safe ho jata hai?", "a": "Nahi. Shared value ko read aur write karne ke beech thread switch ho sakta hai. Shared data ko `threading.Lock` se protect karo."}
+  ]},
+  {"title": "Khud try karo", "text": "`asyncio.sleep(1)` se teen fake downloads likho, unhe pehle ek ke baad ek chalao, phir `gather` se, aur dono ko `time.perf_counter()` se time karo. Sahi result: lagbhag 3 seconds, phir lagbhag 1 second. Ab ek sleep ko `time.sleep(1)` se replace karo aur samjhao ki total kyun badh jata hai."},
+  {"items": [
+   "Install karne se pehle standard library check karo.",
+   "I/O-bound: async ya threads. CPU-bound: processes.",
+   "`await` control chhodta hai; `gather` ya `TaskGroup` tasks ko saath chalate hain.",
+   "`async def` ke andar kabhi block mat karo.",
+   "Security se juda kuch bhi ho to `secrets` use karo."
+  ]}
+ ]
+}

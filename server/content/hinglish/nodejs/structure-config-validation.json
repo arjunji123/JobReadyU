@@ -1,0 +1,121 @@
+{
+ "title": "Project structure, config aur validation",
+ "summary": "Routes, controllers, services, env config aur zod validation: ek clean Node API ka layout kaisa hota hai.",
+ "part": "Part 4 · Building Real APIs",
+ "blocks": [
+  {"text": "Ek file se layers tak"},
+  {"text": "Tutorials sab kuch `server.js` me rakhte hain. Real projects responsibilities ko baant dete hain taaki har file ke badalne ki sirf ek wajah ho. Beginner-friendly sabse common layout hai **routes, controllers, services**, plus ek data-access layer (wo code jo database padhta aur likhta hai, aksar **repository** kehlata hai)."},
+  {"title": "Ek sensible folder structure", "root": {"label": "notes-api/", "children": [
+    {"label": "src/", "children": [
+      {"label": "server.js", "sub": "listen + graceful shutdown"},
+      {"label": "app.js", "sub": "express app banao (testable)"},
+      {"label": "config/env.js", "sub": "validated environment"},
+      {"label": "routes/", "sub": "URL se controller ka mapping"},
+      {"label": "controllers/", "sub": "HTTP in/out: parse, call, respond"},
+      {"label": "services/", "sub": "business rules, req/res nahi"},
+      {"label": "repositories/ ya db/", "sub": "SQL / ORM queries"},
+      {"label": "middleware/", "sub": "auth, validate, errorHandler"}
+    ]},
+    {"label": "test/"},
+    {"label": ".env  .env.example  package.json", "sub": ".env git-ignored hai"}
+  ]}},
+  {"title": "Kaun kya karta hai", "steps": [
+    {"label": "Route", "sub": "path + middleware list"},
+    {"label": "Controller", "sub": "req padhta hai, service call karta hai, res bhejta hai"},
+    {"label": "Service", "sub": "rules: \"email unique honi chahiye\""},
+    {"label": "Repository", "sub": "Postgres se baat karta hai"}
+  ], "edges": ["calls", "calls", "queries"]},
+  {"title": "Real life me", "text": "Restaurant: **route** = menu card (kaun si dish kahan milti hai), **controller** = waiter (order leta hai, dish laata hai), **service** = chef (asli recipe aur rules), **repository** = storeroom (ingredients nikalna). Waiter ko recipe nahi pata honi chahiye, aur chef ko customer se baat nahi karni padni chahiye."},
+  {"text": "Aage ke code me `AppError` class aur do final middleware use hote hain. Ye wo file hai jo unhe deti hai (wahi idea jo Express lecture me tha, ab apne module me)."},
+  {"title": "src/middleware/errors.js", "notes": [
+    {"text": "extends Error stack trace ko bachaye rakhta hai"},
+    {"text": "Chaar parameters: yahi ise error handler banata hai"},
+    {"text": "express.json() ke errors me pehle se status hota hai, jaise kharab JSON par 400"}
+  ]},
+  {"title": "app.js vs server.js", "notes": [
+    {"text": "Factory function se tests har test file ke liye nayi app bana sakte hain"},
+    {"text": "Body size limit karo: default 100kb hai, use explicit likho"},
+    {"text": "Hosting platforms /health call karke check karte hain ki app zinda hai"},
+    {"text": "Sirf server.js ko ports ka pata hai, isliye tests app ko bina port ke use kar sakte hain"},
+    {"text": "SIGTERM \"please ruk jao\" signal hai: abhi ki requests khatam karo, phir exit"}
+  ]},
+  {"title": "controller + service split", "notes": [
+    {"text": "Controller patla hota hai: business logic nahi, SQL nahi"},
+    {"text": "Services ko req/res ka kuch pata nahi hota, isliye unhe unit-test aur reuse karna aasaan hai (CLI, queue worker)"}
+  ]},
+  {"text": "Split ka test: kya ye function bina kisi web request ke, maan lo kisi script se, chal sakta hai? Agar haan, to wo **service** me jaata hai. Jo bhi `req` ya `res` ko chhuta hai wo controller me rehta hai."},
+  {"text": "Do layers abhi dikhayi nahi gayi: route file, jo URLs ko controller functions se map karti hai, aur repository, wo akeli file jo database jaanti hai. Inke saath folder picture ka har arrow real code hai."},
+  {"tabs": [
+    {"label": "routes/notes.routes.js"},
+    {"label": "repositories/notes.repo.js"}
+  ]},
+  {"title": "Un do files ko padhna", "text": "Kyunki route `validate` chalata hai, controller `req.valid.body` aage deta hai, yaani checked copy, kabhi raw `req.body` nahi. `pool` PostgreSQL lecture wala database connection hai, aur `$1`, `$2` placeholders hain jo user input ko SQL text se bahar rakhte hain."},
+  {"title": "POST /api/notes layers ke through", "messages": [
+    {"text": "auth aur validation pass hue"},
+    {"text": "create(7, { title: \"Milk\", tags: [] })"},
+    {"text": "countByUser(7)"},
+    {"text": "SELECT count(*)"},
+    {"text": "12 (100 ki limit ke neeche)"},
+    {"text": "insert(...)"},
+    {"text": "INSERT ... RETURNING *"},
+    {"text": "201 + naya note"}
+  ]},
+  {"title": "Code ki ye line kahan belong karti hai?", "head": ["Code ki line", "Layer", "Kyun"], "rows": [
+    ["`res.status(201).json(note)`", "Controller", "Ye HTTP bolti hai"],
+    ["\"Free users 100 notes rakh sakte hain\"", "Service", "Business rule, har caller ke liye sach"],
+    ["`SELECT ... WHERE user_id = $1`", "Repository", "Database jaanti hai"],
+    ["`router.post(\"/\", ...)`", "Route", "Method aur path map karti hai"],
+    ["\"title 1 se 120 characters ka ho\"", "Schema", "Input ka shape"]
+  ]},
+  {"text": "Configuration aur environment variables"},
+  {"text": "**12-factor** rule: jo config environments ke beech badalti hai (ports, DB URLs, API keys) wo **environment variables** me rehti hai, code me nahi. Unhe `process.env` se padho; har value ek **string** hoti hai (ya undefined). ('12-factor' web apps ke liye mashhoor guidelines ki list hai.) **Secret** wo value hai jo access deti hai, jaise password ya API key. Neeche `JWT_SECRET` wo key hai jo login tokens sign karne me use hoti hai."},
+  {"tabs": [
+    {"label": ".env"},
+    {"label": "Loading"}
+  ]},
+  {"title": "Git me secrets", "text": "`.env` (ya code me hard-coded key) commit karna hi wo tarika hai jisse bade-bade surprise cloud bills aate hain. Bots GitHub ko minutes me scan kar lete hain. Fake values wali `.env.example` commit karo, asli file ko git-ignore karo, aur jo secret kabhi leak hua use rotate karo, commit delete karna kaafi nahi hai."},
+  {"text": "Jo bhi boundary cross kare use zod se validate karo"},
+  {"text": "`req.body` internet ka bheja hua kuch bhi ho sakta hai (aur TypeScript types, agar use kar rahe ho, runtime par exist nahi karte). **zod** (`npm i zod`) program chalte waqt data validate karta hai. Tum expected shape (ek **schema**) batate ho, aur wo checked, converted result wapas deta hai. Ise environment, request bodies, query strings aur external API responses ke liye use karo."},
+  {"text": "Zod guest list wala bouncer hai. Tum ek baar describe karte ho ki valid request kaisi dikhti hai, aur jo match nahi karti use darwaze par hi wajah ke saath wapas bhej diya jata hai. Darwaze ke andar tumhara code data par bharosa kar sakta hai aur har jagah `if` checks likhna band kar sakta hai."},
+  {"title": "zod das lines me", "notes": [
+    {"text": "coerce text \"21\" ko number 21 me badalta hai"},
+    {"text": "Unknown admin key result se hata di jati hai"},
+    {"text": "Har issue batata hai ki kaun sa field fail hua aur kyun"}
+  ]},
+  {"title": "config/env.js", "notes": [
+    {"text": "coerce string \"4000\" ko number 4000 me badalta hai"},
+    {"text": "Fail hue rule ke liye custom message"},
+    {"text": "safeParse kabhi throw nahi karta; wo { success, data | error } return karta hai"},
+    {"text": "Jaldi crash hona, clear message ke saath, baad ke rahasyamayi undefined se behtar hai"}
+  ]},
+  {"title": "middleware/validate.js aur usage", "notes": [
+    {"text": "Middleware factory: schemas leti hai, (req,res,next) return karti hai"},
+    {"text": "zod default me unknown keys hata deta hai, mass assignment ke khilaf free defence (user ka chupke se isAdmin jaise fields ghusana)"},
+    {"text": "Express 5 me req.query me kabhi assign mat karo; parsed values kahin aur rakho"},
+    {"text": "trim() phir min(1) khaali dikhne wale titles ko reject karta hai"},
+    {"text": "Handler req.valid.body par bharosa kar sakta hai: shape aur types guaranteed hain"}
+  ]},
+  {"q": "Ek request validation me fail hoti hai. Kaun sa status code sabse achha fit baithta hai?", "options": ["500, server crash ho gaya", "200, andar error message ke saath", "400, client ne kharab input bheja", "404, route missing hai"], "why": "4xx kehta hai ki problem request me hai. 500 se lagega ki tumhare server me fault hai aur debug karne wale ko galat raasta dikhega."},
+  {"q": "`process.env` ko startup par validate kyun karein, jab zarurat pade tab padhne ki jagah?", "options": ["Isse Node tez ho jata hai", "process.env values strings hoti hain aur missing ho sakti hain; jaldi fail hone se clear errors aur typed values milti hain", "zod secrets ko encrypt karta hai", "Node ise zaruri karta hai"], "why": "Environment variables untyped strings hain. Schema unhe ek baar convert aur check kar deta hai, isliye baaki code sahi values par rely kar sakta hai."},
+  {"text": "Thumb rule: edge par validate karo (HTTP, env, queue messages), andar bharosa karo. Har function me dobara validate karne ki zarurat nahi."},
+  {"title": "Setup ki galtiyan", "head": ["Symptom", "Sambhavit wajah", "Fix"], "rows": [
+    ["`env.PORT + 1` se `40001` aata hai", "Value ab bhi string \"4000\" hai", "`z.coerce.number()`"],
+    ["Variables `undefined` hain", "`.env` kabhi load nahi hui, ya tumne doosre folder se start kiya", "Project root se `node --env-file=.env ...`"],
+    ["`process.env.DEBUG = \"false\"` phir bhi debugging on kar deta hai", "Koi bhi non-empty string truthy hoti hai", "`=== \"true\"` se compare karo, ya `z.stringbool()` use karo"],
+    ["Validation me `req.body` `undefined` hai", "`express.json()` router ke baad register hua hai", "Use pehle register karo"]
+  ]},
+  {"title": "Khud try karo", "text": "Apne notes server ko in folders me baanto, repository ke peeche ek in-memory array rakho. Use `JWT_SECRET` ke bina start karo. Sahi result: wo start hone se mana kare aur missing variable ka naam batae. Set karne par, `{\"title\":\"   \"}` ke saath `POST /api/notes` **400** deta hai jisme `title` field list hota hai, aur valid body par **201**. Baad me array ki jagah database lagane par sirf repository file badalti hai."},
+  {"items": [
+    {"q": "Controller aur service alag kyun karein?", "a": "Separation of concerns. Controllers HTTP se deal karte hain (parse, status codes), services business logic rakhti hain jo transport se independent hai. Isse logic HTTP ke bina testable aur jobs ya CLIs se reusable ho jata hai."},
+    {"q": "app.js aur server.js alag kyun?", "a": "Taaki tests app ko import karke bina port bind kiye requests bhej sakein (supertest), aur listening/shutdown logic ek hi jagah rahe."},
+    {"q": "Kya NODE_ENV ko configuration switches ke liye use karna chahiye?", "a": "Sirf broad mode ke liye (development/test/production). Express jaisi libraries `production` par behaviour badalti hain (caching, error detail). Specific settings ke apne alag variables hone chahiye."}
+  ]},
+  {"items": [
+    "Layers: route, controller (HTTP), service (rules), repository (DB)",
+    "Testability aur clean shutdown ke liye `createApp()` ko `listen()` se alag karo",
+    "Config env vars se; `--env-file` se load karo; `.env.example` commit karo, `.env` kabhi nahi",
+    "Boot par env aur edge par request data zod se validate karo; `safeParse` + friendly 400s",
+    "process.env values hamesha strings hoti hain: unhe coerce karo"
+  ]}
+ ]
+}

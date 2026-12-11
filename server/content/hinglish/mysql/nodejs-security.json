@@ -1,0 +1,121 @@
+{
+ "title": "Node.js, connection pools aur security",
+ "summary": "App ko sahi tarike se connect karo: least privilege, parameterised queries, pooling aur transactions.",
+ "part": "Part 4 · MySQL in real applications",
+ "blocks": [
+  {"title": "Shuru karne se pehle", "text": "Yahan ka code JavaScript hai jo Node.js par chalta hai, ek program jo JavaScript ko browser ke bahar chalata hai. Agar abhi JavaScript nahi aati, to ideas ke liye padho: wo har language me lagte hain."},
+  {"text": "Users aur privileges"},
+  {"text": "Tumhari app ko kabhi `root` ban kar connect nahi karna chahiye. Uske liye ek **user** banao aur us user ko sirf wahi **privileges** (permissions) do jo chahiye. Isse **principle of least privilege** kehte hain. MySQL account ek naam **plus wo host hai jahan se wo connect karta hai**."},
+  {"title": "administrator ki tarah chalao", "notes": [
+    {"text": "Sirf is machine se. Remote app ke liye uska address use karo. % ka matlab koi bhi host, isliye avoid karo. (Docker me tumhara computer server ke liye localhost nahi hota, isliye wahan % sirf local practice ke liye use karo)"},
+    {"text": "bookshop me rows padho aur likho. DROP nahi, ALTER nahi, koi aur database nahi"},
+    {"text": "Role (8.0+) privileges ka ek naam wala bundle hai jo tum kai users ko de sakte ho"},
+    {"text": "Iske bina role grant ho jata hai par login ke baad active nahi hota"},
+    {"text": "REVOKE ek privilege wapas leta hai. GRANT ya REVOKE ke baad FLUSH PRIVILEGES ki zarurat nahi"}
+  ]},
+  {"text": "MySQL account ke do hisse hain: kaun, aur kahan se. `'shop_app'@'localhost'` aur `'shop_app'@'10.0.0.5'` do alag accounts hain, har ek ka apna password aur privileges. Sahi password ke saath bhi \"Access denied\" aaye to aksar \"kahan se\" wala hissa match nahi karta."},
+  {"title": "8.4 me authentication", "text": "Naye users `caching_sha2_password` use karte hain. Purana `mysql_native_password` plugin **8.4 me default se disabled hai** aur 9.x me hata diya gaya. Agar koi purani library connect nahi ho paati, to library upgrade karo. Purana plugin wapas on mat karo."},
+  {"text": "SQL injection"},
+  {"text": "**SQL injection** tab hota hai jab user ka type kiya text SQL string me chipka diya jata hai, isliye uska ek hissa SQL ki tarah chal jata hai. Ye sabse purani aur sabse nuksan karne wali web vulnerabilities me se ek hai, aur ise poori tarah roka ja sakta hai."},
+  {"title": "Attack kaise kaam karta hai", "steps": [
+    {"label": "Attacker ' OR '1'='1 type karta hai"},
+    {"label": "App ise SQL me chipka deti hai"},
+    {"label": "Condition ab hamesha true hai"},
+    {"label": "Har row return hoti hai"}
+  ]},
+  {"tabs": [
+    {"label": "Vulnerable", "notes": [{"text": "User ka text program ka hissa ban jata hai"}]},
+    {"label": "Safe", "notes": [
+      {"text": "? ek placeholder hai"},
+      {"text": "Value data ki tarah bheji jati hai. Ye query ka structure kabhi nahi badal sakti"}
+    ]}
+  ]},
+  {"text": "Ek chhapa hua form socho jisme khali dabba hai. `?` ke saath MySQL jaanta hai ki kaun sa hissa form hai aur kaun sa dabbe me likha gaya. Wahan type kiye gaye quotes aur SQL words dabbe ke andar hi rehte hain. Strings chipkane se user form ko hi rewrite kar sakta hai."},
+  {"text": "Placeholders sirf **values** ke liye kaam karte hain, table names, column names ya `ASC`/`DESC` ke liye nahi. Jab ye user se aate hain, to apne code me fixed list me se chuno."},
+  {"title": "safe dynamic sorting", "notes": [
+    {"text": "Allow list: sirf ye do columns hi kabhi SQL tak pahunch sakte hain"},
+    {"text": "hasOwn sort=constructor jaise tricks rokta hai"},
+    {"text": "Yahan concatenation theek hai kyunki har piece tumhare apne code se aata hai"}
+  ]},
+  {"q": "Kaun sa change search box se SQL injection ko sach me rokta hai?", "options": ["Error messages users se chhupana", "Value ko ? placeholder se bhejna", "Browser me input box ki length limit karna", "GET ki jagah POST use karna"], "why": "Parameterised queries data ko SQL se alag rakhti hain. Baaki measures bypass ho sakte hain ya sirf symptoms chhupate hain."},
+  {"text": "Node.js se connect karna"},
+  {"text": "**Driver** wo library hai jo tumhari language ke liye MySQL protocol bolti hai. Node ke liye aam choice `mysql2` hai. Connection kholne me time lagta hai (network, login, encryption), isliye apps **connection pool** rakhti hain: khule connections ka ek chhota set jo requests udhaar leti hain aur wapas karti hain."},
+  {"title": "Tumhari app aur MySQL ke beech pool", "steps": [
+    {"label": "Bahut saari web requests"},
+    {"label": "Pool (10 connections)", "sub": "borrow, use, return"},
+    {"label": "MySQL", "sub": "max_connections = 151 default me"}
+  ]},
+  {"title": "setup", "notes": [
+    {"text": "Driver ko tumhare project me install karta hai"},
+    {"text": "Environment variable secret ko source code se bahar rakhta hai"}
+  ]},
+  {"title": "db.js", "notes": [
+    {"text": "Promise version tumhe await use karne deta hai"},
+    {"text": "Password kabhi file me mat likho"},
+    {"text": "Ye process sabse zyada kitne connections kholta hai. Isse app processes ki ginti se multiply karo"},
+    {"text": "Fail hone se pehle kitni requests free connection ka wait kar sakti hain"},
+    {"text": "Date values ko UTC maano. Ise aise server aur session ke saath pair karo jo UTC use karte hain"}
+  ]},
+  {"title": "queries", "notes": [
+    {"text": "Result ek pair hai: pehle rows, doosre me column details"},
+    {"text": "execute() server-side prepared statement use karta hai; query() placeholders driver me bharta hai. Dono values escape karte hain"},
+    {"text": "Writes ke liye tumhe affectedRows aur insertId wala summary object milta hai"},
+    {"text": "Script khatam hone par pool close karo, warna wo chalta rehta hai"}
+  ]},
+  {"title": "mysql2 ke surprises", "head": ["Surprise", "Kyun", "Kya karein"], "rows": [
+    ["`price` string \"350.00\" ki tarah aata hai", "DECIMAL exact rakha jata hai; JavaScript numbers approximate hote hain", "Paise ka math SQL me ya integer paise me karo. `decimalNumbers: true` convert kar deta hai, risk accept karte hue"],
+    ["Bahut bade BIGINT values ke digits kho jaate hain", "JavaScript numbers sirf 2^53 tak exact hote hain", "`supportBigNumbers: true` aur `bigNumberStrings: true` set karo"],
+    ["`execute()` ke saath `LIMIT ?` \"Incorrect arguments to mysqld_stmt_execute\" deta hai", "MySQL 8.0.22+ LIMIT ke liye bheje gaye type par strict hai", "Value ko string ki tarah pass karo, ya integer validate karke `query()` use karo"],
+    ["Array ke saath `IN (?)`", "`execute()` arrays ko expand nahi karta", "`query()` use karo, ya har item ke liye ek `?` banao"]
+  ]},
+  {"text": "App se transactions"},
+  {"text": "Transaction ke saare statements **same connection** par chalne chahiye. `pool.execute` har baar alag connection use kar sakta hai, isliye ek connection borrow karo aur khatam hone tak pakde raho."},
+  {"title": "order.js", "notes": [
+    {"text": "Poore transaction ke liye ek connection borrow karo"},
+    {"text": "Throw karne se catch par jump hota hai, jo kaam undo kar deta hai"},
+    {"text": "qty positive whole number honi chahiye: ye function call karne se pehle validate karo"},
+    {"text": "Error par hamesha roll back karo"},
+    {"text": "release() ise pool me wapas karta hai. Bhool gaye to app aakhir me hang ho jati hai"}
+  ]},
+  {"title": "Deadlocks retry karo", "text": "Agar error me `err.code === \"ER_LOCK_DEADLOCK\"` ho, to poora function limited baar dobara chalao. Duplicate key ka code `ER_DUP_ENTRY` hai, jise aam taur par friendly \"already exists\" response me badal dete hain."},
+  {"text": "Walkthrough: injection, character by character"},
+  {"title": "User email box me ' OR '1'='1 type karta hai", "head": ["", "String gluing", "Placeholder"], "rows": [
+    ["Server ko kya milta hai", "`... WHERE email = '' OR '1'='1'`", "`?` wala statement, aur alag se value"],
+    ["Kaise padha jata hai", "Do conditions, doosri hamesha true", "Ek ajeeb dikhne wali string ke saath ek comparison"],
+    ["Kitni rows return hui", "Har customer", "Koi nahi"]
+  ]},
+  {"title": "Keys aur taxi rank", "text": "App ko staff key do, master key nahi: agar koi chura le, to sirf kuch darwaze khulte hain. Connection pool taxi rank hai: kuch cars ready khadi rehti hain, har request ek leti hai aur use **wapas lani hi hai**, warna rank khali ho jata hai."},
+  {"text": "Security checklist"},
+  {"items": [
+    "Har value ke liye placeholders, identifiers ke liye allow lists.",
+    "Har application ke liye alag low-privilege account.",
+    "Port 3306 ko internet par expose mat karo.",
+    "Jo connections network cross karte hain unke liye TLS (transit me encryption) require karo.",
+    "User passwords ko slow hashes (bcrypt ya Argon2) ki tarah store karo jo app me bane hon, plain text kabhi nahi.",
+    "Server patched rakho aur tested backups rakho (agla lecture)."
+  ]},
+  {"text": "Code review me agar tum plus sign dekho jo user input ko SQL me chipka raha hai, to review wahin rok do."},
+  {"q": "Transaction ke liye har statement par `pool.execute()` call karne ki jagah `pool.getConnection()` kyun use karna padta hai?", "options": ["pool.execute UPDATE statements nahi chala sakta", "getConnection queries ko tez chalata hai", "Har pool.execute alag connection par chal sakta hai, aur transaction ek connection ka hota hai", "pool.execute placeholders support nahi karta"], "why": "Transaction ki state connection me rehti hai. Statements ko kai connections par phailane se wo ek transaction me nahi rehte."},
+  {"title": "Interview corner", "items": [
+    {"q": "SQL injection kya hai aur ise kaise roka jata hai?", "a": "Untrusted input ko SQL ki tarah interpret kiya jana. Ise parameterised queries, identifiers ke liye allow lists, aur nuksan limit karne ke liye least-privilege account se roko."},
+    {"q": "Connection pool kyun use karte hain?", "a": "Connections banana mehenga hai aur server ki limit hoti hai. Pool ek fixed number reuse karta hai, load cap karta hai aur extra requests ko wait karwata hai."},
+    {"q": "Pool kitna bada hona chahiye?", "a": "Jitna log sochte hain usse chhota. Per process lagbhag 10 se shuru karo aur measure karo. Saare processes ka total `max_connections` se kaafi neeche rehna chahiye."},
+    {"q": "Agar connection kabhi release na karo to kya hota hai?", "a": "Pool khatam ho jata hai. Nayi requests queue me lagti hain aur aakhir me time out hoti hain, isliye app freeze hui lagti hai."}
+  ]},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["`ER_ACCESS_DENIED_ERROR`", "Account me galat password ya host", "`'user'@'host'` aur environment variable check karo"],
+    ["Thodi der baad requests hang ho jaati hain", "Connections release nahi ho rahe", "`finally` me `conn.release()`"],
+    ["`ER_CON_COUNT_ERROR` Too many connections", "App ki kai copies guna pool size", "Limit kam karo ya proxy add karo"],
+    ["Total `\"350.00899.00\"` dikhata hai", "`DECIMAL` values strings hain aur `+` unhe jod deta hai", "SQL me add karo, ya decimal library use karo"]
+  ]},
+  {"title": "Khud try karo", "text": "`searchBooks(term)` likho jo `LIKE ?` use kare aur value JavaScript me `%term%` ki tarah bane. Sahi function `rain` ke liye Night Train aur Poems for Rain return karta hai, aur `' OR '1'='1` ke liye empty list (har book nahi, aur koi error nahi). Dhyan rahe ki user ka type kiya `%` ab bhi wildcard hai: agar matter kare to use escape karo."},
+  {"items": [
+    "App ko kabhi root ban kar connect mat karo; sirf wahi grant karo jo chahiye.",
+    "Accounts user plus host hain; roles privileges ko bundle karte hain.",
+    "Parameterised queries SQL injection rokti hain.",
+    "Pool use karo; har borrow kiya connection release karo.",
+    "Transaction ko ek connection chahiye, commit, rollback aur release ke saath.",
+    "JavaScript me DECIMAL aur BIGINT ke saath dhyan rakhna padta hai."
+  ]}
+ ]
+}

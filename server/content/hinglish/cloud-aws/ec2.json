@@ -1,0 +1,110 @@
+{
+ "title": "EC2: tumhare virtual servers",
+ "summary": "Ek Linux machine launch karo, uska size chuno, use safely andar aane do, aur samjho ki kya cheez paise khati rehti hai.",
+ "part": "Part 2 · Compute, storage, network",
+ "blocks": [
+  {"text": "Ek computer jo tum bana aur mita sakte ho"},
+  {"text": "**EC2** (Elastic Compute Cloud) virtual machines rent par deta hai, jinme se har ek **instance** kehlata hai. Tum chunte ho ki uski disk par kya hai, wo kitni badi hai aur use kaun reach kar sakta hai. Minutes baad tumhare paas Linux server hota hai, aur use utni hi tezi se delete bhi kar sakte ho."},
+  {"title": "Launch par tum kya chunte ho", "head": ["Choice", "Matlab"], "rows": [
+    ["**AMI** (Amazon Machine Image)", "Disk ka template: operating system plus jo kuch pehle se installed ho"],
+    ["**Instance type**", "Kitna processor aur memory"],
+    ["**EBS volume**", "Network se juda disk jisse machine boot hoti hai"],
+    ["**Subnet**", "Tumhare private network ka kaun sa slice, aur isliye kaun sa zone"],
+    ["**Security group**", "Ek firewall: rules jo batate hain ki kaun se connections allowed hain"],
+    ["**IAM role**", "Us par chalne wala software AWS me kya kar sakta hai"]
+  ]},
+  {"text": "Instance type kaise padhein"},
+  {"title": "m7g.large ko kholke dekhna", "rows": [
+    {"label": "Hissa"},
+    {"label": "Matlab"},
+    {"label": "Yahan"}
+  ]},
+  {"text": "Common families: `t` chhote, bursty workloads ke liye, `m` balance ke liye, `c` heavy computing ke liye, `r` bahut saari memory ke liye. **ARM** common x86 se alag processor design hai. Wo aksar achhi value deta hai, lekin tumhara software uske liye build hona chahiye."},
+  {"text": "t family idle rehte hue credits kamaati hai aur busy hone par kharch karti hai. Jo server subah tez ho aur dopahar tak ghisatne lage, ho sakta hai uske credits khatam ho gaye hon."},
+  {"title": "Furnished kamra kiraye par lena", "text": "AMI wo hai ki andar jaate waqt kamra kaise furnished hai. Instance type kamre ka size hai. Disk almari hai, security group darwaze ka lock hai, aur role wo pass hai jisse tum shared facilities use kar sakte ho. Stop karna holiday par jana hai jabki almari ka kiraya chalta rehta hai. Terminate karna chaabiyan wapas dena aur kamra khaali karna hai."},
+  {"text": "Launch par kya hota hai"},
+  {"title": "run-instances se web page tak", "steps": [
+    {"label": "pending", "sub": "host chuna gaya, AMI se disk bani"},
+    {"label": "boot", "sub": "operating system start hota hai"},
+    {"label": "cloud-init", "sub": "tumhara user data ek baar chalata hai"},
+    {"label": "running aur checked", "sub": "status checks pass"},
+    {"label": "serving", "sub": "security group visitors ko andar aane deta hai"}
+  ]},
+  {"text": "\"Running\" ka matlab bas itna hai ki machine on hai. Tumhara user data uske baad bhi ek-do minute software install kar raha ho sakta hai."},
+  {"text": "Command line se launch karna"},
+  {"text": "**User data** ek script hai jo instance ke pehli baar boot hone par administrator ke roop me ek baar chalti hai. Isi se nayi machine bina kisi insaan ke login kiye khud ko setup kar leti hai."},
+  {"title": "setup.sh (user data)", "notes": [
+    {"text": "dnf Amazon Linux par software install karta hai. nginx ek web server program hai."},
+    {"text": "Machine ka naam dikhane wala ek chhota sa page likho."},
+    {"text": "Use abhi start karo aur har reboot ke baad bhi."}
+  ]},
+  {"title": "Ek instance launch karo", "notes": [
+    {"text": "Newest Amazon Linux 2023 image dhundo, ek ID hard-code mat karo jo har Region me alag hoti hai."},
+    {"text": "Instance profile wo wrapper hai jo machine ko IAM role attach karta hai. Pehle role banao."},
+    {"text": "Security group aur subnet ke liye apni IDs use karo."},
+    {"text": "Us service ka safer version (IMDSv2) require karo jisse machine apni details aur role credentials padhti hai."},
+    {"text": "Tag ek naam aur value wala label hota hai. Baad me cheezein dhundne aur unki cost nikalne me ye kaam aayega."}
+  ]},
+  {"text": "Andar jaana"},
+  {"text": "Traditional tarika **SSH** hai, ek encrypted remote terminal, **key pair** ke saath: private half tum rakhte ho aur AWS public half machine par daalta hai. Iske liye port 22 (wo numbered darwaza jo SSH use karta hai) open hona chahiye. **Session Manager**, jo Systems Manager naam ki service ka hissa hai, bina kisi open port ke terminal deta hai. Instance ko ek role chahiye jisme `AmazonSSMManagedInstanceCore` policy ho, aur service tak network route chahiye."},
+  {"title": "Connect karo aur check karo", "notes": [
+    {"text": "CLI ke saath Session Manager plugin installed hona chahiye. Console me Connect ke neeche wahi milta hai."},
+    {"text": "SSH wala alternative. Amazon Linux par default user ec2-user hai; Ubuntu images par ubuntu."},
+    {"text": "Instance par: tumhari user data script ka output. Jab setup nahi hua ho to yahan dekho."}
+  ]},
+  {"title": "Port 22 poori duniya ke liye open", "text": "`0.0.0.0/0` (internet ka har address) se SSH allow karne wale rule ko lagatar probe kiya jata hai. Session Manager use karo, ya sirf apna address allow karo."},
+  {"q": "Tumhari user data script ne web server install nahi kiya. Pehle kahan dekhoge?", "options": ["Billing console", "AMI marketplace", "IAM password policy", "Instance ka log /var/log/cloud-init-output.log"], "why": "Wo log first-boot script ne jo kuch print kiya wo sab capture karta hai, errors bhi."},
+  {"text": "Walkthrough: dhundo, test karo, hata do"},
+  {"title": "Practice instance ki poori life", "notes": [
+    {"text": "run-instances ne jo ID print ki wo use karo."},
+    {"text": "Tab tak ruko jab tak machine health checks pass na kar le."},
+    {"text": "Lambe reply me se ek value nikalo, public address."},
+    {"text": "Tab chalta hai jab subnet public ho, machine ke paas public IP ho aur port 80 allowed ho."},
+    {"text": "Clean up karo taaki bill rukh jaye."}
+  ]},
+  {"text": "Stop, start, terminate"},
+  {"title": "Ek instance ki life", "edges": [null, {"label": "stop"}, {"label": "start"}, {"label": "terminate"}]},
+  {"text": "**Stopped** instance par compute charge nahi lagta, lekin uski disks ka bill chalta rehta hai, aur tumhara reserve kiya hua fixed public address (**Elastic IP**) bhi. **Terminate** use hamesha ke liye delete kar deta hai. Automatic public address stop aur start ke baad badal jata hai. AWS public IPv4 addresses (jaane-pehchane char-number wale) par charge karta hai, isliye wo sirf unhi machines ko do jinhe zarurat hai."},
+  {"title": "Pay karne ke tarike", "head": ["Option", "Idea", "Kiske liye achha"], "rows": [
+    ["On-Demand", "Jitna use utna pay, koi promise nahi", "Seekhna, unpredictable kaam"],
+    ["Savings Plans ya Reserved Instances", "Kam rate ke liye ek ya teen saal ka commitment", "Steady, hamesha on rehne wala load"],
+    ["Spot", "Bachi hui capacity discount par; AWS ise lagbhag do minute ki warning ke saath wapas le sakta hai", "Wo kaam jo interrupt ho sakta hai aur dobara try ho sakta hai"]
+  ]},
+  {"text": "Servers ko replaceable maano. Agar ek ko dobara banane ka matlab hai ye yaad karna ki pichhle saal kya type kiya tha, to recipe user data ya image me honi chahiye."},
+  {"q": "Tum ek EC2 instance ko ek mahine ke liye stop kar dete ho. Inme se kya ab bhi paisa kharch kar sakta hai?", "options": ["Uska processor time", "Uski memory", "Uski EBS disk", "Kuch bhi nahi"], "why": "Stopped instances par compute charge nahi lagta, lekin storage abhi bhi maujood hai aur uska bill lagta hai."},
+  {"title": "Har state me kya bill hota hai", "head": ["State", "Compute", "EBS disk", "Data bacha?"], "rows": [
+    ["Running", "Haan", "Haan", "Haan"],
+    ["Stopped", "Nahi", "Haan", "Haan, EBS disk par"],
+    ["Terminated", "Nahi", "Nahi, agar volume uske saath delete hone par set ho", "Root volume default me chala jata hai"]
+  ]},
+  {"title": "Ek instance kis se bana hai", "root": {"label": "instance", "children": [
+    {"label": "AMI", "sub": "operating system template"},
+    {"label": "EBS root volume", "sub": "stop ke baad bhi bachta hai"},
+    {"label": "network interface", "sub": "private IP, optional public IP", "children": [
+      {"label": "security group", "sub": "kaun connect kar sakta hai"}
+    ]},
+    {"label": "instance profile", "sub": "IAM role leke chalta hai"}
+  ]}},
+  {"text": "Images: ek hi cheez do baar setup mat karo"},
+  {"text": "User data flexible hai, lekin har boot par sab kuch install karna slow hai, aur agar download site down ho to fail ho jata hai. Jab machine tumhari pasand ke hisaab se setup ho jaye, tum uski disk ko apne AMI ke roop me save kar sakte ho aur usse copies launch kar sakte ho. Teams ise aksar automate karti hain: ek pipeline (apne aap chalne wale steps ki chain) fresh image banati hai, test karti hai aur publish karti hai. Usual split ye hai ki slow, stable cheezein image me bake karo aur chhoti per-environment settings user data par chhodo."},
+  {"title": "Jab instance sahi behave na kare", "head": ["Symptom", "Yahan dekho"], "rows": [
+    ["Launch refuse hua", "Error text: aksar quota (tumhare account par limit) ya koi missing permission"],
+    ["Running hai, lekin website load nahi hoti", "Security group rule, public address, web server start hua ya nahi"],
+    ["Status check fail", "System check AWS hardware ki taraf ishara karta hai (stop aur start use move kar deta hai); instance check tumhare operating system ki taraf"],
+    ["Session Manager kuch nahi dikhata", "Role missing hai, ya instance se network route nahi hai"]
+  ]},
+  {"title": "Khud try karo", "text": "Kaagaz par ek chhoti API ke liye chuno jo din ka zyadatar hissa idle rehti hai aur kabhi kabhi short bursts aate hain: family, payment option, aur login kaise karoge. Strong answer hai `t` family instance, seekhte waqt On-Demand, Session Manager bina port 22 ke, ek security group jo sirf web port allow kare, aur keys ki jagah role."},
+  {"title": "Interview questions", "items": [
+    {"q": "Instance ko stop karne aur terminate karne me kya difference hai?", "a": "Stop karna use band kar deta hai lekin uske EBS volumes rakhta hai taaki wo dobara start ho sake, aksar alag hardware par. Terminate karna instance hata deta hai, aur default me uska root volume delete ho jata hai."},
+    {"q": "Spot instances kab use karoge?", "a": "Fault-tolerant kaam ke liye jaise batch processing, test pipelines ya extra stateless web capacity, jahan short notice par machine kho dena acceptable ho. Single database server ke liye nahi."},
+    {"q": "EC2 par application ko AWS credentials kaise milte hain?", "a": "Instance profile ke through attach hue IAM role se. SDK instance metadata service se temporary credentials leta hai aur unhe apne aap refresh karta rehta hai."}
+  ]},
+  {"items": [
+    "Instance = AMI plus type, disk, network, firewall aur role.",
+    "User data machine ko pehli boot par configure karta hai.",
+    "Open SSH ports ke bajaye Session Manager prefer karo.",
+    "Stopped free nahi hai; terminated khatam hai.",
+    "Payment option ko is hisaab se chuno ki kaam kitna steady hai."
+  ]}
+ ]
+}

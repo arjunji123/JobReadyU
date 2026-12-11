@@ -1,0 +1,162 @@
+{
+ "title": "Design Interview kaise crack karein",
+ "summary": "Ek repeatable 6-step framework: requirements, estimation, API, data model, HLD aur deep dive.",
+ "part": "Part 1 · Foundations",
+ "blocks": [
+  {"text": "System design rounds se log isliye darte hain kyunki yahan **koi ek sahi answer nahi** hota aur koi compiler nahi hai jo bataye ki tum pass hue ya nahi. Interviewer ye check nahi kar raha ki tumhe Instagram ki exact architecture pata hai ya nahi. Wo ye dekh raha hai ki kya tum ek dhundhli problem lekar smart sawaal puch sakte ho, decisions le sakte ho, aur trade-offs ka bachav kar sakte ho. Ye ek *skill* hai, aur skills ko framework ke saath practise kiya ja sakta hai."},
+  {"title": "Shuru karne se pehle", "text": "Ye lecture **Building Blocks** (pichhle lecture) ke words use karta hai: client, server, database, latency, QPS, p99, load balancer, cache, CDN, replica, shard aur queue. Ye poore topic ka map hai, isliye kuch ideas yahan sirf naam se aaye hain aur aage ke lectures me achhe se samjhaye gaye hain. Case studies ke baad is par wapas aana."},
+  {"text": "Interviewer asal me kya score karta hai"},
+  {"items": [
+    {"title": "Problem scoping", "text": "Kya tum boxes banane se pehle users, scale aur features ke baare me puchte ho?"},
+    {"title": "Structured thinking", "text": "Kya tum ek order me chalte ho, ya DB aur UI ke beech random kudte ho?"},
+    {"title": "Trade-off awareness", "text": "Kya tum bata sakte ho ki yahan SQL kyun, wahan cache kyun, aur tum kya chhod rahe ho?"},
+    {"title": "Communication", "text": "Kya tum zor se sochte ho aur hints bina defensive hue le lete ho?"}
+  ]},
+  {"text": "Sabse badi galti: sawaal sunte hi turant Kafka aur Redis ka naam le dena. Pehle 5 minute sawaal puchne me lagao. Senior interviewers bilkul yahi dekhte hain."},
+  {"title": "Neeche use hone wale kuch aur words", "head": ["Term", "Seedha matlab"], "rows": [
+    ["**DAU**", "Daily active users: ek din me kitne alag log use karte hain"],
+    ["**Durability**", "Ek baar save hone ke baad data lost nahi hota"],
+    ["**Consistency**", "Sabko wahi, latest data dikhta hai"],
+    ["**Stale**", "Thoda purana"],
+    ["**WebSocket**", "Ek connection jo khula rehta hai taaki server messages push kar sake"],
+    ["**Object storage**", "Bade files jaise images aur video ke liye service, jaise Amazon S3"],
+    ["**Idempotent**", "Do baar karne ka wahi asar jo ek baar karne ka hota hai"],
+    ["**AZ / region**", "Ek cloud region (jaise Mumbai) me kai alag data centres hote hain, jinhe availability zones kehte hain"]
+  ]},
+  {"text": "6-step framework (45 minute)"},
+  {"title": "Kisi bhi design question ke liye tumhara roadmap", "steps": [
+    {"label": "Requirements", "sub": "5 min"},
+    {"label": "Estimation", "sub": "3 min"},
+    {"label": "API", "sub": "4 min"},
+    {"label": "Data model", "sub": "5 min"},
+    {"label": "High-level design", "sub": "10 min"},
+    {"label": "Deep dive", "sub": "15 min"}
+  ], "edges": ["scope", "scale", "contract", "storage", "bottlenecks"]},
+  {"text": "Step 1: Requirements (functional aur non-functional)"},
+  {"text": "**Functional** requirements wo hain jo system karta hai: *users URL chhota kar sakte hain, users message bhej sakte hain*. **Non-functional** requirements ye hain ki wo kitna achha karta hai: latency, availability, consistency, durability, scale. **Out of scope** items bhi likh lo. Isse interviewer beech me problem ko badha nahi paata."},
+  {"title": "Pehle 5 minute me puchne wale sawaal", "head": ["Area", "Pucho", "Design kyun badalta hai"], "rows": [
+    ["Users", "Kaun use karta hai? Kitne DAU? Kaun se regions?", "Scale, CDN, multi-region decide karta hai"],
+    ["Features", "Must-have vs nice-to-have? Mobile + web?", "Tumhe poori company design karne se rokta hai"],
+    ["Read vs write", "Read-heavy hai ya write-heavy?", "Cache, replicas vs sharding, queues"],
+    ["Latency", "Acceptable p99 kya hai? Real-time chahiye?", "Baar baar puchna (polling) vs push (WebSocket)"],
+    ["Consistency", "Kya users thoda stale data dekh sakte hain?", "Copies sync me kaise rehti hain; kaun sa database"],
+    ["Availability", "Kya downtime theek hai? 99.9% ya 99.99%?", "Spare copies, automatic switch-over, kai AZs"],
+    ["Data", "Data kitne time rakhna hai? Koi compliance?", "Storage cost, auto-deletion, archiving"]
+  ]},
+  {"q": "Inme se kaun sa NON-functional requirement hai?", "options": ["Users photo upload kar sakte hain", "p99 feed load time 300 ms se kam", "Users doosre users ko follow kar sakte hain", "Admin post delete kar sakta hai"], "why": "Latency targets quality batate hain, feature nahi. Baaki sab features hain."},
+  {"text": "Step 2: Back-of-the-envelope estimation"},
+  {"text": "Estimation ka matlab exact hona nahi hai. Ye batati hai ki ek machine kaafi hai ya nahi, data memory me fit hoga ya nahi, aur sharding chahiye ya nahi. Aggressively round karo: ek din ko **10^5 seconds** maan lo (asal me 86,400 hai, kaafi close hai)."},
+  {"text": "Poora hisaab teen moves ka hai. Ek din me kitne **actions**? Unhe 100,000 se divide karo to **per second** actions milte hain. Phir busy hour ke liye lagbhag 3 se multiply karo. Storage ke liye daily writes ko ek item ke size se multiply karo. Ek machine ya kai machines me se chunne ke liye itna kaafi hai."},
+  {"title": "Yaad rakhne layak numbers", "head": ["Item", "Value", "Use"], "rows": [
+    ["Seconds per day", "~86,400, 10^5 use karo", "Daily count / 10^5 = average QPS"],
+    ["Peak factor", "Average ka 2x se 5x", "Peak ke liye design karo, average ke liye nahi"],
+    ["1 million / day", "~12 requests per second", "Quick conversion"],
+    ["Bandwidth", "QPS x ek response ka size", "10k QPS x 100 KB = 1 GB per second"],
+    ["1 KB, 1 MB, 1 GB, 1 TB, 1 PB", "10^3, 10^6, 10^9, 10^12, 10^15 bytes", "Storage ka hisaab (1 byte = 8 bits)"],
+    ["Memory read", "~100 ns", "Cache sasta hai"],
+    ["SSD random read", "~100 us (microseconds)", "RAM se lagbhag 1000x slow"],
+    ["Same-datacenter round trip", "~0.5 ms", "Microservice hops jud jaate hain"],
+    ["Cross-continent round trip", "~150 ms", "CDNs aur regions isliye hote hain"],
+    ["Single server (typical)", "kuch hazaar se ~10k simple QPS", "Rough andaaza; real code me bahut farq hota hai"],
+    ["Availability 99.9% / 99.99%", "~8.8 ghante / ~53 minute downtime per year", "Nines imaandari se chuno"]
+  ]},
+  {"title": "estimate.js - ek worked example", "notes": [
+    {"text": "Assumptions hamesha zor se bolo. Interviewer tumhe jaldi correct kar sakta hai."},
+    {"text": "86,400 ki jagah 10^5 use karo. Dimaag me divide karna aasaan."},
+    {"text": "Read:write 50:1 hai, yaani ye read-heavy system hai. Caching matter karegi."},
+    {"text": "Peak ke liye 2-5x se multiply karo. Designs peak par fail hote hain, average par nahi."},
+    {"text": "Sirf text. Media object storage me jaata hai aur uska estimate alag hota hai."}
+  ]},
+  {"title": "Numbers se kya nikaalna hai", "text": "300k read QPS ka matlab hai ki akela DB pehle hi din dead hai, isliye caching aur read replicas chahiye. Roz 60 GB lagbhag saal me 22 TB hota hai, ya teen copies ke saath lagbhag 66 TB, isliye ek machine long-term ghar nahi hai: data ko todne ka plan banao. Ye conclusions zor se bolo. Numbers tabhi kaam ke hain jab wo **decision chalayein**."},
+  {"text": "Estimation ki recipe, ek ek line me"},
+  {"title": "Users se decision tak", "steps": [
+    {"label": "Ek din me actions", "sub": "users x actions"},
+    {"label": "Per second", "sub": "100,000 se divide karo"},
+    {"label": "Peak", "sub": "2 se 5 se multiply karo"},
+    {"label": "Bytes", "sub": "storage, bandwidth, cache"},
+    {"label": "Decision", "sub": "design ko kya chahiye"}
+  ]},
+  {"title": "Chaar formulas", "head": ["Tumhe chahiye", "Formula", "Dhyan rakho"], "rows": [
+    ["Request rate", "actions per day / 100,000", "Reads aur writes alag numbers hain"],
+    ["Storage", "roz ke naye items x har ek ke bytes x kitne din rakhna x copies", "Indexes aur replicas ise multiply kar dete hain"],
+    ["Bandwidth", "requests per second x ek response ke bytes", "Network links **bits** me bataye jaate hain: 1 byte = 8 bits"],
+    ["Servers", "peak requests per second / ek server kitna handle karta hai", "Failures ke liye spare jagah chhodo"]
+  ]},
+  {"text": "Ab wahi recipe ek chhoti problem par, ek **pastebin** (tum kuch text paste karte ho aur share karne ke liye link milta hai). Maan lo roz 1 million naye pastes, har ek 10 baar read hota hai, average 10 KB ka, aur ek saal tak rakha jata hai."},
+  {"title": "pastebin_estimate.py", "notes": [
+    {"text": "Writes shuruaat hain. Baaki har number inhi se bana hai."},
+    {"text": "Reads us ratio se aate hain jo tumne interviewer ke saath tay kiya."},
+    {"text": "Common 80/20 andaaza: ek din ki reads ka sabse popular paanchwa hissa memory me rakho. Ye upper bound hai, kyunki ek hi paste ki repeat reads ek se zyada baar gini jaati hain."}
+  ]},
+  {"title": "Result ko padhna", "text": "Peak par 300 reads per second chhota hai: do ya teen app servers redundancy ke liye hain, load ke liye nahi. Ek saal ka 3.65 TB text relational database ke andar der tak aaram se rakhne ke liye bada hai, isliye paste ka **text** object storage me daalo aur sirf uska metadata database me. Ek estimate ne tumhare liye ek design decision le liya."},
+  {"text": "Step 3: API design"},
+  {"text": "Internals se pehle public contract define karo. REST chuno (plain HTTP with URLs aur verbs, API topic me covered hai) jab tak server push (WebSocket) na chahiye. Apni hi services ke beech gRPC (ek compact binary protocol) common choice hai. **Pagination** ka zikr karo (results ko pages me bhejna; feeds ke liye *cursor* use karo, yaani ek marker jiska matlab \"is item ke baad se continue karo\"), **authentication**, aur paisa hilane ya resources banane wali har cheez ke liye **idempotency keys** (client ka bheja hua unique ID taaki retry hui request do baar apply na ho)."},
+  {"text": "Idempotency key ek receipt number hai jo tum payment se **pehle** chunte ho. Agar network gir jaye aur tum wahi number lekar dobara Pay dabao, to server bolta hai \"ye main pehle hi kar chuka hu, ye raha result\", tumse doosri baar paisa kaatne ki jagah."},
+  {"title": "Feed service ke liye API sketch", "notes": [
+    {"text": "Path me version rakho taaki purane apps tode bina evolve kar sako."},
+    {"text": "Cursor pagination tab bhi sahi rehti hai jab naye posts aate hain. OFFSET nahi rehti."},
+    {"text": "Key se client safely POST retry kar sakta hai bina double charge hue."}
+  ]},
+  {"text": "Step 4: Data model"},
+  {"text": "Entities, unke relationships, aur **access patterns** (wo queries jo tumhe tez serve karni hain) ki list banao. Phir har entity ke liye storage chuno: users aur paise ke liye relational (SQL tables), bade append-heavy data ke liye key-value ya wide-column stores (Databases at Scale me samjhaye gaye hain), bade files ke liye object storage, text queries ke liye search index. Database access pattern chunta hai, fashion nahi."},
+  {"title": "feed-model.sql - pehle entities, phir access patterns ke liye indexes", "notes": [
+    {"text": "Primary key duplicate follows rokta hai aur \"main kise follow karta hu?\" ka jawab bhi deta hai."},
+    {"text": "Har index isliye hai kyunki tumne ek query ka naam liya. Pehle query bolo, phir index."},
+    {"text": "Ulti direction ko apna index chahiye."}
+  ]},
+  {"text": "Step 5: High-level design"},
+  {"text": "Pehle boring skeleton banao: client, load balancer, stateless app servers (aise servers jo apna koi user data nahi rakhte, isliye koi bhi jawab de sakta hai), cache, database. Phir main use case ke liye **ek request ko end to end** chalao. Uske baad hi queues, CDN aur workers jodo, jahan numbers maangein."},
+  {"title": "Default skeleton jisse lagbhag har answer shuru hota hai", "edges": [
+    {"label": "static"}, null, null, null, null, {"label": "async"}, null
+  ]},
+  {"text": "Ek request ko walk karne ka matlab hai, arrow dar arrow bolna ki kya hota hai. Upar ki picture me \"mera feed kholo\" ke liye ye aise sunai deta hai."},
+  {"title": "Ye zor se bolo: ek feed request", "messages": [
+    {"text": "GET /v1/feed?limit=20"},
+    {"text": "ek healthy server chuno"},
+    {"text": "user 42 ka feed?"},
+    {"text": "miss"},
+    {"text": "followees ke newest posts"},
+    {"text": "20 rows"},
+    {"text": "60 s ke liye store karo"},
+    {"text": "200 + posts + nextCursor"}
+  ]},
+  {"text": "Step 6: Deep dive aur bottlenecks"},
+  {"text": "Interviewer ek ya do areas chunega, ya tumhe khud offer karne chahiye: *Shard kaise karoge? Cache mar gaya to? Kisi celebrity ke 50M followers hain to?* **Single points of failure**, **hot keys** (ek item jise baaki sabse bahut zyada traffic milta hai) aur **write amplification** (ek user action se bahut saare writes hona) dhoondo. End me monitoring aur ye bolo ki aur time milta to kya improve karte."},
+  {"title": "Deep dive prompts aur achhe pehle answers", "head": ["Interviewer puchta hai", "Problem ka naam lo", "Pehla answer"], "rows": [
+    ["\"Ye server mar gaya to?\"", "Single point of failure", "Ek se zyada chalao; health checks mare hue ko bypass kar dete hain"],
+    ["\"Traffic 10x ho gaya\"", "Sabse pehle kaun sa part bharega?", "Stateless servers clone karo, reads cache karo, phir replicas, phir shards"],
+    ["\"Cache khaali ho to?\"", "Database har read utha leta hai", "Use warm up karo, har key ek hi request se rebuild hone do, load limit karo"],
+    ["\"Ek user bahut popular hai\"", "Hot key", "Use kai jagah cache karo; special case maano"],
+    ["\"Payment request timeout ho gayi\"", "Pata nahi ki hua ya nahi", "Wahi idempotency key ke saath retry karo"],
+    ["\"Ek downstream service slow hai\"", "Intezaar karti calls jam jaati hain", "Timeouts, circuit breaker, ya kaam ko queue me daal do"]
+  ]},
+  {"text": "Poora round ek page me"},
+  {"text": "Estimation step wale pastebin ke liye chhe steps saath me aise sunai dete hain. Real round me tum har line par baat karoge."},
+  {"items": [
+    {"title": "1. Requirements", "text": "Paste banao, link se padho, optional expiry. Reads tez honi chahiye aur links lost nahi hone chahiye. Out of scope: accounts, editing, search."},
+    {"title": "2. Estimation", "text": "Average 10 writes aur 100 reads per second, saal me lagbhag 3.65 TB text. Read-heavy, aur storage bada issue hai."},
+    {"title": "3. API", "text": "`POST /v1/pastes` text ke saath key return karta hai. `GET /v1/pastes/{key}` text return karta hai, ya unknown ya expired ho to 404."},
+    {"title": "4. Data model", "text": "`pastes` table jisme `key` (primary key), `blob_address`, `created_at`, `expires_at`. Text khud object storage me jaata hai."},
+    {"title": "5. High-level design", "text": "Load balancer, stateless API servers, popular pastes ke liye cache, metadata ke liye database, text ke liye object storage. Ek write aur ek read trace karo."},
+    {"title": "6. Deep dive", "text": "Keys unique kaise banti hain? Agar upload ho gaya par database insert fail ho gaya to? (clean-up job orphan files hata deta hai). Expired pastes kaise hataye jaate hain?"}
+  ]},
+  {"title": "Khud try karo", "text": "Ek photo app ka estimate lagao: 10 million daily users, har ek roz 1 photo upload karta hai (2 MB ki) aur 50 photos dekhta hai. Write aur read rates, roz ka naya storage aur read bandwidth nikalo. Sahi result hoga average par lagbhag 100 uploads aur 5,000 views per second, roz 20 TB naye photos, aur lagbhag 10 GB per second reads (agar full-size photos serve hote hain). Tumhare conclusion me object storage, CDN aur chhote thumbnail versions ka zikr hona chahiye."},
+  {"title": "Real life me", "text": "Socho tum wedding planner ho. Pehle puchte ho kitne guests hain, budget kya hai, aur menu veg hai ya non-veg (requirements). Phir hisaab lagate ho kitna khana banana hai (estimation). Phir menu card aata hai (API), kitchen ka layout (data model), aur poore hall ka floor plan (HLD). Aakhir me puchte ho ki agar cook bimaar pad gaya to kya hoga (deep dive)."},
+  {"left": {"title": "Weak answer", "items": ["Turant drawing shuru kar deta hai", "Bina wajah ke tech ke naam leta hai", "Failures ka kabhi zikr nahi karta", "Lambe time tak chup rehta hai"]}, "right": {"title": "Strong answer", "items": ["Clarify karta hai, phir assumptions batata hai", "Har box ki wajah aur ek alternative hota hai", "Bina pooche bottlenecks batata hai", "Zor se sochta hai aur feedback maangta hai"]}},
+  {"title": "Aam jaal", "text": "1,000 users ke liye Kafka aur 12 microservices ke saath over-engineering karna. Interviewer ke hints ignore karna. Aisa buzzword use karna jo tum samjha nahi sakte. Ek basic working design poora kiye bina deep dive shuru kar dena."},
+  {"q": "Tumne 50,000 read QPS aur 500 write QPS estimate kiya. Sabse natural pehla kadam kya hai?", "options": ["Database ko turant shard karo", "Caching aur read replicas jodo", "Microservices par jao", "Reads ke liye message queue use karo"], "why": "100:1 read-heavy ratio cache aur replicas se sasta solve ho jaata hai. Sharding write ya storage limits ke liye hai."},
+  {"title": "Interview questions", "items": [
+    {"q": "Ek ambiguous design question ko tum kaise handle karte ho?", "a": "Problem ko dobara bolo, users, scale, core features, aur consistency/latency needs ke baare me pucho, assumptions aur out-of-scope items likho aur unhe confirm karo. Phir ek fixed order me aage badho."},
+    {"q": "Back-of-envelope estimation karte hi kyun hain?", "a": "Architecture decide karne ke liye: ek DB kaafi hai ya nahi, data memory me fit hoga ya nahi, kitne servers, aur caching ya sharding chahiye ya nahi. Ye opinions ko numbers bana deta hai."},
+    {"q": "Interviewer jis technology ka naam le aur tumhe wo na aati ho to kya karoge?", "a": "Imaandari se bol do, phir first principles se socho ki wo kaun si problem solve karti hai aur use kisi aisi cheez se compare karo jo tum jaante ho. Imaandari ke saath reasoning bluff se behtar hai."}
+  ]},
+  {"items": [
+    "Order follow karo: requirements, estimation, API, data model, HLD, deep dive.",
+    "Functional, non-functional aur out-of-scope ko hamesha alag rakho.",
+    "10^5 seconds per day use karo, 2-5x peak ke liye design karo, aur numbers ko decisions chalane do.",
+    "Access patterns database chunte hain, trends nahi.",
+    "Ek request ko end to end walk karo, phir bottlenecks aur single points of failure dhoondo.",
+    "Har choice ke liye ek wajah AUR ek alternative chahiye jo tumne reject kiya."
+  ]}
+ ]
+}

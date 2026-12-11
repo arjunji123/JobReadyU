@@ -1,0 +1,123 @@
+{
+ "title": "Aggregates aur grouping",
+ "summary": "COUNT, SUM, GROUP BY aur HAVING se bahut saari rows ko totals aur averages me badlo.",
+ "part": "Part 2 · Querying and design",
+ "blocks": [
+  {"text": "Aggregate functions"},
+  {"text": "Ab tak har result row table ki ek row se aati thi. **Aggregate function** ulta karta hai: wo bahut saari rows padhta hai aur ek value return karta hai. \"Kitni books hain?\", \"Total stock kitna hai?\", \"Average price kya hai?\""},
+  {"title": "Aggregates", "head": ["Function", "Kya return karta hai", "NULL handling"], "rows": [
+    ["`COUNT(*)`", "Rows ki ginti", "Har row ginta hai"],
+    ["`COUNT(column)`", "Non-NULL values ki ginti", "NULL skip karta hai"],
+    ["`COUNT(DISTINCT column)`", "Alag-alag values ki ginti", "NULL skip karta hai"],
+    ["`SUM(column)`", "Total", "NULL skip karta hai. Jodne ko kuch na ho to NULL"],
+    ["`AVG(column)`", "Average", "Total aur count dono me NULL skip karta hai"],
+    ["`MIN`, `MAX`", "Sabse chhota, sabse bada", "NULL skip karte hain"],
+    ["`GROUP_CONCAT(column)`", "Values ko ek string me jodta hai", "NULL skip karta hai"]
+  ]},
+  {"title": "poori table ke liye ek summary row", "notes": [
+    {"text": "Chhe rows andar jaati hain, ek row bahar aati hai"},
+    {"text": "AVG extra decimal places deta hai, isliye dikhane ke liye round karo"}
+  ]},
+  {"title": "COUNT ke teen roop", "notes": [
+    {"text": "Saare paanch customers"},
+    {"text": "Rohan ki city NULL hai, isliye wo count nahi hota"},
+    {"text": "Pune do baar aata hai lekin ek baar ginta hai"}
+  ]},
+  {"q": "Ek column `rating` me values 4, NULL, 2 hain. `AVG(rating)` kya return karega?", "options": ["2", "NULL", "6", "3"], "why": "AVG NULL ignore karta hai: (4 + 2) / 2 = 3. Missing ko zero maanna ho to COALESCE(rating, 0) ka average lena padega, jo 2 deta hai."},
+  {"text": "GROUP BY: har group ki ek summary"},
+  {"text": "`GROUP BY category` rows ko dher (piles) me baant deta hai, har category ka ek pile, aur har pile par aggregates alag se chalata hai. Result me har pile ki ek row hoti hai."},
+  {"title": "Grouping kaise kaam karti hai", "steps": [
+    {"label": "6 book rows", "sub": "FROM books"},
+    {"label": "4 piles", "sub": "Fiction, Technology, Cooking, Poetry"},
+    {"label": "Har pile ka aggregate", "sub": "COUNT, SUM, AVG"},
+    {"label": "4 result rows"}
+  ]},
+  {"title": "category ke hisaab se stock aur price", "notes": [
+    {"text": "Grouping column har result row ko label karta hai"},
+    {"text": "Har distinct category ki ek output row"},
+    {"text": "Sort explicitly karo. 8.0 se GROUP BY khud sort nahi karta"}
+  ]},
+  {"title": "do columns se grouping", "notes": [
+    {"text": "Customer aur status ki har alag pair ke liye ek result row"},
+    {"text": "status ek ENUM hai, isliye wo apne declared order me sort hota hai, jisme shipped, delivered se pehle aata hai"}
+  ]},
+  {"text": "ONLY_FULL_GROUP_BY rule"},
+  {"text": "`SELECT` ka har column ya to `GROUP BY` me hona chahiye, ya aggregate ke andar, ya grouped columns se poori tarah decide hona chahiye (jaise primary key se grouping). Nahi to MySQL ko pata nahi chalta ki pile ki kaunsi value dikhaye."},
+  {"text": "Jab rows piles me ban jaati hain, to har result line ek poore pile ko describe karti hai. \"Kitni?\" aur \"sabse zyada price?\" ka har pile ke liye ek hi jawab hota hai. \"Kaunsa title?\" ka nahi hota, jab pile me do books hon. Isiliye MySQL ise refuse karta hai."},
+  {"tabs": [
+    {"label": "Rejected", "notes": [
+      {"text": "Fiction ke do titles hain. Kaunsa dikhana hai?"}
+    ]},
+    {"label": "Saare titles", "notes": [
+      {"text": "Pile ke har title ko ek string me chipka do"}
+    ]}
+  ]},
+  {"text": "\"Har category ki sabse mehngi book ka title\" nikalne ke liye subquery ya window function chahiye. Lecture 8 dono dikhata hai. Mode off karke error ko chup mat karao: tumhe maximum price ke saath koi bhi arbitrary title mil jayega."},
+  {"title": "GROUP BY category se bane piles", "root": {"label": "books (6 rows)", "children": [
+    {"label": "Fiction", "sub": "prices 350, 299"},
+    {"label": "Technology", "sub": "prices 650, 899"},
+    {"label": "Cooking", "sub": "price 450"},
+    {"label": "Poetry", "sub": "price 199"}
+  ]}, "caption": "Chaar piles se chaar result rows milti hain. Fiction ka average (350 + 299) / 2 = 324.50 hai."},
+  {"text": "HAVING: groups ko filter karna"},
+  {"text": "`WHERE` grouping se **pehle** rows filter karta hai. `HAVING` aggregates pata hone ke **baad** groups filter karta hai. Sirf wo orders rakhne ke liye jinki value 1000 se zyada ho, total pehle exist karna chahiye, isliye wo `HAVING` me aata hai."},
+  {"title": "bade orders", "notes": [
+    {"text": "Aggregate expression par bhi kaam kar sakta hai, yahan har line ki value par"},
+    {"text": "Har group par lagta hai. MySQL HAVING total > 1000 likhne bhi deta hai"}
+  ]},
+  {"left": {"title": "WHERE", "items": [
+    "GROUP BY se pehle chalta hai",
+    "Individual rows dekhta hai",
+    "SUM ya COUNT use nahi kar sakta",
+    "Rows skip karne ke liye indexes use kar sakta hai"
+  ]}, "right": {"title": "HAVING", "items": [
+    "GROUP BY ke baad chalta hai",
+    "Ek time par ek group dekhta hai",
+    "SUM, COUNT, AVG ke liye bana hai",
+    "Kaam hone ke baad filter karta hai"
+  ]}},
+  {"title": "Pehle filter karo", "text": "Agar condition plain columns ke baare me hai, to use `WHERE` me rakho. Kam rows group hoti hain, aur index madad kar sakta hai."},
+  {"text": "Conditional counting aur subtotals"},
+  {"text": "MySQL me comparison 1 ya 0 evaluate hota hai, isliye tum ek hi pass me kai cheezein gin sakte ho. `WITH ROLLUP` ek grand total row jodta hai, jisme grouping column NULL dikhata hai."},
+  {"title": "do kaam ki tricks", "notes": [
+    {"text": "MySQL ka chhota form: har true row 1 jodti hai. Result: 2"},
+    {"text": "Portable form jo doosre databases me bhi chalta hai. Result: 1"},
+    {"text": "Ek extra row jodta hai jisme status NULL aur orders 5"}
+  ]},
+  {"text": "`status = 'delivered'` ek haan ya naa wala sawaal hai, aur MySQL haan ko 1 aur naa ko 0 likhta hai. Ek aur zero ke us column ko jodna haan ginne ke barabar hai."},
+  {"title": "Laundry chhaantna", "text": "`WHERE` un kapdon ko hata deta hai jo tum dhoge hi nahi. `GROUP BY` baaki ko rang ke hisaab se piles me baant deta hai. Aggregates har pile ko gintey hain. Phir `HAVING` kehta hai \"sirf wo piles dhoo jinme paanch se zyada kapde hain\"."},
+  {"text": "Sawaal zor se bolo: \"per kis?\" Jo \"per\" ke baad aaye wahi GROUP BY me jata hai."},
+  {"q": "Tumhe wo cities chahiye jahan 100 se zyada customers hain. `COUNT(*) > 100` condition kahan jati hai?", "options": ["WHERE", "HAVING", "ORDER BY", "GROUP BY"], "why": "Count city ke hisaab se grouping ke baad hi exist karta hai, isliye condition HAVING me aati hai."},
+  {"title": "Interview corner", "items": [
+    {"q": "WHERE aur HAVING me kya difference hai?", "a": "WHERE grouping se pehle rows filter karta hai aur aggregates ko reference nahi kar sakta. HAVING aggregation ke baad groups filter karta hai. Speed ke liye row conditions WHERE me rakho."},
+    {"q": "COUNT(*) versus COUNT(1) versus COUNT(column)?", "a": "`COUNT(*)` aur `COUNT(1)` saari rows ginte hain aur InnoDB dono ko same tarah execute karta hai. `COUNT(column)` sirf wahi rows ginta hai jahan wo column NULL nahi hai."},
+    {"q": "Bahut badi InnoDB table par COUNT(*) slow kyun hota hai?", "a": "InnoDB exact row count nahi rakhta, kyunki alag transactions ko alag number of rows dikh sakti hain. Use index scan karke ginna padta hai. Agar ye tumhe aksar aur tez chahiye, to summary table rakho ya approximate figure use karo."},
+    {"q": "Koi row match na kare to SUM kya return karta hai?", "a": "NULL, 0 nahi. Wrap karo: `COALESCE(SUM(total), 0)`. COUNT 0 return karta hai."}
+  ]},
+  {"title": "Dono tricks ke results: pehli query", "head": ["orders", "delivered", "cancelled"], "rows": [
+    ["5", "2", "1"]
+  ]},
+  {"title": "Doosri query, WITH ROLLUP (aakhri row total hai)", "head": ["status", "orders"], "rows": [
+    ["pending", "1"],
+    ["shipped", "1"],
+    ["delivered", "2"],
+    ["cancelled", "1"],
+    ["`NULL`", "5"]
+  ]},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["`ERROR 1055` only_full_group_by", "Aisa column jo na grouped hai na aggregated", "Use group karo ya aggregate karo"],
+    ["`ERROR 1111` Invalid use of group function", "`WHERE` ke andar aggregate", "Condition ko `HAVING` me le jao"],
+    ["Koi SUM bahut bada aa raha hai", "Join ne jodne se pehle rows repeat kar di", "Subquery me sum karo, phir join"],
+    ["Khaali wala group missing hai", "Inner join ne use hata diya", "`LEFT JOIN` aur `COUNT(child.id)`"]
+  ]},
+  {"title": "Khud try karo", "text": "Har author ke liye titles ki ginti aur total stock dikhao, sirf un authors ke liye jinke ek se zyada titles hain, naam ke hisaab se sorted. Sahi result do rows hai: Anita Rao `2` aur `12`, Vikram Shah `2` aur `8`."},
+  {"items": [
+    "Aggregates bahut saari rows ko ek value me samet dete hain aur NULL skip karte hain (COUNT(*) ko chhod kar).",
+    "GROUP BY har group ki ek result row deta hai.",
+    "Har selected column ya grouped ho, ya aggregated, ya group se determined.",
+    "WHERE rows filter karta hai, HAVING groups filter karta hai.",
+    "Kuch nahi ka SUM NULL hota hai; COALESCE se wrap karo.",
+    "GROUP BY sort nahi karta, isliye ORDER BY jodo."
+  ]}
+ ]
+}

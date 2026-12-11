@@ -1,0 +1,145 @@
+{
+ "title": "Structured outputs aur zod se validation",
+ "summary": "Fuzzy text ko aisa data banao jis par tumhara code bharosa kar sake, images aur PDFs se bhi.",
+ "part": "Part 2 · Making models reliable",
+ "blocks": [
+  {"text": "Free text ek bekaar API hai"},
+  {"text": "Tumhare backend ko `{ \"category\": \"billing\", \"urgency\": 3 }` chahiye. Model khushi se reply karta hai \"Sure! Here is the JSON you asked for: ...\". Bas ek aawara sentence aur raat ke 2 baje production me `JSON.parse` throw kar deta hai. **Structured output** ka matlab hai data ko aise shape me paana jis par tumhara code bharosa kar sake."},
+  {"title": "Reliability ke levels", "head": ["Approach", "Kaise", "Reliability"], "rows": [
+    ["Sirf prompt", "\"Return JSON with keys...\"", "Aksar chalta hai, kabhi-kabhi toot jata hai"],
+    ["JSON mode", "Provider valid JSON ka vaada karta hai, par tumhari keys ka nahi", "Behtar"],
+    ["**Structured outputs**", "Provider reply ko tumhare schema se match karne par majboor karta hai", "High: default choice"],
+    ["Saath me apni validation", "Ranges, ids aur business rules check karo", "Hamesha zaroori"]
+  ]},
+  {"text": "Pehle: schema kya hota hai?"},
+  {"text": "**Schema** us shape ka description hai jo data ka hona chahiye. **JSON Schema** us description ko JSON me likhne ka standard tareeka hai: kaun si keys hain, unke types, aur kaun si required hain. LLM APIs ise structured outputs aur tools ke liye use karti hain."},
+  {"title": "Ek JSON Schema aur wo kya accept karta hai", "notes": [
+    {"text": "Reply ek JSON object hona chahiye."},
+    {"text": "`enum` sirf allowed values ki list deta hai."},
+    {"text": "Model descriptions padhta hai, isliye wo instructions ki tarah kaam karti hain."},
+    {"text": "Ye keys maujood honi chahiye."},
+    {"text": "Extra keys nahi. Structured outputs me har object par ye zaroori hai."}
+  ]},
+  {"text": "zod: schema ek baar likho"},
+  {"text": "Haath se JSON Schema likhna thaka dene wala hai, aur phir bhi data check karne ke liye code chahiye. **zod** ek chhoti validation library hai (`npm install zod`). Tum shape JavaScript me describe karte ho; zod kisi bhi value ko usse check kar sakta hai aur model ke liye JSON Schema bhi bana sakta hai."},
+  {"title": "schemas.js", "notes": [
+    {"text": "Enum model ke bol sakne wali cheezein kam kar deta hai: koi banaya hua \"Billing Issue!!\" nahi."},
+    {"text": "`nullable` model ko \"present nahi hai\" kehne ka legal tareeka deta hai, taaki wo koi address gadh na de."},
+    {"text": "`safeParse` kabhi throw nahi karta. Wo `success` return karta hai aur saath me ya to `data` ya `error`."}
+  ]},
+  {"text": "API se kaho ki schema follow kare"},
+  {"title": "extract.js", "notes": [
+    {"text": "`parse` matlab `create` plus reply ko tumhare liye parse aur validate karna. Text schema me fit na ho to throw karta hai."},
+    {"text": "Bahari text ke aas-paas tags model ko tumhare instructions aur data me farq samajhne me madad karte hain."},
+    {"text": "Ye structured outputs ka switch hai. Reply text tumhare schema se match karta JSON hota hai."},
+    {"text": "Refuse ya cut-off (`max_tokens`) reply schema se match na kare, ye ho sakta hai. Tab `parse` throw karta hai, isliye callers ko `try` me wrap karo."}
+  ]},
+  {"title": "Tumhare zod schema ka kya hota hai", "steps": [
+    {"label": "zod schema", "sub": "tumhare code me"},
+    {"label": "JSON Schema", "sub": "API ko bheja gaya"},
+    {"label": "Constrained reply", "sub": "matching shape"},
+    {"label": "zod check", "sub": "poore rules"}
+  ], "edges": ["convert", "generate", "validate"], "caption": "\"Constrained\" ka matlab model sirf wahi agle tokens chun sakta hai jo output ko schema ke liye valid rakhein."},
+  {"text": "Model ko schema follow karne par majboor kaise kiya jata hai?"},
+  {"text": "Yaad karo generation kaise chalta hai: har step par model har possible agle token ko ek probability deta hai, aur ek chuna jata hai. Structured outputs me API pehle tumhare schema ko ek **grammar** (agla kya aa sakta hai uski rulebook) me badalti hai, phir har wo token block kar deti hai jo use tod de. Model ab bhi chunta hai, par sirf legal tokens me se."},
+  {"title": "{\"category\": \" ke baad ke candidate next tokens", "rows": [
+    {"label": "model ko pasand"},
+    {"label": "allowed"}
+  ], "caption": "Ek simplified picture, banaye hue tokens ke saath. Enum sirf billing, bug, feature_request aur other allow karta hai."},
+  {"text": "Isse teen cheezein samajh aati hain jo tum notice karoge. Naye schema ki pehli request slow ho sakti hai, kyunki grammar banani padti hai (phir wo kuch der cache rehti hai). `max_tokens` se kata reply JSON ke beech me ruk jata hai. Aur bahut bada schema \"too complex\" bolkar reject ho sakta hai."},
+  {"text": "Ek schema do kaam karta hai. Call se pehle wo model ko bheji gayi instruction sheet hai. Call ke baad wo inspector hai jo lauti cheez ko check karta hai, aur inspector sheet se zyada rules enforce kar sakta hai."},
+  {"title": "Kaun kya enforce karta hai (Anthropic structured outputs)", "head": ["Rule", "API enforce karti hai?", "zod enforce karta hai?"], "rows": [
+    ["Keys, types, `required`, `enum`", "Haan", "Haan"],
+    ["`min`, `max`, string length", "Nahi (hint ke roop me description me jod di jati hai)", "Haan"],
+    ["Recursive schemas", "Supported nahi", "Haan"],
+    ["\"Ye order id exist karta hai\"", "Nahi", "Nahi: apna database check karo"]
+  ]},
+  {"text": "Har provider JSON Schema ka sirf ek **subset** support karta hai, aur subsets alag hote hain (OpenAI is feature ko bhi structured outputs kehta hai; Gemini me response schema setting hai). Apne provider ki list padho, aur apni validation ko aakhri gate rakho."},
+  {"title": "Valid shape ka matlab valid meaning nahi", "text": "Model ek bilkul sahi shape ka object de sakta hai jisme category galat ho ya order id gadha hua ho. Schema form ko control karta hai, sach ko nahi."},
+  {"q": "Schema-constrained output ke baare me kaun sa statement SAHI hai?", "options": [
+    "Wo factual correctness guarantee karta hai",
+    "Wo shape control karta hai, par meaning tumhe phir bhi check karni hai",
+    "Wo har provider par har numeric range guarantee karta hai",
+    "Wo sirf zod ke saath chalta hai"
+  ], "why": "Constraints structure ko cover karte hain. Business rules aur fact checks tumhara kaam rehte hain."},
+  {"text": "Ek email ko text se row tak trace karo"},
+  {"items": [
+    {"title": "Input", "text": "\"You charged me twice for order A1021. Fix this today! Reach me at asha@example.com\""},
+    {"title": "API ko bheja gaya", "text": "System line, `<email>` tags ke andar email, aur `Ticket` se bana JSON Schema."},
+    {"title": "Raw reply (text)", "text": "`{\"category\":\"billing\",\"urgency\":4,\"summary\":\"Charged twice for order A1021\",\"customerEmail\":\"asha@example.com\",\"needsHuman\":true}`"},
+    {"title": "Parse aur validate", "text": "`JSON.parse`, phir zod types aur rule `urgency` 1 se 5 check karta hai. Tumhe ek plain object milta hai."},
+    {"title": "Business checks", "text": "Tumhara code database se poochta hai ki A1021 exist karta hai aur isi sender ka hai ya nahi. Tabhi ticket row likhi jati hai."}
+  ]},
+  {"text": "Aise fields design karo jo model bhar sake"},
+  {"title": "Schema design patterns", "head": ["Tumhe chahiye", "Likho", "Kyun"], "rows": [
+    ["Ek value jo absent ho sakti hai", "`.nullable()`", "Imaandaar null, gadhi hui value se behtar hai"],
+    ["Ek category", "`z.enum([...])` jisme `other` bhi ho", "`other` ke bina ajeeb inputs galat dibbe me thoos diye jaate hain"],
+    ["Kai items (order lines)", "Object ke andar `z.array(Line)`", "Ek schema zero, ek ya kai ko cover karta hai"],
+    ["Ek judgement jise audit karna hai", "Verdict se PEHLE ek chhota `reason` field", "Fields order me generate hote hain, isliye explanation answer ko inform karta hai"],
+    ["Ek date", "`z.string()` jise `YYYY-MM-DD` describe kiya ho", "JSON me date type nahi hota"],
+    ["Unknown keys (ek map)", "`{ key, value }` ka array", "Har object ko apni keys list karni padti hain"]
+  ]},
+  {"title": "Jaanne layak limits (Anthropic, December 2026)", "text": "Schemas chhote rakho. Docs har request par ye limits batate hain: 20 strict tools, 24 optional properties aur union types wali 16 properties (jaise nullable wali), sab strict schemas ko milakar. Enum values alag capitalisation ke saath laut sakti hain, isliye unhe case ki parwah kiye bina compare karo. Structured outputs ko citations feature ke saath combine nahi kar sakte. Current numbers ke liye structured outputs page dekho."},
+  {"text": "Meaning check karo, phir repair karo"},
+  {"text": "Kuch rules sirf tumhara code jaanta hai. Jab koi fail ho, to model ko uska apna answer plus exact problem bhejo aur use limited baar phir try karne do."},
+  {"title": "extract-order.js: validate karo, errors wapas feed karo", "notes": [
+    {"text": "Attempts par hamesha cap lagao. Paid API par kabhi infinite loop mat chalao."},
+    {"text": "Refusal ya cut-off reply ko parse karna bekaar hai."},
+    {"text": "Ek business rule jo koi schema express nahi kar sakta."},
+    {"text": "Poora content array jaise ka taisa wapas bhejo, thinking blocks samet."},
+    {"text": "Failure ka plan rakho: review queue ek achha plan hai."}
+  ]},
+  {"text": "Retry ek conversation hai, paase ka doosra daanv nahi. Model ko apna answer aur wahi dikhta hai ki usme kya galat tha, jaise form wapas mile aur ek dibba circle kiya ho."},
+  {"left": {"title": "Fragile", "items": [
+    "Kisi bhi prose par throw karta hai",
+    "Type ya range checks nahi",
+    "Kharab data tumhare database tak pahunchta hai"
+  ]}, "right": {"title": "Robust", "items": [
+    "Failure ek normal branch hai",
+    "Sirf checked values",
+    "Kharab data darwaze par hi rok diya gaya"
+  ]}},
+  {"text": "Wahi idea doosre provider par"},
+  {"text": "Sirf field names badalte hain. Neeche ki dono requests compare karo, phir dekho ki tumhara zod schema aur business checks bilkul wahi rehte hain."},
+  {"tabs": [
+    {"label": "Anthropic"},
+    {"label": "OpenAI"}
+  ]},
+  {"text": "Images aur PDFs input ke roop me"},
+  {"text": "Kai models **multimodal** hain: wo sirf text nahi, images aur documents bhi accept karte hain. Tab `content` string ki jagah blocks ka array hota hai. Schema ke saath mila do to receipt ki photo database row ban jati hai."},
+  {"title": "receipt.js", "notes": [
+    {"text": "**Base64** binary files ko plain text me likhne ka tareeka hai taaki wo JSON ke andar fit ho jayein."},
+    {"text": "PDF ke liye `type: \"document\"` aur `media_type: \"application/pdf\"` use karo."},
+    {"text": "Sawaal image ya document ke baad rakho."}
+  ]},
+  {"text": "Images aur PDF pages tokens kharch karte hain, aksar har file ke hazaaron, isliye bade photos bhejne se pehle resize karo. Aur zaroori numbers, jaise totals, check karo: padhne me galti hoti hai."},
+  {"text": "Field names aur `.describe()` text hi model ko batate hain ki kya bharna hai. Kisi field ka naam kabhi `val1` mat rakho; use `customerEmail` bolo."},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Possible cause", "Fix"], "rows": [
+    ["`additionalProperties` ka zikr karta 400", "Haath se likhe schema ke ek object me `false` nahi hai", "Har object par jodo, ya SDK helper ko schema banane do"],
+    ["400 \"Schema is too complex\"", "Bahut saare optional ya union fields, gehri nesting", "Flatten karo, fields required banao, do calls me baanto"],
+    ["Lambe inputs par `parse` throw karta hai", "Reply kat gaya: `stop_reason` `max_tokens` tha", "Cap badhao ya har call me kam items extract karo"],
+    ["Valid JSON, galat values", "Dhundhle field names, \"present nahi\" kehne ka tareeka nahi", "Behtar names aur descriptions, nullable fields, test cases"],
+    ["Model order id gadh deta hai", "Schema ne string maanga tha", "Use nullable banao AUR database me check karo"]
+  ]},
+  {"title": "Khud try karo", "text": "`Invoice = z.object({ vendor: z.string(), total: z.number().nonnegative(), items: z.array(z.object({ name: z.string(), qty: z.number().int().positive() })) })` banao aur teen haath se likhe objects par `safeParse` call karo: ek sahi, ek `qty: 0` wala aur ek jisme `vendor` nahi hai. API key ki zaroorat nahi. **Sahi result:** `true`, phir do `false` results jinka `error.issues[0].path` `[\"items\", 0, \"qty\"]` aur `[\"vendor\"]` hai."},
+  {"title": "Real life me", "text": "Free-text answer ek chitthi hai; structured output ek chhapa hua form hai jisme dibbe aur dropdowns hain. Form guarantee karta hai ki dibbe sahi tareeke se bhare gaye, par ek clerk phir bhi check karta hai ki us par likha account number sach me exist karta hai."},
+  {"q": "Ek email me customer address nahi hai. Kaun sa field design sabse achha hai?", "options": [
+    "Ek required string",
+    "Ek nullable string, taaki model null bol sake",
+    "Email field hi na rakho",
+    "Ek string jiska default \"unknown@example.com\" ho"
+  ], "why": "Schema string maange to model ko ek banana padta hai aur wo gadh bhi sakta hai. `null` ek imaandaar answer hai."},
+  {"title": "Interview check", "items": [
+    {"q": "Backend pipeline ke liye LLM output ko reliable kaise banate ho?", "a": "Schema ke saath native structured outputs use karo, business rules samet zod se validate karo, error wapas feed karke bounded baar retry karo, refusal aur truncation handle karo, aur failures log karo."},
+    {"q": "Enums aur nullable fields kyun use karte ho?", "a": "Enums possible answers ka set chhota karte hain; nullable model ko \"present nahi\" kehne ka legal tareeka deta hai."},
+    {"q": "Kya schema se validation ki zaroorat khatam ho jati hai?", "a": "Nahi. Providers JSON Schema ka sirf ek hissa support karte hain, aur koi schema ye check nahi kar sakta ki value sach hai."}
+  ]},
+  {"items": [
+    "Raw model text par data ki tarah kabhi bharosa mat karo.",
+    "JSON Schema shape describe karta hai; zod use ek baar likhta hai aur replies validate karta hai.",
+    "Native structured outputs ko prefer karo (Anthropic par `output_config.format`).",
+    "Repair loop: error wapas feed karo, zyada se zyada 2 ya 3 baar.",
+    "Sahi shape ka matlab sahi answer nahi."
+  ]}
+ ]
+}

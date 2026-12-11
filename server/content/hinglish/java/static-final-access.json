@@ -1,0 +1,163 @@
+{
+ "title": "Access Modifiers, static aur final",
+ "summary": "Apna data protect karo aur samjho ki kya cheez class ki khud ki hoti hai.",
+ "part": "Part 2 · Object oriented Java",
+ "blocks": [
+  {"text": "Kaun kya dekh sakta hai"},
+  {"text": "**Access modifier** ye control karta hai ki kaun sa code kisi class member ko use kar sakta hai. Java classes ko **packages** me bhi group karta hai, jo naam wale folders hote hain, jaise `com.jobready.billing`."},
+  {"title": "Access levels", "head": ["Modifier", "Same class", "Same package", "Doosri jagah ka subclass", "Har jagah"], "rows": [
+    ["`private`", "Haan", "Nahi", "Nahi", "Nahi"],
+    ["(none)", "Haan", "Haan", "Nahi", "Nahi"],
+    ["`protected`", "Haan", "Haan", "Haan", "Nahi"],
+    ["`public`", "Haan", "Haan", "Haan", "Haan"]
+  ]},
+  {"text": "Encapsulation"},
+  {"text": "**Encapsulation** ka seedha matlab hai data ko andar rakhna aur bahar walon ko sirf tumhare likhe methods ke through use karne dena. Faayda practical hai: agar kabhi balance galat nikla, to sirf us ek class ke kuch methods hi iske zimmedar ho sakte hain."},
+  {"title": "Private data, public behaviour", "notes": [
+    {"text": "Bahar ka koi code is field me likh nahi sakta."},
+    {"text": "Rule ek hi jagah rehta hai aur use skip nahi kiya ja sakta."},
+    {"text": "Sirf read access. Koi setter nahi hai."}
+  ]},
+  {"title": "Ek ATM", "text": "Buttons se tum deposit kar sakte ho aur balance check kar sakte ho. Andar haath daal kar cash idhar-udhar nahi kar sakte."},
+  {"title": "Deewarein kahan hain", "caption": "Har arrow batata hai ki wo code kaun se members use kar sakta hai.", "edges": [
+    {"label": "package, protected, public"},
+    {"label": "protected, public"},
+    {"label": "sirf public"}
+  ]},
+  {"title": "Deewar paar karne par compiler kya bolta hai", "notes": [
+    {"text": "Allowed hai: `add` public hai."},
+    {"text": "Slashes hata do to javac report karega: paise has private access in Wallet."}
+  ]},
+  {"text": "Ye example neeche dikhayi gayi `Wallet` class use karta hai. Access control compile ke time check hota hai. Ye code organise karne aur galtiyan rokne ka tool hai, attackers ke khilaf security lock nahi."},
+  {"title": "Modifier kaise choose karein", "head": ["Member kya hai", "Kya use karein"], "rows": [
+    ["Ek field", "`private`, lagbhag hamesha"],
+    ["Ek helper method jise sirf yahi class call karti hai", "`private`"],
+    ["Jo cheez ek hi feature ki classes share karti hain", "Koi modifier nahi (package-private)"],
+    ["Ek hook jise subclasses use karein", "`protected`"],
+    ["Jo class baaki program se promise karti hai", "`public`"]
+  ]},
+  {"text": "static: class ka apna hota hai"},
+  {"text": "`static` field ki **ek hi copy** hoti hai jo saare objects share karte hain. `static` method bina kisi object ke chalta hai, isliye wo instance fields ya `this` use nahi kar sakta."},
+  {"text": "Ab tak har field kisi object ka tha. Kuch facts poori class ke hote hain: kitne tickets issue hue, ye kisi ek ticket ki property nahi hai."},
+  {"title": "Objects ginna", "notes": [
+    {"text": "Har Ticket isse share karta hai."},
+    {"text": "Har ticket apna number khud rakhta hai."},
+    {"text": "Ek static method: ise class par call karo."},
+    {"text": "Object ki zarurat nahi."}
+  ]},
+  {"text": "Ek classroom socho. Har student ki apni notebook hai (instance field). Deewar par ek whiteboard hai (static field). Koi bhi usme likhe, sabko dikhta hai."},
+  {"title": "Do tickets ke baad memory", "rows": [
+    {"label": "Ticket class"},
+    {"label": "first"},
+    {"label": "second"}
+  ]},
+  {"text": "final"},
+  {"title": "Alag alag jagah final ka matlab", "head": ["Kis par", "Effect"], "rows": [
+    ["Variable", "Dobara assign nahi ho sakta"],
+    ["Field", "Sirf ek baar assign hota hai, declaration me ya constructor me"],
+    ["Method", "Subclasses ise override nahi kar sakte"],
+    ["Class", "Extend nahi ho sakti (`String` final hai)"]
+  ]},
+  {"title": "Static aur instance members", "head": ["", "Instance", "Static"], "rows": [
+    ["Kitni copies", "Har object ki ek", "Har class ki ek"],
+    ["Kaise call karein", "`ticket.number()`", "`Ticket.issued()`"],
+    ["`this` use kar sakta hai", "Haan", "Nahi"],
+    ["Aam use", "Ek cheez ka data aur behaviour", "Constants, counters, factory aur helper methods"]
+  ]},
+  {"text": "Static factory methods"},
+  {"text": "`static` ka bahut common use ek aisa method hai jo object banakar return karta hai. Constructor ke ulat, iska ek naam hota hai, to wo bata sakta hai ki arguments ka matlab kya hai, aur wo values reject ya reuse bhi kar sakta hai."},
+  {"title": "Value banane ke do saaf naam wale tarike", "notes": [
+    {"text": "Bahar ka code constructor ko seedha call nahi kar sakta."},
+    {"text": "Naam unit bata deta hai. Ek-ek int lene wale do constructors saath me ho hi nahi sakte."}
+  ]},
+  {"text": "Agla example ek **list** use karta hai, jo ek aisa array hai jo badh sakta hai. `add` ek value end me daalta hai. Collections wale lecture me iska poora detail hai."},
+  {"title": "final object ko freeze nahi karta", "notes": [
+    {"text": "Contents badalna allowed hai."},
+    {"text": "Variable ko kisi aur cheez par point karwana allowed nahi hai."},
+    {"text": "Ek constant: `static final` jiska naam UPPER_CASE me ho, class ke andar declare hota hai."}
+  ]},
+  {"text": "`final` arrow ko lock karta hai, us cheez ko nahi jis par arrow point karta hai. Tumhara variable hamesha usi list ko point karega, par jiske paas wo list hai wo usme add kar sakta hai."},
+  {"text": "Object ko sach me unchangeable banana"},
+  {"text": "**Immutable** object ban jaane ke baad badal nahi sakta. `String` ek example hai. Immutable objects share karna safe hota hai: koi unhe edit karke tumhe surprise nahi dega, aur threads unhe araam se read kar sakte hain. Kuch badalna ho to naya object banate hain."},
+  {"items": [
+    {"title": "Class ko `final` banao", "text": "Koi subclass changeable behaviour nahi jod sakta."},
+    {"title": "Fields ko `private final` banao", "text": "Constructor me ek hi baar set hote hain."},
+    {"title": "Koi setter mat do", "text": "\"Change\" karne wala method naya object return karta hai."},
+    {"title": "Changeable inputs ki copy rakho", "text": "Jo list andar aayi use caller baad me edit kar sakta hai, isliye `List.copyOf` se apni copy rakho."}
+  ]},
+  {"title": "Change se naya object milta hai", "notes": [
+    {"text": "Purana object jaisa tha waisa hi rehta hai."},
+    {"text": "Jiske paas ab bhi `base` hai use original value dikhti hai."}
+  ]},
+  {"text": "Initialisation order"},
+  {"title": "Pehle kya chalta hai", "steps": [
+    {"label": "static fields aur blocks", "sub": "ek baar, jab class load hoti hai"},
+    {"label": "instance fields", "sub": "har naye object ke liye"},
+    {"label": "constructor body", "sub": "fields ke baad"}
+  ]},
+  {"title": "Initialisation hote hue dekho", "notes": [
+    {"text": "Class pehli baar use hone par chalta hai."},
+    {"text": "Ek static block: extra one-time setup, jis order me likha hai usi me."},
+    {"text": "Har object ke liye dobara chalta hai, constructor body se pehle."}
+  ]},
+  {"text": "Packages practice me"},
+  {"text": "Do classes ka chhota naam same ho sakta hai, jaise `Date`, agar wo alag packages me hon. Package wo surname hai jo unhe alag karta hai."},
+  {"title": "Package aur import lines", "notes": [
+    {"text": "File ki pehli line. Folders com/jobready/billing hone chahiye."},
+    {"text": "`List` ko har baar java.util likhe bina use karo."},
+    {"text": "Static import se tum `Math.` likhe bina `max` call kar sakte ho."}
+  ]},
+  {"text": "Walkthrough: package file kahan rehti hai"},
+  {"title": "Folders package ke naam ko mirror karte hain", "root": {
+    "label": "src/main/java",
+    "children": [
+     {"label": "com/jobready", "children": [
+       {"label": "billing", "sub": "package com.jobready.billing", "children": [
+         {"label": "Invoice.java"},
+         {"label": "TaxRule.java", "sub": "koi modifier nahi: sirf billing me dikhti hai"}
+       ]},
+       {"label": "users", "sub": "package com.jobready.users", "children": [
+         {"label": "User.java"}
+       ]}
+     ]}
+    ]
+  }},
+  {"title": "User.java billing me kya reach kar sakta hai?", "head": ["billing me declaration", "`com.jobready.users` se reachable?"], "rows": [
+    ["`public class Invoice`", "Haan, `import com.jobready.billing.Invoice;` ke baad"],
+    ["`class TaxRule` (koi modifier nahi)", "Nahi: `TaxRule is not public ... cannot be accessed from outside package`"],
+    ["`TaxRule` ke andar ek `public` method", "Nahi, class khud hi hidden hai"],
+    ["`Invoice` ke andar ek package-private method", "Nahi"]
+  ]},
+  {"text": "Access ke hisaab se `com.jobready` aur `com.jobready.billing` do alag, unrelated packages hain. Folder nesting sirf naming hai. Package aur uske \"sub-package\" ke beech koi special permission nahi hoti."},
+  {"text": "Getters aur setters: jodne se pehle socho"},
+  {"left": {"title": "Har cheez ka setter"}, "right": {"title": "Rules wala behaviour"}},
+  {"text": "Getter tab theek hai jab doosron ko value padhni ho. Setter tabhi hona chahiye jab us value ko freely badalna sach me safe ho. Is idea ko aksar **tell, do not ask** kehte hain."},
+  {"text": "Utility classes"},
+  {"title": "Aisi class jo sirf static helpers rakhti hai", "notes": [
+    {"text": "final: helpers ke bundle ko koi extend na kare."},
+    {"text": "Private constructor kisi ko object banane se rokta hai."},
+    {"text": "Aise call hota hai: `Gst.addTo(1000)`."}
+  ]},
+  {"title": "Static mutable state", "text": "Badalne wala static field poore program me share hota hai. Isse tests ek doosre par depend karne lagte hain aur bahut saare threads ke saath ye toot jata hai. Jahan ho sake, static fields ko sirf constants ke liye rakho."},
+  {"title": "Aam galtiyan", "head": ["Symptom", "Wajah", "Fix"], "rows": [
+    ["`non-static variable cannot be referenced from a static context`", "`main` jaise static method ne instance field ko chhua", "Pehle object banao, ya value pass karo"],
+    ["`cannot assign a value to final variable`", "final ko dobara assign kiya", "Naya variable lo, ya agar value sach me badalti hai to `final` hata do"],
+    ["Ek counter tests ke beech apni value rakhta hai", "Changeable static field", "Use instance field banao"],
+    ["Bahar ke code ne tumhari private list badal di", "Getter ne asli list return ki", "`List.copyOf(list)` return karo"]
+  ]},
+  {"title": "Khud try karo", "text": "Ek `Temperature` class likho jisme private value ho, ek constructor ho jo -273.15 se neeche ki value reject kare, aur methods jo Celsius aur Fahrenheit return karein. Koi setter mat do."},
+  {"text": "Har field ko `private final` se shuru karo. Tabhi dheela karo jab koi wajah ho."},
+  {"q": "Static method kaun sa member seedha use kar sakta hai?", "options": ["Ek static field", "Ek instance field", "`this`", "Ek instance method"], "why": "Static method ke andar koi current object nahi hota."},
+  {"q": "Ek field `private` declare hai. Use seedha kaun padh sakta hai?", "options": ["Package ki koi bhi class", "Sirf wahi class jisme wo hai", "Subclasses", "Sab"], "why": "`private` access ko declare karne wali class tak limit karta hai."},
+  {"title": "Interview questions", "items": [
+    {"q": "`main` static kyun hai?", "a": "JVM use class ka object banaye bina call kar sakta hai. Java 25 se `main` instance method bhi ho sakta hai, aur tab JVM pehle no-argument constructor se object banata hai."},
+    {"q": "`final`, `finally` aur `finalize` me kya difference hai?", "a": "`final` reassignment, overriding ya extension ko restrict karta hai. `finally` wo block hai jo try aur catch ke baad chalta hai. `finalize` ek purana cleanup hook tha jo ab removal ke liye deprecated hai."}
+  ]},
+  {"items": [
+    "Fields private rakho aur behaviour expose karo",
+    "`static` har class ka ek hota hai, har object ka nahi",
+    "`final` reassignment rokta hai, mutation nahi",
+    "Static initialisation ek hi baar hota hai"
+  ]}
+ ]
+}

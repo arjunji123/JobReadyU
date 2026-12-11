@@ -1,0 +1,150 @@
+{
+ "title": "Data Fetching aur Routing",
+ "summary": "Loading aur error states, TanStack Query, error boundaries, aur React Router v6/v7 ki basics.",
+ "part": "Part 5 · Real Apps",
+ "blocks": [
+  {"text": "Har fetch ke chaar states hote hain"},
+  {"text": "Beginner ka component sirf happy path handle karta hai. Real component **loading**, **error**, **empty** aur **success** sab handle karta hai. Inme se koi bhi skip karne se users ko blank screen ya `Cannot read properties of undefined` dikhta hai."},
+  {"title": "Saare states ke saath useFetch", "notes": [
+    {"text": "Yaad rakho ki stored result KIS url ka hai"},
+    {"text": "fetch 404 ya 500 par reject NAHI karta. res.ok khud check karo."},
+    {"text": "Abort hui requests asli errors nahi hoti"},
+    {"text": "url badalne ya component unmount hone par purani request cancel karo"},
+    {"text": "Loading derived hai: is url ka abhi result nahi aaya. Effect ke top par setState nahi."},
+    {"text": "Early returns har state handle karte hain aur happy path ko saaf rakhte hain"}
+  ]},
+  {"title": "fetch HTTP errors par throw nahi karta", "text": "`fetch` ke hisaab se 404 ya 500 response ek *successful* network call hai. Wo sirf network failure par reject karta hai. Hamesha `res.ok` check karo (axios library, iske ulat, 200 se 299 ke bahar ke har status par reject karti hai)."},
+  {"title": "Library ka desk", "text": "Haath se fetch karna matlab har baar shelf tak chal kar jaana jab bhi koi wahi kitaab maange. Query library ek desk hai jo recent kitaabein apne paas rakhta hai, turant de deta hai aur chupke se check karta hai ki naya edition aaya ya nahi."},
+  {"text": "Waterfalls aur haath se karne ki keemat"},
+  {"text": "**Waterfall** tab hota hai jab requests ek ke baad ek chalti hain, kyunki har component tabhi fetch shuru karta hai jab uska parent khatam kar chuka ho. Haath se fetching me cache bhi nahi hota (door jao aur wapas aao = phir refetch aur phir spinner), dedupe nahi (do components same URL maangein = do requests), retry nahi, background refresh nahi, pagination helpers nahi. Isliye client-rendered apps me server state ke liye ab **TanStack Query** (pehle React Query) default hai."},
+  {"text": "TanStack Query: server state, solved"},
+  {"text": "Tum server data ke har piece ko ek **query key** aur use fetch karne wala function dete ho. Library caching, status flags, retries, duplicate requests hatana aur window focus par refetch sab handle karti hai. **Mutation** wo request hai jo data badalti hai, aur **invalidation** cached data ko out of date mark karta hai taaki wo dobara fetch ho. `npm install @tanstack/react-query` se install karo."},
+  {"text": "**Query key** shared cache ke drawer par laga label hai. Do components `['todos']` maangein to unhe wahi drawer aur ek hi request milti hai. Request jis jis cheez par depend karti hai wo sab key me daalo, jaise page number, warna galat drawer dikh jaayega."},
+  {"title": "Component useQuery call kare to kya hota hai", "messages": [
+    {"text": "useQuery(['users']) mount"},
+    {"text": "cached data (stale?) turant dikhta hai"},
+    {"text": "stale ho to background refetch"},
+    {"text": "fresh JSON"},
+    {"text": "update, nayi data ke saath re-render"}
+  ], "caption": "Stale ka matlab shayad out of date. Cached data turant dikhao, aur use chupke se refresh karo (stale-while-revalidate)."},
+  {"title": "Setup + ek query + ek mutation", "notes": [
+    {"text": "Ek app me ek client cache rakhta hai"},
+    {"text": "Key = cache ki identity. Query jis jis variable par depend karti hai wo sab daalo: ['todos', userId, page]."},
+    {"text": "Data 60 s tak fresh maana jaata hai: us time ke andar re-mount par refetch nahi"},
+    {"text": "mutations writes ke liye hain: POST, PUT, DELETE"},
+    {"text": "Write ke baad todos ko stale mark karo taaki apne aap refetch ho"},
+    {"text": "v5 me isPending = abhi data nahi aaya. (isLoading = pending AND fetching.)"}
+  ]},
+  {"title": "Haath se bana effect vs TanStack Query", "head": ["Concern", "useEffect + useState", "TanStack Query"], "rows": [
+    ["Loading / error flags", "Khud likho", "Built in"],
+    ["Caching aur dedupe", "Kuch nahi", "Automatic, keyed"],
+    ["Race conditions", "Manual abort", "Handled"],
+    ["Retries", "Manual", "Default me backoff ke saath 3 retries"],
+    ["Focus / reconnect par refetch", "Manual", "Default on"],
+    ["Pagination / infinite scroll", "Bahut saara code", "`useInfiniteQuery`"],
+    ["Optimistic updates (server confirm karne se pehle result dikhana)", "Dard bhara", "`onMutate` + rollback"]
+  ]},
+  {"text": "Interview me bolo: \"Server state ek alag category hai: wo hamari nahi hai, server ki hai aur kabhi bhi stale ho sakti hai. Isliye hum caching library use karte hain.\""},
+  {"q": "TanStack Query me invalidateQueries({ queryKey: ['todos'] }) kya karta hai?", "options": ["Server par todos delete karta hai", "Matching cached queries ko stale mark karta hai aur active wali ko refetch karta hai", "Poora cache clear karta hai", "Mutations cancel karta hai"], "why": "Ye matching queries ko stale flag karta hai; jo abhi mounted hain wo turant refetch hoti hain."},
+  {"text": "Error boundaries aur Suspense"},
+  {"text": "Rendering ke time throw hui error ko agar koi pakde nahi, to wo tumhari poori app ko screen se hata deti hai. **Error boundary** ek component hai jo apne neeche ke components ki errors pakadta hai aur uski jagah fallback dikhata hai. React me iske liye hook nahi hai, isliye boundary ek **class component** hona chahiye."},
+  {"title": "ErrorBoundary.jsx", "notes": [
+    {"text": "Class component React ke Component ko extend karta hai"},
+    {"text": "State ek field hai jo this.state se padhte hain, useState nahi"},
+    {"text": "Child ke throw karne par React ise call karta hai; return value nayi state ban jaati hai"},
+    {"text": "Error ko logging service me bhejne ki achhi jagah"},
+    {"text": "render() function component ki body ka kaam karta hai"}
+  ]},
+  {"text": "Zyadatar teams `react-error-boundary` package use karti hain taaki wo class khud na likhni pade."},
+  {"title": "Purane code me class components: translation", "head": ["Class", "Function component", "Matlab"], "rows": [
+    ["`this.props`", "props argument", "Inputs"],
+    ["`this.state`, `this.setState`", "`useState`", "Memory (`setState` objects ko merge karta hai, `useState` replace karta hai)"],
+    ["`componentDidMount`", "`useEffect(fn, [])`", "Pehli baar dikhne ke baad"],
+    ["`componentDidUpdate`", "`useEffect(fn, [dep])`", "Value badalne ke baad"],
+    ["`componentWillUnmount`", "effect cleanup", "Hatne se pehle"],
+    ["`PureComponent`", "`memo`", "Props na badle to skip"]
+  ]},
+  {"text": "Tumhe nayi classes likhne ki zarurat nahi, par unhe padh paana aana chahiye: kai company codebases me abhi bhi kuch hoti hain."},
+  {"title": "Boundary + Suspense ek ke upar ek", "notes": [
+    {"text": "Neeche ke sab me render errors pakadta hai (event handlers ya timers me nahi)"},
+    {"text": "Jab child 'suspend' kare, yaani abhi code ya data ka wait kar raha ho, tab fallback dikhata hai"}
+  ]},
+  {"title": "Boundaries kya NAHI pakadte", "text": "Event handlers me errors (try/catch use karo), `setTimeout` ya promises jaise async code me (catch karke state set karo), aur server-side rendering me. Rejected promise boundary tak tabhi pahunchta hai jab React khud use handle kar raha ho: `use()` se, ek Action se (dono React 19 lecture me hain) ya Suspense-enabled library se."},
+  {"text": "React Router ke saath Routing"},
+  {"text": "React me built-in router nahi hota. **Single-page app** (SPA) ek HTML page load karti hai aur URL badalne par browser ke History API se components swap karti hai, isliye full reload nahi hota. **React Router** iske liye sabse zyada use hone wali library hai. Version 8 June 2026 me aaya. `npm install react-router` se install karo (version 8 ko recent Node 22 ya naya, aur React 19.2.7 ya naya chahiye)."},
+  {"title": "React Router use karne ke teen tareeke", "head": ["Mode", "Tum kya likhte ho", "Kab chunein"], "rows": [
+    ["Declarative", "`<BrowserRouter>` aur `<Routes>`", "Simple apps jinhe sirf URL matching chahiye"],
+    ["Data", "`createBrowserRouter([...])`", "Apps jo har route par data load aur save karti hain"],
+    ["Framework", "Iska Vite plugin aur route files", "Full-stack apps (Remix ka successor)"]
+  ]},
+  {"title": "Sabse simple setup (declarative mode)", "notes": [
+    {"text": "Apne andar ki har cheez ke liye URL par nazar rakhta hai"},
+    {"text": "Link page reload kiye bina URL badalta hai"},
+    {"text": "Path match hone par ye element dikhao"}
+  ]},
+  {"text": "Is section ka baaki hissa **data mode** use karta hai. Pehle ye ki nested routes kaise kaam karte hain: parent route shared layout banata hai, aur uske andar `<Outlet />` batata hai ki child route kahan dikhega."},
+  {"title": "Tutorial me react-router-dom dikh raha hai?", "text": "Version 6 aur 7 me aam taur par `react-router-dom` se import hota tha. Version 8 ne wo package hata diya: `react-router` se import karo, aur `RouterProvider` `react-router/dom` se lo."},
+  {"title": "Nested routes nested UI ko mirror karte hain", "root": {
+    "label": "URL tree",
+    "sub": "path → component",
+    "children": [
+     {"label": "/  → <RootLayout />", "sub": "navbar + <Outlet />", "children": [
+       {"label": "index → <Home />"},
+       {"label": "products → <Products />", "children": [
+         {"label": ":id → <ProductDetail />", "sub": "useParams().id"}
+       ]},
+       {"label": "login → <Login />"},
+       {"label": "* → <NotFound />"}
+     ]}
+    ]
+  }},
+  {"title": "router.jsx (data router)", "notes": [
+    {"text": "Line 5 par RouterProvider ko chhod kar sab kuch react-router se aata hai"},
+    {"text": "NavLink current link par active class lagata hai. `end` '/' ko sab se match hone se rokta hai."},
+    {"text": "Outlet = jahan matching child route render hota hai"},
+    {"text": "Dynamic segment :id param ban jaata hai (hamesha string)"},
+    {"text": "Redirect guard. `replace` login page ko history se bahar rakhta hai."},
+    {"text": "index route parent ke exact path par render hota hai"},
+    {"text": "Catch-all 404"}
+  ]},
+  {"title": "React Router hooks aur components", "head": ["API", "Kya karta hai"], "rows": [
+    ["`<Link to>`", "Page reload ke bina client-side navigation (internal links ke liye plain `<a>` kabhi mat use karo)"],
+    ["`<NavLink>`", "Aisa link jise pata hai ki wo active hai ya nahi"],
+    ["`useParams()`", "Dynamic segments: `/products/:id`"],
+    ["`useSearchParams()`", "Query string padho/likho: `?page=2&sort=price`"],
+    ["`useNavigate()`", "Code se navigate karo (login ke baad, submit ke baad)"],
+    ["`useLocation()`", "Current pathname, search, state"],
+    ["`<Outlet />`", "Layout ke andar matched child route render karo"],
+    ["`loader` / `action`", "Data mode: route dikhane se pehle data load karo, route par form submissions handle karo"]
+  ]},
+  {"text": "Filters, page number aur sort order `useState` me mat rakho; unhe `useSearchParams` me rakho. Phir refresh ke baad ya kisi ke link share karne par wahi screen khulti hai."},
+  {"title": "Search params: wo state jo URL me rehti hai", "notes": [
+    {"text": "Values hamesha strings hoti hain, ya missing hone par null"},
+    {"text": "URL ko ?sort=price me update karta hai aur re-render karta hai. Ye baaki sab params replace kar deta hai."}
+  ]},
+  {"text": "**Loader** route se jura function hai. Router use pehle chalata hai aur result page ko de deta hai. Iska partner, **action**, us route ke form submissions receive karta hai."},
+  {"title": "Loader: route render hone se pehle fetch", "notes": [
+    {"text": "Navigation par chalta hai, doosre loaders ke saath parallel me. Render-phir-fetch waterfall nahi."},
+    {"text": "Throw karne par errorElement render hota hai"},
+    {"text": "Component render hone tak data ready hota hai"}
+  ]},
+  {"q": "Internal navigation ke liye <a href> ki jagah <Link> kyun use karte hain?", "options": ["Links type karna tez hota hai", "<a> full page reload karta hai aur app state kho deta hai; <Link> History API use karta hai", "<a> deprecated hai", "Link SEO add karta hai"], "why": "Plain anchor browser se naya document request karwata hai. Link click ko rok kar URL aur UI client-side update karta hai."},
+  {"title": "Khud try karo", "text": "`/products` aur `/products/:id` routes add karo, aur URL me `?q=` search rakho. Sahi result: Back button pehli search wapas laata hai, copy kiya hua link wahi view kholta hai, aur galat id par blank screen ki jagah \"not found\" message dikhta hai."},
+  {"title": "Interview check", "items": [
+    {"q": "useEffect me fetch karte time race condition kaise rokte ho?", "a": "Cleanup me abort karo (AbortController) ya ignore flag use karo; ya TanStack Query use karo jo dedupe karta hai aur ise handle karta hai."},
+    {"q": "useEffect + fetch ki jagah TanStack Query kyun?", "a": "Ye server state manage karta hai: caching, dedupe, background refetch, retries, loading/error state, invalidation aur optimistic updates."},
+    {"q": "staleTime aur gcTime me kya fark hai?", "a": "staleTime: data kitni der fresh maana jaata hai (mount par refetch nahi). gcTime (pehle cacheTime): unused cache garbage collection se pehle kitni der memory me rehta hai (default 5 minutes)."},
+    {"q": "Client-side routing kaise kaam karti hai?", "a": "Router History API (pushState aur popstate) se URL sunta hai, use route config se match karta hai, aur full reload ke bina matching components render karta hai."},
+    {"q": "Error boundary kya pakadta hai?", "a": "Rendering ke time, descendant components ke lifecycle methods aur constructors me throw hui errors. Event handlers, async code ya SSR errors nahi."}
+  ]},
+  {"items": [
+    "Fetch status ko loading / error / empty / success ki tarah model karo",
+    "fetch sirf network failure par reject karta hai: res.ok check karo",
+    "TanStack Query server state ka owner hai: keys, cache, stale-while-revalidate, mutations + invalidation",
+    "Error boundaries render errors pakadte hain; Suspense wait handle karta hai",
+    "React Router: createBrowserRouter, nested routes + Outlet, Link/NavLink, useParams, useSearchParams, loaders",
+    "Shareable state (filters, page) URL me rakho",
+    "Routes ko ek wrapper se guard karo jo <Navigate replace> se redirect kare"
+  ]}
+ ]
+}

@@ -1,0 +1,184 @@
+{
+ "title": "API Security: OWASP Essentials",
+ "summary": "Injection, XSS, CSRF, rate limiting, input validation, secrets, headers aur wo OWASP lists jo tumhe sunani aani chahiye.",
+ "part": "Part 3 · Authorization & Security",
+ "blocks": [
+  {"title": "Ghar ko secure karna", "text": "Akela koi ek lock kaafi nahi hota. Tumhare paas fence, darwaze ka lock, safe aur alarm hota hai, taaki ek failure se sab kuch haath se na nikal jaaye. Is layered idea ko **defence in depth** kehte hain, aur neeche ka har section ek layer hai."},
+  {"text": "OWASP lists"},
+  {"text": "OWASP do lists publish karta hai jo interviewers quote karte hain. Latest **Top 10 (web)** 2025 edition hai; latest **API Security Top 10** 2023 ki hai. Numbering ratne ki zarurat nahi, par themes jaano. Rows rank order me hain, A01 se A10."},
+  {"title": "OWASP Top 10 (2025 edition) themes", "head": ["Risk", "Ek line me matlab", "Tumhari defence"], "rows": [
+    ["Broken Access Control", "Users apne rights se aage kaam karte hain (IDOR, missing checks, SSRF)", "Server-side authZ, deny by default"],
+    ["Security Misconfiguration", "Debug on, default creds, open buckets, verbose errors", "Hardened config, IaC review"],
+    ["Software Supply Chain Failures", "Malicious ya vulnerable dependencies aur build pipeline", "Lockfiles, `npm audit`, pinned CI actions, dependencies ki parts list (SBOM)"],
+    ["Cryptographic Failures", "Kamzor/no encryption, kharab hashing, plain HTTP", "TLS, Argon2/bcrypt, managed keys"],
+    ["Injection", "Untrusted input ko code ki tarah interpret karna (SQL, NoSQL, OS command)", "Parameterised queries, validation"],
+    ["Insecure Design", "Plan me hi flaws: aise flows jinka abuse ho sakta hai", "Design reviews, abuse cases, rate limits"],
+    ["Authentication Failures", "Weak passwords, no MFA, session flaws", "Part 2 ke lectures"],
+    ["Software or Data Integrity Failures", "Code ya data par bina ye check kiye bharosa ki wo kahan se aaya", "Signatures verify karo; untrusted data ko live objects ya code me kabhi mat badlo"],
+    ["Security Logging and Alerting Failures", "Attacks ka pata hi nahi chalta", "Structured logs, anomalies par alerts"],
+    ["Mishandling of Exceptional Conditions", "Errors jo fail open hote hain ya internals leak karte hain", "Fail closed, safe error handling"]
+  ]},
+  {"title": "OWASP API Security Top 10 (2023) highlights", "head": ["Code", "Name", "Example"], "rows": [
+    ["API1", "Broken Object Level Authorization", "`/orders/43` kisi aur ka hai"],
+    ["API2", "Broken Authentication", "Login par rate limit nahi; weak JWT validation"],
+    ["API3", "Broken Object Property Level Authorization", "Mass assignment; response `passwordHash` leak karta hai"],
+    ["API4", "Unrestricted Resource Consumption", "Rate/size/pagination limits nahi"],
+    ["API5", "Broken Function Level Authorization", "Normal user `DELETE /admin/users/9` call karta hai"],
+    ["API6", "Unrestricted Access to Sensitive Business Flows", "Bots saari concert tickets khareed lete hain"],
+    ["API7", "Server-Side Request Forgery", "User ka diya URL fetch karne se cloud metadata tak pahunch"],
+    ["API8", "Security Misconfiguration", "CORS `*`, verbose errors"],
+    ["API9", "Improper Inventory Management", "Bhoole hue `/v1` aur staging endpoints abhi bhi live"],
+    ["API10", "Unsafe Consumption of APIs", "Third-party responses par andha bharosa"]
+  ]},
+  {"text": "Injection"},
+  {"text": "Injection tab hota hai jab tum user input ko string me chipka kar command banate ho. Attacker ka input \"data\" ke role se nikal kar \"code\" ban jaata hai."},
+  {"left": {"title": "SQL injection"}, "right": {"title": "Parameterised"}},
+  {"title": "NoSQL aur command injection", "notes": [
+    {"text": "Jab tum req.body ke shapes par bharosa karte ho to operators objects ke roop me aa jaate hain"},
+    {"text": "Schema validation string maangti hai, isliye $ne object reject ho jaata hai"},
+    {"text": "exec shell spawn karta hai: ; | && jaise metacharacters interpret hote hain"},
+    {"text": "execFile arguments seedha pass karta hai. Phir bhi filename validate karo (allow-list)"}
+  ]},
+  {"text": "XSS: Cross-Site Scripting"},
+  {"text": "Attacker apni JavaScript ko **tumhare** page par victim ke browser me chalwa leta hai, isliye wo DOM padh sakti hai, victim ki cookies ke saath tumhari API call kar sakti hai aur jo HttpOnly nahi hai wo sab chura sakti hai. Types: **stored** (DB me save, jaise comment), **reflected** (URL se echo), **DOM-based** (client code untrusted data ko page me likhta hai)."},
+  {"items": [
+    "Sahi context me **output par escape** karo (HTML, attribute, JS, URL). React/Vue default me escape karte hain; khatre ki jagah hain `dangerouslySetInnerHTML`, `v-html`, `innerHTML`, aur unsanitised Markdown.",
+    "Agar user HTML render karna hi pade, to **DOMPurify** (client) ya `sanitize-html` (server) se sanitise karo.",
+    "Safety net ke roop me **Content-Security-Policy** header: inline scripts aur unknown origins block karo.",
+    "Cookies `HttpOnly` rakho taaki XSS session ids na padh sake.",
+    "JSON return karne wali APIs ko `Content-Type: application/json` aur `X-Content-Type-Options: nosniff` bhejna chahiye."
+  ]},
+  {"left": {"title": "XSS hole"}, "right": {"title": "Safe"}},
+  {"title": "Ek strict starting Content-Security-Policy", "notes": [
+    {"text": "Sirf tumhare apne origin ki scripts chalti hain. Inline scripts block hoti hain"},
+    {"text": "frame-ancestors doosri sites ko tumhara page embed karne se rokta hai (clickjacking)"}
+  ]},
+  {"text": "(Wire par header ek line hota hai. Yahan screen me fit karne ke liye wrap kiya gaya hai.)"},
+  {"text": "CSRF: Cross-Site Request Forgery"},
+  {"text": "Tum `bank.com` par logged in ho. Tum `evil.com` kholte ho, jiska hidden form `bank.com/transfer` par post karta hai. Tumhara browser madadgaar ban kar tumhari bank cookie laga deta hai. Bank samajhta hai tumne maanga. CSRF is baat ka fayda uthata hai ki browsers cookies apne aap bhejte hain. Ye **cookie-authenticated** apps ko affect karta hai; jo APIs sirf `Authorization: Bearer` header use karti hain wo exposed nahi hain, kyunki browser wo header khud kabhi nahi lagata."},
+  {"text": "**CSRF** ki key detail: attacker tumhari cookie kabhi nahi dekhta. Browser use **khud** un requests ke saath laga deta hai jo tumhare bank ko ja rahi hain, chahe unhe kisi aur site ne trigger kiya ho. Isliye defence ye hai ki aisi cheez maango jo apne aap nahi bheji jaati, ya cookie ko cross-site travel karne se roko."},
+  {"title": "CSRF attack aur defence", "messages": [
+    {"text": "pehle logged in tha, cookie sid stored hai"},
+    {"text": "evil.com visit karta hai"},
+    {"text": "page apne aap <form action=bank.com/transfer> submit karta hai"},
+    {"text": "POST /transfer + Cookie: sid (apne aap bheji gayi!)"},
+    {"text": "Defence: SameSite cookie ise block karti hai YA CSRF token missing -> reject"},
+    {"text": "403"}
+  ]},
+  {"title": "CSRF defences", "head": ["Defence", "Kaise", "Notes"], "rows": [
+    ["`SameSite=Lax/Strict` cookie", "Browser cross-site POSTs par cookie rok leta hai", "Hamesha lagao, doosri layer ke roop me. Same-site subdomains phir bhi nikal jaate hain"],
+    ["Synchronizer CSRF token", "Session me random token, header/hidden field me bhejna zaroori", "Classic aur robust"],
+    ["Signed double-submit cookie", "Token cookie me AUR header me; server compare karta hai", "Server storage nahi. Ise sign karo aur session se bandho"],
+    ["`Sec-Fetch-Site` / `Origin` check karo", "Doosri sites se aane wali state-changing requests reject karo", "Browser ke set kiye headers jinhe page scripts fake nahi kar sakti"],
+    ["Custom header requirement", "`X-CSRF-Token` jaisa header maango", "Preflight force karta hai, jise tumhare CORS rules refuse karte hain"],
+    ["GET par kabhi state change mat karo", "POST/PUT/DELETE use karo", "Lax cookies top-level GETs par bheji jaati hain"]
+  ]},
+  {"text": "Rate limiting aur abuse control"},
+  {"text": "Limits ke bina, ek script logins brute-force kar sakti hai, tumhara data scrape kar sakti hai, tumhara cloud bill badha sakti hai ya tumhe gira sakti hai. IP, user, API key aur endpoint ki cost ke hisaab se limit lagao (login aur OTP reads se bahut zyada strict)."},
+  {"title": "Algorithms", "head": ["Algorithm", "Idea", "Trade-off"], "rows": [
+    ["Fixed window", "Har minute bucket me N requests", "Simple; window ke edge par 2N ka burst"],
+    ["Sliding window", "Pichhle 60 s ki rolling counting", "Zyada smooth, zyada memory"],
+    ["Token bucket", "Bucket r rate se refill hota hai, har request ek token leti hai", "Controlled bursts allow karta hai; bahut common"],
+    ["Leaky bucket", "Requests fixed rate se drain hoti hain", "Smooth output; queueing"]
+  ]},
+  {"text": "**Rate limiting** ka matlab hai ek caller ek period me kitni requests kar sakta hai uski cap. Token bucket khud likhna aasaan hai:"},
+  {"title": "token-bucket.js", "notes": [
+    {"text": "Jitne seconds guzre unke liye refill karo, capacity se upar kabhi nahi"},
+    {"text": "Second 0 par chaar requests: 3 ka burst nikal jaata hai"},
+    {"text": "Do second baad 2 tokens wapas aa gaye"}
+  ]},
+  {"text": "Ek jar socho jisme kuch coins hain. Har request ek coin leti hai, aur coins ek steady rate se wapas tapakte hain. Jab tak coins hain, chhota burst theek hai. Tumhe hammer karti script jar khaali kar deti hai aur phir sirf drip rate se andar aa paati hai."},
+  {"text": "Production me shared Redis store wali library use karo."},
+  {"title": "express-rate-limit + Redis se rate limiting", "notes": [
+    {"text": "Shared Redis store: limits saare server instances me hold karti hain"},
+    {"text": "429 aur RateLimit headers return karta hai taaki well-behaved clients peeche hat sakein"},
+    {"text": "Sirf failures budget me gine jaate hain"},
+    {"text": "IP + account se key karo taaki credential stuffing slow ho aur ek NAT ke peeche sab lock na ho jaayein"}
+  ]},
+  {"q": "Tum chaar API servers chalate ho. Rate limit counters ko Redis jaise shared store me kyun rakhte hain?", "options": ["Kyunki Express ginti nahi kar sakta", "Taaki limit saare servers par milkar lage, har ek par alag-alag nahi", "Passwords ko strong banane ke liye", "Taaki requests servers ko skip kar dein"], "why": "Har process me counters hone par caller servers me phailkar lagbhag chaar guna limit paa sakta hai, aur restarts unhe reset kar dete hain."},
+  {"title": "Proxy ke peeche ho?", "text": "`app.set(\"trust proxy\", 1)` set karo taaki `req.ip` asli client ho, load balancer nahi. Iske bina har user ek hi bucket share karta hai. Ise proxies ki asli ginti par set karo: zyada trust karne se attacker `X-Forwarded-For` header fake kar sakta hai."},
+  {"text": "Input validation"},
+  {"text": "Jo bhi trust boundary cross kare use **sab** validate karo: body, query, params, headers, uploaded files. **Allow-list** schema use karo (zod, joi, ajv). Type, length, range, format validate karo; unknown fields reject karo; body-size limits lagao (`express.json({ limit: \"100kb\" })`). Validation parameterised queries ya output escaping ka substitute nahi hai; ye ek aur layer hai."},
+  {"title": "Reusable validation middleware", "notes": [
+    {"text": "Teeno input sources ke liye ek parse"},
+    {"text": "Cleaned data yahan store karo: Express 5 me req.query read-only hai"},
+    {"text": "coerce \"20\" ko 20 banata hai; max resource abuse rokta hai"},
+    {"text": "Sort keys ke liye enum allow-list: user ka koi text ORDER BY tak nahi pahunchta"}
+  ]},
+  {"text": "Mass assignment: wo field jo kisi ko bhejna nahi tha"},
+  {"text": "Profile form `name` bhejta hai. Attacker usi request me `role` jod deta hai. Agar tumhara code poori body record me copy kar de, to unhone abhi khud ko admin bana liya."},
+  {"title": "mass-assignment.js", "notes": [
+    {"text": "Client ne jo bheja wo sab jeet jaata hai, role samet"},
+    {"text": "Naam lo ki kya badla ja sakta hai. Zod object schema yahi karta hai, unknown keys girate hue"}
+  ]},
+  {"text": "Wahi rule bahar jaate waqt bhi lagta hai: jo fields return karte ho unhe chuno, taaki `passwordHash` ya internal notes client tak kabhi na pahunchein."},
+  {"text": "Secrets aur configuration"},
+  {"items": [
+    "Secrets (API keys, DB URLs, JWT secrets) kabhi commit mat karo. Locally env vars (`.env`, `.gitignore` me) aur production me secret manager (AWS Secrets Manager, GCP Secret Manager, Vault, Doppler) use karo.",
+    "Galti se commit ho gaya? **Turant rotate karo**; commit delete karne se kuch nahi hota, bots GitHub ko minutes me scrape kar lete hain. CI me `gitleaks` ya GitHub secret scanning lagao.",
+    "Har environment ke alag secrets; least-privilege DB users; jahan ho sake short-lived credentials.",
+    "Frontend bundles public hote hain. `NEXT_PUBLIC_*` ya `VITE_*` me jo bhi hai wo sab ko dikhta hai; server secrets wahan kabhi mat daalo.",
+    "Asli randomness banao: `openssl rand -base64 48`, \"mysecret123\" nahi."
+  ]},
+  {"title": "Jaanne layak security headers", "head": ["Header", "Kya karta hai"], "rows": [
+    ["`Strict-Transport-Security`", "Is site ke liye sirf HTTPS use karo"],
+    ["`Content-Security-Policy`", "Limit karta hai ki scripts aur doosra content kahan se load ho sakta hai"],
+    ["`X-Content-Type-Options: nosniff`", "Content type ka andaza mat lagao"],
+    ["`Referrer-Policy`", "Limit karta hai ki tumhare URL ka kitna hissa doosri sites ko bheja jaaye"]
+  ]},
+  {"text": "Jab caller ek program ho"},
+  {"text": "Machines password type nahi karti. Ek simple option hai **API key**: ek lambi random string, ek baar dikhayi jaati hai, hash ke roop me store hoti hai, kuch scopes tak limited aur revoke karne me aasaan. Bade systems OAuth **client credentials** flow use karte hain, jahan ek service apni id aur secret ko short-lived access token se badalti hai. Bahut sensitive links **mTLS** (mutual TLS) jodte hain, jahan dono sides certificate dikhati hain, sirf server nahi."},
+  {"title": "Wo layers jo ek request ko pass karni hoti hain", "steps": [
+    {"label": "HTTPS", "sub": "raaste me koi padh ya badal nahi sakta"},
+    {"label": "Rate limit aur body size limit"},
+    {"label": "Authentication", "sub": "call kaun kar raha hai"},
+    {"label": "Validation", "sub": "kya input sahi shape ka hai"},
+    {"label": "Authorization", "sub": "kya wo is record ko chhu sakte hain"},
+    {"label": "Parameterised query", "sub": "input kabhi code nahi banta"}
+  ]},
+  {"text": "SSRF: tumhara server URL fetch kare usse pehle use check karna"},
+  {"text": "Maan lo users image URL paste kar sakte hain aur tumhara server use download karta hai. Tumhara server aisi jagah pahunch sakta hai jahan user nahi pahunch sakta, jaise internal admin pages. Isliye sirf wahi hosts allow karo jinki tumhe ummeed hai."},
+  {"title": "check-url.js", "notes": [
+    {"text": "Host dhoondhne ka kaam URL parser ko do. Text par kabhi includes() ya startsWith() mat lagao"},
+    {"text": "Allowed site jaisa dikhta hai, par @ se pehle wala hissa user name hai"}
+  ]},
+  {"text": "Fetch `redirect: 'error'` ke saath bhi karo (ya har redirect target check karo), warna allowed address tumhare server ko forbidden address par bhej sakta hai."},
+  {"text": "Secure-by-default Express baseline"},
+  {"title": "app.js hardening", "notes": [
+    {"text": "Framework ka vigyapan mat karo"},
+    {"text": "Helmet HSTS, nosniff, frame protections, CSP defaults aur bahut kuch set karta hai"},
+    {"text": "Body size cap memory exhaustion rokta hai"},
+    {"text": "Cookie auth ke liye CSRF defence in depth ke roop me simple Origin check"},
+    {"text": "Error handler sabse last me: clients ko stack traces nahi"}
+  ]},
+  {"text": "Aur kya kya zikr karna chahiye"},
+  {"items": [
+    {"title": "SSRF", "text": "Server-side request forgery. Agar server user ka diya URL fetch karta hai, to private ranges aur cloud metadata (169.254.169.254) block karo; allow-list use karo."},
+    {"title": "File uploads", "text": "Size check karo, sirf extension nahi magic bytes bhi, random filenames, web root ke bahar ya object storage me rakho, zarurat ho to scan karo."},
+    {"title": "Dependencies", "text": "`npm audit`, Dependabot/Renovate, lockfiles, naye packages review karo. Supply chain ab apni khud ki Top-10 category hai."},
+    {"title": "Logging", "text": "Auth events aur denials ko request ids ke saath log karo. Passwords, tokens ya poore card numbers kabhi log mat karo."},
+    {"title": "HTTPS + HSTS", "text": "HTTP ko HTTPS par redirect karo aur `Strict-Transport-Security` bhejo."},
+    {"title": "Error hygiene", "text": "Clients ko generic messages; details logs me."},
+    {"title": "Prototype pollution", "text": "User JSON ko deep-merge karne se `__proto__` me likha ja sakta hai aur har object badal sakta hai. Pehle shape validate karo."},
+    {"title": "ReDoS", "text": "Kharab likhi regular expression crafted string par Node ko freeze kar sakti hai. Input length limit karo."}
+  ]},
+  {"q": "Tumhari SPA API ko memory se `Authorization: Bearer <token>` ke saath call karti hai (cookies nahi). Kaun sa attack bada hissa lagu NAHI hota?", "options": ["XSS", "CSRF", "SQL injection", "Brute force"], "why": "CSRF is par depend karta hai ki browser credentials (cookies) apne aap laga de. Jo header attacker ka page set nahi kar sakta wo apne aap nahi bheja jaata. XSS phir bhi page chalte waqt memory ka token chura sakta hai."},
+  {"text": "Interview tip: jab bhi kisi attack ka naam lo, turant uski defence bhi batao. \"XSS tab hota hai jab ..., aur fix hai output escaping + CSP + HttpOnly cookies.\" Sirf definition kaafi nahi."},
+  {"title": "Khud try karo", "text": "Apni practice API par attack karo: update me `{\"role\":\"admin\"}` bhejo, kisi aur user ki id maango, 5 MB ki body post karo aur login ko loop me 50 baar call karo. Sahi result: role reject ya ignore hota hai, tumhe 404 milta hai, phir 413, phir 429. Sirf apne systems par hi test karo."},
+  {"title": "Interview round", "items": [
+    {"q": "SQL injection kaise rokte hain?", "a": "Parameterised queries / prepared statements ya aisa ORM jo unhe use kare, least-privilege DB accounts, input validation, aur user input ko SQL me kabhi concatenate mat karo (ORDER BY samet, jise allow-list chahiye)."},
+    {"q": "XSS vs CSRF?", "a": "XSS attacker ki JS ko tumhari site ke andar chalata hai (site par user ke bharose ka fayda uthata hai). CSRF victim ke browser se unwanted authenticated request bhijwata hai (browser par site ke bharose ka fayda uthata hai). XSS CSRF tokens ko bhi haraa sakta hai."},
+    {"q": "Credential stuffing kya hai aur use kaise rokte hain?", "a": "Attackers doosri sites se leak hue username/password pairs replay karte hain. Defence: IP aur account par rate limiting, breached-password checks, MFA, bot detection aur anomaly alerts."},
+    {"q": "Helmet kya karta hai?", "a": "Ye security headers ka ek bundle set karta hai: HSTS, X-Content-Type-Options, frame-ancestors/X-Frame-Options, CSP defaults, Referrer-Policy aur X-Powered-By hata deta hai."},
+    {"q": "SSRF kya hai?", "a": "Server-Side Request Forgery: tumhare server ko behkaa kar internal URLs (cloud metadata, admin panels) request karwana. Fix: URL allow-lists, resolution ke baad DNS/IP checks, network egress rules aur IMDSv2."}
+  ]},
+  {"items": [
+    "OWASP themes jaano: access control, injection, auth failures, misconfiguration, supply chain.",
+    "Queries parameterise karo; types validate karo taaki objects strings ka naqaab na pehen sakein.",
+    "XSS: output escape, HTML sanitise, CSP, HttpOnly. CSRF: SameSite, tokens, Origin checks.",
+    "Cost ke hisaab se rate-limit karo: login/OTP par strict, shared store, sahi proxy settings.",
+    "Har input ko allow-list schema se validate karo; body sizes aur page limits cap karo.",
+    "Secrets manager me, git ya frontend bundles me kabhi nahi; leak par rotate karo."
+  ]}
+ ]
+}

@@ -1,0 +1,115 @@
+{
+ "title": "Git install karo aur apni pehli repository banao",
+ "summary": "Version control kyun hota hai, Git install karna, use batana ki tum kaun ho, aur apne pehle commits save karna.",
+ "part": "Part 1 · Yahan se shuru karo",
+ "blocks": [
+  {"text": "Version control kyun hota hai"},
+  {"text": "Ye hum sabne kiya hai: `project_final.zip`, `project_final_v2.zip`, `project_final_v2_REAL.zip`. Ye tab tak chalta hai jab tak do log ek hi file edit na karein, ya tum kuch tod do aur yaad na rahe ki working version kaisa tha."},
+  {"text": "Ek **version control system (VCS)** teen problems ek saath solve karta hai. Wo har change ki **history** rakhta hai (kisne, kab, kyun). Wo kai logon ko ek hi code par **collaborate** karne deta hai bina ek doosre ka kaam overwrite kiye. Aur wo ek **safety net** deta hai: tum peeche ja sakte ho. **Git** inme se sabse zyada use hone wala hai."},
+  {"title": "Pehle do words seekh lo", "head": ["Word", "Seedha matlab"], "rows": [
+    ["**Repository** (repo)", "Ek project folder jiski history Git record kar raha hai"],
+    ["**Commit**", "Project ka ek saved checkpoint, tumhare naam, time aur ek chhote message ke saath"]
+  ]},
+  {"title": "Real life me", "text": "Video game ke save points socho. Tum khelte ho, ek achhe moment par save karte ho. Baad me kuch galat ho jaye to kisi bhi pichhle save ko dekh sakte ho, ya us par wapas ja sakte ho. Commit ek save point hai jis par label tum khud likhte ho."},
+  {"title": "Git aur GitHub ek nahi hain", "text": "**Git** tumhare computer par chalne wala program hai (Linus Torvalds ne 2005 me Linux kernel ke liye banaya). **GitHub** ek website hai jo Git repositories ki copies online rakhti hai taaki tum unhe share kar sako. GitLab aur Bitbucket bhi aisi hi websites hain. Git bina account aur bina internet ke bhi chalta hai, aur GitHub wale lecture tak hum yahi karenge."},
+  {"text": "Git install karo"},
+  {"title": "Har system ke liye ek line", "head": ["System", "Kaise install karein"], "rows": [
+    ["Windows", "Pichhle lecture me Git for Windows install kiya tha to ho chuka"],
+    ["macOS", "`xcode-select --install` chalao, ya Homebrew use karte ho to `brew install git`"],
+    ["Ubuntu / Debian", "`sudo apt update` chalao, phir `sudo apt install git` (`sudo` ka matlab \"administrator ki tarah chalao\" aur ye tumhara password maangta hai)"]
+  ]},
+  {"title": "Check karo ki chala ya nahi", "notes": [
+    {"text": "Koi bhi recent 2.x number theek hai. \"command not found\" ka matlab install poora nahi hua."}
+  ]},
+  {"text": "Git ko batao ki tum kaun ho"},
+  {"text": "Har commit par ek name aur email ka stamp lagta hai. Ye ek computer par sirf ek baar set karna hota hai. `git config` Git ki settings padhta aur likhta hai, aur `--global` ka matlab \"is computer ke mere saare projects ke liye\"."},
+  {"title": "Ek baar ka setup", "notes": [
+    {"text": "Apna real naam use karo. Ye history me dikhta hai."},
+    {"text": "Wo email use karo jo tumhare GitHub account se linked ho (agar account hai ya banane ka plan hai)."},
+    {"text": "Branch history ki ek named line hoti hai (baad me samjhayenge). Ye pehli branch ka naam main rakhta hai, jo GitHub bhi use karta hai."},
+    {"text": "Wo editor jo Git message ke liye kholta hai. --wait Git ko tab tak rokta hai jab tak tum file band na kar do."},
+    {"text": "Tumhari settings dikhata hai taaki typos check kar sako."}
+  ]},
+  {"title": "Apna email private rakhna", "text": "Commits me emails us har insaan ko dikhte hain jo repository dekh sakta hai. GitHub **Settings > Emails** me ek private `...@users.noreply.github.com` address deta hai. Chaho to use `user.email` ki tarah set kar lo."},
+  {"text": "Tumhari pehli repository"},
+  {"text": "Git me save karne ke do moves hote hain. Pehle `git add` chunta hai ki kaun se changes agle checkpoint me jayenge (isse **staging** kehte hain). Phir `git commit` unhe save karta hai."},
+  {"title": "Wo loop jo tum hamesha repeat karoge", "steps": [
+    {"label": "Edit", "sub": "files badlo"},
+    {"label": "git add", "sub": "changes chuno"},
+    {"label": "git commit", "sub": "checkpoint save karo"}
+  ]},
+  {"text": "`git add` cheezein box me daalna hai, `git commit` box seal karke us par label likhna hai. Sirf wahi save hota hai jo box me hai. Agar file add karne ke baad tum use dobara edit karte ho, to wo naya edit tab tak box ke bahar hai jab tak dobara add na karo."},
+  {"title": "Repo banao aur ek baar commit karo", "notes": [
+    {"text": "Is folder ke andar ek hidden .git folder banakar ise repository bana deta hai."},
+    {"text": "Tumhara sabse achha dost. Ye batata hai ki Git abhi kya dekh raha hai."},
+    {"text": "File stage karo: \"ise agle commit me shamil karo\"."},
+    {"text": "Checkpoint save karo. -m message deta hai."}
+  ]},
+  {"title": "Us reply ko padhna", "head": ["Text", "Matlab"], "rows": [
+    ["`Untracked files`", "Git file dekh sakta hai par abhi use record nahi kar raha"],
+    ["`root-commit`", "Is repository ka bilkul pehla commit"],
+    ["`3261574`", "Is commit ki ID. Tumhari alag hogi"],
+    ["`1 insertion(+)`", "Ek line add hui"],
+    ["`mode 100644`", "Git ka code \"ek aam file\" ke liye. Ignore karna safe hai"]
+  ]},
+  {"text": "Kuch badlo aur dobara commit karo"},
+  {"title": "Doosra commit", "notes": [
+    {"text": "Dikhata hai kya badla jo staged nahi hai. + se shuru hone wali lines nayi hain."},
+    {"text": "History, sabse naya pehle, ek line me ek commit."}
+  ]},
+  {"q": "Tum `git add about.txt` chalate ho, phir file dobara edit karte ho, phir `git commit`. Kya save hota hai?", "options": ["Dono edits wala sabse naya version", "Wo version jo `git add` chalate waqt tha", "Kuch nahi, commit fail ho jata hai", "Ek khaali file"], "why": "Staging us moment ke content ki copy le leta hai. Baad ke edits ke liye dobara git add chahiye."},
+  {"text": "Seekhte waqt har step ke beech git status chalao. Ye agli command bhi suggest kar deta hai."},
+  {"text": "Ab disk par kya hai"},
+  {"text": "Tumhari repository ek aam folder hai jisme ek extra, hidden folder hai. Tum aam files edit karte ho. Git history `.git` me rakhta hai."},
+  {"title": "Do commits ke baad repository", "root": {
+    "label": "my-first-repo",
+    "sub": "tumhara project folder",
+    "children": [
+     {"label": ".git", "sub": "hidden: poori history yahin rehti hai", "children": [
+       {"label": "HEAD", "sub": "tum kis branch par ho"},
+       {"label": "config", "sub": "sirf is repo ki settings"},
+       {"label": "objects", "sub": "saved file versions aur commits"}
+     ]},
+     {"label": "about.txt", "sub": "wo file jo tum edit karte ho"}
+    ]
+  }},
+  {"text": "Walkthrough: ek file, do commits"},
+  {"title": "Har jagah kya hai, step by step", "head": ["Step", "Tumhara folder", "Agle commit ke liye staged", "History"], "rows": [
+    ["`echo` ke baad (pehli line)", "1 line", "kuch nahi", "khaali"],
+    ["`git add` ke baad", "1 line", "1 line wala version", "khaali"],
+    ["Pehle `git commit` ke baad", "1 line", "last commit jaisa", "commit 1"],
+    ["Doosre `echo` ke baad", "2 lines", "abhi bhi 1 line wala version", "commit 1"],
+    ["`git add` ke baad", "2 lines", "2 line wala version", "commit 1"],
+    ["Doosre `git commit` ke baad", "2 lines", "last commit jaisa", "commit 1, commit 2"]
+  ]},
+  {"text": "\"Staged\" ka matlab file ki ek asli saved copy hai, jaisi wo `git add` chalate waqt thi. Ye koi reminder nahi hai ki baad me file me jo bhi ho wo include kar lo. Ye ek baat \"mera change commit me kyun nahi hai?\" jaise zyadatar sawaalon ka jawab deti hai."},
+  {"title": "Tumhare pehle commit me kaun kya karta hai", "messages": [
+    {"text": "echo about.txt likhta hai"},
+    {"text": "git add use copy karta hai"},
+    {"text": "git commit use name, time aur message ke saath record karta hai"},
+    {"text": "naye commit ki ID print karta hai"}
+  ]},
+  {"text": "Jab kuch ajeeb ho"},
+  {"title": "Beginner ke jaal", "head": ["Tum dekhte ho", "Matlab", "Ye karo"], "rows": [
+    ["`not a git repository`", "Tum repo folder ke bahar ho", "Usme `cd` karo (`pwd` se check karo)"],
+    ["`:` ya `(END)` par khatam hoti full screen", "Git lamba output ek viewer me dikha raha hai", "Scroll ke liye arrow keys, bahar nikalne ke liye `q`"],
+    ["`~` lines wala ajeeb editor (Vim)", "Git ko message chahiye aur koi aur editor set nahi hai", "Esc dabao, `:wq` type karo, Enter dabao (`:q!` bina save kiye band karta hai)"],
+    ["Neeche `^X Exit` dikhata editor (Nano)", "Wahi wajah", "Ctrl + O, Enter, phir Ctrl + X"],
+    ["`nothing to commit`", "Last commit ke baad koi change nahi", "Pehle editor me apni file save karo"]
+  ]},
+  {"title": "Ek folder, ek project", "text": "`git init` kabhi apne home folder ya Desktop me mat chalao, warna Git wahan ki har cheez track karne ki koshish karega. Har project ke liye ek folder banao. `git help commit` kisi bhi command ka manual kholta hai, aur `git commit -h` ek chhota summary print karta hai."},
+  {"q": "Tumne repo me notes.txt banayi aur turant git commit -m \"Add notes\" chala diya. Kya hoga?", "options": ["File commit ho jati hai", "Kuch commit nahi hota, kyunki file kabhi add hi nahi hui", "Git file delete kar deta hai", "Git use GitHub par upload kar deta hai"], "why": "Nayi file tab tak untracked rehti hai jab tak tum git add na karo. Commit sirf wahi save karta hai jo staged hai."},
+  {"title": "Khud try karo", "text": "Ek naya folder `recipe-book` banao, `git init` chalao, ek file `tea.txt` add karo, aur commit karo. Phir ek doosri line jodo, `git diff` chalao, aur dobara commit karo. Sahi result: `git log --oneline` me tumhare messages ke saath theek do lines dikhein, sabse naya upar, aur `git status` kahe `nothing to commit, working tree clean`."},
+  {"title": "Interview corner", "items": [
+    {"q": "Git aur GitHub me kya fark hai?", "a": "Git version control software hai jo tumhare computer par chalta hai. GitHub ek web platform hai jo Git repositories host karta hai aur code review aur issue tracking jaise collaboration features jodta hai."},
+    {"q": "git init kya karta hai?", "a": "Ye current directory me ek `.git` folder banata hai, jisse folder repository ban jata hai. Tumhari existing files tab tak commit nahi hotin jab tak tum unhe add aur commit na karo."}
+  ]},
+  {"items": [
+    "Repository history wala project hai; commit ek saved checkpoint hai.",
+    "`user.name` aur `user.email` ek baar `git config --global` se set karo.",
+    "`git init` repo shuru karta hai; `git add` stage karta hai; `git commit -m` save karta hai.",
+    "`git status`, `git diff` aur `git log --oneline` dikhate hain ki kya chal raha hai.",
+    "Git poori tarah offline chalta hai; GitHub ek alag website hai."
+  ]}
+ ]
+}

@@ -1,0 +1,156 @@
+{
+ "title": "Production ke liye Logging, Actuator aur Packaging",
+ "summary": "Dekho tumhari chalti hui app kya kar rahi hai, uski health check karo, aur use jar ya container image ke roop me ship karo.",
+ "part": "Part 5 · Production and beyond",
+ "blocks": [
+  {"text": "Production ek alag duniya hai"},
+  {"text": "**Production** wo environment hai jis par real users depend karte hain. Wahan tum debugger attach nahi kar sakte aur console nahi dekh sakte. App ko khud batana padta hai ki kya ho raha hai, aur use saaf tarike se start, stop aur recover hona padta hai."},
+  {"text": "Logging"},
+  {"text": "**Log** events ka time stamped record hota hai. `System.out.println` use mat karo. Logging library time, severity aur class record karti hai, aur code edit kiye bina detail badalne deti hai. Boot me **SLF4J** (wo API jo tum call karte ho) aur **Logback** (jo output likhta hai) shaamil hain."},
+  {"title": "Achhi tarah logging", "notes": [
+    {"text": "Har class ke liye ek logger, taaki har line batae ki wo kahan se aayi."},
+    {"text": "Placeholders. Text tabhi banta hai jab ye level enabled ho."},
+    {"text": "Poora stack trace rakhne ke liye exception ko last argument ke roop me pass karo."}
+  ]},
+  {"title": "Log levels", "head": ["Level", "Kis liye", "Production me on?"], "rows": [
+    ["ERROR", "Kuch fail hua aur dhyaan chahiye", "Haan"],
+    ["WARN", "Ajeeb par handle ho gaya", "Haan"],
+    ["INFO", "Important business events", "Haan"],
+    ["DEBUG", "Developers ke liye details", "Aksar off"],
+    ["TRACE", "Sab kuch", "Off"]
+  ]},
+  {"title": "Log me kya kabhi nahi jaata", "text": "Passwords, tokens, card numbers aur poore personal records. Logs kai jagah copy hote hain aur kai log unhe padhte hain."},
+  {"text": "Wahi log line likho jo tum raat ke 3 baje padhna chahoge. \"Error occurred\" kisi ki madad nahi karta. Batao kya hua, kis id ke liye, aur kyun."},
+  {"text": "Detail ko upar neeche karna"},
+  {"title": "Har package ke liye levels", "notes": [
+    {"text": "Har library ke liye default."},
+    {"text": "Sirf apne code ke liye zyada detail."}
+  ]},
+  {"title": "Normal output ki ek line", "notes": [
+    {"text": "Left se right padho: time, level, process id, app name, thread, logger aur tumhara message."}
+  ]},
+  {"text": "Ek request ko kai lines me follow karne ke liye, ek chhota filter use id de sakta hai aur **MDC** me store kar sakta hai (per-thread labels ka bag jise logger print kar sakta hai)."},
+  {"title": "Har log line par request id", "notes": [
+    {"text": "Spring ki base class us filter ke liye jo har request ke liye ek baar chalta hai."},
+    {"text": "Label add karo, aur block khatam hone par wo apne aap hat jaata hai."},
+    {"text": "Request ko aage badhne do. Ye bhool gaye to har request khaali reply ke saath hang ho jaati hai."}
+  ]},
+  {"title": "Production ke liye structured logs", "notes": [
+    {"text": "Har line JSON me likho, taaki log tools field se search kar sakein, requestId samet."}
+  ]},
+  {"text": "Actuator: tumhari app ki health ki khidki"},
+  {"text": "**Actuator** ready made endpoints add karta hai jo chalti hui application ke baare me report karte hain. `spring-boot-starter-actuator` add karo."},
+  {"title": "Actuator settings", "notes": [
+    {"text": "Management ko alag port par serve karo jise tumhara network private rakhe."},
+    {"text": "Sirf wahi expose karo jo chahiye. Default me HTTP par sirf health expose hota hai."},
+    {"text": "Anjaan logon ko apne infrastructure ka description mat do."}
+  ]},
+  {"title": "Kaam ke Actuator endpoints", "head": ["Endpoint", "Kya batata hai", "Public ho to risk"], "rows": [
+    ["`/actuator/health`", "Kya app aur uska database up hain?", "Details ke bina kam"],
+    ["`/actuator/health/liveness`", "Kya platform ko mujhe restart karna chahiye?", "Kam"],
+    ["`/actuator/health/readiness`", "Kya platform ko mujhe traffic bhejna chahiye?", "Kam"],
+    ["`/actuator/metrics`", "Counts aur timings", "Medium"],
+    ["`/actuator/env`", "Configuration values", "**High**, band rakho"],
+    ["`/actuator/heapdump`", "Memory ki copy", "**Bahut high**, band rakho"]
+  ]},
+  {"title": "Actuator aur Spring Security", "text": "Security lecture wali tumhari filter chain yahan bhi lagti hai. Platform ke checks ke liye health paths ko permit karo, aur baaki sab ke liye admin maango."},
+  {"text": "**Metrics** time ke saath numbers hote hain, jaise requests per second, response time aur memory used. Boot unhe **Micrometer** library se collect karta hai, aur Prometheus jaisa monitoring system unhe store aur graph kar sakta hai."},
+  {"title": "Health endpoint kya return karta hai", "notes": [
+    {"text": "Status code se platform body padhe bina react kar sakta hai."},
+    {"text": "Sirf un callers ko dikhta hai jinhe details dekhne ki ijazat hai."}
+  ]},
+  {"title": "Kubernetes jaisa platform probes ko kaise use karta hai", "notes": [
+    {"text": "Baar baar failures container ko restart kar dete hain."},
+    {"text": "Failures use restart kiye bina traffic se bahar kar dete hain."}
+  ]},
+  {"text": "Database ko liveness check se bahar rakho. Agar database down hai, to app ki har copy restart karne se wo wapas nahi aayega, aur Boot ka liveness group use default me include nahi karta."},
+  {"q": "Liveness aur readiness me kya fark hai?", "options": [
+    "Dono same hain",
+    "Liveness poochta hai ki app restart karni hai ya nahi, readiness poochta hai ki use traffic bhejna hai ya nahi",
+    "Liveness sirf databases ke liye hai",
+    "Readiness source code check karta hai"
+  ], "why": "Jo app start ho rahi ho ya overloaded ho wo alive ho sakti hai par ready nahi. Use restart karne se halaat aur bigad sakte hain."},
+  {"text": "Package karo"},
+  {"title": "Ek jar build karo aur chalao", "notes": [
+    {"text": "Compile, test aur build. Failing test build rok deta hai."},
+    {"text": "Jar me tumhara code, saari libraries aur web server hota hai."}
+  ]},
+  {"text": "Zyadatar platforms **container images** chalate hain: ek package jisme tumhari app aur wo sab kuch hota hai jo use chahiye, yahan Java runtime. `Dockerfile` uski recipe hai."},
+  {"title": "Dockerfile", "notes": [
+    {"text": "Pehla stage jo sirf jar ko unpack karne ke kaam aata hai."},
+    {"text": "Boot jar ko layers me baant deta hai."},
+    {"text": "Apni app ko administrator user ke roop me mat chalao."},
+    {"text": "Libraries kam badalti hain, isliye Docker is layer ko reuse kar sakta hai."},
+    {"text": "Tumhara code aksar badalta hai, isliye wo last me aata hai."}
+  ]},
+  {"text": "Boot bina kisi Dockerfile ke bhi image bana sakta hai: `./mvnw spring-boot:build-image`."},
+  {"text": "Har jagah same build"},
+  {"title": "Image ek baar banao, har environment ke liye configure karo", "notes": [
+    {"text": "Pehle ./mvnw clean package chalao, kyunki Dockerfile jar ko target se copy karta hai."},
+    {"text": "Value na do to Docker variable ko tumhare shell se pass kar deta hai, isliye secret command me likha nahi hota."}
+  ]},
+  {"text": "Host name `db` us jagah ke liye hai jahan tumhara database chal raha hai. Jo image testing me pass hui wahi live jaati hai; sirf uske aas-paas ka environment alag hota hai."},
+  {"title": "Commit se chalti service tak", "caption": "CI ka matlab continuous integration: ek server jo har change ko build aur test karta hai.", "steps": [
+    {"label": "Git par push", "sub": "tumhara change"},
+    {"label": "CI build", "sub": "apne aap compile aur test"},
+    {"label": "Image", "sub": "commit ke saath tagged"},
+    {"label": "Deploy", "sub": "nayi copy start hoti hai, Flyway migrate karta hai"},
+    {"label": "Readiness pass", "sub": "traffic move ho jaata hai"}
+  ]},
+  {"text": "Tameez se roko aur samajhdaari se size karo"},
+  {"items": [
+    "**Graceful shutdown** default me on hai: server naye requests lena band kar deta hai aur exit karne se pehle current wale khatam karta hai.",
+    "Connection pool size ko soch-samajh kar set karo `spring.datasource.hikari.maximum-pool-size` se. Das copies, har ek me bees connections, ek database par 200 connections hain.",
+    "`spring.threads.virtual.enabled: true` requests ko virtual threads par chalata hai, jo un apps ki madad karta hai jo zyadatar waiting me time bitati hain. Database pool phir bhi tumhe limit karta hai.",
+    "JVM ko container ke hisaab se memory limit do, jaise `-XX:MaxRAMPercentage=75`."
+  ]},
+  {"title": "Car ka dashboard", "text": "Gaadi chalate waqt tum engine nahi kholte. Tum speed, fuel aur warning lamps dekhte ho. Logs, metrics aur health checks tumhari service ka dashboard hain."},
+  {"text": "Health checks aur logs pehle release se pehle set up karo, pehle outage ke baad nahi. Tumhare past self ke alawa koi future self ki madad nahi kar sakta."},
+  {"text": "Tumhara apna business metric"},
+  {"text": "Technical numbers batate hain ki app zinda hai. **Business metric** batata hai ki wo apna kaam kar rahi hai. Agar har health check green ho aur orders per minute zero ho jaaye, to tum jaanna chahoge."},
+  {"title": "Orders ginna", "notes": [
+    {"text": "Micrometer ka saare metrics ka collection. Actuator bean deta hai."},
+    {"text": "Counter sirf badhta hai. Monitoring tools use rate me badal dete hain."},
+    {"text": "Ise order successfully save hone ke baad call karo."}
+  ]},
+  {"title": "Safe release", "caption": "Kisi bhi moment par aisa nahi ki jawab dene wali zero copies hon.", "messages": [
+    {"text": "start"},
+    {"text": "migrate aur warm up"},
+    {"text": "readiness?"},
+    {"text": "UP"},
+    {"text": "stop, please"},
+    {"text": "current requests khatam karo"},
+    {"text": "exited"}
+  ]},
+  {"title": "Symptom, sambhavit wajah, pehla step", "head": ["Symptom", "Sambhavit wajah", "Pehla step"], "rows": [
+    ["Container loop me restart hota hai", "Startup liveness probe ki ijazat se slow hai, ya crash", "Pichli run ke logs padho"],
+    ["Exit code 137 ke saath kill", "Aksar container ke liye out of memory", "Limit aur `MaxRAMPercentage` check karo"],
+    ["`Connection is not available, request timed out`", "Database pool exhaust ho gaya", "Slow queries aur lambe transactions dhoondho"],
+    ["Locally chalta hai, image me fail", "Koi environment variable ya file missing hai", "Settings compare karo, startup error padho"]
+  ]},
+  {"title": "Khud try karo", "text": "Actuator add karo, app start karo, phir database band kar do. Sahi result: health 503 status ke saath `DOWN` ho jaata hai jabki `/actuator/health/liveness` `UP` hi rehta hai."},
+  {"title": "Teen signals", "head": ["Signal", "Kya jawab deta hai", "Example"], "rows": [
+    ["Logs", "Is case me kya hua?", "Order 57 fail hua: card declined"],
+    ["Metrics", "Time ke saath kitna aur kitna tez?", "Error rate 4 percent tak badh gaya"],
+    ["Traces", "Is request ne apna time kahan bitaya?", "1 s me se 900 ms ek query me gaye"]
+  ]},
+  {"q": "`/actuator/heapdump` kabhi public kyun nahi hona chahiye?", "options": [
+    "Memory ki copy me passwords, tokens aur personal data ho sakta hai",
+    "Ye build ko slow karta hai",
+    "Ye database delete kar deta hai",
+    "Ye sirf Windows par kaam karta hai"
+  ], "why": "Heap dump memory me jo kuch bhi hai uska snapshot hota hai, secrets samet."},
+  {"title": "Interview questions", "items": [
+    {"q": "Spring Boot Actuator kya hai?", "a": "Ek module jo operational endpoints aur metrics add karta hai: health, info, metrics, loggers aur bahut kuch, is control ke saath ki kya expose ho."},
+    {"q": "Fat jar kya hai?", "a": "Ek executable jar jisme tumhari classes, saari dependencies aur embedded server hota hai, isliye wo `java -jar` se chalta hai."},
+    {"q": "Service production me slow hai. Pehle kahan dekhte ho?", "a": "Latency aur error rate ke liye metrics, phir request id se logs, database query times aur pool usage (N+1, missing index), phir memory aur garbage collection, aur doosri services ke calls."}
+  ]},
+  {"items": [
+    "SLF4J se log karo, kaam ke messages ke saath aur bina secrets ke",
+    "Actuator health, metrics aur probes deta hai; sirf wahi expose karo jo chahiye",
+    "Ek executable jar, ya layered container image",
+    "Non-root user ke roop me chalao aur settings environment se pass karo",
+    "Clean shutdown aur limited database connections ke liye plan karo"
+  ]}
+ ]
+}

@@ -1,0 +1,109 @@
+{
+ "title": "Background Tasks, File Uploads aur CORS",
+ "summary": "Pehle reply do aur kaam baad me karo, files ko bina nuksan ke accept karo, aur samjho ki browser tumhari call ko block kyun karta hai.",
+ "part": "Part 3 · AI and Production",
+ "blocks": [
+  {"text": "User ko chhote-mote kaamon ke liye wait mat karao"},
+  {"text": "Ticket create karne ke baad shayad tum email bhejna ya audit record likhna chahoge. User ko iske liye wait karne ki zarurat nahi. FastAPI ka `BackgroundTasks` ek function ko **response bhejne ke baad** chalata hai."},
+  {"title": "Abhi reply do, email baad me", "notes": [
+    {"text": "Yahan koi wait nahi kar raha, isliye errors ko khud catch aur log karo"},
+    {"text": "Ye parameter declare karna hi task list pane ke liye kaafi hai"},
+    {"text": "Function aur uske arguments pass karo. Use yahan call mat karo"}
+  ]},
+  {"text": "Background task ko **IDs aur plain values** pass karo, database session ya request ka object nahi. Task ko jo chahiye wo khud kholna chahiye."},
+  {"text": "Ye tasks tumhare web process ke andar rehte hain. Wo restart ho gaya to tasks gayab, aur koi retry nahi karta. Jo kaam **zaroor** hona chahiye, minutes leta hai ya CPU par bhaari hai, uske liye **job queue** use karo: API Redis ya database me ek job likh deti hai, aur ek alag **worker** process use chalata hai. Celery, RQ aur Dramatiq common choices hain."},
+  {"title": "Slow kaam ke liye job queue", "steps": [
+    {"label": "API", "sub": "job save karti hai, ID ke saath 202 return karti hai"},
+    {"label": "Queue", "sub": "Redis ya database table"},
+    {"label": "Worker", "sub": "alag process, failure par retry"},
+    {"label": "Status endpoint", "sub": "GET /jobs/{id}"}
+  ]},
+  {"title": "Kaun sa tool", "head": ["Kaam", "Use karo"], "rows": [
+    ["Ek quick notification, kabhi kabhar kho jaye to chalega", "`BackgroundTasks`"],
+    ["Payments, invoices, kuch bhi jo khona nahi chahiye", "Retries wali job queue"],
+    ["Search ke liye 300 page ka document index karna", "Job queue aur ek status endpoint"],
+    ["Raat ki report", "Scheduler ya cron jo job start kare"]
+  ]},
+  {"q": "Har payment ke baad tumhe invoice bhejna hai, aur server restart hone par wo khona nahi chahiye. Kya use karoge?", "options": [
+    "BackgroundTasks, kyunki wo built-in hai",
+    "Worker se process hone wali durable job queue",
+    "Ek global Python list",
+    "Lamba request timeout"
+  ], "why": "In-process background tasks restart par gayab ho jaate hain. Queue job ko store karti hai aur retry kar sakti hai."},
+  {"title": "Ek cafe aur ek laundry", "text": "Background task us barista jaisa hai jo tumhe coffee pakdata hai aur phir counter saaf karta hai. Cafe achanak band ho gaya to safai bas bhool jati hai. Job queue laundry ki parchi hai: request likh li jati hai, alag worker use karta hai, aur kuch gadbad ho jaye to bhi kal list me wahi rehti hai."},
+  {"title": "Queue me job ke saath kya ho sakta hai", "head": ["State", "Matlab", "Tumhe kya karna hai"], "rows": [
+    ["queued", "Likh li gayi, worker ka wait", "Queue badhti rahe to alert lo"],
+    ["running", "Ek worker ne utha li", "Time limit set karo"],
+    ["done", "Khatam", "Result store karo"],
+    ["retrying", "Fail hui, phir chalegi", "Job ko **idempotent** banao: do baar chalne par do baar charge ya email nahi hona chahiye"],
+    ["dead", "Bahut baar fail ho gayi", "Use side me rakho aur kisi insaan ko batao"]
+  ]},
+  {"text": "File uploads"},
+  {"text": "Files `multipart/form-data` me aati hain, JSON me nahi. FastAPI tumhe `UploadFile` deta hai, jo chhoti files memory me rakhta hai aur badi files disk par spill kar deta hai. Ise `python-multipart` package chahiye, jo `fastapi[standard]` me included hai."},
+  {"title": "File dhyaan se accept karo", "notes": [
+    {"text": "File ka naam user se aata hai, isliye sirf uski extension use karo"},
+    {"text": "Limit se ek byte zyada padho, anjaan poori file kabhi nahi"},
+    {"text": "Tumhara apna random naam path tricks aur overwrites ko rokta hai"}
+  ]},
+  {"title": "Ye check kya nahi kar sakta", "text": "Extension aur `content_type` client ke kiye hue claims hain. Risky formats ke liye asli content inspect karo aur malware scan karo. Proxy par upload size limit bhi lagao, kyunki framework tumhare function se pehle hi data receive kar leta hai."},
+  {"text": "Local disk laptop par theek hai. Kai hosting platforms har deploy par use wipe kar dete hain, aur do servers use share nahi karte. Production me files ko Amazon S3 jaise **object storage** me rakho aur database me sirf key rakho."},
+  {"text": "CORS: browser shikayat kyun karta hai"},
+  {"text": "Tumhari React app `http://localhost:5173` par chalti hai aur API yahan: `http://localhost:8000`. Alag ports ka matlab alag **origins** (scheme, host aur port). Browsers ek page ko doosre origin ke responses padhne se rokte hain, jab tak wo server na bole ki allowed hai. Ye permission system **CORS** hai, Cross-Origin Resource Sharing."},
+  {"title": "Ek preflight check", "messages": [
+    {"text": "OPTIONS /tickets (kya main JSON POST bhej sakta hu?)"},
+    {"text": "Allow-Origin: http://localhost:5173"},
+    {"text": "POST /tickets"},
+    {"text": "201 aur wahi allow header"}
+  ]},
+  {"title": "Apne frontend ko allow karo", "notes": [
+    {"text": "Middleware har request aur response ko wrap karta hai"},
+    {"text": "Exact origins, aakhir me slash ke bina"},
+    {"text": "Cookies allow karta hai. Ise kabhi wildcard origin ke saath mat milao"},
+    {"text": "Wo headers jo browser bhej sakta hai"}
+  ]},
+  {"text": "CORS ek **browser** rule hai. `curl` aur tumhare tests ise ignore karte hain. Isliye \"Postman me chalta hai, browser me fail\" lagbhag hamesha CORS hota hai."},
+  {"title": "CORS tumhari API ki security nahi hai", "text": "Ye doosri websites ko user ke browser me responses padhne se rokta hai. Ye scripts ya servers ko tumhe call karne se nahi rokta. Authentication aur authorization phir bhi chahiye."},
+  {"text": "Startup aur shutdown"},
+  {"text": "Kuch cheezein ek hi baar banani chahiye, jaise HTTP client ya loaded model. **Lifespan** function pehli request se pehle aur aakhri ke baad code chalata hai."},
+  {"title": "Lifespan", "notes": [
+    {"text": "pip install httpx2 se install karo. Ye httpx ka successor hai, same style ki API ke saath"},
+    {"text": "Shared objects ko app.state par rakho"},
+    {"text": "Yahan ruke hue bhi app requests serve karti rehti hai. Uske baad cleanup hota hai"}
+  ]},
+  {"text": "File ko wapas stream karna"},
+  {"text": "Downloads me bhi uploads jitni hi savdhani chahiye. Check karo ki caller file dekh sakta hai, aur user ka diya hua path kisi folder se bina check kiye kabhi mat jodo. `FileResponse` file ko disk se stream karta hai aur headers set karta hai."},
+  {"title": "Safe download", "notes": [
+    {"text": "resolve path se .. jaise tricks hata deta hai"},
+    {"text": "Jo bhi upload folder ke bahar nikle use mana kar do"},
+    {"text": "filename se browser use download karta hai. Apna ownership check bhi lagao"}
+  ]},
+  {"text": "Middleware, dependency ya task?"},
+  {"text": "Teen tools tumhe endpoint ke aas-paas code chalane dete hain, aur beginners aksar galat wala utha lete hain. Pucho ki code kab chalna chahiye, kya endpoint ko usse koi value chahiye, aur kya user ko wait karna chahiye."},
+  {"title": "Ye code kahan rehna chahiye?", "head": ["Zarurat", "Tool", "Kyun"], "rows": [
+    ["CORS, request logging, timing", "Middleware", "Har request par lagta hai"],
+    ["Current user, database session", "Dependency", "Per endpoint, usse value deta hai, override karna aasaan"],
+    ["Ek router ke liye permission rule", "Router par dependency", "Ek line uske saare routes cover karti hai"],
+    ["Sign-up ke baad welcome email", "Background task ya queue", "User ko wait nahi karna chahiye"],
+    ["Model load karna ya client kholna", "Lifespan", "Process me ek baar"]
+  ]},
+  {"q": "Tumhari API curl se chalti hai, par browser tumhari React app se CORS error report karta hai. Kya missing hai?", "options": [
+    "API se frontend origin ke liye allow-origin response",
+    "Tez database",
+    "GET method",
+    "Bada upload limit"
+  ], "why": "CORS sirf browsers enforce karte hain. API ko batana padta hai ki page ka origin allowed hai."},
+  {"title": "Interview round", "items": [
+    {"q": "FastAPI BackgroundTasks ki limitations kya hain?", "a": "Ye response ke baad usi process me chalte hain, persistence, retries, scheduling ya alag scaling ke bina. Inme se kuch bhi matter kare to task queue use karo."},
+    {"q": "Preflight request kya hai?", "a": "Ek automatic OPTIONS request jo browser kuch cross-origin calls se pehle bhejta hai, jaise JSON content type ya Authorization header wali, ye puchne ke liye ki asli request allowed hai ya nahi."},
+    {"q": "File upload ko safe kaise banaoge?", "a": "Proxy par aur code me size limit lagao, types allow-list karo aur content verify karo, apne file names generate karo, web root ke bahar ya object storage me store karo, zarurat ho to scan karo, aur authentication maango."}
+  ]},
+  {"title": "Khud try karo", "text": "Upload endpoint chalao aur teen files bhejo: `curl -F \"file=@notes.txt\" http://127.0.0.1:8000/documents`, phir ek `.exe` file aur ek 6 MB `.txt`. Sahi behaviour: random stored naam ke saath 201, phir 415, phir 413. Stored naam kabhi wo nahi hona chahiye jo tumne bheja."},
+  {"items": [
+    "`BackgroundTasks` chhote, kho sakne wale kaamon ke liye hai; important ya heavy kaam ke liye queue use karo.",
+    "Client se aaye file name, type ya size par kabhi bharosa mat karo.",
+    "Production me uploaded files ko object storage me rakho.",
+    "CORS browser ka permission rule hai, tumhari API ka access control nahi.",
+    "Shared clients ko lifespan function se ek baar banao."
+  ]}
+ ]
+}

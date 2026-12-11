@@ -1,0 +1,126 @@
+{
+ "title": "Safe rehna: passwords, updates, backups aur scams",
+ "summary": "Kuch aadatein jo tumhare accounts, files aur paison ko bachati hain.",
+ "part": "Part 3 · Coding ki taraf",
+ "blocks": [
+  {"text": "Ye tumhare liye kyun zaroori hai"},
+  {"text": "Jaldi hi tumhare computer me tumhare projects honge aur tumhare online accounts ki chaabiyan bhi. Zyadatar attacks hari likhawat wali filmi hacking jaise nahi hote. Wo kamzor passwords, purana software aur ek aisa message hote hain jo kisi ko behka deta hai."},
+  {"text": "Passwords"},
+  {"left": {"title": "Risky", "items": [
+    "Tumhara naam ya janm ka saal",
+    "Chhota aur simple, jaise `123456`",
+    "Har jagah wahi password"
+  ]}, "right": {"title": "Zyada safe", "items": [
+    "Lamba: 15 ya usse zyada characters",
+    "Random words ya random characters",
+    "Har account ke liye alag"
+  ]}},
+  {"text": "Alag-alag kyun? Websites kabhi-kabhi hack ho jati hain aur passwords leak ho jate hain. Phir attackers wahi leaked password tumhare email aur bank par try karte hain. **Password manager** ek app hai jo har site ke liye ek unique password banati aur yaad rakhti hai, taaki tumhe sirf ek strong password yaad rakhna pade."},
+  {"text": "Har jagah ek hi password use karna aisa hai jaise ghar, gaadi aur office ki ek hi chaabi. Jis sabse kamzor website par tumne kabhi sign up kiya tha, wahi ab tumhare email ki raksha kar rahi hai. Password manager har darwaze ko apni chaabi deta hai aur key ring tumhare liye utha leta hai."},
+  {"text": "**Two-factor authentication** (2FA) password ke alawa ek doosra proof maangta hai, jaise phone ki app se aaya code. **Passkey** password ki jagah leta hai: tum fingerprint, face ya device PIN se unlock karte ho, aur churane ke liye koi password hota hi nahi."},
+  {"title": "2FA ke saath login", "steps": [
+    {"label": "Password", "sub": "jo tum jaante ho"},
+    {"label": "Phone par code", "sub": "jo tumhare paas hai"},
+    {"label": "Tum andar ho"}
+  ], "caption": "Sirf churaya hua password ab kaafi nahi hai."},
+  {"text": "2FA isliye kaam karta hai kyunki dono proofs alag jagah rehte hain: kuch jo tum **jaante ho** (password) aur kuch jo tumhare **paas hai** (tumhara phone). Ek chura lena kaafi nahi. Isliye login code kabhi bhi kisi aise insaan ko mat batao jo tumhe call ya message kare."},
+  {"title": "Sabse pehle apna email secure karo", "text": "Jiske control me tumhara email hai, wo tumhare doosre accounts ke passwords reset kar sakta hai."},
+  {"text": "Length chalaki se zyada kyun jeetti hai"},
+  {"text": "Attackers baith kar haath se guess nahi karte. Jab koi website apne stored passwords leak kar deti hai, to programs us copy par ek second me arbo guesses try karte hain. Har extra character possibilities ko multiply kar deta hai."},
+  {"title": "Random lowercase letters, 10 billion guesses per second par", "head": ["Length", "Possibilities", "Sabko try karne me time"], "rows": [
+    ["8 letters", "lagbhag 209 billion", "lagbhag 21 seconds"],
+    ["12 letters", "lagbhag 95 million billion", "lagbhag 110 days"],
+    ["15 letters", "lagbhag 1.7 thousand billion billion", "lagbhag 5,300 years"]
+  ]},
+  {"text": "Ye figures maan kar chalte hain ki letters sach me random hain aur guessing speed ek khaas hai, jo is par bahut depend karti hai ki site ne password kaise store kiya. Asli word ya birthday bahut jaldi toot jata hai, kyunki attackers unhe pehle try karte hain."},
+  {"text": "Achhi tarah bani website tumhara password khud kabhi store nahi karti. Wo uska ek scrambled fingerprint store karti hai, jise **hash** kehte hain, jise wapas nahi badla ja sakta. Ye tum tab seekhoge jab login pages banaoge."},
+  {"title": "Achhi site password kaise check karti hai", "steps": [
+    {"label": "Tum type karte ho", "sub": "cyan"},
+    {"label": "Server use hash karta hai", "sub": "one-way scramble"},
+    {"label": "Saved hash se compare karo", "sub": "amber"},
+    {"label": "Match: tum andar ho", "sub": "green"}
+  ]},
+  {"text": "Updates"},
+  {"text": "Har software me galtiyan hoti hain, aur kuch attackers ko andar aane deti hain. **Update** aksar unhe repair karta hai. Apne OS, browser aur apps ke liye automatic updates on rakho, aur jab bola jaye to restart karo."},
+  {"title": "Purane systems", "text": "Jis OS ko ab security updates nahi milte, use online use karna risky hai. Windows 10 ka regular support October 2025 me khatam ho gaya, to check karo ki tumhara computer kya chala raha hai."},
+  {"text": "Backups"},
+  {"text": "**Backup** tumhare data ki doosri copy hai, jo kahin aur rakhi jati hai. Drives kharab ho jati hain aur laptops kho jate hain. Ek popular rule hai **3-2-1**."},
+  {"title": "3-2-1 rule", "root": {"label": "3 copies", "children": [
+    {"label": "Laptop", "sub": "original"},
+    {"label": "External drive", "sub": "doosre type ki"},
+    {"label": "Cloud", "sub": "ghar se door"}
+  ]}, "caption": "3 copies, 2 tarah ke storage par, aur 1 kahin aur rakhi hui."},
+  {"text": "Mac me **Time Machine** hai aur Windows me madad ke liye **File History** ya **Windows Backup** hai. Synced cloud folder kaam ka hai, par wahan ka delete har jagah copy ho sakta hai, isliye purane versions restore karna seekh lo."},
+  {"text": "Doosra step kis type ka ho?"},
+  {"title": "Ye saabit karne ke tarike ki wo tum ho", "head": ["Tarika", "Kitna achha", "Kamzor point"], "rows": [
+    ["Text message se code", "Kuch nahi se behtar", "Tumse behkaa kar nikalwaya ja sakta hai, aur phone numbers hijack ho sakte hain"],
+    ["Authenticator app ka code", "Behtar", "Tum use fake site me type kar sakte ho"],
+    ["Passkey ya security key", "Sabse achha", "Asli website se bandha hota hai, isliye look-alike ko kuch nahi milta"]
+  ]},
+  {"title": "Wapas aane ka raasta rakho", "text": "2FA on karne par site aam taur par **recovery codes** deti hai. Unhe apne password manager me save karo ya print kar lo. Unke bina phone kho jaye to tum apne hi account se bahar ho sakte ho."},
+  {"text": "Scams aur nuksaan karne wala software"},
+  {"text": "**Malware** wo software hai jo tumhe nuksaan pahunchane ke liye bana hai: data churana, jasoosi karna, ya paison ke liye tumhari files lock kar dena. **Phishing** ek fake message ya website hai jo kisi aise insaan ka roop leti hai jis par tum bharosa karte ho, taaki tum password ya paise de do."},
+  {"title": "Chetavni ke signs", "head": ["Sign", "Example"], "rows": [
+    ["Jaldi aur dar", "\"Tumhara account 1 ghante me band ho jayega\""],
+    ["Sach hone ke liye bahut achha", "\"Tumne laptop jeeta hai\" ya aisi job jo fee maangti hai"],
+    ["Look-alike address", "`paypa1-login.com` jisme digit 1 hai"],
+    ["Secrets maangna", "Koi bhi jo tumhara one-time code ya password maange"],
+    ["Remote control", "Ek \"support agent\" jo call kare aur app install karne ko kahe"]
+  ]},
+  {"items": [
+    {"title": "Ruko", "text": "Jaldbaazi hi trick hai. Asli kaam paanch minute ruk sakte hain."},
+    {"title": "Khud check karo", "text": "Link use karne ki jagah official site ya app khud kholo."},
+    {"title": "Agar click kar chuke ho", "text": "Kisi safe device se wo password badlo, 2FA on karo, aur agar paison ki details share ki hain to bank ko call karo."}
+  ]},
+  {"title": "Real life me", "text": "Passwords tumhare darwaze ka lock hain, 2FA doosra lock hai, updates tooti khidkiyan repair karte hain, aur backup zaroori kaagazon ki copies kisi rishtedaar ke ghar rakhne jaisa hai."},
+  {"title": "Future developers ke liye", "text": "Passwords ya secret keys kabhi us code me mat daalo jo tum share karte ho. Software sirf official sites se download karo. Door jaate waqt apni screen lock karo."},
+  {"text": "Samajhdaar logon ke saath bhi, thake hue din par, behkawa ho sakta hai. Jaldi report karo. Sharmindagi se zyada speed matter karti hai."},
+  {"q": "Ek message kehta hai ki tumhara bank account aaj block ho jayega aur ek link deta hai. Sabse achha kadam kya hai?", "options": ["Click karke jaldi log in kar lo", "Apni bank app khud kholo aur wahan check karo", "Apna PIN reply me bhej do", "Doston ko forward karo taaki wo try kar sakein"], "why": "Official app par khud jaane se fake link bilkul avoid ho jata hai."},
+  {"q": "Sabse achha backup kaun sa hai?", "options": ["Usi laptop par ek doosra folder", "External drive par ek copy aur cloud me ek aur", "File list ka ek screenshot", "Jo likha tha wo yaad rakhna"], "why": "Usi laptop par rakhi copy laptop ke saath hi kho jati hai. Copies kahin aur rakho."},
+  {"text": "Walkthrough: phishing attack kaise chalta hai"},
+  {"title": "Ek fake delivery message", "messages": [
+    {"text": "\"Parcel on hold hai, chhoti si fee do\" ek link ke saath"},
+    {"text": "tum apna login ya card type karte ho"},
+    {"text": "tumhari details turant pahunch jati hain"},
+    {"text": "tumhari tarah log in karta hai"},
+    {"text": "asli one-time code aata hai"},
+    {"text": "tum code ko fake page me type kar dete ho"},
+    {"text": "attacker use kuch seconds me use kar leta hai"}
+  ], "caption": "Code asli tha. Use maangne wala page asli nahi tha."},
+  {"text": "Kamzor kadi wo pal hai jab tum kisi aur ka link follow karte ho. Domain padhna seekho, jo pehle single `/` se thik pehle ka hissa hota hai. Jo cheez matter karti hai wo uska **ending** hai."},
+  {"title": "Ye address kiska hai?", "head": ["Address", "Page ka asli maalik", "Verdict"], "rows": [
+    ["`https://yourbank.com/login`", "`yourbank.com`", "Match karta hai"],
+    ["`https://login.yourbank.com`", "`yourbank.com`", "Theek: bank ke apne domain ka ek section"],
+    ["`https://yourbank.com.secure-check.net`", "`secure-check.net`", "Fake"],
+    ["`https://secure-check.net/yourbank.com`", "`secure-check.net`", "Fake: bank ka naam sirf folder ka naam hai"]
+  ]},
+  {"title": "Kuch galat ho gaya: kya karein", "head": ["Kya hua", "Pehla kadam", "Phir"], "rows": [
+    ["Kisi shaky page par password type kar diya", "Asli site par use badlo", "Jahan bhi reuse kiya wahan badlo, 2FA on karo"],
+    ["Card ya bank details share kar di", "Bank ko call karo", "Statements dekhte raho, report karo"],
+    ["Caller ke kehne par kuch install kar liya", "Internet se disconnect karo", "Use hatao, security scan chalao, kisi doosre device se passwords badlo"],
+    ["Laptop kho gaya ya chori ho gaya", "Doosre sessions sign out karo, email ka password badlo", "Find My (Mac) ya Find my device (Windows) use karo"]
+  ]},
+  {"text": "Do aadatein kho gaye laptop se bachati hain. Login password rakho aur screen ko khud lock hone do, aur **disk encryption** on rakho (Mac par FileVault, Windows par Device Encryption ya BitLocker), taaki jo koi drive nikal le use sirf scrambled data mile. Recovery key kisi safe jagah rakho."},
+  {"title": "Khud try karo", "text": "Apne main email account par pandrah minute lagao. 2FA on karo ya passkey add karo, recovery codes save karo, aur signed-in devices ki list check karo. Sahi result: naye browser se sign in karne par ab password ke alawa kuch aur bhi maanga jata hai, aur list ka har device tumhara pehchana hua hai."},
+  {"text": "Naye tricks aur roz ki aadatein"},
+  {"text": "Pehle scam messages bad spelling se pehchane ja sakte the. Ab AI tools fluent text likhte hain aur jaani-pehchani awaaz ki nakal bhi kar sakte hain. Isliye ye mat dekho ki kuch kitna achha likha hai ya kitna asli lagta hai. Ye dekho ki wo tumse kya karwana chahta hai, aur kisi aise number ya app se confirm karo jo tumhare paas pehle se tha."},
+  {"title": "Roz ki aadatein", "head": ["Situation", "Safe aadat"], "rows": [
+    ["Cafe me public Wi-Fi", "Banking ke liye avoid karo, ya apna phone connection use karo. Browser certificate warning ko kabhi ignore mat karo"],
+    ["Ek USB stick jo mili", "Use plug mat karo"],
+    ["Ek app contacts, camera ya location maangti hai", "Sirf wahi allow karo jo app ko apna kaam karne ke liye chahiye"],
+    ["Ek \"recruiter\" registration fee ya tumhara one-time code maangta hai", "Ruko. Company ki official site par check karo"],
+    ["Ek coding \"test\" kehta hai ki download kiya project chalao", "Savdhaan raho: developers ko infect karne ka ye ek jaana-maana tarika hai. Chalane se pehle padho"]
+  ]},
+  {"title": "Interview style", "items": [
+    {"q": "Two-factor authentication kya hai?", "a": "Do alag tarah ke proof se login karna, jaise password aur phone se aaya code."},
+    {"q": "Phishing kya hai?", "a": "Ek trick jisme fake message ya site bharose layak banke information ya paise churane ki koshish karti hai."}
+  ]},
+  {"title": "Tumne Computer Basics poora kar liya", "items": [
+    "**Password manager** me lambe, unique passwords, saath me **2FA** ya **passkeys**.",
+    "Automatic **updates** on rakho.",
+    "**3-2-1** se backup lo.",
+    "Kisi bhi urgent message se pehle ruko. Official app ya site se check karo.",
+    "Agla kadam: career aur stack topics me ek path chuno, phir coding shuru karo."
+  ]}
+ ]
+}

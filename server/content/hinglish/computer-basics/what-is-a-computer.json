@@ -1,0 +1,133 @@
+{
+ "title": "Computer kya hota hai?",
+ "summary": "Chaar simple kaam duniya ke har computer ko explain kar dete hain: information lo, us par kaam karo, result dikhao, aur use sambhal kar rakho.",
+ "part": "Part 1 · The machine",
+ "blocks": [
+  {"text": "Zero se shuru karte hain"},
+  {"text": "**Computer** ek machine hai jo information leti hai, instructions follow karke us par kaam karti hai, aur tumhe result deti hai. Ye information ko baad ke liye sambhal ke bhi rakh sakti hai. Bas, yahi poora idea hai. Laptop, phone, ATM aur aaj ki car ke andar wali screen, sab computers hain."},
+  {"text": "Ise banaya kyun gaya? Logon ko ek jaisa kaam baar baar, bahut tez aur bina galti ke karna tha. Hazaaron bills haath se jodne me kai din lag jaate hain. Computer ye ek second se bhi kam me kar deta hai."},
+  {"title": "Aage badhne se pehle do words", "text": "**Data** matlab wo koi bhi information jis par computer kaam karta hai: ek number, ek naam, ek photo, ek song. **Instructions** wo steps hain jo computer ko batate hain ki us data ka karna kya hai."},
+  {"text": "Chaar kaam"},
+  {"title": "Har computer kya karta hai", "steps": [
+    {"label": "Input", "sub": "data andar jaata hai"},
+    {"label": "Process", "sub": "us par kaam hota hai"},
+    {"label": "Output", "sub": "result bahar aata hai"},
+    {"label": "Storage", "sub": "baad ke liye rakha jaata hai"}
+  ], "caption": "Storage hamesha aakhri step nahi hota. Computer saved data ko kabhi bhi padh sakta hai."},
+  {"title": "Chaar kaam, examples ke saath", "head": ["Kaam", "Matlab", "Examples"], "rows": [
+    ["**Input**", "Tum computer ko data dete ho", "Type karna, tap karna, bolna, photo khichna"],
+    ["**Process**", "Computer calculate karta hai, compare karta hai, sort karta hai", "Prices jodna, contact dhundhna"],
+    ["**Output**", "Computer tumhe result dikhata hai", "Screen, speaker, printer"],
+    ["**Storage**", "Data save hota hai taaki bana rahe", "Saved photo, saved document"]
+  ]},
+  {"text": "Ek confusion se bacho: **output** matlab dikhana, **storage** matlab rakhna. Screen par photo dikhna output hai. Wo kal bhi wahan milegi sirf isliye ki wo save bhi hui thi. Jo sum tumne kabhi save nahi kiya, wo app band karte hi gayab ho jaata hai."},
+  {"title": "Real life me", "text": "Kitchen ke bare me socho. Sabziyan aati hain (**input**). Cook unhe kaat kar pakata hai (**process**). Khane ki plate serve hoti hai (**output**). Bacha hua khana fridge me jaata hai (**storage**). Recipe wahi instructions ka set hai."},
+  {"text": "Ek roz ka kaam, step by step"},
+  {"text": "Tum phone me calculator kholte ho aur `25 + 17` type karte ho. Dekho har kaam kaisa dikhta hai."},
+  {"items": [
+    {"title": "Input", "text": "Tumhari ungli glass screen par `2`, `5`, `+`, `1`, `7` aur `=` ko touch karti hai."},
+    {"title": "Process", "text": "Phone 25 aur 17 ko jodta hai."},
+    {"title": "Output", "text": "Screen par `42` dikhta hai."},
+    {"title": "Storage", "text": "Calculator ye sum apni history me rakh sakta hai, taaki tum kal bhi dekh sako."}
+  ]},
+  {"text": "Input aur output ke beech andar kya hota hai"},
+  {"text": "Input aur output wo hisse hain jo tumhe dikhte hain. Asli interesting cheez beech me chhupi hoti hai. Jab tum `=` dabate ho, tumhara sum pehle machine ki **memory** me aata hai (uski short-term working space). **Processor** (jo hissa kaam karta hai) wahan se numbers padhta hai, jodta hai, aur answer wapas rakh deta hai. Uske baad hi screen use draw karti hai."},
+  {"title": "25 + 17 kahan kahan se guzarta hai", "steps": [
+    {"label": "Screen glass", "sub": "tum keys tap karte ho"},
+    {"label": "Memory", "sub": "25, 17 aur + rakhti hai"},
+    {"label": "Processor", "sub": "unhe jodta hai"},
+    {"label": "Memory", "sub": "ab 42 rakhti hai"},
+    {"label": "Screen", "sub": "42 draw karti hai"}
+  ]},
+  {"title": "Har moment par kya rakha hota hai", "head": ["Moment", "Memory me kya hai", "Screen par kya dikhta hai"], "rows": [
+    ["Tum `2` phir `5` tap karte ho", "`25`", "`25`"],
+    ["Tum `+` tap karte ho", "`25` aur \"add ka wait chal raha hai\"", "`25 +`"],
+    ["Tum `1` phir `7` tap karte ho", "`25`, add, `17`", "`25 + 17`"],
+    ["Tum `=` tap karte ho", "`42`", "`42`"],
+    ["Tum history ke bina app band kar dete ho", "Is sum ke bare me kuch nahi", "Home screen"]
+  ]},
+  {"text": "Dhyan do, processor ko kabhi \"calculator\" dikhta hi nahi. Use bas numbers dikhte hain aur ek instruction: in dono ko jodo. Ye sundar buttons tumhare liye hain, machine ke liye nahi."},
+  {"text": "Instruction dikhta kaisa hai"},
+  {"text": "Program instructions ki ek list hoti hai, jise upar se neeche tak follow kiya jaata hai. Ye ek ATM hai, simple English me likha hua. Abhi ye real code nahi hai, par real code ka shape yahi hota hai."},
+  {"title": "Simple words me ek program", "notes": [
+    {"text": "Input: machine tumse kuch milne ka intezaar karti hai."},
+    {"text": "Process: ek decision. Data ke hisaab se raasta badal jaata hai."},
+    {"text": "Storage: naya balance power cut ke baad bhi bacha rehna chahiye."},
+    {"text": "Output: kuch real duniya me bahar nikalta hai."}
+  ]},
+  {"text": "Order matter karta hai. Line 6 aur 8 ko swap kar do, to galat waqt par power cut hone se cash nikal jaayega aur kahin likha hi nahi jaayega. Ek developer ka bada hissa kaam yahi hai: sahi steps chunna, sahi order me lagana, aur ye sochna ki koi ek fail ho jaaye to kya hoga."},
+  {"title": "Wahi chaar kaam doosri machines me", "head": ["Machine", "Input", "Process", "Output", "Storage"], "rows": [
+    ["ATM", "Card, PIN, amount", "PIN aur balance check karna", "Cash, receipt", "Transaction record"],
+    ["Washing machine", "Dial aur Start button, water sensor", "Timings chunna", "Motor ghoomti hai, beep", "Last used programme"],
+    ["Fitness band", "Movement aur heartbeat sensors", "Steps ginna", "Chhoti screen, buzz", "Daily history"],
+    ["Video call", "Camera, microphone, aata hua data", "Picture aur sound ko chhota aur wapas bada karna", "Screen, speaker", "Aam taur par sirf chat messages"]
+  ]},
+  {"text": "Hardware aur software"},
+  {"text": "Computer ke do side hote hain. Dono chahiye, akela koi kaam ka nahi."},
+  {"left": {"title": "Hardware", "items": [
+    "Wo parts jinhe tum chhu sakte ho",
+    "Screen, keyboard, battery, cables",
+    "Gira do to toot jaata hai"
+  ]}, "right": {"title": "Software", "items": [
+    "Wo instructions jinhe parts follow karte hain",
+    "Ise chhu nahi sakte",
+    "Machine kholey bina badla ya update kiya ja sakta hai"
+  ]}},
+  {"text": "Music player aur song list ke bare me socho. Speaker aur buttons hardware hain. Jo app decide karta hai ki agla song kaun sa chalega, wo software hai. Machine wahi, software naya, to abilities nayi. Isiliye ek hi phone torch, map aur bank teeno ban jaata hai."},
+  {"text": "**Program** computer ke liye likhe gaye instructions ka set hota hai. **App** (application ka short form) wo program hai jise insaan seedha use karta hai, jaise calculator, camera ya chat tool. **Developer** wo insaan hai jo programs likhta hai. Tum isi job ki taraf badh rahe ho."},
+  {"title": "Computers ki sabse badi sachchai", "text": "Computer bahut tez aur bahut obedient hota hai, par wo ye nahi samajhta ki tumhara **matlab** kya tha. Wo bilkul wahi karta hai jo instructions me likha hai. Jab koi program kuch bewakoofi karta hai, to kisi ne kahin ek bewakoofi wala instruction likha hota hai."},
+  {"text": "Koi bhi ye sab janm se nahi jaanta. Agar koi word naya lage, to ye bilkul normal hai. Hum har word ko dobara use karne se pehle explain karte hain."},
+  {"text": "Computers smart kyun lagte hain"},
+  {"text": "Computer ka har ek step simple hota hai. Taakat teen cheezon se aati hai: speed, wo memory jo machine on rehne tak bhoolti nahi, aur bina bore hue repeat karne ki ability."},
+  {"title": "Insaan vs computer", "head": ["Kaam", "Insaan", "Computer"], "rows": [
+    ["1,000 prices jodna", "Ek ghanta, galti hone ke chances", "Ek second se bhi bahut kam"],
+    ["Wahi check das lakh baar karna", "Haar maan leta hai", "Pehle aur aakhri me koi farq nahi"],
+    ["\"Isko thoda tidy kar do\" samajhna", "Aasaan", "Exact rules chahiye, ya ek bahut bada trained program jo andaza lagata hai"],
+    ["Ye notice karna ki result ka koi matlab nahi", "Aam taur par jaldi pata chal jaata hai", "Chalta rehta hai jab tak check karne ko na kaha jaaye"]
+  ]},
+  {"title": "Beginners ke common mix-ups", "head": ["Log kya bolte hain", "Asli sach kya hai", "Behtar kaise bolein"], "rows": [
+    ["\"Screen hi computer hai\"", "Screen sirf ek output device hai", "\"Computer wo processor, memory aur storage hai jo uske peeche hain\""],
+    ["\"Internet mere laptop ke andar hai\"", "Tumhara laptop connection ke zariye doosre computers se maangta hai", "\"Mera laptop internet se connected hai\""],
+    ["\"Computer ne galti kar di\"", "Usne apne instructions follow kiye, ya koi part fail hua", "\"Program ya data galat tha\""],
+    ["\"App aur hardware ek hi cheez hain\"", "App wo instructions hain jo parts par chalte hain", "\"Camera app camera ko use karta hai\""]
+  ]},
+  {"title": "Khud try karo", "text": "Aaj phone par jo ek kaam kiya, wo chuno, jaise message bhejna. Chaar lines likho: input, process, output, storage. Sahi answer me har line me kuch real naam hota hai, jaise: input wo letters hain jo tumne type kiye, process message ko bhejne ke liye taiyaar karna hai, output screen par aaya bubble hai, storage saved chat hai. Phir ek line aur jodo ki signal na ho to kya hona chahiye."},
+  {"text": "Tumhara device, ya door baitha computer?"},
+  {"text": "Tum jo bahut saari cheezein karte ho, wo sirf tumhare haath wali machine nahi karti. **Server** ek computer hai, aam taur par kahin door kisi badi building me, jo doosre computers ki requests ka jawab deta hai. Jab tum web par search karte ho, to tumhara phone input aur output karta hai, aur zyadatar processing aur storage servers karte hain."},
+  {"title": "Ek search, do computers", "messages": [
+    {"text": "\"bus times\" type karo aur search dabao"},
+    {"text": "sawaal internet par bhejo"},
+    {"text": "apne stored data me dhundho"},
+    {"text": "results ki list wapas bhejo"},
+    {"text": "list ko screen par draw karo"}
+  ]},
+  {"title": "Kaam kahan hota hai?", "head": ["Action", "Akela tumhara device?", "Internet ke bina chalta hai?"], "rows": [
+    ["Calculator", "Haan", "Haan"],
+    ["Photo khichna", "Haan", "Haan"],
+    ["Chat message bhejna", "Nahi, ek server use aage pahunchata hai", "Wo ruka rehta hai aur baad me jaata hai"],
+    ["Online video dekhna", "Nahi, video ek server par rehti hai", "Sirf tab jab pehle download ho chuki ho"]
+  ]},
+  {"text": "\"Ye asal me kahan ho raha hai?\" jaanne ka ek quick test: airplane mode on karo aur dekho kya kya chalta hai."},
+  {"text": "Computers kai shapes me aate hain"},
+  {"head": ["Kind", "Kahan milta hai", "Kis me achha hai"], "rows": [
+    ["Desktop", "Desk par, wall se plugged", "Power aur aasaan repair"],
+    ["Laptop", "Tumhare bag me, battery wala", "Kahin bhi kaam karo. Coding seekhne ke liye best"],
+    ["Phone ya tablet", "Tumhare haath me", "Roz ke quick kaam"],
+    ["Embedded computer", "Washing machine ya car ke andar chhupa", "Ek fixed kaam"],
+    ["Server", "Door kisi badi room me, hamesha on", "Bahut saare doosre computers ki requests ka jawab dena"]
+  ]},
+  {"q": "Tum ek voice note record karte ho. Microphone kaun sa kaam kar raha hai?", "options": ["Input", "Process", "Output", "Storage"], "why": "Microphone data (tumhari awaaz) ko computer ke andar laata hai, isliye ye input hai."},
+  {"q": "Inme se software kaun sa hai?", "options": ["Keyboard", "Calculator app", "Battery", "Screen"], "why": "App instructions ka set hai. Baaki teen wo parts hain jinhe tum chhu sakte ho, isliye wo hardware hain."},
+  {"title": "Khud ko check karo", "items": [
+    {"q": "Computer ko ek sentence me explain karo.", "a": "Ek machine jo input leti hai, instructions follow karke use process karti hai, output deti hai aur data store kar sakti hai."},
+    {"q": "Hardware aur software me kya farq hai?", "a": "Hardware physical parts hain. Software wo instructions hain jinhe wo parts follow karte hain."}
+  ]},
+  {"items": [
+    "Har computer chaar kaam karta hai: **input, process, output, storage**.",
+    "**Data** information hai. **Instructions** batate hain ki us par kya karna hai.",
+    "**Hardware** ko tum chhu sakte ho. **Software** instructions hain.",
+    "**Program** instructions ka set hai. **Developer** programs likhta hai.",
+    "Computer wo karta hai jo tumne kaha, wo nahi jo tumhara matlab tha."
+  ]}
+ ]
+}

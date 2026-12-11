@@ -1,0 +1,129 @@
+{
+ "title": "JSONB, full-text search & extensions",
+ "summary": "SQL ke andar document-style data, alag search engine ke bina asli search, arrays, aur pg_trgm aur pgvector jaise extensions.",
+ "part": "Part 7 · The Postgres toolbox",
+ "blocks": [
+  {"text": "JSONB — flexible data, phir bhi Postgres me"},
+  {"text": "**JSON** nested data ke liye ek common text format hai: `{\"level\": \"beginner\", \"tags\": [\"sql\", \"db\"]}`. Curly braces me *key: value* pairs hote hain (ek *object*), square brackets me list (ek *array*). Postgres me do JSON types hain. `json` raw text store karta hai. **`jsonb`** parsed binary form store karta hai: insert thoda slow, query bahut tez, aur **indexable**. Hamesha `jsonb` chuno, jab tak tumhe key order aur whitespace bilkul waisa hi na rakhna ho."},
+  {"text": "Achha use: wo attributes jo sach me har row me alag hote hain (course extras, webhook payloads, user preferences). Bura use: \"migrations se bachne\" ke liye apne core relational columns ko JSON me thoos dena — tum constraints, types aur joins kho dete ho."},
+  {"title": "jsonb ke saath kaam", "notes": [
+    {"text": "-> jsonb return karta hai (chain ho sakta hai); ->> text return karta hai (chain ka end)"},
+    {"text": "#>> keys ke path par chalta hai; jis type ki zarurat ho usme cast karo"},
+    {"text": "@> ka matlab \"contains\": left JSON me right JSON shamil hai. Isi operator ko GIN indexes tez karte hain"},
+    {"text": "jsonb_set nested value ko replace karta hai, tumhare app code me poora object dobara likhe bina"},
+    {"text": "|| merge karta hai, - key delete karta hai. WHERE ke bina har course change ho jayega"}
+  ]},
+  {"text": "`->` tumhe JSON ka ek aur tukda deta hai, isliye tum aur khod sakte ho. `->>` plain text deta hai, to khudai khatam. Achhi aadat: neeche jaane ke har step me `->` use karo aur sirf aakhri me `->>`."},
+  {"title": "JSONB operator cheat-sheet", "head": ["Operator", "Matlab", "Example"], "rows": [
+    ["`->`", "Field/element jsonb ke roop me lo", "`meta -> 'tags'`"],
+    ["`->>`", "Field/element text ke roop me lo", "`meta ->> 'level'`"],
+    ["`#>` / `#>>`", "Path par pahuncho", "`meta #>> '{syllabus,weeks}'`"],
+    ["`@>` / `<@`", "Contains / is contained by", "`meta @> '{\"level\":\"beginner\"}'`"],
+    ["`?` / `?|` / `?&`", "Key exists / any / all", "`meta ? 'tags'`"],
+    ["`||`", "Concatenate/merge", "`meta || '{\"a\":1}'`"],
+    ["`-`", "Key / array element delete karo", "`meta - 'a'`"],
+    ["`@?` / `@@`", "SQL/JSON path query", "`meta @? '$.tags[*] ? (@ == \"sql\")'`"]
+  ]},
+  {"q": "`jsonb` column `meta` me `{\"weeks\": 6}` hai. `meta ->> 'weeks'` kya return karta hai?", "options": [
+    "Text value `6`, jise number chahiye to cast karna padega",
+    "Integer 6, arithmetic ke liye ready",
+    "Ek key wala jsonb object",
+    "NULL, kyunki `->>` sirf arrays par chalta hai"
+  ], "why": "`->>` hamesha text return karta hai. Number ki tarah compare ya add karne se pehle `(meta ->> 'weeks')::int` likho."},
+  {"text": "B-tree poori values ko sort karta hai, isliye wo document ke *andar* nahi dekh sakta. Uske liye **GIN** hai, ek \"inverted\" index: har key, value ya word ke liye wo un rows ki list rakhta hai jinme wo hai."},
+  {"title": "jsonb ko index karna", "notes": [
+    {"text": "GIN = inverted index: har key/value ko un rows se map karta hai jinme wo hai"},
+    {"text": "ek jaani-pehchani key par equality/range ke liye expression par B-tree GIN se behtar hai. Query ko wahi expression use karna padega"}
+  ]},
+  {"text": "Rule: agar tum kisi field ko WHERE/JOIN/ORDER BY me baar baar use kar rahe ho, to use asli column bana do. JSONB ko \"baaki sab kuch\" ke liye rakho."},
+  {"title": "Upar wale SELECT ka result: SQL Basics, baad ke updates se pehle", "head": ["title", "syllabus_json", "weeks_text", "weeks_int", "first_tag"], "rows": [
+    ["SQL Basics", "{\"weeks\": 6}", "6", "6", "sql"]
+  ]},
+  {"text": "Full-text search"},
+  {"text": "`LIKE '%sql%'` slow aur nasamajh hai: koi stemming nahi (\"running\" ≠ \"run\"), koi ranking nahi. Postgres me asli full-text search hai: text → **tsvector** (words ki list jo apni root par laye gaye hote hain, jise *stemming* kehte hain, unki positions ke saath) aur search string → **tsquery**, jinhe `@@` se match karte hain. \"the\" jaise common words (*stop-words*) hata diye jate hain."},
+  {"title": "Full-text search kaise kaam karta hai", "steps": [
+    {"label": "Raw text", "sub": "\"Learning SQL joins quickly\""},
+    {"label": "Parse + stem + stop-words hatao", "sub": "'join':3 'learn':1 'quick':4 'sql':2"},
+    {"label": "tsvector (GIN indexed)"},
+    {"label": "query: websearch_to_tsquery", "sub": "'join sql'"},
+    {"label": "Match @@ + rank"}
+  ]},
+  {"text": "Full-text search compare karne se pehle document aur tumhari search dono ko root words me badal deta hai. \"Learning\" `learn` ban jata hai, isliye \"learns\" search karne par bhi mil jata hai. `LIKE` raw letters compare karta hai aur words ke baare me kuch nahi jaanta."},
+  {"title": "course titles + descriptions par search", "notes": [
+    {"text": "Generated column: Postgres khud compute karta hai aur sync me rakhta hai"},
+    {"text": "Weight A (title) B (description) se upar rank hota hai"},
+    {"text": "GIN index millions rows par @@ ko tez banata hai"},
+    {"text": "ts_headline snippet me matched words ko mark karta hai"},
+    {"text": "Search-box syntax samajhta hai: phrases ke liye quotes, OR, aur exclude karne ke liye -word"}
+  ]},
+  {"title": "pg_trgm ke saath typo-tolerant \"contains\" search", "text": "**Extension** ek add-on hai jise tum on karte ho. `pg_trgm` text ko uske 3-letter tukdon se compare karta hai: `CREATE EXTENSION pg_trgm; CREATE INDEX ON students USING gin (name gin_trgm_ops);` badi tables par `ILIKE '%arav%'` aur \"milta-julta hai\" test `name % 'Arav'` ko tez bana deta hai. Autocomplete boxes ke liye badhiya."},
+  {"title": "Search query ka result", "head": ["title", "rank", "snippet"], "rows": [
+    ["SQL Basics", "0.28876537", "Learn <b>SQL</b> queries and <b>data</b> <b>modeling</b>"]
+  ]},
+  {"text": "Arrays"},
+  {"text": "**Array** column ek hi type ki values ki list rakhta hai. Ye chhoti, simple lists ke liye theek hai. Agar items ko apni details ya foreign keys chahiye, to alag table use karo."},
+  {"title": "arrays", "notes": [
+    {"text": "text[] ka matlab \"text values ki list\""},
+    {"text": "ANY check karta hai ki value kisi element ke barabar hai ya nahi"},
+    {"text": "arrays par @> = ye sab contain karta hai"}
+  ]},
+  {"title": "Kiske skills me 'sql' hai", "head": ["name"], "rows": [["Aarav"]]},
+  {"text": "Extensions — Postgres ek platform hai"},
+  {"text": "`CREATE EXTENSION name;` tumhare database me extra types, functions aur index methods load karta hai. Managed services (Neon, Supabase, RDS) par zyadatar popular wale ek command door hain."},
+  {"title": "Jaanne layak extensions", "head": ["Extension", "Kya jodta hai", "Tumhe kyun chahiye"], "rows": [
+    ["`pgcrypto`", "Hashing aur encryption functions", "Token hashing (`gen_random_uuid()` PG13 se built in hai)"],
+    ["`pg_trgm`", "Trigram similarity + fuzzy LIKE indexes", "Autocomplete, typo tolerance"],
+    ["`pg_stat_statements`", "Har query ke execution statistics", "Slow, frequent queries dhoondho (`shared_preload_libraries` bhi chahiye)"],
+    ["`PostGIS`", "Geospatial types aur queries", "\"3 km ke andar restaurants\""],
+    ["`citext`", "Case-insensitive text type", "Har jagah lower() ke bina emails"],
+    ["`pgvector`", "Vector type + similarity search", "Semantic search aur RAG ke liye embeddings"]
+  ]},
+  {"text": "pgvector 20 second me"},
+  {"text": "AI apps text ko **embeddings** me badalti hain: numbers ki lambi lists (maan lo 1536), jo AI model banata hai, jinhe *vectors* bhi kehte hain. Milta-julta meaning = paas paas vectors. pgvector se tum unhe apne normal data ke saath store karte ho aur SQL me nearest neighbours dhoondhte ho — kai apps ke liye alag vector DB ki zarurat nahi. Extension pehle server par install hona chahiye (Neon me included hai; Docker me `pgvector/pgvector:pg18` image use karo)."},
+  {"title": "semantic search ka sketch", "notes": [
+    {"text": "Dimension tumhare embedding model se match karni chahiye"},
+    {"text": "HNSW = approximate nearest-neighbour index: bahut tez, par kuch asli matches chhoot sakte hain. Is tarah index kiye vector column ki limit 2,000 dimensions hai"},
+    {"text": "<=> cosine distance hai (<-> L2, <#> negative inner product). Chhota = zyada similar"},
+    {"text": "Vector search ko aam WHERE filters aur joins ke saath mila sakte ho — yahi badi advantage hai"}
+  ]},
+  {"title": "Filters plus HNSW index kam rows return kar sakta hai", "text": "Index pehle nearest candidates chunta hai aur tumhara `WHERE` baad me lagta hai, isliye `LIMIT` se kam rows mil sakti hain. pgvector 0.8 aur baad ke versions scan karte rah sakte hain: `SET hnsw.iterative_scan = strict_order;`."},
+  {"q": "Tum bade jsonb column par aksar `WHERE meta @> '{\"level\":\"beginner\"}'` chalate ho. Sabse achha index kaun sa?", "options": [
+    "meta par B-tree",
+    "meta par GIN",
+    "meta par Hash",
+    "Koi index madad nahi karega"
+  ], "why": "B-tree document par \"contains\" ka jawab nahi de sakta. GIN (jsonb_ops ya jsonb_path_ops) document ke andar ki keys/values ko index karta hai aur @> support karta hai."},
+  {"title": "Interview corner", "items": [
+    {"q": "json vs jsonb?", "a": "`json` exact text rakhta hai (order, duplicates, whitespace) aur har use par dobara parse hota hai. `jsonb` binary hai, keys ko deduplicate karta hai, GIN indexes aur kahin zyada operators support karta hai. Default me jsonb use karo."},
+    {"q": "Flexible data ke liye Postgres ya MongoDB?", "a": "Agar tumhara data zyadatar relational hai aur kuch fields flexible hain, to Postgres + JSONB transactions, joins aur constraints ke saath flexibility deta hai. Agar poora model gehre nested documents ka hai aur documents ke beech relation kam hai, to document DB fit ho sakta hai; par kai teams ko Postgres kaafi lagta hai."}
+  ]},
+  {"text": "Walkthrough: document se match tak"},
+  {"title": "to_tsvector aur query asal me kya compare karte hain", "head": ["Step", "Value"], "rows": [
+    ["Original text", "`Learning databases by running queries`"],
+    ["Words me todo, \"by\" jaise filler hatao", "learning, databases, running, queries"],
+    ["Har ek ko stem me laao", "`databas`, `learn`, `queri`, `run` (positions ke saath)"],
+    ["Search \"run query\" ban jata hai", "`'run' & 'queri'`"],
+    ["`@@` puchta hai", "kya dono stems maujood hain? haan"]
+  ]},
+  {"title": "jsonb document ek tree hai jisme tum chalte ho", "root": {"label": "meta", "children": [
+    {"label": "level", "sub": "\"beginner\""},
+    {"label": "tags", "sub": "array", "children": [{"label": "0", "sub": "\"sql\""}, {"label": "1", "sub": "\"db\""}]},
+    {"label": "syllabus", "sub": "object", "children": [{"label": "weeks", "sub": "6"}]}
+  ]}, "caption": "`meta -> 'tags' ->> 0` tags tak neeche jata hai, phir position 0 ko text ke roop me leta hai."},
+  {"title": "Labelled envelopes ka drawer", "text": "Normal columns printed form ke boxes hain: fixed aur checked. `jsonb` column form par staple kiya hua envelope hai jahan ajeeb extras jate hain. GIN index book ke peeche ka index hai: wo har word ya key aur use contain karne wale pages (rows) ki list deta hai."},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["`operator does not exist: text = integer`", "`->>` text return karta hai", "Cast karo: `(meta ->> 'weeks')::int`"],
+    ["Key lookup chupchap NULL deta hai", "Key ki spelling galat hai", "`jsonb_object_keys` se check karo, ya CHECK jodo"],
+    ["GIN index use nahi ho raha", "Query `@>` nahi, `->>` equality use karti hai", "`@>` se likho, ya expression ko index karo"],
+    ["Search word ka ek hissa miss karta hai", "Full-text search poore stems match karta hai", "Substrings ke liye `pg_trgm` use karo"]
+  ]},
+  {"title": "Khud try karo", "text": "React course ke liye `meta` jodo jisme level `intermediate` aur tags `js` aur `ui` ho, phir `@>` se `ui` tag wale courses dhoondhne wali ek query likho. Sahi result bilkul ek row hai, `React`. Hint: `meta @> '{\"tags\": [\"ui\"]}'`."},
+  {"items": [
+    "Badalte attributes ke liye `jsonb` use karo; hot, queried fields ko asli columns rakho.",
+    "`->` jsonb, `->>` text, `@>` contains; GIN indexes containment ko tez karte hain.",
+    "Full-text search: tsvector + tsquery + `@@`, GIN index aur generated column ke saath.",
+    "Arrays chhoti simple lists rakhte hain; jab items ki apni ahmiyat ho to alag table use karo.",
+    "Extensions (pg_trgm, PostGIS, pgvector…) Postgres ko search, geo aur vector engine bana dete hain."
+  ]}
+ ]
+}

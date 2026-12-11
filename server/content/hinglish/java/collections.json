@@ -1,0 +1,196 @@
+{
+ "title": "Collections aur HashMap kaise kaam karta hai",
+ "summary": "Lists, sets, maps aur queues, saath me wo internals jo har interviewer puchta hai.",
+ "part": "Part 3 · Core library",
+ "blocks": [
+  {"text": "Collections kyun"},
+  {"text": "Arrays badh nahi sakte. **Collections framework** tumhe ready-made structures deta hai jo badh sakte hain, aur har ek alag cheezon me tez hai."},
+  {"title": "Main types", "root": {
+    "label": "Collections",
+    "children": [
+     {"label": "List", "sub": "ordered", "children": [
+       {"label": "ArrayList"},
+       {"label": "LinkedList"}
+     ]},
+     {"label": "Set", "sub": "unique", "children": [
+       {"label": "HashSet"},
+       {"label": "TreeSet"}
+     ]},
+     {"label": "Queue", "sub": "intezaar ki line", "children": [
+       {"label": "ArrayDeque"},
+       {"label": "PriorityQueue"}
+     ]},
+     {"label": "Map", "sub": "key se value", "children": [
+       {"label": "HashMap"},
+       {"label": "TreeMap"}
+     ]}
+    ]
+  }},
+  {"text": "Ye puchkar choose karo ki tumhe karna kya hai. Cheezein order me rakhni hain aur position se pahunchna hai? **List**. Har cheez ek hi baar chahiye? **Set**. Naam ya id se kuch dhundna hai? **Map**. Cheezon ko baari-baari handle karna hai? **Queue** ya stack."},
+  {"text": "Neeche syntax ke kuch naye tukde aate hain. `Integer::sum` aur `k -> new ArrayList<>()` kisi method ko chhota function dene ke short tarike hain. Pehle ko aise padho \"do numbers jodo\" aur doosre ko \"key di ho to nayi list banao\". Agla lecture inhe poori tarah samjhata hai."},
+  {"title": "Wo chaar jo tum sabse zyada use karoge", "notes": [
+    {"text": "Interface se declare karo, implementation banao."},
+    {"text": "Duplicates hata deta hai aur insertion order rakhta hai."},
+    {"text": "Key nayi ho to 1 daalo, nahi to 1 jodo."},
+    {"text": "ArrayDeque stack aur queue dono ka kaam karta hai."}
+  ]},
+  {"text": "`merge(name, 1, Integer::sum)` ka matlab: agar ye name naya hai to 1 store karo. Agar pehle se hai to jo store hai usme 1 jodo. Ye do branches wale `if` ki jagah le leta hai."},
+  {"title": "Cost se choose karo", "head": ["Type", "Index ya key se get", "Add", "Order rakhta hai"], "rows": [
+    ["`ArrayList`", "Index se O(1)", "End me average O(1)", "Insertion"],
+    ["`LinkedList`", "O(n)", "Ends par O(1)", "Insertion"],
+    ["`HashSet` / `HashMap`", "Average O(1)", "Average O(1)", "Koi nahi"],
+    ["`LinkedHashMap`", "Average O(1)", "O(1)", "Insertion"],
+    ["`TreeSet` / `TreeMap`", "O(log n)", "O(log n)", "Sorted"],
+    ["`PriorityQueue`", "Sabse chhota O(1) me", "O(log n)", "Heap order"]
+  ]},
+  {"title": "O(1) ka matlab", "text": "Ye batata hai ki size badhne par cost kaise badhti hai. **O(1)** lagbhag same rehti hai, **O(log n)** bahut dheere badhti hai aur **O(n)** items ki ginti ke saath saath badhti hai."},
+  {"text": "Har family ke operations"},
+  {"title": "Methods jo tum roz type karoge", "head": ["Family", "Add", "Read", "Remove", "Poochna"], "rows": [
+    ["`List`", "`add(x)`, `add(i, x)`", "`get(i)`", "`remove(i)`", "`contains(x)`, `indexOf(x)`"],
+    ["`Set`", "`add(x)` (agar pehle se hai to false)", "loop", "`remove(x)`", "`contains(x)`"],
+    ["`Map`", "`put(k, v)`", "`get(k)`, `getOrDefault`", "`remove(k)`", "`containsKey(k)`"],
+    ["`Deque` queue ki tarah", "`offer(x)`", "`peek()`", "`poll()`", "`isEmpty()`"],
+    ["`Deque` stack ki tarah", "`push(x)`", "`peek()`", "`pop()`", "`isEmpty()`"]
+  ]},
+  {"title": "Queue aur stack ek hi idea ke do sire hain", "notes": [
+    {"text": "Queue: first in, first out."},
+    {"text": "Stack: last in, first out."},
+    {"text": "Index 1 ka element hatata hai, jo 20 hai."},
+    {"text": "Value 30 hatata hai. Numbers ki lists ke saath ek mashhoor jaal."}
+  ]},
+  {"text": "equals aur hashCode"},
+  {"text": "Hash based collections objects ko `Object` ke do methods se dhundte hain. `hashCode` ek number deta hai jisse **bucket** chuna jata hai. `equals` us bucket ke andar match confirm karta hai. Rule: **equal objects ke hash codes bhi equal hone chahiye**."},
+  {"title": "Key dhundne me do steps lagte hain", "caption": "Sirf ek bucket ki entries compare hoti hain, poora map nahi.", "rows": [
+    {"label": "1. hashCode"},
+    {"label": "2. equals"}
+  ]},
+  {"title": "Ek sahi key class", "notes": [
+    {"text": "Key immutable honi chahiye, nahi to wo map ke andar kho sakti hai."},
+    {"text": "Sirf usi value wale doosre UserId ke liye true."},
+    {"text": "Wahi field se bana jo equals me hai."},
+    {"text": "Logs readable bana deta hai."}
+  ]},
+  {"text": "HashMap ke andar"},
+  {"title": "put(key, value)", "steps": [
+    {"label": "key.hashCode()", "sub": "ek number"},
+    {"label": "bits failao", "sub": "h ^ (h >>> 16)"},
+    {"label": "index", "sub": "(n - 1) & hash"},
+    {"label": "bucket", "sub": "equals se compare karo"},
+    {"label": "store", "sub": "insert ya replace"}
+  ]},
+  {"title": "8 buckets wali table", "caption": "B aur C bucket 3 me takra gaye aur ek chain me jude hain.", "rows": [
+    {"label": "index"},
+    {"label": "entries"}
+  ]},
+  {"items": [
+    "Table 16 buckets se shuru hoti hai aur uska size hamesha power of two hota hai",
+    "Jab entries capacity ke **load factor** (0.75) guna se zyada ho jati hain, to wo double hoti hai aur dobara distribute hoti hai",
+    "Jab chain 8 entries se lambi ho jati hai, aur table me kam se kam 64 buckets hain, to wo bucket ek balanced tree ban jata hai",
+    "Ek `null` key allowed hai",
+    "Ye thread safe nahi hai, isliye threads ke beech `ConcurrentHashMap` use karo"
+  ]},
+  {"text": "Ek put ko haath se solve karna"},
+  {"text": "16 buckets ki table lo. `(n - 1) & hash` hash ke sirf sabse neeche ke 4 bits rakhta hai, jisse 0 se 15 ke beech ka number milta hai. Isiliye size hamesha power of two hota hai. Extra shift aur XOR step pehle upar ke bits ko neeche mix kar deta hai, taaki wo ignore na hon."},
+  {"title": "Teen one-letter keys daalna", "head": ["Key", "`hashCode()`", "16 buckets ke saath index", "Result"], "rows": [
+    ["`\"A\"`", "65", "`65 & 15` = 1", "Bucket 1 me nayi entry"],
+    ["`\"B\"`", "66", "`66 & 15` = 2", "Bucket 2 me nayi entry"],
+    ["`\"Q\"`", "81", "`81 & 15` = 1", "Collision: `\"A\"` ke baad chain me juda"]
+  ]},
+  {"title": "Teen puts ke baad table", "caption": "Q ka get bucket 1 par jata hai, A se puchta hai \"kya tum Q ho?\", jawab nahi milta hai, aur link follow karta hai.", "edges": [
+    null,
+    {"label": "next"},
+    null
+  ]},
+  {"text": "Resize table ko double karta hai, to hash ka ek aur bit ginti me aane lagta hai. Har entry ya to apne purane index par rehti hai ya theek purane size jitna upar chali jati hai. Agar tumhe pata hai ki lagbhag 1000 entries store karoge, to `HashMap.newHashMap(1000)` (Java 19) itni badi table banata hai ki baar baar resize na ho."},
+  {"title": "Jo key badal jaye wo kho jati hai", "notes": [
+    {"text": "Is waqt ke hash code se chune hue bucket me store hui."},
+    {"text": "List badalne se uska hash code badal jata hai."},
+    {"text": "Search ab naye hash se hoti hai aur entry ko miss kar deti hai, jabki wo andar hi hai."}
+  ]},
+  {"text": "Hash code ko shelf number samjho jo kitab rakhte waqt likha gaya tha. Agar kitab baad me apna number khud badal le, to tum galat shelf par jaoge aur bologe ki gum hai."},
+  {"text": "Iterators"},
+  {"text": "`for (String s : names)` list, set aur queue par kaise kaam karta hai, jo cheezein itne alag tarike se store karte hain? Har ek ek **iterator** de sakta hai: ek chhota object jo yaad rakhta hai ki tum kahan ho. Wo do sawaalon ka jawab deta hai: `hasNext()`, kya aur hai? aur `next()`, agla do."},
+  {"title": "For-each tumhare liye kya karta hai", "notes": [
+    {"text": "Collection se ek naya iterator maango."},
+    {"text": "`next` ek element return karta hai aur aage badhta hai."},
+    {"text": "Iterator ke through remove karo, taaki wo sync me rahe. Yahan `names.remove` use karoge to wo toot jayega."}
+  ]},
+  {"title": "Iterator elements ke beech ek bookmark ki tarah", "rows": [
+    {"label": "start"},
+    {"label": "next() ke baad"}
+  ]},
+  {"text": "Loop karte hue remove karna"},
+  {"text": "Iterator umeed karta hai ki collection waisi hi rahe jaisi shuru me thi. Agar tum uski peeth peeche add ya remove karo, to wo aksar notice kar leta hai aur `ConcurrentModificationException` throw karta hai. Ye ek hi thread me bhi hota hai, naam ke bawajood."},
+  {"title": "Safe removal", "notes": [
+    {"text": "For-each loop ke andar remove karne se ConcurrentModificationException aata hai. `removeIf` ya iterator use karo."},
+    {"text": "`List.of` ek unmodifiable list banata hai."}
+  ]},
+  {"text": "Sorting"},
+  {"title": "Comparable aur Comparator", "notes": [
+    {"text": "Record data ke liye ek chhoti class hai, baad me cover hogi."},
+    {"text": "Sabse zyada marks pehle."},
+    {"text": "Tie me names decide karte hain."}
+  ]},
+  {"title": "Library ki shelves", "text": "Hash code batata hai ki kaun si shelf par jana hai. `equals` spine padhkar exact kitab dhundna hai."},
+  {"text": "Map par chalna"},
+  {"title": "Entries, defaults aur computeIfAbsent", "notes": [
+    {"text": "List tabhi banao jab city nayi ho, phir usme add karo."},
+    {"text": "`entrySet` key aur value saath me deta hai."},
+    {"text": "Key missing ho to null se bachata hai."}
+  ]},
+  {"text": "ArrayList kaise badhti hai"},
+  {"text": "`ArrayList` andar ek aam array rakhti hai. Jab wo bhar jata hai, to wo ek bada array banati hai (lagbhag derh guna) aur sab kuch copy kar deti hai. Wo copy kabhi-kabhi hoti hai, isliye end me add karna average me sasta hai. Front me insert karne se har element khisakna padta hai, jiski cost O(n) hai."},
+  {"title": "Index 1 par X insert karne se baaki khisak jate hain", "rows": [
+    {"label": "pehle"},
+    {"label": "baad me"}
+  ]},
+  {"text": "Collection chunna"},
+  {"title": "Kramwar puchne wale sawaal", "root": {
+    "label": "Tumhe kya chahiye?",
+    "children": [
+     {"label": "Key se dhundna", "sub": "Map", "children": [
+       {"label": "koi bhi order: HashMap"},
+       {"label": "sorted: TreeMap"}
+     ]},
+     {"label": "Duplicates nahi", "sub": "Set", "children": [
+       {"label": "koi bhi order: HashSet"},
+       {"label": "insertion: LinkedHashSet"}
+     ]},
+     {"label": "Sequence rakhna", "sub": "ArrayList"},
+     {"label": "Baari-baari lena", "sub": "ArrayDeque ya PriorityQueue"}
+    ]
+  }},
+  {"title": "Wahi words teen sets me", "notes": [
+    {"text": "Pehli baar aane ka order."},
+    {"text": "Sorted."},
+    {"text": "Koi order promise nahi, isliye yahan sirf size print hota hai."}
+  ]},
+  {"text": "PriorityQueue action me"},
+  {"title": "Hamesha sabse chhota pehle milta hai", "notes": [
+    {"text": "Sabse bada pehle chahiye to `Comparator.reverseOrder()` pass karo."},
+    {"text": "`poll` head ko hata kar return karta hai."}
+  ]},
+  {"title": "Aam galtiyan", "head": ["Symptom", "Wajah", "Fix"], "rows": [
+    ["Jo key store ki thi uske liye `get` `null` deta hai", "Key class me `equals` aur `hashCode` nahi hain", "Dono override karo, ya record use karo"],
+    ["`int n = map.get(k);` par `NullPointerException`", "Missing key `null` deti hai, jo unbox nahi ho sakta", "`map.getOrDefault(k, 0)`"],
+    ["`ConcurrentModificationException`", "For-each ke andar remove kiya", "`removeIf` ya iterator"],
+    ["`add` par `UnsupportedOperationException`", "List `List.of` ya `toList()` se aayi thi", "Use wrap karo: `new ArrayList<>(list)`"],
+    ["Output order achanak badal gaya", "Tumne `HashMap` ke order par bharosa kiya", "`LinkedHashMap` ya `TreeMap`"]
+  ]},
+  {"title": "Khud try karo", "text": "Ek sentence me har word kitni baar aaya ye ginno aur top teen sabse zyada aane wale print karo. Ek list se duplicate numbers hatao, pehli baar aane ka order rakhte hue."},
+  {"text": "`equals` aur `hashCode` dono override karo, ya koi nahi. Ek bina doosre ke ek bug hai jo kabhi bhi saamne aa sakta hai."},
+  {"q": "Kaun si collection apni keys ko sorted rakhti hai?", "options": ["HashMap", "LinkedHashMap", "TreeMap", "ConcurrentHashMap"], "why": "TreeMap ek sorted map hai jo red-black tree par bana hai."},
+  {"q": "`equals` ke hisaab se do objects equal hain. Kya sach hona chahiye?", "options": ["Wo same reference hain", "Unke hash codes alag hain", "Hash codes ke baare me kuch nahi", "Unka hash code same hai"], "why": "Ye dono methods ke beech ka core contract hai."},
+  {"title": "Interview questions", "items": [
+    {"q": "ArrayList ya LinkedList?", "a": "Lagbhag har case me ArrayList. Wo references ko ek saath contiguous store karti hai, isliye index access aur iteration tez hain. LinkedList zyada memory leti hai aur index tak pahunchne ke liye use chalna padta hai. Queue ya stack ke liye aam taur par ArrayDeque behtar hai."},
+    {"q": "Jab do keys ka hash code same ho to kya hota hai?", "a": "Wo same bucket me jati hain. HashMap unhe `equals` se compare karta hai. Unequal keys chain ki tarah rakhi jati hain, ya chain badi ho jaye to tree ki tarah."},
+    {"q": "HashMap vs ConcurrentHashMap?", "a": "HashMap concurrent writes ke saath unsafe hai. ConcurrentHashMap fine grained locking aur `compute` aur `merge` jaise atomic methods ke saath safe concurrent access deta hai. Ye null keys aur values reject karta hai."}
+  ]},
+  {"items": [
+    "Structure is hisaab se chuno ki use padhoge kaise",
+    "HashMap `hashCode` aur `equals` par depend karta hai",
+    "For-each ke andar collection ko modify mat karo",
+    "Comparator se sort karo"
+  ]}
+ ]
+}

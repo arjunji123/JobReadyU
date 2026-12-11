@@ -1,0 +1,108 @@
+{
+ "title": "Load balancing aur auto scaling",
+ "summary": "Traffic ko kai servers me baanto, bimaar servers ko apne aap replace karo, aur sirf zarurat par grow karo.",
+ "part": "Part 3 · Scale aur data",
+ "blocks": [
+  {"text": "Ek server single point of failure hai"},
+  {"text": "Tumhara akela server crash ho gaya to site gayab. Wo popular ho gaya to rengne lagta hai. Dono ka jawab hai kai identical servers aur unke aage kuch jo kaam baante."},
+  {"text": "**Load balancer** har request leta hai aur use apne peeche ke kisi healthy server ko pass kar deta hai. AWS is family ko **Elastic Load Balancing** kehta hai. **Auto Scaling group** (ASG) sahi number me instances chalta rakhta hai."},
+  {"title": "Classic web setup", "edges": [{"label": "HTTPS"}, null, null, null, null]},
+  {"title": "Bank ka queue manager", "text": "Customers darwaze par ek hi queue me lagte hain. Manager har ek ko khula counter bhejta hai aur jis counter ka parda gira ho use skip karta hai. Queue badhti hai to aur counters khulte hain; bank khaali ho jaye to kuch band ho jaate hain. Load balancer manager hai. Auto Scaling group decide karta hai ki kitne counters par staff hai."},
+  {"title": "Balancer se guzarti ek request", "messages": [
+    {"text": "health check: GET /health"},
+    {"text": "200"},
+    {"text": "health check: GET /health"},
+    {"text": "koi jawab nahi"},
+    {"text": "GET /products"},
+    {"text": "forward (B ko unhealthy mark kiya gaya)"},
+    {"text": "200 aur page"},
+    {"text": "200 aur page"}
+  ]},
+  {"text": "Visitor ko sirf balancer dikhta hai. Balancer server se apna connection kholta hai, isliye server balancer ko caller ke roop me dekhta hai aur asli visitor ka address `X-Forwarded-For` header me milta hai."},
+  {"text": "Kaun sa load balancer?"},
+  {"text": "**HTTP** web ki request aur response ki language hai, aur **TCP** wo lower-level connection hai jis par wo chalti hai. Load balancers inme se ek level par kaam karte hain."},
+  {"title": "Wo do jo tumhe milenge", "head": ["", "Application Load Balancer (ALB)", "Network Load Balancer (NLB)"], "rows": [
+    ["Kya samajhta hai", "HTTP aur HTTPS", "TCP aur UDP (connectionless packets)"],
+    ["Kis basis par route kare", "Web address ka path ya host name", "Port number"],
+    ["Kab chuno", "Websites aur APIs", "Bahut high volume, non-web protocols, fixed IP addresses"]
+  ]},
+  {"text": "ALB ke teen hisse hote hain. **Listener** ek port par wait karta hai. **Rules** decide karte hain ki request kahan jaye. **Target group** un servers ka set hai jo use receive kar sakte hain, saath me ek **health check**: wo request jo balancer baar baar bhejta hai ye dekhne ke liye ki har server theek hai ya nahi."},
+  {"title": "Target group, balancer, listener", "notes": [
+    {"text": "App ko /health par 200 (success) dena hoga, nahi to server ko kharab maana jata hai."},
+    {"text": "ALB ko kam se kam do zones me subnets chahiye."},
+    {"text": "Certificate HTTPS ke liye tumhari site ki identity prove karta hai. AWS Certificate Manager (ACM) unhe issue aur renew karta hai."}
+  ]},
+  {"text": "Balancer ko ek lamba AWS hostname milta hai. Apna domain use karne ke liye use wahan point karte ho **Route 53** se, AWS ki **DNS** service, jo names ko addresses me translate karti hai."},
+  {"text": "/health ko sasta aur imaandar rakho. Agar wo har downstream service check karta hai, to ek slow database tumhare saare servers ko ek saath dead mark kar sakta hai."},
+  {"q": "Load balancer ek server ko traffic bhejna band kar deta hai jabki machine chal rahi hai. Sabse likely wajah kya hai?", "options": ["Server bahut naya hai", "DNS ne server ko cache kar liya", "Instance type bahut bada hai", "Server apna health check fail kar raha hai"], "why": "Jo targets health checks fail karte hain unhe rotation se hata diya jata hai jab tak wo dobara pass na karein."},
+  {"text": "Listener rules, upar se neeche padho"},
+  {"title": "ALB ek domain ko kaise route kar sakta hai", "head": ["Priority", "Agar request", "To"], "rows": [
+    ["10", "path `/api/*` hai", "API target group ko forward karo"],
+    ["20", "path `/images/*` hai", "image target group ko forward karo"],
+    ["default", "baaki kuch bhi", "web target group ko forward karo"]
+  ]},
+  {"text": "Target healthy kaise banta hai"},
+  {"title": "Target health states", "edges": [{"label": "enough checks pass"}, {"label": "checks fail"}, {"label": "fails in a row"}, {"label": "passes in a row"}, {"label": "being removed"}]},
+  {"text": "Auto Scaling groups"},
+  {"text": "Pehle tum ek **launch template** likhte ho: naye instance ke saved choices (image, type, security group, role, user data). Group phir usse instances banata hai aur count ko minimum aur maximum ke beech rakhta hai."},
+  {"title": "2 se 6 web servers ka group", "notes": [
+    {"text": "Ye launch template pehle se banao. $Latest uska sabse naya version leta hai."},
+    {"text": "2 se kam kabhi nahi, 6 se zyada kabhi nahi. Maximum tumhare bill ko bhi cap karta hai."},
+    {"text": "Do zones ke subnets, taaki instances phaile rahein."},
+    {"text": "Naye instances balancer se apne aap jud jaate hain."},
+    {"text": "Jo instances balancer unhealthy report kare unhe replace karo, boot hone ke liye 120 seconds dene ke baad."}
+  ]},
+  {"title": "CPU ko 50 percent ke paas rakhne ke liye scale karo", "notes": [
+    {"text": "Target tracking thermostat jaisa kaam karta hai: jo value chahiye wo batao aur group adjust karta hai."},
+    {"text": "Group ka average processor use. AWS badlaav trigger karne wale alarms khud banata hai."}
+  ]},
+  {"title": "Scaling ke kinds", "head": ["Kind", "Kab use karein"], "rows": [
+    ["Target tracking", "Load ek measurable number ko follow karta hai. Yahin se shuru karo"],
+    ["Step scaling", "Bade problem par bade jumps chahiye"],
+    ["Scheduled", "Pattern pata hai, jaise subah 10 baje sale"],
+    ["Predictive", "Traffic roz repeat hota hai aur capacity pehle se ready chahiye"]
+  ]},
+  {"text": "Walkthrough: target 50 percent ke saath ek busy ghanta"},
+  {"text": "Target tracking **average** ko target ke paas rakhne ki koshish karta hai. Mote taur par, zaruri count = current count times current average divided by target, upar round karke."},
+  {"title": "Group (min 2, max 6) ek spike ke through", "head": ["Time", "Instances", "Average CPU", "Group kya karta hai"], "rows": [
+    ["10:00", "2", "45%", "Kuch nahi"],
+    ["10:05", "2", "90%", "2 x 90 / 50 = 3.6, isliye scale out karke 4"],
+    ["10:10", "4", "48%", "Hold: target ke kareeb"],
+    ["10:30", "4", "95%", "4 x 95 / 50 = 7.6, lekin maximum 6 hai"],
+    ["12:00", "6", "15%", "Dheere dheere 2 ki taraf scale in"]
+  ]},
+  {"text": "Asli service CloudWatch alarms ko warm-up periods ke saath use karti hai aur scale out se zyada saavdhani se scale in karti hai, isliye exact times alag hote hain. Shape matter karta hai, 10:30 ki ceiling bhi: maximum par users ko feel hone lagta hai."},
+  {"text": "Stateless servers"},
+  {"text": "Ye kaam kare, iske liye koi bhi server koi bhi request handle kar paye. Kuch important sirf ek machine par nahi rehna chahiye, kyunki wo machine gayab ho sakti hai. Aise servers **stateless** kehlate hain."},
+  {"left": {"title": "Scale karne par toot jaata hai", "items": ["Uploads local disk par save", "Login sessions app memory me", "Scheduled job har copy par chal rahi", "Logs sirf machine par"]}, "right": {"title": "Saaf scale hota hai", "items": ["Uploads S3 me jaate hain", "Sessions database ya cache me (fast in-memory store)", "Ek scheduler, web group ke bahar", "Logs central service ko bheje jaate hain"]}},
+  {"text": "Doosra server jodte hi \"users baar baar logout ho rahe hain\" aana memory me stored sessions ka textbook sign hai."},
+  {"text": "Naya version release karna"},
+  {"text": "Chalte servers me login karke edit mat karo. Launch template ka naya version publish karo, phir **instance refresh** start karo: group instances ko thode thode karke replace karta hai, serve karne ke liye kaafi healthy instances rakhte hue."},
+  {"title": "Fleet ko roll karo", "notes": [
+    {"text": "Purane hatane se pehle naye instances add karo, taaki capacity kabhi na gire."}
+  ]},
+  {"q": "Desired capacity 3 wale Auto Scaling group me tum ek instance haath se terminate kar dete ho. Kya hoga?", "options": ["Group 2 par rehta hai", "Group 3 par wapas aane ke liye replacement launch karta hai", "Poora group delete ho jata hai", "Load balancer hat jata hai"], "why": "Group lagatar desired capacity se match karne ki koshish karta rehta hai."},
+  {"text": "Jaane se pehle kaam khatam karna"},
+  {"text": "Instance hatate waqt balancer pehle use nayi requests bhejna band karta hai aur current wali khatam hone ka wait karta hai. Ise **connection draining** kehte hain, jo target group par **deregistration delay** ke roop me set hoti hai. Tumhari app ko bhi cooperate karna chahiye: stop signal par jo kar rahi hai use khatam kare aur phir exit ho. Iske bina har release ya scale-in kuch users ko beech me kaat deta hai."},
+  {"title": "Balancer aur group ki problems", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["ALB se 503", "Koi registered ya healthy targets nahi", "Target health aur uski reason check karo"],
+    ["502", "Target ne connection band kar diya ya kharab reply bheja", "App logs, port aur protocol dekho"],
+    ["504", "Target ne bahut der se jawab diya", "Fast karo, ya kaam ko queue me daalo"],
+    ["Instances launch hoke loop me mar jaate hain", "Health check app ready hone se pehle start hota hai, ya path galat hai", "Grace period badhao, path fix karo"],
+    ["Group kabhi scale nahi karta", "Scaling policy nahi hai, ya pehle se maximum par hai", "Ek add karo; `max-size` review karo"]
+  ]},
+  {"title": "Khud try karo", "text": "Ek group me min 2, max 10 aur target 60 percent hai. Wo 90 percent average par 3 instances chala raha hai. Use kitne par jana chahiye? Sahi answer: 3 x 90 / 60 = 4.5, upar round karke 5. Phir batao ki agar maximum 4 hota to average ka kya hota: wo 68 percent ke paas rehta, target se upar."},
+  {"title": "Interview questions", "items": [
+    {"q": "Vertical aur horizontal scaling me kya difference hai?", "a": "Vertical scaling ek machine ko bada karta hai; simple hai lekin ceiling hoti hai aur aksar restart chahiye. Horizontal scaling balancer ke peeche aur machines jodta hai; stateless design chahiye aur fault tolerance milti hai."},
+    {"q": "AWS par web application ko highly available kaise banaoge?", "a": "Kam se kam do zones me ALB, un zones me phailaa hua Auto Scaling group jiska minimum do ho, health checks, stateless servers aur Multi-AZ database."},
+    {"q": "Tumhara group baar baar instances launch aur terminate kar raha hai. Kyun?", "a": "Aksar naye instances health checks fail karte hain: app start nahi hoti, health path ya port galat hai, security group balancer ko block karta hai, ya grace period boot time se chhota hai."}
+  ]},
+  {"items": [
+    "Load balancer requests ko healthy targets me baantta hai.",
+    "Web traffic ke liye ALB, lower-level ya extreme volume ke liye NLB.",
+    "ASG count sahi rakhta hai aur failures replace karta hai.",
+    "Scaling tabhi kaam karti hai jab servers stateless hon.",
+    "Instances edit karke nahi, replace karke release karo."
+  ]}
+ ]
+}

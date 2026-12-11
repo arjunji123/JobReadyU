@@ -1,0 +1,142 @@
+{
+ "title": "Comprehensions, Iterators, Generators aur Decorators",
+ "summary": "Wo chaar ideas jo code ko \"Pythonic\" banate hain, ek-ek step karke samjhaye gaye.",
+ "part": "Part 4 · Intermediate",
+ "blocks": [
+  {"text": "Comprehensions: ek line me collection banao"},
+  {"text": "Bahut common loop ye hota hai: empty list banao aur usme append karte jao. **Comprehension** wahi baat ek readable line me kehta hai: `[expression for item in source if condition]`."},
+  {"tabs": [{"label": "Loop"}, {"label": "Comprehension"}]},
+  {"title": "List, dict, set aur nested forms", "notes": [
+   {"text": "key: value ke saath braces dict banate hain"},
+   {"text": "Ek value ke saath braces set banate hain"},
+   {"text": "for se PEHLE if/else value chunta hai; for ke BAAD wala if filter karta hai"},
+   {"text": "for ke parts ko left se right padho, nested loops ki tarah"}
+  ]},
+  {"title": "Readability jeetti hai", "text": "Comprehension ko do conditions aur do loops chahiye to normal loop likho. Aur comprehension ko sirf side effects ke liye use mat karo, jaise printing."},
+  {"text": "Iterables aur iterators"},
+  {"text": "Jis par bhi tum loop chala sako wo **iterable** hai: lists, strings, dicts, files. Jab `for` loop shuru hota hai, wo iterable se ek **iterator** maangta hai, aisa object jo apni position yaad rakhta hai aur har baar `next()` call karne par ek item deta hai."},
+  {"title": "For loop, haath se", "notes": [
+   {"text": "iter() iterable se iterator nikalta hai"},
+   {"text": "next() ek item deta hai aur aage badhta hai"},
+   {"text": "StopIteration se end ka signal milta hai; for ise chupchaap handle kar leta hai"}
+  ]},
+  {"title": "For loop kya karta hai", "messages": [
+   {"text": "iter()"},
+   {"text": "iterator"},
+   {"text": "next()"},
+   {"text": "\"red\""},
+   {"text": "phir next() ..."},
+   {"text": "StopIteration"}
+  ]},
+  {"text": "Generators: values jab maango tab"},
+  {"text": "**Generator** iterator likhne ka aasaan tarika hai. `return` ki jagah `yield` use karo. Har `yield` ek value deta hai aur function ko **pause** kar deta hai; agli request ke time function wahin se resume hota hai, saare local variables waise ke waise."},
+  {"title": "Pause hota dekho", "notes": [
+   {"text": "n do aur yahin freeze ho jao"},
+   {"text": "Ise call karne par abhi KUCH nahi chalta"},
+   {"text": "Pehle yield tak chalta hai"},
+   {"text": "Resume hota hai, aur yield nahi milta, to loop khatam"}
+  ]},
+  {"text": "`return` matlab building chhod ke nikal jana. `yield` matlab break par jana aur apne page me bookmark laga dena: tum ek value de dete ho, aur agli baar bilkul usi line se aage badhte ho, saare variables waise hi jaise chhode the."},
+  {"title": "Order par pakana", "text": "List ek buffet hai: sab kuch pehle se pak chuka hai aur jagah ghera hai. Generator dosa counter hai: agla tabhi banta hai jab tum maangte ho."},
+  {"title": "Memory aur generator expressions", "notes": [
+   {"text": "Round brackets: generator expression, abhi kuch compute nahi hua"},
+   {"text": "getsizeof size bytes me batata hai"},
+   {"text": "Generator ko consume kar leta hai"},
+   {"text": "Ab ye khaali hai: generator sirf ek baar use hota hai"}
+  ]},
+  {"title": "Ek chhoti pipeline", "notes": [
+   {"text": "Socho ye ek bahut badi log file padh raha hai"},
+   {"text": "yield from kisi aur iterable ka har item aage pass kar deta hai"},
+   {"text": "Ek baar me ek line teeno stages se hokar guzarti hai"}
+  ]},
+  {"text": "Decorators: function ko wrap karna"},
+  {"text": "*Functions* lecture ke do facts yaad karo: functions values hote hain, aur inner function variables yaad rakh sakta hai (closure). **Decorator** dono use karta hai. Wo ek function leta hai aur ek naya function return karta hai jo uske aas-paas kuch extra karta hai."},
+  {"title": "Step 1: @ symbol ke bina", "notes": [
+   {"text": "Original function receive karta hai"},
+   {"text": "Use call karta hai, phir result badal deta hai"},
+   {"text": "Name ko wrapped version se replace karo"}
+  ]},
+  {"text": "`def greet` ke upar `@shout` likhna bilkul `greet = shout(greet)` jaisa hi hai. Bas yahi poora raaz hai."},
+  {"title": "Step 2: sahi, reusable decorator", "notes": [
+   {"text": "Original naam aur docstring bacha ke rakhta hai"},
+   {"text": "Koi bhi arguments accept karo taaki har function par chale"},
+   {"text": "Asli function call karo aur uska result rakh lo"},
+   {"text": "Ye return bhool gaye to sab None dene lagega"},
+   {"text": "add = timed(add) ke barabar"}
+  ]},
+  {"title": "Step 3: settings wala decorator", "notes": [
+   {"text": "Bahari layer settings receive karti hai"},
+   {"text": "Beech wali layer function receive karti hai"},
+   {"text": "Andar wali layer har call par chalti hai"},
+   {"text": "retry(times=3) pehle chalta hai aur decorate return karta hai"}
+  ]},
+  {"text": "Teen layers darawni lagti hain, to har ek ko ek kaam de do. `retry(times=3)` tumhari settings leta hai. `decorate` tumhara function leta hai. `wrapper` wo hai jo `fetch()` call karne par har baar asal me chalta hai. Har andar wali layer yaad rakhti hai ki bahar wali ko kya mila tha."},
+  {"title": "Decorated function ko call karna", "layers": [
+   {"label": "tumhara call: fetch()"},
+   {"label": "wrapper", "sub": "pehle aur baad me extra kaam"},
+   {"label": "original fetch", "sub": "asli kaam"}
+  ]},
+  {"title": "Decorators jo tum dekhoge", "head": ["Decorator", "Maksad"], "rows": [
+   ["`@property`, `@classmethod`, `@staticmethod`", "method behaviour (OOP lecture)"],
+   ["`@functools.cache`", "same arguments ke results yaad rakho"],
+   ["`@dataclasses.dataclass`", "class ka boilerplate generate karo (agla lecture)"],
+   ["`@app.get(\"/\")`", "web route register karo (FastAPI lecture)"]
+  ]},
+  {"title": "cache slow recursion ko tez bana deta hai", "notes": [
+   {"text": "n ki har value sirf ek baar compute hoti hai"}
+  ]},
+  {"text": "Decorator confuse kare to dimaag me @ wali line hata do aur `name = decorator(name)` wala version likho. Wo phir ordinary code ban jata hai."},
+  {"text": "Walkthrough: lazy pipeline ek baar me ek item kheenchti hai"},
+  {"title": "Order dekhne ke liye har stage par print karo", "notes": [
+   {"text": "Pipeline banane se kuch nahi chalta; for loop kheenchna shuru karta hai"},
+   {"text": "Pichhle stage se bilkul ek item maangta hai"}
+  ]},
+  {"text": "Dhyan do ki item 1 poora guzar jata hai, tab jaake item 2 banta hai. Lists me tum pehle teeno `produce` lines dekhte. Isiliye generator pipeline tumhari memory se badi file bhi process kar sakti hai."},
+  {"title": "List, generator expression ya generator function", "head": ["", "List comprehension", "Generator expression", "Generator function"], "rows": [
+   ["Kaise likhte hain", "`[x for x in a]`", "`(x for x in a)`", "`yield` ke saath `def`"],
+   ["Values kab banti hain", "Ek saath sab", "Maangne par", "Maangne par"],
+   ["Do baar loop?", "Haan", "Nahi", "Nahi (dobara call karo)"],
+   ["`len` aur indexing", "Haan", "Nahi", "Nahi"],
+   ["Kis ke liye best", "Chhote results jo reuse karne hain", "`sum`, `any`, `join` ko feed karna", "Kai steps wala logic"]
+  ]},
+  {"title": "Symptom, wajah, fix", "head": ["Symptom", "Wajah", "Fix"], "rows": [
+   ["Generator par doosra loop kuch nahi karta", "Wo khatam ho chuka hai", "List banao, ya naya generator banao"],
+   ["Decorated function `None` return karta hai", "Wrapper `return func(...)` bhool gaya", "Result return karo"],
+   ["`TypeError: wrapper() takes 0 positional arguments`", "Wrapper arguments accept nahi karta", "`*args, **kwargs` use karo"],
+   ["`help()` `wrapper` dikhata hai", "`functools.wraps` nahi hai", "`@functools.wraps(func)` add karo"]
+  ]},
+  {"text": "Ek level aur gehre"},
+  {"text": "Class ke roop me likha iterator"},
+  {"text": "Generator tumhe kis cheez se bachata hai ye dekhne ke liye, wahi idea haath se **iterator protocol** ke do methods se banaya hai: `__iter__` iterator return karta hai aur `__next__` agla item return karta hai."},
+  {"tabs": [{"label": "Class"}, {"label": "Generator"}]},
+  {"text": "any, all aur endless sequences"},
+  {"title": "Lazy tools", "notes": [
+   {"text": "Kam se kam ek true ho to True; pehle hit par ruk jata hai"},
+   {"text": "Sab true hon tabhi True"},
+   {"text": "count apne aap kabhi khatam nahi hota"},
+   {"text": "islice sirf pehle 5 leta hai"}
+  ]},
+  {"text": "Decorators ko stack karna"},
+  {"text": "Ek function par kai decorators laga sakte ho. Wo **neeche se upar** apply hote hain, isliye sabse upar wala sabse bahari layer ban jata hai."},
+  {"title": "Order matter karta hai", "notes": [
+   {"text": "Doosre number par apply hota hai: bahari layer"},
+   {"text": "Pehle apply hota hai: function ke sabse paas"}
+  ]},
+  {"title": "3.15 me naya", "text": "Comprehensions ab star ke saath unpack kar sakte hain: `[*row for row in grid]` ek level flatten karta hai. Purane versions par is lecture ke shuru me dikhaya do-`for` wala form use karo, wo har jagah chalta hai."},
+  {"q": "Generator function ko call karne par kya return hota hai?", "options": ["Pehli yielded value", "Saari values ki list", "Ek generator object, abhi koi code nahi chala", "`None`"], "why": "Body tabhi shuru hoti hai jab tum pehli value maangte ho."},
+  {"q": "`def save()` ke upar `@log` kiske barabar hai?", "options": ["`log = save(log)`", "`save = log(save)`", "`save = log()`", "`log(save())`"], "why": "Function decorator ko pass hota hai aur name us result par re-bind ho jata hai."},
+  {"title": "Interview questions", "items": [
+   {"q": "Iterable vs iterator?", "a": "Iterable se iterator banta hai (`__iter__`). Iterator ek-ek karke items deta hai (`__next__`) aur khatam hone par `StopIteration` raise karta hai."},
+   {"q": "Generator kyun use karein?", "a": "Wo lazily compute karta hai, isliye bahut bade ya endless sequences ke liye bhi memory chhoti rehti hai, aur results turant aane lagte hain."},
+   {"q": "`functools.wraps` kyun?", "a": "Iske bina decorated function wrapper ka naam aur docstring dikhata hai, jisse debugging aur functions inspect karne wale tools ko dikkat hoti hai."}
+  ]},
+  {"title": "Khud try karo", "text": "Ek decorator `count_calls` likho jo calls ki ginti `wrapper.calls` me store kare. `add(a, b)` ko decorate karo aur teen baar call karo. Sahi result: `add.calls` `3` ho, `add(2, 3)` ab bhi `5` return kare, aur `add.__name__` ab bhi `add` ho."},
+  {"items": [
+   "Comprehensions lists, dicts aur sets ko chhota aur saaf banate hain.",
+   "`for` andar se `iter()` aur `next()` use karta hai.",
+   "`yield` function ko pause karta hai aur values lazily deta hai.",
+   "Generator sirf ek baar consume hota hai.",
+   "Decorator bas `name = decorator(name)` hai, behtar syntax ke saath."
+  ]}
+ ]
+}

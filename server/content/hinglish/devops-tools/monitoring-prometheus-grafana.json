@@ -1,0 +1,111 @@
+{
+ "title": "Prometheus aur Grafana se monitoring",
+ "summary": "Running software ko numbers me badlo, PromQL me achhe sawaal pucho, aur alert tabhi do jab kisi ko action lena ho.",
+ "part": "Part 4 · Ship and operate",
+ "blocks": [
+  {"text": "Prometheus kaise kaam karta hai"},
+  {"text": "**Prometheus** **metrics** collect karta hai, yaani waqt ke saath naape gaye numbers. Wo alag hai kyunki wo **pull** karta hai: schedule par har target se ek plain text page, aam taur par `/metrics`, fetch karta hai. Wo Kubernetes se targets discover karta hai, samples ko apne time-series database me store karta hai aur rules evaluate karta hai."},
+  {"title": "Aam monitoring stack", "edges": [{"label": "scrape"}, {"label": "scrape"}, {"label": "query"}, {"label": "firing alerts"}, {"label": "page ya ticket"}]},
+  {"text": "**Exporter** unn cheezon ko translate karta hai jo Prometheus ki bhasha nahi bolti: Linux machines ke liye `node_exporter`, databases ke liye aur. `kube-state-metrics` Kubernetes objects ki state report karta hai."},
+  {"title": "Metric types", "head": ["Type", "Behaviour", "Example", "Query kaise karein"], "rows": [
+    ["Counter", "Sirf upar jata hai (restart par reset)", "`http_requests_total`", "`rate()` ya `increase()`"],
+    ["Gauge", "Upar neeche hota hai", "`queue_depth`", "Seedhi value, `max_over_time()`"],
+    ["Histogram", "Observations ko buckets me ginta hai", "`http_request_duration_seconds`", "`histogram_quantile()`"],
+    ["Summary", "Client quantiles calculate karta hai", "`rpc_duration_seconds`", "Pods ke across combine nahi ho sakta"]
+  ]},
+  {"title": "/metrics kaisa dikhta hai", "notes": [
+    {"text": "Naam plus labels ek time series ko pehchante hain. Number running total hai."},
+    {"text": "le ka matlab \"less than or equal\": 9100 requests zyada se zyada 0.1 seconds me hui."},
+    {"text": "Buckets cumulative hote hain, isliye +Inf total count ke barabar hai."}
+  ]},
+  {"title": "Cardinality explosion", "text": "Label values ka har unique combination nayi series hai. User id, email ya poora URL rakhne wala label lakhon series bana sakta hai aur Prometheus gira sakta hai. Labels chhote, bounded sets ke liye hain."},
+  {"text": "Label me route template (/orders/:id) rakho, real path kabhi nahi. Ye ek aadat hairani ki hadd tak weekends bachati hai."},
+  {"q": "Request counter me kaun sa label add karna sabse khatarnak hai?", "options": ["method", "status", "region", "user_id"], "why": "user_id unbounded hai, isliye har user ke liye ek series banti hai. Baaki chhote, fixed set ki values lete hain."},
+  {"title": "Round par meter reader", "text": "Prometheus har kuch seconds me round lagata hai aur har meter padhta hai. Counter bijli ka meter hai jo sirf chadhta hai, isliye tumhe parwah hoti hai ki wo kitni tez chadh raha hai. Gauge thermometer hai. Jo meter padha na ja sake wo khud ek khabar hai."},
+  {"title": "Ek scrape aur uske baad", "messages": [
+    {"text": "GET /metrics (har 30s)"},
+    {"text": "current values text me"},
+    {"text": "samples ko timestamp ke saath store karo"},
+    {"text": "rules evaluate karo"},
+    {"text": "alert firing"},
+    {"text": "ek grouped notification"}
+  ]},
+  {"text": "Apni app se metrics expose karwana"},
+  {"title": "Ek counter aur ek histogram", "notes": [
+    {"text": "Official Python client library. Ise pip se install karo."},
+    {"text": "Library counter names me _total jodti hai, isliye ye http_requests_total ke roop me dikhta hai."},
+    {"text": "Background thread me port 8000 par /metrics serve karta hai. Real server iske baad bhi chalta rehta hai."},
+    {"text": "Block ko time karta hai aur use bucket me daalta hai."},
+    {"text": "Labels ke is combination ke liye ek add karo."}
+  ]},
+  {"text": "PromQL jo apni keemat vasool kare"},
+  {"text": "Services ke liye **RED** yaad rakho: Rate, Errors, Duration. Machines aur resources ke liye **USE**: Utilisation, Saturation, Errors."},
+  {"title": "Ek service ke liye RED", "notes": [
+    {"text": "Har route ki requests per second, paanch minute par average."},
+    {"text": "Regular expression: 500 se 599 tak har status."},
+    {"text": "Errors ko saari requests se divide karne par error ratio milta hai."},
+    {"text": "95th percentile: 95 percent requests itni ya usse zyada tez thi."},
+    {"text": "Sum karte waqt le label rakho, warna quantile calculate nahi ho sakta. Pehle rate lagao, phir sum."}
+  ]},
+  {"text": "Averages ki jagah percentiles prefer karo. 200 ms ka average bees me se ek user ko paanch second wait karte hue chhupa sakta hai. Naye **native histograms** kam bucket planning me finer resolution dete hain; classic buckets tumhe phir bhi har jagah milenge."},
+  {"text": "Walkthrough: rate() asal me kya compute karta hai"},
+  {"text": "Prometheus ne ek counter ko har minute scrape kiya aur ye totals dekhe. Restart ko note karo."},
+  {"title": "http_requests_total ke samples", "caption": "Minute 3 par process restart hua aur phir zero se ginna shuru kiya.", "rows": [
+    {"label": "minute"}, {"label": "value"}, {"label": "increase"}
+  ]},
+  {"text": "Jo counter neeche jaye use reset maana jata hai, isliye wahan increase 30 hai, minus 190 nahi. Total increase 60 + 60 + 30 + 60 = 210 hai 240 seconds me, jo lagbhag 0.9 requests per second hai. Real function window ke edges tak extrapolate bhi karta hai, isliye results thode alag hote hain. Isi liye counter values ko kabhi haath se subtract nahi karte."},
+  {"title": "Buckets se percentile padhna", "head": ["Bucket", "Itne ya kam par requests", "10439 ka share"], "rows": [
+    ["`le=\"0.1\"`", "9100", "87.2%"],
+    ["`le=\"0.5\"`", "10300", "98.7%"],
+    ["`le=\"+Inf\"`", "10439", "100%"]
+  ]},
+  {"text": "95th percentile 0.1 aur 0.5 seconds ke beech girta hai. Prometheus us bucket ke andar ek point estimate karta hai, yahan lagbhag 0.37 seconds. Bucket edges ko un targets ke paas rakho jinki tumhe parwah hai, warna estimate moti hoti hai."},
+  {"text": "Alerts"},
+  {"title": "orders-rules.yml", "notes": [
+    {"text": "Recording rule mehnge expression ko ek baar compute karke naye naam se save karta hai."},
+    {"text": "Condition. Jo bhi series ye return kare wo pending alert ban jati hai."},
+    {"text": "Firing se pehle ise das minute tak true rehna padta hai, jisse chhote blips ignore ho jate hain."},
+    {"text": "Alertmanager labels par route karta hai: page kisi ko jagata hai, ticket ruk sakta hai."},
+    {"text": "Har page me likha hona chahiye ki aage kya karna hai."}
+  ]},
+  {"title": "Alertmanager kya jodta hai", "head": ["Feature", "Kyun matter karta hai"], "rows": [
+    ["Grouping", "50 failing pods ke liye 50 ki jagah ek notification"],
+    ["Routing", "Database alerts database team ko bhejo"],
+    ["Inhibition", "Poore cluster ka alert firing ho to service alerts mute karo"],
+    ["Silences", "Planned kaam ke dauran jaane pehchaane noise ko end time ke saath shaant karo"]
+  ]},
+  {"text": "Page kis par milna chahiye"},
+  {"text": "**Four golden signals** se shuru karo: latency, traffic, errors aur saturation. Phir **symptoms** ko **causes** se alag karo. Users symptoms feel karte hain, jaise failed checkouts ya slow pages. High CPU sirf ek possible cause hai, aur jo busy machine sabko tez serve kar rahi hai wo apna kaam kar rahi hai."},
+  {"left": {"title": "Kharab page", "items": ["Ek pod par CPU 80% se upar", "Ek pod ek baar restart hua", "Disk 70% par aur dheere badh rahi hai"]}, "right": {"title": "Achha page", "items": ["Checkout error ratio normal se kaafi upar", "95th percentile latency das minute tak target tod rahi hai", "Disk ke kuch ghanton me full hone ka anumaan hai"]}},
+  {"text": "Jab data **missing** ho jaye tab bhi alert do. Har pod gayab ho jaye to error ratio kuch bhi return nahi karta aur chup rehta hai. Failing targets ke liye `up == 0` aur jo series exist karni chahiye uske liye `absent()` use karo. Aakhir me, cluster ke bahar kuch aisa hona chahiye jo check kare ki monitoring khud zinda hai, aksar ek hamesha firing rehne wala \"watchdog\" alert jiski khamoshi alarm bajati hai."},
+  {"text": "Kubernetes me wire karna"},
+  {"text": "`kube-prometheus-stack` Helm chart Prometheus, Alertmanager, Grafana aur exporters install karta hai. Uske operator ke saath tum **ServiceMonitor** se declare karte ho ki kya scrape karna hai."},
+  {"title": "servicemonitor.yaml", "notes": [
+    {"text": "Chart default me un monitors ko uthata hai jin par uske release name ka label hota hai. Label missing hona hi wajah hai ki target kabhi nahi dikhta."},
+    {"text": "Service object ke labels se match karta hai, pods ke nahi."},
+    {"text": "Service port ka naam."}
+  ]},
+  {"text": "Achha Grafana dashboard top row me \"kya users ko takleef ho rahi hai?\" ka jawab deta hai. CPU graphs neeche aate hain, wajah dhoondhne ke liye."},
+  {"q": "http_requests_total naam ka counter 1,200,000 dikha raha hai. Kaun sa expression pichhle paanch minute ki requests per second deta hai?", "options": ["rate(http_requests_total[5m])", "http_requests_total / 300", "avg(http_requests_total)", "sum(http_requests_total)"], "why": "rate() window me per-second increase naapta hai aur counter resets ko handle karta hai."},
+  {"title": "Monitoring problems: symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["Prometheus me target missing hai", "ServiceMonitor labels ya selector match nahi karte", "Targets page aur labels check karo"],
+    ["Target `DOWN`", "Galat port ya path, ya NetworkPolicy", "Cluster ke andar se `/metrics` par curl karo"],
+    ["Graph khaali hai", "Metric name ya label me typo", "Pehle expression box me bas naam type karo"],
+    ["Alert kabhi fire nahi hota", "`for` time spike se lamba hai, ya data nahi hai", "Rule page check karo; `absent()` add karo"]
+  ]},
+  {"title": "Khud try karo", "text": "Ho sake to scratch environment me `prometheus-client` install karo, `handle_orders()` ko teen baar call karo, script ko `input()` se chalta rakho, aur ye address kholo: `http://localhost:8000/metrics`. Sahi result `http_requests_total{route=\"/orders\",status=\"200\"} 3.0` dikhata hai aur histogram ka `_count` 3 hota hai."},
+  {"title": "Interview questions", "items": [
+    {"q": "Prometheus push ki jagah pull kyun karta hai?", "a": "Server load control karta hai aur expected targets jaanta hai, isliye failed scrape khud problem ka signal hai (up metric). Short-lived batch jobs apwad hain aur Pushgateway use kar sakti hain."},
+    {"q": "Active connections ki sankhya ke liye counter ya gauge?", "a": "Gauge, kyunki wo badhti aur ghatti hai. Counter unke liye jo sirf accumulate hoti hain, jaise total connections opened."},
+    {"q": "Alert fatigue kaise kam karoge?", "a": "Sirf user-visible symptoms par page karo jinhe abhi action chahiye, baaki ko tickets me bhejo, group aur inhibit karo, for duration lagao, runbook link karo aur wo alerts delete karo jo kabhi action tak nahi pahunchte."},
+    {"q": "Metrics ko ek saal tak kaise rakhoge?", "a": "Akela Prometheus local, chhoti retention ke liye bana hai. Data ko Thanos ya Mimir jaise long-term systems ya managed service me bhejo, aksar downsampling ke saath."}
+  ]},
+  {"items": [
+    "Prometheus scrape, store aur rules evaluate karta hai; Alertmanager notify karta hai; Grafana draw karta hai.",
+    "Counters ko `rate()` chahiye; histograms ko quantiles ke liye `le` chahiye.",
+    "Label values bounded rakho.",
+    "Symptoms par alert do, runbook ke saath.",
+    "Services ke liye RED, resources ke liye USE."
+  ]}
+ ]
+}

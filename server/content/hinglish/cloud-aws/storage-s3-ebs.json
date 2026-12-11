@@ -1,0 +1,117 @@
+{
+ "title": "Storage: S3, EBS aur EFS",
+ "summary": "Files jo hamesha rehti hain, disks jo servers ki hoti hain, aur dono ko private aur affordable kaise rakhein.",
+ "part": "Part 2 · Compute, storage, network",
+ "blocks": [
+  {"text": "Storage ke teen shape"},
+  {"title": "Data kaise use hota hai us hisaab se chuno", "head": ["", "S3 (object)", "EBS (block)", "EFS (file)"], "rows": [
+    ["Dikhta kaisa hai", "Files jo web requests se fetch hoti hain", "Ek raw disk", "Ek shared network folder"],
+    ["Kaun use karta hai", "Koi bhi jiske paas permission ho", "Aksar ek instance", "Ek saath kai machines"],
+    ["Kahan rehta hai", "Ek Region, kai zones me", "Ek Availability Zone", "Ek Region (standard setup)"],
+    ["Typical use", "Uploads, backups, websites, logs", "Operating system, databases", "Servers ke beech shared content"]
+  ]},
+  {"title": "Warehouse, hard drive, shared almari", "text": "S3 ek bada warehouse hai: tum label laga dabba doge aur label bolke wapas maangoge. EBS wo hard drive hai jo tumhare apne computer me lagi hai. EFS corridor me rakhi almari hai jo kai offices ek saath kholte hain."},
+  {"text": "S3 object ko wahin edit kyun nahi kar sakte"},
+  {"text": "Block disk program ko file ke beech ke kuch bytes badalne deti hai, jo databases ko chahiye. S3 poore objects ke saath kaam karta hai: tum poora object PUT karte ho aur wapas GET karte ho (ya uske bytes ki ek range). Ek line badalne ka matlab hai object dobara upload karna. Isi wajah se database EBS par rehta hai aur photo S3 me."},
+  {"title": "S3 me ek upload", "steps": [
+    {"label": "PUT request", "sub": "bucket, key, bytes"},
+    {"label": "permission check", "sub": "IAM aur bucket policy"},
+    {"label": "encrypt", "sub": "default me on"},
+    {"label": "zones me copy", "sub": "kai facilities"},
+    {"label": "200 OK", "sub": "ab jaake store hua"}
+  ]},
+  {"text": "S3: buckets, objects aur keys"},
+  {"text": "**S3** (Simple Storage Service) **objects** store karta hai: ek file plus uske baare me kuch information. Objects ek **bucket** me rehte hain, aur har ek ka ek naam hota hai jise **key** kehte hain, jaise `invoices/2026/12/a17.pdf`. Slashes folders jaise dikhte hain lekin sirf naam ka hissa hain. Default me bucket ka naam saare AWS accounts me unique hona chahiye."},
+  {"text": "S3 99.999999999 percent **durability** ke liye design kiya gaya hai, yaani object kho jaane ka chance bahut kam hai. Durability ka matlab ye nahi ki tumse bhi protection mil gayi: file delete karo to wo delete ho jati hai, bahut reliably."},
+  {"title": "Rozmarra ke S3 commands", "notes": [
+    {"text": "mb ka matlab \"make bucket\". Apna unique naam chuno."},
+    {"text": "Upload. Download ke liye dono paths swap karo."},
+    {"text": "Sirf wahi copy karo jo badla hai. --dryrun pehle plan dikha deta hai."},
+    {"text": "Presigned URL ek private object ka temporary web link hota hai, yahan 600 seconds ke liye valid."}
+  ]},
+  {"title": "Public bucket ke bina private files", "messages": [
+    {"text": "mujhe apna invoice chahiye"},
+    {"text": "check karo ye user ka hai ya nahi"},
+    {"text": "presigned URL, chhota expiry"},
+    {"text": "us URL se GET"},
+    {"text": "file"}
+  ]},
+  {"text": "Ise private rakho"},
+  {"text": "Naye buckets me **Block Public Access** on hota hai, aur S3 naye objects ko default me **encrypt** karta hai (unhe scrambled store karta hai, sirf authorised requests se readable). Block ko on rehne do. Website publish karni ho to CloudFront aage lagao aur bucket sirf CloudFront ko padhne do."},
+  {"title": "Error fix karne ke liye block band kar dena", "text": "\"Access Denied\" aksar policy me missing permission hota hai. Bucket ko poori duniya ke liye khol dene se message hat jata hai aur data leak ban jata hai."},
+  {"text": "Presigned link jiske paas ho wo expire hone tak use kar sakta hai. Use ticket jaisa samjho, aur lifetime chhoti rakho."},
+  {"q": "Tumhe logged-in customer ko S3 se ek private file kuch minutes ke liye download karne deni hai. Sabse achha kya hai?", "options": ["Chhote expiry wala presigned URL generate karo", "Bucket ko public kar do", "Use access key email kar do", "File ko EBS volume me copy kar do"], "why": "Presigned URL ek single object ka temporary access deta hai, baaki kuch expose kiye bina."},
+  {"text": "Walkthrough: delete karo aur wapas lao"},
+  {"text": "Versioning on ho to delete kuch hatata nahi. Wo upar ek **delete marker** laga deta hai."},
+  {"title": "Ek key ke versions", "caption": "Sabse left wala current hai.", "rows": [
+    {"label": "upload"},
+    {"label": "dobara upload"},
+    {"label": "delete"},
+    {"label": "marker hata do"}
+  ]},
+  {"title": "Galti se hua delete undo karo", "notes": [
+    {"text": "Versions aur DeleteMarkers unki IDs ke saath dikhata hai."},
+    {"text": "Marker ko hi delete karne se latest real version dobara current ho jata hai. MARKER_ID ko list wali ID se replace karo."}
+  ]},
+  {"text": "Versions, classes aur lifecycle"},
+  {"text": "**Versioning** on ho to overwrite ya delete karne par purani copy bachi rehti hai, isliye galtiyan undo ho sakti hain. Purane versions ka storage cost lagta rehta hai. **Storage class** price ko access speed aur retrieval fees ke saath trade karti hai."},
+  {"title": "Main S3 storage classes", "head": ["Class", "Aise data ke liye jo"], "rows": [
+    ["Standard", "Aksar use hota hai"],
+    ["Intelligent-Tiering", "Unpredictable hai: S3 use tumhare liye tiers ke beech move karta hai"],
+    ["Standard-IA", "Kam padha jata hai par chahiye to turant (IA = infrequent access)"],
+    ["One Zone-IA", "Kam padha jata hai aur dobara banana aasaan hai, ek hi zone me rakha jata hai"],
+    ["Glacier classes", "Archives. Kuch ko wapas laane me minutes ya ghante lagte hain"]
+  ]},
+  {"title": "lifecycle.json", "notes": [
+    {"text": "Sirf un keys par lagao jo logs/ se shuru hoti hain."},
+    {"text": "30 din baad sasti class me move karo."},
+    {"text": "Ek saal baad hata do."},
+    {"text": "Purane versions bhi clean up karo, warna wo chupchap jama hote rehte hain."}
+  ]},
+  {"title": "Dono on karo", "notes": [
+    {"text": "s3api detailed settings deta hai; chhote s3 commands files move karne ke liye hain."},
+    {"text": "file:// CLI ko batata hai ki value local file se padho."}
+  ]},
+  {"text": "EBS: instances ke liye disks"},
+  {"text": "**EBS** (Elastic Block Store) volume aisa behave karta hai jaise instance me hard disk lagi ho, lekin wo network ke through chalta hai aur machine se zyada jee sakta hai. Wo ek zone me rehta hai. **Snapshot** volume ka point-in-time backup hota hai, jo poore Region me store hota hai. Baad ke snapshots sirf badle hue blocks save karte hain, aur tum ek se doosre zone me volume bana sakte ho. Usual general-purpose type `gp3` hai."},
+  {"title": "Naya, khaali volume use karo (instance par)", "notes": [
+    {"text": "Disks ki list. Dhyan se check karo ki naya, khaali disk kaun sa hai."},
+    {"text": "Filesystem banao. Ye disk ko ERASE kar deta hai, isliye data wale volume par kabhi mat chalao."},
+    {"text": "Use folder tree me attach karo."},
+    {"text": "UUID dikhata hai, ek permanent ID. Use /etc/fstab me nofail option ke saath daalo taaki reboot ke baad disk wapas aaye."}
+  ]},
+  {"text": "Jis backup ko kabhi restore nahi kiya wo ek theory hai. Ek baar snapshot ko test volume me restore karo aur files kholke dekho."},
+  {"q": "Ek EBS volume zone ap-south-1a me hai aur tumhe uska data ap-south-1b me chahiye. Kya karoge?", "options": ["Volume ko doosre zone me drag kar doge", "Uska snapshot lo aur doosre zone me naya volume banao", "Use zones ke paar seedhe attach karo", "Block Public Access enable karo"], "why": "Volumes ek zone se bandhe hote hain; snapshots Regional hote hain aur wahan kisi bhi zone me volume bana sakte hain."},
+  {"text": "Ek file ko lifecycle rule ke through follow karo"},
+  {"title": "`logs/` ke neeche ek log object", "head": ["Age", "Class", "Use padhna kaisa lagta hai"], "rows": [
+    ["0 se 29 din", "Standard", "Turant"],
+    ["30 se 89 din", "Standard-IA", "Turant, retrieval fee ke saath"],
+    ["90 se 364 din", "Glacier Flexible Retrieval", "Pehle restore karo, phir padho"],
+    ["365 din", "Expired", "Delete marker ban jata hai; purane versions 30 din baad hat jaate hain"]
+  ]},
+  {"text": "Chhote objects ek catch hain: default me S3 128 KB se chhote objects ko transition nahi karta, kyunki move karne me jitna bachta hai usse zyada kharch hota hai."},
+  {"text": "Andar kaun aa sakta hai"},
+  {"text": "Do tarah ki policy S3 access de sakti hain. **Identity policy** user ya role ko attach hoti hai aur batati hai ki wo identity kya kar sakti hai. **Bucket policy** bucket ko attach hoti hai aur batati hai ki us par kaun kya kar sakta hai. Ek account ke andar, dono me se koi bhi request allow kar sakti hai, aur kisi me bhi explicit Deny use block kar deta hai. Do accounts ke beech dono taraf ki agreement chahiye. Bucket policies wo jagah bhi hain jahan \"koi bhi request jo transit me encrypted na ho use refuse karo\" jaise rules lagte hain."},
+  {"text": "S3 **strongly consistent** bhi hai: upload success hote hi agla read naya content deta hai. Bade files ke liye CLI automatically upload ko parts me todta hai jo parallel bheje jaate hain, ise **multipart upload** kehte hain. Interrupted uploads chhupe hue parts chhod sakte hain, isliye ek lifecycle rule lagao jo incomplete uploads saaf kare."},
+  {"title": "Storage problems: symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["Jo file exist nahi karti uske liye `403 AccessDenied`", "List permission ke bina S3 \"not found\" nahi bolta", "Key ki spelling check karo"],
+    ["`BucketAlreadyExists`", "Ye naam kisi aur ke paas hai", "Zyada specific naam chuno"],
+    ["Presigned link jaldi kaam karna band kar deta hai", "Wo temporary credentials se sign hua tha jo expire ho gaye", "Chhoti life ke saath, on demand sign karo"],
+    ["Storage bill badhta jata hai", "Purane versions aur adhure uploads", "Lifecycle rules"],
+    ["Reboot ke baad naya volume khaali hai", "`/etc/fstab` me listed nahi hai", "UUID se `nofail` ke saath add karo"]
+  ]},
+  {"title": "Khud try karo", "text": "Ek photo app ka storage design karo: users ke uploaded originals, thumbnails jo dobara ban sakte hain, aur ek PostgreSQL database. Achha answer: originals S3 me versioning on ke saath, thumbnails S3 me sasti rule ke saath ya bas regenerable, aur database managed service par ya snapshots ke saath EBS volume par. Kuch bhi public nahi; downloads presigned URLs ya CloudFront se."},
+  {"title": "Interview questions", "items": [
+    {"q": "S3 aur EBS me kya difference hai?", "a": "S3 object storage hai jo API se access hota hai, practically unlimited aur zones me phailaa hua. EBS block storage hai jise instance disk ki tarah format aur mount karta hai, fixed provisioned size ke saath, ek zone se bandha hua."},
+    {"q": "S3 data ko galti se delete hone se kaise bachaoge?", "a": "Versioning enable karo, delete permissions restrict karo, jo data badalna nahi chahiye uske liye optionally Object Lock use karo, aur critical data ko doosre bucket ya account me replicate karo."},
+    {"q": "Instance store kya hai?", "a": "Kuch instance types ki host machine ke andar physically lagi disks. Bahut fast, lekin instance stop ya terminate hone par data chala jata hai, isliye sirf temporary data ke liye use karo."}
+  ]},
+  {"items": [
+    "Objects ke liye S3, server ki disk ke liye EBS, shared folders ke liye EFS.",
+    "Block Public Access on rakho; presigned URLs ya CloudFront se share karo.",
+    "Versioning galtiyan undo karti hai; lifecycle rules cost control karte hain.",
+    "EBS ek zone me rehta hai; snapshots use move karte hain.",
+    "Apne restores test karo."
+  ]}
+ ]
+}

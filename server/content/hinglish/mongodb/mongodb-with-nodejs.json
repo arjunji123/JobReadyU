@@ -1,0 +1,149 @@
+{
+ "title": "Node.js se MongoDB use karna: driver aur Mongoose",
+ "summary": "Ek baar connect karo, official driver se safely query karo, phir Mongoose se schemas, validation aur populate jodo.",
+ "part": "Part 4 · Real applications",
+ "blocks": [
+  {"text": "MongoDB se baat karne ke do tarike"},
+  {"left": {"title": "Official driver (mongodb)", "items": [
+    "MongoDB ne banaya hai, patla aur fast",
+    "Method names mongosh jaise hi",
+    "Validation tumhe khud lani padti hai"
+  ]}, "right": {"title": "Mongoose", "items": [
+    "Driver ke upar bani library",
+    "Schemas, validation, hooks, populate",
+    "Ek **ODM**: object document mapper"
+  ]}},
+  {"text": "Pehle driver seekho. Mongoose usi ke upar baithta hai, isliye jo seekhoge wo aage kaam aayega. Ye lecture maan ke chalta hai ki tumhe `async`/`await` (JavaScript) aur Node project ki basics (Node.js topic) aati hain."},
+  {"title": "project setup", "notes": [
+    {"text": "`import` aur top-level `await` allow karta hai"},
+    {"text": "Connection string ko code se bahar rakho, aur `.env` ko `.gitignore` me daalo"},
+    {"text": "Node file ko `process.env` me load kar deta hai"}
+  ]},
+  {"title": "Khud gaadi chalana ya chauffeur wali car", "text": "Official driver khud gaadi chalana hai: seedha, aur har choice tumhari. Mongoose rule book wala chauffeur hai: wo tumhara saaman check karta hai aur ghar ke rules follow karta hai, is keemat par ki tumhare aur sadak ke beech ek insaan aur aa gaya."},
+  {"text": "Official driver"},
+  {"title": "app.js", "notes": [
+    {"text": "Client ek **connection pool** manage karta hai: dobara use hone wale open connections"},
+    {"text": "Driver me projection ek option hai, shell ki tarah doosra positional argument nahi"},
+    {"text": "`find` cursor return karta hai. `toArray` sab kuch memory me load kar deta hai"},
+    {"text": "Close sirf scripts me karo. Web server client ko khula rakhta hai"}
+  ]},
+  {"text": "Bade results: cursor par iterate karo"},
+  {"notes": [
+    {"text": "Documents batches me aate hain, isliye millions par bhi memory flat rehti hai"}
+  ]},
+  {"text": "Poori app ke liye ek hi client"},
+  {"left": {"title": "Har request par naya client"}, "right": {"title": "Ek baar banao, reuse karo"}},
+  {"text": "Driver pehli baar use hone par connect hota hai, aur pool by default 100 connections tak allow karta hai. Serverless platforms par client ko handler ke bahar banao taaki warm instances use reuse karein, aur chhota `maxPoolSize` sochne layak hai."},
+  {"title": "Bahut saari requests, ek client, ek pool", "caption": "Har operation pool se ek open connection udhaar leta hai aur kaam khatam hone par wapas kar deta hai. Client ek hi baar banta hai, jab app start hoti hai.", "edges": [null, null, null, {"label": "open connections"}]},
+  {"text": "Pool taxi stand par khadi taxis jaisa hai. Naya connection kholna naya taxi banane jaisa hai: slow. Pehle se khadi taxi leni tez hai. Har request me naya `MongoClient` har passenger ke liye poora naya fleet banata hai."},
+  {"text": "Ek chhota REST route, dhyan se"},
+  {"title": "routes.js (Express 5)", "notes": [
+    {"text": "Is check ke bina kharab id par `new ObjectId` throw kar deta hai"},
+    {"text": "Ids strings ki tarah aati hain. Convert karo, nahi to kuch match nahi hoga"},
+    {"text": "Match na hona `null` hai, error nahi"}
+  ]},
+  {"text": "Ye example `reviews` collection use karta hai kyunki uski ids ObjectIds hain. Express 5 handler se reject hui promise ko khud error handler tak pahuncha deta hai."},
+  {"title": "Ek shared client, kai requests", "messages": [
+    {"text": "findOne: connection 1 udhaar lo"},
+    {"text": "insertOne: connection 2 udhaar lo"},
+    {"text": "dono ek saath chalte hain"},
+    {"text": "document (connection 1 wapas)"},
+    {"text": "acknowledged (connection 2 wapas)"}
+  ]},
+  {"text": "Errors, safe updates aur transactions"},
+  {"notes": [
+    {"text": "11000 duplicate key ka code hai. Ise friendly 409 response bana do"},
+    {"text": "`updated` document hai, ya out of stock hone par null"},
+    {"text": "Har operation ko `session` milna zaruri hai, nahi to wo transaction ke bahar chalta hai"},
+    {"text": "Har ek ko await karo. `Promise.all` se parallel me mat chalao"}
+  ]},
+  {"text": "Changes sunna"},
+  {"notes": [
+    {"text": "Replica set chahiye. Pipeline filter karti hai ki tumhe kaun se events milenge"},
+    {"text": "Yahan intezaar karta hai aur har naye order par jaag jata hai"}
+  ]},
+  {"text": "Mongoose"},
+  {"text": "Mongoose me tum ek **schema** declare karte ho, use **model** me badalte ho (collection se bandhi ek class), aur us par kaam karte ho. Ye lecture Mongoose 9 use karta hai."},
+  {"title": "models/product.js", "notes": [
+    {"text": "Sirf isliye kyunki hamare seed me string ids hain. Aam taur par ise hata do aur ObjectIds lo"},
+    {"text": "`createdAt` aur `updatedAt` maintain karta hai"},
+    {"text": "Index declare karta hai. Production me indexes deploy step me banao (`autoIndex: false`)"},
+    {"text": "Ek **virtual**: computed hai, stored nahi. `this` ke liye arrow nahi, `function` use karo"},
+    {"text": "Ek **hook** (middleware) jo save se pehle chalta hai. Mongoose 9 async functions use karta hai, `next` nahi"},
+    {"text": "Model `Product` collection `products` se map hota hai"}
+  ]},
+  {"title": "model use karna", "notes": [
+    {"text": "`lean()` plain objects return karta hai: faster, par `save`, virtuals ya getters nahi"},
+    {"text": "Har fail hone wali field report hoti hai"},
+    {"text": "`save` validate karta hai aur sirf badli hui fields likhta hai"}
+  ]},
+  {"title": "Updates by default validators skip karte hain", "text": "`Product.updateOne({ _id: 'p1' }, { price: -5 })` bina shikayat ke save ho jata hai. `{ runValidators: true }` pass karo. Ye bhi note karo ki Mongoose plain fields ko tumhare liye `$set` me wrap kar deta hai, aur `pre('save')` hooks `updateOne` ya `findByIdAndUpdate` ke liye nahi chalte."},
+  {"notes": [
+    {"text": "Purana code `new: true` use karta hai, jo ab deprecated hai. `$inc` ke saath validators resulting number ko check nahi karte, isliye `stock` ko filter me guard karo"}
+  ]},
+  {"text": "References aur populate"},
+  {"notes": [
+    {"text": "`ref` us model ka naam batata hai jiski taraf ye id point karti hai"},
+    {"text": "Mongoose doosri query chalata hai aur id ko document se badal deta hai"}
+  ]},
+  {"text": "Field ka naam ab bhi `customerId` hai, lekin `populate` ke baad usme poora customer object hota hai. Database nahi badla: wo ab bhi sirf id store karta hai. Ye swap tumhare Node process ke andar hota hai."},
+  {"text": "`populate` extra queries hain, database join nahi. Loop ke andar populate karne se **N+1 problem** aati hai: list ke liye ek query plus har item ke liye ek. List query par hi populate karo, ya `$lookup` use karo."},
+  {"title": "Driver versus Mongoose", "head": ["Kaam", "Driver", "Mongoose"], "rows": [
+    ["Insert", "`insertOne(doc)`", "`Model.create(doc)`"],
+    ["Id se find", "`findOne({ _id })`", "`Model.findById(id)`"],
+    ["Projection", "`{ projection }`", "`.select()`"],
+    ["Join", "`$lookup`", "`.populate()` ya `$lookup`"],
+    ["Validation", "Server rules ya apni khud ki", "Schema validators"]
+  ]},
+  {"text": "Mongoose ke rules sirf unhi writes ko bachate hain jo Mongoose se jaate hain. Server validation sabke khilaf bachati hai."},
+  {"text": "Paginated list endpoint"},
+  {"text": "Yahan queries lecture ki keyset pagination Express se milti hai. Client apne paas aaye aakhri order ki id bhejta hai, aur hum agle orders return karte hain. Ye upar wali route file ke `router` aur `db` ko reuse karta hai."},
+  {"notes": [
+    {"text": "Page size ke liye client par bharosa mat karo. Cap lagao"},
+    {"text": "Sirf string accept karo, taaki koi operator inject na kar sake"},
+    {"text": "Usi field se sort kar rahe hain jis par filter karte hain. Index `{ customerId: 1, _id: 1 }` lagao"},
+    {"text": "`next` wahi hai jo client `after` ki tarah wapas bhejta hai"}
+  ]},
+  {"text": "Pages follow karna"},
+  {"text": "Fresh seed ki hui shop me customer c1 ke orders o1, o3 aur o5 hain. Dekho `after` aur `next` kaise badalte hain jab client page size 2 ke saath unme se guzarta hai."},
+  {"title": "GET /customers/c1/orders", "head": ["Query string", "Filter jo use hua", "Items", "`next`"], "rows": [
+    ["`?limit=2`", "`customerId: c1`", "o1, o3", "`o3`"],
+    ["`?limit=2&after=o3`", "`customerId: c1`, `_id > o3`", "o5", "`null`: limit se kam, isliye ye end hai"],
+    ["`?limit=3`", "`customerId: c1`", "o1, o3, o5", "`o5`"],
+    ["`?limit=3&after=o5`", "`customerId: c1`, `_id > o5`", "none", "`null`"]
+  ]},
+  {"text": "Aakhri do rows ek harmless edge dikhati hain: jab aakhri page bilkul full ho, to client ek aur request karta hai aur khaali list paata hai. Isse bachne ke liye database se `limit + 1` documents maango aur sirf `limit` return karo; extra wala batata hai ki aur hain ya nahi."},
+  {"text": "Clean shutdown"},
+  {"notes": [
+    {"text": "Hosting platforms tumhari app rokne se pehle ye signal bhejte hain"},
+    {"text": "Nayi requests lena band karo (`server` wahi hai jo `app.listen` ne return kiya)"}
+  ]},
+  {"text": "Logic ko model par rakhna"},
+  {"title": "model banane se pehle ye add karo", "notes": [
+    {"text": "**Static** model par call hota hai: ek naam wali, reusable query"},
+    {"text": "**Method** ek document par call hota hai"},
+    {"text": "Shell jaise hi pipeline stages. Results plain objects hain, aur values schema se cast nahi hoti"}
+  ]},
+  {"q": "Express app me MongoClient kahan banana chahiye?", "options": ["Har route handler ke andar", "Ek baar, shared module me", "Browser me", "Har transaction ke andar"], "why": "Ek client ek connection pool rakhta hai jo saari requests share karti hain."},
+  {"q": "Mongoose me `.lean()` kya karta hai?", "options": ["Index add karta hai", "Mongoose documents ki jagah plain JavaScript objects return karta hai", "Schema se validation hata deta hai", "Results ko ek tak limit karta hai"], "why": "Ye poore document objects banana skip kar deta hai, jo read-only responses ke liye theek hai."},
+  {"title": "Khud try karo", "text": "Driver ke saath `GET /products/:id` likho jahan ids ObjectIds hain. Sahi result: valid maujood id 200 deti hai, valid par anjaan id 404, `abc` crash ki jagah 400 deta hai, aur log me tum chahe jitni requests bhejo sirf ek hi client banta dikhta hai."},
+  {"title": "Connection aur query ke symptoms", "head": ["Symptom", "Likely cause", "Fix"], "rows": [
+    ["`MongoServerSelectionError`", "Galat URI, server down, ya Atlas me tumhara IP allowed nahi", "String aur network access list check karo"],
+    ["`Authentication failed`", "Galat password, ya special characters encode nahi hue", "Password ko URL-encode karo"],
+    ["Id se find `null` return karta hai", "Tumne string ko ObjectId se compare kiya", "`ObjectId.isValid` check karke `new ObjectId(id)` me wrap karo"],
+    ["App slow ho jati hai aur connections jama hote hain", "Har request par naya client", "Startup par ek hi client banao"]
+  ]},
+  {"items": [
+    {"q": "Driver aur Mongoose me kya farak hai?", "a": "Driver official low-level client hai. Mongoose uske upar ODM hai jo schemas, casting, validation, middleware aur populate jodta hai, kuch overhead ki keemat par."},
+    {"q": "Document maujood hone par bhi id se query kuch kyun return nahi karti?", "a": "Id string ki tarah pass hui jabki `_id` ObjectId hai. Driver convert nahi karta; Mongoose schema ke hisaab se cast kar deta hai."},
+    {"q": "Connection pooling kya hai?", "a": "Open connections ka ek set rakhna aur unhe reuse karna, kyunki har request ke liye naya connection kholna (network, TLS, authentication) mehenga hai."}
+  ]},
+  {"items": [
+    "Ek `MongoClient` banao aur use reuse karo; URI ko environment variable me rakho.",
+    "Driver ke methods shell jaise hain; string ids ko `ObjectId` se convert karo.",
+    "Transaction ke har operation ko `session` pass karo.",
+    "Mongoose schemas, validation, hooks aur populate jodta hai.",
+    "`runValidators`, `lean` aur `returnDocument` soch samajh kar use karo."
+  ]}
+ ]
+}

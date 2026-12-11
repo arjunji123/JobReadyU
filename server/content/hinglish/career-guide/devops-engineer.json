@@ -1,0 +1,118 @@
+{
+ "title": "DevOps Engineer (aur SRE, Platform, Cloud)",
+ "summary": "Wo log jo software ko safely release karwate hain aur use chalta rakhte hain, aur paas ke chaar titles me kya farak hai.",
+ "part": "Part 2 · The roles in this app",
+ "blocks": [
+  {"text": "Ye role kaun si problem solve karta hai"},
+  {"text": "Sirf code likhna kaafi nahi hai. Use test karna hota hai, **servers** par rakhna hota hai (aise computers jo hamesha on rehte hain aur requests ka jawab dete hain), aur us par nazar rakhni hoti hai. **DevOps** development aur operations words ko jodta hai. Ye ek kaam karne ke tareeke ke roop me shuru hua, jisme software banane wale aur use chalane wale log responsibility share karte hain."},
+  {"text": "**DevOps Engineer** wo automation aur platforms banata hai jo ye sab possible karte hain, taaki release karna routine ho, na ki ek ghabrahat bhara weekend."},
+  {"title": "Code change se ek watched service tak", "caption": "Is automated path ko CI/CD pipeline kehte hain: continuous integration aur continuous delivery.", "steps": [
+    {"label": "Developer code push karta hai"},
+    {"label": "Apne aap build aur test", "sub": "Test fail ho to yahin ruk jao"},
+    {"label": "Container me package karo", "sub": "App aur wo sab jo use chalne ke liye chahiye"},
+    {"label": "Dheere dheere release karo", "sub": "Pehle kuch users, wapas jaane ke raste ke saath"},
+    {"label": "Monitor karo aur alert do", "sub": "Kuch galat ho to kisi insaan ko batao"}
+  ]},
+  {"title": "Real life me", "text": "Developers dishes pakate hain. DevOps engineer kitchen line, temperature alarms aur delivery route design karta hai, taaki har dish garam pahunche aur koi bhi gadbad jaldi pakdi jaye."},
+  {"text": "Chaar titles jo ek doosre se overlap karte hain"},
+  {"title": "DevOps, SRE, platform aur cloud", "head": ["Title", "Main focus", "Wo kaun sa sawaal poochte hain"], "rows": [
+    ["**DevOps engineer**", "Code aur production ke beech pipelines aur automation", "Ek release ke liye das manual steps kyun chahiye?"],
+    ["**Site reliability engineer (SRE)**", "Uptime, speed aur incidents, engineering methods se. Ye idea Google me shape hua tha", "Users kitna failure bardasht kar sakte hain, aur kya hum uske andar hain?"],
+    ["**Platform engineer**", "Internal tools jisse doosre developers khud ship kar sakein", "Ek team hamse puche bina nayi service kaise chala sakti hai?"],
+    ["**Cloud engineer**", "AWS, Azure ya Google Cloud par kiraye ka infrastructure", "Ye network secure hai kya, aur iska cost kitna hai?"]
+  ]},
+  {"text": "Job posts me ye chaaron bahut dhundhle ho jaate hain. Ek company ka DevOps engineer doosri ka SRE hota hai. Tasks padho aur pucho ki job me **on call** rehna shamil hai ya nahi, yaani urgent alerts ka jawab dena, kabhi kabhi raat me."},
+  {"text": "Ek din me tum kya karte ho"},
+  {"items": [
+    {"title": "Dashboards check karo", "text": "Raat bhar ke alerts aur kuch bhi unusual dekho."},
+    {"title": "Slow pipeline fix karo", "text": "Tests 40 minute lete hain. Pata lagao kyun aur use chhota karo."},
+    {"title": "Infrastructure as code me change karo", "text": "Web console me click karne ke bajaye ek file edit karo jo servers describe karti hai, aur use review karwao."},
+    {"title": "Developer ki help karo", "text": "Unki service laptop par chalti hai aur cloud me fail ho jaati hai."},
+    {"title": "Likh ke rakho", "text": "Outage ke baad likho ki kya hua aur dobara na ho iske liye kya karna hai, kisi insaan ko blame kiye bina."}
+  ]},
+  {"title": "Kharab server par typical pehle sawaal", "notes": [
+    {"text": "Kya disk full hai? Ajeeb failures ki bahut common wajah."},
+    {"text": "Kaun se programs processor use kar rahe hain (ye form Linux ke liye hai)."},
+    {"text": "Kya app khud jawab deta hai? Yahan ka log path aur port examples hain."}
+  ]},
+  {"q": "Ek application developer ke laptop par chalti hai par server par nahi. Is tarah ke farak ko kam karne ke liye kaun sa tool bana hai?", "options": ["Spreadsheet", "Containers, jaise Docker", "Drawing tool", "Lamba password"], "why": "Container app ko uski dependencies ke saath package kar deta hai, taaki wo alag jagahon par lagbhag ek jaisa chale. Settings aur data phir bhi alag ho sakte hain."},
+  {"text": "Ek chhoti pipeline, line by line"},
+  {"text": "Pehle diagram wali pipeline aam taur par repository me ek text file hoti hai. Ye wali ek JavaScript app ke liye GitHub Actions par chalti hai. **CI** (continuous integration) ka matlab har change ko apne aap test karna. **CD** (continuous delivery ya deployment) ka matlab tested change ko apne aap, ya ek approval ke saath, release karwana."},
+  {"title": "Test karo, phir container banao", "notes": [
+    {"text": "Har push par shuru ho."},
+    {"text": "Har baar ek fresh machine."},
+    {"text": "Lock file me jo versions hain bilkul wahi install karo."},
+    {"text": "Tests pass hone par hi build karo."},
+    {"text": "App ko package karo. Ek poori pipeline iske baad image push karti aur deploy karti."}
+  ]},
+  {"text": "Walkthrough: ek release galat ho gaya"},
+  {"title": "\"Naya version down hai\"", "head": ["Order", "Check", "Ye kya batata hai"], "rows": [
+    ["1", "Abhi kuch badla kya?", "Kuch minute pehle ka release pehla suspect hai"],
+    ["2", "Last achhe version par rollback karo", "Tum investigate karte ho aur users tab tak recover ho jaate hain"],
+    ["3", "Application logs", "Error message aur kahan"],
+    ["4", "Health check aur resource graphs", "Memory, processor, disk, connections"],
+    ["5", "Purane aur naye ki settings compare karo", "Missing environment variable common hai"]
+  ]},
+  {"text": "Service restore karna cause samajhne se pehle aata hai. Interview me ye bolo, phir batao ki baad me cause kaise dhundhoge."},
+  {"text": "Jo kaam aam taur par tumhara nahi hota"},
+  {"left": {"title": "Job ka hissa", "items": [
+    "Build, test aur release automate karna",
+    "Containers aur cloud services chalana",
+    "Infrastructure ko code me describe karna",
+    "Monitoring aur incident response"
+  ]}, "right": {"title": "Job nahi hai", "items": [
+    "Sirf deploy button dabana",
+    "Aam taur par product features banana",
+    "Linux aur networking ke bina tool names ratna",
+    "Reliability ki parwah karne wala akela insaan hona"
+  ]}},
+  {"text": "Kya seekhna hai, order me"},
+  {"title": "DevOps roadmap, upar se neeche padho", "layers": [
+    {"label": "1. Yahan se shuru karo", "sub": "Computer Basics, Tech Careers Explained"},
+    {"label": "2. Machine", "sub": "Linux & Shell Scripting, Git & GitHub"},
+    {"label": "3. Automate karo", "sub": "Python"},
+    {"label": "4. Systems aapas me kaise baat karte hain", "sub": "CS Fundamentals (operating systems aur networks)"},
+    {"label": "5. Package aur release", "sub": "Docker & Deployment"},
+    {"label": "6. Scale par chalao", "sub": "Cloud & AWS, phir Kubernetes, Terraform & Monitoring"}
+  ]},
+  {"text": "Nice to have: **SQL & PostgreSQL**, **Node.js & Express**, **System Design** aur **REST APIs & Auth**. Roadmap screen par **Python** yahan ke order se neeche listed ho sakta hai. Kuch topics par abhi bhi \"Coming soon\" dikh sakta hai."},
+  {"title": "Tool names ka matlab", "head": ["Tool", "Simple matlab"], "rows": [
+    ["**Docker**", "Containers banata aur chalata hai"],
+    ["**Kubernetes**", "Kai machines par kai containers chalata hai aur fail hue containers ko restart karta hai"],
+    ["**Terraform**", "Cloud resources ko files me describe karta hai, taaki unhe review aur repeat kiya ja sake"],
+    ["**GitHub Actions ya Jenkins**", "Pipeline ke steps apne aap chalate hain"],
+    ["**Prometheus aur Grafana**", "Measurements collect karte hain aur dashboards draw karte hain"]
+  ]},
+  {"text": "Kubernetes se shuru karne ki jaldi mat karo sirf isliye ki wo impressive lagta hai. Wo network ke upar Linux machines par containers manage karta hai. In teen ideas ke bina wo ajeeb words ki deewar hai."},
+  {"text": "Interviews me kya poochte hain"},
+  {"items": [
+    "**Linux:** commands, processes aur permissions.",
+    "**Networking:** DNS (naam se address), HTTP, ports aur TLS (encryption).",
+    "**Delivery:** Docker, Kubernetes aur CI/CD.",
+    "**Cloud:** ek provider achhe se, saath me Terraform.",
+    "**Troubleshooting:** \"naya version down hai, kya check karoge?\""
+  ]},
+  {"text": "Ye role kahan tak le ja sakta hai"},
+  {"items": [
+    {"title": "Site reliability engineer", "text": "Important services ka uptime aur incidents."},
+    {"title": "Platform engineer", "text": "Wo tools jin par doosre developers build karte hain."},
+    {"title": "Cloud engineer ya architect", "text": "Infrastructure design karna."},
+    {"title": "Security focused kaam", "text": "Aksar DevSecOps kehte hain: delivery me safety checks banana."}
+  ]},
+  {"title": "Freshers ke liye ek imandaar note", "text": "Bahut saari teams is role ke liye thoda development ya operations experience pasand karti hain. Entry openings aur internships hoti hain, par check karo ki wo kya maangti hain. Ek aisa project jo chhote app ko pipeline aur monitoring ke saath deploy kare, bahut mazboot proof hai."},
+  {"q": "Kaun sa role is par sabse zyada focused hai ki ek service kitna downtime accept kar sakti hai aur incidents kaise handle hote hain?", "options": ["UI/UX designer", "Data analyst", "Mobile developer", "Site reliability engineer"], "why": "Reliability targets aur incident response SRE ke kaam ka centre hain."},
+  {"title": "Khud try karo", "text": "Kisi bhi computer par jisme terminal ho, apni free disk space aur sabse busy teen processes dhundho (Linux: upar wale commands; Mac: `df -h` aur Activity Monitor). Sahi result: tum bata sako ki kaun si disk par sabse kam jagah bachi hai aur wo teen processes kya hain, ya tum kaise pata karoge."},
+  {"title": "Interview angle", "items": [
+    {"q": "Infrastructure as code kya hai aur kyun use karte hain?", "a": "Servers aur networks ko files me describe kiya jaata hai jo version control me rehti hain. Changes review, repeat aur undo ho sakte hain, yaad aur clicks par depend karne ke bajaye."},
+    {"q": "Ek release ne production tod diya. Sabse pehle kya karoge?", "a": "Pehle nuksaan kam karo, aam taur par rollback se, jin logon par asar hua unhe batao, phir logs aur measurements se investigate karo aur likho ki ise kaise rokna hai."},
+    {"q": "CI aur CD me kya difference hai?", "a": "Continuous integration changes ko aksar merge aur test karta hai. Continuous delivery unhe release ke liye ready rakhta hai, aur continuous deployment unhe apne aap release kar deta hai."}
+  ]},
+  {"items": [
+    "DevOps ka matlab hai **safely release karna aur systems ko chalta rakhna**.",
+    "SRE reliability ki taraf jhukta hai, platform internal tools ki taraf, cloud infrastructure ki taraf.",
+    "Mashhoor tools se pehle Linux, networking aur Git aate hain.",
+    "Interviews troubleshooting test karte hain, sirf names nahi.",
+    "Ek aisa project dikhao jisme pipeline, deployment aur monitoring ho."
+  ]}
+ ]
+}

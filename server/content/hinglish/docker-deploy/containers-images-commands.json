@@ -1,0 +1,143 @@
+{
+ "title": "Containers, virtual machines, images aur core commands",
+ "summary": "Container asal me kya hai, ye virtual machine se kaise alag hai, aur wo dozen bhar commands jo tum roz use karoge.",
+ "part": "Part 2 · Docker",
+ "blocks": [
+  {"text": "Problem: mere machine par to chalta hai"},
+  {"text": "Tumhari app ko Node ka ek khaas version, kuch libraries (doosron ka likha ready-made code) aur kuch settings chahiye. Tumhare laptop par wo sab hain. Tumhare teammate ke paas purana Node hai. Server par inme se kuch nahi hai. Har difference ek bug hai jo hone ka intezaar kar raha hai."},
+  {"text": "**Container** isse solve karta hai: wo tumhari app ko uski zaroori har cheez ke saath pack karta hai, aur use machine ke baaki hisse se deewar lagakar chalata hai. **Docker** containers banane aur chalane ka sabse zyada jaana jane wala tool hai."},
+  {"title": "Real life me", "text": "Shipping containers. Crane ko farak nahi padta ki dabbe me joote hain ya aam. Dabbe ka standard shape hota hai, isliye koi bhi ship, truck ya port use handle kar leta hai. Software containers tumhari app ko wahi standard shape dete hain."},
+  {"text": "Containers aur virtual machines"},
+  {"text": "**Virtual machine (VM)** ek poora nakli computer hota hai. **Hypervisor** naam ka program asli hardware ko baant deta hai, aur har VM apna operating system install karti hai. **Container** halka hota hai: saare containers us machine ka **kernel** share karte hain jis par wo chalte hain (kernel operating system ka core hai, jo hardware se baat karta hai)."},
+  {"title": "Virtual machine stack", "layers": [
+    {"label": "App + libraries", "sub": "har VM ke andar"},
+    {"label": "Poora guest operating system", "sub": "har VM ka ek, apne kernel ke saath"},
+    {"label": "Hypervisor"},
+    {"label": "Physical hardware"}
+  ]},
+  {"title": "Container stack", "layers": [
+    {"label": "App + libraries", "sub": "har container ke andar"},
+    {"label": "Container engine", "sub": "Docker"},
+    {"label": "Ek shared Linux kernel"},
+    {"label": "Hardware (ya ek VM)"}
+  ]},
+  {"title": "Side by side", "head": ["Sawaal", "Virtual machine", "Container"], "rows": [
+    ["Apna kernel?", "Haan", "Nahi, host ka kernel share karta hai"],
+    ["Start hone ka time", "Das-bees second ya zyada", "Aam taur par ek second ya usse kam"],
+    ["Size", "Aksar kai gigabytes", "Aksar das ya sau megabytes"],
+    ["Isolation", "Zyada strong", "Achha, par patli deewar"],
+    ["Typical use", "Server kiraye par lena, doosra operating system chalana", "App ko package karke chalana"]
+  ]},
+  {"text": "Deewar kaam kaise karti hai? Linux kernel **namespaces** deta hai, jo process ko kya *dikhe* ye limit karte hain (uski apni process list, network aur files), aur **cgroups**, jo ye limit karte hain ki wo kya *use* kar sakta hai (memory aur CPU). Container ek ordinary Linux process hai jisne ye do restrictions pehni hui hain."},
+  {"text": "Zor se bolo: container ek process hai, chhota computer nahi. Ye baat dimaag me baith jaye to container ka aadha confusion khatam ho jata hai."},
+  {"text": "Image, container, registry"},
+  {"text": "**Image** ek read-only package hai: files plus ye instructions ki kya chalana hai. **Container** us image ka chalta hua (ya ruka hua) instance hai. **Registry** images ki online dukaan hai. **Docker Hub** default registry hai."},
+  {"title": "Teeno ka rishta", "steps": [
+    {"label": "Registry", "sub": "images store karti hai"},
+    {"label": "Image", "sub": "tumhare disk par ek frozen template"},
+    {"label": "Container", "sub": "template ki live copy"}
+  ], "edges": ["docker pull", "docker run"]},
+  {"text": "`nginx:1.29-alpine` jaise image name ke do hisse hote hain: naam, aur colon ke baad ek **tag** jo version ya variant ka label hai. Tag na do to Docker `latest` maan leta hai, jo sirf ek default label hai aur newest version ka wada nahi karta."},
+  {"text": "Docker install karna"},
+  {"title": "Kaunsa Docker install karun?", "head": ["System", "Install", "Note"], "rows": [
+    ["macOS aur Windows", "**Docker Desktop**", "Tumhare liye ek chhoti Linux VM chalata hai. Personal use, education aur small businesses ke liye free; badi companies paise deti hain"],
+    ["Linux server", "**Docker Engine**", "Official page follow karo: docs.docker.com/engine/install"]
+  ]},
+  {"text": "Jo `docker` command tum type karte ho wo ek **client** hai. Wo tumhari ichchhayein ek background service ko bhejta hai jise **Docker daemon** kehte hain, aur asli kaam wahi karta hai. Agar \"Cannot connect to the Docker daemon\" dikhe, to service chal nahi rahi ya tumhare paas use reach karne ki permission nahi hai."},
+  {"title": "Tumhare pehle containers", "notes": [
+    {"text": "Client aur daemon dono ke versions dikhata hai, isliye ye bhi prove karta hai ki wo baat kar sakte hain."},
+    {"text": "Ek chhoti test image download karta hai, chalata hai, greeting print karta hai aur exit ho jata hai."},
+    {"text": "nginx (ek web server) ko background me start karo aur uska naam web rakho."},
+    {"text": "Tumhari machine ke port 8080 par aayi request container ke andar port 80 par forward hoti hai."}
+  ]},
+  {"title": "-p 8080:80 padhna", "caption": "Left bahar hai, right andar hai.", "rows": [
+    {"label": "Value"},
+    {"label": "Side"}
+  ]},
+  {"q": "Tum docker run -p 5000:3000 myapp chalate ho, aur app port 3000 par sun rahi hai. Tumhari machine par kaunsa address chalega?", "options": ["http://localhost:5000", "http://localhost:3000", "http://myapp:3000", "http://localhost:80"], "why": "Left wala number tumhari machine ka port hai. Wo andar 3000 par forward karta hai."},
+  {"text": "docker run step by step kya karta hai"},
+  {"title": "docker run -d -p 8080:80 nginx:alpine", "messages": [
+    {"text": "ye image chalao"},
+    {"text": "kya image disk par hai?"},
+    {"text": "nahi: nginx:alpine pull karo"},
+    {"text": "layers"},
+    {"text": "create: writable layer, network, port rule"},
+    {"text": "main process (nginx) start karo"},
+    {"text": "container ID print karta hai"}
+  ]},
+  {"text": "Isse do baatein nikalti hain. Pehla run download ki wajah se slow hota hai, aur baad ke runs tez. Aur `docker run` hamesha **naya** container banata hai, jabki `docker start` pehle se bane container ko uski files aur settings ke saath jagata hai."},
+  {"text": "Roz ke commands"},
+  {"title": "Dekho, andar jao, roko, hatao", "notes": [
+    {"text": "Sirf chalte hue containers."},
+    {"text": "Sab, ruke hue bhi. Jab container \"gayab\" ho jaye to yahan dekho."},
+    {"text": "App ne kya print kiya. -f follow karta rehta hai."},
+    {"text": "Chalte container ke andar shell kholo. -it use interactive banata hai. Nikalne ke liye exit type karo."},
+    {"text": "Har detail JSON me: ports, environment, state, exit code."},
+    {"text": "SIGTERM bhejta hai, wait karta hai (default 10 second), phir SIGKILL."},
+    {"text": "Container delete karo. -f pehle use stop karta hai."}
+  ]},
+  {"title": "Container ki zindagi", "edges": [
+    {"label": "run"},
+    {"label": "stop ya crash"},
+    {"label": "start"},
+    {"label": "rm"}
+  ]},
+  {"text": "Container utni der hi zinda rehta hai jitni der uska main process. Wo process khatam ho jaye ya crash ho jaye to container ruk jata hai. Uske andar likhi files container ke rehne tak rehti hain aur hatane par chali jaati hain."},
+  {"title": "Flags aur clean-up cheat sheet", "head": ["Command ya flag", "Matlab"], "rows": [
+    ["`-d`", "Detached: background me chalao"],
+    ["`--rm`", "Exit hone par container delete karo"],
+    ["`-e KEY=value`", "Environment variable set karo"],
+    ["`--restart unless-stopped`", "Crash ya reboot ke baad dobara start karo"],
+    ["`docker images`", "Tumhare disk par images list karo"],
+    ["`docker rmi nginx:alpine`", "Image hatao"],
+    ["`docker system df`", "Docker kitna disk use kar raha hai"],
+    ["`docker system prune`", "Ruke containers, unused networks, dangling (bina naam wali) images aur build cache hatata hai. Pehle poochta hai"]
+  ]},
+  {"text": "Containers ko paper cup ki tarah samjho, apne favourite mug ki tarah nahi. Koi gadbad kare to phenk do aur image se naya daal lo."},
+  {"text": "Walkthrough: mera container ruk kyun gaya?"},
+  {"title": "Ek container jo turant exit ho jata hai", "notes": [
+    {"text": "Main process echo hai. Ek word print karta hai aur khatam."},
+    {"text": "job list me nahi hai: wo chal nahi raha."},
+    {"text": "Ye raha, status Exited (0) ke saath."},
+    {"text": "Jo usne print kiya wo bacha hua hai."},
+    {"text": "-f JSON me se ek value chun leta hai."}
+  ]},
+  {"title": "Exit codes jo dikhenge", "head": ["Code", "Aam taur par matlab", "Pehle kya check karo"], "rows": [
+    ["0", "Program normally khatam hua", "Kya use chalte rehna tha?"],
+    ["1", "App ne error report kiya", "`docker logs`"],
+    ["125", "Docker khud ise chala nahi paya", "Error message aur tumhare flags"],
+    ["126 / 127", "Command execute nahi ho sakta / mila nahi", "Spelling aur image ke contents"],
+    ["137", "SIGKILL se mara gaya, aksar out of memory", "`OOMKilled` ke liye `inspect`"],
+    ["143", "SIGTERM se khatam hua", "Kisi ne ya kisi cheez ne use roka"]
+  ]},
+  {"text": "Try karo: andar kuch badlo"},
+  {"title": "Prove karo ki containers bhool jaate hain", "notes": [
+    {"text": "Container ke andar ek command chalao: nginx jo home page serve karta hai use overwrite karo."},
+    {"text": "Tumhara apna text wapas milta hai."},
+    {"text": "Wahi image se naya container."},
+    {"text": "Default nginx page wapas aa gaya. Image kabhi badli hi nahi thi."}
+  ]},
+  {"text": "Ye ek feature hai. Kyunki har container wahi image se shuru hota hai, kal ke haath se kiye fixes tumhe inherit nahi hote. Jab change ko tikna ho, use image me (agla lecture) ya container ke bahar storage me daalo."},
+  {"q": "Ek container start karne ke kuch der baad ruk gaya aur docker ps kuch nahi dikhata. Pehle kya karna chahiye?", "options": ["Docker reinstall karo", "docker ps -a chalao, phir us container par docker logs", "Image dobara pull karo", "Computer restart karo"], "why": "Ruke hue containers abhi bhi exist karte hain aur apne logs rakhte hain, jo aam taur par batate hain ki main process kyun khatam hua."},
+  {"title": "Container problems: symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["`port is already allocated`", "Koi doosra container ya program host port use kar raha hai", "Left number badlo, ya doosre ko stop karo"],
+    ["`name is already in use`", "Ruke hue container ke paas abhi bhi wo naam hai", "`docker rm name`"],
+    ["Container chal raha hai par page load nahi hota", "`-p` missing hai, ulta hai, ya app andar 127.0.0.1 par sun rahi hai", "`docker ps` mapping dikhata hai; 0.0.0.0 par listen karo"],
+    ["Mera change gayab ho gaya", "Container replace ho gaya tha", "Use image ya volume me daalo"],
+    ["Docker socket par `permission denied` (Linux)", "Tumhara user daemon tak nahi pahunch sakta", "`sudo` use karo, ya `docker` group join karo ye jaanke ki wo root access ke barabar hai"]
+  ]},
+  {"title": "Khud try karo", "text": "Do nginx containers ek saath port 8081 aur 8082 par chalao, sirf ek ka home page badlo, aur dono par `curl` karo. Sahi result me ek port par tumhara text aur doosre par standard \"Welcome to nginx\" page dikhega, jo prove karta hai ki har container ki apni writable layer hai. Dono ko `docker rm -f` se hatao."},
+  {"title": "Interview questions", "items": [
+    {"q": "Container virtual machine se kaise alag hai?", "a": "VM hypervisor par poora guest operating system chalati hai. Container ek isolated process hai jo host kernel share karta hai, visibility ke liye namespaces aur resource limits ke liye cgroups use karta hai. Containers jaldi start hote hain aur chhote hote hain; VMs zyada strongly isolate karti hain."},
+    {"q": "Image aur container me kya difference hai?", "a": "Image read-only template hai. Container uska instance hai jiski apni writable layer aur process hoti hai. Ek image se kai containers start ho sakte hain."},
+    {"q": "docker run aur docker start me kya difference hai?", "a": "`run` image se naya container banata hai aur start karta hai. `start` pehle se bane ruke hue container ko dobara start karta hai."}
+  ]},
+  {"items": [
+    "Container ek isolated process hai jo host kernel share karta hai.",
+    "Image template hai, container instance hai, registry store hai.",
+    "`-p host:container` port publish karta hai.",
+    "`ps -a`, `logs` aur `exec` tumhare pehle debugging tools hain.",
+    "Containers disposable hote hain; unme keemti data mat rakho."
+  ]}
+ ]
+}

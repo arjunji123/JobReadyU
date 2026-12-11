@@ -1,0 +1,94 @@
+{
+ "title": "Demos aur communication",
+ "summary": "User ki apni problem ko solve hote dikhao, limits ke baare me honest raho aur sabko likhkar informed rakho.",
+ "part": "Part 4 · Ship and explain",
+ "blocks": [
+  {"text": "Demo unke din ki ek kahani hai"},
+  {"text": "Logon ko pehle tumhare architecture ki parwah nahi hoti. Unhe ye parwah hoti hai ki Monday aasaan hoga ya nahi. Unki problem unhi ke words me kholo, use ek realistic case par solve hote dikhao, aur tab hi explain karo ki kaise, agar poocha jaaye."},
+  {"title": "Dus minute ka demo", "steps": [
+   {"label": "Problem", "sub": "\"Warranty rule dhundhne me poora ticket nikal jaata hai\""},
+   {"label": "Ek real case, live", "sub": "Question se rule tak, source ke saath"},
+   {"label": "Ek case jo ye handle nahi kar sakta", "sub": "Dikhao ki wo khud ye bolta hai"},
+   {"label": "Ab tak ke numbers", "sub": "Baseline ke saamne"},
+   {"label": "Ek saaf ask", "sub": "Ek decision, access ya time"}
+  ]},
+  {"text": "Jaanbujhkar failure dikhana risky lagta hai. Wahi wo moment hai jab sceptics tumhari successes par yakeen karna shuru karte hain."},
+  {"title": "Demo ka safety net", "head": ["Kya galat ho sakta hai", "Taiyari"], "rows": [
+   ["Network ya model down hai", "Ek chhoti recording, jise saaf taur par recording bola jaaye"],
+   ["Koi unexpected sawaal poochta hai", "Safe ho to try karo, warna note karo aur ek date tak reply do"],
+   ["Screen par real personal data dikh raha hai", "Masked ya approved sample records use karo"],
+   ["Runs ke beech answers alag hain", "Rehearse karo, aur bolo ki wording alag ho sakti hai"]
+  ]},
+  {"q": "Live demo ke dauran system galat answer deta hai. Sabse achha response kya hai?", "options": ["Zid karo ki wo sahi hai", "Laptop band kar do", "Maan lo, samjhao ki user source se ise kaise pakad leta, aur ise test case ke roop me record karo", "Sabke saamne customer ke data ko dosh do"], "why": "Shaant imaandari bharosa banati hai, aur failure ek lambe shak ke bajay concrete kaam ban jaati hai."},
+  {"title": "Demo ke dauran galat answer ko handle karna", "messages": [
+   {"text": "ye case try karte hain"},
+   {"text": "enter karo"},
+   {"text": "ek galat rule"},
+   {"text": "\"Ye galat hai. Ye rule purane model ke liye hai.\""},
+   {"text": "case ko wahan likho jahan sab dekh sakein"},
+   {"text": "\"Ye test set me jaayega. Main Friday ko report karunga.\""}
+  ]},
+  {"text": "Ek idea, alag alag sunne wale"},
+  {"title": "Audience ke hisaab se bolo", "head": ["Sunne wala", "Kis ki parwah hai", "Ye kaise kahein ki retrieval kuch cases miss karta hai"], "rows": [
+   ["**Executive**", "Outcome, risk, decision", "\"Ye zyadatar warranty tickets me madad karta hai. Unusual wale ab bhi senior agent ke paas jaate hain.\""],
+   ["**Daily user**", "Unki screen aur unka time", "\"Agar wo not found bole, to pehle ki tarah folder check karo aur report dabao.\""],
+   ["**Engineer**", "Causes aur fixes", "\"Symptom wording part names se match nahi karti. Hum synonyms jod rahe hain aur retrieval test kar rahe hain.\""],
+   ["**Security**", "Data flow aur control", "\"Sirf approved documents index hote hain, aur access maujooda roles ko follow karta hai.\""]
+  ]},
+  {"text": "Aise samjhao jaise kisi doosri field ke samajhdar dost ko samjhate ho. Simple words samajh dikhate hain, samajh ki kami chhupate nahi."},
+  {"title": "Real life me", "text": "Achha mechanic driver ko bolta hai \"aapke brakes ek mahine ke liye safe hain, lambi trip ke liye nahi\", aur doosre mechanic ko part number batata hai. Wahi fault, alag kaam ka sentence."},
+  {"text": "Walkthrough: live me mushkil sawaal ka answer dena"},
+  {"text": "Demo ke beech finance ka koi poochta hai: \"Ye humein har mahine kitne ka padega?\" Kamzor answer ek confident guess hai. Achha answer parts dikhata hai aur batata hai ki kaun se unknown hain."},
+  {"title": "Aise sawaal ka jawab dene ka tarika jiski taiyari nahi thi", "steps": [
+   {"label": "Use dohrao, check karne ke liye ki samjhe", "sub": "cyan"},
+   {"label": "Jo pakka pata hai wo bolo", "sub": "green"},
+   {"label": "Jo abhi nahi pata wo bolo", "sub": "amber"},
+   {"label": "Bolo kaise aur kab tak pata karoge", "sub": "violet"},
+   {"label": "Use wahan likho jahan wo dekh sakein", "sub": "gray"}
+  ]},
+  {"title": "Ek cost estimate jise tum defend kar sako (saari prices invented)", "notes": [
+   {"text": "Tokens text ke wo tukde hain jo model padhta aur likhta hai, aur unhi par billing hoti hai."},
+   {"text": "Real prices provider ke page se usi din lo jis din quote do."},
+   {"text": "Cost input aur output hai, dono ki price alag."}
+  ]},
+  {"text": "Phir batao ki figure me kya shamil nahi hai: retries, evaluation runs, hosting, aur wo log jo ise maintain karte hain. Apni limits ke saath diya estimate ek sundar single number se kahin zyada bharose ka hota hai."},
+  {"title": "Symptom, cause, fix", "head": ["Kya hota hai", "Wajah", "Fix"], "rows": [
+   ["Audience phone dekhne lagti hai", "Architecture se shuru kiya", "Real case par unki problem se shuru karo"],
+   ["Meeting bina decision ke khatam", "Koi saaf ask nahi tha", "Ek sawaal aur ek date par khatam karo"],
+   ["Customer deri se hairaan hota hai", "Updates me sirf progress batayi", "Risks dikhte hi report karo"],
+   ["Do logon ko alag promise yaad hai", "Kuch likha nahi gaya", "Teen line ka note bhejo"]
+  ]},
+  {"text": "Har hafte likhkar bhejo"},
+  {"title": "Ek weekly update jo log padhte hain", "notes": [
+   {"text": "Verdict pehle rakho. Bahut se readers yahin ruk jaate hain."},
+   {"text": "Progress numbers me, ek jaane hue test set ke against."},
+   {"text": "Blocker ka naam lo aur batao ki use kaun hata sakta hai."},
+   {"text": "Date ke saath ek specific sawaal ka jawab mil jaata hai."}
+  ]},
+  {"text": "Wahi khabar, do tareeke se likhi"},
+  {"left": {"title": "Is par act karna mushkil", "items": ["\"Hi all, quick update, hum kai cheezon par busy rahe hain aur team mehnat kar rahi hai. Access me kuch challenges hain par umeed hai jaldi sort ho jaayenge. Agle hafte aur batayenge!\""]}, "right": {"title": "Is par act karna aasaan", "items": ["\"At risk: Friday demo. Hume abhi bhi warranty archive ka read access nahi mila (3 March ko maanga, owner IT lead). Iske bina demo me sirf 2025 rules honge. Please Wednesday tak confirm karein ki ye acceptable hai ya nahi.\""]}},
+  {"text": "Doosra note likhne me utna hi time lagta hai. Ye state, cause, owner, effect aur sawaal, sab batata hai."},
+  {"title": "Manager ko RAG samjhana", "head": ["Ye bolo", "Iske bajay"], "rows": [
+   ["\"Ye pehle aapke apne documents me dhundhta hai, phir jo mila uske aadhar par answer likhta hai\"", "\"Hum chunks ko vector store me embed karte hain\""],
+   ["\"Ye dikhata hai ki kaun sa document use kiya, taaki aapki team check kar sake\"", "\"Hamare paas grounding hai\""],
+   ["\"Ye ab bhi galat ho sakta hai, isliye ek agent har reply approve karti hai\"", "\"Hallucinations mitigate kiye gaye hain\""]
+  ]},
+  {"text": "Mushkil baatein kehna"},
+  {"left": {"title": "Bharosa todta hai", "items": ["Problem hone par bhi \"No problem\"", "Deadline tak chuppi", "Sawaal se bachne ke liye jargon", "Aisi feature ka promise jis par tumhari company ne agree nahi kiya"]}, "right": {"title": "Bharosa banata hai", "items": ["\"Ye ek hafta late hoga, ye wajah hai aur ye hum phir bhi deliver kar sakte hain\"", "Risk pehli baar dikhte hi uthana", "\"Mujhe abhi nahi pata. Main aapko Tuesday ko bataunga\"", "\"Promise karne se pehle main apni product team se check karunga\""]}},
+  {"title": "Har meeting ke baad", "text": "Teen line bhejo: kya decide hua, kaun kya karega, kab tak. Yaaddaashten alag hoti hain. Ek chhota note pyaar se baat settle kar deta hai."},
+  {"q": "Tumhe Tuesday ko pata chalta hai ki Friday ki delivery slip hogi. Customer ko kab sunna chahiye?", "options": ["Jaise hi pata chale, wajah aur revised plan ke saath", "Friday shaam ko", "Sirf agar wo poochein", "Agli release ke baad"], "why": "Jaldi mili khabar adjust karne ki jagah deti hai. Der se mili khabar unke options aur tumhari credibility dono chheen leti hai."},
+  {"title": "Khud try karo", "text": "Apne kisi bhi project ka teen minute ka demo phone par record karo. Problem se shuru karo, ek success aur ek limit dikhao, aur ek ask par khatam karo. Wapas dekho. Sahi result: problem pehle bees seconds me bata di gayi hai, koi bina samjhaya jargon nahi hai, aur sunne wala tumhara ask dohra sakta hai."},
+  {"title": "Interview angle", "items": [
+   {"q": "Ek non-technical manager ko RAG samjhao.", "a": "Answer dene se pehle assistant aapke apne documents me se relevant pages dhundhta hai aur unhi se apna answer likhta hai, aur dikhata hai ki kaun sa page use kiya, taaki koi insaan check kar sake."},
+   {"q": "Koi aisa waqt batao jab tumne buri khabar di.", "a": "Ek real case do: tumne kya dekha, logon ko kitni jaldi bataya, kaun se options diye aur result kya hua. Doosron ko dosh diye bina ownership dikhao."},
+   {"q": "Aisi request ko kaise handle karoge jo tumhara product kar hi nahi sakta?", "a": "Honestly bolunga, poochunga ye kis kaam ke liye hai, workaround ya chhota version offer karunga, aur need ko dates ka promise kiye bina product team tak pahunchaunga."}
+  ]},
+  {"items": [
+   "**User ki problem** ka demo do, apna architecture nahi.",
+   "Limit ko khulkar dikhao aur ek backup plan rakho.",
+   "Har sunne wale ke liye detail ka level badlo, sach kabhi nahi.",
+   "Status, numbers, blockers aur asks ke saath chhote written updates bhejo.",
+   "Buri khabar sabse zyada kaam ki tab hoti hai jab wo jaldi mile."
+  ]}
+ ]
+}

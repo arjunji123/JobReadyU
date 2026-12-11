@@ -1,0 +1,153 @@
+{
+ "title": "Python Interview Questions & Coding Round",
+ "summary": "Freshers se sabse zyada poochhe jane wale sawaal, output puzzles, aur coding patterns jo ready rakhne chahiye.",
+ "part": "Part 6 · Build & Interview",
+ "blocks": [
+  {"text": "Jawab kaise dein"},
+  {"text": "Interviewers ye sunna chahte hain ki tumne samjha hai, ratta nahi mara. Teen beats use karo: **batao ki wo kya hai**, **ek chhota example do**, **ek trade-off ya trap batao**."},
+  {"items": [
+   {"title": "Clarify", "text": "Coding questions me empty input, duplicates, size aur expected output ke baare me poocho."},
+   {"title": "Plan aloud", "text": "Pehle simple solution batao, phir use improve karo."},
+   {"title": "Code", "text": "Clear names aur wo built-ins use karo jo tum explain kar sako."},
+   {"title": "Check", "text": "Ek normal case aur ek edge case walk through karo. Time aur space cost batao."}
+  ]},
+  {"title": "Driving test", "text": "Examiner sirf ye nahi dekhta ki tum pahunche ya nahi. Wo ye bhi dekhta hai ki tumne mirrors check kiye ya nahi. Apni checks ko zor se bolna coding ka wahi version hai."},
+  {"text": "Language fundamentals"},
+  {"title": "Basics", "items": [
+   {"q": "Python ke key features kya hain?", "a": "Readable syntax, dynamic aur strong typing, automatic memory management, kai styles (procedural, object-oriented, functional), bahut badi standard library aur package ecosystem."},
+   {"q": "Kaunse built-in types mutable hain?", "a": "Mutable: `list`, `dict`, `set`, `bytearray`. Immutable: `int`, `float`, `bool`, `str`, `tuple`, `frozenset`, `bytes`."},
+   {"q": "`is` vs `==`?", "a": "`==` values ko `__eq__` ke through compare karta hai. `is` identity compare karta hai. `None` ke liye `is` use karo."},
+   {"q": "PEP 8 kya hai?", "a": "Official style guide: 4-space indents, functions aur variables ke liye `snake_case`, classes ke liye `CapWords`."},
+   {"q": "`*args` aur `**kwargs` kya hain?", "a": "Ye extra positional arguments ko tuple me aur extra keyword arguments ko dict me collect karte hain."},
+   {"q": "`pass` kya karta hai?", "a": "Kuch nahi. Ye us jagah ko bharta hai jahan grammar ko ek statement chahiye."}
+  ]},
+  {"text": "Internals aur memory"},
+  {"title": "Under the hood", "items": [
+   {"q": "Python memory kaise manage karta hai?", "a": "CPython har object par ek **reference count** rakhta hai aur count zero hone par use free kar deta hai. **Garbage collector** additionally wo objects ke groups dhundhta hai jo sirf ek doosre ko refer karte hain (cycles)."},
+   {"q": "GIL kya hai?", "a": "Standard CPython build ka ek lock jo ek time par ek hi thread ko Python bytecode chalane deta hai. CPU-bound kaam ke liye processes use karo. Iske bina free-threaded build 3.14 se officially supported hai."},
+   {"q": "`x = 256; y = 256; x is y` True kyun ho sakta hai jabki bade numbers alag behave karte hain?", "a": "CPython chhote integers ko cache karta hai (aur doosre constants reuse kar sakta hai). Ye ek implementation detail hai: numbers compare karne ke liye kabhi `is` use mat karo."},
+   {"q": "dict kaise implement hota hai?", "a": "Hash table ke roop me. Lookup, insert aur delete average me O(1) hain, aur bahut collisions hone par worst case me O(n)."}
+  ]},
+  {"title": "Reference counting", "caption": "`del a` ek naam hatata hai. Object tabhi free hota hai jab koi reference na bache."},
+  {"text": "Output puzzles"},
+  {"text": "Explanation padhne se pehle har result predict karo. Ye baar-baar aate hain."},
+  {"title": "Puzzle 1: shared rows", "notes": [
+   {"text": "Bahar wala * EK hi inner list ka reference repeat karta hai"}
+  ]},
+  {"title": "Puzzle 2: late binding", "notes": [
+   {"text": "Har lambda i ko CALL hone par dhundhta hai, loop khatam hone ke baad"},
+   {"text": "Default value i ko creation ke time capture kar leti hai"}
+  ]},
+  {"text": "Pehle wale lambdas `i` ki photo nahi lete. Wo bas yaad rakhte hain ki use kahan dhundhna hai. Jab tum unhe call karte ho tab tak loop khatam ho chuka hota hai aur `i` 2 hota hai, isliye teeno 2 bolte hain. `i=i` likhne se har lambda banne ke time photo le leta hai."},
+  {"title": "Puzzle 3: finally aur defaults", "notes": [
+   {"text": "Return ke asal me bahar jane se pehle chalta hai"},
+   {"text": "Wahi set calls ke beech reuse hota hai"}
+  ]},
+  {"text": "Walkthrough: two sum ko zor se trace karna"},
+  {"text": "Interviewers aise candidate ko pasand karte hain jo code ko dimaag me chala sake. Neeche ke function se `two_sum([2, 11, 7, 15], 9)` ko aise trace karo."},
+  {"title": "two_sum, har number ke liye ek pass", "head": ["index", "number", "need = 9 - number", "check se pehle seen", "Result"], "rows": [
+   ["0", "2", "7", "`{}`", "mila nahi, `2: 0` store karo"],
+   ["1", "11", "-2", "`{2: 0}`", "mila nahi, `11: 1` store karo"],
+   ["2", "7", "2", "`{2: 0, 11: 1}`", "mil gaya: `(0, 2)` return karo"]
+  ]},
+  {"title": "Coding answer ki shape", "steps": [
+   {"label": "Restate", "sub": "inputs, outputs"},
+   {"label": "Example", "sub": "ek edge case ke saath"},
+   {"label": "Simple way", "sub": "uska cost batao"},
+   {"label": "Better way", "sub": "dict ya set"},
+   {"label": "Test", "sub": "haath se trace karo"}
+  ]},
+  {"title": "Wo galtiyan jo offers kha jati hain", "head": ["Kya galat hota hai", "Kyun nuksan karta hai", "Iske bajay kya karo"], "rows": [
+   ["Chupchaap type karna", "Interviewer sochne ka credit nahi de sakta", "Apna plan bolte raho"],
+   ["Empty input skip karna", "Real code ka sabse common bug", "Batao ki `[]` aur `\"\"` par kya hota hai"],
+   ["Loop ke andar list par `in` use karte hue O(n) claim karna", "Ye O(n squared) hai", "Set ya dict use karo"],
+   ["List par loop chalate hue use badalna", "Items skip ho jate hain", "Nayi list banao"]
+  ]},
+  {"text": "Coding patterns jo ready rakho"},
+  {"title": "Reverse words, anagram, palindrome", "notes": [
+   {"text": "split, reverse, join"},
+   {"text": "Same letters aur same counts"},
+   {"text": "isalnum sirf letters aur digits rakhta hai"}
+  ]},
+  {"title": "Two sum aur first unique character", "notes": [
+   {"text": "Value -> index yaad rakho"},
+   {"text": "Ek pass: har pair check karne ke bajay O(n)"},
+   {"text": "Generator se pehla match, ya None"}
+  ]},
+  {"text": "Two sum ki trick: har pair test karne ke bajay, har number se pucho \"kya mera partner pehle mil chuka hai?\". Dict un numbers ki tumhari memory hai jo ab tak dekhe, isliye ek pass kaafi hai."},
+  {"title": "Flatten, duplicates hatana, top words", "notes": [
+   {"text": "Recursion plus yield from kisi bhi depth ko handle karta hai"},
+   {"text": "Dict keys unique hoti hain aur order rakhti hain"}
+  ]},
+  {"title": "Common operations ka cost", "head": ["Operation", "Time"], "rows": [
+   ["list index, append, end se pop", "O(1) (append amortised)"],
+   ["list `insert(0, x)`, `pop(0)`, `in`", "O(n)"],
+   ["dict aur set lookup", "O(1) average"],
+   ["`sorted` / `.sort`", "O(n log n)"],
+   ["`deque` append aur popleft", "O(1)"]
+  ]},
+  {"title": "Built-ins allowed hain, jab tak nahi hain", "text": "`Counter` ya `sorted` use karna fluency dikhata hai. Ye bhi ready raho ki interviewer kahe to wahi logic haath se likh sako."},
+  {"text": "Intermediate topics"},
+  {"title": "OOP, functions aur tooling", "items": [
+   {"q": "Decorator kya hai? Ek use batao.", "a": "Ek callable jo function leta hai aur uski jagah ek replacement return karta hai. Logging, caching, authentication checks aur route registration me use hota hai."},
+   {"q": "Generator vs list?", "a": "Generator values lazily banata hai aur ek hi baar use ho sakta hai. List saari values memory me rakhti hai aur index ya reuse ho sakti hai."},
+   {"q": "Python me method overloading?", "a": "Same naam do baar define karne se pehla bas replace ho jata hai. Default arguments, `*args`, ya `functools.singledispatch` use karo."},
+   {"q": "Shallow vs deep copy?", "a": "Shallow sirf bahar ka container copy karta hai; `copy.deepcopy` nested objects bhi copy karta hai."},
+   {"q": "Context manager kya hai?", "a": "`__enter__` aur `__exit__` wala object jise `with` clean-up guarantee karne ke liye use karta hai. `contextlib.contextmanager` use generator se banata hai."},
+   {"q": "Duck typing aur protocols?", "a": "Code behaviour ki parwah karta hai, class ki nahi. `typing.Protocol` type checker ko inheritance ke bina verify karne deta hai ki object me required methods hain."},
+   {"q": "Monkey patching kya hai?", "a": "Runtime par attribute ya method replace karna. Tests me kaam ka hai, baaki jagah risky."},
+   {"q": "List comprehension vs `map` / `filter`?", "a": "Ability same hai; comprehensions aam taur par zyada readable hoti hain. `map` aur `filter` lazy iterators return karte hain."}
+  ]},
+  {"text": "Recent versions, thode me"},
+  {"title": "Jin features ka naam lena chahiye", "head": ["Version", "Feature"], "rows": [
+   ["3.8", "walrus operator `:=` (expression ke andar assign karna)"],
+   ["3.10", "`match`, `X | Y` types"],
+   ["3.11", "tez interpreter, `TaskGroup`, exception groups"],
+   ["3.12", "generic syntax `def f[T]`, zyada free f-strings"],
+   ["3.14", "template strings `t\"...\"`, free-threaded build supported"],
+   ["3.15", "`lazy import`, `frozendict`, UTF-8 default"]
+  ]},
+  {"title": "Walrus operator", "notes": [
+   {"text": "Length ko assign karta hai aur use ek hi step me compare karta hai"}
+  ]},
+  {"text": "Tumhara preparation plan"},
+  {"items": [
+   "Upar ke coding patterns ko yaad se dobara likho.",
+   "Roz kuch array, string aur dictionary problems solve karo (ideas ke liye DSA Essentials topic dekho).",
+   "Ek chhota project banao: database aur tests ke saath notes API ideal hai.",
+   "Use README ke saath GitHub par daalo, aur use do minute me explain karne ki practice karo."
+  ]},
+  {"text": "'Mujhe pakka nahi pata, par main ye aise pata karunga' ek achha jawab hai. Aatmavishwas ke saath diya gaya galat guess achha nahi hai."},
+  {"text": "Teen aur favourites"},
+  {"title": "Brackets, binary search, grouping", "notes": [
+   {"text": "Stack ki tarah use hui list: last in, first out"},
+   {"text": "Closer ko sabse recent opener se match karna chahiye"},
+   {"text": "Sirf SORTED data par kaam karta hai"},
+   {"text": "Beech me dekho, aadha hata do"},
+   {"text": "Sorted letters anagrams ke liye same key banate hain"}
+  ]},
+  {"title": "Pattern pehchano", "head": ["Question me likha hai", "Ye socho"], "rows": [
+   ["\"count\", \"frequency\"", "`Counter` ya dict"],
+   ["\"find a pair\"", "pehle dekhi values ka dict"],
+   ["\"matching\", \"nested\", \"undo\"", "stack (list)"],
+   ["\"sorted array\"", "binary search ya two pointers"],
+   ["\"first come, first served\"", "queue (`deque`)"]
+  ]},
+  {"title": "Scenario questions", "items": [
+   {"q": "Tumhari script slow hai. Kya karoge?", "a": "Kuch badalne se pehle measure karo, `python -m cProfile script.py` se. Phir sabse bada cost fix karo: aksar lookups ke liye use hui list, wahi kaam baar-baar jo cache ho sakta tha, ya ek-ek item par hone wala I/O."},
+   {"q": "10 GB ki log file ko kaise process karoge?", "a": "Generator se use line by line stream karo, sirf wahi running totals rakho jo chahiye, aur poori file memory me mat padho."},
+   {"q": "Teammate ko apni machine par alag results mil rahe hain. Kyun?", "a": "Sabse likely alag Python ya library versions, ya alag configuration. Lock file use karo, `pyproject.toml` me Python version likho aur settings environment se padho."},
+   {"q": "Jo error samajh nahi aa raha use kaise debug karoge?", "a": "Traceback ki last line padho, apne code me sabse deep line dhundho, sabse chhote input se reproduce karo, aur `breakpoint()` se values inspect karo."}
+  ]},
+  {"q": "`print(type([]) is list, [] == [], [] is [])` kya dikhata hai?", "options": ["`True True True`", "`True True False`", "`False True False`", "`True False False`"], "why": "Dono khaali lists value me barabar hain par alag objects hain."},
+  {"q": "Front se items baar-baar hatane ke liye kaunsa structure best hai?", "options": ["`list`", "`tuple`", "`collections.deque`", "`str`"], "why": "Deque par `popleft` O(1) hai; list par `pop(0)` O(n) hai."},
+  {"title": "Khud try karo", "text": "15 minute ka timer lagao aur bina kuch dekhe, zor se explain karte hue `group_anagrams(words)` likho. `[\"eat\", \"tea\", \"tan\", \"ate\", \"nat\"]` ke liye sahi result `[[\"eat\", \"tea\", \"ate\"], [\"tan\", \"nat\"]]` hai. Phir time cost batao: length k wale har word ko sort karne se O(n k log k) banta hai."},
+  {"items": [
+   "Explain karo: definition, example, trade-off.",
+   "Mutability, references, default arguments aur late binding jaano.",
+   "O(n) solutions ke liye `dict`, `set` aur `Counter` uthao.",
+   "Complexity batao aur edge cases zor se test karo.",
+   "Ek chhota finished project buzzwords ki lambi list se behtar hai."
+  ]}
+ ]
+}

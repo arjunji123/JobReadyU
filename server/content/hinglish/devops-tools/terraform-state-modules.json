@@ -1,0 +1,115 @@
+{
+ "title": "Terraform state, modules aur teamwork",
+ "summary": "Wo file jo sab yaad rakhti hai: use kahan rakhein, lock kaise karein, aur code ko bina dar ke reuse kaise karein.",
+ "part": "Part 3 · Infrastructure as code",
+ "blocks": [
+  {"text": "State kis kaam ki hai"},
+  {"text": "**State** Terraform ki memory hai. Wo tumhare code ke har address, jaise `aws_sqs_queue.work[\"emails\"]`, ko cloud ke real object se map karti hai aur uske attributes store karti hai. Iske bina Terraform \"ye banao\" aur \"ye pehle se hai\" me fark nahi kar sakta."},
+  {"title": "Plan teen cheezon ko compare karta hai", "edges": [null, {"label": "refresh"}, null, null]},
+  {"text": "Jab koi resource ko haath se edit kar deta hai, cloud ab match nahi karta. Ye gap **drift** hai. Agla plan use dikhata hai aur cheezein wapas rakhne ka proposal deta hai, ya tum code update karke change ko accept kar lete ho."},
+  {"title": "Warehouse ki stock book", "text": "State wo stock book hai jo batati hai ki kaun si shelf par kaun sa item hai. Ise kho do to maal wahin rehta hai, par tumhe pata nahi chalta ki kaun sa tumhara hai. Locking ka matlab ek time par sirf ek clerk book me likhta hai."},
+  {"title": "State file ka ek chhota hissa", "notes": [
+    {"text": "Type ke saath milkar ye tumhare code ka address hai."},
+    {"text": "for_each ki key."},
+    {"text": "Wo real object jisse ye map hota hai. Chhota kiya gaya: is file ko kabhi haath se edit mat karo."}
+  ]},
+  {"title": "Teeno taraf kaise milti hain", "head": ["Code me", "State me", "Cloud me", "Plan"], "rows": [
+    ["haan", "nahi", "nahi", "Create"],
+    ["haan", "haan", "haan, same", "Kuch nahi"],
+    ["haan", "haan", "haan, haath se edit hua", "Wapas update"],
+    ["nahi", "haan", "haan", "Destroy"],
+    ["haan", "haan", "haath se delete hua", "Phir se create"],
+    ["haan", "nahi", "haan", "Create karne ki koshish karega aur fail ho sakta hai: use import karo"]
+  ]},
+  {"text": "Locking ke saath remote state"},
+  {"text": "Laptop par rakhi state share nahi ho sakti aur aasani se kho jati hai. Teams **remote backend** use karti hain jo use centrally store karta hai aur **lock** karta hai, taaki do applies kabhi ek saath na likhein."},
+  {"title": "backend.tf", "notes": [
+    {"text": "Ye bucket ek baar alag se banao. Versioning on rakho taaki purani state recover ho sake."},
+    {"text": "Har environment aur component ke liye ek key rakhne se galti ka nuksan chhota rehta hai."},
+    {"text": "State me aksar sensitive values hoti hain. Use encrypt karo aur padhne wale restrict karo."},
+    {"text": "S3 me hi lock file se locking. Purana DynamoDB table method deprecated hai."}
+  ]},
+  {"title": "State sensitive hoti hai", "text": "Variable ko `sensitive` mark karne se wo screen output se chhup jata hai par state me phir bhi likha ja sakta hai. State ko kabhi Git me commit mat karo. Naye **ephemeral** values aur **write-only** arguments (jaise `password_wo`) supported providers ko secret bina store kiye use karne dete hain."},
+  {"text": "Lock atka hai? force-unlock chalane se pehle pata karo ki use kaun hold kar raha hai. Agar unka apply abhi chal raha hai, to unlock karna hi state ko corrupt karne ka tarika hai."},
+  {"q": "Team ko state locking kyun chahiye?", "options": ["Plans tez chalane ke liye", "Do runs ko ek saath same state likhne se rokne ke liye, taaki wo corrupt ya overwrite na ho", "Configuration files ko encrypt karne ke liye", "Console me kisi ko resources badalne se rokne ke liye"], "why": "Lock ek state par operations ko ek ke baad ek karta hai. Cloud console me manual changes par iska koi asar nahi."},
+  {"text": "Bina destroy kiye refactoring"},
+  {"text": "Code me resource ka naam badlo aur Terraform ko dikhta hai ki ek cheez gayi aur ek nayi chahiye. Tum use sach batate ho aise blocks se jo kisi bhi aur code ki tarah review hote hain."},
+  {"title": "refactor.tf", "notes": [
+    {"text": "Same real object, code me naya naam. Destroy nahi."},
+    {"text": "Haath se bani cheez ko adopt karo. Uska resource block bhi tum likhte ho (ya plan -generate-config-out se draft generate karo)."},
+    {"text": "Ise manage karna band karo par real queue ko zinda chhod do."}
+  ]},
+  {"title": "Dhyan wale moments ke liye state commands", "head": ["Command", "Kya karta hai", "Savdhani"], "rows": [
+    ["`terraform state list`", "Managed addresses dikhata hai", "Safe"],
+    ["`terraform state show ADDR`", "Stored attributes dikhata hai", "Sensitive data print kar sakta hai"],
+    ["`terraform plan -refresh-only`", "Resources badle bina drift dikhata hai", "Review ke liye safe"],
+    ["`terraform state rm ADDR`", "Ek object ko bhool jata hai", "`removed` block prefer karo"],
+    ["`terraform force-unlock ID`", "Atka hua lock hatata hai", "Sirf tab jab koi run active na ho"]
+  ]},
+  {"title": "Do log ek saath apply karte hain", "messages": [
+    {"text": "lock lo"},
+    {"text": "tumhara"},
+    {"text": "lock lo"},
+    {"text": "error: Asha ke paas hai"},
+    {"text": "apply ho gaya, release"},
+    {"text": "retry: lock lo"}
+  ]},
+  {"text": "Modules"},
+  {"text": "**Module** Terraform ka ek folder hai jisme inputs aur outputs hote hain. Jo folder tum chalate ho wo **root module** hai; jinhe wo call karta hai wo child modules hain. Achha module tumhare standards ek baar encode kar deta hai: encryption on, logging on, samajhdar naam."},
+  {"title": "environments/prod/main.tf", "notes": [
+    {"text": "Ek Git source. Double slash sub-folder chunta hai aur ref tag pin karta hai, taaki production achanak na badle."},
+    {"text": "Inputs module ke variables hain. List chhoti rakho."},
+    {"text": "Registry modules version se pin hote hain. Public module par bharosa karne se pehle padho ki wo kya create karta hai."},
+    {"text": "Caller ko sirf wahi values dikhti hain jo module outputs ki tarah expose karta hai."}
+  ]},
+  {"title": "Shaanti se scale hone wala layout", "root": {"label": "infra/", "children": [
+    {"label": "modules/", "sub": "reusable building blocks", "children": [{"label": "queue"}, {"label": "service"}]},
+    {"label": "environments/", "sub": "har ek ki apni state", "children": [
+      {"label": "staging", "sub": "apni backend key"},
+      {"label": "prod", "sub": "apna account aur key"}
+    ]}
+  ]}},
+  {"text": "**Workspaces** same configuration ke liye kai states dete hain. Wo thode time ki copies ke liye handy hain. Staging aur production ke liye alag folders (aur behtar ho to alag cloud accounts) galat jagah apply karna bahut mushkil bana dete hain."},
+  {"text": "Module ke andar"},
+  {"title": "modules/queue/main.tf", "notes": [
+    {"text": "Inputs: jo caller choose kar sakta hai."},
+    {"text": "Standard built in hai: har queue ko ek dead-letter queue milti hai."},
+    {"text": "Itne failed receives ke baad message side me chala jata hai."},
+    {"text": "Akeli value jo callers dekh sakte hain."}
+  ]},
+  {"text": "Ise `name = \"orders\"` aur `environment = \"prod\"` ke saath call karne se `prod-orders` aur `prod-orders-dead` bante hain, aur `module.orders_queue.url` pehli wali hai."},
+  {"text": "Team me Terraform"},
+  {"items": [
+    {"title": "Pull request kholo", "text": "CI fmt, validate, security scanner aur plan chalata hai, phir review ke liye plan post karta hai."},
+    {"title": "Sirf code nahi, plan review karo", "text": "Ek line ka change database replace kar sakta hai."},
+    {"title": "Pipeline se apply karo", "text": "Short-lived credentials use karo. Kisi laptop par production keys nahi rehni chahiye."},
+    {"title": "Schedule par drift detect karo", "text": "`-detailed-exitcode` ke saath plan chalao: exit 2 ka matlab changes hain."}
+  ]},
+  {"title": "tests/queue.tftest.hcl", "notes": [
+    {"text": "Sirf plan check karo. Yahan apply use karne se real resources bante hain aur phir clean up hote hain."},
+    {"text": "Module folder se terraform test chalao. Ye module use karne wali har team ko protect karta hai."}
+  ]},
+  {"text": "Poori company ki ek giant state ka matlab har plan slow aur har galti bada. Team ke hisaab se aur is hisaab se split karo ki cheezein kitni baar badalti hain."},
+  {"q": "Tum code me ek resource ka naam badalte ho aur plan use destroy karke dobara banana chahta hai. Sahi fix kya hai?", "options": ["Apply do baar chalao", "State file delete karo", "terraform force-unlock use karo", "Purane address se naye address tak ek moved block add karo"], "why": "Moved block state me address update karta hai aur real object ko rakhta hai."},
+  {"title": "State problems: symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["`Error acquiring the state lock`", "Doosra run, ya wo jo crash ho gaya", "Confirm karo ki koi chala nahi raha, phir force-unlock"],
+    ["Plan sab kuch phir se create karna chahta hai", "Galat backend key ya folder, isliye state khaali hai", "Dekho tum kahan ho; apply mat karo"],
+    ["Plan manual change ko baar baar revert karta hai", "Drift", "Change ko code me daalo"],
+    ["State kho gayi", "Versioning nahi thi", "Bucket ka version restore karo, ya resources ek ek karke import karo"]
+  ]},
+  {"title": "Khud try karo", "text": "Built-in resource `terraform_data` use karke (cloud ki zarurat nahi), `resource \"terraform_data\" \"a\" { input = \"x\" }` banao, apply karo, phir naam `\"b\"` kar do aur plan karo: tumhe 1 to add aur 1 to destroy dikhta hai. `terraform_data.a` se `terraform_data.b` tak ek `moved` block add karo. Sahi result: plan move report karta hai, 0 to add aur 0 to destroy ke saath."},
+  {"title": "Interview questions", "items": [
+    {"q": "Terraform state kya hai aur team me use kaise manage karte ho?", "a": "Wo configuration ko real objects se map karti hai. Use encrypted, versioned remote backend me locking aur tight access ke saath rakho, environment aur component ke hisaab se split karo, aur kabhi commit mat karo."},
+    {"q": "Kisi ne security group haath se badal diya. Aage kya hota hai?", "a": "Agla plan drift detect karta hai aur declared rules wapas laane ka proposal deta hai. Us insaan se baat karo, phir ya to apply karke revert karo ya change ko review ke through code me copy karo."},
+    {"q": "Kho gayi ya kharab state file se recover kaise karoge?", "a": "Versioned bucket se pichhla version restore karo. Na ho to har real resource ko import karke rebuild karo. Isi wajah se versioning aur restricted access matter karte hain."},
+    {"q": "Module kab likhoge?", "a": "Jab same standards ke saath resources ka wahi group ek se zyada baar chahiye ho. Ek akele resource ke thin wrappers se bacho jo value jode bina sirf inputs badhate hain."}
+  ]},
+  {"items": [
+    "State code ko reality se map karti hai; use secret ki tarah protect karo.",
+    "Locking aur versioning ke saath remote backend use karo.",
+    "`moved`, `import` aur `removed` blocks refactoring ko reviewable banate hain.",
+    "Module versions pin karo aur environments ko alag states me rakho.",
+    "Pull requests me plans review karo aur schedule par drift check karo."
+  ]}
+ ]
+}

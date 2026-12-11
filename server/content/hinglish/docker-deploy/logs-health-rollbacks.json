@@ -1,0 +1,142 @@
+{
+ "title": "Logs, health checks, monitoring aur rollbacks",
+ "summary": "Live jana to bas shuruaat hai. Seekho ki users se pehle problem kaise notice karein, aur kharab release ko shaanti se kaise undo karein.",
+ "part": "Part 5 · Run it well",
+ "blocks": [
+  {"text": "Jo dikhta nahi use fix nahi kar sakte"},
+  {"text": "Laptop par tum app ko fail hote dekhte ho. Server par koi nahi dekhta. **Observability** wo practice hai jisme chalte hue system se kehlwate ho ki wo kya kar raha hai."},
+  {"title": "Signal ke teen kisam", "head": ["Signal", "Jawab deta hai", "Example"], "rows": [
+    ["**Logs**", "Kya hua?", "\"order 812 ka payment fail hua\""],
+    ["**Metrics**", "Kitna, kitna tez?", "Requests per second, memory used"],
+    ["**Traces**", "Time kahan gaya?", "Ek request: app me 20 ms, database me 900 ms"]
+  ]},
+  {"title": "Car ka dashboard aur flight recorder", "text": "Metrics dials hain: speed, fuel, temperature, ek nazar me padhne layak. Logs flight recorder hain: kya hua, order me. Health check warning lamp hai. Rollback reverse gear hai."},
+  {"title": "Signals tum tak kaise pahunchte hain", "caption": "Ek server par tum hi collector ho, docker compose logs use karke.", "messages": [
+    {"text": "standard output par ek line likhta hai"},
+    {"text": "use log file me store karta hai"},
+    {"text": "nayi lines padhta hai"},
+    {"text": "search: level is error"},
+    {"text": "request ids ke saath matching lines"}
+  ]},
+  {"text": "Achhe logs"},
+  {"text": "Container me logs **standard output** par likho, normal printing channel (Node me `console.log`). Docker use collect karta hai. Container ke andar chhupi files uske saath chali jaati hain. **Structured log** ek line me ek JSON object hota hai, jise tools search aur filter kar sakte hain."},
+  {"title": "Ek chhota structured logger", "notes": [
+    {"text": "Ek time, ek level (kitna serious), ek message aur koi extra facts."},
+    {"text": "Middleware: ek function jo Express har request ke liye chalata hai."},
+    {"text": "Har request ka ek unique id uski saari lines ikatthi karne deta hai."},
+    {"text": "Response bhejne ke baad chalta hai, isliye status aur duration pata hote hain."}
+  ]},
+  {"title": "Ye kabhi log mat karo", "text": "Passwords, tokens, card numbers, personal data wali poori request bodies. Logs copy hote hain, search hote hain aur tumhari soch se kahin zyada der tak rakhe jaate hain."},
+  {"title": "Server par logs padhna", "notes": [
+    {"text": "Sirf aakhri 100 lines."},
+    {"text": "Follow, 15 minute pehle se shuru karke."},
+    {"text": "Har container ke CPU aur memory ka snapshot."}
+  ]},
+  {"title": "Logs ko disk bharne se roko", "notes": [
+    {"text": "Docker ka logs store karne ka default tareeka. Docker Engine par ye rotate nahi karta jab tak bola na jaye."},
+    {"text": "10 MB ki teen files rakho, sabse purani delete karte jao. Ise rotation kehte hain."}
+  ]},
+  {"text": "Ek server jo isliye mar gaya kyunki uski apni diary ne disk bhar diya. Ye kisi ke maanne se kahin zyada hota hai. Rotation pehle din se set karo."},
+  {"text": "Walkthrough: shikayat se cause tak ek id ke saath"},
+  {"title": "Slow ya failing requests dhundho", "notes": [
+    {"text": "--no-log-prefix service ka naam hata deta hai taaki har line pure JSON ho."},
+    {"text": "Pehle result ka id search karo taaki us ek request ki sab kuch collect ho jaye. Id yahan chhota kiya gaya hai."}
+  ]},
+  {"text": "Wo doosri line paane ke liye, errors pakadne wale code ko wahi `requestId` log karna chahiye. Use request par store karo (`req.id = requestId`) taaki baad ka har log call use include kar sake."},
+  {"text": "Health checks"},
+  {"text": "Process chalta hua bhi bekaar ho sakta hai, jaise frozen ya database se kata hua. **Health check** schedule par app se ek sawaal poochta hai."},
+  {"title": "Do alag sawaal", "head": ["Check", "Sawaal", "Fail ho to"], "rows": [
+    ["**Liveness**", "Kya process atka hua hai?", "Use restart karo"],
+    ["**Readiness**", "Kya wo abhi requests serve kar sakta hai?", "Use traffic bhejna band karo, par restart mat karo"]
+  ]},
+  {"title": "Do endpoints", "notes": [
+    {"text": "Liveness: kisi aur cheez ko chhue bina jawab do."},
+    {"text": "Database se poocha ja sakne wala sabse sasta sawaal."},
+    {"text": "503 ka matlab \"service unavailable\"."}
+  ]},
+  {"title": "Docker ko batao ki check kaise karna hai", "notes": [
+    {"text": "Har 30 second check karo; 3 failures ke baad container unhealthy mark hota hai. Start period slow start-up ko maaf karta hai."},
+    {"text": "Alpine images me wget hota hai par curl nahi."}
+  ]},
+  {"title": "Unhealthy ka matlab restarted nahi", "text": "Plain Docker aur Compose container ko sirf unhealthy **mark** karte hain. `restart` policy us process par react karti hai jo exit hota hai, failed check par nahi. Platforms aur Kubernetes failed checks par action lete hain."},
+  {"q": "Database ek minute ke liye down ho jata hai. Tumhari API ke liye kaunsa check fail hona chahiye?", "options": ["Liveness, taaki har copy restart ho", "Koi bhi nahi, kabhi nahi", "Readiness, taaki app restart kiye bina traffic ruk jaye", "Image build"], "why": "Healthy app ko restart karne se database theek nahi hota aur recovery aur bigad sakti hai."},
+  {"text": "Monitoring aur alerts"},
+  {"items": [
+    {"title": "Latency", "text": "Requests kitni der leti hain."},
+    {"title": "Traffic", "text": "Kitni aa rahi hain."},
+    {"title": "Errors", "text": "Kitna hissa fail ho raha hai."},
+    {"title": "Saturation", "text": "Machine kitni bhari hai: CPU, memory, disk."}
+  ]},
+  {"text": "In chaaron ko aksar **golden signals** kehte hain. Chhote se shuru karo: ek bahar ka **uptime monitor** jo har minute `/health` visit kare aur tumhe message kare, saath me Sentry jaisa error tracker. Baad me, Prometheus (metrics collect karta hai) Grafana (charts banata hai) ke saath, ya koi hosted service."},
+  {"text": "Sirf unhi cheezon par alert karo jinke liye abhi insaan chahiye. Din ke pachas noisy messages sabko wo ek ignore karna sikha dete hain jo matter karta hai."},
+  {"text": "Averages nahi, percentiles"},
+  {"text": "Agar 99 requests 100 ms leti hain aur ek 10 second, to average lagbhag 200 ms hota hai aur takleef jhelta user chhup jata hai. Isliye teams **percentiles** report karti hain: `p95` wo time hai jisse 95 percent requests tez hain."},
+  {"title": "Alerts ka pehla set", "head": ["Signal", "Example rule", "Insaan kyun chahiye"], "rows": [
+    ["Uptime", "`/health` lagatar 3 baar fail", "Users tum tak pahunch nahi paa rahe"],
+    ["Errors", "5 minute tak 2% se zyada requests 5xx", "Release ya koi dependency toot gayi"],
+    ["Latency", "10 minute tak p95 2 s se upar", "Kuch saturated hai"],
+    ["Disk", "80% se zyada bhara", "Abhi action lene ka time hai"]
+  ]},
+  {"text": "Rollbacks"},
+  {"text": "**Rollback** matlab pichhle achhe version par wapas jana. Kyunki har image apne commit se tagged hai, tumhe kuch rebuild nahi karna padta."},
+  {"title": "Jab release galat ho jaye", "steps": [
+    {"label": "Deploy ke baad errors badhe"},
+    {"label": "Pehle roll back karo", "sub": "service restore karo"},
+    {"label": "Shaanti se investigate karo", "sub": "kharab version ke logs"},
+    {"label": "Fix, test, dobara release"}
+  ]},
+  {"title": "Compose deployment ko roll back karo", "notes": [
+    {"text": "Dekho abhi kaunsa version chal raha hai."},
+    {"text": "IMAGE_TAG ko pichhle achhe commit SHA par set karo."},
+    {"text": "Sirf api dobara banao aur healthy hone tak wait karo."},
+    {"text": "-f curl ko error status par fail karwata hai, taaki scripts notice karein."}
+  ]},
+  {"title": "Kam risk ke saath release karne ke tareeke", "head": ["Strategy", "Kaise kaam karti hai", "Trade-off"], "rows": [
+    ["**Recreate**", "Purana stop, naya start", "Simple, chhota outage"],
+    ["**Rolling**", "Copies ko thode thode karke replace karo", "Purana aur naya saath chalte hain"],
+    ["**Blue-green**", "Poora doosra set chalao, phir traffic switch karo", "Undo karna tez, resources double"],
+    ["**Canary**", "Pehle users ka chhota hissa naye version par bhejo", "Achhe metrics chahiye"]
+  ]},
+  {"title": "Databases itni aasani se roll back nahi hote", "text": "Purana code nayi structure ke saath bhi chalna chahiye. **Expand, then contract** use karo: pehle naya column add karo, use use karne wala code release karo, aur purana column sirf baad ke release me hatao. Risky changes se pehle backup lo."},
+  {"text": "Blue-green tasveer me"},
+  {"title": "Switch karo, phir purana ready rakho", "messages": [
+    {"text": "saara traffic"},
+    {"text": "start karo aur health checks pass karo"},
+    {"text": "traffic switch karo"},
+    {"text": "errors badhe to: wapas switch karo"}
+  ]},
+  {"title": "Expand, then contract: `name` ko `full_name` rename karna", "head": ["Release", "Database", "Code", "Roll back safe hai?"], "rows": [
+    ["1", "`full_name` add karo", "Dono likhta hai, `name` padhta hai", "Haan"],
+    ["2", "Purani rows copy karo", "Dono likhta hai, `full_name` padhta hai", "Haan"],
+    ["3", "Kuch nahi", "Sirf `full_name` likhta aur padhta hai", "Haan, release 2 tak"],
+    ["4", "`name` drop karo", "Unchanged", "Haan, kyunki release 3 ab use use nahi karta"]
+  ]},
+  {"text": "Backups aur incidents"},
+  {"title": "Ye zarurat se pehle decide karo", "head": ["Sawaal", "Matlab"], "rows": [
+    ["Kitna data kho sakte hain?", "Ise recovery point objective kehte hain. Ye decide karta hai ki backup kitni baar lena hai"],
+    ["Kitni der down reh sakte hain?", "Ise recovery time objective kehte hain. Ye decide karta hai ki restore ki practice kitni honi chahiye"],
+    ["Alert kisko milta hai?", "Duty par ek named insaan, \"team\" nahi"],
+    ["Steps kahan likhe hain?", "Ek chhota runbook: kaise check karein, roll back karein aur restore karein"]
+  ]},
+  {"q": "Database column rename ko code change ke saath usi release me karna risky kyun hai?", "options": ["Databases columns rename nahi kar sakte", "Isse image bada ho jata hai", "Isse health checks disable ho jaate hain", "Code ko roll back karne par wo us column ko dhundhega jo ab exist hi nahi karta"], "why": "Structure changes ko backward compatible banao taaki dono versions chal sakein."},
+  {"title": "Operational problems", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["`docker compose logs` kuch nahi dikhata", "App container ke andar file me likhti hai", "Standard output par log karo"],
+    ["Check add karne ke baad containers loop me restart hote hain", "Liveness database par depend karta hai", "Database test ko readiness me le jao"],
+    ["Alpine par healthcheck hamesha unhealthy", "Wo `curl` call karta hai, jo hai hi nahi", "`wget` ya Node one-liner use karo"],
+    ["Rollback start nahi hota", "Purana code naya schema padh nahi sakta", "Expand then contract; restore sirf aakhri raasta"]
+  ]},
+  {"title": "Khud try karo", "text": "Apni image me `HEALTHCHECK` add karo par use `/nope` par point karo us app par jo wahan 404 return karti hai. Lagbhag do minute baad `docker ps` me `(unhealthy)` dikhna chahiye jabki container chalta rahe. Path fix karo, rebuild karo, aur wo `(healthy)` ho jata hai. Pehle lecture ka chhota server har path par 200 deta hai, isliye Express app use karo ya 404 branch add karo."},
+  {"title": "Interview questions", "items": [
+    {"q": "Liveness aur readiness me kya difference hai?", "a": "Liveness decide karta hai ki restart karna hai ya nahi. Readiness decide karta hai ki traffic bhejna hai ya nahi."},
+    {"q": "Release ke baad production fail ho raha hai. Pehle kya karoge?", "a": "Roll back karke service restore karo, team ko batao, phir kharab version ke logs aur metrics se investigate karo. Jo hua use bina kisi ko blame kiye likh lo."},
+    {"q": "Containerised app ko logs kahan likhne chahiye?", "a": "Standard output aur standard error par, taaki platform unhe collect, rotate aur ship kar sake."}
+  ]},
+  {"items": [
+    "Structured lines standard output par log karo, bina secrets ke, aur unhe rotate karo.",
+    "Liveness ko readiness se alag rakho.",
+    "Latency, traffic, errors aur saturation dekho.",
+    "Tagged images rollback ko tez banate hain.",
+    "Database changes ko backward compatible rakho."
+  ]}
+ ]
+}

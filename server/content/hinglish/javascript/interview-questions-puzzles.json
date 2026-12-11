@@ -1,0 +1,150 @@
+{
+ "title": "Interview Questions aur Output Puzzles",
+ "summary": "Wo sawaal jo sach me puchhe jaate hain, output predict karne ka method, explanations ke saath 12 puzzles, aur polyfills jo tumhe likhne aane chahiye.",
+ "part": "Part 7 · Interview Prep",
+ "blocks": [
+  {"text": "JS interviews ka structure kaisa hota hai"},
+  {"text": "Service aur product companies JavaScript ko teen layers me test karti hain. **Concept questions** (closure, `this`, event loop), **output prediction** (ye kya print karega?), aur **chhote coding tasks** (debounce, flatten, curry, polyfills). **Polyfill** kisi built-in feature ka tumhara apna version hai; **currying** `f(a, b, c)` ko `f(a)(b)(c)` bana deti hai. Agar tumne pichhle lectures khatam kiye hain, to kaccha maal tumhare paas pehle se hai. Ye lecture practice aur pattern pehchanne ke liye hai."},
+  {"items": [
+    {"title": "Concepts", "text": "Define karo, ek chhote example se samjhao, ek real use batao. 60-90 second."},
+    {"title": "Output puzzles", "text": "Pehle sync trace karo, phir microtasks, phir timers. Apni soch zor se bolo."},
+    {"title": "Mini coding", "text": "Debounce, curry, deep clone, flatten, Promise.all, bind. Pehle clean likho, phir edge cases handle karo."},
+    {"title": "Practical", "text": "Fetch + list render karo, errors handle karo, race conditions se bacho (purana, slow response naye response ko overwrite kar de). Aksar browser/CodeSandbox me live hota hai."}
+  ]},
+  {"title": "Kisi bhi \"output kya hai?\" sawaal ke liye checklist", "items": [
+    {"title": "Declarations scan karo", "text": "Kaun `var` hain, kaun `let/const`, kaun function declarations? Pehle hoisting aur TDZ. Wo values note karo jo `undefined` se shuru hoti hain."},
+    {"title": "Scope mark karo", "text": "Kuch shadow ho raha hai? Koi closure loop variable capture kar raha hai? `var` ya `let`?"},
+    {"title": "`this` dhoondho", "text": "Har function call ke liye: kaise call hua? Method, plain call, `new`, arrow, `bind`?"},
+    {"title": "Sync aur async alag karo", "text": "Pehle saara synchronous code upar se neeche chalao. Timers ko task queue me aur promise callbacks ko microtask queue me park karo."},
+    {"title": "Order me drain karo", "text": "Script ke baad: saare microtasks (queue order me, naye add hue bhi), phir timers delay aur order se. Repeat."},
+    {"title": "Coercion check karo", "text": "Jahan bhi `==`, mixed types ke saath `+`, ya `typeof null` dikhe, conversion rules lagao."}
+  ]},
+  {"title": "Kisi bhi output puzzle ko JavaScript kis order me chalata hai", "steps": [
+    {"label": "Creation pass", "sub": "naam register hote hain: functions ready, var undefined, let aur const chhoo nahi sakte"},
+    {"label": "Saari synchronous lines", "sub": "upar se neeche, Promise executor bhi"},
+    {"label": "Saare microtasks", "sub": "then callbacks aur await ke baad ka code"},
+    {"label": "Ek task", "sub": "ek timer ya event, phir wapas microtasks par"}
+  ], "caption": "Har async puzzle ko in chaar padaav se guzaro aur output likhte jao."},
+  {"text": "Output puzzles, part 1: language basics"},
+  {"title": "Puzzle 1: hoisting", "notes": [
+    {"text": "function bar body ke saath hoist hota hai; var foo undefined ki tarah hoist hota hai"},
+    {"text": "Jab ye chalta hai tab tak bar ko number assign ho chuka hota hai"}
+  ]},
+  {"title": "Puzzle 2: TDZ aur shadowing", "notes": [
+    {"text": "Andar ka let x poore block ko apna x de deta hai. Line 4 se pehle use karna TDZ hai, isliye bahar wala x use nahi hota"}
+  ]},
+  {"title": "Puzzle 3: coercion round", "notes": [
+    {"text": "(1 < 2) true hai, phir true < 3 banta hai 1 < 3 : true"},
+    {"text": "(3 > 2) true hai, phir true > 1 banta hai 1 > 1 : false"},
+    {"text": "[] banta hai \"\", + null se \"null\", + 1 se \"null1\""},
+    {"text": "'0' == [] do strings '0' aur '' ko compare karta hai to false, jabki 0 == [] me [] 0 me convert hota hai"}
+  ]},
+  {"text": "`3 > 2 > 1` jaisi chained comparisons me JavaScript me \"between\" nahi hota. Wo ek comparison karta hai, `true` ya `false` milta hai, phir **us** ko agle number se compare karta hai, `true` ko 1 banakar. Ise do chhote steps me solve karo, ek nazar me kabhi nahi."},
+  {"title": "Puzzle 4: object keys", "notes": [
+    {"text": "Object keys strings ban jaati hain. b aur c dono \"[object Object]\" ban jaate hain"},
+    {"text": "To c ne wahi key overwrite kar di"}
+  ]},
+  {"title": "Puzzle 5: this aur callbacks", "notes": [
+    {"text": "Andar ka function plain call hai: strict mode me this undefined hota hai, course nahi"},
+    {"text": "Arrow, arrow() se this inherit karta hai, jo course.arrow() ki tarah call hua tha"},
+    {"text": "Destructured: this kho jaata hai, isliye this.lessons TypeError throw karta hai"}
+  ]},
+  {"q": "`[1, 2, 3].map(n => { n * 2 })` kya return karta hai?", "options": ["[2, 4, 6]", "[undefined, undefined, undefined]", "[1, 2, 3]", "SyntaxError"], "why": "Braces ke saath arrow ki block body hoti hai, isliye explicit `return` chahiye. Uske bina har call undefined return karta hai."},
+  {"text": "Output puzzles, part 2: async order"},
+  {"title": "Puzzle 6: executor synchronous hota hai", "notes": [
+    {"text": "Executor function turant chalta hai, asynchronously nahi"},
+    {"text": "resolve() function ko rokta nahi: line 3 phir bhi chalti hai"},
+    {"text": "Sirf then callback defer hota hai (microtask)"}
+  ]},
+  {"title": "Puzzle 7: promise chain ke rules", "notes": [
+    {"text": "then(2): non-function ignore ho jaata hai aur value 1 aage nikal jaati hai"},
+    {"text": "Throw karne par chain rejected ho jaati hai jab tak catch na mile"},
+    {"text": "catch undefined return karta hai, chain phir fulfilled ho jaati hai"}
+  ]},
+  {"title": "Puzzle 8: sabse bada wala", "notes": [
+    {"text": "Task queue: [timeout 1]"},
+    {"text": "Microtask queue: [micro 1]"},
+    {"text": "Task queue: [timeout 1, timeout 3]"},
+    {"text": "Synchronously chalta hai, phir await par pause; resume micro 1 ke baad microtask queue me jaata hai"}
+  ]},
+  {"text": "Puzzle 8 ki chaal: 'timeout 2' sabse last me aata hai kyunki wo micro 1 ke ANDAR queue hua, jab timeout 1 aur timeout 3 pehle se line me the. Queue FIFO hoti hai."},
+  {"title": "Puzzle 9: loops me closures", "notes": [
+    {"text": "Callbacks loop ke baad chalte hain: ek shared i, ab 3"},
+    {"text": "let har iteration me naya j banata hai"}
+  ]},
+  {"q": "Puzzle 9 me array `[3, 3, 3]` kisi bhi timer output se PEHLE kyun print hota hai?", "options": ["Arrays tez print hote hain", "Sync code ka console.log timer callbacks (macrotasks) se pehle chalta hai", "var loops tez hote hain", "Timers ulte order me chalte hain"], "why": "Saara synchronous code, last console.log samet, pehle macrotask (timer) ki baari aane se pehle khatam ho jaata hai."},
+  {"title": "Quick-fire answers jo yaad kar lo", "head": ["Expression", "Result"], "rows": [
+    ["`typeof null`", "`'object'`"],
+    ["`typeof NaN`", "`'number'`"],
+    ["`NaN === NaN`", "`false`"],
+    ["`[10, 9, 1].sort()`", "`[1, 10, 9]`"],
+    ["`[] == ![]`", "`true`"],
+    ["`{} === {}`", "`false` (alag references)"],
+    ["`0.1 + 0.2`", "`0.30000000000000004`"],
+    ["`parseInt(\"08\")`", "`8`"],
+    ["`[1, 2, 3] + [4]`", "`'1,2,34'`"],
+    ["`\"b\" + \"a\" + +\"a\" + \"a\"`", "`'baNaNa'`"],
+    ["`Array(3).fill().map((_, i) => i)`", "`[0, 1, 2]`"],
+    ["`new Array(3)`", "empty slots, `map` unhe skip karta hai"]
+  ]},
+  {"title": "Puzzle kis topic ko test kar raha hai", "root": {"label": "Ye kya print karta hai?", "children": [
+    {"label": "Declarations pehle", "children": [{"label": "hoisting, TDZ"}]},
+    {"label": "Loop ke andar function", "children": [{"label": "closures, var ya let"}]},
+    {"label": "Function me this", "children": [{"label": "kaise call hua"}]},
+    {"label": "then, await, setTimeout", "children": [{"label": "pehle microtasks, phir tasks"}]},
+    {"label": "Mixed types par == ya +", "children": [{"label": "coercion"}]}
+  ]}, "caption": "Jawab dene se pehle topic ka naam zor se bolo. Isse interviewer ko tumhara method dikhta hai."},
+  {"text": "Coding tasks jo tumhe likhne aane chahiye"},
+  {"title": "bind ka polyfill, phir curry", "notes": [
+    {"text": "Prototype method ke andar this wo function hai jise bind kiya ja raha hai"},
+    {"text": "Bind ke waqt diye arguments ko call ke waqt diye arguments se merge karo"},
+    {"text": "fn.length = declared parameter count: kaafi arguments ho to call karo, warna aur collect karo"},
+    {"text": "Aisa function return karo jo count poora hone tak arguments accumulate karta rahe"}
+  ]},
+  {"title": "Limits zor se bolo", "text": "Ye `myBind` `new` ke saath use ko ignore karta hai, aur neeche ka `deepClone` sirf plain objects, arrays aur dates sambhalta hai (`Map`, `Set` ya class instances nahi). Aise gaps khud batana points dilata hai. Real code me `bind` aur `structuredClone` use karo."},
+  {"title": "flatten, deep clone, Promise.all", "notes": [
+    {"text": "Nested arrays par recursion; depth tay karti hai kitna door jaana hai"},
+    {"text": "WeakMap pehle se copy hue objects yaad rakhta hai taaki cycles me recursion hamesha na chalti rahe"},
+    {"text": "Index i par store karo, push nahi: results input order me hone chahiye, completion order me nahi"},
+    {"text": "reject ko second argument dene se pehle failure par outer promise settle ho jaata hai"}
+  ]},
+  {"title": "Coding tasks: har ek ka idea aur wo edge case jo batana chahiye", "head": ["Task", "Core idea", "Edge case"], "rows": [
+    ["`debounce`", "timer clear karo aur restart karo", "`this` aur arguments sambhalo"],
+    ["`curry`", "`fn.length` tak arguments collect karo", "defaults aur rest `length` badal dete hain"],
+    ["`flatten`", "arrays me recurse karo", "depth limit"],
+    ["`deepClone`", "objects me recurse karo", "cycles, `Map`, `Set`"],
+    ["`promiseAll`", "index se store karo, count down karo", "empty input, pehla rejection"]
+  ]},
+  {"text": "Concept questions, rapid-fire"},
+  {"title": "Real life me", "text": "Output puzzle train ki timetable trace karne jaisa hai. Tum guess nahi karte ki train kahan pahunchegi: use ek-ek station aage badhate ho aur har stop likhte ho."},
+  {"title": "Khud try karo", "text": "Ye page band karo aur `debounce`, `once` aur `promiseAll` yaad se ek file me likho, phir Node se test karo. Tab done ho jab `promiseAll([1, Promise.resolve(2)])` `[1, 2]` de, `promiseAll([])` turant resolve ho, aur `once` me wrap kiya function sirf ek baar log kare."},
+  {"title": "Top 15 JavaScript interview questions", "items": [
+    {"q": "1. Closure kya hai? Tumne kahan use kiya hai?", "a": "Aisa function jise apne lexical scope ka access outer function ke return hone ke baad bhi rehta hai. Private state, memoize, once, debounce/throttle, context yaad rakhne wale event handlers, partial application me use hota hai."},
+    {"q": "2. Event loop samjhao.", "a": "Call stack sync code chalata hai. Async kaam Web APIs ko jaata hai; callbacks microtasks (promises) ya macrotasks (timers, events) ki tarah queue hote hain. Stack khaali hone par loop saare microtasks chalata hai, shayad render karta hai, phir ek macrotask uthata hai. Repeat."},
+    {"q": "3. var, let aur const?", "a": "`var` function-scoped hai, undefined ki tarah hoist hota hai, dobara declare ho sakta hai. `let`/`const` block-scoped hain aur TDZ ke saath. `const` re-assignment rokta hai, mutation nahi."},
+    {"q": "4. `this` kya hai?", "a": "Har call par set hota hai: `new`, explicit (`call/apply/bind`), implicit (dot ke left wala object), warna default (strict me undefined / global). Arrows enclosing `this` use karte hain."},
+    {"q": "5. == vs ===?", "a": "`===` coercion nahi karta; `==` abstract equality rules se coerce karta hai. `===` use karo, bas null/undefined ek saath check karne ke liye `x == null` chalta hai."},
+    {"q": "6. Prototypal inheritance?", "a": "Objects property lookup ko apni prototype chain par delegate karte hain jab tak `null` na aa jaaye. `class` uske upar syntax hai. `Object.create(proto)` explicitly link karta hai."},
+    {"q": "7. Shallow vs deep copy?", "a": "Spread / `Object.assign` ek level copy karte hain; nested references shared rehte hain. `structuredClone` deeply copy karta hai (functions nahi)."},
+    {"q": "8. Promise vs async/await?", "a": "async/await promises ke upar syntax hai. Async function promise return karta hai; await use settle hone tak pause karta hai. Errors try/catch se. Parallel kaam ke liye `Promise.all`."},
+    {"q": "9. Microtasks aur macrotasks kya hain?", "a": "Microtasks: promise reactions, await continuations, queueMicrotask; har task ke baad poore drain hote hain. Macrotasks: timers, DOM events, I/O; har loop turn me ek."},
+    {"q": "10. Hoisting?", "a": "Declarations execution se pehle register hote hain. Function declarations poore, `var` undefined ki tarah, `let/const/class` TDZ me uninitialised."},
+    {"q": "11. Debounce vs throttle?", "a": "Debounce events me pause ka wait karta hai (search box). Throttle execution ko har interval me ek baar tak limit karta hai (scroll). Dono closures aur timers use karte hain."},
+    {"q": "12. Event bubbling aur delegation?", "a": "Events target se root tak bubble hote hain; ancestor par ek listener `event.target.closest()` se kai children handle kar sakta hai. `stopPropagation` se rokte hain."},
+    {"q": "13. null aur undefined me kya fark hai?", "a": "`undefined`: assign nahi hua / missing. `null`: jaanbujhkar khaali value. `typeof null` 'object' hai. `null == undefined` par `null !== undefined`."},
+    {"q": "14. Async code me errors kaise handle karte ho?", "a": "`await` ke around `try/catch`, ya chains par `.catch()`; fetch ke liye `res.ok` check karo; `unhandledrejection` globally handle karo; partial failure chalta ho to `allSettled`."},
+    {"q": "15. Pure functions kya hain aur kyun matter karte hain?", "a": "Same input par same output aur koi side effects nahi. Test karna, cache (memoize) karna, samajhna aasan, aur React/Redux state updates ke liye safe."}
+  ]},
+  {"title": "Achha jawab kaise do", "text": "Structure: **definition (1 line) → chhota example → kyun matter karta hai / kahan use hota hai → ek gotcha**. Agar na pata ho, to first principles (scope, call site, queues) se zor se sochte hue bolo. Interviewers clear reasoning ko reward karte hain, chahe final output galat ho."},
+  {"left": {"title": "Kamzor jawab", "items": ["\"Closure function ke andar function hota hai.\"", "Na example, na use case", "Ratta hua line, aage badha nahi sakte"]}, "right": {"title": "Mazboot jawab", "items": ["Define karta hai: function + preserved lexical scope", "makeCounter 6 lines me likhta hai", "Loop var bug, memoize, memory caveat batata hai"]}},
+  {"title": "Aage ke steps", "text": "Har puzzle dekhe bina dobara likho, predict karo, phir console ya Node me chalao. Mehsoos karne ke liye ek chhota project banao (fetch ke saath todo, debounce search, localStorage). Phir **TypeScript** aur **React** par jao: wo is topic ki har cheez maan kar chalte hain."},
+  {"items": [
+    "Concept questions ka jawab aise do: definition, example, use case, gotcha.",
+    "Output questions: pehle hoisting aur scope, phir `this`, phir sync, microtasks, timers, phir coercion.",
+    "Sync code, phir saare microtasks (promises/await), phir timers: hamesha isi order me.",
+    "Yaad se likhna aana chahiye: debounce, throttle, bind, curry, flatten, deepClone, Promise.all, memoize.",
+    "Traps jaano: `typeof null`, `sort()`, `map` me `parseInt`, `forEach` + `await`, loops me `var`, `||` vs `??`.",
+    "Apni reasoning zor se bolo: ye kismat se mile sahi jawab se zyada kimti hai."
+  ]}
+ ]
+}

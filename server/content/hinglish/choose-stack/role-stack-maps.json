@@ -1,0 +1,105 @@
+{
+ "title": "Role ke hisaab se stack maps",
+ "summary": "Full Stack, AI Full Stack, Software Developer aur SDE ke liye recommended stacks, interviewers kya test karte hain, skip lists aur portfolio ideas.",
+ "part": "Part 3 · Tumhara plan",
+ "blocks": [
+  {"text": "Job titles dhundhle hote hain, skills nahi"},
+  {"text": "Titles companies ke beech alag hote hain. Ek firm ka Software Engineer wahi kaam karta hai jo doosri firm ka Full Stack Developer karta hai. Neeche ke titles ko **starting profiles** ki tarah lo, phir actual job description se confirm karo."},
+  {"title": "Master map", "head": ["Role", "Recommended stack", "Interviewers kya test karte hain", "Shuru me skip karo"], "rows": [
+    ["**Full Stack Developer**", "HTML, CSS, JavaScript, TypeScript, React, Node.js (Express), PostgreSQL, Git, REST aur auth", "Live ek chhota feature banana, React aur JavaScript fundamentals, API design, SQL, project walkthrough", "Microservices, Kubernetes, bahut saare frameworks, advanced DevOps"],
+    ["**AI Full Stack Developer**", "Upar wala sab kuch plus Next.js, Python basics, LLM APIs, streaming responses, vector search (pgvector)", "Full stack skills plus prompt design, retrieval basics, latency aur failures handle karna, cost awareness", "Models scratch se train karna, advanced maths, fine-tuning"],
+    ["**Software Developer**", "Ek main language (Java, JavaScript ya Python), SQL, Git, OOP, REST, basic testing", "Language depth, OOP, SQL, debugging, chhote coding problems", "Har naye framework ke peeche bhaagna, deep cloud certifications"],
+    ["**Software Engineer (SDE)**", "DSA ke liye ek language (Java, C++, Python ya JavaScript), CS fundamentals, system design basics, SQL", "Data structures aur algorithms, problem solving, OS aur networking basics, design discussions", "Bade UI frameworks, fancy tooling, bahut saare side projects"],
+    ["**MERN Stack Developer**", "HTML, CSS, JavaScript, React, Node.js (Express), MongoDB, REST aur auth, Git", "JavaScript, React, API design, MongoDB schema design", "Angular, doosri backend language"],
+    ["**MEAN Stack Developer**", "HTML, CSS, TypeScript, Angular, Node.js (Express), MongoDB, REST aur auth, Git", "TypeScript, Angular internals, Node.js, MongoDB", "React, extra UI libraries"],
+    ["**Java Full Stack Developer**", "Java, Spring Boot, SQL database, REST aur auth, React ya Angular, Git", "Core Java, Spring, SQL, DSA, basic frontend", "React aur Angular dono seekhna, microservices"],
+    ["**DevOps Engineer**", "Linux, Git, Python, Docker, ek cloud, Kubernetes, Terraform, monitoring", "Linux, networking, CI/CD, troubleshooting", "Frontend frameworks, ek saath kai clouds"],
+    ["**Forward Deployed Engineer**", "Python, SQL, FastAPI, REST aur auth, LLM APIs aur RAG, Git", "Coding, data, AI quality, ek customer case study", "Models scratch se train karna, UI polish"]
+  ]},
+  {"text": "Dekho \"skip\" list me kya hai. Cheezon ko na kehna hi tarika hai baaki cheezein poori karne ka."},
+  {"text": "Full Stack Developer"},
+  {"text": "Jinhe visible products banana pasand hai unke liye ye sabse common pehla target hai. Screen, API aur data, teeno tumhare haath me hote hain."},
+  {"items": [
+    "**Core stack:** React, TypeScript, Express ke saath Node.js, PostgreSQL.",
+    "**Ye bhi chahiye:** Git aur GitHub, REST design, authentication (sessions ya JWT), free ya low-cost platform par deployment.",
+    "**Interview focus:** samjhao ki data button click se database tak aur wapas kaise jata hai. Ek chhoti API likho. React state ka bug fix karo."
+  ]},
+  {"title": "Kya banayein (Full Stack)", "text": "1) Login, projects aur due dates wala task manager. 2) Listings, cart aur order history wala chhota marketplace. 3) Ek booking app (slots, conflicts, confirmation emails). Har ek deployed ho aur uske README me tumhare choices ki wajah likhi ho."},
+  {"text": "AI Full Stack Developer"},
+  {"text": "Ye role language models ke around products banata hai: chat interfaces, document question-answering, workflow automation. Hairan karne wali baat: **ye zyadatar full stack kaam hai, upar se ek AI layer**. Demo kitna bhi impressive ho, kamzor foundation jaldi pakdi jati hai."},
+  {"title": "AI full stack ke liye skill path", "caption": "AI layer se pehle base banao. Strong base par AI layer aasaan hoti hai.", "steps": [
+    {"label": "Full stack base", "sub": "React, Node, PostgreSQL"},
+    {"label": "Python aur LLM APIs", "sub": "Models call karo, errors handle karo"},
+    {"label": "Streaming UI", "sub": "Tokens aate hi dikhao"},
+    {"label": "Retrieval (RAG)", "sub": "Embeddings, pgvector"},
+    {"label": "Evaluate karo aur ship karo", "sub": "Costs, latency, safety"}
+  ], "edges": ["phir", "phir", "phir", "phir"]},
+  {"text": "AI feature ek aam web feature hai jiske beech me ek anokha hissa hai: ek model jiska jawab har baar alag ho sakta hai aur galat bhi ho sakta hai. Uske aas-paas sab kuch (login, data save karna, errors handle karna) wahi full stack kaam hai jo tum jaante ho, isiliye base pehle aata hai."},
+  {"title": "Kya banayein (AI Full Stack)", "text": "1) Apne khud ke PDFs par chat app, citations ke saath. 2) Support assistant jo chhote knowledge base se jawab de aur apne sources dikhaye. 3) AI-assisted notes app jo entries ko summarise aur tag kare. Dikhao ki tum failures, cost aur slow responses kaise handle karte ho."},
+  {"q": "Hiring teams AI full stack candidate se sabse pehle aam taur par kya chahti hain?", "options": ["Custom-trained model", "Solid full stack skills plus LLM APIs ke around reliable features banane ki ability", "Sirf prompt writing", "Sirf ek research paper"], "why": "Zyadatar AI products existing models ko APIs ke through use karte hain. Mushkil hissa product, reliability, data handling aur user experience hota hai."},
+  {"text": "Software Developer"},
+  {"text": "Ye IT-services firms, enterprises aur kai product teams ka classic broad role hai. Ek language me depth aur saaf fundamentals kisi specific frontend framework se zyada matter karte hain."},
+  {"items": [
+    "**Stack:** ek language chuno (services aur enterprise me Java common hai, baaki jagah JavaScript ya Python), plus SQL, Git aur REST.",
+    "**Interview focus:** OOP, collections, exceptions, SQL queries, chhote coding problems, project explanation.",
+    "**Shuru me skip karo:** microservices, container orchestration, advanced cloud."
+  ]},
+  {"title": "Kya banayein (Software Developer)", "text": "1) REST API aur relational database wala library ya inventory management system. 2) Reports wala expense tracker. 3) Ek CLI ya web tool jo tumhare college ya family business ki koi asli chhoti problem solve kare."},
+  {"text": "Software Engineer (SDE)"},
+  {"text": "Big tech aur kai top product companies SDEs ko zyadatar problem solving par hire karti hain. Stack utna matter nahi karta jitna tumhari data structures, complexity aur design par reason karne ki ability."},
+  {"text": "Yahan **complexity** ka matlab hai ki data badhne par kaam kaise badhta hai. Har entry check karke ek naam dhundhna dus guna zyada names hone par dus guna zyada time leta hai. Hash map me lookup karne me lagbhag utna hi time lagta hai. Interviewers chahte hain ki tum ye fark notice karo."},
+  {"items": [
+    "**Stack:** ek language jo tum gehraai se jaante ho (Java, C++, Python ya JavaScript), plus SQL aur basic networking aur OS ideas.",
+    "**Interview focus:** arrays, strings, hash maps, trees, graphs, recursion, dynamic programming, phir apne experience ke hisaab se system design.",
+    "**Shuru me skip karo:** UI polish karna, bahut saare frameworks seekhna."
+  ]},
+  {"title": "Kya banayein (SDE)", "text": "1) Clean API wala URL shortener. 2) Rate limiter ya eviction wala in-memory cache. 3) Ek chhoti search ya autocomplete service. Ye design thinking dikhate hain, sirf screens nahi."},
+  {"title": "Profile ka use kaise karein", "steps": [
+    {"label": "Profile chuno", "sub": "table se"},
+    {"label": "Paanch real posts se compare karo", "sub": "cyan"},
+    {"label": "Mark karo jo tumhare paas pehle se hai", "sub": "green"},
+    {"label": "Sabse bada gap seekho", "sub": "amber"},
+    {"label": "Project se prove karo", "sub": "pink"}
+  ]},
+  {"title": "Real life me", "text": "Role profile ek trip ki packing list jaisi hai. Ye batati hai kya lana hai aur, utna hi kaam ka, kya ghar par chhodna hai. Mausam phir bhi tumhe check karna hai, jo yahan job post hai."},
+  {"text": "Walkthrough: apna gap dhundhna"},
+  {"title": "Ek banaya hua example: Full Stack ko target karte hue", "head": ["Profile item", "Tumhare paas evidence", "Gap", "Agla step"], "rows": [
+    ["HTML, CSS", "Ek deployed page", "Koi nahi", "Aage badho"],
+    ["JavaScript", "Ek course follow kiya", "Akele likh nahi pate", "Memory se ek to-do app banao"],
+    ["React", "Kuch nahi", "Bada", "JavaScript ke baad"],
+    ["SQL", "College lab queries", "Code se kabhi use nahi ki", "Apni API se connect karo"],
+    ["Git", "Zip files upload karte ho", "Real use", "Roz commit aur push karo"]
+  ]},
+  {"text": "Doosre column ka rule: sirf wahi cheezein jo tum aaj kisi ko dikha sako. \"Maine dekha tha\" evidence nahi hai."},
+  {"title": "Full stack profiles me kya common hai", "layers": [
+    {"label": "Role ke apne tools", "sub": "Angular, Spring, LLM APIs wagairah"},
+    {"label": "Ek server language aur ek database", "sub": "violet"},
+    {"label": "HTML, CSS aur JavaScript", "sub": "cyan"},
+    {"label": "Git aur problem solving", "sub": "gray"}
+  ]},
+  {"text": "Kaun sa stack kis scenario me fit hota hai?"},
+  {"title": "Scenario cheat-sheet", "head": ["Tumhari situation", "Chuno", "Kyun"], "rows": [
+    ["Final-year student, IT-services firms ki campus drives", "Java ya JavaScript, SQL, DSA basics, aptitude", "Kisi bhi stack se pehle fundamentals aur aptitude test hote hain"],
+    ["Career switcher jo 6 se 9 mahine me start-up job chahta hai", "React, Node.js, PostgreSQL, TypeScript", "Full-stack portfolio tak jaldi, start-up demand high"],
+    ["AI products me interest", "React ya Next.js, Node, Python, pgvector ke saath PostgreSQL", "Web base plus AI layer"],
+    ["Big tech target kar rahe ho", "DSA ke liye ek language, CS fundamentals, system design", "Interviews algorithm-heavy hote hain"],
+    ["Chhote businesses ke liye freelancing", "HTML, CSS, JavaScript, React ya WordPress, Node ya PHP, MySQL", "Fast delivery aur clear communication se clients milte hain"]
+  ]},
+  {"q": "Ek career switcher lagbhag 9 mahine me start-up full stack job chahta hai. Kaun sa stack sabse practical hai?", "options": ["Angular, Java, Oracle", "React, TypeScript, Node.js, PostgreSQL", "Svelte, Go, Cassandra", "Sirf Python scripts"], "why": "Ye ek single-language, high-demand combination hai jo deployable full-stack portfolio tak jaldi pahunchata hai."},
+  {"title": "Khud try karo", "text": "Jo role chahiye uske liye chaar-column table banao. Sahi result: har row me evidence hai ya \"kuch nahi\" likha hai, bilkul ek gap agle step ke roop me mark hai, aur uska ek task hai jo tum do hafte me poora kar sako."},
+  {"title": "Interview angle", "items": [
+    {"q": "Mujhe apne project aur tech choices ke baare me batao.", "a": "Problem aur user se shuru karo. Phir ek saans me architecture (React frontend, Node API, PostgreSQL). Phir ek choice aur trade-off, ek bug jo debug kiya, aur ek cheez jo tum improve karoge."},
+    {"q": "Agar is project ke 100x zyada users hote to tum kya alag karte?", "a": "Redis se caching, indexes aur query tuning, background jobs, pagination, rate limiting, monitoring aur load balancer ke peeche horizontal scaling jodta. Pehle bottleneck ke baare me specific raho jisse tum expect karte ho."},
+    {"q": "Full stack developer ke roop me tumhari strengths kya hain?", "a": "Sachchi wali chuno: main ek feature ko UI se database tak le ja sakta hu, critical paths ke liye tests likhta hu, aur anjaan code padhne me comfortable hu. Har ek ko project ke example se support karo."}
+  ]},
+  {"items": [
+    "Titles overlap karte hain. Job description padho, phir use profile se map karo.",
+    "Full stack: React, TypeScript, Node.js, PostgreSQL, Git, REST aur auth.",
+    "AI full stack: full stack base plus Python, LLM APIs, streaming aur retrieval.",
+    "Software developer: ek language me depth, OOP, SQL.",
+    "SDE: DSA, CS fundamentals aur design; stack secondary hai.",
+    "MERN, MEAN aur Java full stack named tools wale full stack hain. DevOps aur Forward Deployed alag paths follow karte hain.",
+    "Har profile ki ek skip list hai. Use apna time bachane ke liye use karo."
+  ]}
+ ]
+}

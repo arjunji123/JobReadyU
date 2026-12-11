@@ -1,0 +1,124 @@
+{
+ "title": "Data types, DDL aur constraints",
+ "summary": "Sample schema ko sahi tareeke se banao: sahi types, identity columns, aur constraints jo galat data ko impossible bana dete hain.",
+ "part": "Part 1 · Foundations",
+ "blocks": [
+  {"text": "Data types choose karna: ye tumhari soch se zyada matter karta hai"},
+  {"text": "**DDL** (Data Definition Language) SQL ka wo hissa hai jo tables banata hai. Table banate waqt har column ko ek **data type** dena padta hai: yaani wo kaisi value rakh sakta hai. Type decide karta hai ki storage size kya hogi, kaun si values allowed hain, sort order kya hoga aur kaun se operators chalenge. Shuru me achhe se choose karoge to baad ke dardnaak changes bach jaate hain."},
+  {"title": "Wo types jo tum sach me use karoge", "head": ["Zarurat", "Use karo", "Notes"], "rows": [
+   ["Whole numbers", "`integer` (4 B), `bigint` (8 B), `smallint`", "Jin IDs ke 2.1 billion se upar jaane ka chance ho, unke liye `bigint` use karo"],
+   ["Paisa / exact decimals", "`numeric(10,2)`", "Exact hota hai. Paise ke liye kabhi `float` mat use karo: 0.1 + 0.2 ≠ 0.3"],
+   ["Approximate decimals", "`double precision`, `real`", "Scientific data, ratings ka average"],
+   ["Chhota/bada text", "`text` (ya `varchar(n)`)", "Postgres me `text` utna hi fast hai jitna `varchar`. `varchar(n)` tabhi lo jab hard limit ek business rule ho"],
+   ["True/false", "`boolean`", "true/false/NULL accept karta hai"],
+   ["Sirf date", "`date`", "2026-12-06"],
+   ["Timestamps", "`timestamptz`", "`timestamp` ki jagah hamesha isko prefer karo: UTC me store karta hai, session time zone me dikhata hai"],
+   ["Unique IDs", "`uuid`", "Distributed ya public IDs ke liye achha hai. Postgres 18 me native `uuidv7()` aaya hai"],
+   ["Flexible JSON", "`jsonb`", "Ek column ke andar structured data (lecture 12)"],
+   ["Lists", "`text[]`, `int[]`", "Arrays first-class hain, lekin kam use karo"],
+   ["Fixed choices", "`enum` ya text + CHECK", "Enum fixed list of values wala type hai. CHECK rule (neeche) badalna aasaan hai"]
+  ]},
+  {"title": "Paise ke liye float wala bug", "text": "`float8` decimals ko sirf approximately store karta hai. `::` kisi value ko ek type me convert (cast) karta hai. `SELECT 0.1::float8 + 0.2::float8;` chalao aur tumhe `0.30000000000000004` milega. Prices, fees, balances: hamesha `numeric` ya integer paise."},
+  {"text": "Timestamps: hamesha `timestamptz` use karo. Timezone ke bina timestamp ek din raat 2 baje tumhe bug de dega, jab server UTC me chal raha hoga aur user IST me hoga."},
+  {"text": "CREATE TABLE: sample schema banana"},
+  {"text": "`CREATE TABLE` me ek table name hota hai, phir comma se alag kiye hue columns ki list. Har column **name, type, rules** ki tarah likha jaata hai."},
+  {"title": "CREATE TABLE ki shape (run mat karna)"},
+  {"text": "Ab hamare chaaron tables banao. Apne database se connect karo (`\\c jobreadyu`) aur ye paste karo, ya ise `schema.sql` me save karke `\\i schema.sql` chalao. Order matter karta hai: jis table ko point karna hai wo pehle se maujood hona chahiye."},
+  {"title": "schema.sql", "notes": [
+   {"text": "Identity column: auto-numbering, serial ka modern replacement. ALWAYS tumhe galti se apni value insert karne se rokta hai"},
+   {"text": "UNIQUE: do rows ki ye value same nahi ho sakti. Isse enforce karne ke liye Postgres ek index (lookup structure, lecture 9) banata hai"},
+   {"text": "DEFAULT now(): jab tum value nahi dete tab apne aap bhar jaata hai"},
+   {"text": "CHECK har us row ko reject karta hai jisme condition false ho"},
+   {"text": "REFERENCES isse foreign key bana deta hai. ON DELETE SET NULL: instructor delete karo to course zinda rehta hai, instructor_id NULL ho jaata hai"},
+   {"text": "CASCADE: student delete karne par uski enrollments bhi chupchap delete ho jaati hain"},
+   {"text": "Composite primary key: ek hi student ek hi course me do baar enroll nahi ho sakta"}
+  ]},
+  {"text": "`ON DELETE` ko aise padho: \"jis row ko main point kar raha hu wo gayab ho jaye to mere saath kya hoga?\". `CASCADE`: main bhi jaata hu. `SET NULL`: main rehta hu, lekin bhool jaata hu ki kisko point kar raha tha. Kuch nahi likha: jab tak main wahan point kar raha hu, Postgres delete refuse kar deta hai."},
+  {"text": "Constraints: tumhari aakhri line of defence"},
+  {"text": "Tumhare Node code me bugs *aayenge*; frontend ki validation curl se bypass ho sakti hai. Constraints database me rehte hain, isliye **koi bhi code path** unhe tod nahi sakta. Inhe aise socho jaise unit tests jo har write par chalte hain."},
+  {"title": "Constraint cheat-sheet", "head": ["Constraint", "Guarantee", "Example"], "rows": [
+   ["`NOT NULL`", "Value maujood honi hi chahiye", "`name text NOT NULL`"],
+   ["`UNIQUE`", "Do rows me value same nahi", "`email text UNIQUE`"],
+   ["`PRIMARY KEY`", "UNIQUE + NOT NULL, ek table me ek", "`PRIMARY KEY (student_id, course_id)`"],
+   ["`FOREIGN KEY`", "Value referenced table me maujood hai", "`REFERENCES students(id)`"],
+   ["`CHECK`", "Ek boolean rule har row ke liye sahi hai", "`CHECK (fee >= 0)`"],
+   ["`DEFAULT`", "Fallback value (constraint nahi hai, par related hai)", "`DEFAULT now()`"],
+   ["`EXCLUDE`", "Do rows \"overlap\" nahi karti (advanced)", "Koi room double-book nahi hoga"]
+  ]},
+  {"title": "INSERT INTO enrollments … par kya hota hai", "steps": [
+   {"label": "Defaults bharo", "sub": "enrolled_at = now()"},
+   {"label": "NOT NULL / CHECK", "sub": "score 0–100 hai?"},
+   {"label": "PK / UNIQUE", "sub": "pehle se enrolled hai?"},
+   {"label": "Foreign keys", "sub": "student aur course maujood hain?"},
+   {"label": "Row stored"}
+  ], "edges": ["", "pass", "pass", "pass"]},
+  {"q": "Tum ek student delete karte ho jiski `enrollments` me 3 rows hain (FK `ON DELETE CASCADE` ke saath declare hai). Kya hota hai?", "options": [
+   "Error: row abhi bhi referenced hai",
+   "Student aur 3 enrollment rows delete ho jaati hain",
+   "Sirf student delete hota hai; enrollments me dangling id reh jaati hai",
+   "enrollments me student_id NULL ho jaata hai"
+  ], "why": "CASCADE delete ko aage phailata hai. Iske bina (default NO ACTION) error aata; SET NULL column ko null kar deta (yahan impossible hai kyunki wo NOT NULL hai)."},
+  {"text": "Constraints ko \"na\" kehte dekho"},
+  {"text": "Rules tabhi convincing lagte hain jab unhe kaam karte dekho. Maan lo chaaron tables me wo sample rows hain jo agle lecture me add hongi, aur ye ek-ek karke try karo. Har ek **fail** hota hai, aur kuch save nahi hota."},
+  {"title": "Chaar inserts jo Postgres refuse karta hai", "notes": [
+   {"text": "email missing hai"},
+   {"text": "Ye email pehle se li ja chuki hai"},
+   {"text": "Negative fee"},
+   {"text": "Student 99 hai hi nahi"}
+  ]},
+  {"title": "Chaar error messages", "head": ["Insert", "Kaun sa rule toota", "Message (pehli line)"], "rows": [
+   ["1", "NOT NULL", "`null value in column \"email\" of relation \"students\" violates not-null constraint`"],
+   ["2", "UNIQUE", "`duplicate key value violates unique constraint \"students_email_key\"`"],
+   ["3", "CHECK", "`new row for relation \"courses\" violates check constraint \"courses_fee_check\"`"],
+   ["4", "FOREIGN KEY", "`insert or update on table \"enrollments\" violates foreign key constraint \"enrollments_student_id_fkey\"`"]
+  ]},
+  {"title": "Darwaze par ek bouncer", "text": "Constraints table ke saamne khade bouncer jaise hain. Fark nahi padta ki visitor tumhari app se aaya, kisi script se, ya raat ko 12 baje psql me type karte kisi insaan se. Har row same darwaze se guzarti hai aur same checks se."},
+  {"title": "DELETE par related rows ka kya hota hai", "edges": [
+   {"label": "CASCADE"},
+   {"label": "NO ACTION"},
+   {"label": "SET NULL"}
+  ], "caption": "Student delete karo: uski enrollments bhi chali jaati hain. Jis course me enrollments hain use delete karo: refuse. Instructor delete karo: uske courses rehte hain, `instructor_id` NULL ho jaata hai."},
+  {"text": "ALTER aur DROP"},
+  {"text": "`ALTER TABLE` pehle se bani table ko badalta hai. `DROP` use poori tarah hata deta hai. Ye abhi chalao, koi data add karne se pehle. Aakhri line ke baad tumhare chaaron tables wapas pehle jaise columns par aa jaayenge (bas `fee` par ek extra rule ke saath)."},
+  {"title": "live schema badalna", "notes": [
+   {"text": "Postgres me nullable column add karna instant hai (table rewrite nahi hota)"},
+   {"text": "Apne constraints ko naam do taaki error messages padhne layak ho"},
+   {"text": "Khaali karne ke liye TRUNCATE, DELETE se bahut tez hai, lekin WHERE se filter nahi ho sakta"},
+   {"text": "DROP par CASCADE khatarnak hai: wo wo cheezein bhi hata deta hai jo tumhe yaad nahi tha ki table par depend karti hain"}
+  ]},
+  {"title": "column ka type badalna", "notes": [
+   {"text": "Ek throwaway table, taaki course tables jaise hain waise rahein"},
+   {"text": "USING batata hai ki har purani value ko kaise convert karna hai. Agar ek bhi value convert na ho sake to poora change fail ho jaata hai aur kuch nahi badalta"}
+  ]},
+  {"title": "Postgres me transactional DDL hai", "text": "**Transaction** statements ka ek group hota hai jo saath me succeed ya fail hota hai (lecture 10). Schema changes ko `BEGIN; ... COMMIT;` me wrap karo: agar 5th statement fail hua, to pehle ke sab undo ho jaate hain. MySQL ye nahi kar sakta. Isse migrations bahut safe ho jaate hain."},
+  {"text": "Sequences, serial aur identity"},
+  {"text": "`id` apne aap kaise bhar gayi? Purane tutorials `id serial PRIMARY KEY` dikhate hain. Wo ab bhi chalta hai, lekin **identity columns** (`GENERATED ... AS IDENTITY`, SQL standard) modern choice hain. Andar se dono ek **sequence** use karte hain, jo ek independent counter hai. Sequences rollback (undo) *nahi* hote: failed insert bhi ek number jala deta hai, isliye IDs me gaps normal hain. IDs ke gapless hone par kabhi bharosa mat karo."},
+  {"text": "Sequence bank counter ki token machine jaisi hai. Ek baar number phaad liya to gaya, chahe tum bina kaam karaye chale jao. Isliye ids 1, 2, 4 dikhein to wo bug nahi hai."},
+  {"tabs": [
+   {"label": "Identity (modern)"},
+   {"label": "serial (legacy)"},
+   {"label": "UUID"}
+  ]},
+  {"q": "Ek column `score integer CHECK (score BETWEEN 0 AND 100)` ki tarah declare hai, NOT NULL ke bina. Usme NULL insert karoge to kya hoga?", "options": [
+   "Fail hoga, kyunki NULL 0 aur 100 ke beech nahi hai",
+   "0 ki tarah store hoga",
+   "Accept hoga aur NULL store hoga",
+   "Fail hoga, kyunki har CHECK column apne aap NOT NULL hota hai"
+  ], "why": "CHECK row ko tabhi reject karta hai jab condition FALSE ho. NULL ke saath result UNKNOWN aata hai, isliye row pass ho jaati hai. Value zaruri hai to NOT NULL lagao."},
+  {"title": "Natural vs surrogate keys", "text": "**Natural key** real data hota hai (email, Aadhaar). **Surrogate key** ek meaningless generated id hoti hai. Practice me surrogates jeette hain kyunki real-world ki \"unique\" values badalti rehti hain (log email badal lete hain). Natural value par UNIQUE rakho *aur* surrogate PK use karo."},
+  {"title": "Interview corner", "items": [
+   {"q": "Postgres me varchar(255) vs text?", "a": "Performance me koi fark nahi. `text` me length limit nahi hoti; `varchar(n)` ek length check jodta hai. Limit chahiye to `text` ke saath `CHECK` use karo."},
+   {"q": "timestamp ki jagah timestamptz kyun?", "a": "`timestamptz` ek absolute moment store karta hai (andar se UTC) aur dikhate waqt session time zone me convert karta hai. `timestamp` ek wall-clock reading bina zone ke store karta hai, jo do servers/users ke alag zones me hote hi ambiguous ho jaati hai."},
+   {"q": "Kya ek table me multiple foreign keys ho sakti hain? Kya FK NULL ho sakta hai?", "a": "Dono sawaalon ka jawab haan. NULL FK ka matlab \"koi relationship nahi\" (jaise abhi tak instructor ke bina course). Relationship mandatory hai to NOT NULL lagao."}
+  ]},
+  {"title": "Khud try karo", "text": "`reviews(id, course_id, stars, comment)` banao jisme `stars` 1 se 5 ke beech ho, `course_id` ek real course ho, aur course delete karne par uske reviews bhi delete ho jaayein. Sahi table `(1, 5, 'great')` accept karegi, `stars = 6` refuse karegi aur `course_id = 99` refuse karegi. `\\d reviews` se check karo, phir `DROP TABLE reviews;`."},
+  {"items": [
+   "Paise ke liye `numeric`, time ke liye `timestamptz`, strings ke liye `text`, ids ke liye `bigint`/identity/uuid.",
+   "Constraints (NOT NULL, UNIQUE, PK, FK, CHECK) galat data ko impossible bana dete hain, app kuch bhi kare.",
+   "Foreign key actions: NO ACTION (default), CASCADE, SET NULL, SET DEFAULT, RESTRICT.",
+   "Composite PK `(student_id, course_id)` many-to-many join tables ko model karti hai.",
+   "Postgres me DDL transactional hai: migrations ko BEGIN/COMMIT me wrap karo.",
+   "Sequence me gaps normal hain; gapless ids par depend mat karo."
+  ]}
+ ]
+}

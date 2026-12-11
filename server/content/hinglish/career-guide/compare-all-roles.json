@@ -1,0 +1,125 @@
+{
+ "title": "Saare nau roles ki tulna: mere liye kaun sa sahi hai?",
+ "summary": "Is app ke nau roles ke liye ek table, unhe chhanteene ke simple sawaal, aur wo cheezein jo sab me common hain.",
+ "part": "Part 2 · The roles in this app",
+ "blocks": [
+  {"text": "Nau roles, teen families"},
+  {"text": "Is app me nau roles ke roadmaps hain. Ye nau alag duniya jaise dikhte hain. Asal me ye teen families ke zyada kareeb hain jo bahut kuch share karti hain."},
+  {"title": "Nau roles, family ke hisaab se", "root": {"label": "Nau roles", "children": [
+    {"label": "Apps banao", "children": [
+      {"label": "Full Stack"}, {"label": "AI Full Stack"}, {"label": "MERN"}, {"label": "MEAN"}, {"label": "Java Full Stack"}
+    ]},
+    {"label": "General", "children": [
+      {"label": "Developer"}, {"label": "Engineer"}
+    ]},
+    {"label": "Special paths", "children": [
+      {"label": "DevOps"}, {"label": "Forward Deployed"}
+    ]}
+  ]}},
+  {"title": "Saare nau ek nazar me", "head": ["Role", "Din kis par jaata hai", "Core tools", "Interviews kis taraf jhukte hain", "Logon se contact"], "rows": [
+    ["**Full Stack Developer**", "Screen se database tak features", "React, Node.js, SQL", "JavaScript, APIs, SQL, DSA", "Zyadatar apni team"],
+    ["**AI Full Stack Developer**", "AI models ke around bane web features", "Full stack plus LLM APIs aur RAG", "Full stack plus LLMs aur evaluation", "Zyadatar apni team"],
+    ["**Software Developer**", "Application code likhna aur maintain karna", "Ek language, databases, APIs", "DSA, language ki depth, projects", "Zyadatar apni team"],
+    ["**Software Engineer**", "Code plus scale aur reliability ke liye design", "DSA, CS fundamentals, system design", "DSA, OS, networks, design", "Apni team aur doosri teams"],
+    ["**MERN Stack Developer**", "JavaScript web apps", "MongoDB, Express, React, Node.js", "JavaScript, React, Node, MongoDB", "Team, kabhi kabhi clients"],
+    ["**MEAN Stack Developer**", "Bade Angular applications aur unki APIs", "MongoDB, Express, Angular, Node.js", "TypeScript, Angular, Node", "Zyadatar apni team"],
+    ["**Java Full Stack Developer**", "Business services aur unki screens", "Java, Spring Boot, SQL, React ya Angular", "Core Java, Spring, SQL, DSA", "Team, kabhi kabhi clients"],
+    ["**DevOps Engineer**", "Releases, infrastructure aur incidents", "Linux, Docker, cloud, Kubernetes, Terraform", "Linux, networking, troubleshooting", "Alag alag teams ke developers"],
+    ["**Forward Deployed Engineer**", "Customer ki problem, baat se working system tak", "Python, SQL, APIs, LLMs", "Coding, AI aur ek case study", "Customers, bahut zyada"]
+  ]},
+  {"text": "Doosra column padho aur naam ignore karo. Kaun sa din tum agle hafte aur uske agle hafte bhi dobara jeene me mind nahi karoge?"},
+  {"text": "Mere liye kaun sa sahi hai?"},
+  {"title": "Jo pasand hai usse match karo", "head": ["Agar tum kehte ho", "Pehle dekho", "Ye bhi consider karo"], "rows": [
+    ["\"Mujhe apna kaam screen par dikhna chahiye\"", "Full Stack", "MERN"],
+    ["\"Shuru karne ke liye mujhe ek hi language chahiye\"", "MERN", "Full Stack"],
+    ["\"Mujhe clear structure aur rules pasand hain\"", "Java Full Stack", "MEAN"],
+    ["\"Mere aas-paas ki jobs me Angular maanga jaata hai\"", "MEAN", "Java Full Stack with Angular"],
+    ["\"AI products mujhe excite karte hain\"", "AI Full Stack", "Forward Deployed"],
+    ["\"Mujhe puzzles aur bade systems ka kaam karna pasand hai\"", "Software Engineer", "Software Developer"],
+    ["\"Specialise karne se pehle mujhe broad base chahiye\"", "Software Developer", "Full Stack"],
+    ["\"Mujhe terminals, automation aur outages fix karna pasand hai\"", "DevOps", "Software Engineer"],
+    ["\"Mujhe code jitna hi logon se milna pasand hai\"", "Forward Deployed", "AI Full Stack"]
+  ]},
+  {"q": "Tumhe repetitive kaam automate karna pasand hai, terminal me comfortable ho aur ye dhundhna achha lagta hai ki system fail kyun hua. Kaun sa role sabse kareeb ka match hai?", "options": [
+    "MEAN Stack Developer",
+    "UI/UX designer",
+    "AI Full Stack Developer",
+    "DevOps Engineer"
+  ], "why": "Automation, Linux aur troubleshooting DevOps ke kaam ka centre hain."},
+  {"text": "Shared core, ek picture me"},
+  {"title": "Shared se special tak", "layers": [
+    {"label": "Specialist tools", "sub": "Angular, Spring, Kubernetes, LLM tools"},
+    {"label": "Ek server language aur ek database", "sub": "yahan ke zyadatar roles"},
+    {"label": "Web aur programming basics", "sub": "app-building roles"},
+    {"label": "Computer basics, careers, Git", "sub": "saare nau roles"}
+  ], "caption": "Layer jitni neeche hogi, switch karne par uska utna zyada hissa tumhare saath rehta hai."},
+  {"title": "Ek comparison jo apne liye likhna chahiye", "notes": [
+    {"text": "Agar city missing ho to crash ya gayab hone ke bajay ek label mil jaata hai."},
+    {"text": "`??` ka matlab: agar is city ka total abhi nahi hai to 0 use karo."}
+  ]},
+  {"text": "Agar tum roadmap order me follow kar rahe ho to tumne abhi JavaScript nahi seekhi hogi. JavaScript lectures ke baad yahan wapas aana aur bina dekhe ise likhne ki koshish karna."},
+  {"text": "Chaar sawaal jo choice chhoti kar dete hain"},
+  {"title": "Ek quick decision path", "caption": "Pehla yes pakdo. Agar har jawab no hai, to Full Stack se shuru karo.", "steps": [
+    {"label": "Features nahi, running systems ki taraf kheechav hai?", "sub": "Yes: DevOps Engineer"},
+    {"label": "Roz customer se contact chahiye?", "sub": "Yes: Forward Deployed Engineer (aksar developer experience ke baad)"},
+    {"label": "Deep DSA aur design rounds ki tayari kar rahe ho?", "sub": "Yes: Software Engineer ya Software Developer"},
+    {"label": "Kya target jobs me koi stack likha hota hai?", "sub": "Yes: match ke liye MERN, MEAN ya Java Full Stack. AI features: AI Full Stack"}
+  ]},
+  {"title": "Real life me", "text": "In me se chunna aisa hai jaise shehar me ghusne ka pehla raasta chunna. Kai sadkein centre tak jaati hain. Ek chun kar chalna shuru karna, ek mahine tak map padhne se behtar hai."},
+  {"text": "Ek feature, nau nazariye"},
+  {"text": "Farq mehsoos karne ke liye har role ko wahi request do: \"food app me live order tracking add karo\"."},
+  {"title": "Same feature par kaun kya karta hai", "head": ["Role", "Unka hissa"], "rows": [
+    ["Full Stack ya MERN", "Map screen, location API, positions store karna"],
+    ["MEAN", "Wahi sab, Angular screen ke saath"],
+    ["Java Full Stack", "Locations ke liye Spring Boot service, unhe dikhane ke liye screen"],
+    ["AI Full Stack", "Ek helper jo real order data se \"late kyun hai?\" ka jawab de"],
+    ["Software Developer", "Positions aur status changes ke peeche ki services aur code"],
+    ["Software Engineer", "Bahut saare riders ek saath positions bhejein to ye kaise sambhalega"],
+    ["DevOps", "Use safely release karna, load aur errors par nazar rakhna"],
+    ["Forward Deployed", "Ek restaurant chain ke apne dispatch system me use fit karna"]
+  ]},
+  {"title": "Same feature alag alag roles se guzarta hua", "steps": [
+    {"label": "Shape do", "sub": "product aur design"},
+    {"label": "Banao", "sub": "developer roles"},
+    {"label": "Mazboot banao", "sub": "engineer lens"},
+    {"label": "Chalao", "sub": "DevOps"},
+    {"label": "Customer ke hisaab se fit karo", "sub": "FDE"}
+  ]},
+  {"title": "Compare karte waqt galtiyan", "head": ["Galti", "Ye gumraah kyun karti hai", "Iske bajay"], "rows": [
+    ["Sabse shaandar sunai dene wale title se chunna", "Titles dheele tareeke se use hote hain", "Task list padho"],
+    ["Sirf tools compare karna", "Tools badalte hain, daily kaam kam badalta hai", "Ek typical din compare karo"],
+    ["Maan lena ki koi ek role har jagah entry level hai", "Companies alag hoti hain", "Dekho ki current posts kya maangti hain"]
+  ]},
+  {"text": "Kya saath jaata hai"},
+  {"text": "Saare nau me **Computer Basics**, **Tech Careers Explained** aur **Git & GitHub** hain. Uske alawa, saat app-building aur software roles me **Choose Your Stack** aur **DSA Essentials** bhi common hain. Agar tum apna goal badlo to marked lectures marked hi rehte hain."},
+  {"title": "Sasta aur mehenga switch", "head": ["Kahan se", "Kahan", "Kya add karna hai"], "rows": [
+    ["MERN", "Full Stack", "TypeScript aur SQL"],
+    ["Full Stack", "AI Full Stack", "LLMs & Prompting, Building AI Apps"],
+    ["MERN", "MEAN", "TypeScript aur Angular"],
+    ["Software Developer", "Software Engineer", "System Design aur interview ki aur depth"],
+    ["AI Full Stack", "Forward Deployed", "Python, FastAPI & Django, customer skills, System Design"],
+    ["Koi bhi developer role", "DevOps", "Linux, cloud aur operations, jo bada step hai"]
+  ]},
+  {"text": "Switch karna dobara shuru karna nahi hai. Database database hi hota hai aur request request hi, job par badge kuch bhi likha ho."},
+  {"title": "Koi ranking nahi, koi guarantee nahi", "text": "Inme se koi bhi best role nahi hai. Demand aur pay jagah, company aur saal ke hisaab se badalte hain, aur koi roadmap job ki guarantee nahi deta. Commit karne se pehle current job posts check karo."},
+  {"q": "Ek student ko sabse wide base chahiye kyunki use abhi pata nahi ki use kya pasand hai. Sabse samajhdaar choice kya hai?", "options": [
+    "Saare nau roadmaps ek saath seekhna",
+    "Full Stack ya Software Developer se shuru karna aur kuch banane ke baad speciality decide karna",
+    "Tab tak ruknaa jab tak ek role pakka na lage",
+    "Kubernetes se shuru karna"
+  ], "why": "Broad base kai darwaaze khule rakhta hai, aur real building se pata chalta hai ki tumhe kya pasand hai."},
+  {"title": "Khud try karo", "text": "Table me se apne top do roles chuno. Har ek ke liye ek task likho jo tumhe pasand aayega aur ek jo nahi, phir har ek ki teen current job posts padho. Sahi result ek chhota comparison hai, tumhare apne shabdon me, real posts se copy kiye skills ke saath, aur ye decision ki pehle kaun sa try karna hai."},
+  {"title": "Interview angle", "items": [
+    {"q": "Ye role hi kyun, doosra kyun nahi?", "a": "Imandaari se compare karo: batao ki is role ke daily kaam me tumhe kya pasand hai, ek project do jo ye dikhaye, aur doosre roles ki burai mat karo."},
+    {"q": "Tumne MERN seekha hai. Kya tum Java team me kaam kar sakte ho?", "a": "Batao ki kya transfer hota hai, jaise APIs, data modelling aur Git, saaf bolo ki kya seekhna padega, aur ye bhi ki kaise seekhoge."},
+    {"q": "MERN, MEAN aur Java full stack me kya farq hai?", "a": "Teeno screen, server aur data cover karte hain. MERN aur MEAN Node.js aur MongoDB use karte hain, React ya Angular ke saath. Java full stack Spring Boot use karta hai, aksar relational database ke saath."}
+  ]},
+  {"items": [
+    "Nau roles **teen families** banate hain aur ek base share karte hain.",
+    "Daily kaam ke hisaab se chuno, phir apne aas-paas ki job posts check karo.",
+    "MERN, MEAN aur Java full stack kaam ke liye tools ke choices hain.",
+    "DevOps systems chalata hai. Forward Deployed customers ke saath kaam karta hai.",
+    "Pehla choice dobara shuru kiye bina badla ja sakta hai."
+  ]}
+ ]
+}

@@ -1,0 +1,148 @@
+{
+ "title": "Generics",
+ "summary": "Ek reusable, type-safe function ya type likho. Constraints, defaults, keyof aur real-world examples.",
+ "part": "Part 3 · Advanced typing",
+ "blocks": [
+  {"text": "Wo problem jo generics solve karte hain"},
+  {"text": "Socho ek function jo array ka pehla element return karta hai. Numbers ke liye number return kare, strings ke liye string. Use `any` type dene se input aur output ka connection toot jata hai. Har type ke liye ek-ek version copy-paste karna bewakoofi hai. **Generics type-level parameters hain**: ek placeholder `T` jo call site par bhara jata hai."},
+  {"title": "Real life me", "text": "Ek aisa lunch box socho jiska size fixed nahi hai: jo bhi andar rakho, wo usi ka shape le leta hai. `Box<T>` bhi aise hi kaam karta hai. Aloo rakho to aloo ka box milta hai, bread rakho to bread ka box, aur jab kuch nikalte ho to pakka pata hota hai ki wo kya hai."},
+  {"title": "first.ts", "notes": [
+   {"text": "T ko <> me declare kiya, input aur output ko link karne ke liye use hua"},
+   {"text": "Argument se T number infer hua"},
+   {"text": "T explicitly bhi de sakte ho, lekin inference aam taur par kar deta hai"}
+  ]},
+  {"text": "`<T>` ko aise padho: \"is function me T naam ka ek type slot hai\". Function likhte waqt tum use choose nahi karte. Har **call** use choose karta hai, aam taur par tumhare kuch likhe bina, kyunki TypeScript arguments dekhta hai. Ise **type argument inference** kehte hain."},
+  {"text": "`T` ek khali jagah hai jo har call par bhari jati hai, aur us signature ka har `T` **same** cheez se bharta hai. To \"`T[]` leta hai, `T` return karta hai\" ek promise hai: jis kind ki cheez andar jaye, wahi kind bahar aayegi. `any` aisa koi promise nahi karta aur information kho jati hai."},
+  {"title": "Har call par kya hota hai", "head": ["Call", "T ban jata hai", "To result hai"], "rows": [
+   ["`firstOf([1, 2, 3])`", "`number`", "`number | undefined`"],
+   ["`firstOf([\"a\", \"b\"])`", "`string`", "`string | undefined`"],
+   ["`firstOf([1, \"a\"])`", "`string | number`", "`string | number | undefined`"],
+   ["`firstOf<boolean>([])`", "`boolean` (tumne kaha)", "`boolean | undefined`"]
+  ]},
+  {"title": "two-params.ts", "notes": [
+   {"text": "Jitne slots chahiye utne, comma se alag karke"},
+   {"text": "T input item hai, R wo hai jisme tum use badalte ho"},
+   {"text": "w ka type T se aata hai; R return se padha jata hai"},
+   {"text": "Ek T ko dono arguments satisfy karne honge"}
+  ]},
+  {"title": "mapAll([\"hi\"], w => w.length) ka type kaise nikalta hai", "steps": [
+   {"label": "list", "sub": "string[], to T = string"},
+   {"label": "w", "sub": "T = string type ka"},
+   {"label": "w.length", "sub": "number, to R = number"},
+   {"label": "result", "sub": "R[] = number[]"}
+  ], "edges": ["me jata hai", "body return karti hai", "bharta hai"]},
+  {"text": "Constraints: extends"},
+  {"text": "Akela `T` kuch bhi ho sakta hai, isliye tum uski properties ko haath nahi laga sakte. Minimum shape maangne ke liye `extends` se ek **constraint** lagao."},
+  {"text": "Yahan `extends` ka matlab inheritance nahi hai. Ise \"**kam se kam**\" padho. `T extends { length: number }` kehta hai: jo type chaho chuno, bas usme numeric `length` honi chahiye. Aur caller ko phir bhi uska poora type wapas milta hai, sirf wo hissa nahi jo tumne maanga tha."},
+  {"text": "Agle example me do operators aate hain. `keyof T` ka matlab hai \"T ki properties ke naam\", strings ke union ke roop me. `T[K]` ka matlab hai \"T ke andar property K ka type\"."},
+  {"title": "constraints.ts", "notes": [
+   {"text": "T me kam se kam numeric length honi chahiye"},
+   {"text": "K sirf T ki real keys tak limited hai"},
+   {"text": "Return type T[K] = us exact property ka type"},
+   {"text": "string return karta hai, string | number nahi: precise!"}
+  ]},
+  {"title": "keyof aur T[K]", "text": "`keyof T` keys ka union deta hai: `keyof {id: number; name: string}` hai `\"id\" | \"name\"`. `T[K]` (indexed access) property K ka type dhundta hai. Dono milkar safe property helpers ki reedh hain."},
+  {"title": "Ek generic function, har call par T bhara jata hai", "rows": [
+   {"label": "first([10, 20])"},
+   {"label": "first(['a', 'b'])"}
+  ]},
+  {"text": "Wo error jo har generics beginner ko milta hai"},
+  {"title": "wrong-return.ts", "notes": [
+   {"text": "T me aur fields ho sakti hain, jaise name, jo yahan kho jati hain"},
+   {"text": "Caller ke paas jo bhi extra fields thi, sab rakhta hai"}
+  ]},
+  {"text": "Message kehta hai ki `T` \"could be instantiated with a different subtype\". Seedhe shabdon me: `T` kya hai ye **caller** decide karta hai, aur tum aise type ki value gadh nahi sakte jo tumne dekha hi nahi."},
+  {"q": "`(x: any): any` ki jagah `<T>(x: T): T` kyun use karein?",
+   "options": [
+    "Ye tez chalta hai",
+    "Ye runtime par kam values allow karta hai",
+    "Result me wahi type rehta hai jo pass kiya gaya tha",
+    "Ye runtime type check add karta hai"
+   ],
+   "why": "Dono kuch bhi accept karte hain, lekin sirf generic version output type ko input type se jodta hai, isliye call ke baad bhi checking chalti rehti hai."},
+  {"text": "Generic interfaces, types aur defaults"},
+  {"title": "generic-types.ts", "notes": [
+   {"text": "Kisi bhi payload type ke liye reusable envelope"},
+   {"text": "Meta ka default type hai, default arguments ki tarah"}
+  ]},
+  {"text": "Real-world generic examples"},
+  {"text": "Tum pehle hi built-in generic types use kar chuke ho: `Array<T>`, `Promise<T>`, `Map<K, V>` aur `Set<T>`. Jab infer karne ko kuch na ho, to slot khud bharo, jaise `new Map<string, number>()` ya `new Set<number>()`."},
+  {"title": "typed-fetch.ts", "notes": [
+   {"text": "Caller T chunta hai, function bas use aage bhej deta hai"},
+   {"text": "Phir bhi ek assertion hai! json() any hai; untrusted APIs ke liye runtime par validate karo"},
+   {"text": "Yahan inference T guess nahi kar sakta, isliye explicitly pass karte ho"}
+  ]},
+  {"text": "Classes bhi type slots le sakti hain. Is example me `private` ka matlab hai \"sirf class ke andar use hone wala\"; classes wala lecture ise poori tarah cover karta hai."},
+  {"title": "stack.ts", "notes": [
+   {"text": "Ek type parameter sabhi members me shared"},
+   {"text": "Galat element type reject hota hai"}
+  ]},
+  {"title": "group-by.ts", "notes": [
+   {"text": "PropertyKey = string | number | symbol"},
+   {"text": "Partial: koi group exist nahi bhi kar sakta (agla lecture)"},
+   {"text": "Key pehli baar aaye to array bana do"},
+   {"text": "To missing group handle karna padega"}
+  ]},
+  {"title": "Ab built in hai", "text": "Recent JavaScript me `Object.groupBy(list, keyFn)` hai, jise TypeScript waise hi type karta hai (`lib` me `es2024` add karo). Apna khud ka likhna abhi bhi interview ka favourite exercise hai."},
+  {"text": "Generics ka golden rule: type parameter **kam se kam 2 jagah** dikhna chahiye (input aur output, ya do inputs). Agar `T` sirf ek baar dikhta hai, to shayad tumhe generic ki zarurat hi nahi."},
+  {"text": "Sab jodkar: kisi bhi record ke liye ek store"},
+  {"text": "Real projects me generic code isi shape ka milta hai. Class ek baar likhi jati hai, aur har use ko apne record type ke liye poori checking milti hai."},
+  {"title": "store.ts", "notes": [
+   {"text": "Koi bhi record type chalega agar usme numeric id ho"},
+   {"text": "Built-in Map bhi generic hai"},
+   {"text": "id ke alawa koi bhi field, sab optional (agla lecture)"},
+   {"text": "Yahan se aage T ka matlab Book hai"}
+  ]},
+  {"text": "Common generic patterns"},
+  {"title": "Patterns jo roz milenge", "head": ["Pattern", "Example", "Matlab"], "rows": [
+   ["Constraint", "`<T extends object>`", "T object me assignable hona chahiye"],
+   ["Key constraint", "`<K extends keyof T>`", "K T ki ek key honi chahiye"],
+   ["Default", "`<T = string>`", "Jab T diya/infer nahi hua tab use hota hai"],
+   ["Multiple params", "`<TInput, TOutput>`", "Kai types ko relate karo"],
+   ["`const` type param (TS 5.0)", "`<const T extends readonly unknown[]>`", "Call site par `as const` ke bina literal/readonly tuples infer karo"],
+   ["Built-in generics", "`Array<T>`, `Promise<T>`, `Map<K,V>`, `Set<T>`", "Inhe tum pehle se use kar rahe ho!"]
+  ]},
+  {"text": "Inference control karna: const aur NoInfer"},
+  {"title": "inference-control.ts", "notes": [
+   {"text": "const T: literals rakho, jaise \"as const\" likha ho"},
+   {"text": "Is argument ko check karo, lekin isse C mat seekho"},
+   {"text": "NoInfer ke bina C badh kar \"blue\" ko bhi include kar leta"}
+  ]},
+  {"q": "`<T, K extends keyof T>(obj: T, key: K): T[K]` use karte hue `getProp({ id: 7, name: \"Asha\" }, \"id\")` ka return type kya hai?",
+   "options": [
+    "string | number",
+    "number",
+    "any",
+    "unknown"
+   ],
+   "why": "K literal \"id\" infer hota hai, isliye T[K] bilkul `id` property ka type hai: number."},
+  {"text": "Jab asli value chahiye, tab class pass karna"},
+  {"text": "Kyunki `T` erase ho jata hai, `new T()` impossible hai. Class ko hi argument ki tarah pass karo. Type `new () => T` ka matlab hai \"aisi cheez jise main `new` se call kar sakta hoon aur jo `T` banati hai\"."},
+  {"title": "factory.ts", "notes": [
+   {"text": "ctor runtime par exist karta hai; T usse seekha jata hai"},
+   {"text": "Type argument ki zarurat nahi"}
+  ]},
+  {"text": "Generic signature kaise design karein"},
+  {"items": [
+   {"title": "Ek concrete type ke liye likho", "text": "Pehle `firstNumber(list: number[]): number` ko kaam karwao."},
+   {"title": "Dekho kya badalta hai", "text": "Yahan sirf item type badalta hai. Wahi `T` ban jata hai."},
+   {"title": "Input ko output se jodo", "text": "`first<T>(list: T[]): T | undefined`."},
+   {"title": "Sirf wahi constraint lagao jo chahiye", "text": "Agar body `.id` padhti hai, to `T extends { id: number }` maango, usse zyada kuch nahi."},
+   {"title": "Call sites test karo", "text": "Results par hover karo. Agar `unknown` ya `any` dikhe, to inference ke paas seekhne ko kuch nahi tha."}
+  ]},
+  {"title": "Zyada generic bana dena", "text": "`function log<T>(x: T): void` mat likho. Plain `unknown` parameter simple hai aur wahi matlab rakhta hai. Saath me `T extends any` se bacho, aur generic function ke andar compile karwane ke liye har cheez cast karne se bhi — ye signal hai ki signature galat hai."},
+  {"title": "Khud try karo", "text": "`groupBy<T, K extends keyof T>(items: T[], key: K)` likho jo `Map<T[K], T[]>` return kare. Sahi result: `groupBy(orders, \"status\")` tumhare status type se keyed map deta hai, aur `groupBy(orders, \"colour\")` error hai."},
+  {"title": "Interview round", "items": [
+   {"q": "Generics kya hain aur `any` ki jagah kyun use karein?", "a": "Generics types ko parameterise karte hain, taaki function/class/type kai types par kaam kare aur unke beech ka relation bacha rahe (input type = output type). `any` wo information fenk deta hai aur checking disable kar deta hai."},
+   {"q": "`T extends keyof U` ka kya matlab hai?", "a": "T ko U ke property-name literals me se ek hone tak restrict kiya gaya hai, isliye `U[T]` ek valid, precisely typed lookup hai."},
+   {"q": "Kya generics runtime par exist kar sakte hain?", "a": "Nahi. Type parameters erase ho jate hain. Tum `new T()` ya `typeof T` nahi likh sakte. Agar runtime access chahiye, to constructor ya value pass karo: `create<T>(ctor: new () => T)`."}
+  ]},
+  {"items": [
+   "Generics types ko jodte hain: `<T>(x: T) => T` input aur output ko sync me rakhta hai.",
+   "T kya ho sakta hai ye `extends` se constrain karo; safe property access ke liye `K extends keyof T`.",
+   "Defaults wale generic interfaces/types/classes reusable containers aur API envelopes model karte hain.",
+   "Type parameters erase ho jate hain, isliye runtime par T ko construct ya inspect nahi kar sakte.",
+   "Agar T ek hi baar dikhta hai, to shayad generic ki zarurat nahi."
+  ]}
+ ]
+}

@@ -1,0 +1,125 @@
+{
+ "title": "Arrays, vectors aur strings",
+ "summary": "Kai values ek saath rakho, unhe safely index karo, aur text ke saath kaam karo.",
+ "part": "Part 2 · Building blocks",
+ "blocks": [
+  {"text": "Ek naam ke neeche kai values"},
+  {"text": "100 students ke marks 100 alag variables me rakhna bekaar hai. **Array** ek hi type ki kai values memory me side by side rakhta hai, aur tum har ek tak uske **index** se pahunchte ho. Indexes **0** se shuru hote hain."},
+  {"title": "Numbered lockers", "text": "Lockers ki ek row ka ek hi naam hota hai, \"gate ke paas wale lockers\". Har ek ka number hota hai. Yahan ginti zero se shuru hoti hai, isliye pehla locker number 0 hai aur paanchva number 4."},
+  {"title": "Paanch marks ka array", "caption": "Array me padosi memory me bhi padosi hote hain. Isi liye kisi bhi index par jump karna turant hota hai.", "rows": [
+    {"label": "index"},
+    {"label": "marks"}
+  ]},
+  {"text": "Array ke teen kinds"},
+  {"text": "C++ tumhe purana built-in array, `std::array` (fixed size) aur `std::vector` (badh sakta hai) deta hai. Aakhri do use karo. Wo apna size jaante hain aur normal values ki tarah behave karte hain."},
+  {"title": "three.cpp", "notes": [
+    {"text": "Built-in array. Function ko pass karne ke baad ye apna size nahi jaanta."},
+    {"text": "Size type ka hissa hai."},
+    {"text": "Run hote waqt size badal sakta hai."},
+    {"text": "End me ek element jodo."}
+  ]},
+  {"title": "Kaun sa array use karein", "head": ["", "Built-in `int a[n]`", "`std::array<int, n>`", "`std::vector<int>`"], "rows": [
+    ["Size compile time par fixed", "Haan", "Haan", "Nahi"],
+    ["Apna size jaanta hai", "Sirf jahan declare hua", "`size()`", "`size()`"],
+    ["Badh sakta hai", "Nahi", "Nahi", "`push_back`"],
+    ["`=` se copy", "Nahi", "Haan", "Haan"],
+    ["Kab use karein", "Purana code padhne me", "Chhote fixed collections", "Lagbhag baaki sab"]
+  ]},
+  {"text": "Elements par chalna"},
+  {"title": "marks.cpp", "notes": [
+    {"text": "Reference hai, isliye element khud badalta hai. `&` ke bina tum copy badalte."},
+    {"text": "0 se nahi, pehle element se shuru karo, taaki negative values bhi chalein."},
+    {"text": "`size()` `std::size_t` return karta hai, isliye index ka type bhi wahi hai."}
+  ]},
+  {"text": "Walkthrough: sabse best dhundhna"},
+  {"title": "2 jodne ke baad marks 74 90 97 62 83 hain", "head": ["`i`", "`marks[i]`", "`best` se bada?", "`best`", "`bestAt`"], "rows": [
+    ["start", "74", "pehli value", "74", "0"],
+    ["1", "90", "haan", "90", "1"],
+    ["2", "97", "haan", "97", "2"],
+    ["3", "62", "nahi", "97", "2"],
+    ["4", "83", "nahi", "97", "2"]
+  ]},
+  {"text": "Out of bounds"},
+  {"text": "Paanch element wale vector par `marks[10]` **check nahi hota**. Ye array ke baad jo bhi padha hai use padhta hai: undefined behaviour. Ye crash ho sakta hai, ya chupchaap galat number de sakta hai, jo aur bura hai. `marks.at(10)` index check karta hai aur ek error throw karta hai jo tumhe dikhta hai."},
+  {"title": "bounds.cpp", "notes": [
+    {"text": "Valid indexes 0 aur 1 hain, isliye ye throw karta hai."},
+    {"text": "Error ko handle karta hai. Exceptions ka apna alag lecture hai."}
+  ]},
+  {"text": "Aakhri valid index `size() - 1` hai. Agar tumne `i <= v.size()` likha to bug likh diya."},
+  {"text": "Collections ko functions me pass karna"},
+  {"text": "Vector ko padhne ke liye `const` reference se pass karo, aur badalne ke liye simple reference se. Agar function ko values ke kisi bhi block ke saath kaam karna hai, chahe wo kisi me bhi rakhe ho, to `std::span` lo."},
+  {"title": "span.cpp", "notes": [
+    {"text": "Udhaar liya hua view: address plus length. `const` ka matlab read only."},
+    {"text": "Teeno kind ke array fit ho jaate hain."},
+    {"text": "Index 1 se sab kuch, bina copy kiye."}
+  ]},
+  {"text": "Grids: do dimensions"},
+  {"text": "Rows aur columns ki table vectors ka vector hoti hai. `grid[row][column]` pehle row padhta hai."},
+  {"title": "grid.cpp", "notes": [
+    {"text": "`cols` zeros wale vector ki `rows` copies."},
+    {"text": "Doosri row, teesra column."},
+    {"text": "Har row ki copy se bachne ke liye reference."}
+  ]},
+  {"text": "Strings"},
+  {"text": "`std::string` characters ka badhne wala array hai jisme text ke extra tools hain. Tum strings ko `+` se jod sakte ho, `==` aur `<` se compare kar sakte ho, aur arrays ki tarah index kar sakte ho."},
+  {"title": "strings.cpp", "notes": [
+    {"text": "Pehle match ki position."},
+    {"text": "Start position aur **length**, end position nahi."},
+    {"text": "Wahan se end tak."},
+    {"text": "`starts_with` aur `ends_with` C++20 hain, `contains` C++23 hai."},
+    {"text": "Special value jiska matlab hai: mila nahi."}
+  ]},
+  {"title": "String toolbox", "head": ["Kaam", "Code"], "rows": [
+    ["Length", "`s.size()`"],
+    ["Jodna", "`a + b`, `a += b`"],
+    ["Dhundhna", "`s.find(\"x\")`, `std::string::npos` se compare karo"],
+    ["Slice", "`s.substr(start, length)`"],
+    ["Text se number", "`std::stoi(\"42\")`, `std::stod(\"2.5\")`"],
+    ["Number se text", "`std::to_string(42)`"],
+    ["Ek character se digit", "`c - '0'`"]
+  ]},
+  {"text": "`char` ek chhota number hai: character ka code. `<cctype>` ke functions characters ko test aur change karte hain."},
+  {"title": "chars.cpp", "notes": [
+    {"text": "In C functions ko `unsigned char` chahiye, isliye cast."},
+    {"text": "'0' se '9' ke codes lagatar hain, isliye ye 0 se 9 deta hai."}
+  ]},
+  {"text": "string_view: bina copy kiye dekho"},
+  {"text": "`std::string_view` (C++17) kuch characters ka pointer plus length hai. Ye kuch own nahi karta. Ye read only parameter type ke liye bahut achha hai, kyunki string aur quotes wala literal dono bina copy ke fit ho jaate hain."},
+  {"title": "View udhaar leta hai", "caption": "View us text se zyada nahi jeena chahiye jise wo dekhta hai. Parameters ke liye use karo, store karne me savdhan raho.", "steps": [
+    {"label": "std::string name", "sub": "characters ka owner"},
+    {"label": "std::string_view v", "sub": "unke andar point karta hai"},
+    {"label": "name destroy hua", "sub": "v ab dangle karta hai"}
+  ]},
+  {"title": "std::span", "text": "`std::span<int>` arrays ke liye wahi idea hai: ek parameter type jo built-in array, `std::array` ya `std::vector` accept karta hai, aur size saath le jata hai."},
+  {"text": "Vector copy ki cost"},
+  {"text": "`std::vector<int> backup = marks;` har element copy karta hai. Backup ke liye yahi chahiye, aur jab function sirf padhta ho tab ye waste hai. Strings ke saath bhi yahi sach hai. Har parameter aur loop variable check karo: chhoota hua `&` chupchaap copy hai."},
+  {"title": "Copy hota hai ya nahi?", "head": ["Code", "Kitne elements copy hue", "Changes original tak pahunchte hain?"], "rows": [
+    ["`auto b = v;`", "Sabhi", "Nahi"],
+    ["`auto& b = v;`", "Koi nahi", "Haan"],
+    ["`const auto& b = v;`", "Koi nahi", "Badalne ki ijazat nahi"],
+    ["`for (auto x : v)`", "Har pass me ek", "Nahi"],
+    ["`for (auto& x : v)`", "Koi nahi", "Haan"]
+  ]},
+  {"title": "Aam galtiyan", "head": ["Symptom", "Wajah", "Fix"], "rows": [
+    ["Random values ya crash", "Index array ke bahar", "`size()` se check karo, ya `at` use karo"],
+    ["Loop ke baad changes gayab", "Loop variable copy hai", "`for (auto& x : v)`"],
+    ["`\"a\" + \"b\"` compile nahi hota", "Dono raw literals hain, strings nahi", "`std::string{\"a\"} + \"b\"`"],
+    ["`v[0]` crash karta hai", "Vector khaali hai", "Pehle `v.empty()` test karo"]
+  ]},
+  {"title": "Khud try karo", "text": "Ek word padho aur use ulta print karo, phir batao ki wo palindrome hai ya nahi (dono taraf se same). `level` ke liye sahi result `level` aur `yes` hai. `code` ke liye `edoc` aur `no`."},
+  {"q": "`std::vector<int> v(5);` ke liye aakhri valid index kaun sa hai?", "options": ["5", "4", "1", "0"], "why": "Paanch elements ke indexes 0 se 4 hote hain."},
+  {"q": "`std::string{\"program\"}.substr(3, 2)` kya deta hai?", "options": ["`gr`", "`og`", "`gra`", "`ro`"], "why": "Position 3 par `g` hai, aur doosra argument length 2 hai."},
+  {"title": "Interview questions", "items": [
+    {"q": "`std::array` aur `std::vector` me kya difference hai?", "a": "`std::array` ka size compile time par fixed hota hai aur wo elements ko object ke andar hi rakhta hai. `std::vector` badh sakta hai, aur elements ko alag allocate ki hui memory me rakhta hai."},
+    {"q": "`v[i]` aur `v.at(i)` me kya difference hai?", "a": "`v[i]` koi check nahi karta, isliye galat index undefined behaviour hai. `v.at(i)` check karta hai aur `std::out_of_range` throw karta hai."},
+    {"q": "`std::string_view` kab use karoge?", "a": "Read only text parameters ke liye, taaki `std::string` na banana pade. Ye data own nahi karta, isliye source ke jaane ke baad ise rakhkar mat chalo."}
+  ]},
+  {"items": [
+    "Indexes 0 se shuru hote hain aur `size() - 1` par khatam",
+    "Built-in arrays ke bajay `std::vector` aur `std::array` prefer karo",
+    "`[]` unchecked hai, `at` checked hai",
+    "`std::string` `find`, `substr`, `starts_with` aur `contains` deta hai",
+    "Views aur spans udhaar lete hain aur kabhi own nahi karte"
+  ]}
+ ]
+}

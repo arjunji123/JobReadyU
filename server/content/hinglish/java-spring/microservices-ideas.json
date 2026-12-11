@@ -1,0 +1,150 @@
+{
+ "title": "Microservices ke Ideas",
+ "summary": "Application ko kab todna hai, services aapas me kaise baat karti hain, aur beech me network aaye to kya tootta hai.",
+ "part": "Part 5 · Production and beyond",
+ "blocks": [
+  {"text": "Ek application ya kai"},
+  {"text": "Hamari bookshop ek **monolith** hai: ek program, ek deployment, aam taur par ek database. **Microservices** design use kai chhoti services me baant deta hai, jahan har service ek business area aur apne data ki owner hoti hai, aur network par baat karti hai."},
+  {"title": "Services me bati hui bookshop", "caption": "API gateway ek single front door hai jo requests ko sahi service tak forward karta hai.", "edges": [
+    null,
+    null,
+    null,
+    {"label": "stock reserve karo"},
+    {"label": "order place hua"}
+  ]},
+  {"title": "Monolith ya microservices", "head": ["", "Monolith", "Microservices"], "rows": [
+    ["Deploy", "Sab saath me", "Har service alag"],
+    ["Parts ke beech call", "Method call", "Network call jo fail ho sakti hai"],
+    ["Data consistency", "Ek transaction", "Extra design chahiye"],
+    ["Debugging", "Ek log, ek stack trace", "Services ke across tracing"],
+    ["Kiske liye best", "Naye products aur chhoti teams", "Badi organisations jinme independent teams hain"]
+  ]},
+  {"text": "Ek achha beech ka raasta **modular monolith** hai: ek deployment, lekin features ke beech strict boundaries, jaise hamara package-by-feature layout. Agar baad me kisi module ko bahar jaana pada, to cut saaf hota hai."},
+  {"title": "Food stalls aur ek kitchen", "text": "Ek kitchen simple hai: kamre me chillao aur sunai de jaata hai. Alag alag stalls ki ek line independently badh aur band ho sakti hai, lekin ab har message ke liye ek runner chahiye, aur runners kho jaate hain."},
+  {"text": "Tab todo jab teams ya scaling ki zarurat majboor kare, isliye nahi ki resume me achha lagta hai. Kharab tarah se toda hua system dono styles ke saare dard rakhta hai."},
+  {"q": "Monolith ko microservices me todne par kya mushkil ho jaata hai?", "options": [
+    "Ek hissa akele deploy karna",
+    "Teams ko areas assign karna",
+    "Ek busy hisse ko scale karna",
+    "Kai operations me data ko consistent rakhna"
+  ], "why": "Ek database transaction ab sab kuch cover nahi kar sakta, isliye sagas aur outboxes jaise patterns chahiye."},
+  {"text": "Cut kahan lagana hai ye tay karna"},
+  {"title": "Achhi aur buri boundary ke signs", "head": ["Achhi", "Buri"], "rows": [
+    ["Business area ke naam par: orders, inventory", "Layer ke naam par: database service, validation service"],
+    ["Apne data ki owner", "Doosri service ke saath tables share karti hai"],
+    ["Zyadatar requests iske andar hi khatam hoti hain", "Har request chaar aur ko call karti hai"],
+    ["Ek team ise akele change aur release kar sakti hai", "Releases coordinate karne padte hain"]
+  ]},
+  {"text": "Har network hop bhi jud jaata hai. Agar ek page ko paanch services ek ke baad ek chahiye aur har ek 50 ms leti hai, to user kisi aur kaam se pehle chauthai second ruka rehta hai, aur page tab fail ho jaata hai jab paanch me se **koi bhi** down ho. Paanch parts jo har ek 99.9 percent time up rehte hain, milkar lagbhag 99.5 percent dete hain."},
+  {"text": "Doosri service ko call karna"},
+  {"text": "Spring tumhe remote API ko Java interface ki tarah describe karne deta hai, aur HTTP code wo khud likh deta hai. `spring-boot-starter-restclient` add karo."},
+  {"title": "Inventory service ke liye client", "notes": [
+    {"text": "Remote API ka base path."},
+    {"text": "level(isbn) call karne par GET jaata hai aur JSON jawab convert hota hai."},
+    {"text": "Har operation ke liye ek unique value. Receiver same key ke repeat ko ignore karta hai."},
+    {"text": "Ek bean banao jo interface ko implement kare."}
+  ]},
+  {"text": "`StockLevel` aur `ReservationRequest` chhote records hain jo doosri service ke JSON se match karte hain. Unki apni copies rakho, taaki dono services ko code share na karna pade."},
+  {"title": "Address aur timeouts", "notes": [
+    {"text": "Clients ka ye group kahan point karta hai. Ye har environment me alag hota hai."},
+    {"text": "Do second baad haar maan lo. Limit ke bina ek slow service tumhare saare threads freeze kar sakti hai."}
+  ]},
+  {"text": "Interface ke bina ek baar ke call ke liye `RestClient.Builder` inject karo aur ek `RestClient` banao. Purane code me `RestTemplate` dikhega. Use dheere dheere hataya ja raha hai."},
+  {"text": "Network fail hoga"},
+  {"title": "Ek slow service doosron ko kaise dubati hai", "caption": "Isse cascading failure kehte hain.", "steps": [
+    {"label": "Inventory slow ho jaati hai", "sub": "jawab 30 seconds me aate hain"},
+    {"label": "Orders wait karte hain", "sub": "har thread wait me atka hai"},
+    {"label": "Gateway wait karta hai", "sub": "requests jama hoti jaati hain"},
+    {"label": "Poori shop down", "sub": "jabki sirf ek hissa beemar tha"}
+  ]},
+  {"title": "Bachaav", "head": ["Pattern", "Kya karta hai"], "rows": [
+    ["Timeout", "Limit ke baad wait karna band"],
+    ["Backoff ke saath retry", "Badhte hue gaps ke baad dobara try karo, sirf safe operations ke liye"],
+    ["Circuit breaker", "Kai failures ke baad kuch der ke liye turant fail karo (Resilience4j ek common library hai)"],
+    ["Concurrency limit", "Ek saath sirf itne hi calls allow karo"],
+    ["Fallback", "Kuch kam dikhao, jaise \"stock unknown\""]
+  ]},
+  {"text": "Circuit breaker ke andar"},
+  {"title": "Teen states", "caption": "Ghar ke fuse ki tarah: ye circuit kaat deta hai taaki nuksaan na phaile.", "edges": [
+    {"label": "bahut saare failures"},
+    {"label": "wait ke baad"},
+    {"label": "trials succeed"},
+    {"label": "trials fail"}
+  ]},
+  {"title": "Wahi slow inventory service, bachaav ke saath aur bina", "head": ["", "Koi bachaav nahi", "Timeout aur breaker"], "rows": [
+    ["Request thread wait karta hai", "Jab tak inventory le", "Zyada se zyada timeout tak, phir bilkul nahi"],
+    ["Order service ke threads", "Sab atke hue", "Doosre kaam ke liye free"],
+    ["User ko kya dikhta hai", "Spinner, phir error", "Jaldi ka \"stock unknown, try again\""],
+    ["Inventory service", "Load milta rehta hai", "Recover hone ki jagah milti hai"]
+  ]},
+  {"title": "Spring Framework 7 me built-in retries", "notes": [
+    {"text": "Iske bina annotation kuch nahi karta."},
+    {"text": "Sirf connection problems aur timeouts retry karo, \"bad request\" jawab nahi."},
+    {"text": "Kul teen attempts tak, 200 ms phir 400 ms wait karke."},
+    {"text": "Ek read, isliye use repeat karna harmless hai."}
+  ]},
+  {"text": "Retries ek dawai hain jisme dose ka khayal rakhna padta hai. Teen layers par, har ek par teen baar retry karne se ek failure us service ke khilaf 27 calls ban jaata hai jo pehle se struggle kar rahi hai."},
+  {"text": "Idempotency key ka receiving side"},
+  {"text": "Timeout tumhe ye nahi batata ki doosri service ne kaam kiya ya nahi. Caller wahi key leke dobara try karega, isliye receiver ko wo keys yaad rakhni chahiye jo wo handle kar chuka hai."},
+  {"title": "Inventory service: ek hi baar reserve karo", "notes": [
+    {"text": "Key handled requests ki ek chhoti table ki primary key hai."},
+    {"text": "Abhi insert karo. Agar do copies race karein, to unique key ek ko fail aur rollback kara deti hai."},
+    {"text": "Same transaction me chalta hai, isliye key aur effect saath me save hote hain ya bilkul nahi."}
+  ]},
+  {"title": "Khoya hua reply, phir safe retry", "messages": [
+    {"text": "reserve, key abc"},
+    {"text": "stock kam karo, abc yaad rakho"},
+    {"text": "reply kho gaya, caller timeout hua"},
+    {"text": "reserve, key abc (retry)"},
+    {"text": "abc pehle hi handle ho chuka"},
+    {"text": "OK, kuch do baar nahi badla"}
+  ]},
+  {"text": "`ProcessedRequest` ek entity hai jisme sirf key hoti hai. Agar wo aisi key use kare jo tum khud assign karte ho, to dhyaan rakho ki use save karne par insert ho, update nahi, jaise Spring Data ka `Persistable` interface implement karke."},
+  {"q": "Kaun sa call bina extra protection ke automatically retry karna safe hai?", "options": [
+    "Card charge karna",
+    "Naya order banana",
+    "Stock level padhna",
+    "Email bhejna"
+  ], "why": "Read kuch badalta nahi. Baaki do baar ho sakte hain jab tak receiver repeat ko pehchaan na sake."},
+  {"text": "Calls ki jagah messages"},
+  {"text": "Har cheez ko turant jawab nahi chahiye. Order service ek event, \"order placed\", **message broker** (jaise Kafka ya RabbitMQ) par publish kar sakti hai. Email service use tab padhti hai jab wo ready ho. Agar email down hai, to message wait karta hai."},
+  {"text": "Yahan ek chhupa hua trap hai. Order save karna aur message publish karna do alag systems hain, aur ek succeed ho sakta hai jabki doosra fail. **Transactional outbox** pattern event ko ek table me order ke **same database transaction** me likhta hai. Phir ek alag process use publish karta hai."},
+  {"title": "Transactional outbox", "caption": "Message do baar bheja ja sakta hai, isliye consumers idempotent hone chahiye.", "messages": [
+    {"text": "order + outbox row save karo, ek transaction"},
+    {"text": "unsent rows padho"},
+    {"text": "OrderPlaced publish karo"},
+    {"text": "sent mark karo"}
+  ]},
+  {"text": "Jab ek business action kai services me failta hai, to **saga** local steps ek ek karke karta hai. Agar baad ka koi step fail ho, to pehle wale **compensating actions** se undo hote hain, jaise reserved stock release karna ya payment refund karna."},
+  {"text": "Saga, step by step"},
+  {"title": "Teen services me order place karna", "head": ["Step", "Local transaction", "Baad ka step fail ho to undo"], "rows": [
+    ["1", "Order service: order ko PENDING banao", "Use CANCELLED mark karo"],
+    ["2", "Inventory service: stock reserve karo", "Stock release karo"],
+    ["3", "Payment service: card charge karo", "Refund"],
+    ["4", "Order service: CONFIRMED mark karo", "-"]
+  ]},
+  {"text": "Agar step 3 fail ho, to step 2 ka undo chalao, phir step 1 ka. Ek pal ke liye doosre users ne reserved stock dekha jo kabhi bika hi nahi. Ye temporary disagreement **eventual consistency** hai: system sahi ho jaata hai, bas turant nahi."},
+  {"text": "Doosre pieces jinke baare me sunoge"},
+  {"title": "Vocabulary", "head": ["Term", "Matlab"], "rows": [
+    ["Service discovery", "Service ka current address dhoondhna"],
+    ["Config server", "Kai services ke liye central settings"],
+    ["Distributed tracing", "Ek trace id jo ek request ko services ke across follow karta hai (OpenTelemetry)"],
+    ["Kubernetes", "Ek platform jo containers chalata, restart karta aur scale karta hai"],
+    ["Spring Cloud", "In me se kai ke liye Spring projects; apne Boot version se match karta release train chuno"]
+  ]},
+  {"title": "Khud try karo", "text": "`INVENTORY_URL` ko aise port par point karo jahan kuch sun nahi raha aur `StockLookup` use karne wala method call karo. Sahi result: log me attempts dikhte hain, call kuch seconds me fail ho jaata hai, aur tumhari service doosri requests ke liye responsive rehti hai."},
+  {"title": "Har service ka apna database", "text": "Agar do services wahi tables padhti aur likhti hain, to wo ab bhi ek hi system hain, bas badalna mushkil. Har service apne data ki owner hai aur doosri uski API ya events se poochti hain."},
+  {"title": "Interview questions", "items": [
+    {"q": "Microservices kab choose karoge?", "a": "Jab independent teams ko alag deploy karna ho, ya parts ko bahut alag scaling ya reliability chahiye, aur organisation extra infrastructure chala sake. Warna modular monolith se shuru karo."},
+    {"q": "Services ke across data consistent kaise rakhte ho?", "a": "Distributed transactions se bacho. Events ke saath local transactions, compensating actions wale sagas, outbox pattern aur idempotent consumers use karo, aur eventual consistency accept karo."},
+    {"q": "Circuit breaker kya karta hai?", "a": "Wo failures dekhta hai. Jab wo threshold paar kar jaate hain to wo open ho jaata hai aur calls turant reject karta hai, phir ek pause ke baad kuch test calls jaane deta hai ye dekhne ke liye ki service recover hui ya nahi."}
+  ]},
+  {"items": [
+    "Ek achhe se structured monolith se shuru karo",
+    "Har network call ko timeout chahiye",
+    "Sirf idempotent operations ko retry karo, backoff ke saath",
+    "Jo kaam baad me ho sakta hai uske liye events use karo, outbox ke saath",
+    "Har service apne data ki owner hai"
+  ]}
+ ]
+}

@@ -1,0 +1,153 @@
+{
+ "title": "Generics",
+ "summary": "Code ek baar likho aur kai types ke liye chalao, type safety khoye bina.",
+ "part": "Part 3 · Core library",
+ "blocks": [
+  {"text": "Problem"},
+  {"text": "`Object` store karne wala box kuch bhi le leta hai, aur galat type ka pata tumhe tab chalta hai jab program chal chuka hota hai. **Generics** se tum bata sakte ho ki box me kya hai, to compiler use check karta hai."},
+  {"text": "`T` form me ek khali jagah jaisa hai. Class ek baar likhi jati hai, wo jagah khali chhodkar. Jo use karta hai wo use bharta hai, aur uske baad compiler har `T` ko usi type ki tarah padhta hai. In examples me `List<T>` ka matlab hai `T` type ki values rakhne wali ek badhne wali list."},
+  {"title": "Khali jagah bharna", "steps": [
+    {"label": "Box<T>", "sub": "template"},
+    {"label": "Box<String>", "sub": "T ka matlab String"},
+    {"label": "get()", "sub": "ab String return karta hai"}
+  ]},
+  {"title": "Ek generic class aur method", "notes": [
+    {"text": "`T` ek type ka placeholder hai jo baad me chuna jata hai."},
+    {"text": "Method apna type parameter return type se pehle declare karta hai."},
+    {"text": "`<>` compiler ko type bharne deta hai."},
+    {"text": "Cast ki zarurat nahi."},
+    {"text": "Primitives allowed nahi hain, isliye `int` nahi, `Integer` use karo."}
+  ]},
+  {"text": "Generic declaration padhna"},
+  {"title": "Har hissa kya kehta hai", "head": ["Code", "Aise padho"], "rows": [
+    ["`class Box<T>`", "Box me ek khali type hai, jiska naam T hai"],
+    ["`Box<String> b`", "b ek Box hai jisme T ko String bhara gaya hai"],
+    ["`new Box<>(\"x\")`", "Ek Box banao, aur T ko jo dikh raha hai usse nikaal lo"],
+    ["`static <T> T first(List<T> items)`", "Kisi bhi type T ke liye: mujhe T ki list do aur tumhe ek T wapas milega"],
+    ["`Map<String, List<Integer>>`", "Text se whole numbers ki list tak"]
+  ]},
+  {"left": {"title": "Generics ke bina"}, "right": {"title": "Generics ke saath"}},
+  {"text": "`<>` sajawat nahi hai. `Box<String>` ek promise hai: sirf text andar jayega, isliye jo bahar aayega use check ya cast ki zarurat nahi. Galat value ab tumhare editor me ek red line hai, customer ke desk par crash nahi."},
+  {"title": "Wahi galti, alag alag waqt par pakdi gayi", "head": ["", "Raw ya `Object` box", "Generic box"], "rows": [
+    ["Text box me number daalna", "Accept ho jata hai", "Compile error"],
+    ["Wapas padhna", "Cast chahiye", "Pehle se sahi type"],
+    ["Galti ka pata kab chalta hai", "Run time par, `ClassCastException` ke roop me", "Code likhte waqt"]
+  ]},
+  {"text": "Bounds aur wildcards"},
+  {"title": "Type ko limit karna", "notes": [
+    {"text": "T ko khud ko compare kar sakna chahiye."},
+    {"text": "Integer, Double ya koi bhi Number ki list accept karta hai. Isse tum read kar sakte ho."},
+    {"text": "Integer, Number ya Object ki list accept karta hai. Isme tum Integers likh sakte ho."}
+  ]},
+  {"title": "PECS: producer extends, consumer super", "head": ["Tum kya chahte ho", "Kya use karein", "Kya allowed hai"], "rows": [
+    ["Items bahar padhna", "`? extends T`", "T ki tarah padho, add nahi kar sakte"],
+    ["Items andar daalna", "`? super T`", "T add karo, sirf Object ki tarah padho"],
+    ["Dono", "`T`", "Padho aur add karo"]
+  ]},
+  {"title": "List<Integer>, List<Number> kyun nahi hai", "caption": "Teeno lists siblings hain. Koi bhi doosri ki kism nahi hai, chahe Integer ek Number ki kism hai.", "root": {
+    "label": "List<? extends Number>",
+    "sub": "teeno accept karta hai",
+    "children": [
+     {"label": "List<Number>"},
+     {"label": "List<Integer>"},
+     {"label": "List<Double>"}
+    ]
+  }},
+  {"text": "`? extends Number` ka matlab hai \"kisi tarah ke number ki list, mujhe nahi pata kaun si\". Tum number safely nikaal sakte ho. Daal nahi sakte, kyunki ho sakta hai wo asal me `Double` ki list ho aur tumhare haath me `Integer` ho."},
+  {"title": "T = Integer ke liye har wildcard kya accept karta hai", "caption": "`super` family tree me upar dekhta hai, `extends` neeche.", "rows": [
+    {"label": "type"},
+    {"label": "? super Integer"},
+    {"label": "? extends Integer"}
+  ]},
+  {"text": "Compiler ko T infer karte dekhna"},
+  {"title": "Ek method, kai types", "notes": [
+    {"text": "T ek baar declare hota hai aur input aur result dono ke liye use hota hai."},
+    {"text": "Yahan T String hai, isliye cast nahi chahiye."},
+    {"text": "Yahan T Integer hai, jo int me unbox hota hai."},
+    {"text": "Compile nahi hoga: list me text hai."}
+  ]},
+  {"text": "Bounds kyun zaroori hain ye tab dikhta hai jab tum kisi bhi `T` ke liye `max` likhne ki koshish karo. Compiler plain `T` ke baare me bas itna jaanta hai ki wo ek object hai, isliye `a.compareTo(b)` compile nahi hoga. `<T extends Comparable<T>>` wo promise hai jo us call ko legal banata hai. Bounds me `extends` word tab bhi use hota hai jab bound ek interface ho."},
+  {"text": "Type erasure"},
+  {"text": "Generic types compile time par check hote hain aur phir **erase** ho jate hain. Run time par `List<String>` aur `List<Integer>` ek hi class hain. Isiliye tum `new T()` ya `x instanceof List<String>` nahi likh sakte."},
+  {"left": {"title": "Tum kya likhte ho"}, "right": {"title": "Lagbhag kya chalta hai"}},
+  {"title": "Jars par labels", "text": "Label tumhe sugar wale jar me sugar daalne me madad karta hai. Kaanch khud har jar ka ek jaisa hota hai."},
+  {"title": "Erasure kya mana karta hai, aur uska raasta", "head": ["Tum ye nahi likh sakte", "Kyun", "Iske bajay ye karo"], "rows": [
+    ["`new T()`", "Chalte waqt T pata nahi hota", "Ek `Supplier<T>` pass karo, ek chhota function jo ek bana de"],
+    ["`new T[10]`", "Array ko asli element type chahiye", "`List<T>` use karo"],
+    ["`x instanceof List<String>`", "`String` wala hissa chala gaya", "`x instanceof List<?>`, phir elements check karo"],
+    ["`Box<T>` me `static T shared;`", "Ek static field har T ke liye chalega", "Use instance field banao"],
+    ["`List<String>` aur `List<Integer>` lene wale do methods", "Dono `List` me erase ho jate hain", "Unhe alag naam do"]
+  ]},
+  {"text": "Do parameters wala generic type"},
+  {"title": "Pair", "notes": [
+    {"text": "Records bhi generic ho sakte hain."},
+    {"text": "Method K aur V introduce karta hai, phir unhe swap karke return karta hai."}
+  ]},
+  {"title": "Type parameter ke common naam", "head": ["Letter", "Aam taur par matlab"], "rows": [
+    ["`T`", "Koi bhi type"],
+    ["`E`", "Collection ka element"],
+    ["`K`, `V`", "Key aur value"],
+    ["`R`", "Result type"]
+  ]},
+  {"text": "Tumhara apna generic container"},
+  {"text": "Ye wahi class hai jiske liye generics bane the. Storage logic same hai chahe kuch bhi store karo, isliye use ek baar likho aur element type caller ko chunne do."},
+  {"title": "Ek chhota stack", "notes": [
+    {"text": "`E` element type ko represent karta hai."},
+    {"text": "`remove` wo element return karta hai jo usne nikaala, jo pehle se ek `E` hai."},
+    {"text": "Yahan se is object ke liye `E` ka matlab `String` hai."}
+  ]},
+  {"title": "Last in, first out", "rows": [
+    {"label": "push home"},
+    {"label": "push cart"},
+    {"label": "pop"}
+  ]},
+  {"text": "Generic interfaces"},
+  {"text": "Interface ke bhi type parameters ho sakte hain. Tumne `Comparable<T>` dekha hai. Apna likhne se ek contract kai types ke kaam aata hai, aur database libraries storage ko exactly aise hi describe karti hain."},
+  {"title": "Ek contract, kisi bhi type ka item", "notes": [
+    {"text": "Do khali jagah: key ka type aur value ka type."},
+    {"text": "Class generic rehti hai aur apni khali jagah aage pass kar deti hai."},
+    {"text": "Cast nahi: compiler jaanta hai ki find String return karta hai."}
+  ]},
+  {"title": "K aur V kaise bharte hain", "steps": [
+    {"label": "Store<K, V>", "sub": "do khali jagah"},
+    {"label": "Store<Integer, String>", "sub": "caller chunta hai"},
+    {"label": "save(Integer, String)", "sub": "checked"},
+    {"label": "find String return karta hai", "sub": "cast nahi"}
+  ]},
+  {"text": "Generics roz kahan kaam aate hain"},
+  {"text": "Kaam me tum generic class shayad hi likhoge, par unhe lagatar padhoge: `List<User>`, `Map<String, List<Order>>`, `Optional<Account>`. Unhe bahar se andar ki taraf padho. Doosra ek map hai jo text se orders ki list tak jata hai."},
+  {"title": "Raw types", "text": "Type argument ke bina `List items` likhne se checks band ho jate hain. Ye sirf bahut purane code ke liye hai."},
+  {"title": "Aam galtiyan", "head": ["Symptom", "Wajah", "Fix"], "rows": [
+    ["`unexpected type; required: reference, found: int`", "Type argument me primitive", "`Integer` use karo"],
+    ["`incompatible types: List<Integer> cannot be converted to List<Number>`", "Generics invariant hote hain", "Parameter me `List<? extends Number>`"],
+    ["`cannot find symbol: method compareTo`", "T par koi bound nahi", "`extends Comparable<T>` jodo"],
+    ["`uses unchecked or unsafe operations`", "Kahin ek raw type hai", "Type argument jodo"]
+  ]},
+  {"title": "Khud try karo", "text": "Ek generic `Stack<E>` likho jo andar `ArrayList` use kare, `push`, `pop` aur `isEmpty` ke saath. Phir ek generic method likho jo ginta hai ki kitne items kisi diye hue value ke barabar hain."},
+  {"text": "Walkthrough: compiler na kyun bolta hai"},
+  {"items": [
+    {"title": "Shuruaat", "text": "`List<Integer> ids = new ArrayList<>();` ek aisi list hai jisme hamesha sirf Integers hone chahiye."},
+    {"title": "Maan lo ye allowed hota", "text": "`List<Number> numbers = ids;` usi list ko ek doosra, dheela naam de deta."},
+    {"title": "Nuksaan", "text": "`numbers.add(2.5);` numbers ki list ke liye legal hai, aur ab `ids` ke andar ek Double baitha hai."},
+    {"title": "Crash", "text": "`int first = ids.get(0);` asli galti se bahut door fail hota."},
+    {"title": "Isliye Java step two ko block karta hai", "text": "Assignment par compile error pata chalne ki sabse sasti jagah hai."}
+  ]},
+  {"title": "Ek list ke do naam hi problem hain", "edges": [
+    {"label": "Integer expect karta hai"},
+    {"label": "Double add kar sakta hai"}
+  ]},
+  {"text": "Agar unchecked warning dikhe, to use asli warning maano. Wo us jagah ko mark karti hai jahan safety net me chhed hai."},
+  {"q": "Kaun sa declaration valid hai?", "options": ["`List<Integer> ids`", "`List<int> ids`", "`List<> ids`", "Generic class ke andar `new T[10]`"], "why": "Type arguments reference types hone chahiye."},
+  {"q": "`List<? extends Number>` ke saath tum safely kya kar sakte ho?", "options": ["Koi bhi Integer add karo", "Elements ko Number ki tarah padho", "Koi bhi Number add karo", "Ek Double add karo"], "why": "Exact element type pata nahi hota, isliye add allowed nahi, par har element ek Number hai."},
+  {"title": "Interview questions", "items": [
+    {"q": "Kya `List<Integer>`, `List<Number>` ka subtype hai?", "a": "Nahi. Generics invariant hote hain. Agar ye hota to tum Integers ki list me Double daal sakte. Dono accept karne ke liye `List<? extends Number>` use karo."},
+    {"q": "Type erasure kya hai?", "a": "Compiler type arguments ko check karne ke baad hata deta hai, unki jagah unke bounds rakh deta hai aur casts insert karta hai. Isse purana code compatible raha jab Java 5 me generics aaye."}
+  ]},
+  {"items": [
+    "Generics type errors ko compile time par le aate hain",
+    "Abilities require karne ke liye bounds use karo",
+    "Yaad rakho: producer extends, consumer super",
+    "Types run time par erase ho jate hain"
+  ]}
+ ]
+}

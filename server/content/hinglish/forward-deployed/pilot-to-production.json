@@ -1,0 +1,98 @@
+{
+ "title": "Pilot se production tak",
+ "summary": "Jab log is par depend karne lagte hain to kya badalta hai: staged release, monitoring, fallbacks aur saaf handover.",
+ "part": "Part 4 · Ship and explain",
+ "blocks": [
+  {"text": "Teen alag cheezein"},
+  {"title": "Prototype, pilot, production", "head": ["", "Prototype", "Pilot", "Production"], "rows": [
+   ["**Sawaal**", "Kya ye kaam kar sakta hai?", "Kya ye real users ki madad karta hai?", "Kya log isspar depend kar sakte hain?"],
+   ["**Users**", "Tumhari team aur ek friendly expert", "Ek chhota, named group", "Jise bhi zarurat hai"],
+   ["**Data**", "Ek sample", "Real aur current", "Real, current aur automatically refresh hone wala"],
+   ["**Toot jaaye to**", "Kandhe uchkao aur fix karo", "Purane tareeke par wapas aa jao", "Alerts, ek owner aur ek plan"],
+   ["**Kab khatam hota hai**", "Jab sawaal ka jawab mil jaaye", "Decision date par", "Jab ise retire kiya jaaye"]
+  ]},
+  {"text": "Bahut se AI projects prototype ke roop me shaandar dikhte hain aur production tak kabhi nahi pahunchte. Gap shayad hi kisi ek clever model trick ka hota hai. Wo access control, data refresh, error handling, cost, ownership aur trust ka hota hai."},
+  {"text": "Production list pehle hafte me hi likh lo. Use jaldi dekhne se koi ye nahi maanta ki achha demo matlab tum lagbhag ho gaye."},
+  {"text": "Tay karo ki \"chalane ke liye kaafi achha\" ka matlab kya hai"},
+  {"title": "Wider release se pehle agree karne wale targets (example values)", "head": ["Quality", "Example target", "Kaise naapa jaata hai"], "rows": [
+   ["Availability", "Working hours ke har 100 checks me se 99 me up", "Har minute ek health check"],
+   ["Speed", "95 percent answers 5 seconds ke andar", "Logs me timing"],
+   ["Correctness", "Eval set par 100 me se kam se kam 90", "Har change par chalao"],
+   ["Cost", "Agreed monthly limit ke neeche", "Daily spend report"]
+  ]},
+  {"title": "Ek switch aur gradual rollout", "notes": [
+   {"text": "Ek flag poori feature ko bina nayi release ke band kar deta hai."},
+   {"text": "Ek hi agent hamesha ek hi bucket me aati hai, isliye feature uske liye on-off nahi hota rehta."}
+  ]},
+  {"text": "Steps me release karo"},
+  {"title": "Staged rollout", "caption": "Har gate ke saath ek number juda hai. Gate fail hone ka matlab fix karna hai, umeed rakhna nahi.", "steps": [
+   {"label": "Offline", "sub": "Eval set agreed threshold pass karta hai"},
+   {"label": "Shadow", "sub": "Live tickets par chalta hai, output users ko nahi dikhta"},
+   {"label": "Assisted pilot", "sub": "Kuch agents ise dekhti hain aur har answer check karti hain"},
+   {"label": "Wider rollout", "sub": "Team dar team, band karne ke tarike ke saath"}
+  ]},
+  {"q": "Shadow mode me chalane ka kya point hai?", "options": ["Project ko customer se chhupane ke liye", "Ye dekhne ke liye ki live inputs par ye kaise behave karta hai, bina kisi ke uske output par act kiye", "Tests likhne se bachne ke liye", "Font size kam karne ke liye"], "why": "Real inputs tumhare test set se alag hote hain. Shadow mode ye tab dikha deta hai jab galti ki cost abhi bhi zero hai."},
+  {"text": "Ise aise chalao jaise ye matter karta hai"},
+  {"title": "Kya dekhna hai", "head": ["Area", "Signal", "Example alert"], "rows": [
+   ["**Health**", "Errors aur response time", "10 minutes tak errors 2 percent se upar"],
+   ["**Quality**", "\"Not found\" rate, agent rejections", "Rejections ek din me double"],
+   ["**Data**", "Document index ki umra", "24 ghante se koi successful refresh nahi"],
+   ["**Cost**", "Din ka aur per request spend", "Daily spend agreed limit se upar"],
+   ["**Use**", "Active users aur questions", "Do hafte se usage lagatar gir raha hai"]
+  ]},
+  {"text": "Girta hua usage chupchap bajne wala alarm hai. Kuch crash nahi hota, koi error nahi aata, log bas wapas senior colleague se poochne lage hain. Jaakar poocho kyun."},
+  {"title": "Ek fallback aur ek safe log line", "notes": [
+   {"text": "Toota hua assistant agent ko kaam karne se roke nahi."},
+   {"text": "Aisi id log karo jise dhundha ja sake, customer ki personal details nahi."},
+   {"text": "Response time wo cheez hai jo users feel karte hain. Use naapo."},
+   {"text": "Version record karo, taaki quality girne ko kisi change se jod sako."}
+  ]},
+  {"text": "Walkthrough: ek bura subah"},
+  {"text": "Dekho monitoring, fallback aur rollback kaise saath kaam karte hain. Kahani invented hai."},
+  {"title": "Ek incident ki timeline", "head": ["Time", "Kya hota hai", "Tumhe kya bachata hai"], "rows": [
+   ["09:10", "Ek naya document refresh 2025 ke rules gira deta hai", "-"],
+   ["09:25", "\"Not found\" answers tezi se badhte hain", "Ek quality alert bajta hai"],
+   ["09:30", "Owner index check karta hai: aadhe documents", "Har refresh par data counts log hote hain"],
+   ["09:35", "Agents ke liye assistant band karo", "Ek feature switch. Agents folder use karti hain"],
+   ["09:50", "Kal ka index restore karo, eval set chalao", "Rollback aur on karne se pehle ek test"],
+   ["10:05", "On karo. Likho kya hua aur ek check jodo", "Jo refresh bahut documents kho de wo ab block hota hai"]
+  ]},
+  {"title": "Wo check jo ise rok leta", "notes": [
+   {"text": "Data par hi ek sasta sanity check."},
+   {"text": "Wahi threshold jo scope me agree hua tha, ab code se enforce ho raha hai."}
+  ]},
+  {"title": "Ek chhote runbook me kya hota hai", "root": {"label": "Runbook", "children": [
+   {"label": "Kiska hai", "sub": "naam aur unse kaise contact karein"},
+   {"label": "Health checks", "sub": "dashboards kahan hain"},
+   {"label": "Aam faults", "sub": "symptom, check, fix"},
+   {"label": "Band karna", "sub": "exact step, aur users uske badle kya karein"},
+   {"label": "Rollback", "sub": "code, prompt aur index ka pichhla version"},
+   {"label": "Secrets", "sub": "kahan rehte hain aur unhe kaise badalna hai"}
+  ]}},
+  {"text": "Sahi tarike se handover do"},
+  {"text": "Tum aage badh jaoge. Agar sirf tum hi system samajhte ho, to wo finished nahi hai. **Runbook** ek chhota guide hota hai jo owner ko batata hai ki kuch galat hone par kya check karna aur karna hai."},
+  {"items": [
+   {"title": "Ek owner ka naam lo", "text": "Customer side par ya tumhari company me ek insaan ya team, likhkar agree ki hui."},
+   {"title": "Runbook likho", "text": "Restart, rollback, data refresh, keys rotate kaise karein aur kise call karein."},
+   {"title": "Unke standards use karo", "text": "Jahan ho sake unka repository, unki pipeline, unki monitoring."},
+   {"title": "Ek failure ki rehearsal karo", "text": "Naye owner ko tumhare dekhte hue toota hua refresh fix karne do."},
+   {"title": "Learning ghar bhejo", "text": "Apni product team ko batao ki tumhe kya haath se banana pada."}
+  ]},
+  {"title": "Real life me", "text": "Ek shaam ke liye tangi hui lights ghar ki wiring se alag hoti hain. Ghar ko switches, fuses, labels aur aisa koi chahiye jo tumhare jaane ke baad use theek kar sake."},
+  {"title": "Adoption apne aap nahi hota", "text": "Ek sahi tool jo workflow ko rok de, ignore ho jaata hai. Users ko real cases par train karo, uski limits samjhao, galat answer report karne ka aasaan tarika do, aur dikhao ki reports se fixes hote hain."},
+  {"q": "System achha chalta hai par sirf tumhe pata hai ki uska data kaise refresh karna hai. Sahi nazariya kya hai?", "options": ["Isse tum keemti bante ho, aisa hi rakho", "Data kabhi badalta nahi, ignore karo", "Users se kaho ki bina instructions ke khud refresh karein", "Jab tak process automate ya document ho kar kisi aur ka na ho jaaye, tab tak ye production ke liye ready nahi hai"], "why": "Jo system ek insaan par depend karta hai wo tab fail hota hai jab wo insaan busy ya chala jaaye. Ownership aur runbook kaam ka hissa hain."},
+  {"title": "Khud try karo", "text": "Apne kisi bhi chhote project ke liye ek page ka runbook likho aur ek dost ko do. Program band karo aur unse kaho ki sirf us page se use wapas chalu karein. Sahi result: wo tumse kuch poochhe bina kar lete hain. Unka har sawaal ek missing line hai."},
+  {"title": "Interview angle", "items": [
+   {"q": "Prototype ko production ready kehne se pehle kya jodoge?", "a": "Authentication aur permissions, tests aur evals, error handling aur fallbacks, monitoring aur alerts, cost limits, data refresh, deployment aur rollback process, documentation aur ek owner."},
+   {"q": "Launch ke baad quality gir gayi. Kahan dekhoge?", "a": "Kya badla: documents, data refresh, prompt, model version ya users ke sawaalon ka type. Version records aur logs isse answerable bana dete hain."},
+   {"q": "Adoption kaise badhaoge?", "a": "Tool ko maujooda screen me fit karunga, willing users se shuru karunga, unke feedback par dikhne wali kaarwai karunga aur measured benefit report karunga."}
+  ]},
+  {"items": [
+   "Pilot value prove karta hai. Production **dependability** prove karta hai.",
+   "Stages me release karo, har ek par ek measured gate ke saath.",
+   "Health, quality, data freshness, cost aur use ko monitor karo.",
+   "Ek fallback do aur use band karne ka switch.",
+   "Owner aur runbook ke saath handover do, aur learning wapas bhejo."
+  ]}
+ ]
+}

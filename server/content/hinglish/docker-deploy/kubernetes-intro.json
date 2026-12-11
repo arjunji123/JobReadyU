@@ -1,0 +1,144 @@
+{
+ "title": "Kubernetes ka introduction",
+ "summary": "Jab ek server kaafi nahi hota to kya badalta hai, aur wo chhote se objects jo Kubernetes ka zyadatar hissa samjha dete hain.",
+ "part": "Part 6 · Scale and interview",
+ "blocks": [
+  {"text": "Wo problem jo ye solve karta hai"},
+  {"text": "Compose containers ko **ek** machine par chalata hai. Wo machine mar gayi to sab kuch gaya. Kai machines hon to kisi ko decide karna padta hai ki har container kahan chalega, fail hue containers ko restart karna, traffic baantna aur naye versions roll out karna. Jo tool ye karta hai use **orchestrator** kehte hain, aur **Kubernetes** (aksar K8s likha jata hai) sabse jaana-maana hai."},
+  {"title": "Real life me", "text": "Restaurant ka manager. Tum har cook ko nahi batate ki kaunsa tawa uthana hai. Tum kehte ho \"grill par hamesha teen cooks hone chahiye\". Ek bimaar hokar ghar chala jaye to manager tumse poochhe bina replacement dhundh leta hai."},
+  {"text": "Yehi central idea hai: tum **desired state** declare karte ho (\"is image ki teen copies\"), aur Kubernetes actual state ko uske barabar rakhne me lagi rehti hai."},
+  {"title": "Control loop", "steps": [
+    {"label": "Tum declare karte ho", "sub": "3 copies"},
+    {"label": "Observe", "sub": "sirf 2 chal rahi hain"},
+    {"label": "Act", "sub": "1 aur start karo"}
+  ], "edges": ["", ""], "caption": "Loop kabhi khatam nahi hota: observe, compare, act."},
+  {"text": "Kubernetes me tum shayad hi kabhi kehte ho \"ye karo\". Tum kehte ho \"cheezein aisi honi chahiye\" aur use apni taraf se reality se bahas karne dete ho."},
+  {"text": "Cluster"},
+  {"title": "Cluster ke hisse", "root": {
+    "label": "Cluster",
+    "children": [
+     {"label": "Control plane", "sub": "dimaag", "children": [
+       {"label": "API server", "sub": "front door"},
+       {"label": "Scheduler", "sub": "node chunta hai"},
+       {"label": "etcd", "sub": "state store karta hai"},
+       {"label": "Controllers", "sub": "loops chalate hain"}
+     ]},
+     {"label": "Worker node", "sub": "ek machine", "children": [
+       {"label": "kubelet", "sub": "local agent"},
+       {"label": "Pods"}
+     ]},
+     {"label": "Worker node", "children": [
+       {"label": "kubelet"},
+       {"label": "Pods"}
+     ]}
+    ]
+  }},
+  {"title": "Pehle seekhne wale objects", "head": ["Object", "Seedha matlab"], "rows": [
+    ["**Pod**", "Sabse chhoti unit: ek container, ya kuch jo saath rehne chahiye. Temporary"],
+    ["**Deployment**", "Chune hue number ke identical pods chalate rakhta hai aur updates sambhalta hai"],
+    ["**Service**", "Badalte pods ke aage ek stable naam aur address"],
+    ["**ConfigMap**", "Non-secret settings"],
+    ["**Secret**", "Sensitive settings"],
+    ["**Namespace**", "Objects ke groups ko alag karne ka folder jaisa tareeka"],
+    ["**Gateway** / **Ingress**", "Bahar ke web traffic ko andar aane dene ke rules"]
+  ]},
+  {"text": "Ek Deployment aur ek Service"},
+  {"text": "Tum objects ko YAML files me describe karte ho jinhe **manifests** kehte hain. **Label** object par ek chhota `key: value` tag hai, aur **selector** labels se objects chunta hai. Aise hi pieces ek doosre ko dhundhte hain."},
+  {"title": "notes.yaml", "notes": [
+    {"text": "Teen identical copies, jinhe replicas kehte hain."},
+    {"text": "Pods ko ye label milta hai. Ye upar ke selector se match karna chahiye."},
+    {"text": "Ek specific tag; ye ek banaya hua chhota commit id hai. Private registry ko imagePullSecrets ke neeche listed login secret bhi chahiye."},
+    {"text": "requests wo hai jo scheduler reserve karta hai. 100m ek CPU core ka dasvan hissa hai."},
+    {"text": "Memory limit se upar jane wala container kill ho jata hai."},
+    {"text": "Jab tak ye succeed na ho koi traffic nahi."},
+    {"text": "Baar baar failure container ko restart karta hai."},
+    {"text": "Official Node images me node user ka id 1000 hai. Numeric id se Kubernetes verify kar sakta hai ki wo root nahi hai."},
+    {"text": "Doosre pods http://notes-api call karte hain aur teeno me se ek tak pahunchte hain."}
+  ]},
+  {"title": "Service pods par traffic baanti hai"},
+  {"text": "Pods aate jaate rehte hain aur unke addresses unke saath badalte hain. Pod IP ko kabhi kahin mat likho. Service se baat karo."},
+  {"q": "Jab Deployment pehle se hai to Service kyun chahiye?", "options": ["Wo stable address deti hai aur replace hote pods par traffic baanti hai", "Wo image build karti hai", "Wo database files store karti hai", "Wo Secrets encrypt karti hai"], "why": "Deployment pods ko chalta rakhta hai; Service doosron ko unhe dhundhne deti hai."},
+  {"text": "kubectl apply ke baad kya hota hai"},
+  {"title": "File se chalte pods tak", "messages": [
+    {"text": "notes.yaml apply karo"},
+    {"text": "check karo aur etcd me store karo"},
+    {"text": "3 pods chahiye, 0 dikhe: 3 banao"},
+    {"text": "har pod ko ek node assign karo"},
+    {"text": "kaunse pods mere hain?"},
+    {"text": "image pull karo, containers start karo"},
+    {"text": "running, probes pass ho rahe hain"}
+  ]},
+  {"text": "Har hissa API server se baat karta hai, ek doosre se nahi. Har ek un objects ko watch karta hai jinki use parwah hai aur apna chhota kaam karta hai. Isliye crash hua pod bina kisi ke command diye replace ho jata hai."},
+  {"title": "Labels kaise judte hain", "head": ["Object", "Field", "Value", "Kya dhundhta hai"], "rows": [
+    ["Deployment", "`selector.matchLabels`", "`app: notes-api`", "Jin pods ko wo manage karta hai"],
+    ["Pod template", "`metadata.labels`", "`app: notes-api`", "Har pod par tag lagata hai"],
+    ["Service", "`selector`", "`app: notes-api`", "Jin pods ko traffic milta hai"]
+  ]},
+  {"text": "kubectl ke saath try karna"},
+  {"text": "`kubectl` command-line tool hai jo cluster se baat karta hai. Laptop par practice ke liye **kind**, **minikube** ya Docker Desktop ka Kubernetes option use karo. Real use ke liye zyadatar teams managed cluster (GKE, EKS, AKS) kiraye par leti hain."},
+  {"title": "Roz ka kubectl", "notes": [
+    {"text": "Manifest jis Secret ka zikr karta hai use ek local file se banao jise tum kabhi commit nahi karte."},
+    {"text": "Cluster ko file ke barabar banao."},
+    {"text": "<pod-name> ko asli naam se replace karo. Neeche ka Events section aksar problems samjha deta hai."},
+    {"text": "Laptop se service ko port 8080 par reach karo."},
+    {"text": "Nayi image par rolling update start karo."},
+    {"text": "Pichhle version par wapas jao. Apni file bhi update karo, nahi to agla apply naye wale ko wapas le aayega."}
+  ]},
+  {"title": "Secret jaadu se encrypted nahi hota", "text": "Secret ki values sirf **base64** encoded hoti hain, bytes ko text ki tarah likhne ka ek reversible tareeka. Kaun Secrets padh sakta hai ye restrict karo, encryption at rest on karo, ya external secret manager use karo."},
+  {"title": "Pod states jo dikhenge", "head": ["Status", "Aam taur par matlab", "Kahan dekho"], "rows": [
+    ["`Pending`", "Kisi node me jagah nahi hai, ya storage missing hai", "`describe` events"],
+    ["`ImagePullBackOff`", "Galat image name, tag ya registry login", "`describe` events"],
+    ["`CrashLoopBackOff`", "App baar baar start hokar exit hoti hai", "`kubectl logs --previous`"],
+    ["`OOMKilled`", "Limit se zyada memory use ki", "Limits aur memory use"],
+    ["`Running` par ready nahi", "Readiness probe fail ho raha hai", "Probe path aur app logs"]
+  ]},
+  {"text": "Scaling"},
+  {"text": "`kubectl scale deployment/notes-api --replicas=5` copies ka number haath se badalta hai. **HorizontalPodAutoscaler** ye tumhare liye kar sakta hai, jab CPU use jaisa koi measure badhe to pods add karke. Zyada copies tabhi madad karti hain jab app apna data database ya kisi shared store me rakhe, apni memory me nahi."},
+  {"text": "Walkthrough: 3 replicas ke saath rolling update"},
+  {"text": "Default me Deployment update ke dauran wanted number se thoda upar aur neeche chal sakta hai (dono taraf 25 percent, extra pods ke liye upar round aur missing ke liye neeche). 3 replicas ke saath iska matlab ek extra pod aur koi missing nahi."},
+  {"title": "Update ke dauran purane aur naye pods", "head": ["Step", "Purane running", "Naye", "Serve karte ready pods"], "rows": [
+    ["Start", "3", "0", "3"],
+    ["Ek naya pod banao", "3", "1 starting", "3"],
+    ["Wo readiness pass karta hai", "3", "1 ready", "4"],
+    ["Ek purana hatao", "2", "1 ready, 1 starting", "3"],
+    ["Do baar repeat", "0", "3 ready", "3"]
+  ]},
+  {"text": "Nayi image kharab ho to pehla naya pod kabhi ready nahi hota, isliye purane teen serve karte rehte hain aur rollout site ko down karne ki jagah ruk jata hai. Ye protection poori tarah readiness probe hone par depend karti hai."},
+  {"title": "Atka hua rollout kaisa dikhta hai"},
+  {"text": "Visitors ko andar aane dena"},
+  {"text": "Bahar ke web traffic ke liye purana object **Ingress** hai. Wo abhi bhi chalta hai par ab usme naye features nahi aa rahe, aur Kubernetes project uski jagah naye **Gateway API** ki salah deta hai. Ye bhi dhyan rakho ki kabhi bahut popular `ingress-nginx` controller March 2026 me retire ho gaya, isliye jo tutorials use install karte hain unse bacho."},
+  {"text": "Kya tumhe ye chahiye?"},
+  {"left": {"title": "Shayad abhi nahi", "items": [
+    "Ek ya kuch services",
+    "Chhoti team",
+    "Managed platform pehle se kaam chala raha hai",
+    "Cluster operate karne ka time kisi ke paas nahi"
+  ]}, "right": {"title": "Ab faayda dene lagta hai", "items": [
+    "Kai services aur teams",
+    "Kai machines aur high availability ki zarurat",
+    "Aise frequent releases jo interrupt nahi hone chahiye",
+    "Aise log jo platform own kar sakein"
+  ]}},
+  {"text": "Ye jaanna ki Kubernetes kab use NAHI karna hai, interview ka bahut achha jawab hai. Ye us insaan jaisa lagta hai jisne cloud bill bhara hai."},
+  {"q": "Ek pod CrashLoopBackOff dikha raha hai. Sabse kaam ka agla step kya hai?", "options": ["Cluster delete karo", "Pichhle, crash hue container ke logs padho", "Replicas badhao", "Service port badlo"], "why": "`kubectl logs --previous` dikhata hai ki app ne exit hone se pehle kya print kiya."},
+  {"title": "Manifest mistakes: symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["`selector does not match template labels`", "Dono label sets alag hain", "Unhe identical banao"],
+    ["Service jawab nahi deti", "Uska selector kisi pod se match nahi karta, ya `targetPort` galat hai", "`kubectl get endpointslices` uske peeche ke addresses dikhata hai"],
+    ["`CreateContainerConfigError`", "Secret ya ConfigMap exist nahi karta", "Use same namespace me banao"],
+    ["Load me pods kill ho jaate hain", "Memory limit bahut kam hai", "Real use naapo aur badhao"]
+  ]},
+  {"title": "Khud try karo", "text": "kind, minikube ya Docker Desktop ke saath `kubectl create deployment web --image=nginx:alpine --replicas=3` chalao, phir `kubectl delete pod NAME` se ek pod delete karo aur turant `kubectl get pods` chalao. Sahi result me kuch second me phir teen pods dikhte hain, ek naye naam aur kam age ke saath. `kubectl delete deployment web` se clean up karo."},
+  {"title": "Interview questions", "items": [
+    {"q": "Pod kya hai?", "a": "Sabse chhoti deployable unit: ek ya zyada containers jo network address aur optionally storage share karte hain, ek node par saath schedule hote hain."},
+    {"q": "Node fail ho jaye to kya hota hai?", "a": "Control plane dekhta hai ki wo unreachable hai, aur Deployment controller replacement pods banata hai jinhe scheduler healthy nodes par rakhta hai, bashart spare capacity ho."},
+    {"q": "Docker Compose ya Kubernetes?", "a": "Compose development aur single-host deployments ke liye shandar hai. Kubernetes kai hosts ko self-healing, rolling updates aur scaling ke saath coordinate karta hai, kaafi zyada complexity ki keemat par."}
+  ]},
+  {"items": [
+    "Kubernetes actual state ko tumhari declared state ke barabar rakhta hai.",
+    "Deployment pods chalata hai; Service unhe stable address deti hai.",
+    "Probes, resource requests aur limits shuru se matter karte hain.",
+    "`get`, `describe`, `logs` aur `rollout undo` zyadatar zarooraton ko cover karte hain.",
+    "Tab use karo jab problem itni badi ho ki use justify kare."
+  ]}
+ ]
+}

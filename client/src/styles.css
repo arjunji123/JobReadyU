@@ -1199,3 +1199,14 @@ html.locked body{position:fixed;left:0;right:0;overflow:hidden}
 .rd-hero .lang-pick{display:inline-flex;margin-left:10px;padding:3px;border-radius:99px;background:var(--surface);border:1px solid var(--line);vertical-align:middle}
 .lang-pick button{padding:5px 14px;border-radius:99px;font-size:13px;font-weight:600;color:var(--muted);transition:background .2s,color .2s}
 .lang-pick button[aria-pressed=true]{background:var(--accent);color:#03140c}
+
+/* Hinglish band on the landing page */
+.hing{text-align:center}
+.hing-sub{max-width:660px;margin:0 auto 28px;color:var(--muted);font-size:17px;line-height:1.6}
+.hing-cards{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:860px;margin:0 auto;text-align:left}
+.hing-cards>div{padding:22px 24px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface)}
+.hing-cards>div.on{border-color:var(--accent);background:var(--accent-soft)}
+.hing-cards span{display:inline-block;margin-bottom:10px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-2)}
+.hing-cards p{margin:0;font-size:17px;line-height:1.6}
+.hing-note{margin-top:18px;color:var(--dim);font-size:14px}
+@media(max-width:640px){.hing-cards{grid-template-columns:1fr}}

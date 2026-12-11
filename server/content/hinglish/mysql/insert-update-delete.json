@@ -1,0 +1,122 @@
+{
+ "title": "Insert, update aur delete",
+ "summary": "Bookshop me data bharo, use safely change karo, aur wo aadat seekho jo poori table saaf hone se bachati hai.",
+ "part": "Part 1 · Foundations",
+ "blocks": [
+  {"text": "INSERT: rows add karna"},
+  {"text": "`INSERT INTO table (columns) VALUES (values)` ek row add karta hai. Har baar columns ki list likho. Jo columns tum chhod doge unhe default milta hai, ya NULL. Ek statement kai rows add kar sakta hai, jo kai statements se bahut tez hota hai."},
+  {"text": "Neeche wali script ek baar chalao. Aage ke har lecture me bilkul yahi data use hota hai, isliye tumhare results notes se match karenge. Ids likh kar di gayi hain taaki sabke liye same rahein."},
+  {"title": "data.sql (sample data)", "notes": [
+    {"text": "Columns ke naam likho. Baad me koi column add kare to bhi tumhara statement chalega"},
+    {"text": "Bina quotes ke likha NULL ka matlab \"no value\". Quotes me wo chaar letters ka ek word ban jata"},
+    {"text": "Rohan ki koi city nahi hai aur wo kabhi kuch order nahi karega. Baad me kaam aayega"},
+    {"text": "Ye book koi kabhi nahi khareedta. Ye bhi baad me kaam aayega"},
+    {"text": "unit_price sale ke time ki price hai, isliye baad me price badalne se history nahi badalti"}
+  ]},
+  {"title": "Ek inserted row ke saath server kya karta hai", "steps": [
+    {"label": "Defaults bharta hai", "sub": "missing columns, agla AUTO_INCREMENT"},
+    {"label": "Types check karta hai", "sub": "strict mode bad values reject karta hai"},
+    {"label": "Rules check karta hai", "sub": "NOT NULL, CHECK, UNIQUE"},
+    {"label": "Foreign keys check karta hai", "sub": "kya parent row exist karti hai?"},
+    {"label": "Row store ho gayi"}
+  ]},
+  {"text": "Nayi id wapas lena"},
+  {"text": "`LAST_INSERT_ID()` wo number return karta hai jo AUTO_INCREMENT ne **tumhare connection** ke liye banaya. Usi pal doosre log insert kar rahe hon to bhi wo disturb nahi hota. MySQL me `RETURNING` clause nahi hai, isliye yahi tarika hai."},
+  {"title": "throwaway copy par practice", "notes": [
+    {"text": "Ek statement me do rows. Unhe ids 1 aur 2 milti hain"},
+    {"text": "1 return karta hai: multi-row insert me tumhe PEHLI generated id milti hai"},
+    {"text": "LIKE table ka structure aur uske indexes (lookup helpers, lecture 9) copy karta hai, lekin foreign keys nahi"},
+    {"text": "INSERT ... SELECT rows copy karta hai (* ka matlab har column). Ab tum befikar hokar cheezein tod sakte ho"}
+  ]},
+  {"title": "Ids me gaps normal hain", "text": "Fail ya cancel hua insert ek number kha sakta hai jo dobara use nahi hota. Ids ko labels samjho, rows ki ginti ya bina gap wali sequence nahi, jaise invoice numbers."},
+  {"title": "us script ke baad wishlist, phir LAST_INSERT_ID() 1 return karta hai", "head": ["id", "book_name", "votes"], "rows": [
+    ["1", "Space Atlas", "1"],
+    ["2", "Garden Notes", "1"]
+  ]},
+  {"text": "Multi-row insert ne ids 1 aur 2 banayi, aur `LAST_INSERT_ID()` unme se **pehli** batata hai."},
+  {"text": "UPDATE: rows change karna"},
+  {"text": "`UPDATE table SET column = value WHERE condition` har us row ko change karta hai jahan condition true ho. `WHERE` wala hissa hi nuksaan ko limit karta hai. Use chhod diya to **har row** change ho jati hai."},
+  {"title": "UPDATE", "notes": [
+    {"text": "Ek row, apni primary key se mili hui. Sabse safe tarah ka update"},
+    {"text": "Nayi value purani ko use kar sakti hai. 650 se 715.00 aur 899 se 988.90 ho jata hai"},
+    {"text": "Check ko WHERE me rakhne se stock kabhi zero se neeche nahi ja sakta. Zero rows affected ka matlab sold out tha"}
+  ]},
+  {"text": "`AND stock > 0` check aur change ko ek hi move bana deta hai. \"Kya copy hai?\" aur \"le lo\" ke beech koi gap nahi bachta jisme doosra buyer ghus jaye. Phir affected row count padho: 0 ka matlab tumhe kuch nahi mila."},
+  {"title": "Gayab WHERE", "text": "`UPDATE books SET price = 0;` bilkul valid SQL hai. Ye poore catalogue ko zero kar deta hai. Pehle `SELECT * FROM books WHERE ...` chalao (`*` ka matlab har column), rows dekho, phir wahi WHERE update me use karo."},
+  {"title": "teen updates ke baad practice_books (sirf badli hui rows)", "head": ["id", "title", "price", "stock"], "rows": [
+    ["1", "The Silent River", "375.00", "12"],
+    ["2", "Learning SQL by Doing", "715.00", "10"],
+    ["5", "Data Systems Basics", "988.90", "8"]
+  ]},
+  {"text": "Teesra update kisi row se match nahi hua, kyunki book 3 ka stock pehle se 0 hai, isliye MySQL `0 rows affected` batata hai. App ko isi se pata chalta hai ki copy available nahi thi."},
+  {"text": "DELETE: rows hatana"},
+  {"title": "DELETE aur ek safety net", "notes": [
+    {"text": "Sirf matching rows hatata hai"},
+    {"text": "Safe update mode un UPDATE aur DELETE ko refuse karta hai jinme key-based WHERE ya LIMIT nahi hota. MySQL Workbench ise by default on rakhta hai"},
+    {"text": "Block ho gaya. Client ko mysql --safe-updates se start karne par ye khud on ho jata hai"}
+  ]},
+  {"text": "**Transaction** changes ka ek group hai jise ya to saath rakhte ho ya saath fenk dete ho. Ye tumhara undo button hai: ek shuru karo, change karo, result dekho, phir decide karo. Lecture 11 transactions ko detail me cover karta hai."},
+  {"title": "commit se pehle try karo", "notes": [
+    {"text": "Yahan se aage changes provisional hain"},
+    {"text": "COUNT(*) rows ginta hai, taaki tum asar dekh sako"},
+    {"text": "START TRANSACTION ke baad ka sab undo karo. COMMIT use rakh leta"}
+  ]},
+  {"title": "Pehle pencil, phir pen", "text": "Transaction pencil se likhna hai. `ROLLBACK` use mita deta hai. `COMMIT` use pen se pakka kar deta hai, aur uske baad purani value sirf ek naya change (ya backup) hi wapas la sakta hai."},
+  {"q": "Safe update mode off karke tum `UPDATE employees SET salary = 50000;` chalate ho. Kitni rows change hongi?", "options": [
+    "Table ki har row",
+    "Koi nahi, kyunki WHERE nahi hai",
+    "Sirf pehli row",
+    "MySQL tumse confirm karne ko kehta hai"
+  ], "why": "WHERE ke bina update saari rows par lagta hai. MySQL confirmation nahi maangta."},
+  {"title": "practice_books ids par delete experiment", "rows": [
+    {"label": "start"},
+    {"label": "stock = 0 delete ke baad"},
+    {"label": "transaction ke andar"},
+    {"label": "ROLLBACK ke baad"}
+  ], "caption": "Isliye transaction ke andar `SELECT COUNT(*)` 4 dikhata hai, aur rollback ke baad table me phir 5 hoti hain."},
+  {"text": "Upsert: insert ya update"},
+  {"text": "Kabhi kabhi tum chahte ho \"ye row add karo, lekin agar pehle se hai to use change kar do\". Ise **upsert** kehte hain. MySQL me ye `INSERT ... ON DUPLICATE KEY UPDATE` hota hai. Ye tab chalta hai jab nayi row primary ya unique key se takrati hai."},
+  {"title": "upsert", "notes": [
+    {"text": "AS incoming us row ko naam deta hai jo tumne insert karne ki koshish ki (8.0.19 ya naya)"},
+    {"text": "Space Atlas exist karta hai, isliye uske votes 1 se 2 ho jaate hain. Purana VALUES(votes) syntax deprecated hai"}
+  ]},
+  {"text": "Upsert ko aise padho: \"ye row add karne ki koshish karo, aur agar wo pehle se andar hai to andar wali ko edit kar do\". `wishlist.votes` wo hai jo table me abhi hai. `incoming.votes` wo hai jo tum abhi saath laaye ho."},
+  {"title": "Clash handle karne ke tarike", "head": ["Statement", "Duplicate key par", "Dhyan rakho"], "rows": [
+    ["`INSERT`", "Error 1062 ke saath fail", "Ye safe default hai"],
+    ["`INSERT IGNORE`", "Warning ke saath row skip kar deta hai", "Kai doosre errors ko bhi warnings bana deta hai aur adjust ki hui values store karta hai"],
+    ["`INSERT ... ON DUPLICATE KEY UPDATE`", "Existing row update karta hai", "Insert par 1 row affected, update par 2, kuch na badle to 0 batata hai"],
+    ["`REPLACE`", "Purani row delete karta hai, phir insert", "Nayi id ho sakti hai, aur delete ke side effects jaise ON DELETE CASCADE ho jaate hain. Shayad hi kabhi wahi chahiye jo tum chahte ho"]
+  ]},
+  {"text": "Mera rule: pehle WHERE ke saath SELECT, phir wahi WHERE lagakar UPDATE ya DELETE. Das second, zero horror stories."},
+  {"q": "Unique key clash hone par kaunsa statement existing row hata kar nayi row insert karta hai?", "options": [
+    "INSERT IGNORE",
+    "INSERT ... ON DUPLICATE KEY UPDATE",
+    "UPDATE ... LIMIT 1",
+    "REPLACE"
+  ], "why": "REPLACE ek delete ke baad ek insert hai, jo cascades fire kar sakta hai. ON DUPLICATE KEY UPDATE row ko wahin change karta hai."},
+  {"title": "Interview corner", "items": [
+    {"q": "Abhi insert ki hui row ki id kaise milti hai?", "a": "SQL me `LAST_INSERT_ID()`, ya drivers jo `insertId` field return karte hain. Ye per connection track hota hai, isliye concurrent inserts interfere nahi karte. `SELECT MAX(id)` use mat karo."},
+    {"q": "MySQL me upsert kya hota hai?", "a": "`INSERT ... ON DUPLICATE KEY UPDATE`. Agar row primary ya unique key todti hai, to uski jagah existing row ke listed columns update ho jaate hain. Ye ek single all-or-nothing statement hai, isliye alag check aur insert ke beech do users nahi ghus sakte."},
+    {"q": "Busy table se millions purani rows kaise delete karoge?", "a": "Chhote batches me, jaise loop me `DELETE ... WHERE created < ? ORDER BY id LIMIT 5000`, har baar commit karke. Ek giant delete doosre users ko bahut der tak block karta hai aur fail ho to undo karna slow hota hai. Bahut bade systems me table date ke hisaab se split hoti hai, taaki ek poora purana piece ek saath drop ho sake."}
+  ]},
+  {"title": "upsert ke baad wishlist", "head": ["id", "book_name", "votes"], "rows": [
+    ["1", "Space Atlas", "2"],
+    ["2", "Garden Notes", "1"]
+  ]},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["`ERROR 1062` Duplicate entry", "Primary ya unique value pehle se exist karti hai", "Upsert karo, ya user ko batao"],
+    ["`ERROR 1364` Field doesn't have a default value", "Ek required column chhoot gaya", "Use do ya default add karo"],
+    ["`ERROR 1451` Cannot delete or update a parent row", "Child rows abhi bhi us par point kar rahi hain", "Pehle children delete karo, ya parent rehne do"],
+    ["`Query OK, 0 rows affected` jo ummeed nahi thi", "`WHERE` kisi se match nahi hua, ya values pehle se same thi", "`WHERE` ko `SELECT` ki tarah chalao"]
+  ]},
+  {"title": "Khud try karo", "text": "`practice_books` par, `START TRANSACTION` ke andar, har Poetry price 50 badhao, check karo, phir `ROLLBACK` karo. Sahi run me transaction ke andar Poems for Rain ke liye `249.00` dikhta hai aur rollback ke baad `199.00`."},
+  {"items": [
+    "Har INSERT me columns list karo; ek statement me kai rows add karo.",
+    "`LAST_INSERT_ID()` tumhare last insert ki pehli generated id deta hai.",
+    "WHERE ke bina UPDATE aur DELETE har row par lagte hain.",
+    "Risky changes ko transaction me wrap karo aur result galat ho to ROLLBACK karo.",
+    "`ON DUPLICATE KEY UPDATE` se upsert karo; `REPLACE` se bacho.",
+    "Sample data sambhal kar rakho: aage ke sabhi lectures use karte hain."
+  ]}
+ ]
+}

@@ -1,0 +1,130 @@
+{
+ "title": "Functions: Pehle kadam",
+ "summary": "Code ke ek block ko naam do, values andar bhejo, result bahar pao, aur scope, arrow functions, callbacks aur try/catch se milo.",
+ "part": "Part 1 · Programming Basics",
+ "blocks": [
+  {"text": "Function kya hai?"},
+  {"text": "**Function** code ka ek naam wala block hai jise tum jab chaho run kar sakte ho. Ek baar likhte ho (**declare**) aur kai baar chalate ho (**call**). `console.log` ek function hai jo kisi ne pehle hi tumhare liye likh diya hai."},
+  {"title": "Ek juicer", "text": "Tum fruit andar daalte ho (input), machine apna fixed kaam karti hai, aur juice bahar aata hai (output). Machine dobara banaye bina tum use alag fruit ke saath phir use kar sakte ho."},
+  {"title": "Ek baar declare karo, kai baar call karo", "notes": [
+    {"text": "name ek parameter hai: ek variable jo value milne ka intezaar kar raha hai"},
+    {"text": "'Meera' argument hai: andar bheji gayi asli value"}
+  ]},
+  {"text": "return: result wapas dena"},
+  {"title": "return vs console.log", "notes": [
+    {"text": "return value ko caller ko wapas bhejta hai aur function ko khatam kar deta hai"},
+    {"text": "Call add(2, 3) apne result 5 se replace ho jaata hai"},
+    {"text": "show 5 print karta hai par kuch return nahi karta"},
+    {"text": "Jis function me return nahi hota wo undefined wapas deta hai"}
+  ]},
+  {"title": "const x = add(2, 3)", "messages": [
+    {"text": "a = 2, b = 3"},
+    {"text": "return 5"}
+  ]},
+  {"text": "`function add...` likhne se bas recipe save hoti hai. Jab tak tum brackets ke saath use **call** nahi karte, kuch nahi pakta. Aur call wahi ban jaata hai jo wo return karta hai: `const x = add(2, 3)` me socho ki `add(2, 3)` wahin line par `5` ban gaya."},
+  {"title": "Print karna return karna nahi hai", "text": "`console.log` insaan ko value dikhata hai. `return` tumhare program ko value deta hai taaki wo use aage use kar sake. Beginners ye dono sabse zyada mix karte hain."},
+  {"q": "Jis function me `return` statement nahi hota wo kya wapas deta hai?", "options": ["0", "undefined", "null", "ek error"], "why": "JavaScript apne aap `undefined` return kar deta hai."},
+  {"text": "Defaults aur local variables"},
+  {"title": "Default values aur scope", "notes": [
+    {"text": "qty = 1 tabhi use hota hai jab koi value pass na ki jaye"},
+    {"text": "total sirf is function ke andar maujood hai"},
+    {"text": "Function apne bahar declare kiye variables padh sakta hai"},
+    {"text": "Function ke bahar koi total nahi hai"}
+  ]},
+  {"text": "Variable kahan dikh sakta hai, ise uska **scope** kehte hain. Andar wala bahar dekh sakta hai, bahar wala andar nahi dekh sakta. Kisi bhi `{ }` ke andar `let` ya `const` se declare kiya variable un braces ke andar hi rehta hai."},
+  {"text": "Call stack"},
+  {"text": "Functions doosre functions ko call kar sakte hain. JavaScript iska hisaab **call stack** se rakhta hai: ek dher jisme har call upar rakhi jaati hai aur return hone par hata di jaati hai. Sabse upar wali wahi hai jo abhi chal rahi hai."},
+  {"title": "Ek function doosre ko call karta hai", "notes": [
+    {"text": "sumOfSquares yahan wait karta hai jab tak square chalta hai"}
+  ]},
+  {"title": "square(3) chalte waqt stack", "layers": [
+    {"label": "square(3)", "sub": "abhi chal raha hai"},
+    {"label": "sumOfSquares(3, 4)", "sub": "square ka wait kar raha hai"},
+    {"label": "main script", "sub": "sumOfSquares ka wait kar raha hai"}
+  ]},
+  {"text": "Walkthrough: ek call ko follow karna"},
+  {"title": "Chhote functions, har ek ka ek kaam", "notes": [
+    {"text": "Early return: function yahin khatam ho jaata hai aur agli line skip hoti hai."},
+    {"text": "discount ki call pehle solve hoti hai, phir use ghataya jaata hai."},
+    {"text": "Doosra argument default tax ko replace kar deta hai."}
+  ]},
+  {"title": "finalPrice(2000)", "messages": [
+    {"text": "price = 2000, tax = 0.18"},
+    {"text": "price = 2000"},
+    {"text": "return 200"},
+    {"text": "1800 + 1800 * 0.18"},
+    {"text": "return 2124"}
+  ]},
+  {"text": "Ek hi function likhne ke teen tarike"},
+  {"title": "Har kaam ke liye ek style chuno", "notes": [
+    {"text": "Declaration. Ise apne upar wali lines se bhi call kiya ja sakta hai."},
+    {"text": "Expression: variable me rakha function. Sirf is line ke baad use ho sakta hai."},
+    {"text": "Arrow: sabse chhota, callbacks ke liye common."}
+  ]},
+  {"text": "Information andar bhejo, bahar haath mat badhao"},
+  {"title": "Predictable aur surprising", "notes": [
+    {"text": "Ye function ke bahar ka variable badalta hai. Do baar call karne par har baar alag asar hota hai."},
+    {"text": "Same inputs hamesha same jawab dete hain. Test karna aur bharosa karna aasaan hai."}
+  ]},
+  {"text": "Arrow functions aur callbacks"},
+  {"text": "Function ek **value** bhi hai: tum use variable me rakh sakte ho ya doosre function ko pass kar sakte ho. **Arrow** syntax ek ko likhne ka chhota tarika hai. Jo function tum kisi aur ko call karne ke liye dete ho wo **callback** hai."},
+  {"title": "Chhota syntax, aur functions ko idhar-udhar bhejna", "notes": [
+    {"text": "Ek expression, braces nahi: uski value apne aap return hoti hai"},
+    {"text": "Braces ke saath return khud likhna padta hai"},
+    {"text": "double BINA () ke pass hua: hum function dete hain, uska result nahi"},
+    {"text": "setTimeout delay ke baad (milliseconds me, 1000 = 1 second) tumhara function call karta hai"},
+    {"text": "JavaScript timer ka intezaar karke ruk nahi jaata"}
+  ]},
+  {"text": "`double` aur `double()` bahut alag hain. Brackets ke bina tum function ko hi de dete ho, jaise kisi ko apna phone number dena. Brackets ke saath tum call abhi kar dete ho. **Callback** wo number hai jo tum isliye dete ho ki doosra side tumhe baad me ring kar sake."},
+  {"text": "Function jo khud ko call karta hai"},
+  {"text": "Function khud ko bhi call kar sakta hai. Isse **recursion** kehte hain. Ise ek **base case** chahiye, yaani aisi situation jahan wo bina dobara call kiye return kar de, warna calls tab tak jama hoti rehti hain jab tak stack bhar na jaye."},
+  {"title": "countdown.js", "notes": [
+    {"text": "Base case. Iske bina function kabhi nahi rukta."},
+    {"text": "Har call ko chhota number milta hai, isliye wo base case ki taraf badhta hai."}
+  ]},
+  {"title": "n 0 par pahunchne par call stack", "layers": [
+    {"label": "countdown(0)", "sub": "Go print karta hai aur return karta hai"},
+    {"label": "countdown(1)", "sub": "wait kar raha hai"},
+    {"label": "countdown(2)", "sub": "wait kar raha hai"},
+    {"label": "countdown(3)", "sub": "wait kar raha hai"},
+    {"label": "main script", "sub": "gray"}
+  ]},
+  {"text": "Jab kuch galat ho: throw aur try/catch"},
+  {"text": "Error normally program ko rok deta hai. Tum khud `throw` se ek error utha sakte ho, aur `try / catch` se use handle kar sakte ho: `try` ke andar kuch bhi fail ho to JavaScript `catch` par kood jaata hai."},
+  {"title": "Jaan-bujhkar fail karna, shaanti se recover karna", "notes": [
+    {"text": "new Error(...) ek error object banata hai; throw use utha deta hai"},
+    {"text": "Jo code fail ho sakta hai wo try ke andar jaata hai"},
+    {"text": "error me wo hai jo throw hua; .message uska text hai"}
+  ]},
+  {"title": "Words jo alag yaad rakhne hain", "head": ["Word", "Matlab"], "rows": [
+    ["parameter", "function definition me naam"],
+    ["argument", "call me pass ki gayi value"],
+    ["return value", "call jo wapas deti hai"],
+    ["callback", "doosre function ko pass kiya gaya function"]
+  ]},
+  {"text": "Achha function ek hi kaam karta hai aur uska naam batata hai ki kaunsa: `getDiscount`, `isAdult`, `formatDate`. Naam me 'and' lagana pade to do functions ke baare me socho."},
+  {"q": "`const sq = n => { n * n };` diya ho to `sq(3)` kya hai?", "options": ["9", "undefined", "3"], "why": "Curly braces ke saath `return` chahiye. Iske bina arrow function undefined return karta hai."},
+  {"title": "Symptom, wajah, fix", "head": ["Tum kya dekhte ho", "Sambhavit wajah", "Fix"], "rows": [
+    ["Result `undefined` hai", "`return` nahi hai", "value return karo"],
+    ["Result `NaN` hai", "koi argument pass nahi hua", "use pass karo, ya default do"],
+    ["Function ki body console me text ki tarah print hoti hai", "tumne `console.log(add)` likha", "use call karo: `add(2, 3)`"],
+    ["`x is not a function`", "naam me value hai, function nahi", "check karo usme kya store hai"],
+    ["`return` ke baad ka code kabhi run nahi hota", "`return` function ko khatam kar deta hai", "code ko uske upar le jao"],
+    ["Apni line par akela `return` `undefined` deta hai", "JavaScript uske baad `;` laga deta hai", "value usi line par shuru karo"]
+  ]},
+  {"title": "Khud try karo", "text": "`isEven(n)`, `max(a, b)` aur `countVowels(text)` likho. Har ek ko **return** karna hai, print nahi. Wo sahi hai jab `console.log(isEven(10), max(3, 9), countVowels(\"banana\"))` `true 9 3` print kare."},
+  {"title": "Khud ko check karo", "items": [
+    {"q": "Parameter aur argument me kya farak hai?", "a": "Parameter definition me variable ka naam hai. Argument wo value hai jo tum call karte waqt pass karte ho."},
+    {"q": "Functions kyun use karte hain?", "a": "Code repeat na karne ke liye, logic ke ek tukde ko naam dene ke liye, aur use akele test karne ke liye."},
+    {"q": "Callback kya hai?", "a": "Ek function jo doosre function me pass kiya jaata hai taaki wo baad me call ho sake, jaise `setTimeout` ko diya gaya function."}
+  ]},
+  {"items": [
+    "Ek baar declare karo, kai baar call karo.",
+    "Parameters arguments receive karte hain; `return` result wapas bhejta hai.",
+    "Function ke andar ke variables bahar nahi dikhte.",
+    "Call stack track rakhta hai ki kaunsa function chal raha hai.",
+    "Arrow functions chhota syntax hain; functions ko callbacks ki tarah pass kiya ja sakta hai.",
+    "`throw` error utha deta hai, `try / catch` use handle karta hai."
+  ]}
+ ]
+}

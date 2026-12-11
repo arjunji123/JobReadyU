@@ -1,0 +1,130 @@
+{
+ "title": "Software install karna aur SSH se login",
+ "summary": "Software ko safely install aur update karo, phir passwords ki jagah keys se apne servers tak pahucho.",
+ "part": "Part 2 · System chalana",
+ "blocks": [
+  {"text": "Packages aur repositories"},
+  {"text": "Linux par tum websites se installers shayad hi download karte ho. **Package** ek bundle hai jisme program aur ye list hoti hai ki use aur kya chahiye (uski **dependencies**). **Repository** packages ka online store hai, digital signatures se checked. **Package manager** unhe fetch, install, update aur remove karta hai."},
+  {"title": "Do bade families par wahi kaam", "head": ["Kaam", "Debian aur Ubuntu (apt)", "Amazon Linux, Fedora, RHEL (dnf)"], "rows": [
+    ["Catalogue refresh karo", "`sudo apt update`", "Apne aap ho jaata hai"],
+    ["Install", "`sudo apt install nginx`", "`sudo dnf install nginx`"],
+    ["Sab update karo", "`sudo apt upgrade`", "`sudo dnf upgrade`"],
+    ["Remove", "`sudo apt remove nginx`", "`sudo dnf remove nginx`"],
+    ["Search", "`apt search nginx`", "`dnf search nginx`"],
+    ["Kaun sa package is file ka maalik hai?", "`dpkg -S /usr/sbin/nginx`", "`rpm -qf /usr/sbin/nginx`"]
+  ]},
+  {"title": "Ubuntu par savdhani se install", "notes": [
+    {"text": "update sirf ye list refresh karta hai ki kya exist karta hai. Kuch upgrade nahi karta."},
+    {"text": "Badalne se pehle dekho ki kya badlega."},
+    {"text": "-y sawaal ka jawab haan deta hai. Scripts me use karo, warna prompt haath se padho."},
+    {"text": "Installed version aur kaun si repository ise offer karti hai."}
+  ]},
+  {"title": "\"curl something | sudo bash\" se savdhan raho", "text": "Wo line ek script download karti hai aur bina tumhare padhe use administrator ki tarah chala deti hai. Repository ko prefer karo. Vendor sirf script deta hai to use save karo, padho, phir chalao."},
+  {"text": "apt update, phir apt install. Pehla chhod diya to naye bane server par \"unable to locate package\" mil sakta hai."},
+  {"q": "`sudo apt update` kya karta hai?", "options": ["Har installed package upgrade karta hai", "Linux distribution ko uski agli release par update karta hai", "Jo packages ab zaroori nahi unhe hata deta hai", "Available packages aur versions ki list refresh karta hai"], "why": "Ye sirf nayi package lists download karta hai. `apt upgrade` naye versions install karta hai."},
+  {"title": "Ek taala aur uski akeli chaabi", "text": "Tumhari public key ek taala hai jo tum kisi ko bhi de sakte ho. Tumhari private key wo ek chaabi hai jo use kholti hai. Server tumhara taala apne darwaze par lagata hai (`authorized_keys`). Jab tum aate ho to chaabi diye bina saabit karte ho ki tum use khol sakte ho."},
+  {"text": "Install karte waqt apt kya karta hai"},
+  {"text": "\"Catalogue\" index files ka ek set hai jo `/etc/apt/` me listed har repository se download hota hai. Ye signed hote hain, isliye chhedi hui copy reject ho jaati hai."},
+  {"title": "apt install nginx, step by step", "steps": [
+    {"label": "index padho", "sub": "kaun se versions hain"},
+    {"label": "resolve", "sub": "kaun si dependencies missing hain"},
+    {"label": "download", "sub": ".deb files cache me"},
+    {"label": "verify", "sub": "signed index se checksums"},
+    {"label": "unpack aur configure", "sub": "files rakhi gayi, service set up"}
+  ]},
+  {"title": "remove, purge aur saathi", "head": ["Command", "Program", "/etc me uski settings", "Unused dependencies"], "rows": [
+    ["`apt remove nginx`", "Hata diya", "Rakhi", "Rakhi"],
+    ["`apt purge nginx`", "Hata diya", "Hata di", "Rakhi"],
+    ["`apt autoremove`", "Sirf orphaned packages", "Rakhi", "Hata di"],
+    ["`apt-mark hold nginx`", "Apne version par rehta hai", "Rakhi", "Rakhi"]
+  ]},
+  {"text": "SSH: doosri machine par terminal"},
+  {"text": "**SSH** (Secure Shell) tumhe remote computer par ek encrypted terminal deta hai. Server par logins accept karne wala program `sshd` hai. Apni pehchaan saabit karne ka safe tarika **key pair** hai: ek **private key** jo tumhare laptop par rehti hai aur ek matching **public key** jo tum server par rakhte ho."},
+  {"title": "Har login par do checks hote hain", "messages": [
+    {"text": "ye raha mera host key (server khud ko identify karta hai)"},
+    {"text": "~/.ssh/known_hosts se compare karo"},
+    {"text": "mujhe asha ki tarah is public key se login karo"},
+    {"text": "mere private key se bana signature"},
+    {"text": "authorized_keys se match: welcome"}
+  ]},
+  {"title": "Key banao aur use karo", "notes": [
+    {"text": "~/.ssh me id_ed25519 (private) aur id_ed25519.pub (public) banata hai. Passphrase set karo, jo private key ko protect karne wala password hai."},
+    {"text": "Server par tumhari public key ~/.ssh/authorized_keys me append karta hai."},
+    {"text": "Ek command remotely chalao aur seedha wapas aao."},
+    {"text": "SSH se file copy karo."},
+    {"text": "rsync sirf wahi bhejta hai jo badla. --dry-run bina kiye plan dikhata hai."}
+  ]},
+  {"text": "Pehli baar connect karne par SSH server ka fingerprint dikhata hai aur puchta hai ki trust karein ya nahi. Baad me agar warning aaye ki host key **badal gayi**, to ya to server rebuild hua hai ya koi uski nakal kar raha hai. Purani entry `ssh-keygen -R address` se hatane se pehle pata karo kaun sa case hai."},
+  {"text": "Private key kabhi travel kyun nahi karti"},
+  {"text": "Server tumse koi secret bhejne ko nahi kehta. Wo ek **signature** check karta hai: ek value jo sirf private key is khaas session ke liye bana sakti hai, aur jise public key verify kar sakti hai. Wire par pakdi gayi copy agle login ke liye bekaar hai."},
+  {"title": "Share kiye bina saboot", "steps": [
+    {"label": "session data", "sub": "is connection ke liye unique"},
+    {"label": "sign", "sub": "tumhara laptop private key use karta hai"},
+    {"label": "signature bhejo", "sub": "encrypted link ke upar se"},
+    {"label": "verify", "sub": "server tumhari public key use karta hai"},
+    {"label": "shell", "sub": "tum andar ho"}
+  ]},
+  {"text": "Isse convenient banao"},
+  {"title": "~/.ssh/config", "notes": [
+    {"text": "Ek nickname. Ab seedha \"ssh web1\" chalta hai."},
+    {"text": "Kaun si private key offer karni hai."},
+    {"text": "Ek database machine jiska sirf private address hai."},
+    {"text": "Wahan pahunchne ke liye web1 ke through hop karo. Aise beech ke raaste ko aksar bastion ya jump host kehte hain."}
+  ]},
+  {"text": "Har baar passphrase type karna thaka deta hai. `ssh-agent` tumhare session ke liye unlocked key memory me rakhta hai: ek baar `ssh-add` se add karo. Tum port bhi forward kar sakte ho: `ssh -L 5433:localhost:5432 web1` tumhare laptop ka port 5433 encrypted link se web1 ke port 5432 tak pahunchata hai. Ise **tunnel** kehte hain."},
+  {"title": "~/.ssh me files", "head": ["File", "Isme kya hai", "Mode"], "rows": [
+    ["`id_ed25519`", "Tumhari private key. Kabhi share mat karo", "`600`"],
+    ["`id_ed25519.pub`", "Tumhari public key. Share karna safe hai", "`644`"],
+    ["`authorized_keys`", "Server par: wo public keys jo login kar sakti hain", "`600`"],
+    ["`known_hosts`", "Un servers ke fingerprints jin par tum trust karte ho", "`644`"],
+    ["`config`", "Tumhare nicknames aur settings", "`600`"]
+  ]},
+  {"text": "Server ko hard karna"},
+  {"text": "Keys chal jaayein to password logins band kar do. Settings `/etc/ssh/sshd_config` me aur `/etc/ssh/sshd_config.d/` ke neeche files me hoti hain. Kisi setting ki pehli mili hui value jeetti hai."},
+  {"title": "Passwords safely disable karo", "notes": [
+    {"text": "tee file ko root rights se likhta hai. Plain > tumhara apna unprivileged shell karta."},
+    {"text": "Syntax check karo. Khaamoshi matlab theek hai."},
+    {"text": "Unit ka naam Ubuntu par ssh aur Amazon Linux aur RHEL par sshd hai."},
+    {"text": "Wo settings dikhao jo asal me effect me hain."}
+  ]},
+  {"text": "Doosra login test karte waqt apna current session khula rakho. Kuch tod diya to wo khula window hi wapas aane ka tumhara akela raasta hai."},
+  {"q": "Kaun si file tum colleague ko de sakte ho taaki wo tumhe apne server par add kar sake?", "options": ["`id_ed25519`", "`id_ed25519.pub`", "`known_hosts`", "`~/.ssh/config`"], "why": "Ye .pub file public half hai aur share karne ke liye hi bani hai."},
+  {"text": "Jab login fail ho"},
+  {"text": "`ssh -v web1` chalao. `-v` option har step bolta jaata hai, taaki tum dekh sako connection khula ya nahi, kaun si keys offer hui aur kahan ruka. Phir jo dikhe use match karo."},
+  {"title": "SSH problems", "head": ["Message", "Likely cause"], "rows": [
+    ["Connection timed out", "Galat address, ya firewall port 22 block kar raha hai"],
+    ["Connection refused", "sshd chal nahi raha, ya kisi aur port par listen karta hai"],
+    ["Permission denied (publickey)", "Galat user name, galat key, ya tumhari public key `authorized_keys` me nahi hai"],
+    ["Unprotected private key file", "Key doosron ke liye readable hai: use `chmod 600` karo"]
+  ]},
+  {"text": "Walkthrough: naye server par pehla login"},
+  {"text": "Cloud provider tumhe ek address deta hai aur user `ubuntu` ke liye tumhari public key pehle se laga chuka hai. Ye raha poora pehla session."},
+  {"title": "Pehle das minute", "notes": [
+    {"text": "Fingerprint ko provider ke dikhaye fingerprint se compare karke haan bolo."},
+    {"text": "&& upgrade tabhi chalata hai jab update chal gaya ho."},
+    {"text": "install -d ek hi baar me owner aur mode set karke folder banata hai."},
+    {"text": "Allowed public keys ko naye account me copy karo."},
+    {"text": "Kuch bhi disable karne se PEHLE saabit karo ki naya login chalta hai."}
+  ]},
+  {"title": "Package problems", "head": ["Message", "Cause", "Fix"], "rows": [
+    ["`Unable to locate package`", "Index purana hai, ya naam alag hai", "`sudo apt update`, phir `apt search`"],
+    ["`Could not get lock /var/lib/dpkg/lock-frontend`", "Koi aur install chal raha hai, aksar automatic updates", "Wait karo; lock file delete mat karo"],
+    ["`E: You have held broken packages`", "Conflicting versions maange gaye", "Versions pin kiye bina install karo, `apt-cache policy` check karo"],
+    ["apt par `Permission denied`", "sudo bhool gaye", "`sudo` ke saath chalao"]
+  ]},
+  {"title": "Sab kuch ke liye ek key, bina passphrase", "text": "Laptop chori ho gaya to har server khul jaata hai. Passphrase lagao, `ssh-agent` use karo taaki ek baar type karna pade, aur laptop khone ya kisi insaan ke jaane par uski public key `authorized_keys` se hata do."},
+  {"title": "Khud try karo", "text": "Apni machine par ek khaali folder me `ssh-keygen -t ed25519 -f ./practice_key -N \"\"` chalao, phir `ls -l` aur `cat practice_key.pub`. Tumhe do files dikhni chahiye, private wali mode `-rw-------` ke saath, aur public key ek hi line jo `ssh-ed25519` se shuru hoti hai. Baad me dono delete kar do. Asli key me passphrase honi chahiye."},
+  {"title": "Interview questions", "items": [
+    {"q": "SSH key authentication kaise kaam karta hai?", "a": "Server ke paas tumhari public key hoti hai. Login par tumhara client is session se bandhe data ko private key se sign karta hai, aur server signature ko public key se verify karta hai. Private key kabhi bheji nahi jaati."},
+    {"q": "`apt remove` aur `apt purge` me kya difference hai?", "a": "`remove` program uninstall karta hai par uski configuration files rakhta hai. `purge` configuration bhi hata deta hai."},
+    {"q": "Servers ke fleet ko patched kaise rakhoge?", "a": "Automatic security updates enable karo (jaise Ubuntu par unattended-upgrades package), baaki updates ek tested, scripted rollout se stages me lagao, aur kernel updates ke liye reboots plan karo."}
+  ]},
+  {"items": [
+    "`apt` ya `dnf` se signed repositories se install karo.",
+    "`apt update` lists refresh karta hai; `apt upgrade` naye versions install karta hai.",
+    "Private key tumhare paas rehti hai; public key server par jaati hai.",
+    "Nicknames aur jump hosts ke liye `~/.ssh/config` use karo.",
+    "Keys test karne ke baad password aur root logins disable karo."
+  ]}
+ ]
+}

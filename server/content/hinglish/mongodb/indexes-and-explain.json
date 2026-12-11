@@ -1,0 +1,144 @@
+{
+ "title": "Indexes aur explain()",
+ "summary": "Queries slow kyun hoti hain, B-tree ise kaise theek karta hai, compound index ka order, index types, aur query plans padhna.",
+ "part": "Part 2 · Design and speed",
+ "blocks": [
+  {"text": "Index ke bina MongoDB sab kuch padhta hai"},
+  {"text": "Customer c1 ke orders maango to by default server `orders` ka har document kholta hai aur check karta hai. Ise **collection scan** kehte hain. Chhe orders me tumhe pata bhi nahi chalega. Chhe million me tumhara page seconds leta hai."},
+  {"text": "**Index** field values ki ek alag, sorted list hoti hai, jisme har value apne document ki taraf point karti hai. Sorted data me range ko baar baar aadha karke search kiya ja sakta hai, isliye kuch hi steps millions ke checks ki jagah le lete hain."},
+  {"title": "Textbook ke peeche wala index", "text": "\"Recursion\" dhoondhne ke liye tum 600 pages nahi padhte. Tum alphabetical index dekhte ho, page numbers milte hain, aur seedha wahan pahunch jaate ho. Keemat ye hai: index ko kaagaz chahiye, aur kitab badalne par use dobara banana padta hai."},
+  {"title": "customerId par B-tree index (simplified)", "caption": "Server upar se sahi leaf tak chalta hai, phir aas-paas ki entries order me padhta hai.", "root": {"label": "c3 | c6", "sub": "root", "children": [
+    {"label": "c1 c2", "sub": "o1, o2 ... tak"},
+    {"label": "c3 c4 c5", "sub": "leaf"},
+    {"label": "c6 c7", "sub": "leaf"}
+  ]}},
+  {"text": "explain() se dekho tumhari query kya karti hai"},
+  {"text": "Kabhi andaza mat lagao. `.explain('executionStats')` lagao aur server batata hai ki usne query kaise chalayi. Reseed karo, phir try karo:"},
+  {"title": "index se pehle", "notes": [
+    {"text": "Query chalata hai aur plan aur kiya gaya kaam report karta hai"}
+  ]},
+  {"title": "index banao aur dobara chalao", "notes": [
+    {"text": "`1` ascending hai, `-1` descending"}
+  ]},
+  {"title": "Plan stages jo pehchaan lene chahiye (andar se bahar padho)", "head": ["Stage", "Matlab", "Achha ya bura"], "rows": [
+    ["`COLLSCAN`", "Har document padho", "Badi collections par bura"],
+    ["`IXSCAN`", "Index par chalo", "Achha"],
+    ["`FETCH`", "Index me mile documents load karo", "Normal"],
+    ["`SORT`", "Memory me sort karo", "Ho sake to bacho"],
+    ["`PROJECTION_COVERED`", "Sirf index se jawab diya", "Excellent"]
+  ]},
+  {"title": "Health check", "text": "`totalDocsExamined` ko `nReturned` se compare karo. 1 se 1 ke kareeb healthy hai. 10 return karne ke liye 100,000 documents examine karna matlab index missing hai ya galat chuna gaya hai."},
+  {"text": "Compound indexes aur order kyun matter karta hai"},
+  {"text": "Kai fields par bana index **compound index** kehlata hai. Ye pehli field se sorted hota hai, phir har pehli value ke andar doosri field se, aur aise hi aage."},
+  {"title": "{ customerId: 1, status: 1, createdAt: -1 } ki entries", "head": ["customerId", "status", "createdAt", "kiski taraf point karta hai"], "rows": [
+    ["c1", "delivered", "2026-11-12", "o5"],
+    ["c1", "delivered", "2026-09-05", "o1"],
+    ["c1", "shipped", "2026-10-03", "o3"],
+    ["c2", "cancelled", "2026-10-10", "o4"],
+    ["c2", "delivered", "2026-09-18", "o2"],
+    ["c2", "pending", "2026-11-25", "o6"]
+  ]},
+  {"text": "c1 ki saari entries saath me baithi hain, isliye `customerId`, ya `customerId` plus `status` par queries is index ko achhe se use karti hain. Sirf `status` par query nahi karti, kyunki \"delivered\" ki entries idhar-udhar bikhri hain. Ye **prefix rule** hai: leftmost fields use hone chahiye."},
+  {"text": "Surname, phir first name se sorted phone book \"saare Sharma\" aur \"Priya Sharma\" ke liye mast hai. \"Priya naam wale sab\" ke liye bekaar hai, kyunki wo poori book me bikhre hain. Compound index bhi bilkul aise hi behave karta hai."},
+  {"text": "ESR guideline: Equality, Sort, Range"},
+  {"text": "Fields ko is order me rakho: pehle wo jinhe exactly match karte ho, phir jis se sort karte ho, phir wo jin par `$gt` jaisi range lagate ho. \"500 se upar electronics, name se sorted\" socho."},
+  {"title": "ESR in action", "notes": [
+    {"text": "E = category, S = name, R = price"},
+    {"text": "Electronics ke andar index pehle se name order me hai, isliye sort ki zarurat nahi"}
+  ]},
+  {"text": "Sort range se pehle kyun? Category fix hone ke baad entries pehle se name se line me lagi hoti hain, to MongoDB line me neeche padhta jata hai aur sasti wali skip karta hai. Price pehle rakh do to matches price order me nikalte hain, isliye unhe dobara sort karna padta hai."},
+  {"text": "Ye guideline hai, kanoon nahi. Agar range filter lagbhag sab kuch hata deta hai, to use sort field se pehle rakhna jeet sakta hai. `explain` se test karo."},
+  {"text": "Covered queries"},
+  {"notes": [
+    {"text": "Maange gaye saare fields index ke andar hain. `_id` exclude karni padti hai"}
+  ]},
+  {"text": "Index types"},
+  {"head": ["Type", "Kaise banayein", "Kis liye"], "rows": [
+    ["Default", "`_id` par pehle se hota hai", "Id se lookup, uniqueness"],
+    ["Single field", "`{ price: 1 }`", "Ek field par filter ya sort"],
+    ["Compound", "`{ category: 1, price: 1 }`", "Kai fields saath me"],
+    ["Multikey", "kisi bhi array field par index", "Array ke har element ki ek entry"],
+    ["Unique", "`{ unique: true }`", "Duplicates nahi"],
+    ["Partial", "`partialFilterExpression`", "Sirf kuch documents ko index karo"],
+    ["TTL", "`expireAfterSeconds`", "Purane documents apne aap delete"],
+    ["Text", "`{ name: 'text' }`", "Simple word search"],
+    ["2dsphere", "`{ location: '2dsphere' }`", "Geographic \"mere paas\" queries"],
+    ["Hashed", "`{ userId: 'hashed' }`", "Sharding me barabar spread"],
+    ["Wildcard", "`{ 'specs.$**': 1 }`", "Unpredictable field names"]
+  ]},
+  {"title": "kaam ke options", "notes": [
+    {"text": "Apne aap multikey ban jata hai kyunki tags ek array hai"},
+    {"text": "Chhota index jisme sirf pending orders hain. Use karne ke liye queries me wo condition honi chahiye"},
+    {"text": "`createdAt` ke lagbhag ek ghante baad sessions hata deta hai. Ek background task lagbhag har 60 seconds me chalta hai"}
+  ]},
+  {"text": "Text search"},
+  {"notes": [
+    {"text": "Ek collection me sirf ek text index ho sakta hai"},
+    {"text": "Dono me se koi bhi word match karta hai, relevance se ranked"}
+  ]},
+  {"text": "Autocomplete, typo tolerance ya AI similarity search ke liye **MongoDB Search** aur **Vector Search** dekho. Ye Atlas me milte hain aur version 8.2 se self-managed servers ke liye bhi, `mongot` naam ke extra process ke zariye."},
+  {"text": "Indexes free nahi hain"},
+  {"items": [
+    "Indexed field ka har insert, delete aur update index ko bhi update karta hai, isliye writes slow ho jaate hain.",
+    "Indexes disk space lete hain aur memory ke liye compete karte hain. Ye tab best chalte hain jab RAM me fit hon.",
+    "Ek collection me zyada se zyada 64 indexes ho sakte hain. Bahut saare chahiye ho to ye design ki warning hai.",
+    "Low-selectivity fields (ek boolean jo zyadatar `false` hai) akele me kam hi madad karte hain.",
+    "Negations (`$ne`, `$nin`) aur wo regexes jo `^` se anchored nahi hain, indexes ko kharab tarah se use karte hain."
+  ]},
+  {"title": "indexes manage karo", "notes": [
+    {"text": "Dikhata hai ki har index kitni baar use hua"},
+    {"text": "Planner ise ignore karta hai, lekin ye up to date rehta hai: drop karne se pehle safe trial"}
+  ]},
+  {"text": "Index un queries ke liye banao jo tum asal me chalate ho, har us field ke liye nahi jo tumhe dikhti hai."},
+  {"title": "Sorted index me c2 dhoondhna: 6 entries, ek jump aur chhota sa walk", "rows": [{"label": "index keys"}, {"label": "kiski taraf point"}]},
+  {"text": "MongoDB index kaise chunta hai"},
+  {"text": "Jab kai indexes ek query ko serve kar sakte hain, **query planner** candidates ko thodi der try karta hai, jo sabse kam kaam me results deta hai use chunta hai, aur same shape ki queries ke liye wo choice cache kar leta hai. `explain` haare hue plans ko `rejectedPlans` me list karta hai."},
+  {"title": "Query se plan tak", "steps": [
+    {"label": "Query aati hai", "sub": "filter, sort, projection"},
+    {"label": "Cached plan hai?", "sub": "same query shape pehle dekhi hai"},
+    {"label": "Nahi to trial run", "sub": "candidate indexes compete karte hain"},
+    {"label": "Winner execute hota hai", "sub": "aur cache ho jata hai"}
+  ]},
+  {"text": "Compound indexes me sort direction"},
+  {"text": "Single-field index ko aage ya peeche dono taraf padha ja sakta hai, isliye wahan direction matter nahi karti. Compound index me karti hai: `{ category: 1, price: -1 }` category ascending aur price descending se sorting support karta hai, ya dono ka bilkul ulta, lekin dono ascending extra sort ke bina nahi (jab tak category equality se fixed na ho)."},
+  {"text": "Do aur indexes jo tumhe chahiye ho sakte hain"},
+  {"notes": [
+    {"text": "Case-insensitive uniqueness: Asha@ aur asha@ ek hi email maane jaate hain"},
+    {"text": "Wildcard index: `specs` ke neeche jo bhi field aaye use cover karta hai"}
+  ]},
+  {"title": "Badi live collection par index lagana", "text": "Server indexes banata hai aur tab bhi reads aur writes accept karta rehta hai, collection ko shuru aur end me sirf thodi der lock karta hai. Phir bhi build CPU, memory aur disk use karta hai, isliye use kisi shaant time par schedule karo aur kabhi har app instance ko startup par ise trigger mat karne do."},
+  {"text": "Practice: tum kaun sa index banaoge?"},
+  {"title": "Pehle decide karo, phir kholo", "items": [
+    {"q": "Admin screen: latest 10 delivered orders.", "a": "`{ status: 1, createdAt: -1 }`. Status par equality, phir sort field. Server sirf pehli 10 entries padhta hai aur ruk jata hai."},
+    {"q": "Email se login, jo unique hona chahiye.", "a": "`{ email: 1 }` with `unique: true`. Ek index speed bhi deta hai aur rule bhi."},
+    {"q": "Price se sorted category page, minimum rating filter ke saath.", "a": "`{ category: 1, price: 1, rating: 1 }`: equality, sort, range."},
+    {"q": "Queries sirf customerId par filter karti hain, aur customerId ke saath status par bhi. Kitne indexes?", "a": "Ek. `{ customerId: 1, status: 1 }` prefix rule ki wajah se dono ko serve karta hai, isliye alag `{ customerId: 1 }` redundant hai."}
+  ]},
+  {"title": "explain padhna: kaun se fields check karein", "head": ["Field", "Kya batata hai"], "rows": [
+    ["`winningPlan`", "Jo stages chune gaye"],
+    ["`indexName`", "Kaun sa index use hua"],
+    ["`indexBounds`", "Scan ki gayi range kitni tang thi"],
+    ["`nReturned`", "Result me documents"],
+    ["`totalKeysExamined`", "Padhi gayi index entries"],
+    ["`totalDocsExamined`", "Load kiye gaye documents"],
+    ["`executionTimeMillis`", "Server par laga time"]
+  ]},
+  {"text": "`indexBounds` me `[MinKey, MaxKey]` ka matlab \"har value\": index ne us field ko bilkul narrow nahi kiya. Leading fields par tumhe `[\"c1\", \"c1\"]` jaise tight bounds chahiye."},
+  {"q": "Index `{ category: 1, price: 1 }` ke saath kaun si query ko sabse kam fayda hota hai?", "options": ["Category par filter", "Category aur price par filter", "Sirf price par filter", "Category par filter aur price se sort"], "why": "Price index ka prefix nahi hai, isliye uski values ek sorted run me nahi hain."},
+  {"q": "`explain` nReturned 5 aur totalDocsExamined 80000 dikhata hai. Sabse achha agla step kya hai?", "options": ["Aur RAM lagao", "Is query ke liye index banao ya behtar karo", "`skip` use karo", "Validation band kar do"], "why": "Server result ke liye zaruri se bahut zyada kaam kar raha hai, jise sahi index theek kar deta hai."},
+  {"title": "Khud try karo", "text": "Reseed karo, phir `db.products.find({ category: \"books\" }).sort({ price: 1 }).explain(\"executionStats\")` chalao, jo index tumhe fit lagta hai wo banao, aur dobara chalao. Sahi result: pehle `COLLSCAN` aur `SORT` dikhta hai. `{ category: 1, price: 1 }` ke baad `IXSCAN` dikhta hai, `SORT` nahi, aur examined documents returned documents ke barabar hote hain."},
+  {"title": "Interview ke favourites", "items": [
+    {"q": "Covered query kya hoti hai?", "a": "Aisi query jisme filter aur return hone wale fields sab index me hon, isliye koi document fetch nahi hota (`totalDocsExamined: 0`)."},
+    {"q": "ESR rule samjhao.", "a": "Compound index me pehle equality fields rakho, phir sort fields, phir range fields. Isse scan narrow hota hai aur index sort order bhi supply kar deta hai."},
+    {"q": "Multikey index kya hai?", "a": "Array field par bana index, jisme har element ki ek entry hoti hai. Compound index me har document me zyada se zyada ek array field ho sakti hai."},
+    {"q": "Slow queries kaise dhoondhte ho?", "a": "Database profiler ya slow query log (aur Atlas Performance Advisor) use karo, phir offenders par `explain` chalao."}
+  ]},
+  {"items": [
+    "Index ek sorted B-tree structure hai jo collection scans se bachata hai.",
+    "`explain('executionStats')` use karo: IXSCAN dekho aur examined ko returned se compare karo.",
+    "Compound indexes prefix rule follow karte hain; fields ko ESR se order karo.",
+    "Unique, partial, TTL, multikey aur text indexes specific kaam solve karte hain.",
+    "Har index writes aur memory ki cost leta hai, isliye sirf kaam ke indexes rakho."
+  ]}
+ ]
+}

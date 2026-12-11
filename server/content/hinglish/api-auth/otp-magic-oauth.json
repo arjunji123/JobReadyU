@@ -1,0 +1,155 @@
+{
+ "title": "OTP, Magic Links, OAuth2 aur OIDC",
+ "summary": "Passwordless logins, \"Login with Google\" step by step, PKCE, scopes, aur OAuth vs OIDC ka difference.",
+ "part": "Part 2 · Authentication",
+ "blocks": [
+  {"text": "Passwordless: OTP aur magic links"},
+  {"text": "**OTP** matlab one-time password. Indian apps isi par chalti hain: phone number daalo, 6 digits aao, ho gaya. Idea isliye kaam karta hai kyunki user prove karta hai ki phone ya inbox uske control me hai. Ye password storage aur reuse ki problems hata deta hai, par ab tumhara OTP flow naya attack surface ban jaata hai (brute force, SMS pumping, SIM swap, interception)."},
+  {"title": "Email/phone OTP login", "messages": [
+    {"text": "POST /otp/request {phone}"},
+    {"text": "rate-limit check (per phone + per IP)"},
+    {"text": "SET otp:phone = hash(123456), EX 300, attempts=0"},
+    {"text": "\"123456\" bhejo"},
+    {"text": "202 Accepted (kisi bhi number ke liye same reply)"},
+    {"text": "POST /otp/verify {phone, code}"},
+    {"text": "GET otp:phone, attempts++"},
+    {"text": "hash match & attempts <= 5"},
+    {"text": "DEL otp:phone (single use)"},
+    {"text": "session / tokens"}
+  ]},
+  {"text": "Hum code ka **HMAC** store karte hain (server secret mila hua hash). 6 digits ka plain hash saare million values try karke ulta kiya ja sakta hai. `otpLimiter` ek rate limiter hai, jo security lecture me banega."},
+  {"title": "OTP request aur verify", "notes": [
+    {"text": "randomInt cryptographically secure hai; OTPs ke liye Math.random() acceptable NAHI hai"},
+    {"text": "Code nahi, keyed hash store karo, aur jaldi expire karo"},
+    {"text": "Number exist kare ya na kare, response identical"},
+    {"text": "6 digits = 1,000,000 possibilities; tries cap karo warna brute-force ho sakta hai"},
+    {"text": "Constant-time compare aur single use"}
+  ]},
+  {"title": "SMS OTP ke khatre", "text": "**SMS pumping**: bots premium numbers par hazaaron OTPs trigger karte hain aur bill tumhe bharna padta hai. Per-IP/device limits, CAPTCHA lagao, aur unused country codes block karo. SMS SIM-swap ke saamne bhi kamzor hai, isliye high-value accounts ke liye authenticator apps (TOTP) ya passkeys prefer karo."},
+  {"text": "Magic links"},
+  {"text": "Wahi idea email par: ek random single-use token wala link bhejo (jaise 15 min expiry). Click karne par user login ho jaata hai. Rules: sirf token ka **hash** store karo, ho sake to use us device se bind karo jisne request ki thi (taaki koi link forward na kar sake), GET par sirf ek \"Confirm login\" button dikhao (email scanners links prefetch karte hain aur single-use token jala dete), aur poore URLs kabhi log mat karo."},
+  {"title": "Second-factor options ranking ke saath", "head": ["Method", "Phishable?", "Notes"], "rows": [
+    ["SMS OTP", "Haan, plus SIM swap", "Kuch nahi se behtar; convenient"],
+    ["TOTP app (Google Authenticator)", "Haan (user ko type karne ke liye behkaya ja sakta hai)", "Shared secret + time, 30 s codes"],
+    ["Push approval", "Aanshik (fatigue attacks)", "Number matching use karo"],
+    ["Passkey / WebAuthn / FIDO2", "**Nahi**", "Asli domain se bandhi public-key crypto; future yahi hai"]
+  ]},
+  {"text": "**TOTP** (time-based one-time password) ko SMS nahi chahiye. Setup ke waqt tumhara server aur authenticator app QR code se ek secret share karte hain. Phir dono *secret + current time* se code compute karte hain, isliye bina baat kiye match ho jaate hain."},
+  {"text": "Magic link aur TOTP code, kuch lines me"},
+  {"text": "Magic link ko do operations chahiye: token banana, aur use **ek hi baar** consume karna. Yahan `Map` database ki jagah hai."},
+  {"title": "magic.js", "notes": [
+    {"text": "Sirf hash store hota hai, isliye leak hui table se login nahi kiya ja sakta"},
+    {"text": "Database me delete aur read ek hi statement me karo taaki do clicks dono jeet na sakein"}
+  ]},
+  {"text": "Output ki chaar lines hain: ek guessed token, asli token, wahi token doosri baar, aur expire hone ke baad khola gaya token."},
+  {"text": "TOTP bhi utna hi chhota hai. Time ko 30 second ke steps me kaata jaata hai, step number ko shared secret se sign kiya jaata hai, aur result se kuch digits nikaale jaate hain. Ye **RFC 6238** ke published test values use karta hai, taaki tum check kar sako."},
+  {"title": "totp.js", "notes": [
+    {"text": "Hum kaun se 30 second ke step me hain?"},
+    {"text": "MAC ke last 4 bits tay karte hain ki number kahan se padhna hai"}
+  ]},
+  {"text": "Second 60 aur 89 ek hi step me aate hain aur same code dete hain; second 90 naya step shuru karta hai. Server aam taur par pichhla step bhi accept karta hai, chhote clock differences maaf karne ke liye, aur jo code pehle use ho chuka ho use refuse karta hai. Real apps ke liye maintained library use karo."},
+  {"text": "Passkeys: bina shared secret ke login"},
+  {"text": "**Passkey** ek key pair hai jo user ka device ek website ke liye banata hai. **Private key** device par (ya uski synced keychain me) rehti hai. Tumhara server sirf **public key** store karta hai. Browser standard ka naam **WebAuthn** hai."},
+  {"title": "Passkey se sign in", "messages": [
+    {"text": "Mujhe sign in karna hai"},
+    {"text": "random challenge"},
+    {"text": "fingerprint / PIN"},
+    {"text": "signed challenge"},
+    {"text": "public key se check karo"},
+    {"text": "session cookie"}
+  ]},
+  {"text": "Fake site ise use nahi kar sakti, kyunki browser har passkey ko asli domain se bind karta hai. Node me `@simplewebauthn` libraries details sambhal leti hain."},
+  {"q": "Phishing site tumhari passkey reuse kyun nahi kar sakti?", "options": ["Passkeys bahut lambe passwords hain jinhe user copy nahi kar sakta", "Passkey har baar SMS se bheji jaati hai", "Fake sites HTTPS use nahi kar sakti", "Browser passkey ko asli domain se bind karta hai, isliye wo fake ke liye sign nahi karega"], "why": "Credential us website se bandha hota hai jiske liye bana tha, aur private key kabhi device se bahar nahi jaati ki use kahin type ya paste kiya ja sake."},
+  {"title": "Valet key", "text": "OAuth ek parking attendant ko aisi chaabi dene jaisa hai jo car start karti hai par dikki nahi kholti. App ko tumhare account ka limited access milta hai, tumhe apna password nahi dena padta, aur tum wo chaabi wapas le sakte ho."},
+  {"text": "OAuth 2.0: delegated authorization"},
+  {"text": "OAuth ek valet key hai. Tum app ko aisi chaabi dete ho jo limited kaam kare, jaise tumhara calendar padhna, master key (password) nahi. Tum dekh sakte ho ki wo kya kar sakti hai aur baad me wo chaabi wapas le sakte ho."},
+  {"text": "OAuth se pehle, \"is app ko apne Gmail contacts padhne do\" ka matlab tha use apna Google password dena. **OAuth 2.0** tumhe app ko *limited, revocable access* dene deta hai bina credentials share kiye. Ye ek **authorization** framework hai. Chaar roles yaad kar lo."},
+  {"items": [
+    {"title": "Resource Owner", "text": "Wo user jiska data hai."},
+    {"title": "Client", "text": "Tumhari app, jo access maang rahi hai."},
+    {"title": "Authorization Server", "text": "Google ka login/consent system. Tokens issue karta hai."},
+    {"title": "Resource Server", "text": "Wo API jisme data hai (Google People API). Access tokens accept karti hai."}
+  ]},
+  {"text": "OpenID Connect: OAuth ke upar login"},
+  {"text": "Akela OAuth bolta hai \"ye token contacts padh sakta hai\"; wo saaf nahi batata ki user kaun hai. **OpenID Connect (OIDC)** ek identity layer jodta hai: `openid` scope plus ek **ID token**, ek JWT jo user ko describe karta hai (`sub`, `email`, `name`, `iss`, `aud`, `nonce`). **\"Login with Google\" = OIDC.**"},
+  {"left": {"title": "OAuth 2.0", "items": ["Authorization: \"ye app kis cheez tak pahunch sakti hai?\"", "Result: APIs ke liye **access token** (opaque ya JWT)", "`calendar.readonly` jaise scopes"]}, "right": {"title": "OpenID Connect", "items": ["Authentication: \"ye user kaun hai?\"", "Result: tumhari app ke liye **ID token** (JWT)", "Scopes: `openid profile email`"]}},
+  {"text": "**Scope** ek named permission hai jo app maangti hai, jaise `calendar.readonly`. User consent screen par list dekhta hai."},
+  {"text": "PKCE ke saath Authorization Code flow (jo use karna chahiye)"},
+  {"text": "Idea ye hai: Google browser ko tokens nahi deta. Wo ek chhoti life ka **authorization code** deta hai, aur tumhara server us code ko direct server-to-server call me tokens se badal leta hai."},
+  {"text": "**PKCE** (\"pixy\" bolo) is swap ko protect karta hai. Tumhari app ek random secret banati hai (**verifier**), shuru me sirf uska hash (**challenge**) bhejti hai, aur swap par verifier reveal karti hai. Sirf code pakde hue chor kaam poora nahi kar sakta."},
+  {"text": "Code browser se hokar guzarta hai, jahan wo chori ho sakta hai. PKCE ticket ko beech se phaadne jaisa hai: shuru me tum apne secret ka fingerprint dikhate ho aur swap par secret khud. Sirf code pakde hue chor doosra half nahi bana sakta."},
+  {"title": "pkce-demo.js", "notes": [
+    {"text": "S256 method: SHA-256, phir Base64URL"},
+    {"text": "43 se 128 characters, token request tak private rakhe jaate hain"}
+  ]},
+  {"title": "\"Login with Google\" step by step", "messages": [
+    {"text": "1. \"Login with Google\" click karo"},
+    {"text": "2. state, nonce, code_verifier banao; code_challenge = SHA256(verifier)"},
+    {"text": "3. 302 to accounts.google.com/o/oauth2/v2/auth?client_id&redirect_uri&scope=openid email profile&state&nonce&code_challenge&response_type=code"},
+    {"text": "4. user sign in karta hai + consent deta hai"},
+    {"text": "5. 302 to redirect_uri?code=AUTH_CODE&state=..."},
+    {"text": "6. GET /auth/google/callback?code&state"},
+    {"text": "7. check karo state match karta hai"},
+    {"text": "8. POST /token {code, code_verifier, client_id, client_secret}"},
+    {"text": "9. access_token + id_token (+ refresh_token)"},
+    {"text": "10. id_token verify karo (JWKS se signature, iss, aud, exp, nonce)"},
+    {"text": "11. (optional) access_token se API call karo"},
+    {"text": "12. local user dhoondo/banao, TUMHARA session shuru karo"}
+  ]},
+  {"title": "Har parameter kyun hai", "head": ["Parameter", "Purpose", "Kaun sa attack rokta hai"], "rows": [
+    ["`state`", "Redirect se pehle store kiya random value, callback par compare hota hai", "Callback par CSRF (attacker tumhe apne account me login kara deta hai)"],
+    ["`nonce`", "ID token ke andar echo hone wala random value", "ID token replay"],
+    ["`code_verifier` / `code_challenge`", "PKCE: saboot ki code exchange karne wali app wahi hai jisne flow shuru kiya", "Authorization code interception"],
+    ["`redirect_uri` (exact match)", "Pehle se registered callback URL", "Open-redirect / code theft"],
+    ["`scope`", "Kis access ki maang hai (minimum zaroori)", "Zyada privileges wale tokens"],
+    ["`code` short-lived aur single-use hai", "Front-channel sirf code le jaata hai, tokens back-channel se aate hain", "Browser history se tokens leak hona"]
+  ]},
+  {"text": "Ye steps tum kabhi haath se nahi likhte. `openid-client` jaisi certified library checks karti hai. Ye example apni temporary values pichhle lecture ke `express-session` session me store karta hai."},
+  {"title": "openid-client ke saath Express me Google login", "notes": [
+    {"text": "Discovery Google ke endpoints aur JWKS /.well-known/openid-configuration se padhti hai"},
+    {"text": "PKCE verifier secret hai, challenge uska SHA-256 hai: bhejna safe hai"},
+    {"text": "Secrets ko server-side rakho, is browser ke session se bandh kar"},
+    {"text": "Library code exchange karti hai aur state, nonce, signature, iss, aud, exp check karti hai"},
+    {"text": "Email par tabhi bharosa karo jab provider use verified mark kare"},
+    {"text": "Users ko (provider, sub) se key karo: sub kabhi nahi badalta, emails badalte hain"},
+    {"text": "OIDC ke baad TUMHARA APNA session issue hota hai. Google ka token tumhara session nahi hai"}
+  ]},
+  {"title": "OAuth 2.1 ki disha (current best practice)", "text": "OAuth 2.1 abhi bhi IETF draft hai (2026 ke ant me) jo published security best practice **RFC 9700** ko samet leta hai. Isse aaj hi follow karo: hamesha **Authorization Code + PKCE** use karo (confidential clients ke liye bhi). Purana **Implicit flow** (URL fragment me tokens) aur **Password grant** hata diye gaye hain. **Public client** (SPA ya mobile app jo secret chhupa nahi sakti) ko PKCE sabse zyada chahiye. Machine-to-machine calls ke liye **Client Credentials** use karo. TVs/CLI ke liye **Device Code**."},
+  {"title": "Aaj ke Grant types", "head": ["Grant", "Kis liye", "Status"], "rows": [
+    ["Authorization Code + PKCE", "User wali Web, SPA, mobile, desktop apps", "**Recommended**"],
+    ["Client Credentials", "Service-to-service, cron jobs, user nahi", "Achha"],
+    ["Device Authorization", "Smart TV, CLI tools (code dikhao, user phone par approve kare)", "Achha"],
+    ["Refresh Token", "Chupchaap naye access tokens lena", "Achha (inhe rotate karo)"],
+    ["Implicit", "Purani SPAs", "Deprecated"],
+    ["Resource Owner Password", "Aisi apps jo user ka password khud type karwati hain", "Deprecated"]
+  ]},
+  {"text": "Common confusion: access token ko ID token mat samjho. ID token tumhari app ke liye hai (kaun login hua). Access token API ke liye hai (kya access diya gaya). Apni API me ID token kabhi accept mat karo."},
+  {"q": "OAuth redirect me `state` parameter ka main kaam kya hai?", "options": ["Google ko batata hai ki user kis country me hai", "Authorization code ko encrypt karta hai", "Callback ko us browser se bandhta hai jisne flow shuru kiya, login CSRF rokta hai", "Scopes select karta hai"], "why": "Tumhari app redirect se pehle ek random state store karti hai aur callback par compare karti hai. Mismatch ka matlab callback is browser ne shuru nahi kiya."},
+  {"title": "Accounts link karna", "text": "Koi tumse pehle *tumhari* email se password ke saath signup kar leta hai. Baad me tum \"Login with Google\" click karte ho. Agar app sirf emails match hone ki wajah se dono ko merge kar de, to attacker ka password tumhare account ke liye bana rehta hai. Tabhi link karo jab existing account ne prove kiya ho ki wo email uski hai, ya user us me sign in kar le."},
+  {"text": "Kaam par single sign-on: SSO aur SAML"},
+  {"text": "**Single sign-on** (SSO) ka matlab ek login se kai apps khulte hain. Company apne staff ko ek **identity provider** (jaise Okta ya Microsoft Entra ID) me rakhti hai, aur tumhari app use puchti hai ki visitor kaun hai. Ye do standards karte hain. **OpenID Connect** naya, JSON-based hai jo upar describe kiya. **SAML** purana, XML-based hai jo kai badi companies ab bhi maangti hain."},
+  {"title": "OpenID Connect ya SAML", "head": ["", "OpenID Connect", "SAML 2.0"], "rows": [
+    ["Saboot ka format", "ID token (ek JWT)", "Signed XML \"assertion\""],
+    ["Typical user", "Consumer apps, mobile, naye business apps", "Existing enterprise systems"],
+    ["Mobile friendly", "Haan", "Kam"],
+    ["Salah", "Naye kaam ke liye ise chuno", "Jab customer ko chahiye tab support karo, proven library ya service se"]
+  ]},
+  {"text": "Kya auth khud banate ho?"},
+  {"text": "Real products ke liye managed ya battle-tested options consider karo: **Auth.js**, **Passport.js**, **Clerk**, **Auth0**, **Firebase Auth**, **Supabase Auth**, **Keycloak** (self-hosted). Apni crypto aur token logic khud likhne se hi bugs aate hain. Par inme se kisi ko configure ya debug karne ke liye tumhe flows samajhne hi padte hain, isi liye interviewers ye puchte hain."},
+  {"title": "Khud try karo", "text": "PKCE ke saath Authorization Code flow yaad se draw karo, aur label karo ki `state`, `code_verifier` aur `code_challenge` kahan dikhte hain. Sahi result: challenge pehle redirect me jaata hai, verifier sirf back channel ki token request me, aur `state` user ke wapas aane par compare hota hai."},
+  {"title": "Interview round", "items": [
+    {"q": "OAuth vs OIDC?", "a": "OAuth 2.0 delegated authorization ke liye hai (APIs ke liye access tokens). OIDC uske upar ek identity layer hai jo ID token aur standard user claims jodta hai, isliye wo authentication handle karta hai (\"Login with Google\")."},
+    {"q": "PKCE kyun?", "a": "Ye authorization code ko client ke banaye secret se bandhta hai. Attacker code intercept bhi kar le (jaise device par malicious app ya leaked redirect se), to verifier ke bina use exchange nahi kar sakta."},
+    {"q": "Redirect URI exactly match kyun hona chahiye?", "a": "Warna attacker ek lookalike redirect register ya abuse karke victims ke codes ya tokens receive kar sakta hai."},
+    {"q": "Access token vs refresh token vs ID token?", "a": "Access token: short-lived, resource server ko dikhaya jaata hai. Refresh token: long-lived, sirf auth server par naye access tokens lene ke liye. ID token: JWT jo client app ko user ki identity prove karta hai."},
+    {"q": "OTP flow ko secure kaise karte ho?", "a": "Cryptographically random, rest par hashed, 5 minute expiry, single use, limited attempts, identifier aur IP par rate limits, generic responses, pumping ke khilaaf CAPTCHA, aur stronger factors offer karo."}
+  ]},
+  {"items": [
+    "OTP aur magic links: random, hashed, short-lived, single-use, attempt-limited; SMS pumping se savdhan.",
+    "Passkeys (WebAuthn) phishing-resistant hain aur aage ki disha yahi hai.",
+    "OAuth 2.0 = delegated authorization; OIDC = uske upar ID token se authentication.",
+    "State aur nonce ke saath Authorization Code + PKCE use karo; exact redirect URIs.",
+    "Social users ko provider + sub se key karo, sirf verified emails par bharosa karo, phir apna session issue karo."
+  ]}
+ ]
+}

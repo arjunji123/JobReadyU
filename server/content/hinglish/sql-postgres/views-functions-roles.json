@@ -1,0 +1,129 @@
+{
+ "title": "Views, functions, roles & backups",
+ "summary": "Queries ko save karo, logic database ke andar chalao, control karo ki kaun kya kar sakta hai, aur data ko safely andar-bahar move karo.",
+ "part": "Part 7 · The Postgres toolbox",
+ "blocks": [
+  {"text": "Views: query ko naam dekar save karo"},
+  {"text": "Agar tum baar baar wahi join likh rahe ho, to use **view** ke roop me save kar lo. View koi data store nahi karta. Jab bhi tum usse select karte ho, Postgres saved query chalata hai, isliye jawab hamesha fresh hota hai. **Materialized view** iske badle *result* store karta hai: padhna tez, par refresh hone tak purana."},
+  {"title": "view aur materialized view", "notes": [
+    {"text": "View ko SELECT me table ki tarah use karte hain"},
+    {"text": "Primary key par group karne se c.title bhi select kar sakte ho"},
+    {"text": "GROUP BY 1 ka matlab: SELECT ke pehle column par group karo"},
+    {"text": "CONCURRENTLY refresh ke dauran logon ko padhne deta hai. Iske liye upar wala unique index chahiye"}
+  ]},
+  {"left": {"title": "View", "items": [
+    "Sirf query store karta hai",
+    "Hamesha current",
+    "Utna hi slow jitni query khud hai"
+  ]}, "right": {"title": "Materialized view", "items": [
+    "Result rows store karta hai",
+    "`REFRESH` tak stale",
+    "Padhna tez, index bhi ban sakta hai"
+  ]}},
+  {"text": "View ek saved sawaal hai. Materialized view ek saved jawab hai. Saved sawaal pucho to aaj ka data milta hai. Saved jawab padho to wo data milta hai jo aakhri `REFRESH` ke waqt tha."},
+  {"title": "SELECT * FROM course_stats", "head": ["id", "title", "enrolled", "avg_score"], "rows": [
+    ["1", "SQL Basics", "3", "87.0"],
+    ["2", "Node.js", "2", "83.5"],
+    ["3", "React", "1", "88.0"],
+    ["4", "DSA", "0", "`NULL`"]
+  ]},
+  {"title": "View vs materialized view", "messages": [
+    {"text": "SELECT"},
+    {"text": "stored query abhi chalao"},
+    {"text": "fresh rows"},
+    {"text": "SELECT"},
+    {"text": "stored rows, shayad purani"},
+    {"text": "REFRESH MATERIALIZED VIEW"},
+    {"text": "dobara compute karke store karo"}
+  ]},
+  {"text": "Functions: logic jo database me rehta hai"},
+  {"text": "Tumne `lower()` jaise built-in functions use kiye hain. Apne khud ke bhi likh sakte ho. Sabse simple kism bas naam aur inputs wali ek query hoti hai. If/else, variables aur loops ke liye Postgres ki apni chhoti language hai, **PL/pgSQL**."},
+  {"title": "apna function", "notes": [
+    {"text": "Ek input, whole number, naam p_student"},
+    {"text": "STABLE promise karta hai ki function sirf data padhta hai"},
+    {"text": "$$ body ke shuru aur end ko mark karta hai, taaki andar quotes use kar sako"}
+  ]},
+  {"title": "SELECT name, course_count(id) AS courses FROM students", "head": ["name", "courses"], "rows": [
+    ["Aarav", "2"],
+    ["Diya", "2"],
+    ["Kabir", "1"],
+    ["Meera", "1"],
+    ["Rohan", "0"]
+  ]},
+  {"text": "Triggers: function apne aap chalana"},
+  {"text": "**Trigger** Postgres ko bolta hai: \"jab bhi yahan koi row insert, update ya delete ho, ye function chalao\". Usual example `updated_at` column ko sahi rakhna hai, chahe change kisi bhi app ne kiya ho."},
+  {"title": "BEFORE trigger ke saath UPDATE kya karta hai", "steps": [
+    {"label": "UPDATE courses"},
+    {"label": "Trigger fire hota hai", "sub": "har changed row par ek baar"},
+    {"label": "Function NEW edit karta hai", "sub": "updated_at = now()"},
+    {"label": "Row save"}
+  ]},
+  {"title": "updated_at trigger", "notes": [
+    {"text": "Yahan BEGIN ... END code ka block lapetta hai. Ye transaction shuru nahi karta"},
+    {"text": "NEW wo row hai jo save hone wali hai (OLD change se pehle wali row hai)"},
+    {"text": "BEFORE trigger ko save hone wali row return karni padti hai"},
+    {"text": "Har affected row ke liye ek baar chalta hai"}
+  ]},
+  {"title": "Triggers dikhte nahi hain", "text": "Tumhara app code padhne wala unhe dekh nahi sakta. Unhe chhote bookkeeping (timestamps, audit logs) ke liye use karo, core business logic ke liye nahi jise logon ko dhoondhna aur test karna hota hai."},
+  {"q": "Dashboard ka ek total compute karna slow hai, aur ek ghante purana hone me koi dikkat nahi. Sabse sahi kya hai?", "options": [
+    "Normal view",
+    "Har ghante refresh hone wala materialized view",
+    "SELECT par trigger",
+    "Har request me temporary table"
+  ], "why": "Materialized view result store karta hai, isliye reads sasti hain, aur refresh kab karna hai tum tay karte ho. Normal view har baar dobara compute karta. SELECT par trigger hota hi nahi."},
+  {"text": "Roles aur permissions"},
+  {"text": "Ab tak shayad tum sab-kuch-kar-sakne-wale user (**superuser** ya owner) ki tarah kaam karte rahe ho. Tumhari app ko nahi karna chahiye. Uske liye ek **role** banao aur sirf wahi `GRANT` karo jo chahiye. Isse **principle of least privilege** kehte hain: app hack ho bhi jaye to nuksaan chhota rahe."},
+  {"title": "limited app user", "notes": [
+    {"text": "LOGIN ise aisa user banata hai jo connect kar sake"},
+    {"text": "Schema par USAGE ke bina role uske andar kuch nahi dekh sakta"},
+    {"text": "Sirf abhi maujood tables cover karta hai. Future wali ke liye ALTER DEFAULT PRIVILEGES dekho"},
+    {"text": "reporter view padh sakta hai, peeche wali tables ka koi access nahi"},
+    {"text": "REVOKE permission wapas le leta hai"}
+  ]},
+  {"text": "Permissions building ki chabiyon jaise kaam karti hain. `CONNECT` front door se andar le jata hai, schema par `USAGE` corridor me, aur table par `SELECT` ek kamra kholta hai. \"permission denied\" dikhe to check karo kaun si chabi missing hai."},
+  {"q": "Tum `GRANT SELECT ON ALL TABLES IN SCHEMA public TO reporter` chalate ho. Agle hafte us schema me nayi table banate ho. Aur koi setting nahi hai, to kya `reporter` use padh sakta hai?", "options": [
+    "Haan, grant poore schema ko hamesha ke liye cover karta hai",
+    "Haan, har nayi table har role padh sakta hai",
+    "Nahi, grant sirf un tables ko cover karta tha jo us waqt maujood thi",
+    "Sirf tab jab `reporter` table dobara banaye"
+  ], "why": "ON ALL TABLES maujooda tables par lagta hai. Future wali ke liye ALTER DEFAULT PRIVILEGES use karo, ya dobara grant karo."},
+  {"title": "app_user kya kar sakta hai", "head": ["app_user ke roop me chalaya gaya statement", "Allowed?", "Kyun"], "rows": [
+    ["`SELECT * FROM students`", "yes", "`SELECT` grant hua tha"],
+    ["`UPDATE courses SET fee = 0`", "yes", "`UPDATE` grant hua tha, isliye app me checks lagao"],
+    ["`DROP TABLE students`", "no", "Sirf owner (ya superuser) drop kar sakta hai"],
+    ["`CREATE ROLE x`", "no", "`CREATEROLE` right nahi hai"],
+    ["`TRUNCATE enrollments`", "no", "`TRUNCATE` alag privilege hai jo grant nahi hui"]
+  ]},
+  {"text": "Data andar-bahar laana"},
+  {"text": "Spreadsheets **CSV** files (comma-separated values) ke roop me travel karti hain. psql ka `\\copy` unhe tumhare apne computer par padhta aur likhta hai. Poore database ke backup ke liye terminal me `pg_dump` tool use karo."},
+  {"title": "psql ke saath CSV", "notes": [
+    {"text": "Export: ek line, semicolon nahi, kyunki ye meta-command hai"},
+    {"text": "Pehle ek spare table me import karo, check karo, phir achhi rows INSERT ... SELECT karo"}
+  ]},
+  {"title": "backup aur restore (terminal)", "notes": [
+    {"text": "-Fc compressed \"custom\" format hai jise pg_restore padhta hai. Remote server ke liye -h aur -U jodo"},
+    {"text": "Fresh database me restore karna hi proof hai ki backup kaam karta hai"}
+  ]},
+  {"text": "Jis backup ko kabhi restore nahi kiya, wo sirf ek umeed hai. Zarurat padne se pehle ek baar restore try kar lo."},
+  {"title": "Interview corner", "items": [
+    {"q": "View vs materialized view?", "a": "View ek stored query hai jo har baar chalti hai (hamesha current). Materialized view results disk par store karta hai, padhna tez hai, aur use refresh karna padta hai."},
+    {"q": "Trigger kya hai?", "a": "Ek function jo database rows insert, update ya delete hone par apne aap chalata hai. Timestamps aur audit logs ke liye kaam ka; business logic chhupa le to risky."},
+    {"q": "Postgres me function vs procedure?", "a": "Function value return karta hai aur query ke andar use hota hai. Procedure `CALL` se chalta hai aur apne andar commit ya rollback kar sakta hai."},
+    {"q": "App ko superuser se connect kyun nahi karna chahiye?", "a": "Least privilege. Tab bug ya SQL injection sirf wahi kar sakta hai jo us role ko allowed hai, tables drop karna ya sab kuch padhna nahi."}
+  ]},
+  {"title": "Shortcuts, helpers aur keys", "text": "View ek search ka bookmark hai. Function ek calculator button hai jo tumne khud joda. Trigger ek automatic door closer hai: tumhe yaad ho ya na ho, wo kaam karta hai. Roles chabiyan hain, aur achhi security me har insaan ko sirf wahi chabiyan milti hain jo uske kaam ko chahiye."},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["Materialized view purane numbers dikha raha hai", "Kabhi refresh nahi hua", "`REFRESH MATERIALIZED VIEW` schedule karo"],
+    ["`permission denied for table`", "Role ke paas grant nahi hai", "`GRANT` karo, aur future tables ke liye default privileges set karo"],
+    ["Ek column \"apne aap\" badal jata hai", "Table par trigger hai", "`\\d tablename` se dekho"],
+    ["Restore fail: database does not exist", "`pg_restore -d` ko database pehle se chahiye", "Pehle `createdb` chalao"]
+  ]},
+  {"title": "Khud try karo", "text": "`student_summary` naam ka view banao jisme name, city aur courses ki ginti ho, un students ko bhi jinke koi course nahi. Sahi result me 5 rows hongi: Aarav 2, Diya 2, Kabir 1, Meera 1, Rohan 0. Ek enrollment insert karo aur dobara select karo: view bina kisi refresh ke update ho jata hai."},
+  {"items": [
+    "View ek saved query hai; materialized view ek saved result hai jise `REFRESH` chahiye.",
+    "Functions logic package karte hain; triggers data changes par function apne aap chalate hain.",
+    "`GRANT` / `REVOKE` access control karte hain. Apni app ko apna limited role do.",
+    "`\\copy` CSV files move karta hai; `pg_dump` aur `pg_restore` backup aur restore karte hain. Restore test karo."
+  ]}
+ ]
+}

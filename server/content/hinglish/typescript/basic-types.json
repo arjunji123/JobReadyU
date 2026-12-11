@@ -1,0 +1,161 @@
+{
+ "title": "Basic types, inference & unions",
+ "summary": "Primitives, inference, unions, literals, tuples, enums aur special types any, unknown, never.",
+ "part": "Part 1 · Foundations",
+ "blocks": [
+  {"text": "Primitives"},
+  {"text": "TypeScript JavaScript ke primitives ko lowercase naam se mirror karta hai: `string`, `number`, `boolean`, `bigint`, `symbol`, `null`, `undefined`. Ints aur floats dono ke liye **ek hi** `number` type hota hai."},
+  {"title": "String vs string", "text": "Types ke roop me kabhi `String`, `Number`, `Boolean` ya `Object` (capital letter wale) mat likho. Ye wrapper objects hain. Hamesha lowercase primitives use karo, aur `Object` ki jagah `object` ya koi specific shape."},
+  {"title": "primitives.ts", "notes": [
+   {"text": "Integers aur decimals dono number hain"},
+   {"text": "bigint literals n par khatam hote hain (target ES2020+ chahiye)"},
+   {"text": "Variable zindagi bhar apna type rakhta hai"}
+  ]},
+  {"text": "Annotation vs inference"},
+  {"text": "Har cheez annotate karne ki zarurat nahi. TS initial values aur return statements se types **infer** kar leta hai. Annotations wahan likho jahan inference dekh nahi pata: function parameters, public API boundaries, aur khali starting values."},
+  {"title": "inference.ts", "notes": [
+   {"text": "let badal sakta hai, isliye TS general type string chunta hai"},
+   {"text": "const badal nahi sakta, isliye TS exact value rakhta hai"},
+   {"text": "Parameters body se infer NAHI hote: unhe annotate karo"},
+   {"text": "number ko string me assign nahi kiya ja sakta"},
+   {"text": "Na annotation hai, na infer karne ko kuch"}
+  ]},
+  {"text": "Exact value `\"Pune\"` se general type `string` par jaane ko **widening** kehte hain. Aisa type jo sirf ek exact value allow kare, jaise `3` ya `\"Pune\"`, **literal type** kehlata hai."},
+  {"text": "`const` ko exact type kyun milta hai? Kyunki wo kabhi badal nahi sakta, to \"ye bilkul `3` hai\" bolna safe hai. `let` dobara assign ho sakta hai, isliye TypeScript kisi bhi number ki gunjaish rakhta hai. Type ye batata hai ki \"ye **aage** kya hold kar sakta hai?\", sirf ye nahi ki \"abhi isme kya hai?\"."},
+  {"title": "TypeScript kya infer karta hai", "head": ["Tum likhte ho", "Inferred type", "Kyun"], "rows": [
+   ["`let a = \"hi\"`", "`string`", "`let` dobara assign ho sakta hai"],
+   ["`const b = \"hi\"`", "`\"hi\"`", "Kuch aur kabhi nahi ban sakta"],
+   ["`const c = { role: \"admin\" }`", "`{ role: string }`", "Properties abhi bhi reassign ho sakti hain"],
+   ["`const d = [1, \"a\"]`", "`(string | number)[]`", "Array jisme dono me se koi bhi kind ho sakti hai"],
+   ["`let e = null`", "khula shuru hota hai, assignment par settle hota hai", "Annotate karo: `let e: User | null`"]
+  ]},
+  {"title": "Khali arrays", "text": "`const ids = []` ek \"evolving\" array ki tarah shuru hota hai: TypeScript dekhta rehta hai ki tum kya `push` karte ho aur usi se type banata hai. Aisa type mil jana aasan hai jo tumne socha nahi tha, isliye `const ids: number[] = []` likho."},
+  {"text": "Rule of thumb: chhote local functions me **inputs annotate karo, outputs infer hone do**. Exported functions ke liye return type bhi likhne se errors saaf aate hain aur compile fast hota hai. Aur editor me kisi bhi naam par hover karke dekho ki kya infer hua."},
+  {"text": "Object types aur type aliases"},
+  {"text": "Object describe karne ke liye braces ke andar uski properties aur unke types list karo. Ise inline likhna repetitive ho jata hai, isliye `type` se ek naam de sakte ho. Aise naam ko **type alias** kehte hain. Property ke naam ke baad `?` ka matlab hai ki wo property missing ho sakti hai."},
+  {"title": "object-types.ts", "notes": [
+   {"text": "Ek baar ke shape ke liye theek hai"},
+   {"text": "Dobara use hone wala naam; ye koi JavaScript nahi banata"},
+   {"text": "Optional: iska type string ya undefined hai"},
+   {"text": "Use karne se pehle check karna padega"}
+  ]},
+  {"text": "Union types aur literal types"},
+  {"text": "Ek **union** `A | B` ka matlab hai \"inme se koi ek\". Ise literal types ke saath milao to choices ka ek closed set describe kar sakte ho. Zyadatar TypeScript design isi ki buniyaad par khada hai."},
+  {"title": "unions.ts", "notes": [
+   {"text": "Bilkul yehi chaar strings, aur kuch nahi"},
+   {"text": "\"Magic strings\" me typos ab type karte waqt hi fail hote hain"},
+   {"text": "Union par sirf wahi use kar sakte ho jo SAB members me common ho"},
+   {"text": "Type check karne ko narrowing kehte hain (lecture 4)"}
+  ]},
+  {"title": "Union allowed values ka set hota hai", "rows": [
+   {"label": "string"},
+   {"label": "HttpMethod"},
+   {"label": "boolean"}
+  ], "caption": "Type wo set hai jo wo values allow karta hai. Union sets ko jodta hai; literal ek value wala set hota hai."},
+  {"title": "Wo literal jo widen ho gaya", "text": "`const req = { method: \"GET\" }` `method: string` infer karta hai, isliye `req.method` ko `HttpMethod` expect karne wale function me dene par fail hota hai. Fix: `const req = { method: \"GET\" } as const` likho, ya object ko annotate karo."},
+  {"q": "`let status: \"draft\" | \"sent\";` Kaun sa assignment reject hoga?",
+   "options": [
+    "`status = \"deleted\";`",
+    "`status = \"draft\";`",
+    "`status = \"sent\";`",
+    "Koi nahi, koi bhi string chalegi"
+   ],
+   "why": "Literal types ka union ek closed list hai. Sirf wahi exact strings allowed hain, isliye typos bhi pakde jate hain."},
+  {"text": "Arrays, tuples aur enums"},
+  {"title": "collections.ts", "notes": [
+   {"text": "readonly arrays mutation methods ko block karte hain"},
+   {"text": "Tuples: exact length aur har index ka apna type"},
+   {"text": "Labels sirf documentation/tooling ke liye hain"}
+  ]},
+  {"text": "Array type ko `Array<string>` bhi likh sakte ho. Iska matlab bilkul `string[]` jaisa hi hai. Angle brackets ek \"type slot\" bharte hain; apne khud ke banana tum Generics lecture me seekhoge."},
+  {"title": "Array ya tuple?", "head": ["", "Array `number[]`", "Tuple `[string, number]`"], "rows": [
+   ["Length", "Koi bhi", "Fixed"],
+   ["Types", "Har item ka same type", "Har position ka alag type"],
+   ["Example", "Marks ki list", "Ek `[name, age]` pair"],
+   ["`Object.entries` deta hai", "tuples ka ek array", "har item `[key, value]` hota hai"]
+  ]},
+  {"title": "Tuples kahan dikhte hain", "text": "Ek function do cheezein tuple ke roop me return kar sakta hai, aur caller unhe destructure karta hai. Agar aage React seekhoge, to uska `useState` bilkul aise hi kaam karta hai."},
+  {"text": "Enums vs literals ka union"},
+  {"text": "**Enum** constants ka ek named set hai. TypeScript ki lagbhag har doosri cheez ke ulat ye **asli JavaScript generate karta hai** (ek object). Do halke alternatives hain: string literals ka union, aur `as const` se mark kiya hua plain object (jo TypeScript ko exact values rakhne aur unhe read-only banane ko kehta hai)."},
+  {"title": "numeric-enum.ts", "notes": [
+   {"text": "Values ke bina members 0 se number hote hain"},
+   {"text": "Numeric enums number se wapas naam ka mapping bhi banate hain"},
+   {"text": "To object dono directions hold karta hai: ek classic surprise"}
+  ]},
+  {"tabs": [
+   {"label": "enum"},
+   {"label": "union literal"},
+   {"label": "as const object"}
+  ]},
+  {"text": "Abhi `(typeof Role)[keyof typeof Role]` ko decode karne ki tension mat lo. Utility types wala lecture `typeof` aur `keyof` ko tukde-tukde me samjhata hai."},
+  {"title": "Labelled jars", "text": "Type kitchen ke jar par laga label hai. `string` kehta hai ki sirf text jayega. Union kehta hai \"chawal ya gehu\". `unknown` bina label ka jar hai: pakane se pehle andar dekhna padega. `any` wo jar hai jise tumne kabhi check na karne ka vaada kiya hai."},
+  {"title": "Teen look-alikes jo confuse karte hain", "head": ["Type", "Kya accept karta hai", "Use karein?"], "rows": [
+   ["`object`", "Wo sab jo primitive nahi hai: objects, arrays, functions", "Kabhi-kabhi, generic constraint ke roop me"],
+   ["`{}`", "`null` aur `undefined` ke alawa koi bhi value, `42` aur `\"a\"` bhi", "Kam hi. Iska matlab \"khali object\" nahi hai"],
+   ["`Object`", "Lagbhag `{}` jaisa", "Nahi. Isse bacho"],
+   ["`Record<string, unknown>`", "Aisa object jiski property values tumhe check karni hongi", "Haan, \"koi object, contents pata nahi\" ke liye"]
+  ]},
+  {"text": "any, unknown, never: special teen"},
+  {"title": "Sabse wide se sabse narrow tak", "layers": [
+   {"label": "unknown", "sub": "koi bhi value"},
+   {"label": "string, number, objects", "sub": "ordinary types"},
+   {"label": "\"GET\", 42, true", "sub": "ek exact value"},
+   {"label": "never", "sub": "koi value hi nahi"}
+  ], "caption": "Neeche wale type ki value upar wale me fit ho jati hai, ulta nahi. any is seedhi ko bilkul ignore karta hai."},
+  {"title": "any vs unknown vs never", "head": ["Type", "Matlab", "Use kar sakte ho?", "Kab"], "rows": [
+   ["`any`", "Type checking se bahar nikal jao", "Kuch bhi, koi error nahi", "Gradual migration, aakhri raasta. Ye virus ki tarah **failta** hai."],
+   ["`unknown`", "Ek value jiske baare me mujhe kuch nahi pata", "Sirf narrowing ke baad", "`any` ka safe replacement: JSON, `catch`, external data"],
+   ["`never`", "Ek value jo exist hi nahi kar sakti", "Isme kuch assign nahi ho sakta", "Jo functions throw karte hain/hamesha loop karte hain, exhaustive checks"],
+   ["`void`", "Koi kaam ki return value nahi", "Result use mat karo", "Jo functions kuch return nahi karte"]
+  ]},
+  {"title": "unknown-vs-any.ts", "notes": [
+   {"text": "any checking ko poori tarah off kar deta hai"},
+   {"text": "Aur jhooth \"number\" tak failta hai"},
+   {"text": "unknown chhune se pehle check karne par majboor karta hai"},
+   {"text": "Step by step: ek object, null nahi, aur key hai"},
+   {"text": "never: ye function kabhi normally return nahi karta"}
+  ]},
+  {"title": "any chhoot ki tarah failta hai", "text": "Ek `any` value assignments ke through behti hai aur chup-chaap jo bhi cheez usse touch ho, un sab ki checking off kar deti hai. `JSON.parse` aur `res.json()` `any` return karte hain, isliye result ko `unknown` me rakho aur check karo. Ek **linter** (jo risky code patterns flag karta hai) `no-explicit-any` rule se haath se likhe `any` ko ban kar sakta hai."},
+  {"title": "void.ts", "notes": [
+   {"text": "void: callers ko wapas aayi cheez ignore karni chahiye"},
+   {"text": "Yahan koi kaam ki value nahi hai"}
+  ]},
+  {"q": "`catch (e)` me pakdi gayi value ya kisi unknown API se aayi value ke liye sabse safe type kaun sa hai?",
+   "options": [
+    "any",
+    "unknown",
+    "object",
+    "never"
+   ],
+   "why": "`unknown` sab kuch accept karta hai lekin use se pehle narrow karne par majboor karta hai. `any` bas checker ko off kar deta hai."},
+  {"text": "as const, assertions aur DOM"},
+  {"title": "as-const.ts", "notes": [
+   {"text": "Normal inference values ko widen kar deta hai"},
+   {"text": "Exact values rakho aur reassignment mana karo"},
+   {"text": "Sirf compile-time: runtime par kuch freeze nahi hota"}
+  ]},
+  {"text": "DOM code ko type karna"},
+  {"text": "TypeScript browser APIs jaanta hai. `getElementById` `HTMLElement | null` return karta hai kyunki element exist nahi bhi kar sakta, aur plain `HTMLElement` me `.value` nahi hota. Ya to jo mila use check karo, ya assert karo."},
+  {"title": "dom.ts", "notes": [
+   {"text": "Pehle null case handle karna padega"},
+   {"text": "Runtime par check karta hai, isliye TS us par bharosa kar sakta hai"},
+   {"text": "Sirf related types ke beech allowed hai"},
+   {"text": "Non-null assertion: galat hua to baad me crash hoga"},
+   {"text": "Tag name element type chunta hai"}
+  ]},
+  {"text": "Dhyan rahe: `as` aur `!` runtime par kuch nahi karte. Jitna zyada inhe use karoge, utni kam TypeScript madad karega. Pehle narrowing try karo, assertion sirf aakhri raaste ke roop me lo."},
+  {"title": "Khud try karo", "text": "`describe(value: string | number | boolean)` likho jo har kind ke liye alag sentence return kare. Sahi result: koi `any` nahi, koi assertion nahi, har branch ke andar `value` par hover karne se ek hi type dikhe, aur `strict` me `describe(null)` compile error ho."},
+  {"title": "Quick interview round", "items": [
+   {"q": "`any` aur `unknown` me kya difference hai?", "a": "`any` type checking disable kar deta hai; uske saath kuch bhi kar sakte ho. `unknown` uska type-safe counterpart hai: usme kuch bhi assign kar sakte ho lekin use karne se pehle narrow karna padta hai (typeof, instanceof, ek guard)."},
+   {"q": "`never` kab milta hai?", "a": "Un functions ke liye jo kabhi return nahi karte (throw/infinite loop), `string & number` jaise impossible combinations ke liye (`&` agle lecture me aayega), aur us bache hue type ke liye jab tum union ke har member ko narrow kar chuke ho, jo exhaustiveness checks me use hota hai."},
+   {"q": "Kya enums achhi idea hain?", "a": "Ye runtime code emit karte hain, numeric enums reverse mappings add karte hain, aur TypeScript 5.0 se pehle koi bhi number accept ho jata tha. String-literal unions ya `as const` objects halke aur erasable hain, isliye kai teams unhe prefer karti hain. Plain string enums abhi bhi theek aur common hain."}
+  ]},
+  {"items": [
+   "Lowercase primitives use karo; `String`, `Object` se bacho.",
+   "Function parameters aur public boundaries annotate karo; local kaam inference par chhodo.",
+   "`const` literal types infer karta hai, `let` widen karta hai; `as const` poore objects me exact values rakhta hai.",
+   "Union + literal types zyadatar cases me enums se behtar closed sets model karte hain.",
+   "`any` ki jagah `unknown`; `never` impossible values mark karta hai; `void` = koi result nahi."
+  ]}
+ ]
+}

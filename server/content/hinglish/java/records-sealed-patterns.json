@@ -1,0 +1,153 @@
+{
+ "title": "Records, Sealed Types aur Pattern Matching",
+ "summary": "Naye features jo boilerplate hata dete hain aur compiler se har case check karwate hain.",
+ "part": "Part 4 · Modern Java",
+ "blocks": [
+  {"text": "Records (Java 16)"},
+  {"text": "**Record** plain data ke liye ek class hai. Ek line se tumhe constructor, accessors, `equals`, `hashCode` aur `toString` mil jaate hain, aur fields final hote hain."},
+  {"text": "Bahut si classes sirf kuch values idhar udhar le jaane ke liye hoti hain: ek point, paise ki amount, ek search result. Constructor, getters, `equals`, `hashCode` aur `toString` haath se likhna lamba hai aur galti hona aasaan hai, khaaskar jab tum ek field add karo aur kisi ek ko update karna bhool jao."},
+  {"title": "Validation wala record", "notes": [
+    {"text": "Compact constructor: values store hone se pehle check karo."},
+    {"text": "Accessors ka naam field ke naam par hota hai, \"get\" ke bina."},
+    {"text": "Equality contents ko compare karti hai."}
+  ]},
+  {"text": "Compiler tumhare liye kya likhta hai"},
+  {"title": "`record Money(long paise, String currency)` se", "head": ["Tumhe milta hai", "Details"], "rows": [
+    ["Do fields", "`private final`"],
+    ["Ek canonical constructor", "`Money(long paise, String currency)`"],
+    ["Do accessors", "`paise()` aur `currency()`"],
+    ["`equals` aur `hashCode`", "Har component se bante hain"],
+    ["`toString`", "`Money[paise=500, currency=INR]`"],
+    ["Setters nahi", "Change karna hai to naya record banao"]
+  ]},
+  {"title": "new Money(500, \"INR\") step by step", "steps": [
+    {"label": "Arguments aate hain", "sub": "500, INR"},
+    {"label": "Compact constructor", "sub": "unhe check ya adjust karo"},
+    {"label": "Fields assign hote hain", "sub": "apne aap, aakhir me"},
+    {"label": "Object ready", "sub": "ab kabhi change nahi hoga"}
+  ]},
+  {"text": "Compact constructor ajeeb lagta hai kyunki usme parameters ke brackets nahi hote. Ise ek checkpoint ki tarah padho: values fields me jaate hue yahan se guzarti hain. Yahin reject kar do to object banta hi nahi."},
+  {"text": "Enums: values ka ek fixed set"},
+  {"text": "Sealed types se pehle unke purane cousin ko samajh lo. **Enum** ek aisa type hai jisme named values ki fixed list hoti hai. Isse order status ya din jaisi cheezon ke liye use karo, jahan plain `String` me `\"SHIPED\"` jaise typos ho sakte hain."},
+  {"title": "Data wala enum", "notes": [
+    {"text": "Is type ke sirf yahi teen objects kabhi exist karenge."},
+    {"text": "Enum constructor swabhav se hi private hota hai."},
+    {"text": "Text ko value me badalta hai, aur anjaan naam par throw karta hai."},
+    {"text": "`ordinal` position hai. Ise store mat karo, kyunki reorder karne par ye badal jaata hai."}
+  ]},
+  {"text": "Switch me enums"},
+  {"title": "Har status ko handle karna", "notes": [
+    {"text": "Switch ke andar naam bina `Status.` ke likhte hain."},
+    {"text": "default ki zarurat nahi: jo switch expression har constant list kare wo complete hota hai."},
+    {"text": "Enums ke liye safe hai, kyunki har constant ka sirf ek object hota hai."}
+  ]},
+  {"text": "Sealed types (Java 17)"},
+  {"text": "**Sealed** interface batata hai ki bilkul kaun se types ise implement kar sakte hain. Set closed hota hai, to compiler ko saari possibilities pata hoti hain."},
+  {"text": "Types ki family ko close kyun karein?"},
+  {"text": "Open interface me kal koi bhi nayi class aa sakti hai, isliye har `switch` ko ek `default` chahiye jo andaza lagaye. Sealed me tum members list karte ho, aur har permitted type ko batana padta hai ki wo kya hai: `final` (aage koi child nahi), `sealed` (apni closed list) ya `non-sealed` (phir se open). Records pehle se final hote hain."},
+  {"text": "Switch me pattern matching (Java 21)"},
+  {"title": "Value kya ho sakti hai ye limit karne ke teen tareeke", "head": ["Tool", "Fixed set kis cheez ka hai", "Har ek kya carry kar sakta hai"], "rows": [
+    ["`enum`", "Single objects", "Baaki ke jaise hi fields"],
+    ["`sealed` interface", "Types", "Bilkul alag fields"],
+    ["Plain interface", "Kisi cheez ka nahi, koi bhi implement kar sakta hai", "Kuch bhi"]
+  ]},
+  {"title": "Har case, compiler se checked", "notes": [
+    {"text": "Sirf ye teen Payment ko implement kar sakte hain."},
+    {"text": "Type se match karo aur typed variable pao."},
+    {"text": "Record pattern field nikaalta hai, aur `when` condition jodta hai."},
+    {"text": "`default` ki zarurat nahi: saare permitted types cover hain. Chautha type add karoge to jab tak handle na karo ye compile nahi hoga."}
+  ]},
+  {"title": "Ek closed family", "root": {"label": "Payment", "sub": "sealed", "children": [
+    {"label": "Card"},
+    {"label": "Upi"},
+    {"label": "Cash"}
+  ]}},
+  {"title": "Switch cases ko kaise try karta hai", "steps": [
+    {"label": "value", "sub": "Upi(\"asha@bank\")"},
+    {"label": "case Card", "sub": "galat type"},
+    {"label": "case Upi when", "sub": "type fit hai, condition true"},
+    {"label": "ruk jao", "sub": "baad ke cases ignore"}
+  ]},
+  {"text": "Order matter karta hai: `when` wala guarded case plain `Upi` case se pehle aana chahiye. Wider case pehle rakhoge to compiler mana kar dega, kyunki narrower case tak kabhi pahunch hi nahi paayega."},
+  {"text": "Plain if statements me pattern matching"},
+  {"title": "Pehle aur baad", "notes": [
+    {"text": "`s` sirf wahin exist karta hai jahan test pakka true ho, isliye ise && ke right side par use kar sakte ho."},
+    {"text": "Is early return ke baad, `numbers` method ke baaki hisse me scope me rehta hai."}
+  ]},
+  {"text": "Aur kuch suvidhaayein"},
+  {"title": "Version ke hisaab se features", "head": ["Feature", "Kab se", "Kya milta hai"], "rows": [
+    ["`var`", "10", "Local variable types infer hote hain"],
+    ["Switch expressions", "14", "Aisa switch jo value return karta hai"],
+    ["Text blocks `\"\"\"`", "15", "JSON aur SQL ke liye multi line strings"],
+    ["Records, `instanceof` patterns", "16", "Kam boilerplate"],
+    ["Sealed types", "17", "Closed hierarchies"],
+    ["Switch patterns, record patterns, virtual threads", "21", "Safer branching, sasti concurrency"],
+    ["Compact source files, scoped values", "25", "Chhote programs, safer shared data"]
+  ]},
+  {"title": "Fixed menu", "text": "Sealed type ke saath kitchen ko har wo dish pata hoti hai jo order ho sakti hai, to wo check kar sakta hai ki har ek ki recipe maujood hai."},
+  {"text": "Apne data ke liye sahi shape chunna"},
+  {"title": "Tumhe kaunsa likhna chahiye?", "root": {"label": "Tum kya model kar rahe ho?", "children": [
+    {"label": "Values ki fixed list", "sub": "enum"},
+    {"label": "Data ka bundle", "sub": "record"},
+    {"label": "Kuch alag shapes me se ek", "sub": "sealed interface + records"},
+    {"label": "Jo time ke saath badalta hai", "sub": "class"}
+  ]}},
+  {"title": "Sab kuch ek chhote model me", "notes": [
+    {"text": "Records me enums aur doosre records ho sakte hain."},
+    {"text": "Pattern ke andar pattern, andar ki values tak pahunch jaata hai."},
+    {"text": "Caller failure case ko bhool nahi sakta."}
+  ]},
+  {"text": "Pehle aur baad"},
+  {"left": {"title": "Purana tareeka"}, "right": {"title": "Record ke saath"}},
+  {"text": "Nested record patterns"},
+  {"title": "Ek structure ko ek hi step me kholna", "notes": [
+    {"text": "Type check karta hai aur chaaron numbers nikaal leta hai (Java 21)."},
+    {"text": "Baaki sab yahan aata hai."}
+  ]},
+  {"title": "Record ko sach me unchangeable rakhna", "notes": [
+    {"text": "Compact constructor me tum parameter ko replace kar sakte ho. Wahi nayi value store hoti hai."},
+    {"text": "Original list change karne se ab team par koi asar nahi padta."}
+  ]},
+  {"title": "Copy ke bina, dono naam ek hi list share karte", "rows": [
+    {"label": "source"},
+    {"label": "team.members"}
+  ]},
+  {"text": "Worked example: area calculator"},
+  {"title": "Sealed shapes aur ek switch", "notes": [
+    {"text": "Type match karo aur radius ek hi step me nikaalo."},
+    {"text": "default nahi. Nayi shape aayegi to handle hone tak yahan build tootega."},
+    {"text": "`%.2f` do decimals print karta hai aur `%n` line khatam karta hai."}
+  ]},
+  {"title": "Records map keys ki tarah", "head": ["Ye kyun kaam karta hai", "Detail"], "rows": [
+    ["`equals` aur `hashCode` free me milte hain", "Barabar components wale do records same key hote hain"],
+    ["Components final hain", "Store hone ke dauran hash change nahi ho sakta, agar component values immutable hon"]
+  ]},
+  {"text": "Text blocks"},
+  {"title": "Readable SQL aur JSON", "notes": [
+    {"text": "Teen quotes block kholte hain (Java 15)."},
+    {"text": "Closing quotes tay karte hain ki kitni indentation hatayi jaaye."}
+  ]},
+  {"title": "Record kab use nahi karna", "text": "Agar object ko time ke saath badalna hai, ya ye chhupana hai ki wo data kaise store karta hai, to normal class likho."},
+  {"title": "Aam galtiyan", "head": ["Symptom", "Wajah", "Fix"], "rows": [
+    ["`cannot find symbol: method getPaise()`", "Record accessors me `get` nahi hota", "`paise()` call karo"],
+    ["`the switch expression does not cover all possible input values`", "Ek permitted type missing hai", "Uska case add karo"],
+    ["`this case label is dominated by a preceding case label`", "Wider case pehle aa gaya", "Guarded ya narrower case ko upar le jao"],
+    ["Record tumhare peeche change ho gaya", "Usme mutable list ya array hai", "Compact constructor me copy kar lo"],
+    ["Switch se `NullPointerException`", "Value `null` thi", "`case null ->` add karo ya pehle check karo"]
+  ]},
+  {"title": "Khud try karo", "text": "`Shape` ko sealed interface ki tarah model karo jisme `Circle` aur `Rectangle` records hon, aur bina default ke switch wala `area` method likho."},
+  {"text": "Interview me chhote data type ke liye record use karna dikhata hai ki tum updated ho."},
+  {"q": "Record tumhare liye kya generate karta hai?", "options": ["Har field ke setters", "Ek database table", "equals, hashCode aur toString", "Defaults wala no-argument constructor"], "why": "Records immutable data carriers hain aur ye methods generate karte hain."},
+  {"q": "Sealed interface par switch me `default` kyun hata sakte hain?", "options": ["Java me default allowed nahi hai", "Warna ye hamesha null return karta hai", "Records ko match nahi kar sakte", "Compiler ko saare permitted types pata hain"], "why": "Subtypes ka set closed hai, isliye switch ko exhaustive ki tarah check kiya ja sakta hai."},
+  {"title": "Interview questions", "items": [
+    {"q": "Kya record kisi class ko extend kar sakta hai?", "a": "Nahi. Record implicitly `java.lang.Record` ko extend karta hai. Wo interfaces implement kar sakta hai."},
+    {"q": "Kya records deeply immutable hote hain?", "a": "Nahi. Reference final hai, lekin uske andar ki list change ho sakti hai jab tak tum compact constructor me copy na karo, jaise `List.copyOf` se."}
+  ]},
+  {"items": [
+    "Records data class ka boilerplate hata dete hain",
+    "Sealed types hierarchy ko close karte hain",
+    "Switch patterns type aur shape par match karte hain",
+    "Jaano ki kaunsa feature kis version me aaya"
+  ]}
+ ]
+}

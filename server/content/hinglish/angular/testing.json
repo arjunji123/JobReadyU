@@ -1,0 +1,119 @@
+{
+ "title": "Angular Apps ko Test karna",
+ "summary": "Vitest aur TestBed se services, components aur HTTP calls ko unit test karo.",
+ "part": "Part 6 · Production ready",
+ "blocks": [
+  {"text": "Kya test karna hai, aur kis se"},
+  {"text": "**Unit test** wo code hai jo tumhari app ke ek chhote piece ko automatically check karta hai. Naye Angular projects tests **Vitest** se chalate hain, jo ek test runner hai, aur **jsdom** use karte hain, jo browser DOM ki nakal hai aur Node me chalti hai. Purane projects Karma aur Jasmine use karte hain, jo bahut similar dikhte hain."},
+  {"title": "Testing ke levels", "layers": [
+    {"label": "End to end", "sub": "real browser, kam, slow (Playwright, Cypress)"},
+    {"label": "Component", "sub": "template aur class saath me"},
+    {"label": "Service aur function", "sub": "bahut saare, fast"}
+  ]},
+  {"title": "Test ki vocabulary", "head": ["Word", "Matlab"], "rows": [
+    ["`describe`", "Tests ka ek group"],
+    ["`it`", "Ek test case"],
+    ["`expect`", "Ek claim jo true honi chahiye"],
+    ["`TestBed`", "Angular ka tool jo test ke liye ek chhoti app banata hai"],
+    ["`fixture`", "Bane hue component ke aas-paas ka wrapper"],
+    ["fake / mock", "Asli dependency ki jagah ek stand-in"],
+    ["`vi.fn()`", "Ek fake function jo apni calls record karta hai"]
+  ]},
+  {"text": "TestBed ek test ke liye kya karta hai"},
+  {"title": "Ek test, shuru se aakhir tak", "steps": [
+    {"label": "Fresh TestBed", "sub": "empty injector"},
+    {"label": "Fakes add karo", "sub": "providers"},
+    {"label": "Create ya inject karo", "sub": "component ya service"},
+    {"label": "Act aur expect", "sub": "red"},
+    {"label": "Tear down", "sub": "sab destroy"}
+  ], "caption": "Kuch bhi agle test me carry nahi hota, to tests kisi bhi order me chal sakte hain."},
+  {"text": "Service ko test karna"},
+  {"title": "cart.spec.ts", "notes": [
+    {"text": "Har test ko fresh TestBed milta hai, to fresh Cart bhi"},
+    {"text": "Signals ko call karke padha jata hai, tests me bhi"},
+    {"text": "Public methods se arrange aur act karo"},
+    {"text": "Result par assert karo, private fields par nahi"}
+  ]},
+  {"text": "`ng test` chalao. Ye files ko watch karta hai aur save par dobara chalta hai. Build pipeline me `ng test --no-watch` use karo."},
+  {"text": "Achha test name behaviour ke baare me sentence ki tarah padhta hai: Cart adds up prices. Aisa nahi: test add method."},
+  {"text": "Component ko test karna"},
+  {"text": "Wo test karo jo user ko dikhega: screen par text aur click par kya hota hai."},
+  {"title": "product-card.spec.ts", "notes": [
+    {"text": "Inputs waise set karo jaise Angular karta"},
+    {"text": "Fake function se output ko suno"},
+    {"text": "Tab tak wait karo jab tak Angular rendering poori na kar le"},
+    {"text": "Wo check karo jo visible hai"},
+    {"text": "Child ka contract: ye product emit karo"}
+  ]},
+  {"title": "Component test ka shape", "steps": [
+    {"label": "Arrange", "sub": "create, inputs set karo"},
+    {"label": "Wait", "sub": "whenStable"},
+    {"label": "Act", "sub": "click, type"},
+    {"label": "Assert", "sub": "expect"}
+  ]},
+  {"title": "whenStable ko prefer karo", "text": "Purane tests redraw force karne ke liye `fixture.detectChanges()` call karte hain. `await fixture.whenStable()` Angular ko waise behave karne deta hai jaise real app me, to missing signal ek failing test ke roop me dikh jata hai."},
+  {"text": "Field me type karna"},
+  {"title": "greeting.spec.ts", "notes": [
+    {"text": "Code se value set karne par koi event fire nahi hota."},
+    {"text": "To input event khud bhejo, jaise asli keystroke karta."},
+    {"text": "Check karne se pehle Angular ko redraw karne do."}
+  ]},
+  {"text": "Dependencies aur HTTP ko fake karna"},
+  {"text": "Tests ko asli server call nahi karna chahiye. Ek fake service provide karo, ya Angular ka testing backend use karo, jo requests pakadta hai aur tumhe unka jawab dene deta hai."},
+  {"title": "product-api.spec.ts", "notes": [
+    {"text": "Network ko ek controllable fake se replace karta hai"},
+    {"text": "Subscribe karo, warna koi request nahi hoti"},
+    {"text": "Fail ho jata hai jab tak is address par theek ek request match na ho"},
+    {"text": "Ise test data se jawab do"},
+    {"text": "Koi unexpected request bachi ho to fail ho jata hai"}
+  ]},
+  {"title": "Ek fake service aur ek guard", "notes": [
+    {"text": "Jo bhi Auth inject karega use fake milega"},
+    {"text": "Guard ko function ki tarah call karte waqt inject() ko kaam karne deta hai"},
+    {"text": "Return hua UrlTree redirect address ki tarah print hota hai"}
+  ]},
+  {"title": "Real life me", "text": "Pilot engine failure ki practice simulator me karta hai, asli plane me nahi. Fake server tumhe 500 error ki practice jab chaho karne deta hai."},
+  {"text": "Failure case bhi hamesha likho. Ek error status flush karo aur check karo ki user ko message dikhta hai."},
+  {"text": "Fake service ke saath ek component"},
+  {"title": "cart-badge.spec.ts", "notes": [
+    {"text": "Fake sirf wahi deta hai jo template padhta hai."},
+    {"text": "Jo bhi Cart inject karega ab use fake milega."},
+    {"text": "Test me signal badalna sabit karta hai ki screen uske saath chalti hai."}
+  ]},
+  {"text": "Aise tests likhna jo kaam ke rahein"},
+  {"text": "Test ko tab fail hona chahiye jab behaviour toote, aur tab green rehna chahiye jab tum sirf code reorganise karo. Jo tests private fields ya exact HTML structure check karte hain wo harmless edits ke baad fail ho jate hain, aur teams jaldi unpar bharosa karna chhod deti hain. Wo dekho jo user ya caller observe kar sakta hai."},
+  {"title": "Brittle aur sturdy", "head": ["Brittle", "Sturdy"], "rows": [
+    ["Check karta hai ki private method call hua", "Screen par result check karta hai"],
+    ["`div > div:nth-child(2)` select karta hai", "`data-testid` attribute ya button select karta hai"],
+    ["Fixed `setTimeout` se wait karta hai", "`whenStable` await karta hai ya fake timers use karta hai"],
+    ["Poore page ka ek bahut bada test", "Har test me ek behaviour"],
+    ["Tests ke beech data share karta hai", "Har baar fresh data banata hai"]
+  ]},
+  {"title": "Fake timers se time control karna", "notes": [
+    {"text": "Is test ke liye asli clock ko replace karta hai"},
+    {"text": "Turant aage kood jata hai, to test fast rehta hai"},
+    {"text": "Doosre tests ke liye asli clock wapas laga do"}
+  ]},
+  {"q": "Angular test me `HttpTestingController` kis kaam aata hai?", "options": ["Asli backend server shuru karne ke liye", "Request speed measure karne ke liye", "HttpClient ki requests pakadne aur unhe test data se jawab dene ke liye", "Route navigation test karne ke liye"], "why": "`provideHttpClientTesting()` ke saath asli network use nahi hota. Tum ek request expect karte ho aur response `flush` karte ho."},
+  {"q": "`TestBed.createComponent` se bane component ke signal input ko value kaise dete hain?", "options": ["`fixture.componentRef.setInput('name', value)`", "`fixture.componentInstance.name = value` assign karo", "Use `angular.json` me add karo", "`TestBed.inject('name')` call karo"], "why": "Signal inputs bahar se assignment ke zariye read-only hote hain. `setInput` unhe waise set karta hai jaise parent binding karti."},
+  {"title": "Symptom, cause, fix", "head": ["Tumhe kya dikhta hai", "Possible cause", "Fix"], "rows": [
+    ["`NG0201: No provider for ...`", "ek dependency provide nahi ki gayi", "use ya uska fake `providers` me add karo"],
+    ["Assertion me text empty hai", "rendering se pehle check hua", "`await fixture.whenStable()`"],
+    ["`Expected one matching request, found none`", "kabhi subscribe nahi kiya, ya URL alag hai", "subscribe karo; query string include karo"],
+    ["Test pass hota hai lekin fail hona chahiye", "`expect` ek aise callback ke andar hai jo kabhi chala hi nahi", "baad me, captured value par assert karo"],
+    ["Component test me `NG0950`", "required input set nahi hua", "wait se pehle `setInput`"]
+  ]},
+  {"title": "Khud try karo", "text": "`Cart.remove` ke liye tests likho: maujooda id remove karne par total kam ho, anjaan id remove karne par kuch na badle. Phir `remove` ko jaanbujhkar tod do. Ye sahi tab hai jab dono tests sahi code ke saath pass hon aur toote hue code ke saath kam se kam ek fail ho. Jo test tumne kabhi fail hote nahi dekha usne kuch sabit nahi kiya."},
+  {"items": [
+    {"q": "TestBed kya hai?", "a": "Angular ki testing utility jo ek chhoti test application banati hai, jahan tum providers aur imports configure kar sakte ho, components create kar sakte ho aur services inject kar sakte ho."},
+    {"q": "Jo component kisi service par depend karta hai use kaise test karte hain?", "a": "Test me `{ provide: RealService, useValue: fake }` se ek fake provide karo, component banao, stability ka wait karo, phir rendered DOM par aur fake ko mili calls par assert karo."},
+    {"q": "Unit aur end-to-end tests me kya difference hai?", "a": "Unit tests chhote pieces ko isolation me check karte hain, fast chalte hain aur failure ki sahi jagah batate hain. End-to-end tests poori app ko real browser me chalate hain, real user journeys par confidence dete hain, lekin slow aur zyada fragile hote hain. Pehle wale bahut saare rakho aur doosre wale kuch hi."}
+  ]},
+  {"items": [
+    "Naye projects `ng test` ke zariye Vitest se test karte hain.",
+    "`TestBed` services aur components banata hai.",
+    "`setInput` use karo, `await whenStable` karo, phir DOM check karo.",
+    "Dependencies aur HTTP ko fake karo. Failures bhi test karo."
+  ]}
+ ]
+}

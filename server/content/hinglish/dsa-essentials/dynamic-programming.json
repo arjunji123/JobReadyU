@@ -1,0 +1,224 @@
+{
+ "title": "Dynamic programming",
+ "summary": "Koi mystery nahi: recursion plus yaad rakhna. 5-step recipe, memo se tabulation tak, aur classic patterns (1D, knapsack, grid, strings) seekho.",
+ "part": "Part 5 · Graphs & DP",
+ "blocks": [
+  {"text": "DP = recursion jo yaad rakhti hai"},
+  {"text": "Recursion lecture ka Fibonacci call tree yaad karo: `fib(2)` do baar compute hua tha, aur repeats badhte badhte `O(2ⁿ)` ho jaate hain. **Dynamic programming** kehti hai: agar wahi sub-problem phir aaye, to **pehli baar answer store kar lo** aur reuse karo. Bas itna hi. Exponential tree `n` alag sub-problems me simat jaata hai, to `O(n)`."},
+  {"text": "DP tab lagti hai jab problem me (1) **overlapping sub-problems** hon (wahi chhote sawaal repeat hote hon) aur (2) **optimal substructure** ho (best answer chhote pieces ke best answers se banta ho). Agar sub-problems overlap nahi karte to ye bas divide and conquer hai."},
+  {"title": "Aise socho", "text": "Exam ki tayyari me tum formulas notebook me likh lete ho taaki baar baar derive na karne pade. Memoization wahi notebook hai: ek baar solve karo, answer likh lo, aur agli baar bas dekh lo."},
+  {"title": "Memo ke saath fib(5): repeated calls turant ruk jaati hain", "root": {"label": "fib(5)", "children": [
+    {"label": "fib(4)", "children": [
+      {"label": "fib(3)", "children": [
+        {"label": "fib(2)", "children": [
+          {"label": "fib(1)"},
+          {"label": "fib(0)"}
+        ]},
+        {"label": "fib(1)"}
+      ]},
+      {"label": "fib(2)", "sub": "from memo"}
+    ]},
+    {"label": "fib(3)", "sub": "from memo"}
+  ]}, "caption": "Green calls turant return ho jaati hain aur koi branch nahi ugati. Recursion lecture ke poore tree se compare karo."},
+  {"text": "5-step recipe"},
+  {"items": [
+    {"title": "State define karo", "text": "`dp[i]` (ya `dp[i][j]`) ka MATLAB kya hai, ek English sentence me? jaise \"amount i banane ke liye fewest coins\". Zyadatar DP failures vague state ki wajah se hoti hain."},
+    {"title": "Transition likho", "text": "`dp[i]` chhote states se kaise compute hota hai? Yahi recurrence hai. Apne AAKHRI choice ke baare me socho."},
+    {"title": "Base cases set karo", "text": "Sabse chhote states jo tum seedha jaante ho: `dp[0] = 0`, `dp[1] = 1`..."},
+    {"title": "Order chuno", "text": "Top-down (recursion + memo) ya bottom-up (loops, chhote states pehle taaki dependencies ready rahein)."},
+    {"title": "Answer dhundho aur space optimise karo", "text": "Answer kis cell me hai? Agar `dp[i]` ko sirf pichli 1-2 rows/values chahiye, to sirf wahi rakho."}
+  ]},
+  {"text": "Recursion se memo, phir table (Fibonacci)"},
+  {"tabs": [
+    {"label": "1. Naive O(2ⁿ)"},
+    {"label": "2. Memoized O(n)", "notes": [
+      {"text": "Koi bhi kaam karne se pehle cache check karo"},
+      {"text": "Return karne se pehle store karo. Time O(n), space O(n) map aur recursion stack ke liye"}
+    ]},
+    {"label": "3. Tabulation O(n)"},
+    {"label": "4. O(1) space"},
+    {"label": "Python"}
+  ]},
+  {"title": "Top-down vs bottom-up", "head": ["", "Memoization (top-down)", "Tabulation (bottom-up)"], "rows": [
+    ["Style", "recursion + cache", "loops jo table bharte hain"],
+    ["Compute karta hai", "sirf zarurat wale sub-problems", "saare sub-problems"],
+    ["Aasaan hai", "recurrence se seedha likhna", "space optimise karna, stack overflow se bachna"],
+    ["Risk", "deep recursion (n = 10⁵ par overflow ho sakta hai)", "loop ka ORDER sahi rakhna padta hai"]
+  ]},
+  {"text": "Interview me pehle memoized recursion likho (recurrence aasani se dikhti hai), phir bolo \"main ise bottom-up me convert kar sakta hoon aur space bhi kam kar sakta hoon.\" Dono dikhane se extra credit milta hai."},
+  {"text": "Pattern 1: 1D decisions (House Robber)"},
+  {"text": "Houses me paisa `[2, 7, 9, 3, 1]`; do adjacent houses nahi loot sakte. House `i` par ya to use **skip** karo (`dp[i-1]` rakho) ya **rob** karo (`dp[i-2] + nums[i]`). State: `dp[i]` = houses `0..i` use karke best total."},
+  {"text": "Ek house par khade ho jao aur sirf **isi** ke baare me socho. Rob karein? To uska paisa plus do house peeche ka best. Skip karein? To ek house peeche ka best rakho. Jo bada ho wo chuno. Tumhe ye yaad rakhne ki zarurat nahi ki kaun se houses chune, bas wo do totals."},
+  {"title": "dp[i] = max(dp[i-1], dp[i-2] + nums[i])", "rows": [
+    {"label": "nums"},
+    {"label": "dp"}
+  ], "caption": "dp[2] = max(7, 2 + 9) = 11. dp[3] = max(11, 7 + 3) = 11 (house 3 skip). dp[4] = max(11, 11 + 1) = 12."},
+  {"title": "houseRobber.js", "notes": [
+    {"text": "Is house ko rob karo: matlab pichla skip kiya hoga"},
+    {"text": "Do-value window ko aage slide karo: array ke bajaye O(1) space"}
+  ]},
+  {"text": "Pattern 2: coin change (unbounded knapsack)"},
+  {"text": "`amount` banane ke liye fewest coins, `coins = [1, 2, 5]` se, amount `11`. State: `dp[a]` = amount `a` ke liye fewest coins. Aakhri coin `c` hai, to best `c` ke liye `dp[a] = 1 + dp[a - c]`. `[1, 3, 4]` aur amount 6 jaise sets par greedy fail hota hai (greedy 4+1+1, optimal 3+3), isliye DP."},
+  {"title": "coins [1, 2, 5]: a = 0..11 ke liye dp[a]", "rows": [
+    {"label": "amount a"},
+    {"label": "min coins"}
+  ], "caption": "dp[11] = 1 + min(dp[10], dp[9], dp[6]) = 1 + min(2, 3, 2) = 3."},
+  {"title": "coinChange.js", "notes": [
+    {"text": "Infinity = \"abhi tak reach nahi hua\". Yahan 0 ya -1 mat use karo, ye min ko bigaad denge"},
+    {"text": "Base case. Baaki har cell isi par banta hai"},
+    {"text": "Har coin ko AAKHRI coin maan kar try karo"},
+    {"text": "Ab bhi Infinity hai to impossible. Complexity O(amount × coins)"}
+  ]},
+  {"q": "Coin change me dp ko 0 ke bajaye Infinity se kyun initialise karte hain?", "options": [
+    "Style choice hai",
+    "Taaki unreachable amounts kabhi valid sasta answer na lagein",
+    "JS ko chahiye",
+    "Memory bachane ke liye"
+  ], "why": "Hum minimise kar rahe hain. Default 0 hota to koi bhi amount free lagta. Infinity ka matlab \"abhi koi solution nahi mila\" hai aur wo har min comparison haar jaata hai."},
+  {"text": "Minimise karne ke bajaye ways gina"},
+  {"text": "*Coin Change II:* coins se amount kitne tarikon se ban sakta hai? Order matter nahi karta (`1+2` aur `2+1` ek hi tarika hai). **Coin loop bahar rakho**: ek coin ke saare use tay ho jaate hain, tab agla coin consider hota hai."},
+  {"title": "coinWays.js", "notes": [
+    {"text": "Counting ka base case 1 hai, 0 nahi"},
+    {"text": "Coins bahar: combinations. Loops badal do to orderings (permutations) count honge"},
+    {"text": "Un ways ko add karo jo is coin par khatam hote hain"}
+  ]},
+  {"title": "Dry run: amount 5, coins [1, 2, 5]", "head": ["Is coin ke baad", "dp[0]", "dp[1]", "dp[2]", "dp[3]", "dp[4]", "dp[5]"], "rows": [
+    ["none", "1", "0", "0", "0", "0", "0"],
+    ["1", "1", "1", "1", "1", "1", "1"],
+    ["2", "1", "1", "2", "2", "3", "3"],
+    ["5", "1", "1", "2", "2", "3", "4"]
+  ]},
+  {"text": "Pattern 3: 0/1 knapsack"},
+  {"text": "Har item **zyada se zyada ek baar** use ho sakta hai. Weights `[1, 3, 4]`, values `[15, 20, 30]`, capacity `4`. Har item aur capacity `w` ke liye: use skip karo (`dp[w]`) ya le lo (`dp[w - weight] + value`). 1D trick: capacity ko **ulta** loop karo taaki item usi pass me dobara use na ho."},
+  {"title": "Dry run: capacity 0..4 ke liye best value", "rows": [
+    {"label": "capacity"},
+    {"label": "no items"},
+    {"label": "+ w1 v15"},
+    {"label": "+ w3 v20"},
+    {"label": "+ w4 v30"}
+  ], "caption": "Capacity 4 par weight-3 item lene se 20 + dp[1] = 35 milta hai, jo akele weight-4 item (30) se behtar hai."},
+  {"title": "knapsack.js", "notes": [
+    {"text": "Ulta: dp[w - weight] me abhi bhi is item se PEHLE ki value hai, to har item ek hi baar count hota hai. Seedha chalo to reuse ho jaata (wo unbounded knapsack / coin change hai)"},
+    {"text": "max(skip, take)"}
+  ]},
+  {"text": "Ek array do kaam kar raha hai: \"is item se pehle\" aur \"is item ke baad\". Right se left jaate waqt left ke cells padhte samay abhi bhi **purane** hote hain. Left se right chaloge to aisa cell padhoge jisne pehle hi ye item le liya hai, aur use phir le loge."},
+  {"title": "Subset-sum family", "text": "Partition Equal Subset Sum, Target Sum aur Last Stone Weight II sab 0/1 knapsack hain, wahi ulta loop. Bas state boolean ho jaati hai (`dp[s]` = \"kya sum s reach ho sakta hai?\") max value ki jagah."},
+  {"text": "Subset sum: kya theek ye total ban sakta hai?"},
+  {"text": "*Partition Equal Subset Sum:* kya array ko do aise halves me baanta ja sakta hai jinka sum barabar ho? Ye wahi hai jaise puchna ki kuch numbers jodkar `total / 2` banta hai ya nahi. Har number zyada se zyada ek baar use hota hai, to ulta loop."},
+  {"title": "canPartition.js", "notes": [
+    {"text": "Odd total kabhi barabar nahi baant sakta"},
+    {"text": "Khaali selection 0 banata hai"},
+    {"text": "Ulta, taaki x do baar use na ho"}
+  ]},
+  {"text": "Grid DP: paths gino"},
+  {"text": "Ek robot top-left se shuru karta hai aur sirf **right ya down** ja sakta hai. Bottom-right tak kitne paths hain? Cell me wo sirf upar se ya left se aa sakta hai, to `paths[r][c]` un dono ka sum hai. Top row aur left column me har cell ka bilkul ek path hai."},
+  {"title": "3 rows x 4 columns: har cell tak paths ki sankhya", "rows": [
+    {"label": "row 0"},
+    {"label": "row 1"},
+    {"label": "row 2"}
+  ]},
+  {"title": "uniquePaths.js", "notes": [
+    {"text": "Memory ki ek row kaafi hai: har nayi row ise reuse karti hai"},
+    {"text": "Update se pehle dp[c] upar wala cell hai; dp[c - 1] pehle hi left wala cell hai"}
+  ]},
+  {"text": "Longest Increasing Subsequence"},
+  {"text": "**Subsequence** original order rakhti hai lekin items skip kar sakti hai. `[10, 9, 2, 5, 3, 7]` me sabse lambi increasing ki length 3 hai, jaise `2, 5, 7`. State: `dp[i]` = wo sabse lambi increasing subsequence ki length jo index `i` par **khatam** hoti hai."},
+  {"title": "[10, 9, 2, 5, 3, 7] ke liye dp", "rows": [
+    {"label": "nums"},
+    {"label": "dp"}
+  ]},
+  {"title": "lis.js", "notes": [
+    {"text": "Koi bhi pichli sequence extend karo jo chhoti value par khatam hoti ho"},
+    {"text": "Best kahin bhi khatam ho sakti hai, to maximum lo. O(n²)"}
+  ]},
+  {"text": "O(n log n) me LIS"},
+  {"text": "Ek array `tails` rakho, jahan `tails[k]` wo **sabse chhoti value hai jo khatam kar sake** length `k + 1` ki increasing subsequence ko. Ye hamesha sorted rehta hai, to har naya number binary search se apni jagah dhundh leta hai: ya to wo pehli value `>= x` ko replace karta hai, ya array ko extend karta hai. `tails` ki length hi answer hai."},
+  {"title": "lisFast.js", "notes": [
+    {"text": "Lower bound: pehla tail jo >= x ho"},
+    {"text": "Chhota ending baad me extend karna aasan hai. Agar lo length ke barabar hai, to sequence abhi badhi"}
+  ]},
+  {"title": "Dry run: [10, 9, 2, 5, 3, 7] ke liye tails", "head": ["x", "Action", "`tails`"], "rows": [
+    ["10", "append", "[10]"],
+    ["9", "replace 10", "[9]"],
+    ["2", "replace 9", "[2]"],
+    ["5", "append", "[2, 5]"],
+    ["3", "replace 5", "[2, 3]"],
+    ["7", "append", "[2, 3, 7]"]
+  ]},
+  {"text": "`tails` ki **length** sahi hai, lekin wo hamesha input ki asli subsequence nahi hoti, to ise sequence ki tarah return mat karo."},
+  {"text": "Pattern 4: do sequences (LCS), 2D table ke saath"},
+  {"text": "`\"abcde\"` aur `\"ace\"` ki **Longest Common Subsequence**. State: `dp[i][j]` = `a` ke pehle `i` letters aur `b` ke pehle `j` letters ki LCS length. Agar aakhri letters match karein to diagonal extend karo: `1 + dp[i-1][j-1]`. Nahi to kisi ek string se letter hatane wale dono options me se behtar lo: `max(dp[i-1][j], dp[i][j-1])`."},
+  {"title": "LCS table: rows = \"abcde\", columns = \"\" a c e", "rows": [
+    {"label": "\"\""},
+    {"label": "a"},
+    {"label": "b"},
+    {"label": "c"},
+    {"label": "d"},
+    {"label": "e"}
+  ], "caption": "Highlighted cells diagonal \"match\" moves a, c, e hain."},
+  {"tabs": [
+    {"label": "JavaScript", "notes": [
+      {"text": "Array.from ALAG rows banata hai. new Array(m).fill(new Array(n)) ek hi row share karta (classic bug)"},
+      {"text": "Letters 0-indexed hain par table 1-indexed hai, isliye i - 1 aur j - 1"},
+      {"text": "Match nahi: a ya b ka aakhri letter ignore karne me jo best ho"}
+    ]},
+    {"label": "Python"}
+  ]},
+  {"text": "Time aur space `O(m × n)`. Kyunki har row ko sirf pichli row chahiye, space `O(n)` tak ghat sakta hai. Yahi 2D shape **Edit Distance**, **Unique Paths** (`dp[i][j] = dp[i-1][j] + dp[i][j-1]`), **Minimum Path Sum** aur **Longest Palindromic Subsequence** bhi solve karti hai."},
+  {"text": "Edit distance"},
+  {"text": "Ek word ko doosre me badalne ke liye kam se kam kitne single-letter **inserts, deletes aur replaces** chahiye? Spell checkers ye use karte hain. `dp[i][j]` = `a` ke pehle `i` letters ko `b` ke pehle `j` letters me badalne ka cost."},
+  {"title": "editDistance.js", "notes": [
+    {"text": "Base cases: khaali word se ya khaali word tak jaane ka cost uski length hai"},
+    {"text": "Aakhri letter same: kuch dena nahi"},
+    {"text": "Nahi to ek operation plus teen chhote problems me se best"}
+  ]},
+  {"title": "Edit distance table: \"horse\" (rows) se \"ros\" (columns)", "rows": [
+    {"label": "\"\""},
+    {"label": "h"},
+    {"label": "o"},
+    {"label": "r"},
+    {"label": "s"},
+    {"label": "e"}
+  ], "caption": "h ko r se replace karo, r delete karo, e delete karo: 3 operations."},
+  {"title": "DP pattern map", "head": ["Pattern", "State", "Transition idea", "Examples"], "rows": [
+    ["Linear / Fibonacci-like", "`dp[i]` i tak ka best", "`dp[i-1]`, `dp[i-2]` se", "Climbing Stairs, House Robber, Decode Ways"],
+    ["Unbounded knapsack", "`dp[amount]`", "har item ko last maan kar try karo", "Coin Change, Coin Change II, Word Break"],
+    ["0/1 knapsack", "`dp[capacity]`, ulta loop", "take ya skip", "Subset Sum, Partition Equal Subset, Target Sum"],
+    ["Grid", "`dp[r][c]`", "upar aur left se", "Unique Paths, Min Path Sum, Maximal Square"],
+    ["Two strings", "`dp[i][j]` prefixes", "match to diagonal, nahi to do drops me best", "LCS, Edit Distance, Distinct Subsequences"],
+    ["Subsequence / LIS", "`dp[i]` i par khatam hone wala best", "saare `j < i` dekho", "Longest Increasing Subsequence, Russian Dolls"],
+    ["Interval", "`dp[l][r]`", "split point k", "Burst Balloons, Matrix Chain Multiplication"]
+  ]},
+  {"title": "Log kyun atak jaate hain", "text": "(1) State words me define nahi ki. (2) Galat order me loop kiya, to cell aisi value padhta hai jo abhi compute nahi hui. (3) Galat base case (jaise knapsack boolean ke liye `dp[0]` `true` hona chahiye). (4) `fill([])` se shared-row bug. (5) Jahan greedy ya sort chal jaata hai wahan DP uthana (pehle counter-example check karo)."},
+  {"title": "DP kaise pehchaanein", "text": "\"number of ways\", \"minimum/maximum cost\", \"can we reach\", \"longest/shortest ... subsequence\" jaise words aur har step par ek choice. Agar brute force aisi recursion hai jisme sub-calls repeat hoti hain, to DP fix hai. Hamesha brute-force recursion se shuru karo aur cache add karo."},
+  {"q": "1D me 0/1 knapsack ke liye capacity loop high se low kyun jaana chahiye?", "options": [
+    "Time bachane ke liye",
+    "Taaki har item zyada se zyada ek baar count ho",
+    "Kyunki arrays right se left bharte hain",
+    "Negatives handle karne ke liye"
+  ], "why": "Neeche jaate waqt dp[w - weight] ko current item ne abhi update nahi kiya hota. Upar jaate to wahi item baar baar add hota (unbounded knapsack)."},
+  {"title": "Khud try karo", "text": "Boolean array ke saath `wordBreak(s, words)` likho jahan `ok[i]` ka matlab \"pehle `i` letters ko words me split kiya ja sakta hai\". Sahi result: `(\"leetcode\", [\"leet\",\"code\"])` true hai, `(\"applepenapple\", [\"apple\",\"pen\"])` true hai aur `(\"catsandog\", [\"cats\",\"dog\",\"sand\",\"and\",\"cat\"])` false hai."},
+  {"title": "Naye problem se working DP tak", "steps": [
+    {"label": "brute-force recursion"},
+    {"label": "state ka naam do", "sub": "wo arguments jo badalte hain"},
+    {"label": "memo add karo"},
+    {"label": "table me badlo", "sub": "chhote states pehle"},
+    {"label": "sirf wahi rakho jo padha jaata hai", "sub": "space bachao"}
+  ]},
+  {"title": "Practice & interview", "items": [
+    {"q": "Climbing Stairs (1 ya 2 steps) aur Min Cost Climbing Stairs.", "a": "Ways ki sankhya ke liye dp[i] = dp[i-1] + dp[i-2] (ye Fibonacci hai). Min cost ke liye: dp[i] = cost[i] + min(dp[i-1], dp[i-2])."},
+    {"q": "Longest Increasing Subsequence.", "a": "O(n²): dp[i] = 1 + max(dp[j]) jahan j < i aur nums[j] < nums[i]. O(n log n): \"tails\" array rakho aur har number ki position binary-search se dhundho."},
+    {"q": "Word Break (kya s ko dictionary words me split kar sakte hain?).", "a": "dp[i] = true agar koi j < i ho jahan dp[j] true ho aur s[j..i) set me ho. dp[0] = true. Set ke saath O(n²)."},
+    {"q": "Edit Distance (word1 → word2).", "a": "Letters equal hon to dp[i][j] = dp[i-1][j-1], nahi to 1 + min(insert dp[i][j-1], delete dp[i-1][j], replace dp[i-1][j-1]). Base: dp[i][0] = i, dp[0][j] = j."},
+    {"q": "Interview: Memoization vs tabulation, aur DP ki complexity general me kya hoti hai?", "a": "Dono sub-problem answers store karte hain. Complexity = (states ki sankhya) × (har transition ka kaam). Memo unused states skip kar sakta hai; tabulation recursion limits se bachata hai aur space ke liye rolling arrays deta hai."}
+  ]},
+  {"items": [
+    "DP = recursion + caching, tab valid jab sub-problems overlap karein aur optimal substructure ho.",
+    "Recipe: state words me define karo, transition, base cases, order, answer (+ space optimisation).",
+    "Brute-force recursion se shuru karo, memo add karo, phir chaaho to table me convert karo.",
+    "Families jaano: 1D (robber), unbounded knapsack (coins), 0/1 knapsack (ulta loop), grid, two-string (LCS/edit distance), LIS.",
+    "Time = states × transition cost; rolling variables aksar O(n) space ko O(1) kar dete hain.",
+    "Jahan DP chalti hai wahan greedy fail ho sakta hai (coins [1,3,4]); chunne se pehle test karo."
+  ]}
+ ]
+}

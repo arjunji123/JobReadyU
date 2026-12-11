@@ -1,0 +1,153 @@
+{
+ "title": "Andar ke parts aur wo saath me kaise kaam karte hain",
+ "summary": "CPU, RAM, SSD, motherboard aur devices: har ek kya karta hai aur machine ko in sab ki zarurat kyun hai.",
+ "part": "Part 1 · The machine",
+ "blocks": [
+  {"text": "Pehle map dekh lo"},
+  {"text": "Koi bhi laptop kholo to ek flat board milta hai jis par **chips** (chhote electronic parts) lage hote hain, ek battery aur kuch cables. Ye confusing lagta hai, par main characters bas kuch hi hain."},
+  {"title": "Main parts", "root": {"label": "Computer", "children": [
+    {"label": "CPU", "sub": "kaam karta hai"},
+    {"label": "RAM", "sub": "working desk"},
+    {"label": "SSD", "sub": "cheezein sambhalta hai"},
+    {"label": "Devices", "sub": "in aur out"}
+  ]}, "caption": "Ye sab motherboard par lage hote hain, ya usme plug hote hain."},
+  {"text": "CPU: kaam karne wala worker"},
+  {"text": "**CPU** (central processing unit), jise **processor** bhi kehte hain, wo chip hai jo instructions execute karti hai. Har instruction bahut chhota hota hai: do numbers jodo, do numbers compare karo, ek value ek jagah se doosri jagah copy karo. Ye smart isliye lagta hai ki ye har second me arabon aise instructions kar deta hai."},
+  {"title": "CPU ye loop baar baar chalata hai", "steps": [
+    {"label": "Fetch", "sub": "agla instruction lao"},
+    {"label": "Decode", "sub": "samjho ki likha kya hai"},
+    {"label": "Execute", "sub": "kar do"},
+    {"label": "Repeat", "sub": "power off hone tak"}
+  ]},
+  {"text": "Ek cook ki kalpana karo jo recipe ki sirf ek line ek baar me padh sakta hai: line uthao, samjho, karo, agli par jao. CPU kabhi poora task ek saath nahi dekhta. Bade kaam isliye ho jaate hain ki wo ek second me arabon chhoti lines nipta deta hai."},
+  {"title": "CPU ke label par likhe words", "head": ["Word", "Simple matlab"], "rows": [
+    ["**GHz** (gigahertz)", "Ek second me arabon clock ticks. Clock wo beat hai jis par CPU kaam karta hai"],
+    ["**Core**", "CPU ke andar ek worker. 8 cores ek saath 8 cheezon par kaam kar sakte hain"],
+    ["**Cache**", "CPU ke andar ek bahut chhoti, bahut fast memory, un data ke liye jo baar baar chahiye"]
+  ]},
+  {"text": "Zyada GHz ka matlab hamesha tez computer nahi hota. Naye chips ki tulna naye chips se karo, sirf numbers se nahi."},
+  {"text": "RAM: working desk"},
+  {"text": "**RAM** (random access memory), jise aksar sirf **memory** bhi bolte hain, wo sab kuch rakhti hai jo tum abhi use kar rahe ho: khule hue apps aur wo document jo tum type kar rahe ho. Ye bahut fast hai, par power jaate hi sab kuch bhool jaati hai."},
+  {"text": "SSD: almari"},
+  {"text": "**SSD** (solid state drive) tumhara data tab bhi rakhta hai jab computer off ho. Tumhari photos, apps aur documents yahin rehte hain. Hum **storage** isi ko keh rahe the. Purane computers me **hard disk** (HDD) hoti hai, jiske andar ghoomti hui disc hoti hai aur wo bahut slow hoti hai."},
+  {"title": "Real life me", "text": "Tum padh rahe ho. **SSD** tumhari bookshelf hai: badi hai, sab kuch rakhti hai, par book laane ke liye uthna padta hai. **RAM** tumhari desk hai: sirf wahi books jo tum use kar rahe ho, bilkul saamne. **CPU** tum ho, padhne aur likhne wale. Badi desk matlab shelf ke kam chakkar."},
+  {"text": "To **save** karne se asal me hota kya hai? Jab tum type karte ho, tumhare words desk (RAM) par rehte hain. Save dabane se wo almari (SSD) me copy ho jaate hain. Aur file kholna ulta safar hai: almari se ek copy desk par aati hai."},
+  {"left": {"title": "RAM", "items": [
+    "Bahut fast",
+    "Chhoti: aam taur par 8 se 32 GB",
+    "Power off hone par khaali ho jaati hai",
+    "Wo rakhti hai jo tum abhi use kar rahe ho"
+  ]}, "right": {"title": "SSD", "items": [
+    "Fast, par RAM se bahut slow",
+    "Badi: aam taur par 256 GB se 2 TB",
+    "Bina power ke bhi data rakhti hai",
+    "Wo sab rakhti hai jo tumne save kiya"
+  ]}},
+  {"text": "GB (gigabyte) aur TB (terabyte) size ke units hain. Agle lecture me inhe achhe se samjhaenge. Abhi ke liye: 1 TB lagbhag 1000 GB hota hai."},
+  {"q": "Tumne ek page type kiya aur save nahi kiya. Power chali gayi. Text kyun gayab ho gaya hoga?", "options": [
+    "CPU ne use delete kar diya",
+    "Wo sirf RAM me tha, jo bina power ke khaali ho jaati hai",
+    "SSD har raat bhool jaati hai",
+    "Screen use store kar rahi thi"
+  ], "why": "Unsaved kaam aam taur par RAM me hota hai. Save karne se wo SSD me copy hota hai. Kuch apps tumhari suraksha ke liye apne aap save kar dete hain."},
+  {"text": "Memory do kism ki kyun hoti hai"},
+  {"text": "Sab kuch RAM kyun nahi bana dete? Kyunki bahut fast memory mehengi hoti hai aur power jaate hi bhool jaati hai. Sab kuch SSD kyun nahi? Kyunki CPU ka zyadatar time wait karne me nikal jaayega. Isliye computers kai kism ki memory ek ke upar ek lagate hain: chhoti aur fast CPU ke paas, badi aur slow thodi door."},
+  {"title": "Memory ladder: sabse fast upar", "layers": [
+    {"label": "CPU registers", "sub": "kuch gine chune values jin par abhi kaam ho raha hai"},
+    {"label": "CPU cache", "sub": "kuch MB, bahut hi fast"},
+    {"label": "RAM", "sub": "kai GB, bahut fast, bina power ke khaali"},
+    {"label": "SSD", "sub": "sainkdon GB, data rakhti hai"},
+    {"label": "Internet aur cloud", "sub": "lagbhag anant, door aur sabse slow"}
+  ]},
+  {"title": "Speed ka rough andaza", "head": ["Kahan se fetch karna", "Bahut mota andaza", "Agar ek CPU cache read 1 second ka hota"], "rows": [
+    ["Cache", "Second ka kuch arabvaan hissa", "1 second"],
+    ["RAM", "Second ka lagbhag 100 arabvaan hissa", "Lagbhag ek minute"],
+    ["SSD", "Second ka lagbhag 100 das-lakhvaan hissa", "Lagbhag ek din"],
+    ["Doosre desh ka server", "Second ka lagbhag dasvaan hissa ya usse zyada", "Saalon"]
+  ]},
+  {"text": "Numbers ratne ki zarurat nahi. Bas order aur gaps ka size yaad rakho. Ye ek idea samjhata hai ki programs cheezein \"load\" kyun karte hain, caching har jagah kyun hoti hai, aur slow app aksar soch nahi raha hota, wait kar raha hota hai."},
+  {"text": "RAM khatam hone par kya hota hai"},
+  {"text": "OS (operating system, wo main program jo machine ko manage karta hai) bas ruk nahi jaata. Wo jo cheezein kuch der se use nahi hui, unhe RAM se nikaal kar SSD par ek area me rakh deta hai, jise **swap** ya **page file** kehte hain. Jab tum us app par wapas click karte ho, to uska data wapas copy karna padta hai. Wahi pause tumhe mehsoos hota hai."},
+  {"title": "Apps switch karna slow kyun ho jaata hai", "steps": [
+    {"label": "RAM lagbhag full hai", "sub": "bahut saare tabs aur apps"},
+    {"label": "Tum ek aur kholte ho", "sub": "use jagah chahiye"},
+    {"label": "OS ek idle app ko SSD par bhejta hai", "sub": "ise swapping kehte hain"},
+    {"label": "Tum us idle app par click karte ho", "sub": "gray"},
+    {"label": "Wo SSD se wapas copy hota hai", "sub": "tum wait karte ho"}
+  ]},
+  {"text": "Motherboard aur devices"},
+  {"text": "**Motherboard** main circuit board hai. Ye saare parts ko jodta hai aur unke beech data le jaata hai, jaise buildings ke beech sadkein. **Device** (ya peripheral) wo hai jo input ya output ke liye use hota hai."},
+  {"head": ["Part", "Kaam", "Type"], "rows": [
+    ["Keyboard, mouse, trackpad", "Tum commands dete ho", "Input"],
+    ["Camera, microphone", "Picture aur sound capture karte hain", "Input"],
+    ["Screen, speakers, printer", "Results dikhate ya chalate hain", "Output"],
+    ["Touchscreen", "Dikhata bhi hai aur touch sense bhi karta hai", "Dono"],
+    ["**GPU** (graphics processor)", "Jo tum dekhte ho wo draw karta hai, bahut zyada ek jaisi maths me achha", "Processing"],
+    ["Battery aur power supply", "Bijli dete hain", "Power"]
+  ]},
+  {"text": "Trace karo: note type karna aur save karna"},
+  {"title": "\"Buy milk\" sentence ko follow karo", "head": ["Step", "CPU kya karta hai", "RAM me kya hai", "SSD me kya hai"], "rows": [
+    ["Notes app kholo", "App start karta hai", "Khud app", "App file, tumhare purane notes"],
+    ["\"Buy milk\" type karo", "Har key press handle karta hai", "Naya text", "Abhi kuch naya nahi"],
+    ["Save dabao", "Text likhne ko kehta hai", "Text", "Text, ab safe"],
+    ["App band karo", "App ko khatam karta hai", "Jagah khaali ho gayi", "Text"],
+    ["Power off aur on", "Machine ko boot karta hai", "Khaali, phir dobara bharti hai", "Text abhi bhi wahin hai"]
+  ]},
+  {"text": "Apna computer check karo"},
+  {"items": [
+    {"title": "Windows", "text": "**Settings** kholo, phir **System**, phir **About**. Processor ka naam aur installed RAM padho. Free storage ke liye **Settings**, **System**, **Storage** kholo."},
+    {"title": "Mac", "text": "Upar left me Apple menu par click karo, phir **About This Mac**. Chip aur memory padho. Free storage ke liye **System Settings**, **General**, **Storage** kholo."},
+    {"title": "Live dekho", "text": "Windows: `Ctrl + Shift + Esc` dabao aur **Performance** page kholo. Mac: **Activity Monitor** kholo aur **Memory** tab par click karo."}
+  ]},
+  {"title": "Symptom, ho sakta hai kaaran, kya try karein", "head": ["Symptom", "Ho sakta hai kaaran", "Kya try karein"], "rows": [
+    ["Sirf tab slow jab bahut kuch khula ho", "RAM full hai", "Unused tabs aur apps band karo"],
+    ["Sab kuch slow, start hona bhi", "Purani hard disk, ya storage lagbhag full", "Kuch space khaali karo. Purani machines ke liye SSD upgrade bahut madad karta hai"],
+    ["Fan tez chal raha hai aur machine garam hai", "CPU zor se kaam kar raha hai", "Task Manager ya Activity Monitor me busy process dhundho"],
+    ["Save karte waqt \"Not enough space\"", "Storage full hai, RAM nahi", "Bade files delete ya move karo, Recycle Bin ya Trash khaali karo"],
+    ["Battery jaldi khatam hoti hai", "Screen brightness ya koi busy program", "Brightness kam karo, busy program band karo"]
+  ]},
+  {"title": "Khud try karo", "text": "Task Manager ya Activity Monitor kholo aur note karo ki kitni memory use ho rahi hai. Paanch aur browser tabs aur ek video kholo, phir dobara dekho. Sahi result: memory in use badhti hai, CPU ka number pages load hote waqt kood jaata hai aur phir wapas gir jaata hai, aur SSD par free storage lagbhag wahi rehti hai."},
+  {"text": "GPU, power aur heat"},
+  {"text": "**GPU** par ek baat zaroor. CPU me kuch strong cores hote hain jo alag alag kaam ek ke baad ek karne me achhe hain. GPU me bahut bade number me simple cores hote hain jo data ke kai tukdon par ek saath wahi sum karte hain. Screen ke lakhon dots ko rang dena bilkul isi tarah ka kaam hai, aur AI ke peeche ki maths bhi."},
+  {"left": {"title": "CPU", "items": [
+    "Kuch powerful cores",
+    "Decisions aur alag alag steps me achha",
+    "Tumhare apps aur OS chalata hai"
+  ]}, "right": {"title": "GPU", "items": [
+    "Hazaaron chhote cores, ek strong ke badle",
+    "Wahi maths baar baar karne me achha",
+    "Graphics, video, AI"
+  ]}},
+  {"text": "Bijli jab kaam karti hai to heat banti hai. Patle laptop me use nikaalne ki jagah kam hoti hai, isliye bahut garam hone par wo jaanbujh kar CPU ko slow kar deta hai. Ise **thermal throttling** kehte hain. Air vents khule rakho, aur heavy kaam laptop ko kambal par rakh kar mat karo."},
+  {"title": "Laptop ki side ke sockets", "head": ["Port", "Dikhta kaisa hai", "Kis kaam me aata hai"], "rows": [
+    ["**USB-A**", "Flat rectangle", "Mouse, keyboard, purane drives"],
+    ["**USB-C**", "Chhota oval, kisi bhi taraf se lag jaata hai", "Charging, data, screens, jo us port me supported ho uske hisaab se"],
+    ["**HDMI**", "Chaudi, tirchhe kone wali", "Monitor ya TV"],
+    ["**Ethernet**", "Chaudi phone plug jaisi", "Wired network"],
+    ["**Audio jack**", "Chhota gol chhed", "Headphones"]
+  ]},
+  {"text": "Sab saath me: ek photo kholna"},
+  {"title": "Tum ek photo par double-click karte ho", "messages": [
+    {"text": "Double click"},
+    {"text": "Photo dhundho"},
+    {"text": "Use RAM me copy karo"},
+    {"text": "Photo data"},
+    {"text": "Ye dots draw karo"},
+    {"text": "Tumhe dikh gayi"}
+  ], "caption": "Simplified. Asli machine me copy karne aur draw karne me doosre chips bhi madad karte hain."},
+  {"title": "Laptop listing kaise padhein", "text": "Coding seekhne ke liye ek recent processor, **16 GB RAM** aur **512 GB SSD** comfortable hai. 8 GB RAM aur 256 GB SSD shuru karne ke liye kaafi hai. Laptop thoda simple hai, sirf isliye seekhna mat taalo."},
+  {"title": "Memory storage nahi hoti", "text": "Log bolte hain \"mere phone ki memory full hai\" jabki matlab storage hota hai. Developer ke roop me inhe alag rakho: **memory = RAM**, **storage = SSD**."},
+  {"q": "Bahut saare apps khule hone par tumhara laptop slow ho jaata hai. Kaun sa part sabse zyada chhota hone ka chance hai?", "options": ["Keyboard", "RAM", "Speaker", "Screen"], "why": "Khule apps RAM me rehte hain. Wo bhar jaaye to computer ko extra space ke roop me bahut slow SSD use karni padti hai."},
+  {"title": "Interview style", "items": [
+    {"q": "RAM aur SSD me kya difference hai?", "a": "RAM fast, temporary memory hai un cheezon ke liye jo abhi chal rahi hain. SSD slow, permanent storage hai jo bina power ke data rakhti hai."},
+    {"q": "CPU kya karta hai?", "a": "Wo baar baar ek instruction fetch karta hai, use decode karta hai aur execute karta hai."}
+  ]},
+  {"items": [
+    "**CPU** instructions follow karta hai: fetch, decode, execute.",
+    "**RAM** use ho rahi cheezon ke liye fast desk hai. Bina power ke khaali ho jaati hai.",
+    "**SSD** wo almari hai jo tumhara data rakhti hai.",
+    "**Motherboard** sab kuch jodta hai. **Devices** input aur output sambhalte hain.",
+    "Kuch kholne ka matlab hai use SSD se RAM me copy karna, taaki CPU us par kaam kar sake."
+  ]}
+ ]
+}

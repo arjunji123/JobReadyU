@@ -1,0 +1,160 @@
+{
+ "title": "Object-Oriented Programming",
+ "summary": "Classes, objects, inheritance, dunder methods, aur kab composition behtar jawab hai.",
+ "part": "Part 4 · Intermediate",
+ "blocks": [
+  {"text": "Classes aur objects"},
+  {"text": "Ab tak data (ek dict) aur behaviour (functions) alag-alag rehte the. **Object-oriented programming** unhe ek saath bundle karta hai. **Class** ek blueprint hai. **Object** (ya **instance**) us blueprint se bani ek cheez hai. Object par stored data **attribute** kehlata hai; class me defined function **method** kehlata hai."},
+  {"title": "Blueprint aur ghar", "text": "Ek architect ke plan se bahut saare ghar ban sakte hain. Har ghar ka apna paint colour aur rehne wale hote hain, par sabka layout same hota hai. Plan class hai; har ghar ek object hai."},
+  {"title": "Pehli class", "notes": [
+   {"text": "Class names CapitalisedWords me likhte hain"},
+   {"text": "__init__ har naye object ke liye apne aap chalta hai"},
+   {"text": "self wo object hai jise set up kiya ja raha hai"},
+   {"text": "Har normal method object ko self ki tarah receive karta hai"},
+   {"text": "Class ko call karne se instance banta hai"},
+   {"text": "Python ise Account.deposit(asha, 100) bana deta hai"}
+  ]},
+  {"text": "`self` ka seedha matlab hai \"wo object jiske baare me abhi baat ho rahi hai\". Jab tum `asha.deposit(100)` likhte ho, Python chupke se `asha` ko `self` ki tarah pass kar deta hai. Isliye `self.balance` Asha ka balance hai, kisi aur ka nahi."},
+  {"title": "Ek class, do objects", "root": {"label": "Account", "sub": "methods: deposit", "children": [
+   {"label": "asha", "sub": "balance = 100"},
+   {"label": "ravi", "sub": "balance = 500"}
+  ]}, "caption": "Methods class par ek hi baar store hote hain. Attribute values har object par store hoti hain."},
+  {"text": "Class attributes vs instance attributes"},
+  {"title": "Shared aur personal data", "notes": [
+   {"text": "Class attribute: sab instances me shared"},
+   {"text": "Shared mutable list: lagbhag hamesha bug"},
+   {"text": "Har object ke liye nayi list"},
+   {"text": "Assign karne se instance attribute bann jata hai jo class wale ko chhupa deta hai"}
+  ]},
+  {"text": "Class attribute classroom ka notice board hai: ek board jo sab padhte hain. Instance attribute tumhari apni notebook hai. `a.school = \"Other\"` board ko dobara paint nahi karta. Wo Asha ki notebook me ek line likhta hai, jise wo pehle padhti hai."},
+  {"text": "Encapsulation aur properties"},
+  {"text": "**Encapsulation** ka matlab hai ki object apna data khud sambhalta hai. Python me sach me private attributes nahi hote. Shuru me underscore, `_balance`, ek tameez se kiya gaya ishara hai ki \"internal hai, mat chhuo\". **Property** se tum checks add kar sakte ho jabki callers seedha attribute access likhte rehte hain."},
+  {"title": "Validated property", "notes": [
+   {"text": "__init__ bhi neeche wale setter se hokar jata hai"},
+   {"text": "@ wali lines decorators hain: wo agle function ka behaviour badal dete hain"},
+   {"text": "Jab koi item.price assign karta hai tab chalta hai"},
+   {"text": "Asli value _price ke neeche rakhi hai"}
+  ]},
+  {"text": "Decorators ko ab se do lectures baad poora samjhaya jayega. Do leading underscores wala naam, `__secret`, andar se `_ClassName__secret` ho jata hai (**name mangling**) taaki subclasses me clash na ho; ye security nahi hai."},
+  {"text": "Inheritance"},
+  {"text": "**Inheritance** se ek class doosri ko reuse kar sakti hai. **Child** (subclass) ko **parent** (superclass) se sab kuch mil jata hai aur wo methods add ya **override** (replace) kar sakta hai."},
+  {"title": "Overriding aur super()", "notes": [
+   {"text": "Manager, Employee se inherit karta hai"},
+   {"text": "Parent ko apne attributes khud set up karne do"},
+   {"text": "Parent ka result reuse karo, phir use extend karo"},
+   {"text": "Same call, alag behaviour: polymorphism"},
+   {"text": "Manager bhi ek Employee hai"}
+  ]},
+  {"text": "**Polymorphism** ka matlab hai ki alag objects ek hi message ka jawab apne-apne tarike se dete hain. Python **duck typing** bhi follow karta hai: object me wahi method hai jo chahiye, to uski class se farq nahi padta."},
+  {"text": "Multiple inheritance aur MRO"},
+  {"title": "Method resolution order", "notes": [
+   {"text": "super() ka matlab \"MRO me agla\" hai, sirf \"mera parent\" nahi"},
+   {"text": "Do parents; jis order me likha hai wo matter karta hai"}
+  ]},
+  {"title": "Child ke liye search order", "steps": [
+   {"label": "Child"},
+   {"label": "Left"},
+   {"label": "Right"},
+   {"label": "Base"},
+   {"label": "object"}
+  ], "caption": "MRO (method resolution order) wo list hai jise Python method dhundne ke liye walk karta hai. Har class aakhir me `object` se inherit karti hai."},
+  {"text": "Dunder methods"},
+  {"text": "Double underscores wale naam ke methods (**dunder** methods) wo hooks hain jinhe Python tumhare liye call karta hai. Inse tumhare objects `print`, `==`, `len` aur `+` ke saath kaam karte hain."},
+  {"title": "Objects ko built-in jaisa banana", "notes": [
+   {"text": "Developer-friendly text; __str__ na ho to print bhi yahi use karta hai"},
+   {"text": "len(mix) se call hota hai"},
+   {"text": "Python ko jhooth bolne ki jagah doosri taraf try karne deta hai"},
+   {"text": "+ operator se call hota hai"}
+  ]},
+  {"title": "Common dunder methods", "head": ["Method", "Kab trigger hota hai"], "rows": [
+   ["`__init__`", "object banate waqt"],
+   ["`__str__` / `__repr__`", "`print(x)` / REPL aur debugging"],
+   ["`__eq__`, `__lt__`", "`==`, `<` (aur sorting)"],
+   ["`__hash__`", "set me ya dict key ki tarah use karna"],
+   ["`__len__`, `__getitem__`", "`len(x)`, `x[0]`"],
+   ["`__enter__`, `__exit__`", "`with` blocks"]
+  ]},
+  {"title": "Equality aur hashing", "text": "`__eq__` ke bina do objects tabhi equal hote hain jab wo ek hi object ho. `__eq__` define karoge to Python default hash hata deta hai, isliye object ko set me rakhna ho to `__hash__` bhi add karo."},
+  {"text": "Class methods, static methods, abstract classes"},
+  {"title": "Alternative constructors aur contracts", "notes": [
+   {"text": "ABC: abstract base class"},
+   {"text": "Har concrete subclass ko ye dena hi padega"},
+   {"text": "... ek placeholder body hai"},
+   {"text": "Class (cls) receive karta hai, aksar objects banane me use hota hai"},
+   {"text": "Kuch receive nahi karta: bas ek plain function jo yahan group kiya gaya hai"}
+  ]},
+  {"text": "Walkthrough: Python asha.deposit ko kaise dhundta hai"},
+  {"text": "Object apna **data** khud store karta hai, par uske **methods** class par sirf ek baar rehte hain. To `asha.deposit(100)` likhne par kya hota hai?"},
+  {"title": "Attribute lookup", "steps": [
+   {"label": "asha.__dict__", "sub": "owner, balance"},
+   {"label": "Account", "sub": "deposit yahan mila"},
+   {"label": "MRO ke parents", "sub": "na mile to yahan check"},
+   {"label": "AttributeError", "sub": "kuch match nahi hua"}
+  ], "caption": "Search pehle match par ruk jata hai. Properties special case hain: class par property ko instance dictionary se pehle dekha jata hai."},
+  {"title": "Wahi call, lambe tarike se", "notes": [
+   {"text": "__dict__ dikhata hai ki ye object khud kya store karta hai"},
+   {"text": "Python ise agli line wale form me badal deta hai"},
+   {"text": "Wahi function, bas object ko haath se self ki tarah pass kiya"}
+  ]},
+  {"title": "Symptom, wajah, fix", "head": ["Symptom", "Wajah", "Fix"], "rows": [
+   ["`takes 1 positional argument but 2 were given`", "Method `self` ke bina define kiya", "Pehle parameter ki tarah `self` add karo"],
+   ["`AttributeError: object has no attribute`", "Child ke `__init__` ne `super().__init__()` call hi nahi kiya", "Use pehle call karo"],
+   ["Ek object badla aur sab badal gaye", "Mutable class attribute", "List ko `__init__` me banao"],
+   ["Property me `RecursionError`", "Setter `self.price` me assign karta hai, to khud ko hi call karta hai", "`self._price` me store karo"]
+  ]},
+  {"text": "Inheritance ke bajay composition"},
+  {"left": {"title": "Inheritance: \"is a\"", "items": [
+   "Manager ek Employee hai",
+   "Child parent ke internals se kaske bandha hota hai",
+   "Gehri chains follow karna mushkil ho jata hai"
+  ]}, "right": {"title": "Composition: \"has a\"", "items": [
+   "Car ke paas ek Engine hai",
+   "Poora badle bina part swap kar sakte ho",
+   "Fake part ke saath test karna aasaan"
+  ]}},
+  {"text": "**Composition** ka matlab hai ki object doosre objects ko hold karta hai aur kaam unhe delegate karta hai. Jab tak sach me \"is a\" relationship na ho, ise prefer karo. Aur jahan function aur dict kaafi hain wahan class zabardasti mat ghusao."},
+  {"title": "OOP ke chaar ideas", "head": ["Idea", "Ek line me"], "rows": [
+   ["Encapsulation", "object apna data khud guard karta hai"],
+   ["Abstraction", "dikhao kya karta hai, chhupao kaise"],
+   ["Inheritance", "class ko reuse aur specialise karo"],
+   ["Polymorphism", "same call, type ke hisaab se behaviour"]
+  ]},
+  {"text": "`self` bhoolna har kisi ke saath hota hai. Python bole 'takes 1 positional argument but 2 were given', to pehla parameter check karo."},
+  {"text": "Sab jodkar: ek chhoti library"},
+  {"text": "Interviews me design questions aksar aise hote hain: \"library model karo\" ya \"parking lot model karo\". Pehle nouns ki list banao (wo classes banenge) aur verbs ki (wo methods banenge)."},
+  {"title": "library.py", "notes": [
+   {"text": "Computed attribute: ye borrower se kabhi disagree nahi kar sakta"},
+   {"text": "Library ke paas books HAIN: composition"},
+   {"text": "Dict se title ke hisaab se quick lookup milta hai"},
+   {"text": "Object apna rule khud enforce karta hai"}
+  ]},
+  {"title": "Run time par objects", "root": {"label": "library", "sub": "Library", "children": [
+   {"label": "Book Dune", "sub": "borrower: Asha"},
+   {"label": "Book Emma", "sub": "borrower: None"}
+  ]}},
+  {"text": "Apne objects ko sort karna"},
+  {"title": "Comparison methods", "notes": [
+   {"text": "== aur < se >, <= aur >= bhar deta hai"},
+   {"text": "sorted() < par depend karta hai"},
+   {"text": "print use karta hai"}
+  ]},
+  {"title": "Mixins", "text": "**Mixin** ek chhoti class hoti hai jo sirf ek ability add karti hai, jaise object ko JSON me badalna, aur multiple inheritance se main parent ke saath mila di jati hai. Mixins ko apni state se door rakho to unhe samajhna aasaan rehta hai."},
+  {"q": "`self` kya hai?", "options": ["Class ke liye ek keyword", "Wo instance jis par method call hua", "Parent class", "Ek global variable"], "why": "Ye ek aam parameter name hai (strong convention ke saath) jo instance receive karta hai."},
+  {"q": "`len(obj)` kaun sa dunder method call karta hai?", "options": ["`__size__`", "`__count__`", "`__len__`", "`__init__`"], "why": "`len` kaam `__len__` ko delegate kar deta hai."},
+  {"title": "Interview questions", "items": [
+   {"q": "`__str__` vs `__repr__`?", "a": "`__str__` users ke liye readable form hai. `__repr__` developers ke liye unambiguous form hai, aur `__str__` na ho to wahi fallback banta hai."},
+   {"q": "`@classmethod` vs `@staticmethod`?", "a": "Class method ko class milti hai aur wo usi ke saath kaam karta hai, jaise alternative constructor. Static method ko automatically kuch nahi milta."},
+   {"q": "MRO kya hai?", "a": "Wo order jisme Python attribute ke liye classes ko search karta hai. Ye C3 linearisation algorithm se nikalta hai aur `Class.__mro__` se dikhta hai."},
+   {"q": "`__new__` vs `__init__`?", "a": "`__new__` object banata aur return karta hai; `__init__` phir use initialise karta hai. `__new__` ko tum shayad hi override karoge."}
+  ]},
+  {"title": "Khud try karo", "text": "Ek `Stack` class model karo jisme `push`, `pop`, `peek` aur `__len__` ho, aur andar ek list rakho (composition, `class Stack(list)` nahi). Sahi behaviour: `push(1)` aur `push(2)` ke baad `len(s)` 2 ho, `s.pop()` 2 de, `s.peek()` 1 de, aur khaali stack se pop karne par tumhare likhe message ke saath error aaye."},
+  {"items": [
+   "Class blueprint hai; instances apne attributes khud rakhte hain.",
+   "Mutable data `__init__` me rakho, class par nahi.",
+   "Caller code badle bina validate karne ke liye `@property` use karo.",
+   "`super()` MRO ko follow karta hai.",
+   "Dunder methods tumhare objects ko Python syntax se jodte hain.",
+   "Jab tak sach me \"is a\" na ho, composition prefer karo."
+  ]}
+ ]
+}

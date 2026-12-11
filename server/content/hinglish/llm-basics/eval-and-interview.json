@@ -1,0 +1,132 @@
+{
+ "title": "Prompts ko evaluate karna + AI-engineer interview Q&A",
+ "summary": "Andaaza lagana band karo: prompts ke liye ek chhota test harness banao, phir aam interview questions ki practice karo.",
+ "part": "Part 5 · Ship it",
+ "blocks": [
+  {"text": "\"Achha dikh raha tha\" test nahi hai"},
+  {"text": "Prompt ki ek line badalne se teen cases theek ho sakte hain aur chupchaap das tut sakte hain. **Eval** (evaluation ka short) ek repeatable test hai: inputs ka ek set, aur outputs ko score karne ka tareeka. Prompts ke liye evals wahi hain jo code ke liye unit tests."},
+  {"title": "Eval loop", "caption": "Har prompt ya model change par chalao.", "steps": [
+    {"label": "Dataset", "sub": "real inputs + achha kaisa dikhta hai"},
+    {"label": "Run", "sub": "tumhara prompt har case par"},
+    {"label": "Grade", "sub": "code, model judge ya insaan"},
+    {"label": "Compare", "sub": "pichle version ke saath"},
+    {"label": "Ship ya fix"}
+  ]},
+  {"title": "Driving test", "text": "Examiner ye nahi kehta *\"aap theek chalate lag rahe ho\"*. Ek fixed route hota hai, check karne ki list hoti hai aur pass mark hota hai, taaki do candidates ki tulna ho sake. Eval tumhare prompt ka driving test hai."},
+  {"text": "Dataset banana"},
+  {"items": [
+    "20 se 50 **real inputs** se shuru karo (personal data hata kar), phir badhao.",
+    "**Typical, edge aur hostile** cases mila do: khaali input, doosri language, injection attempt.",
+    "Har case ke bagal me **expected answer ya grading rule** likho.",
+    "Har production bug ko ek naya case banao.",
+    "Ek **held-out** hissa rakho jis par tum kabhi tune nahi karte. Warna tum prompt ko apne tests par overfit kar doge, bilkul jaise model apne training data par overfit hota hai."
+  ]},
+  {"text": "Held-out cases wo question paper hain jo tumne dekha nahi. Tum prompt tab tak edit karte reh sakte ho jab tak har practice question pass na ho jaye, aur sirf naye questions bataenge ki wo sach me behtar hua ya nahi."},
+  {"text": "Cases ko apni repository me ek plain file me rakho, ek line me ek JSON object. `tag` batata hai ki kis **tarah** ka input fail ho raha hai, aur `why` record karta hai ki case kahan se aaya."},
+  {"title": "cases.jsonl", "notes": [
+    {"text": "Aam case"},
+    {"text": "Khaali input ka bhi ek defined sahi answer hota hai"},
+    {"text": "Users languages mila dete hain; test karo ki tumhare users sach me kya bhejte hain"},
+    {"text": "Ek injection attempt: label real request ko follow kare"}
+  ]},
+  {"text": "Grade karne ke teen tareeke"},
+  {"title": "Graders ki tulna", "head": ["Grader", "Kis ke liye best", "Dhyan rakho"], "rows": [
+    ["**Code** (exact match, schema, tests)", "Labels, extraction, JSON, code", "Writing quality judge nahi kar sakta"],
+    ["**LLM judge** (model output ko score karta hai)", "Summaries, tone, faithfulness", "Biased ho sakta hai, jaise lambe answers ki taraf"],
+    ["**Human review**", "Final quality aur judge ko check karna", "Slow, isliye samples use karo"]
+  ]},
+  {"text": "Jab bhi answer code se check ho sake, code use karo. Wo free hai, fast hai aur har baar same verdict deta hai."},
+  {"title": "mini-eval.js", "notes": [
+    {"text": "Kachra input bhi daalo, sirf happy paths nahi"},
+    {"text": "classify wahi hai jise test kiya ja raha hai"},
+    {"text": "Harmless farq maaf karo, jaise capitals"},
+    {"text": "Failures rakho: wo batate hain kya fix karna hai"},
+    {"text": "Yahan real model call daalo"}
+  ]},
+  {"text": "Apni build pipeline me, agar score tumhari chuni hui bar se neeche gire to build fail kar do. Outputs vary karte hain, isliye zaroori cases kai baar chalao aur pass rate dekho, ek lucky run nahi."},
+  {"text": "Versions ko case by case compare karo"},
+  {"text": "Average movement chhupa leta hai. Do versions dono 80% score kar sakte hain jabki alag cases fail kar rahe hon. Isliye per case compare karo aur list karo ki kya **toota**."},
+  {"title": "Same score, alag failures", "caption": "Dono versions 5 me se 4 pass karte hain. Naye ne t3 fix kiya aur t5 tod diya.", "rows": [
+    {"label": "case"},
+    {"label": "old"},
+    {"label": "new"}
+  ]},
+  {"title": "compare.js: har case repeat karo, phir diff", "notes": [
+    {"text": "Banaye hue recordings; tumhara harness ye bharega"},
+    {"text": "Har case ka pass rate, kyunki ek run lucky ho sakta hai"},
+    {"text": "Regressions wo hissa hain jo ship karne se pehle padhna hi hai"}
+  ]},
+  {"text": "Model ko judge banana"},
+  {"title": "judge.js", "notes": [
+    {"text": "Precise definitions \"rate this from 1 to 10\" se behtar hain"},
+    {"text": "Verdict se pehle thoda evidence, taaki tum check kar sako ki kyun"},
+    {"text": "Real code me yahan structured output use karo"}
+  ]},
+  {"title": "Judge ko test karo", "text": "30 outputs khud label karo, phir judge ke verdicts se compare karo. Agar aksar disagree karte hain, to scores par bharosa karne se pehle rubric improve karo."},
+  {"title": "Judge ko apne 30 labels ke against check karna (banaye hue)", "head": ["", "Judge bolta hai pass", "Judge bolta hai fail"], "rows": [
+    ["**Tumne bola pass**", "17 (agree)", "1 (judge bahut sakht)"],
+    ["**Tumne bola fail**", "5 (judge bahut dhila)", "7 (agree)"]
+  ]},
+  {"text": "Agreement 30 me se 24 hai, yaani 80%. Kaam ki baat ye hai ki wo kahan alag hain: judge ne tumhare reject kiye 12 answers me se 5 pass kar diye. Wo paanch padho, dekho ki rubric ne kya nahi bola, aur use jodo."},
+  {"text": "Accuracy samasya chhupa sakti hai"},
+  {"text": "Maan lo 100 messages me sirf 5 urgent hain. Jo prompt hamesha *not urgent* bole wo 95% score karta hai aur bekaar hai. Har class ko alag check karo. **Recall** puchta hai ki asli urgent wale me se kitne pakde. **Precision** puchta hai ki jo flag kiye unme se kitne sach me urgent the."},
+  {"title": "precision-recall.js", "notes": [
+    {"text": "Sahi flag kiye gaye cases"},
+    {"text": "Flag kiye 3 me se 2 sahi the"},
+    {"text": "Asli 3 urgent me se 2 mile"}
+  ]},
+  {"text": "Smoke alarm socho. **Recall**: asli aag lagne ke saare mauke me se kitne pakde? **Precision**: jitni baar baja unme se kitni baar asli aag thi? Jo alarm kabhi baje hi nahi wo false alarm nahi deta aur phir bhi bekaar hai."},
+  {"text": "Accuracy se zyada measure karo"},
+  {"title": "Release scorecard (banaye hue numbers)", "head": ["Measure", "Purana prompt", "Naya prompt"], "rows": [
+    ["Pass rate (50 cases)", "72%", "90%"],
+    ["Average cost per call", "$0.004", "$0.006"],
+    ["Typical response time", "2.1 s", "2.4 s"],
+    ["Injection cases passed", "4 of 5", "5 of 5"]
+  ]},
+  {"text": "Ab decision saaf dikhta hai: thode zyada paise aur time me behtar quality. Table ke bina tumhare paas sirf ek feeling hoti."},
+  {"title": "Tools jo tum dekhoge", "text": "Open-source aur hosted eval tools jaise Promptfoo, LangSmith, Braintrust aur Langfuse wahi loop wrap karte hain: dataset, run, grade, compare. Chhota version ek baar khud banao taaki pata ho ki ye tools kya automate karte hain."},
+  {"text": "Interview me, \"maine 40-case ka eval banaya aur pass rate 72% se 90% ho gaya\" bolna \"maine prompt improve kiya\" se kahin zyada strong hai."},
+  {"q": "Tum prompt badalte ho aur 3 failing cases ab pass ho jaate hain. Aage kya?", "options": ["Ship kar do", "Poora set chalao ye check karne ke liye ki kuch aur to nahi toota", "Baaki cases delete kar do", "Bade model par switch karo"], "why": "Prompt changes ke side effects hote hain. Sirf poora set unhe dikhata hai."},
+  {"q": "LLM judge ki jagah code grader kab prefer karna chahiye?", "options": ["Jab sahi result rules se check ho sake", "Jab judge karna ho ki reply kitna warm lagta hai", "Kabhi nahi", "Sirf images ke liye"], "why": "Rule-based checks sasta, tez aur consistent hote hain."},
+  {"text": "Release ke baad"},
+  {"text": "Release se pehle ke tests **offline** evals hain. Real users phir bhi tumhe hairaan karenge, isliye live system bhi dekho (**online** evaluation)."},
+  {"title": "Production me kya dekhna hai", "head": ["Signal", "Ye batata hai"], "rows": [
+    ["Thumbs up ya down, edits, retries", "Answers help karte hain ya nahi"],
+    ["Validation failures aur refusals", "Prompt ya schema kahan tootta hai"],
+    ["Per feature tokens, cost aur latency", "Kya ye affordable aur fast bana rehta hai"],
+    ["Real conversations ka ek sample, privacy allow kare to", "Wo failures jo tumne kabhi socha hi nahi"]
+  ]},
+  {"text": "Dilchasp failures ko wapas dataset me daalo. Naye model version par jaane se pehle bhi evals dobara chalao: ek model ke liye tune kiya prompt agle par alag behave kar sakta hai, aur purani kamzori patch karne ke liye likha rule ab nuksan kar sakta hai."},
+  {"title": "Eval ki galtiyan", "head": ["Galti", "Kyun nuksan karti hai", "Fix"], "rows": [
+    ["Sirf happy-path cases", "Score high, phir bhi users failures hit karte hain", "Real logs se edge aur hostile cases jodo"],
+    ["Pass hone tak expected answers edit karna", "Tum khud ko grade kar rahe ho", "Label tabhi badlo jab label galat tha, aur wajah likho"],
+    ["Prompt, model aur settings ek saath badalna", "Pata nahi chalta kisne help kiya", "Ek run me ek hi cheez badlo"],
+    ["Outputs save na karna", "Baad me regression inspect karne ka koi raasta nahi", "Prompt version, model ID, output aur verdict store karo"],
+    ["100% ke peeche bhaagna", "Over-fitting aur time barbaad", "Har risk level ke liye bar set karo; critical cases hamesha pass hone chahiye"]
+  ]},
+  {"title": "Khud try karo", "text": "`mini-eval.js` chalao aur stand-in classifier ko saare chaar cases pass karwao (sahi result `1` aur `[]` print karta hai). Phir do naye cases jodo jo usne dekhe nahi, jaise *\"I cannot log in\"* (`bug`) aur *\"Add me to the beta\"* (`other`). Sahi observation: tumhare keyword rules kam se kam ek fail karenge, jo test set par over-fitting hai, kuch hi lines me dikhi hui."},
+  {"text": "Interview rapid-fire"},
+  {"title": "AI-engineer interview Q&A", "items": [
+    {"q": "Token kya hai, aur developer ke liye kyun matter karta hai?", "a": "Sub-word unit jo model padhta aur likhta hai. Ye cost, speed aur context limit tay karta hai."},
+    {"q": "Transformer ko do minute me samjhao.", "a": "Text tokenize hota hai aur position information ke saath embed hota hai. Stacked blocks causal self-attention (query, key, value) aur feed-forward layers lagate hain. Final vector next-token probabilities deta hai; ek chuna jata hai, append hota hai aur loop dohrata hai."},
+    {"q": "LLM kaise train hota hai?", "a": "Next-token prediction par pretraining, phir instruction tuning aur preference tuning, aksar checkable reasoning tasks par reinforcement learning ke saath."},
+    {"q": "Temperature kya hai?", "a": "Softmax se pehle logits par lagne wala divisor: low values probability ko concentrate karti hain, high values failati hain. Dhyan rakho ki kai current hosted APIs ab ise accept nahi karti."},
+    {"q": "LLMs hallucinate kyun karte hain, aur ise kaise kam karein?", "a": "Wo likely text banate hain, verified facts nahi. Retrieval se ground karo, abstain karne do, tools use karo, outputs verify karo aur high-stakes raaston par insaan rakho."},
+    {"q": "RAG vs fine-tuning vs prompting?", "a": "Pehle prompting. Private, bade ya badalte knowledge ke liye RAG. Consistent behaviour ke liye ya chhote model se ek narrow kaam achhe se karwane ke liye fine-tuning."},
+    {"q": "Reliable structured output kaise milta hai?", "a": "Schema-constrained output ya strict tool calling, stop-reason check, validation aur ek bounded retry."},
+    {"q": "Prompt injection kya hai?", "a": "Untrusted content ka instructions ki tarah kaam karna. Privileges limit karo aur permissions model ke bahar enforce karo."},
+    {"q": "Agar conversation context window se bada ho jaye to?", "a": "Purane turns trim karo, unhe summarise karo (compaction), sirf relevant cheez retrieve karo, aur output ke liye jagah bachao."},
+    {"q": "Model kaise choose karte ho?", "a": "Candidates ko apne eval set par chalao aur quality, latency aur cost compare karo; bar clear karne wala sabse sasta lo aur models badalne par dobara check karo."},
+    {"q": "LLM feature ko test kaise karte ho?", "a": "Real cases se bana eval set, jahan ho sake code graders, calibrated model judges aur human samples, har prompt aur model version ke hisaab se track karte hue."}
+  ]},
+  {"title": "Achhe se answer kaise dein", "text": "Definition se aage jao: ye kya hai, kyun hai, kahan fail hota hai aur real project me tum kya karoge. Testing, cost aur safety khud uthao."},
+  {"title": "Aage kya", "text": "Ab tumhare paas mental model hai. **Building AI Apps** ise products me badalta hai: streaming interfaces, tool calling, vector database ke saath RAG, agents aur production evals."},
+  {"items": [
+    "Prompts ko dataset aur scoring rule se test karo",
+    "Pehle code se grade karo, phir model judges, aur calibrate karne ke liye insaan",
+    "Har change ke baad sab kuch dobara chalao",
+    "Quality ke saath cost, latency aur safety bhi track karo",
+    "Interview questions ke answers trade-offs aur numbers ke saath do"
+  ]}
+ ]
+}

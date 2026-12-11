@@ -1,0 +1,103 @@
+{
+ "title": "Backend kaise choose karein",
+ "summary": "Node.js, NestJS, Python, Java Spring Boot, aur Go aur .NET par ek chhoti nazar. Kaun kisko use karta hai, aur kai AI products me Python aur Node saath me kyun chalte hain.",
+ "part": "Part 2 · Apni layers chuno",
+ "blocks": [
+  {"text": "Backend asal me karta kya hai"},
+  {"text": "Backend frontend se requests receive karta hai, check karta hai ki kaun pooch raha hai, business rules lagata hai, database se baat karta hai, aur response wapas bhejta hai. Language bas ek detail hai. Skills har jagah wahi hain: HTTP, REST design, authentication, validation, data modelling, error handling."},
+  {"title": "Backend me ek request ka safar", "caption": "Tum koi bhi language chuno, ye baatcheet same rehti hai.", "messages": [
+    {"text": "POST /orders (JSON + token)"},
+    {"text": "Token verify karo, input validate karo"},
+    {"text": "INSERT order"},
+    {"text": "Saved (id 42)"},
+    {"text": "201 Created + JSON"}
+  ]},
+  {"text": "Main options"},
+  {"title": "Backend cheat-sheet", "head": ["Option", "Ye kya hai", "Learning curve", "Job demand", "Kiske liye best", "Ek baar sochna agar"], "rows": [
+    ["**Node.js + Express**", "Server par JavaScript; Express ek minimal web framework hai", "Gentle agar JS aati hai", "High, khaas kar start-ups aur product teams me", "APIs, real-time apps, full-stack JavaScript, quick MVPs", "Tumhe heavy CPU computation chahiye ya default me strict structure"],
+    ["**NestJS**", "TypeScript me structured Node.js framework, modules aur dependency injection ke saath", "Moderate", "Funded SaaS aur mid-size teams me badh raha hai", "Badi APIs, wo teams jinhe convention pasand hai", "Tum JavaScript me beginner ho"],
+    ["**Python: FastAPI**", "Modern, fast async API framework, automatic docs ke saath", "Gentle", "Tezi se badh raha hai, AI aur data kaam se juda", "AI backends, ML serving, clean APIs", "Tumhe bahut saare built-ins wale server-rendered pages chahiye"],
+    ["**Python: Django**", "Batteries-included framework: ORM, admin, auth", "Moderate", "Steady", "Content products, internal tools, jaldi poore apps", "Tumhe maximum flexibility chahiye"],
+    ["**Python: Flask**", "Chhota, flexible micro-framework", "Gentle", "Naye projects me kam, purane codebases me ab bhi dikhta hai", "Chhoti services, seekhna", "Tumhe modern async aur built-in validation chahiye"],
+    ["**Java + Spring Boot**", "Standard enterprise Java stack", "Steep", "IT-services, banks, badi enterprises me bahut high", "Badi, lambe chalne wali, high-reliability systems", "Tumhe is weekend tak prototype ship karna hai"],
+    ["**Go**", "Google ki compiled, simple, fast language", "Moderate", "Kam, zyadatar infrastructure aur scale-ups me", "High-throughput services, cloud tooling", "Tum pehli baar programming kar rahe ho"],
+    ["**.NET (C#)**", "Microsoft ecosystem, ASP.NET Core", "Moderate se steep", "Enterprises aur kuch services firms me strong", "Windows-centric enterprises, badi business apps", "Tumhara target market lagbhag koi Microsoft stack use nahi karta"]
+  ]},
+  {"text": "Is poori table ko to-do list ki tarah padhne ki koshish mat karo. Tumhe sirf ek row chunni hai."},
+  {"text": "Node.js with Express"},
+  {"text": "Node.js JavaScript ko browser ke bahar chalata hai. Netflix, LinkedIn aur PayPal un jaani-maani companies me hain jinhone publicly bataya hai ki wo apne systems ke kuch hisson me Node.js use karti hain. Jo student frontend ke liye pehle se JavaScript likhta hai, uske liye Node poora ek language switch hata deta hai: ek language, ek tools ka set, aur types aur validation logic aasaani se share ho jata hai."},
+  {"title": "Ek minimal Express API", "notes": [
+    {"text": "Middleware jo JSON request bodies ko parse karta hai."},
+    {"text": "Ek route: method, path, handler."},
+    {"text": "JSON se respond karo; status default me 200 hota hai."},
+    {"text": "HTTP server start karo."}
+  ]},
+  {"text": "Ise aise padho: \"jab koi `/health` maange, ye function chalao aur ye jawab bhej do\". `app.listen(3000)` ka matlab hai \"jaage raho aur darwaza number 3000 par wait karo\". Lagbhag har backend, kisi bhi language me, isi ka lamba version hai: ek address, ek function, ek reply."},
+  {"text": "NestJS"},
+  {"text": "NestJS Node me structure jodta hai: modules, controllers, services aur dependency injection, sab TypeScript me. Angular ya Spring se aaye logon ko ye familiar lagta hai. Teams ise tab apnati hain jab Express codebase bikharne lagta hai. Beginner ho to pehle Express seekho, taaki samajh aaye ki Nest tumhare liye kya organise kar raha hai."},
+  {"text": "Python: FastAPI, Django, Flask"},
+  {"text": "Python beginner-friendly hai aur data science aur machine learning ki main language hai. Instagram aur Pinterest aam taur par bataye jaane wale Django users hain, aur Dropbox aur Spotify ne lambe samay se Python ka bhaari use kiya hai. **FastAPI** naye APIs ke liye popular ho gaya hai kyunki wo validation ke liye type hints use karta hai aur interactive docs apne aap bana deta hai."},
+  {"title": "FastAPI me wahi health endpoint", "notes": [
+    {"text": "Decorator route register karta hai."},
+    {"text": "Return kiye gaye dicts apne aap JSON ban jate hain."}
+  ]},
+  {"text": "Java with Spring Boot"},
+  {"text": "Java enterprise software ki reed ki haddi hai. Banks, insurance, telecom aur e-commerce ki badi companies badi Java systems chalati hain, aur Netflix ne publicly Spring Boot ke heavy use ke baare me bataya hai. India me IT-services companies aur enterprise product teams bahut bade numbers me Java developers hire karti hain, isliye campus placements ke liye ye bahut practical path hai."},
+  {"title": "Trade-off", "text": "Java ki shuruaat steeper hai (types, OOP, build tools, annotations) aur boilerplate zyada hai. Badle me tumhe bahut bada job market, mature tooling aur lambi career stability milti hai. Agar services aur enterprise hiring tumhara target hai to ye strong choice hai."},
+  {"text": "Go aur .NET ek nazar me"},
+  {"items": [
+    "**Go:** Docker aur Kubernetes Go me likhe gaye hain, aur Google aur Uber ise services ke liye use karte hain. Ye simple aur fast hai, par entry-level openings kam hain. Backend aur cloud kaam ke liye achhi second language.",
+    "**.NET (C#):** Microsoft products par chalne wali enterprises me strong. Stack Overflow khud ek jaana-maana .NET user hai. Kuch IT-services accounts aur corporate teams me common."
+  ]},
+  {"text": "Kai AI products Python aur Node saath me kyun use karte hain"},
+  {"text": "AI product me do backend layers hona common hai. Ek **Node.js (ya TypeScript) service** web app sambhalti hai: authentication, billing, browser ko responses stream karna, aur database se baat karna. Ek **Python service** AI ka kaam sambhalti hai: models call karna, retrieval pipelines banana, documents process karna, aur wo libraries use karna jo mainly Python me hi hain."},
+  {"title": "Ek common AI product architecture", "caption": "Har language wo kaam karti hai jisme uska ecosystem sabse achha hai. Har product ko dono ki zarurat nahi hoti.", "edges": [null, {"label": "tasks"}, null, null, null]},
+  {"text": "Ek ki jagah do services kyun? Har language wo kaam rakhti hai jisme wo comfortable hai. Web service logon se baat karti hai aur use jaldi jawab dena hota hai. Python service dheere AI ka kaam karti hai. Dono HTTP par baat karti hain, isliye kisi ko ye jaanne ki zarurat nahi ki doosri kis language me likhi hai."},
+  {"q": "Ek AI start-up Node.js aur Python dono kyun use kar sakta hai?", "options": ["Kyunki ek language HTTP handle nahi kar sakti", "Node web app layer aur streaming ke liye suit karta hai, Python AI aur data libraries ke liye", "PostgreSQL isse require karta hai", "Python external APIs call nahi kar sakta"], "why": "Har language alag area me strong hai. Kai teams sirf ek se shuru bhi karti hain aur doosri tab jodti hain jab product ko zarurat ho."},
+  {"text": "Backends ko company types se map karna"},
+  {"title": "Kaun kis backend ke liye aam taur par hire karta hai", "head": ["Company type", "Sabse common", "Uske baad common", "Typical first role"], "rows": [
+    ["Product start-ups", "Node.js (Express, NestJS)", "Python (FastAPI, Django), Go", "Full stack ya backend developer"],
+    ["Funded SaaS", "TypeScript ke saath Node.js, Java, Go", "Python", "Software engineer"],
+    ["Big tech", "Java, C++, Go, Python", "Kuch web tooling ke liye Node.js", "SDE (algorithm-heavy interviews)"],
+    ["IT-services aur enterprises", "Java (Spring Boot), .NET", "Python, Node.js", "Associate engineer, trainee"],
+    ["AI-first", "Python plus Node.js/TypeScript", "Go", "AI full stack developer"],
+    ["Agencies aur freelancing", "Node.js, PHP", "Python, Laravel, WordPress", "Freelance full stack"]
+  ]},
+  {"title": "Real life me", "text": "Backend languages alag-alag banks ke counters jaisi hain. Forms aur staff alag dikhte hain, par har ek check karta hai ki tum kaun ho, request check karta hai, ledger update karta hai aur tumhe receipt thama deta hai."},
+  {"text": "Walkthrough: wahi request, failures ke saath"},
+  {"text": "Upar wala diagram happy path dikha raha tha. Interviewers doosre cases ki parwah karte hain, aur wo har language me same hote hain."},
+  {"title": "Alag conditions me `POST /orders`", "head": ["Condition", "Server kya karta hai", "Reply"], "rows": [
+    ["Login token nahi hai", "Order padhne se pehle hi ruk jata hai", "`401`"],
+    ["Logged in hai, quantity -3 hai", "Input reject karta hai", "`400`"],
+    ["Product exist nahi karta", "Dhundta hai, kuch nahi milta", "`404` ya `400`, consistent raho"],
+    ["Aakhri item abhi bik gaya", "Database zero se neeche jaane se mana kar deta hai", "`409`"],
+    ["Database down hai", "Error log karta hai, details chhupata hai", "`500` ya `503`"],
+    ["Sab theek hai", "Save karta hai aur naya order return karta hai", "`201`"]
+  ]},
+  {"title": "Is baat ke signs ki tumne aadat se chuna, zarurat se nahi", "head": ["Zarurat", "Inme se kuch bhi aam taur par chalega", "Choice kahan matter karne lagti hai"], "rows": [
+    ["Chhota CRUD app (create, read, update, delete)", "Express, FastAPI, Spring Boot", "Shayad hi kabhi"],
+    ["Har request par heavy number crunching", "-", "Plain Node doosri requests ko block karta hai; kaam bahar nikalo ya doosra tool use karo"],
+    ["Bahut saari AI aur data libraries", "-", "Python me sabse zyada choice hai"],
+    ["Kisi existing company system se judna", "-", "Jo team use karti hai wahi use karo"]
+  ]},
+  {"text": "Meri recommendation"},
+  {"title": "Agar confuse ho, to TypeScript ke saath Node.js chuno", "text": "Agar tum React ke saath ja rahe ho, to Node.js tumhe poore stack me ek language deta hai, deployed full-stack project tak jaldi pahunchne ka rasta deta hai, aur start-ups me strong demand hai. **Java + Spring Boot** chuno agar services, enterprise ya campus placements tumhara target hain. **Python + FastAPI** chuno agar AI ya data kaam tumhe sabse zyada excite karta hai. Teeno achhe hain; galti ye hai ki teeno ek saath seekhne ki koshish karo."},
+  {"q": "Tumhara target IT-services aur enterprise companies ke saath campus placements hai. Kaun sa backend focus karna sabse samajhdaari hai?", "options": ["Jo sabse recently release hua ho", "Go, kyunki wo fast hai", "Spring Boot ke saath Java", "Koi backend nahi, sirf CSS"], "why": "Services aur enterprise teams bahut bade numbers me Java developers hire karti hain, to ye wahi match karta hai jahan tumhe hire hona hai. Fast ya naya hone se kuch nahi hota agar kam openings use maangti hain."},
+  {"left": {"title": "Node.js chuno jab", "items": ["Tumne JavaScript pehle se seekh li hai", "Tumhe full-stack projects jaldi banane hain", "Tumhara target start-ups aur product teams hain"]}, "right": {"title": "Java ya Python chuno jab", "items": ["Java: services, banks, enterprise, campus drives", "Python: AI, data, automation, ML-serving APIs", "Tumhe wo language pehle se zyada pasand hai"]}},
+  {"title": "Khud try karo", "text": "Jo backend tumne chuna hai usme health endpoint likho, use chalao, aur `http://localhost:3000/health` kholo (FastAPI `fastapi dev` se start karne par default me port 8000 use karta hai). Sahi result: browser `{\"status\":\"ok\"}` dikhata hai, aur `/nothing` maangne par not-found reply aata hai."},
+  {"title": "Interview angle", "items": [
+    {"q": "Tumne apne backend ke liye Node.js kyun chuna?", "a": "Main frontend par pehle se JavaScript use kar raha tha, to ek language ka matlab tha jaldi seekhna aur knowledge share hona. Node bahut saari concurrent I/O-bound requests achhe se handle karta hai, jo APIs ko suit karta hai. CPU-heavy kaam ke liye main worker ya alag service use karunga."},
+    {"q": "Node.js kab use nahi karoge?", "a": "Main thread par heavy CPU-bound computation ke liye, ya aise organisation me jisne strong internal tooling ke saath doosra platform standardise kar liya ho. Tab main team ka standard follow karunga."},
+    {"q": "FastAPI, Django ya Flask?", "a": "Modern APIs aur AI backends ke liye FastAPI, jisme automatic validation aur docs milte hain. Django jab mujhe ORM, admin aur auth built in wala full framework chahiye. Flask chhoti services ya seekhne ke liye."},
+    {"q": "Java ab bhi itna widely kyun use hota hai?", "a": "Mature ecosystem, strong typing, excellent tooling, performance, aur banks aur enterprises me bahut bada existing codebase. Chalti hui systems ko dobara likhna mehnga padta hai, isliye Java hiring chalti rehti hai."}
+  ]},
+  {"items": [
+    "Backend skills (HTTP, REST, auth, data modelling) ek language se doosri me carry hoti hain.",
+    "Agar React ke saath ja rahe ho to TypeScript ke saath Node.js best default hai.",
+    "Java + Spring Boot services, banks aur enterprise hiring ke liye sabse strong path hai.",
+    "Python + FastAPI AI aur data-heavy products ke liye fit hai.",
+    "Kai AI products AI layer ke liye Python aur web layer ke liye Node/TypeScript use karte hain.",
+    "Go aur .NET valid hain, par zyadatar freshers ke liye best pehli choice nahi."
+  ]}
+ ]
+}

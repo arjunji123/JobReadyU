@@ -1,0 +1,135 @@
+{
+ "title": "Aggregation: GROUP BY aur HAVING",
+ "summary": "Bahut saari rows ko answers me collapse karo: COUNT, SUM, AVG, GROUP BY, HAVING, FILTER, aur NULL ke gotchas.",
+ "part": "Part 2 · Querying",
+ "blocks": [
+  {"text": "Aggregate functions: andar bahut rows, bahar ek value"},
+  {"text": "**Aggregate** rows ka ek set padhta hai aur ek single value return karta hai. GROUP BY ke bina poori table ek bada group hoti hai."},
+  {"title": "Core aggregates", "head": ["Function", "Kya return karta hai", "NULL ignore karta hai?"], "rows": [
+   ["`COUNT(*)`", "Rows ki ginti", "Nahi: har row ginta hai"],
+   ["`COUNT(col)`", "Non-NULL values ki ginti", "Haan"],
+   ["`COUNT(DISTINCT col)`", "Unique non-NULL values ki ginti", "Haan"],
+   ["`SUM(col)`, `AVG(col)`", "Total, mean", "Haan (saare input NULL ho to NULL milta hai)"],
+   ["`MIN(col)`, `MAX(col)`", "Sabse chhota, sabse bada (text aur dates par bhi chalta hai)", "Haan"],
+   ["`STRING_AGG(col, ', ')`", "Values ek string me jodi hui", "Haan"],
+   ["`ARRAY_AGG(col)`", "Values ek array me jama", "Nahi"]
+  ]},
+  {"title": "whole-table aggregates", "notes": [
+   {"text": "COUNT(*) = 5, Rohan ko bhi ginta hai"},
+   {"text": "COUNT(city) = 4, NULL skip ho gaya"},
+   {"text": "DISTINCT cities = 3 (Pune, Delhi, Mumbai)"}
+  ]},
+  {"text": "GROUP BY: har group ki ek result row"},
+  {"text": "Socho enrollments ko dher me baant diya, har course ka ek dher, phir har dher ka summary nikaala. Wahi GROUP BY hai."},
+  {"title": "enrollments par GROUP BY course_id", "caption": "Rows course_id ke hisaab se buckets me jaati hain; har bucket COUNT aur AVG ke saath ek output row me collapse ho jaata hai.", "rows": [
+   {"label": "course 1 (SQL)"},
+   {"label": "course 2 (Node)"},
+   {"label": "course 3 (React)"},
+   {"label": "result: count, avg"}
+  ]},
+  {"title": "per-course stats", "notes": [
+   {"text": "SELECT ka har non-aggregated column GROUP BY me hona chahiye"},
+   {"text": "ROUND(numeric, 1): Postgres me integers par AVG numeric return karta hai"},
+   {"text": "Group key ek expression bhi ho sakti hai: GROUP BY date_trunc('month', enrolled_at)"},
+   {"text": "ORDER BY alias use kar sakta hai kyunki wo SELECT ke baad chalta hai"}
+  ]},
+  {"title": "Classic error", "text": "`SELECT course_id, score, COUNT(*) FROM enrollments GROUP BY course_id;` fail hota hai: *column \"enrollments.score\" must appear in the GROUP BY clause or be used in an aggregate function.* Wo kaun sa score dikhata? Group me teen hain! (MySQL pehle chupchap koi ek utha leta tha. Postgres refuse karta hai, achha hai.)"},
+  {"text": "`GROUP BY course_id` ke baad, ek output row rows ke poore dher ko represent karti hai. Tum dher ka label print kar sakte ho (`course_id`) ya dher ke baare me koi fact (count, average). Ek single `score` dono me se kuch nahi hai, kyunki dher me kai scores hain."},
+  {"title": "do grouping columns, aur NULL ka kya hota hai", "notes": [
+   {"text": "Dono values ke har alag COMBINATION ka ek group"},
+   {"text": "Saari NULL cities ek apne alag group me girti hain. Yahan wo Rohan hai"}
+  ]},
+  {"text": "Walkthrough: ek grouped query kaise chalti hai"},
+  {"title": "WHERE, phir GROUP BY, phir HAVING", "steps": [
+   {"label": "6 rows", "sub": "FROM enrollments"},
+   {"label": "5 rows", "sub": "WHERE score >= 80"},
+   {"label": "3 groups", "sub": "GROUP BY course_id"},
+   {"label": "1 group", "sub": "HAVING COUNT(*) >= 2"}
+  ], "caption": "Ye numbers neeche wali WHERE aur HAVING query ke hain. Score 72 pehle hat jaata hai; phir courses 2 aur 3 me ek-ek row bachti hai."},
+  {"title": "WHERE score >= 80 ke baad ke groups", "head": ["course_id", "dher me scores", "COUNT(*)", "HAVING pass?"], "rows": [
+   ["1", "85, 91, 85", "3", "yes"],
+   ["2", "95", "1", "no"],
+   ["3", "88", "1", "no"]
+  ]},
+  {"text": "WHERE vs HAVING"},
+  {"left": {"title": "WHERE", "items": [
+   "Individual **rows** filter karta hai",
+   "Grouping se PEHLE chalta hai",
+   "Aggregates use nahi kar sakta",
+   "Index use kar sakta hai → faster"
+  ]}, "right": {"title": "HAVING", "items": [
+   "Poore **groups** filter karta hai",
+   "Grouping ke BAAD chalta hai",
+   "Aggregates use kar sakta hai (`COUNT(*) > 1`)",
+   "Sirf aggregate conditions ke liye use karo"
+  ]}},
+  {"title": "WHERE aur HAVING saath me", "notes": [
+   {"text": "score < 80 wali rows kisi group me ghusti hi nahi"},
+   {"text": "Sirf wo courses bachte hain jinki 2+ rows bachi hon. Sirf course 1 bachta hai (85, 91, 85)"}
+  ]},
+  {"text": "Thumb rule: agar condition aggregate ke baare me nahi hai, to use HAVING me nahi, WHERE me rakho. Kam rows ka matlab fast query."},
+  {"q": "Postgres me kaun si query valid hai?", "options": [
+   "`SELECT city, name, COUNT(*) FROM students GROUP BY city`",
+   "`SELECT city, COUNT(*) FROM students WHERE COUNT(*) > 1 GROUP BY city`",
+   "`SELECT city, COUNT(*) FROM students GROUP BY city HAVING COUNT(*) > 1`",
+   "`SELECT COUNT(*) FROM students GROUP BY`"
+  ], "why": "A: name na grouped hai na aggregated. B: WHERE me aggregates allowed nahi. D: GROUP BY ko column chahiye. Sirf C HAVING sahi use karti hai."},
+  {"text": "FILTER ke saath conditional aggregation"},
+  {"text": "Ek hi pass me kai alag counts chahiye, pivot jaise? `FILTER` (Postgres/standard) use karo ya lecture 3 ka `CASE` (har jagah chalta hai)."},
+  {"tabs": [
+   {"label": "FILTER"},
+   {"label": "CASE (portable)"}
+  ]},
+  {"text": "`FILTER` sirf ek column ke liye doorman hai. `COUNT(*)` abhi bhi group ke sabko ginta hai, jabki `COUNT(*) FILTER (...)` sirf unhe ginta hai jinhe wo andar jaane deta hai. `WHERE` rows ko har column ke liye bahar fenk deta."},
+  {"q": "Ek column `rating` me teen values hain: 4, NULL aur 2. `AVG(rating)` aur `COUNT(*)` kya return karte hain?", "options": [
+   "2 aur 3",
+   "3 aur 2",
+   "3 aur 3",
+   "NULL aur 3"
+  ], "why": "AVG NULL ko skip karta hai, isliye (4 + 2) / 2 = 3. COUNT(*) rows ginta hai, isliye teeno gine jaate hain."},
+  {"title": "FILTER query ka result", "head": ["course_id", "total", "toppers", "avg_rest"], "rows": [
+   ["1", "3", "1", "85.0"],
+   ["2", "2", "1", "72.0"],
+   ["3", "1", "0", "88.0"]
+  ]},
+  {"text": "Join ke baad aggregates, aur zero rows par aggregates"},
+  {"text": "Real reports me do cheezein logon ko chaunkati hain. Pehli, jin cheezon ke **zero** matches hain unhe include karne ke liye `LEFT JOIN` chahiye aur optional table ka koi column count karna padta hai. (Joins agle lecture me samjhaye jaayenge; uske baad ise dobara padho.) Doosri, zero rows par aggregates NULL return karte hain, siwaye `COUNT` ke, jo 0 deta hai."},
+  {"title": "LEFT JOIN ke baad COUNT(*) vs COUNT(column)", "head": ["title", "count_star", "enrolled"], "rows": [
+   ["SQL Basics", "3", "3"],
+   ["Node.js", "2", "2"],
+   ["React", "1", "1"],
+   ["DSA", "1", "0"]
+  ]},
+  {"title": "SELECT COUNT(*), SUM(score), AVG(score) FROM enrollments WHERE score > 100", "head": ["count", "sum", "avg"], "rows": [
+   ["0", "`NULL`", "`NULL`"]
+  ]},
+  {"text": "DSA me koi student nahi hai, phir bhi `COUNT(*)` 1 kehta hai, kyunki join ne course ke liye phir bhi ek row banayi. `COUNT(e.student_id)` us NULL ko skip karta hai aur 0 kehta hai. Jo totals NULL ki jagah 0 dikhne chahiye unke liye `COALESCE(SUM(score), 0)` likho."},
+  {"title": "Votes ginna", "text": "`GROUP BY` ek counting hall hai: ballots pehle har candidate ke ek box me sort hote hain, phir har box gina jaata hai. `WHERE` sorting se pehle kharab ballots fenk deta hai. `HAVING` box totals dekhta hai aur sirf threshold se upar wale candidates announce karta hai."},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Wajah", "Fix"], "rows": [
+   ["`must appear in the GROUP BY clause`", "Ek plain column jo na grouped hai na aggregated", "Uspar group karo, ya aggregate me wrap karo"],
+   ["`aggregate functions are not allowed in WHERE`", "WHERE tab chalta hai jab groups bane hi nahi", "Use `HAVING` me le jao"],
+   ["Totals bahut bade hain", "`SUM` se pehle ek join ne rows multiply kar di", "Pehle subquery me aggregate karo, phir join"],
+   ["Average expected se zyada hai", "`AVG` NULL scores ignore karta hai", "Missing ka matlab zero hai to `AVG(COALESCE(score, 0))`"],
+   ["`ROUND(double precision, integer) does not exist`", "Places ke saath `ROUND` ko `numeric` chahiye", "`::numeric` se cast karo"]
+  ]},
+  {"text": "GROUPING SETS, ROLLUP: subtotals"},
+  {"text": "Report me aksar groups ke neeche total line chahiye hoti hai. `ROLLUP` wo tumhare liye jod deta hai. (`GROUPING SETS` general form hai, jisme tum exactly batate ho kaun se groupings chahiye.)"},
+  {"title": "subtotals aur grand total", "notes": [
+   {"text": "ROLLUP ek extra row jodta hai jisme course_id = NULL hota hai aur grand total (6) rehta hai"}
+  ]},
+  {"title": "Ye bhi kaam ka hai", "text": "`SELECT DISTINCT ON (course_id) course_id, student_id, score FROM enrollments ORDER BY course_id, score DESC;` har course ka top scorer deta hai: ye sirf Postgres ka shortcut hai. Agar do students ka tie ho, to ORDER BY me `, student_id` jodo taaki pick predictable rahe. Window functions (lecture 7) portable tareeka hain."},
+  {"title": "Interview corner", "items": [
+   {"q": "COUNT(*) vs COUNT(column) vs COUNT(1)?", "a": "`COUNT(*)` aur `COUNT(1)` identical hain: rows ginte hain. `COUNT(column)` sirf wahi rows ginta hai jahan wo column NULL nahi hai."},
+   {"q": "Kya HAVING ya WHERE me SELECT alias use kar sakte ho?", "a": "Standard SQL me WHERE/HAVING me nahi, kyunki wo SELECT se pehle chalte hain. Expression dohrao, ya query ko subquery ya CTE me wrap karo (lecture 6). ORDER BY aur GROUP BY (Postgres extension) aliases use kar sakte hain."},
+   {"q": "AVG NULLs ke saath kya karta hai?", "a": "Unhe ignore karta hai: average sirf non-NULL values par hota hai. Agar NULL ko 0 maanna hai to `AVG(COALESCE(score,0))` use karo."}
+  ]},
+  {"title": "Khud try karo", "text": "Har student_id ke saath courses ki ginti aur average score dikhao, sirf un students ke liye jinke ek se zyada courses hain, best average pehle. Sahi result do rows hai: student 2 `2` aur `89.5` ke saath, phir student 1 `2` aur `78.5` ke saath."},
+  {"items": [
+   "Aggregates rows ko collapse karte hain; GROUP BY har group ki ek result row banata hai.",
+   "SELECT ka har column ya to GROUP BY me hai ya aggregate ke andar. (Exception: agar tum table ki primary key par group karo, to uske baaki columns select kar sakte ho.)",
+   "WHERE grouping se pehle rows filter karta hai; HAVING baad me groups filter karta hai.",
+   "`COUNT(*)` rows ginta hai, `COUNT(col)` NULLs skip karta hai. AVG/SUM bhi NULLs skip karte hain.",
+   "`FILTER (WHERE ...)` clean conditional aggregates deta hai; ROLLUP subtotals deta hai."
+  ]}
+ ]
+}

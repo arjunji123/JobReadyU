@@ -1,0 +1,153 @@
+{
+ "title": "Files, JSON aur Exceptions",
+ "summary": "Data ko aise save karo ki program khatam hone ke baad bhi bacha rahe, aur failures ko bina crash hue aur bina bugs chhupaye handle karo.",
+ "part": "Part 3 · Building Blocks",
+ "blocks": [
+  {"text": "Files kyun?"},
+  {"text": "Variables memory me rehte hain aur program khatam hote hi gayab ho jaate hain. Data rakhna hai to use disk par **file** me likho. **Path** batata hai ki file kahan hai: `notes.txt` (current folder me) ya `data/notes.txt` (`data` ke andar)."},
+  {"title": "Write, append, read", "notes": [
+   {"text": "\"w\" likhta hai aur pehle ka content ERASE kar deta hai"},
+   {"text": "write apne aap line break nahi lagata, isliye \\n khud daalo"},
+   {"text": "\"a\" end me append karta hai"},
+   {"text": "Mode nahi diya to \"r\" maana jata hai: text read karo"},
+   {"text": "File par loop chalane se ek baar me ek line padhi jati hai"},
+   {"text": "strip aakhri newline hata deta hai"}
+  ]},
+  {"title": "File modes", "head": ["Mode", "Matlab", "File na ho to"], "rows": [
+   ["`\"r\"`", "read (default)", "error"],
+   ["`\"w\"`", "write, purana content erase karke", "ban jati hai"],
+   ["`\"a\"`", "end me append", "ban jati hai"],
+   ["`\"x\"`", "sirf nayi file banao", "ban jati hai (pehle se ho to error)"],
+   ["`\"b\"` jodo", "binary: bytes, text nahi", "upar jaisa hi"]
+  ]},
+  {"text": "`with` kyun?"},
+  {"text": "Khuli file ek system resource use karti hai aur tumhari writes kisi temporary buffer me ruki reh sakti hain. `with` block khatam hote hi **file ko apne aap close kar deta hai**, chahe andar error aa jaye. Jo object `with` ke saath kaam karta hai use **context manager** kehte hain."},
+  {"title": "with block ki zindagi", "steps": [
+   {"label": "open", "sub": "file ready"},
+   {"label": "tumhara block", "sub": "read ya write"},
+   {"label": "close", "sub": "hamesha chalta hai"}
+  ]},
+  {"title": "Encoding hamesha batao", "text": "Python 3.15 default me UTF-8 use karta hai, par purane versions (jo abhi bhi bahut common hain) system par depend karne wali encoding use karte hain, khaas kar Windows par. `encoding=\"utf-8\"` likhoge to har jagah same behave karega."},
+  {"text": "pathlib ke saath paths"},
+  {"text": "`pathlib` module path ko ek object ki tarah treat karta hai jisme kaam ke methods hote hain. Windows aur baaki systems ka farq bhi wo tumhare liye sambhal leta hai."},
+  {"title": "pathlib basics", "notes": [
+   {"text": "Folder banao; pehle se hai to error nahi aayega"},
+   {"text": "/ path ke parts jodta hai"},
+   {"text": "Ek hi call me open, write aur close"},
+   {"text": "glob matching files dhundta hai; [ ... for ] wala form list banata hai"}
+  ]},
+  {"text": "Relative paths us folder se shuru hote hain jisme tumne **command chalayi**, us folder se nahi jisme script rakhi hai. Script se anchor karna ho to `Path(__file__).parent / \"data.txt\"` use karo."},
+  {"text": "Hamesha poochho \"relative to what?\". `open(\"notes.txt\")` wahan dhundta hai jahan tumhara terminal baitha hai, tumhari `.py` file ke bagal me nahi. Isiliye jo script ek folder se chalti hai wo doosre folder se \"file not found\" bol deti hai."},
+  {"text": "JSON aur CSV"},
+  {"text": "Structured data ke liye plain text kaafi nahi hota. **JSON** ek text format hai jo Python dicts aur lists jaisa dikhta hai aur lagbhag har language aur web service use samajhti hai. **CSV** text me table hota hai, har line me ek row, values commas se alag."},
+  {"title": "JSON save aur load karna", "notes": [
+   {"text": "dumps: object se string (s matlab string)"},
+   {"text": "dump: object seedha file me"},
+   {"text": "load: file se wapas Python objects me"}
+  ]},
+  {"title": "Python aur JSON", "head": ["Python", "JSON"], "rows": [
+   ["`dict`", "object `{}`"],
+   ["`list`, `tuple`", "array `[]`"],
+   ["`True` / `False`", "`true` / `false`"],
+   ["`None`", "`null`"]
+  ]},
+  {"title": "csv module ke saath CSV", "notes": [
+   {"text": "newline=\"\" wo hai jo csv module maangta hai"},
+   {"text": "Har row ek dict ki tarah aati hai"},
+   {"text": "CSV ki values hamesha strings hoti hain: unhe convert karo"}
+  ]},
+  {"text": "Exceptions: jab cheezein galat ho jaati hain"},
+  {"text": "**Exception** Python ka signal hai ki kuch fail ho gaya: file missing, galat input, zero se division. Koi handle na kare to program traceback ke saath ruk jata hai. `try` / `except` se tum use **catch** karke react kar sakte ho."},
+  {"title": "Poora shape", "notes": [
+   {"text": "try: wo code jo fail ho sakta hai"},
+   {"text": "Sirf isi tarah ke error par chalta hai"},
+   {"text": "!r value ko quotes ke saath dikhata hai"},
+   {"text": "Sirf tab chalta hai jab kuch fail nahi hua"},
+   {"text": "Har case me chalta hai: clean-up ke liye use karo"}
+  ]},
+  {"text": "Isse chaar sawaalon ki tarah padho. `try`: kya ye kar sakte ho? `except`: is tarah fail hua, ab kya? `else`: chal gaya, aage kya? `finally`: kuch bhi ho, kya tidy karna zaroori hai? Baaki hisson me `return` bhi ho, tab bhi `finally` skip nahi hota."},
+  {"title": "Exception kaise travel karta hai", "steps": [
+   {"label": "load_user() raise karta hai", "sub": "yahan koi handler nahi"},
+   {"label": "caller ke paas jata hai", "sub": "start_app(): handler nahi"},
+   {"label": "top level tak jata hai", "sub": "except mila, ya crash"}
+  ], "caption": "Exception calls ki chain me upar chadhta jata hai jab tak koi `except` match na kar le."},
+  {"title": "Exceptions jo tumhe milenge", "head": ["Exception", "Kab raise hota hai"], "rows": [
+   ["`FileNotFoundError`", "aisi file kholna jo hai hi nahi"],
+   ["`KeyError`", "dict ki key missing hai"],
+   ["`IndexError`", "list index range ke bahar hai"],
+   ["`ValueError`", "value use karne layak nahi, jaise `int(\"x\")`"],
+   ["`TypeError`", "operation ke liye galat type"],
+   ["`ZeroDivisionError`", "zero se divide karna"]
+  ]},
+  {"left": {"title": "Har problem chhupa deta hai"}, "right": {"title": "Wahi handle karta hai jo tum expect karte ho"}},
+  {"text": "Jo handle kar sakte ho uska **sabse narrow** type catch karo. Bare `except:` to tumhara `Ctrl + C` bhi nigal leta hai. Akela `raise` log karne ke baad wahi exception dobara throw kar deta hai."},
+  {"text": "Apna khud ka raise karna"},
+  {"title": "Custom exceptions aur chaining", "notes": [
+   {"text": "Naya exception type (classes agle lecture me hain)"},
+   {"text": "Do types ke liye ek handler"},
+   {"text": "from original error ko saath jode rakhta hai"},
+   {"text": "raise se tum khud problem signal karte ho"}
+  ]},
+  {"title": "Maafi maangna aasaan hai", "text": "Python style me aksar pehle action try karte hain aur fail hone par handle karte hain, pehle check karne ki jagah. Jaise file kholo aur `FileNotFoundError` catch karo: check aur open ke beech file gayab bhi ho sakti hai."},
+  {"title": "Safety net", "text": "Trapeze ka net wahan lagta hai jahan girne ki ummeed hai aur girna survivable hai. Poore circus par net tan do taaki kisi ko tooti rassi kabhi dikhe hi nahi, to usse kisi ka bhala nahi hota."},
+  {"text": "Chupchaap wala `except: pass` teams ke poore weekend kha chuka hai. Error ko sach me ignore karna hai to comment likho ki kyun."},
+  {"text": "Exception ka family tree"},
+  {"text": "Exceptions ek hierarchy me organised hain. Parent ko catch karoge to uske children bhi catch ho jaate hain, isliye `except OSError` missing file aur permission problem dono ko handle karta hai. Specific handlers ko general wale se **pehle** rakho, kyunki pehla match jeet jata hai."},
+  {"title": "Hierarchy ka ek hissa", "root": {"label": "BaseException", "children": [
+   {"label": "KeyboardInterrupt"},
+   {"label": "Exception", "children": [
+    {"label": "OSError", "sub": "FileNotFoundError"},
+    {"label": "LookupError", "sub": "KeyError"},
+    {"label": "ValueError"}
+   ]}
+  ]}},
+  {"text": "Walkthrough: ek failure ko upar tak follow karna"},
+  {"title": "Exception kahan catch hota hai?", "notes": [
+   {"text": "Yahan try nahi hai: ye function decide nahi kar sakta ki kharab data ka kya karna hai"},
+   {"text": "try loop ke andar hai, isliye ek kharab record baaki ko nahi rokta"},
+   {"text": "Sirf wahi do failures jo hum expect karte hain"}
+  ]},
+  {"text": "Doosre record ke liye `read_age` ke andar `int(\"old\")` raise karta hai. Us function me handler nahi hai, to Python usse nikalkar caller `load` me dekhta hai. Wahan ka `try` `ValueError` se match karta hai, `except` block chalata hai aur agle record par badh jata hai."},
+  {"title": "Symptom, wajah, fix", "head": ["Symptom", "Wajah", "Fix"], "rows": [
+   ["File script ke bagal me hai fir bhi `FileNotFoundError`", "Terminal kisi doosre folder me hai", "Path ko `Path(__file__).parent` se banao"],
+   ["Padhne ke baad file khaali hai", "`\"w\"` se khola, jo pehle erase karta hai", "Padhne ke liye `\"r\"` use karo"],
+   ["Doosra `f.read()` `\"\"` deta hai", "Read position end par hai", "Pehla result rakh lo, ya `f.seek(0)` karo"],
+   ["`UnicodeDecodeError`", "File us encoding me nahi hai jo tumne batayi", "Asli encoding dhundo, aksar `utf-8-sig` ya `cp1252`"],
+   ["`TypeError: Object of type datetime is not JSON serializable`", "JSON me date type nahi hota", "`value.isoformat()` store karo"]
+  ]},
+  {"text": "Mini project: ek to-do list jo yaad rakhti hai"},
+  {"text": "Ye program files, JSON aur exception handling ko jodta hai. Ye maujooda tasks load karta hai, ek add karta hai aur dobara save karta hai, aur bilkul pehli run par ya file kharab ho to bhi sahi behave karta hai."},
+  {"title": "todo.py", "notes": [
+   {"text": "Text padho, phir JSON parse karo"},
+   {"text": "Pehli run: abhi file nahi hai, ye normal hai"},
+   {"text": "File hai par valid JSON nahi hai"},
+   {"text": "indent=2 file ko readable rakhta hai"}
+  ]},
+  {"title": "Data ko chupchaap destroy mat karo", "text": "Real application me kharab file par save karne se pehle uska backup lo. Yahan empty list return karne ka matlab hai ki agla `save` purana content replace kar dega."},
+  {"text": "Apna khud ka context manager likho"},
+  {"text": "Jab bhi kuch undo ya close karna ho, context manager achha fit hota hai. `contextlib` module function se ek bana deta hai. `yield` line wo jagah hai jahan tumhara `with` block chalta hai (`yield` generators wale lecture me poora samjhaya hai; yahan ise \"ruko aur block ko chalne do\" padh lo)."},
+  {"title": "Timing wala context manager", "notes": [
+   {"text": "Decorator jo function ko context manager bana deta hai"},
+   {"text": "with block ki body yahan chalti hai"},
+   {"text": "finally se closing line error ke baad bhi chalti hai"}
+  ]},
+  {"text": "Errors ko sahi se record karo"},
+  {"text": "Lambe chalne wale programs me `print` ki jagah `logging` module use karo. `except` block ke andar `logging.exception(\"payment failed\")` tumhare message ke saath poora traceback bhi record karta hai, jo raat ko kuch toote to tumhe chahiye hoga."},
+  {"q": "Mode `\"w\"` se kholi gayi maujooda file ka kya hota hai?", "options": ["Text end me add hota hai", "Uska content erase ho jata hai", "Error raise hota hai", "Jab tak padho nahi tab tak kuch nahi"], "why": "`\"w\"` file ko kholte hi truncate kar deta hai. Add karna ho to `\"a\"` use karo."},
+  {"q": "`finally` block kab chalta hai?", "options": ["Sirf error ke baad", "Sirf jab error nahi ho", "Error ho ya na ho", "Sirf jab tum use call karo"], "why": "Ye us clean-up ke liye hai jo hamesha hona chahiye."},
+  {"title": "Interview questions", "items": [
+   {"q": "`with` andar se kya karta hai?", "a": "Andar jaate waqt object ka `__enter__` method call karta hai aur bahar aate waqt `__exit__`, exception aaye tab bhi. Isse clean-up guarantee hota hai."},
+   {"q": "`except Exception` vs bare `except`?", "a": "Bare `except` `KeyboardInterrupt` aur `SystemExit` ko bhi catch kar leta hai. `except Exception` unhe chhod deta hai, par use bhi kam hi karna chahiye."},
+   {"q": "Bahut badi file kaise padhoge?", "a": "File object par line by line loop chalao (ya chunks me padho), taki poori file kabhi memory me load na ho."}
+  ]},
+  {"title": "Khud try karo", "text": "Ek script likho jo tumhare type kiye hue naam ki text file ki lines, words aur characters gine, Unix ke `wc` command jaisa. Sahi behaviour: jis file me `hi there` aur ek newline ho, usse 1 line, 2 words, 9 characters aaye, aur galat file name par traceback ki jagah friendly message print ho."},
+  {"items": [
+   "`with open(...)` use karo aur `encoding=\"utf-8\"` likho.",
+   "`\"w\"` erase karta hai, `\"a\"` append karta hai.",
+   "`pathlib.Path` se path handling clean ho jati hai.",
+   "Files ke liye `json.dump/load`, strings ke liye `dumps/loads`.",
+   "Specific exceptions catch karo; sab kuch kabhi silence mat karo.",
+   "`raise ... from error` cause ko bachakar rakhta hai."
+  ]}
+ ]
+}

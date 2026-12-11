@@ -1,0 +1,155 @@
+{
+ "title": "Functions aur Scope",
+ "summary": "Apne functions likho, Python jitne tarah se arguments pass karne deta hai wo sab seekho, aur samjho ki kaun sa naam kahan dikhta hai.",
+ "part": "Part 3 · Building Blocks",
+ "blocks": [
+  {"text": "Functions kyun likhein?"},
+  {"text": "**Function** code ka ek naam wala block hai jise tum jab chaho chala sakte ho. Tum `print` aur `len` use kar chuke ho. Apne functions likhne se copy-paste bachta hai, ek step ko clear naam milta hai aur use akele test kar sakte ho."},
+  {"title": "Ek baar define, kai baar call", "notes": [
+    {"text": "def, function ka naam, phir brackets me parameters"},
+    {"text": "Docstring: documentation jo help() dikhata hai"},
+    {"text": "return ek value wapas bhejta hai aur function khatam kar deta hai"},
+    {"text": "Call karna: \"Asha\" argument hai"}
+  ]},
+  {"text": "**Parameter** definition me wo naam hai (`name`). **Argument** wo asli value hai jo tum pass karte ho (`\"Asha\"`). Function define karne se kuch nahi chalta; sirf call karne se chalta hai."},
+  {"title": "Call kya karta hai", "messages": [
+    {"text": "\"Asha\" ke saath call"},
+    {"text": "name = \"Asha\""},
+    {"text": "return \"Hello, Asha!\""}
+  ]},
+  {"text": "return print nahi hai"},
+  {"title": "Classic confusion", "notes": [
+    {"text": "Number dikhata hai par wapas kuch nahi deta"},
+    {"text": "Number caller ko wapas deta hai"},
+    {"text": "return ke bina function None deta hai"}
+  ]},
+  {"title": "Dukaandaar", "text": "`print` ek dukaandaar hai jo tumhe total zor se bol deta hai. `return` tumhare haath me receipt thama dena hai. Baad me sirf receipt hi kaam aati hai."},
+  {"text": "Arguments pass karna"},
+  {"title": "Positional, keyword aur default", "notes": [
+    {"text": "nights aur breakfast ki default values hain, isliye wo optional hain"},
+    {"text": "Positional: order se match hota hai"},
+    {"text": "Keyword: naam se match hota hai, isliye tum nights skip kar sakte ho"},
+    {"text": "Keywords ke saath order matter nahi karta"}
+  ]},
+  {"text": "Kabhi pata nahi hota ki kitne arguments aayenge. `*args` extra positional arguments ko ek tuple me collect karta hai; `**kwargs` extra keyword arguments ko ek dict me. Naam bas aadat hain; kaam stars karte hain."},
+  {"title": "*args aur **kwargs", "notes": [
+    {"text": "scores tuple ban jata hai, details dict ban jata hai"},
+    {"text": "Call me, * ek list ko positional arguments me phaila deta hai"},
+    {"text": "** ek dict ko keyword arguments me phaila deta hai"}
+  ]},
+  {"title": "Parameter markers", "head": ["Definition me", "Matlab"], "rows": [
+    ["`a, b=2`", "normal aur default parameters"],
+    ["`*args`", "koi bhi extra positional arguments"],
+    ["`**kwargs`", "koi bhi extra keyword arguments"],
+    ["`def f(a, /)`", "`a` sirf position se pass ho sakta hai"],
+    ["`def f(*, a)`", "`a` sirf naam se pass ho sakta hai"]
+  ]},
+  {"text": "Mutable default ka trap"},
+  {"text": "Default values **ek baar** banti hain, jab function define hota hai, har call par nahi. Agar default list ya dict ho, to saari calls use share karti hain."},
+  {"tabs": [
+    {"label": "Bug"},
+    {"label": "Fix"}
+  ]},
+  {"text": "Kya pass hota hai: object khud"},
+  {"text": "Jab tum argument pass karte ho, parameter **usi object** ka doosra naam ban jata hai. Use mutate karoge to bahar dikhega. Parameter ko re-assign karoge to nahi dikhega."},
+  {"title": "Mutate vs re-assign", "notes": [
+    {"text": "Shared list ko badalta hai"},
+    {"text": "Sirf local naam ko kahin aur point karta hai"}
+  ]},
+  {"text": "Function ke andar `items` tumhari list par doosra name tag hai. `.append` list ko khud badalta hai, isliye bahar change dikhta hai. `items = [0]` sirf function ke apne tag ko nayi list par le jata hai. Tumhara tag kahin nahi gaya."},
+  {"text": "Scope: naam kahan dikhta hai"},
+  {"text": "**Scope** code ka wo hissa hai jahan koi naam use ho sakta hai. Function ke andar bana variable **local** hota hai: wo sirf us call ke dauran rehta hai. File ke top level par bana variable **global** hota hai."},
+  {"title": "LEGB search order", "layers": [
+    {"label": "Local", "sub": "abhi ke function ke andar"},
+    {"label": "Enclosing", "sub": "uske charo taraf lipte functions"},
+    {"label": "Global", "sub": "file ka top level"},
+    {"label": "Built-in", "sub": "print, len, range ..."}
+  ], "caption": "Python upar wali layer se neeche dekhta hai aur pehle match par ruk jata hai."},
+  {"title": "Local aur global", "notes": [
+    {"text": "Global ko padhne ki ijazat hai"},
+    {"text": "Assign karne se NAYA local naam banta hai"},
+    {"text": "global kehta hai: bahar wale ko badlo"}
+  ]},
+  {"title": "global se bacho", "text": "Jo functions chupke se global variables badalte hain unhe test aur debug karna mushkil hota hai. Values ko arguments me pass karo aur result `return` karo."},
+  {"text": "Functions bhi values hain"},
+  {"text": "Tum function ko variable me store kar sakte ho, doosre function ko pass kar sakte ho, ya return kar sakte ho. **Lambda** ek chhota bina naam ka function hai jo sirf ek expression tak limited hai, sorting rule ke roop me kaam aata hai."},
+  {"title": "Functions pass karna aur closures", "notes": [
+    {"text": "key ek function hai jo batata hai kis basis par sort karna hai (age)"},
+    {"text": "nonlocal: enclosing function ka variable badlo"},
+    {"text": "Function ko khud return karo, call kiye bina"},
+    {"text": "total calls ke beech bacha rehta hai: ye closure hai"}
+  ]},
+  {"text": "**Closure** ek inner function hai jo apne charo taraf wale function ke variables yaad rakhta hai, chahe wo outer function khatam ho chuka ho."},
+  {"text": "Closure ek aisa function hai jo backpack ke saath ghar se nikla. `count` `make_counter` ke andar bana, aur wo `total` ko apne saath le jata hai. Isiliye agli call par number maujood rehta hai, aur har naye counter ka apna backpack hota hai."},
+  {"text": "Recursion"},
+  {"text": "Function khud ko call kar sakta hai. Ise **recursion** kehte hain. Ise ek **base case** chahiye jo rok de, aur ek step jo us ki taraf badhe."},
+  {"title": "Factorial", "notes": [
+    {"text": "Base case: ab aur calls nahi"},
+    {"text": "Har baar chhoti problem"}
+  ]},
+  {"text": "Python recursion ki gehrai limit karta hai (default me lagbhag 1000 calls) aur usse aage `RecursionError` raise karta hai. Lambi chains ke liye loop use karo."},
+  {"text": "Achha function ek kaam karta hai aur uska naam batata hai ki kya. Agar naam me 'and' lagana pade, to shayad wo do functions banna chahta hai."},
+  {"text": "Walkthrough: factorial(3) memory me kya karta hai"},
+  {"text": "Har call ko apna **frame** milta hai: ek chhota private area jisme uske local names hote hain. Frames **call stack** par jama hote hain aur ulte order me hatte hain."},
+  {"title": "factorial(3) ka call stack", "head": ["Step", "Kya hota hai", "Stack par frames (sabse naya aakhir me)"], "rows": [
+    ["1", "`factorial(3)` shuru hota hai aur use `factorial(2)` chahiye", "`n=3`"],
+    ["2", "`factorial(2)` shuru hota hai aur use `factorial(1)` chahiye", "`n=3`, `n=2`"],
+    ["3", "`factorial(1)` base case par pahunchta hai aur 1 return karta hai", "`n=3`, `n=2`, `n=1`"],
+    ["4", "`factorial(2)` `2 * 1` nikalta hai aur 2 return karta hai", "`n=3`, `n=2`"],
+    ["5", "`factorial(3)` `3 * 2` nikalta hai aur 6 return karta hai", "`n=3`"],
+    ["6", "Caller ko 6 milta hai", "khali"]
+  ]},
+  {"text": "Traceback isi stack ka print hua roop hai. Upar ki lines sabse purane callers hain aur neeche ki line wo jagah hai jahan fail hua, isiliye tum neeche se padhte ho."},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Wajah", "Fix"], "rows": [
+    ["Result `None` print hota hai", "Function print karta hai par `return` nahi karta", "Value return karo, call karne wali jagah print karo"],
+    ["Screen par `<function greet at 0x...>`", "Brackets missing hain, isliye call hua hi nahi", "`greet(\"Asha\")` likho"],
+    ["`UnboundLocalError`", "Tum function ke andar bahar wale naam ko assign karte ho, to Python use local maanta hai", "Use pass karo aur nayi value return karo"],
+    ["`TypeError: missing 1 required positional argument`", "Parameters se kam arguments", "Pass karo, ya parameter ko default do"],
+    ["Nayi call me purane items dikhte hain", "List ya dict ko default banaya", "Default `None` rakho aur andar banao"]
+  ]},
+  {"text": "Aise functions likho jo logon ko pasand aayein"},
+  {"text": "Kai values return karo, aur jaldi return karo"},
+  {"title": "Tuples aur guard clauses", "notes": [
+    {"text": "Guard clause: mushkil case pehle handle karo aur nikal jao"},
+    {"text": "Commas tuple banate hain: ek return me kai values"},
+    {"text": "Unhe teen naamon me unpack karo"},
+    {"text": "Docstring function par store hota hai"}
+  ]},
+  {"text": "Program ko functions me todna"},
+  {"text": "Achhi aadat hai ki har step ka apna function ho aur ek chhota `main` ho jo summary jaisa padhe. Jo calculation functions sirf apne arguments use karte hain aur result return karte hain, bina print kiye ya bahar kuch badle, unhe **pure** kehte hain. Unhe test aur reuse karna sabse aasaan hota hai."},
+  {"title": "Ek tidy program", "notes": [
+    {"text": "Chhote, pure aur haath se check karne me aasaan"},
+    {"text": "Functions doosre functions ko call karte hain"},
+    {"text": "main me input aur output hota hai"},
+    {"text": "Is call tak kuch nahi hota"}
+  ]},
+  {"title": "Kaun kisko call karta hai", "root": {"label": "main", "children": [
+    {"label": "cart_total", "children": [
+      {"label": "line_total"}
+    ]},
+    {"label": "apply_discount"}
+  ]}},
+  {"text": "map aur filter"},
+  {"text": "Jo function doosre function ko leta ya return karta hai wo **higher-order function** hai. Do built-ins common hain: `map(f, items)` har item par `f` lagata hai, aur `filter(f, items)` wo items rakhta hai jinke liye `f` true ho. Dono result tabhi dete hain jab maanga jaye, isliye sab dekhne ke liye unhe `list()` me wrap karo."},
+  {"title": "map aur filter", "notes": [
+    {"text": "int ko khud pass karo, brackets ke bina"},
+    {"text": "Lambda keep-ya-drop test ki tarah"}
+  ]},
+  {"title": "help() tumhara dost hai", "text": "REPL me `help(str.split)` ya `help(your_function)` terminal chhode bina signature aur docstring dikha deta hai. Viewer se nikalne ke liye `q` dabao."},
+  {"q": "Agar function me `return` statement na ho to wo kya return karta hai?", "options": ["`0`", "`False`", "`None`", "Aakhri calculate hui value"], "why": "Python implicitly `None` return karta hai."},
+  {"q": "`def f(a, *b, **c)` me, `f(1, 2, 3, x=4)` ke baad `b` kya hai?", "options": ["`[2, 3]`", "`(2, 3)`", "`(1, 2, 3)`", "`{'x': 4}`"], "why": "`a` ko 1 milta hai, bachi positional values ek tuple banati hain, aur `x=4` `c` me jata hai."},
+  {"title": "Interview questions", "items": [
+    {"q": "Python pass-by-value hai ya pass-by-reference?", "a": "Dono me se koi term theek nahi baithta. Ise aksar **pass by object reference** (ya call by sharing) kehte hain: parameter usi object se bandh jata hai. Mutation caller ko dikhta hai, re-binding nahi."},
+    {"q": "Mutable default argument problem samjhao.", "a": "Defaults definition ke waqt ek baar evaluate hote hain, isliye default list har call me share hoti hai. `None` use karo aur list andar banao."},
+    {"q": "Closure kya hai?", "a": "Ek function aur wo variables jo usne apne enclosing scope se capture kiye. Wo unhe zinda rakhta hai aur factories aur decorators me use hota hai."}
+  ]},
+  {"title": "Khud try karo", "text": "`grade(score, *, passing=40)` likho jo `\"pass\"` ya `\"fail\"` return kare, aur 0 se 100 ke bahar ke scores par `ValueError` raise kare. Sahi behaviour: `grade(55)` `pass` hai, `grade(55, passing=60)` `fail` hai, `grade(55, 60)` `TypeError` hai kyunki `passing` ko naam se dena zaroori hai, aur `grade(120)` tumhara error raise karta hai."},
+  {"items": [
+    "`def` define karta hai, brackets call karte hain, `return` value wapas deta hai.",
+    "Arguments positional ya keyword ho sakte hain; defaults unhe optional banate hain.",
+    "List ya dict ko kabhi default value mat banao.",
+    "Naam Local, Enclosing, Global, Built-in order me dhoondhe jaate hain.",
+    "Functions values hain: unhe pass karo, return karo, closures me variables capture karo."
+  ]}
+ ]
+}

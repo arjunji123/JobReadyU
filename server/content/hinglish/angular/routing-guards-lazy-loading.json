@@ -1,0 +1,130 @@
+{
+ "title": "Routing, Guards aur Lazy Loading",
+ "summary": "Har screen ko ek URL do, URL se values padho, pages ko protect karo aur code tabhi load karo jab zarurat ho.",
+ "part": "Part 4 · Pages and input",
+ "blocks": [
+  {"text": "Routes URLs ko components se map karte hain"},
+  {"text": "**Router** browser ke address ko dekhta rehta hai aur matching component draw kar deta hai, bina page reload kiye. Uski list ki ek entry, jo batati hai ki kaunsa path kya dikhayega, wo ek **route** hai."},
+  {"title": "src/app/app.routes.ts", "notes": [
+    {"text": "Empty path home page hota hai. title browser tab ka text set karta hai."},
+    {"text": ":id ek placeholder hai, to /products/7 se id = 7 mil jata hai"},
+    {"text": "Component ka code tabhi download hota hai jab koi us page par jaye. Ise lazy loading kehte hain."},
+    {"text": "** baaki sab kuch match karta hai. Ise last me rakho, kyunki pehla match jeetta hai."}
+  ]},
+  {"title": "src/app/app.ts", "notes": [
+    {"text": "routerLink use karo, href nahi. Seedha href poori app reload kar deta hai aur state kho jaati hai."},
+    {"text": "exact ke bina root link har page par active dikhta"},
+    {"text": "Parts se URL banao: /products/7"},
+    {"text": "Matched component is tag ke theek baad draw hota hai"}
+  ]},
+  {"title": "Navigation par kya hota hai", "steps": [
+    {"label": "URL badalta hai"},
+    {"label": "Route match hota hai"},
+    {"label": "Guards chalte hain", "sub": "allowed?"},
+    {"label": "Code load hota hai", "sub": "agar lazy ho"},
+    {"label": "Render hota hai", "sub": "outlet me"}
+  ]},
+  {"text": "Outlet bas ek marked jagah hai. Uske aas-paas ki sab cheezein, jaise menu, apni jagah rehti hain aur neeche pages badalte rehte hain."},
+  {"text": "Walkthrough: URL apna route kaise dhoondhta hai"},
+  {"title": "Upar wale routes ke against matching, upar se neeche", "head": ["Address", "Kya try hua", "Result"], "rows": [
+    ["`/`", "`''` match hua", "Home"],
+    ["`/products/7`", "`''` nahi, `products/:id` haan", "ProductDetail with id \"7\""],
+    ["`/old-home`", "teesri entry", "`/` par redirect, Home"],
+    ["`/products`", "kisi entry me sirf `products` nahi hai", "`**`: NotFound"]
+  ]},
+  {"title": "Code se navigate karna", "notes": [
+    {"text": "navigate path ko parts ke array ki tarah leta hai."},
+    {"text": "navigateByUrl poora address string leta hai, jo saved returnUrl ke liye theek rehta hai."}
+  ]},
+  {"text": "URL se values padhna"},
+  {"text": "`:id` wala hissa **route parameter** hai. `?` ke baad jo aata hai wo **query string** hai, jaise `?tab=reviews`. Component input binding on kar do, to dono normal inputs ban kar same naam ke saath aa jate hain."},
+  {"title": "app.config.ts aur product-detail.ts", "notes": [
+    {"text": "Ye feature poori app ke liye ek baar add karo"},
+    {"text": ":id wala hi naam. URL ki values hamesha strings hoti hain."},
+    {"text": "?tab=... se bharta hai, aur missing ho to undefined"},
+    {"text": "Code se navigate karo. Empty array ka matlab isi path par raho."},
+    {"text": "URL me pehle se maujood doosri query values rakho"}
+  ]},
+  {"title": "Doosra tarika", "text": "Bahut saara purana code `ActivatedRoute` inject karke `snapshot.paramMap.get('id')` padhta hai. Agar same component screen par rahe aur tum `/products/7` se `/products/8` jao, to snapshot nahi badalta. Inputs badalte hain."},
+  {"text": "Guards: andar kaun aa sakta hai"},
+  {"text": "**Guard** ek function hai jise router navigate karne se pehle call karta hai. Wo `true`, `false`, ya koi doosra address return karta hai jahan jana hai."},
+  {"title": "auth-guard.ts", "notes": [
+    {"text": "Auth tumhari apni service hai jo jaanti hai ki kaun signed in hai"},
+    {"text": "inject guards ke andar kaam karta hai"},
+    {"text": "UrlTree ek parsed address hota hai. Isse return karna redirect kar deta hai."},
+    {"text": "Yaad rakho user kahan ja raha tha, taaki login use wapas bhej sake"}
+  ]},
+  {"title": "Guard ke types", "head": ["Guard", "Kaunsa sawaal poochta hai", "Typical use"], "rows": [
+    ["`canActivate`", "Kya main ye page khol sakta hu?", "Login required"],
+    ["`canActivateChild`", "Kya main iske child pages khol sakta hu?", "Poore section ko protect karna"],
+    ["`canMatch`", "Kya ye route gina bhi jaye?", "Roles, features on ya off"],
+    ["`canDeactivate`", "Kya main yahan se ja sakta hu?", "Unsaved changes ki warning"]
+  ]},
+  {"title": "Guards security nahi hain", "text": "Poora Angular code user ke browser me chalta hai, jahan use badla ja sakta hai. Guard sirf experience better banata hai. **Server** ko har request par permissions check karni hi padti hain."},
+  {"title": "Real life me", "text": "Guard wo receptionist hai jo kehta hai ki visitor pass chahiye. Polite aur useful, lekin asli protection locked server room ka darwaza deta hai, aur wo darwaza tumhari API hai."},
+  {"text": "Poore feature ko lazy load karna"},
+  {"text": "Browser shuru me jo JavaScript download karta hai wo **main bundle** hai. Baad me alag se laya gaya piece **chunk** hai. Child routes apni alag file me reh sakte hain. `loadChildren` ke saath admin area ek alag download ban jata hai jo zyada tar visitors kabhi fetch hi nahi karte."},
+  {"title": "Ek lazy admin section", "notes": [
+    {"text": "Ye false return kare to router route ko skip kar deta hai aur use download bhi nahi karta"},
+    {"text": "import() build time par ek alag JavaScript file bana deta hai"},
+    {"text": "/admin se match hota hai"},
+    {"text": "/admin/users se match hota hai"}
+  ]},
+  {"title": "Kab kya download hota hai", "root": {"label": "main bundle", "sub": "pehli visit par", "children": [
+    {"label": "App, Home"},
+    {"label": "product-detail chunk", "sub": "/products/:id par"},
+    {"label": "admin chunk", "sub": "/admin par", "children": [
+      {"label": "Dashboard"},
+      {"label": "UserList"}
+    ]}
+  ]}},
+  {"text": "Lazy import tab undo ho jata hai jab wahi file kahin aur normal tarike se bhi import ho. Build output check karke confirm karo ki chunk sach me bana hai."},
+  {"text": "Nested outlets, picture me"},
+  {"title": "/account/profile par screen par kya hai", "root": {"label": "App", "sub": "nav aur pehla router-outlet", "children": [
+    {"label": "AccountLayout", "sub": "side menu aur doosra router-outlet", "children": [
+      {"label": "Profile", "sub": "khud page"}
+    ]}
+  ]}, "caption": "Doosre account page par jaane se sirf sabse andar wala component replace hota hai."},
+  {"text": "Child routes aur logon ko jaane se rokna"},
+  {"text": "Ek section me aksar shared frame hota hai, jaise account settings me side menu. Parent route ko ek component do jisme apna `<router-outlet />` ho, aur andar ke pages `children` ke neeche likho. Leave karne par chalne wala guard adhe bhare form ko bacha sakta hai."},
+  {"title": "Router tools ek nazar me", "head": ["Zarurat", "Tool"], "rows": [
+    ["Kai pages ke aas-paas shared frame", "`children` with a nested outlet"],
+    ["Unsaved kaam ki warning", "`canDeactivate`"],
+    ["Page dikhane se pehle data fetch karna", "`resolve`"],
+    ["Refresh par search ya page number rakhna", "Query parameters"],
+    ["Naye pages par top tak scroll karna", "`withInMemoryScrolling`"]
+  ]},
+  {"title": "Leave guard ke saath nested route", "notes": [
+    {"text": "Frame: iske template me ek aur router-outlet hai"},
+    {"text": "Poora address /account/profile hai"},
+    {"text": "Guard ko wo component milta hai jise chhoda ja raha hai, taaki wo use pooch sake"}
+  ]},
+  {"q": "Ek Angular app me route `{ path: '**', component: NotFound }` hai. Routes array me ise kahan rakhna chahiye?", "options": ["Shuru me, taaki errors jaldi pakde jayein", "End me, kyunki router pehla matching route use karta hai", "Kahin bhi, kyunki order ignore hota hai", "Sirf lazy-loaded file ke andar"], "why": "`**` har URL se match karta hai. Pehle rakha to wo uske baad ke routes ko nigal jayega."},
+  {"q": "Ek Angular route guard non-admins ko `/admin` se rokta hai. Kya admin data ab secure hai?", "options": ["Haan, browser kabhi us page tak pahunch hi nahi sakta", "Haan, agar route lazy loaded bhi ho", "Nahi, server ko phir bhi har request par permissions check karni hongi", "Nahi, jab tak `canDeactivate` add na ho"], "why": "Browser code inspect aur change kiya ja sakta hai, aur API ko seedha call kiya ja sakta hai. Asli authorization server par hoti hai."},
+  {"text": "Page aane se pehle data load karna"},
+  {"title": "Ek resolver", "notes": [
+    {"text": "Router page dikhane se pehle result ka wait karta hai."},
+    {"text": "Component input binding ke saath, resolved data same naam ke input ki tarah aata hai."}
+  ]},
+  {"title": "Resolve karein ya page ke andar load karein?", "text": "Resolver navigation ko delay karta hai, to slow server par click dead feel hota hai. Page turant dikhana aur loading state dena aam taur par better hai. Resolver tab use karo jab data ke bina page ka matlab hi na bane."},
+  {"title": "Symptom, cause, fix", "head": ["Tumhe kya dikhta hai", "Possible cause", "Fix"], "rows": [
+    ["Jahan page hona chahiye wahan blank jagah", "`<router-outlet />` nahi hai", "add karo aur `RouterOutlet` import karo"],
+    ["Link poori app reload kar deta hai", "`href` use hua", "`routerLink` aur `RouterLink` import karo"],
+    ["Har address par NotFound dikhta hai", "`**` sabse pehle rakha hai", "ise last me le jao"],
+    ["`:id` ka input khali rehta hai", "`withComponentInputBinding()` missing hai", "add karo"]
+  ]},
+  {"title": "Khud try karo", "text": "Home, ProductDetail, Login aur NotFound pages banao, ek Orders page ko guard se protect karo jo `Auth` service me boolean signal check kare, aur ProductDetail ko lazy load karo. Ye sahi tab hai jab signed out hokar `/orders` kholne par `/login?returnUrl=%2Forders` par pahuncho, bekaar address par NotFound dikhe, aur Network tab me pehli baar product kholne par ek nayi file fetch ho."},
+  {"items": [
+    {"q": "Angular routing me lazy loading kaise kaam karti hai?", "a": "Route me `loadComponent` ya `loadChildren` ke saath dynamic `import()` use hota hai. Build tool us code ko ek alag file me daal deta hai, jise chunk kehte hain, aur wo route pehli baar match hone par download hoti hai. Isse initial bundle chhota hota hai aur first load tez hota hai."},
+    {"q": "`canActivate` aur `canMatch` me kya difference hai?", "a": "`canActivate` route match hone ke baad chalta hai aur decide karta hai ki andar jaana hai ya nahi. `canMatch` decide karta hai ki route match hai bhi ya nahi. Ye false return kare to router aage ke routes try karta hai, aur us route ka lazy code load nahi hota."},
+    {"q": "Route parameter kaise padhte hain?", "a": "`withComponentInputBinding()` ke saath parameter ke naam ka ek input declare karo. Ya phir `ActivatedRoute` inject karo aur ek baar padhne ke liye `snapshot.paramMap` use karo, ya changes follow karne ke liye uske `paramMap` ko subscribe karo."}
+  ]},
+  {"items": [
+    "Routes paths ko components se map karte hain, jo `<router-outlet>` par draw hote hain.",
+    "`routerLink` ya `router.navigate` se navigate karo.",
+    "Component input binding URL values ko inputs bana deta hai.",
+    "Guards experience ko shape karte hain, security server enforce karta hai.",
+    "`loadComponent` aur `loadChildren` pehla download chhota kar dete hain."
+  ]}
+ ]
+}

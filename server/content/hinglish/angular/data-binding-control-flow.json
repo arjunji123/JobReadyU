@@ -1,0 +1,106 @@
+{
+ "title": "Data Binding aur Control Flow",
+ "summary": "Class aur template ko dono directions me jodo, phir @if, @for aur @switch se cheezein dikhao, chhupao aur repeat karo.",
+ "part": "Part 2 · Components",
+ "blocks": [
+  {"text": "Binding: class aur template ke beech ki wiring"},
+  {"text": "**Data binding** template ke ek hisse ko tumhari class se connected rakhta hai. Brackets ka type batata hai ki data kis taraf jaata hai."},
+  {"title": "Binding cheat sheet", "head": ["Syntax", "Naam", "Direction", "Example"], "rows": [
+    ["`{{ }}`", "Interpolation", "Class se screen", "`{{ title }}`"],
+    ["`[x]`", "Property binding", "Class se element", "`[disabled]=\"isSaving\"`"],
+    ["`(x)`", "Event binding", "Element se class", "`(click)=\"save()\"`"],
+    ["`[(x)]`", "Two-way binding", "Dono", "`[(ngModel)]=\"name\"`"],
+    ["`[attr.x]`", "Attribute binding", "Class se attribute", "`[attr.aria-label]=\"label\"`"],
+    ["`[class.x]`", "Class binding", "Class se CSS class", "`[class.active]=\"isOn\"`"]
+  ]},
+  {"title": "Data kis taraf chalta hai"},
+  {"title": "cart-line.ts", "notes": [
+    {"text": "Condition true rehne tak hi big-order CSS class lagata hai"},
+    {"text": "Square brackets code se property set karte hain, round brackets event sunte hain"},
+    {"text": "$event browser ka event hai. keyup.enter sirf Enter key par chalta hai."},
+    {"text": "Bas field badlo. Template ke event ke baad Angular khud redraw karta hai."},
+    {"text": "TypeScript ko bas itna pata hai ki ye koi target hai, isliye hum batate hain ki ye input hai"}
+  ]},
+  {"text": "Square brackets andar point karte hain, round brackets bahar call karte hain. Two-way dono ek saath hai, jise log banana in a box yaad rakhte hain: [( )]."},
+  {"title": "Plain fields ki ek limit hai", "text": "Normal field badalna tab kaam karta hai jab change template ke event se shuru ho. Baad me timer ya server reply se hua change current Angular me screen ko khud se redraw **nahi** karta. **Signals** isko solve karte hain, aur unka apna lecture jald aayega."},
+  {"text": "Form inputs par two-way binding `ngModel` se hoti hai, jo `imports` me `FormsModule` add karne par milta hai. `[(ngModel)]=\"note\"` box me value dikhata hai aur typing ko wapas `note` me likhta hai."},
+  {"text": "Walkthrough: ek keystroke, jaana aur wapas aana"},
+  {"title": "greeting.ts", "notes": [
+    {"text": "ngModel FormsModule me rehta hai."},
+    {"text": "Two-way binding signal ke saath seedha kaam karta hai. Yahan use call mat karo: name likho, name() nahi."},
+    {"text": "Box khali hone par fallback dikhata hai."},
+    {"text": "Jab tak clear karne ko kuch nahi hai, disabled rehta hai."}
+  ]},
+  {"title": "Letter A type karna", "messages": [
+    {"text": "A type karta hai"},
+    {"text": "event: set(\"A\")"},
+    {"text": "value badli, redraw"},
+    {"text": "paragraph aur button update hue"}
+  ]},
+  {"title": "Classes aur styles bind karna", "head": ["Likho", "Effect"], "rows": [
+    ["`[class.active]=\"isOn()\"`", "ek class add ya remove karo"],
+    ["`[class]=\"cssClasses()\"`", "string, array ya object se classes add karo"],
+    ["`[style.width.px]=\"size()\"`", "unit ke saath ek style set karo"],
+    ["`[style.color]=\"isLate() ? 'red' : null\"`", "`null` style hata deta hai"]
+  ]},
+  {"text": "Built-in control flow"},
+  {"text": "Templates me decisions aur loops ke liye apne blocks hote hain, jo `@` se shuru hote hain. Saath me inhe **control flow** kehte hain. Inke liye kuch import nahi karna padta."},
+  {"title": "order-list.html", "notes": [
+    {"text": "False branch ke andar ke elements DOM me hote hi nahi"},
+    {"text": "track zaruri hai. Ye batata hai ki har item ko unique kya banata hai."},
+    {"text": "$index built in hai, saath me $first, $last, $even, $odd aur $count"},
+    {"text": "Koi break statement nahi. Sirf matching case draw hota hai."},
+    {"text": "List me koi item na ho to @empty dikhta hai"}
+  ]},
+  {"text": "Two-way binding ke bina element padhna"},
+  {"title": "template reference", "notes": [
+    {"text": "#qty is element ko ek naam deta hai jo usi template me kahin aur use hota hai."},
+    {"text": "Value seedhe method ko pass karo. $event casting ki zarurat nahi."},
+    {"text": "Key events me combinations ke naam likh sakte ho. Ye Ctrl + Enter hai."}
+  ]},
+  {"text": "track kyun matter karta hai"},
+  {"text": "List badalti hai to Angular ko tay karna padta hai ki kaunse existing elements kaunse items ke hain. Stable id ho to wo unhe move karke rakhta hai. Position se track karoge to upar kuch insert hote hi saari rows nayi lagti hain."},
+  {"title": "List ke shuru me Asha ko insert karo", "rows": [
+    {"label": "pehle"},
+    {"label": "baad me"}
+  ]},
+  {"title": "Real life me", "text": "Jo teacher students ko roll number se track karta hai use farak nahi padta ki koi seat badal le. Jo teacher seat number se track karta hai use lagta hai sab badal gaye."},
+  {"title": "Track value kaise chunein", "head": ["Data", "Use karo", "Kyun"], "rows": [
+    ["Database ke records", "`track item.id`", "Stable aur unique"],
+    ["Unique strings ki fixed list", "`track item`", "Value hi identity hai"],
+    ["Static list jo kabhi reorder nahi hoti", "`track $index`", "Position kaafi hai"]
+  ]},
+  {"title": "Duplicate keys", "text": "Do items ek hi `track` value de dein to Angular development me error report karta hai aur updates galat ho sakte hain. Aisi value chuno jo sach me unique ho."},
+  {"text": "@let se local template values"},
+  {"title": "total.html", "notes": [
+    {"text": "@let template ke andar ek value ko naam deta hai, to sum ek hi baar likhna padta hai"},
+    {"text": "Ise kisi bhi variable ki tarah padho. Event se ismein assign nahi kar sakte."}
+  ]},
+  {"text": "Template expressions chhote rakho. Teen operators aur ek ternary lagne lage, to use class me le jao aur naam do."},
+  {"title": "Purani syntax", "text": "Existing codebases me `*ngIf`, `*ngFor` aur `*ngSwitch` milte hain. Wo wahi kaam karte hain. Naye code me `@if`, `@for` aur `@switch` use karo, aur `ng generate @angular/core:control-flow` poore project ko convert kar sakta hai."},
+  {"text": "Template ki galtiyan jinse bachna hai"},
+  {"text": "Templates HTML jaise dikhte hain, to bhool jana aasaan hai ki unhe code ki tarah check aur compile kiya jata hai. Compiler bahut si errors pakad leta hai, par neeche wali build ho jaati hain aur phir ajeeb behave karti hain. Screen jaisi expect ki thi waisi na ho to ye list dekho."},
+  {"title": "Theek dikhta hai, galat chalta hai", "head": ["Tumne likha", "Kya hota hai", "Iske badle likho"], "rows": [
+    ["`disabled=\"false\"`", "Button disabled ho jata hai, kyunki attribute maujood hai", "`[disabled]=\"false\"`"],
+    ["`value=\"{{ qty }}\"` aur umeed ki typing save hogi", "Box value dikhata hai par kuch wapas nahi jaata", "`(input)` handler lagao ya two-way binding use karo"],
+    ["`(click)=\"save\"`", "Method ka naam hai par call kabhi nahi hoti", "`(click)=\"save()\"`"],
+    ["Data aane se pehle `{{ user.name }}`", "`user` undefined ho to error", "`{{ user?.name }}` ya use `@if` me wrap karo"],
+    ["Template expression ke andar data badalna", "Unpredictable baar baar updates", "Data sirf event handlers me badlo"]
+  ]},
+  {"text": "`?.` form ko **safe navigation operator** kehte hain. Value missing hote hi ye aage padhna rok deta hai. `@if (user)` ke andar iski zarurat nahi, kyunki compiler ko pehle se pata hai ki user maujood hai."},
+  {"q": "Angular template me kaunsi syntax button ki disabled property ko `isSaving` naam ke class field se set karti hai?", "options": ["`[disabled]=\"isSaving\"`", "`(disabled)=\"isSaving\"`", "`disabled=\"isSaving\"`", "`#disabled=\"isSaving\"`"], "why": "Square brackets property ko expression se bind karte hain. Unke bina `isSaving` text ek plain string hai, jo phir bhi button ko disable kar deta hai."},
+  {"q": "Angular ke `@for` block ko `track` expression kyun chahiye?", "options": ["Draw karne se pehle list sort karne ke liye", "Kitne items draw hon ye limit karne ke liye", "Items ko pehchanne ke liye, taaki list badalne par existing DOM elements reuse ho sakein", "List ko read-only banane ke liye"], "why": "Track value har row ki identity hai. Isse Angular sahi elements ko move, rakh ya remove kar pata hai."},
+  {"title": "Khud try karo", "text": "Ek to-do list banao: two-way binding wala input, ek Add button, `track` ke saath `@for`, har row par Delete button aur `@empty` text. List ko signal me rakho aur `update((list) => [...list, item])` se add karo. Sahi tab hai jab khali box par Add disabled ho, beech ka item delete karne par wahi item hate, aur aakhri delete ke baad empty message wapas aaye."},
+  {"items": [
+    {"q": "Angular me data binding ke main kinds kaunse hain?", "a": "Interpolation `{{ }}` aur property binding `[x]` data ko class se view me le jaate hain. Event binding `(x)` events ko view se class me le jaati hai. Two-way binding `[(x)]` property binding aur event binding ko jodti hai."},
+    {"q": "Attribute aur property binding me kya fark hai?", "a": "Property memory me DOM object ki hoti hai, jaise `input.value`. Attribute HTML me likha hota hai. `[x]` properties set karta hai. Jin cheezon ki property nahi hoti, jaise bahut se `aria-` values ya `colspan`, unke liye `[attr.x]` use karo."},
+    {"q": "`*ngIf` aur `*ngFor` ke badle built-in control flow kyun prefer karein?", "a": "Isme koi import nahi chahiye, ye normal code jaisa padhta hai, `@else if` aur `@empty` milte hain, blocks ke andar TypeScript types narrow ho jaate hain, aur `@for` ko `track` chahiye, jo ek common performance problem rokta hai."}
+  ]},
+  {"items": [
+    "`[ ]` element ke andar jaata hai, `( )` element se bahar aata hai, `[( )]` dono karta hai.",
+    "Templates me `@if`, `track` ke saath `@for`, `@switch` aur `@let` use karo.",
+    "Stable unique id se track karo.",
+    "Timers ya server replies se hue plain field changes dikhne ke liye signals chahiye."
+  ]}
+ ]
+}

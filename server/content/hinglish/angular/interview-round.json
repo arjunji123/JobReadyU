@@ -1,0 +1,115 @@
+{
+ "title": "Angular Interview Round",
+ "summary": "Common sawaalon ke jawab kaise dein, bugs ko turant kaise pakdein, aur ek feature ko zor se bolkar design kaise karein.",
+ "part": "Part 7 · Interview",
+ "blocks": [
+  {"text": "Interviewers kya check kar rahe hote hain"},
+  {"text": "Interviewers shayad hi kabhi ratti hui definition sunna chahte hain. Wo sunna chahte hain ki cheez kya hai, kyun exist karti hai, aur kab tum koi aur cheez chunoge. Is teen hisson wale shape ko use karo aur tumhare jawab experience jaise lagenge."},
+  {"title": "Ek strong answer", "steps": [
+    {"label": "What", "sub": "ek sentence"},
+    {"label": "Why", "sub": "kaunsi problem solve karta hai"},
+    {"label": "Example", "sub": "tumhare project se"},
+    {"label": "Trade-off", "sub": "kab nahi use karna"}
+  ]},
+  {"title": "Purana aur naya: dono ke liye ready raho", "head": ["Purane codebases", "Current Angular"], "rows": [
+    ["NgModules", "Standalone components"],
+    ["`*ngIf`, `*ngFor`", "`@if`, `@for`"],
+    ["`@Input`, `@Output`", "`input()`, `output()`"],
+    ["Constructor injection", "`inject()`"],
+    ["`@Injectable({ providedIn: 'root' })`", "`@Service()`"],
+    ["State ke liye `BehaviorSubject`", "Signals"],
+    ["Zone.js, sab kuch check karo", "Zoneless, default OnPush"],
+    ["Class guards aur interceptors", "Functions"],
+    ["Karma aur Jasmine", "Vitest"]
+  ]},
+  {"text": "Interview me purane style ka mazaak kabhi mat udao. Jo team puch rahi hai wo shayad usi ko maintain kar rahi ho, aur unhe aisa banda chahiye jo ye kar sake."},
+  {"title": "NgModule ek minute me", "text": "`NgModule` ek class hai jo components ko group karti hai: `declarations` batata hai wo kis ka owner hai, `imports` kya use karta hai, `exports` doosre kya use kar sakte hain, aur `providers` uski services. Standalone components ne ise optional bana diya."},
+  {"text": "Bug dhoondho"},
+  {"text": "Kai rounds me tumhe ek chhota component dikhate hain aur poochte hain ki kya galat hai. Notes padhne se pehle ise try karo."},
+  {"title": "orders.ts (isme problems hain)", "notes": [
+    {"text": "Der se aaye reply se set hua plain field zoneless app me redraw nahi hoga"},
+    {"text": "Timer kabhi clear nahi hota, to wo component se zyada jeeta hai"},
+    {"text": "Template se call karne par ye har check par sum dobara karta hai. computed use karo."},
+    {"text": "subscribe nahi hai, to ye request kabhi bheji hi nahi jati"}
+  ]},
+  {"title": "orders.ts (fixed)", "notes": [
+    {"text": "Data, loading aur error ke liye signals, bina manual subscribe ke"},
+    {"text": "Orders badalne tak cached"},
+    {"text": "Request fail hone par bhi safe"},
+    {"text": "Start aur stop saath me likhe hain"}
+  ]},
+  {"title": "Bug pakadne ke patterns", "head": ["Code me clue", "Possible problem"], "rows": [
+    ["`interval` ya `valueChanges` par bina cleanup ke `.subscribe(`", "memory leak"],
+    ["`{{ }}` me loop wala method call", "repeated work: `computed` use karo"],
+    ["Signal value par `.push(`", "screen update nahi hoti"],
+    ["Component par `providers: [SomeService]`", "doosra, alag instance"],
+    ["`setTimeout` ya HTTP reply me set hua plain field", "zoneless apps me redraw nahi"],
+    ["Sortable list par `track $index` ke saath `@for`", "rows apni state kho dete hain"]
+  ]},
+  {"text": "Feature ko zor se bolkar design karo"},
+  {"text": "Ek typical task: search, edit aur role based access wala product admin page banao. Layers ko order me walk through karo aur apne choices ka naam lo."},
+  {"items": [
+    {"title": "Routes", "text": "Role ke liye `canMatch` ke saath ek lazy `admin` section. Saaf bolo ki API bhi role check karti hai."},
+    {"title": "Components", "text": "Ek page component jo data load kare, aur chhote presentational wale (table, row, edit form) jo sirf inputs lete hain aur outputs emit karte hain."},
+    {"title": "Data", "text": "HTTP ke liye ek API service. Reads ke liye `httpResource`, writes ke liye `HttpClient`."},
+    {"title": "Search", "text": "Typing ko debounce karo aur `switchMap` se stale requests cancel karo. Term ko URL me rakho."},
+    {"title": "Form", "text": "Validators ke saath ek reactive form, aur server errors fields ke paas dikhao."},
+    {"title": "Cross-cutting", "text": "Token aur 401 ke liye interceptors. Loading, empty aur error states."},
+    {"title": "Tests", "text": "Service ko HTTP testing backend ke saath, components ko DOM ke zariye."}
+  ]},
+  {"title": "Jo architecture tumne abhi describe kiya", "layers": [
+    {"label": "Routes aur guards"},
+    {"label": "Page components", "sub": "load aur coordinate karte hain"},
+    {"label": "Presentational components", "sub": "inputs aur outputs"},
+    {"label": "Services", "sub": "state aur HTTP"},
+    {"label": "Express ya Spring API", "sub": "asli security aur data"}
+  ]},
+  {"title": "Real life me", "text": "Architect ghar samjhate waqt kamron se shuru karta hai aur ye ki unke beech kaise chalte hain, phir wiring. Routes aur components se shuru karo, phir details. Wiring se shuru karoge to sunne wala kho jayega."},
+  {"text": "Jo nahi pata wo bolo. Phir bolo ki tum use kaise pata karoge. Ye jawab confident andaaze se har baar behtar hai."},
+  {"text": "Quick fire"},
+  {"title": "Rehearse karne ke liye ek line ke jawab", "head": ["Sawaal", "Short answer"], "rows": [
+    ["Component vs directive", "Component ke paas template hota hai. Directive maujooda element me behaviour jodta hai."],
+    ["`ng-template` vs `ng-container`", "Ek stored fragment jo demand par draw hota hai, vs ek grouping element jo DOM me kuch add nahi karta."],
+    ["Pure vs impure pipe", "Pure tab chalta hai jab inputs badlein. Impure har check par chalta hai."],
+    ["`constructor` vs `ngOnInit`", "Construction aur injection, vs inputs set hone ke baad ka setup."],
+    ["`Subject` vs `BehaviorSubject`", "Doosre me naye subscribers ke liye current value rehti hai."]
+  ]},
+  {"text": "Us table se, **directive** ek class hai jo template me pehle se maujood element me behaviour jodti hai. `routerLink` aur `ngModel` directives hain."},
+  {"title": "Ek chhota directive, jo aksar poochha jata hai", "notes": [
+    {"text": "Square brackets: is attribute wale kisi bhi element par lagta hai"},
+    {"text": "host us element par events aur bindings jodta hai"},
+    {"text": "alias attribute ko hi value le jaane deta hai"}
+  ]},
+  {"items": [
+    {"q": "Button click karne aur screen badalne ke beech kya hota hai?", "a": "Template listener tumhara method chalata hai, method ek signal set karta hai, signal un views ko notify karta hai jo use padhte hain, Angular change detection schedule karta hai, aur DOM me sirf badle hue text ya attributes update hote hain."},
+    {"q": "`@for` me `track` kyun zaruri hai?", "a": "Ye Angular ko batata hai ki kaunsa element kaunse item ka hai, taaki wo elements ko dobara banane ki jagah move kar sake aur rakh sake, jisse focus aur typed values bachi rehti hain."},
+    {"q": "Ek component ko route id se data chahiye. Tum use kaise load karoge?", "a": "Component input binding se id ko input ki tarah lo aur use `httpResource` ko do, taaki id badalne par bina manual subscriptions ke dobara load ho."}
+  ]},
+  {"text": "Coding task"},
+  {"text": "Kuch companies ek chhota live task deti hain: todo list, searchable table ya validation wala form. Wo ye zyada dekhte hain ki tum kaise kaam karte ho, ye nahi ki kitni tez type karte ho. Pehle apna plan bolo, sabse chhota working version banao, phir use improve karo."},
+  {"title": "Reviewers kya notice karte hain", "head": ["Achha sign", "Warning sign"], "rows": [
+    ["Data ke liye types", "Har jagah `any`"],
+    ["id se `track`", "Aisi list par position se track karna jo badalti hai"],
+    ["Loading, empty aur error states", "Sirf happy path"],
+    ["State signals ya services me", "`document` se seedha DOM edits"],
+    ["Saaf naam wale chhote components", "Ek giant component"]
+  ]},
+  {"text": "Interview se pehle ek task end to end practise karo, `ng new` se passing test tak, bina kuch dekhe. Us shaam jo gaps milenge wahi wo hain jo tumhe round gawa dete."},
+  {"q": "Angular me component aur directive ka main difference kya hai?", "options": ["Directive dependency injection use nahi kar sakta", "Component ka apna template hota hai, directive maujooda element me behaviour jodta hai", "Component ke inputs nahi ho sakte", "Directive sirf forms ke andar kaam karta hai"], "why": "Component ek directive hai jisme template hota hai. Plain directives elements par behaviour ya styling lagate hain."},
+  {"q": "Ek Angular template `{{ expensiveTotal() }}` call karta hai, jo ek normal method hai aur hazaaron rows par loop chalata hai. Sabse achha improvement kya hai?", "options": ["Use signal data par based `computed` signal bana do", "Method ko do baar call karke compare karo", "Loop ko `index.html` me le jao", "Component ko Eager strategy par switch karo"], "why": "`computed` result ko tab tak cache karta hai jab tak uske source signals na badlein, jabki method component ke har check par dobara chalta hai."},
+  {"title": "Khud try karo", "text": "45 minute ka timer lagao aur `ng new` se ek searchable product table banao: ek service, `httpResource` ya fake list, ek search signal, ek `computed` filtered list, loading aur empty states, aur ek test. Chalte hue har choice zor se samjhao. Ye sahi tab hai jab app chale, `ng test --no-watch` pass ho, aur tum kam se kam teen decisions ka trade-off bata sako."},
+  {"title": "Mixed round", "items": [
+    {"q": "Slow Angular application ko tum kaise improve karoge?", "a": "Pehle browser aur Angular DevTools se measure karo. Phir routes ko lazy load karo aur heavy parts ko `@defer` karo, `track` fix karo, template method calls ko `computed` se replace karo, OnPush ke saath signals use karo, lambi lists ko paginate ya virtualise karo, images optimise karo aur bundle budgets check karo."},
+    {"q": "Unrelated components ke beech state kaise share karte hain?", "a": "Ek service jo private signals rakhe, read-only views ke saath aur unhe update karne wale methods ke saath. Bahut bade apps me NgRx jaisi state library structure aur tooling me madad kar sakti hai, lekin zyada tar cases ke liye ek service kaafi hai."},
+    {"q": "Angular app me authentication kaise handle karoge?", "a": "Ek auth service signed-in state rakhti hai, ek interceptor credentials attach karta hai aur 401 handle karta hai, aur guards navigation control karte hain. Server har permission enforce karta hai. Token storage ke liye, jahan ho sake HttpOnly cookies prefer karo (jinhe page scripts padh nahi sakte), kyunki scripts local storage padh sakte hain. Cookies automatically bheji jati hain, to cross-site request forgery se protection add karo: yaani koi doosri site user ki taraf se requests trigger kare."},
+    {"q": "Angular cross-site scripting (attackers ka apna script tumhare page me chalana) se kaise bachata hai?", "a": "Wo bound values ko untrusted maanta hai aur unhe escape ya sanitise karta hai. Risk tab wapas aata hai jab tum `bypassSecurityTrust` methods call karte ho ya user input ke saath DOM ko seedha manipulate karte ho, to dono se bacho."},
+    {"q": "Recent Angular versions me kya badla jo tumhare liye matter karta hai?", "a": "Default se standalone components, built-in control flow, signal inputs ke saath signals, 21 se default zoneless, naye projects ke liye Vitest, aur 22 me default OnPush, stable signal forms aur resource APIs, aur `@Service`."}
+  ]},
+  {"items": [
+    "What, why, example aur trade-off ke saath jawab do.",
+    "Har feature ki purani aur nayi spelling jaano.",
+    "Bug sawaalon me missing subscribe, leaks aur un-notified state check karo.",
+    "Routes se API tak neeche design karo, aur batao ki security asli me kahan rehti hai."
+  ]}
+ ]
+}

@@ -1,0 +1,147 @@
+{
+ "title": "Tables, div aur span, Block aur Inline",
+ "summary": "Data ko rows aur columns me dikhao, content ko group karo, aur samjho ki kuch elements new line se kyun shuru hote hain.",
+ "part": "Part 1 · Start Here",
+ "blocks": [
+  {"text": "Tables: rows aur columns wale data ke liye"},
+  {"text": "Table wahan use karo jahan tum spreadsheet me rakhte: marks, prices, timetables. Table row by row banta hai. `<tr>` table row hai, `<th>` header cell hai aur `<td>` data cell hai."},
+  {"title": "marks.html", "notes": [
+    {"text": "caption table ka title hai."},
+    {"text": "thead header rows ko group karta hai, tbody data rows ko."},
+    {"text": "scope=\"col\" batata hai ki ye header ek column ka naam hai. Screen readers ise use karte hain."},
+    {"text": "scope=\"row\" batata hai ki ye header apni row ka naam hai."},
+    {"text": "colspan=\"2\" ek cell ko do columns tak failata hai. rowspan wahi rows ke liye karta hai."}
+  ]},
+  {"text": "Table aise banao jaise tum bolkar likhwa rahe ho: \"nayi row: ye cell, ye cell, ye cell. Agli row\". Tum columns kabhi describe nahi karte. Column bas wo hai jo tab line up hota hai jab har row ke cells same order me hon."},
+  {"text": "Table me by default koi border nahi hota. Tum agle lectures me CSS se border lagaoge."},
+  {"title": "Page layout ke liye nahi", "text": "Kai saal pehle log poore page ke layouts tables se banate the. Aisa mat karo. Layout CSS se hota hai (Flexbox aur Grid, baad me padhaya jayega)."},
+  {"text": "Browser tumhari rows ko kaise lay out karta hai"},
+  {"title": "Marks table jaisa browser use dekhta hai", "rows": [
+    {"label": "header row"},
+    {"label": "row 1"},
+    {"label": "row 2"}
+  ], "caption": "colspan=\"2\" se \"Absent\" doosra aur teesra column le leta hai, isliye code me us row me sirf do cells hain."},
+  {"text": "Browser har row ke cells ginta hai aur unhe columns me line up karta hai. `colspan` ya `rowspan` wala cell ek se zyada ginta hai. To haath se likhte waqt rule ye hai: **har row ka total same columns ke barabar hona chahiye**."},
+  {"title": "rowspan.html", "notes": [
+    {"text": "rowspan=\"2\": Monday wala cell neeche agli row tak jata hai."},
+    {"text": "Is row me sirf do cells hain. Pehla column pehle se Monday ne le rakha hai."}
+  ]},
+  {"title": "Table elements", "head": ["Element", "Ye kya hai", "Zaruri?"], "rows": [
+    ["`table`", "poora table", "yes"],
+    ["`caption`", "uska title, screen readers pehle ise padhte hain", "recommended"],
+    ["`thead` / `tbody` / `tfoot`", "header, body aur totals ke groups", "optional (browser `tbody` khud add kar deta hai)"],
+    ["`tr`", "ek row", "yes"],
+    ["`th`", "header cell, by default bold", "har row ya column ke title ke liye"],
+    ["`td`", "data cell", "yes"]
+  ]},
+  {"text": "Table borders ki ek pehli jhalak"},
+  {"text": "CSS tum agle me seekhoge. Ye wo ek snippet hai jo table ko readable bana deta hai, taaki practice ke waqt tum apne cells check kar sako. Ise `<head>` ke andar rakho."},
+  {"title": "practice ke liye borders", "notes": [
+    {"text": "Paas paas ke borders ko do line ke bajay ek line me merge kar deta hai."},
+    {"text": "Har cell par border aur andar thoda space."}
+  ]},
+  {"text": "div aur span: bina matlab ke boxes"},
+  {"text": "Kabhi kabhi tumhe bas cheezein group karni hoti hain taaki unhe style kar sako. `<div>` bade tukdon ko group karta hai. `<span>` ek line ke andar kuch words ko wrap karta hai. CSS add kiye bina dono content ka look nahi badalte."},
+  {"title": "grouping.html", "notes": [
+    {"text": "class ek label hai jo tum khud banate ho. Kai elements ise share kar sakte hain."},
+    {"text": "span sirf price ko mark karta hai, line tode bina."},
+    {"text": "Ek element ki kai classes ho sakti hain, spaces se alag."}
+  ]},
+  {"title": "class vs id", "head": ["", "`class`", "`id`"], "rows": [
+    ["Kitne elements?", "kitne bhi", "page par bas ek"],
+    ["Ek element par", "kai allowed", "ek"],
+    ["Main use", "groups ko style karna", "link targets, form labels"]
+  ]},
+  {"q": "Tum teen product cards ko ek jaisa style karna chahte ho. Unhe kya doge?", "options": [
+    "Same `id`",
+    "Teen alag tags",
+    "Kuch nahi, CSS elements ko group nahi kar sakta",
+    "Same `class`"
+  ], "why": "Class ko share karne ke liye hi banaya gaya hai. Id page me unique honi chahiye, to use repeat karna invalid HTML hai."},
+  {"text": "Asli page me grouping"},
+  {"text": "Grouping kyun matter karti hai, ye samjho. Tum har element ko ek-ek karke style nahi karoge. Related cheezon ko ek box me wrap karte ho, box ko class dete ho, aur poore box ko ek saath style ya move karte ho."},
+  {"title": "grouping.html ka structure", "root": {
+    "label": "body", "children": [
+      {"label": "div.product-card", "children": [
+        {"label": "h2 Steel bottle"},
+        {"label": "p", "children": [{"label": "span.price"}]}
+      ]},
+      {"label": "div.product-card.sale", "children": [
+        {"label": "h2 Lunch box"},
+        {"label": "p", "children": [{"label": "span.price"}]}
+      ]}
+    ]}, "caption": "div.product-card notation ka matlab hai class=\"product-card\" wala div. CSS bhi wahi dot use karta hai."},
+  {"text": "Block aur inline"},
+  {"text": "Har element ka page par baithne ka ek default tarika hota hai. **Block** element new line se shuru hota hai aur available poori width le leta hai. **Inline** element text ki line ke andar baithta hai aur utna hi chaura hota hai jitna uska content."},
+  {"title": "Block elements upar-neeche stack hote hain; inline wale side by side baithte hain", "layers": [
+    {"label": "<h1> block", "sub": "poori line le leta hai"},
+    {"label": "<p> block", "sub": "text <a> <strong> <span> iske andar flow karte hain"},
+    {"label": "<div> block", "sub": "phir se new line se shuru hota hai"}
+  ]},
+  {"text": "Block ya inline sirf **default** behaviour hai, aur CSS use `display` se badal sakta hai. Isse element ka matlab nahi badalta. Bade block jaisa dikhne wala link phir bhi link hi hai."},
+  {"title": "Common examples", "head": ["Block", "Inline"], "rows": [
+    ["`div`, `p`, `h1`-`h6`", "`span`, `a`"],
+    ["`ul`, `ol`, `li`", "`strong`, `em`"],
+    ["`table`, `form`", "`img`, `input`, `button`"]
+  ]},
+  {"title": "Real life me", "text": "Block elements kitab ke paragraphs jaise hain: har ek apni line se shuru hota hai. Inline elements un words jaise hain jinhe tum pen se underline karte ho: wo sentence me apni jagah par hi rehte hain."},
+  {"text": "Pehle koi zyada specific element dhundo. div aur span tab use karo jab koi aur element content ko describe na kare."},
+  {"q": "Tum ek sentence ke andar sirf ek word ko colour karna chahte ho. Use kaun sa element wrap karega?", "options": [
+    "div",
+    "span",
+    "table",
+    "p"
+  ], "why": "`span` inline hai, isliye sentence ek hi line me rehta hai. `div` use todh deta."},
+  {"text": "Walkthrough: ek change, step by step"},
+  {"items": [
+    {"title": "Plain text se shuru karo", "text": "`<p>Price: Rs 499</p>`. CSS poore paragraph ko style kar sakta hai, akele price ko nahi."},
+    {"title": "Jo hissa chahiye use wrap karo", "text": "`<p>Price: <span class=\"price\">Rs 499</span></p>`. Page bilkul pehle jaisa dikhta hai."},
+    {"title": "Ek rule add karo", "text": "`.price { color: green; }` (CSS agle me aayega). Sirf price green ho jata hai."},
+    {"title": "Dobara use karo", "text": "Baaki har price ko wahi class do. Ab ek rule sab ko style kar deta hai."}
+  ]},
+  {"title": "Symptom, cause, fix", "head": ["Tumhe kya dikhta hai", "Sambhavit wajah", "Fix"], "rows": [
+    ["Columns line up nahi ho rahe", "kisi row me cells kam ya zyada hain", "cells gino, colspan aur rowspan sahit"],
+    ["Table me lines nahi hain", "ye default hai", "baad me CSS borders lagao; kuch toota nahi hai"],
+    ["Ek word apni alag line par kood gaya", "sentence ke hisse ke liye `div` use kiya", "`span` use karo"],
+    ["Text table ke upar dikh raha hai", "text `table` ke andar hai par cell ke bahar", "use `td` ya `caption` me le jao"],
+    ["`#price` ka link hamesha pehle wale par jata hai", "same id do baar use hui", "class use karo, ids unique rakho"]
+  ]},
+  {"title": "Khud try karo", "text": "Ek timetable banao jisme caption, ek header row (Day, 9:00, 11:00) aur teen din ho. Ek class dono time slots ko `colspan=\"2\"` se bhare. Phir table aur ek heading ko `<div class=\"timetable\">` me wrap karo. Ye sahi hai jab saare columns line up hon, aur DevTools me har row ka total teen columns ho."},
+  {"text": "Kiske andar kya jaa sakta hai"},
+  {"title": "Nesting ke rules jo matter karte hain", "head": ["Ye", "Isme ho sakta hai", "Isme nahi hona chahiye"], "rows": [
+    ["`div`", "lagbhag kuch bhi", ""],
+    ["`span`", "text aur inline elements", "`div` ya `p` jaise blocks"],
+    ["`p`", "text aur inline elements", "`div`, `ul`, `table`, doosra `p`"],
+    ["`ul`, `ol`", "`li`", "text ya doosre elements seedhe"],
+    ["`a`", "text, poora card bhi", "doosra link ya button"],
+    ["`tr`", "`th`, `td`", "akela text"]
+  ]},
+  {"title": "Browser toota hua rule khud theek kar deta hai", "notes": [
+    {"text": "p ke andar div allowed nahi hai."},
+    {"text": "Browser ne paragraph ko pehle hi close kar diya."},
+    {"text": "Bacha hua </p> ek khali paragraph ban gaya. Ab p par tumhare styles ajeeb behave karte hain."}
+  ]},
+  {"text": "Block aur inline ko badalte dekho"},
+  {"title": "display.html", "notes": [
+    {"text": "Borders har box ka asli size dikhate hain."},
+    {"text": "Doosra span apni alag line par kood jata hai aur poora failta hai."},
+    {"text": "Ye do divs ab side by side baithe hain, har ek apne word jitna chaura."}
+  ]},
+  {"title": "Teen display values jo abhi jaan lo", "head": ["`display`", "New line?", "Width aur height set ho sakti hai?", "Typical use"], "rows": [
+    ["`block`", "yes", "yes", "sections, cards"],
+    ["`inline`", "no", "no", "text ke andar words"],
+    ["`inline-block`", "no", "yes", "ek row me buttons ya badges"]
+  ]},
+  {"title": "Interview Q&A", "items": [
+    {"q": "div vs span?", "a": "Dono ka koi matlab nahi hota. div block-level hai aur sections group karta hai; span inline hai aur line ka hissa wrap karta hai."},
+    {"q": "class vs id?", "a": "Class kai elements par dobara use ho sakti hai; id page me unique honi chahiye."},
+    {"q": "Table kab use karna chahiye?", "a": "Rows aur columns wale tabular data ke liye, page layout ke liye kabhi nahi."}
+  ]},
+  {"items": [
+    "table > tr > th/td, saaf rakhne ke liye caption, thead aur tbody ke saath.",
+    "div (block) aur span (inline) styling ke liye content group karte hain.",
+    "class reuse hoti hai; id unique hoti hai.",
+    "Block new line shuru karta hai; inline text ke saath flow karta hai."
+  ]}
+ ]
+}

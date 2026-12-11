@@ -1,0 +1,163 @@
+{
+ "title": "Inheritance aur Polymorphism",
+ "summary": "Class ko reuse karo, behaviour override karo aur objects ko khud decide karne do ki kya chalega.",
+ "part": "Part 2 · Object oriented Java",
+ "blocks": [
+  {"text": "Inheritance"},
+  {"text": "`extends` ke saath **subclass** ko **superclass** ke fields aur methods mil jate hain, aur wo naya behaviour jod ya badal sakta hai. Ye **is-a** relationship dikhata hai: manager ek employee hai."},
+  {"text": "Maan lo managers aur interns dono ka ek name aur ek payslip hai. Ye code har class me copy karoge to har bug ko kai baar fix karna padega. Iske bajay shared hissa ek parent class me rakho aur har child sirf wahi likhe jo alag hai."},
+  {"title": "extends aur super", "notes": [
+    {"text": "Manager ko wo sab milta hai jo Employee ke paas hai."},
+    {"text": "`super(...)` pehle parent ka constructor chalata hai."},
+    {"text": "`@Override` se compiler check karta hai ki tum sach me parent ka method replace kar rahe ho."},
+    {"text": "`super.monthlyPay()` parent wala version reuse karta hai."}
+  ]},
+  {"title": "Ek chhoti hierarchy", "root": {
+    "label": "Object",
+    "sub": "saari classes ki root",
+    "children": [
+     {"label": "Employee", "children": [
+       {"label": "Manager"},
+       {"label": "Intern"}
+     ]},
+     {"label": "String"}
+    ]
+  }},
+  {"text": "`super` ka matlab hai \"mera parent wala hissa\". Constructor me `super(name)` parent ko pehle apne fields set up karne deta hai. Method me `super.monthlyPay()` parent ka version chalata hai taaki tum uske upar build kar sako."},
+  {"title": "Manager ke paas aakhir me kya hota hai", "head": ["Member", "Kahan se aaya"], "rows": [
+    ["`name`", "`Employee` se inherit hua"],
+    ["`describe()`", "Inherit hua, bina badle"],
+    ["`monthlyPay()`", "`Manager` ne override kiya"],
+    ["`Manager(String)`", "Iska apna. Constructors kabhi inherit nahi hote"]
+  ]},
+  {"text": "Ek Manager object andar se kaisa dikhta hai"},
+  {"text": "`Manager` ek hi object hai, Manager plus alag se Employee nahi. Usme chain ki har class ke fields hote hain, aur har method call ke liye Java sabse paas wala version dhundta hai, object ki apni class se shuru karke."},
+  {"title": "Ek object, teen levels", "caption": "Method ki search upar wali layer se neeche ki taraf jaati hai aur pehle match par ruk jaati hai.", "layers": [
+    {"label": "Manager part", "sub": "monthlyPay() override karta hai"},
+    {"label": "Employee part", "sub": "field name, describe(), monthlyPay()"},
+    {"label": "Object part", "sub": "toString(), equals(), hashCode()"}
+  ]},
+  {"title": "Parent ko chhue bina doosra child jodna", "notes": [
+    {"text": "Parent name store karta hai."},
+    {"text": "Parent ka rule poori tarah replace karta hai, super call kiye bina."}
+  ]},
+  {"text": "Polymorphism"},
+  {"text": "Parent type ka variable kisi bhi child object ko hold kar sakta hai. Jab tum overridden method call karte ho, to **actual object** decide karta hai ki kaun sa version chalega. Isse **dynamic dispatch** kehte hain."},
+  {"text": "Yahan do types khel me hain. Left wala type (`Employee e`) decide karta hai ki tum kya **call kar sakte ho**. Jo object asal me bana hai wo decide karta hai ki **kaun sa code chalega**."},
+  {"title": "Ek call, alag alag results", "notes": [
+    {"text": "Dono ek Employee array me aa jate hain."},
+    {"text": "`describe`, `monthlyPay` ko call karta hai, aur har object apna version use karta hai."}
+  ]},
+  {"items": [
+    {"title": "Compiler check karta hai", "text": "`e` ko `Employee` declare kiya hai. Kya `Employee` me `describe` hai? Haan, to compile ho jata hai."},
+    {"title": "JVM object ko dekhta hai", "text": "Doosre element ke liye object ek `Manager` hai."},
+    {"title": "`describe` inherited hai", "text": "Parent ka code chalta hai."},
+    {"title": "Wo `monthlyPay` call karta hai", "text": "Search phir se `Manager` se shuru hoti hai, override milta hai aur 65000.0 return hota hai."}
+  ]},
+  {"title": "Chalne wala method dhundna", "steps": [
+    {"label": "e.describe()", "sub": "object ek Manager hai"},
+    {"label": "Manager", "sub": "yahan describe nahi hai"},
+    {"label": "Employee", "sub": "describe mil gaya, chalta hai"},
+    {"label": "monthlyPay()", "sub": "Manager ka apna hai, isliye wahi chalta hai"}
+  ]},
+  {"title": "Ek play button", "text": "Wahi button gaana, video ya podcast play karta hai. Tum ek cheez dabate ho aur item ko khud pata hota hai ki kya karna hai."},
+  {"text": "Ye kyun kaam ki cheez hai"},
+  {"text": "Upar wala loop kabhi nahi puchta \"kya tum manager ho?\". Polymorphism ke bina tumhe type checks ki ek lambi chain likhni padegi, aur har naye tarah ke employee ke liye wo har chain dhundkar edit karni padegi."},
+  {"left": {"title": "Types haath se check karna"}, "right": {"title": "Object ko khud jawab dene do"}},
+  {"title": "Ek total jo un kinds ke liye bhi chalta hai jo abhi likhi hi nahi gayi", "notes": [
+    {"text": "Method sirf parent type jaanta hai."},
+    {"text": "Har object apna version chalata hai."}
+  ]},
+  {"title": "Loop ko step by step dekhna", "head": ["Element", "Declared type", "Asli object", "Chalne wala version", "Baad me `total`"], "rows": [
+    ["0", "`Employee`", "`Employee`", "`Employee.monthlyPay`", "40000.0"],
+    ["1", "`Employee`", "`Manager`", "`Manager.monthlyPay`", "105000.0"],
+    ["2", "`Employee`", "`Intern`", "`Intern.monthlyPay`", "120000.0"]
+  ]},
+  {"text": "Overloading vs overriding"},
+  {"title": "Inhe mix mat karo", "head": ["", "Overloading", "Overriding"], "rows": [
+    ["Kahan", "Aam taur par same class me", "Parent aur child me"],
+    ["Signature", "Alag parameters", "Same naam aur parameters"],
+    ["Kab decide hota hai", "Compile time par", "Run time par"]
+  ]},
+  {"title": "Fields aur static methods polymorphic nahi hote", "notes": [
+    {"text": "Fields variable ke type se chune jate hain."},
+    {"text": "Static methods bhi. Isse hiding kehte hain. Unhe object ke through call karne se bacho."},
+    {"text": "Instance methods asli object use karte hain."}
+  ]},
+  {"text": "Casting aur instanceof"},
+  {"title": "Safe downcast", "notes": [
+    {"text": "Type check karta hai aur ek hi step me typed variable de deta hai (Java 16). Galat plain cast ClassCastException throw karta hai."}
+  ]},
+  {"text": "Kharab cast kaisa dikhta hai"},
+  {"text": "Casting kisi object ko kuch aur me convert nahi karti. Wo bas compiler ko kehti hai ki object asal me jo hai uske baare me tum par bharosa kare. Agar tum galat ho, to JVM program rok deta hai."},
+  {"title": "Wo cast jo fail hota hai", "notes": [
+    {"text": "Compile ho jata hai, kyunki Employee type ka variable ek Manager hold kar sakta hai. Ye wala nahi karta."}
+  ]},
+  {"title": "Casting ki direction", "caption": "Picture me neeche jaane ke liye cast chahiye aur wo fail ho sakta hai. Pehle instanceof se check karo.", "edges": [
+    {"label": "upar: hamesha safe, automatic"},
+    {"label": "upar"}
+  ]},
+  {"title": "Composition ko prefer karo", "text": "Inherit sirf tab karo jab sach me is-a relationship ho. Agar `Car` ko engine chahiye, to use ek `Engine` field do. Ise **composition** kehte hain, aur ise badalna aasaan hota hai."},
+  {"title": "Wo cheez call karna jo sirf child ke paas hai", "notes": [
+    {"text": "Child object parent variable me store hai. Ye hamesha safe hai."},
+    {"text": "Cast compiler ko kehta hai ki ise child ki tarah treat karo. Agar object child nahi hai to run time par fail hota hai."}
+  ]},
+  {"text": "Construction ka order"},
+  {"title": "Parents pehle bante hain", "notes": [
+    {"text": "Is line se pehle ek invisible `super()` chalta hai."},
+    {"text": "Child banane se poori chain upar se neeche chalti hai."}
+  ]},
+  {"text": "Overriding ke rules"},
+  {"title": "Child method kya kar sakta hai", "head": ["Hissa", "Rule"], "rows": [
+    ["Name aur parameters", "Bilkul same hone chahiye"],
+    ["Return type", "Same, ya zyada specific type"],
+    ["Access", "Same ya zyada open, kabhi zyada private nahi"],
+    ["Checked exceptions", "Same, narrower ya koi nahi"],
+    ["`final`, `static`, `private` methods", "Override nahi ho sakte"]
+  ]},
+  {"text": "Har class ka pehle se ek parent hai: Object"},
+  {"title": "Wo methods jo har object inherit karta hai", "head": ["Method", "Default behaviour", "Kab override karein"], "rows": [
+    ["`toString()`", "Class name, `@`, ek hex number", "Un classes ke liye hamesha jo tum log ya debug karte ho"],
+    ["`equals(Object)`", "Sirf same object", "Jab do alag objects ka matlab same value ho sakta hai"],
+    ["`hashCode()`", "Identity se juda ek number", "Jab tum `equals` override karo"],
+    ["`getClass()`", "Object ki asli class", "Kabhi nahi, ye final hai"]
+  ]},
+  {"title": "Ek pitfall: constructor se overridable method call karna", "notes": [
+    {"text": "Circle ko dispatch hota hai, jabki Circle abhi complete nahi hui."},
+    {"text": "Parent constructor return hone ke baad hi assign hota hai. Ye literal ke saath declare hai, isliye compiler ise constant maanta hai aur value pehle se dikh jati hai."}
+  ]},
+  {"text": "Us line ko `label = \"circle\".trim();` kar do to output `Creating null` ho jayega, kyunki field ab compile time constant nahi raha aur abhi assign nahi hua. Seekh: constructor se aise methods call mat karo jinhe child override kar sakta hai."},
+  {"text": "Code me composition"},
+  {"title": "Car ke paas engine hai", "notes": [
+    {"text": "Car ke paas ek engine hai, wo engine ki kisi kism nahi hai."},
+    {"text": "Koi bhi engine pass karo. Use badalne ke liye yahan kuch change nahi karna padta. Interfaces agla lecture hain."}
+  ]},
+  {"text": "Same idea, do tarike"},
+  {"title": "Inheritance ya composition", "head": ["Sawaal", "Inheritance (`extends`)", "Composition (ek field)"], "rows": [
+    ["Relationship", "is-a", "has-a"],
+    ["Kab chuna jata hai", "Code likhte waqt", "Chalte waqt badla ja sakta hai"],
+    ["Doosri class me change", "Chupchaap tumhara behaviour badal sakta hai", "Sirf uske public methods tumhe affect karte hain"],
+    ["Kitne", "Ek parent", "Jitne chaho utne parts"]
+  ]},
+  {"title": "Aam galtiyan", "head": ["Symptom", "Wajah", "Fix"], "rows": [
+    ["`constructor Employee in class Employee cannot be applied to given types`", "Parent me no-argument constructor nahi hai aur tumne `super(...)` call nahi kiya", "Pehle `super(name)` call karo"],
+    ["Tumhara override kabhi call nahi hota", "Parameter type alag tha, to tumne overload kar diya", "`@Override` lagao aur error padho"],
+    ["`attempting to assign weaker access privileges`", "Child ne method ko zyada private bana diya", "Same ya wider modifier use karo"],
+    ["Ek field me parent ki value dikhti hai", "Fields override nahi hote", "Doosre field ke bajay method use karo"]
+  ]},
+  {"title": "Khud try karo", "text": "`area()` method ke saath `Shape` banao, phir `Circle` aur `Square` banao jo use override karein. Sabko ek array me rakho aur ek hi loop se total area print karo."},
+  {"text": "Java me sirf ek parent class allowed hai. Interfaces, agla lecture, wo gap bharte hain."},
+  {"q": "`Animal a = new Dog();` hai aur Dog `sound()` ko override karta hai. `a.sound()` ke liye kaun sa chalega?", "options": ["Animal wala version", "Dono", "Dog wala version", "Ye compile nahi hota"], "why": "Overridden instance methods run time par object ke hisaab se chune jate hain."},
+  {"q": "`@Override` kyun use karte hain?", "options": ["Method tez ho jata hai", "Har method ke liye ye required hai", "Method public ho jata hai", "Agar kuch asal me override nahi ho raha to compiler error deta hai"], "why": "Ye typos aur galat parameter types pakad leta hai."},
+  {"title": "Interview questions", "items": [
+    {"q": "Kya constructor override ho sakta hai?", "a": "Nahi. Constructors inherit nahi hote. Subclass apna constructor declare karti hai aur `super` se parent ka constructor call karti hai."},
+    {"q": "Java multiple class inheritance kyun allow nahi karta?", "a": "Do parents conflicting state aur implementations de sakte hain, jise diamond problem kehte hain. Iske bajay Java kai interfaces allow karta hai."}
+  ]},
+  {"items": [
+    "`extends` is-a dikhata hai",
+    "`super` parent tak pahunchata hai",
+    "Instance methods run time par dispatch hote hain",
+    "Relationship has-a ho to composition ko tarjeeh do"
+  ]}
+ ]
+}

@@ -1,0 +1,138 @@
+{
+ "title": "Conditional, infer & template literal types",
+ "summary": "Aise types jo decision lete hain, doosre types me se pieces nikaalte hain, aur strings banate hain. Library typings ke peeche ki machinery.",
+ "part": "Part 3 · Advanced typing",
+ "blocks": [
+  {"text": "Types jo decision lete hain"},
+  {"text": "**Conditional type** types ke liye ek `if` hai, jo JavaScript ke ternary ki tarah likha jaata hai: `A extends B ? X : Y`. Yahan `extends` ek sawaal hai: \"kya A ki har value wahan use ho sakti hai jahan B expected ho?\" Agar haan, to result `X`, warna `Y`."},
+  {"title": "Real life me", "text": "Post office ki sorting machine har parcel padhti hai aur use do belts me se ek par bhej deti hai. Conditional type bhi tumhara diya type padhta hai aur choose karta hai ki kaun sa type bahar aaye."},
+  {"title": "conditional.ts", "notes": [
+   {"text": "Ek slot wala type, aur uske baare me ek yes/no sawaal"},
+   {"text": "Return type ab argument type par depend karta hai"},
+   {"text": "TS open conditional ko verify nahi kar sakta, isliye ek baar assert karo"}
+  ]},
+  {"text": "infer: ek piece pakad lo"},
+  {"text": "`extends` wale hisse ke andar tum `infer U` likh sakte ho. Matlab: \"is position par jo bhi hai, use `U` bol do\". Phir `U` ko true branch me use kar sakte ho."},
+  {"text": "`infer` ek pattern ka khaali blank hai. Tum kehte ho \"agar ye **kisi cheez ka array** lagta hai, to mujhe wo cheez bata do\". TypeScript tumhara pattern real type ke saath line up karta hai aur blank me jo bhi girta hai use naam `U` mil jaata hai. Agar shape match nahi hui, to doosri branch milti hai."},
+  {"title": "infer.ts", "notes": [
+   {"text": "Agar T koi array hai, to uske item type ko U naam do"},
+   {"text": "Awaited ke peeche ka idea, sirf ek level"},
+   {"text": "ReturnType ke peeche ka idea"},
+   {"text": "infer parameter position me bhi aa sakta hai"}
+  ]},
+  {"title": "ElementOf<string[]> ko evaluate karna", "steps": [
+   {"label": "T", "sub": "string[]"},
+   {"label": "Match", "sub": "(infer U)[] ke against"},
+   {"label": "U", "sub": "pakda gaya: string"},
+   {"label": "Result", "sub": "string"}
+  ], "edges": ["shapes compare karo", "fit ho gaya", "true branch"]},
+  {"q": "`type Unwrap<T> = T extends Promise<infer V> ? V : T` diya hai. `Unwrap<Promise<Promise<string>>>` kya hoga?", "options": ["string", "Promise<string>", "never", "unknown"], "why": "Condition ek hi baar chalti hai aur ek layer hatati hai. Built-in `Awaited` khud ko dobara call karta hai taaki har layer hat jaaye."},
+  {"text": "Unions par distribution"},
+  {"text": "Ek surprise hai. Jab check hone wala type ek **naked type parameter** ho (sirf `T`, kisi cheez me wrap nahi) aur tum union pass karo, to condition **har member ke liye** ek baar chalti hai aur results jod diye jaate hain. Ise **distribution** kehte hain."},
+  {"title": "ToArray<string | number>", "root": {"label": "string | number", "sub": "tod diya", "children": [
+   {"label": "string", "sub": "string[] deta hai"},
+   {"label": "number", "sub": "number[] deta hai"}
+  ]}, "caption": "Results jud jaate hain: string[] | number[]"},
+  {"text": "Union ke saath sawaal **har member ke liye alag** poocha jaata hai, poore group ke liye ek baar nahi: string se `string[]`, number se `number[]`, aur jawab jod diye jaate hain. To tumhe \"strings ka array ya numbers ka array\" milta hai, ek mixed array nahi. Ek hi baar poochna ho to dono sides ko `[ ]` me wrap karo."},
+  {"title": "distribution.ts", "notes": [
+   {"text": "Naked T: har union member ke liye ek baar chalta hai"},
+   {"text": "Dono sides ko [ ] me wrap karne se ye band ho jaata hai"},
+   {"text": "never union se gayab ho jaata hai, isliye members drop ho jaate hain"}
+  ]},
+  {"title": "Omit aur unions", "text": "`Omit` distribute nahi karta. Discriminated union par lagao to wo sirf **shared** keys rakhta hai aur variant fields kho deta hai. Fix ek chhota helper hai: `type DistOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;`."},
+  {"text": "Template literal types"},
+  {"text": "JavaScript ke template strings runtime par text banate hain. **Template literal types** wahi backtick syntax use karke batate hain ki kaun si strings allowed hain."},
+  {"title": "template-literals.ts", "notes": [
+   {"text": "Template ke andar unions har combination dete hain"},
+   {"text": "Aur bhi hain: Uppercase, Lowercase, Uncapitalize"},
+   {"text": "Koi bhi number aur uske baad ek unit"},
+   {"text": "infer strings ke andar bhi kaam karta hai: ek route parse karo"}
+  ]},
+  {"text": "Tools ko jodna: value type se keys chuno"},
+  {"text": "Aam kaam hai \"mujhe sirf text fields do\". `as` se remapping aur conditional type ye kar dete hain: jis key ka naam `never` ho jaaye, wo result se hat jaati hai."},
+  {"title": "pick-by-type.ts", "notes": [
+   {"text": "Key tabhi rakho jab uska value type match kare"},
+   {"text": "id aur price chale gaye"},
+   {"text": "Sirf searchable fields pass ho sakti hain"}
+  ]},
+  {"items": [
+   {"title": "\"id\" ko visit karo", "text": "`number extends string` false hai, to key `never` ban jaati hai aur hat jaati hai."},
+   {"title": "\"title\" ko visit karo", "text": "`string extends string` true hai, to key rehti hai."},
+   {"title": "\"brand\" ko visit karo", "text": "Phir true, key rehti hai."},
+   {"title": "\"price\" ko visit karo", "text": "False, hat gayi."}
+  ]},
+  {"text": "Recursive types"},
+  {"text": "Ek type khud ko refer kar sakta hai. Isse JSON jaisa nested data describe hota hai, aur mapped type object ke har level tak pahunch sakta hai."},
+  {"title": "recursive.ts", "notes": [
+   {"text": "Valid JSON ki har possible shape"},
+   {"text": "Functions ko jaisa hai waisa chhod do"},
+   {"text": "Objects: har property par wahi type lagao"},
+   {"text": "declare: maan lo ye value exist karti hai, kuch emit mat karo"}
+  ]},
+  {"text": "Worked example: route string se parameters"},
+  {"text": "Pehle wala `ParamOf` ek parameter dhoondhta tha. Real routes me kai hote hain, isliye type ko string ke baaki hisse par khud ko call karna padta hai, bilkul recursive function ki tarah."},
+  {"title": "routes.ts", "notes": [
+   {"text": "Ek parameter jiske baad aur path hai: P rakho aur Rest dekho"},
+   {"text": "Aakhri parameter: iske baad kuch nahi"},
+   {"text": "\"userId\" | \"orderId\""},
+   {"text": "never: koi parameters nahi hain"},
+   {"text": "Values object me bilkul wahi names hone chahiye jo path me mile"}
+  ]},
+  {"title": "A kaise nikalta hai", "steps": [
+   {"label": "'/users/:userId/orders/:orderId'", "sub": "pehla pattern match hua: P = userId, Rest = orders/:orderId"},
+   {"label": "Params<'orders/:orderId'>", "sub": "colon ke baad slash nahi hai, isliye doosra pattern match hua"},
+   {"label": "P = orderId", "sub": "recursion ruk gayi"},
+   {"label": "\"userId\" | \"orderId\"", "sub": "pieces jud kar ek union ban gaye"}
+  ]},
+  {"text": "Real use: ek typed event hub"},
+  {"text": "Yahan in ideas ka fayda dikhta hai. Hum har event name aur wo jo data carry karta hai, ek baar list karte hain. Phir compiler har publisher aur listener ko us list se check karta hai."},
+  {"title": "event-hub.ts", "notes": [
+   {"text": "Single source of truth"},
+   {"text": "Keys se related names banao"},
+   {"text": "Map karo, phir saari values padho: never wale gayab ho jaate hain"},
+   {"text": "Event name decide karta hai ki kaun sa data allowed hai"}
+  ]},
+  {"title": "Kaun sa tool kis kaam ke liye", "head": ["Tum kya chahte ho", "Use karo", "Built-in example"], "rows": [
+   ["Har property badalna", "Mapped type", "`Partial`, `Readonly`"],
+   ["Union filter karna", "Conditional + `never`", "`Exclude`, `Extract`"],
+   ["Type me se ek part nikaalna", "Conditional + `infer`", "`ReturnType`, `Awaited`"],
+   ["String patterns describe karna", "Template literal", "`Capitalize`"],
+   ["Nesting handle karna", "Recursion", "`Awaited`"]
+  ]},
+  {"title": "Pieces aapas me kaise jude hain", "root": {"label": "Type-level toolbox", "children": [
+   {"label": "Query operators", "sub": "typeof, keyof, T[K]", "children": [{"label": "baaki ko feed karte hain"}]},
+   {"label": "Mapped types", "sub": "{ [K in keyof T]: ... }", "children": [{"label": "Partial"}, {"label": "Readonly"}, {"label": "Pick / Record"}]},
+   {"label": "Conditional types", "sub": "A extends B ? X : Y + infer", "children": [{"label": "Exclude / Extract"}, {"label": "ReturnType / Parameters"}, {"label": "Awaited"}]},
+   {"label": "Template literals", "sub": "`on${string}`", "children": [{"label": "Capitalize aadi"}]}
+  ]}},
+  {"title": "Kab ruk jaana chahiye", "text": "Clever type puzzles mazedaar hote hain, lekin unreadable types team ko un bugs se zyada mehenge pad sakte hain jo wo rokte hain. Application code me utility types aur simple generics tak raho. Recursive conditional types ko shared libraries ke liye bacha ke rakho."},
+  {"text": "Complex type ko debug karne ke liye, jis type alias me wo use hua hai uspar concrete input ke saath hover karo. Use ek-ek line karke banao aur har step check karo."},
+  {"q": "`Extract<\"a\" | \"b\" | 1, string>` kya hai?", "options": ["\"a\" | \"b\"", "1", "string", "never"], "why": "`Extract` union par distribute hota hai aur wo members rakhta hai jo `string` me assignable hain."},
+  {"title": "never aur any ke surprises", "head": ["Expression", "Result", "Kyun"], "rows": [
+   ["`IsString<never>`", "`never`", "`never` ek empty union hai, to kuch chalta hi nahi"],
+   ["`IsString<any>`", "`boolean`", "`any` dono branches le leta hai"],
+   ["`IsString<string | 1>`", "`boolean`", "do members se true aur false"]
+  ]},
+  {"title": "Types code nahi hote", "text": "Conditional type runtime par koi kaam nahi karta. `IsString<T>` ko `if` me use nahi kar sakte. Program chalte waqt branch karna ho to `typeof`, `in` ya guard hi chahiye."},
+  {"title": "Mera clever type kaam kyun nahi kar raha", "head": ["Symptom", "Wajah", "Fix"], "rows": [
+   ["`string[] | number[]` mil raha hai par ek mixed array chahiye tha", "Condition union par distribute ho gayi", "Dono sides wrap karo: `[T] extends [U]`"],
+   ["Result `never` hai", "Pattern match nahi hua, ya input `never` tha", "Type ko ek-ek concrete input se test karo"],
+   ["Hover me alias ka naam dikhta hai, result nahi", "Editor short form rakhta hai", "Usme galat value assign karo aur error padho, jaise `const x: A = 1`"],
+   ["`Type instantiation is excessively deep`", "Recursion ka koi reachable stop nahi, ya input bahut lamba", "Base case add karo, ya type simple karo"],
+   ["Generic function ke andar return me `as` lagana padta hai", "Jab tak `T` unknown hai, TypeScript condition resolve nahi kar sakta", "Andar ek baar assert karo, ya function overloads use karo"]
+  ]},
+  {"title": "Khud try karo", "text": "`Getters<T>` likho jo `{ name: string; age: number }` ko `{ getName: () => string; getAge: () => number }` bana de, `as` wale mapped type aur template literal se. Sahi result: hover karne par dono getters dikhein, aur `getters.getAge().toUpperCase()` error de. Hint: key `get${Capitalize<K & string>}` hai."},
+  {"title": "Interview round", "items": [
+   {"q": "`infer` kya karta hai?", "a": "Conditional type ke `extends` clause ke andar `infer R` ek type variable declare karta hai jise TypeScript matched position se bharta hai, taaki tum return types, element types ya promise values nikaal sako."},
+   {"q": "Distributive conditional type kya hai?", "a": "Naked type parameter par bana conditional type. Union dene par wo har member par alag lagta hai aur results ka union ban jaata hai. Rokne ke liye tuple me wrap karo."},
+   {"q": "`NonNullable` khud kaise likhoge?", "a": "`type MyNonNullable<T> = T extends null | undefined ? never : T`. Built-in wala ab `T & {}` likha jaata hai, jiska effect same hai."}
+  ]},
+  {"items": [
+   "`A extends B ? X : Y` ek type choose karta hai; `extends` ka matlab \"is assignable to\".",
+   "`infer` matched type ka ek hissa pakad leta hai.",
+   "Naked type parameter unions par distribute hota hai; `[T]` use rok deta hai.",
+   "Template literal types string patterns describe karte hain aur `infer` se parse ho sakte hain.",
+   "Types recursive ho sakte hain; ise zyadatar library code ke liye rakho."
+  ]}
+ ]
+}

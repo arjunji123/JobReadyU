@@ -1,0 +1,139 @@
+{
+ "title": "Model ke aage: embeddings, RAG, tools aur agents",
+ "summary": "Wo building blocks jo model ko tumhara data dete hain aur use kaam karne dete hain, aasaan shabdon me.",
+ "part": "Part 3 · Using LLMs",
+ "blocks": [
+  {"text": "Model akela kya nahi kar sakta"},
+  {"text": "Akela model sirf input tokens ko output tokens me badalta hai. Wo tumhara database nahi padh sakta, aaj ka mausam check nahi kar sakta, email nahi bhej sakta. Real products me iske charon taraf normal code lagta hai. Ye lecture tumhe map deta hai; **Building AI Apps** har piece ko build karta hai."},
+  {"title": "Problem aur building block", "head": ["Problem", "Building block"], "rows": [
+    ["Ye hamare documents nahi jaanta", "Retrieval (RAG)"],
+    ["Bade collection me meaning se text nahi dhundh sakta", "Embeddings + vector search"],
+    ["Cheezein look up ya action nahi kar sakta", "Tool calling"],
+    ["Task me bahut saare steps hain jo raste me decide hote hain", "Agent"],
+    ["Use screenshot ya scanned form dekhna hai", "Multimodal input"]
+  ]},
+  {"text": "Embeddings aur semantic search"},
+  {"text": "Embeddings tum transformer ke andar mil chuke ho, har token ke liye ek. Alag se **embedding models** bhi hote hain jo poore sentence ya paragraph ko ek vector me badal dete hain. Milte-julte meaning wale texts ko milte-julte vectors milte hain, chahe unme ek bhi common word na ho."},
+  {"text": "Embedding meaning ke liye map coordinates jaisi hai. Paas ke coordinates wali jagahein ek-doosre ke nazdeek hoti hain, aur paas ke vectors wale sentences milti-julti cheezon ke baare me hote hain. Search ka matlab phir ye puchna hai: is point ke aas-paas kya hai?"},
+  {"text": "Similarity naapne ka usual tareeka **cosine similarity** hai: ye dekhta hai ki do vectors same direction me point kar rahe hain ya nahi. 1 ke paas matlab bahut similar; 0 ke paas matlab unrelated."},
+  {"title": "similarity.js", "notes": [
+    {"text": "Dot product, dono lengths se divide"},
+    {"text": "\"Refund policy\" ke saath ek bhi word share nahi karta"},
+    {"text": "Phir bhi ye saaf taur par sabse close match hai"}
+  ]},
+  {"text": "**Vector database** aise bahut saare vectors store karta hai aur sabse paas wale jaldi dhundh leta hai. Is tarah meaning se search karne ko **semantic search** kehte hain."},
+  {"text": "Search bas \"sabko score do, best uthao\" hai"},
+  {"title": "Ek question ke against stored chunks ki ranking (banaye hue scores)", "caption": "Top do model ko bheje jaate hain. Vector database ye ranking tezi se karta hai, aam taur par approximate shortcut ke saath, millions of vectors par.", "rows": [
+    {"label": "chunk"},
+    {"label": "cosine"}
+  ]},
+  {"text": "RAG: model ko sahi pages do"},
+  {"text": "**Retrieval-augmented generation (RAG)** matlab: pehle relevant text *retrieve* karo, phir model ko usse answer *generate* karne do. Documents ko chhote passages (**chunks**) me tod ke pehle se embed kar liya jata hai."},
+  {"title": "RAG se ek question ka answer", "steps": [
+    {"label": "Question", "sub": "\"Refunds kitne din lete hain?\""},
+    {"label": "Question ko embed karo"},
+    {"label": "Sabse close chunks dhundho", "sub": "vector database me"},
+    {"label": "Prompt banao", "sub": "instructions + chunks + question"},
+    {"label": "Model answer deta hai", "sub": "aur use kiya hua chunk cite karta hai"}
+  ]},
+  {"text": "Ye poori pipeline ek file me hai. Bina kisi service ke chal sake, isliye yahan \"embedding\" bas kuch keywords gin leti hai. Real embedding model meaning samajhta hai, jo ye stand-in nahi samajhta."},
+  {"title": "mini-rag.js", "notes": [
+    {"text": "Ek baar, pehle se: har chunk ko embed karke store karo"},
+    {"text": "Har question par, usi embedding method se"},
+    {"text": "Best k chunks rakho"},
+    {"text": "Page number saath rakho taaki answer use cite kar sake"},
+    {"text": "Ye string wahi hai jo tum LLM ko bhejte ho"}
+  ]},
+  {"title": "Open-book exam", "text": "Closed-book exam yaaddasht par chalta hai, aur yaaddasht galat ho sakti hai. Open-book exam me pehle sahi page dhundhte ho, phir usse answer likhte ho. RAG wahi open book hai. Galat page khola to answer phir bhi galat hoga, isliye **sahi chunks dhundhna aadha kaam hai**."},
+  {"q": "RAG system me model tumhare documents kab seekhta hai?", "options": ["Har upload par use retrain kiya jata hai", "Wo nahi seekhta; relevant text question ke time input me daal diya jata hai", "Tokenization ke dauran", "Vector database uske parameters edit karta hai"], "why": "RAG input badalta hai, parameters kabhi nahi."},
+  {"text": "Documents ko chunk kyun kiya jata hai"},
+  {"title": "Chunk size ek trade-off hai", "head": ["Chunks", "Achha", "Bura"], "rows": [
+    ["Bahut chhote (ek sentence)", "Precise matching", "Aas-paas ka meaning kho jata hai"],
+    ["Medium (kuch paragraphs)", "Aam taur par samajhdaar shuruaat", "Tumhare documents ke hisaab se tuning chahiye"],
+    ["Bahut bade (ek chapter)", "Poora context", "Ek vector bahut topics ko blur karta hai; bhejna mehnga"]
+  ]},
+  {"text": "Chunks aksar thode overlap hote hain taaki boundary par kata hua sentence kho na jaye. Har chunk ke saath title aur page number rakho, taaki answer bata sake ki kahan se aaya."},
+  {"text": "Tool calling: model maangta hai, tumhara code kaam karta hai"},
+  {"text": "Tum model ko functions describe karte ho: ek naam, har ek kya karta hai, aur kaun se inputs leta hai. Zarurat padne par model ek ko call karne ka **request** bhejta hai. Wo khud kuch run nahi karta. Tumhara code decide karta hai ki run karna hai ya nahi aur result wapas bhejta hai."},
+  {"title": "Ek tool call", "messages": [
+    {"text": "\"Order A12 kahan hai?\" + tool list"},
+    {"text": "tool_use: get_status(A12)"},
+    {"text": "A12 look up karo"},
+    {"text": "shipped"},
+    {"text": "tool_result: shipped"},
+    {"text": "\"Aapka order ship ho gaya hai.\""}
+  ]},
+  {"text": "\"Calling\" shabd gumrah karta hai. Model kuch run nahi karta. Wo ek note likhta hai \"please A12 ke saath `get_status` run karo\" aur ruk jata hai. Tumhara code wo note padhta hai, kaam karta hai aur jo mila wo wapas likhta hai."},
+  {"title": "Ek tool description (Anthropic style)", "notes": [
+    {"text": "Saaf verb-style naam model ko choose karne me help karta hai"},
+    {"text": "Model ise padh ke decide karta hai ki kab call karna hai"},
+    {"text": "JSON Schema: data ki shape describe karne ka standard tareeka"},
+    {"text": "Wo inputs jo hone hi chahiye"}
+  ]},
+  {"title": "Tool request untrusted input hai", "text": "Model galat order maang sakta hai, ya use maangne par bahkaya ja sakta hai. Tumhare code ko check karna hai ki **ye user** **ye action** **in values** ke saath karne ke liye allowed hai, bilkul kisi bhi web request ki tarah."},
+  {"text": "Tool call me tumhari taraf ka kaam"},
+  {"title": "run-tool.js", "notes": [
+    {"text": "Sirf wahi tools run karo jo tumne sach me define kiye hain"},
+    {"text": "Errors wapas report karo taaki model react kar sake"},
+    {"text": "id is result ko us request se jodta hai"},
+    {"text": "Model naam aur inputs bhejta hai, code nahi"}
+  ]},
+  {"text": "Phir tum do cheezein wapas bhejte ho: model ka reply jaisa tha waisa hi, aur ek `user` message jisme `tool_result` ho. Model result padhta hai aur apna answer likhta hai. Real app ye bhi check karti hai ki order logged-in user ka hi hai."},
+  {"text": "Poora round trip code me"},
+  {"text": "Ab wo loop jo messages ko aage-peeche le jata hai. Yahan model ek **script** hai jo model jaisa behave karti hai: pehle wo tool maangti hai, phir result dikhne par answer deti hai."},
+  {"title": "tool-loop.js", "notes": [
+    {"text": "Step limit: kabhi hamesha ke liye loop mat karo"},
+    {"text": "Model ka reply rakho, uske tool request ke saath"},
+    {"text": "Koi tool nahi chahiye: ye final answer hai"},
+    {"text": "Ek reply me kai requests ho sakti hain"},
+    {"text": "Saare results ek hi user message me saath wapas jaate hain"}
+  ]},
+  {"text": "Ye pehle se hi ek miniature agent hai. Aur tools jodo aur model ko choose karte rehne do, to wahi loop files padhta hai, search karta hai aur edit karta hai."},
+  {"text": "Agents: loop me tools"},
+  {"text": "**Agent** wo model hai jo goal ki taraf kaam karta hai, ek ke baad ek tool calls choose karke, har result dekh kar agla step decide karta hai. Coding assistant jo files padhta hai, edit karta hai, tests chalata hai aur failures fix karta hai, wo agent hai."},
+  {"title": "Agent loop", "edges": [null, null, null, null, {"label": "finished"}]},
+  {"title": "Workflow vs agent", "head": ["", "Workflow", "Agent"], "rows": [
+    ["Steps kaun decide karta hai", "Tumhara code", "Model"],
+    ["Predictability", "High", "Kam"],
+    ["Cost", "Pehle se pata", "Badh sakta hai"],
+    ["Kab use karein", "Steps fixed hain", "Raasta pehle se nahi pata"]
+  ]},
+  {"text": "Jo sabse simple cheez kaam kare wahi pasand karo: ek call, phir calls ki fixed chain, aur tabhi agent. Agent ko hamesha steps aur spend ki limit do."},
+  {"text": "Agents ki memory"},
+  {"text": "Model stateless hai, isliye agent ko jo kuch yaad rakhna hai wo tumhare software ko store karna padta hai: current step list, file me notes, ya database me facts jo baad ke prompts me jode jaate hain. Lamba task context ko tool results se bhar bhi deta hai, isliye purane results trim ya summarise kiye jaate hain."},
+  {"text": "MCP: tools ke liye ek common plug"},
+  {"text": "**Model Context Protocol (MCP)** AI apps ko tools aur data se jodne ka ek open standard hai. Ek service ko ek baar **MCP server** me wrap kiya jata hai, aur MCP bolne wali koi bhi app use kar sakti hai, har kisi ko custom connection likhne ki jagah."},
+  {"title": "MCP me kaun kya hai", "caption": "Host wo AI app hai jo tum use karte ho. Wo har server ke liye ek client connection rakhta hai. Model sirf wahi tool descriptions aur results dekhta hai jo host use deta hai.", "edges": [{"label": "API"}, {"label": "MCP"}, {"label": "MCP"}, {"label": "MCP"}]},
+  {"title": "MCP server kya offer kar sakta hai", "head": ["Primitive", "Ye kya hai", "Use karna kaun choose karta hai"], "rows": [
+    ["**Tools**", "Actions jo model run karne ko maang sakta hai (issue create karna)", "Model, app aur user ke control me"],
+    ["**Resources**", "Context ke roop me padhne wala data (ek file, ek schema)", "Application"],
+    ["**Prompts**", "Ready-made prompt templates (\"review this\" command)", "User"]
+  ]},
+  {"text": "Tumhari apni machine par server aam taur par **stdio** (program ka input aur output) par baat karta hai. Remote wala **Streamable HTTP** use karta hai. Protocol ka version date se hota hai aur samay ke saath badalta hai (jab ye likha gaya tab ka current revision `2026-07-28` hai), isliye official SDK use karo aur specification check karo. Jo server tum install karte ho wo tumhara diya hua padh sakta hai aur tumhari taraf se code chala sakta hai: sirf wahi add karo jin par bharosa ho."},
+  {"text": "Multimodal input"},
+  {"text": "Bahut se models images aur PDFs accept karte hain: tum screenshot bhej ke pooch sakte ho ki layout kyun toota hai. Images bhi tokens me convert hoti hain, isliye paisa lagta hai aur context me jagah leti hain. Models chhota text galat padh sakte hain ya objects galat gin sakte hain, isliye jo results matter karte hain unhe check karo."},
+  {"text": "Yahan har block neeche se ek hi trick hai: sahi text (ya image) context me daalo, aur jo nikle use check karo."},
+  {"q": "Model `delete_account` call karne ka request bhejta hai. Use asal me run kaun karta hai?", "options": ["Model, apne servers par", "Tumhara code, agar wo decide kare", "Tokenizer", "Vector database"], "why": "Apne tools ke saath model sirf maangta hai. Tumhara code gatekeeper hai aur risky actions ke liye confirmation maangna chahiye."},
+  {"title": "In building blocks ke saath pehli galtiyan", "head": ["Galti", "Kya galat hota hai", "Fix"], "rows": [
+    ["Documents aur questions ke liye alag embedding models", "Scores ka koi matlab nahi rehta", "Dono ke liye ek hi model; badalne par sab kuch dobara embed karo"],
+    ["Top chunk bhejna chahe uska score kharab ho", "Irrelevant page se confident answer", "\"Not found\" allow karo; retrieval ko alag se test karo"],
+    ["Galat RAG answer ke liye model ko blame karna", "Aksar sahi chunk retrieve hi nahi hua tha", "Log karo ki kaun se chunks bheje gaye"],
+    ["Vague tool descriptions", "Galat tool, ya koi tool nahi", "Likho ki wo kya karta hai aur kab use karna hai"],
+    ["Agent par step ya spend limit nahi", "Loops aur surprise bills", "Dono cap karo"],
+    ["Fixed teen-step kaam ke liye agent", "Slow, mehnga, kam predictable", "Teen steps code me likh do"]
+  ]},
+  {"title": "Khud try karo", "text": "`mini-rag.js` me *\"Can I get my money back?\"* pucho. Sahi observation: koi keyword match nahi hota, isliye har score 0 hai aur pehle do chunks phir bhi return ho jaate hain, irrelevant office-hours wala bhi. Isse do baatein dikhti hain: real systems meaning samajhne wale embedding models kyun use karte hain, aur best score bahut kam ho to answer dene se mana kyun karna chahiye. Prompt banane se pehle ek `if` se ye check jodo."},
+  {"title": "Interview corner", "items": [
+    {"q": "RAG kya hai?", "a": "Relevant passages ko retrieve karna (aksar embedding similarity se, kabhi keyword search ke saath bhi) aur unhe prompt me jodna taaki answer unhi par based ho."},
+    {"q": "Function ya tool calling kaise kaam karti hai?", "a": "App tool schemas bhejti hai; model ek structured call return karta hai; app use validate karke execute karti hai aur result return karti hai; model aage badhta hai."},
+    {"q": "Kisi cheez ko agent kya banata hai?", "a": "Model ek loop me steps ka sequence control karta hai, tool results se decide karta hai ki aage kya karna hai, jab tak goal ya limit tak na pahunch jaye."}
+  ]},
+  {"items": [
+    "Embedding models text ko vectors me badalte hain taaki meaning se search ho sake",
+    "RAG relevant text retrieve karke prompt me daalta hai",
+    "Tool calling me model maangta hai aur tumhara code kaam karta hai",
+    "Agent tools par loop karta hai; limits set karo",
+    "MCP tools ko jodne ka ek shared standard hai"
+  ]}
+ ]
+}

@@ -1,0 +1,107 @@
+{
+ "title": "Cost alarms, account safety aur IAM",
+ "summary": "Pehle spending alert lagao, root user ko taale me rakho, phir samjho ki AWS kaise decide karta hai ki kaun kya kar sakta hai.",
+ "part": "Part 1 · Safely shuru karo",
+ "blocks": [
+  {"text": "Step zero: spending par alert"},
+  {"text": "**AWS account** wo container hai jisme tum jo kuch banate ho wo sab aata hai, aur jiska bill banta hai. Naye accounts sign-up par **free plan** ya **paid plan** chunte hain. Free plan tumse charge nahi kar sakta, lekin wo limited time ke baad ya credits khatam hone par end ho jata hai, aur phir account close ho jata hai. Paid plan credits se jo zyada ho wo charge karta hai. Terms badalte rehte hain, isliye current Free Tier page khud padho."},
+  {"text": "Dono me se kuch bhi ho, pehla resource banane se pehle ek **budget** banao. **Resource** wo har cheez hai jo tum banate ho, jaise server ya database. AWS Budgets tumhari spending dekhta hai aur jab wo tumhari chuni hui line cross kare to email bhejta hai. Console me: Billing and Cost Management, phir Budgets, phir Create budget."},
+  {"items": [
+    {"title": "Monthly cost budget banao", "text": "Ek chhoti amount chuno jo pay karna bura lage, lekin dard na de."},
+    {"title": "Alerts add karo", "text": "Ek tab jab **actual** spend ek percentage cross kare, aur ek tab jab mahine ka **forecast** 100 percent cross kare."},
+    {"title": "Credits se pehle ki spending gino", "text": "Advanced options me credits ko calculation se bahar rakho. Nahi to free credits real usage chhupa dete hain aur credits khatam hote waqt bhi alert chup rehta hai."},
+    {"title": "Apna email check karo", "text": "Dhyan rakho ki address wo ho jo tum roz padhte ho."}
+  ]},
+  {"title": "Alert brake nahi hota", "text": "Budget data din me sirf kuch baar refresh hota hai, aur budget apne aap resources ko stop nahi karta. Email ko smoke alarm samjho: wo bas bolta hai ki jaake dekho."},
+  {"text": "Main services menu dekhne se pehle budget set karta hu. Abhi ke do minute baad me support ko likhe lambe polite email se behtar hain."},
+  {"text": "Root user ko protect karo"},
+  {"text": "Jis email aur password se tumne sign up kiya wo **root user** hai. Wo sab kuch kar sakta hai, account close karna bhi. Use lamba unique password aur **MFA** (multi-factor authentication) do: ek doosra proof, jaise app ka code ya security key. Root ke liye kabhi access keys mat banao, aur use daily kaam me use karna band karo."},
+  {"title": "Reception desk wali office building", "text": "IAM wo desk hai jisse har visitor guzarta hai. User staff member hai jiske paas permanent badge hai. Group ek department hai. Role ek visitor badge hai jo tum din bhar ke liye lete ho aur wapas kar dete ho. Policy un doors ki list hai jo badge kholta hai. Band darwaza normal state hai."},
+  {"text": "IAM: kaun kya kar sakta hai"},
+  {"text": "**IAM** (Identity and Access Management) AWS ko aane wali har request control karta hai. Iske chaar shabd seekh lo to zyadatar error messages samajh aane lagte hain."},
+  {"title": "Building blocks", "head": ["Cheez", "Kya hai", "Credentials"], "rows": [
+    ["**User**", "Ek person ya program ki identity", "Lambe time ka password ya keys"],
+    ["**Group**", "Users ka set jo permissions share karte hain", "Apne koi nahi"],
+    ["**Role**", "Ek identity jo thodi der ke liye udhaar li jati hai", "Temporary, maangne par milte hain"],
+    ["**Policy**", "Ek document jo allowed ya denied cheezein list karta hai", "Identity nahi hai"]
+  ]},
+  {"text": "Policy **JSON** me likhi jati hai, jo names aur values ka simple text format hai. AWS ke har resource ka ek unique address hota hai jise **ARN** (Amazon Resource Name) kehte hain, jisse policies batati hain ki wo exactly kya cover karti hain. AWS me object storage ko **S3** kehte hain aur uske top-level containers **buckets** hain. Ye policy kisi ko ek bucket padhne deti hai aur kuch nahi."},
+  {"title": "read-uploads.json", "notes": [
+    {"text": "Policy language ka version, aaj ki date nahi. Jaisa hai waisa rehne do."},
+    {"text": "Allow ya Deny."},
+    {"text": "Service, colon, operation. Names ki list dekhna bucket par hi ek permission hai."},
+    {"text": "/* ka matlab bucket ke andar ki files. In dono ARNs ko mix kar dena ek classic galti hai."}
+  ]},
+  {"title": "Request ka faisla kaise hota hai", "caption": "Simplified: organisation-wide limits ise aur narrow kar sakti hain.", "steps": [
+    {"label": "Start", "sub": "default me sab kuch denied hai"},
+    {"label": "Koi explicit Deny hai?", "sub": "haan to ruko: denied"},
+    {"label": "Koi matching Allow hai?", "sub": "nahi to denied"},
+    {"label": "Request allowed"}
+  ]},
+  {"q": "Ek user ko attach ek policy file delete karne deti hai aur usi user ko attach doosri policy explicitly use deny karti hai. Kya hoga?", "options": ["Allowed, kyunki Allow mila hai", "Sabse nayi policy jeetegi", "AWS root user se poochega", "Denied, kyunki explicit Deny hamesha jeetta hai"], "why": "Explicit Deny kitne bhi Allows ko override kar deta hai."},
+  {"text": "Walkthrough: teen requests ka faisla karo"},
+  {"text": "Ek user ke paas sirf upar wali `read-uploads.json` policy hai. Har request lo aur matching Allow dhundo."},
+  {"title": "Request by request", "head": ["Request", "Action aur resource", "Match?", "Result"], "rows": [
+    ["`a.pdf` padhna", "`s3:GetObject` on `.../shop-uploads-demo/a.pdf`", "`/*` wala statement", "Allowed"],
+    ["Bucket ki list dekhna", "`s3:ListBucket` on the bucket ARN", "Pehla statement", "Allowed"],
+    ["`a.pdf` delete karna", "`s3:DeleteObject`", "Koi nahi", "Default se denied"]
+  ]},
+  {"title": "Refusal kaisa dikhta hai", "notes": [
+    {"text": "KISNE maanga."},
+    {"text": "KYA action, KIS resource par."},
+    {"text": "KYUN. Ye hissa padho: ye batata hai ki kis tarah ki policy dekhni hai."}
+  ]},
+  {"text": "Exact wording services me alag hoti hai, lekin who, what aur kaun sa resource, ye teen cheezein dhundni hain."},
+  {"text": "Roles: leak hone ke liye keys hi nahi"},
+  {"text": "AWS par chalne wale program ke files me kabhi password stored nahi hona chahiye. Iske bajaye machine ko ek **role** do. Iske peeche ki service **STS** (Security Token Service) expire hone wale credentials deti hai. Role ke do hisse hote hain: **trust policy** jo batati hai ki use kaun udhaar le sakta hai, aur permission policies jo batati hain ki phir wo kya kar sakta hai."},
+  {"title": "trust-ec2.json", "notes": [
+    {"text": "Principal wo hai jis par trust kiya gaya: yahan virtual machine service EC2."},
+    {"text": "Role assume karne ka matlab use udhaar lena aur temporary credentials paana."}
+  ]},
+  {"text": "Role credentials kaise deta hai"},
+  {"title": "EC2 par app ek file padhti hai", "caption": "AWS SDK pehle chaar steps tumhare liye karta hai aur expire hone se pehle fresh credentials le aata hai.", "messages": [
+    {"text": "mere liye koi credentials hain?"},
+    {"text": "is instance ka role shop-web hai"},
+    {"text": "temporary key, secret, token aur expiry"},
+    {"text": "ye lo"},
+    {"text": "GetObject, inse signed"},
+    {"text": "file"}
+  ]},
+  {"title": "Code me kahin keys nahi", "notes": [
+    {"text": "boto3 Python ka AWS SDK hai."},
+    {"text": "Koi password nahi diya. SDK khud credentials dhundta hai: environment, tumhara signed-in profile, phir machine ka role."}
+  ]},
+  {"text": "Ye wahi do lines tumhare laptop par tumhare apne sign-in ke saath chalti hain aur server par uske role ke saath. Isi wajah se kabhi key code me type nahi karni chahiye."},
+  {"text": "Insaan ke roop me sign in karna"},
+  {"text": "Apne daily use ke liye AWS **IAM Identity Center** recommend karta hai, jo logon ko ek sign-in page se temporary credentials deta hai. Companies use kai accounts me use karti hain. Dhyan rakho ki iska organisation-wide setup AWS Organizations naam ka feature use karta hai, aur usme join karne se free plan account paid ban jata hai. Free plan par akela learner iske bajaye MFA ke saath ek IAM user bana sakta hai."},
+  {"title": "Terminal se sign in karo", "notes": [
+    {"text": "Tumhara browser kholta hai aur tumhare console sign-in se temporary credentials issue karta hai. Recent CLI version 2 chahiye. IAM user ko SignInLocalDevelopmentAccess policy bhi chahiye."},
+    {"text": "AWS mujhe kaun samajhta hai? Jab bhi access error aaye ye chalao."},
+    {"text": "Default Region set karo."},
+    {"text": "Kaam khatam hone par session end karo. Identity Center ke saath tum iske bajaye aws configure sso aur aws sso login use karte ho."}
+  ]},
+  {"text": "Utna hi least access do jitne me kaam ho jaye, aur kuch refuse ho to widen karo. Full admin se shuru karke baad me tight karne ka promise kabhi poora nahi hota."},
+  {"title": "Code me access keys", "text": "**Access key** programs ke liye lambe time ka ID aur secret hai. Public code repository me commit ho jaye to automated scanners use minutes me dhundh sakte hain aur mehngi machines start karne me use kar sakte hain. Roles aur temporary sign-ins ko prefer karo."},
+  {"q": "Virtual machine par ek app ko S3 se files padhni hain. Use access dene ka recommended tarika kya hai?", "options": ["Root user ka password settings file me daal do", "Machine ko ek IAM role attach karo", "Bucket ko public kar do", "Code me administrator access key store karo"], "why": "Role temporary, automatically renew hone wale credentials deta hai jo policy ke allowed kaam tak limited hote hain."},
+  {"title": "Access problems: symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["Policy allow karti hai phir bhi `AccessDenied`", "Explicit Deny, permissions boundary ya organisation rule bhi lag raha hai", "Message aur har attached policy padho"],
+    ["Listing chalti hai, download fail", "Sirf bucket ARN allowed hai", "`/*` object ARN add karo"],
+    ["`ExpiredToken`", "Temporary session khatam ho gayi", "Dobara sign in karo"],
+    ["Resource galat account me ban raha hai", "Doosra profile active hai", "`aws sts get-caller-identity`, phir `--profile` use karo"],
+    ["`not authorized to perform: iam:PassRole`", "Service ko role dene ki apni alag permission lagti hai", "Us ek role par `iam:PassRole` allow karo"]
+  ]},
+  {"title": "Khud try karo", "text": "Aisi policy likho jo kisi ko `shop-uploads-demo/invoices/` me upload karne de aur kuch nahi. Sahi answer me ek statement hota hai: `Effect` Allow, `Action` `s3:PutObject`, `Resource` `arn:aws:s3:::shop-uploads-demo/invoices/*`. Koi list ya read permission nahi hoti, aur object ARN `/*` par khatam hota hai."},
+  {"title": "Interview questions", "items": [
+    {"q": "IAM user aur role me kya difference hai?", "a": "User ek lasting identity hai jiske apne long-term credentials hote hain. Role ke paas koi nahi hote; koi trusted person ya service use assume karti hai aur temporary credentials paati hai. Services ke liye aur company directory se sign in karne wale logon ke liye roles prefer kiye jaate hain."},
+    {"q": "Least privilege ka matlab kya hai?", "a": "Har identity ko sirf wahi actions milte hain, sirf un resources par, jinki use zarurat hai. Isse bug ya chori hue credential ka nuksaan limited rehta hai."},
+    {"q": "Bilkul naye AWS account ko secure kaise karoge?", "a": "Alerts ke saath budget set karo, root par MFA lagao aur root access keys mat rakho, temporary credentials wale named sign-ins banao, least privilege lagao, aur activity logging on rakho."}
+  ]},
+  {"items": [
+    "Resources banane se pehle budget alert banao.",
+    "Root par MFA lagta hai aur use daily use nahi karte.",
+    "Jab tak allow na ho sab denied hai; explicit Deny jeetta hai.",
+    "Programs ko roles do, access keys nahi.",
+    "`aws sts get-caller-identity` batata hai ki tum kaun ho."
+  ]}
+ ]
+}

@@ -1,0 +1,172 @@
+{
+ "title": "Tumhara pehla program: Setup, Variables, Input aur Output",
+ "summary": "Python install karo, apni pehli file chalao, values ko variables me store karo aur user se baat karo.",
+ "part": "Part 1 · Foundations",
+ "blocks": [
+  {"text": "Programming asal me hai kya"},
+  {"text": "**Program** instructions ki ek list hoti hai jo text file me likhi jati hai. Computer unhe ek ek karke, bilkul waise hi follow karta hai jaise likhe hain. **Python** wo language hai jisme hum ye instructions likhte hain. Ye plain English ke kaafi kareeb padhti hai, isliye aksar pehli language yahi hoti hai, aur saath me AI, data work, automation aur web backends ke liye ek serious tool bhi hai."},
+  {"text": "Computer tumhara text seedha nahi samajhta. Ek program jise **interpreter** kehte hain, tumhara Python code padhta hai aur use chalata hai. Jab log bolte hain \"Python install karo\", to matlab hota hai \"interpreter install karo\"."},
+  {"title": "File chalane par kya hota hai", "steps": [
+    {"label": "hello.py", "sub": "jo text tumne likha"},
+    {"label": "Compile", "sub": "bytecode me"},
+    {"label": "Interpreter", "sub": "bytecode chalata hai"},
+    {"label": "Result", "sub": "tumhari screen par"}
+  ], "caption": "Bytecode tumhare code ka ek compact internal form hai. Python ise tumhare liye apne aap bana deta hai."},
+  {"title": "Ek bahut literal cook", "text": "Program ek recipe hai aur interpreter ek aisa cook jo kabhi andaza nahi lagata. Agar step 3 me likha hai \"eggs daalo\" aur tumne kabhi eggs kharidne ko bola hi nahi, to cook wahin ruk jata hai aur shikayat karta hai. Wo shikayat hi **error message** hai, aur wo tumhara sabse achha dost hai."},
+  {"text": "Python install karna"},
+  {"text": "**Python 3** ka latest stable version use karo (likhte waqt 3.15 hai, aur seekhne ke liye 3.14 bhi utna hi achha hai). Python 2 khatam ho chuka hai, isliye jis tutorial me `print` ke brackets nahi hain use ignore karo."},
+  {"title": "Operating system ke hisaab se install aur check", "head": ["System", "Install kaise karein", "Type karne wala command"], "rows": [
+    ["Windows", "Microsoft Store ya python.org se \"Python install manager\"", "`python` ya `py`"],
+    ["macOS", "python.org se installer", "`python3`"],
+    ["Linux", "Aam taur par pehle se installed hota hai; warna apna package manager", "`python3`"]
+  ]},
+  {"text": "Check karne ke liye ki sab theek hua, ek **terminal** kholo: ek window jahan tum commands text me type karte ho. Windows par \"Terminal\" ya \"PowerShell\" search karo; macOS aur Linux par \"Terminal\" kholo. Phir neeche wala command type karo aur Enter dabao."},
+  {"title": "Installed version check karo"},
+  {"title": "python ya python3?", "text": "In notes me hum `python3` likhte hain. Windows par uski jagah `python` type karo. Tumhara exact version number alag ho sakta hai, aur wo bilkul theek hai."},
+  {"text": "Code likhne ke liye ek **editor** bhi chahiye. **VS Code** (free) aur uska official Python extension ek safe choice hai. Word use mat karo: wo hidden formatting save karta hai jo Python padh nahi sakta."},
+  {"text": "Python chalane ke do tarike"},
+  {"text": "Pehla tarika **REPL** hai (read, evaluate, print, loop). Bas `python3` type karo, aage kuch nahi. Tumhe `>>>` prompt milega. Jo bhi line type karoge wo turant chalegi. Chhoti chhoti cheezein try karne ke liye perfect hai. Bahar nikalne ke liye `exit()` type karo."},
+  {"title": "Ek REPL session", "notes": [
+    {"text": ">>> Python khud type karta hai, tum nahi"},
+    {"text": "REPL result bina maange dikha deta hai"},
+    {"text": "Quotes wale text ko * se repeat kar sakte hain"}
+  ]},
+  {"text": "Doosra tarika, jo tum asli kaam me use karoge, **script** hai: `.py` se khatam hone wali file. Ek folder banao, neeche wala code uske andar `hello.py` naam se save karo, apna terminal `cd folder-name` (\"change directory\") se us folder me le jao, aur phir chalao."},
+  {"title": "hello.py", "notes": [
+    {"text": "# se shuru hone wali line comment hai: insaano ke liye note, Python use ignore karta hai"},
+    {"text": "print() text ko screen par dikhata hai"}
+  ]},
+  {"title": "File chalao"},
+  {"text": "`print` ek **function** hai: ek naam wala action jo tum Python se karwa sakte ho. Tum use **call** karte ho uska naam likhkar aur uske baad brackets lagakar, aur brackets ke andar jo daalte ho wo **argument** hota hai (wo information jis par function kaam karta hai). Apne functions tum *Functions* lecture me likhoge."},
+  {"text": "Variables: values ke naam"},
+  {"text": "**Value** data ka ek tukda hai, jaise `21` ya `\"Asha\"`. **Variable** ek naam hai jo kisi value ko refer karta hai, taaki tum use baad me use kar sako. Tum use `=` se banate ho, jiska matlab hai \"is naam ko is value par point karao\". Iska matlab maths wala \"equals\" nahi hai."},
+  {"title": "Variables banana aur badalna", "notes": [
+    {"text": "Naam left me, value right me"},
+    {"text": "print kai items leta hai aur beech me space daal deta hai"},
+    {"text": "Pehle right side calculate hoti hai, phir naam dobara point hota hai"}
+  ]},
+  {"title": "Naam values ko point karte hain", "rows": [
+    {"label": "names"},
+    {"label": "values"}
+  ], "caption": "`age = age + 1` ke baad, naam `age` ek nayi value 22 ko point karta hai."},
+  {"text": "`age = age + 1` ko right se left padho. Pehle Python dekhta hai ki `age` abhi kya hai (21) aur usme 1 jodta hai. Uske baad hi wo naam `age` ko jawab par le jata hai. Maths me ye line bakwaas hai. Code me ye roz ka instruction hai."},
+  {"items": [
+    "Naam me letters, digits aur `_` ho sakte hain, lekin digit se shuru nahi ho sakta.",
+    "Naam case-sensitive hote hain: `age` aur `Age` alag hain.",
+    "Readability ke liye `snake_case` use karo: `total_price`, `TotalPrice` ya `tp` nahi.",
+    "Wo words use mat karo jo Python ne apne liye reserve kar rakhe hain (inhe **keywords** kehte hain), jaise `if`, `for` ya `class`.",
+    "Variable ka naam `print`, `list` ya `str` mat rakho: us naam wala built-in tool chhup jayega."
+  ]},
+  {"text": "Basic data types"},
+  {"text": "Har value ka ek **type** hota hai, jo decide karta hai ki tum us par kya kar sakte ho. Python me tum types declare nahi karte: wo value dekhkar khud samajh jata hai. Ise **dynamic typing** kehte hain. Built-in `type()` function batata hai ki tumhare paas kya hai."},
+  {"title": "Wo types jo sabse pehle milte hain", "head": ["Type", "Matlab", "Examples"], "rows": [
+    ["`int`", "Whole number, jitna memory allow kare utna bada", "`7`, `-3`, `1_000_000`"],
+    ["`float`", "Decimal point wala number", "`3.14`, `2.0`"],
+    ["`str`", "Text (ek \"string\")", "`\"hi\"`, `'hi'`"],
+    ["`bool`", "True ya false", "`True`, `False`"],
+    ["`NoneType`", "\"Yahan koi value nahi\"", "`None`"]
+  ]},
+  {"title": "Type poochna", "notes": [
+    {"text": "Quotes use karte hi wo text ban jata hai, bhale number jaisa dikhe"},
+    {"text": "Comparison ka result True ya False hota hai"}
+  ]},
+  {"title": "Decimals approximate hote hain", "text": "`0.1 + 0.2` ka result `0.30000000000000004` aata hai. Floats binary me store hote hain, aur binary 0.1 ko exactly hold nahi kar sakti. Ye zyadatar languages me hota hai. Paise ke liye poore paise `int` me store karo, ya `decimal` module use karo (modules baad me explain honge)."},
+  {"text": "Input: user se poochna"},
+  {"text": "`input()` ek message dikhata hai, user ke type karke Enter dabane ka wait karta hai, aur jo type kiya wo wapas deta hai. Zaroori baat: ye **hamesha string deta hai**, chahe user ne digits hi type kiye hon. Maths karne ke liye use `int()` ya `float()` se **convert** karo."},
+  {"title": "age.py", "notes": [
+    {"text": "age_text ek str hai, jaise \"21\""},
+    {"text": "int() text ko number bana deta hai"},
+    {"text": "Quote se pehle f lagane se f-string banti hai"},
+    {"text": "{ } ke andar jo bhi hai wo calculate hokar text me aa jata hai"}
+  ]},
+  {"left": {"title": "Conversion ke bina"}, "right": {"title": "Conversion ke saath"}},
+  {"text": "Socho ki `input()` se aane wali har cheez quotes me lipti hui aati hai. Tumne 20 type kiya aur tumhare program ko `\"20\"` mila: characters 2 aur 0, number bees nahi. `int()` wo wrapper kholne ka step hai."},
+  {"title": "Types ke beech convert karna", "head": ["Call", "Result", "Note"], "rows": [
+    ["`int(\"42\")`", "`42`", "Text se whole number"],
+    ["`int(3.9)`", "`3`", "Decimals kaat deta hai, round nahi karta"],
+    ["`float(\"2.5\")`", "`2.5`", "Text se decimal"],
+    ["`str(42)`", "`\"42\"`", "Number se text"],
+    ["`int(\"abc\")`", "error", "`ValueError`: ye number nahi hai"]
+  ]},
+  {"text": "Output: print ko achha dikhana"},
+  {"title": "Output format karna", "notes": [
+    {"text": ":.2f ka matlab point ke baad 2 digits dikhao"},
+    {"text": "Comma thousands separators lagata hai"},
+    {"text": "sep items ke beech ke space ko replace karta hai"},
+    {"text": "end aakhir ke line break ko replace karta hai"}
+  ]},
+  {"text": "Error messages padhna"},
+  {"text": "Errors tumhe roz dikhenge. Ghabrao mat aur skim mat karo. Python ek **traceback** print karta hai: kahan hua, phir kis tarah ka error. **Pehle aakhri line padho.**"},
+  {"title": "Ek typical traceback", "notes": [
+    {"text": "Kaun si file aur kaun si line"},
+    {"text": "Carets exact jagah dikhate hain"},
+    {"text": "Error type, explanation aur aksar ek suggested fix"}
+  ]},
+  {"title": "Wo errors jo beginners ko pehle milte hain", "head": ["Error", "Aam wajah"], "rows": [
+    ["`SyntaxError`", "Grammar tooti hui: quote ya bracket missing"],
+    ["`NameError`", "Naam galat spell hua, ya banane se pehle use hua"],
+    ["`TypeError`", "Types mix kar diye, jaise `\"5\" + 1`"],
+    ["`ValueError`", "Type sahi hai, value galat, jaise `int(\"five\")`"]
+  ]},
+  {"text": "Examples copy mat karo, khud type karo. Tumhari ungliyan syntax seekhti hain, aur tumhari galtiyan mere sahi code se kahin zyada sikhati hain."},
+  {"text": "Teen lines ke saath interpreter kya karta hai"},
+  {"items": [
+    {"title": "Line 1: age_text = input(\"Age: \")", "text": "Python `Age: ` print karta hai aur ruk jata hai. Tum `20` type karke Enter dabate ho. Naam `age_text` ab string `\"20\"` ko point karta hai."},
+    {"title": "Line 2: age = int(age_text)", "text": "Right side pehle chalti hai. `int` characters `2` aur `0` padhta hai aur number `20` banata hai. Naam `age` use point karta hai. `age_text` abhi bhi string hi hai."},
+    {"title": "Line 3: print(age + 1)", "text": "Python `age` (20) dekhta hai, usme 1 jodkar 21 banata hai, phir 21 ko `print` ko deta hai, jo use dikha deta hai. Value 21 kahin store nahi hui, isliye `age` abhi bhi 20 hai."}
+  ]},
+  {"title": "Kab kaun sa tool", "head": ["Tumhe chahiye", "Use karo", "Chhota example"], "rows": [
+    ["Kuch dikhana", "`print`", "`print(\"Total:\", total)`"],
+    ["Kuch poochna", "`input`", "`name = input(\"Name: \")`"],
+    ["Check karna ki value kya hai", "`type`", "`type(\"5\")` ka result `str` hai"],
+    ["Text ko number banana", "`int` ya `float`", "`float(\"99.5\")`"],
+    ["Calculation ke liye number round karna", "`round`", "`round(3.14159, 2)` ka result `3.14` hai"],
+    ["Built-in manual padhna", "`help`", "REPL me `help(print)`"]
+  ]},
+  {"text": "Sab jod do: ek bill splitter"},
+  {"text": "Ye raha ek complete, kaam ka program, jo sirf wahi use karta hai jo tumne abhi dekha. Notes padhne se pehle, bolne ki koshish karo ki har line kya karti hai. Phir use type karo, chalao aur badal ke dekho."},
+  {"title": "split_bill.py", "notes": [
+    {"text": "Poochna aur convert karna ek step me: pehle input chalta hai, phir float"},
+    {"text": "People ek whole number hona chahiye, isliye int"},
+    {"text": "/ operator divide karta hai"},
+    {"text": "Round sirf dikhate waqt karo, calculate karte waqt nahi"}
+  ]},
+  {"title": "Zyadatar programs ka shape", "steps": [
+    {"label": "Input", "sub": "bill, tip, people"},
+    {"label": "Process", "sub": "arithmetic"},
+    {"label": "Output", "sub": "results print karo"}
+  ], "caption": "Jab koi task bada lage, to pehle use in teen hisson me baant do."},
+  {"text": "Comments jo kaam ke hon"},
+  {"text": "Comments se **kyun** samjhao, ye nahi ki code kya kar raha hai (wo code khud batata hai). `age = 21  # set age to 21` kuch add nahi karta. `limit = 18  # minimum age by company policy` padhne wale ko wo batata hai jo code nahi bata sakta. Achhe variable names bahut saare comments ki zarurat hata dete hain."},
+  {"title": "Pehle hafte ki galtiyan aur fixes", "head": ["Tumne likha", "Problem", "Iski jagah likho"], "rows": [
+    ["`print(\"hi)`", "quote kabhi band nahi hua", "`print(\"hi\")`"],
+    ["`Print(\"hi\")`", "galat capital letter", "`print(\"hi\")`"],
+    ["`  x = 1` top level par", "unexpected indentation", "`x = 1`"],
+    ["`\"Age: \" + 21`", "text plus number", "`f\"Age: {21}\"`"],
+    ["`print(x)` `x = 5` se pehle", "banane se pehle use kiya", "pehle assign karo"]
+  ]},
+  {"title": "Baar baar chalao", "text": "Do ya teen lines likho, save karo, chalao. Kuch toote, to pata hai ki galti unhi lines me hai jo abhi jodi hain. Pehli baar chalane se pehle pachaas lines likh doge to galti dhoondhna bahut mushkil ho jayega."},
+  {"text": "Aage badhne se pehle practice karo"},
+  {"items": [
+    "Naam aur city poochho, phir dono use karke ek sentence print karo.",
+    "Celsius me temperature poochho aur Fahrenheit me print karo: 9 se multiply karo, 5 se divide karo, 32 jodo.",
+    "Din ki sankhya poochho aur print karo ki wo kitne hours aur minutes hain.",
+    "Apne kisi program ko jaanbujhkar tod do aur jo traceback aaye use padho."
+  ]},
+  {"q": "User se poochne par wo 5 type karta hai. `input(\"n: \") * 3` kya deta hai?", "options": ["15", "'555'", "Ek TypeError", "'15'"], "why": "`input` string \"5\" return karta hai. String ko 3 se multiply karne par wo string teen baar repeat hoti hai."},
+  {"q": "Kaun sa variable name valid hai aur Python style follow karta hai?", "options": ["`2nd_score`", "`second score`", "`second_score`", "`class`"], "why": "Naam digit se shuru nahi ho sakta aur usme space nahi ho sakta, aur `class` ek keyword hai."},
+  {"title": "Interview questions", "items": [
+    {"q": "Kya Python compiled hai ya interpreted?", "a": "Ek tarah se dono. Standard implementation (CPython) pehle source ko bytecode me compile karta hai, phir ek virtual machine us bytecode ko interpret karti hai. Tumhare liye alag se koi build step nahi hota."},
+    {"q": "Dynamically typed ka kya matlab hai? Kya Python weakly typed hai?", "a": "Types values ke hote hain aur program chalte waqt check hote hain; naam ko kisi bhi type par point kiya ja sakta hai. Phir bhi Python **strongly** typed hai: `\"5\" + 1` andaza lagane ke bajay `TypeError` raise karta hai."}
+  ]},
+  {"title": "Khud try karo", "text": "`trip.py` likho jo km me distance, tumhari bike ka km per litre, aur petrol ka price per litre poochhe. Zaroori fuel aur cost print karo, dono 2 decimals ke saath. `150`, `45` aur `105` ke saath sahi run `Fuel: 3.33 L` aur `Cost: 350.00` print karta hai. Agar `TypeError` aaye, to tum kisi input ko convert karna bhool gaye."},
+  {"items": [
+    "Interpreter tumhari `.py` file line by line chalata hai; REPL ek baar me ek line chalata hai.",
+    "Variable ek naam hai jo value ko point karta hai; `=` assign karta hai.",
+    "Core types: `int`, `float`, `str`, `bool`, `None`.",
+    "`input()` hamesha string return karta hai; `int()` ya `float()` se convert karo.",
+    "f-strings (`f\"Hi {name}\"`) text banane ka saaf tarika hain.",
+    "Traceback ki aakhri line pehle padho."
+  ]}
+ ]
+}

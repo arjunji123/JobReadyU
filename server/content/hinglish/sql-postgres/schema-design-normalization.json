@@ -1,0 +1,147 @@
+{
+ "title": "Schema design aur normalization",
+ "summary": "Relationships, ER thinking, 1NF se BCNF tak worked examples ke saath, aur kab rules ko jaan-boojh kar todna hai.",
+ "part": "Part 5 · Design & performance",
+ "blocks": [
+  {"text": "Entities aur relationships se shuru karo"},
+  {"text": "Pehle paper par design karo. **Entities** (nouns: student, course, instructor), unke **attributes**, aur unke beech ke **relationships** list karo. Har relationship ki ek *cardinality* hoti hai (ek cheez ke kitne, doosri cheez ke kitno se jud sakte hain), jo decide karti hai ki foreign key kahan jayegi. Iski drawing **ER diagram** (entity-relationship) kehlati hai."},
+  {"title": "Relationship cheat-sheet", "head": ["Type", "Example", "Kaise model karein"], "rows": [
+   ["One-to-one", "user aur profile", "Ek side par UNIQUE ke saath FK (ya bas tables merge kar do)"],
+   ["One-to-many", "instructor → courses", "**Many** side par FK: `courses.instructor_id`"],
+   ["Many-to-many", "students aur courses", "Do FKs wali junction table: `enrollments(student_id, course_id)`"]
+  ]},
+  {"title": "Hamari schema ka ER diagram", "caption": "Ek instructor kai courses padhata hai; ek student aur ek course kai enrollments ke through jude hain.", "edges": [
+   {"label": "teaches"},
+   {"label": "has"},
+   {"label": "has"}
+  ]},
+  {"q": "Ek department me kai employees hain, aur har employee ek department ka hai. Foreign key kahan jayegi?", "options": [
+   "`employees` par ek `department_id` column",
+   "`departments` ke ek column me employee ids ki list",
+   "Dono ids rakhne wali ek junction table",
+   "Dono tables par ek-doosre ko point karti foreign key"
+  ], "why": "One-to-many link me key \"many\" side par jaati hai. Junction table many-to-many ke liye hoti hai."},
+  {"text": "Normalize kyun karein? Anomalies"},
+  {"text": "Socho ek moti table, `course_sheet`, jisme har row sab kuch dohrati hai:"},
+  {"title": "course_sheet: ek kharab design ki table", "head": ["student", "course", "instructor", "instructor_email"], "rows": [
+   ["Aarav", "SQL Basics", "Neha", "neha@jru.dev"],
+   ["Aarav", "Node.js", "Sandeep", "sandeep@jru.dev"],
+   ["Diya", "SQL Basics", "Neha", "neha@jru.dev"]
+  ]},
+  {"items": [
+   "**Update anomaly**: Neha apni email badalti hai, tumhe har row fix karni padegi; ek bhi chhooti to data khud ko contradict karega.",
+   "**Insert anomaly**: jab tak koi enroll na ho, naya course add nahi kar sakte (row me rakhne ko student hi nahi).",
+   "**Delete anomaly**: kisi course ki ekmatra enrollment delete karo to course aur uska instructor dono hi kho jaate hain."
+  ]},
+  {"text": "**Normalization** rules ka ek recipe hai jo har fact ko exactly ek baar store karke in anomalies ko hata deta hai. Har rule ko normal form kehte hain; har ek pichhle par bana hai."},
+  {"text": "Normal forms, examples ke saath"},
+  {"text": "Pehle chaar shabd. `X → Y` ko \"X determines Y\" padho: agar X pata hai to Y sirf ek hi ho sakta hai (course id apna title determine karti hai). Ye **functional dependency** hai, aur X **determinant** hai. **Candidate key** columns ka sabse chhota set hai jo row ko identify karta hai (unme se ek primary key ban jaata hai). **Composite key** do ya zyada columns se bani key hai. **Non-key column** wo hai jo kisi candidate key ka hissa nahi hai."},
+  {"items": [
+   {"title": "1NF: atomic values, repeating groups nahi", "text": "Har cell me ek value; comma-separated lists nahi, `phone1, phone2, phone3` jaise columns nahi. Har row uniquely identifiable ho (key ho)."},
+   {"title": "2NF: koi partial dependency nahi", "text": "Composite keys par lagta hai. Har non-key column POORI key par depend kare, uske ek hisse par nahi."},
+   {"title": "3NF: koi transitive dependency nahi", "text": "Non-key columns key par depend karein, \"poori key, aur key ke siwa kuch nahi\". Ek non-key column kisi doosre non-key column par depend na kare."},
+   {"title": "BCNF: har determinant ek candidate key ho", "text": "Ek strict 3NF. Agar X, Y ko determine karta hai, to X poori row ko identify kar paye (ek superkey: key, shayad extra columns ke saath). Un rare cases ko fix karta hai jahan candidate keys overlap karti hain."}
+  ]},
+  {"text": "Yaad rakhne ki ek trick: \"The key (1NF), the whole key (2NF), and nothing but the key (3NF), so help me Codd.\""},
+  {"text": "1NF violation aur fix"},
+  {"left": {"title": "1NF todta hai"}, "right": {"title": "Fixed"}},
+  {"text": "Comma-list ki wajah se \"Node.js kisne liya?\" string-matching ka sar dard ban jaata hai, aur us par foreign key enforce nahi ho sakti."},
+  {"text": "2NF violation aur fix"},
+  {"text": "Maan lo `enrollments(student_id, course_id, score, course_title)` hai jisme key `(student_id, course_id)` hai. `course_title` sirf `course_id` par depend karta hai, jo key ka **hissa** hai. Wahi title har student ke liye dohrata hai: partial dependency."},
+  {"title": "2NF fix", "notes": [
+   {"text": "Composite key ke sirf ek hisse par dependency 2NF problem ki pehchaan hai"},
+   {"text": "Dependent attribute ko us table me le jao jo us hisse se keyed hai"}
+  ]},
+  {"text": "Har column se pucho: \"tumhari value dhundne ke liye mujhe kya pata hona chahiye?\". `score` ko student aur course dono chahiye. `course_title` ko sirf course. Jis column ko key ka sirf aadha chahiye wo galat table me reh raha hai."},
+  {"text": "3NF violation aur fix"},
+  {"text": "`courses(id, title, instructor_id, instructor_email)`. Yahan `id → instructor_id → instructor_email`. Email instructor par depend karti hai, course par nahi: ye **transitive dependency** hai. `instructor_email` ko `instructors` table me le jao."},
+  {"text": "3NF problem ek fact ke baare me fact hai. Course tumhe instructor batata hai, aur instructor tumhe email batata hai. Email asal me instructor ke baare me hai, isliye wo instructor ke saath rehne chali jaati hai."},
+  {"text": "BCNF ek example me"},
+  {"text": "Table `student_teaching(student, subject, teacher)` jahan har teacher sirf ek subject padhata hai, aur ek student ka har subject me ek teacher hota hai. Keys: `(student, subject)` aur `(student, teacher)`. Lekin `teacher → subject`, aur `teacher` akela key **nahi** hai: BCNF violation. Ise `teacher_subject(teacher, subject)` aur `student_teacher(student, teacher)` me todo."},
+  {"title": "Normal forms ek nazar me", "head": ["Form", "Rule", "Kya khatam karta hai"], "rows": [
+   ["1NF", "Atomic cells, key maujood", "Cell me lists, repeating columns"],
+   ["2NF", "1NF + composite key par partial dependence nahi", "Key ke ek hisse se bandha duplicate data"],
+   ["3NF", "2NF + transitive dependence nahi", "Non-key → non-key ke through duplicate data"],
+   ["BCNF", "Har determinant ek candidate key hai", "Overlapping keys ke bachi hui anomalies"]
+  ]},
+  {"q": "`orders(order_id, customer_id, customer_city)` jisme key `order_id` hai. Kaun sa normal form toota?", "options": [
+   "1NF",
+   "2NF",
+   "3NF (transitive: order_id → customer_id → customer_city)",
+   "Koi nahi"
+  ], "why": "Key ek single column hai, isliye 2NF nahi tut sakta. customer_city, customer_id par depend karta hai, jo non-key column hai: transitive dependency, 3NF violation. City ko customers table me le jao."},
+  {"text": "Denormalize kab karein"},
+  {"text": "Normalized designs correctness aur writes ke liye mast hain. Jin reads me 6 joins chahiye wo slow ho sakte hain. Jaan-boojh kar **denormalization** (ye rules khud todna) reads ko sasta banane ke liye data copy karta hai, lekin ab copies ko sync me *tumhe* rakhna padta hai."},
+  {"items": [
+   {"title": "Counters / aggregates", "text": "Har page view par COUNT(*) ki jagah `courses.enrolled_count` store karo, jise app ya trigger (lecture 11) update kare."},
+   {"title": "Historical snapshots", "text": "Order ko wo price rakhni chahiye jis par kharida gaya tha. `unit_price` ko order_items me copy karo: ye *sahi* hai, denormalized nahi."},
+   {"title": "Reporting tables", "text": "Dashboards ke liye nightly summary tables ya materialized views (saved query results, lecture 11)."},
+   {"title": "JSONB blobs", "text": "Sach me variable attributes (product specs) 40 sparse columns se behtar JSONB column me baithte hain."}
+  ]},
+  {"text": "Walkthrough: kharab sheet ko todna"},
+  {"text": "`course_sheet` lo aur har column se pucho: ye kis cheez ke baare me fact hai? Ek hi cheez ke facts ek hi table me jaate hain."},
+  {"items": [
+   {"title": "Facts list karo", "text": "Student name, course title, instructor name, instructor email."},
+   {"title": "Cheezein dhundo", "text": "Teen hain: students, courses aur instructors, aur ek relationship, \"ye student ye course leta hai\"."},
+   {"title": "Har cheez ko ek table aur key do", "text": "`students(id, name)`, `instructors(id, name, email)`, `courses(id, title, instructor_id)`."},
+   {"title": "Relationship record karo", "text": "`enrollments(student_id, course_id)`, har pair ki ek row."},
+   {"title": "Teeno anomalies check karo", "text": "Nayi email ab ek `UPDATE` hai. Course bina students ke bhi ho sakta hai. Aakhri enrollment hatane par bhi course bacha rehta hai."}
+  ]},
+  {"title": "Kaun se facts kis key se latakte hain", "root": {
+   "label": "course_sheet", "children": [
+    {"label": "students", "sub": "key: id", "children": [
+     {"label": "name"}
+    ]},
+    {"label": "courses", "sub": "key: id", "children": [
+     {"label": "title"},
+     {"label": "instructor_id"}
+    ]},
+    {"label": "instructors", "sub": "key: id", "children": [
+     {"label": "name"},
+     {"label": "email"}
+    ]},
+    {"label": "enrollments", "sub": "key: student_id + course_id"}
+   ]
+  }},
+  {"text": "Design se SQL tak"},
+  {"text": "Ye ek chhoti shop hai, jisme one-to-one link, one-to-many link, many-to-many link aur ek price snapshot dikhta hai. Ise apne course database me run mat karna; ye alag example hai."},
+  {"title": "shop schema (alag example)", "notes": [
+   {"text": "Foreign key hi primary key bhi hai, isliye har user ka sirf ek profile ho sakta hai"},
+   {"text": "Foreign key \"many\" side par baithti hai"},
+   {"text": "Junction table many-to-many ko do one-to-many links me badal deti hai"},
+   {"text": "Order ke waqt products se copy hui, taaki baad me price badalne par history na badle"}
+  ]},
+  {"text": "Design checklist"},
+  {"items": [
+   "Har table ko primary key do (surrogate id theek hai) aur natural identifiers par UNIQUE lagao.",
+   "Har foreign key declare karo, aur aam taur par uspar index lagao (lecture 9). Postgres ye tumhare liye nahi karta.",
+   "Har FK ka delete behaviour choose karo: CASCADE sirf tab jab sach me parent child ka maalik ho.",
+   "Default me NOT NULL lagao; NULL tabhi allow karo jab \"unknown\" ka matlab ho.",
+   "`created_at` / `updated_at` timestamptz columns use karo. Soft delete (row hatane ki jagah use `deleted_at` time se mark karna) tabhi socho jab sach me undo ya history chahiye.",
+   "Naming consistent rakho: plural tables, snake_case columns, FKs ke liye `<table_singular>_id`."
+  ]},
+  {"title": "Practise karne ka design question", "text": "Food-delivery app ka database design karo: users, restaurants, menu items, orders, order items, delivery partners. Many-to-many relationships kahan hain? Kya snapshot karoge (order ke waqt ki price)? \"My orders\" screen ko kaun se indexes chahiye honge?"},
+  {"title": "Interview corner", "items": [
+   {"q": "Normalization kya hai aur kyun karte hain?", "a": "Tables ko aise organise karna ki har fact ek baar store ho, normal forms (1NF–BCNF) use karke. Ye update, insert aur delete anomalies rokta hai aur space bachata hai."},
+   {"q": "3NF ek line me samjhao.", "a": "Har non-key attribute key par depend karta hai, poori key par, aur key ke siwa kisi par nahi."},
+   {"q": "Kya denormalization kharab hai?", "a": "Nahi, ye ek tradeoff hai: reads tez, badle me redundancy aur sync ka risk. Pehle normalize karo, phir measurements ke saath denormalize karo."},
+   {"q": "Many-to-many ko kaise model karoge?", "a": "Ek junction (associative) table jisme dono sides ke FKs hon, aam taur par composite PK ke saath, aur relationship attributes (score, enrolled_at) extra columns ki tarah."}
+  ]},
+  {"title": "Ek phone book, bahut saari parchiyan nahi", "text": "Agar tumhare dost ka number das parchiyon par likha hai, to badlav ka matlab das dhundna, aur ek tum miss karoge. Use ek contact entry me rakho aur baaki sab \"contact se pucho\" kahe. Normalization yahi hai: ek fact, ek jagah, aur uske pointers."},
+  {"title": "Design ki galtiyan aur unki keemat", "head": ["Galti", "Kya galat hota hai", "Fix"], "rows": [
+   ["`phone1, phone2, phone3` columns", "Chauthe number ke liye schema change chahiye", "Ek `phones` table"],
+   ["`tags` ko `\"sql,node\"` ki tarah store karna", "Foreign key nahi, searching slow", "Ek junction table (ya simple labels ke liye array)"],
+   ["\"Speed ke liye\" foreign keys nahi", "Orphan rows jo kisi ko point nahi karti", "Unhe declare karo aur index lagao"],
+   ["Order lines current product price padhti hain", "Prices badalne par purane invoices badal jaate hain", "`unit_price` ko line me copy karo"],
+   ["Real-world value primary key ki tarah", "Wo badalti hai aur har reference badalna padta hai", "Surrogate id plus ek `UNIQUE` constraint"]
+  ]},
+  {"title": "Khud try karo", "text": "Ek library ke liye tables design karo: members, books, har book ki kai copies, aur due date wale loans. Sahi design me chaar tables hain, loans ek **copy** ko point karte hain (book ko nahi), kai books wale authors comma list me store nahi hote, aur \"abhi kaun si copies bahar hain?\" `WHERE returned_at IS NULL` hai."},
+  {"items": [
+   "Cardinality decide karti hai ki FK kahan jaye: \"many\" side par FK; many-to-many ko junction table chahiye.",
+   "Anomalies (update/insert/delete) wo hain jinhe normalization rokta hai.",
+   "1NF atomic; 2NF koi partial dependency nahi; 3NF koi transitive dependency nahi; BCNF har determinant ek key hai.",
+   "Denormalize soch-samajh kar karo (counters, snapshots, reporting) aur sirf saboot ke saath.",
+   "Postgres foreign keys ko apne aap index nahi karta; wo indexes khud lagao (lecture 9)."
+  ]}
+ ]
+}

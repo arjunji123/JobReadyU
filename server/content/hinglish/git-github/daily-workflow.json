@@ -1,0 +1,149 @@
+{
+ "title": "Daily workflow: stage, commit, inspect",
+ "summary": "Working directory, staging area, repository. Teen-zone ka mental model seekho aur wo commands jo tum din me 50 baar type karoge.",
+ "part": "Part 2 · Foundations",
+ "blocks": [
+  {"text": "Teen zones"},
+  {"text": "Tum `git add` aur `git commit` pehle hi use kar chuke ho. Ab inhe theek se samajhte hain. Git ka zyadatar confusion tab khatam ho jata hai jab tum teen jagahein imagine kar lo jahan tumhari files reh sakti hain. Tumhara editor **working directory** badalta hai. `git add` chune hue changes ko **staging area** (jise index bhi kehte hain) me copy karta hai. `git commit` jo staged hai use le kar **repository** me record karta hai. Neeche ka chautha box, **remote**, repository ki wo copy hai jo GitHub jaise server par hoti hai. Use tum GitHub wale lecture me set up karoge."},
+  {"title": "Change ka safar kaisa hota hai?", "steps": [
+    {"label": "Working directory", "sub": "files jo tum edit karte ho"},
+    {"label": "Staging area", "sub": "agla commit, draft me"},
+    {"label": "Local repository", "sub": ".git history"},
+    {"label": "Remote (GitHub)", "sub": "shared copy"}
+   ], "edges": ["git add", "git commit", "git push"]},
+  {"text": "Beech ka step hai hi kyun? Kyunki aksar tum teen cheezein badalte ho par unhe alag, saaf-suthre checkpoints ki tarah save karna chahte ho. **Staging area** wo tray hai jahan tum chunte ho ki is commit me kya jayega. `git status` bas ek report hai ki kya kahan rakha hai."},
+  {"title": "Real life me", "text": "Tum ek parcel pack kar rahe ho. Tumhara saara saaman table par phaila hai (working directory). Jo cheezein bhejni hain wo box me jati hain (staging). Tum box seal karke us par label lagate ho (commit). Courier ko dena = push. Staging isliye hai ki tum sirf **chuni hui** cheezein bhejo, poori table nahi."},
+  {"text": "File states"},
+  {"title": "Ek file ki zindagi", "head": ["State", "Matlab", "Status me aise dikhta hai", "Aage badhne ke liye"], "rows": [
+    ["Untracked", "Nayi file jo Git ne kabhi nahi dekhi", "`Untracked files`", "`git add file`"],
+    ["Modified", "Tracked, badli hui, staged nahi", "`Changes not staged for commit`", "`git add file`"],
+    ["Staged", "Agle commit me hogi", "`Changes to be committed`", "`git commit`"],
+    ["Committed", "History me safely stored", "Listed nahi (clean)", "Dobara edit karo, phir se shuru"]
+  ]},
+  {"text": "Ek poora session, samjhaya hua"},
+  {"text": "Ek aise folder me shuru karo jo pehle se repository nahi hai (pehle `cd ~` chalao). `git init todo-app` folder aur repository dono ek step me bana deta hai. Agar tumhare output me commit ID hamari se alag hai, to ye expected hai: wo tumhare naam aur time par depend karti hai."},
+  {"title": "init, add, commit", "notes": [
+    {"text": "Is point par dono files untracked hain."},
+    {"text": "Sirf README stage karo. app.js is commit se bahar rehti hai."},
+    {"text": "-s = short format. Pehle column me A = index me add hui."},
+    {"text": "-m message wahin de deta hai. Iske bina tumhara editor khulta hai."},
+    {"text": "Sabse naya commit pehle."}
+  ]},
+  {"text": "Kya badla ye dekhna: diff"},
+  {"text": "`git diff` zones ko compare karta hai. Poori trick ye jaanna hai ki wo kaun si jodi compare kar raha hai, aur beginners yahin sabse zyada confuse hote hain. Table me `HEAD` Git ka naam hai tumhare latest commit ke liye."},
+  {"title": "Kaun sa diff kya compare karta hai?", "head": ["Command", "Compare karta hai", "Kab use karein"], "rows": [
+    ["`git diff`", "working dir **vs** staging", "Wo edits dekhne ke liye jo abhi stage NAHI hue"],
+    ["`git diff --staged`", "staging **vs** last commit", "Dekhne ke liye ki agle commit me exactly kya hoga"],
+    ["`git diff HEAD`", "working dir **vs** last commit", "Saare uncommitted changes ek saath dekhne ke liye"],
+    ["`git diff <id1> <id2>`", "do commits", "Do points ke beech kya badla ye dekhne ke liye"]
+  ]},
+  {"title": "Diff padhna", "notes": [
+    {"text": "Unstaged change dikhata hai: jo add hua uski + line."},
+    {"text": "Add ke baad plain diff KHAALI hota hai. Staged changes doosre zone me chale gaye."},
+    {"text": "Ab change yahan dikhta hai. Neeche ka output wahi hai jo ye command print karti hai."},
+    {"text": "Ise commit karo, taaki history me teen commits ho jayen."}
+  ]},
+  {"title": "Diff ko decode karna", "head": ["Line", "Matlab"], "rows": [
+    ["`--- a/app.js` aur `+++ b/app.js`", "Purana version aur naya version"],
+    ["`@@ -1 +1,2 @@`", "Purani file: line 1 se. Nayi file: line 1 se, 2 lines"],
+    ["Space se shuru hone wali line", "Badli nahi, context ke liye dikhayi gayi"],
+    ["`+` ya `-` se shuru hone wali line", "Add hui ya hataayi gayi (edit dono ki tarah dikhta hai)"]
+  ]},
+  {"text": "\"git diff kuch dikha hi nahi raha!\" 90% cases me tum changes pehle hi stage kar chuke ho. `git diff --staged` try karo."},
+  {"text": "Walkthrough: ek edit, status ke through dekha gaya"},
+  {"text": "Short form `git status -s` har file name se pehle do columns dikhata hai. **Left** column staging area hai, **right** column tumhara working folder."},
+  {"title": "Do columns padhna", "head": ["Dikhta hai", "Staged?", "Baad me edit hua?", "Matlab"], "rows": [
+    ["`??`", "nahi", "-", "untracked, Git ne ise kabhi nahi dekha"],
+    ["`A` phir space", "nayi file", "nahi", "nayi file, commit ke liye ready"],
+    ["space phir `M`", "nahi", "haan", "badli hui, staged nahi"],
+    ["`M` phir space", "haan", "nahi", "change staged, commit ke liye ready"],
+    ["`MM`", "haan", "haan", "staged, phir dobara edit hui"],
+    ["`D` phir space", "deletion", "nahi", "deletion staged hai"],
+    ["`UU`", "-", "-", "dono taraf se badli gayi: merge conflict"]
+  ]},
+  {"title": "MM ko jaan-bujhkar karwao", "notes": [
+    {"text": "Line two wala version staging area me copy ho jata hai."},
+    {"text": "Ye naya edit sirf tumhare folder me rehta hai."},
+    {"text": "Commit me line two hai, line three nahi."}
+  ]},
+  {"title": "Us commit se pehle README.md ke teen versions", "rows": [
+    {"label": "last commit"},
+    {"label": "staging area"},
+    {"label": "tumhari file"}
+  ], "caption": "`git diff --staged` pehli do rows compare karta hai. `git diff` aakhri do compare karta hai."},
+  {"text": "Achhe commits aur achhe messages"},
+  {"text": "Commit tumhare future self aur teammates ko samjhane ki ek unit hai. Har commit ko **ek logical change** rakho jise akela revert kiya ja sake. Subject imperative mood me likho (\"Add login form\", \"Added\" ya \"adding\" nahi), lagbhag 50 characters ke andar, phir ek blank line, phir body jisme *kyun* samjhao agar wo clear nahi hai."},
+  {"left": {"title": "Kharab history", "items": ["\"fix\"", "\"changes\"", "\"final final\"", "\"asdf\"", "40 unrelated files wala ek commit"]}, "right": {"title": "Kaam ki history", "items": ["\"Fix crash when cart is empty\"", "\"Add email validation to signup form\"", "\"Remove unused axios dependency\"", "Chhote, focused, reviewable commits"]}},
+  {"title": "File ke kuch hisse stage karna", "notes": [
+    {"text": "Interactive: Git har changed block (hunk) dikhata hai aur puchhta hai: y = stage, n = skip, s = split, q = quit. Perfect jab ek file me do unrelated changes hon."},
+    {"text": "-m ke bina tumhara editor khulta hai jahan tum subject plus body likh sakte ho."},
+    {"text": "-a saari modified TRACKED files ko automatically stage karta hai. Ye nayi (untracked) files kabhi add nahi karta."}
+  ]},
+  {"text": "Body ke saath message likhna"},
+  {"text": "Jab wajah title se clear na ho, to `-m` ke bina `git commit` chalao. Tumhara editor khulta hai. Subject likho, ek khaali line chhodo, phir samjhao."},
+  {"title": "Aisa commit message jo chhe mahine baad bhi padhne layak ho", "notes": [
+    {"text": "Subject: ye commit kya karta hai, kuch words me."},
+    {"text": "Body: iski zarurat kyun padi. Code to pehle hi dikhata hai ki kaise."}
+  ]},
+  {"text": "History dekhna"},
+  {"title": "log ke kaam ke forms", "notes": [
+    {"text": "Classic. History ko text graph ki tarah draw karta hai, saari branches ke saath. Neeche ka output isi line ka hai."},
+    {"text": "--stat har commit ka files-changed summary jodta hai."},
+    {"text": "-S (pickaxe) wo commits dhundhta hai jinhone wo string add ya remove ki. Purani khudai ke liye mast."},
+    {"text": "Sirf wo commits jinhone is file ko chhua. -- kehta hai \"iske baad file name hai\"."},
+    {"text": "Ek commit poora: message plus uska diff. Apne log ki koi ID use karo."},
+    {"text": "Har line ko last kisne badla, aur kis commit me."}
+  ]},
+  {"title": "Apna khud ka shortcut banao", "notes": [
+    {"text": "Ab git lg lambi command chala deta hai. Aliases ~/.gitconfig me rehte hain."}
+  ]},
+  {"text": ".gitignore se files ignore karna"},
+  {"text": "Kuch files kabhi history me nahi jani chahiye: `node_modules/`, build output, secrets wali `.env` files, OS ka kachra jaise `.DS_Store`. `.env` file me passwords aur API keys jaisi secret settings hoti hain. `node_modules/` me download ki hui JavaScript libraries hoti hain. Jo Git ko skip karna hai uski list repo ke top folder me `.gitignore` naam ki plain text file me likho (`code .gitignore` se banao), phir us file ko commit karo."},
+  {"q": "`node_modules/` ko ignore kyun karna chahiye?", "options": ["Git JavaScript files padh nahi sakta", "Usme tumhari commit history hoti hai", "Wo package files se dobara ban sakta hai aur bahut bada hota hai", "Ignore karne se app tez chalti hai"], "why": "Koi bhi use package manager se package.json aur lock file se dobara bana sakta hai, isliye use store karne se repository bas phool jati hai."},
+  {"title": "Node project ke liye .gitignore", "notes": [
+    {"text": "Trailing slash = sirf directory."},
+    {"text": "Wildcard: .env.local, .env.production, ..."},
+    {"text": "! dobara include karta hai. Ek safe template commit karo taaki teammates ko variables pata hon."}
+  ]},
+  {"title": "Ignore pattern cheat sheet", "head": ["Pattern", "Kya ignore karta hai"], "rows": [
+    ["`notes.txt`", "Is naam ki koi bhi file ya folder"],
+    ["`*.log`", "`.log` par khatam hone wali har cheez (`*` kisi bhi characters se match karta hai)"],
+    ["`dist/`", "`dist` naam ke folders aur unka poora content"],
+    ["`/config.json`", "Sirf top folder wali"],
+    ["`!keep.log`", "Ek exception: ise ignore mat karo"]
+  ]},
+  {"title": "Commit ke baad ignore karne se kuch nahi hota", "text": "Agar `.env` pehle se tracked hai, to use `.gitignore` me daalne se wo NAHI hatega. Use untrack karne ke liye `git rm --cached .env` chalao (file disk par rehti hai), commit karo, aur **jo bhi secret kabhi share hua use replace (rotate) karo**: purane commits me wo ab bhi hai."},
+  {"text": "`.gitignore` ek \"dekhna shuru mat karo\" list hai. Jin files ko Git **pehle se** dekh raha hai unpar iska koi control nahi. Aur file untrack karne se wo purane commits se nahi mitati, isliye jo secret kabhi commit hua use leak hua maano aur badal do."},
+  {"title": "Pehle se committed file ko untrack karo", "notes": [
+    {"text": "--cached sirf index se hataata hai, tumhari disk se nahi."},
+    {"text": "Debug tool: batata hai ki KAUN SA rule file ko ignore kar raha hai."}
+  ]},
+  {"text": "Tracked files ko hataana aur rename karna"},
+  {"title": "Git ko bata do", "head": ["Command", "Effect"], "rows": [
+    ["`git rm old.js`", "File delete karta hai aur deletion stage karta hai"],
+    ["`git mv a.js b.js`", "File rename karta hai aur rename stage karta hai"],
+    ["`git add -A`", "Editor me tumhare kiye deletions aur renames stage karta hai"]
+  ]},
+  {"q": "Tumne app.js edit ki, git add app.js chalaya, phir git diff. Kya dikhega?", "options": ["Staged change", "Kuch nahi (change pehle se staged hai)", "Pehle commit ke baad ke saare changes", "Ek error"], "why": "Plain git diff working directory ko staging se compare karta hai. Add ke baad dono same hain, isliye khaali aata hai. git diff --staged use karo."},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["Mera change commit me nahi hai", "`git add` ke baad edit hua, ya kabhi add hi nahi hua", "Add karo aur dobara commit karo"],
+    ["`git status` sau-sau files list karta hai", "`node_modules` ya build output ignore nahi hai", "Pehle commit se pehle `.gitignore` add karo"],
+    ["Jo file maine ignore ki wo ab bhi modified dikhti hai", "Wo pehle se tracked thi", "Use `git rm --cached` karo"],
+    ["Editor khul gaya aur main commit cancel karna chahta hu", "`-m` ke bina `git commit`", "Editor ko khaali message ke saath band karo, Git abort kar deta hai"]
+  ]},
+  {"title": "Khud try karo", "text": "`todo-app` me do unrelated cheezein badlo: `README.md` me ek line aur `app.js` me ek line jodo. Unhe do alag commits me commit karo. Sahi result: `git log --stat -2` do commits dikhaye, har ek me theek ek file listed ho."},
+  {"title": "Interview corner", "items": [
+    {"q": "Git me staging area kyun hai?", "a": "Ye tumhe commit jaan-bujhkar banane deta hai: sirf related changes stage karo (add -p se specific hunks bhi) aur ek bikhre working tree ko saaf, logical commits me baant do."},
+    {"q": "git add . aur git add -A me kya fark hai?", "a": "Git 2.x me dono nayi, modified aur deleted files stage karte hain; `git add .` current directory aur uske neeche tak limited hai, `-A` poori repository cover karta hai."},
+    {"q": "Kaise dekhein ki kisi line ko kisne likha aur kyun?", "a": "`git blame file` har line ka commit dikhata hai; phir `git show <hash>` message aur diff padhne ke liye."}
+  ]},
+  {"items": [
+    "Teen zones: working directory, staging area, repository.",
+    "`add` stage karta hai, `commit` record karta hai, `status` batata hai ki kya kahan hai.",
+    "`diff` = unstaged, `diff --staged` = commit hone wala.",
+    "Ek commit me ek logical change; imperative, specific messages.",
+    "`.gitignore` sirf untracked files par asar karta hai; pehle se tracked ke liye `git rm --cached` use karo.",
+    "`git log --oneline --graph --decorate --all` ka alias bana lo."
+  ]}
+ ]
+}

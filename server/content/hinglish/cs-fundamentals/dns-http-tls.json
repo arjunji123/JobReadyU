@@ -1,0 +1,121 @@
+{
+ "title": "DNS, HTTP, HTTPS aur TLS",
+ "summary": "Name se address tak, request/response, methods, caching, cookies, TLS handshake, aur URL type karne par kya hota hai.",
+ "part": "Part 2 · Computer Networks",
+ "blocks": [
+  {"text": "DNS: internet ki phone book"},
+  {"text": "Computers IP se route karte hain, insaan names yaad rakhte hain. **DNS** (Domain Name System) `www.example.com` ko `203.0.113.10` jaise IP address me translate karta hai (examples ke liye reserved address). Ye globally distributed, hierarchical, bahut zyada cached database hai, isliye aam taur par kuch milliseconds me jawab de deta hai."},
+  {"text": "Tumhari machine ek **recursive resolver** se kehti hai ki saara kaam wahi kare. Resolver phir servers ki ek chain se puchta hai: ek **root** server, `.com` jaise ending ka server (**TLD**, top-level domain), aur aakhir me **authoritative** server jiske paas domain ke asli records hain."},
+  {"title": "www.example.com ka recursive resolution (cold cache)", "messages": [
+   {"text": "www.example.com ka A record?"},
+   {"text": "www.example.com?"},
+   {"text": ".com servers se pucho"},
+   {"text": "www.example.com?"},
+   {"text": "ns1.example.com se pucho"},
+   {"text": "www.example.com?"},
+   {"text": "203.0.113.10 (TTL 3600)"},
+   {"text": "203.0.113.10"}
+  ]},
+  {"title": "Real life me", "text": "Tum librarian se ek book maangte ho (recursive resolver). Librarian ko wo book nahi pata, par ye pata hai ki is subject ki kaun si floor hai (root), floor ki desk ko sahi shelf pata hai (TLD), aur shelf par book hai (authoritative server). Tumne baat sirf ek insaan se ki."},
+  {"title": "Recursive vs iterative query", "head": ["", "Recursive", "Iterative"], "rows": [["Sawaal ka matlab", "\"Mujhe final answer lake do\"", "\"Jo tumhe pata hai wo batao, ya bata do ki agla kisse puchna hai\""], ["Kiske beech use hota hai", "Tumhara device aur uska resolver", "Resolver aur root, TLD, authoritative servers"]]},
+  {"title": "DNS record types jo tumhe aane chahiye", "head": ["Type", "Kya map karta hai", "Example"], "rows": [["`A`", "name → IPv4", "`example.com → 203.0.113.10`"], ["`AAAA`", "name → IPv6", "`example.com → 2001:db8::10`"], ["`CNAME`", "alias → canonical name", "`www → example.com` (zone apex par allowed nahi)"], ["`MX`", "mail servers + priority", "`10 mail.example.com`"], ["`NS`", "authoritative name servers", "`ns1.example.com`"], ["`TXT`", "free text (SPF, domain verification)", "`v=spf1 include:_spf.google.com ~all`"]]},
+  {"title": "Caching aur TTL", "text": "Har answer ke saath ek **TTL** hota hai. Browser, OS, router aur resolver sab use cache karte hain. Migration se *pehle* TTL kam kar do to servers jaldi switch ho jaate hain; isiliye 'DNS propagation me time lagta hai', asal me wo caches ka expire hona hai."},
+  {"q": "Ek DNS record ka TTL 86400 seconds hai. Tum IP address badalte ho, par ek ghante baad bhi kuch users purane server par pahunch rahe hain. Sabse sambhavit wajah kya hai?", "options": ["Root servers down hain", "Resolvers aur devices abhi bhi cached purana answer use kar rahe hain", "DNS records ek baar bante hi badal nahi sakte", "Unke browsers galat port use kar rahe hain"], "why": "86400 seconds ek din hota hai. Jis cheez ne purana answer cache kiya hai wo wahi use karti reh sakti hai jab tak wo time khatam na ho. Planned move se kaafi pehle TTL kam karo."},
+  {"text": "DNS zyadatar UDP port 53 par chalta hai (response bada ho, ya zone transfers ke liye TCP use hota hai). DoH (DNS over HTTPS) aur DoT (DNS over TLS) ab ise encrypt bhi karte hain."},
+  {"text": "HTTP: request/response ki bhasha"},
+  {"text": "HTTP (HyperText Transfer Protocol) ek stateless request/response protocol hai jo TCP ke upar chalta hai, ya QUIC ke upar (UDP par bana naya transport). Client method, path, headers aur optional body bhejta hai; server status code, headers aur body ke saath reply karta hai. **Stateless** ka matlab har request akeli khadi hoti hai, isiliye cookies aur tokens exist karte hain."},
+  {"text": "**URL** ke hisse hote hain: `https://shop.example.com:443/items?page=2#top`, is me `https` **scheme** hai, `shop.example.com` **host**, `443` **port**, `/items` **path**, `page=2` **query** aur `top` **fragment** (browser use karta hai, server ko kabhi nahi bheja jaata). **Header** ek `Name: value` line hoti hai jisme extra information hoti hai."},
+  {"title": "Ek raw request aur response", "notes": [
+   {"text": "Method + path + version"},
+   {"text": "Host header se ek IP kai sites serve kar sakta hai (virtual hosting)"},
+   {"text": "Status line: 2xx success, 3xx redirect, 4xx client error, 5xx server error"},
+   {"text": "Browsers aur CDNs ke liye caching instructions"}
+  ]},
+  {"text": "Method **safe** hai agar wo sirf padhta hai. Wo **idempotent** hai agar use do baar karne par server wahi state me rehta hai jo ek baar karne par. Ye tab matter karta hai jab client timeout ke baad retry karta hai."},
+  {"title": "Methods aur idempotency", "head": ["Method", "Purpose", "Safe?", "Idempotent?"], "rows": [["GET", "Read", "Haan", "Haan"], ["POST", "Create / koi action trigger", "Nahi", "**Nahi**"], ["PUT", "Resource ko poora replace", "Nahi", "Haan"], ["PATCH", "Partial update", "Nahi", "Guaranteed nahi"], ["DELETE", "Hatana", "Nahi", "Haan"], ["HEAD / OPTIONS", "Sirf headers / allowed methods (CORS preflight)", "Haan", "Haan"]]},
+  {"title": "Status codes jo yaad rakhne layak hain", "head": ["Code", "Matlab", "Kab"], "rows": [["200 / 201 / 204", "OK / Created / No content", "Success ke variants"], ["301 / 302 / 304", "Moved permanently / found (temporary) / not modified", "Redirects, cache validation"], ["400 / 401 / 403 / 404 / 429", "Bad request / unauthenticated / forbidden / not found / too many requests", "Client errors"], ["500 / 502 / 503 / 504", "Server error / bad gateway / unavailable / gateway timeout", "Server ya proxy ki problem"]]},
+  {"title": "HTTP/1.1 vs HTTP/2 vs HTTP/3", "head": ["", "HTTP/1.1", "HTTP/2", "HTTP/3"], "rows": [["Transport", "TCP", "TCP", "**QUIC (UDP)**"], ["Format", "Text", "Binary frames", "Binary frames"], ["Multiplexing", "Nahi: workaround me har host par 6 parallel connections", "Haan: ek connection par kai streams", "Haan, independent streams ke saath"], ["Head-of-line blocking", "HTTP level par", "HTTP level par khatam, TCP level par abhi bhi", "Khatam"], ["Handshake", "TCP + TLS (2–3 RTT)", "TCP + TLS", "1 RTT (0-RTT resumption), TLS 1.3 built in"]]},
+  {"q": "Kaun sa HTTP method idempotent NAHI hai?", "options": ["PUT", "DELETE", "POST", "GET"], "why": "POST /orders ko do baar call karne par aam taur par do orders ban jaate hain. PUT, DELETE aur GET ko kitni bhi baar repeat karo, server wahi state me rehta hai."},
+  {"text": "HTTP caching: jo browser ke paas pehle se hai wo dobara mat bhejo"},
+  {"text": "`Cache-Control: max-age=60` ka matlab: is copy ko 60 seconds tak bina puchhe reuse karo. Uske baad browser dobara puchta hai, par sasti tarah se. Server ne content par ek **ETag** (version tag) laga rakha tha. Browser use `If-None-Match` me wapas bhejta hai, aur kuch badla na ho to server bina body ke `304 Not Modified` se jawab deta hai."},
+  {"title": "ETag ke saath revalidation", "messages": [
+   {"text": "GET /price"},
+   {"text": "200, ETag \"v1\", body"},
+   {"text": "GET /price, If-None-Match \"v1\""},
+   {"text": "304 Not Modified, bina body"}
+  ]},
+  {"title": "etag-server.mjs", "notes": [
+   {"text": "no-cache ka matlab: store kar sakte ho, par reuse se pehle mujhse check karo"},
+   {"text": "Same version: sirf headers bhejo"},
+   {"text": "Ye step browser tumhare liye apne aap kar leta hai"}
+  ]},
+  {"title": "Cache-Control values", "head": ["Value", "Matlab", "Typical use"], "rows": [["`max-age=31536000, immutable`", "Ek saal rakho, kabhi dobara check mat karo", "Wo files jinke naam me version hota hai"], ["`no-cache`", "Store karo, par use se pehle revalidate karo", "HTML pages"], ["`no-store`", "Copy bilkul mat rakho", "Bank statements, private data"], ["`private`", "Sirf browser cache kare, CDN nahi", "Personalised responses"]]},
+  {"text": "Tumhe yaad rakhna: cookies, sessions aur tokens"},
+  {"title": "Session cookie login", "messages": [
+   {"text": "POST /login (name, password)"},
+   {"text": "Set-Cookie: sid=abc123"},
+   {"text": "GET /orders, Cookie: sid=abc123"},
+   {"text": "tumhare orders"}
+  ]},
+  {"title": "Logged in rehne ke tarike", "head": ["Mechanism", "Data kahan rehta hai", "Note"], "rows": [["**Cookie**", "Browser; apne aap wapas bheji jaati hai", "Use `HttpOnly`, `Secure`, `SameSite` mark karo"], ["**Session**", "Server; cookie me sirf ek id hoti hai", "Revoke karna aasaan"], ["**Token** (jaise JWT)", "Signed data jo client ke paas rehta hai", "Lookup nahi chahiye; revoke karna mushkil"]]},
+  {"title": "Web ke aur building blocks", "head": ["Term", "Matlab"], "rows": [["**REST**", "API style: resources URLs ki tarah, actions HTTP methods ki tarah"], ["**WebSocket**", "Ek lambi chalne wali two-way connection (chat, live scores); HTTP upgrade se shuru hoti hai"], ["**CDN**", "Content delivery network: users ke paas ke servers par cached copies"], ["**SMTP / IMAP / FTP**", "Mail bhejna / mail padhna / files transfer karna"]]},
+  {"title": "Same-origin policy aur CORS", "text": "**Origin** = scheme + host + port. Ek origin ka page doosre origin ke responses tab tak nahi padh sakta jab tak wo server CORS (cross-origin resource sharing) headers se allow na kare."},
+  {"text": "HTTPS aur TLS handshake"},
+  {"text": "Plain HTTP raaste me kisi ke bhi dwara padha aur badla ja sakta hai (cafe ka Wi-Fi, ISP). **TLS** teen cheezein deta hai: **confidentiality** (encryption), **integrity** (tampering detect karna) aur **authentication** (tum sach me example.com se baat kar rahe ho, certificate se proof). Ye dheemi par chalaak *asymmetric* crypto sirf key agree karne ke liye use karta hai, phir data ke liye tez *symmetric* encryption (AES-GCM / ChaCha20)."},
+  {"text": "Do tarah ki encryption use hoti hai. **Symmetric**: ek shared key hi lock aur unlock karti hai; tez hai, par key ko safely share kaise karein? **Asymmetric**: keys ka ek jodi, ek **public** jo koi bhi dekh sakta hai aur ek **private** jo secret rehti hai. Private key data ko **sign** kar sakti hai aur koi bhi public key se signature check kar sakta hai. **Hash** data ka ek chhota fingerprint hota hai."},
+  {"title": "TLS 1.3 handshake (1 round trip)", "messages": [
+   {"text": "ClientHello: TLS 1.3, cipher suites, key share (ECDHE public)"},
+   {"text": "ServerHello: chuna hua cipher, server key share"},
+   {"text": "{Certificate, CertificateVerify, Finished}: pehle se encrypted"},
+   {"text": "Client cert chain verify karta hai; {Finished} bhejta hai"},
+   {"text": "Application data (HTTP request), session keys se encrypted"},
+   {"text": "Application data (response)"}
+  ]},
+  {"items": [
+   {"title": "Key exchange (ECDHE)", "text": "Dono sides ek ephemeral public value dete hain; har side use apni private value ke saath milakar **wahi shared secret** nikalti hai, bina use kabhi bheje. Ephemeral keys **forward secrecy** deti hain: baad me server key churane se record kiya hua traffic decrypt nahi hota."},
+   {"title": "Certificate check", "text": "Server ka certificate (X.509) uske domain ko ek public key se bandhta hai aur ek **Certificate Authority** se signed hota hai. Browser chain ko upar tak ek aise root CA tak le jaata hai jis par wo pehle se bharosa karta hai, aur domain name, expiry date aur ye check karta hai ki kahin wo revoke (pehle hi cancel) to nahi hua."},
+   {"title": "Proof of possession", "text": "Server handshake transcript ko apni private key se sign karta hai (CertificateVerify), jisse sabit hota hai ki certificate sach me uska hai."},
+   {"title": "Symmetric session keys", "text": "Traffic keys shared secret se nikalti hain. Aage ka saara data authentication tags ke saath AES-GCM/ChaCha20 se encrypt hota hai."}
+  ]},
+  {"text": "Key exchange ka trick, paint ke saath. Hum khule me yellow par agree karte hain. Tum chupke se apna colour milate ho, main apna, aur hum mixtures ko public me badal lete hain. Phir hum dono apna-apna secret colour dobara milate hain. Dono ka **same** final shade ban jaata hai, par jisne dono mixtures dekhe wo use aasaani se nahi bana sakta. Real TLS paint ki jagah maths se ye karta hai."},
+  {"title": "TLS 1.2 vs 1.3", "text": "TLS 1.2 ko **2 round trips** chahiye aur ye ab bhi kamzor legacy options allow karta hai (RSA key exchange, forward secrecy nahi). TLS 1.3 ko **1 RTT** chahiye (resumption par 0-RTT, replay risk ke saath), purane ciphers hata deta hai aur hamesha forward-secret key exchange use karta hai. SSLv3, TLS 1.0 aur 1.1 ko har jagah disable karo."},
+  {"title": "Kaun sa crypto kya karta hai", "head": ["Tool", "Kind", "HTTPS me kaam"], "rows": [["ECDHE / RSA", "Asymmetric", "Key agreement / signatures (certificate)"], ["AES-GCM, ChaCha20-Poly1305", "Symmetric (AEAD)", "Data stream ko encrypt + authenticate"], ["SHA-256 / HKDF", "Hash", "Transcript hashes, key derivation"], ["Certificate + CA chain", "PKI", "Server ki identity prove karna"]]},
+  {"text": "Grand finale: URL type karne par kya hota hai?"},
+  {"text": "Ye ab tak ka sabse zyada poochha jaane wala networking sawaal hai. Sab kuch order me jodo, aur har step par caching ka zikr karo."},
+  {"title": "https://www.example.com/ type karke Enter dabana", "steps": [
+   {"label": "1. URL parse & caches check", "sub": "scheme, host, path; list me ho to HTTPS force; caches"},
+   {"label": "2. DNS lookup", "sub": "resolver → root → TLD → authoritative (UDP 53)"},
+   {"label": "3. TCP handshake", "sub": "port 443 par SYN, SYN+ACK, ACK (ARP + router, NAT ke through)"},
+   {"label": "4. TLS handshake", "sub": "key exchange, certificate validation"},
+   {"label": "5. HTTP request", "sub": "CDN / load balancer se hote hue app server tak"},
+   {"label": "6. Server ka kaam", "sub": "app logic, cache, DB query, response banana"},
+   {"label": "7. Response & render", "sub": "page tree aur styles banao, layout, paint; aur files fetch karo"}
+  ]},
+  {"text": "Is answer me layers ka zikr karo: DNS = application layer, TCP = transport, IP routing = network, ARP/Ethernet = link. Isse interviewer ko dikhta hai ki tum saare pieces ko jod sakte ho."},
+  {"text": "**HSTS** ek header hai jisse site browser ko kehti hai: mere saath hamesha sirf HTTPS use karo. **DOM** browser ka page elements ka tree hai aur **CSSOM** style rules ka tree. Pehle phases tum is chhote Node.js (server-side JavaScript) program se khud dekh sakte ho; timings tumhari machine par alag honge."},
+  {"title": "whats-happening.mjs: Node se phases dekho", "notes": [
+   {"text": "Phase 1: DNS lookup ek IP lautata hai"},
+   {"text": "servername SNI set karta hai taaki shared IPs par sahi certificate chuna jaye"},
+   {"text": "Handshake ke baad, kaun sa version aur cipher jeeta?"},
+   {"text": "Encrypted socket par haath se likhi HTTP"}
+  ]},
+  {"text": "Jab page load nahi hota"},
+  {"title": "Symptom, sambhavit cause, command", "head": ["Tumhe dikhta hai", "Sambhavit cause", "Try karo"], "rows": [["\"Could not resolve host\"", "DNS name galat ya resolver down", "`dig example.com +short` ya `nslookup example.com`"], ["Certificate warning", "Certificate expire, galat name, ya tumhare device ki clock galat", "`curl -v https://example.com` aur certificate wali lines padho"], ["401", "Logged in nahi ya token expire", "`Authorization` header ya cookie check karo"], ["403", "Logged in ho, par permission nahi", "Permissions check karo"], ["502 ya 504", "Proxy ko app se sahi ya time par jawab nahi mila", "Dekho app server chal raha hai ya nahi aur kitna time leta hai"], ["Browser console me CORS error, par `curl` chalta hai", "Server ne is origin ko allow nahi kiya", "**Server** par CORS headers fix karo"]]},
+  {"title": "Khud try karo", "text": "`curl -sI https://example.com` (sirf headers) chalao, phir `dig example.com +short` (ya `nslookup example.com`). Sahi result: `200` wali status line, `text/html` ka `content-type`, aur DNS command se ek ya zyada IP addresses. curl me `-v` jodo aur wo line dhundho jisme TLS version likha hai."},
+  {"title": "Interview round: application layer", "items": [
+   {"q": "Browser me URL type karke Enter dabane par kya hota hai?", "a": "Browser URL parse karta hai aur caches aur apni HSTS list check karta hai; DNS hostname ko IP me resolve karta hai (browser, OS, resolver caches, phir root/TLD/authoritative); TCP (ya QUIC) connection establish hota hai; HTTPS me TLS handshake keys negotiate karta hai aur certificate validate karta hai; browser HTTP request bhejta hai, shayad CDN/load balancer ke through; server use process karta hai (cache/DB) aur respond karta hai; browser HTML parse karta hai, DOM aur CSSOM banata hai, sub-resources fetch karta hai aur render karta hai."},
+   {"q": "HTTP aur HTTPS me kya difference hai?", "a": "HTTPS wahi HTTP hai jo TLS ke upar chalta hai: traffic encrypted hota hai, integrity-protected hota hai aur server certificate se authenticated hota hai. Port 80 ki jagah 443."},
+   {"q": "TLS asymmetric aur symmetric dono encryption kyun use karta hai?", "a": "Asymmetric crypto key exchange aur authentication solve karta hai par slow hai; symmetric crypto bulk data ke liye tez hai. TLS pehle wale se keys agree karta hai aur doosre se asli traffic."},
+   {"q": "CNAME kya hai aur kya wo root domain par ho sakta hai?", "a": "Ek name se doosre canonical name ka alias. Ye doosre records ke saath coexist nahi kar sakta, isliye zone apex (example.com) par allowed nahi; providers uski jagah ALIAS/ANAME flattening dete hain."},
+   {"q": "GET vs POST?", "a": "GET safe, idempotent, cacheable reads ke liye hai jisme parameters URL me hote hain. POST body me data bhejta hai, idempotent nahi hai aur default me cache nahi hota. GET URL me kabhi secrets mat daalo, wo logs aur history me pahunch jaate hain."},
+   {"q": "CORS kya hai?", "a": "Browser ka ek rule jo page ko doosre origin ke responses padhne se rokta hai jab tak server Access-Control-Allow-Origin jaise headers se opt in na kare. Non-simple requests OPTIONS preflight trigger karti hain. Ise browser enforce karta hai, server nahi."}
+  ]},
+  {"items": [
+   "DNS: hierarchical, TTL se cached; A/AAAA/CNAME/MX/NS/TXT; UDP 53.",
+   "HTTP stateless request/response hai; methods, idempotency, status classes jaano; HTTP/3 = UDP par QUIC.",
+   "TLS 1.3: ek round trip, ECDHE key exchange, certificate chain validation, AEAD symmetric encryption.",
+   "URL journey: cache → DNS → TCP → TLS → HTTP → server → render, har stage par caching ke saath.",
+   "Cookies, tokens aur sessions isliye hain kyunki HTTP stateless hai."
+  ]}
+ ]
+}

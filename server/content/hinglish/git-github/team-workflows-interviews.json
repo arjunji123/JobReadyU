@@ -1,0 +1,153 @@
+{
+ "title": "Team workflows, CI aur interview prep",
+ "summary": "GitHub Flow, trunk-based development, Conventional Commits, branch protection, GitHub Actions, saath me disaster-recovery cheat sheet aur interview Q&A.",
+ "part": "Part 5 · In the real world",
+ "blocks": [
+  {"text": "Real teams me branching strategies"},
+  {"text": "Git koi process enforce nahi karta. Teams khud choose karti hain. Ye teen tumhe sabse zyada milenge, aur interviewer pooch sakta hai ki tumne kaun sa use kiya aur kyun."},
+  {"title": "Workflow comparison", "head": ["", "GitHub Flow", "Trunk-based", "Git Flow"], "rows": [
+    ["Long-lived branches", "Sirf `main`", "Sirf `main` (trunk)", "`main` + `develop`"],
+    ["Feature branches", "Chhoti, PR ke through", "Bahut chhoti (kuch ghante se 1-2 din) ya koi nahi", "Zyada der tak rehti hain"],
+    ["Releases", "`main` ko aksar deploy karo", "Trunk ko continuously deploy karo, feature flags adhura kaam chhupate hain", "Release aur hotfix branches"],
+    ["Kiske liye best", "Web apps, zyadatar startups", "High-performing CI/CD teams", "Versioned software (mobile apps, libraries)"],
+    ["Kamzori", "Achhe tests chahiye", "Strong CI aur discipline chahiye", "Bhaari, merge ka dard"]
+  ]},
+  {"title": "GitHub Flow chhe steps me", "steps": [
+    {"label": "Branch", "sub": "main se"},
+    {"label": "Commit", "sub": "chhote aur baar baar"},
+    {"label": "PR kholo", "sub": "jaldi, draft bhi chalega"},
+    {"label": "Review + CI", "sub": "checks pass ho jayein"},
+    {"label": "Merge", "sub": "squash ya merge"},
+    {"label": "Deploy", "sub": "main hamesha shippable hai"}
+  ], "edges": ["git switch -c", "git push", "discuss", "approve", "auto"]},
+  {"title": "Real life me", "text": "Main branch restaurant ka **serving counter** hai: wahan sirf taiyar, chakha hua khaana jaata hai. Feature branches alag kitchen stations hain jahan khaana banta hai. PR head chef ka taste test hai. Jab wo pass hota hai tabhi dish counter par jaati hai."},
+  {"text": "Conventional Commits"},
+  {"text": "Ek halki convention jo commit messages ko machine-readable shape deti hai: `type(scope): description`. Tab tools changelogs bana sakte hain aur version bumps khud decide kar sakte hain. Ye **SemVer** (semantic versioning) follow karte hain, jisme version `MAJOR.MINOR.PATCH` hota hai: `fix` PATCH badhata hai, `feat` MINOR badhata hai, breaking change MAJOR badhata hai."},
+  {"title": "Common types", "head": ["Type", "Matlab", "Example"], "rows": [
+    ["`feat`", "Naya feature", "`feat(cart): add coupon code field`"],
+    ["`fix`", "Bug fix", "`fix(auth): handle expired refresh token`"],
+    ["`docs`", "Sirf documentation", "`docs: explain env setup in README`"],
+    ["`refactor`", "Code change, behaviour same", "`refactor(api): extract validation helper`"],
+    ["`test`", "Tests add ya fix karna", "`test(cart): cover empty cart case`"],
+    ["`chore` / `ci` / `build`", "Tooling, pipelines, dependencies", "`ci: cache npm in workflow`"],
+    ["`feat!` ya `BREAKING CHANGE:` footer", "Incompatible API change", "`feat(api)!: rename /users to /accounts`"]
+  ]},
+  {"text": "main ko protect karna"},
+  {"text": "Koi bhi, senior engineers bhi, seedha `main` par push na kare. GitHub me: **Settings > Branches** (ya Rules > Rulesets) me tum protections require kar sakte ho."},
+  {"items": [
+    {"title": "Required reviews", "text": "Merge se pehle kam se kam 1 approving review; chaaho to naye pushes par purane approvals dismiss ho jayein."},
+    {"title": "Required status checks", "text": "Tests, lint aur build pehle CI me pass hone chahiye."},
+    {"title": "Force-push aur deletion block karo", "text": "History ko accidental rewrites se bachata hai."},
+    {"title": "CODEOWNERS", "text": "Ek file jo paths ko reviewers se map karti hai, jaise /payments/ ko payments team approve kare."}
+  ]},
+  {"text": "GitHub Actions ke saath CI"},
+  {"text": "**Continuous Integration** ka matlab hai har push automatically build aur test ho, taaki toota hua code `main` tak pahunchne se pehle pakda jaye. GitHub Actions `.github/workflows/` se **YAML** files padhta hai (indentation use karne wala settings format). **Workflow** **events** se trigger hota hai, usme **jobs** hote hain jo ek fresh **runner** machine par chalte hain, aur har job me ordered **steps** hote hain."},
+  {"text": "Ye example JavaScript project ke liye hai, jisme `npm` wo tool hai jo libraries install karta hai aur project scripts chalata hai. Doosri language me sirf setup aur `run` lines badalti hain."},
+  {"title": ".github/workflows/ci.yml", "notes": [
+    {"text": "Triggers: main me har PR par aur main par pushes par chalao."},
+    {"text": "Ek job. Kai jobs parallel chalti hain jab tak needs: na lagao."},
+    {"text": "GitHub har run me ek clean Ubuntu VM deta hai."},
+    {"text": "Reusable action jo tumhara code runner par download karta hai. Iske bina machine khaali hoti hai."},
+    {"text": "npm cache installs ko tez karta hai."},
+    {"text": "npm ci = clean, lockfile ke bilkul hisaab se install, CI ke liye bana."},
+    {"text": "Non-zero exit code job ko fail kar deta hai, aur PR par laal cross aa jaata hai."}
+  ]},
+  {"text": "Workflow file ko upar se padho: **kab** chalana hai (`on`), phir **kahan** (fresh, khaali machine), phir **kya** (steps). Machine har baar khaali shuru hoti hai, isliye use pehle tumhara code checkout karna aur packages install karne padte hain. Isse \"sirf mere laptop par chalta hai\" wali problems bhi pakad me aati hain."},
+  {"title": "CI me Secrets", "text": "Tokens aur API keys ko **Settings > Secrets and variables > Actions** me rakho aur workflow me `secrets.MY_KEY` se padho. Unhe kabhi YAML me mat likho. Ek aur dhyan: forked PRs ke workflows ko default me tumhare secrets nahi milte, aur ye jaan-boojhkar hai."},
+  {"text": "Pull request kholne par kya hota hai"},
+  {"title": "Push se merge tak ek PR", "messages": [
+    {"text": "branch push karo, PR kholo"},
+    {"text": "workflow start karo"},
+    {"text": "code checkout, install, lint, test"},
+    {"text": "pass ya fail"},
+    {"text": "review request karo"},
+    {"text": "comments"},
+    {"text": "fix push karo"},
+    {"text": "checks dobara chalao"},
+    {"text": "approve"},
+    {"text": "merge allowed, branch protection satisfied"}
+  ]},
+  {"title": "Jab CI laal ho", "head": ["Symptom", "Sambhav cause", "Fix"], "rows": [
+    ["Tumhare laptop par pass, CI me fail", "Koi file commit nahi hui, ya versions alag hain", "`git status` check karo, Node version match karo, locally `npm ci` chalao"],
+    ["`npm ci` turant fail", "`package.json` aur lock file me mismatch hai", "`npm install` chalao, lock file commit karo"],
+    ["`Missing script: \"lint\"`", "Workflow aisi script chala raha hai jo tumhare paas nahi", "Use `package.json` me add karo ya step hata do"],
+    ["Mac par chalta hai, Ubuntu par \"cannot find module\" ke saath fail", "File name ke capital letters import se match nahi karte", "Rename karo taaki bilkul match ho"],
+    ["Ek secret empty hai", "PR fork se aayi hai, ya naam me spelling galat hai", "Naam check karo; untrusted forks ko secrets mat do"]
+  ]},
+  {"text": "Tags aur releases"},
+  {"title": "Release mark karo", "notes": [
+    {"text": "Annotated tag: author, date, message hota hai. Releases ke liye preferred."},
+    {"text": "Tags normal git push se push NAHI hote. Explicitly push karo."},
+    {"text": "Purane release ko dekho (detached HEAD, read-only exploring)."}
+  ]},
+  {"text": "Release tags ko SemVer se naam do. Yahan `v1.2.0` ek **tag** hai: ek commit ka fixed naam. GitHub tag ko **Release** page me badal sakta hai, notes aur downloadable assets ke saath."},
+  {"text": "Branch commit karne par aage badhti hai. **Tag** wahin tika rehta hai. Ye wo label hai jo bolta hai \"yahi exact commit hai jo humne 1.2.0 ke roop me ship kiya\", taaki jab customer us version me bug report kare to tum wahan wapas ja sako."},
+  {"text": "Disaster recovery cheat sheet"},
+  {"title": "Isko screenshot kar lo", "head": ["Disaster", "Fix", "Note"], "rows": [
+    ["Galat branch par commit kar diya (push nahi hua)", "`git switch correct-branch` phir `git cherry-pick <hash>`; galat branch par wapas `git reset --hard HEAD~1`", "Ya pehle `git branch correct-branch`, phir galat wali reset karo"],
+    ["Last commit message me typo", "`git commit --amend -m \"new msg\"`", "Sirf agar push nahi hua"],
+    ["Last commit me file add karna bhool gaye", "`git add file && git commit --amend --no-edit`", "Sirf agar push nahi hua"],
+    ["Last commit undo karna hai par kaam rakhna hai", "`git reset --soft HEAD~1`", "Changes staged rehte hain"],
+    ["Bad commit main par pehle se pushed hai", "`git revert <hash>` aur push", "Shared history ko kabhi reset mat karo"],
+    ["`reset --hard` chalaya, commits kho gaye", "`git reflog` phir `git reset --hard <hash>`", "Sirf committed kaam ke liye chalta hai"],
+    ["Galti se branch delete ho gayi", "`git reflog` phir `git branch name <hash>`", "Aam taur par kam se kam 30 din tak possible"],
+    ["Merge ulta pad gaya", "`git merge --abort` (chal raha ho to) ya `git reset --hard ORIG_HEAD`", "ORIG_HEAD = merge se pehle"],
+    ["Rebase ulta pad gaya", "`git rebase --abort`, ya khatam hone ke baad reflog", ""],
+    ["Secret push ho gaya (API key, .env)", "**Pehle revoke/rotate karo**, phir `git filter-repo` (alag install) ya BFG se purge karo, force push", "Maan lo ki wo pehle se compromised hai"],
+    ["Bahut badi file / node_modules commit ho gayi", "`git rm -r --cached node_modules`, .gitignore me add karo; push ho gaya ho to filter-repo se purge karo", "GitHub 100 MB se badi files reject karta hai"],
+    ["Push rejected (non-fast-forward)", "`git pull --rebase` phir `git push`", "`--force` nahi"],
+    ["Detached HEAD, commits kar diye", "`git switch -c save-me`", "Door switch karne se pehle karo"],
+    ["Dirty tree ke saath branch switch karni hai", "`git stash push -u -m \"wip\"`", "Baad me `git stash pop`"],
+    ["Commits par galat author email", "`git commit --amend --reset-author` (last wale ke liye) ya interactive rebase", "Pehle config fix karo"],
+    ["Sab kuch gadbad hai, remote jaisa banana hai", "`git fetch && git reset --hard origin/main`", "Local kaam phenk deta hai, aakhri raasta"]
+  ]},
+  {"text": "Secret push kar diya? Pehle key REVOKE karo, history baad me saaf karo. Sequence galat hui to attacker tumse tez niklega. Ye fresher ke liye bhi \"learning moment\" nahi hai. Ye ek incident hai."},
+  {"text": "Ek realistic end-to-end session"},
+  {"title": "Ticket se merged PR tak", "notes": [
+    {"text": "Sabse fresh main se shuru karo."},
+    {"text": "Soch samajhkar stage karo; sirf related hunks."},
+    {"text": "Review maangne se pehle main ke saath sync karo taaki CI asli combination test kare."},
+    {"text": "Branch publish karo. Agar rebase se pehle push hui thi, to --force-with-lease lagao."},
+    {"text": "GitHub CLI (gh) terminal se PR kholta hai; --fill commit info reuse karta hai."},
+    {"text": "Ye aur agli line PR merge hone ke baad hi chalao."},
+    {"text": "Local branch delete karo (remote wali ke liye PR button use karo). Squash merge ke baad Git -D maang sakta hai."}
+  ]},
+  {"text": "Professional dikhne wala repository"},
+  {"title": "Team ko kya milne ki ummeed hoti hai", "root": {"label": "shop", "children": [
+    {"label": ".github", "children": [
+      {"label": "workflows", "sub": "ci.yml"},
+      {"label": "pull_request_template.md", "sub": "har nayi PR par dikhne wali checklist"},
+      {"label": "CODEOWNERS", "sub": "kisko kya review karna hai"}
+    ]},
+    {"label": "src"},
+    {"label": ".gitignore"},
+    {"label": ".env.example", "sub": "variable names, asli values nahi"},
+    {"label": "README.md", "sub": "ye kya hai, kaise chalana hai, kaise test karna hai"}
+  ]}, "caption": "Tumhara portfolio project kholne wala reviewer ya interviewer pehle README padhta hai, phir commit history."},
+  {"title": "Khud try karo", "text": "Upar wali CI file ek chhote JavaScript project me add karo jo GitHub par ho aur jisme `test` script ho (aur `lint` script, ya wo step hata do). Ek PR kholo jo jaan-boojhkar ek test tod de, phir fix push karo. Sahi result: PR pehle laal cross dikhata hai aur fix ke baad green tick, aur agar `main` par us check ko require karne ka rule hai to laal rehte hue merge button blocked rehta hai."},
+  {"text": "Interview aur practical Q&A"},
+  {"title": "Rapid fire (fresher level)", "items": [
+    {"q": "git pull vs git fetch samjhao.", "a": "Fetch remote changes download karta hai aur sirf origin/* update karta hai. Pull fetch ke baad current branch me merge (ya rebase) hai, to wo tumhari files badalta hai."},
+    {"q": "git stash kya karta hai aur kab use karte ho?", "a": "Uncommitted changes ko stack par save karta hai aur clean tree wapas deta hai, taaki tum context switch kar sako (hotfix, pull) aur baad me `stash pop` kar sako."},
+    {"q": "Merge conflict kaise resolve karte ho?", "a": "`git status` se conflicted files kholo, sahi code chuno ya combine karo aur markers delete karo, test karo, `git add`, phir `git commit` (ya `--continue`)."},
+    {"q": "HEAD kya hai, aur detached HEAD kya hai?", "a": "HEAD tumhari current position ka pointer hai, aam taur par ek branch. Detached HEAD ka matlab wo seedha ek commit ko point kar raha hai; naye commits kisi branch par nahi hote jab tak tum ek na banao."},
+    {"q": "git reset vs git revert?", "a": "Reset branch pointer ko move karta hai aur history rewrite karta hai (private use). Revert ek naya commit add karta hai jo purane ko undo karta hai (shared branches ke liye safe)."},
+    {"q": "Cherry-pick kya hai?", "a": "Ek specific commit ka change current branch par naye commit ke roop me apply karna. Hotfix backports ke liye use hota hai."},
+    {"q": ".gitignore: meri ignored file ab bhi tracked kyun hai?", "a": "Ignore rules sirf untracked files par asar karte hain. `git rm --cached <file>` se untrack karo, commit karo, aur rule kaam karne lagta hai."},
+    {"q": "Squash and merge vs rebase and merge?", "a": "Squash PR ko main par ek commit me jod deta hai (simple history, granular commits kho jaate hain). Rebase-and-merge har commit ko alag se replay karta hai, linear, bina merge commit ke."},
+    {"q": "Galti se commit hua password kaise hataoge?", "a": "Credential ko turant rotate karo. Phir git filter-repo ya BFG se history rewrite karo, force push karo, aur collaborators se re-clone karne ko kaho. File ko .gitignore me bhi daalo aur env variables ya secrets manager use karo."},
+    {"q": "Staging area kya hai?", "a": "Ek beech ka zone (index) jisme wo hota hai jo agle commit me jayega, jisse partial aur well-organised commits ban sakte hain."}
+  ]},
+  {"title": "Wo scenario jo unhe pasand hai", "text": "\"Tumne main par push kiya aur build sabke liye laal hai. Kya karoge?\" Achha jawab: team ko batao, bad commit (ya `-m 1` ke saath merge) ko **revert** karo aur push karke main jaldi restore karo, phir branch par fix-forward karo aur PR dobara kholo. Force-push se zyada revert prefer karo, communicate karo, aur baad me missing test ya CI check add karo."},
+  {"q": "Kaun si setting failing tests wali PR ko merge hone se rokti hai?", "options": [".gitignore", "Branch protection me Required status checks", "git config user.name", "Lamba commit message"], "why": "Required status checks wali branch protection merge ko tab tak block karti hai jab tak CI jobs succeed na ho jayein."},
+  {"q": "Kaun sa commit message Conventional Commits follow karta hai?", "options": ["fixed stuff", "Bug fix.", "fix(auth): handle expired refresh token", "FIX!!! login"], "why": "type(scope): description, imperative aur specific."},
+  {"items": [
+    "GitHub Flow (chhoti branches + PRs + main deploy) zyadatar teams ke liye fit hai; trunk-based aur bhi chhota jaata hai; Git Flow versioned releases ke liye suit karta hai.",
+    "Conventional Commits (`feat`, `fix`, `docs`...) history ko readable aur tooling-friendly banate hain.",
+    "`main` ko protect karo: required reviews, required CI checks, no force-push.",
+    "GitHub Actions: events workflows trigger karte hain, jobs runners par chalti hain, steps order me chalte hain; secrets ko secrets store me rakho.",
+    "Rescue kit jaano: `reflog`, `revert`, `reset --soft/--hard`, `stash`, `--abort` commands.",
+    "Secret leak hua: pehle revoke, history baad me saaf."
+  ]}
+ ]
+}

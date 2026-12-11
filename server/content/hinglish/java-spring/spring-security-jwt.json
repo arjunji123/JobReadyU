@@ -1,0 +1,158 @@
+{
+ "title": "Spring Security, Password Hashing aur JWT",
+ "summary": "Users ko safely register karo, signed tokens issue karo, aur har insaan ko sirf wahi karne do jo uska haq hai.",
+ "part": "Part 4 · Secure and test",
+ "blocks": [
+  {"text": "Do alag sawaal"},
+  {"text": "**Authentication** poochta hai \"tum kaun ho?\". **Authorization** poochta hai \"kya tumhe ye karne ki ijazat hai?\". Bookshop me koi bhi browse kar sakta hai, logged in customer order kar sakta hai, aur sirf admin books add kar sakta hai."},
+  {"title": "Access rules jo hum enforce karenge", "head": ["Request", "Kaun call kar sakta hai"], "rows": [
+    ["`GET /api/books/**`", "Sab"],
+    ["`POST /api/auth/register`, `/login`", "Sab"],
+    ["`POST /api/orders`", "Koi bhi logged in user"],
+    ["`POST /api/books`", "Sirf Role `ADMIN`"]
+  ]},
+  {"text": "**Spring Security** iske liye Spring ka project hai. Ye **filters** ki chain ki tarah kaam karta hai: code ke wo tukde jo har request ko tumhare controller se pehle dekhte hain aur use rok sakte hain."},
+  {"title": "Security filter chain", "steps": [
+    {"label": "Request", "sub": "token ke saath ya uske bina"},
+    {"label": "Token padho", "sub": "kya signature valid hai aur expire nahi hua?"},
+    {"label": "Identity banao", "sub": "user name aur roles"},
+    {"label": "Rules check karo", "sub": "allowed nahi to 401 ya 403"},
+    {"label": "Controller", "sub": "sirf allowed requests pahunchti hain"}
+  ]},
+  {"title": "pom.xml me add karo", "notes": [
+    {"text": "Isse add karte hi har endpoint ko login chahiye ho jaata hai."},
+    {"text": "Tokens check karne ke liye Spring ka built-in support. Haath se token filter likhne ki zarurat nahi."}
+  ]},
+  {"text": "Passwords kabhi store mat karo"},
+  {"text": "Ek **hash** store karo: one way function ka result. Password se use compute kar sakte ho lekin wapas password nahi nikal sakte. Login par tum attempt ko hash karke compare karte ho. Ek random **salt** mix hota hai, isliye same password wale do logon ke hashes alag hote hain."},
+  {"text": "SHA-256 jaise fast hash functions galat tool hain, kyunki attackers ek second me billions guesses try kar sakte hain. **bcrypt** aur **Argon2** jaise password hashes jaanboojhkar slow hote hain."},
+  {"title": "Password encoder bean (SecurityConfig me rakho) aur registration", "notes": [
+    {"text": "Aaj bcrypt use karta hai aur hash ke aage algorithm record karta hai, jaise {bcrypt}..., taaki baad me upgrade ho sake."},
+    {"text": "Salting automatic hai. Plain password kabhi save ya log nahi hota."},
+    {"text": "Role server decide karta hai. Request se kabhi accept mat karo."}
+  ]},
+  {"text": "`AppUser` ek entity hai jisme `id`, unique `email`, `passwordHash` aur `role` hain, saath me ek migration `V5__create_users.sql`. `RegisterRequest` email validate karta hai aur reasonable length ka password maangta hai. Bcrypt 72 bytes se zyada use nahi kar sakta, aur current Spring Security lambe input ko reject karta hai, isliye ek maximum bhi set karo."},
+  {"text": "Agar koi system tumhe tumhara purana password email kar sakta hai, to wo use store kar raha hai. Wahan se bhaag jao, aur aisa system kabhi mat banao."},
+  {"text": "Stored hash kaisa dikhta hai"},
+  {"title": "bcrypt value ke hisse", "caption": "Cost 10 ka matlab 2 ki power 10 rounds. Ise ek badhane par tumhara aur attacker dono ka kaam double ho jaata hai.", "rows": [
+    {"label": "hissa"},
+    {"label": "matlab"}
+  ]},
+  {"text": "Salt hash ke bagal me khule me store hota hai. Use secret hone ki zarurat nahi: uska kaam har hash ko unique banana hai, taaki attacker ek precomputed list se saare accounts crack na kar sake."},
+  {"text": "JWT kya hai"},
+  {"text": "Login ke baad client ko har request par prove karna padta hai ki wo kaun hai, kyunki HTTP kuch yaad nahi rakhta. **JWT** (JSON Web Token) ek signed text hai jiske teen parts dots se alag hote hain: ek header, **claims** ka payload (facts jaise user aur expiry time) aur ek signature."},
+  {"title": "JWT ke teen parts", "caption": "Pehle do parts sirf encoded hain, encrypted nahi. Koi bhi unhe padh sakta hai."},
+  {"text": "Signature ek **secret key** se compute hota hai jo sirf server ko pata hai. Claims ka ek character badlo aur signature match nahi karega. Client token ko header me bhejta hai: `Authorization: Bearer <token>`."},
+  {"title": "Login, phir ek protected call", "messages": [
+    {"text": "email + password"},
+    {"text": "signed JWT"},
+    {"text": "Bearer token ke saath POST /api/orders"},
+    {"text": "signature aur expiry verify karo"},
+    {"text": "identity attach hui"},
+    {"text": "201 Created"}
+  ]},
+  {"title": "Claims public hote hain", "text": "Token me kabhi passwords, card numbers ya koi aur secret mat daalo. Signing changes ko rokti hai, padhne ko nahi."},
+  {"text": "Configuration"},
+  {"title": "application.yaml", "notes": [
+    {"text": "HS256 ke liye kam se kam 32 random bytes. Iska koi default nahi hai, aur JwtProperties ka check missing ya chhoti key par startup rok deta hai."},
+    {"text": "Time to live. Boot ise 15 minutes ke Duration me convert karta hai."}
+  ]},
+  {"title": "JwtProperties.java aur SecurityConfig.java (do files)", "notes": [
+    {"text": "Ek compact record constructor: kamzor ya missing key ke saath start hone se mana karo."},
+    {"text": "CSRF ek attack hai jo un cookies ka galat fayda uthata hai jo browser apne aap bhejta hai. Tumhare code ka header me bheja token us se exposed nahi hota."},
+    {"text": "Server par koi login session mat rakho. Token hi identity carry karta hai."},
+    {"text": "Login ki zarurat nahi. /error wo path hai jo Spring failures render karne ke liye use karta hai."},
+    {"text": "Authority ROLE_ADMIN dhoondhta hai."},
+    {"text": "Default me deny. Rules upar se neeche check hote hain, isliye ye sabse last me aata hai."},
+    {"text": "Expired tokens aur kisi aur ke issue kiye hue tokens ko reject karo."},
+    {"text": "roles claim padho aur har value ko ROLE_something me badlo."}
+  ]},
+  {"text": "401 ya 403: chain kaise decide karti hai"},
+  {"title": "Har request ke liye", "root": {"label": "Kya path permitAll hai?", "sub": "rules upar se neeche check hote hain", "children": [
+    {"label": "Haan", "sub": "controller ke paas jaata hai"},
+    {"label": "Nahi", "sub": "kya valid token hai?", "children": [
+      {"label": "Token nahi ya kharab token", "sub": "401"},
+      {"label": "Valid token", "sub": "kya role hai?", "children": [
+        {"label": "Nahi", "sub": "403"},
+        {"label": "Haan", "sub": "controller"}
+      ]}
+    ]}
+  ]}},
+  {"text": "Kharab ya expired token ko public path par bhi 401 ke saath reject kiya jaata hai, kyunki resource server har bearer token ko verify karne ki koshish karta hai jo use diya jaata hai. Purana token rakhne wale client ko use hata dena chahiye aur bhejna nahi chahiye."},
+  {"q": "Passwords store karne ke liye SHA-256 ki jagah bcrypt ko kyun prefer kiya jaata hai?", "options": [
+    "Iska output chhota hota hai",
+    "Ye jaanboojhkar slow aur salted hai, jisse guessing bahut mehngi ho jaati hai",
+    "Admins ise decrypt kar sakte hain",
+    "SHA-256 text ko hash nahi kar sakta"
+  ], "why": "Speed attackers ki madad karti hai. Password hashing functions tumhe set karne dete hain ki har guess kitni costly ho."},
+  {"text": "Login aur identity ka use"},
+  {"title": "AuthService login", "notes": [
+    {"text": "Attempt ko stored salt ke saath hash karke compare karta hai."},
+    {"text": "Unknown email aur galat password ke liye same message, taaki koi ye pata na laga sake ki kiska account hai. Ise 401 se map karo."},
+    {"text": "Token kiske baare me hai."},
+    {"text": "Short lived tokens, chori hone par nuksaan kam rakhte hain."}
+  ]},
+  {"title": "Order endpoint user ko token se leta hai", "notes": [
+    {"text": "Current caller ka verified token deta hai."},
+    {"text": "Customer email kabhi body se mat lo. Koi bhi kisi aur ki likh sakta hai."}
+  ]},
+  {"text": "Sabse common real hole broken crypto nahi hai. Wo ye hai ki `GET /orders/57` kisi aur ka order return kar deta hai. Hamesha check karo ki record caller ka hai."},
+  {"title": "Festival ka wristband", "text": "Tum gate par ek baar ticket dikhate ho aur wristband paate ho. Har stall bas band dekhta hai. Use forge karna mushkil hai, aur din khatam hone par wo kaam karna band kar deta hai. Agar koi use chura le, to tab tak wo andar ja sakta hai."},
+  {"title": "JWT ya server session", "head": ["", "JWT", "Server session"], "rows": [
+    ["Server store karta hai", "Per user kuch nahi", "Session data"],
+    ["Turant log out", "Mushkil, expiry ka wait karo ya block list rakho", "Aasaan, delete kar do"],
+    ["Scaling", "Koi bhi instance verify kar sakta hai", "Shared session store chahiye"],
+    ["Kahan fit", "APIs aur mobile apps", "Classic web apps"]
+  ]},
+  {"title": "Bade systems me", "text": "Teams aksar login ko ek dedicated identity provider (Keycloak, Auth0, koi cloud service) ke hawale kar deti hain, OAuth2 aur OpenID Connect standards ke saath. Phir tumhari API sirf provider ki public key se tokens verify karti hai. Refresh tokens, jo REST APIs aur Auth topic me cover hain, users ko logged in rakhte hain."},
+  {"title": "CORS", "text": "Agar kisi doosre address par bani web page tumhari API call kare, to browser use block kar deta hai jab tak tumhara server wo origin allow na kare. Isse **CORS** kehte hain. Filter chain me `.cors(...)` se sirf apne origins allow karo, credentials ke saath kabhi har origin allow mat karo."},
+  {"text": "Ownership aur method rules"},
+  {"text": "URL rules batate hain ki kis **tarah** ka user path call kar sakta hai. Wo \"sirf apna order\" nahi keh sakte. Wo check query me hona chahiye."},
+  {"title": "Sirf owner order dekhta hai", "notes": [
+    {"text": "Owner sawaal ka hissa hai, isliye kisi aur ka order simply mila hi nahi."},
+    {"text": "Identity verified token se aati hai."},
+    {"text": "403 ki jagah 404, taaki jo ids exist karti hain wo reveal na ho."}
+  ]},
+  {"title": "Service method par ek rule", "notes": [
+    {"text": "Iske bina neeche wala annotation chupchaap ignore ho jaata hai."},
+    {"text": "Method chalne se pehle proxy check karta hai, chahe call kisi bhi raaste se aayi ho. @Transactional ki tarah, same class ke andar se call isse skip kar deti hai."}
+  ]},
+  {"text": "Pehla admin public register endpoint se nahi aa sakta, wo hamesha CUSTOMER banata hai. Ek common tarika hai database me ek account ka role seedha badal dena, ya use ek one-off migration ya startup task se banana jiska password environment se aaye."},
+  {"text": "Do auth endpoints"},
+  {"title": "AuthController.java", "notes": [
+    {"text": "Filter chain me sabke liye open, kyunki login karne se pehle login nahi kiya ja sakta."},
+    {"text": "201: ab ek naya account exist karta hai."},
+    {"text": "Client ise store karta hai aur aage ki requests ke saath bhejta hai."}
+  ]},
+  {"title": "Token use karo", "notes": [
+    {"text": "Token return karta hai."},
+    {"text": "Bearer ka matlab jiske paas ye token hai use user maana jaata hai. Isse sambhal ke rakho."}
+  ]},
+  {"title": "Guessing ko slow karo", "text": "Har account aur har address ke liye baar baar hone wale login failures ko gateway par ya apni app me limit karo. Strong hash chori hue database ko bachata hai, lekin aise login form ko nahi jo unlimited attempts leta hai."},
+  {"q": "Ek logged in customer ek aise endpoint ko call karta hai jisme ADMIN role chahiye. Kaun sa status return hota hai?", "options": [
+    "403",
+    "401",
+    "404",
+    "500"
+  ], "why": "Identity pata hai, isliye 401 nahi. Caller ke paas permission nahi hai, jo 403 hai."},
+  {"title": "Aam galtiyan", "head": ["Symptom", "Wajah", "Fix"], "rows": [
+    ["Sab kuch 401 return karta hai", "Token nahi hai, ya header `Bearer <token>` ki tarah nahi likha", "Header aur expiry check karo"],
+    ["Admin ko 403 milta hai", "Roles claim map nahi hua, ya `ROLE_` prefix missing hai", "Authentication converter check karo"],
+    ["Public path failure par 401 deta hai", "`/error` permit nahi hai", "`/error` ko permit karo"],
+    ["Restart ke baad tokens kaam karna band kar dete hain", "Secret startup par randomly generate hua tha", "Environment se ek fixed secret do"]
+  ]},
+  {"title": "Khud try karo", "text": "curl se `POST /api/books` teen tarah se call karo: bina token, customer token ke saath, admin token ke saath. Sahi results 401, 403 aur 201 hain. Phir token ko apni machine par kisi JWT decoder me paste karo, ya beech wale part ko Base64 decode karo, aur apne claims padho."},
+  {"title": "Interview questions", "items": [
+    {"q": "SecurityFilterChain kya hai?", "a": "Ek bean jo define karta hai ki kaun se security filters lagenge aur access rules kya hain. Requests DispatcherServlet tak pahunchne se pehle isse guzarti hain."},
+    {"q": "Individual methods ko kaise secure karte ho?", "a": "`@EnableMethodSecurity` add karo, phir service methods par `@PreAuthorize(\"hasRole('ADMIN')\")` use karo. Ye operation ko protect karta hai, chahe use kisi bhi raaste se reach kiya jaye."},
+    {"q": "JWT ke saath log out kaise karte ho?", "a": "Client token ko discard kar deta hai. Turant revocation ke liye short lifetimes rakho, refresh tokens revoke karo, ya expire hone tak token ids ki block list maintain karo."}
+  ]},
+  {"items": [
+    "Authentication pehchaanta hai, authorization ijazat deta hai",
+    "Sirf slow, salted password hashes store karo",
+    "JWT signed hota hai, secret nahi, aur short lived hona chahiye",
+    "Default me deny karo aur jo open hai use list karo",
+    "Identity verified token se lo aur ownership check karo"
+  ]}
+ ]
+}

@@ -1,0 +1,122 @@
+{
+ "title": "NestJS interview round",
+ "summary": "Kaise jawab dena hai, sabse zyada puchhe jaane wale sawaal, debugging scenarios aur ek design exercise.",
+ "part": "Part 5 · Interview",
+ "blocks": [
+  {"text": "Nest interviews me shayad hi kabhi decorators ratne ko kaha jata hai. Wo teen cheezein check karte hain: kya tum samajhte ho ki ==framework tumhare liye kya karta hai==, kya tum **code sahi jagah rakh sakte ho**, aur kya tum **debug** kar sakte ho jab wo apne hisaab se na chale."},
+  {"title": "Driving test", "text": "Examiner engine ke parts ke naam nahi poochta. Wo dekhta hai ki tum kahan dekhte ho, pehle kya karte ho, aur kuch unexpected ho to kaise react karte ho. Apni soch bhi isi tarah bolkar batao."},
+  {"items": [
+    {"title": "Ek line ki definition", "text": "\"Guard decide karta hai ki request aage badh sakti hai ya nahi.\""},
+    {"title": "Ye kahan baithta hai", "text": "\"Ye middleware ke baad aur interceptors aur pipes se pehle chalta hai.\""},
+    {"title": "Real use", "text": "\"Hamne public decorator ke saath global JWT guard use kiya tha.\""},
+    {"title": "Trade-off ya trap", "text": "\"`APP_GUARD` se register karne par injection milta hai; `useGlobalGuards` me nahi.\""}
+  ]},
+  {"title": "Subject ka tumhara map", "root": {"label": "NestJS", "children": [
+    {"label": "Structure", "children": [
+      {"label": "Modules"},
+      {"label": "Controllers"},
+      {"label": "Providers aur DI"}
+    ]},
+    {"label": "Request path", "children": [
+      {"label": "Middleware, guards"},
+      {"label": "Interceptors, pipes"},
+      {"label": "Filters"}
+    ]},
+    {"label": "Real app", "children": [
+      {"label": "Config, database"},
+      {"label": "Auth"},
+      {"label": "Testing, deploy"}
+    ]}
+  ]}},
+  {"text": "Fundamentals"},
+  {"items": [
+    {"q": "NestJS kya hai aur Express se iska kya rishta hai?", "a": "Ek TypeScript framework jo HTTP adapter ke upar architecture aur dependency injection jodta hai, default me Express ya Fastify."},
+    {"q": "Startup par kya hota hai, step by step batao.", "a": "Nest root se modules scan karta hai, dependency graph banata hai, providers aur controllers instantiate karta hai, init lifecycle hooks chalata hai, routes map karta hai aur listen karta hai."},
+    {"q": "Inversion of control kya hai?", "a": "Dependencies tumhari class nahi, framework banata aur supply karta hai."},
+    {"q": "Injection scopes kaunse hain?", "a": "Singleton (default), request aur transient. Request scope performance par bhaari padta hai aur dependants tak phail jata hai."},
+    {"q": "Lifecycle hooks kya hain?", "a": "`onModuleInit`, `onApplicationBootstrap`, `onModuleDestroy`, `beforeApplicationShutdown`, `onApplicationShutdown`. Signals par shutdown hooks ke liye `enableShutdownHooks()` chahiye."}
+  ]},
+  {"text": "Request handling aur data"},
+  {"items": [
+    {"q": "Request lifecycle ka order kya hai?", "a": "Middleware, guards, interceptors, pipes, handler, interceptors ulte order me, response. Exception filters throws ko handle karte hain."},
+    {"q": "Input validate kaise karte ho?", "a": "class-validator ke saath DTO classes aur `whitelist` aur `transform` wala global `ValidationPipe`, ya Nest 12 me Standard Schema validation."},
+    {"q": "Har response ka shape same kaise rakhoge?", "a": "Success ke liye `map` wala interceptor aur errors ke liye exception filter."},
+    {"q": "N+1 queries se kaise bachte ho?", "a": "Relations ko join se load karo ya ids ke hisaab se batch karo, aur SQL log check karo."},
+    {"q": "Transactions kaise handle karte ho?", "a": "TypeORM me `dataSource.transaction` ya Prisma me `$transaction`, andar har query ke liye diya hua manager ya client use karke."}
+  ]},
+  {"title": "Wo pairs jinhe interviewers contrast karna pasand karte hain", "head": ["Pair", "Ek line ka fark"], "rows": [
+    ["Middleware vs guard", "Guard ko pata hota hai kaunsa handler chalega"],
+    ["Guard vs interceptor", "Decide karna versus wrap karna"],
+    ["Pipe vs filter", "Input par handler se pehle versus throw ke baad"],
+    ["`providers` vs `exports`", "Jo mera hai versus jo main share karta hu"],
+    ["`useClass` vs `useExisting`", "Naya instance versus alias"],
+    ["`send` vs `emit`", "Reply expected hai ya nahi"],
+    ["401 vs 403", "Anjaan caller versus permitted nahi"]
+  ]},
+  {"text": "Architecture aur testing"},
+  {"items": [
+    {"q": "Bade Nest application ko structure kaise karte ho?", "a": "Har business area ke liye ek module jiski exported surface chhoti ho, shared infrastructure modules, patle controllers, services me rules, aur circular imports nahi."},
+    {"q": "Nest service ko unit test karna aasaan kyun hai?", "a": "Dependencies constructor se aati hain, isliye test seedha ya `Test.createTestingModule` ke through fakes de sakta hai."},
+    {"q": "Dynamic module kya hai aur tumne kahan use kiya?", "a": "Aisa module jo `forRoot` ya `registerAsync` jaise static method se configure hota hai. Typical uses: configuration, database, JWT aur queues."},
+    {"q": "Microservices kab chunoge?", "a": "Jab teams ko hisson ko alag deploy aur scale karna ho aur wo network failures, data consistency aur operations sambhaal sakein jo saath aate hain. Warna modular monolith."},
+    {"q": "NestJS ke nuksaan kya hain?", "a": "Express se zyada concepts aur boilerplate, decorators aur metadata par nirbharta, aur ek DI container jo newcomers se wiring chhupa sakta hai. Bahut chhoti service ke liye ye cost shayad na chukaye."}
+  ]},
+  {"text": "Debugging scenarios"},
+  {"head": ["Interviewer kehta hai", "Tum check karte ho"], "rows": [
+    ["\"App fail ho raha hai: cannot resolve dependencies\"", "Message me class, index aur module; provide, export, import; interface ya circular import"],
+    ["\"Validation kuch nahi kar rahi\"", "Pipe registered hai? DTO class hai? `import type` se import hua, jo use erase kar deta hai?"],
+    ["\"Request hang ho jati hai\"", "Middleware me `next()` missing, ya `@Res()` bina reply ke"],
+    ["\"Users ko kabhi kabhi doosron ka data dikhta hai\"", "Per-request state singleton me store hai; owner filter missing"],
+    ["\"Ek change ke baad memory aur latency badh gayi\"", "Dependency chain me upar request-scoped provider"],
+    ["\"Local me chalta hai, production me fail\"", "Environment variables, migrations, port binding"]
+  ]},
+  {"title": "Teen bugs dhoondho"},
+  {"title": "Answer", "text": "Line 3 aur 9: request data shared singleton par store ho raha hai. Line 8: `ParseIntPipe` (ya global `transform`) ke bina `id` runtime par string hai. Line 8: `passthrough` ke bina `@Res()`, isliye return ki hui value kabhi bheji nahi jati aur request hang ho jati hai."},
+  {"text": "Ek live coding task"},
+  {"text": "\"Ek decorator aur guard likho taaki route ko kuch subscription plans tak limit kiya ja sake.\" Ye roles pattern hi hai, naye kapdon me. Pehle apne steps bolo: ek metadata decorator, use padhne wala guard, pehle ke auth guard ka set kiya hua user, aur sahi status code."},
+  {"notes": [
+    {"text": "Label ke bina routes unrestricted rehte hain"},
+    {"text": "401: hume caller ka pata nahi"},
+    {"text": "403, aise message ke saath jo client dikha sake"}
+  ]},
+  {"text": "Aage ke sawaal jinki ummeed rakho: ise test kaise karoge (fake reflector aur context), kahan register karoge (auth guard ke baad `APP_GUARD`), aur token valid hote hue plan badal jaye to kya (plan lookup karo, ya token expire hone tak delay maan lo)."},
+  {"text": "Experience wale sawaal"},
+  {"head": ["Sawaal", "Strong answer me ye aata hai"], "rows": [
+    ["\"Tumne apna project kaise structure kiya?\"", "Feature modules, kya shared hai, tum kya badloge"],
+    ["\"Ek mushkil bug ke baare me batao.\"", "Symptom, kaise narrow down kiya, root cause, prevention"],
+    ["\"API clients ko todne se kaise bachate ho?\"", "Additive changes, versioning, e2e tests"],
+    ["\"Ek endpoint slow hai. Kya karoge?\"", "Pehle measure, phir queries, indexes, N+1, caching, queues"],
+    ["\"Yahan plain Express ki jagah Nest kyun?\"", "Team size, consistency, testing, aur learning aur boilerplate ki cost"]
+  ]},
+  {"text": "Ek design exercise"},
+  {"text": "\"Nest me ek ticket booking service ka backend design karo.\" Apna plan isi order me bolo to organised lagoge."},
+  {"title": "Banane wala sketch", "edges": [
+    {"label": "transaction"},
+    {"label": "jobs"},
+    null
+  ]},
+  {"items": [
+    "Modules: `AuthModule`, `UsersModule`, `EventsModule`, `BookingsModule`.",
+    "Entities aur constraints: (event, seat) par unique key taaki do log ek seat book na kar sakein.",
+    "DTOs ke saath endpoints, global validation, JWT guard, events banane ke liye admin role.",
+    "Booking transaction me; unique violation ko 409 me translate karo.",
+    "Confirmation email aur unpaid holds release karne ke liye queue.",
+    "Double booking case ke liye tests; health checks, logs aur rate limits."
+  ]},
+  {"q": "Do users ek hi pal me aakhri seat book karte hain. Double booking ko bharosemand tareeke se kya rokta hai?", "options": ["Pehle check karne wala if statement", "Database me unique constraint ya row lock", "Ek singleton service", "Ek ValidationPipe"], "why": "Do requests dono likhne se pehle check pass kar sakti hain. Sirf database hi ise saare instances me enforce kar sakta hai."},
+  {"q": "Custom guard ko `UsersService` chahiye. Use globally kaise register karna chahiye?", "options": ["app.useGlobalGuards(new UsersGuard())", "{ provide: APP_GUARD, useClass: UsersGuard } ek aise module me jo UsersService dekh sake", "main.ts me app.use se", "Exception filter ke roop me"], "why": "APP_GUARD form container ko guard banane deta hai aur uski dependencies inject karta hai."},
+  {"title": "Wo facts jo dikhate hain ki tum current ho", "head": ["Topic", "Kaho"], "rows": [
+    ["Version", "NestJS 12: packages ES modules ke roop me aate hain; naye projects default me ESM aur Vitest ke saath"],
+    ["Validation", "class-validator ke saath Standard Schema support"],
+    ["Platform", "Nest 11 se default Express 5, isliye wildcards named hote hain"]
+  ]},
+  {"title": "Khud try karo", "text": "5 minute ka timer lagao aur request lifecycle aur dependency injection ko zor se bolkar samjhao, har ek ka ek example ke saath. Sahi attempt me bina notes ke order bata diya jata hai, ek token example diya jata hai, aur ek aisi galti ka zikr hota hai jo tumne khud ki thi."},
+  {"text": "\"Maine ye use nahi kiya, par main aise pata lagaunga\" bilkul achha jawab hai. API ghadna achha nahi."},
+  {"items": [
+    "Definition, place, use aur trade-off ke saath jawab do.",
+    "Lifecycle order aur DI error ko zubaani yaad rakho.",
+    "Bugs ko singletons, runtime types aur module visibility se explain karo.",
+    "Design questions me constraints, transactions aur background work cover karo."
+  ]}
+ ]
+}

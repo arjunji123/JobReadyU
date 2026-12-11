@@ -1,0 +1,89 @@
+{
+ "title": "Memory Allocation, File Systems aur Disk Scheduling",
+ "summary": "First/best/worst fit, fragmentation, buddy system, segmentation, inodes aur links, file blocks, journaling, disk scheduling aur RAID.",
+ "part": "Part 1 · Operating Systems",
+ "blocks": [
+  {"text": "Paging se pehle: har process ko ek block dena"},
+  {"text": "Pichhle lecture me paging dekhi, jisme ek process RAM me idhar-udhar bikhra ho sakta hai. Isse purana aur simple idea hai **contiguous allocation**: har process ko ek akhand block milta hai. Khaali gaps ko **holes** kehte hain, aur nayi request aane par OS ko ek hole chunna padta hai. Yahi sawaal aaj bhi memory allocators ke andar aata hai, jaise `malloc` ke peeche wala allocator (C ka function jo heap memory maangta hai)."},
+  {"title": "Teen placement strategies", "head": ["Strategy", "Kya chunti hai", "Trade-off"], "rows": [["**First fit**", "Pehla hole jo kaafi bada ho", "Tez; shuru ke paas chhote tukde bacha deti hai"], ["**Best fit**", "Sabse chhota hole jo kaafi bada ho", "Sab kuch search karna padta hai; bekaar patle tukde bachte hain"], ["**Worst fit**", "Sabse bada hole", "Bacha hua hissa bada rehta hai, par badi requests jaldi fail hone lagti hain"]]},
+  {"text": "Worked example. Free holes is order me: **100, 500, 200, 300, 600** KB. Requests is order me aati hain: **212, 417, 112, 426** KB. Request place hone ke baad us hole ka bacha hua hissa free rehta hai."},
+  {"title": "Har request ko kaun sa hole milta hai (kisi split se pehle ke hole sizes)", "head": ["Request", "First fit", "Best fit", "Worst fit"], "rows": [["212 KB", "500", "300", "600"], ["417 KB", "600", "500", "500"], ["112 KB", "500 (usme 288 bacha)", "200", "600 (usme 388 bacha)"], ["426 KB", "**wait karna padega**", "600", "**wait karna padega**"]]},
+  {"text": "Is input par best fit jeet gaya, par ye koi rule nahi hai. Dhyan do ki aakhri request baaki do me kyun fail hui: kul milake bahut memory free hai, lekin koi ek hole itna bada nahi hai. Yahi **external fragmentation** hai."},
+  {"title": "External fragmentation aur compaction", "caption": "Compaction processes ko saath saath khisaka deta hai taaki holes mil jayein. Kaam karta hai par bahut copying lagti hai. Paging ye problem hi khatam kar deti hai.", "rows": [
+   {"label": "pehle"},
+   {"label": "baad me"}
+  ]},
+  {"title": "Internal vs external fragmentation", "text": "**Internal**: jo block tumhe diya gaya uske *andar* waste hui jagah (tumne 5 KB maanga aur do 4 KB pages mile). **External**: blocks ke *beech* ki free jagah jo itni bikhri hai ki use nahi ho sakti."},
+  {"title": "Real life me", "text": "Footpath ke kinare gaadiyan ek line me park hoti hain. Bus ko ek lamba khaali stretch chahiye. Cycle jitne bade das gaps milke bahut jagah banate hain, par bus ke kisi kaam ke nahi: ye external fragmentation hai. Ek size ke marked bays se ye bachta hai, lekin car ke bay me cycle khadi karo to baaki jagah waste: internal fragmentation."},
+  {"text": "Do aur allocators"},
+  {"text": "**Next fit** first fit jaisa hi hai, bas search wahin se shuru hoti hai jahan pichhli search ruki thi, taaki memory ka aagey wala hissa baar baar na kate. **Buddy system** sirf power-of-two blocks deta hai: bade block ko tab tak aadha karta hai jab tak agla aadha karna bahut chhota na pad jaye. Jab dono halves (**buddies**) free ho jaate hain to turant wapas mil jaate hain. Linux kernel poore pages ko isi tarah manage karta hai."},
+  {"title": "Buddy system: 1024 KB ke block me 70 KB ki request", "caption": "70 KB ko 128 KB ka block milta hai, jisme 58 KB andar waste hota hai (internal fragmentation).", "root": {"label": "1024 KB", "sub": "split", "children": [{"label": "512 KB", "sub": "split", "children": [{"label": "256 KB", "sub": "split", "children": [{"label": "128 KB", "sub": "de diya"}, {"label": "128 KB", "sub": "free"}]}, {"label": "256 KB", "sub": "free"}]}, {"label": "512 KB", "sub": "free"}]}},
+  {"text": "Segmentation"},
+  {"text": "**Segmentation** program ko matlab ke hisaab se todta hai: code segment, data segment, stack segment, sab alag size ke. Address (segment number, offset) ki tarah likha jaata hai. **Segment table** me ek **base** (segment kahan shuru hota hai) aur ek **limit** (uski length) hoti hai. Agar offset limit se chhota nahi hai, to hardware program ko **segmentation fault** ke saath rok deta hai."},
+  {"title": "Segment table example", "head": ["Segment", "Base", "Limit", "Address (segment, 100)"], "rows": [["0 code", "4000", "1000", "4000 + 100 = 4100"], ["1 data", "6300", "400", "6300 + 100 = 6400"], ["2 stack", "1400", "80", "Fault: 100 limit 80 ke paar hai"]]},
+  {"text": "File systems: names, inodes aur blocks"},
+  {"text": "Disk bas fixed-size **blocks** (aam taur par 4 KB) ka ek bahut bada array hai. **File system** (ext4, NTFS, APFS) use files aur folders me badal deta hai. Unix-like systems me har file ka ek **inode** hota hai: ek chhota record jisme size, owner, permissions, timestamps aur data blocks ki locations hoti hain. Inode me file ka naam **nahi** hota. **Directory** ek table hai jo names ko inode numbers se map karti hai."},
+  {"text": "Directory ek **contacts list** hai: left me naam, right me number. Inode wo hai jahan ye number pahunchata hai. Naam sirf list me rehta hai, isliye ek hi disk ke andar bahut badi file ka rename turant ho jaata hai: koi data nahi hilta, list ki bas ek line badalti hai."},
+  {"title": "/home/asha/notes.txt kholna", "steps": [
+   {"label": "Directory /", "sub": "naam \"home\" se inode number milta hai"},
+   {"label": "Directory home", "sub": "naam \"asha\" se inode number milta hai"},
+   {"label": "Directory asha", "sub": "naam \"notes.txt\" se inode number milta hai"},
+   {"label": "notes.txt ka inode", "sub": "permissions, size, block locations"},
+   {"label": "Data blocks", "sub": "asli text"}
+  ]},
+  {"text": "Jab koi program file kholta hai, kernel ek chhota integer lautata hai jise **file descriptor** kehte hain. Aage ke saare reads aur writes isi number se hote hain. Descriptors 0, 1 aur 2 pehle se khule hote hain: standard input, standard output aur standard error. Network connections ko bhi descriptors milte hain."},
+  {"title": "links_demo.py (Linux/macOS)", "notes": [
+   {"text": "0o644: owner read aur write kar sakta hai, baaki sirf read"},
+   {"text": "Hard link: wahi data, doosra naam"},
+   {"text": "Soft (symbolic) link: ek naam ki taraf point karta hai"},
+   {"text": "Ek naam hatata hai; jab tak koi bhi hard link hai, data bacha rehta hai"}
+  ]},
+  {"text": "**Hard link** ek doosra contact naam hai jo usi phone number ke saath save hua hai: ek naam delete karo to doosre par ab bhi ghanti bajti hai. **Soft link** ek parcha hai jisme likha hai \"Asha ko dhundho\". Asha ki entry delete kar do to parcha to hai, par kahin le jaata nahi."},
+  {"title": "File permissions: owner, group, others ke liye rwx", "head": ["Number", "Letters", "Matlab"], "rows": [["`7`", "`rwx`", "Read, write, execute (4 + 2 + 1)"], ["`6`", "`rw-`", "Read aur write"], ["`5`", "`r-x`", "Read aur execute"], ["`4`", "`r--`", "Sirf read"]]},
+  {"q": "`a.txt` ka ek hard link `h` hai aur ek symbolic link `s` jo `a.txt` ki taraf point karta hai. Tum naam `a.txt` delete kar dete ho. Ab kis ke through padh sakte ho?", "options": ["Sirf h", "Sirf s", "h aur s dono", "Dono me se koi nahi"], "why": "Hard link usi inode ka doosra naam hai, to data bacha rehta hai. Symbolic link sirf path a.txt store karta hai, jo ab exist nahi karta."},
+  {"title": "File system file blocks ko kaise place kar sakta hai", "head": ["Method", "Idea", "Achha", "Bura"], "rows": [["**Contiguous**", "Paas paas ke blocks ki ek run", "Sequential aur random access tez", "External fragmentation; badhana mushkil"], ["**Linked**", "Har block agle ki taraf point karta hai (FAT links ko ek table me rakhta hai)", "External fragmentation nahi", "Random access slow"], ["**Indexed**", "Ek index saare blocks list karta hai (inodes yahi karte hain)", "Direct access, aasaani se badhta hai", "Index ke liye extra space"]]},
+  {"text": "File kitni badi ho sakti hai? Inode pointers"},
+  {"text": "Classic Unix inode me data blocks ke 12 **direct** pointers hote hain, phir ek **single indirect** pointer (pointers se bhare block ki taraf), ek **double indirect** aur ek **triple indirect**. 4 KB blocks aur 4-byte pointers lo, to ek block me 4096 / 4 = **1024** pointers aate hain."},
+  {"title": "Har pointer type ki pahunch", "head": ["Pointer", "Kitne data blocks tak", "Size"], "rows": [["12 direct", "12", "48 KB"], ["Single indirect", "1024", "4 MB"], ["Double indirect", "1024²", "4 GB"], ["Triple indirect", "1024³", "4 TB"]]},
+  {"text": "Chhoti files, jo zyadatar files hoti hain, ko koi extra lookup nahi chahiye. Total 4 TB se thoda upar baithta hai. Ye textbook design hai; ext4 jaise modern file systems aam taur par **extents** record karte hain (start block plus length)."},
+  {"title": "Free blocks ka hisaab rakhna", "head": ["Method", "Kaise", "Trade-off"], "rows": [["**Bitmap**", "Har block ke liye ek bit: used ya free", "Paas ke free blocks dhundhna aasaan; 4 KB blocks wali 1 TB disk ko 32 MB ka map chahiye"], ["**Linked list**", "Har free block agle free block ki taraf point karta hai", "Extra space lagbhag nahi, par run dhundhna slow"]]},
+  {"title": "Journaling", "text": "File banate waqt beech me bijli chali jaye to file system inconsistent reh sakta hai. **Journaling** file system (ext4, NTFS) pehle log me likhta hai ki wo kya badalne wala hai, phir badlav karta hai. Crash ke baad wo log ko replay kar deta hai. Databases wahi trick use karte hain, jaisa tum write-ahead log me dekhoge."},
+  {"text": "Disk scheduling"},
+  {"text": "**Hard disk** me ghoomti platters aur ek chalta hua head hota hai. Platter ke circles ko **cylinders** (ya tracks) ke number se jaana jaata hai, aur head ko unke beech le jaana (**seek time**) slow hissa hai. Bahut saari requests wait kar rahi ho to order matter karta hai. SSDs me moving head nahi hota, isliye ye algorithms mainly HDDs aur exams ke liye zaroori hain."},
+  {"text": "Ek disk read me time kahan jaata hai"},
+  {"text": "Access time = **seek time** (head ko le jao) + **rotational latency** (sector ke neeche ghoomke aane ka wait) + **transfer time**. 7200 rpm par ek chakkar 60,000 / 7200 = 8.33 ms ka hai, to average wait aadha chakkar hai: **4.17 ms**. 9 ms seek aur 100 MB per second par 4 KB ke transfer (0.04 ms) ke saath ek random read lagbhag **13.2 ms** leta hai, yaani sirf 75 reads per second ke aas-paas. Paas ke blocks padhne par pehle do costs bach jaate hain, isliye sequential access itna tez hota hai."},
+  {"text": "Worked example: cylinders 0 se 199, head **53** par, request queue **98, 183, 37, 122, 14, 124, 65, 67**. Hum total head movement gintey hain."},
+  {"title": "Same queue, alag orders", "head": ["Algorithm", "Serve hone ka order", "Movement"], "rows": [["**FCFS**", "98, 183, 37, 122, 14, 124, 65, 67", "640"], ["**SSTF** (sabse paas wala pehle)", "65, 67, 37, 14, 98, 122, 124, 183", "236"], ["**SCAN** (head neeche ja raha hai)", "37, 14, (0), 65, 67, 98, 122, 124, 183", "236"], ["**C-SCAN** (upar ja raha hai)", "65, 67, 98, 122, 124, 183, (199), (0), 14, 37", "382"], ["**LOOK** (neeche ja raha hai)", "37, 14, 65, 67, 98, 122, 124, 183", "208"], ["**C-LOOK** (upar ja raha hai)", "65, 67, 98, 122, 124, 183, 14, 37", "322"]]},
+  {"items": [
+   "**SSTF** (shortest seek time first) greedy hai aur door wali request ko starve kar sakta hai.",
+   "**SCAN** elevator jaisa hai: ek end tak requests serve karte hue sweep karo, phir palat jao.",
+   "**C-SCAN** sirf ek direction me serve karta hai, start par wapas jump karta hai aur phir sweep karta hai, to waiting times zyada barabar rehte hain. Textbooks me alag hai ki return jump gina jaaye ya nahi; yahan gina gaya hai, isliye batao ki tumne kya maana.",
+   "**LOOK** aur **C-LOOK** wahi ideas hain, bas disk ke kinare ki jagah aakhri request par palat jaate hain."
+  ]},
+  {"text": "Exam me hamesha pehle head ki direction likho. Same queue par SCAN ka answer upar jaate hue (331) aur neeche jaate hue (236) alag aata hai."},
+  {"title": "disk_scheduling.py", "notes": [
+   {"text": "SSTF greedy hai: hamesha sabse paas wala agla"},
+   {"text": "Head ke neeche wali requests, sabse paas wali pehle"},
+   {"text": "SCAN palatne se pehle cylinder 0 ko touch karta hai"},
+   {"text": "LOOK aakhri request par palat jaata hai"}
+  ]},
+  {"title": "RAID: kai disks, ek ki tarah", "head": ["Level", "Idea", "Kya survive karta hai"], "rows": [["RAID 0", "Striping: data ko disks me baant do", "Koi bhi failure nahi"], ["RAID 1", "Mirroring: har disk par poori copy", "Ek pair me se ek disk"], ["RAID 5", "Striping plus parity (recovery data) jo idhar-udhar phaila hota hai", "Koi bhi ek disk"], ["RAID 10", "Pehle mirrored pairs, phir striped", "Har pair me se ek disk"]]},
+  {"q": "100, 500 aur 200 KB ke holes isi order me hain. Best fit 150 KB ki request ko kahan rakhta hai?", "options": ["100 KB wale hole me", "500 KB wale hole me", "200 KB wale hole me", "Wait karna padega"], "why": "Best fit sabse chhota hole chunta hai jo kaafi bada ho: 200 KB, jisse 50 KB bachta hai. First fit 500 KB wala hole chunta."},
+  {"text": "Aam galtiyan"},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [["\"No space left\" jabki disk free space dikha rahi hai", "Millions chhoti files ne saare inodes khatam kar diye", "`df -i` se check karo aur chhoti files delete ya pack karo"], ["Bahut badi log file delete ki par space wapas nahi aaya", "Koi running program use abhi bhi khula rakhe hue hai", "Program ko restart ya signal do taaki wo file close kare"], ["Symbolic link kaam karna band ho gaya", "Uska target move ya rename ho gaya", "Naye path ke saath link dobara banao"], ["Script chalate waqt \"Permission denied\"", "Execute bit missing hai", "`chmod u+x script.sh`"], ["Server connections accept karna band kar deta hai, \"too many open files\"", "File descriptors kabhi close nahi hote", "Unhe close karo, `with` ya `finally` use karke"]]},
+  {"title": "Khud try karo", "text": "Linux ya macOS par ek khaali practice folder me `echo hi > a.txt`, phir `ln a.txt h.txt`, phir `ln -s a.txt s.txt`, phir `ls -li` chalao. Sahi result me `a.txt` aur `h.txt` ka **inode number same** hoga aur link count 2, jabki `s.txt` ka number alag hoga, aur wo `s.txt -> a.txt` ki tarah dikhega."},
+  {"title": "Interview round: files aur storage", "items": [
+   {"q": "Hard link vs soft link?", "a": "Hard link ek aur directory entry hai jo usi inode ko point karti hai, to aakhri link hatne tak data bacha rehta hai; ye aam taur par file systems ke paar ya directories ki taraf nahi ja sakta. Soft link ek alag file hai jisme path likha hota hai; ye file systems ke paar ja sakta hai par target hat jaye to dangle karta hai."},
+   {"q": "Inode me kya store hota hai?", "a": "File type, size, owner, group, permissions, timestamps, link count aur data blocks ki locations. File ka naam nahi."},
+   {"q": "File descriptor kya hai?", "a": "Har process ka ek chhota integer jo kisi open file, pipe ya socket ko refer karta hai. Kernel use open-file entry aur current position dhundhne ke liye use karta hai."},
+   {"q": "Kaun sa disk algorithm starvation kar sakta hai?", "a": "SSTF: paas ki requests ki lagatar dhaar kisi door wali request ko hamesha ke liye taal sakti hai. SCAN aur uske variants sweep karke isse bachte hain."}
+  ]},
+  {"items": [
+   "First, best aur worst fit alag tarah se holes chunte hain; contiguous allocation me external fragmentation hoti hai.",
+   "Segmentation base aur limit use karta hai; limit ke paar jaana segmentation fault hai.",
+   "Directory name ko inode se map karti hai; inode data blocks se.",
+   "Hard link = same inode; soft link = stored path.",
+   "SCAN, C-SCAN, LOOK aur C-LOOK elevator ki tarah sweep karte hain aur SSTF ki starvation se bachate hain."
+  ]}
+ ]
+}

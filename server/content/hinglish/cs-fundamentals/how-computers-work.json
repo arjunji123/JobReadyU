@@ -1,0 +1,119 @@
+{
+ "title": "Start Here: Computer kaise kaam karta hai",
+ "summary": "CPU, memory, disk, bits aur bytes, aur is topic ke chhote code samples ko kaise padhna hai.",
+ "part": "Part 0 · Start Here",
+ "blocks": [
+  {"text": "Ye topic kya cover karta hai"},
+  {"text": "CS fundamentals wo chaar subjects hain jinke upar lagbhag har software interview khada hota hai: **operating systems** (ek machine par kai programs kaise chalte hain), **computer networks** (machines aapas me baat kaise karti hain), **DBMS** (database management systems: data safely kaise store hota hai) aur **OOP** (object-oriented programming: bade programs ko organise kaise karte hain). Tumhe programming ka koi experience nahi chahiye. Ye lecture tumhe wo kuch shabd deta hai jinpar baaki sab kuch bana hai."},
+  {"text": "Wo chaar parts jo tumhe jaanne chahiye"},
+  {"items": [
+    {"title": "CPU (processor)", "text": "Instructions execute karta hai: add, compare, copy, jump. **Core** iske andar ek independent worker hota hai. 4-core CPU ek hi pal me chaar kaam kar sakta hai."},
+    {"title": "RAM (memory)", "text": "Tez working desk. Chalte hue programs aur unka data yahin rehta hai. Power band hote hi ye saaf ho jata hai."},
+    {"title": "Disk (SSD ya HDD)", "text": "Almari samajh lo. RAM se bahut bada aur bahut slow, par bina power ke bhi data sambhal ke rakhta hai."},
+    {"title": "I/O devices", "text": "I/O ka matlab input/output: keyboard, screen, disk aur network card. Jahan CPU ko data bhejna ho ya data ka intezaar karna ho."}
+  ]},
+  {"title": "Real life me", "text": "Ek cook ki soch ke dekho. Cook hai CPU, kitchen counter hai RAM, corridor ke end wala storeroom hai disk, aur darwaze par khada delivery wala hai I/O. Counter se cooking tez hoti hai. Har chutki namak ke liye storeroom tak chalna disaster hoga, aur computer science ka bahut bada hissa isi chalne se bachne ke baare me hai."},
+  {"title": "Memory hierarchy (rough, typical figures)", "caption": "Jo upar hai wo zyada fast, chhota aur mehenga hai. Cache ek chhota fast store hota hai jo haal me use hue data ki copies rakhta hai.", "layers": [
+    {"label": "CPU registers", "sub": "1 ns se kam, kuch sau bytes"},
+    {"label": "CPU caches (L1, L2, L3)", "sub": "lagbhag 1 se 40 ns, KB se MB"},
+    {"label": "RAM", "sub": "lagbhag 100 ns, kuch GB"},
+    {"label": "SSD", "sub": "lagbhag 100 microseconds, sau GB"},
+    {"label": "Hard disk (HDD)", "sub": "lagbhag 10 ms, TB"}
+  ]},
+  {"title": "Time units jo tumhe milenge", "head": ["Unit", "Size", "Aisi typical cheez jo itna time leti hai"], "rows": [
+    ["1 nanosecond (ns)", "second ka ek arabwa hissa", "CPU ka ek simple step (usse bhi kam)"],
+    ["1 microsecond (µs)", "1,000 ns", "Fast SSD ya local network operation (das se sau µs)"],
+    ["1 millisecond (ms)", "1,000 µs", "Hard disk seek, paas ke server ko request"],
+    ["1 second (s)", "1,000 ms", "Bahut slow web page"]
+  ]},
+  {"text": "CPU ke andar: fetch, decode, execute"},
+  {"text": "Memory me ek program bahut chhoti chhoti instructions ki list hota hai. CPU ke paas apne kuch storage slots bhi hote hain jinhe **registers** kehte hain. Inme se ek, **program counter (PC)**, agli instruction ka address rakhta hai. Phir CPU ye teen steps ek second me arabon baar repeat karta hai."},
+  {"title": "Instruction cycle", "caption": "Execute karne ke baad CPU wapas fetch par aa jata hai. Ek instruction khud PC ko badal sakti hai, aur loops aur if statements isi se kaam karte hain.", "steps": [
+    {"label": "Fetch", "sub": "PC ke address wali instruction padho"},
+    {"label": "Decode", "sub": "samjho ki wo kya maang rahi hai"},
+    {"label": "Execute", "sub": "calculate, load ya store karo"},
+    {"label": "Next", "sub": "PC ko aage badhao"}
+  ], "edges": ["instruction", "operation", "result"]},
+  {"text": "Ye rahi line `total = price + tax`, jaisi CPU ko dikh sakti hai. Instruction ke naam simplified hain; asli machine code processor family ke hisaab se alag hota hai."},
+  {"title": "Teen-aur-thodi instructions ka trace (price = 100 address 500 par, tax = 18 address 504 par)", "head": ["PC", "Instruction", "Register R1", "Register R2", "Memory address 508 (total)"], "rows": [
+    ["1", "LOAD R1 from 500", "100", "khaali", "purani value"],
+    ["2", "LOAD R2 from 504", "100", "18", "purani value"],
+    ["3", "ADD R1, R2", "**118**", "18", "purani value"],
+    ["4", "STORE R1 to 508", "118", "18", "**118**"]
+  ]},
+  {"text": "Ye picture yaad rakho. Jab operating system kisi program ko pause karta hai, use PC aur registers save karne padte hain, taaki program baad me aise continue kare jaise kuch hua hi nahi."},
+  {"text": "Bits, bytes aur binary"},
+  {"text": "Hardware sab kuch **bits** me store karta hai: 0 ya 1. Aath bits milkar ek **byte** banate hain, jisme 2⁸ = 256 alag values aa sakti hain (0 se 255). n bits se 2ⁿ values milti hain. Ye ek rule yaad rakho: memory pages aur IP addresses dono me kaam aayega."},
+  {"text": "Light switches se count karo. Ek switch ki 2 settings hain: off, on. Doosra switch jodo to wahi 2 settings do baar, yaani 4. Teesra jodo to 8. **Har extra bit patterns ko double kar deta hai**. 2ⁿ bas yahi bolta hai."},
+  {"title": "Byte 00100101 ko padhna", "caption": "Jahan bit 1 hai wahan ki place values jod do: 32 + 4 + 1 = 37.", "rows": [
+    {"label": "value"},
+    {"label": "bit"}
+  ]},
+  {"title": "Size ke shabd", "head": ["Naam", "Exact size", "Power of two"], "rows": [
+    ["1 KB", "1,024 bytes", "2¹⁰"],
+    ["1 MB", "1,024 KB", "2²⁰"],
+    ["1 GB", "1,024 MB", "2³⁰"],
+    ["4 KB", "4,096 bytes", "2¹²"]
+  ]},
+  {"text": "Strictly bolein to 1,024 wale units KiB, MiB aur GiB likhe jate hain, par OS ki books aur interviews me aam taur par KB, MB aur GB hi bolte hain. Lambe binary numbers ko aksar **hexadecimal** (base 16, digits 0-9 aur phir A-F) me likhte hain, jahan ek digit theek 4 bits ko represent karta hai. To `0xFF` matlab `11111111`, yaani 255."},
+  {"text": "Numbers convert karna, aur text store karna"},
+  {"text": "Decimal number ko binary me badalne ke liye 2 se divide karte jao aur remainders likhte jao, phir unhe last se first tak padho. 13 ke liye: 13 par remainder **1**, phir 6 par **0**, phir 3 par **1**, phir 1 par **1**. Upar ki taraf padho: `1101`, yaani 8 + 4 + 1 = 13."},
+  {"text": "Text bhi numbers hi hai. **Character encoding** characters se numbers ki ek agreed table hoti hai. **ASCII** English letters aur symbols cover karta hai (`A` yaani 65). **Unicode** lagbhag har writing system cover karta hai, aur **UTF-8** use store karne ka sabse common tarika hai, jo har character ke liye 1 se 4 bytes use karta hai."},
+  {"title": "bits_and_text.py", "notes": [
+    {"text": "0b bas ek prefix hai jiska matlab \"ye binary hai\""},
+    {"text": "Doosra argument base hai"},
+    {"text": "encode text ko un bytes me badalta hai jo asal me store hote hain"}
+  ]},
+  {"text": "Addresses: har byte ka ek number hota hai"},
+  {"text": "RAM ko boxes ki ek bahut lambi row samjho, har box ek byte ka. Box ka number uska **address** hai. **Pointer** bas ek aisi value hai jisme address rakha ho: wo batata hai ki cheez kahan hai, ye nahi ki wo kya hai."},
+  {"text": "Address ek parchi par likhe ghar ke number jaisa hai. Parchi ghar nahi hai. Tum parchi ki copy karke dost ko de sakte ho, aur dono **same** ghar tak pahunchoge. Agar dost darwaze ko paint kar de, to tumhe bhi naya colour dikhega."},
+  {"title": "Pointer ek address rakhta hai", "caption": "Address 100 wale box me number 104 hai, jo value 7 ka address hai.", "rows": [
+    {"label": "address"},
+    {"label": "content"}
+  ]},
+  {"q": "Memory address 200 par number 300 hai, aur address 300 par number 9 hai. Ek pointer address 200 par store hai. Use follow karne par kaunsi value milegi?", "options": [
+    "300, kyunki pointer wahi rakhta hai",
+    "9, kyunki pointer address 300 par dekhne ko kehta hai",
+    "200, pointer ka apna address",
+    "309, dono numbers ka sum"
+  ], "why": "Pointer ek address rakhta hai. Use follow karne ka matlab us address (300) par jaana aur wahan jo hai (9) use padhna."},
+  {"text": "Source code se running program tak"},
+  {"text": "Tum **source code** likhte ho, ek text file jo insaan padh sakte hain. CPU sirf **machine code** samajhta hai. **Compiler** poore program ko run karne se pehle translate kar deta hai (C, C++). **Interpreter** use chalte chalte padhta aur run karta hai (Python, apne usual form me). Java aur JavaScript dono ideas ka mix use karte hain."},
+  {"title": "Tumhara code CPU tak kaise pahunchta hai", "steps": [
+    {"label": "Source code", "sub": "disk par file"},
+    {"label": "Translate", "sub": "compiler ya interpreter"},
+    {"label": "RAM me load", "sub": "OS karta hai"},
+    {"label": "CPU run karta hai", "sub": "ek time par ek instruction"}
+  ]},
+  {"text": "Is topic ka code kaise padhein"},
+  {"text": "Zyada tar samples Python me hain kyunki wo lagbhag English jaisi padhti hai. Tumhe unhe sirf follow karna hai, likhna nahi. Ye rahi lagbhag har wo cheez jo tumhe chahiye."},
+  {"title": "reading_python.py", "notes": [
+    {"text": "# ke baad ka text insaanon ke liye comment hai"},
+    {"text": "def function define karta hai; indent wali lines usi function ki hain"},
+    {"text": "Function ko real data ke saath call karna"},
+    {"text": "print screen par text dikhata hai"}
+  ]},
+  {"text": "Aage tumhe Java, JavaScript aur SQL bhi dikhengi. Java aur JavaScript me indentation ki jagah curly braces `{ }` lines ko group karte hain, aur `//` comment shuru karta hai. SQL database se sawaal poochne ki language hai, aur use seriously use karne se pehle uska apna lecture hai."},
+  {"text": "Yahan syntax ratne ki koshish mat karo. Har sample me side ke notes padho aur ek hi sawaal poocho: ye line machine ke saath kya kar rahi hai?"},
+  {"text": "Beginners yahan kya galtiyan karte hain"},
+  {"title": "Galat samajh, kyun galat hai, aur kya bolna chahiye", "head": ["Galat samajh", "Kyun galat hai", "Iski jagah ye bolo"], "rows": [
+    ["\"Mere laptop me 512 GB memory hai\"", "Wo disk space hai. Memory ka matlab aam taur par RAM hota hai", "Usme, maan lo, 16 GB RAM aur 512 GB SSD hai"],
+    ["Mb aur MB ko same samajhna", "b bit hai aur B byte hai, 8 guna ka farak", "100 Mbps link zyada se zyada 12.5 MB per second move karta hai"],
+    ["\"Zyada cores se har program fast ho jata hai\"", "Ek thread wala program ek time par ek hi core use karta hai", "Extra cores un kaamon me madad karte hain jinhe baanta ja sake"],
+    ["\"Pointer hi value hai\"", "Pointer sirf value ka address hai", "Value tak pahunchne ke liye pointer ko follow karo"]
+  ]},
+  {"title": "Khud try karo", "text": "Kaagaz par 45 ko binary me aur `10010110` ko decimal me convert karo. Phir Python me `bin(45)` aur `int('10010110', 2)` se check karo. Tumhe `0b101101` aur `150` milna chahiye. Agar abhi Python nahi hai, to 128, 64, 32, 16, 8, 4, 2, 1 ki place values jodke check kar lo."},
+  {"q": "6 bits kitni alag values represent kar sakte hain?", "options": ["6", "12", "36", "64"], "why": "n bits se 2ⁿ values milti hain, to 6 bits se 2⁶ = 64 values milti hain (0 se 63)."},
+  {"title": "Warm-up questions", "items": [
+    {"q": "RAM aur disk me kya difference hai?", "a": "RAM fast, chhoti aur volatile hai (power ke bina data kho deti hai); isme chalte hue programs rehte hain. Disk slow, badi aur persistent hai; isme files rehti hain."},
+    {"q": "Cache kya hota hai?", "a": "Ek chhota, fast store jisme us data ki copies hoti hain jo haal me use hua ho ya jaldi use hone wala ho, taaki slow source par kam jaana pade. CPUs, operating systems, browsers aur DNS sab cache use karte hain."},
+    {"q": "Locality kyun matter karti hai?", "a": "Programs aksar wahi data jaldi dobara use karte hain (temporal locality) aur uske paas wala data agla use karte hain (spatial locality). Caches isi wajah se kaam karte hain."}
+  ]},
+  {"items": [
+    "CPU compute karta hai, RAM wo rakhti hai jo use me hai, disk data sambhalti hai, I/O wo raasta hai jisse data andar aur bahar jata hai.",
+    "Memory hierarchy me har step neeche jaane par size badhta hai par speed bahut kam hoti hai.",
+    "8 bits = 1 byte; n bits se 2ⁿ values; 4 KB = 2¹² bytes.",
+    "Memory ke har byte ka ek address hota hai; pointer ek stored address hai."
+  ]}
+ ]
+}

@@ -1,0 +1,150 @@
+{
+ "title": "Layered Design aur DTOs",
+ "summary": "Har class ko ek hi kaam do, aur apne storage model ko kabhi apni public API me leak mat hone do.",
+ "part": "Part 2 · Building the API",
+ "blocks": [
+  {"text": "Teen layers"},
+  {"text": "Tumhare paas pehle se ek controller, ek service aur ek repository hai. Ye wahi **layered architecture** hai jo zyadatar Spring applications use karti hain. Har layer sirf apne theek neeche wali layer se baat karti hai."},
+  {"title": "Layers aur unka ek kaam", "caption": "Calls neeche jaati hain, results upar aate hain. Repository kabhi controller ko call nahi karta.", "layers": [
+    {"label": "Controller", "sub": "HTTP: paths, status codes, input ki shape"},
+    {"label": "Service", "sub": "business rules aur transactions"},
+    {"label": "Repository", "sub": "store aur fetch karna"},
+    {"label": "Database", "sub": "data ko safe rakhta hai"}
+  ]},
+  {"title": "Ye code kahan jayega?", "head": ["Code", "Layer", "Kyun"], "rows": [
+    ["Location header ke saath 201 return karo", "Controller", "Ye HTTP ke baare me hai"],
+    ["\"Stock se zyada order nahi ho sakta\"", "Service", "Ek business rule"],
+    ["\"Title se books dhundo\"", "Repository", "Ek data query"],
+    ["\"Price positive honi chahiye\"", "Request object", "Input ki shape"],
+    ["Order ke baad confirmation email bhejo", "Service", "Use case ka hissa"]
+  ]},
+  {"title": "Ek restaurant", "text": "Waiter order leta hai aur plate serve karta hai. Cook decide karta hai dish kaise banegi. Store keeper ingredients laata hai. Jo waiter table par hi khaana pakane lage, wo restaurant chalana mushkil kar deta hai."},
+  {"text": "DTO kya hai aur tumhe kyun chahiye"},
+  {"text": "**DTO** (data transfer object) ek class hai jo sirf tumhari API me data andar ya bahar le jaane ke liye hoti hai. `CreateBookRequest` ek DTO hai. Hame responses ke liye bhi ek chahiye."},
+  {"text": "Seedha `Book` kyun return nahi karte? Kyunki `Book` batata hai ki tum book ko kaise **store** karte ho. Kal usme `costPrice` field aa sakta hai jo dikhata hai supplier ko kitna diya. Agar tum use seedha return karoge, to wo secret usi din publish ho jayega."},
+  {"left": {"title": "Storage object return karna", "items": [
+    "Naye internal fields apne aap leak ho jate hain",
+    "Column ka naam badalne se mobile apps toot jaati hain",
+    "Clients `id` ya `stock` set kar sakte hain jab tumhara irada nahi tha",
+    "Related objects aadha database saath kheench la sakte hain"
+  ]}, "right": {"title": "Request aur response DTOs", "items": [
+    "Tum sirf wahi publish karte ho jo list karo",
+    "Storage aazadi se badal sakta hai",
+    "Clients sirf allowed fields bhej sakte hain",
+    "Har response utna hi bada hai jitna zaruri hai"
+  ]}},
+  {"title": "Mass assignment", "text": "Storage object ko input ki tarah accept karne se koi chalaak client extra fields bhej sakta hai, jaise `\"role\":\"ADMIN\"` ya `\"price\":0`, aur wo save ho jayenge. Request DTOs ye darwaza band kar dete hain."},
+  {"title": "BookResponse.java", "notes": [
+    {"text": "Customers ko pata chalta hai ki kharid sakte hain ya nahi, ye nahi ki tumhare paas kitni hain."},
+    {"text": "Ek jagah jo storage form ko public form me badalti hai."}
+  ]},
+  {"text": "Records perfect DTOs hain: chhote, immutable aur saaf. Har field ke liye ek line, aur tumhara public contract ek nazar me dikh jata hai."},
+  {"text": "Walkthrough: har check kahan hota hai"},
+  {"title": "Ek ke baad ek kharab request", "head": ["Client bhejta hai", "Kisne roka", "Layer", "Status"], "rows": [
+    ["Spaces wala title", "Request DTO par `@NotBlank`", "Controller boundary", "400"],
+    ["Ek ISBN jo pehle se hai", "`existsByIsbn` check", "Service", "409"],
+    ["Ek id jo exist nahi karti", "`orElseThrow`", "Service", "404"],
+    ["Ek extra field `\"id\": 99`", "DTO me aisa field nahi, isliye ignore ho jata hai", "Controller boundary", "Koi error nahi, koi effect nahi"]
+  ]},
+  {"text": "Har tarah ki problem ka ek hi ghar hai. Bug report aaye to status code hi bata deta hai kaunsi file kholni hai."},
+  {"text": "Saaf contract wali service"},
+  {"title": "BookService.java", "notes": [
+    {"text": "Data service se bahar jane se pehle convert karo."},
+    {"text": "Advice class ise 404 me badal deti hai."},
+    {"text": "Service input DTO leti hai aur output DTO return karti hai."}
+  ]},
+  {"title": "Controller bahut patla ho jata hai", "notes": [
+    {"text": "Na ifs, na try blocks. Not-found case exception handler sambhalta hai."},
+    {"text": "Yahan sirf HTTP ke decisions bache hain."}
+  ]},
+  {"text": "Apne DTO se update karna"},
+  {"title": "UpdateBookRequest aur service method", "notes": [
+    {"text": "Na id na isbn: ye kabhi badal nahi sakte, isliye client bhej bhi nahi sakta."},
+    {"text": "Storage se li gayi, client se nahi."}
+  ]},
+  {"text": "Ye version us `Book` record ke saath kaam karta hai jo abhi hamare paas hai. Jab `Book` agle lecture me database entity banegi, to update naya object banane ke bajay loaded object ko badlega."},
+  {"text": "Ek book, teen shapes"},
+  {"title": "Ek book ko layers se follow karo", "head": ["Kahan", "Maujood fields"], "rows": [
+    ["Request JSON", "isbn, title, price, stock"],
+    ["Stored `Book`", "id, isbn, title, price, stock"],
+    ["Response JSON", "id, isbn, title, price, inStock"]
+  ]},
+  {"title": "Andar aur bahar", "notes": [
+    {"text": "Client count deta hai."},
+    {"text": "Sirf haan ya na wapas aata hai."}
+  ]},
+  {"q": "API ko aam taur par apna database object seedha return kyun nahi karna chahiye?", "options": ["Java use JSON me convert nahi kar sakta", "Ye public contract ko storage se baandh deta hai aur private fields expose kar sakta hai", "Isse database slow ho jata hai", "Controllers me records allowed nahi hain"], "why": "DTO storage aur public API ko alag-alag badalne deta hai, aur sirf wahi publish karta hai jo tum chuno."},
+  {"text": "Ek request ka raasta, layer by layer"},
+  {"title": "Book add karna", "messages": [
+    {"text": "POST JSON"},
+    {"text": "create(CreateBookRequest)"},
+    {"text": "existsByIsbn"},
+    {"text": "false"},
+    {"text": "save(Book)"},
+    {"text": "id ke saath Book"},
+    {"text": "BookResponse"},
+    {"text": "201 aur JSON"}
+  ]},
+  {"text": "Packages ko feature ke hisaab se organise karo"},
+  {"text": "Project badhne par files ko is hisaab se group karo ki wo **kis ke baare me hain**, is hisaab se nahi ki wo kis type ki class hain. Books ke baare me sab kuch saath rehta hai."},
+  {"title": "Package by feature", "caption": "Controllers, services aur repositories naam ke folders se compare karo, jahan ek change teeno ko chhoota hai.", "root": {"label": "com.jobreadyu.bookstore", "sub": "base package", "children": [
+    {"label": "book", "sub": "books ke baare me sab kuch", "children": [
+      {"label": "BookController", "sub": "web"},
+      {"label": "BookService", "sub": "rules"},
+      {"label": "BookRepository", "sub": "data"},
+      {"label": "Book", "sub": "stored form"},
+      {"label": "CreateBookRequest, BookResponse", "sub": "DTOs"}
+    ]},
+    {"label": "order", "sub": "orders ke baare me sab kuch"},
+    {"label": "common", "sub": "error handling aur shared setup"}
+  ]}},
+  {"text": "Ek bonus: jo classes sirf ek feature ke andar use hoti hain wo `public` keyword hata sakti hain, taaki doosre features galti se unhe na chhoo sakein."},
+  {"text": "Teen fields ki table ke liye interfaces ki paanch layers mat banao. Abstraction tab jodo jab doosra case ya asli testing ki zarurat ho, usse pehle nahi."},
+  {"title": "Mapping ke options", "head": ["Approach", "Achha", "Dhyaan rakho"], "rows": [
+    ["Static `from` method", "Saaf, koi extra tool nahi", "Bade objects me thodi typing"],
+    ["Mapper class", "DTOs ko storage types se door rakhti hai", "Har feature me ek aur class"],
+    ["MapStruct library", "Compile ke waqt mapping code generate karti hai", "Team ke seekhne ke liye ek aur tool"]
+  ]},
+  {"text": "Alag readers, alag shapes"},
+  {"text": "Ek stored object ke kai public views ho sakte hain. Shop assistant ko exact stock count chahiye. Customer ko nahi. Ek bade object ke bajay, jisme kuch fields kabhi-kabhi khaali rehte hain, do chhote DTOs banao."},
+  {"title": "Staff ke liye doosra view", "notes": [
+    {"text": "Yahan dikhta hai kyunki sirf staff endpoints ye type return karte hain."},
+    {"text": "Caller configured low-stock limit pass karta hai, isliye DTO ko beans nahi chahiye."}
+  ]},
+  {"title": "Aisi naming jo reader ko direction bataye", "head": ["Naam", "Direction", "Aam content"], "rows": [
+    ["`CreateBookRequest`", "In", "Validation rules ke saath required fields"],
+    ["`UpdateBookRequest`", "In", "Sirf wo fields jo badal sakte hain"],
+    ["`BookResponse`", "Out", "Jo customers dekh sakte hain"],
+    ["`StockReportRow`", "Out", "Jo staff dekh sakta hai"]
+  ]},
+  {"title": "Objects borders par shape badalte hain", "steps": [
+    {"label": "JSON in", "sub": "client ka text"},
+    {"label": "Request DTO", "sub": "validated"},
+    {"label": "Book", "sub": "rules aur storage"},
+    {"label": "Response DTO", "sub": "sirf public fields"},
+    {"label": "JSON out", "sub": "client ko text"}
+  ]},
+  {"q": "Rule \"customer stock se zyada copies order nahi kar sakta\" kaunsi layer me aata hai?", "options": ["Service", "Controller", "Repository", "DTO"], "why": "Ye business rule hai. Ye tab bhi lagna chahiye jab order HTTP, scheduled job ya message queue se aaye."},
+  {"text": "Layers ka fayda kyun hota hai"},
+  {"text": "Service kabhi HTTP ka zikr nahi karti, isliye scheduled job ya message listener use call karke wahi rules pa sakta hai. Aur kyunki use repository constructor me milti hai, tum har rule ko fake repository se bina web server ke test kar sakte ho."},
+  {"title": "Wo smells jo dikhate hain ki layer galat hai", "head": ["Jo dikhe", "Problem", "Kahan le jao"], "rows": [
+    ["Service me `ResponseEntity`", "HTTP neeche leak ho gaya", "Controller"],
+    ["Controller me stock ka `if`", "Aisa rule jo doosre callers skip kar denge", "Service"],
+    ["DTOs return karti repository jisme formatting bhari hai", "Data layer me presentation", "Service ya DTO"],
+    ["Service jo sirf calls forward karti hai", "Abhi ke liye theek hai, kaam invent mat karo", "Rehne do"]
+  ]},
+  {"title": "Khud try karo", "text": "`Book` me ek hidden field `costPrice` jodo aur save karte waqt set karo. Sahi result: `GET /api/books/1` bilkul pehle jaisa JSON dikhaye, kyunki response DTO ne use kabhi list hi nahi kiya."},
+  {"title": "Interview questions", "items": [
+    {"q": "Controller, service aur repository layers samjhao.", "a": "Controllers HTTP handle karte hain aur delegate karte hain. Services business logic aur transaction boundaries rakhti hain. Repositories persistence handle karti hain. Ye separation har hisse ko testable aur replaceable banati hai."},
+    {"q": "Entity aur DTO me kya fark hai?", "a": "Entity ek stored record ko represent karti hai aur database mapping se bandhi hoti hai. DTO ek request ya response ke liye shape kiya hota hai aur usme persistence behaviour nahi hota."},
+    {"q": "Kya controller ko repository seedha call karni chahiye?", "a": "Kisi trivial read se aage ke liye, nahi. Rules aur transactions controllers me bikhar jayenge aur doosre callers unhe skip kar denge."}
+  ]},
+  {"items": [
+    "HTTP ke liye controller, rules ke liye service, data ke liye repository",
+    "Dependencies sirf neeche ki taraf point karti hain",
+    "Request aur response DTOs use karo, storage objects kabhi expose mat karo",
+    "Records achhe DTOs banate hain",
+    "Packages ko feature ke hisaab se group karo"
+  ]}
+ ]
+}

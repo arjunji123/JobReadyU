@@ -1,0 +1,118 @@
+{
+ "title": "Interview aur troubleshooting scenarios",
+ "summary": "Kisi bhi toote system ke liye ek method, worked scenarios, aur wo tarika jisse strong candidates unhe baat karke samjhate hain.",
+ "part": "Part 5 · Secure and interview",
+ "blocks": [
+  {"text": "Interviewer kis par score kar raha hai"},
+  {"text": "Troubleshooting round me tumhe shayad hi exact answer chahiye hota hai. Score method par milta hai: kya tum puchte ho ki kya badla, impact limit karte ho, ek time par ek idea test karte ho aur apna reasoning zor se bolte ho? Ek saath paanch fixes ka andaza lagana fail hone ka sabse tez tarika hai."},
+  {"title": "Kisi bhi outage ke liye method", "steps": [
+    {"label": "Scope", "sub": "kaun affected hai, kab se, kitna"},
+    {"label": "Kya badla?", "sub": "deploys, config, infrastructure, traffic, certificates"},
+    {"label": "Mitigate", "sub": "safe option ho to rollback ya reroute"},
+    {"label": "Path ko baanto", "sub": "DNS, load balancer, gateway, Service, pod, dependency"},
+    {"label": "Verify aur record", "sub": "user signal recover ho, likh lo"}
+  ]},
+  {"title": "Zor se bolo", "text": "\"Pehle mujhe scope jaanna hai. Phir main dekhunga ki haal me kya deploy hua, kyunki rollback sasta hai. Wo chalte hue, main version ke hisaab se error rate dekhunga.\""},
+  {"text": "Scenario 1: deploy ke baad 502 aur 503"},
+  {"text": "502 ka matlab proxy ko backend se kharab ya koi response nahi mila. 503 aksar ka matlab hai ki koi healthy backend hai hi nahi. Deploy ke baad naye pods par shak karo."},
+  {"title": "Ek minute me narrow karo", "notes": [
+    {"text": "Kya rollout naye pods ke Ready hone ka wait karte hue atka hai?"},
+    {"text": "Koi ready address nahi hona 503 samjha deta hai. Readiness aur labels dekho."},
+    {"text": "Deployment ke ek pod se padhta hai. Behaviour alag ho to doosre check karo."},
+    {"text": "status.conditions padho: kya route accept hua aur backend resolve hua?"}
+  ]},
+  {"text": "502 sirf rollouts ke dauran, phir theek? Shutdown ke baare me socho: app load balancer ke bhejna band karne se pehle exit ho jati hai. SIGTERM handle karo aur chhota preStop pause lagao."},
+  {"title": "Ajeeb awaaz wala mechanic", "text": "Achha mechanic puchta hai ki ye kab shuru hui aur gaadi ke saath kya kiya gaya, phir ek ke baad ek jagah par sunta hai. Wo ye dekhne ke liye engine nahi badalta ki awaaz band hoti hai ya nahi."},
+  {"text": "Scenario 1, khel kar dekha"},
+  {"title": "Commands ne kya dikhaya", "notes": [
+    {"text": "Running par 0/1: process zinda hai, readiness fail hai. Naya version."},
+    {"text": "Wajah: naye release me galat ya missing credential. Pod ko naam se pucho, kyunki deploy/orders purana wala utha sakta hai."}
+  ]},
+  {"text": "Do purane pods ab bhi serve karte hain, kyunki readiness probe ne kharab wale ko Service se bahar rakha. Atka rollout saaf karne ke liye rollback karo, phir Secret fix karo. Agar users ko 503 dikhe hote, to matlab koi purana pod bacha nahi tha, jo rollout settings ki taraf ishara karta hai."},
+  {"text": "Scenario 2: latency badh gayi, kuch deploy nahi hua"},
+  {"title": "Candidates aur har ek ko kaise test karein", "head": ["Suspect", "Kya evidence dhoondhna hai"], "rows": [
+    ["Traffic growth", "Request rate upar, replicas HPA maximum par"],
+    ["CPU throttling", "`container_cpu_cfs_throttled_periods_total` badh raha hai, CPU limit set hai"],
+    ["Slow dependency", "Traces me time ek downstream call ke andar dikhta hai"],
+    ["Connection pool exhausted", "Database connection ka waiting time, bahut saare idle-in-transaction sessions"],
+    ["Noisy neighbour ya bad node", "Sirf ek node ke pods slow hain"],
+    ["DNS trouble", "Slow ya failing lookups, CoreDNS errors"]
+  ]},
+  {"title": "Scenario 2, trace ki tarah", "caption": "Database tez hai. Wait app ke andar hai: uska connection pool exhausted hai.", "messages": [
+    {"text": "GET /orders"},
+    {"text": "free connection ke liye 4.8 s wait karta hai"},
+    {"text": "query"},
+    {"text": "20 ms"},
+    {"text": "4.9 s baad response"}
+  ]},
+  {"text": "Scenario 3: disk bhar gayi"},
+  {"title": "Affected Linux machine par", "notes": [
+    {"text": "Kaun sa filesystem full hai?"},
+    {"text": "Inodes khatam: lakhon chhoti files us disk ko bhar sakti hain jo abhi bhi free space dikhati hai."},
+    {"text": "Sabse bade folders, ek filesystem par rehte hue (-x)."},
+    {"text": "Delete ki hui files jo abhi open hain, process unhe band ya restart na kare tab tak space rokti hain."},
+    {"text": "System journal kitna use kar raha hai."}
+  ]},
+  {"q": "Ek server batata hai no space left, phir bhi df -h 40 percent free dikha raha hai. Agla kya check karna chahiye?", "options": ["DNS records", "TLS certificate", "CPU cores ki sankhya", "df -i se inode usage"], "why": "Filesystem ke inodes khatam ho sakte hain jabki bytes free hon, aam taur par bahut saari chhoti files ki wajah se."},
+  {"text": "Scenario 4: Terraform production destroy karna chahta hai"},
+  {"items": [
+    {"title": "Apply mat karo", "text": "Jab tum sirf padh rahe ho tab kuch nahi khota."},
+    {"title": "Dekho tum kahan ho", "text": "Sahi account, backend key, variables aur branch?"},
+    {"title": "Wajah dhoondho", "text": "Plan us attribute ka naam batata hai jo replacement force karta hai. Renamed resource, badla hua `count` index ya provider upgrade aam hain."},
+    {"title": "Code me fix karo", "text": "`moved` ya `import` use karo, attribute revert karo ya backup ke saath migration plan karo."},
+    {"title": "Prevent karo", "text": "`prevent_destroy`, deletion protection aur CI me plan review lagao."}
+  ]},
+  {"text": "Scenario 5: raat 12 baje certificate expire"},
+  {"title": "Fix karne se pehle confirm karo", "notes": [
+    {"text": "Print karta hai ki server asal me kaun sa certificate dikha raha hai aur wo kab khatam hota hai. Ek address par kai sites hon to servername option matter karta hai."},
+    {"text": "cert-manager issue karta ho to events batate hain ki renewal kyun fail hua, aksar DNS ya permission change."}
+  ]},
+  {"text": "Phir un certificates ke liye alert add karo jo kuch hafton me expire ho rahe hon. Scenario ka sabse achha jawab hamesha is par khatam hota hai ki ye dobara kaise nahi hoga."},
+  {"title": "Kis taraf dekhna hai", "root": {"label": "site fail ho rahi hai", "children": [
+    {"label": "sab ke liye, saare pages", "sub": "DNS, certificate, load balancer, poori app"},
+    {"label": "ek page ya action", "sub": "ek service ya ek dependency"},
+    {"label": "ek zone ya node", "sub": "infrastructure: drain karo aur investigate karo"},
+    {"label": "release ke saath shuru hua", "sub": "pehle rollback"}
+  ]}},
+  {"title": "Chhote scenario answers", "head": ["Scenario", "Pehla command ya look", "Likely causes"], "rows": [
+    ["Node `NotReady`", "`kubectl describe node`", "kubelet ruk gaya, disk ya memory pressure, network"],
+    ["Pipeline 6 se 25 minute", "Step timings ko purane run se compare karo", "Cache misses, naye tests, slow runner"],
+    ["Memory badhti hai jab tak kill na ho", "Ek din ka per-pod memory graph", "Leak ya unbounded cache"],
+    ["Cluster ki cost bahut zyada hai", "Requests ko real usage se compare karo", "Oversized requests, idle nodes, bhooli hui environments"]
+  ]},
+  {"text": "Ek design question jo rehearse karna chahiye"},
+  {"text": "\"Ek repository ko production tak le jao.\" Use order me walk through karo aur apne trade-offs batao."},
+  {"title": "Poora jawab, layer by layer", "layers": [
+    {"label": "Code aur CI", "sub": "review, tests, scans, ek signed image"},
+    {"label": "Infrastructure", "sub": "Terraform: network, cluster, database, remote state"},
+    {"label": "Delivery", "sub": "GitOps, staging phir production, canary ya rolling"},
+    {"label": "Runtime", "sub": "probes, requests, autoscaling, zones, disruption budget"},
+    {"label": "Operations", "sub": "SLOs, dashboards, alerts, runbooks, backups"}
+  ]},
+  {"left": {"title": "Kamzor jawab", "items": ["Tools ki list de deta hai", "Pehle din service mesh aur kai clusters jod deta hai", "Failure, cost ya rollback ka zikr hi nahi karta"]}, "right": {"title": "Strong jawab", "items": ["Traffic, team size aur risk ke baare me puchta hai", "Simple se shuru karta hai aur batata hai ki aur kab jodna hai", "Rollback, secrets, backups aur signals samjhata hai"]}},
+  {"q": "Sirf ek particular node ke pods slow responses de rahe hain. Sensible pehla kadam kya hai?", "options": ["Us node ko cordon karo, uske pods kahin aur le jao aur node investigate karo", "Poori application ko zyada replicas ke saath redeploy karo", "Cluster delete kar do", "SLO window badha do"], "why": "Pattern node ki taraf ishara karta hai. Cordon karne se wahan naye pods nahi aate aur kaam hata dene se investigate karte waqt users ko wapas mil jata hai."},
+  {"title": "Khud try karo", "text": "Upar ka ek scenario chuno aur khud ko record karte hue do minute me zor se jawab do. Achhi recording scope aur \"kya badla\" se shuru hoti hai, ek specific command aur uska expected output batati hai, ek safe mitigation deti hai, aur prevention par khatam hoti hai. Kuch dekhne se pehle teen fixes ginwa diye ho to dobara record karo."},
+  {"title": "Scenario questions", "items": [
+    {"q": "Ek node NotReady dikha raha hai. Kya check karoge?", "a": "Node conditions aur events, machine up aur reachable hai ya nahi, kubelet aur container runtime ka status aur logs, disk, memory ya process pressure, API server tak network aur certificate expiry. Isi beech confirm karo ki workloads kahin aur reschedule ho gaye."},
+    {"q": "Pipeline achanak 6 ki jagah 25 minute le rahi hai. Kaise approach karoge?", "a": "Step timings ko achhe run se compare karo, cache hits, nayi dependencies ya tests, runner queue time aur external registries check karo. Sabse bada step fix karo: cache, parallelise ya split."},
+    {"q": "Memory steadily badhti hai aur har kuch ghante me pods kill ho jate hain.", "a": "Ye pattern leak ka ishara hai. Releases ke against per-pod memory graph karo, heap profile capture karo, release ne introduce kiya ho to rollback karo, aur limit badhane ko sirf temporary measure maano."},
+    {"q": "Mujhe ek incident ke baare me batao jo tumne handle kiya.", "a": "Chhota structure use karo: situation aur impact, tumne kya check kiya aur kyun, mitigation, root cause, aur baad me kiya gaya change. Lab ya personal project bhi chalta hai agar imaandari se batao."},
+    {"q": "Cluster ki cloud cost kaise kam karoge?", "a": "Usage ko requests se naapo, right-size karo, pods aur nodes autoscale karo, idle environments hatao, tolerant kaam ke liye spot capacity use karo, storage aur data transfer review karo, aur dekho ki reliability targets ab bhi hold karte hain."}
+  ]},
+  {"text": "Practice kaise karein"},
+  {"items": [
+    "kind se local cluster chalao aur use jaan boojhkar todo: galat image tag, tiny memory limit, galat selector.",
+    "Chhote system ke liye Terraform likho, haath se kuch badlo aur dekho ki plan drift report karta hai.",
+    "Apne project me ek metric, ek dashboard aur ek burn rate alert jodo.",
+    "Har problem jo solve karo uska ek page ka review likho. Wahi tumhari interview stories banti hain."
+  ]},
+  {"text": "\"Maine ye use nahi kiya, par ye bataunga ki main kaise pata lagaunga\" kehna bilkul theek hai. Interviewers is par confident banawati jawab se kahin zyada bharosa karte hain."},
+  {"items": [
+    "Scope karo, pucho kya badla, mitigate karo, phir path ko baanto.",
+    "Reasoning zor se bolo aur ek time par ek idea test karo.",
+    "502, 503, Pending, OOMKilled aur full disks ka evidence jaano.",
+    "Har scenario ko prevention par khatam karo.",
+    "Apne hi systems ko todkar practice karo."
+  ]}
+ ]
+}

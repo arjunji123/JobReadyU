@@ -1,0 +1,136 @@
+{
+ "title": "Control flow: decisions aur loops",
+ "summary": "if aur switch se choices karo, loops se kaam repeat karo, aur off by one errors se bacho.",
+ "part": "Part 1 · Shuruaat",
+ "blocks": [
+  {"text": "Programs jo choose karte hain aur repeat karte hain"},
+  {"text": "Ab tak har statement upar se neeche ek hi baar chalta tha. **Control flow** ye badal deta hai: program statements skip kar sakta hai, unme se choose kar sakta hai, ya unhe kai baar chala sakta hai."},
+  {"title": "Khana banane ki recipe", "text": "\"Agar aata chipchipa ho to aur aata daalo. Smooth hone tak ghumao. Ye chhe rotiyon me se har ek ke liye karo.\" Ye ek condition, ek while loop aur ek for loop hain."},
+  {"text": "Comparisons aur logic"},
+  {"text": "**Condition** wo expression hai jo `true` ya `false` hota hai."},
+  {"title": "Conditions me use hone wale operators", "head": ["Operator", "Matlab", "Example"], "rows": [
+    ["`==` `!=`", "Barabar, barabar nahi", "`age != 18`"],
+    ["`<` `<=` `>` `>=`", "Ordering", "`marks >= 40`"],
+    ["`&&`", "And: dono true", "`age >= 18 && hasId`"],
+    ["`||`", "Or: kam se kam ek true", "`isAdmin || isOwner`"],
+    ["`!`", "Not", "`!isBlocked`"]
+  ]},
+  {"text": "`&&` aur `||` **short circuit** hain: jaise hi jawab pata chal jata hai wo ruk jaate hain. `count != 0 && total / count > 50` me division tabhi hota hai jab `count` zero nahi hai."},
+  {"text": "if, else if, else"},
+  {"title": "grade.cpp", "notes": [
+    {"text": "Conditions upar se test hoti hain. Pehli true wali jeet jati hai."},
+    {"text": "Yahan tabhi pahunchte hain jab marks 90 se kam ho, isliye upper bound ki zarurat nahi."},
+    {"text": "Conditional operator do values me se ek chunta hai: `condition ? ifTrue : ifFalse`."}
+  ]},
+  {"title": "marks = 72 ka path", "steps": [
+    {"label": ">= 90 ?", "sub": "nahi"},
+    {"label": ">= 70 ?", "sub": "haan"},
+    {"label": "print B", "sub": "baaki skip"}
+  ]},
+  {"title": "Ek equals sign", "text": "`if (x = 5)` `x` me 5 **assign** kar deta hai aur phir use true maan leta hai. Tumhara matlab `x == 5` tha. `-Wall` ke saath compiler tumhe iske baare me warn karta hai."},
+  {"text": "`if` ek variable declare kar sakta hai jo sirf uske andar rehta hai: `if (int left = stock - sold; left < 5) { ... }`. Isse temporary names function ke baaki hisse me nahi failte."},
+  {"text": "switch"},
+  {"text": "`switch` us `case` par jump karta hai jo whole number, character ya `enum` value se match kare. Ye `std::string` par switch nahi kar sakta. `break` ke bina execution agle case me **fall through** ho jata hai."},
+  {"title": "menu.cpp", "notes": [
+    {"text": "Aisa type jisme named values ka fixed set hota hai."},
+    {"text": "Switch se bahar niklo. Bhool gaye to agla case bhi chalega."},
+    {"text": "Beech me kuch na ho to do labels ek hi body share karte hain."}
+  ]},
+  {"left": {"title": "if / else", "items": [
+    "Koi bhi condition",
+    "Ranges jaise `marks >= 70`",
+    "Kisi bhi type ke saath kaam karta hai"
+  ]}, "right": {"title": "switch", "items": [
+    "Ek value fixed constants ke against",
+    "Integers, characters, enums",
+    "Compiler missing enum case ke baare me warn kar sakta hai"
+  ]}},
+  {"text": "Loops"},
+  {"text": "**Loop** ek block ko repeat karta hai. Iske chaar forms hain, aur sahi wala chunne se code padhna aasaan ho jata hai."},
+  {"title": "Loop chuno", "head": ["Loop", "Kab use karein", "Kam se kam ek baar chalta hai?"], "rows": [
+    ["`for (init; test; step)`", "Tum count karte ho, ya index chahiye", "Nahi"],
+    ["`for (auto x : items)`", "Har element ko visit karna hai", "Nahi"],
+    ["`while (test)`", "Pata nahi kitni baar chalega", "Nahi"],
+    ["`do { } while (test);`", "Body test se pehle chalni chahiye, jaise menu", "Haan"]
+  ]},
+  {"title": "loops.cpp", "notes": [
+    {"text": "Start, condition, step. `++i` ek jodta hai."},
+    {"text": "Numbers ki badhne wali list. Iska apna lecture baad me hai."},
+    {"text": "Aakhri digit."},
+    {"text": "Aakhri digit hata do."},
+    {"text": "Pehle body, baad me test."}
+  ]},
+  {"title": "for loop me kaam ka order", "steps": [
+    {"label": "init", "sub": "ek baar"},
+    {"label": "test", "sub": "false: bahar niklo"},
+    {"label": "body", "sub": "tumhara code"},
+    {"label": "step", "sub": "phir dobara test"}
+  ]},
+  {"text": "Walkthrough: 1234 ka digit sum"},
+  {"title": "While loop", "head": ["Pass", "`n` pehle", "`n % 10`", "`digitSum`", "`n` baad me"], "rows": [
+    ["1", "1234", "4", "4", "123"],
+    ["2", "123", "3", "7", "12"],
+    ["3", "12", "2", "9", "1"],
+    ["4", "1", "1", "10", "0"]
+  ]},
+  {"text": "break, continue aur nested loops"},
+  {"text": "`break` loop se turant bahar nikal deta hai. `continue` is pass ka baaki hissa skip karke agle pass par jata hai. Nested loops me dono sirf sabse andar wale loop par asar karte hain."},
+  {"title": "first-prime.cpp: nested loops", "notes": [
+    {"text": "Square root se bada divisor kisi chhote divisor ke saath pair banata, jo hum already try kar chuke hain."},
+    {"text": "Ek divisor kaafi hai, check karna band karo."},
+    {"text": "Prime nahi hai: agle number par chalo."}
+  ]},
+  {"text": "Early exits se code ko flat rakhna"},
+  {"text": "Teen level ke nested `if` padhna mushkil hota hai, kyunki tumhe apne upar ki har condition yaad rakhni padti hai. Pehle bad cases handle karo aur nikal jao. Phir main kaam left margin par rehta hai. Ye early checks **guard clauses** kehlate hain."},
+  {"tabs": [
+    {"label": "Nested"},
+    {"label": "Guard clauses"}
+  ]},
+  {"text": "Sab ko jodna: ek menu program"},
+  {"text": "Real programs in pieces ko milate hain: ek loop jo chalta rehta hai, ek `switch` jo action chunta hai, aur ek check jo bad data ko rokta hai."},
+  {"title": "counter-menu.cpp", "notes": [
+    {"text": "`q` par ya input khatam hone par ruk jao."},
+    {"text": "`char` par switch kiya ja sakta hai."},
+    {"text": "Negative count se bacho."},
+    {"text": "Baaki sab kuch pakad leta hai."}
+  ]},
+  {"title": "Input + + - + p x - q", "steps": [
+    {"label": "+ +", "sub": "items 2"},
+    {"label": "-", "sub": "items 1"},
+    {"label": "+", "sub": "items 2"},
+    {"label": "p", "sub": "2 print karta hai"},
+    {"label": "x", "sub": "unknown"},
+    {"label": "- q", "sub": "items 1, stop"}
+  ]},
+  {"text": "Kaam ke loop shapes"},
+  {"title": "Patterns jo yaad rakhne layak hain", "head": ["Goal", "Loop header"], "rows": [
+    ["Har index", "`for (int i = 0; i < n; ++i)`"],
+    ["Ulta", "`for (int i = n - 1; i >= 0; --i)`"],
+    ["Har doosra item", "`for (int i = 0; i < n; i += 2)`"],
+    ["Har pair ek baar", "`i` loop ke andar `for (int j = i + 1; j < n; ++j)`"],
+    ["Dono siron se", "`for (int l = 0, r = n - 1; l < r; ++l, --r)`"]
+  ]},
+  {"text": "Off by one errors edges par rehti hain. Loop par bharosa karne se pehle zor se bolo ki index ki pehli value aur aakhri value kya hai."},
+  {"title": "Aam galtiyan", "head": ["Symptom", "Wajah", "Fix"], "rows": [
+    ["Ek element chhoot gaya ya ek zyada", "`<` aur `<=` mix ho gaye", "Index 0 se n items ke liye `i < n` use karo"],
+    ["Loop kabhi khatam nahi hota", "Condition wala variable kabhi badalta nahi", "Step check karo"],
+    ["Loop body sirf ek baar chalti hai ya kabhi nahi", "`for (...)` ke baad ek faltu `;`", "Use hata do"],
+    ["Agla case bhi chalta hai", "`break` missing", "Jodo, ya agar jaan-boojhkar hai to `[[fallthrough]];` likho"],
+    ["Countdown kabhi khatam nahi hota", "Index unsigned hai, isliye `i >= 0` hamesha true hai", "`int` use karo"]
+  ]},
+  {"title": "Khud try karo", "text": "1 se 15 tak numbers print karo. 3 ke multiples ke liye `Fizz`, 5 ke liye `Buzz`, aur dono ke liye `FizzBuzz` print karo. Sahi result `... 13 14 FizzBuzz` par khatam hota hai. Hint: pehle dono wala case test karo."},
+  {"q": "`for (int i = 0; i < 5; i += 2)` apni body kitni baar chalata hai?", "options": ["2", "3", "4", "5"], "why": "`i` 0, 2 aur 4 leta hai. 6 par test fail ho jata hai."},
+  {"q": "Jab matching `case` me `break` na ho to kya hota hai?", "options": ["Compile error", "Switch khatam ho jata hai", "Execution agle case me chalta rehta hai", "Case do baar chalta hai"], "why": "Ise fall through kehte hain. Ye legal hai, isliye bhooli hui `break` chup rehti hai jab tak warnings on na ho."},
+  {"title": "Interview questions", "items": [
+    {"q": "Short circuit evaluation kya hai?", "a": "`&&` left false hone par apna right side skip karta hai, aur `||` left true hone par. Ise unsafe operations ko guard karne ke liye use karte hain, jaise pointer use karne se pehle usse check karna."},
+    {"q": "`++i` aur `i++` me kya difference hai?", "a": "Dono ek jodte hain. `++i` nayi value deta hai, `i++` purani value. Akele statement ki tarah dono same behave karte hain. Complex iterators ke liye `++i` copy banane se bachata hai, isliye wahi aam aadat hai."},
+    {"q": "`while` versus `do while`?", "a": "`while` body se pehle test karta hai, isliye zero baar chal sakta hai. `do while` baad me test karta hai, isliye kam se kam ek baar chalta hai."}
+  ]},
+  {"items": [
+    "`if` chains pehli true condition par ruk jaati hain",
+    "`switch` integers, characters aur enums par chalta hai, aur `break` chahiye",
+    "Har element visit karne ke liye range for loop use karo",
+    "`break` sabse andar wala loop chhodta hai, `continue` uska agla pass shuru karta hai"
+  ]}
+ ]
+}

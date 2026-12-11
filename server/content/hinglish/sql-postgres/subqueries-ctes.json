@@ -1,0 +1,144 @@
+{
+ "title": "Subqueries, CTEs aur recursion",
+ "summary": "Queries ke andar queries, padhne layak WITH blocks, set operations, aur hierarchies ke liye recursive CTEs.",
+ "part": "Part 3 · Combining data",
+ "blocks": [
+  {"text": "Subqueries: ek SELECT jo value ya table ki tarah use hota hai"},
+  {"text": "**Subquery** ek SELECT hai jo brackets me, kisi doosre statement ke andar likha jaata hai. Inner query ek result banati hai, aur outer query use use karti hai. Example sawaal: \"kaun se courses average se mehnge hain?\" Pehle average chahiye, phir uske against compare karna hai."},
+  {"title": "Subquery kahan reh sakti hai", "head": ["Position", "Kya return karti hai", "Example"], "rows": [
+   ["Scalar (SELECT / WHERE me)", "Ek value", "`WHERE fee > (SELECT AVG(fee) FROM courses)`"],
+   ["List (IN / ANY / ALL ke saath)", "Ek column, kai rows", "`WHERE id IN (SELECT student_id FROM enrollments)`"],
+   ["Table (FROM me)", "Poori derived table (alias chahiye)", "`FROM (SELECT ... ) AS t`"],
+   ["Existence (EXISTS)", "Har outer row ke liye true/false", "`WHERE EXISTS (SELECT 1 ...)`"]
+  ]},
+  {"title": "subquery ke flavours", "notes": [
+   {"text": "Scalar subquery ko exactly ek row aur ek column return karna hota hai, warna error"},
+   {"text": "IN list subquery: Postgres ise semi-join ki tarah handle karta hai, aam taur par efficiently"},
+   {"text": "Derived tables ka alias HONA ZARURI hai (per_student)"}
+  ]},
+  {"text": "`IN` puchta hai \"kya ye inme se kisi ke barabar hai?\". Uske rishtedaar `ANY` aur `ALL` hain: `fee > ANY (SELECT fee ...)` ka matlab kam se kam ek value se bada, aur `fee > ALL (SELECT fee ...)` ka matlab har value se bada."},
+  {"title": "Scalar subquery: average fee (1449) se mehnge courses", "head": ["title", "fee"], "rows": [
+   ["Node.js", "1499.00"],
+   ["DSA", "1999.00"]
+  ]},
+  {"title": "List subquery: jinhone SQL Basics liya", "head": ["name"], "rows": [
+   ["Aarav"],
+   ["Diya"],
+   ["Kabir"]
+  ]},
+  {"title": "Derived table: per-student averages ka average", "head": ["avg_of_averages"], "rows": [
+   ["87.00"]
+  ]},
+  {"text": "Correlated subqueries aur EXISTS"},
+  {"text": "**Correlated** subquery outer query ke kisi column ko refer karti hai, isliye conceptually wo har outer row ke liye dobara chalti hai. Planner aksar ise join me rewrite kar deta hai, lekin reasoning karte waqt ise loop ki tarah socho."},
+  {"title": "correlated", "notes": [
+   {"text": "s.id OUTER query se aata hai: yahi ise correlated banata hai"},
+   {"text": "SELECT 1: EXISTS ko sirf ye matlab hai ki row hai ya nahi, usme kya hai ye nahi"}
+  ]},
+  {"text": "Plain subquery apne aap chalti hai aur ek jawab de deti hai. Correlated wali baar-baar puchti rehti hai \"abhi hum kaun si row par hain?\". Socho students ki list me neeche jaa rahe ho aur har naam ke liye `enrollments` me ek chhoti search kar rahe ho."},
+  {"text": "LATERAL: FROM me aisi subquery jo current row dekh sakti hai"},
+  {"text": "`FROM` me normal subquery wahan listed doosre tables ko nahi dekh sakti. `LATERAL` use ye ijazat deta hai, isliye wo har left row ke liye ek baar chalti hai aur kai rows aur columns return kar sakti hai. Classic use \"har group ke top N\" hai."},
+  {"title": "har course ke best 2 scores", "notes": [
+   {"text": "Har course ke liye brackets wali query ek baar chalao"},
+   {"text": "c.id left ki row se aata hai. FROM me ye sirf LATERAL allow karta hai"},
+   {"text": "LIMIT har course par lagta hai. DSA ko rakhne ke liye, jiski koi rows nahi hain, LEFT JOIN LATERAL (...) ON true use karo"}
+  ]},
+  {"title": "Har student ka best score (correlated subquery)", "head": ["name", "best"], "rows": [
+   ["Aarav", "85"],
+   ["Diya", "91"],
+   ["Kabir", "85"],
+   ["Meera", "95"],
+   ["Rohan", "`NULL`"]
+  ]},
+  {"text": "Rohan ki koi enrollment nahi hai, isliye uski inner query ko kuch nahi milta aur column me NULL dikhta hai. `EXISTS` query **SQL Basics** aur **Node.js** return karti hai, wo do courses jahan kisi ne 90 ya usse zyada score kiya."},
+  {"text": "CTEs: WITH se queries padhne layak ban jaati hain"},
+  {"text": "**Common Table Expression** (CTE) ek subquery ko pehle hi naam de deta hai, taaki main query upar se neeche kahani ki tarah padhi jaye. Postgres 12 se jo non-recursive CTEs ek hi baar refer hoti hain wo subqueries ki tarah inline ho jaati hain, isliye koi performance penalty nahi; purana compute-once behaviour force karne ke liye `MATERIALIZED` lagao."},
+  {"title": "CTEs ke saath step-by-step", "notes": [
+   {"text": "Har CTE ek named temporary result hai jo baad ki CTEs aur main query use kar sakti hain"},
+   {"text": "popular, course_stats par bana hai: deeply nested query ki jagah layered thinking"},
+   {"text": "Main query title lene ke liye final CTE ko wapas courses se join karti hai"}
+  ]},
+  {"text": "Interview me query ko CTEs me todna, deeply nested subquery likhne se behtar hai. Interviewer dekh sakta hai ki tum kaise sochte ho."},
+  {"text": "Data-modifying CTEs"},
+  {"text": "CTE ki body `RETURNING` ke saath `INSERT`, `UPDATE` ya `DELETE` bhi ho sakti hai. Isse tum rows ko ek hi step me move kar sakte ho."},
+  {"title": "rows ko atomically move karo", "notes": [
+   {"text": "enrollments jaise hi columns wali ek khaali table"},
+   {"text": "WITH ke andar DELETE, deleted rows return karte hue. Kisi seed score ka 40 se neeche nahi hai, isliye kuch move nahi hota"},
+   {"text": "Unhe ussi statement me kahin aur insert karo: ya sab ya kuch nahi"}
+  ]},
+  {"text": "Set operations"},
+  {"title": "UNION, INTERSECT, EXCEPT", "head": ["Operator", "Result", "Dedupe karta hai?"], "rows": [
+   ["`A UNION B`", "A ya B ki rows", "Haan (slower: sort/hash karta hai)"],
+   ["`A UNION ALL B`", "A ki saari rows phir B ki", "Nahi: sabse fast. Jab duplicates aa hi nahi sakte ya matter nahi karte tab prefer karo"],
+   ["`A INTERSECT B`", "Dono me maujood rows", "Haan"],
+   ["`A EXCEPT B`", "A me hain lekin B me nahi", "Haan"]
+  ]},
+  {"title": "set ops", "notes": [
+   {"text": "Dono sides me columns ki same ginti aur compatible types chahiye"}
+  ]},
+  {"q": "Query A values 1, 2, 2 return karti hai aur query B 2, 3. `A UNION B` kitni rows return karta hai?", "options": [
+   "5",
+   "4",
+   "2",
+   "3"
+  ], "why": "UNION saare duplicates hata deta hai, A ke andar dohrayi hui 2 ko bhi, aur 1, 2, 3 bachte hain. UNION ALL saari 5 rows return karta."},
+  {"text": "Recursive CTEs: hierarchies me chalna"},
+  {"text": "Org charts, category trees, comment threads, \"friends of friends\": aisa data jisme ek row *usi* table ki kisi doosri row ko point karti hai. **Recursive CTE** ke do hisse hote hain jo `UNION ALL` se jude hote hain: ek **anchor** (shuruaati rows) aur ek **recursive step** jo CTE ko hi refer karta hai. Ye tab tak dohrata hai jab tak step koi nayi row return na kare."},
+  {"title": "Example: categories table (id, name, parent_id)", "root": {
+   "label": "Courses", "sub": "id 1", "children": [
+    {"label": "Programming", "sub": "id 2", "children": [
+     {"label": "SQL", "sub": "id 4"},
+     {"label": "JavaScript", "sub": "id 5", "children": [
+      {"label": "React", "sub": "id 6"}
+     ]}
+    ]},
+    {"label": "Core CS", "sub": "id 3", "children": [
+     {"label": "DSA", "sub": "id 7"}
+    ]}
+   ]
+  }},
+  {"text": "Pehle wo table banao. `parent_id` ek foreign key hai jo usi table ko wapas point karti hai; sabse upar wali row ka koi parent nahi hai, isliye wo NULL hai."},
+  {"title": "categories setup"},
+  {"title": "recursive CTE", "notes": [
+   {"text": "Anchor ek baar chalta hai. Ye working set ko seed karta hai"},
+   {"text": "UNION ALL anchor aur step ko jodta hai"},
+   {"text": "depth aur path neeche jaate hue accumulate hote hain"},
+   {"text": "Step base table ko CTE se hi join karta hai: har round agla level dhundta hai"}
+  ]},
+  {"title": "Recursion kaise khulti hai", "steps": [
+   {"label": "Round 0", "sub": "Courses"},
+   {"label": "Round 1", "sub": "Programming, Core CS"},
+   {"label": "Round 2", "sub": "SQL, JavaScript, DSA"},
+   {"label": "Round 3", "sub": "React"},
+   {"label": "Round 4", "sub": "no rows → STOP"}
+  ], "edges": ["children of ↑", "children of ↑", "children of ↑", "empty"]},
+  {"text": "Recursive CTE bhes badla hua loop hai. Sabse upar wali row se shuru karo. Puchho \"jo rows abhi mili, unke children kaun hain?\", phir un par dobara puchho. Jab ek round khaali aaye, ruk jao. Har round sirf sabse nayi rows par kaam karta hai."},
+  {"title": "Infinite loops", "text": "Agar data me cycle hai (A → B → A) to recursive CTE kabhi khatam nahi hota. Depth limit lagao (`WHERE depth < 20`), visited ids ko array me track karo, ya `CYCLE` clause use karo (Postgres 14 aur baad ke)."},
+  {"q": "Recursive CTE kab ruk jaata hai?", "options": [
+   "Jab depth apne aap 100 tak pahunch jaye",
+   "Jab recursive step zero nayi rows return kare",
+   "Jab wo table ki aakhri row tak pahunch jaye",
+   "Ye apne aap kabhi nahi rukta jab tak LIMIT use na karo"
+  ], "why": "Har round pichhle round ki rows ko step me daalta hai. Jab step kuch nahi banata, recursion khatam. (Cycles exception hain: tab wo kabhi kuch-nahi nahi banata.)"},
+  {"title": "Interview corner", "items": [
+   {"q": "Subquery vs JOIN: kaun sa faster hai?", "a": "Aksar planner IN/EXISTS subqueries ko waise bhi joins me badal deta hai, isliye barabar hain. Jo sabse clear ho wahi likho; speed matter kare to EXPLAIN (lecture 9) se plan check karo."},
+   {"q": "CTE vs subquery vs temp table?", "a": "CTE: readability, ek statement tak zinda. Subquery: wahi par inline. Temp table (`CREATE TEMP TABLE`): ek real table jo connection khatam hone par gayab ho jaati hai, index ho sakti hai: bade intermediate results ke liye use karo jo kai baar reuse hote hain."},
+   {"q": "UNION vs UNION ALL?", "a": "UNION duplicates hata deta hai (extra sort/hash ka kaam). UNION ALL bas jod deta hai. Dedupe na chahiye ho to default UNION ALL rakho."}
+  ]},
+  {"title": "Side me rough work", "text": "Subquery wo hisaab hai jo tum margin me karte ho taaki jawab main line me use ho sake. CTE wahi rough work hai jo upar label ke saath likha hai, taaki main line ek vakya ki tarah padhi jaye. Recursion family tree follow karna hai: ek insaan se shuru karo, uske bachche pucho, phir har bachche se wahi sawaal jab tak kisi ke bachche na bachein."},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Wajah", "Fix"], "rows": [
+   ["`more than one row returned by a subquery used as an expression`", "Scalar position ko kai rows mili", "`IN` use karo, ya aggregate karke ek value banao"],
+   ["`NOT IN` kuch return nahi karta", "List me NULL hai", "`NOT EXISTS` use karo"],
+   ["`subquery in FROM must have an alias`", "Postgres 15 aur usse purane me naam zaruri hai", "`AS t` jodo"],
+   ["Query kabhi khatam nahi hoti", "Cycle par recursive CTE", "Depth limit lagao"]
+  ]},
+  {"title": "Khud try karo", "text": "CTE use karke wo students list karo jinka average score saari enrollment scores ke average (86) se upar hai. Sahi result do rows hai: Diya (89.5) aur Meera (95)."},
+  {"items": [
+   "Subqueries scalar, list, derived-table ya EXISTS ho sakti hain; derived tables ko aliases chahiye.",
+   "Correlated subqueries outer row ko refer karti hain. EXISTS presence test karne ka safe tareeka hai.",
+   "CTEs (WITH) steps ko naam dete hain taaki complex queries upar se neeche padhi jaayein; PG12+ me ab optimisation fence nahi rahi.",
+   "UNION ALL, UNION se faster hai; EXCEPT/INTERSECT poori rows compare karte hain.",
+   "Recursive CTE = anchor + UNION ALL + recursive step; cycles se bachne ka guard lagao."
+  ]}
+ ]
+}

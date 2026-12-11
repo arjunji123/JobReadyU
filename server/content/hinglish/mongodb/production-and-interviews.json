@@ -1,0 +1,163 @@
+{
+ "title": "Security, performance, backups aur interview prep",
+ "summary": "Database ko lock karo, slow queries dhoondho, disasters se recover karo, MongoDB aur SQL me se chuno, aur rehearsal karo.",
+ "part": "Part 4 · Real applications",
+ "blocks": [
+  {"text": "Security: maan lo koi tumhe scan kar raha hai"},
+  {"text": "Hazaron MongoDB servers wipe ya ransom ho chuke hain kyunki wo bina password ke internet par khule the. Khud install kiya gaya server by default sirf tumhari apni machine par sunta hai, lekin **access control off** rehta hai jab tak tum use on na karo."},
+  {"title": "Defence ki layers", "layers": [
+    {"label": "Network", "sub": "private network, firewall, IP access list"},
+    {"label": "Transit me encryption", "sub": "TLS"},
+    {"label": "Authentication", "sub": "tum kaun ho? (SCRAM, certificates)"},
+    {"label": "Authorization", "sub": "tum kya kar sakte ho? (roles)"},
+    {"label": "Application", "sub": "input validate karo, injection nahi"}
+  ]},
+  {"title": "ek user jisse sirf utna hi mile jitna chahiye", "notes": [
+    {"text": "Password maangta hai, isliye wo kabhi tumhari shell history me nahi jata"},
+    {"text": "**Least privilege**: ek database read aur write, aur kuch nahi"}
+  ]},
+  {"text": "Phir `mongod.conf` me `security.authorization: enabled` karke use enable karo aur restart karo. Pehle administrator user banao. Atlas me access control aur TLS pehle se on hain."},
+  {"title": "Common built-in roles", "head": ["Role", "Kya allow karta hai"], "rows": [
+    ["`read`", "Ek database read karna"],
+    ["`readWrite`", "Ek database read aur write karna"],
+    ["`dbAdmin`", "Indexes, validation, statistics"],
+    ["`userAdmin`", "Database ke users manage karna"],
+    ["`root`", "Sab kuch. Ye kabhi app ko mat do"]
+  ]},
+  {"text": "NoSQL injection"},
+  {"text": "Filters objects hote hain. Agar tum request ka data seedha pass kar do, to attacker wahan **operator** bhej sakta hai jahan tumne string expect ki thi."},
+  {"tabs": [
+    {"label": "Vulnerable", "notes": [
+      {"text": "Ho sakta hai string ki jagah object mile"},
+      {"text": "Ab ye har us user se match karta hai jiske paas token hai"}
+    ]},
+    {"label": "Safe", "notes": [
+      {"text": "Types ko edge par check karo. Zod jaisi validation library ye achhe se karti hai"}
+    ]}
+  ]},
+  {"text": "Tumne text expect kiya tha aur instruction mil gaya. `{ $ne: null }` ka matlab hai \"koi bhi jo khaali nahi hai\", isliye \"ye token kiska hai?\" chupchaap \"mujhe koi bhi dedo jiske paas token hai\" ban jata hai. `typeof` check ye darwaza band kar deta hai."},
+  {"items": [
+    "Mongoose me `mongoose.set('sanitizeFilter', true)` aise objects ko wrap kar deta hai taaki wo operators ki tarah treat na hon.",
+    "User text ko kabhi `$where` ya `$function` me mat daalo, jo server par JavaScript chalate hain.",
+    "Passwords ko slow algorithm jaise argon2 ya bcrypt se hash karo (REST APIs and Auth topic). Unhe plain text me kabhi store mat karo.",
+    "Atlas aur Enterprise encryption at rest jodte hain; **Queryable Encryption** chune hue fields ko server se bhi encrypted rakhta hai.",
+    "Patch releases install karo. Security fixes unhi me aate hain."
+  ]},
+  {"text": "Performance: pehle naapo, phir fix karo"},
+  {"text": "MongoDB aksar use hone wale data aur indexes ko memory me rakhta hai. Jo hissa tum hamesha touch karte ho wo **working set** hai. Speed tab tak achhi rehti hai jab tak wo RAM me fit ho, aur tab tezi se girti hai jab server baar baar disk par jaata hai."},
+  {"text": "Apni desk aur galiyare ke us paar ki almari socho. Desk par rakhe papers (memory) tak turant pahunch jaate hain. Jab tumhare roz ke papers desk par fit nahi hote, to tum baar baar almari (disk) tak chalte ho, aur jo queries tez thi wo ghasitne lagti hain."},
+  {"title": "slow operations dhoondho", "notes": [
+    {"text": "Level 1 100 ms se slow operations record karta hai"},
+    {"text": "Har entry me `planSummary`, `docsExamined`, `nreturned` aur `millis` dikhta hai"},
+    {"text": "Abhi kya chal raha hai aur 5 seconds se zyada le chuka hai"}
+  ]},
+  {"title": "Symptom aur likely fix", "head": ["Symptom", "Likely cause", "Fix"], "rows": [
+    ["Profile me `COLLSCAN`", "Index missing", "ESR se index banao"],
+    ["Docs examined returned se bahut zyada", "Kamzor index", "Behtar compound index"],
+    ["Deep pages slow", "Bada `skip`", "Keyset pagination"],
+    ["Slow, bhaari reads", "Bahut bade documents ya arrays", "Fields project karo, remodel karo"],
+    ["Slow writes", "Bahut zyada indexes", "Unused wale hata do"],
+    ["Bahut zyada connections", "Har request par client", "Ek client share karo"],
+    ["Bahut saari chhoti queries", "N+1 pattern", "`$in`, `$lookup` ya ek baar populate"]
+  ]},
+  {"text": "User-facing queries par `maxTimeMS` se time limit lagao (jaise `.maxTimeMS(2000)`) taaki ek kharab query hamesha na chalti rahe. Atlas Performance Advisor bhi deta hai jo real traffic se indexes suggest karta hai."},
+  {"title": "Slow query dhoondhna aur fix karna", "steps": [
+    {"label": "Notice karo", "sub": "slow query log ya profiler"},
+    {"label": "Explain", "sub": "COLLSCAN? examined vs returned"},
+    {"label": "Badlo", "sub": "index, query ya model"},
+    {"label": "Dobara naapo", "sub": "tabhi rakho jab madad mili ho"}
+  ]},
+  {"text": "Backups"},
+  {"text": "Replica set backup **nahi** hai. Agar kisi ne `deleteMany({})` chala diya, to har copy kuch hi pal me data delete kar deti hai. Backup pehle ke time ki alag copy hoti hai."},
+  {"title": "Database Tools se logical backup", "notes": [
+    {"text": "BSON likhta hai, isliye saare types bache rehte hain"},
+    {"text": "Pehle kisi alag database me restore karo, phir check karo"},
+    {"text": "Data share karne ke liye JSON ya CSV. Reliable backup format nahi"}
+  ]},
+  {"title": "Backup methods", "head": ["Method", "Kis ke liye achha", "Dhyan rakho"], "rows": [
+    ["`mongodump`", "Chhota aur medium data", "Bada ho to restore slow"],
+    ["Disk snapshots", "Bade self-managed servers", "Consistent hone chahiye, journal samet"],
+    ["Atlas Cloud Backup", "Managed clusters", "Cluster tier par depend karta hai"],
+    ["Point-in-time recovery", "Galti ko minute tak undo karna", "Zyada storage lagta hai"]
+  ]},
+  {"text": "Jo backup tumne kabhi restore nahi kiya wo sirf ek ummeed hai. Restore ki practice karo, copies ko database server se door rakho, aur unhe utni hi hifazat se rakho jitni database ko. Apni akeli copy free cluster par mat chhodo."},
+  {"text": "MongoDB ya SQL: kaise decide karein"},
+  {"head": ["Topic", "MongoDB", "SQL (jaise PostgreSQL)"], "rows": [
+    ["Data unit", "Document, nested", "Related tables ki rows"],
+    ["Schema", "Flexible, optional rules", "Pehle define, enforced"],
+    ["Relationships", "Embed, ya `$lookup`", "Joins aur foreign keys"],
+    ["Query language", "JSON-like queries aur pipelines", "SQL"],
+    ["Transactions", "Supported; design aisa karo ki kam chahiye", "Central aur routine"],
+    ["Scaling out", "Sharding built in", "Replicas built in; sharding me extra kaam"],
+    ["Design shuru hota hai", "Access patterns se", "Normalised entities se"]
+  ]},
+  {"title": "SQL ideas ka translation", "head": ["SQL", "MongoDB"], "rows": [
+    ["`SELECT name FROM products`", "`find({}, { name: 1 })`"],
+    ["`WHERE price > 500`", "`{ price: { $gt: 500 } }`"],
+    ["`ORDER BY price DESC LIMIT 3`", "`.sort({ price: -1 }).limit(3)`"],
+    ["`GROUP BY` / `HAVING`", "`$group`, phir `$match`"],
+    ["`LEFT JOIN`", "`$lookup`"],
+    ["`UPDATE ... SET`", "`updateMany` with `$set`"]
+  ]},
+  {"text": "Achha interview answer kabhi \"MongoDB faster hai\" nahi hota. Batao ki data kaisa dikhta hai aur use kaise access kiya jata hai. PostgreSQL JSON store kar sakta hai, aur MongoDB join aur transact kar sakta hai, isliye farak mainly is baat me hai ki har ek kya aasaan banata hai. Bahut se systems dono use karte hain."},
+  {"title": "Backpack ya toolbox", "text": "Backpack me tum cheezein daal do aur related items saath le jao. Fitted slots wala toolbox setup maangta hai par har cheez ko uski exact jagah par rakhta hai. Is hisaab se chuno ki tum kya le jaate ho aur use kitni baar rearrange karte ho."},
+  {"text": "Ship karne se pehle: checklist"},
+  {"items": [
+    "Access control on, least-privilege users, public network access nahi.",
+    "TLS on, secrets environment variables ya secret manager me.",
+    "Input types validated; schema rules aur unique indexes lage hue.",
+    "Real query shapes ke against `explain` se indexes check kiye.",
+    "Koi unbounded arrays nahi; lists paginated.",
+    "Kam se kam teen members ka replica set, majority writes ke saath.",
+    "Backups scheduled aur ek restore test kiya hua.",
+    "Disk space, memory, connections aur replication lag par alerts."
+  ]},
+  {"text": "Disk full sabse boring aur sabse common outages me se ek hai. Pehle wahi alert lagao."},
+  {"text": "Interview rehearsal"},
+  {"title": "Basics aur queries", "items": [
+    {"q": "MongoDB kya hai aur ise kab chunoge?", "a": "Document database jo BSON documents ko collections me store karta hai. Tab chuno jab data naturally nested ho ya shape me alag ho, jab tum poore objects padhte ho, aur jab scale out karna pad sakta ho."},
+    {"q": "ObjectId kis se bana hota hai?", "a": "12 bytes: 4-byte timestamp, har process ke liye 5-byte random value aur 3-byte counter."},
+    {"q": "find aur findOne me kya farak hai?", "a": "`find` saare matches par cursor return karta hai. `findOne` pehla matching document ya null return karta hai."},
+    {"q": "$elemMatch kaun si problem solve karta hai?", "a": "Ye maangta hai ki ek hi array element saari conditions satisfy kare, alag alag elements alag alag conditions satisfy karein ye nahi."}
+  ]},
+  {"title": "Design, speed aur scale", "items": [
+    {"q": "Social app ke liye comments design karo.", "a": "Alag `comments` collection `postId` ke saath, `{ postId: 1, createdAt: -1 }` par indexed, keyset pagination ke saath. Post me comment count rakho aur shayad latest kuch comments bhi."},
+    {"q": "Ek query slow hai. Tum kya karoge?", "a": "`explain('executionStats')` chalao, COLLSCAN ya in-memory SORT dekho, documents examined ko returned se compare karo, index add ya reorder karo, phir dobara naapo."},
+    {"q": "Kya replica set backup hai?", "a": "Nahi. Deletes aur corruption bhi replicate hote hain. Backups alag, purani copies hoti hain."},
+    {"q": "Shard key kaise chunoge?", "a": "High cardinality (bahut saari distinct values), even distribution, monotonically increasing nahi, aur sabse frequent queries me maujood."}
+  ]},
+  {"title": "Khud try karo", "text": "Apne practice login par `{\"email\":\"a@b.com\",\"password\":{\"$ne\":null}}` bhejo. Sahi result: ye 400 ke saath reject hota hai kyunki password string nahi hai. Agar ye tumhe login kara deta hai, to tumne NoSQL injection dhoondh liya: filter banane se pehle types validate karo."},
+  {"title": "Scenario questions", "items": [
+    {"q": "Do users ek saath aakhri item kharidte hain. Sahi kaise rahoge?", "a": "Product par conditional atomic update (`stock: { $gte: qty }` ke saath `$inc`). Agar order ko uske saath hi banana zaruri hai, to dono ko transaction me rakho."},
+    {"q": "Tumhare documents 16 MB ke kareeb pahunch rahe hain. Kyun, aur ab kya?", "a": "Lagbhag hamesha unbounded array ki wajah se. Elements ko parent ko reference karne wali apni collection me le jao, ya unhe bucket karo. Badi files ke liye GridFS hai, halanki object storage aksar behtar hota hai."},
+    {"q": "Users ko kabhi kabhi apna abhi save kiya data nahi dikhta.", "a": "Reads shayad lagging secondaries par ja rahe hain. Read-your-own-writes ke liye primary se padho, ya majority concerns ke saath causally consistent sessions use karo."}
+  ]},
+  {"text": "Chalte database par nazar rakhna"},
+  {"title": "quick health checks", "notes": [
+    {"text": "Open aur available connections"},
+    {"text": "Document count, average size aur index size"},
+    {"text": "Kaun sa member primary hai aur kya sab healthy hain"},
+    {"text": "Har secondary kitni peeche hai"}
+  ]},
+  {"text": "Data ki shape safely badalna"},
+  {"items": [
+    {"title": "Code ko tolerant banao", "text": "Aisa code deploy karo jo purani aur nayi dono shapes padh sake."},
+    {"title": "Nayi shape likho", "text": "Saare naye aur updated documents use karte hain, `schemaVersion` field ke saath."},
+    {"title": "Batches me backfill karo", "text": "Purane documents ko ek baar me kuch hazaar convert karo, load dekhte hue. Pehle backup lo."},
+    {"title": "Tight karo aur clean karo", "text": "Jab koi bacha na ho, validation add karo aur purana code path hata do."}
+  ]},
+  {"title": "Upgrades", "text": "Ek baar me ek major version upgrade karo, release notes follow karte hue, pehle copy par apni queries test karo, aur driver ya Mongoose ko aisi release par update karo jo naye server ko support kare."},
+  {"title": "Kya monitor karein", "text": "Operations per second, slow queries, memory aur cache use, disk space aur disk latency, open connections, aur replication lag dekho. Atlas ye charts aur alerts ke saath dikhata hai. Self-managed servers ke liye unhe aise monitoring system me export karo jo tumhari team pehle se use karti hai."},
+  {"text": "Ek chhota **runbook** bhi likho: kise alert jata hai, backup kaise restore karna hai, aur kharab release ko kaise roll back karna hai. Pehle se likhe hue shaant instructions raat ke 3 baje ki hoshiyar sochne se behtar hote hain."},
+  {"q": "Healthy teen-member replica set par ek developer galti se collection delete kar deta hai. Use wapas kaise laoge?", "options": ["Secondary se padho", "Backup se restore karo", "Naya primary elect karo", "Ek aur member add karo"], "why": "Drop secondaries par bhi replicate ho jata hai, isliye sirf pehle ka backup (ya point-in-time recovery) madad karta hai."},
+  {"q": "Login ya token lookup me operator injection ke khilaf sabse achhi defence kya hai?", "options": ["Index add karna", "Validate karna ki inputs expected types ke hain", "`find` ki jagah `findOne` use karna", "Data compress karna"], "why": "Agar value string honi zaruri hai, to `{ $ne: null }` jaisa injected object query tak pahunchne se pehle hi reject ho jata hai."},
+  {"title": "Ye zor se bolkar practise karo", "text": "Shop lo aur samjhao: items orders me embedded kyun hain, customers referenced kyun hain, tum kaun se indexes add karoge, checkout sahi kaise rehta hai, aur agar ye hazaar guna badh jaye to tum kis par shard karoge. Wahi ek kahani zyadatar MongoDB rounds ka jawab hai."},
+  {"items": [
+    "Authentication on karo, network restrict karo, TLS aur least privilege use karo.",
+    "NoSQL injection rokne ke liye input types validate karo.",
+    "Optimise karne se pehle profile aur `explain` karo.",
+    "Replication backup nahi hai; apne restores test karo.",
+    "MongoDB ya SQL data ki shape aur access patterns se chuno, aur batane layak raho ki kyun."
+  ]}
+ ]
+}

@@ -1,0 +1,79 @@
+{
+ "title": "Range queries: Fenwick & segment trees",
+ "summary": "Values badalte rehte hain, phir bhi range ke sawaalon ka jawab jaldi kaise dein.",
+ "part": "Part 4 · Sorting & trees",
+ "blocks": [
+  {"text": "Jab prefix sums kaafi nahi padte"},
+  {"text": "Prefix sums \"sum of `l..r`\" `O(1)` me de dete hain, lekin ek value badalte hi prefixes dobara banane padte hain: `O(n)`. Plain array `O(1)` me update ho jaata hai, par sum `O(n)` me aata hai. Agar tumhara program **dono** kaam hazaaron baar karta hai, to aisa structure chahiye jisme dono `O(log n)` me ho."},
+  {"title": "Trade-off", "head": ["Structure", "Ek value update", "Range query", "Kis par chalta hai"], "rows": [
+    ["Plain array", "`O(1)`", "`O(n)`", "kisi par bhi"],
+    ["Prefix sums", "`O(n)`", "`O(1)`", "sums (jis data me kam badlav ho)"],
+    ["**Fenwick tree**", "`O(log n)`", "`O(log n)`", "sums aur counts"],
+    ["**Segment tree**", "`O(log n)`", "`O(log n)`", "sum, min, max, GCD..."]
+  ]},
+  {"title": "Aise socho", "text": "Ek company apna paisa pehle team ke hisaab se, phir department ke hisaab se, phir total me ginti hai. Jab kisi ek bande ka figure badalta hai, to sirf **uske upar wale** totals update hote hain. Kisi group ka total nikalna ho to har individual ko jodne ke bajaye kuch ready-made subtotals jod lete ho."},
+  {"text": "Segment tree: har node ek range ka maalik"},
+  {"text": "Root poore array ka answer rakhta hai. Uske children left half aur right half rakhte hain, aur aise hi neeche single items tak. Koi bhi range lagbhag `2 log n` ready-made pieces se cover ho jaati hai."},
+  {"title": "[5, 3, 8, 6] ke liye sum segment tree", "caption": "Indices 1..3 ka sum = green pieces: 3 + 14 = 17.", "root": {"label": "22", "sub": "indices 0..3", "children": [
+    {"label": "8", "sub": "0..1", "children": [
+      {"label": "5", "sub": "index 0"},
+      {"label": "3", "sub": "index 1"}
+    ]},
+    {"label": "14", "sub": "2..3", "children": [
+      {"label": "8", "sub": "index 2"},
+      {"label": "6", "sub": "index 3"}
+    ]}
+  ]}},
+  {"text": "Ise store karne ka compact tarika `2n` size ka array hai. Original values positions `n` se `2n - 1` par baithti hain, aur node `i` nodes `2i` aur `2i + 1` ka combination hota hai."},
+  {"title": "segmentTree.js", "notes": [
+    {"text": "Combine function badal do to min, max ya GCD mil jaayega. empty wo value hai jo kuch nahi badalti"},
+    {"text": "Parents ko children se banao, bottom up: O(n)"},
+    {"text": "Sirf badle hue leaf ke ancestors dobara compute hote hain"},
+    {"text": "l ek right child hai: use akela le lo aur uske aage badh jao. Jin combine functions me order matter karta hai, wahan left aur right results alag collect karo"},
+    {"text": "Right edge par bhi wahi"}
+  ]},
+  {"title": "Dry run: query(1, 3) with n = 4", "head": ["l", "r (exclusive)", "Liya", "result"], "rows": [
+    ["5", "8", "`t[5]` = 3 kyunki l odd hai", "3"],
+    ["3", "4", "`t[3]` = 14 kyunki l odd hai", "17"],
+    ["2", "2", "loop khatam", "17"]
+  ]},
+  {"q": "n values par bane segment tree me ek point update kitne nodes badalta hai?", "options": [
+    "Sabhi",
+    "Lagbhag log n",
+    "Bilkul 2",
+    "Lagbhag n / 2"
+  ], "why": "Us index ko sirf leaf aur uske ancestors cover karte hain, aur tree ki height lagbhag log n hoti hai."},
+  {"text": "Fenwick tree (Binary Indexed Tree)"},
+  {"text": "Sirf sums ke liye ek chhota structure hai. Positions 1 se shuru karke, cell `i` un aakhri `i & -i` values ka sum rakhta hai jo `i` par khatam hoti hain (`i & -i` sabse chhota 1 bit hai, jo bit manipulation lecture me dekha tha). Prefix sum us bit ko hata kar neeche kudta hai; update use jod kar upar kudta hai."},
+  {"title": "Har Fenwick cell kya cover karta hai (n = 8)", "rows": [
+    {"label": "cell i"},
+    {"label": "covers"}
+  ], "caption": "6 tak ka prefix sum = cell 6 (5-6) + cell 4 (1-4). Chhe ke bajaye do lookups."},
+  {"title": "fenwick.js", "notes": [
+    {"text": "Is position ko cover karne wale har cell ko change milta hai"},
+    {"text": "Ek ek block utarte jao"},
+    {"text": "Wahi subtraction wala idea jo prefix sums me tha"},
+    {"text": "add me CHANGE do, nayi value nahi"}
+  ]},
+  {"text": "Ek classic use: inversions count karna"},
+  {"text": "**Inversion** wo pair hai jo galat order me ho. Array ko right se chalo; har value ke liye pucho ki kitni **chhoti** values pehle hi dekh li hain, phir is value ko record karo."},
+  {"title": "countInversions.js", "notes": [
+    {"text": "Values ko unke rank 0, 1, 2... se replace karo taaki unhe indices ki tarah use kar sako"},
+    {"text": "Teen inversions hain: (2,1), (4,1) aur (4,3). O(n log n)"}
+  ]},
+  {"title": "Range updates: lazy propagation", "text": "Agar **poori range** me ek value add karni ho aur phir bhi ranges query karni ho, to segment tree kaam ko taal sakta hai: node bas likh leta hai \"mere neeche sab me 5 add karo\" aur ise tabhi neeche bhejta hai jab koi agla operation wahan jaana chahe. Ye zyadatar competitive programming me puchha jaata hai. Idea aur uska `O(log n)` cost jaan lo."},
+  {"title": "Common galtiyan aur fixes", "text": "(1) Fenwick loop ko index 0 se shuru karna: `0 & -0` 0 hi hota hai, to loop kabhi aage nahi badhta. Positions 1 se lo. (2) `add` ko nayi value dena, difference ke bajaye. (3) Minimum tree me empty value 0 rakhna: `Infinity` use karo. (4) Data kabhi badalta nahi, phir bhi ye structures banana: prefix sums simple hain."},
+  {"title": "Khud try karo", "text": "`[2, 9, 4, 7]` ke liye `new SegmentTree(values, Math.max, -Infinity)` se max segment tree banao. Sahi result: `query(2, 3)` 7 hai; `update(3, 1)` ke baad 4 ho jaata hai, aur `query(0, 3)` ab bhi 9 hai."},
+  {"title": "Practice & interview", "items": [
+    {"q": "Fenwick tree ya segment tree?", "a": "Fenwick: code chhota aur memory aadhi, sums aur counts ke liye achha jahan range do prefixes ka difference hoti hai. Segment tree: min aur max bhi handle karta hai, aur lazy propagation ke saath range updates support karta hai."},
+    {"q": "Range Sum Query - Mutable.", "a": "Dono me se koi bhi structure chalega. Current values ki ek copy rakho taaki \"set\" ko Fenwick tree ke liye difference me badal sako."},
+    {"q": "Bahut saari queries ke saath static range minimum?", "a": "Sparse table: har us block ka minimum precompute karo jiski length power of two hai (O(n log n)), phir kisi bhi range ka jawab do overlapping blocks se O(1) me do."}
+  ]},
+  {"items": [
+    "Jab updates aur range queries mixed hon tab ye use karo: dono O(log n).",
+    "Segment tree ka node ek range ka answer rakhta hai; ye sum, min, max aur aur bhi cheezon par chalta hai.",
+    "Fenwick tree ek chhota array hai jo i & -i se chalta hai, sums aur counts ke liye perfect.",
+    "Agar data badalta nahi, to plain prefix sums behtar hain."
+  ]}
+ ]
+}

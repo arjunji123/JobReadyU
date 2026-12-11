@@ -1,0 +1,166 @@
+{
+ "title": "HTTP Deep Dive",
+ "summary": "Methods, status codes, headers, caching, cookies aur CORS: wo protocol jis par har API baithi hai.",
+ "part": "Part 1 · The Web Contract",
+ "blocks": [
+  {"text": "HTTP ek picture me"},
+  {"text": "HTTP ek **request/response** protocol hai. Client request bhejta hai (**method**, yani verb jaise GET ya POST, saath me path, headers aur optional body). Server response wapas bhejta hai (**status code**, headers aur optional body). Bas itna hi. Har REST API, har login flow, har \"Login with Google\" button isi baat-cheet ko baar baar dohrata hai."},
+  {"text": "HTTP **stateless** hai: server do requests ke beech tumhe yaad nahi rakhta. Isi ek fact ki wajah se cookies, sessions aur tokens exist karte hain. Ye sab \"main kaun hu\" ko har request me chupke se daalne ki tricks hain."},
+  {"text": "**Stateless** ka matlab hai har request counter par aaye ek ajnabi ki tarah aati hai jise kuch yaad nahi. \"Main ek minute pehle login hua tha\" ka koi matlab nahi jab tak request apne saath saboot na laaye. Cookies aur tokens isi liye hain."},
+  {"title": "Ek HTTP exchange", "messages": [
+    {"text": "POST /api/orders  (Content-Type: application/json)"},
+    {"text": "201 Created  (Location: /api/orders/42)"},
+    {"text": "GET /api/orders/42  (Accept: application/json)"},
+    {"text": "200 OK  + JSON body"}
+  ]},
+  {"title": "Ek raw request aur response", "notes": [
+    {"text": "Method + path + protocol version"},
+    {"text": "HTTP/1.1 me Host header zaroori hai (ek IP, kai sites)"},
+    {"text": "Server ko batata hai body kaise parse karni hai"},
+    {"text": "Credentials headers me jaate hain, URL me nahi"},
+    {"text": "Status line: version, code, reason phrase"},
+    {"text": "Location naye bane resource ki taraf point karta hai"}
+  ]},
+  {"text": "Ise upar se neeche padho: request line, headers, ek **blank line**, body. Response ka shape bhi wahi hai. `Authorization: Bearer ...` ek **token** le jaata hai, yani ek string jo prove karti hai ki call kaun kar raha hai. Tokens kaise bante hain ye Part 2 me aayega."},
+  {"title": "Daak se bheji chitthi", "text": "Method aur path batate hain ki tum kya chahte ho aur kis department se. Headers wo hain jo envelope par likha hai. Body andar ki chitthi hai. Status code reply par laga stamp hai: ho gaya, nahi mila, ya hamse galti ho gayi."},
+  {"text": "Methods: meaning, safety, idempotency"},
+  {"text": "Method server ko tumhara *intent* batata hai. Interviews me do properties matter karti hain. **Safe** ka matlab hai request server ki state change nahi karti (read-only). **Idempotent** ka matlab hai ek baar karo ya das baar, server ki final state same rehti hai."},
+  {"title": "HTTP methods cheat-sheet", "head": ["Method", "Typical use", "Safe", "Idempotent", "Body"], "rows": [
+    ["`GET`", "Resource ya list padhna", "yes", "yes", "no (bhejna nahi chahiye)"],
+    ["`HEAD`", "GET jaisa, par sirf headers", "yes", "yes", "no"],
+    ["`POST`", "Create / koi action run karna", "no", "**no**", "yes"],
+    ["`PUT`", "Poora resource replace karna", "no", "yes", "yes"],
+    ["`PATCH`", "Partially update karna", "no", "guaranteed nahi", "yes"],
+    ["`DELETE`", "Hataana", "no", "yes", "kabhi kabhi"],
+    ["`OPTIONS`", "Pucho kya allowed hai (CORS preflight)", "yes", "yes", "no"]
+  ]},
+  {"text": "**Idempotent** ko lift ke button ki tarah socho: paanch baar dabane se bhi lift ek hi baar aati hai. \"Address ko X set karo\" aisa hi hai. \"Ek aur order add karo\" aisa nahi hai, kyunki har press ek aur add karta hai. Ye isliye matter karta hai kyunki networks fail hote hain aur clients retry karte hain."},
+  {"title": "PUT vs PATCH vs POST", "text": "`PUT /users/7` **poora** user bhejta hai aur use replace kar deta hai; do baar bhejo, result same (idempotent). `PATCH /users/7` sirf badle hue fields bhejta hai. `POST /users` har call par naya create karta hai, isliye retry se duplicate ban sakta hai. Isi duplicate problem ki wajah se idempotency keys hoti hain (agle lecture me)."},
+  {"q": "Ek client `DELETE /orders/9` par timeout hota hai aur use retry karta hai. Isko sahi tareeke se kaise sochein?", "options": ["Dangerous: do orders delete ho sakte hain", "Retry karna safe hai: DELETE idempotent hai, final state same hai", "Allowed nahi: sirf GET retry ho sakta hai", "Ise POST banana padega"], "why": "Idempotent ka matlab hai repeat karne par end state wahi rehti hai. Doosri call 404 de sakti hai, par extra kuch delete nahi hota."},
+  {"text": "Status codes jo ratne padenge"},
+  {"text": "Code **galti kiski hai** ye dekh kar chuno. 2xx: sab theek. 3xx: kahin aur jao. 4xx: client se galti hui. 5xx: server se galti hui. Body me `{ \"error\": true }` ke saath `200` return karna beginners ka classic jurm hai, kyunki monitoring tools, caches aur clients sab status line par bharosa karte hain."},
+  {"title": "Status code cheat-sheet", "head": ["Code", "Name", "Kab use karein"], "rows": [
+    ["200", "OK", "Body ke saath successful GET / PUT / PATCH"],
+    ["201", "Created", "POST ne kuch create kiya; `Location` header add karo"],
+    ["202", "Accepted", "Async processing ke liye queue me gaya, abhi hua nahi"],
+    ["204", "No Content", "Success, return karne ko kuch nahi (DELETE, kuch PUTs)"],
+    ["301 / 308", "Moved Permanently", "URL hamesha ke liye badal gaya. 308 method same rakhta hai; 301 ke baad POST GET ban sakta hai"],
+    ["302 / 307", "Temporary redirect", "Temporary move. 307 method same rakhta hai; 302 ke baad POST GET ban sakta hai"],
+    ["304", "Not Modified", "Conditional GET: tumhari cached copy abhi bhi theek hai"],
+    ["400", "Bad Request", "Malformed JSON, missing fields"],
+    ["401", "Unauthorized", "Asal me \"unauthenticated\": credentials nahi hain ya invalid hain"],
+    ["403", "Forbidden", "Authenticated hai, par allowed nahi"],
+    ["404", "Not Found", "Resource exist nahi karta (existence chhupane ke liye bhi use hota hai)"],
+    ["405", "Method Not Allowed", "Is URL ke liye galat verb"],
+    ["406", "Not Acceptable", "Server `Accept` me maange gaye format me output nahi bana sakta"],
+    ["409", "Conflict", "Duplicate email, version mismatch"],
+    ["412", "Precondition Failed", "Tumhare padhne ke baad resource badal gaya (`If-Match`)"],
+    ["413", "Content Too Large", "Request body size limit se bahar hai"],
+    ["415", "Unsupported Media Type", "Body ka format accept nahi hai"],
+    ["422", "Unprocessable Content", "JSON valid hai par business validation fail hui"],
+    ["429", "Too Many Requests", "Rate limited; `Retry-After` bhejo"],
+    ["500", "Internal Server Error", "Unhandled bug"],
+    ["502 / 503 / 504", "Bad Gateway / Unavailable / Timeout", "Proxy ya upstream ki dikkat, overloaded, slow upstream"]
+  ]},
+  {"text": "401 vs 403 interview ka favourite hai. 401 = \"Tum kaun ho? Main tumhe pehchaan nahi paaya.\" 403 = \"Main achhe se jaanta hu tum kaun ho, par tumhe andar aane ki ijazat nahi.\""},
+  {"text": "Headers jo asli kaam karte hain"},
+  {"items": [
+    {"title": "Content-Type / Accept", "text": "Body kya hai, aur client kya receive karne ko ready hai. Mismatch par 415 ya 406 aata hai."},
+    {"title": "Authorization", "text": "Identity ka saboot: `Bearer <token>` ya `Basic <base64>`. (Base64 bytes ko plain letters me likhne ka tareeka hai. Ye kuch chhupata nahi.) Secrets kabhi URLs me mat daalo; wo logs aur history me pahunch jaate hain."},
+    {"title": "Cookie / Set-Cookie", "text": "Server set karta hai, browser matching requests par apne aap wapas bhej deta hai."},
+    {"title": "Cache-Control, ETag", "text": "Caching aur conditional requests control karte hain."},
+    {"title": "Origin / Access-Control-*", "text": "CORS family. Browser ke enforce kiye hue cross-site rules."},
+    {"title": "User-Agent, X-Request-Id", "text": "Debugging ke liye. Ek request id jo har service se guzre, ghanton bacha deta hai."}
+  ]},
+  {"text": "Caching aur conditional requests"},
+  {"text": "Sabse fast request wo hai jo tum karte hi nahi. `Cache-Control` browsers aur CDNs ko batata hai ki response kitni der reuse ho sakta hai. Expire hone par client andha-dhund dobara download nahi karta; wo puchta hai \"kya ye badla hai?\", ek **validator** se, jo aam taur par `ETag` hota hai, yani server ka response ke saath lagaya hua ek chhota version label."},
+  {"title": "ETag ke saath conditional GET", "messages": [
+    {"text": "GET /api/products/5"},
+    {"text": "200 OK  ETag: \"v7\"  Cache-Control: max-age=60"},
+    {"text": "(60s ke baad) GET ...  If-None-Match: \"v7\""},
+    {"text": "304 Not Modified  (bina body, bahut chhota)"}
+  ]},
+  {"q": "Client apne paas wala ETag `If-None-Match` me bhejta hai, aur data badla nahi hai. Server ko kya reply karna chahiye?", "options": ["Poori body ke saath dobara 200", "404 Not Found", "Bina body ke 304 Not Modified", "204, aur client ko apni copy delete karni padegi"], "why": "304 client ko batata hai ki uski stored copy abhi bhi sahi hai, isse body dobara bhejni nahi padti."},
+  {"title": "Cache-Control directives", "head": ["Directive", "Matlab"], "rows": [
+    ["`max-age=3600`", "3600 seconds tak fresh, server se puchne ki zarurat nahi"],
+    ["`s-maxage=600`", "Same, par sirf shared caches (CDN) ke liye"],
+    ["`public` / `private`", "CDN store kar sakta hai / sirf user ka browser kar sakta hai"],
+    ["`no-cache`", "Store kar sakte ho, par har reuse se pehle **revalidate** karo"],
+    ["`no-store`", "Bilkul store mat karo (tokens, personal data ke liye)"],
+    ["`immutable`", "Kabhi badlega nahi; `app.9f3a.js` jaise hashed assets ke liye ideal"],
+    ["`stale-while-revalidate=30`", "Purana turant serve karo, background me refresh karo"]
+  ]},
+  {"title": "no-cache ka matlab \"cache mat karo\" nahi hai", "text": "`no-cache` = store karo par hamesha revalidate karo. `no-store` = rakho hi mat. Authenticated responses ke liye `Cache-Control: private` ya `no-store` add karo, warna CDN ek user ka data doosre user ko serve kar sakta hai."},
+  {"title": "Express me ETag + Cache-Control", "notes": [
+    {"text": "Body ka hash ek sasta validator hai; Express ye tumhare liye bhi kar sakta hai (res.send default me weak ETags add karta hai)"},
+    {"text": "Client ke paas ye version pehle se hai: sirf headers bhejo"},
+    {"text": "Browser 60s tak bina network ke reuse kar sakta hai, phir revalidate karta hai"}
+  ]},
+  {"text": "Cookies: tumhare server ke liye browser ki memory"},
+  {"text": "Server `Set-Cookie` bhejta hai. Browser use store karta hai aur us site ki har baad ki request me `Cookie` laga deta hai. Attributes decide karte hain ki *use kaun padh sakta hai* aur *kab bheji jaati hai*. In flags ko sahi karna web auth security ka aadha kaam hai."},
+  {"text": "In attributes ko samajhne ke liye pehle teen ideas chahiye. Har ek ka poora treatment security lecture me hai."},
+  {"title": "Cookie flags se pehle teen words", "head": ["Word", "Seedha matlab"], "rows": [
+    ["**XSS** (cross-site scripting)", "Attacker *tumhare* web page ke andar apni JavaScript chala deta hai"],
+    ["**CSRF** (cross-site request forgery)", "Koi doosri website tumhare browser se us site par request bhijwa deti hai jahan tum logged in ho, aur tumhari cookie saath chali jaati hai"],
+    ["**Site**", "Scheme + main domain. `app.shop.com` aur `api.shop.com` **same site** hain (par alag origins). `evil.com` **cross-site** hai"]
+  ]},
+  {"title": "Ek hardened session cookie", "notes": [
+    {"text": "__Host- prefix Secure, Path=/ aur no Domain force karta hai: sibling subdomains ise overwrite nahi kar sakte"}
+  ]},
+  {"title": "Cookie flags", "head": ["Flag", "Effect", "Kis se bachata hai"], "rows": [
+    ["`HttpOnly`", "JavaScript ise padh nahi sakti (`document.cookie`)", "XSS se token chori"],
+    ["`Secure`", "Sirf HTTPS par bheji jaati hai", "Plain HTTP par sniffing"],
+    ["`SameSite=Strict`", "Cross-site requests par kabhi nahi bheji jaati", "CSRF (sabse strong, par doosri sites se logged-in state me aane wale links toot jaate hain)"],
+    ["`SameSite=Lax`", "Same-site requests, aur cross-site sirf tab jab user wahan navigate kare (link click kare)", "Zyada tar CSRF"],
+    ["`SameSite=None; Secure`", "Har jagah bheji jaati hai (embedded/3rd-party use ke liye zaroori)", "Kuch nahi: CSRF defence tumhe khud lagana padega"],
+    ["`Max-Age` / `Expires`", "Lifetime; session cookie ke liye chhod do", "Lambe samay tak chalne wale chori hue sessions"],
+    ["`Domain` / `Path`", "Kahan bheji jaayegi uska scope", "Subdomains ke saath zyada share karna"]
+  ]},
+  {"title": "SameSite hamesha khud likho", "text": "Chrome aur Edge bina `SameSite` wali cookie ko `Lax` maante hain, par har browser aisa nahi karta (Safari nahi karta). Default par kabhi bharosa mat karo."},
+  {"title": "Express me cookie set aur clear karna", "notes": [
+    {"text": "Express yahan milliseconds leta hai; header khud seconds use karta hai"},
+    {"text": "Cookie delete karne ke liye wahi name aur attributes dobara likho"}
+  ]},
+  {"text": "CORS, ab sahi se samjhte hain"},
+  {"text": "Browsers **Same-Origin Policy** enforce karte hain: `https://app.com` par chalti JavaScript ke liye responses padhna mana hai, jaise `https://api.com`. **Origin** scheme + host + port hota hai; koi ek bhi badle to wo cross-origin hai. **CORS** server ka tareeka hai ye kehne ka ki \"main us origin ko apne responses padhne deta hu\"."},
+  {"title": "CORS browser ka rule hai, server ka firewall nahi", "text": "curl, Postman aur doosre servers CORS ko bilkul ignore karte hain. Ye *users ke browsers* ko protect karta hai, tumhari API ko nahi. Ise kabhi apna akela access control mat banao."},
+  {"text": "**Simple** request roughly wahi hoti hai jo ek plain HTML form pehle se bhej sakta tha: GET, HEAD ya POST, bina custom headers ke, aur form ya plain-text content type ke saath. Browser ise seedha bhejta hai aur uske baad response headers check karta hai, yani server **use pehle hi run kar chuka hota hai**. Baaki sab ke liye (JSON content type, `Authorization` jaise headers, PUT/DELETE jaise methods) wo pehle permission puchne ke liye ek **preflight** `OPTIONS` request bhejta hai."},
+  {"title": "CORS preflight", "messages": [
+    {"text": "fetch(api.com/orders, PUT + Authorization)"},
+    {"text": "OPTIONS  Origin: app.com  Access-Control-Request-Method: PUT  Access-Control-Request-Headers: authorization"},
+    {"text": "204  Allow-Origin: app.com  Allow-Methods: PUT  Allow-Headers: authorization  Max-Age: 600"},
+    {"text": "PUT /orders  Origin: app.com  (asli request)"},
+    {"text": "200 + Access-Control-Allow-Origin: app.com"},
+    {"text": "response tumhari JS ko mil gaya"}
+  ]},
+  {"title": "Express me CORS sahi tareeke se", "notes": [
+    {"text": "Explicit allow-list. Kisi bhi Origin ko andha-dhund reflect mat karo"},
+    {"text": "Origin header nahi = same-origin ya non-browser client"},
+    {"text": "Tab chahiye jab browser ko cookies bhejni hon. Tab Allow-Origin * NAHI ho sakta"},
+    {"text": "Browser preflight ka jawab 10 minute cache karta hai"}
+  ]},
+  {"title": "Wildcard ka jaal", "text": "`Access-Control-Allow-Origin: *` credentials ke saath browsers reject kar dete hain. Aur jo \"fix\" hai ki jo bhi `Origin` aaye use wapas echo kar do aur `Allow-Credentials: true` bhi bhejo, wo asli vulnerability hai: koi bhi evil site tab logged-in users ka data padh sakti hai."},
+  {"text": "HTTP versions aur TLS do minute me"},
+  {"head": ["Version", "Key idea", "Tumhe kyun parwah honi chahiye"], "rows": [
+    ["HTTP/1.1", "Text protocol, ek connection par ek time me ek request (keep-alive use dobara use karta hai)", "Head-of-line blocking (ek slow response uske peeche walon ko rok deta hai); browsers har host par ~6 connections kholte hain"],
+    ["HTTP/2", "Binary, ek TCP connection par multiplexed streams, header compression", "Kai parallel requests, sharding hacks ki zarurat nahi"],
+    ["HTTP/3", "Wahi semantics QUIC (UDP) par, TLS 1.3 built in", "Tez handshakes, TCP head-of-line blocking nahi, network switch hone par bhi chalta rehta hai"]
+  ]},
+  {"text": "**HTTPS** matlab HTTP, **TLS** (Transport Layer Security) ke andar. TLS tumhe encryption (koi padh nahi sakta), integrity (koi badal nahi sakta) aur server identity (certificates ke through) deta hai. Plain HTTP par auth tokens cafe ke Wi-Fi par kisi ko bhi dikh sakte hain, isliye production me sab kuch HTTPS hota hai, aur `Strict-Transport-Security` (**HSTS**) header browsers ko bolta hai ki HTTP try bhi mat karo."},
+  {"title": "Khud try karo", "text": "Kisi bhi public site par `curl -i` do baar chalao, doosri baar `-H \"If-None-Match: <the ETag you got>\"` bhejo. Sahi result: pehla reply 200 hoga aur aise headers honge jinke naam tum bata sako, doosra bina body ke **304** hoga agar server ETags support karta hai. Har server nahi karta, isliye zarurat ho to doosra try karo."},
+  {"title": "Interview round", "items": [
+    {"q": "URL type karke Enter dabane par kya hota hai (API angle se)?", "a": "DNS host resolve karta hai, client TCP (ya QUIC) connection kholta hai, TLS handshake karta hai, HTTP request bhejta hai, server (aksar load balancer/CDN ke peeche) use app code tak route karta hai, cache/DB hit hota hai, aur status, headers aur body ke saath response wapas aata hai, jise browser render karta hai ya JavaScript ko deta hai."},
+    {"q": "401 aur 403 me kya difference hai?", "a": "401: authenticated nahi (credentials missing/invalid, ideally `WWW-Authenticate` ke saath). 403: authenticated hai par permission nahi. Kuch APIs resource ki existence chhupane ke liye 403 ki jagah 404 return karti hain."},
+    {"q": "Server ne 200 diya phir bhi CORS error kyun dikhta hai?", "a": "Server ne respond to kiya, par sahi `Access-Control-Allow-Origin` ke bina, isliye browser response tumhari JS ko expose karne se mana kar deta hai. Network tab dekho; fix server par hai, frontend par nahi."},
+    {"q": "Tokens ke liye cookies, localStorage aur sessionStorage me kya difference hai?", "a": "Cookies apne aap bheji jaati hain aur HttpOnly ho sakti hain (XSS se padhne se safe) par CSRF ka dhyan rakhna padta hai. localStorage/sessionStorage page ki kisi bhi script se padhe ja sakte hain, isliye ek XSS bug token leak kar deta hai; use manually attach karna padta hai."}
+  ]},
+  {"items": [
+    "HTTP stateless request/response hai; cookies aur tokens identity jodte hain.",
+    "Safe = read-only. Idempotent = repeat karna safe. GET/PUT/DELETE idempotent hain; POST nahi.",
+    "Status code galti kiski hai ye dekh kar chuno: 4xx client, 5xx server. 401 = tum kaun ho, 403 = allowed nahi.",
+    "`no-store` storage mana karta hai; `no-cache` revalidation force karta hai; ETag + 304 bandwidth bachata hai.",
+    "Cookie flags: HttpOnly, Secure, SameSite, aur __Host- prefix.",
+    "CORS browser enforce karta hai; non-simple requests se pehle preflight OPTIONS aata hai; credentials ke saath arbitrary origins kabhi reflect mat karo."
+  ]}
+ ]
+}

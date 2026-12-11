@@ -1,0 +1,125 @@
+{
+ "title": "Loops: Kaam ko repeat karna",
+ "summary": "for, while aur for...of, step by step trace ke saath, break, continue aur classic galtiyan.",
+ "part": "Part 1 · Programming Basics",
+ "blocks": [
+  {"text": "Loops kyun?"},
+  {"text": "1 se 100 tak numbers print karne ke liye 100 `console.log` lines likhna bewakoofi hogi. **Loop** code ke ek block ko repeat karta hai. Block ka har ek run **iteration** kehlata hai."},
+  {"title": "Track ke laps", "text": "Tum decide karte ho kahan se shuru karna hai (lap 1), kab tak chalte rehna hai (jab tak lap 5 ya usse kam hai) aur har lap ke baad kya badalta hai (lap number ek badhta hai). Ye teen decisions bilkul wahi hain jo `for` loop tumse poochta hai."},
+  {"text": "for loop"},
+  {"title": "Teen tak ginti", "notes": [
+    {"text": "Teen parts, semicolons se alag: start; chalte rehne ki condition; step"},
+    {"text": "Body har iteration me ek baar run hoti hai"},
+    {"text": "Loop khatam hone ke baad run hota hai"}
+  ]},
+  {"title": "Execution ka order", "steps": [
+    {"label": "start", "sub": "let i = 1 (ek baar)"},
+    {"label": "condition", "sub": "i <= 3 ? false ho to ruk jao"},
+    {"label": "body", "sub": "console.log"},
+    {"label": "step", "sub": "i++, phir dobara check"}
+  ]},
+  {"text": "`for` header ke teen parts ek saath run nahi hote. Start **ek baar** run hota hai. Phir chakkar lagta hai: check, body, step, check, body, step. Check har lap se **pehle** hota hai, pehle lap se bhi, isliye loop zero baar bhi run ho sakta hai."},
+  {"title": "Loop ko haath se trace karna", "head": ["Iteration", "i", "i <= 3", "Printed"], "rows": [
+    ["1", "1", "true", "Lap 1"],
+    ["2", "2", "true", "Lap 2"],
+    ["3", "3", "true", "Lap 3"],
+    ["end", "4", "false", "loop ruk jaata hai"]
+  ]},
+  {"title": "Accumulator pattern", "notes": [
+    {"text": "Result loop se PEHLE banao, warna har iteration me reset ho jaata hai"},
+    {"text": "Current number ko chalte hue total me jodo"},
+    {"text": "Loops ulta bhi gin sakte hain, aur 1 ke alawa steps me bhi"}
+  ]},
+  {"q": "`for (let i = 0; i < 5; i++)` apni body kitni baar run karta hai?", "options": ["4", "5", "6"], "why": "i ki values 0, 1, 2, 3, 4 hain: paanch values. Jab i 5 hota hai to condition false ho jaati hai."},
+  {"text": "while aur do...while"},
+  {"text": "`while` tab use karo jab rounds ki ginti pehle se pata na ho, sirf chalte rehne ki condition pata ho. `do...while` wahi hai, bas body pehle check se pehle ek baar run hoti hai."},
+  {"title": "Jab tak kuch ho na jaye, repeat karo", "notes": [
+    {"text": "Condition har iteration se pehle check hoti hai"},
+    {"text": "Body me kuch aisa hona chahiye jo humein rukne ki taraf le jaye"},
+    {"text": "Condition false hai, phir bhi body ek baar pehle hi run ho chuki hai"}
+  ]},
+  {"title": "Infinite loop", "text": "Agar condition kabhi false nahi hoti (tum `i++` bhool gaye, ya step galat taraf ja raha hai) to loop kabhi khatam nahi hota aur tab freeze ho jaata hai. Terminal me `Ctrl + C` use rok deta hai. Browser me tab band kar do."},
+  {"text": "Walkthrough: queue par while loop"},
+  {"title": "Queue khaali hone tak serve karo", "notes": [
+    {"text": "Square brackets me values ki list array hai. Isse ek lecture chhodkar agla lecture cover karta hai."},
+    {"text": "Counter ki zarurat nahi: jab tak koi wait kar raha hai, repeat karo."},
+    {"text": "shift() pehla item hata kar tumhe de deta hai. Yehi hume rukne ki taraf le jaata hai."}
+  ]},
+  {"title": "Har check par state", "head": ["Check", "queue.length", "Condition", "Printed"], "rows": [
+    ["1", "3", "true", "1. Asha"],
+    ["2", "2", "true", "2. Ravi"],
+    ["3", "1", "true", "3. Meera"],
+    ["4", "0", "false", "loop khatam"]
+  ]},
+  {"text": "break aur continue"},
+  {"title": "Jaldi nikalna ya skip karna", "notes": [
+    {"text": "continue: is iteration ka baaki hissa skip karo, agle par jao"},
+    {"text": "break: poora loop abhi chhod do"}
+  ]},
+  {"text": "Counter par logon ki queue socho. `continue` ka matlab hai \"is bande ko skip karo, next please\". `break` ka matlab hai \"counter band ho gaya, sab jao\". Nested loop me `break` sirf wahi counter band karta hai jahan tum khade ho, yaani inner wala."},
+  {"text": "Loop se bane patterns"},
+  {"title": "Chaar kaam jo tum baar baar karoge", "head": ["Kaam", "Shuru karo", "Har iteration me"], "rows": [
+    ["Jodna", "`let sum = 0`", "`sum += value`"],
+    ["Matches ginna", "`let count = 0`", "`if (...) count++`"],
+    ["Sabse bada dhundhna", "`let best = firstValue`", "`if (value > best) best = value`"],
+    ["Search karna", "`let found = false`", "`if (...) { found = true; break; }`"]
+  ]},
+  {"title": "Count aur search ek saath", "notes": [
+    {"text": "-1 \"abhi tak nahi mila\" ka aam signal hai."},
+    {"text": "Positions 0 se shuru hoti hain, isliye condition < length hai, <= nahi."},
+    {"text": "word[i] position i par ka character hai."}
+  ]},
+  {"title": "banana, ek ek position karke", "rows": [
+    {"label": "i"},
+    {"label": "word[i]"},
+    {"label": "countA"}
+  ]},
+  {"text": "for...of aur nested loops"},
+  {"text": "`for...of` collection ke items par ek ek karke chalta hai, counter manage karne ki zarurat nahi. String characters ka collection hai. Tum loop ke andar loop bhi rakh sakte ho: inner wala outer ke har ek round ke liye poora run hota hai."},
+  {"title": "Characters aur ek chhota grid", "notes": [
+    {"text": "letter har iteration me ek naya const hai"},
+    {"text": "Har row ke liye ek nayi khaali string"},
+    {"text": "Inner loop: iski limit current row par depend karti hai"}
+  ]},
+  {"title": "Kaunsa loop?", "head": ["Loop", "Kab use karein"], "rows": [
+    ["`for`", "counter chahiye ya rounds ki ginti pata hai"],
+    ["`for...of`", "collection ka har item chahiye"],
+    ["`while`", "jab tak condition na badle repeat karna hai"],
+    ["`do...while`", "body ko kam se kam ek baar run hona hai"]
+  ]},
+  {"text": "Off-by-one errors (`<` vs `<=`) sabse common loop bug hain. Shak ho to pehli aur aakhri iteration ko kaagaz par trace karo."},
+  {"q": "Loop ke andar `continue` kya karta hai?", "options": ["Loop khatam karta hai", "Agli iteration par skip karta hai", "Loop ko shuru se restart karta hai"], "why": "`continue` sirf current iteration chhodta hai. Loop `break` khatam karta hai."},
+  {"title": "Symptom, wajah, fix", "head": ["Tum kya dekhte ho", "Sambhavit wajah", "Fix"], "rows": [
+    ["Tab ya terminal hang ho jaata hai", "condition kabhi false nahi hoti", "check karo ki step limit ki taraf badh raha hai"],
+    ["Ek item zyada, `undefined` print hota hai", "`<= length`", "`< length` use karo"],
+    ["Total sirf aakhri value hai", "`let sum = 0` loop ke andar hai", "use upar le jao"],
+    ["Loop body kabhi run nahi hoti", "shuru me condition false, jaise `i = 0` ke saath `i > 10`", "pehla test check karo"],
+    ["Loop sirf ek baar chalta hai", "`return` ya `break` `if` ke bahar rakha hai", "use andar le jao"]
+  ]},
+  {"title": "Khud try karo", "text": "7 ki multiplication table 1 se 10 tak print karo, phir 1 se 100 tak ke saare even numbers ka sum print karo. Wo sahi hai jab table ki aakhri line `7 x 10 = 70` ho aur sum 2550 ho."},
+  {"title": "for...in, for...of nahi hai", "text": "`for...of` list ya string ki **values** deta hai. `for...in` object ke **names** (keys) strings ke roop me deta hai. Array par `for...in` use karne se `\"0\"`, `\"1\"`, `\"2\"` milta hai, jo bahut beginners ko chauka deta hai. Lists ke liye `for...of` use karo."},
+  {"text": "Walkthrough: loop ke andar loop"},
+  {"title": "pairs.js", "notes": [
+    {"text": "Outer loop ek shirt chunta hai."},
+    {"text": "Outer ke aage badhne se pehle inner loop us shirt ke liye poora run hota hai."}
+  ]},
+  {"title": "Chhe runs ka order", "rows": [
+    {"label": "run"},
+    {"label": "outer"},
+    {"label": "inner"}
+  ], "caption": "2 outer guna 3 inner = 6 runs. 1000 aur 1000 ke saath ye ek million hota hai, isiliye nested loops slow ho sakte hain."},
+  {"title": "Khud ko check karo", "items": [
+    {"q": "`for` loop header ke teen parts kya hain?", "a": "Initialisation (ek baar run hota hai), condition (har iteration se pehle check hoti hai), aur step (har iteration ke baad run hota hai)."},
+    {"q": "Infinite loop kis wajah se hota hai?", "a": "Aisi condition jo kabhi false nahi hoti, aksar isliye ki loop me kuch bhi wo variable nahi badalta jise wo test karti hai."},
+    {"q": "`while` vs `do...while`?", "a": "`while` zero baar bhi run ho sakta hai. `do...while` kam se kam ek baar zaroor run hota hai."}
+  ]},
+  {"items": [
+    "Loop ek block ko repeat karta hai; har round ek iteration hai.",
+    "Ginne ke liye `for (start; condition; step)`.",
+    "Jab tak kuch badle nahi tab tak repeat karne ke liye `while`.",
+    "`break` bahar nikalta hai, `continue` ek round skip karta hai.",
+    "`for...of` collection ka har item deta hai.",
+    "Output chauka de to haath se trace karo."
+  ]}
+ ]
+}

@@ -1,0 +1,130 @@
+{
+ "title": "SQLAlchemy aur Alembic ke saath Databases",
+ "summary": "Classes ko tables se map karo, har request ko uska apna session do, aur migrations se schema safely badlo.",
+ "part": "Part 2 · Real APIs",
+ "blocks": [
+  {"text": "Data jo restart ke baad bhi bacha rahe"},
+  {"text": "**Relational database** data ko rows aur columns ki tables me store karta hai, aur tum use SQL se query karte ho. **ORM** (object relational mapper) tumhe Python classes aur objects ke saath kaam karne deta hai, aur SQL wo khud likhta hai. **SQLAlchemy** Django ke bahar sabse zyada use hone wala ORM hai."},
+  {"text": "Hum **SQLite** se shuru karte hain, jo ek single file me rehne wala database hai aur Python ke saath aata hai. Production apps aam taur par **PostgreSQL** use karti hain. ORM ke saath tumhara zyadatar code same rehta hai aur sirf connection URL badalta hai."},
+  {"title": "Tumhare endpoint se disk tak", "layers": [
+    {"label": "Endpoint", "sub": "Python objects ke saath kaam karta hai"},
+    {"label": "Session", "sub": "changes track karta hai, ek unit of work"},
+    {"label": "Engine aur connection pool", "sub": "open connections ko reuse karta hai"},
+    {"label": "Driver", "sub": "sqlite3, ya PostgreSQL ke liye psycopg"},
+    {"label": "Database", "sub": "disk par tables"}
+  ]},
+  {"title": "Install", "notes": [
+    {"text": "SQLAlchemy 2.1 postgresql:// URLs ke liye default me psycopg 3 use karta hai"}
+  ]},
+  {"text": "Tables ko classes ki tarah describe karo"},
+  {"title": "app/db.py", "notes": [
+    {"text": "Poore app ke liye ek engine. Connection pool uska hota hai"},
+    {"text": "Sirf SQLite ke liye chahiye, kyunki requests alag threads par chalti hain"},
+    {"text": "Commit ke baad bhi objects readable rehte hain"},
+    {"text": "yield session ko request ko deta hai, phir with block use close kar deta hai"}
+  ]},
+  {"title": "app/models.py", "notes": [
+    {"text": "unique database enforce karta hai, jo ek hi safe jagah hai"},
+    {"text": "Sirf type hint se hi NOT NULL text column ban jata hai"},
+    {"text": "Python-side link: user.tickets us user ke tickets deta hai"},
+    {"text": "Time database khud bharta hai"},
+    {"text": "Foreign key: ye value kisi real user se match honi chahiye"}
+  ]},
+  {"text": "Ab tumhare project me do tarah ke model rehte hain. **SQLAlchemy models** tables describe karte hain. **Pydantic schemas** describe karte hain ki API me kya andar aur bahar jaata hai. Unhe alag rakhna repetitive lagta hai, jab tak wo din na aaye jab ye password hash ko leak hone se rok de."},
+  {"text": "Dependency injection se sessions"},
+  {"text": "**Dependency** ek function hai jo FastAPI tumhare endpoint se pehle chalata hai aur uska result andar pass karta hai. Tum use `Depends` se declare karte ho. Isse session kholne jaisa setup har endpoint se bahar rehta hai, aur tests use swap kar sakte hain."},
+  {"title": "app/main.py: create aur list", "notes": [
+    {"text": "Ek reusable type: is type ka koi bhi parameter naya session paata hai"},
+    {"text": "Pydantic ko database object se attributes padhne deta hai"},
+    {"text": "Owner abhi fixed hai. Auth lecture logged-in user use karta hai"},
+    {"text": "Commit tak kuch bhi permanent nahi hota"},
+    {"text": "select query banata hai; values SQL text se alag bheji jaati hain"}
+  ]},
+  {"title": "Roz ke operations", "head": ["Kaam", "Code"], "rows": [
+    ["Primary key se lena", "`session.get(Ticket, 7)`, missing ho to `None` return karta hai"],
+    ["Filter", "`select(Ticket).where(Ticket.is_open)`"],
+    ["Pehla ya kuch nahi", "`session.scalars(query).first()`"],
+    ["Update", "Attribute badlo, phir `session.commit()`"],
+    ["Delete", "`session.delete(ticket)`, phir commit"],
+    ["Error ke baad undo", "`session.rollback()`"]
+  ]},
+  {"title": "SQL injection", "text": "User ka text f-strings se string me chipka kar SQL kabhi mat banao. ORM values ko **parameters** ki tarah bhejta hai. Agar raw SQL likhte ho, to `text(\"... WHERE email = :email\")` use karo aur value alag se pass karo."},
+  {"q": "Har web request ko apna SQLAlchemy session kyun milna chahiye?", "options": ["Session ek unit of work track karta hai aur concurrent requests ke beech share karna safe nahi hai", "Sessions aur tables same cheez hain", "Isse queries automatically parallel chalti hain", "Database din me sirf ek session allow karta hai"], "why": "Session pending changes aur ek transaction rakhta hai. Use share karne se alag users ka kaam mix ho jata hai."},
+  {"title": "Shopping basket", "text": "Session ek shopping basket hai. `add` cheezein basket me daalta hai. Abhi kisi ka paisa nahi diya gaya. `commit` till se guzarna hai: sab kuch ek saath record hota hai, ya payment fail hoti hai aur kuch bhi nahi hota. `rollback` basket khali kar deta hai. Session close karna basket ko agle customer ke liye stack me wapas rakh deta hai."},
+  {"text": "Walkthrough: session.add aur commit par kya hota hai"},
+  {"title": "Ek naye Ticket object ki zindagi", "steps": [
+    {"label": "Ticket(...)", "sub": "plain object, id nahi"},
+    {"label": "session.add", "sub": "pending, kuch bheja nahi gaya"},
+    {"label": "flush", "sub": "INSERT chalta hai, id assign hoti hai"},
+    {"label": "commit", "sub": "change permanent ho gaya"}
+  ], "caption": "`commit` pehle flush karta hai. Same session me ek query bhi default me flush karti hai, isliye tum apni pending rows padh sakte ho."},
+  {"title": "Wo SQL jo SQLAlchemy tumhare liye likhta hai (chhota kiya hua)", "notes": [
+    {"text": "? marks parameters hain: values SQL text se alag travel karti hain"}
+  ]},
+  {"text": "Real statements dekhne ke liye `create_engine` me `echo=True` pass karo. Ye jaldi aur baar baar karo: ORM samajhne aur N+1 queries pakadne ka ye sabse tez tareeka hai."},
+  {"title": "N+1 numbers me, alag owners wale 50 tickets ke liye", "head": ["Loading style", "Queries", "Kya fetch karti hain"], "rows": [
+    ["Default (lazy)", "1 + 50", "List, phir har baar jab tum `ticket.owner` chhuo tab ek owner"],
+    ["`selectinload`", "2", "List, phir `WHERE id IN (...)` se saare owners"],
+    ["`joinedload`", "1", "Ek join jo ticket aur owner columns saath laata hai"]
+  ]},
+  {"text": "N+1 query problem"},
+  {"text": "50 tickets load karo, phir har ek ke liye `ticket.owner.email` padho, aur ORM list ke liye 1 query aur uske upar 50 aur chala sakta hai. Ye tumhare laptop par dikhta nahi aur production me dard deta hai. Related rows pehle hi maang lo."},
+  {"title": "Owners ko ek extra query me load karo", "notes": [
+    {"text": "Total do queries, chahe kitne bhi tickets hon"}
+  ]},
+  {"text": "Alembic ke saath migrations"},
+  {"text": "Tumhare models badlenge. `Base.metadata.create_all(engine)` missing tables banata hai par existing tables ko kabhi alter nahi karta. **Migration** ek chhoti versioned script hai jo schema badalti hai, aur tumhare code ke saath Git me commit hoti hai."},
+  {"title": "Migration loop", "steps": [
+    {"label": "Models edit karo"},
+    {"label": "Autogenerate", "sub": "Alembic models ko database se compare karta hai"},
+    {"label": "Script review karo", "sub": "tum, dhyan se"},
+    {"label": "Upgrade", "sub": "use apply karo"}
+  ]},
+  {"title": "Alembic commands", "notes": [
+    {"text": "Iske bina autogenerate tumhari tables dekh nahi paata"},
+    {"text": "upgrade aur downgrade functions ke saath nayi script likhta hai"},
+    {"text": "head ka matlab sabse nayi revision"},
+    {"text": "Ek revision peeche jao"}
+  ]},
+  {"text": "Generated file hamesha kholo. **Rename kiya hua column** Alembic ko aisa lagta hai jaise ek column drop hua aur doosra add hua, aur use chalane se data delete ho jata hai."},
+  {"title": "Async databases", "text": "SQLAlchemy me `create_async_engine` aur `AsyncSession` bhi hain (`sqlalchemy[asyncio]` aur ek async driver install karo). `def` endpoints ke andar plain sessions ek bilkul achhi shuruaat hain. `async def` ke andar blocking session use mat karo."},
+  {"text": "Transactions aur constraint errors"},
+  {"text": "**Transaction** changes ka ek group hai jo saath me succeed ya fail hota hai. Session ek automatically start karta hai, aur `commit` use khatam karta hai. Agar ticket create karne ke saath ek audit row bhi likhni hai, to dono add karo aur **ek baar** commit karo, taaki ek bina doosre ke kabhi na bane."},
+  {"title": "Duplicate ko saaf tareeke se handle karo", "notes": [
+    {"text": "Pehle normalise karo, warna capitals me wahi address doosra account ban jata hai"},
+    {"text": "Unique constraint referee hai, simultaneous requests me bhi"},
+    {"text": "Failed transaction ko session dobara use karne se pehle rollback karna padta hai"}
+  ]},
+  {"text": "Indexes aur column rules chunna"},
+  {"text": "**Index** kitab ke index jaisa hai: database har row padhne ke bajay seedha matching rows par kood sakta hai. Unhe un columns par lagao jin par tum aksar filter ya join karte ho. Ye free nahi hain, kyunki har insert aur update ko unhe maintain karna padta hai. NOT NULL, unique aur foreign keys jaise rules database me bhi hone chahiye, kyunki scripts aur doosri services tumhari API se guzre bina bhi wahi tables likh sakti hain."},
+  {"title": "Kaun sa rule kahan", "head": ["Tumhe kya chahiye", "Kya use karein"], "rows": [
+    ["Ek email par do users nahi", "`unique=True`"],
+    ["User ke tickets ka fast lookup", "`owner_id` par `index=True`"],
+    ["Value hamesha honi chahiye", "Non-optional `Mapped[...]` type"],
+    ["Value khali ho sakti hai", "`Mapped[str | None]`"],
+    ["Real owner ke bina koi ticket nahi", "`ForeignKey` (SQLite me foreign key checks on karne padte hain)"],
+    ["Paisa", "`Numeric`, kabhi float nahi"]
+  ]},
+  {"q": "Tum model me ek column rename karte ho aur Alembic autogenerate chalate ho. Kya check karne ki ummeed rakhni chahiye?", "options": ["Kuch nahi, renames hamesha detect ho jaate hain", "Script purana column drop karke naya add kar sakti hai, data khote hue", "Alembic chalne se mana kar deta hai", "Database khud rename kar deta hai"], "why": "Autogenerate rename aur remove plus add me fark nahi kar sakta. Script ko edit karke column rename use karo."},
+  {"title": "Interview round", "items": [
+    {"q": "Engine aur session me kya difference hai?", "a": "Engine ek baar banta hai aur connection pool aur dialect manage karta hai. Session short lived hota hai, objects track karta hai aur pooled connection use karke ek time par ek transaction chalata hai."},
+    {"q": "N+1 problem kya hai aur use kaise fix karte ho?", "a": "Ek query N rows laati hai aur phir har row ke liye ek extra query relation load karne ko chalti hai. Fix hai `selectinload` ya `joinedload` jaisa eager loading, aur SQL log par nazar rakhna."},
+    {"q": "Tables haath se edit karne ke bajay migrations kyun use karein?", "a": "Wo versioned, reviewable aur repeatable hote hain, isliye har environment same order me same schema tak pahunchta hai, aur deployment unhe automatically apply kar sakta hai."},
+    {"q": "Kya duplicate email ke liye Python me check karna kaafi hai?", "a": "Nahi. Do requests ek hi pal me dono check pass kar sakti hain. Unique constraint lagao aur integrity error handle karo."}
+  ]},
+  {"title": "Khud try karo", "text": "`GET /tickets/{ticket_id}` (missing ho to 404) aur `DELETE /tickets/{ticket_id}` (204) add karo. `echo=True` on karo. Sahi result: ticket create aur delete karne ke baad server restart karo aur wo ab bhi gayab hai, aur terminal me ek `INSERT`, ek `SELECT` aur ek `DELETE` dikhta hai."},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["`no such table: tickets`", "Migrations apply nahi hue, ya URL kisi aur file ko point karta hai", "`alembic upgrade head`; URL check karo"],
+    ["Request ke baad data missing hai", "`commit` nahi hua", "Return karne se pehle commit karo"],
+    ["`PendingRollbackError`", "Failed flush ko rollback nahi kiya", "`except` me `session.rollback()`"],
+    ["`DetachedInstanceError`", "Session close hone ke baad lazy relation padhi", "Use pehle hi `selectinload` se load karo"]
+  ]},
+  {"items": [
+    "Ek app ke liye ek engine, ek request ke liye ek session.",
+    "`Mapped` aur `mapped_column` tables describe karte hain; Pydantic schemas API describe karte hain.",
+    "`yield` ke saath `Depends` resources kholta hai aur bharosemand tareeke se close karta hai.",
+    "N+1 queries se bachne ke liye eager loading use karo.",
+    "Schemas Alembic se badlo aur har generated script review karo."
+  ]}
+ ]
+}

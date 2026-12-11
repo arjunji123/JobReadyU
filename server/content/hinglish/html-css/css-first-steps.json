@@ -1,0 +1,144 @@
+{
+ "title": "CSS ke pehle kadam: Rules aur Selectors",
+ "summary": "Page me CSS jodo, apne pehle rules likho aur bilkul sahi elements ko chuno jinhe wo style karein.",
+ "part": "Part 1 · Start Here",
+ "blocks": [
+  {"text": "HTML batata hai ki cheezein kya hain. **CSS** (Cascading Style Sheets) batata hai ki wo dikhti kaisi hain. Iske bina har page white par black text hota."},
+  {"text": "Ek rule ki shape"},
+  {"title": "styles.css", "notes": [
+    {"text": "Selector: kin elements ko style karna hai. Yahan, har h1."},
+    {"text": "Ek declaration: property, colon, value, semicolon."},
+    {"text": "font-size property hai, 32px value hai. px matlab pixels."},
+    {"text": "Curly braces is selector ki saari declarations ko hold karte hain."}
+  ]},
+  {"text": "Rule ko ek sentence ki tarah padho: \"**dhundo** har `h1`, phir uska colour dark green **set karo**\". `{` se pehle wala hissa chunta hai ki kisko. Andar ki lines batati hain ki kya badalna hai. Styling fail ho to poocho ki kaun sa aadha galat hai: kuch mila hi nahi, ya galat cheez set hui?"},
+  {"text": "Browser rule ke saath kya karta hai"},
+  {"title": "Styles screen tak kaise pahunchte hain", "steps": [
+    {"label": "CSS padho", "sub": "saare rules"},
+    {"label": "Har element ke liye", "sub": "kaun se selectors match karte hain?"},
+    {"label": "Conflicts settle karo", "sub": "specificity, phir order"},
+    {"label": "Draw karo", "sub": "har property ki final value"}
+  ], "caption": "Ye tab dobara hota hai jab bhi page ya uski classes badalti hain."},
+  {"text": "CSS jodne ke teen tarike"},
+  {"tabs": [
+    {"label": "External (best)"},
+    {"label": "Internal"},
+    {"label": "Inline"}
+  ]},
+  {"title": "Kaun sa wala?", "head": ["Tarika", "Kis par lagta hai", "Kab use karein"], "rows": [
+    ["External file", "har page jo use link kare", "lagbhag hamesha"],
+    ["`<style>` block", "ek page", "quick demos"],
+    ["`style` attribute", "ek element", "kabhi kabhi; override karna mushkil"]
+  ]},
+  {"text": "Saath chalne ke liye: `index.html` ke paas `styles.css` banao, head me `<link>` line add karo, dono save karo aur refresh karo."},
+  {"title": "External stylesheet load hona", "messages": [
+    {"text": "index.html do"},
+    {"text": "HTML jisme <link href=\"styles.css\"> hai"},
+    {"text": "styles.css do"},
+    {"text": "ye rules"}
+  ], "caption": "Doosri request fail ho jaye to bhi page dikhta hai, bas styles ke bina."},
+  {"text": "Basic selectors"},
+  {"title": "index.html (body)"},
+  {"title": "styles.css", "notes": [
+    {"text": "Element selector: har p."},
+    {"text": "Class selector dot se shuru hota hai: class=\"price\" wala har element."},
+    {"text": "ID selector # se shuru hota hai: us id wala ek element."},
+    {"text": "Comma selectors ko group karta hai: dono ke liye same style."},
+    {"text": "Space ka matlab \"andar\": .menu ke andar kahin bhi li elements."},
+    {"text": "Space nahi ka matlab \"dono ek saath\": ek li jiski class special bhi hai."}
+  ]},
+  {"text": "Wo chhota sa space sab kuch badal deta hai. `.menu li` aur `.menu.li` bilkul alag selectors hain."},
+  {"text": "Hover par styling"},
+  {"text": "**Pseudo-class** colon ke baad ka ek keyword hota hai jo kisi element ko ek khaas state me target karta hai. `a:hover` tab lagta hai jab mouse link ke upar ho. `input:focus` tab lagta hai jab tum field me type kar rahe ho."},
+  {"title": "hover.css", "notes": [
+    {"text": "Sirf tab lagta hai jab pointer link ke upar ho."}
+  ]},
+  {"text": "Walkthrough: har rule kin elements ko hit karta hai?"},
+  {"title": "Upar ke index.html par lagaya hua", "head": ["Selector", "Match karta hai", "Dikhne wala result"], "rows": [
+    ["`p`", "wo ek paragraph", "\"Prices in rupees.\" gray ho jata hai"],
+    ["`.price`", "dono spans", "20 aur 40 bold ho jaate hain"],
+    ["`#page-title`", "h1", "\"Menu\" centred ho jata hai"],
+    ["`h1, p`", "heading aur paragraph", "dono Arial use karte hain"],
+    ["`.menu li`", "dono list items", "har ek ko 4px inner space milta hai"],
+    ["`li.special`", "sirf Coffee item", "gold background"]
+  ]},
+  {"text": "Ek conflict ko settle hote dekho"},
+  {"title": "conflict.css", "notes": [
+    {"text": "Element selector: sabse kamzor."},
+    {"text": "Line 1 jitni hi strength, aur baad me aata hai, isliye sirf line 1 ko harata hai."},
+    {"text": "Line 2 jitni hi strength, aur baad me aata hai, isliye line 2 ko harata hai."}
+  ]},
+  {"title": "Har paragraph aakhir me kaun sa colour pata hai", "head": ["HTML", "Jo rules match karte hain (lines)", "Winner"], "rows": [
+    ["`<p>Hi</p>`", "1, 3", "red (do barabar me se baad wala)"],
+    ["`<p class=\"note\">Hi</p>`", "1, 2, 3, 5", "green (class element ko harati hai, baad wali class jeetti hai)"],
+    ["`<p class=\"note\" id=\"warning\">Hi</p>`", "1 to 5", "orange (id class ko harati hai)"]
+  ]},
+  {"text": "Galtiyon par browser kya karta hai"},
+  {"text": "CSS kabhi error message dekar nahi rukta. Jo declaration browser ko samajh nahi aati use skip kar deta hai aur agli par chala jata hai. Ye maaf karne wala behaviour hai, aur iska matlab ye bhi hai ki typos chupchap fail hote hain."},
+  {"title": "chupchap failures", "notes": [
+    {"text": "Spelling galat: property color hai. Ignore ho jata hai."},
+    {"text": "Number aur unit ke beech space allowed nahi hai. Ignore ho jata hai."},
+    {"text": "Ye wali phir bhi kaam karti hai."}
+  ]},
+  {"text": "Jab do rules me jhagda ho"},
+  {"text": "CSS ka \"cascading\" wo system hai jo winner chunta hai. Abhi do simple ideas yaad rakho: **zyada specific** selector jeetta hai (id class ko harata hai, class element ko), aur barabar specific rules me **baad wala** jeetta hai. Poore rules Box Model lecture me aayenge."},
+  {"text": "**Specificity** is baare me hai ki tumne kitni precisely point kiya. \"Saare paragraphs\" vague hai, \"class note wali har cheez\" thoda narrow hai, \"is id wala ek element\" bilkul exact hai. Jo instruction zyada exact hoti hai wo jeet jati hai, chahe file me pehle likhi ho."},
+  {"title": "Selectors ki strength (kamzor se sabse taqatwar)", "steps": [
+    {"label": "element", "sub": "p"},
+    {"label": "class", "sub": ".price"},
+    {"label": "id", "sub": "#page-title"},
+    {"label": "inline", "sub": "style=\"...\""}
+  ]},
+  {"text": "Inheritance"},
+  {"text": "Kuch properties, zyadatar text wali jaise `color` aur `font-family`, parent se neeche uske children tak pahunchti hain. To unhe `body` par ek baar set karne se poora page style ho jata hai. Borders jaisi box properties neeche nahi jaatin."},
+  {"q": "Tumne `body` par `color: navy` set kiya. Ek paragraph, jiska apna koi colour rule nahi hai, uska text kaun sa colour hoga?", "options": [
+    "Navy, kyunki colour inherit hota hai",
+    "Black, kyunki rules neeche nahi jaate",
+    "Jo aakhir me use hua tha",
+    "Uska koi colour nahi hota"
+  ], "why": "color jaisi text properties parent se child tak jaati hain, isliye paragraph ise body se utha leta hai. Paragraph ke liye khud likha rule ise override kar deta."},
+  {"title": "Real life me", "text": "School ka dress code kehta hai \"sab blue pehnenge\" (element rule). Tumhari class ka green day hai (class rule). Ek student ko medical exception hai (id rule). Jo instruction zyada specific hai wo jeet jati hai."},
+  {"title": "Style kaam nahi kar raha?", "text": "Element par right-click karo aur Inspect chuno. **Styles** panel har matched rule ki list dikhata hai. Kati hui line ko kisi aur rule ne hara diya. Tumhara rule missing ho to `<link>` me file ka naam aur selector ki spelling check karo."},
+  {"q": "Kaun sa selector `class=\"note\"` wale har element ko target karta hai?", "options": [
+    "note",
+    "#note",
+    ".note",
+    "*note"
+  ], "why": "Dot class se select karta hai, `#` id se select karta hai, aur akela word element ke naam se select karta hai."},
+  {"title": "Symptom, cause, fix", "head": ["Tumhe kya dikhta hai", "Sambhavit wajah", "Fix"], "rows": [
+    ["Koi style hi nahi", "`<link>` me galat `href`, ya file save nahi hui", "DevTools ke Network tab me failed styles.css check karo"],
+    ["Ek rule aur uske baad sab kuch ignore", "`}` missing hai", "block ko close karo"],
+    ["Ek line ignore ho rahi hai", "usse pehle wali line par `;` missing hai, ya property ki spelling galat hai", "DevTools invalid line ko mark karta hai"],
+    ["`.menu` rule kuch nahi karta", "HTML me `class=\"Menu\"` likha hai", "class names case-sensitive hote hain"],
+    ["Rule aakhir me hone par bhi haar raha hai", "pehle wala selector zyada specific hai", "sirf order nahi, selectors compare karo"]
+  ]},
+  {"title": "Khud try karo", "text": "Menu page ko style karo: gray paragraph, bold prices, centred title, aur ek item par gold background jo mouse ke upar aane par orange ho jaye (`li.special:hover`). Phir `.price` me `color: red` aur uske **neeche** `span` me `color: blue` add karo. Ye sahi hai agar prices red hi rahein: class element ko harati hai, chahe element wala rule baad me aaye."},
+  {"text": "Tumhare default styles kahan se aate hain"},
+  {"text": "Tumhare CSS ke bina bhi page me bade headings aur blue underlined links hote hain. Har browser apni ek chhoti stylesheet ke saath aata hai. Tumhare rules uske upar layer hote hain."},
+  {"title": "Element ko kaun style karta hai, sabse taqatwar pehle", "layers": [
+    {"label": "Tumhare rules", "sub": "external, style block, inline"},
+    {"label": "Parent se inherit hua", "sub": "sirf kuch properties ke liye"},
+    {"label": "Browser ki default stylesheet", "sub": "h1 bada hai, links blue hain"}
+  ], "caption": "Inherited value kamzor hoti hai: jo bhi rule element ko seedha target kare wo ise harata hai, browser default bhi. Isi liye body ko colour karne par bhi links blue hi rehte hain."},
+  {"text": "Walkthrough: DevTools se style theek karna"},
+  {"items": [
+    {"title": "Inspect", "text": "Jo price galat dikh raha hai us par right-click karo aur Inspect chuno."},
+    {"title": "Styles panel padho", "text": "Rules sabse taqatwar pehle list hote hain. Har ek apna file name aur line number dikhata hai."},
+    {"title": "Kati hui line dhundo", "text": "Kata hua `font-weight` ka matlab hai ki upar wale kisi aur rule ne use replace kar diya."},
+    {"title": "Experiment karo", "text": "Kisi value par click karke nayi type karo. Braces ke andar click karke declaration add karo."},
+    {"title": "Wapas copy karo", "text": "DevTools ke changes reload par ud jaate hain, isliye jo kaam kiya use `styles.css` me paste kar do."}
+  ]},
+  {"title": "Classes ke naam matlab ke hisaab se rakho", "text": "`.price` aur `.warning` redesign ke baad bhi chalte hain. `.red-big-text` us din jhooth ban jata hai jis din design use blue kar de."},
+  {"title": "Interview Q&A", "items": [
+    {"q": "CSS jodne ke teen tarike kaun se hain?", "a": "link ke through external stylesheet, style element, aur style attribute. External prefer hota hai kyunki wo reusable aur cacheable hai."},
+    {"q": "\"Cascading\" ka matlab kya hai?", "a": "Ek element par kai rules lag sakte hain, aur browser conflicts ko importance, specificity aur order se resolve karta hai."},
+    {"q": "`.a .b` aur `.a.b` me kya difference hai?", "a": "Pehla .a ke andar wale .b ko match karta hai; doosra ek aise element ko jisme dono classes hain."}
+  ]},
+  {"items": [
+    "Rule hai `selector { property: value; }`.",
+    "Head me link ki hui external stylesheet ko prefer karo.",
+    "Element, `.class`, `#id`, comma se grouping, space se descendant.",
+    "Zyada specific jeetta hai; barabari par baad wala rule jeetta hai."
+  ]}
+ ]
+}

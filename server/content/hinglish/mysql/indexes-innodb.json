@@ -1,0 +1,139 @@
+{
+ "title": "Indexes aur InnoDB B+tree",
+ "summary": "MySQL saari rows padhe bina rows kaise dhoondhta hai, aur aise indexes kaise design karein jo sach me use hon.",
+ "part": "Part 3 · Performance and safety",
+ "blocks": [
+  {"text": "Wo problem jo index solve karta hai"},
+  {"text": "`WHERE email = 'diya@example.com'` ko bina kisi madad ke dhoondhne ke liye MySQL ko har row padhni aur check karni padti hai. Ise **full table scan** kehte hain. 5 rows ke liye theek hai aur 50 million ke liye dardnaak. **Index** ek alag sorted structure hai jo server ko seedha matching rows tak jump karne deta hai."},
+  {"title": "Kitab ke peeche ka index", "text": "900 pages ki kitab me \"deadlock\" dhoondhne ke liye tum har page nahi padhte. Tum index kholte ho, jo sorted hai, word dhoondhte ho, aur seedha page number par jaate ho. Iski keemat tum extra pages se chukate ho, aur kitab badalne par index ko bhi update karna padta hai."},
+  {"text": "B+tree"},
+  {"text": "InnoDB indexes ko **B+trees** ki tarah store karta hai. Data fixed blocks me rakha jata hai jinhe **pages** kehte hain, by default 16 KB har ek. Tree me upar ek root page hota hai, internal pages jo bas batate hain \"is taraf jao\", aur neeche **leaf pages** jo entries ko sorted order me rakhte hain aur apne padosiyon se linked hote hain."},
+  {"title": "Numeric key par B+tree", "caption": "57 dhoondhna: root kehta hai beech me jao, beech wala page kehta hai 50 se 69 wale leaf par jao. Teen page reads.", "root": {"label": "Root", "sub": "40 se kam | 40 se 79 | 80 se upar", "children": [
+    {"label": "Internal", "sub": "40 se kam", "children": [
+      {"label": "Leaf", "sub": "1 .. 19"},
+      {"label": "Leaf", "sub": "20 .. 39"}
+    ]},
+    {"label": "Internal", "sub": "40 se 79", "children": [
+      {"label": "Leaf", "sub": "40 .. 49"},
+      {"label": "Leaf", "sub": "50 .. 69"},
+      {"label": "Leaf", "sub": "70 .. 79"}
+    ]},
+    {"label": "Internal", "sub": "80 se upar", "children": [
+      {"label": "Leaf", "sub": "80 .. 99"}
+    ]}
+  ]}},
+  {"items": [
+    "Har page me saikdon entries hoti hain, isliye tree bahut chaudi aur bahut chhichli hoti hai. Dus-dus million rows ke liye aksar teen ya chaar levels kaafi hain.",
+    "Kyunki leaves sorted aur linked hain, B+tree `=`, ranges (`BETWEEN`, `>`), prefix `LIKE` aur `ORDER BY` sambhal leta hai.",
+    "Aksar use hone wale pages **buffer pool** me memory me cache hote hain, isliye kai lookups disk ko chhute hi nahi."
+  ]},
+  {"text": "Clustered aur secondary indexes"},
+  {"text": "Ye InnoDB ka sabse important idea hai. Table **khud** ek B+tree hai, primary key ke hisaab se ordered, aur uske leaves poori rows rakhte hain. Wo tree **clustered index** hai. Baaki har index **secondary index** hai, jiske leaves indexed value ke saath row ki **primary key** rakhte hain."},
+  {"title": "Email se customer dhoondhna", "steps": [
+    {"label": "Email index me search", "sub": "secondary B+tree"},
+    {"label": "Leaf se id = 2 milti hai", "sub": "primary key"},
+    {"label": "Clustered index me search", "sub": "primary key B+tree"},
+    {"label": "Leaf poori row deta hai"}
+  ]},
+  {"text": "Kitab ka index tumhe page numbers deta hai. InnoDB ka secondary index tumhe uski jagah primary key deta hai. Isliye email se customer dhoondhna do chakkar hai: email se id milti hai, phir id se row. Agar tumhe sirf id chahiye thi, to pehla chakkar kaafi hai."},
+  {"title": "Isse tumhare liye kya matlab nikalta hai", "head": ["Fact", "Nateeja"], "rows": [
+    ["Rows primary key order me store hoti hain", "Badhti hui keys end me append hoti hain. Random keys pages ko split karwati hain"],
+    ["Secondary leaves me primary key hoti hai", "Lambi primary key har index ko bada kar deti hai"],
+    ["Secondary lookup me do searches lag sakti hain", "Agar index me pehle se wahi saare columns hain jo chahiye, to doosri skip ho jati hai"],
+    ["Primary key declare nahi ki", "InnoDB pehla unique NOT NULL index use karta hai, nahi to ek hidden row id"]
+  ]},
+  {"q": "InnoDB me secondary index ke leaf entries indexed columns ke alawa aur kya store karti hain?", "options": [
+    "Row ka physical disk address",
+    "Poori row ki copy",
+    "Root ka page number",
+    "Row ki primary key value"
+  ], "why": "Secondary indexes rows ko primary key ke through point karte hain, jise phir clustered index me search kiya jata hai."},
+  {"text": "Indexes banana aur inspect karna"},
+  {"title": "index statements", "notes": [
+    {"text": "Tumhare paas pehle se indexes hain: primary key, aur ek jo InnoDB ne foreign key customer_id ke liye banaya"},
+    {"text": "Unique index ek constraint bhi hai: same title aur author wali do books nahi"},
+    {"text": "Composite index: pehle status ke hisaab se sorted, phir har status ke andar date se"},
+    {"text": "Index ko optimizer (MySQL ka wo hissa jo query chalane ka tarika chunta hai) se chhupao taaki test kar sako ki use hataane se nuksaan hoga ya nahi. Wo phir bhi maintain hota rehta hai"}
+  ]},
+  {"text": "Composite indexes aur leftmost prefix rule"},
+  {"text": "`(status, ordered_on)` par index waise sorted hota hai jaise phone book pehle surname, phir first name se sorted ho. Tum saare Sharma dhoondh sakte ho, ya Sharma, Anita. Tum jaldi se wo sab nahi dhoondh sakte jinka naam Anita hai. Isliye index sirf unhi conditions me madad karta hai jo uske **leftmost** column se shuru hoti hain."},
+  {"title": "Index (status, ordered_on) ki entries", "caption": "status ek ENUM hai, isliye wo us order me sort hota hai jisme values declare hui thi. Dates sirf ek status ke andar sorted hain, poore index me nahi.", "rows": [
+    {"label": "status"},
+    {"label": "ordered_on"}
+  ]},
+  {"title": "Kya (status, ordered_on) wala index madad karta hai?", "head": ["Condition", "Madad?", "Kyun"], "rows": [
+    ["`status = 'delivered'`", "Haan", "Leftmost column"],
+    ["`status = 'delivered' AND ordered_on >= '2026-06-02'`", "Haan, dono columns", "Pehle equality, phir range"],
+    ["`ordered_on = '2026-06-10'`", "Aam taur par nahi", "Leftmost column skip hota hai. Kuch cases me 8.0.13+ \"skip scan\" use kar sakta hai"],
+    ["`status = 'delivered' ORDER BY ordered_on`", "Haan, filter aur sort dono", "Rows pehle se sorted nikalti hain"],
+    ["Pehle column par range: `status <> 'cancelled' AND ordered_on = '2026-06-10'`", "Mainly pehla column", "Range ke baad ke columns aam taur par search ko aur narrow nahi kar paate"]
+  ]},
+  {"title": "Column order ka recipe", "text": "Jo columns equality se test hote hain unhe pehle rakho, phir wo jo range ya sort ke liye use hota hai. Ise aksar ESR guideline kehte hain: **equality, sort, range**."},
+  {"text": "Covering indexes"},
+  {"text": "Agar index me wo har column hai jo query ko chahiye, to InnoDB sirf index se jawab de deta hai aur clustered index me kabhi jata hi nahi. Ye **covering index** hai. EXPLAIN (agla lecture) ise `Using index` ki tarah dikhata hai."},
+  {"title": "covered ya nahi", "notes": [
+    {"text": "status aur ordered_on dono index me hain: covered"},
+    {"text": "Phir bhi covered: har secondary index primary key saath rakhta hai"},
+    {"text": "customer_id index me nahi hai, isliye har match ke liye doosra lookup chahiye"}
+  ]},
+  {"text": "Walkthrough: (status, ordered_on) index par teen queries"},
+  {"title": "Har query kaunse trees visit karti hai", "head": ["Query", "Secondary index", "Clustered index"], "rows": [
+    ["`SELECT ordered_on ... WHERE status = 'delivered'`", "`delivered` par jump karo, dates padho", "Visit nahi hota: covered"],
+    ["`SELECT id, ordered_on ...`", "Wahi; id pehle se leaf me hai", "Visit nahi hota: covered"],
+    ["`SELECT * ...`", "`delivered` par jump karo, ids 101 aur 102 jama karo", "`customer_id` laane ke liye har id par ek lookup"]
+  ]},
+  {"text": "Do rows ke saath extra lookups ka kuch kharcha nahi. 200,000 matching rows ke saath wo 200,000 alag chakkar hain, aur optimizer decide kar sakta hai ki poori table scan karna sasta hai."},
+  {"text": "Index ignore kyun hota hai"},
+  {"tabs": [
+    {"label": "Index use nahi ho sakta", "notes": [
+      {"text": "Function column ki value ko index se chhupa deta hai"},
+      {"text": "Shuru me wildcard ho to starting point hi nahi milta"},
+      {"text": "Column par arithmetic"},
+      {"text": "Text column ko number se compare karna: har value convert karni padti hai"}
+    ]},
+    {"label": "Rewritten", "notes": [
+      {"text": "Bare column par plain range index use kar sakti hai"},
+      {"text": "Arithmetic ko doosri taraf le jao"}
+    ]}
+  ]},
+  {"text": "Index column me stored value ke hisaab se sorted hota hai, us se nikali hui kisi cheez ke hisaab se nahi. `YEAR(ordered_on)` ke baare me poochoge to wo sorted order use nahi hota, isliye har row calculate hoti hai aur check hoti hai. Column ko bare rakho aur kaam doosri taraf le jao."},
+  {"text": "Optimizer ek usable index ko is wajah se bhi skip kar sakta hai ki scan sasta hai: table bahut chhoti hai, ya condition uske bade hisse se match karti hai. **Selectivity** batati hai ki condition kitni kam rows rakhti hai. Email column highly selective hai; yes/no flag nahi."},
+  {"text": "Doosre index features"},
+  {"title": "prefix, functional, descending aur full-text", "notes": [
+    {"text": "Sirf pehle 10 characters ko index karo. TEXT columns ke liye zaroori"},
+    {"text": "Functional index (8.0.13+) expression ka result store karta hai. Double brackets dhyan do"},
+    {"text": "Index ke andar DESC order 8.0 se honour hota hai"},
+    {"text": "Full-text search poore words match karta hai, LIKE ke ulta"}
+  ]},
+  {"title": "Indexes free nahi hain", "text": "Har insert, delete, aur indexed column ka update index ko bhi update karta hai, aur indexes disk space aur buffer pool memory lete hain. Real queries ke liye indexes jodo, aur unused ya duplicate wale hata do. Agar `(a, b)` pehle se hai to `(a)` par index redundant hai."},
+  {"text": "Indexes ko apne WHERE, JOIN aur ORDER BY clauses se design karo, kabhi columns ki us list se nahi jo \"important lagte hain\"."},
+  {"q": "Ek table me ek hi index `(country, city)` par hai. Kaunsi condition use normal tarike se use NAHI kar sakti?", "options": [
+    "country = 'IN'",
+    "city = 'Pune'",
+    "country = 'IN' AND city = 'Pune'",
+    "city = 'Pune' AND country = 'IN'"
+  ], "why": "Akela city leftmost column skip karta hai. WHERE me conditions kis order me likhi hain isse fark nahi padta, isliye aakhri option theek hai."},
+  {"title": "Interview corner", "items": [
+    {"q": "B+tree hi kyun, hash table ya binary tree kyun nahi?", "a": "Hash table sirf exact matches ka jawab deta hai, ranges ya sorting ka nahi. Binary tree gehra hota hai, isliye bahut disk reads chahiye. B+tree har page me saikdon keys pack karta hai, chhichla rehta hai, aur range scans ke liye leaves ko linked rakhta hai."},
+    {"q": "Clustered versus secondary index?", "a": "Clustered index table khud hai, primary key se ordered, leaves me poori rows ke saath. Secondary index apne columns ke saath primary key store karta hai, isliye lookup me doosri search lag sakti hai."},
+    {"q": "Covering index kya hota hai?", "a": "Aisa index jisme query ke padhne wale saare columns hon, taaki row tak jaana na pade. EXPLAIN `Using index` dikhata hai."},
+    {"q": "Zyada indexes nuksaan kyun kar sakte hain?", "a": "Har ek writes ko slow karta hai, memory aur disk leta hai, aur optimizer ko chunne ke liye zyada plans deta hai, jo kabhi kabhi galat chun leta hai."},
+    {"q": "Bahut badi live table me index kaise add karte ho?", "a": "InnoDB secondary indexes online add karta hai, build karte time reads aur writes allow karta hai. Shuru aur end me use ek chhota metadata lock chahiye, isliye lamba chalne wala transaction use block kar sakta hai, aur ye replicas ko lag karwa sakta hai. Pehle test karo, aur gh-ost ya pt-online-schema-change jaise tools par vichar karo."}
+  ]},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["Index hai lekin use nahi ho raha", "Column par function, ya shuru me `%`", "Aise rewrite karo ki column akela rahe"],
+    ["Text column ko number se compare karna slow hai", "Pehle har value convert karni padti hai", "Quote karo: `phone = '9876'`"],
+    ["Doosre column par query slow hai", "Leftmost prefix rule", "Aisa index jodo jo us column se shuru ho"],
+    ["Inserts slow ho gaye", "Bahut zyada indexes", "Unused aur duplicate wale hata do"]
+  ]},
+  {"title": "Khud try karo", "text": "`SELECT title, price FROM books WHERE category = ? ORDER BY price` ko kaunsa ek index serve karta hai? Use banao aur `EXPLAIN` se check karo. Sahi jawab `(category, price, title)` hai: plan tumhare index ka naam batata hai aur `Extra` me `Using index` dikhta hai, `Using filesort` nahi. Bahut chhoti table par optimizer kuch aur chunne ke liye free hai, isliye ise ek badi copy par bhi try karo."},
+  {"items": [
+    "Index ke bina MySQL poori table scan karta hai.",
+    "InnoDB indexes B+trees hain: chhichle, sorted, linked leaves ke saath.",
+    "Table hi clustered index hai; secondary indexes primary key saath rakhte hain.",
+    "Composite indexes leftmost prefix rule follow karte hain.",
+    "Covering indexes doosre lookup se bachate hain.",
+    "Functions, leading wildcards aur type mismatch indexes ko disable kar dete hain."
+  ]}
+ ]
+}

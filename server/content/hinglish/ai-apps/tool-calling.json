@@ -1,0 +1,151 @@
+{
+ "title": "Tool / function calling",
+ "summary": "Model tumhare functions ko \"use\" kaise karta hai: maango, chalao, wapas do wala loop, approvals aur safety ke saath.",
+ "part": "Part 2 · Making models reliable",
+ "blocks": [
+  {"text": "Model kuch nahi kar sakta. Tumhara code karta hai."},
+  {"text": "Model sirf output tokens banata hai. Wo tumhara database check nahi kar sakta, na email bhej sakta hai. **Tool calling** (jise function calling bhi kehte hain) us khaali jagah ko bharne wala samjhauta hai: tum functions describe karte ho; model reply karta hai \"please `get_order_status` ko `{ orderId: \"A12\" }` ke saath call karo\"; **tumhara code** use chalata hai aur result wapas bhejta hai; model final answer likhta hai."},
+  {"title": "Tool-calling loop", "messages": [
+    {"text": "Where is order A12?"},
+    {"text": "messages + tool list"},
+    {"text": "tool_use: get_order_status"},
+    {"text": "validate + permission check"},
+    {"text": "A12 dhundo"},
+    {"text": "shipped, Friday"},
+    {"text": "messages + tool_result"},
+    {"text": "end_turn: \"Arrives Friday\""},
+    {"text": "final answer"}
+  ]},
+  {"text": "Messages dikhte kaise hain"},
+  {"tabs": [
+    {"label": "1. Tum bhejte ho"},
+    {"label": "2. Model maangta hai"},
+    {"label": "3. Tum reply karte ho"}
+  ]},
+  {"text": "Dhyaan do ki result role `user` wale message me jaata hai. API me yahan alag \"tool\" speaker nahi hai; use `tool_result` block type mark karta hai. (Kuch doosre providers dedicated tool role ya item use karte hain.)"},
+  {"text": "`id` ek claim ticket jaisi hai. Model ticket `toolu_01` ke under kaam maangta hai, aur tumhare answer par wahi ticket hona chahiye. Isi se use pata chalta hai ki kaun sa result kis request ka hai, khaas kar jab usne ek saath kai maange hon."},
+  {"title": "Ye ek loop hai", "text": "Ek user sawaal kai model calls karwa sakta hai: tool request, result, ek aur tool request, result, phir final text. Tum tab tak loop chalate ho jab tak model maangna band na kare, ya jab tak tumhari step limit na aa jaye."},
+  {"title": "Messages array har step par badhta hai", "rows": [
+    {"label": "Call 1 bhejti hai"},
+    {"label": "Call 2 bhejti hai"},
+    {"label": "Call 3 bhejti hai"}
+  ], "caption": "Highlighted entries naye hain. Tumhara code dono jodta hai: model ne kya maanga, aur tumhe kya mila."},
+  {"text": "Ek nakli model ke saath loop chalao"},
+  {"text": "Loop normal code hai, isliye key ke bina bhi practise kar sakte ho. Yahan `fakeModel` API ki jagah khada hai: wo tab tak tool maangta hai jab tak result na dekh le, phir answer deta hai."},
+  {"title": "fake-loop.js", "notes": [
+    {"text": "Ek stand-in, taaki tum akela control flow dekh sako. Asli model ye tool description se decide karta hai."},
+    {"text": "Step limit."},
+    {"text": "Pehle model ki ki hui request..."},
+    {"text": "...phir tumhara result, wahi id ke saath."}
+  ]},
+  {"text": "Tool ko achhe se define karna"},
+  {"text": "Model tool ko call kare ya nahi aur kaise, ye wo uske **name, description aur schema** se decide karta hai. Ye prompt ka hissa hain. Dhundhli definitions galat calls karwati hain."},
+  {"left": {"title": "Weak", "items": [
+    "Kya dhundta hai?",
+    "q me kya jaayega?",
+    "Ise kab use nahi karna chahiye?"
+  ]}, "right": {"title": "Strong", "items": [
+    "Saaf verb aur noun wala naam",
+    "Batata hai kab use karna hai aur kab nahi",
+    "Argument ka format samjhaya gaya hai"
+  ]}},
+  {"text": "Tool definition me `strict: true` jodne se API argument schema ko enforce karti hai, bilkul structured outputs ki tarah. Schema me `additionalProperties: false` chahiye. Ids jaisi values ko tum phir bhi khud validate karte ho."},
+  {"text": "Ek poora loop"},
+  {"title": "tool-loop.js", "notes": [
+    {"text": "Model ke likhe arguments ko bilkul ek ajnabi ki request body ki tarah treat karo."},
+    {"text": "`userId` tumhare login session se aata hai, model se kabhi nahi. Warna koi bhi ids guess karke kisi ka bhi order padh leta."},
+    {"text": "Step limit endless loops aur bekaabu bill ko rokti hai."},
+    {"text": "Results se pehle assistant turn ko jaise ka taisa append karo."},
+    {"text": "Ek reply me kai `tool_use` blocks ho sakte hain. Unhe saath chalao aur SAARE results ek hi message me wapas do."},
+    {"text": "Failures ko crash karne ke bajay model ko report karo. Wo aksar id theek kar leta hai ya user se poochta hai."}
+  ]},
+  {"text": "Us loop ko dhyaan se dekho to bas chaar moves hain: model se poocho, jo usne maanga wo chalao, dono ko `messages` me jodo, phir poocho. Baaki sab protection hai: step limit, checks aur error messages."},
+  {"q": "Model stop_reason \"tool_use\" ke saath respond karta hai. Tumhare server ko ab kya karna hai?", "options": [
+    "Wo response user ko final ki tarah dikha do",
+    "Tool chalao, wahi id ke saath tool_result bhejo, aur model ko dobara call karo",
+    "Bilkul wahi request retry karo",
+    "max_tokens badhao"
+  ], "why": "Model result ka intezaar kar raha hai. Har `tool_use` block ko ek matching `tool_result` chahiye."},
+  {"text": "Wahi loop doosre provider par"},
+  {"title": "Tool calling: do APIs ek saath", "head": ["Step", "Anthropic Messages API", "OpenAI Responses API"], "rows": [
+    ["Define", "`name`, `description`, `input_schema`", "`type: \"function\"`, `name`, `description`, `parameters`"],
+    ["Model maangta hai", "`tool_use` block, `id` aur `input` (ek object) ke saath", "`function_call` item, `call_id` aur `arguments` (ek JSON **string**) ke saath"],
+    ["Tum jawab dete ho", "`tool_result` block, `tool_use_id` ke saath", "`function_call_output` item, `call_id` aur `output` ke saath"],
+    ["Call force karo", "`tool_choice` `any` ya `tool` (model par depend karta hai)", "`tool_choice: \"required\"` ya ek named function"]
+  ]},
+  {"text": "Tools kab use ho, ise control karna"},
+  {"title": "tool_choice settings", "head": ["Setting", "Effect", "Note"], "rows": [
+    ["`{ type: \"auto\" }`", "Model decide karta hai", "Default"],
+    ["`{ type: \"none\" }`", "Is turn me koi tool call nahi", "Final summary ke liye"],
+    ["`{ type: \"any\" }`", "Koi na koi tool call karna hi hai", "Sabse naye Claude models accept nahi karte"],
+    ["`{ type: \"tool\", name }`", "Wahi tool call karna hi hai", "Sabse naye Claude models accept nahi karte"]
+  ]},
+  {"title": "Ek purani extraction trick", "text": "Tumhe aisa code dikhega jo ek nakli tool define karke use force karta hai, sirf JSON wapas paane ke liye. Ye un providers aur models par abhi bhi chalta hai jo forcing allow karte hain. Jahan forcing 400 deti hai, wahan structured outputs (pichhla lecture) use karo."},
+  {"text": "Risky actions ke liye human approval"},
+  {"text": "Order padhna harmless hai. Refund dena nahi. Jo tools cheezein badalte hain, unke liye tumhare code ko ruk jana chahiye, user ko exactly dikhana chahiye ki kya hoga, aur click ke baad hi chalana chahiye."},
+  {"title": "Approval gate", "steps": [
+    {"label": "tool_use: refund", "sub": "model propose karta hai"},
+    {"label": "Pending ke roop me save", "sub": "name, args, user"},
+    {"label": "User confirm karta hai", "sub": "amount + order dekhta hai"},
+    {"label": "Server execute karta hai", "sub": "permission dobara check"}
+  ], "edges": ["chalao mat", "dikhao", "click"]},
+  {"title": "approval.js: tool name se gate", "notes": [
+    {"text": "List code me rehti hai. Model bahas karke isse bach nahi sakta."},
+    {"text": "Tumhara \"Approve\" button tumhare apne endpoint ko call karta hai, jo exactly saved arguments chalata hai."},
+    {"text": "Model ko sach batao taaki wo aise refund ka elaan na kare jo hua hi nahi."}
+  ]},
+  {"text": "Gate isliye kaam karta hai kyunki wo tumhare code me ek saada `if` hai. \"Refund se pehle hamesha poochho\" likha prompt ek request hai. Ek function jo refund chalata hi nahi, wo guarantee hai."},
+  {"text": "Doosra hissa: Approve button"},
+  {"text": "Pending action tumhare database me tab tak padi rehti hai jab tak koi insaan decide na kare. Use chalane wale endpoint ko pakka karna hai ki wo **usi** ki action hai, aur wo **ek hi baar** chale, chahe button double-click ho."},
+  {"title": "approve-route.js", "notes": [
+    {"text": "Row ko claim karo aur check karo, ek hi statement me. Doosre click ko koi `pending` row nahi milti."},
+    {"text": "Owner check phir se."},
+    {"text": "SAVED arguments chalata hai. Model se dobara nahi poocha jata, isliye wo amount badal nahi sakta."}
+  ]},
+  {"text": "SDK ko loop chalane do"},
+  {"text": "Jab loop samajh aa jaye, SDK ka **tool runner** (ek beta feature) use tumhare liye likh sakta hai. Tum har tool ko ek zod schema aur ek `run` function dete ho."},
+  {"title": "runner.js", "notes": [
+    {"text": "Function ke andar banaya gaya hai taaki `run` is request ka `userId` dekh sake."},
+    {"text": "Helper ise JSON Schema me badalta hai aur `run` call karne se pehle arguments validate karta hai."},
+    {"text": "Step limit, runner style me."}
+  ]},
+  {"text": "Providers **server tools** bhi dete hain jo unki taraf chalte hain, jaise web search aur code execution. Tum unhe `tools` me list karte ho aur results usi response me aate hain; tumhe koi `run` function nahi likhna padta. Server tools ki lambi run `stop_reason: \"pause_turn\"` par khatam ho sakti hai: us reply ko assistant message ki tarah append karo aur dobara call karo, model aage badh jata hai."},
+  {"text": "Safety rules"},
+  {"title": "Tools tumhari attack surface hain", "text": "Prompting lectures ka **prompt injection** yaad karo: jo text model padhta hai usme instructions ho sakti hain. Ek zehreeli web page ya email model se aisa tool maangwa sakta hai jo tumne socha hi nahi tha. Isliye har call ko code me authorize karo, arguments validate karo, read-only tools ko prefer karo, aur har destructive cheez ke liye approval maango."},
+  {"items": [
+    "**Results chhote rakho.** Bas kuch zaroori fields wapas do, 500 rows nahi. Jo bhi return hota hai wo aage ke turns me dobara bheja jata hai.",
+    "**Secrets bahar rakho.** Tool result me kabhi passwords ya tokens return mat karo.",
+    "**Slow tools ko time out karo**, aur har call ko arguments, result aur duration ke saath log karo.",
+    "**Tool list chhoti aur alag-alag rakho.** Overlapping tools choice ko confuse karte hain, aur har definition input tokens kharch karti hai."
+  ]},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Possible cause", "Fix"], "rows": [
+    ["400 jo kehta hai ki ek `tool_use` ka `tool_result` nahi hai", "Tumne ek call chhod di, ya results alag messages me bheje", "Har id ke liye ek `tool_result`, sab ek hi user message me"],
+    ["Model tumhara tool kabhi call nahi karta", "Dhundhli description, ya use zaroorat nahi lagti", "Batao kab use karna hai; system prompt me uska naam lo"],
+    ["Wo galat tool chunta hai", "Do tools overlap karte hain", "Unhe merge karo, ya dono me boundary describe karo"],
+    ["Wo baar-baar call karta hai", "Result unclear hai ya error kuch nahi batata", "Madad karne wala message return karo, jaise \"No order A99. Ask the user to check the id\""],
+    ["Wo kehta hai refund ho gaya par hua nahi", "Result ne nahi bataya ki wo pending hai", "Asli state shabdon me return karo"],
+    ["Duplicate email ya charge", "Retry hue loop ne action do baar chala di", "Idempotency key use karo (ek unique id jisse repeat ignore ho jaye)"]
+  ]},
+  {"title": "Khud try karo", "text": "`fake-loop.js` ko extend karo: nakli model ko order `A99` maangne par lagao, aur apne code se `is_error: true` ke saath `{ error: \"No order A99\" }` return karwao. Nakli model error dekhe to maafi ke saath answer de. **Sahi result:** do steps, koi crash nahi, aur final line jo kehti hai ki order nahi mila."},
+  {"title": "Real life me", "text": "Model ek manager hai jo sirf notes likh sakta hai: \"Please look up order A12.\" Ek assistant (tumhara code) cabinet kholta hai, note par answer likhta hai aur wapas thama deta hai. Assistant aise notes ko mana bhi kar deta hai jo kuch aisa maangte hain jo customer ko dekhne ki ijazat nahi."},
+  {"q": "Tool call ka user id kahan se aana chahiye?", "options": [
+    "Model ke likhe tool arguments se",
+    "Tumhare authenticated server session se",
+    "System prompt se, taaki model use aage pass kare",
+    "Ek hidden form field se"
+  ], "why": "Model jo bhi likhta hai wo user ke type kiye text se prabhavit ho sakta hai. Identity sirf tumhari auth layer se aati hai."},
+  {"title": "Interview check", "items": [
+    {"q": "Kya LLM function execute karta hai?", "a": "Nahi. Wo ek structured request (naam aur arguments) nikalta hai. Tumhari application use execute karti hai aur result wapas deti hai."},
+    {"q": "Tool use ko safe kaise rakhte ho?", "a": "Arguments validate karo, tool ke andar per user authorize karo, least privilege do, destructive actions ke liye approval maango, step limits aur timeouts lagao, aur har call log karo."},
+    {"q": "Tool descriptions kyun matter karti hain?", "a": "Wo prompt ka hissa hain. Model unhi se tools chunta hai aur arguments bharta hai."},
+    {"q": "Parallel tool calls kya hain?", "a": "Ek reply me kai `tool_use` blocks. Unhe chalao aur saare results ek message me saath wapas do."}
+  ]},
+  {"items": [
+    "Model maangta hai, tumhara code chalata hai, result wapas jaata hai, model answer deta hai.",
+    "Step limit ke saath loop chalao; har `tool_use` id ko ek `tool_result` se match karo.",
+    "Name, description aur schema prompts hain.",
+    "Code me validate aur authorize karo; risky actions ke liye approval.",
+    "Errors ko results ki tarah return karo taaki model sambhal sake."
+  ]}
+ ]
+}

@@ -1,0 +1,119 @@
+{
+ "title": "HTTP aur Virtual Environments",
+ "summary": "Web server asal me kya karta hai, wire par kya travel karta hai, aur har project ko uske apne packages kaise do.",
+ "part": "Part 1 · Web Foundations",
+ "blocks": [
+  {"text": "Script se server tak"},
+  {"text": "Ab tak jo Python programs tumne likhe, wo start hote hain, apna kaam karte hain aur exit ho jaate hain. **Web server** alag hota hai. Wo start hota hai, phir **wait** karta hai. Jab network par koi request aati hai, wo tumhare code ka kuch hissa chalata hai, jawab bhejta hai aur wapas wait karne lagta hai. Ye minute me hazaaron baar ho sakta hai, un logon ke liye jinhe tum kabhi dekhoge bhi nahi."},
+  {"text": "Jo program sawaal poochta hai wo **client** hai: browser, mobile app, React page ya koi doosri Python script. Jo program wait karke jawab deta hai wo tumhara **server** hai. Dono **HTTP** se baat karte hain, jo sawaal aur jawab ko text me likhne ke simple rules ka set hai."},
+  {"title": "Ek help desk", "text": "Script ek letter hai jo tum ek baar likhte ho. Server help desk par baitha insaan hai. Jab tak koi aa kar sawaal na pooche, wo kuch nahi karta. Phir ek fixed procedure se us ek sawaal ko handle karta hai aur agle bande ka wait karta hai. Wo kaam dhundhne idhar-udhar nahi ghoomta."},
+  {"title": "Ek request aur ek response", "messages": [
+    {"text": "GET /tickets/7"},
+    {"text": "ticket 7 dhundo"},
+    {"text": "ek row"},
+    {"text": "200 OK + JSON"}
+  ]},
+  {"text": "Wire par kya travel karta hai"},
+  {"title": "Ek raw request, phir response", "notes": [
+    {"text": "Method, path aur query string. Method batata hai ki tum kya karna chahte ho"},
+    {"text": "Headers message ke baare me Name: value wali lines hoti hain. Ye wali kehti hai ki body JSON hai"},
+    {"text": "Ye proof hai ki kaun pooch raha hai. Isse tum auth wale lecture me banaoge"},
+    {"text": "Body. Ek blank line use headers se alag karti hai"},
+    {"text": "Status code wo pehli cheez hai jo client check karta hai"}
+  ]},
+  {"title": "Methods jo tum use karoge", "head": ["Method", "Matlab", "Example", "Dobara chalana safe hai?"], "rows": [
+    ["`GET`", "Padhna", "`GET /tickets/7`", "Haan, kuch change nahi hota"],
+    ["`POST`", "Create karna ya action chalana", "`POST /tickets`", "Nahi, do bann sakte hain"],
+    ["`PUT`", "Poora replace karna", "`PUT /tickets/7`", "Haan, final result same rehta hai"],
+    ["`PATCH`", "Kuch fields badalna", "`PATCH /tickets/7`", "Guarantee nahi"],
+    ["`DELETE`", "Hataana", "`DELETE /tickets/7`", "Haan, deleted hi rehta hai"]
+  ]},
+  {"title": "Status codes jo yaad rakhne layak hain", "head": ["Code", "Naam", "Kab use karein"], "rows": [
+    ["200", "OK", "Read ya update kaam kar gaya"],
+    ["201", "Created", "Nayi cheez ban gayi"],
+    ["204", "No Content", "Kaam ho gaya aur wapas bhejne ko kuch nahi hai"],
+    ["400", "Bad Request", "Request ka koi matlab nahi banta"],
+    ["401", "Unauthorized", "Hume nahi pata tum kaun ho"],
+    ["403", "Forbidden", "Hume pata hai tum kaun ho, aur tumhe ye karne ki permission nahi hai"],
+    ["404", "Not Found", "Aisi koi cheez hai hi nahi"],
+    ["409", "Conflict", "Ye existing data se takra raha hai, jaise email pehle se liya hua hai"],
+    ["422", "Unprocessable Content", "Data ka shape ya type galat hai"],
+    ["429", "Too Many Requests", "Client bahut jaldi jaldi call kar raha hai"],
+    ["500", "Internal Server Error", "Tumhara code crash ho gaya"]
+  ]},
+  {"text": "Families yaad rakh lo to baaki andaza lag jata hai: **2xx** kaam ho gaya, **3xx** kahin aur dekho, **4xx** caller se galti hui, **5xx** server se galti hui."},
+  {"q": "Ek logged-in user doosri team ka ticket delete karne ki koshish karta hai aur use allowed nahi hai. Kaun sa status code sabse fit baithta hai?", "options": ["401 Unauthorized", "404 Not Found sirf tab jab ticket kabhi tha hi nahi", "403 Forbidden", "500 Internal Server Error"], "why": "Server ko pata hai ki user kaun hai, isliye ye 401 nahi hai. User ke paas bas permission nahi hai, aur wo 403 hai."},
+  {"text": "Sirf standard library wala server"},
+  {"text": "Framework use karne se pehle dekho ki wo tumhare liye kaam kya karta hai. Python ke saath ek chhota sa server module aata hai. Ye raha ek endpoint haath se likha hua."},
+  {"title": "raw_server.py", "notes": [
+    {"text": "Paths tumhe khud compare karne padte hain. Teen endpoints ke baad ye dukhne lagta hai"},
+    {"text": "Network bytes le jata hai, isliye tum dict ko JSON text me aur phir bytes me convert karte ho"},
+    {"text": "Har header tumhe khud yaad rakhna padta hai"},
+    {"text": "127.0.0.1 ka matlab sirf ye machine. 8000 port hai. serve_forever requests ka wait karta rehta hai"}
+  ]},
+  {"text": "Isse `python3 raw_server.py` se chalao, phir browser me `http://127.0.0.1:8000/health` kholo. `Ctrl + C` se band karo. Ye kaam karta hai, par routing, input checking, error handling aur documentation sab missing hain. Ye sab **web framework** deta hai, jaise FastAPI ya Django."},
+  {"title": "Python web app ke pieces", "layers": [
+    {"label": "Tumhara code", "sub": "functions jo requests ka jawab dete hain"},
+    {"label": "Framework", "sub": "FastAPI ya Django: routing, validation, errors"},
+    {"label": "ASGI ya WSGI", "sub": "server aur framework ke beech ka agreed interface"},
+    {"label": "Application server", "sub": "Uvicorn ya Gunicorn: connections accept karta hai, HTTP bolta hai"},
+    {"label": "Operating system", "sub": "network sockets aur ports"}
+  ]},
+  {"text": "**WSGI** purana interface hai aur har worker thread par ek request handle karta hai. **ASGI** naya hai aur `async` code aur long-lived connections support karta hai. FastAPI ASGI hai. Django dono support karta hai."},
+  {"text": "Walkthrough: server ek request ke saath kya karta hai"},
+  {"items": [
+    {"title": "Client connection kholta hai", "text": "Browser host name lookup karke IP address nikalta hai aur ek **port** se connect hota hai, jo ek number hota hai aur us machine par ek program chunta hai. Yahan port 8000, HTTPS ke liye 443."},
+    {"title": "Wo text bhejta hai", "text": "Pehli line `GET /health HTTP/1.1` hoti hai, uske baad headers aur ek khali line. `GET` me aam taur par body nahi hoti."},
+    {"title": "Tumhara code chuna jata hai", "text": "Server method aur path padhta hai. `do_GET` chalta hai, aur `self.path` `\"/health\"` hota hai."},
+    {"title": "Tum jawab banate ho", "text": "Status 200, ek `Content-Type` header jo kehta hai ki body JSON hai, aur ek `Content-Length` header jo batata hai ki aage kitne bytes aa rahe hain."},
+    {"title": "Client use padhta hai", "text": "Wo pehle status check karta hai, phir content type ke hisaab se body parse karta hai. Server wapas wait karne lagta hai."}
+  ]},
+  {"title": "URL ke parts", "head": ["`https://api.example.com:443/tickets/7?full=true` ka part", "Naam", "Kis kaam aata hai"], "rows": [
+    ["`https`", "scheme", "Kaun sa protocol, aur encrypted hai ya nahi"],
+    ["`api.example.com`", "host", "Kaun si machine"],
+    ["`443`", "port", "Us machine par kaun sa program (aksar likha nahi jata)"],
+    ["`/tickets/7`", "path", "Tumhe kaun si cheez chahiye"],
+    ["`full=true`", "query string", "Options, `name=value` pairs me, `&` se jude hue"]
+  ]},
+  {"text": "Virtual environments"},
+  {"text": "Frameworks third-party packages hote hain. Agar tum sab kuch globally install kar doge, to project A aur project B versions par lad padenge. **Virtual environment** ek project ke packages ka private folder hai."},
+  {"title": "Option 1: venv aur pip, jo Python ke saath aate hain", "notes": [
+    {"text": "Ek .venv folder banata hai jisme apna interpreter aur package directory hoti hai"},
+    {"text": "Activate karne se python aur pip us folder ko point karne lagte hain, sirf isi terminal me"},
+    {"text": "Quotes tumhare shell ko square brackets ko special treat karne se rokte hain"},
+    {"text": "Exact versions record karta hai taaki doosri machine par wahi setup dobara ban sake"}
+  ]},
+  {"title": "Option 2: uv, ek fast tool jo ab bahut teams use karti hain", "notes": [
+    {"text": "pyproject.toml file ke saath ek project banata hai"},
+    {"text": "Package install karta hai aur use pyproject.toml aur uv.lock me record karta hai"},
+    {"text": "Project environment ke andar chalta hai, activation ka step nahi hota"},
+    {"text": "Doosri machine par exact locked versions dobara bana deta hai"}
+  ]},
+  {"text": "`.venv` ko kabhi Git me commit mat karo. Wo bada hota hai aur tumhari machine se bandha hota hai. **List** commit karo (`requirements.txt`, ya `pyproject.toml` aur `uv.lock`) aur `.venv` ko `.gitignore` me daalo."},
+  {"title": "Kaun sa Python version?", "text": "Ye notes maan kar chalte hain ki Python **3.12 ya usse naya** hai, jisme current FastAPI, SQLAlchemy aur Django aa jaate hain. `python3 --version` se check karo. Naye project ke liye ek recent version lo jo tumhari saari libraries support karti hon."},
+  {"title": "Install karne ke baad ModuleNotFoundError", "text": "Classic wajah: tumne install ek environment me kiya aur chalaya doosre se. `which python` chalao (Windows: `where python`). Ye `.venv` ke andar point karna chahiye."},
+  {"text": "Python se API call karna"},
+  {"text": "Tumhara server aksar khud bhi client banega, jaise payment service, CRM ya model ko call karte waqt. Client side dekhne se server side bhi zyada clear ho jata hai. Raw server ek terminal me chal raha ho, to ye doosre me chalao."},
+  {"title": "client.py: sirf standard library", "notes": [
+    {"text": "Timeout hamesha set karo, warna chup baitha server tumhare program ko hamesha ke liye hang kar sakta hai"},
+    {"text": "json.load response bytes ko wapas Python data bana deta hai"},
+    {"text": "urllib 4xx aur 5xx par raise karta hai. Doosri libraries shayad na karein, isliye status hamesha check karo"}
+  ]},
+  {"text": "**JSON** usual body format hai. Ye Python dicts aur lists jaisa dikhta hai, par ye plain text hai, jisme `True`, `False` aur `None` ki jagah `true`, `false` aur `null` hote hain, aur sirf double quotes chalte hain. Real projects me tum `httpx2`, `httpx` ya `requests` jaisi friendly client library use karoge, neeche ideas wahi rehte hain."},
+  {"q": "Python projects virtual environment kyun use karte hain?", "options": ["Har project ke package versions ko doosre projects se alag rakhne ke liye", "Python code ko tez chalane ke liye", "Source code ko encrypt karne ke liye", "Python install kiye bina app chalane ke liye"], "why": "Virtual environment ek isolated package folder hai, isliye ek project ke liye library upgrade karne se doosra project nahi tootta."},
+  {"title": "Interview round", "items": [
+    {"q": "Jab client tumhari API call karta hai to kya hota hai?", "a": "Client host name resolve karta hai, connection kholta hai, aam taur par use TLS se encrypt karta hai, aur HTTP request bhejta hai. Application server use parse karke framework ko deta hai, jo route match karta hai, tumhara function chalata hai aur status code, headers aur body wapas bhejta hai."},
+    {"q": "HTTP stateless hai, iska kya matlab hai?", "a": "Server pichli requests yaad nahi rakhta. Jo kuch use chahiye, jaise tum kaun ho, wo har request ke saath aana chahiye, aam taur par cookie ya token ke roop me."},
+    {"q": "WSGI aur ASGI me kya difference hai?", "a": "WSGI ek synchronous interface hai: ek worker har thread par ek time me ek request handle karta hai. ASGI asynchronous hai, isliye ek process kai slow operations ka ek saath wait kar sakta hai, aur wo streaming aur WebSockets support karta hai."},
+    {"q": "Virtual environment me kya hota hai?", "a": "Ek Python interpreter ka link ya copy aur ek alag site-packages directory. Activate karne se tumhara PATH badal jata hai, taaki `python` aur `pip` usi ko use karein."}
+  ]},
+  {"title": "Khud try karo", "text": "`raw_server.py` me ek `GET /time` path add karo jo `datetime.now().isoformat()` se `{\"now\": \"...\"}` return kare, use restart karo, aur call karo: `curl -i http://127.0.0.1:8000/time`. Sahi result me `200 OK`, `Content-Type: application/json` aur tumhara JSON dikhna chahiye. `curl -i .../nope` ab bhi `404` dikhana chahiye."},
+  {"items": [
+    "Server requests ka wait karta hai aur har ek ka jawab deta hai. Pehle client bolta hai.",
+    "Request me method, path, headers aur optional body hoti hai. Response me status code, headers aur optional body hoti hai.",
+    "4xx ka matlab caller galat tha. 5xx ka matlab tumhara server fail hua.",
+    "Framework routing, parsing aur validation sambhal leta hai, taaki tum sirf logic likho.",
+    "Har project ka ek virtual environment, aur dependency list commit karo, folder nahi."
+  ]}
+ ]
+}

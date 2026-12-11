@@ -1,0 +1,128 @@
+{
+ "title": "Middleware, guards, interceptors aur request lifecycle",
+ "summary": "Request jis exact order me travel karti hai, aur har kaam ke liye kaun sa tool chunna hai.",
+ "part": "Part 2 · Requests done properly",
+ "blocks": [
+  {"text": "Express me lagbhag sab kuch middleware hai: logging, auth, error handling. Nest in kaamon ko alag tools me baant deta hai jinki ==fixed jagah aur fixed order== hota hai. Order ek baar seekh lo, to tum predict kar sakte ho ki koi bhi Nest app kya karegi."},
+  {"title": "Airport", "text": "Entrance ke darwaze sabko andar aane dete hain aur shayad ginti bhi karte hain (middleware). Passport control decide karta hai ki tum aage ja sakte ho ya nahi (guard). Staff member note karta hai ki tum lounge me kab gaye aur kab nikle (interceptor). Baggage tola aur rules ke hisaab se repack kiya jata hai (pipe). Lost property wala jo bhi galat ho wo sambhalta hai (filter)."},
+  {"title": "Request lifecycle", "steps": [
+    {"label": "1. Middleware", "sub": "raw req aur res"},
+    {"label": "2. Guards", "sub": "kya ye request aage badh sakti hai?"},
+    {"label": "3. Interceptors (before)", "sub": "timers start karo, cache check karo"},
+    {"label": "4. Pipes", "sub": "arguments convert aur validate karo"},
+    {"label": "5. Handler aur services"},
+    {"label": "6. Interceptors (after)", "sub": "result ko shape do"},
+    {"label": "7. Response"}
+  ], "caption": "Exception filters raaste me jo bhi throw ho use pakad lete hain aur uski jagah error response bhejte hain."},
+  {"text": "Middleware"},
+  {"text": "Bilkul wahi jo tum Express se jaante ho: `req`, `res`, `next` wala function. Ye ==Nest ko pata chalne se pehle chalta hai ki kaun sa handler use hoga==, isliye wo us handler ke decorators nahi padh sakta."},
+  {"title": "Har request ke liye ek request id", "notes": [
+    {"text": "Ise bhool gaye to request hang ho jati hai"},
+    {"text": "Middleware yahan bind hota hai, decorator se nahi"},
+    {"text": "Saare routes, Express 5 wildcard syntax me"}
+  ]},
+  {"text": "`helmet()` ya `compression()` jaise plain Express middleware ko `main.ts` me `app.use()` se add kar sakte ho."},
+  {"text": "Guards"},
+  {"text": "**Guard** ek sawaal ka jawab `true` ya `false` me deta hai: kya ye request aage ja sakti hai? Ise `ExecutionContext` milta hai, jo middleware ke ulat, ==jaanta hai ki kaun si class aur method chalne wale hain==. `false` se 403 aata hai; 401 sahi ho to `UnauthorizedException` khud throw karo."},
+  {"notes": [
+    {"text": "Neeche wala Express request lo"},
+    {"text": "Tumhare message ke saath 401"},
+    {"text": "Ek controller ya ek method ko protect karo"}
+  ]},
+  {"text": "Metadata: guards jo handler ko padhte hain"},
+  {"text": "Tum route par apna label laga sakte ho aur guard use `Reflector` se padh sakta hai. Role checks aur \"public route\" flags isi tarah kaam karte hain."},
+  {"notes": [
+    {"text": "Typed decorator jo strings ka array store karta hai"},
+    {"text": "Method ka label class ke label par bhaari padta hai"},
+    {"text": "Label nahi to koi restriction nahi"},
+    {"text": "Kisi ne pehle req.user set kiya hoga: JWT lecture ka auth guard"}
+  ]},
+  {"text": "Interceptors"},
+  {"text": "**Interceptor** handler ko wrap karta hai: pehle code, phir baad me code, aur result tak access. `next.handle()` baaki sab chalata hai aur ek **Observable** return karta hai (RxJS stream; yahan ye ek hi value deta hai, tumhari return value). Steps `pipe()` se jodte hain."},
+  {"title": "Timing aur response envelope", "notes": [
+    {"text": "next.handle() call nahi kiya to handler kabhi nahi chalta (caching ke liye kaam ka)"},
+    {"text": "tap dekhta hai, badalta nahi"},
+    {"text": "map wo value badalta hai jo bheji jayegi"}
+  ]},
+  {"title": "RxJS operators jo yahan jaanne layak hain", "head": ["Operator", "Interceptor me use"], "rows": [
+    ["`map`", "Response transform karna"],
+    ["`tap`", "Log ya record karo, kuch mat badlo. Success par chalta hai jab tak `error` handler na do"],
+    ["`catchError`", "Ek error ko doosre se replace karna"],
+    ["`timeout`", "Slow handler ka wait chhod dena"],
+    ["`of(value)`", "Handler call kiye bina cached value return karna"]
+  ]},
+  {"text": "Ek built-in example: `@UseInterceptors(ClassSerializerInterceptor)` class properties par `@Exclude()` ko maanta hai, isliye `passwordHash` server se bahar kabhi nahi jata. Ye tabhi kaam karta hai jab tum class instances return karo, plain objects nahi."},
+  {"text": "Do aur interceptors jo tumhe chahiye honge"},
+  {"notes": [
+    {"text": "Paanch seconds baad haar maano aur 408 se jawab do"},
+    {"text": "Baaki errors ko jaisa hai waisa pass karo"},
+    {"text": "Cache hit par handler poori tarah skip ho jata hai"}
+  ]},
+  {"title": "Ye cache sirf sikhane ka example hai", "text": "Ye kabhi expire nahi hota, aur key me sirf URL use karta hai, isliye ek user ko doosre user ki list mil sakti hai. Asli cache time limit set karta hai aur key me user ko shamil karta hai. Storage `@nestjs/cache-manager` sambhalta hai. Ye bhi dhyan rakho ki timeout sirf wait karna band karta hai; wo pehle se chal rahi database query ko cancel nahi karta."},
+  {"title": "ExecutionContext methods", "head": ["Method", "Kya return karta hai"], "rows": [
+    ["`switchToHttp().getRequest()`", "Request object"],
+    ["`getHandler()`", "Wo method jo chalne wala hai"],
+    ["`getClass()`", "Controller class"],
+    ["`getType()`", "`'http'`, `'ws'` ya `'rpc'`"]
+  ]},
+  {"text": "Inhe kahan bind karein"},
+  {"head": ["Level", "Kaise", "DI available"], "rows": [
+    ["Ek method", "Method ke upar `@UseGuards()`", "Yes"],
+    ["Ek controller", "class ke upar", "Yes"],
+    ["Global, main.ts me", "`app.useGlobalGuards(new X())`", "**No**"],
+    ["Global, module me", "`{ provide: APP_GUARD, useClass: X }`", "Yes"]
+  ]},
+  {"text": "Yahi pattern `APP_PIPE`, `APP_INTERCEPTOR` aur `APP_FILTER` ke liye bhi hai."},
+  {"text": "Walkthrough: order khud prove karo"},
+  {"text": "Har ek ke global, controller aur route version me `console.log` daalo, phir `run(@Body() b, @Param(\"id\") id, @Query() q)` jaise declared handler par, har parameter par logging pipe ke saath, `POST /life/5?x=1` call karo."},
+  {"title": "Kya print hota hai", "notes": [
+    {"text": "Andar jate waqt: global, phir controller, phir route"},
+    {"text": "Parameter pipes aakhri parameter se pehle tak chalte hain"},
+    {"text": "Bahar aate waqt: ulta, closing brackets ki tarah"}
+  ]},
+  {"title": "Interceptors layers ki tarah wrap karte hain", "layers": [
+    {"label": "Global interceptor", "sub": "pehle andar, aakhir me bahar"},
+    {"label": "Controller interceptor"},
+    {"label": "Route interceptor"},
+    {"label": "Pipes aur handler"}
+  ]},
+  {"text": "Jab kuch throw ho, tab bhi kya chalta hai"},
+  {"head": ["Kahan throw hua", "Skip hue", "Kaun handle karta hai"], "rows": [
+    ["Middleware", "Guards, interceptors, pipes, handler", "Sirf global exception filters"],
+    ["Guard", "Interceptors, pipes, handler", "Exception filters"],
+    ["Pipe", "Handler", "Interceptor ka `catchError` dekhta hai, phir filters"],
+    ["Handler ya service", "Isse pehle kuch nahi", "Interceptor ka `catchError`, phir filters"]
+  ]},
+  {"text": "Pehli do rows ek aam paheli samjhati hain: tumhara logging interceptor 401s kabhi record nahi karta. Request kisi interceptor ke start hone se pehle hi refuse ho gayi thi. Refuse hui requests samet har request log karni ho, to middleware me log karo aur response khatam hone ka event suno."},
+  {"notes": [
+    {"text": "Response bhejne ke baad fire hota hai, chahe usse kisi ne bhi banaya ho"}
+  ]},
+  {"title": "Sahi tool chuno", "head": ["Mujhe chahiye", "Use karo", "Kyun"], "rows": [
+    ["Headers add karna, cookies parse karna, request ids", "Middleware", "Sirf req aur res chahiye"],
+    ["Login ya role check karna", "Guard", "Jaldi chalta hai, route metadata padh sakta hai"],
+    ["Requests time karna, cache karna, responses wrap karna", "Interceptor", "Pehle aur baad dono dekhta hai"],
+    ["Arguments convert ya validate karna", "Pipe", "Har argument par kaam karta hai"],
+    ["Errors format karna", "Exception filter", "Sirf throw par chalta hai"]
+  ]},
+  {"title": "Aam galtiyan", "text": "Role checks middleware me karna (wo `@Roles` nahi dekh sakta). Ye ummeed karna ki `tap` logger bina error handler ke failed requests record karega. Ye ummeed karna ki validation error guard ke reject karne se pehle dikhega: guards pehle chalte hain, isliye unauthenticated kharab request par 400 nahi, 401 milta hai."},
+  {"q": "Incoming request ke liye sabse pehle kya chalta hai?", "options": [
+    "Pipe",
+    "Interceptor",
+    "Guard",
+    "Exception filter"
+  ], "why": "Order hai middleware, guards, interceptors, pipes, handler. Filters sirf tab chalte hain jab kuch throw ho."},
+  {"title": "Interview questions", "items": [
+    {"q": "Guard versus middleware?", "a": "Middleware routing details pata hone se pehle chalta hai aur bas `next()` call karta hai. Guard ke paas `ExecutionContext` hota hai, wo target handler ka metadata padh sakta hai, aur batata hai ki execution aage badh sakta hai ya nahi."},
+    {"q": "Interceptor aisa kya kar sakta hai jo guard nahi kar sakta?", "a": "Handler ke baad logic chalana, result badalna ya replace karna, errors map karna, aur handler ko poori tarah skip karna."},
+    {"q": "Request lifecycle samjhao.", "a": "Middleware, guards, interceptors before, pipes, handler, interceptors after, response; filters exceptions handle karte hain. Ek level ke andar andar jate waqt: global, controller, route."}
+  ]},
+  {"title": "Khud try karo", "text": "`TimingInterceptor` likho, use `APP_INTERCEPTOR` se register karo, phir ek guard add karo jo hamesha `false` return kare. Sahi result: tumhe 403 milta hai aur timing line print **nahi** hoti, kyunki guard ne request interceptors chalne se pehle hi rok di."},
+  {"text": "Agar tum \"middleware, guard, interceptor, pipe, handler\" bina dekhe bol sakte ho, to tum bahut saare candidates se aage ho."},
+  {"items": [
+    "Order: middleware, guards, interceptors, pipes, handler, interceptors, response.",
+    "Guards decide karte hain; interceptors wrap karte hain; pipes arguments ko shape dete hain; filters errors ko shape dete hain.",
+    "Guards aur interceptors `ExecutionContext` ke through route metadata padh sakte hain.",
+    "Jin global instances ko injection chahiye unke liye `APP_*` tokens use karo."
+  ]}
+ ]
+}

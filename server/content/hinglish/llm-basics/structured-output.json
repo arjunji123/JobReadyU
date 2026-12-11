@@ -1,0 +1,132 @@
+{
+ "title": "Aisa structured output jis par bharosa kar sako",
+ "summary": "Free text ko aise JSON me badlo jo tumhara code use kar sake: schemas, constrained output aur validation.",
+ "part": "Part 4 · Prompting",
+ "blocks": [
+  {"text": "Apps ko data chahiye, prose nahi"},
+  {"text": "**JSON** data ke liye ek simple text format hai jo har language padh sakti hai. **JSON Schema** ek description hai ki us data me kaun se fields hone chahiye aur kis type ke."},
+  {"left": {"title": "Code ke liye mushkil"}, "right": {"title": "Code ke liye aasaan"}},
+  {"title": "Form, chitthi nahi", "text": "Bank tumse dost jaisi chitthi me details likhne ko nahi kehta. Wo ek form deta hai jisme boxes hote hain: naam yahan, date yahan, inme se ek tick karo. Use koi bhi process kar sakta hai, machine bhi. Schema wahi form hai, aur validation wo clerk hai jo file karne se pehle use check karta hai."},
+  {"text": "Reliability ke teen levels"},
+  {"title": "Sabse kamzor se sabse strong tak", "head": ["Approach", "Kaise", "Guarantee"], "rows": [
+    ["Prompt me maango", "Shape describe karo, ek example dikhao", "Koi nahi: prose jod sakta hai ya syntax tod sakta hai"],
+    ["**Structured output**", "Request ke saath JSON Schema bhejo", "Normal tareeke se complete hone par output schema follow karta hai"],
+    ["Strict tool calling", "Ek tool define karo aur uski schema ko strict mark karo", "Tool arguments schema follow karte hain"]
+  ]},
+  {"text": "Structured output me provider har step par ye restrict karta hai ki kaun se tokens pick ho sakte hain, isliye sirf wahi text ban sakta hai jo tumhari schema me fit ho. Har provider JSON Schema ka ek **subset** support karta hai, isliye check karo ki kaun se rules enforce hote hain."},
+  {"title": "Text {\"priority\":\" ke baad constrained decoding", "caption": "Schema yahan sirf low ya high allow karti hai, isliye baaki har token block hai.", "rows": [
+    {"label": "token"},
+    {"label": "allowed?"}
+  ]},
+  {"text": "Socho ek form jisme khaali box ki jagah dropdown hai. Model se tameez se nahi kaha ja raha ki `low` ya `high` bolo; likhte waqt baaki har option bas grey ho jata hai. Phir bhi dropdown use galat wala choose karne se nahi rok sakta."},
+  {"text": "JSON Schema padhna"},
+  {"title": "Wo keywords jo tum sabse zyada use karoge", "head": ["Keyword", "Matlab", "Example"], "rows": [
+    ["`type`", "Value ki kism", "`\"string\"`, `\"number\"`, `\"integer\"`, `\"boolean\"`, `\"object\"`, `\"array\"`, `\"null\"`"],
+    ["`properties`", "Object ke fields", "`{ \"priority\": { \"type\": \"string\" } }`"],
+    ["`required`", "Wo fields jo hone hi chahiye", "`[\"priority\"]`"],
+    ["`additionalProperties: false`", "Koi aur field allowed nahi", "Strict modes ke liye zaroori"],
+    ["`enum`", "Sirf inme se ek value", "`[\"low\", \"high\"]`"],
+    ["`items`", "Array ke har element ki shape", "`{ \"type\": \"string\" }`"],
+    ["`description`", "Model ko batata hai ki field ka matlab kya hai", "`\"Total in rupees, tax included\"`"]
+  ]},
+  {"text": "*Minimum 0* ya *at most 100 characters* jaisi limits generate karte waqt aksar **enforce nahi** hoti. Anthropic ki API raw schema me `minimum`, `maximum`, `minLength` aur `maxLength` ko reject karti hai, saath me recursive schemas aur `oneOf` ko bhi. SDK helpers aise rules ko bheji gayi schema se bahar nikaal ke baad me check kar sakte hain. Dono tareeke se, ranges apne code me check karo."},
+  {"text": "Request me schema ke saath"},
+  {"tabs": [
+    {"label": "Anthropic", "notes": [
+      {"text": "enum: sirf ye values allowed hain"},
+      {"text": "Koi surprise extra fields nahi"},
+      {"text": "Schema request ke saath jaati hai"}
+    ]},
+    {"label": "OpenAI", "notes": [
+      {"text": "Ye API schema ko naam dene ko kehti hai"},
+      {"text": "strict enforcement on karta hai"}
+    ]}
+  ]},
+  {"text": "Gemini aur kai open-model servers wahi feature apne field names ke saath dete hain. SDKs me aise helpers bhi hain jo **zod** (JavaScript) ya **Pydantic** (Python) jaisi validation library se likhi schema accept karte hain aur typed objects return karte hain."},
+  {"q": "Normal tareeke se complete hue reply par schema-constrained output kya guarantee karta hai?", "options": ["Values factually sahi hain", "Text schema ki shape se match karta hai", "Reply free hai", "User authorised hai"], "why": "Ye shape control karta hai, sach nahi. Galat category bhi valid JSON hoti hai."},
+  {"text": "Phir bhi validate karo"},
+  {"title": "Valid shape ka matlab sahi meaning nahi", "text": "Model ek gusse wali billing complaint ko `other` label kar sakta hai, ya order number bana sakta hai. Aur beech me kata hua ya refuse kiya hua reply schema se match hi nahi kar sakta. Tumhara code final check hai."},
+  {"title": "parse-ticket.js", "notes": [
+    {"text": "Parsing throw kar sakti hai, isliye catch karo"},
+    {"text": "Har wo field check karo jis par tum bharosa karoge"},
+    {"text": "Crash hone ki jagah ek result return karo"},
+    {"text": "JSON ke charon taraf extra prose ek classic failure hai"}
+  ]},
+  {"text": "Wahi checks library ke saath"},
+  {"text": "Haath se likhe checks lambe ho jaate hain. **zod** se tum shape ek baar describe karte ho, phir use schema ke roop me bhi bhejte ho aur reply validate bhi karte ho. Install karo `npm install zod` se."},
+  {"title": "zod-ticket.mjs (Anthropic SDK helper)", "notes": [
+    {"text": "Shape ki ek hi definition"},
+    {"text": "create() ki jagah parse()"},
+    {"text": "Helper ise JSON Schema me badal deta hai"},
+    {"text": "Ek checked object. Text schema fail kare to parse() throw karta hai; bilkul text na ho to ye null hai"}
+  ]},
+  {"text": "Error ke saath retry karo"},
+  {"text": "Validation fail ho to ek aur attempt jo **model ko batata hai ki kya galat tha**, wahi request dobara bhejne se kahin behtar kaam karta hai."},
+  {"title": "repair.js", "notes": [
+    {"text": "Hard limit: total do attempts"},
+    {"text": "Reject karne ki wajah saath me daalo"},
+    {"text": "Fallback caller decide karta hai, jaise human queue"}
+  ]},
+  {"text": "Safe pipeline"},
+  {"title": "Request se trusted data tak", "caption": "Error message ke saath ek repair attempt aam taur par kaafi hota hai. Kabhi hamesha ke liye loop mat karo.", "steps": [
+    {"label": "Schema ke saath call karo"},
+    {"label": "Stop reason check karo", "sub": "kata hua ya refuse hua? yahin ruko"},
+    {"label": "Parse aur validate karo", "sub": "shape aur business rules"},
+    {"label": "Data use karo", "sub": "ya ek baar retry karo, phir fallback"}
+  ]},
+  {"text": "Poori pipeline ek function me"},
+  {"text": "Yahan saare stages ek saath aate hain. `fakeClient` teen tarah ke replies return karta hai jinse tumhe bachna hai: achha, kata hua, aur ek value jo valid text hai par tumhari list ke bahar."},
+  {"title": "classify.js", "notes": [
+    {"text": "Pehla gate: kya ye normal tareeke se khatam hua? Refusals bhi yahin ruk jaate hain"},
+    {"text": "Text block pick karo; uske pehle thinking blocks ho sakte hain"},
+    {"text": "Compare karne se pehle lower-case karo: enum ke capitals hamesha guaranteed nahi hote"},
+    {"text": "Doosra gate: kya ye value aisi hai jise tumhara code handle kar sake?"},
+    {"text": "Fake replies se tum har branch free me test kar sakte ho"}
+  ]},
+  {"title": "Teen messages ka pipeline me trace", "head": ["Message", "Jo gate matter karta hai", "App kya karti hai"], "rows": [
+    ["\"I was charged twice\"", "Sab pass", "Billing queue me route karti hai"],
+    ["30 page ki complaint, reply kat gaya", "Stop reason `max_tokens` hai", "Zyada jagah ke saath retry karti hai, ya kisi insaan ko bhejti hai"],
+    ["Ek harmful request", "Stop reason `refusal` hai", "Polite message dikhati hai, koi data save nahi karti"],
+    ["\"I love your app\"", "`other` ke saath pass hota hai", "File kar deti hai; zabardasti guess nahi"]
+  ]},
+  {"text": "Doosre providers wahi problems alag tareeke se report karte hain. OpenAI ki Responses API me kate hue reply ke liye `status === 'incomplete'` check karo, aur parse karne se pehle `refusal` type ka content item dhundho."},
+  {"text": "Tool calling bhi structured output hai"},
+  {"text": "Tool ke inputs bhi JSON hote hain jo ek schema follow karte hain. Tool tab use karo jab model ko **choose karna** ho ki action lena hai ya nahi, jaise *ticket tabhi banao jab sach me problem ho*. Structured output tab use karo jab **har** reply ki wo shape honi chahiye."},
+  {"text": "Choose karne ka quick tareeka: jo form model ko **bharna hi hai** wo structured output hai. Jo button wo **dabaa sakta hai**, ya chhod sakta hai, wo tool hai."},
+  {"title": "Ek strict tool (Anthropic style)", "notes": [
+    {"text": "Model ko batata hai ki ise kab use karna hai"},
+    {"text": "Inputs schema se bilkul match hone chahiye"},
+    {"text": "Strict mode ke liye zaroori"}
+  ]},
+  {"text": "Achhi schema design karna"},
+  {"items": [
+    "Jin fields ki values ka fixed set hai unke liye **enums** use karo.",
+    "Fields ko saaf naam do, aur jahan meaning unclear ho wahan descriptions.",
+    "**Unknown** kehne ka raasta do: `null` ya `other` value allow karo, taaki model ko bananey par majboor na hona pade.",
+    "Use utna chhota aur flat rakho jitna tumhara task allow kare.",
+    "Agar justification chahiye, to `verdict` field se **pehle** ek chhota `evidence` field jodo, taaki support pehle likha jaye. Model ki poori reasoning ko field ke roop me mat maango; kuch current models use mana kar dete hain."
+  ]},
+  {"left": {"title": "Guess karne par majboor"}, "right": {"title": "\"Missing\" allow karta hai"}},
+  {"text": "Agar field required hai aur document me wo nahi hai, to model aksar kuch bana dega. Use bachne ka imaandaar raasta do."},
+  {"title": "Structured output ki problems", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["`JSON.parse` \"Sure!\" se shuru hone wale text par fail", "Tumne sirf prompt me kaha tha", "Schema feature use karo"],
+    ["Schema ke baare me 400 error", "Unsupported keyword, ya `additionalProperties` `false` nahi hai", "Supported subset tak simplify karo"],
+    ["Hamesha ek hi enum value chunta hai", "Field names ya meanings unclear hain", "Descriptions aur examples jodo"],
+    ["Bana hua ID ya date", "Required field jisme \"missing\" kehne ka raasta nahi", "`null` allow karo"],
+    ["Nayi schema ke saath pehli request slow", "Provider schema constraint taiyaar kar raha hai", "Wahi schema reuse karo; har request ke liye ek mat banao"]
+  ]},
+  {"title": "Khud try karo", "text": "`classify.js` me ek `priority` field (`low` ya `high`) jodo aur use bhi validate karo. `\"priority\":\"urgent\"` wala ek fake reply jodo. Sahi result: wo case tumhare apne error message ke saath `ok: false` return karta hai, aur `Billing` wala case phir bhi pass hota hai. Phir `fakeClient('end_turn', 'null')` do: tumhara function `unknown category` return kare, crash na kare."},
+  {"q": "Reply output cap ki wajah se ruk gaya. Tumhara code kya kare?", "options": ["Parse karo aur ummeed rakho", "Use incomplete maano: zyada jagah ke saath retry karo ya saaf tareeke se fail karo", "Closing brace jodo aur save kar do", "Stop reason ignore karo"], "why": "Kata hua JSON me data missing hota hai. Brackets patch karne se nuksan chhup jata hai."},
+  {"title": "Interview corner", "items": [
+    {"q": "LLM se bharosemand tareeke se JSON kaise lete ho?", "a": "Schema-constrained output ya strict tool calling use karo, stop reason check karo, schema library se validate karo, business rules check karo, aur error ke saath ek baar retry karo."},
+    {"q": "Provider schema enforce karta hai to validate kyun karein?", "a": "Enforcement sirf supported rules aur normal completions cover karta hai, factual correctness ya authorisation kabhi nahi."}
+  ]},
+  {"items": [
+    "JSON Schema us shape ko describe karti hai jo tum chahte ho",
+    "Tameez se maangne ki jagah structured output prefer karo",
+    "Shape zyada se zyada guaranteed hai, sach kabhi nahi",
+    "Pehle stop reason check karo, phir validate karo",
+    "Null ya \"other\" allow karo taaki model ko banana na pade"
+  ]}
+ ]
+}

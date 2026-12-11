@@ -1,0 +1,135 @@
+{
+ "title": "Importing and cleaning messy data",
+ "summary": "Kharab spreadsheet export ko safely load karo, SQL se saaf karo aur saabit karo ki kuch khoya nahi.",
+ "part": "Part 7 · The Postgres toolbox",
+ "blocks": [
+  {"text": "Asli data gandha aata hai: extra spaces, ek city ki paanch spellings, dates text me, ek hi customer do baar. Isse saaf karna data, backend aur customer-facing engineering roles me roz ka kaam hai. Safe aadat simple hai: **kabhi seedha apni real tables me load mat karo**."},
+  {"title": "Staging pattern", "steps": [
+    {"label": "CSV file", "sub": "jaisi mili"},
+    {"label": "Staging table", "sub": "har column text"},
+    {"label": "Profile", "sub": "problems gino"},
+    {"label": "Clean view", "sub": "trim, cast, dedupe"},
+    {"label": "Real table", "sub": "constraints on"}
+  ]},
+  {"title": "Sabziyan dhona", "text": "Kirane ka saaman bag se seedha pateele me nahi jata. Pehle sink me rakhte hain, jahan dhote hain, chhaantte hain aur kharab wali phenk dete hain. Staging table tumhara sink hai."},
+  {"text": "Step 1: sab kuch text ke roop me load karo"},
+  {"text": "Agar staging column `numeric` hai, to `N/A` jaisi ek value poora import abort kar deti hai. Text kuch bhi accept karta hai, isliye load ke baad tum problems dekh sakte ho."},
+  {"title": "load.sql", "notes": [
+    {"text": "Dates aur numbers tab tak text rehte hain jab tak tum unhe check na kar lo"},
+    {"text": "\\copy psql me chalta hai aur tumhari local file bhejta hai. Plain COPY database server par ki file padhta hai"},
+    {"text": "30 February exist nahi karta, par date jaisa dikhta hai"}
+  ]},
+  {"text": "Step 2: fix karne se pehle profile karo"},
+  {"text": "**Profiling** ka matlab hai naapna ki kya galat hai. Isse tumhare rules tay hote hain, aur data ke owners ko dikhane ke liye numbers milte hain."},
+  {"title": "profile.sql", "notes": [
+    {"text": "!~ ka matlab \"is regular expression se match nahi karta\""},
+    {"text": "pg_input_is_valid (PostgreSQL 16+) value ko error uthaye bina test karta hai"},
+    {"text": "Variants ki list dikhati hai ki kaun si spellings map karni hain"}
+  ]},
+  {"q": "Messy CSV ko aisi staging table me kyun load karte hain jiske saare columns text hain?", "options": [
+    "Text columns queries ko tez banate hain",
+    "Taaki ek bad value poora load abort na kare aur tum use inspect kar sako",
+    "Postgres CSV se numbers import nahi kar sakta",
+    "Kyunki indexes ko text chahiye"
+  ], "why": "Typed column pehli bad value par poora COPY reject kar deta hai. Text har row rakhta hai taaki tum naap aur fix kar sako."},
+  {"title": "profile.sql, pehli query", "head": ["rows", "no_email", "distinct_emails", "bad_spend", "bad_date"], "rows": [["5", "1", "4", "1", "2"]]},
+  {"title": "profile.sql, doosri query: city ki spellings", "head": ["city", "count"], "rows": [
+    ["pune", "2"],
+    ["", "1"],
+    ["bangalore", "1"],
+    ["bengaluru", "1"]
+  ]},
+  {"text": "Step 3: view se saaf karo"},
+  {"title": "Cleaning toolbox", "head": ["Problem", "Tool"], "rows": [
+    ["Text ke aas-paas spaces", "`trim()`"],
+    ["Andar repeated spaces", "`regexp_replace(x, '\\s+', ' ', 'g')`"],
+    ["Mixed capitals", "`lower()`, `upper()`, `initcap()`"],
+    ["Khaali string jiska matlab unknown hai", "`NULLIF(x, '')`"],
+    ["Jaani-pehchani spelling variants", "Raw value par join hui mapping table"],
+    ["Text se number ya date", "Pehle `CASE` check, phir `::numeric` ya `::date`"],
+    ["Duplicates", "`DISTINCT ON` ya `row_number()`"]
+  ]},
+  {"title": "clean.sql", "notes": [
+    {"text": "Har email ki ek row rakho: ORDER BY order me pehli"},
+    {"text": "Bad value NULL ban jati hai: eemandaar, banayi hui date nahi"},
+    {"text": "LEFT JOIN un rows ko rakhta hai jinki city missing ya unmapped hai"},
+    {"text": "yahan joined cleaned date hai: sabse nayi pehle, bina date wali rows aakhir me"}
+  ]},
+  {"title": "Do formats me dates", "text": "`pg_input_is_valid` server ke `DateStyle` ko follow karta hai, isliye `02/03/2025` February ya March padha ja sakta hai, aur `15/02/2025` aam US setting me reject ho jati hai. Data owner se format pucho aur us pattern wali rows ke liye `to_date(x, 'DD/MM/YYYY')` se convert karo. Kabhi andaza mat lagao."},
+  {"text": "Kaun sa duplicate jeetega, ye business rule hai, technical nahi. Use likh lo aur kisi se agree karwao."},
+  {"title": "SELECT * FROM clean_customers", "head": ["email", "full_name", "city", "joined", "spend"], "rows": [
+    ["asha@example.com", "Asha Rao", "Bengaluru", "2025-03-02", "300"],
+    ["meera@example.com", "Meera N", "`NULL`", "`NULL`", "950"],
+    ["ravi@example.com", "Ravi Kumar", "Pune", "`NULL`", "`NULL`"]
+  ]},
+  {"text": "Walkthrough: har raw row ke saath kya hua"},
+  {"title": "Paanch raw rows teen clean rows ban gayin", "head": ["Raw row", "View ne kya kiya"], "rows": [
+    ["`  Asha@Example.com ` joined 2025-01-15", "Trim aur lowercase hui; nayi Asha row se haar gayi"],
+    ["`asha@example.com` joined 2025-03-02", "Rakhi gayi: sabse nayi date jeetti hai. `bangalore` ko `Bengaluru` se map kiya"],
+    ["Ravi, `15/02/2025`, `N/A`", "Rakhi gayi; spend NULL hai. Ye date default date style me valid nahi hai, to wo bhi NULL"],
+    ["Meera, khaali city, `2025-02-30`", "Rakhi gayi; city NULL, joined NULL (February me 30 tarikh nahi hoti)"],
+    ["Khaali email", "`WHERE` ne reject kar di"]
+  ]},
+  {"text": "Doosre date format ko bachana"},
+  {"text": "Agar source team confirm kare ki slash wali dates hamesha day, month, year hain, to unhe khone ki jagah convert kar sakte ho. Format **pattern** se chuno, har row par andaza lagakar nahi."},
+  {"title": "Dono confirmed formats accept karo", "notes": [
+    {"text": "~ regular expression match karta hai: do digits, slash, do digits, slash, chaar digits"},
+    {"text": "to_date text ko tumhare batae layout me padhta hai. 31/02 jaisi impossible dates par error deta hai"},
+    {"text": "Baaki sab pehle se valid date hona chahiye, warna NULL ban jata hai"}
+  ]},
+  {"title": "Result", "head": ["raw", "parsed"], "rows": [
+    ["2025-01-15", "2025-01-15"],
+    ["2025-03-02", "2025-03-02"],
+    ["15/02/2025", "2025-02-15"],
+    ["2025-02-30", "`NULL`"],
+    ["2025-04-01", "2025-04-01"]
+  ]},
+  {"text": "Step 4: real table me move karo"},
+  {"title": "promote.sql", "notes": [
+    {"text": "Tumhari cleaning se jo bhi chhoot gaya, uske liye constraints aakhri gate hain"},
+    {"text": "Import do baar chalane par rows fail hone ki jagah update hoti hain: ye idempotent hai"},
+    {"text": "Nayi file ka blank us value ko nahi mitata jo tumhare paas pehle se thi"}
+  ]},
+  {"title": "promote.sql ke baad SELECT * FROM customers", "head": ["email", "full_name", "city", "joined", "spend"], "rows": [
+    ["asha@example.com", "Asha Rao", "Bengaluru", "2025-03-02", "300.00"],
+    ["meera@example.com", "Meera N", "`NULL`", "`NULL`", "950.00"],
+    ["ravi@example.com", "Ravi Kumar", "Pune", "`NULL`", "`NULL`"]
+  ]},
+  {"text": "Step 5: reconcile karo"},
+  {"text": "**Reconciling** ka matlab har row ka hisaab dena: loaded, duplicate ke roop me merge hui, ya reason ke saath reject hui. Rejected rows save karo aur source ke owner ko wapas bhejo."},
+  {"title": "report.sql", "notes": [
+    {"text": "Har row ke liye pehla matching reason report hota hai"}
+  ]},
+  {"text": "'10,000 me se 9,800 rows import hui; ye rahi wo 200 aur kyun' bolna sirf 'ho gaya' se kahin zyada bharosa banata hai."},
+  {"title": "Personal data", "text": "Customer files me private information hoti hai. Unhe online tools me paste mat karo, Git se bahar rakho aur zarurat khatam hone par staging copies delete kar do."},
+  {"q": "`city` khaali string ho to `NULLIF(city, '')` kya return karta hai?", "options": [
+    "Khaali string",
+    "Text \"NULL\"",
+    "NULL",
+    "Error"
+  ], "why": "NULLIF NULL return karta hai jab uske dono arguments barabar hon, warna pehla argument."},
+  {"title": "Interview questions", "items": [
+    {"q": "Bade messy CSV ko tum kaise import karoge?", "a": "COPY se text staging table me load karo, profile karo, SQL me cleaning rules likho, transaction ke andar constrained tables me insert karo, aur rejected rows report karo."},
+    {"q": "Duplicates kaise hatate ho aur sabse naya kaise rakhte ho?", "a": "Key par DISTINCT ON, ORDER BY key phir date descending ke saath, ya key se partition kiya row_number() aur number 1 rakho."},
+    {"q": "Import ko idempotent kyun banate ho?", "a": "Failures ya corrections ke baad imports dobara chalte hain. Natural key par ON CONFLICT ke saath dobara chalane se duplicates nahi bante."}
+  ]},
+  {"title": "Numbers ka hisaab milna chahiye", "rows": [
+    {"label": "loaded"},
+    {"label": "outcome"}
+  ], "caption": "5 loaded = 3 kept + 1 merged duplicate + 1 rejected."},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["`invalid input syntax for type numeric`", "`N/A` jaisi value cast tak pahunch gayi", "Pehle pattern ya `pg_input_is_valid` se test karo"],
+    ["`ON CONFLICT DO UPDATE command cannot affect row a second time`", "Source me wahi key do baar hai", "Pehle `DISTINCT ON` se deduplicate karo"],
+    ["Trimmed values phir bhi alag hain", "Tabs ya non-breaking spaces", "`length()` se dekho aur `regexp_replace` se saaf karo"],
+    ["Dobara chalane par rows double ho jati hain", "Koi key nahi aur `ON CONFLICT` nahi", "Load ko upsert banao"]
+  ]},
+  {"title": "Khud try karo", "text": "Ek staging row jodo `('RAVI@example.com ', 'ravi kumar', 'pune', '2025-05-01', '2,500')` aur view aur promote step dobara chalao. Sahi result me ab bhi 3 customers hain, aur Ravi ab city `Pune`, joined `2025-05-01` aur spend `2500.00` dikhata hai."},
+  {"items": [
+    "Pehle text me stage karo, phir clean karo, phir constrained tables me insert karo",
+    "Pehle profile karo taaki rules data se aayein",
+    "trim, lower, NULLIF, regexp_replace, mapping tables, DISTINCT ON",
+    "Unknown = NULL; kabhi values mat banao",
+    "Rerunnable banao aur har row ka hisaab do"
+  ]}
+ ]
+}

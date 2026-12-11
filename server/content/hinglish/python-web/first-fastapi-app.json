@@ -1,0 +1,125 @@
+{
+ "title": "Tumhari Pehli FastAPI App",
+ "summary": "FastAPI install karo, do endpoints likho, dev server chalao aur interactive docs free me pao.",
+ "part": "Part 1 · Web Foundations",
+ "blocks": [
+  {"text": "FastAPI hi kyun"},
+  {"text": "**FastAPI** APIs banane ka framework hai. Tum type hints ke saath normal Python functions likhte ho, aur wo un hints se request padhta hai, data check karta hai, response ko JSON me badalta hai aur documentation generate karta hai. AI products me ye popular hai kyunki model calls slow network calls hoti hain, aur FastAPI waiting achhe se handle karta hai."},
+  {"items": [
+    {"title": "Type hints kaam karte hain", "text": "`ticket_id: int` conversion aur validation ke liye kaafi hai."},
+    {"title": "Docs free me", "text": "`/docs` par ek interactive page milta hai jo tumhare code ke saath sync me rehta hai."},
+    {"title": "Async ready", "text": "Jab tum doosri services ka wait karte ho to `async def` likho."},
+    {"title": "Solid parts par bana", "text": "Web layer Starlette sambhalta hai. Data Pydantic sambhalta hai."}
+  ]},
+  {"text": "Install karo aur app banao"},
+  {"title": "Tumhare activated environment me", "notes": [
+    {"text": "Standard extra Uvicorn server aur fastapi command saath laata hai"}
+  ]},
+  {"title": "main.py", "notes": [
+    {"text": "app application object hai. Server use dhundhta hai"},
+    {"text": "Database lecture tak ek dict database ki jagah khada hai"},
+    {"text": "Ek decorator: jab GET /health aaye, neeche wala function call karo"},
+    {"text": "Dict ya list return karo aur FastAPI use JSON bana deta hai"}
+  ]},
+  {"text": "Method aur path ki jodi, jaise `GET /tickets`, **endpoint** kehlati hai. FastAPI function ko **path operation function** kehta hai. Function ka naam tum kuch bhi rakh sakte ho; decorator decide karta hai ki kaun si requests us tak pahunchein."},
+  {"text": "Agar decorators ab bhi jaadu lagte hain: `@app.get(\"/health\")` bas tumhare function ko ek lookup table me **register** karta hai. Jab tak koi matching request nahi aati, kuch nahi chalta."},
+  {"text": "Isse chalao"},
+  {"title": "Development server", "notes": [
+    {"text": "Uvicorn start karta hai aur har baar file save karne par use restart kar deta hai"},
+    {"text": "curl ek command line HTTP client hai. -i status aur headers bhi print karta hai"}
+  ]},
+  {"title": "Server start karne ke do tareeke", "head": ["Command", "Kab use karein", "Save par reload", "Kahan listen karta hai"], "rows": [
+    ["`fastapi dev`", "Tumhara laptop", "Haan", "127.0.0.1, sirf ye machine"],
+    ["`fastapi run`", "Production", "Nahi", "0.0.0.0, saare network interfaces"],
+    ["`uvicorn main:app --reload`", "Wahi idea, fastapi command ke bina", "Haan", "Default me 127.0.0.1"]
+  ]},
+  {"text": "`main:app` me colon se pehle wala hissa module hai (file `main.py`) aur uske baad wala hissa us module ke andar ka variable hai."},
+  {"q": "`uvicorn shop.api:application` kya start karta hai?", "options": ["Folder shop.api me application naam ki file", "Module `shop/api.py` ke andar ka variable `application`", "shop naam ka function jo api return karta hai", "Do servers, shop aur application"], "why": "Colon se pehle ka text importable module path hai, aur uske baad ka text us module ke andar ka object hai."},
+  {"title": "Directory wala reception desk", "text": "Tumhara `app` object ek reception desk hai. Har decorator directory me ek line jodta hai: \"`GET /tickets` ki requests `list_tickets` ke paas jaayengi\". Uvicorn wo front door hai jo visitors ko andar aane deta hai. Desk directory dekhta hai aur har visitor ko sahi function ke paas bhejta hai, ya agar kisi ka naam list me nahi hai to 404 bol deta hai."},
+  {"title": "Registration ka idea, plain Python me", "notes": [
+    {"text": "Yaad rakho ki is method aur path ka jawab kaun sa function deta hai"},
+    {"text": "Ek baar chalta hai, jab file import hoti hai"},
+    {"text": "Har request ke liye chalta hai"}
+  ]},
+  {"text": "FastAPI isse bahut zyada karta hai (path variables, validation, documentation), par `@app.get` ka matlab isi core idea me hai."},
+  {"text": "Free interactive documentation"},
+  {"text": "Server chal raha ho to ye kholo: `http://127.0.0.1:8000/docs`. Tumhe har endpoint, uske inputs aur response dikhenge, ek **Try it out** button ke saath. `/redoc` read-only layout dikhata hai, aur `/openapi.json` dono ke peeche ka machine-readable description hai."},
+  {"title": "Docs kahan se aate hain", "steps": [
+    {"label": "Tumhare functions", "sub": "paths aur type hints"},
+    {"label": "OpenAPI schema", "sub": "/openapi.json"},
+    {"label": "Swagger UI", "sub": "/docs"},
+    {"label": "Doosre tools", "sub": "client generators, API testers"}
+  ]},
+  {"title": "Ek habit jo kaam aati hai", "text": "Har endpoint me ek line ka docstring add karo aur `tags` list daalo, jaise `@app.get(\"/tickets\", tags=[\"tickets\"])`. Docs page khud group aur explain ho jata hai, aur teammates tumse puchna band kar dete hain ki har route kya karta hai."},
+  {"text": "Routes ko files me baanto"},
+  {"text": "Demo ke liye ek file theek hai. Real apps related endpoints ko `APIRouter` se group karti hain aur har router ko main app me plug karti hain."},
+  {"title": "Ek layout jo achhe se grow karta hai", "root": {"label": "helpdesk/", "children": [
+    {"label": "app/", "children": [
+      {"label": "main.py", "sub": "app banata hai, routers include karta hai"},
+      {"label": "routers/tickets.py", "sub": "ticket endpoints"},
+      {"label": "schemas.py", "sub": "Pydantic models"},
+      {"label": "models.py", "sub": "database tables"},
+      {"label": "db.py", "sub": "engine aur sessions"}
+    ]},
+    {"label": "tests/"},
+    {"label": "pyproject.toml"}
+  ]}},
+  {"title": "app/routers/tickets.py", "notes": [
+    {"text": "Is router ka har path /tickets se start hota hai"},
+    {"text": "Khali path ka matlab bilkul /tickets"},
+    {"text": "Ye /tickets/stats ban jata hai"}
+  ]},
+  {"title": "app/main.py", "notes": [
+    {"text": "app package se absolute import"},
+    {"text": "Is line ke bina router ke endpoints exist hi nahi karte"}
+  ]},
+  {"text": "Isse project root se `fastapi dev app/main.py` se chalao. `app` aur `app/routers` ke andar ek khali `__init__.py` file daalo, taaki Python unhe packages samjhe."},
+  {"title": "Memory storage nahi hai", "text": "`tickets` dict ek chalte hue process ke andar rehta hai. Server restart karo aur tumhare changes gayab. Chaar worker processes chalao to chaar alag dicts ban jaate hain. Jo kuch bachna chahiye wo database me jata hai."},
+  {"title": "Pehli baar chalane ke problems", "head": ["Symptom", "Sambhavit wajah"], "rows": [
+    ["`command not found: fastapi`", "Environment activate nahi hai, ya tumne `[standard]` ke bina sirf `fastapi` install kiya"],
+    ["`Address already in use`", "Koi doosra server port 8000 le kar baitha hai. Use band karo ya `--port 8001` do"],
+    ["Tumhare likhe route par 404", "Router include nahi hua, ya path ka prefix wo nahi jo tum soch rahe ho"],
+    ["Changes nahi dikh rahe", "Tumne `fastapi run` se start kiya, ya file save nahi hui"]
+  ]},
+  {"text": "Sirf browser mat dekho, terminal bhi padho. Browser 500 bole to poora Python traceback us window me intezaar kar raha hota hai jahan server chal raha hai."},
+  {"text": "Apne versions pin karo"},
+  {"text": "FastAPI ab bhi `0.` se shuru hone wale version numbers use karta hai, aur wo aksar release hota hai. Naya minor version behaviour badal sakta hai, jaise khali form fields kaise padhe jaate hain. Ye normal hai, aur agar tum control karo ki upgrade **kab** karna hai, to isse sambhalna aasaan hai."},
+  {"title": "Jo hai use check karo aur lock karo", "notes": [
+    {"text": "Blog posts padhne ya help maangne se pehle apne versions jaano"},
+    {"text": "Agla install bilkul yahi versions laayega"},
+    {"text": "Pehle release notes padho, ek branch me, production server par nahi"}
+  ]},
+  {"text": "Ye wahi baat online mile jawabon par bhi lagti hai. Purane examples `@app.on_event(\"startup\")`, Pydantic ka `.dict()` ya `orm_mode` use karte hain. Current forms hain **lifespan** function, `.model_dump()` aur `from_attributes=True`. Agar koi snippet purane style ka lage, to official docs check karo."},
+  {"title": "Purana style jo tumhe mil sakta hai, aur current form", "head": ["Purana code", "Ab ye likho"], "rows": [
+    ["`.dict()`", "`.model_dump()`"],
+    ["`class Config: orm_mode = True`", "`model_config = ConfigDict(from_attributes=True)`"],
+    ["`@validator`", "`@field_validator`"],
+    ["`@app.on_event(\"startup\")`", "`FastAPI(lifespan=...)`"],
+    ["`q: str = Query(None)`", "`q: Annotated[str | None, Query()] = None`"]
+  ]},
+  {"text": "Har request par kya hota hai"},
+  {"text": "Poora safar dimaag me rakhna kaam aata hai, kyunki har step wo jagah hai jahan kuch galat ho sakta hai aur uska apna typical symptom hota hai. Uvicorn bytes receive karke ek request banata hai. FastAPI matching path aur method wala route dhundhta hai. Wo inputs padhta aur check karta hai, tumhara function call karta hai, phir return value ko JSON me badalkar wapas bhejta hai."},
+  {"title": "Mile hue response ko padhna", "head": ["Tumhe dikhta hai", "Matlab", "Check karo"], "rows": [
+    ["404 Not Found", "Koi route is path se match nahi karta", "Spelling, router prefix, `include_router`"],
+    ["405 Method Not Allowed", "Path exist karta hai, par is method ke liye nahi", "Jaise tumne POST route par GET bheja"],
+    ["422", "Route match hua par input pass nahi hua", "Body me `detail` list"],
+    ["500", "Tumhare function ne exception raise ki", "Server terminal me traceback"],
+    ["307 redirect", "Trailing slash declared path se alag hai", "Wahi exact path call karo jo `/docs` me dikhta hai"],
+    ["Connection refused", "Wahan koi server listen nahi kar raha", "Chal raha hai kya? Port sahi hai?"]
+  ]},
+  {"q": "Tum ek naya `APIRouter` teen endpoints ke saath add karte ho, par teeno 404 return karte hain. Sabse sambhavit wajah kya hai?", "options": ["Routers sirf POST support karte hain", "FastAPI ke liye computer restart karna padta hai", "Router ko `app.include_router` se kabhi add hi nahi kiya", "Functions async hone chahiye"], "why": "Router define karne se bas routes collect hote hain. App unhe `include_router` ke baad hi serve karti hai."},
+  {"title": "Interview round", "items": [
+    {"q": "Uvicorn kya hai aur FastAPI se uska kya relation hai?", "a": "Uvicorn ek ASGI server hai. Wo network connections accept karta hai aur HTTP bolta hai, phir ASGI application ko call karta hai. FastAPI wahi application hai: wo routing karta hai, validate karta hai aur tumhara code chalata hai."},
+    {"q": "FastAPI documentation kaise generate karta hai?", "a": "Wo tumhare routes, parameters, type hints aur Pydantic models se ek OpenAPI schema banata hai, phir Swagger UI aur ReDoc serve karta hai jo us schema ko padhte hain."},
+    {"q": "APIRouter kyun use karein?", "a": "Bade app ko modules me todne ke liye, shared prefixes, tags aur dependencies ke saath, taaki har feature ek hi jagah rahe."}
+  ]},
+  {"title": "Khud try karo", "text": "`main.py` me `GET /tickets/open` add karo jo sirf wahi tickets return kare jinka `open` true hai. Sahi result: `curl http://127.0.0.1:8000/tickets/open` sirf printer ticket wali list dikhata hai, aur naya route bina kisi extra kaam ke `/docs` me aa jata hai."},
+  {"items": [
+    "Endpoint matlab method plus path, jo decorator se ek function se jura hota hai.",
+    "Coding ke time `fastapi dev` aur production me `fastapi run` use karo.",
+    "`/docs` tumhare code se generate hota hai, isliye accurate rehta hai.",
+    "Endpoints ko `APIRouter` se group karo aur har router ko app me include karo.",
+    "Python variables me rakha data restart par gayab ho jata hai."
+  ]}
+ ]
+}

@@ -1,0 +1,138 @@
+{
+ "title": "Remotes aur GitHub: push, clone, fork, PR",
+ "summary": "GitHub account banao, apna repo online daalo, phir fetch vs pull, forks, pull requests, code review aur issues achhe se samajh lo.",
+ "part": "Part 3 · Branches and GitHub",
+ "blocks": [
+  {"text": "Remote kya hota hai?"},
+  {"text": "**Remote** bas tumhare repository ki kisi doosri copy ka naam wala address (URL) hota hai, aam taur par GitHub par. Convention ye hai ki jahan se tumne clone kiya, usse `origin` bolte hain. Git **remote-tracking branches** bhi rakhta hai, jaise `origin/main`: ye tumhara local bookmark hai ki pichli baar jab remote se baat hui thi tab `main` kahan tha."},
+  {"title": "Local aur remote copies", "caption": "push commits ko upar bhejta hai. fetch sirf tumhara bookmark update karta hai; uske baad merge (ya rebase) tumhari branch ko update karta hai.", "edges": [{"label": "commit"}, {"label": "push"}, {"label": "fetch"}, {"label": "merge / rebase"}]},
+  {"text": "`origin/main` GitHub ki live branch nahi hai. Ye us branch ki tumhari **last photo** hai, jo pichli baar server se baat karte waqt kheenchi thi. `fetch` nayi photo kheenchta hai. `pull` photo kheenchta hai aur phir tumhare apne kaam me use mila deta hai."},
+  {"title": "Real life me", "text": "GitHub ek shared locker hai, aur tumhara computer tumhari apni desk. Kaam tum desk par karte ho. `push` tumhare finished pages ki copy locker me rakhta hai, `fetch` doosron ne jo rakha hai uski copies tumhare paas laata hai. Jab tak tum na bolo, dono ke beech kuch move nahi hota."},
+  {"text": "Apna GitHub account banao"},
+  {"text": "`github.com` par free sign up karo, email verify karo aur two-factor authentication on kar lo. Username sensible rakho, kyunki recruiters wo dekhenge. Ye bhi dekh lo ki tumhare `git config` wala email account me add hai, tabhi tumhare commits tumhare profile se link honge."},
+  {"text": "GitHub ke saath authenticate karna"},
+  {"text": "Code lene se pehle GitHub ko pakka karna hota hai ki ye sach me tum ho. Terminal me tumhara account password is kaam ke liye **nahi** chalta. Repository address do tarah ke hote hain, aur dono ke sign in karne ke apne tareeke hain."},
+  {"title": "HTTPS ya SSH", "head": ["", "HTTPS", "SSH"], "rows": [
+    ["Address aisa dikhta hai", "`https://github.com/...`", "`git@github.com:...`"],
+    ["Identity kaise prove karte ho", "Browser sign-in, ya ek token", "Ek key pair"],
+    ["Sabse easy setup", "GitHub CLI: `gh auth login`", "Neeche wale commands"]
+  ]},
+  {"text": "**Sabse aasaan raasta:** **GitHub CLI** install karo (`gh` program, `cli.github.com` se), `gh auth login` chalao, GitHub.com aur HTTPS chuno, aur browser se sign in kar lo. Git for Windows ke saath ek credential manager bhi aata hai jo pehle push par browser sign-in khol deta hai. **Personal access token (PAT)** ek lambi generated string hoti hai, jise tum wahan paste kar sakte ho jahan password maanga jaye."},
+  {"text": "**SSH** me key files ki ek pair hoti hai: private key jo tumhari machine par rehti hai, aur public key jo tum GitHub par upload karte ho. Agar ye pasand hai to aise set up karo:"},
+  {"title": "Paanch minute me SSH set up", "notes": [
+    {"text": "ed25519 aaj ka modern default hai. Jab maange to passphrase set kar do."},
+    {"text": "Key ko load kar deta hai taaki har baar passphrase na poochna pade."},
+    {"text": "YE (public) copy karo aur GitHub > Settings > SSH and GPG keys > New SSH key me daalo."},
+    {"text": "Test karo. Pehli baar yes tabhi type karo jab dikhne wala ED25519 fingerprint SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU ho."},
+    {"text": "Sirf tab jab repo pehle se HTTPS use kar raha ho: uska address SSH par switch karo."}
+  ]},
+  {"title": "id_ed25519 ko kabhi share ya commit mat karo", "text": "Sirf `.pub` par khatam hone wali file public hoti hai. Agar private key ya token kisi repo me leak ho jaye, to turant GitHub par use revoke karo. Baad me commit delete karne se kuch nahi hota, kyunki bots public repositories ko bahut tezi se scan karte hain."},
+  {"text": "Apna project GitHub par daalo"},
+  {"items": [
+    {"title": "Ek empty repository banao", "text": "GitHub par **New repository** click karo, naam `todo-app` rakho, aur README, .gitignore ya licence **tick mat karo** (tumhari local history pehle se hai)."},
+    {"title": "Uska address copy karo", "text": "GitHub ek HTTPS aur ek SSH address dikhata hai. Jis tarah sign in karte ho, usse match karne wala copy karo."},
+    {"title": "Connect karo aur push karo", "text": "Neeche wale commands apne local `todo-app` folder ke andar chalao."}
+  ]},
+  {"title": "Maujooda local repo ko publish karna", "notes": [
+    {"text": "Address ko origin nickname se save karo. asha-rao ki jagah apna username daalo."},
+    {"text": "Remotes ko unke fetch aur push addresses ke saath list karta hai."},
+    {"text": "main upload karta hai. -u ye pairing yaad rakhta hai, to baad me seedha git push ya git pull chal jaata hai."}
+  ]},
+  {"text": "GitHub page refresh karo, tumhari files aur commits wahan dikh jayenge. Sabse upar rakhi `README.md` file front page ki tarah dikhti hai. Ye **Markdown** me likhi hoti hai, jisme `#` heading banata hai aur `-` bullet."},
+  {"text": "Clone: maujooda repo ki copy lena"},
+  {"title": "Doosre computer par, ya team join karte waqt", "notes": [
+    {"text": "Poori history download karta hai, origin set karta hai aur default branch checkout karta hai. git init ki zarurat nahi."},
+    {"text": "Nayi branch tab tak sirf tumhari machine par rehti hai jab tak tum use push na karo."},
+    {"text": "Dikhata hai ki har local branch kis remote branch se paired hai, [brackets] me."}
+  ]},
+  {"text": "fetch vs pull vs push"},
+  {"title": "Sync commands", "head": ["Command", "Ye kya karta hai", "Meri files badalti hain?", "Risk"], "rows": [
+    ["`git fetch`", "Naye commits download karta hai, `origin/*` bookmarks update karta hai", "**Nahi**", "Koi nahi. Kabhi bhi chala sakte ho"],
+    ["`git pull`", "`fetch` + current branch me merge (ya rebase)", "Haan", "Merge/conflicts ho sakte hain"],
+    ["`git pull --rebase`", "`fetch`, phir tumhare local commits ko upar le jaata hai", "Haan", "Sirf tumhare unpushed commits rewrite hote hain"],
+    ["`git push`", "Tumhare commits remote branch par upload karta hai", "Nahi (remote badalta hai)", "Agar remote par aise commits hain jo tumhare paas nahi, to reject ho jaata hai"]
+  ]},
+  {"text": "Agar confusion ho to pehle `git fetch` chalao aur `git log main..origin/main` dekho. Pehle dekho, phir decide karo. Bina dekhe pull karna andhere me chalna hai."},
+  {"text": "Agar tumne aur teammate ne dono ne commit kiya hai, to `git pull` ke paas kaam ko combine karne ke do tareeke hain. **Merge** ek merge commit add karta hai. **Rebase** tumhare unpushed commits ko uthakar unke commits ke upar dobara bana deta hai, jisse seedhi line banti hai (agla lecture ise poori tarah samjhata hai). Git ruk kar tumse choose karne ko keh sakta hai, isliye ek baar default set kar lo: `git config --global pull.rebase false` ka matlab merge."},
+  {"title": "Rejected push aur uska fix", "notes": [
+    {"text": "Tumse pehle kisi ne push kar diya."},
+    {"text": "Unka kaam download karo aur mere local commits uske upar dobara lagao. Conflicts ho to resolve karo."},
+    {"text": "Ab remote ke liye ye fast-forward hai, to accept ho jaata hai."}
+  ]},
+  {"q": "Tumhara push reject ho gaya kyunki remote par aise commits hain jo tumhare paas nahi. Sahi response kya hai?", "options": ["Unke upar force push kar do", "Naye commits ko apni branch me pull karo, phir dobara push karo", "Repository delete karke dobara clone karo, kaam chala jaye to chala jaye", "Doosra GitHub account bana lo"], "why": "Ye rejection tumhare teammate ke kaam ko bachata hai. Pehle unke commits ko pull ya pull --rebase se andar laao, phir push karo."},
+  {"text": "Remote par branches ke saath kaam"},
+  {"title": "Remote branch commands", "head": ["Command", "Ye kya karta hai"], "rows": [
+    ["`git switch their-branch`", "Fetch ke baad teammate ki branch ki tumhari local copy bana deta hai"],
+    ["`git push origin --delete name`", "GitHub par ek branch delete karta hai"],
+    ["`git fetch --prune`", "GitHub par delete ho chuki branches ke bookmarks bhula deta hai"]
+  ]},
+  {"text": "Walkthrough: ahead aur behind"},
+  {"text": "`git fetch` ke baad `git status` batata hai ki tumhari branch uske remote partner se kaisi compare hoti hai. Ek subah follow karte hain."},
+  {"title": "Do log, ek branch", "head": ["Moment", "Tumhara `main`", "`origin/main` (tumhara bookmark)", "GitHub par asli `main`", "status kya bolta hai"], "rows": [
+    ["Tum clone karte ho", "A", "A", "A", "up to date"],
+    ["Tum commit B karte ho", "A, B", "A", "A", "ahead by 1"],
+    ["Ravi C push karta hai", "A, B", "A", "A, C", "ab bhi \"ahead by 1\" (tumne poocha hi nahi)"],
+    ["Tum `git fetch` karte ho", "A, B", "A, C", "A, C", "diverged, 1 aur 1 alag commits"],
+    ["Tum `git pull --rebase` karte ho", "A, C, B'", "A, C", "A, C", "ahead by 1"],
+    ["Tum `git push` karte ho", "A, C, B'", "A, C, B'", "A, C, B'", "up to date"]
+  ]},
+  {"text": "Teesri row par ek pal ruko. `git status` kabhi server se contact nahi karta. \"Up to date\" ka matlab bas itna hai ki \"jo mujhe pichli baar poochne par pata tha, uske hisaab se up to date\"."},
+  {"title": "Symptom, cause, fix", "head": ["Message", "Cause", "Fix"], "rows": [
+    ["`Permission denied (publickey)`", "SSH key GitHub me add nahi hai ya load nahi hai", "`ssh -T git@github.com` chalao, key dobara add karo"],
+    ["HTTPS par `Authentication failed`", "Account password ya expired token use hua", "`gh auth login`, ya naya token banao"],
+    ["`remote origin already exists`", "Ye nickname pehle se le liya gaya hai", "`git remote set-url origin <url>`"],
+    ["`refusing to merge unrelated histories`", "GitHub repo apni khud ki README ke saath bana tha", "Beginners ke liye sabse safe: empty repo banao aur usme push karo"],
+    ["`src refspec main does not match any`", "Abhi tak koi commit nahi hai, ya branch ka naam alag hai", "Pehle commit karo, `git branch` check karo"],
+    ["Commits tumhare profile par nahi dikhte", "Commit wala email tumhare account par nahi hai", "GitHub settings me email add karo"]
+  ]},
+  {"text": "Fork aur pull request: kisi aur ke project me contribute karna"},
+  {"text": "Jo project tumhara nahi hai usme aam taur par push nahi kar sakte. To tum use **fork** karte ho (GitHub par tumhari personal copy), *apna* fork clone karte ho, branch banate ho, wahan push karte ho, aur owners se kehte ho ki apni branch me merge kar do, ye **pull request (PR)** hai. Lagbhag saara open source aise hi chalta hai."},
+  {"text": "**Fork** GitHub par hota hai: kisi ke project ki tumhari apni online copy. **Clone** tumhari machine par hota hai: repository ka download. Open source me aam taur par dono karte ho, isi order me. Tab `origin` tumhara fork hota hai aur `upstream` original."},
+  {"title": "Fork + PR flow", "messages": [
+    {"text": "1. Fork (GitHub par copy)"},
+    {"text": "2. apna fork git clone karo"},
+    {"text": "3. branch, edit, commit"},
+    {"text": "4. git push origin fix-typo"},
+    {"text": "5. Pull request kholo"},
+    {"text": "6. Review + merge"},
+    {"text": "7. git pull upstream main"}
+  ]},
+  {"title": "Apna fork sync me rakho", "notes": [
+    {"text": "upstream us original project ka aam nickname hai jise tumne fork kiya."},
+    {"text": "--ff-only merge commit banane se mana kar deta hai. Agar fail ho, to tumhare main me extra commits hain; ye jaan lena better hai."}
+  ]},
+  {"text": "Professionals jaise pull requests karte hain"},
+  {"text": "Pull request sirf forks ke liye nahi hota. Team me tum shared repository me branch push karte ho aur `main` me PR kholte ho, taaki teammate pehle review kar sake. Kai projects har PR par automatic checks bhi chalate hain, jinhe **CI** kehte hain (continuous integration, aakhri lecture me aayega)."},
+  {"items": [
+    {"title": "Fresh main se branch banao", "text": "Ek PR = ek purpose. `git switch -c fix/empty-cart-crash`."},
+    {"title": "Push karo aur PR kholo", "text": "Title commit wale style me. **Kya**, **kyun**, test kaise karna hai likho, aur UI ke liye screenshots lagao. Issue ko \"Closes #42\" se link karo."},
+    {"title": "Pehle khud review karo", "text": "Doosron se poochne se pehle GitHub par apna diff khud padho. Debug logs aur faltu files pakad loge."},
+    {"title": "CI chalta hai, reviewers comment karte hain", "text": "Fail hone wale checks fix karo. Usi branch me aur commits push karo; PR apne aap update ho jaata hai."},
+    {"title": "Merge", "text": "Maintainer Merge commit, Squash ya Rebase chunta hai. Phir branch delete kar do."}
+  ]},
+  {"left": {"title": "Jerk ki tarah review karna", "items": ["\"Ye galat hai.\"", "Nitpicks, ye bataye bina ki kya zaroori hai", "Apne taste ka style rewrite karne ko kehna", "Bina padhe approve kar dena"]}, "right": {"title": "Teammate ki tarah review karna", "items": ["\"Cart empty ho to ye null ho sakta hai? Yahan ek guard lagane se crash bach jayega.\"", "Optional notes ko \"nit:\" mark karna", "Maan lene se pehle sawaal poochna", "Achhe solutions ki tareef karna"]}},
+  {"title": "Author ke roop me", "text": "PRs chhote rakho (kuch sau lines; bade diffs bina padhe approve ho jaate hain). Comments ko personally mat lo: review code ka hota hai, tumhara nahi. Har comment ka reply do (done / disagree because ...), aur changes push karne ke baad review dobara request karo."},
+  {"title": "GitHub merge button ke options", "head": ["Option", "main par result", "Kab chuno"], "rows": [
+    ["Create a merge commit", "Saare commits + merge commit (`--no-ff`)", "Poori branch history chahiye"],
+    ["Squash and merge", "EK commit, PR title ke saath", "Branch me noisy WIP commits hain (bahut common)"],
+    ["Rebase and merge", "Har commit seedhi line me replay hota hai, merge commit nahi", "Commits clean aur meaningful hain"]
+  ]},
+  {"text": "Issues, labels aur linking"},
+  {"text": "**Issues** GitHub ka tracker hain bugs, tasks aur ideas ke liye. Achhe issues me clear title, reproduce karne ke steps, aur expected vs actual behaviour hota hai. Labels (`bug`, `good first issue`), assignees aur milestones use karo. PR description me \"Closes #42\" ya \"Fixes #42\" likhne se merge hote hi issue apne aap close ho jaata hai. `README.md`, `CONTRIBUTING.md`, `LICENSE` aur `CODEOWNERS` ko bhi project ka front door samjho. Tumhare portfolio ke liye clear README wala pinned repo tumhari soch se zyada matter karta hai."},
+  {"q": "Teammates ne kya push kiya ye dekhne ka sabse safe tareeka kya hai, bina apni local branch badle?", "options": ["git pull", "git fetch", "git merge origin/main", "git clone dobara"], "why": "fetch sirf origin/main jaisi remote-tracking branches update karta hai. Tumhari apni branch aur files touch nahi hoti."},
+  {"title": "Khud try karo", "text": "Ek practice repo GitHub par push karo. GitHub website par `README.md` edit karke wahin commit karo. Wapas apne computer par `git fetch`, phir `git status`, phir `git pull` chalao. Sahi result: status batayega ki tumhari branch `origin/main` se 1 commit behind hai, aur pull ke baad tumhari local README me web wala edit dikhega."},
+  {"title": "Interview corner", "items": [
+    {"q": "Fork aur clone me kya difference hai?", "a": "Clone repo ko tumhari machine par copy karta hai. Fork GitHub par tumhare account ke under nayi copy banata hai (server side) aur use original se link karta hai, jisse pull requests possible hote hain. Aam taur par pehle fork karte ho, phir apna fork clone karte ho."},
+    {"q": "Mera push \"non-fast-forward\" ke saath reject kyun hua?", "a": "Remote branch par aise commits hain jo tumhare paas nahi. Fetch karo aur integrate karo (pull --rebase ya merge), phir push karo. Shared branches par force push mat karo."},
+    {"q": "GitHub ke liye SSH vs HTTPS?", "a": "Dono chalte hain. HTTPS ko PAT ya credential helper chahiye; SSH key pairs use karta hai aur ek baar set up hone ke baad convenient hai. Har machine par ek chuno aur usi par tiko."}
+  ]},
+  {"items": [
+    "`origin` default remote hai; `origin/main` uska tumhara local bookmark hai.",
+    "`fetch` safe aur read-only hai; `pull` = fetch + integrate; `push -u` publish karta hai aur tracking set karta hai.",
+    "SSH keys ya PAT use karo. Private keys ya tokens kabhi commit mat karo.",
+    "Contribute aise karo: fork, branch, apne fork me push, PR kholo; fork ko `upstream` se sync rakho.",
+    "Clear description ke saath chhote PRs; code ko review karo, kind raho, har comment ka reply do.",
+    "Issues ko \"Closes #N\" se link karo; merge par squash, merge ya rebase soch samajhkar chuno."
+  ]}
+ ]
+}

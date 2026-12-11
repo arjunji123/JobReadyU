@@ -1,0 +1,104 @@
+{
+ "title": "Software Developer vs Software Engineer",
+ "summary": "Seedha sach: dono titles bahut overlap karte hain. Fark kitna hai, aur phir bhi is app me dono ke liye alag roadmap kyun hai.",
+ "part": "Part 2 · The roles in this app",
+ "blocks": [
+  {"text": "Pehle seedha jawab"},
+  {"text": "Bahut si companies **Software Developer** aur **Software Engineer** ek hi job ke liye use karti hain. Ek company ka developer wahi karta hai jo doosri company ka engineer karta hai. Poori industry me koi ek official rule nahi hai."},
+  {"text": "Is baat par neend mat udao. Title nahi, task list padho."},
+  {"text": "Jab log line kheenchte hain, to wo **emphasis** ki baat hoti hai. \"Developer\" features build karne ki taraf jhukta hai. \"Engineer\" is taraf jhukta hai ki poora system aise design ho ki badhne par bhi chalta rahe."},
+  {"left": {"title": "Developer ka emphasis", "items": [
+    "Application code likhna, test karna aur maintain karna",
+    "Requirements ko working features me badalna",
+    "Bugs fix karna aur code review karna",
+    "Databases aur APIs ke saath kaam karna"
+  ]}, "right": {"title": "Engineer ka emphasis", "items": [
+    "Developer ka saara kaam",
+    "Aise data structures aur algorithms chunna jo bahut saare data ke saath bhi chalein",
+    "Aise systems design karna jo busy hone par bhi reliable rahein",
+    "Testing, monitoring aur long-term upkeep plan karna"
+  ]}},
+  {"title": "Wahi feature, do lenses", "caption": "Dono roles me achha insaan ye sab sawaal poochta hai. Fark bas itna hai ki extra dhyan kahan jata hai.", "steps": [
+    {"label": "Request", "sub": "\"Food app me coupons add karo\""},
+    {"label": "Build lens", "sub": "Code daalne ki screen, use check karne ki API, use store karne ka table"},
+    {"label": "Design lens", "sub": "Agar raat 8 baje das lakh log use apply karein to? Kya ek code do baar use ho sakta hai?"}
+  ]},
+  {"text": "\"Photo upload add karo\" lo. Developer view poochta hai: button chalta hai kya aur photo dikhti hai kya? Engineer view ye bhi poochta hai: file bahut badi ho to, das hazaar log ek saath upload karein to, ya upload beech me ruk jaye to? Wahi feature, zyada \"what ifs\"."},
+  {"title": "Real life me", "text": "Ek insaan se kaha jata hai ki ghar me ek kamra add karo. Doosre se kaha jata hai ki check karo ki foundation use utha sakti hai aur wiring load le sakti hai. Bahut se chhote projects me dono kaam ek hi insaan karta hai."},
+  {"text": "Walkthrough: coupons par design lens"},
+  {"text": "\"Kya ek code do baar use ho sakta hai?\" ko thoda gaur se dekhna chahiye, kyunki ye dikhata hai ki extra sochna kya hota hai. Ek hi one-time coupon ki do requests lagbhag saath me aa jati hain."},
+  {"title": "Wo race jise design lens dhundhta hai", "messages": [
+    {"text": "apply SAVE50"},
+    {"text": "apply SAVE50"},
+    {"text": "A: kya use ho chuka hai?"},
+    {"text": "nahi"},
+    {"text": "B: kya use ho chuka hai?"},
+    {"text": "nahi"},
+    {"text": "A: used mark karo, discount do"},
+    {"text": "B: used mark karo, discount do"}
+  ], "caption": "Har step akele dekho to sahi lagta hai. Saath me wo discount do baar de dete hain."},
+  {"title": "Check aur mark ek hi step me", "notes": [
+    {"text": "Kai servers wale real app me, memory ka Set kaafi nahi hai. Database ko check aur mark ek hi operation ki tarah karna chahiye, jaise unique constraint se."}
+  ]},
+  {"title": "Har lens kaun se sawaal jodta hai", "head": ["Topic", "Build question", "Design question"], "rows": [
+    ["Search", "Kya wo matching dishes return karta hai?", "Kya wo ek lakh dishes hone par bhi fast hai?"],
+    ["Payment", "Kya button chalta hai?", "Agar paisa kat jaye aur reply kahin kho jaye to?"],
+    ["Release", "Kya ye mere laptop par chalta hai?", "Toot jaye to wapas kaise jayenge?"],
+    ["Data", "Kya wo save hua?", "Use kaun padh sakta hai, aur kya backup hai?"]
+  ]},
+  {"text": "Design lens ki practice tum apne pehle project se kar sakte ho. Poocho \"agar do log ek saath ye karein to, agar ye bahut bada ho to, agar ye beech me ruk jaye to?\". Ye poochne ke liye senior title nahi chahiye."},
+  {"text": "Short forms jo dikhenge"},
+  {"title": "Titles decode karo", "head": ["Title", "Aam taur par kya matlab"], "rows": [
+    ["**SDE**", "Software Development Engineer. Developer aur engineer ek hi title me"],
+    ["**SDE-1**", "Entry level. Experience ke saath numbers badhte hain"],
+    ["**SWE**", "Software Engineer ka short form"],
+    ["**Programmer analyst, Associate engineer**", "Kuch companies ke entry titles. Duties alag-alag hoti hain"],
+    ["**Junior / Senior**", "Experience aur responsibility, alag tarah ka kaam nahi"]
+  ]},
+  {"title": "Degrees aur \"engineer\" word ke baare me", "text": "Bahut si companies software engineers ko specific engineering degree maange bina hire karti hain, par kuch degree requirements rakhti bhi hain. Kuch countries me ye bhi regulated hai ki kaun khud ko engineer keh sakta hai. Job post ki eligibility lines hamesha check karo."},
+  {"q": "Company A \"Software Developer\" post karti hai aur Company B \"Software Engineer\". Tum kya conclude kar sakte ho?", "options": ["B hamesha zyada pay karti hai", "A me design nahi hota", "Responsibilities aur requirements padhne tak kuch pakka nahi", "Sirf B coding questions poochti hai"], "why": "Titles har company khud set karti hai. Responsibilities, required skills aur interview process batate hain ki job asal me kya hai."},
+  {"text": "Experience ke saath kaam kaise badalta hai"},
+  {"text": "Level words developer ya engineer ke choice se zyada matter karte hain. Companies me names alag hote hain, par direction similar hoti hai: zyada uncertainty, bada asar, aur doosron ke kaam ki zyada responsibility."},
+  {"title": "Ladder ka ek common shape", "head": ["Level", "Tumhe diya jata hai", "Tumse umeed hoti hai"], "rows": [
+    ["Entry (junior, SDE-1)", "Ek clear task", "Use achhe se khatam karo, jaldi poochho, codebase seekho"],
+    ["Mid", "Ek feature", "Use plan karo, build karo, test karo, surprises handle karo"],
+    ["Senior", "Ek problem", "Decide karo kya build karna hai, design karo, doosron ko review karo"],
+    ["Lead ya staff", "Kai teams wala ek area", "Direction set karo aur risks hatao"]
+  ]},
+  {"title": "Bharosa badhne ke saath scope badhta hai", "steps": [
+    {"label": "Ek task", "sub": "cyan"},
+    {"label": "Ek feature", "sub": "violet"},
+    {"label": "Ek system", "sub": "amber"},
+    {"label": "Kai systems", "sub": "green"}
+  ]},
+  {"text": "Pehli job me \"achhe sawaal jaldi poochta hai\" ki value \"kabhi nahi poochta\" se zyada hai. Chup-chaap ek din atke rehna kisi ke kaam nahi aata."},
+  {"text": "Full stack kahan fit hota hai"},
+  {"text": "\"Software developer\" ek badi family ka naam hai. Full stack, frontend aur backend developers sab software developers hain. Zyada specific title bas ye batata hai ki tum zyadatar app ke kis part par kaam karte ho."},
+  {"title": "Ek family, alag duniyaen nahi", "root": {"label": "Developer", "children": [
+    {"label": "Frontend"}, {"label": "Backend"}, {"label": "Full stack"}, {"label": "Mobile"}
+  ]}},
+  {"text": "Is app me inke liye do roadmaps kyun hain"},
+  {"text": "Dono goals me fark ye hai ki wo tumhe **interview depth** ke liye kitna taiyaar karte hain. Dono me DSA (data ke saath problem solving) aur CS Fundamentals (operating systems, networks aur databases kaise kaam karte hain) shamil hain."},
+  {"title": "Dono roadmaps ki tulna", "head": ["Topic", "Software Developer", "Software Engineer"], "rows": [
+    ["Computer Basics, careers, stack choose karna", "Haan", "Haan"],
+    ["Git & GitHub, DSA Essentials", "Haan", "Haan"],
+    ["Node.js, APIs & Auth, SQL, CS Fundamentals", "Haan", "Haan"],
+    ["JavaScript", "Haan", "Haan"],
+    ["System Design", "Listed nahi", "Haan"]
+  ]},
+  {"text": "**DSA** ka matlab data structures aur algorithms: data ko organise karne ke tareeke, aur uske saath problems solve karne ke step-by-step methods. Bahut si companies interviews me ise test karti hain, isliye dono roadmaps me ye hai."},
+  {"title": "Programming me naye ho?", "text": "DSA Essentials aur Node.js me basic JavaScript aani chahiye, isliye unse pehle shuruaati **JavaScript** lectures padho. JavaScript ke liye thodi HTML chahiye, to **HTML & CSS** ke pehle lectures bhi dekh lo, chahe tumhare roadmap me wo required na ho."},
+  {"q": "Kaun sa statement sabse accurate hai?", "options": ["Developers kabhi design ke baare me nahi sochte", "Engineers code nahi likhte", "Titles bahut overlap karte hain, aur engineer kabhi kabhi system design par zor deta hai", "Tumhe hamesha ke liye ek title chunna padega"], "why": "Dono code likhte hain aur dono design ke baare me sochte hain. Jo bhi fark hai wo emphasis ka hai aur company par depend karta hai. Log in titles ke beech hamesha move karte rehte hain."},
+  {"title": "Khud try karo", "text": "\"Like button add karo\" lo. Teen build tasks aur teen \"what if\" sawaal likho. Phir do job posts dhundho, ek developer title ki aur ek engineer title ki, aur unki task lists compare karo. Sahi result ye dikhata hai ki kaun si lines same hain, aur tum dekhoge ki aksar bahut si same hoti hain."},
+  {"title": "Interview angle", "items": [
+    {"q": "Tumhare hisaab se software engineer code likhne ke alawa aur kya karta hai?", "a": "Problem samajhta hai, trade-offs par baat karta hai, test karta hai, doosron ka code review karta hai, aur sochta hai ki system busy ho ya kuch fail ho jaye to kya hoga."},
+    {"q": "Kya mujhe \"developer\" aur \"engineer\" dono openings par apply karna chahiye?", "a": "Haan, agar requirements tumhari skills se match karti hain. Sirf title se filter karoge to bahut si suitable openings chhoot jayengi."}
+  ]},
+  {"items": [
+    "Dono titles **bahut overlap karte hain** aur har company unhe apne tarike se use karti hai.",
+    "Jahan fark hota hai, wahan engineer design, scale aur reliability par zor deta hai.",
+    "SDE-1 entry-level role ka ek common naam hai.",
+    "Job ko uski responsibilities se judge karo, title se nahi."
+  ]}
+ ]
+}

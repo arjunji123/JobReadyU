@@ -1,0 +1,110 @@
+{
+ "title": "Users, groups aur permissions",
+ "summary": "\"Permission denied\" kyun aata hai, aur use sabke liye darwaza khole bina kaise theek karein.",
+ "part": "Part 2 · System chalana",
+ "blocks": [
+  {"text": "Har action ka ek owner hota hai"},
+  {"text": "Linux ek machine ko kai logon ke beech share karne ke liye bana tha. Har file ek **user** aur ek **group** (users ka named set) ki hoti hai. Har chalta program bhi kisi user ki tarah kaam karta hai, aur wahi chhoo sakta hai jo wo user chhoo sakta hai."},
+  {"text": "Ek user, **root**, lagbhag saari permission checks ignore karta hai. Din bhar root bankar kaam karna khatarnak hai kyunki typo par koi safety net nahi hota. Isliye `sudo` ek akele command ko root rights ke saath chalata hai, ye check karke ki tumhe allowed hai, aur record rakhta hai ki tumne kiya."},
+  {"title": "Main kaun hu, aur kya kar sakta hu?", "notes": [
+    {"text": "Tumhara user number (uid), main group aur extra groups."},
+    {"text": "Accounts ki list. Fields colons se alag hote hain. Passwords yahan stored nahi hote."},
+    {"text": "Tumhe sudo se kya chalane ki ijazat hai?"},
+    {"text": "Ek command root rights ke saath. nginx ek web server program hai, aur systemctl use restart karta hai."}
+  ]},
+  {"title": "Access kaise decide hota hai", "caption": "Sirf pehli matching class lagu hoti hai, chahe baad wali zyada deti ho.", "edges": [null, {"label": "haan"}, {"label": "nahi"}, {"label": "nahi"}]},
+  {"title": "Office building ki chaabiyan", "text": "Har kamre ka ek named owner hota hai aur ek team jo use share karti hai; baaki sab visitor hain. Darwaze par laga sign batata hai ki teeno kya kar sakte hain. Root ke paas master key hai. `sudo` us key ko ek darwaze ke liye udhaar lena hai, aur aisa karte waqt log book me sign karna."},
+  {"text": "Kernel asal me kya check karta hai"},
+  {"text": "Naam insaano ke liye hote hain. Kernel numbers ke saath kaam karta hai: har user ka ek **UID** aur har group ka ek **GID**. File ye do numbers aur apne permission bits store karti hai. Jab koi program file kholne ko kehta hai, kernel numbers compare karta hai."},
+  {"items": [
+    {"title": "Kya ye root hai?", "text": "UID 0 ordinary read aur write checks skip kar deta hai."},
+    {"title": "Same user?", "text": "Agar process ka UID file owner ke barabar hai, to sirf **owner** bits gine jaate hain."},
+    {"title": "Shared group?", "text": "Nahi to, agar process ke groups me se koi file ke group se match kare, to sirf **group** bits gine jaate hain."},
+    {"title": "Baaki sab", "text": "Nahi to **others** bits gine jaate hain."}
+  ]},
+  {"text": "Sirf ek set use hota hai. Unhe kabhi jodte nahi. Jo file tumhari hai aur uska mode `044` hai, use tum padh nahi sakte, jabki baaki sab padh sakte hain."},
+  {"text": "Permission string padhna"},
+  {"text": "`ls -l` aisi lines dikhata hai: `-rwxr-x--- 1 asha deploy 812 Dec 7 09:10 release.sh`. Pehla character type hai: file ke liye `-`, directory ke liye `d`, **symbolic link** (kisi aur path ka pointer) ke liye `l`. Agle nau teen-teen ke teen groups me aate hain: owner, group, others."},
+  {"title": "-rwxr-x--- ko todna", "rows": [{"label": "Class"}, {"label": "Letters"}, {"label": "Number"}]},
+  {"text": "**r** read (4) hai, **w** write (2) hai, **x** execute (1) hai. Directories ke liye matlab thoda badal jaata hai, aur isi par lagbhag sab atakte hain."},
+  {"title": "Same letters, do matlab", "head": ["Letter", "File par", "Directory par"], "rows": [
+    ["`r`", "Contents padhna", "Andar ke naam list karna"],
+    ["`w`", "Contents badalna", "Andar naam banana, rename aur delete karna"],
+    ["`x`", "Program ki tarah chalana", "Usme ghusna aur andar ki cheezon tak pahunchna"]
+  ]},
+  {"text": "File delete hona directory par depend karta hai, file par nahi. Jis folder me tum likh sakte ho, usme padi read-only file bhi hata di ja sakti hai."},
+  {"q": "Ek user ke paas directory par write aur execute permission hai, lekin uske andar ki file par sirf read permission. User us file ke saath kya kar sakta hai?", "options": ["Kuch bhi nahi", "Sirf padh sakta hai", "Uske contents wahin edit kar sakta hai", "Padh sakta hai, aur delete ya rename bhi kar sakta hai"], "why": "Remove aur rename directory ki listing badalte hain, jiske liye directory par w aur x chahiye."},
+  {"text": "Permissions aur ownership badalna"},
+  {"title": "chmod aur chown", "notes": [
+    {"text": "Numbers ek saath nau bits set karte hain: owner read aur write, group read, others kuch nahi."},
+    {"text": "Letters sirf ek cheez badalte hain. u user (owner), g group, o others, a all."},
+    {"text": "Kai changes, commas se alag."},
+    {"text": "chown owner aur group badalta hai. Aam taur par sirf root files kisi ko de sakta hai."},
+    {"text": "www-data wo account hai jo Ubuntu aur Debian par web servers use karte hain. -R poori directory me jaata hai."},
+    {"text": "Capital X execute sirf directories me aur un files me jodta hai jo pehle se executable hain. Isse har file runnable nahi ban jaati."}
+  ]},
+  {"title": "Yaad rakhne layak numbers", "head": ["Mode", "Kiske liye"], "rows": [
+    ["`600`", "Private keys aur passwords wali files"],
+    ["`640`", "Settings jo ek service group ko padhni hain"],
+    ["`644`", "Aam files jo koi bhi padh sakta hai"],
+    ["`700`", "Private directory, jaise `~/.ssh`"],
+    ["`755`", "Directories aur programs jo sab use kar sakein"]
+  ]},
+  {"title": "chmod 777 koi fix nahi hai", "text": "Isse machine ka har account, hack hua web program bhi, file badal sakta hai. Pata karo kis user ko access chahiye (`ls -l`, aur agle lecture ka `ps`, bata denge) aur sirf wahi do."},
+  {"title": "String ko badalte dekho", "notes": [
+    {"text": "Nayi file, umask se filter hui."},
+    {"text": "Sirf owner ke liye execute jodo."},
+    {"text": "Nau bits ek saath set karo: 7 = rwx, 5 = r-x, 0 = kuch nahi."},
+    {"text": "stat numeric mode seedha print karta hai. Ye -c form stat ka Linux version hai."}
+  ]},
+  {"title": "750 letters kaise banta hai", "rows": [{"label": "class"}, {"label": "digit"}, {"label": "bits r w x"}, {"label": "letters"}]},
+  {"text": "Walkthrough: kya web server file padh sakta hai?"},
+  {"text": "Web server `www-data` ki tarah chalta hai. Use `/home/asha/site/index.html` chahiye. Use raaste ki **har** directory pass karni hogi, har ek par `x` chahiye, aur phir file par `r`."},
+  {"title": "Poora path chalke dekho", "notes": [
+    {"text": "namei path ke har step ki ek line print karta hai, permissions aur owner ke saath."}
+  ]},
+  {"title": "Check pehle 'nahi' par ruk jaata hai", "steps": [
+    {"label": "/", "sub": "others ke paas x hai: pass"},
+    {"label": "home", "sub": "others ke paas x hai: pass"},
+    {"label": "asha", "sub": "others ke paas kuch nahi: STOP"},
+    {"label": "index.html", "sub": "yahan tak pahunche hi nahi"}
+  ]},
+  {"text": "File khud sabke liye readable hai, phir bhi jawab \"Permission denied\" hai. Fix `chmod 777` nahi hai. Ya to site ko `/srv` jaisi shared jagah le jao, ya us ek account ko home folder se guzarne do, sabse chhote grant ke saath jo kaam kare."},
+  {"title": "Jab owner, group aur others kaafi na ho", "text": "**ACL** (access control list) ek extra user ke liye rule jodti hai: `setfacl -m u:www-data:x /home/asha` sirf web server ko guzarne deta hai. `getfacl` rules dikhata hai, aur `ls -l` aisi file ke permissions ke baad `+` laga deta hai. In tools ke liye `acl` package chahiye ho sakta hai."},
+  {"text": "Users aur groups banana"},
+  {"text": "Har insaan aur har application ka apna account hona chahiye. **Service account** program ke liye banaya user hota hai, bina password aur bina login shell ke, taaki break-in sirf us program ki files tak seemit rahe."},
+  {"title": "Teammate aur app account setup karo", "notes": [
+    {"text": "Debian aur Ubuntu par interactive aur friendly. Home directory bhi banata hai."},
+    {"text": "-aG group me append karta hai. -a ke bina tum saare extra groups REPLACE kar dete ho, jisse tumhara apna sudo access ja sakta hai."},
+    {"text": "Service account jisme koi login nahi kar sakta."},
+    {"text": "Shuru ka 2 setgid bit hai: andar ki nayi files group deploy inherit karti hain."}
+  ]},
+  {"text": "Group changes agle login par lagu hote hain. Naya group asar na kare to log out karke wapas login karo, phir `id` se check karo."},
+  {"text": "Defaults aur special bits"},
+  {"text": "Nayi files ko **umask** se filter hui permissions milti hain, jo hatane wale bits ka mask hai. Common value `022` ke saath nayi files `644` se aur nayi directories `755` se shuru hoti hain. Do aur bits aksar milte hain. `/tmp` par **sticky bit** shared directory me users ko ek doosre ki files delete karne se rokta hai. **setuid** bit program ko uske owner ki tarah chalata hai, isi se `passwd` root ki file update kar pata hai. Unexpected setuid files ko suspicious maano."},
+  {"text": "Permissions ko upar se neeche fix karo. Raaste me kahin bhi ek directory me x na ho to uske neeche sab block ho jaata hai. Command namei -l /full/path har step dikhata hai."},
+  {"q": "Tum `sudo usermod -G docker asha` chalate ho (-a ke bina). Kya hota hai?", "options": ["asha docker me add hota hai aur baaki groups rakhta hai", "Command error ke saath fail hota hai", "asha doosre extra groups se hat jaata hai aur sirf docker me rehta hai", "docker naam ka naya user ban jaata hai"], "why": "-G extra groups ki list set karta hai. Sirf -G ke saath -a append karta hai."},
+  {"text": "Permission problems aur unke fixes"},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["`./job.sh: Permission denied`", "Execute bit nahi hai", "`chmod u+x job.sh`"],
+    ["File ki permissions sahi lagti hain, phir bhi denied", "Upar ki kisi directory me `x` nahi hai", "`namei -l /full/path`"],
+    ["`sudo echo hi > /etc/x` denied", "Redirect tumhara shell karta hai, sudo nahi", "`echo hi | sudo tee /etc/x`"],
+    ["Naye group ka asar nahi", "Groups login par padhe jaate hain", "Dobara login karo, `id` se check karo"],
+    ["Deploy ke baad app uploads nahi likh pa raha", "Files ab deploy karne wale user ki hain", "Sirf us folder par `chown -R` app account ko"],
+    ["`asha is not in the sudoers file`", "User ko sudo kabhi diya hi nahi gaya", "Administrator user ko `sudo` group me daale (RHEL family me `wheel`)"]
+  ]},
+  {"title": "Khud try karo", "text": "`vault` naam ka folder banao aur uske andar `secret.txt` file. `chmod 600 vault` chalao (read aur write, x nahi), phir `cat vault/secret.txt` try karo. Ordinary user ko \"Permission denied\" milna chahiye, jabki file khud readable hai. `chmod 700 vault` se wapas karo aur `cat` phir chal jaata hai. Tumne abhi dekha ki directory par `x` ka kya matlab hai."},
+  {"title": "Interview questions", "items": [
+    {"q": "Directory par permission `750` samjhao.", "a": "Owner list, create aur enter kar sakta hai. Group list aur enter kar sakta hai lekin create ya delete nahi. Others ko koi access nahi."},
+    {"q": "Root ki tarah login karne ke bajaye `sudo` kyun use karte hain?", "a": "Elevated rights sirf us command ke liye milte hain jise chahiye, har use tumhare apne naam par log hota hai, aur access ko kuch commands tak seemit aur har insaan ke hisaab se hataya ja sakta hai."},
+    {"q": "Script maujood hai lekin `./job.sh` chalane par \"Permission denied\" aata hai. Kya check karoge?", "a": "Ki usme execute bit hai ya nahi (`ls -l`, phir `chmod u+x`), ki har parent directory par tumhare user ke liye x hai ya nahi, aur ki filesystem `noexec` ke saath mount to nahi, jo us par se programs chalane se rokta hai."}
+  ]},
+  {"items": [
+    "Har file ka ek owner, ek group aur others ke liye rights hote hain.",
+    "r=4, w=2, x=1. Directories par x ka matlab \"andar aa sakte ho\".",
+    "`chmod` rights badalta hai, `chown` ownership badalta hai.",
+    "Group add karne ke liye `usermod -aG` use karo, akela `-G` kabhi nahi.",
+    "Har app ko apna account do aur utna hi access jitna kaam kare."
+  ]}
+ ]
+}

@@ -1,0 +1,142 @@
+{
+ "title": "HTML kya hai? Apna pehla page banao",
+ "summary": "Zero se shuru: web page kaise kaam karta hai, tumhari pehli HTML file, aur tags, elements aur attributes kya hote hain.",
+ "part": "Part 1 · Start Here",
+ "blocks": [
+  {"text": "Yahan shuru karne ke liye programming ka koi experience nahi chahiye. Is lecture ke end tak tum ek asli web page likh chuke hoge aur use browser me khol chuke hoge. Bas ek computer, ek browser (Chrome, Edge, Firefox ya Safari) aur ek text editor chahiye."},
+  {"text": "Website kholne par kya hota hai"},
+  {"text": "**Browser** wo app hai jisse tum websites dekhte ho. **Server** ek doosra computer hota hai jo website ki files rakhta hai aur maangne par de deta hai. **URL** wo address hai jo tum type karte ho, jaise `https://example.com`. Tum maangte ho, server files bhejta hai, aur browser unhe draw kar deta hai."},
+  {"title": "Web page kholna", "messages": [
+    {"text": "Please ye page bhej do"},
+    {"text": "Ye lo HTML file"},
+    {"text": "Isme ek CSS file ka zikr hai. Wo bhi bhejo"},
+    {"text": "Ye lo styles"}
+  ], "caption": "Browser files padhta hai aur page tumhari screen par draw kar deta hai."},
+  {"text": "Ye files rehti kahan hain? Server par, door kahin. Tumhara browser ek **copy** download karta hai aur use draw karta hai. Isi liye tum DevTools me page edit kar sakte ho aur kisi aur ko kuch nahi dikhta: tumne apni photocopy par scribble kiya hai, original par nahi."},
+  {"text": "URL kaise padhein"},
+  {"text": "URL ke kai parts hote hain, aur har part ek sawaal ka jawab deta hai. Example lo: `https://example.com/pages/about.html`."},
+  {"title": "Ek address, tukde tukde me", "rows": [
+    {"label": "part"},
+    {"label": "jawab deta hai"}
+  ], "caption": "Server ke naam ko domain kehte hain."},
+  {"text": "`https` baat-cheet ke rules ka set hai, jise **protocol** kehte hain. `s` ka matlab secure: data raaste me scramble ho jata hai, to beech ke log use padh nahi sakte. Jab tum apni khud ki file par double-click karte ho, to address `file://` se shuru hota hai. Koi server involved nahi hota: browser seedha tumhari disk se padhta hai."},
+  {"text": "Web ki teen languages"},
+  {"title": "Kaun kya karta hai", "head": ["Language", "Kaam", "Example"], "rows": [
+    ["**HTML**", "Content aur structure: page par kya hai", "heading, paragraph, button"],
+    ["**CSS**", "Appearance: dikhta kaisa hai", "blue text, do columns, rounded corners"],
+    ["**JavaScript**", "Behaviour: tumhare action par kya hota hai", "click karne par menu khulna"]
+  ]},
+  {"text": "Is topic me HTML aur CSS seekhoge. JavaScript ka apna topic hai, jo uske baad aata hai. HTML ka full form **HyperText Markup Language** hai. Ye programming language nahi hai: ise tum instructions ya logic nahi dete. Tum text ko **mark up** karte ho, yaani batate ho ki har tukda kya hai."},
+  {"title": "Real life me", "text": "Ek ghar socho. HTML hai deewarein, kamre aur darwaze. CSS hai paint, furniture aur lighting. JavaScript hai bijli, jisse switches kuch karte hain."},
+  {"text": "Tumhara pehla page"},
+  {"items": [
+    {"title": "Editor install karo", "text": "**VS Code** free hai aur sabse common choice hai. Basic editor bhi chalega, par Microsoft Word jaise word processors se bacho: wo hidden formatting daal dete hain."},
+    {"title": "Ek folder banao", "text": "`my-site` naam ka folder banao. Is website ki saari files isi ke andar rahengi."},
+    {"title": "File banao", "text": "Folder ke andar `index.html` banao. `.html` ending computer ko batati hai ki ye web page hai. `index.html` wo naam hai jo servers by default dikhate hain."},
+    {"title": "Code type karo aur save karo", "text": "Neeche wala code haath se type karo. Type karne se paste karne ke mukable zyada seekhoge."},
+    {"title": "Use kholo", "text": "File par double-click karo. Wo browser me khul jayegi. Har change ke baad save karo aur refresh dabao."}
+  ]},
+  {"title": "index.html", "notes": [
+    {"text": "Doctype. Browser ko batata hai ki ye modern HTML hai. Hamesha pehli line."},
+    {"text": "Root element jo sab kuch hold karta hai. lang=\"en\" batata hai ki page English me hai."},
+    {"text": "head me page ke BAARE me information hoti hai. Ye page par khud nahi dikhti."},
+    {"text": "Character encoding. UTF-8 se tum koi bhi language aur symbol sahi likh sakte ho."},
+    {"text": "Page ko phone screens par sahi se fit karta hai. Har page me daalo."},
+    {"text": "Browser tab me dikhne wala text."},
+    {"text": "body me wo sab hota hai jo visitor asal me dekhta hai."},
+    {"text": "h1 page ka main heading hai."},
+    {"text": "p text ka ek paragraph hai."}
+  ]},
+  {"text": "Tumhari file ke saath browser kya karta hai"},
+  {"title": "Text file se dikhne wale page tak", "steps": [
+    {"label": "File padho", "sub": "upar se neeche"},
+    {"label": "Tags dhundo", "sub": "h1, p, ..."},
+    {"label": "Tree banao", "sub": "elements ke andar elements"},
+    {"label": "Draw karo", "sub": "screen par pixels"}
+  ], "caption": "Browser jo tree banata hai use DOM (Document Object Model) kehte hain. Ye tumhe baar baar milega."},
+  {"title": "Walkthrough: tumhare page ki har line kya banati hai", "head": ["File ki line", "Browser kya karta hai", "Tumhe kya dikhta hai"], "rows": [
+    ["`<!DOCTYPE html>`", "modern rules par switch karta hai", "kuch nahi"],
+    ["`<title>My first page</title>`", "tab ko naam deta hai", "tab par text, page par nahi"],
+    ["`<h1>Hello, I am Asha</h1>`", "main heading banata hai", "bada bold text"],
+    ["`<p>I am learning to build websites.</p>`", "paragraph banata hai", "neeche normal text, gap ke saath"]
+  ]},
+  {"text": "Tags, elements aur attributes"},
+  {"text": "Ye teen words ab har lesson me aayenge, to abhi seekh lo. **Tag** angle brackets ke andar ka naam hota hai. Zyadatar pairs me aate hain: opening tag `<p>` aur slash wala closing tag `</p>`. **Element** poori cheez hai: opening tag, content aur closing tag. **Attribute** opening tag ke andar likhi extra information hai, aam taur par `name=\"value\"` ki form me."},
+  {"title": "Ek element ke parts", "rows": [
+    {"label": "opening tag"},
+    {"label": "content"},
+    {"label": "closing tag"}
+  ], "caption": "a tag ka naam hai, href ek attribute hai, \"about.html\" uski value hai."},
+  {"text": "**Element** ek label laga dabba hai: opening tag dhakkan kholta hai aur batata hai andar kya hai, closing tag use band karta hai. **Attribute** dhakkan par chipki extra information hai, jaise link kahan jata hai. Attributes sirf opening tag me jaate hain."},
+  {"title": "anatomy.html", "notes": [
+    {"text": "Comments insaanon ke liye notes hote hain. Phir bhi ye visitor tak pahunch jaate hain, isliye inme kabhi secrets mat daalo."},
+    {"text": "Elements doosre elements ke andar baith sakte hain. Ise nesting kehte hain."},
+    {"text": "Ek element me kai attributes ho sakte hain, spaces se alag kiye hue."},
+    {"text": "Kuch elements me content hota hi nahi, to closing tag bhi nahi. Unhe void elements kehte hain."},
+    {"text": "br ek aur void element hai: ye line break force karta hai."}
+  ]},
+  {"text": "Nesting se family tree banta hai"},
+  {"text": "Tags ko ulte order me close karo jis order me kholi the. `<p><strong>hi</strong></p>` sahi hai, `<p><strong>hi</p></strong>` galat hai. Jo element doosre ke andar hota hai wo uska **child** hai. Bahar wala **parent** hai. Ek hi parent ke do children **siblings** hain. Aur gehre wale sab **descendant** hain."},
+  {"title": "Tumhare pehle page ka family tree", "root": {
+    "label": "html", "children": [
+      {"label": "head", "children": [{"label": "meta"}, {"label": "title"}]},
+      {"label": "body", "children": [{"label": "h1"}, {"label": "p"}]}
+    ]}, "caption": "head aur body siblings hain. h1 body ka child hai aur html ka descendant."},
+  {"title": "Spaces aur new lines collapse ho jaate hain", "text": "Browser tumhare text ke kisi bhi spaces aur line breaks ke run ko ek single space bana deta hai. Naya paragraph chahiye to ek aur `<p>` use karo. Code ko indent karo taaki log padh saken; page nahi badlega."},
+  {"q": "Tumhare HTML me ek `<p>` ke andar teen words teen alag lines par hain. Browser kya dikhata hai?", "options": [
+    "Teen lines, bilkul jaise type kiye",
+    "Teeno ek line par, single spaces se alag",
+    "Ek error message",
+    "Sirf pehla word"
+  ], "why": "Source ke line breaks aur extra spaces ek space me collapse ho jaate hain. Alag lines chahiye to alag elements use karo, jaise paragraphs ya list items."},
+  {"text": "Broken HTML par browser kabhi error nahi dikhata. Wo andaza lagata hai ki tumhara matlab kya tha. To kuch ajeeb dikhe, to sabse pehle apne closing tags check karo."},
+  {"text": "Jab page galat dikhe"},
+  {"title": "Symptom, cause, fix", "head": ["Tumhe kya dikhta hai", "Sambhavit wajah", "Fix"], "rows": [
+    ["Tumhara change nahi dikh raha", "file save nahi hui, ya page refresh nahi hua", "save karo, phir browser reload karo"],
+    ["Browser code ko plain text dikhata hai", "file `index.html.txt` ke naam se save hui", "rename karo; file manager me file extensions on karo"],
+    ["Accents ya symbols ki jagah ajeeb characters", "`<meta charset=\"UTF-8\">` missing hai ya file UTF-8 me save nahi hai", "meta line add karo"],
+    ["Ek point ke baad sab kuch bold hai", "`</strong>` missing hai", "jahan bold rukna chahiye wahan tag close karo"],
+    ["Phone par chhota text", "viewport meta missing hai", "head me viewport line add karo"],
+    ["Title page ke text ki tarah dikh raha hai", "`<title>` body me rakha hai", "use head me le jao"]
+  ]},
+  {"text": "Wo elements jo tum apne bilkul pehle pages par use karoge"},
+  {"title": "Starter vocabulary", "head": ["Element", "Matlab", "Void?"], "rows": [
+    ["`h1` to `h6`", "headings, sabse bade se sabse chhote", "no"],
+    ["`p`", "paragraph", "no"],
+    ["`a`", "link", "no"],
+    ["`img`", "picture", "yes"],
+    ["`ul`, `ol`, `li`", "lists aur unke items", "no"],
+    ["`strong`, `em`", "important, emphasised", "no"],
+    ["`button`", "dabane wali cheez", "no"],
+    ["`br`, `hr`", "line break, topic break", "yes"]
+  ]},
+  {"text": "Kuch attributes ki koi value hoti hi nahi. Unka hona hi \"yes\" ka matlab hai. Inhe **boolean attributes** kehte hain: `<button disabled>` switched off hota hai, aur word hatane se wapas on ho jata hai. `disabled=\"false\"` likhne par bhi wo disabled hi rehta hai, kyunki attribute maujood hai."},
+  {"title": "Thoda bada page", "notes": [
+    {"text": "Ek kaam ka title: ye tab me, bookmarks me aur search results me dikhta hai."},
+    {"text": "h2 h1 ke neeche ek section shuru karta hai."},
+    {"text": "Ek list: ul dabba hai, har li ek item hai."},
+    {"text": "Ek boolean attribute. Value ki zarurat nahi."}
+  ]},
+  {"text": "Tumhara sabse achha dost: DevTools"},
+  {"text": "Page par kisi bhi cheez par right-click karo aur **Inspect** chuno. **Elements** panel HTML dikhata hai, aur tum use live edit kar sakte ho. File me kuch save nahi hota, to befikr experiment karo. (Safari me pehle Settings me Advanced ke andar developer features enable karo.)"},
+  {"q": "`<a href=\"home.html\">Home</a>` me `href` kya hai?", "options": [
+    "Ek tag",
+    "Ek element",
+    "Ek attribute",
+    "Ek comment"
+  ], "why": "`a` tag ka naam hai, `href` ek attribute hai jo link ki destination batata hai, aur poori line ek element hai."},
+  {"title": "Khud try karo", "text": "Apne liye `index.html` banao jisme ho: ek tab title, tumhare naam ka ek `h1`, do paragraphs, ek word `strong` me, aur ek comment. Ye tab sahi hai jab tab par tumhara title dikhe (file ka naam nahi), comment page par invisible ho, aur DevTools `head` aur `body` ko `html` ke andar do siblings ki tarah dikhaye. Phir closing `</strong>` delete karo aur refresh karke dekho ki browser andaza kaise lagata hai."},
+  {"title": "Cheezein kahan dekhein", "text": "Har element koi bhi yaad nahi rakhta. **MDN Web Docs** (developer.mozilla.org) wo reference hai jo working developers use karte hain. \"MDN\" ke saath element ya property ka naam search karo."},
+  {"title": "Interview Q&A", "items": [
+    {"q": "Tag aur element me kya difference hai?", "a": "Tag angle brackets wala markup hai, jaise `<p>`. Element opening tag, uska content aur closing tag, teeno milkar hote hain."},
+    {"q": "head me kya jata hai aur body me kya?", "a": "head me page ke baare me information hoti hai (title, encoding, viewport, CSS ke links). body me visible content hota hai."},
+    {"q": "Void element kya hota hai?", "a": "Aisa element jisme content nahi ho sakta aur closing tag nahi hota, jaise img, br, input, meta aur link."}
+  ]},
+  {"items": [
+    "HTML = structure, CSS = looks, JavaScript = behaviour.",
+    "Page ek text file hai jo `.html` par khatam hoti hai aur browser use padh kar draw karta hai.",
+    "Element = opening tag + content + closing tag. Attributes opening tag me jaate hain.",
+    "Har page ko doctype, html, head (charset, viewport, title) aur body chahiye."
+  ]}
+ ]
+}

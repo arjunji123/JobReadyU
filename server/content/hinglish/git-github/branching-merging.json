@@ -1,0 +1,125 @@
+{
+ "title": "Branching, merging aur conflicts resolve karna",
+ "summary": "Branches free kyun hain, fast-forward aur 3-way merge me kya fark hai, aur conflicts ke liye ek shaant, step-by-step tarika.",
+ "part": "Part 3 · Branches aur GitHub",
+ "blocks": [
+  {"text": "Branch banate hi kyun hain?"},
+  {"text": "Branch development ki ek alag line hoti hai. Tum feature ya bug fix apni alag branch par banate ho, taaki `main` stable aur deployable rahe. Kaam ready hone par use wapas merge kar dete ho. Kyunki branch bas ek pointer hai (How Git stores your work dekho), use banane me milliseconds lagte hain aur disk space ki baat karne layak kuch nahi lagta."},
+  {"title": "Ek poora branch round trip (todo-app me)", "notes": [
+    {"text": "Branch banao AUR usme chale jao. -c ka matlab create."},
+    {"text": "Ye commit sirf feature branch par hai."},
+    {"text": "Branches ki list. * current wali ko mark karta hai."},
+    {"text": "Wapas main par. search.js folder se gayab ho jati hai, kyunki main me abhi wo hai hi nahi."},
+    {"text": "Feature ko us branch me laao jis par tum ho."},
+    {"text": "Ab label ki zarurat nahi. Commit rehta hai."}
+  ]},
+  {"title": "Branch commands", "head": ["Command", "Kya karta hai"], "rows": [
+    ["`git switch name`", "Kisi existing branch par jao"],
+    ["`git branch -vv`", "Branches ki list unke latest commit ke saath"],
+    ["`git branch -m old new`", "Branch rename karo"],
+    ["`git branch -d name`", "Safely delete karo: kaam merge nahi hua to mana kar deta hai"],
+    ["`git branch -D name`", "Force delete, unmerged kaam ke saath bhi"]
+  ]},
+  {"title": "Adhure edits ke saath switch karna", "text": "Uncommitted changes tumhare saath doosri branch par chale jate hain, ya agar wo overwrite hote to Git switch karne se mana kar deta hai. Seekhte waqt switch se pehle commit kar lo. `git stash` (Undoing things safely me) doosra raasta hai."},
+  {"title": "switch aur restore vs purana checkout", "text": "`git checkout` bahut saare kaam karta tha (branch badalna, files restore karna, HEAD detach karna). Git 2.23 se branches ke liye `git switch` aur files ke liye `git restore` hain. Purane tutorials abhi bhi checkout use karte hain; dono dikhenge, isliye dono jaano."},
+  {"title": "Real life me", "text": "Branch ek chapter ki draft copy jaisi hai jis par tum scribble karte ho jabki chhapa hua chapter saaf rehta hai. Draft achha ho to use book me wapas jod dete ho. Nahi to draft phenk dete ho aur book ko pata bhi nahi chalta."},
+  {"text": "Walkthrough: pointers ko move hote dekho"},
+  {"title": "Upar ka round trip, ek ek step", "head": ["Command", "`main` kiski taraf point karta hai", "`feature/add-search` kiski taraf point karta hai", "HEAD kahan hai"], "rows": [
+    ["start", "ad4cf50", "exist nahi karti", "main"],
+    ["`git switch -c feature/add-search`", "ad4cf50", "ad4cf50", "feature/add-search"],
+    ["`git commit`", "ad4cf50", "af4ecd6", "feature/add-search"],
+    ["`git switch main`", "ad4cf50", "af4ecd6", "main"],
+    ["`git merge feature/add-search`", "af4ecd6", "af4ecd6", "main"],
+    ["`git branch -d feature/add-search`", "af4ecd6", "gayab", "main"]
+  ]},
+  {"title": "Fast-forward se pehle aur baad do labels", "rows": [
+    {"label": "pehle"},
+    {"label": "baad me"}
+  ], "caption": "Koi file copy nahi hui. Bas ek label aage badha."},
+  {"text": "Merging: kaam ko ek jagah laana"},
+  {"text": "Tum us branch par khade hote ho jo kaam ko *receive* karegi (aam taur par `main`) aur `git merge <other>` chalate ho. Aage Git kya karega wo history ki shape par depend karta hai."},
+  {"text": "Case 1: fast-forward"},
+  {"text": "Agar branch banane ke baad `main` aage nahi badhi, to feature branch bas uske \"aage\" hai. Git ko kuch combine nahi karna, isliye wo `main` pointer ko aage khisaka deta hai. Koi naya commit nahi banta."},
+  {"title": "Fast-forward merge", "caption": "main me koi naya commit nahi tha, isliye pointer bas C2 se C4 par chala gaya.", "edges": [
+    null,
+    null,
+    null,
+    null,
+    {"label": "move hota hai"},
+    null
+  ]},
+  {"text": "Case 2: three-way merge"},
+  {"text": "Agar dono branches me naye commits hain, to wo **diverge** ho chuki hain. Git unka **merge base** (sabse latest common ancestor) dhundhta hai, dono tips ko uske saath compare karta hai, changes combine karta hai, aur do parents wala ek **merge commit** banata hai."},
+  {"text": "Git do nahi **teen** versions compare karta hai: jahan branches alag hui wahan file kaisi thi, tumhari branch par kaisi hai, aur unki par kaisi. Agar sirf ek taraf ne line badli, to wahi change chupchap jeet jata hai. Git tabhi puchhta hai jab dono ne use alag-alag tarah se badla ho."},
+  {"title": "Three-way merge", "caption": "M ke do parents hain: C4 (main) aur F2 (feature). Common ancestor C2 merge base hai."},
+  {"title": "Dono kisam, side by side", "notes": [
+    {"text": "Jab ho sake fast-forward karta hai; nahi to merge commit banata hai."},
+    {"text": "--no-ff hamesha merge commit banata hai, taaki branch history me dikhti rahe."},
+    {"text": "--squash combined changes stage karta hai par koi commit aur merge link NAHI banata. Commit tum khud ek baar karte ho."},
+    {"text": "Conflict ke dauran bailout: merge se pehle wali state wapas laata hai."}
+  ]},
+  {"title": "Merge strategies ek nazar me", "head": ["Style", "Merge commit banta hai?", "History ki shape", "Kiske liye achha"], "rows": [
+    ["Fast-forward", "Nahi", "Seedhi line", "Chhoti branches, akele kaam"],
+    ["`--no-ff`", "Haan, hamesha", "Bubbles jo har feature dikhate hain", "Wo teams jo feature boundaries dikhana chahti hain"],
+    ["`--squash`", "Nahi (tum commit karte ho)", "Har feature ka ek commit, branch ka trail nahi", "Bikhri hui work-in-progress branches"]
+  ]},
+  {"title": "Kaun sa merge hoga?", "head": ["Split ke baad, `main`", "Split ke baad, `feature`", "Feature ko main me merge karne ka result"], "rows": [
+    ["koi naya commit nahi", "naye commits", "Fast-forward"],
+    ["naye commits", "koi naya commit nahi", "\"Already up to date.\""],
+    ["naye commits", "naye commits, alag lines", "Merge commit, koi sawaal nahi"],
+    ["naye commits", "naye commits, same lines", "Conflict jo tumhe resolve karna hai"]
+  ]},
+  {"text": "Merge conflicts: ghabrao mat"},
+  {"text": "Conflict tab hota hai jab dono branches ne **same lines** badli hon (ya ek ne file delete ki ho jo doosre ne edit ki). Git guess nahi kar sakta ki tumhe kaun sa version chahiye, isliye ruk kar puchhta hai. Ye teamwork ka normal hissa hai, is baat ka sign nahi ki tumne kuch galat kiya."},
+  {"title": "Conflict banakar dekho", "notes": [
+    {"text": "Dono branches file ke is version se shuru hongi."},
+    {"text": "Feature branch par line badlo..."},
+    {"text": "...aur main par wahi line alag tarah se badlo."},
+    {"text": "Git jo merge kar sakta hai wo karta hai, aur overlap par ruk jata hai."}
+  ]},
+  {"text": "Ab Git ne file ke andar **conflict markers** daal diye hain. `<<<<<<<` aur `=======` ke beech sab tumhari side hai (HEAD, jis branch par tum ho); `=======` aur `>>>>>>>` ke beech sab incoming branch ka hai."},
+  {"title": "Conflict ke dauran greeting.txt", "notes": [
+    {"text": "TUMHARI current branch (main) ke version ki shuruaat."},
+    {"text": "Dono versions ke beech ka divider."},
+    {"text": "End marker, incoming branch ke label ke saath."}
+  ]},
+  {"text": "Markers koi error message nahi hain, wo asli text hain jo Git ne tumhari file me type kiya. `=======` ke upar wo hai jo tumhare paas tha, neeche wo jo aa raha hai. Tumhara kaam file ko bilkul waisa chhodna hai jaisa wo honi chahiye, jo ek side ho sakti hai, dono, ya kuch naya, aur teeno marker lines delete hon."},
+  {"items": [
+    {"title": "git status chalao", "text": "\"Unmerged paths\" ke neeche dekho. Ye wo files hain jo tumhe fix karni hain."},
+    {"title": "Har file kholo aur decide karo", "text": "Apna rakho, unka rakho, ya dono combine karo. Phir SAARI marker lines (<<<<<<<, =======, >>>>>>>) delete karo. VS Code \"Accept Current / Incoming / Both\" buttons dikhata hai."},
+    {"title": "Test karo", "text": "App ya tests chalao. Jo resolved file compile na ho wo resolved nahi hai."},
+    {"title": "Resolved files stage karo", "text": "`git add greeting.txt` Git ko batata hai \"ye wali fix ho gayi\"."},
+    {"title": "Merge poora karo", "text": "`git commit` (default message theek hai) use complete kar deta hai. Ya `git merge --continue`."}
+  ]},
+  {"title": "Resolve karo aur khatam karo", "notes": [
+    {"text": "Hum ek combined line likhte hain (normally tum file ko apne editor me edit karoge). Markers gayab."},
+    {"text": "Staging = \"resolved\"."},
+    {"text": "Tumhara editor ek ready-made \"Merge branch ...\" message ke saath khulta hai. Save karke band karo."}
+  ]},
+  {"q": "Ek merge conflicts ke saath ruk gaya hai aur tum wapas usse pehle wali state me jana chahte ho. Kya chalaoge?", "options": ["`git merge --abort`", "`git branch -D main`", "`git init`", "`git push --force`"], "why": "merge --abort chalte hue merge ko cancel karke tumhe uske shuru hone se pehle wali state me le jata hai. Branches khud ko kuch nahi hota."},
+  {"text": "Agar tumne conflict markers commit kar diye, to \"<<<<<<< HEAD\" tumhari live app me dikhega. `git grep -n \"<<<<<<<\"` tumhari tracked files me bache hue markers dhundhta hai. Kaam share karne se pehle ise chalao."},
+  {"title": "Conflicts hone se pehle hi kam karo", "text": "`main` ko apni branch me baar-baar merge karo, branches chhoti umr ki rakho, unrelated kaam ke saath poori files reformat mat karo, aur jo teammate usi area me edit kar raha hai usse baat karo. Ek aur kaam ki cheez: `git config --global merge.conflictStyle zdiff3` markers me common ancestor bhi dikhata hai, jisse decide karna aasaan ho jata hai."},
+  {"q": "Split ke baad main aur feature dono me naye commits hain. main par git merge feature kya karta hai?", "options": ["main ko fast-forward karta hai", "Do parents wala merge commit banata hai", "feature ko delete karta hai", "feature ke commits ko rewrite karta hai"], "why": "Diverged history fast-forward nahi ho sakti. Git common ancestor ke saath three-way merge karta hai aur do parents wala merge commit record karta hai."},
+  {"title": "Conflicts ki kisme", "head": ["Git kehta hai", "Kya hua", "Kaise resolve karein"], "rows": [
+    ["`CONFLICT (content)`", "Dono ne same lines badli", "File edit karo, markers hatao, `git add`"],
+    ["`CONFLICT (modify/delete)`", "Ek side ne wo file edit ki jo doosri ne delete ki", "Rakhne ke liye `git add file`, ya hataane ke liye `git rm file`"],
+    ["`CONFLICT (add/add)`", "Dono ne same naam ki file banayi", "Ek version me combine karo, `git add`"],
+    ["`package-lock.json` me conflict", "Dono ne dependencies badli", "Pehle `package.json` resolve karo, phir lock file dobara banane ke liye `npm install` chalao"]
+  ]},
+  {"text": "Poori file ke liye jahan tumhe pata hai ki ek side sahi hai, `git restore --ours file` ya `git restore --theirs file` wo version utha leta hai, phir tum use `git add` karte ho. Merge ke dauran \"ours\" wo branch hai jis par tum khade ho."},
+  {"title": "Khud try karo", "text": "Upar wala conflict ek fresh repo me dohrao, lekin is baar dono greetings ko do lines me rakhkar resolve karo. Sahi result: `cat greeting.txt` do lines dikhaye aur koi `<<<<<<<` marker nahi, aur `git log --graph --oneline` history ki do lines ko merge commit me judte dikhaye."},
+  {"title": "Interview corner", "items": [
+    {"q": "Merge base kya hai?", "a": "Sabse recent commit jo dono branches ka ancestor ho. Three-way merge har tip ko uske saath diff karta hai taaki pata chale kisne kya badla. `git merge-base A B` use print karta hai."},
+    {"q": "Kya fast-forward me merge conflict ho sakta hai?", "a": "Nahi. Fast-forward ka matlab ek branch me doosri already shamil hai, isliye kuch combine nahi karna."},
+    {"q": "Shuru kiye hue merge ko abort kaise karein?", "a": "`git merge --abort` pre-merge state me wapas le jata hai. Agar merge pehle hi commit ho gaya hai, to use `reset` ya `revert` se undo kar sakte ho, dono Undoing things safely me hain."}
+  ]},
+  {"items": [
+    "Branches sasta pointer hain; shuru karne ke liye `git switch -c name` use karo.",
+    "Fast-forward ek pointer move karta hai; 3-way merge do parents wala commit banata hai.",
+    "`--no-ff` branch ko dikhta rakhta hai, `--squash` use ek commit me collapse kar deta hai.",
+    "Conflicts: status, edit, markers hatao, test, add, commit.",
+    "`git merge --abort` tumhara emergency exit hai.",
+    "Chhoti umr ki branches aur baar-baar sync karne se conflicts kam hote hain."
+  ]}
+ ]
+}

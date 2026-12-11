@@ -1,0 +1,169 @@
+{
+ "title": "TypeScript kyun & ye compile kaise hota hai",
+ "summary": "TS asal me kya hai, build time par tumhare types ka kya hota hai, aur tsconfig ke wo flags jo sach me matter karte hain.",
+ "part": "Part 1 · Foundations",
+ "blocks": [
+  {"text": "TypeScript kaun si problem solve karta hai"},
+  {"text": "JavaScript runtime par almost kuch bhi karne deta hai. Yahi uska charm hai aur yahi uski museebat. Tumne `user.name` ki jagah `user.nmae` likh diya, to `undefined` mil jata hai, aur bug teen screens baad production me dikhta hai."},
+  {"text": "**TypeScript matlab JavaScript plus ek static type checker.** Tum apne data ka *shape* describe karte ho, aur ek tool tumhara code **chalne se pehle** padhta hai aur batata hai ki shapes kahan match nahi kar rahe. Har valid JavaScript program syntax ke hisaab se valid TypeScript program bhi hota hai, isliye tum ise dheere-dheere adopt kar sakte ho."},
+  {"title": "Teen words jo tumhe har jagah dikhenge", "text": "**Type** ek description hai ki value kya ho sakti hai: number, text ka tukda, ya kuch properties wala object. **Static** checking ka matlab hai \"code ko bina chalaye, bas padh kar check karna\". Iska opposite **dynamic** ya **runtime** checking hai, jo program chalte waqt hoti hai. Plain JavaScript me bas doosri wali hoti hai."},
+  {"text": "Naya syntax jo abhi tumhe chahiye"},
+  {"text": "TypeScript me tum kisi naam ke baad colon aur type likh sakte ho. Ise **type annotation** kehte hain. `type` keyword ek shape ko naam deta hai taaki tum use dobara use kar sako. Agle do lectures me dono achhe se aayenge; abhi bas inhe padhna seekh lo."},
+  {"title": "reading-annotations.ts", "notes": [
+   {"text": "Aise padho: age ek number hai"},
+   {"text": "Koi bhi object jisme text wala title aur numeric seats ho"},
+   {"text": "course ek Course hona chahiye; function ek string return karta hai"}
+  ]},
+  {"title": "bug-caught.ts", "notes": [
+   {"text": "Typo type karte waqt hi pakda gaya, runtime par nahi"},
+   {"text": "id number honi chahiye — \"2\" reject ho jata hai"}
+  ]},
+  {"text": "Tumne wo code kabhi run nahi kiya, phir bhi do bugs pehle se pata hain. Plain JavaScript pehli call par hi crash ho jata (`user.nmae` `undefined` hai, aur `undefined` ke paas `toUpperCase` nahi hota), lekin tabhi jab wo line sach me execute hoti. Kam use hone wali screen aisa crash mahino tak chhupa sakti hai."},
+  {"title": "Wahi galti, alag-alag samay par pakdi gayi", "head": ["Galti", "Plain JavaScript", "TypeScript"], "rows": [
+   ["Property ke naam me typo", "Runtime par chup-chaap `undefined`", "Type karte hi red underline"],
+   ["Number ki jagah text pass karna", "`\"5\" + 1` ka result `\"51\"`", "Chalne se pehle hi reject"],
+   ["Ye bhool jana ki search me kuch na bhi mile", "Kuch users ke liye crash", "Tumhe use handle karna padta hai"],
+   ["40 files me use hui property ka naam badalna", "Search karo aur dua karo", "Har toota hua use list ho jata hai"],
+   ["Server unexpected data bhejta hai", "Runtime par toot jata hai", "**Phir bhi runtime par toot jata hai**"]
+  ]},
+  {"title": "Editor ka fayda", "text": "Wahi checker tumhare editor ke andar bhi chalta hai. VS Code isse autocomplete, \"go to definition\", safe rename aur hover tooltips ke liye use karta hai. Kai developers kehte hain ki ye roz ki madad error messages se bhi zyada kaam ki hai."},
+  {"title": "Real life me", "text": "TypeScript ek **spell-checker** jaisa hai. Tum Word me type karte ho, galat spelling ke neeche red line aati hai, lekin jab document print ho jata hai (runtime) tab spell-checker ka koi role nahi bachta. Yahan bhi wahi hai: TS sirf likhte waqt madad karta hai, aur browser ya Node ko pata bhi nahi hota ki wo kabhi tha."},
+  {"text": "Types erase ho jate hain: sabse important idea"},
+  {"text": "Browsers aur Node TypeScript nahi samajhte. Compiler (`tsc`) do alag kaam karta hai: wo tumhara code **type-check** karta hai, aur **plain JavaScript emit** karta hai jisme har type annotation hata di jati hai. Ise **type erasure** kehte hain."},
+  {"title": "Compile pipeline", "steps": [
+   {"label": "app.ts", "sub": "tumhara source"},
+   {"label": "Parser", "sub": "AST banata hai"},
+   {"label": "Type checker", "sub": "errors report karta hai"},
+   {"label": "Emitter", "sub": "types hatata hai, downlevel karta hai"},
+   {"label": "app.js + .d.ts + .map", "sub": "jo asal me chalta hai"}
+  ], "edges": ["tokens + tree", "typed AST", "types erase karo", "files likho"]},
+  {"text": "Socho do workers hain jo ek hi input file share karte hain lekin ek doosre ke results nahi dekhte. Ek tumhare types padhta hai aur **shikayat** karta hai. Doosra types **delete** karke JavaScript likhta hai. Browser ko sirf doosre ka output milta hai, isliye use kabhi pata hi nahi chalta ki types the."},
+  {"title": "Us diagram ke words", "head": ["Term", "Seedha matlab"], "rows": [
+   ["**Parser**", "Tumhara text padhta hai aur use ek structured tree me badal deta hai"],
+   ["**AST** (abstract syntax tree)", "Wahi tree: \"ek function, in parameters ke saath, is body ke saath\""],
+   ["**Type checker**", "Tree par chalta hai aur verify karta hai ki types match karte hain"],
+   ["**Emit**", "Output files likhna"],
+   ["**Downlevel**", "Naye JavaScript syntax ko purane syntax me rewrite karna"],
+   ["`.d.ts` file", "Sirf types, taaki doosre projects tumhare code ke against type-check kar saken"],
+   ["`.map` file (source map)", "Output ko tumhari `.ts` lines se jodta hai, debugging ke liye"]
+  ]},
+  {"title": "Type errors output ko nahi rokte", "text": "Checking aur emitting independent hain. Default me `tsc` errors report karne ke **baad bhi** `.js` files likh deta hai. Agar chahte ho ki fail hui check par koi output na bane, to `noEmitOnError: true` set karo. Pipeline me `tsc` ka non-zero exit code hi release ko rokna chahiye."},
+  {"text": "Agle box se pehle ek aur word. `value as SomeType` likhna ek **type assertion** hai: tum compiler ko bolte ho \"is value ko us type ki tarah treat karo, mujhe pata hai\". Ye kuch convert nahi karta aur runtime par kuch check bhi nahi karta."},
+  {"title": "Erasure ke natije", "text": "Types runtime par exist nahi karte. Tum `if (x instanceof User)` nahi likh sakte jab `User` sirf ek type ho (jaise `interface`, ek named object shape), tum type par loop nahi chala sakte, aur sirf annotate karke API response validate nahi kar sakte. Agar data bahar se aa raha hai (network, files, user input), to TS *tum par* bharosa karta hai — wo use check nahi kar sakta."},
+  {"title": "erasure se pehle → baad", "notes": [
+   {"text": "Poora interface output se gayab ho jata hai"},
+   {"text": "Annotations : Product[] aur : number hata diye jate hain"}
+  ]},
+  {"text": "To type ek promise hai jo **tum** likhte waqt karte ho, wo guard nahi jo program chalte waqt darwaze par khada ho. Server, form ya file se aane wala data kuch bhi ho sakta hai. Jo data bahar se aata hai, use real code se check karo."},
+  {"q": "Tum `const data = (await res.json()) as Product[]` annotate karte ho. Server asal me array nahi, ek object return karta hai. Kya hoga?",
+   "options": [
+    "tsc compile error throw karta hai",
+    "Compile time par kuch nahi; baad me runtime par toot jata hai",
+    "TS object ko array me convert kar deta hai",
+    "Program start hone se mana kar deta hai"
+   ],
+   "why": "`as` tumhari taraf se compiler ko ek promise hai. Ye runtime checking nahi karta, kyunki types erase ho jate hain. Bahar ke data ko real code se check karo, jaise Zod jaisi validation library (aage ke ek lecture me dikhayi gayi hai)."},
+  {"title": "Har stage par kya exist karta hai", "layers": [
+   {"label": "Tumhara editor", "sub": "types autocomplete aur red underlines dete hain"},
+   {"label": "tsc (type check)", "sub": "types padhta hai aur mismatches report karta hai"},
+   {"label": "Emitted JavaScript", "sub": "saara type syntax hata hua"},
+   {"label": "Node ya browser", "sub": "plain JavaScript chalata hai aur tumhare types ke baare me kuch nahi jaanta"}
+  ]},
+  {"text": "Install karna aur chalana"},
+  {"items": [
+   {"title": "Node.js install karo", "text": "TypeScript tools Node par chalte hain, aur Node install karne se `npm` aur `npx` bhi mil jate hain (packages install aur run karne wale tools)."},
+   {"title": "Project banao aur TypeScript install karo", "text": "`npm init -y` phir `npm i -D typescript`. `-D` ise development tool mark karta hai. Har project me alag rakhne ka matlab hai ki poori team same version use karti hai. Saath me `npm pkg set type=module` bhi chalao, taaki Node aur TypeScript tumhari files ko modern modules maanen."},
+   {"title": "Config banao", "text": "`npx tsc --init` ek `tsconfig.json` generate karta hai, jo compiler ki settings file hai."},
+   {"title": "Ek file likho", "text": "Config ke bagal me `hello.ts` banao."},
+   {"title": "Check karo aur build karo", "text": "`npx tsc` project ki har file check karta hai aur `.js` files likhta hai. `npx tsc --noEmit` sirf check karta hai, kuch likhta nahi."},
+   {"title": "Result chalao", "text": "`node hello.js`. Node wo JavaScript chalata hai jisme tumhare types ka koi nishaan nahi hota."}
+  ]},
+  {"title": "hello.ts", "notes": [
+   {"text": "Annotation, output me erase ho jata hai"},
+   {"text": "File ko apna alag module mark karta hai (modules wala lecture dekho)"}
+  ]},
+  {"title": "Project ke andar tsc hello.ts", "text": "File ka naam dena (`npx tsc hello.ts`) `tsc` ko tumhara `tsconfig.json` ignore karwa deta hai. TypeScript 6.0 se, jis folder me config ho wahan aisa karna error hai. Uski jagah seedha `npx tsc` chalao."},
+  {"text": "TypeScript code chalane ke chaar tareeke"},
+  {"title": "Kaun types hatata hai, kaun check karta hai", "head": ["Tool", "Kya karta hai", "Type-check karta hai?"], "rows": [
+   ["`tsc`", "Check karta hai, aur `.js` emit karta hai", "**Haan**"],
+   ["Bundler (Vite, esbuild)", "Browser ke liye files combine karta hai, types hata kar", "Nahi"],
+   ["`tsx file.ts`", "Development me `.ts` file seedha chalata hai", "Nahi"],
+   ["`node file.ts`", "Node khud types hata kar chalata hai", "Nahi"]
+  ]},
+  {"text": "Dhyan do: Vite, esbuild, SWC aur Babel jaise tools sirf types **hatate** hain. Wo type-check nahi karte. Isliye `tsc --noEmit` alag se chalana padega, warna type errors chup-chaap nikal jayenge!"},
+  {"title": "Node me TS seedha chalana", "text": "Node 22.18+ aur 23.6+ `.ts` files ko bina flag ke chalate hain, types hata kar, aur ye feature Node 24.12 aur 25.2 se stable mark hai. Ye sirf **erasable** syntax leta hai, matlab wo syntax jo bina naya code likhe delete ho sakta hai. `enum`, values wala `namespace` aur constructor parameter properties (sab aage aayenge) erasable nahi hain. `erasableSyntaxOnly` option `tsc` se inhe flag karwata hai. Node `tsconfig.json` ignore karta hai aur types check nahi karta."},
+  {"title": "TypeScript 6 aur 7", "text": "TypeScript **7.0** (July 2026) Go language me rewrite kiya gaya compiler hai. Bade projects par ye aam taur par 8 se 12 guna tez hota hai, aur jo language tum likhte ho wo same hai. 6.0 aur 7.0 ne kai defaults badle: `strict` ab on hai, aur `types` khali hai, to `node` jaise global type packages tumhe khud list karne padte hain. Purane tutorials aise options dikha sakte hain jo ab errors hain (`target: \"es5\"`, `baseUrl`, `moduleResolution: \"node\"`). Version 7.0 me abhi doosre tools ke liye programming interface nahi hai, isliye kuch projects (jaise typescript-eslint use karne wale) 6.0 ko saath me installed rakhte hain."},
+  {"text": "tsconfig.json: wo flags jo matter karte hain"},
+  {"text": "Pehle do ideas. **Module system** wo rule hai ki files ek doosre ko `import` kaise karti hain. **Module resolution** wo process hai jisse `\"./user.js\"` jaise import path ek asli file me badalta hai. Sahi settings is par depend karti hain ki tumhara code kaun chalata hai: Node khud, ya ek bundler."},
+  {"tabs": [
+   {"label": "Node project", "notes": [
+    {"text": "Kaun sa JavaScript version emit karna hai"},
+    {"text": "ESM aur CommonJS dono ke liye Node ke rules follow karo"},
+    {"text": "Kaun se built-in APIs exist karte hain (server par DOM nahi hota)"},
+    {"text": "Node globals load karo; npm i -D @types/node chahiye"},
+    {"text": "Source folder andar, outDir folder bahar"},
+    {"text": "Type-only imports ko \"import type\" likhna padega"}
+   ]},
+   {"label": "Browser app (bundler)", "notes": [
+    {"text": "Imports ko waise resolve karo jaise Vite aur uske saathi karte hain"},
+    {"text": "dom se document, window, fetch milte hain"},
+    {"text": "React .tsx files ke liye zaruri"},
+    {"text": "Output bundler likhta hai; tsc sirf check karta hai"}
+   ]}
+  ]},
+  {"q": "`node app.ts` bina shikayat chal jata hai, phir bhi tumhara editor us file me type error dikhata hai. Ye kaise possible hai?",
+   "options": [
+    "Editor hamesha galat hota hai",
+    "Node type errors apne aap theek kar deta hai",
+    "Type errors sirf `.js` files par lagte hain",
+    "File chalane se sirf types hatte hain, check nahi hote"
+   ],
+   "why": "Types hatana aur types check karna alag kaam hain. Checking ke liye `tsc --noEmit` chalao."},
+  {"title": "Node projects: module type set karo", "text": "`module: \"nodenext\"` ke saath, `package.json` ka `type` field decide karta hai ki `.ts` file kis tarah ka module hai. `\"type\": \"module\"` set karo. Iske bina `verbatimModuleSyntax` tumhari `import` aur `export` lines ko error TS1295 ke saath reject karta hai."},
+  {"items": [
+   "`skipLibCheck` installed packages ke andar ki `.d.ts` files check karna skip karta hai: zyada fast, aur wo errors kam jo tum theek nahi kar sakte.",
+   "`noUncheckedIndexedAccess` `arr[i]` ko type deta hai \"item **ya** `undefined`\". Ye `strict` ka hissa nahi hai, isliye khud on karo.",
+   "`include` wo folders list karta hai jo project ka hissa hain.",
+   "Library authors `.d.ts` files emit karne ke liye `declaration: true` bhi set karte hain."
+  ]},
+  {"text": "`strict: true` asal me kya on karta hai"},
+  {"text": "`strict` ek switch hai jo kai chhote checks on kar deta hai. Aaj tumhe har row samajhne ki zarurat nahi. `any`, `unknown` aur `this` jaise terms agle lectures me explain honge."},
+  {"title": "Strict family", "head": ["Flag", "Kya rokta hai"], "rows": [
+   ["`noImplicitAny`", "Kisi parameter ka chup-chaap unchecked reh jana kyunki uska type nahi hai"],
+   ["`strictNullChecks`", "`null` aur `undefined` ka har type me ghus jana. **Sabse valuable.**"],
+   ["`strictFunctionTypes`", "Function ko aisi jagah use karna jahan use aisa argument mil sakta hai jo wo handle nahi kar sakta"],
+   ["`strictBindCallApply`", "`.bind`, `.call`, `.apply` ko galat arguments dena"],
+   ["`strictPropertyInitialization`", "Class fields jinhe kabhi value nahi di gayi"],
+   ["`noImplicitThis`", "Unknown type wala `this`"],
+   ["`useUnknownInCatchVariables`", "Pakde hue error ko bina dekhe use karna ki wo kya hai"],
+   ["`strictBuiltinIteratorReturn`", "Built-in iterators ki end value ko kuch bhi maan lena"],
+   ["`alwaysStrict`", "Non-strict JavaScript mode (ab off nahi kiya ja sakta)"]
+  ]},
+  {"title": "Hamesha strict se shuru karo", "text": "Naye project me `strict` pehle din se on rakho. Purana JavaScript codebase move kar rahe ho? Errors aur migration wala lecture dikhata hai ki ek-ek file karke kaise karte hain. Strict ko baad me on karna dard hai; shuru se rakhna free hai."},
+  {"left": {"title": "strictNullChecks ke bina", "items": [
+    "`null` har type me fit ho jata hai",
+    "`users.find(...)` aisa lagta hai ki hamesha User return karega",
+    "Billion-dollar-mistake wale errors production tak pahunch jate hain"
+   ]},
+   "right": {"title": "strictNullChecks ke saath", "items": [
+    "`find` `User | undefined` return karta hai",
+    "Missing case tumhe handle karna padta hai",
+    "Crashes compile errors ban jate hain"
+   ]}},
+  {"title": "Khud try karo", "text": "`price.ts` likho jisme `function total(price: number, qty: number) { return price * qty; }` ho aur `console.log(total(\"10\", 2));` add karo. Ise upar setup kiye project me rakho aur `npx tsc --noEmit` chalao (bina file name ke). Sahi result: pehle argument par ek error. Phir file ko recent Node se chalao (`node price.ts`): ye `20` print karta hai, kyunki Node types hata deta hai bina check kiye."},
+  {"title": "Interview check", "items": [
+   {"q": "TypeScript JavaScript me kya add karta hai?", "a": "Ek static type system jo code chalne se pehle check hota hai, aur jo behtar autocomplete aur refactoring bhi deta hai. Output ordinary JavaScript hota hai."},
+   {"q": "Kya TypeScript types runtime par tumhe protect karte hain?", "a": "Nahi. Types output se hata diye jate hain. Bahar se aane wala data, jaise API response, real code se validate karna padta hai."},
+   {"q": "`strict: true` ka kya fayda hai?", "a": "Ye checks ki ek family on karta hai, sabse important strict null checks, taaki possibly missing values use se pehle handle karni padein."}
+  ]},
+  {"title": "Aksar pucha jata hai", "text": "TypeScript compiled hai ya interpreted? TS compiler ka output kya hai? Answer: ise JavaScript me *transpile* kiya jata hai; types erase ho jate hain, isliye runtime cost zero hai aur runtime type safety bhi zero."},
+  {"items": [
+   "TypeScript = JavaScript + ek static type checker; ye koi runtime behaviour add nahi karta.",
+   "`tsc` type-check karta hai aur JS emit karta hai; types erase ho jate hain, isliye wo runtime data validate nahi kar sakte.",
+   "Bundlers/Node-strip tools sirf types hatate hain; asli check ke liye `tsc --noEmit` chalao.",
+   "`strict: true` non-negotiable baseline hai; `strictNullChecks` sabse bada fayda deta hai.",
+   "tsconfig me `target`, `module`, `moduleResolution`, `lib`, `types`, `outDir`, `skipLibCheck` jaano.",
+   "Type errors hone par bhi `tsc` JavaScript likhta hai, jab tak `noEmitOnError` set na ho."
+  ]}
+ ]
+}

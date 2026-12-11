@@ -1,0 +1,163 @@
+{
+ "title": "DBMS Basics: Tables, SQL, Joins aur ER Models",
+ "summary": "DBMS kya kaam karta hai, interviews me jo SQL likhwayi jaati hai, har join type, aur ER modelling.",
+ "part": "Part 3 · DBMS",
+ "blocks": [
+  {"text": "Files ki jagah DBMS kyun use karein?"},
+  {"text": "Marks ek plain text file me store karoge to jaldi hi duplicate data aa jayega, crash ke baad updates adhoore reh jayenge, do log ek doosre ka likha overwrite kar denge, aur ye bolne ka koi tarika nahi hoga ki 'sirf admins hi ye dekh sakte hain'. **Database management system** (DBMS) jaise PostgreSQL ya MySQL tumhe structured storage, ek query language, bahut saare users ke beech safe sharing, crash recovery, security aur integrity rules deta hai."},
+  {"title": "Real life me", "text": "Ek marks wali notebook jisme koi bhi kuch bhi likh sakta hai, versus college ka records office. Office me ek official register hota hai, clerk har entry check karta hai, do log ek hi line ek saath nahi badal sakte, aur har koi dekh bhi nahi sakta. Wo office hi DBMS hai."},
+  {"text": "Database ke teen levels"},
+  {"text": "Textbooks database ko teen layers me describe karti hain, taaki ek layer me change karne se baaki layers me change na karna pade. DBMS me ye bahut common pehla interview question hai."},
+  {"title": "Three-schema architecture", "layers": [
+    {"label": "External level (views)", "sub": "ek type ka user kya dekhta hai: student sirf apne marks dekhta hai"},
+    {"label": "Conceptual (logical) level", "sub": "saari tables, columns, relationships aur rules"},
+    {"label": "Internal (physical) level", "sub": "disk par files, pages aur indexes"}
+  ]},
+  {"title": "Data independence", "head": ["Kind", "Tum ye badal sakte ho", "Bina ye badle"], "rows": [
+    ["**Physical**", "Indexes, file layout, disks", "Tables ya queries"],
+    ["**Logical** (mushkil)", "Tables, jaise column add karna ya ek table todna", "Applications ko kya dikhta hai, aksar views ki madad se"]
+  ]},
+  {"text": "Relational model"},
+  {"text": "**Relational** database data ko **tables** me store karta hai. Har **row** ek record hota hai, har **column** ek fact hota hai jiska fixed **type** hota hai (number, text, date). Tables, columns aur rules ki list ko **schema** kehte hain. **Primary key** wo column hai jo har row ko identify karta hai; keys ko agle lecture me achhe se padhenge. **SQL** (Structured Query Language) wo zariya hai jisse tum database se baat karte ho."},
+  {"title": "employees", "head": ["id", "name", "salary", "dept_id"], "rows": [
+    ["1", "Asha", "90000", "1"],
+    ["2", "Ravi", "70000", "1"],
+    ["3", "Meera", "60000", "2"],
+    ["4", "John", "50000", "NULL"]
+  ]},
+  {"title": "departments", "head": ["id", "name"], "rows": [
+    ["1", "Engineering"],
+    ["2", "Sales"],
+    ["3", "Legal"]
+  ]},
+  {"text": "`NULL` ka matlab hai *unknown ya missing*. Ye zero nahi hai aur empty text bhi nahi. employees me `dept_id` departments ke `id` ko refer karta hai: John ka koi department nahi hai, aur Legal me koi employee nahi hai. Joins ke liye dono baatein yaad rakhna."},
+  {"title": "SQL command families", "head": ["Family", "Commands", "Ye kya badalte hain"], "rows": [
+    ["**DDL** (definition)", "`CREATE`, `ALTER`, `DROP`, `TRUNCATE`", "Tables ka structure"],
+    ["**DML** (manipulation)", "`SELECT`, `INSERT`, `UPDATE`, `DELETE`", "Rows (kuch books SELECT ko \"DQL\" kehti hain)"],
+    ["**DCL** (control)", "`GRANT`, `REVOKE`", "Kisko kya karne ki permission hai"],
+    ["**TCL** (transactions)", "`COMMIT`, `ROLLBACK`, `SAVEPOINT`", "Changes save honge ya nahi"]
+  ]},
+  {"text": "Sample tables khud banao"},
+  {"text": "Is lecture ki har query in do tables par chalti hai. Script ko kisi bhi SQL playground ya `sqlite3` command line me paste kar do. **Constraints** (har type ke baad aane wale words) wo rules hain jo database tumhare liye enforce karta hai."},
+  {"title": "setup.sql", "notes": [
+    {"text": "NOT NULL: zaroori hai. UNIQUE: repeat nahi ho sakta"},
+    {"text": "CHECK wo values reject karta hai jo rule todti hain"},
+    {"text": "Foreign key. SQLite ise tabhi enforce karta hai jab PRAGMA foreign_keys = ON ho"},
+    {"text": "WHERE ke bina UPDATE aur DELETE har row par lagte hain"}
+  ]},
+  {"title": "Filtering words jo roz use honge", "head": ["Clause", "Example", "Matlab"], "rows": [
+    ["`IN`", "`dept_id IN (1, 2)`", "List me se koi bhi value"],
+    ["`BETWEEN`", "`salary BETWEEN 60000 AND 70000`", "Ek range, dono ends included"],
+    ["`LIKE`", "`name LIKE 'A%'`", "`%` matlab koi bhi characters, `_` matlab exactly ek"],
+    ["`DISTINCT`", "`SELECT DISTINCT dept_id`", "Repeat hui result rows hata do"],
+    ["`LIMIT`", "`ORDER BY salary DESC LIMIT 3`", "Sirf pehli kuch rows (SQL Server me `TOP` use hota hai)"]
+  ]},
+  {"text": "Data padhna: SELECT"},
+  {"title": "queries.sql", "notes": [
+    {"text": "WHERE individual rows ko filter karta hai"},
+    {"text": "DESC = sabse bada pehle"},
+    {"text": "NULL ko IS NULL se test karte hain, = se kabhi nahi"},
+    {"text": "Har department ki ek output row"},
+    {"text": "HAVING poore groups ko filter karta hai"}
+  ]},
+  {"title": "Query kis logical order me evaluate hoti hai", "caption": "Isi wajah se WHERE me COUNT(*) use nahi ho sakta: groups abhi bane hi nahi hote.", "steps": [
+    {"label": "FROM / JOIN", "sub": "rows ikatthi karo"},
+    {"label": "WHERE", "sub": "rows filter karo"},
+    {"label": "GROUP BY", "sub": "groups banao"},
+    {"label": "HAVING", "sub": "groups filter karo"},
+    {"label": "SELECT", "sub": "columns chuno aur compute karo"},
+    {"label": "ORDER BY / LIMIT", "sub": "sort karo aur kaato"}
+  ]},
+  {"text": "Tum `SELECT` **pehle likhte** ho, lekin database use lagbhag **aakhir me padhta** hai. Pehle wo rows ikatthi karta hai, kuch fenk deta hai, unhe groups me bundle karta hai, aur tab jaake decide karta hai ki tumhe kya dikhana hai. Jab error bole ki column ya alias unknown hai, to is list me neeche chalo aur dekho ki wo abhi exist karta bhi hai ya nahi."},
+  {"title": "NULL ka trap", "text": "`WHERE dept_id = NULL` **koi bhi row nahi** deta, kyunki unknown se compare karne par result unknown aata hai. `IS NULL` use karo. Aur `COUNT(*)` rows ginta hai (yahan 4) jabki `COUNT(dept_id)` NULLs ko skip karta hai (yahan 3)."},
+  {"q": "Ek `employees` table me `dept_id` ki values 1, 1, 2 aur NULL hain. `SELECT * FROM employees WHERE dept_id <> 1` kitni rows return karega?", "options": ["1", "2", "0", "3"], "why": "Sirf dept_id 2 wali row. NULL wali row ke liye \"NULL <> 1\" true nahi balki unknown hota hai, isliye WHERE use bahar kar deta hai."},
+  {"text": "Joins: tables ko jodna"},
+  {"text": "**Join** do tables ki rows ko side by side rakhta hai jab condition match ho, aam taur par foreign column = primary key. Join types me farak sirf is baat ka hai ki jin rows ko **koi partner nahi milta** unka kya hota hai."},
+  {"text": "Do guest lists socho. Inner join sirf unhe print karta hai jo **dono** me hain. Left join **pehli list ke sabhi logon** ko print karta hai, aur match na ho to doosre columns khali chhod deta hai. \"Left\" ka matlab bas wo table hai jo `JOIN` word se pehle likhi ho."},
+  {"title": "joins.sql", "notes": [
+    {"text": "Plain JOIN ka matlab INNER JOIN: sirf matches"},
+    {"text": "Har left row rakho, gaps NULL se bharo"},
+    {"text": "Dono taraf ki unmatched rows rakho (MySQL me ye nahi hai)"},
+    {"text": "Ek hi table do baar, do chhote naamon (aliases) ke saath"}
+  ]},
+  {"title": "Join cheat-sheet", "head": ["Join", "Kya rakhta hai", "Yahan rows"], "rows": [
+    ["INNER", "Sirf matching pairs", "3"],
+    ["LEFT", "Saare employees", "4"],
+    ["RIGHT", "Saare departments", "4"],
+    ["FULL OUTER", "Dono taraf ka sab kuch", "5"],
+    ["CROSS", "Har employee har department ke saath", "4 × 3 = 12"]
+  ]},
+  {"text": "Subqueries aur window functions"},
+  {"text": "**Subquery** ek query ke andar doosri query hoti hai. **Window function** related rows par compute karta hai bina unhe ek row me collapse kiye. Second highest salary wala sawaal dono me se kisi se bhi ho jata hai."},
+  {"title": "second_highest.sql", "notes": [
+    {"text": "Inner query chalti hai: sabse zyada 90000 hai"},
+    {"text": "Rows ko rank karo; barabar salaries ko same rank milta hai, gap nahi aata"},
+    {"text": "Nth highest ke liye 2 ko N kar do"}
+  ]},
+  {"text": "Chaar queries jo interviewers ko pasand hain"},
+  {"text": "**Correlated subquery** outer query ki row ko refer karti hai, isliye logically wo har row ke liye dobara calculate hoti hai. **CTE** (`WITH name AS (...)`) subquery ko ek naam deta hai taaki main query upar se neeche seedhi padhi ja sake."},
+  {"title": "classics.sql", "notes": [
+    {"text": "e.dept outer row se aata hai: yahi correlation hai"},
+    {"text": "PARTITION BY har department ke liye ranking dobara shuru karta hai"},
+    {"text": "Duplicates dhoondhne ka standard tarika"}
+  ]},
+  {"title": "Tie ko rank karna", "head": ["Function", "Barabar values ko milta hai", "Agla number"], "rows": [
+    ["`ROW_NUMBER`", "Alag alag numbers", "Aage badhta hai: 1, 2, 3"],
+    ["`RANK`", "Same number", "Skip hota hai: 1, 1, 3"],
+    ["`DENSE_RANK`", "Same number", "Gap nahi: 1, 1, 2"]
+  ]},
+  {"title": "DELETE vs TRUNCATE vs DROP", "head": ["", "DELETE", "TRUNCATE", "DROP"], "rows": [
+    ["Kya hatata hai", "Chuni hui rows (`WHERE`)", "Saari rows", "Rows aur table khud bhi"],
+    ["Bade tables par speed", "Slow, row by row", "Bahut fast", "Bahut fast"],
+    ["Family", "DML", "DDL", "DDL"],
+    ["Undo", "Commit se pehle rollback", "Database par depend karta hai (Postgres me haan, MySQL me nahi)", "TRUNCATE jaisa hi"]
+  ]},
+  {"title": "Doosre objects jinka interviewers zikr karte hain", "head": ["Object", "Ye kya hai"], "rows": [
+    ["**View**", "Ek saved query jo virtual table ki tarah behave karti hai"],
+    ["**Materialized view**", "Aisa view jiska result store hota hai aur use refresh karna padta hai"],
+    ["**Stored procedure**", "Database ke andar saved code jo naam se call hota hai"],
+    ["**Trigger**", "Aisa code jo insert, update ya delete par apne aap chalta hai"]
+  ]},
+  {"text": "ER modelling: tables se pehle design"},
+  {"text": "**Entity-relationship (ER) model** tumhare data ka ek sketch hota hai. **Entity** ek cheez hai (Student), **attribute** uske baare me ek fact hai (name), aur **relationship** entities ko jodta hai (Student *enrols in* Course). **Cardinality** batati hai ki kitne connect ho sakte hain: one-to-one, one-to-many ya many-to-many."},
+  {"title": "College ke liye ER sketch", "caption": "N aur M ka matlab \"many\". Weak entity (yahan nahi dikhayi) wo hoti hai jo apne owner ke bina identify nahi ho sakti, jaise building ke andar ka room.", "edges": [
+    {"label": "1 : N has"},
+    {"label": "M : N enrols"},
+    {"label": "1 : N offers"}
+  ]},
+  {"items": [
+    {"title": "Har entity ek table banti hai", "text": "Attributes columns ban jaate hain; ek primary key chuno."},
+    {"title": "One-to-many ek foreign column banta hai", "text": "Department id ko har student aur har course par rakho (\"many\" wali side)."},
+    {"title": "Many-to-many ki apni table banti hai", "text": "Ek `enrollments` table me har (student, course) pair ki ek row hoti hai, saath me us pairing ke facts jaise grade."}
+  ]},
+  {"text": "Jab schema design karne ko bola jaye, to pehle nouns zor se bolo. Nouns aam taur par tables ban jaate hain, aur unke beech ke verbs relationships."},
+  {"q": "Kaunsi query un departments ko list karti hai jinme koi employee nahi hai?", "options": [
+    "SELECT d.name FROM departments d JOIN employees e ON e.dept_id = d.id WHERE e.id IS NULL",
+    "SELECT d.name FROM departments d LEFT JOIN employees e ON e.dept_id = d.id WHERE e.id IS NULL",
+    "SELECT d.name FROM departments d CROSS JOIN employees e",
+    "SELECT name FROM departments WHERE id = NULL"
+  ], "why": "LEFT JOIN har department ko rakhta hai; jinka match nahi hota unke employee columns me NULL aata hai. Inner join unhe pehle hi hata deta."},
+  {"text": "Aam galtiyan"},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["Join ke baad bahut zyada rows", "`ON` condition missing ya incomplete hai", "Poori key par join karo; row count check karo"],
+    ["`LEFT JOIN` inner join jaisa behave karta hai", "`WHERE` right-table ke column ko filter karke NULL rows hata deta hai", "Wo condition `ON` me daal do"],
+    ["\"Column must appear in GROUP BY\"", "Aisa column select kiya jiski ek group me kai values hain", "Uspar group karo, ya use aggregate me wrap karo"],
+    ["`NOT IN (subquery)` kuch return nahi karta", "Subquery ne NULL produce kiya", "`NOT EXISTS` use karo, ya NULLs ko exclude karo"],
+    ["Har row change ya delete ho gayi", "`WHERE` bhool gaye", "Pehle `SELECT` ki tarah chalao, aur transaction use karo"]
+  ]},
+  {"title": "Khud try karo", "text": "`setup.sql` use karke **har** department ko uske employees ki count ke saath list karo, khali wale bhi. Hint: departments se `LEFT JOIN`, department par `GROUP BY`, aur `e.id` count karo. Sahi result hai Engineering 2, Sales 1, Legal **0**. Agar Legal 1 dikhe, to tumne `COUNT(*)` likha hai, jo NULLs wali row ko bhi ginta hai."},
+  {"title": "Interview round: SQL basics", "items": [
+    {"q": "WHERE vs HAVING?", "a": "WHERE grouping se pehle rows ko filter karta hai aur aggregate functions use nahi kar sakta. HAVING GROUP BY ke baad groups ko filter karta hai aur aggregates use kar sakta hai."},
+    {"q": "UNION vs UNION ALL?", "a": "Dono matching columns wali do queries ke results ko stack karte hain. UNION duplicate rows hata deta hai, jisme extra kaam lagta hai; UNION ALL sab kuch rakhta hai aur faster hai."},
+    {"q": "Aggregate function kya karta hai?", "a": "Ye bahut saari rows ko ek value me badal deta hai: COUNT, SUM, AVG, MIN aur MAX. COUNT(*) ko chhodkar baaki sab NULLs ignore karte hain."},
+    {"q": "N+1 query problem kya hai?", "a": "Code list ke liye ek query chalata hai aur phir har item ke liye ek aur query. Isse join ya IN wali ek single query se replace karo."}
+  ]},
+  {"items": [
+    "DBMS storage ke upar queries, concurrency, recovery, security aur integrity add karta hai.",
+    "WHERE rows filter karta hai, GROUP BY group banata hai, HAVING groups filter karta hai.",
+    "NULL ka matlab unknown; use IS NULL se test karo.",
+    "INNER matches rakhta hai; LEFT, RIGHT aur FULL unmatched rows bhi rakhte hain.",
+    "Pehle ER model, phir tables; many-to-many ko apni table chahiye."
+  ]}
+ ]
+}

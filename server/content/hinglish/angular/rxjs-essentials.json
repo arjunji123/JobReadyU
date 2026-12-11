@@ -1,0 +1,124 @@
+{
+ "title": "RxJS Essentials",
+ "summary": "Observables, wo thode se operators jo Angular teams use karti hain, aur streams signals se kaise milte hain.",
+ "part": "Part 5 · Talking to the server",
+ "blocks": [
+  {"text": "Time ke saath aati values ke streams"},
+  {"text": "**RxJS** un values ke liye library hai jo time ke saath aati hain. Iska main type, **Observable**, kai values de sakta hai, phir finish ya fail ho sakta hai. Promise bilkul ek hi value deta hai. Is tarah ki values ki sequence ko aksar **stream** kehte hain."},
+  {"title": "Time ke saath search box ke text ka stream", "rows": [
+    {"label": "typed"},
+    {"label": "after debounce"}
+  ]},
+  {"title": "Promise vs Observable", "head": ["", "Promise", "Observable"], "rows": [
+    ["Values", "Ek", "Zero se kai"],
+    ["Kab shuru", "Turant", "Subscribe par"],
+    ["Cancel", "Koi built-in tarika nahi", "Unsubscribe"],
+    ["Operators", "`then`, `catch`", "Bada toolbox"]
+  ]},
+  {"title": "Teen notifications", "notes": [
+    {"text": "$ suffix ek common aadat hai jo Observable ko mark karti hai"},
+    {"text": "next subscriber ko ek value push karta hai"},
+    {"text": "Cleanup, complete, error ya unsubscribe par chalta hai"},
+    {"text": "Subscription rakho agar tumhe jaldi rokna pad sakta hai"}
+  ]},
+  {"title": "Real life me", "text": "Observable ek paani ka pipe hai. Jab tak nal (subscribe) khola nahi jata kuch nahi bahta. Operators pipe ke raaste ki fittings hain: ek filter, ek valve jo rukta hai, ek junction. Nal band karna (unsubscribe) flow rok deta hai."},
+  {"text": "Operators"},
+  {"text": "**Operator** ek function hai jo ek Observable leta hai aur nayi Observable return karta hai. Inhe tum `pipe` ke andar chain karte ho."},
+  {"title": "Pehle jaanne layak operators", "head": ["Operator", "Kya karta hai"], "rows": [
+    ["`map`", "Har value ko transform karta hai"],
+    ["`filter`", "Sirf kuch values ko aage jaane deta hai"],
+    ["`tap`", "Bina badle dekhta hai, logging ke liye"],
+    ["`debounceTime`", "Shaant gap ka wait karta hai"],
+    ["`distinctUntilChanged`", "Pichli value ke repeats skip karta hai"],
+    ["`catchError`", "Failure ko kisi aur cheez se replace karta hai"],
+    ["`combineLatest`", "Kai streams ki latest value ko combine karta hai"],
+    ["`forkJoin`", "Sab ke complete hone ka wait karta hai, Promise.all ki tarah"]
+  ]},
+  {"text": "Flattening: jab ek value request shuru kare"},
+  {"text": "Aksar har value ko ek aur Observable shuru karna hota hai, jaise har search term par ek request. Chaar flattening operators is baat me alag hain ki jab purana kaam chal raha ho aur nayi value aaye to wo kya karte hain."},
+  {"title": "Interview ka favourite", "head": ["Operator", "Nayi value par", "Kis liye"], "rows": [
+    ["`switchMap`", "Purana cancel, naya shuru", "Search, badalte filters"],
+    ["`mergeMap`", "Sab ek saath chalao", "Independent uploads"],
+    ["`concatMap`", "Queue, ek ke baad ek", "Saves jo order me hi rehne chahiye"],
+    ["`exhaustMap`", "Busy ho to nayi ignore karo", "Login ya pay buttons"]
+  ]},
+  {"title": "Real life me", "text": "Chai ki dukaan par: switchMap tumhara purana order phenk deta hai jab tum mann badal lete ho. mergeMap saare orders ek saath banata hai. concatMap strict queue me serve karta hai. exhaustMap kehta hai: main busy hu, baad me bolna, aur use likh kar nahi rakhta."},
+  {"text": "Save button par switchMap ek aisa save cancel kar sakta hai jo tumhe chahiye tha. Cancel karna reading ke liye mast hai, writing ke liye risky."},
+  {"title": "Type-ahead search", "notes": [
+    {"text": "valueChanges reactive forms me input ki value ka stream hai"},
+    {"text": "Tab tak wait karo jab tak typing 300 milliseconds ke liye ruk na jaye"},
+    {"text": "Naya term purani request cancel kar deta hai, to stale results fresh results ko kabhi overwrite nahi karte"},
+    {"text": "of() ek value ki Observable banata hai. Yahan, switchMap ke andar catch karo, taaki ek failure search ko khatam na kare."}
+  ]},
+  {"title": "Search pipeline", "steps": [
+    {"label": "valueChanges"},
+    {"label": "debounceTime", "sub": "300 ms"},
+    {"label": "distinct, filter"},
+    {"label": "switchMap", "sub": "request"},
+    {"label": "results"}
+  ]},
+  {"text": "Template me stream dikhane ke liye `async` pipe use karo. Wo subscribe karta hai, latest value deta hai, component redraw karta hai, aur component hatne par unsubscribe kar deta hai."},
+  {"title": "search.html (AsyncPipe aur ReactiveFormsModule import karo)", "notes": [
+    {"text": "Input ko single control se bind karta hai"},
+    {"text": "async subscribe aur unsubscribe tumhare liye handle karta hai"}
+  ]},
+  {"text": "Walkthrough: switchMap bana mergeMap"},
+  {"text": "User \"a\" search karta hai, phir 100 ms baad \"ab\". Server \"a\" ke liye slow hai (500 ms) aur \"ab\" ke liye fast (200 ms)."},
+  {"title": "100 ms ke steps me time", "rows": [
+    {"label": "typed"},
+    {"label": "mergeMap shows"},
+    {"label": "switchMap shows"}
+  ], "caption": "mergeMap aakhir me \"ab\" text ke neeche \"a\" ke purane results dikha deta hai. switchMap ne wo request cancel kar di thi."},
+  {"title": "Bina server ke try karo", "notes": [
+    {"text": "delay chhote term ko slower bana deta hai."},
+    {"text": "from dono terms turant, ek ke baad ek emit karta hai."},
+    {"text": "concatMap original order rakhta hai, bhale hi sabse zyada time lage."}
+  ]},
+  {"text": "Subject aur BehaviorSubject saath me"},
+  {"title": "subjects.ts", "notes": [
+    {"text": "Abhi koi sun nahi raha, to ye value kho gayi."},
+    {"text": "Ise ek value ke saath shuru hona hi padta hai."},
+    {"text": "Naye subscriber ko current value turant mil jati hai."}
+  ]},
+  {"text": "Subjects aur leaks"},
+  {"text": "**Subject** ek Observable hai jisme tum `next` se khud values push kar sakte ho. **BehaviorSubject** latest value ko yaad bhi rakhta hai aur naye subscribers ko de deta hai. Purane codebases shared state BehaviorSubjects me rakhte hain, jahan naya code aksar signals use karta hai."},
+  {"text": "Aise stream ki subscription jo kabhi complete nahi hota, component jaane ke baad bhi chalti rehti hai. Ye **memory leak** hai."},
+  {"title": "Component ke saath ruk jao", "notes": [
+    {"text": "interval hamesha emit karta rehta hai"},
+    {"text": "@angular/core/rxjs-interop se. Component destroy hone par unsubscribe karta hai."},
+    {"text": "Signal me likhne se screen redraw hoti hai"}
+  ]},
+  {"text": "Streams aur signals saath me"},
+  {"text": "Signals us **state** ke liye best hain jo tum abhi padhte ho. Observables time ke saath **events** ke liye best hain jinhe timing aur cancellation chahiye. Do functions dono ko jodte hain."},
+  {"title": "Dono duniya ko jodna", "notes": [
+    {"text": "Signal se Observable, taaki tum operators use kar sako"},
+    {"text": "Observable se wapas signal. Ye abhi subscribe karta hai aur component ke saath unsubscribe karta hai."}
+  ]},
+  {"text": "Tumhe do sau operators nahi chahiye. Is page ke das operators Angular ke zyada tar kaam cover kar dete hain."},
+  {"text": "Common RxJS galtiyan"},
+  {"text": "RxJS ke errors kam hi shor machate hain. Code chalta hai aur screen bas thodi galat hoti hai, ya ek request do baar fire ho jati hai. Reviewers inhe hi dhoondhte hain."},
+  {"title": "Review checklist", "head": ["Galti", "Result", "Fix"], "rows": [
+    ["Ek `subscribe` ke andar doosra `subscribe`", "Requests overlap hoti hain aur cancel nahi ho sakti", "Flattening operator use karo"],
+    ["Outer stream par `catchError`", "Ek failure ke baad poora stream khatam ho jata hai", "Inner request par catch karo"],
+    ["Ek request par `async` do baar", "Do requests bheji jati hain", "Ek baar `@let` se padho ya `toSignal` use karo"],
+    ["Endless stream par cleanup nahi", "Memory leak", "`takeUntilDestroyed`"],
+    ["`combineLatest` ke saath ek chup source", "Kuch emit nahi hota", "`startWith` se start value do"]
+  ]},
+  {"text": "Pipeline galat chale to do operators ke beech `tap((value) => console.log(value))` laga do. Tumhe theek dikh jayega ki values kahan ruk rahi hain, jo chain ko ghoorne se kahin tez hai."},
+  {"q": "Ek Angular search box har term par request bhejta hai, aur sirf sabse naye term ka jawab matter karta hai. Kaunsa operator fit hai?", "options": ["`mergeMap`", "`concatMap`", "`exhaustMap`", "`switchMap`"], "why": "`switchMap` naya term aane par pichli request se unsubscribe kar deta hai, to der se aaye purane results dikh nahi sakte."},
+  {"q": "Angular template me haath se subscribe karne ki jagah `async` pipe kyun use karte hain?", "options": ["Ye subscribe karta hai aur view destroy hone par automatically unsubscribe bhi karta hai", "Ye server ko tez respond karwata hai", "Ye Observable ko hamesha ke liye Promise bana deta hai", "Ye page reloads ke beech data cache karta hai"], "why": "Pipe subscription manage karta hai aur values aane par component ko checking ke liye mark karta hai."},
+  {"title": "Ek request share karna", "text": "HTTP Observable ki har subscription apni request bhejti hai. Kai readers ko ek result share karwane ke liye pipe me `shareReplay({ bufferSize: 1, refCount: true })` add karo: ye latest value rakhta hai aur der se aane wale subscribers ko de deta hai."},
+  {"title": "Khud try karo", "text": "Upar wali pipeline se ek search box banao, `delay` wali fake function ke against, aur `debounceTime` se pehle aur baad `tap` lagao. Ye sahi tab hai jab jaldi se paanch letters type karne par debounce se pehle paanch values log hon aur uske baad sirf ek."},
+  {"items": [
+    {"q": "`switchMap`, `mergeMap`, `concatMap` aur `exhaustMap` samjhao.", "a": "Sab ek value ko inner Observable se map karte hain. `switchMap` pichli ko cancel karta hai, `mergeMap` unhe ek saath chalata hai, `concatMap` unhe order me queue karta hai, aur `exhaustMap` ek active ho to nayi values ignore karta hai."},
+    {"q": "Angular me subscriptions se memory leaks kaise bachate hain?", "a": "`async` pipe ya `toSignal` use karo, jo automatically cleanup karte hain, ya manual subscriptions me `takeUntilDestroyed()` add karo. Jo streams khud complete ho jate hain, jaise ek HTTP request, unme risk kam hai, bhale hi destroy par cancel karna phir bhi late kaam se bachata hai."},
+    {"q": "Signals kab use karte hain aur RxJS kab?", "a": "Synchronous state aur template me dikhne wali derived values ke liye signals. Jin event streams ko debouncing, cancellation, retries ya time ke saath combine karna chahiye unke liye RxJS. `toSignal` aur `toObservable` unhe jodte hain."}
+  ]},
+  {"items": [
+    "Observable kai values emit kar sakta hai aur subscribe par shuru hota hai.",
+    "Sirf latest ke liye `switchMap`, double submit se bachne ke liye `exhaustMap`.",
+    "`async`, `toSignal` ya `takeUntilDestroyed` se cleanup karo.",
+    "Signals state rakhte hain, streams timing handle karte hain."
+  ]}
+ ]
+}

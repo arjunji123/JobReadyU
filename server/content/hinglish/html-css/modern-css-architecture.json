@@ -1,0 +1,132 @@
+{
+ "title": "Variables, Motion, Modern CSS aur Architecture",
+ "summary": "Custom properties, transitions aur animations, :has(), nesting, @layer, BEM aur interview round-up.",
+ "part": "Part 5 · Responsive and Beyond",
+ "blocks": [
+  {"text": "Is lecture me wo tools hain jo real projects ko themeable, lively aur maintainable rakhte hain. Kuch snippets me JavaScript hai; jab tak wo topic na kar lo, unhe skim kar lena."},
+  {"text": "CSS custom properties (variables)"},
+  {"text": "Custom properties `--` se shuru hoti hain, `var()` se padhi jati hain, aur Sass ke variables (Sass ek tool hai jo page ship hone se pehle apni syntax ko CSS me badal deta hai) ke ulat, ye **browser me live** rehti hain: ye inherit hoti hain, cascade hoti hain, JavaScript se badli ja sakti hain aur kisi bhi element tak scoped ho sakti hain. Isse theming (dark mode) bahut aasaan ho jati hai."},
+  {"title": "theme.css", "notes": [
+    {"text": ":root = <html>, global tokens ki usual jagah."},
+    {"text": "Wahi variables kisi aur scope par dobara define karo aur unhe use karne wali har cheez update ho jati hai. Class duplication nahi."},
+    {"text": "var(name, fallback): variable define na ho to doosra argument use hota hai."},
+    {"text": "calc() mixed values aur variables ke saath maths karta hai."},
+    {"text": "Ek component hook: base rule ko chhue bina locally override karo."}
+  ]},
+  {"text": "Custom property tumhari CSS me ek baar copy hokar bhula di jane wali cheez nahi hai. Ye ek value hai jo page chalte waqt **tree me neeche inherit hoti** hai. Kisi ek parent par `--bg` badlo aur uske andar jo bhi use padhta hai wo update ho jata hai. Bas yehi ek idea hai jiski wajah se dark mode kuch lines me ban jata hai."},
+  {"text": "Pehla tab JavaScript se theme switch karta hai aur use `localStorage` me yaad rakhta hai, jo browser ka ek chhota sa store hai. Doosra `light-dark()` use karta hai, jo visitor ki system setting se colour chunta hai."},
+  {"tabs": [
+    {"label": "Theme toggle (JS)"},
+    {"label": "light-dark()"}
+  ]},
+  {"title": "Real life me", "text": "Design token wo paint code hai jo company ek baar likh leti hai. Har sign us code ko refer karta hai, paint ke dibbe ko nahi, to rebrand karne ka matlab hai ek line badalna."},
+  {"text": "Walkthrough: button ko kaun sa colour milega?"},
+  {"title": ".btn.danger par var(--btn-bg, var(--brand)) ka resolve hona", "steps": [
+    {"label": ".btn rule", "sub": "background: var(...)"},
+    {"label": "Kya --btn-bg yahan set hai?", "sub": ".btn.danger crimson set karta hai"},
+    {"label": "Use karo", "sub": "fallback ignore"},
+    {"label": "Paint", "sub": "crimson"}
+  ], "caption": "Plain .btn par --btn-bg upar kahin set nahi hai, to fallback --brand use hota hai."},
+  {"text": "Transitions"},
+  {"text": "**Transition** do states ke beech property change ko smooth karti hai (jaise normal se hover). Tum batate ho *kya* animate hoga, *kitni der* me, *kaun si easing* aur *delay*; beech ke frames browser draw karta hai. **Easing** ye hai ki raaste me speed kaise badalti hai (jaise start aur end par slow)."},
+  {"title": "transitions.css", "notes": [
+    {"text": "Sirf wahi transition karo jo zaruri ho. `transition: all` aalas hai aur galti se mehengi properties animate kar sakta hai."},
+    {"text": "Snappier feel ke liye custom cubic-bezier. Defaults: ease, linear, ease-in, ease-out, ease-in-out."},
+    {"text": "End state :hover par declare hoti hai; transition base par declare hota hai taaki wapas jate waqt bhi chale."},
+    {"text": "Un users ka respect karo jinhe motion se chakkar aate hain."}
+  ]},
+  {"text": "Keyframe animations"},
+  {"title": "animations.css", "notes": [
+    {"text": "Named steps define karo. Percentages (0%, 50%, 100%) se aur stops mil jate hain."},
+    {"text": "fill-mode `both` delay ke dauran \"from\" state aur khatam hone ke baad \"to\" state rakhta hai."},
+    {"text": "Loaders ke liye infinite + linear."},
+    {"text": "Staggered entrances ke liye animation-delay."}
+  ]},
+  {"title": "transition vs animation", "head": ["", "transition", "animation"], "rows": [
+    ["Trigger", "State change (hover, class toggle)", "Apne aap chalti hai / class add hone par"],
+    ["Steps", "Sirf start se end", "Kitne bhi keyframes"],
+    ["Loops", "Nahi", "`infinite`, `iteration-count`"],
+    ["Control", "Limited", "`animation-play-state`, direction, fill-mode"],
+    ["Kis liye best", "Hover/focus effects, toggles", "Loaders, entrances, attention effects"]
+  ]},
+  {"title": "Performance", "text": "`transform` aur `opacity` animate karo (compositor-only). `width`, `height`, `top`, `left`, `margin` animate karne se bacho, kyunki wo har frame layout trigger karte hain. `will-change` (layer ko pehle se taiyar karne ka hint) aakhri sahara hai kyunki layers memory khati hain. `@starting-style` ke saath `transition-behavior: allow-discrete` se elements `display: none` se aate waqt animate ho sakte hain, jaise dialogs aur popovers."},
+  {"q": "Kaun si property animate karne me sabse sasti hai?", "options": ["width", "left", "transform", "margin-top"], "why": "Transform compositor par chalta hai, bina layout ya paint ke. Baaki teen geometry badalte hain aur har frame layout trigger karte hain."},
+  {"text": "2026 me jo modern CSS tumhe aani chahiye"},
+  {"items": [
+    {"title": ":has()", "text": "Relational \"parent\" selector. `.card:has(img)` us card ko style karta hai jisme image ho."},
+    {"title": "Native nesting", "text": "Child rules parent ke andar likho, Sass ki tarah, bina preprocessor ke."},
+    {"title": "@layer", "text": "Explicit cascade layers; layer order specificity ko haraata hai."},
+    {"title": "Logical props", "text": "`margin-inline` (start aur end sides) aur `padding-block` (top aur bottom) fixed left aur right ki jagah writing direction follow karte hain."},
+    {"title": "color-mix(), oklch()", "text": "Colours mix karo aur palettes ke liye perceptually uniform colour spaces use karo."},
+    {"title": "Anchor positioning", "text": "Tooltips aur popovers ko kisi doosre element ke paas pure CSS me position karo. 2026 se saare major browsers me."},
+    {"title": "Scroll-driven animation", "text": "`animation-timeline` se scroll progress ke hisaab se animate karo. Saare major browsers me sirf late 2026 se, isliye fallback rakho."},
+    {"title": "text-wrap: balance", "text": "Manual line breaks ke bina evenly balanced headings."}
+  ]},
+  {"title": "modern.css", "notes": [
+    {"text": "Parent ab aakhirkar apne children par react kar sakta hai, jaise invalid field ka label highlight karna."},
+    {"text": "Nesting ab saare evergreen browsers me native hai. & ka matlab \"parent selector\"."},
+    {"text": "Layer order ek baar declare hota hai. Utilities components ko haraayengi, specificity chahe kuch bhi ho."},
+    {"text": ":where 0 specificity jodta hai, to ye default link colour aasaani se override ho jata hai."}
+  ]},
+  {"title": "@layer priority (normal rules ke liye neeche wala jeetta hai)", "layers": [
+    {"label": "unlayered styles", "sub": "SAARI layers ko haraate hain (normal rules)"},
+    {"label": "utilities", "sub": "last declared layer"},
+    {"label": "components"},
+    {"label": "base"},
+    {"label": "reset", "sub": "pehli declared = sabse kam priority"}
+  ], "caption": "Layer ke andar normal specificity phir bhi lagti hai. !important ke liye order ulta ho jata hai. Third-party CSS ko low layer me rakh sakte ho taaki tumhara code hamesha jeete."},
+  {"text": "Layers authority ki ek queue hain jo tum pehle se tay karte ho. Baad wali layer ka rule pehle wali layer ke rule ko haraata hai, chahe pehle wala selector kitna bhi specific ho. Specificity sirf ek layer **ke andar** ke jhagde nipatati hai. Aur kisi layer ke bahar ke normal styles sabko haraate hain."},
+  {"text": "Architecture: CSS ko maintainable rakhna"},
+  {"text": "CSS global hoti hai. Chhote projects bach jate hain; bade projects ek naazuk dher ban jate hain jahan ek rule delete karne se koi unrelated cheez toot jati hai. Architecture **conventions** ka set hai jo selectors ko low-specificity, predictable aur local rakhta hai."},
+  {"text": "BEM: Block, Element, Modifier"},
+  {"title": "bem.css", "notes": [
+    {"text": "Block apne aap me meaningful hota hai aur kahin bhi reusable."},
+    {"text": "Elements ka naam block ke naam par hota hai, DOM depth par nahi: .product-card__title, kabhi .product-card__body__title nahi."},
+    {"text": "Modifiers look/state badalte hain aur base class ke bagal me add hote hain: class=\"product-card product-card--featured\"."}
+  ]},
+  {"title": "Common strategies", "head": ["Approach", "Idea", "Trade-off"], "rows": [
+    ["BEM", "Naming convention, flat single-class selectors", "Lambe names, par tooling ki zarurat nahi"],
+    ["Utility-first (Tailwind)", "HTML me chhoti single-purpose classes compose karo", "Fast, consistent; HTML lamba ho jata hai, vocabulary seekhni padti hai"],
+    ["CSS Modules", "Build tool har file ke liye class names scope karta hai", "Asli locality; bundler chahiye"],
+    ["CSS-in-JS / styled", "Styles component ke saath JS me likhe jate hain", "Dynamic styles; kuch libraries me runtime cost"],
+    ["SMACSS / ITCSS", "Files ko generic se specific ke order me rakho", "Bade codebases ke liye achha mental model"]
+  ]},
+  {"items": [
+    "**Classes** ko IDs par aur element ya deep descendant selectors (`.nav ul li a`) par prefer karo.",
+    "Specificity flat rakho: jahan ho sake wahan ek rule me ek class.",
+    "Design tokens variables ki tarah: colours, spacing scale, radii, z-index, font sizes.",
+    "Ek component = CSS ka ek block. Component ko uske bahar se style karne se bacho.",
+    "Layout Flex/Grid aur `gap` se karo; margin hacks aur magic numbers se bacho.",
+    "Dead CSS delete karo; DevTools Coverage ya linter (Stylelint) aur Prettier use karo."
+  ]},
+  {"text": "Interviewer pooche \"CSS ko organize kaise karte ho?\", to bolo: tokens (variables) + BEM/modules + flat specificity + layers. Ye chaar cheezein naam lena hi kaafi hai."},
+  {"title": "Code review me pakdi jane wali galtiyan", "text": "Pixel font sizes; `div` buttons; replacement focus style ke bina `outline: none`; har jagah `!important`; text containers par fixed heights; bina width/height wali images; `z-index: 99999`; desktop-first overrides; text ke liye `vw` se sizing; wahi colour hex 40 baar copy-paste karna."},
+  {"q": "`@layer base, components;` ke saath ek unlayered `.btn { color: red }`, `@layer components { #app .btn { color: blue } }` se conflict karta hai. Kaun jeetega?", "options": ["blue, higher specificity", "red, unlayered layered ko haraata hai", "Jo baad me aaye", "Error"], "why": "Normal declarations ke liye unlayered styles hamesha layered wali ko haraate hain, specificity chahe kuch bhi ho. Cascade me layer order specificity se pehle check hota hai."},
+  {"text": "Apna page publish karo"},
+  {"text": "HTML, CSS aur JavaScript files se bani site ek **static site** hoti hai, aur use host karna aksar free hota hai. GitHub Pages, Netlify, Vercel aur Cloudflare Pages sab tumhara folder publish karke URL de sakte hain. Home page ka naam `index.html` rakho. Git and GitHub topic dikhata hai ki code upload kaise karte hain."},
+  {"title": "Symptom, cause, fix", "head": ["Kya dikhta hai", "Likely cause", "Fix"], "rows": [
+    ["`var(--x)` ka koi asar nahi", "variable sibling ya child par define hai, ancestor par nahi", "element par ya usse upar define karo"],
+    ["Transition kabhi chalti nahi", "`display` ya `height: auto` badal rahe ho", "`opacity` aur `transform` animate karo"],
+    ["Animation ke baad card gayab ho jata hai", "fill mode nahi hai aur base style hidden hai", "`both` ya `forwards` use karo"],
+    ["Purani unlayered CSS tumhari layers ko haraa deti hai", "unlayered jeetta hai", "purani CSS ko pehli layer me daalo"]
+  ]},
+  {"title": "Khud try karo", "text": "Apne card page ko variables se dark theme do aur ek button jo `data-theme` toggle kare, phir `transform` se 200ms ka hover lift add karo. Ye sahi tab hai jab har colour ek attribute se badle, `:root` aur dark block ke bahar koi hex colour na ho, aur DevTools Rendering panel me \"reduce motion\" emulate karne par button smoothly na hile."},
+  {"title": "Rapid-fire interview round", "items": [
+    {"q": "CSS variables vs Sass variables?", "a": "Sass variables compile-time aur static hote hain. CSS custom properties runtime hoti hain: ye cascade, inherit hoti hain, scope ho sakti hain, JS se badli ja sakti hain, aur theming chalati hain."},
+    {"q": "Transition vs animation?", "a": "Transitions trigger par do states ke beech interpolate karti hain. Animations @keyframes se multiple steps, loops aur zyada control deti hain."},
+    {"q": ":has() se kya possible hota hai?", "a": "Kisi element ko uske descendants ya following siblings ke hisaab se select karna, jaise `.card:has(img)`, `label:has(+ input:required)`; pehle JS ke bina impossible tha."},
+    {"q": "Div ko vertically aur horizontally center kaise karte ho?", "a": "Parent par `display: grid; place-items: center` (ya flex ke saath justify-content aur align-items: center)."},
+    {"q": "BEM samjhao.", "a": "Block__Element--Modifier naming convention jo flat, low-specificity, reusable class names deti hai."},
+    {"q": "Jo style apply nahi ho rahi use debug kaise karoge?", "a": "DevTools Styles pane me inspect karo: dekho rule struck-through (overridden) to nahi, specificity aur order compare karo, typos/invalid values check karo (warning icon se dikhte hain), computed tab, inherited values, aur ye ki element selector se match bhi karta hai ya nahi."},
+    {"q": "CSS preprocessors kya hain aur kya ab bhi zarurat hai?", "a": "Sass/Less variables, nesting, mixins add karte hain. Native variables, nesting, color-mix aur layers ab zyadatar zarurtein cover kar dete hain, par legacy codebases me Sass ab bhi common hai."},
+    {"q": "CSS performance kaise improve karte ho?", "a": "Minify karo aur critical CSS split karo, unused rules hatao, layout properties animate karne se bacho, selectors simple rakho, font-display use karo, below-the-fold assets lazy-load karo, aur layout shift se bachne ke liye image dimensions set karo."}
+  ]},
+  {"items": [
+    "Custom properties live aur inheritable hain, themes aur design tokens ke liye perfect.",
+    "Do-state effects ke liye transition; sequences ke liye keyframes; transform/opacity animate karo aur reduced-motion ka respect karo.",
+    ":has(), nesting, @layer, logical properties aur text-wrap: balance modern essentials hain.",
+    "Architecture = tokens + naming/scoping convention + flat specificity.",
+    "DevTools se debug karo: matched rules, strikethroughs, computed, aur box-model view."
+  ]}
+ ]
+}

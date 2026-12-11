@@ -1,0 +1,125 @@
+{
+ "title": "React ko apni API se connect karna",
+ "summary": "Full stack app ka glue: dev proxy, ek API client, refresh ke baad bhi bacha rehne wala login, aur deployment.",
+ "part": "Part 5 · Real Apps",
+ "blocks": [
+  {"text": "Tum React screen bana sakte ho aur API bhi bana sakte ho. Dono ko jodna wahi jagah hai jahan zyadatar pehle projects atak jaate hain: CORS errors, refresh par gayab hone wala login, aur deploy ki hui app jo har request par 404 deti hai. Ye raha poora raasta, ek baar, sahi tareeke se."},
+  {"title": "Same code, do setups", "edges": [
+    {"label": "development"},
+    {"label": "/api proxy karta hai"},
+    {"label": "production"}
+  ], "caption": "Dono setups me browser ko ek hi origin dikhta hai, isliye /api ki requests ko CORS rules nahi chahiye aur cookies seedhe kaam karti hain."},
+  {"text": "Seedhi baat: React visitor ke browser me chalta hai. Tumhari API server par chalti hai. Dono ke beech ka ekmatra link JSON le jaane wali HTTP requests hain. React kabhi database ko haath nahi lagata, aur server kabhi tumhare components ko nahi."},
+  {"title": "Data ki ek screen, shuru se aakhir tak", "steps": [
+    {"label": "Component", "sub": "todos maangta hai"},
+    {"label": "fetch /api/todos", "sub": "cookie ke saath"},
+    {"label": "Express route", "sub": "check karta hai tum kaun ho"},
+    {"label": "Database", "sub": "sirf tumhari rows"},
+    {"label": "JSON wapas", "sub": "state update, screen redraw"}
+  ]},
+  {"text": "Step 1: development proxy"},
+  {"text": "Development me tum do ports par do servers chalate ho, jinhe browser do **origins** maanta hai. Vite ko bolo ki `/api` se shuru hone wali har cheez tumhare backend ko forward kare, aur React me hamesha relative URLs use karo."},
+  {"title": "vite.config.js", "notes": [
+    {"text": "Proxy sirf dev server me hota hai. Production build me ye kuch nahi karta"},
+    {"text": "Request apna path rakhti hai: /api/todos Express tak /api/todos ki tarah pahunchta hai"},
+    {"text": "Hard-coded localhost URL sabse common wajah hai ki deployed app data nahi dikhati"}
+  ]},
+  {"title": "Jab API kisi doosre domain par ho", "text": "Tab CORS chahiye. Server ko tumhara exact origin allow karna hoga aur `credentials: true` set karna hoga, aur React ko `credentials: 'include'` bhejna hoga. Credentials include hon to browsers wildcard `*` origin ko reject kar dete hain."},
+  {"text": "CORS asal me kya check karta hai"},
+  {"text": "**Origin** matlab scheme + host + port. Ek origin ka page doosre origin ke replies tab tak nahi padh sakta jab tak wo doosra server response headers se ye allow na kare. JSON `POST` jaisi request ke liye browser pehle ek **preflight** bhejta hai: ek `OPTIONS` request jo permission maangti hai."},
+  {"title": "Pehle preflight, phir asli request", "messages": [
+    {"text": "OPTIONS /todos (Origin: https://app.com)"},
+    {"text": "Allow-Origin: https://app.com, Allow-Credentials: true"},
+    {"text": "POST /todos + cookie"},
+    {"text": "201 (same Allow-Origin headers)"}
+  ]},
+  {"title": "Server side, sirf do-domain setup ke liye (npm i cors)", "notes": [
+    {"text": "Routes se pehle register karo, taaki preflights ka jawab mile"},
+    {"text": "Ek exact origin: trailing slash nahi, cookies ke saath kabhi * nahi"},
+    {"text": "Browser ko cookies bhejne aur accept karne deta hai"}
+  ]},
+  {"text": "Step 2: ek API client"},
+  {"text": "Headers aur error handling ko bees components me repeat mat karo. Ek chhota function likho aur har feature use usi se use karne do."},
+  {"title": "src/lib/api.js", "notes": [
+    {"text": "Cookies bhejo. Same-origin requests waise bhi ye karti hain; cross-origin ko iski zarurat hoti hai"},
+    {"text": "204 No Content me body nahi hoti, isliye JSON parse karna fail hoga"},
+    {"text": "Proxy error page HTML hota hai, JSON nahi. Parsing ko asli status chhupane mat do"},
+    {"text": "fetch 404 ya 500 par reject nahi karta, isliye use error me tum khud badalte ho"}
+  ]},
+  {"text": "Kai teams iske liye interceptors ke saath axios use karti hain. Idea wahi hai: base URL, credentials aur errors ke liye ek hi jagah."},
+  {"q": "Tumhari React app ye call karti hai: `fetch(\"http://localhost:3000/api/users\")`. Laptop par chalti hai par deploy ke baad nahi. Kyun?", "options": ["fetch production builds me use nahi ho sakta", "Build step network calls hata deta hai", "Express saari deployed requests block karta hai", "Visitor ke browser me localhost ka matlab visitor ka apna computer hota hai"], "why": "Code visitor ke browser me chalta hai. /api/users jaisa relative URL use karo, ya configured public API address."},
+  {"text": "Ek screen jo padhti bhi hai aur likhti bhi"},
+  {"title": "Todos.jsx", "notes": [
+    {"text": "Key cache me is data ka naam hai"},
+    {"text": "Save karne ke baad list dobara fetch karo"},
+    {"text": "Har request ke teen outcomes hote hain: waiting, failed, done. Teeno render karo"},
+    {"text": "Save hote time double click ko block karta hai"}
+  ]},
+  {"items": [
+    {"title": "\"Milk\" type karo aur Add dabao", "text": "Form field values ke saath `handleSubmit` call karta hai."},
+    {"title": "Mutation shuru", "text": "`add.isPending` true hai, isliye button disabled hai. `{\"title\":\"Milk\"}` ke saath `POST /api/todos` nikalta hai."},
+    {"title": "Server 201 se jawab deta hai", "text": "`onSuccess` `[\"todos\"]` ko out of date mark karta hai."},
+    {"title": "List dobara fetch hoti hai", "text": "`GET /api/todos` nayi row return karta hai, React use draw karta hai, button enabled ho jaata hai."}
+  ]},
+  {"text": "Step 3: refresh ke baad bhi bacha rehne wala login"},
+  {"text": "Har reload par React state saaf ho jaati hai. Session ya token **httpOnly cookie** me ho, to browser ke paas login ka saboot ab bhi rehta hai, isliye app start hone par bas server se pucho: main kaun hu?"},
+  {"title": "Login, phir reload", "messages": [
+    {"text": "POST /api/auth/login (email, password)"},
+    {"text": "200 + Set-Cookie (httpOnly)"},
+    {"text": "page reload: GET /api/auth/me (cookie apne aap jaati hai)"},
+    {"text": "200 user, ya 401 not logged in"}
+  ]},
+  {"title": "TanStack Query ke saath current user", "notes": [
+    {"text": "Not logged in ek normal jawab hai, retry karne wali failure nahi"},
+    {"text": "Server se dobara pucho; nayi cookie pehle se stored hai"},
+    {"text": "Is wait ke bina logged-in user har refresh par /login par phenk diya jaata hai"},
+    {"text": "Parent route ki tarah use karo: uske children Outlet me render hote hain"}
+  ]},
+  {"title": "Button chhupana security nahi hai", "text": "`ProtectedRoutes` experience behtar karta hai. Koi bhi tumhari API ko seedha call kar sakta hai, isliye har endpoint ko **server** par user aur uski permissions check karni chahiye."},
+  {"title": "Event me wristband", "text": "Cookie ek wristband hai jise tum na padh sakte ho na edit. Browser ise us site ki har visit par pehne rehta hai. Tumhari React app wristband nahi rakhti; wo bas gate se puchti hai, \"isme kiska naam likha hai?\""},
+  {"text": "Us login ka server side"},
+  {"text": "React jin teen endpoints par depend karta hai wo chhote hain. Ye version `express-session` use karta hai, jo session server par rakhta hai aur browser ko sirf ek id deta hai."},
+  {"title": "routes/auth.js", "notes": [
+    {"text": "httpOnly: page JavaScript cookie padh nahi sakta"},
+    {"text": "Login par nayi session id attacker ko pehle se id plant karne se rokti hai"},
+    {"text": "Ye login hai. express-session cookie khud bhejta hai"},
+    {"text": "Sirf wahi return karo jo screen ko chahiye, password hash kabhi nahi"}
+  ]},
+  {"title": "Real users se pehle", "text": "Tumhare todo routes ko bhi session chahiye, isliye full app me `app.use(session(...))` ko `server.js` me API router ke upar le jao. Default session store memory me hota hai: restart par logins gayab ho jaate hain aur kai servers ke across kaam nahi karte. Redis ya database store use karo. `users` tumhare apne data code ki jagah hai. Rate limiting bhi lagao, aur hosting proxy ke peeche `app.set(\"trust proxy\", 1)` set karo warna secure cookie kabhi nahi bheji jaati. Logout ke baad `qc.clear()` call karo taaki is browser par agle insaan ko cached data na dikhe."},
+  {"title": "Cookie settings aur wo kis se bachati hain", "head": ["Setting", "Effect", "Kis se bachata hai"], "rows": [
+    ["`httpOnly`", "JavaScript cookie padh nahi sakta", "XSS se token chori"],
+    ["`secure`", "Sirf HTTPS par bheji jaati hai", "Network par sniffing"],
+    ["`sameSite: \"lax\"`", "Cross-site POST requests ke saath nahi bheji jaati", "Zyadatar CSRF attacks"],
+    ["`maxAge`", "Itne time baad browser ise delete kar deta hai", "Shared computer par hamesha chalne wala login"]
+  ]},
+  {"text": "Step 4: ise ek app ki tarah ship karo"},
+  {"text": "`npm run build` React ko `dist` me static files bana deta hai. Sabse simple deployment me Express unhe API ke saath serve karta hai."},
+  {"title": "server.js: build aur API serve karo", "notes": [
+    {"text": "Unknown API paths ko JSON 404 return karna chahiye, tumhara HTML page nahi"},
+    {"text": "Asli files (JS, CSS, images) pehle serve hoti hain"},
+    {"text": "\"Koi bhi path\" ke liye Express 5 syntax, isliye /todos/7 refresh karne par app load hoti hai aur React Router sambhal leta hai"}
+  ]},
+  {"title": "Jab kaam nahi karta", "head": ["Symptom", "Likely cause", "Fix"], "rows": [
+    ["Console me CORS error", "React doosre origin ko call kar raha hai", "Development me proxy use karo, ya server par CORS configure karo"],
+    ["JSON parse karte time Unexpected token \"<\"", "HTML mila (galat URL ya fallback page)", "Network tab me request URL check karo"],
+    ["Logged in hu, par agli request par 401", "Cookie store nahi hui ya bheji nahi gayi", "`credentials`, `Secure`, `SameSite` aur DevTools me cookie check karo"],
+    ["Page refresh par 404", "Host index.html par fall back nahi karta", "Catch-all route ya host rewrite add karo"],
+    ["Save ke baad purana data", "Cache invalidate nahi hua", "Mutation ke baad query invalidate karo"]
+  ]},
+  {"text": "Code badalne se pehle Network tab kholo. Method, URL, status, request body: ye chaar facts inme se zyadatar ek minute me solve kar dete hain."},
+  {"q": "Page refresh ke baad tumhari app logged-in user ko thodi der login screen dikhati hai, phir wo wahin reh jaata hai. Usual cause kya hai?", "options": ["Har reload par cookie expire ho jaati hai", "Route guard \"main kaun hu\" request khatam hone se pehle redirect kar deta hai", "React Router cookies padh nahi sakta", "Proxy reload par cookies delete kar deta hai"], "why": "Request pending hone tak user unknown hai, logged out nahi. Loading state dikhao aur jawab milne ke baad hi redirect karo."},
+  {"title": "Khud try karo", "text": "Apni todo API ko Vite app se jodo. Sahi result: Network tab me har request `localhost:5173/api/...` par jaati hai bina CORS error ke; todo add karne par `POST` ke baad `GET` dikhta hai; refresh karne par login bana rehta hai; aur API band karne par blank page ki jagah tumhara error message dikhta hai."},
+  {"title": "Interview questions", "items": [
+    {"q": "Development aur production me tumhari React app backend se kaise baat karti hai?", "a": "Development me Vite proxy /api ko Express server ko forward karta hai. Production me ya to Express built files aur API ek hi origin se serve karta hai, ya dono alag domains par hote hain aur CORS exact frontend origin ke liye configure hota hai."},
+    {"q": "Refresh ke baad user ko logged in kaise rakhte ho?", "a": "Server httpOnly cookie set karta hai. Startup par app current user maangti hai, loading state dikhati hai, phir ya to protected screens render karti hai ya login page."},
+    {"q": "Token ke liye localStorage ki jagah httpOnly cookie kyun behtar hai?", "a": "Page scripts httpOnly cookie padh nahi sakti, isliye injected script use copy nahi kar sakti. Cookies apne aap bheji jaati hain, isliye CSRF protection bhi chahiye jaise SameSite aur zarurat par CSRF token."}
+  ]},
+  {"items": [
+    "Relative /api URLs use karo; development Vite proxy ko handle karne do",
+    "Ek API client: credentials, JSON, error status",
+    "Load par server se pucho user kaun hai; redirect karne se pehle wait karo",
+    "Route guards experience ke liye hain; security server enforce karta hai",
+    "Production me dist ko index.html fallback ke saath serve karo, API 404s ko JSON rakho"
+  ]}
+ ]
+}

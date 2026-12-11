@@ -1,0 +1,121 @@
+{
+ "title": "Hiring kaise kaam karti hai, aur is app ko kaise use karein",
+ "summary": "Resume, projects, online test aur interviews, phir apna goal set karna, progress track karna aur jo already aata hai use skip karna.",
+ "part": "Part 4 · Your plan",
+ "blocks": [
+  {"text": "Hiring aam taur par kaisi dikhti hai"},
+  {"text": "Har company ka apna process hota hai. Developer roles ke bahut saare entry-level processes kuch aise dikhte hain, kabhi kabhi kuch steps mile hue ya missing hote hain."},
+  {"title": "Offer tak ka ek common raasta", "caption": "Har company har step use nahi karti.", "steps": [
+    {"label": "Application", "sub": "Resume, aksar tumhare projects ke links ke saath"},
+    {"label": "Online test", "sub": "Coding problems, aur kabhi kabhi aptitude ya quiz questions"},
+    {"label": "Technical interviews", "sub": "Coding, fundamentals aur tumhare projects par sawaal"},
+    {"label": "Final ya HR round", "sub": "Communication, teamwork, expectations"},
+    {"label": "Offer", "sub": "Accept karne se pehle terms padho"}
+  ]},
+  {"title": "Har step kya check karta hai", "head": ["Step", "Wo kya dekhna chahte hain", "Kaise tayari karein"], "rows": [
+    ["**Resume**", "Relevant skills aur proof, jaldi se", "Fresher ke liye ek clear page; jo banaya wo likho"],
+    ["**Projects**", "Ki tum kuch real poora kar sakte ho", "Do ya teen apps jinhe tum line by line explain kar sako"],
+    ["**Online test**", "Time limit me problem solving", "DSA regularly practise karo, timer ke saath"],
+    ["**Technical interview**", "Tum kaise sochte ho aur explain karte ho", "Apni reasoning zor se bolo"],
+    ["**Final / HR**", "Ki tumhare saath kaam karna achha hoga", "Apne experience ki chhoti, imaandaar kahaniyan"]
+  ]},
+  {"text": "Steps ko filters samjho, har ek alag sawaal puchta hai. Resume: kya hume tum par time lagana chahiye? Test: kya tum basic problems solve kar sakte ho? Interview: kya tum samajhte ho ki tumne kya likha hai? Final round: kya tumhare saath kaam karne me maza aayega? Har ek ki tayari alag se karo."},
+  {"text": "Ek page ka resume, order me"},
+  {"title": "Ek fresher resume me kya ho sakta hai", "root": {"label": "Resume", "children": [
+    {"label": "Naam aur contact", "sub": "email, GitHub link, portfolio link"},
+    {"label": "Projects", "sub": "do ya teen, har ek me tumne kya kiya aur ek link"},
+    {"label": "Skills", "sub": "sirf wo jin par tum baat kar sako"},
+    {"label": "Education"},
+    {"label": "Other experience", "sub": "internships, jobs, teaching, club work"}
+  ]}, "caption": "Order badal sakta hai. Apna sabse mazboot proof sabse upar rakho."},
+  {"left": {"title": "Ek kamzor project line", "items": [
+    "\"Kai technologies use karke ek web application par kaam kiya.\""
+  ]}, "right": {"title": "Ek clear project line", "items": [
+    "\"React aur Node me PostgreSQL database ke saath ek fee tracker banaya. Ek server check joda jo duplicate payments rokta hai. Live link aur code GitHub par.\""
+  ]}},
+  {"text": "Sirf wahi likho jo hua. Agar tumne use tutorial follow karke banaya hai, to batao ki tumne khud kya badla ya joda. Banaye hue users, numbers ya experience aksar doosre sawaal par bikhar jaate hain."},
+  {"text": "Wo projects jo count hote hain"},
+  {"left": {"title": "Kamzor project", "items": [
+    "Video se copy kiya, bina badle",
+    "Sirf tumhare computer par chalta hai",
+    "Tum explain nahi kar sakte ki ye kaam kyun karta hai"
+  ]}, "right": {"title": "Mazboot project", "items": [
+    "Ek chhoti real problem solve karta hai",
+    "Online hai aur try karne ka link hai",
+    "Ek README hai (use explain karne wala chhota page) aur tum apne choices defend kar sakte ho"
+  ]}},
+  {"text": "Project ka asli test doosra sawaal hota hai. \"Maine ek chat app banaya\" bolna aasaan hai. \"Wo database kyun? Agar do messages ek saath aaye to kya hoga? Kya toota aur tumne kaise fix kiya?\" ka jawab wahi de sakta hai jisne use banaya ho."},
+  {"title": "Wo list karna jo explain nahi kar sakte", "text": "Resume par har tool ek sawaal ka invitation hai. Das tools jinhe tum mushkil se jaante ho, un chaar se kamzor hain jin par tum confidence se baat kar sako."},
+  {"q": "Interview me tumhe jawab nahi pata. Sabse achha response kya hai?", "options": [
+    "Confidence se kuch bana ke bol do",
+    "Chup raho",
+    "Batao ki tum kya jaante ho, aur baaki kaise nikaloge",
+    "Topic badal do"
+  ], "why": "Interviewers imaandaari aur reasoning ki kadar karte hain. Confidence se banayi hui baat pakadna aasaan hai aur trust ko nuksaan pahunchati hai."},
+  {"text": "Project ko jawabon me badalna"},
+  {"text": "Interviewers aksar \"ek project ke baare me batao\" se shuru karte hain. Ise ek chhoti kahani ki tarah taiyar karo, jisme shuruaat, ek choice, ek problem aur ek result ho."},
+  {"title": "Do minute ki project story", "head": ["Hissa", "Bolo", "Example"], "rows": [
+    ["Problem", "Kise kya chahiye tha", "\"Mere club ko ye pata nahi chalta tha ki kisne fees di\""],
+    ["Kya banaya", "Ek sentence", "\"Ek web page jo payments record karta hai\""],
+    ["Ek choice", "Aur kyun", "\"Ek database table jisme har payment ki ek row hai, taaki history bachi rahe\""],
+    ["Ek difficulty", "Kya toota aur kaise pata chala", "\"Double click se do payments save ho gaye\""],
+    ["Fix aur result", "Imaandaar", "\"Maine server par duplicate ko block kar diya\""],
+    ["Agla step", "Judgement dikhata hai", "\"Zyada log use karein usse pehle main login add karunga\""]
+  ]},
+  {"title": "Ek README jo reviewer ki madad kare", "notes": [
+    {"text": "Markdown me # se heading banti hai."},
+    {"text": "Ye kya karta hai, ek line me."},
+    {"text": "Koi bhi sirf in steps se ise chala paye."},
+    {"text": "Imaandaar limits dikhate hain ki tum unhe dekh paate ho."}
+  ]},
+  {"title": "Symptom, cause, fix", "head": ["Kya hota hai", "Sambhavit wajah", "Kya badlein"], "rows": [
+    ["Applications ka koi reply nahi", "Resume proof nahi dikhata", "Project links jodo aur batao ki tumne kya kiya"],
+    ["Online test me fail", "Timed practice kaafi nahi hui", "Problems ghadi ke saath practise karo"],
+    ["Interview me freeze ho jaana", "Kabhi zor se bolkar practise nahi kiya", "Solutions kisi dost ya recorder ko explain karo"],
+    ["\"Aur batao\" bura jaata hai", "Project copy kiya hua tha", "Ek chhota banao jise tum poori tarah samajhte ho"]
+  ]},
+  {"text": "Is app ko kaise use karein"},
+  {"items": [
+    {"title": "Apna goal set karo", "text": "**Career goal** kholo, ek role par tap karo, uska roadmap dekho aur **Make this my goal** chuno."},
+    {"title": "Apne path ko follow karo", "text": "**Home** tumhara learning path, progress aur continue karne ke liye ek lecture dikhata hai."},
+    {"title": "Active hokar padho", "text": "Explanation dekhne se pehle har quick check ka jawab do. Interview questions reveal karne se pehle khud try karo."},
+    {"title": "Lectures done mark karo", "text": "Isse tumhara progress update hota hai. Tum lecture ko bookmark bhi kar sakte ho aur uske paas apne notes likh sakte ho."},
+    {"title": "Saath me build karo", "text": "Kuch lectures ke baad, jo seekha usse kuch chhota sa banao."}
+  ]},
+  {"title": "Roadmap padhna", "head": ["Tum dekhte ho", "Matlab"], "rows": [
+    ["Required topic", "Tumhare chune hue role ka hissa"],
+    ["Nice to have", "Kaam ka extra; required ke baad karo"],
+    ["Chhote tags jaise **FS** ya **AI**", "Kaun se roles ko wo topic chahiye"],
+    ["\"This is enough\" flag", "Wo point jahan us role ke required topics khatam hote hain"],
+    ["Coming soon", "Notes abhi available nahi hain"]
+  ]},
+  {"text": "Jo pehle se aata hai use skip karo"},
+  {"text": "Yahan kuch tumhe lecture one se shuru karne par majboor nahi karta. **Jo bhi topic ya lecture tumhe already aata hai use skip kiya ja sakta hai.** Topic page par, **Skip this topic** use tumhare roadmap se bahar kar deta hai, aur tum use kabhi bhi wapas add kar sakte ho. Lecture ke end me, **Skip for now** agle par le jaata hai."},
+  {"title": "Kya main ye lecture skip karun?", "steps": [
+    {"label": "Recap padho", "sub": "Lecture ke end me key points wala box"},
+    {"label": "Quick checks try karo", "sub": "Peeche scroll kiye bina jawab do"},
+    {"label": "Zor se explain karo", "sub": "Socho ki ek dost ne pucha hai"},
+    {"label": "Sab aasaan laga?", "sub": "Skip karo aur aage badho. Warna padho"}
+  ]},
+  {"text": "Khud se imaandaar raho. \"Maine iske baare me suna hai\" aur \"main ise use kar sakta hu\" bahut alag cheezein hain."},
+  {"title": "Real life me", "text": "Roadmap ek map app jaisa hai. Wo shuruaat se route dikhata hai, lekin agar tum already aadhe raaste me ho, to bas jahan khade ho wahin se shuru karo."},
+  {"q": "Tum HTML aur CSS aaram se likh lete ho. Tumhe kya karna chahiye?", "options": [
+    "Phir bhi har HTML & CSS lecture padho, warna app aage nahi badhne dega",
+    "Recaps aur quick checks dekho, phir jo sach me aata hai use skip karo",
+    "Apna account delete karke dobara shuru karo",
+    "Roadmap chhod do"
+  ], "why": "Lectures kisi bhi order me khole ja sakte hain. Ek quick self-check tumhe chhupe gaps se bachata hai aur time bhi waste nahi karta."},
+  {"title": "Khud try karo", "text": "Jo cheez tumne banayi ho ya organise karne me madad ki ho, uski chhe-line wali story likho, aur timer ke saath zor se bolo. Sahi result lagbhag do minute ka hota hai, usme ek real difficulty hoti hai, aur usme kuch bhi aisa nahi hota jiske follow-up sawaal ka tum jawab na de sako."},
+  {"title": "Interview angle", "items": [
+    {"q": "Apne banaye ek project ke baare me batao.", "a": "Ek simple order use karo: problem, tumne kya banaya, parts (frontend, backend, database), ek difficulty aur use kaise solve kiya, aur tum kya improve karoge."},
+    {"q": "Aap nayi technology kaise seekhte ho?", "a": "Ek real habit batao: official guide padho, kuch chhota banao, use todo, fix karo, phir kisi ko explain karo."}
+  ]},
+  {"items": [
+    "Hiring aksar **resume, test, interviews, final round** ke order me hoti hai, lekin company ke hisaab se badalti hai.",
+    "Jin projects ko tum explain kar sako wahi tumhara sabse mazboot proof hain.",
+    "Career goal set karo, roadmap follow karo aur lectures done mark karo.",
+    "Jo pehle se aata hai use skip karo, ek quick imaandaar check ke baad.",
+    "Zyadatar roadmaps me agla: **Choose Your Stack**. DevOps aur Forward Deployed roadmaps apne topics par aage badhte hain."
+  ]}
+ ]
+}

@@ -1,0 +1,113 @@
+{
+ "title": "Linux aur shell interview practice",
+ "summary": "Interviewers Linux kaise test karte hain, worked scenarios, one-liners aur wo traps jo beginners ko pakadte hain.",
+ "part": "Part 4 · Job par",
+ "blocks": [
+  {"text": "Wo asal me kya test kar rahe hain"},
+  {"text": "Kam interviewers ko parwah hoti hai ki tumhe har option yaad hai ya nahi. Wo dekhna chahte hain ki tum us machine ke baare me reason kar sakte ho jo tumhe dikhti nahi. Batao tum kya check karoge, kaun sa command wo dikhata hai, aur har result tumhe kya batayega."},
+  {"title": "Har scenario answer ka ek shape", "steps": [
+    {"label": "Clarify", "sub": "exactly kya fail ho raha hai?"},
+    {"label": "Hypothesis", "sub": "likely causes"},
+    {"label": "Evidence", "sub": "command aur wo kya dikhata hai"},
+    {"label": "Fix aur prevent", "sub": "alert, automate, document"}
+  ]},
+  {"text": "\"Exact flag ke liye main manual dekhunga\" bolna bilkul theek hai. Kisi destructive command ko confidence ke saath andaze se bolna theek nahi hai."},
+  {"title": "Maths exam me working dikhana", "text": "Examiner method ke marks deta hai chahe aakhri number galat ho. Interviewer bhi wahi karta hai. Chupchap sahi command bolne se kam milta hai, \"mujhe X ka shak hai, ye command use dikhayega, aur nahi dikhaya to main Y dekhunga\" bolne se zyada."},
+  {"title": "Areas aur unke peeche ka sawaal", "head": ["Area", "Typical sawaal", "Wo kya sunna chahte hain"], "rows": [
+    ["Files aur text", "\"Bade log me errors dhoondho\"", "Pipelines, editor me kholna nahi"],
+    ["Permissions", "\"Ye denied kyun hai?\"", "Owner, group, others, aur path ka har folder"],
+    ["Processes", "\"Ise kaise rokoge?\"", "SIGKILL se pehle SIGTERM, aur kyun"],
+    ["Networking", "\"Ye connect nahi ho raha\"", "Layered checks, refused versus timeout"],
+    ["Scripting", "\"Ise automate karo\"", "Quoting, exit codes, safety options"]
+  ]},
+  {"text": "Scenario 1: users app tak nahi pahunch pa rahe"},
+  {"items": [
+    {"title": "Clarify", "text": "Sab ya kuch users? Error code, timeout ya name error?"},
+    {"title": "Bahar se andar", "text": "Naam ko `dig` karo, phir address ko `curl -v` karo aur padho ki kahan ruka."},
+    {"title": "Server par", "text": "`systemctl status`, `ss -tlnp`, firewall rules, phir proxy aur app logs."},
+    {"title": "Resources", "text": "`df -h` aur `free -h`, kyunki full disk ya memory kill aksar neeche chhupa hota hai."},
+    {"title": "Loop band karo", "text": "Fix karo, bahar se confirm karo, aur alert jodo taaki agli baar machine tumhe bataye."}
+  ]},
+  {"text": "Scenario 2: whiteboard par likho"},
+  {"text": "Bahut common task: \"Agar koi bhi filesystem 80 percent se zyada full ho to alert karo.\" Likhte waqt bolte raho."},
+  {"title": "disk-check.sh", "notes": [
+    {"text": "Threshold adjustable banao aur batao kyun."},
+    {"text": "Har line se do values padho."},
+    {"text": "Aakhri percent sign hatao."},
+    {"text": "(( )) numbers compare karta hai."},
+    {"text": "df -P har filesystem ke liye ek stable line deta hai; awk header skip karta hai. < <( ) output ko bina subshell ke loop me deta hai, isliye status bacha rehta hai."},
+    {"text": "Non-zero exit scheduler ya monitor ko pata chalne deta hai."}
+  ]},
+  {"title": "Wo follow-up jiski tum ummeed rakho", "text": "\"df ko while me pipe kyun nahi kiya?\" Bash me pipeline ka har hissa **subshell** me chalta hai, jo shell ki child copy hoti hai. Wahan badle gaye variables, jaise `status`, uske khatam hone par kho jaate hain."},
+  {"q": "Bash me, `count=0; cat list.txt | while read -r l; do count=$((count+1)); done; echo \"$count\"` 5 lines ki file ke liye 0 print karta hai. Kyun?", "options": ["read lines gin nahi sakta", "cat newlines hata deta hai", "count ko pehle number ki tarah declare karna padta hai", "Loop subshell me chalta hai, isliye count me uske changes kho jaate hain"], "why": "Pipe ka right side child process me chalta hai. Uski jagah file ko loop me redirect karo: done < list.txt."},
+  {"text": "Disk check ka dry run"},
+  {"text": "Maan lo `df -P` do filesystems report karta hai, `/` 63 percent par aur `/data` 91 percent par. Interviewer ko isse guzaro."},
+  {"title": "LIMIT=80 ke saath trace", "head": ["Pass", "Padhi gayi line", "% hatane ke baad used", "used > 80?", "status"], "rows": [
+    ["1", "`63% /`", "63", "Nahi", "0"],
+    ["2", "`91% /data`", "91", "Haan, warning print karo", "1"],
+    ["End", "Aur lines nahi", "-", "-", "`exit 1`"]
+  ]},
+  {"text": "One-liners jinki practice karni chahiye"},
+  {"title": "Sawaal se command tak", "head": ["Task", "Command"], "rows": [
+    ["/var ke neeche 10 sabse badi files", "`sudo find /var -type f -printf \"%s %p\\n\" | sort -nr | head`"],
+    ["Web log me sabse zyada aane wale status codes", "`awk '{print $9}' access.log | sort | uniq -c | sort -nr`"],
+    ["Saari config files me word replace karo, backups rakhte hue", "`sed -i.bak 's/old/new/g' *.conf`"],
+    ["Sabse zyada memory use karne wale processes", "`ps aux --sort=-%mem | head`"],
+    ["Pichhle 10 minute me badli files", "`find /etc -type f -mmin -10`"],
+    ["Failed SSH logins", "`journalctl -u ssh | grep \"Failed password\"`"]
+  ]},
+  {"text": "xargs: output ko arguments banao"},
+  {"text": "Pipe program ko uska **input** deta hai. Kai commands, jaise `rm` aur `chmod`, **arguments** chahte hain. `xargs` input se lines ya words padhta hai aur unhe command line par rakhta hai. Spaces wale file names toot jaate, isliye `find -print0` ko `xargs -0` ke saath jodo, jo naamon ko ek anjaan zero byte se alag karte hain."},
+  {"title": "Purani temporary files safely delete karo", "notes": [
+    {"text": "Pehle list karo ki kya affect hoga."},
+    {"text": "Wahi search, ab delete ke saath. find me -delete bhi hai; xargs kisi bhi command ke saath chalta hai."}
+  ]},
+  {"text": "Twist wale concept questions"},
+  {"text": "Links aksar aate hain. **Hard link** wahi file data ka doosra naam hai. **Symbolic link** ek chhoti file hai jo kisi doosre naam ka path store karti hai."},
+  {"title": "Farak dekho", "notes": [
+    {"text": "Hard link: same inode number, same data."},
+    {"text": "Ek symbolic link jo naam config.txt ki taraf point karta hai."},
+    {"text": "-i inode numbers dikhata hai, taaki match dikhe."},
+    {"text": "Ab bhi v1 print karta hai. Data tab tak rehta hai jab tak koi hard link bacha hai."},
+    {"text": "Fail: jis naam ki taraf wo point karta hai wo chala gaya. Ise dangling link kehte hain."}
+  ]},
+  {"title": "Names aur data", "edges": [null, null, {"label": "path"}]},
+  {"text": "Ek throwaway virtual machine par practice karo, yaani tumhare computer ke andar ek nakli computer. Use todo, theek karo, delete karo. Confidence wahin se aata hai."},
+  {"q": "Tum wo original file delete kar dete ho jise ek hard link aur ek symbolic link dono refer karte the. Kaun sa abhi bhi data deta hai?", "options": ["Sirf symbolic link", "Dono", "Sirf hard link", "Koi bhi nahi"], "why": "Hard link wahi data ka doosra naam hai. Symbolic link ne bas purana path store kiya tha."},
+  {"text": "Scenario 3: ek process baar-baar mar jaata hai"},
+  {"title": "Narrow down karo", "caption": "Har jawab agla command chunta hai.", "steps": [
+    {"label": "har kuch ghante me marta hai", "sub": "koi crash message nahi"},
+    {"label": "journalctl -k", "sub": "\"Killed process\"?"},
+    {"label": "haan: out of memory", "sub": "ps se time ke saath growth dhoondho"},
+    {"label": "nahi: journalctl -u", "sub": "exit status aur aakhri lines padho"}
+  ]},
+  {"text": "Ek mazboot closing: \"Agar ye memory leak hai to main machine ko bachane ke liye use `MemoryMax=` limit par restart karunga, aur leak phir bhi fix karunga, kyunki limit sirf nuksan ko rokti hai.\""},
+  {"text": "Boot, chaar sentences me"},
+  {"text": "Machine me bana firmware start hota hai aur ek **boot loader** dhoondhta hai, aam taur par GRUB. Boot loader Linux kernel ko memory me load karta hai. Kernel hardware detect karta hai, root filesystem mount karta hai aur pehla process, systemd, start karta hai. Phir systemd dependency order me services start karta hai jab tak machine apni target state par na pahunch jaye, jahan tum login kar sakte ho."},
+  {"title": "Ek study plan jo kaam karta hai", "text": "Ek hafte tak jo bhi kar sako terminal se karo. Teen scripts likho jo tum sach me use karoge: ek backup, ek health check aur ek log summary. Phir har line ko zor se samjhao, jaise interviewer ko samjhate."},
+  {"title": "Jaldi ke contrasts jo ready rakhne hain", "head": ["Pair", "Ek line ka farak"], "rows": [
+    ["Process aur thread", "Processes ki memory alag hoti hai; ek process ke threads use share karte hain"],
+    ["`>` aur `>>`", "Replace; append"],
+    ["Hard aur symbolic link", "Data ka doosra naam; naam ka pointer"],
+    ["`su` aur `sudo`", "Doosra user ban jao; us user ki tarah ek command chalao"],
+    ["`apt update` aur `apt upgrade`", "List refresh karo; naye versions install karo"],
+    ["`.` aur `source`", "Same cheez: file ko current shell me chalao"]
+  ]},
+  {"title": "Seedha restart ya chmod 777 par kuddna", "text": "Dono jawab interview ko bura khatam karte hain. Ek saboot mita deta hai, doosra ek chhed khol deta hai. Batao pehle tum kya dekhoge."},
+  {"title": "Khud try karo", "text": "Teen minute ka timer lagao aur zor se jawab do: \"Ek script mere liye chalti hai par cron me fail hoti hai.\" Achha jawab chhota PATH, alag working directory aur shell, job user ki permissions batata hai, aur kehta hai ki tum dono streams ko log me redirect karoge aur use padhoge."},
+  {"title": "Rapid fire", "items": [
+    {"q": "`ls` type karne aur output dikhne ke beech kya hota hai?", "a": "Shell line parse karta hai aur patterns aur variables expand karta hai, PATH (ya alias ya built-in) se `ls` dhoondhta hai, ek child process banata hai, jo khud ko ls program se replace kar leta hai. ls kernel se directory entries maangta hai, standard output par likhta hai, aur ek code ke saath exit hota hai jise shell record karta hai."},
+    {"q": "`kill`, `pkill` aur `killall` me kya difference hai?", "a": "`kill` ek PID ko signal bhejta hai. `pkill` pattern se match karte processes ko signal bhejta hai. `killall` Linux par exact naam wale processes ko signal bhejta hai."},
+    {"q": "`chmod 4755` kya set karta hai?", "a": "Setuid bit plus owner ke liye rwx aur group aur others ke liye r-x. Program owner ki identity ke saath chalta hai."},
+    {"q": "Variable ko child processes ke liye kaise available karte hain?", "a": "Export karo: `export PORT=3000`. Export ke bina wo sirf current shell me rehta hai."},
+    {"q": "Aise server par raasta kaise dhoondhte ho jo tumne kabhi dekha nahi?", "a": "`/etc/os-release`, `uptime`, `df -h`, `ss -tlnp`, `systemctl list-units --type=service --state=running`, scheduled jobs, aur koi documentation check karo. Kuch badalne se pehle dekho."}
+  ]},
+  {"items": [
+    "Sirf commands nahi, apni reasoning samjhao.",
+    "Bahar se andar kaam karo: name, network, service, logs, resources.",
+    "Chhoti scripts ki practice karo jab tak quoting aur exit codes automatic na ho jaayein.",
+    "Hard versus symbolic links, signals, permissions aur streams jaano.",
+    "Agle steps: containers, ek cloud provider, aur automation tools."
+  ]}
+ ]
+}

@@ -1,0 +1,145 @@
+{
+ "title": "Setup: Atlas, local server, mongosh aur Compass",
+ "summary": "Running MongoDB lo, connection string samjho, shell aur GUI se milo, aur sample shop load karo.",
+ "part": "Part 1 · Foundations",
+ "blocks": [
+  {"text": "Chaar pieces, chaar kaam"},
+  {"text": "Beginners aksar names mix kar dete hain, isliye pehle inhe clear kar lo. Ek **server** hota hai jo data rakhta hai, aur kai **clients** hote hain jo us se baat karte hain."},
+  {"title": "Kaun kya hai", "head": ["Naam", "Ye kya hai", "Tum ise kis liye use karte ho"], "rows": [
+    ["`mongod`", "Database server", "Data store karne aur serve karne ke liye"],
+    ["`mongosh`", "Command-line shell", "JavaScript me commands type karne ke liye"],
+    ["Compass", "GUI wali desktop app", "Click karke data browse karne ke liye"],
+    ["Driver", "Ek library, jaise npm par `mongodb`", "Code se server se baat karne ke liye"],
+    ["Atlas", "Cloud me hosted MongoDB", "Bina install kiye server chalane ke liye"]
+  ]},
+  {"title": "Har client usi ek server se baat karta hai"},
+  {"text": "`:27017` **port** hai, yaani machine par wo numbered darwaza jahan MongoDB by default sunta hai."},
+  {"text": "Option A: Atlas (shell ke alawa tumhari machine par kuch install nahi karna)"},
+  {"text": "Atlas ek free cluster deta hai jisme 512 MB storage hai, jo seekhne ke liye kaafi hai. **Cluster** database servers ka ek group hota hai jo saath me kaam karte hain."},
+  {"items": [
+    {"title": "Account banao", "text": "MongoDB Atlas website par sign up karo aur ek project banao."},
+    {"title": "Free cluster banao", "text": "Free option chuno aur apne paas ka region select karo."},
+    {"title": "Database user banao", "text": "Ye database ka apna username aur password hai. Ye tumhare Atlas website login se alag hai. Strong generated password use karo."},
+    {"title": "Apna IP address allow karo", "text": "Jab tak tum apna address **IP access list** me nahi daaloge, Atlas saare connections block rakhta hai. Apna current IP add karo."},
+    {"title": "Connection string copy karo", "text": "Connect dabao, Shell ya Drivers chuno, aur wo string copy karo jo `mongodb+srv://` se shuru hoti hai."}
+  ]},
+  {"text": "Do logins lagbhag sabko confuse karte hain. Tumhara Atlas website account **tumhe** cluster manage karne deta hai. Database user wo hai jisse tumhara **code** aur shell sign in karte hain. Connection string me sirf doosra wala jaata hai."},
+  {"title": "0.0.0.0/0 se bacho", "text": "Access list me `0.0.0.0/0` daalne ka matlab hai \"internet par koi bhi connect karne ki koshish kar sakta hai\". Jab tumhara IP baar baar badalta hai to ye karne ka mann hota hai. Phir data ko sirf tumhara password bachata hai. Real project me ye kabhi mat karo."},
+  {"text": "Option B: apni machine par chalao"},
+  {"text": "Free self-managed server ka naam **MongoDB Community Edition** hai. Likhte waqt current major version 9.0 hai. Apne operating system ke liye official install page dekho, kyunki supported versions badalte rehte hain."},
+  {"tabs": [
+    {"label": "macOS", "notes": [
+      {"text": "Server install karta hai, aur mongosh saath me aa jata hai"},
+      {"text": "mongod ko background me chalata hai"}
+    ]},
+    {"label": "Windows", "notes": [
+      {"text": "Windows start hone par ek service apne aap start ho jati hai"},
+      {"text": "Windows par shell alag se download karna padta hai"}
+    ]},
+    {"label": "Docker", "notes": [
+      {"text": "Container ka port 27017 tumhari machine se map karta hai"},
+      {"text": "Ready-made local setup jo transactions support karta hai"},
+      {"text": "directConnection client ko bolta hai ki bilkul isi server ko use kare"}
+    ]}
+  ]},
+  {"title": "\"Replica set\" aage kyun matter karta hai", "text": "Ek plain single local server (jise **standalone** kehte hain) transactions ya change streams nahi chala sakta. Unke liye **replica set** chahiye, yaani servers ka group jo same data ki copies rakhta hai. Atlas aur upar wali Docker image pehle se ek replica set hain. Manual install me `mongod.conf` file me `replication.replSetName: rs0` add karo, restart karo, aur shell me ek baar `rs.initiate()` chalao. Dono features consistency wale lecture me samjhaye gaye hain."},
+  {"title": "Tum kahan type karte ho aur kaun jawab deta hai", "layers": [
+    {"label": "mongosh, Compass ya tumhari app", "sub": "clients"},
+    {"label": "Connection string", "sub": "address, user, password, options"},
+    {"label": "mongod", "sub": "server process (Atlas ise tumhare liye chalata hai)"},
+    {"label": "Databases, collections, documents", "sub": "disk par stored"}
+  ]},
+  {"text": "Connection string"},
+  {"text": "Har client ko pata hona chahiye ki server kahan hai aur login kaise karna hai. Ye sab ek URI (web-address jaisi string) me pack hota hai."},
+  {"title": "do forms", "notes": [
+    {"text": "scheme://host:port/database"},
+    {"text": "+srv DNS se servers ki list nikalta hai aur TLS (encryption) on kar deta hai"},
+    {"text": "Kai hosts, phir `?` ke baad options, jaise replica set ka naam"}
+  ]},
+  {"text": "String ko left se right padho, jaise postal address: kaise baat karni hai (`mongodb://`), tum kaun ho (`user:password@`), kahan jaana hai (host aur port), kaun sa database (`/shop`), aur `?` ke baad extra instructions."},
+  {"title": "Do classic connection errors", "text": "Jis password me `@`, `:`, `/` ya `#` ho use URL-encode karna padta hai (`@` ban jata hai `%40`). Aur Atlas ke saath \"timed out\" ya \"server selection\" error ka matlab bahut baar ye hota hai ki tumhara IP access list me nahi hai."},
+  {"text": "mongosh: tumhara pehla session"},
+  {"text": "`mongosh` ek JavaScript shell hai. `db` ek built-in variable hai jo us database ko point karta hai jise tum use kar rahe ho, aur `db.products` ka matlab uske andar ki `products` collection hai."},
+  {"title": "mongosh ke andar", "notes": [
+    {"text": "Database switch karta hai. Uska pehle se hona zaruri nahi"},
+    {"text": "Pehla insert database aur collection dono bana deta hai"},
+    {"text": "Bina arguments ke `find()` sab kuch return karta hai"},
+    {"text": "Poori collection delete kar deta hai. \"Undo\" nahi hota"}
+  ]},
+  {"title": "Shell cheat sheet", "head": ["Command", "Kya karta hai"], "rows": [
+    ["`show dbs`", "Un databases ki list jinme data hai"],
+    ["`use shop`", "Database switch karo"],
+    ["`db`", "Current database ka naam print karo"],
+    ["`show collections`", "Collections ki list"],
+    ["`db.orders.help()`", "Collection ke methods ki list"],
+    ["`it`", "Lambe result ka agla batch dikhao"],
+    ["`load('seed.js')`", "Script file chalao"],
+    ["`exit`", "Shell se bahar niklo"]
+  ]},
+  {"text": "Sample shop load karo"},
+  {"text": "Neeche wali script ko `seed.js` naam se save karo, usi folder me `mongosh` start karo, aur `load('seed.js')` chalao. \"Seeding\" ka matlab database ko starting data se bharna. Jab bhi clean copy chahiye ho dobara chalao; aage ke lectures maan ke chalte hain ki data fresh seed kiya hua hai."},
+  {"title": "seed.js (part 1: products aur customers)", "notes": [
+    {"text": "`use shop` ka script form"},
+    {"text": "Khaali se shuru karo. Ye sirf practice data par hi karo"},
+    {"text": "`insertMany` documents ka array leta hai"},
+    {"text": "p4 me `rating` nahi hai. Is gap ko hum aage ki queries me use karenge"}
+  ]},
+  {"title": "seed.js (part 2: orders, usi file me neeche add karo)", "notes": [
+    {"text": "Plain JavaScript helpers mongosh scripts ke andar kaam karte hain"},
+    {"text": "`ISODate` text ko asli Date value bana deta hai"},
+    {"text": "Do customers ke chhe orders. Meera (c3) ka koi order nahi hai, jaanbujh kar"}
+  ]},
+  {"text": "Compass: apna data dekho"},
+  {"text": "**Compass** official desktop GUI hai. Wahi connection string paste karo, Connect dabao, aur `shop` kholo. Ye check karne ka badhiya tarika hai ki tumhare code ne asal me kya save kiya."},
+  {"items": [
+    {"title": "Documents", "text": "Documents browse, filter, edit karo aur import ya export karo."},
+    {"title": "Schema", "text": "Documents ka sample leta hai aur dikhata hai ki kaun se fields aur types aate hain. Mixed types jaldi pakad leta hai."},
+    {"title": "Aggregations", "text": "Preview ke saath processing pipeline ek ek step karke banao."},
+    {"title": "Indexes aur Explain", "text": "Dekho ki query kaise execute hoti hai. Dono hum aage cover karenge."}
+  ]},
+  {"text": "Pehle shell seekho, phir Compass use karo. Interviews aur production servers par terminal milta hai, buttons nahi."},
+  {"text": "Shell ke tricks jo time bachate hain"},
+  {"text": "Kyunki mongosh JavaScript hai, tum results ko variables me rakh sakte ho, unpar loop chala sakte ho aur chhoti scripts likh sakte ho."},
+  {"title": "Shell ke andar JavaScript", "notes": [
+    {"text": "`$lt` ka matlab \"less than\". `toArray()` normal JavaScript array deta hai"},
+    {"text": "Yahan se koi bhi array method chalta hai"}
+  ]},
+  {"text": "File se data import karna"},
+  {"text": "Tumhe data aksar JSON ya CSV me milega. **MongoDB Database Tools** (command-line programs ka alag set, macOS par Homebrew ke saath install hota hai) me `mongoimport` aata hai. Ise apne normal terminal me chalao, mongosh ke andar nahi."},
+  {"notes": [
+    {"text": "`--jsonArray` batata hai ki file objects ka ek bada array hai"},
+    {"text": "`--headerline` CSV ki pehli row ko field names ki tarah use karta hai"}
+  ]},
+  {"text": "Jab kuch kaam na kare"},
+  {"title": "Setup problems aur fixes", "head": ["Message ya symptom", "Likely cause", "Try karo"], "rows": [
+    ["`ECONNREFUSED`", "Server chal nahi raha", "Service ya container start karo"],
+    ["Server selection timeout", "Galat host, firewall ya IP list", "Atlas access list check karo"],
+    ["`Authentication failed`", "Galat user ya password", "Database user use karo, symbols encode karo"],
+    ["`command not found: mongosh`", "Shell install nahi hai ya PATH me nahi hai", "mongosh install karo, terminal dobara kholo"],
+    ["Port already in use", "Doosra mongod chal raha hai", "Use band karo ya doosra port use karo"]
+  ]},
+  {"title": "Safely practise karo", "text": "Ek practice cluster rakho jise tum tod sako, aur learning scripts ko kabhi aise database par mat chalao jise real log use karte hain. Shell `dropDatabase()` se pehle \"are you sure?\" nahi poochta. Koi destructive command type karne se pehle `db` chalao aur dekho ki tum kahan ho."},
+  {"title": "Server aur remote control", "text": "mongod television hai. mongosh, Compass aur tumhari Node app teen alag remote controls hain. Ek se channel badla to wo agle remote se bhi wahi dikhega."},
+  {"text": "Kaun sa option chunna chahiye?"},
+  {"head": ["Option", "Kis ke liye best", "Trade-off"], "rows": [
+    ["Atlas free cluster", "Pehle steps, team ke saath sharing, demos", "Internet chahiye, size aur speed limited"],
+    ["Local install", "Offline study, administration seekhna", "Update aur security tumhe khud karni padti hai"],
+    ["Docker", "Har laptop par same setup, aasaan reset", "Basic Docker commands aani chahiye"]
+  ]},
+  {"text": "Jo bhi chuno, sirf connection string badalti hai. Is course ki har command aur code ki har line teeno par same tarah kaam karti hai."},
+  {"q": "Tum `use inventory` chalate ho aur phir `show dbs`, lekin `inventory` list me nahi hai. Kyun?", "options": ["`use` chupchaap fail ho gaya", "Database tab dikhta hai jab usme data ho", "Pehle `create database` chalana padta hai", "Sirf Atlas databases list kar sakta hai"], "why": "MongoDB database aur collection ko lazily banata hai, pehle write par."},
+  {"q": "Inme se database server process kaun sa hai?", "options": ["mongosh", "Compass", "mongod", "Mongoose"], "why": "`mongod` server hai. mongosh aur Compass clients hain, aur Mongoose ek Node library hai."},
+  {"title": "Khud try karo", "text": "`mongosh` se connect karo, `practice` naam ka database banao, ek document insert karo aur wahi data Compass me kholo. Sahi result: `show dbs` me `practice` insert ke baad hi dikhta hai, aur dono tools me same `_id` dikhti hai."},
+  {"items": [
+    {"q": "mongod aur mongosh me kya farak hai?", "a": "mongod server hai jo data store karta hai aur requests ka jawab deta hai. mongosh ek interactive JavaScript client hai jo us se connect hota hai."},
+    {"q": "`mongodb+srv://` aur `mongodb://` me kya farak hai?", "a": "Ye cluster ke hosts DNS record se discover karta hai, isliye list ki jagah tum ek naam dete ho, aur ye by default TLS enable kar deta hai."}
+  ]},
+  {"items": [
+    "Server `mongod` hai; clients `mongosh`, Compass aur drivers hain.",
+    "Atlas free cluster sabse tez start hai; Community Edition ya Docker local chalte hain.",
+    "Connection string me scheme, credentials, hosts, database aur options hote hain.",
+    "Databases aur collections pehle write par ban jaate hain.",
+    "Shop reset karne ke liye `seed.js` haath me rakho."
+  ]}
+ ]
+}

@@ -1,0 +1,133 @@
+{
+ "title": "Data types, tables aur constraints",
+ "summary": "Har column ke liye sahi type chuno aur aise rules likho jo kharab data ko hamesha ke liye bahar rakhein.",
+ "part": "Part 1 · Foundations",
+ "blocks": [
+  {"text": "Har column ka ek type hota hai"},
+  {"text": "**Data type** batata hai ki column kis tarah ki value rakh sakta hai. Wahi decide karta hai ki value kitni space legi, values kaise sort aur compare hongi, aur kya reject hoga. Abhi sahi choose karoge to baad me, jab table me millions of rows hongi, painful change se bachoge."},
+  {"text": "Whole numbers"},
+  {"title": "Integer types", "head": ["Type", "Bytes", "Signed range", "Typical use"], "rows": [
+    ["`TINYINT`", "1", "-128 to 127", "Chhote flags, ratings"],
+    ["`SMALLINT`", "2", "-32,768 to 32,767", "Chhote counts"],
+    ["`MEDIUMINT`", "3", "about -8.3 to 8.3 million", "Shayad hi kabhi kaam aaye"],
+    ["`INT`", "4", "about -2.1 to 2.1 billion", "Roz ke numbers aur ids"],
+    ["`BIGINT`", "8", "about -9.2 to 9.2 quintillion", "Aisi tables ke ids jo badhti hi rehti hain"]
+  ]},
+  {"text": "Negative numbers mana karne aur upper limit double karne ke liye `UNSIGNED` lagao (`INT UNSIGNED` lagbhag 4.2 billion tak jata hai). MySQL me \"boolean\" bas `TINYINT(1)` ka doosra naam hai: `TRUE` 1 ki tarah aur `FALSE` 0 ki tarah store hota hai."},
+  {"title": "INT(11) ka matlab 11 digits nahi hai", "text": "Integer type ke baad bracket me jo number hota tha wo sirf ek **display width** hint tha. Usne value ko kabhi limit nahi kiya, aur 8.0.17 se wo deprecated hai. Seedha `INT` likho."},
+  {"text": "Decimals aur paisa"},
+  {"text": "`DECIMAL(8,2)` exact numbers store karta hai, kul 8 digits, jisme 2 point ke baad, yani 999999.99 tak. `FLOAT` aur `DOUBLE` **approximations** store karte hain, jo sensor readings ke liye theek hai aur paise ke liye galat."},
+  {"title": "exact versus approximate", "notes": [
+    {"text": "e0 likhne se number DOUBLE (approximate) ban jata hai"},
+    {"text": "MySQL me seedha 0.1 ek exact DECIMAL hota hai"}
+  ]},
+  {"text": "Ye ajeeb digits kyun? `DOUBLE` numbers ko binary me store karta hai, aur 0.1 ka koi exact binary form nahi hota, bilkul jaise ek tihaai (one third) ka koi exact decimal form nahi hota (0.3333...). Chhoti errors jodte jodte badh jaati hain. `DECIMAL` normal base ten digits me kaam karta hai, jaise tum kaagaz par karte ho."},
+  {"text": "Text"},
+  {"title": "Text types", "head": ["Type", "Kya rakhta hai", "Kis liye use karein"], "rows": [
+    ["`CHAR(n)`", "Fixed length, 255 characters tak", "Aise codes jo hamesha same length ke hon: country code"],
+    ["`VARCHAR(n)`", "Variable length, n characters tak", "Names, emails, titles. Tumhara default"],
+    ["`TEXT`", "65,535 bytes tak", "Lambe descriptions"],
+    ["`MEDIUMTEXT` / `LONGTEXT`", "Lagbhag 16 MB / 4 GB tak", "Articles, bade documents"],
+    ["`ENUM('a','b')`", "Fixed list me se bilkul ek value. Usi order me sort hota hai jisme list declare hui thi", "Status fields jo kam hi badalte hain"]
+  ]},
+  {"text": "**Character set** un characters ki list hai jo column store kar sakta hai, aur **collation** unhe compare aur sort karne ka rule hai. Default `utf8mb4` hai, `utf8mb4_0900_ai_ci` ke saath. `utf8mb4` har Unicode character cover karta hai. `ai` ka matlab accent-insensitive aur `ci` ka matlab case-insensitive, isliye `'pune' = 'Pune'` true hota hai."},
+  {"title": "Purane \"utf8\" se bacho", "text": "`utf8` naam ka matlab `utf8mb3` raha hai, ek three-byte subset jo emoji samet kai characters store nahi kar sakta. Wo deprecated hai. Hamesha `utf8mb4` likho."},
+  {"text": "Dates, times aur baaki types"},
+  {"title": "Date, time aur doosre types", "head": ["Type", "Example", "Notes"], "rows": [
+    ["`DATE`", "'2026-06-01'", "Calendar ka ek din"],
+    ["`TIME`", "'14:30:00'", "Din ka koi time ya ek duration"],
+    ["`DATETIME`", "'2026-06-01 14:30:00'", "Jaisa diya waisa hi store hota hai. Years 1000 se 9999. Time zone conversion nahi"],
+    ["`TIMESTAMP`", "'2026-06-01 14:30:00'", "Save par UTC me convert hota hai aur read par session time zone me wapas. January 2038 me khatam hota hai"],
+    ["`JSON`", "'{\"pages\": 320}'", "JSON nested data ka ek text format hai. MySQL use check karta hai aur uske andar padhne ke functions deta hai"],
+    ["`BLOB`", "binary bytes", "Raw files. Aksar inhe database ke bahar rakhna behtar hota hai"]
+  ]},
+  {"text": "**UTC** duniya ka reference time hai jisme daylight saving nahi hoti. Ek simple aur safe aadat ye hai ki `DATETIME` columns me UTC store karo aur dikhane ke time apni app me convert karo."},
+  {"q": "Product price jaise 1299.50 store karne ke liye kaunsa column type use karna chahiye?", "options": ["FLOAT", "DOUBLE", "VARCHAR(10)", "DECIMAL(10,2)"], "why": "DECIMAL exact hota hai. FLOAT aur DOUBLE approximations hain jo add karne par drift karte hain, aur text ko sahi se calculate ya sort nahi kiya ja sakta."},
+  {"text": "Constraints: wo rules jo database enforce karta hai"},
+  {"text": "**Constraint** ek column ya table se juda rule hota hai. Server har insert aur change par use check karta hai, chahe wo kisi bhi app ya insaan ne kiya ho. Do cheezon ko pehle samajh lo."},
+  {"items": [
+    "**Primary key** wo column (ya columns) hai jo har row ko identify karta hai. Do rows me wo same nahi hota aur kabhi khaali nahi hota.",
+    "**Foreign key** aisa column hai jiski value kisi doosri table ki key se match karni chahiye. `orders.customer_id` kisi real customer ki id honi chahiye.",
+    "**NULL** \"yahan koi value nahi\" ka marker hai. `NOT NULL` wala column ise mana kar deta hai."
+  ]},
+  {"title": "Constraint cheat-sheet", "head": ["Constraint", "Kya guarantee deta hai", "Example"], "rows": [
+    ["`PRIMARY KEY`", "Unique aur NULL nahi. Table me ek hi", "`id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY`"],
+    ["`NOT NULL`", "Value hona zaroori hai", "`name VARCHAR(80) NOT NULL`"],
+    ["`UNIQUE`", "Do rows me wahi value nahi. Kai NULLs allowed hain", "`UNIQUE (email)`"],
+    ["`FOREIGN KEY`", "Value referenced table me exist karti hai", "`FOREIGN KEY (customer_id) REFERENCES customers(id)`"],
+    ["`CHECK`", "Row par ek condition sach honi chahiye (8.0.16 se enforced)", "`CHECK (price >= 0)`"],
+    ["`DEFAULT`", "Rule nahi hai: jab tum value nahi doge to ye use hoti hai", "`DEFAULT 0`"]
+  ]},
+  {"text": "Bookshop ki tables banao"},
+  {"text": "`CREATE TABLE` ek naam aur columns ki comma-separated list leta hai, har column **name, type, rules** ke form me. `AUTO_INCREMENT` se MySQL khud agla number deta hai. Order matter karta hai: ek table ko doosri table point kare, usse pehle wo exist karni chahiye."},
+  {"title": "schema.sql (ise bookshop database ke andar chalao)", "notes": [
+    {"text": "Usual id column: unsigned, MySQL number karta hai, primary key"},
+    {"text": "Isi table ki taraf wapas point karta hai: is customer ko kisne invite kiya. NULL ka matlab koi nahi"},
+    {"text": "Jo default expression ho use brackets me likhna padta hai (8.0.13 ya naya)"},
+    {"text": "Agar invite karne wala customer delete ho jaye, to ye row rakho aur pointer khaali kar do"},
+    {"text": "Constraint ko naam dene se error messages padhne layak ho jaate hain aur baad me use drop bhi kar sakte ho"},
+    {"text": "Do columns milkar key banate hain: ek book ek order me ek hi baar aati hai"},
+    {"text": "CASCADE: order delete hone par uski item lines bhi delete ho jaati hain"}
+  ]},
+  {"title": "Bookshop schema", "caption": "Arrows foreign key se us table ki taraf jaate hain jise wo refer karta hai.", "edges": [
+    {"label": "customer_id"},
+    {"label": "order_id"},
+    {"label": "book_id"}
+  ]},
+  {"text": "Har arrow ko aise padho: \"kisi real row ko point karna hi padega\". Order ko real customer ka naam dena padta hai, aur item line ko real order aur real book ka. Isi wajah se parent table pehle banate aur bharte hain, child baad me."},
+  {"title": "8.4 me inline REFERENCES chup-chaap ignore ho jata hai", "text": "Column ke saath `customer_id INT REFERENCES customers(id)` likhna MySQL 8.4 accept kar leta hai aur **koi foreign key banata hi nahi**. Alag `FOREIGN KEY (...) REFERENCES ...` line use karo, jaise upar. (MySQL 9.0 aur naye versions inline form ko enforce karte hain.) `SHOW CREATE TABLE orders;` se check karo."},
+  {"title": "InnoDB", "text": "**Storage engine** MySQL ka wo hissa hai jo table data ko asal me store aur read karta hai. Default **InnoDB** hai, jo foreign keys, transactions (changes ek group ki tarah rakhe ya undo kiye jaate hain, agla lecture) aur crash recovery support karta hai. Purane MyISAM engine me inme se kuch nahi hai. Default ko mat chhedo."},
+  {"text": "Rules kya reject karte hain"},
+  {"title": "khaali tables par ye try karo", "notes": [
+    {"text": "INSERT ek row add karta hai. Agla lecture ise poora cover karta hai"},
+    {"text": "Negative price table tak kabhi pahunchta hi nahi"},
+    {"text": "Customer 999 hai hi nahi, isliye uske liye order refuse ho jata hai"}
+  ]},
+  {"text": "Ye isliye kaam karta hai kyunki **strict SQL mode** by default on hota hai. **SQL mode** ek server setting hai jo badalti hai ki MySQL kitna maaf karne wala hai. Strict mode ke bina MySQL chup-chaap zyada lamba text kaat deta ya bahut bada number clamp kar deta, aur bigda hua value store kar deta."},
+  {"text": "Walkthrough: ek row rules se milti hai"},
+  {"title": "INSERT INTO books ... VALUES ('Test', 'Nobody', 'Fiction', -5)", "steps": [
+    {"label": "Types", "sub": "-5 DECIMAL(8,2) me fit hota hai"},
+    {"label": "NOT NULL", "sub": "saari zaroori values di gayi hain"},
+    {"label": "Defaults", "sub": "stock 0 ho jata hai"},
+    {"label": "CHECK price >= 0", "sub": "fail"},
+    {"label": "Kuch store nahi hua", "sub": "ERROR 3819"}
+  ], "caption": "Reject hua statement table ko bilkul waisa hi chhod deta hai jaisa wo tha."},
+  {"title": "Jo value fit nahi hoti usse kya hota hai (strict mode on)", "head": ["Column", "Tum bhejte ho", "Result"], "rows": [
+    ["`TINYINT`", "`200`", "Error: out of range (maximum 127 hai)"],
+    ["`VARCHAR(5)`", "`'Mumbai'`", "Error: data too long"],
+    ["`DECIMAL(8,2)`", "`12.345`", "`12.35` store hota hai, ek note ke saath"],
+    ["`DATE`", "`'2026-02-30'`", "Error: incorrect date value"],
+    ["`ENUM(...)`", "`'lost'`", "Error: data truncated"]
+  ]},
+  {"title": "Label lage jars", "text": "Table label lage jars ki ek shelf hai: ye jar sirf chawal lega, ye sirf 1 kg, ye kabhi khaali nahi hona chahiye. Pehle din ye labels fuzool ke nakhre lagte hain. Ek saal baad inhi ki wajah se kisi ko cheeni ke jar me namak nahi milta."},
+  {"text": "Tables badalna aur hatana"},
+  {"title": "ALTER aur DROP", "notes": [
+    {"text": "MODIFY column ko dobara define karta hai. Jo bhi rule rakhna ho, jaise NOT NULL, use dobara likho, nahi to wo chala jata hai"},
+    {"text": "Column aur uska poora data gayab. Undo nahi hai"},
+    {"text": "TRUNCATE table ko jaldi khaali karta hai aur AUTO_INCREMENT reset kar deta hai"},
+    {"text": "DROP table ko hi hata deta hai"}
+  ]},
+  {"text": "Har constraint jo tum skip karte ho wo ek bug hai jise tum baad me haath se saaf karoge, aksar Friday ko."},
+  {"q": "MySQL 8.4 me tum ek column `author_id INT REFERENCES authors(id)` declare karte ho, alag FOREIGN KEY line ke bina. Default settings me kya hota hai?", "options": [
+    "Foreign key ban jati hai aur enforce hoti hai",
+    "Statement syntax error ke saath fail ho jata hai",
+    "Clause accept ho jata hai lekin koi foreign key nahi banti",
+    "Wo column primary key ban jata hai"
+  ], "why": "MySQL 8.4 inline form ko parse karta hai aur ignore kar deta hai. Asli enforcement ke liye table-level FOREIGN KEY clause likho."},
+  {"title": "Interview corner", "items": [
+    {"q": "CHAR versus VARCHAR?", "a": "`CHAR(n)` fixed length hota hai aur n tak pad hota hai; `VARCHAR(n)` sirf wahi store karta hai jo tum do, plus length ke ek ya do bytes. Jo values hamesha same length ki hon un ke liye CHAR, baaki sab ke liye VARCHAR."},
+    {"q": "DATETIME versus TIMESTAMP?", "a": "`DATETIME` literal date aur time bina conversion ke store karta hai, year 9999 tak. `TIMESTAMP` save par UTC me convert hota hai aur read par session time zone me wapas, aur uski range 2038 me khatam hoti hai."},
+    {"q": "Primary key versus unique key?", "a": "Dono duplicates mana karte hain. Table me ek hi primary key hoti hai aur wo NULL nahi ho sakti. Unique keys kai ho sakti hain, aur unme NULLs ho sakte hain. InnoDB me primary key ye bhi decide karti hai ki rows physically kaise organise hongi."},
+    {"q": "DELETE, TRUNCATE aur DROP?", "a": "`DELETE` chuni hui rows hatata hai aur agar transaction ke andar chale to undo ho sakta hai (agla lecture). `TRUNCATE` poori table khaali karta hai, AUTO_INCREMENT reset karta hai aur undo nahi ho sakta. `DROP` table ki definition aur data dono hata deta hai."}
+  ]},
+  {"title": "Khud try karo", "text": "`reviews` banao jisme ek id, ek `book_id` foreign key jo delete par cascade kare, `stars` jo 1 se 5 tak limited ho, aur ek optional comment ho. Sahi table real book ke liye stars 5 accept karegi, stars 6 reject karegi (error 3819) aur `book_id` 999 reject karegi (error 1452). `SHOW CREATE TABLE reviews;` me foreign key dikhni chahiye. Phir use drop kar do."},
+  {"items": [
+    "Ids ke liye INT ya BIGINT, paise ke liye DECIMAL, text ke liye VARCHAR, aur har jagah utf8mb4.",
+    "DATETIME jo do wahi store karta hai; TIMESTAMP UTC se convert hota hai aur 2038 me khatam hota hai.",
+    "Constraints: PRIMARY KEY, NOT NULL, UNIQUE, FOREIGN KEY, CHECK.",
+    "8.4 me foreign keys ko alag FOREIGN KEY clause me likho.",
+    "Strict mode (default) bad values ko badalne ke bajaye reject karta hai.",
+    "ALTER table badalta hai; TRUNCATE khaali karta hai; DROP hata deta hai."
+  ]}
+ ]
+}

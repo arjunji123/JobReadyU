@@ -1,0 +1,128 @@
+{
+ "title": "MEAN Stack Developer",
+ "summary": "MERN jaisa hi, bas Angular ke saath: ek structured framework jo aksar enterprise teams me milta hai.",
+ "part": "Part 2 · The roles in this app",
+ "blocks": [
+  {"text": "Ek letter badalta hai, aur style bhi"},
+  {"text": "**MEAN** matlab **MongoDB, Express, Angular aur Node.js**. Teen parts MERN ke same hain. Farak frontend me hai: React ki jagah **Angular**."},
+  {"text": "Angular Google ka ek **full framework** hai. Navigation, forms aur server ko calls karne ka apna tarika saath me aata hai, aur ye **TypeScript** me likha hota hai, yaani type checks wali JavaScript. React ek chhoti library hai jo in me se zyada choices team par chhod deti hai."},
+  {"title": "Angular aur React, aamne-saamne", "head": ["", "Angular (MEAN)", "React (MERN)"], "rows": [
+    ["Ye kya hai", "Ek complete framework", "Screens ke liye library"],
+    ["Language", "TypeScript", "JavaScript ya TypeScript"],
+    ["Navigation aur forms", "Built in", "Aam taur par doosre packages se chune jaate hain"],
+    ["Beginner ko kaisa lagta hai", "Shuru me zyada seekhna padta hai, phir bahut consistent", "Shuruaat tez, baad me zyada decisions"],
+    ["Aksar kahan dikhta hai", "Bade business aur internal applications me", "Wide range me, kaafi start-ups bhi"]
+  ]},
+  {"text": "Ise furnished flat aur khaali flat ki tarah socho. Angular furnished hai: choose kam karna padta hai, par layout ko follow karna padta hai. React khaali hai: azaadi hai, par har kursi khud kharidni padti hai."},
+  {"text": "Angular me jo words milenge"},
+  {"title": "Data Angular screen tak kaise pahunchta hai", "caption": "Har piece ka ek hi kaam hai, isse bade applications orderly rehte hain.", "steps": [
+    {"label": "Component", "sub": "Screen ka ek hissa aur uska behaviour"},
+    {"label": "Service", "sub": "Shared logic, jaise orders fetch karna"},
+    {"label": "HTTP client", "sub": "API ko request bhejta hai"},
+    {"label": "Node.js par Express API", "sub": "Rules check karti hai"},
+    {"label": "MongoDB", "sub": "Data store karta hai"}
+  ]},
+  {"title": "Angular vocabulary", "head": ["Word", "Simple matlab"], "rows": [
+    ["**Dependency injection**", "Component ko jo services chahiye wo Angular khud pakda deta hai, component unhe khud nahi banata"],
+    ["**Signals**", "Aisi values jo change hone par Angular ko bata deti hain, taaki screen update ho sake"],
+    ["**RxJS**", "Waqt ke saath aane wali values ki streams handle karne ki library, jaise type karte waqt search results"],
+    ["**Change detection**", "Angular kaise pata lagata hai ki screen ke kaun se hisse dobara draw karne hain"],
+    ["**Routing**", "Har web address ke liye alag screen dikhana"]
+  ]},
+  {"text": "Ek din me tum kya karte ho"},
+  {"items": [
+    {"title": "Ticket padho", "text": "Jaise, \"managers ko orders branch ke hisaab se filter karne hain\". Dhundo ki ye app ke kis hisse se judta hai."},
+    {"title": "Component aur service likho", "text": "Component filter dikhata hai. Service API se poochti hai."},
+    {"title": "API update karo", "text": "Branch value accept karo, check karo ki user wo branch dekh sakta hai ya nahi, phir MongoDB query karo."},
+    {"title": "Test karo aur errors handle karo", "text": "Orders na hon ya network fail ho jaye to kya dikhega?"},
+    {"title": "Review aur release", "text": "Teammate ka code padho aur milkar ship karo."}
+  ]},
+  {"q": "MEAN aur MERN me main difference kya hai?", "options": ["MEAN me koi database nahi hota", "MERN Node.js use nahi karta", "MEAN sirf mobile phones ke liye hai", "MEAN screens ke liye Angular use karta hai, MERN React"], "why": "MongoDB, Express aur Node.js dono me same hain. Sirf frontend tool alag hai, par isse screens likhne ka tarika kaafi badal jaata hai."},
+  {"text": "Angular code ka ek namuna"},
+  {"text": "Thoda code padhne se vocabulary yaad rehti hai. Ye ek chhota component hai aur wo service jo wo use karta hai, current Angular ke style me."},
+  {"title": "Ek service aur ek component", "notes": [
+    {"text": "Is service ki poore app ke liye ek shared copy."},
+    {"text": "Dependency injection: HTTP client maango, khud mat banao."},
+    {"text": "Ek stream return hoti hai. Jab tak koi subscribe nahi karta, kuch nahi bhejta."},
+    {"text": "Built-in template loop, khaali case ke liye alag block ke saath."},
+    {"text": "Ek signal. Ise set karne se screen update hoti hai."},
+    {"text": "Subscribe karo, phir result store karo."}
+  ]},
+  {"title": "Ek click ka walkthrough", "head": ["Step", "Kya hota hai"], "rows": [
+    ["Click", "Template `load('north')` call karta hai"],
+    ["Service", "`GET /api/orders?branch=north` banati hai"],
+    ["Express", "Check karta hai ki user wo branch dekh sakta hai, MongoDB query karta hai"],
+    ["Reply", "List `subscribe` me aa jaati hai"],
+    ["Signal", "`orders.set` aur Angular list ko dobara draw karta hai"]
+  ]},
+  {"text": "Chhota rakhne ke liye file me import lines aur `Order` type hata diye gaye hain. Asli component errors bhi handle karta hai, jaise request fail hone par message dikhana."},
+  {"text": "Jo kaam aam taur par tumhara nahi hota"},
+  {"left": {"title": "Job ka hissa", "items": [
+    "TypeScript me bade Angular applications",
+    "Node.js aur Express se APIs",
+    "MongoDB data design",
+    "Team ke saath lambe chalne wala software maintain karna"
+  ]}, "right": {"title": "Aam taur par hissa nahi", "items": [
+    "Ek app me kai screen libraries mix karna",
+    "TypeScript skip karna",
+    "Visuals scratch se design karna",
+    "Cloud infrastructure akele chalana"
+  ]}},
+  {"text": "Kya seekhna hai, order me"},
+  {"title": "MEAN roadmap, upar se neeche padho", "layers": [
+    {"label": "1. Yahan se shuru karo", "sub": "Computer Basics, Tech Careers Explained, Choose Your Stack"},
+    {"label": "2. Web basics", "sub": "HTML & CSS, JavaScript, Git & GitHub"},
+    {"label": "3. Frontend", "sub": "TypeScript, phir Angular"},
+    {"label": "4. Server aur data", "sub": "Node.js & Express, MongoDB, REST APIs & Auth"},
+    {"label": "5. Interviews", "sub": "DSA Essentials"}
+  ]},
+  {"text": "Nice to have: **SQL & PostgreSQL**, **Docker & Deployment** aur **CS Fundamentals**. Kuch topics par abhi bhi \"Coming soon\" dikh sakta hai."},
+  {"text": "Angular jaldi pakadne ke liye TypeScript skip mat karo. Angular ki har file TypeScript hai, to tum ek saath do cheezein seekh rahe hoge aur galat cheez ko doshi thehraoge."},
+  {"text": "Beginners ki aam problems"},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Possible cause", "Fix"], "rows": [
+    ["Service call karne par koi request nahi jaati", "`HttpClient` stream par kabhi subscribe nahi kiya", "Subscribe karo, ya use signal me convert karo"],
+    ["`HttpClient` ke liye no provider exists wala error", "Kuch versions aur setups me ise register karna padta hai", "App configuration me `provideHttpClient()` jodo"],
+    ["Screen purana data dikha rahi hai", "Signal ke andar array ko usi jagah change kar diya", "Nayi array set karo"],
+    ["Search har key par request bhejta hai", "Keystrokes ke beech koi wait nahi", "RxJS ke `debounceTime` aur `switchMap` use karo"],
+    ["Ek component me sainkdon lines", "Logic aur screen mix ho gaye", "Logic ko services me le jao"]
+  ]},
+  {"title": "Achha search box kaisa hota hai", "steps": [
+    {"label": "User type karta hai", "sub": "cyan"},
+    {"label": "Chhote pause ka wait karo", "sub": "debounceTime"},
+    {"label": "Purani request cancel karo", "sub": "switchMap"},
+    {"label": "Sabse naye results dikhao", "sub": "green"}
+  ]},
+  {"text": "Ye chhota sa flow interview ka favourite example hai, kyunki ye samjhata hai ki RxJS kyun hai: wo un values ko handle karta hai jo **waqt ke saath** aati hain."},
+  {"text": "Interviews me kya poochte hain"},
+  {"items": [
+    "**TypeScript:** types, interfaces, classes, generics.",
+    "**Angular:** components, dependency injection, RxJS, signals.",
+    "**Angular in practice:** routing, forms aur change detection.",
+    "**Backend:** Node.js, Express aur MongoDB.",
+    "**Basics:** JavaScript fundamentals, kyunki Angular unke upar baitha hai."
+  ]},
+  {"text": "Ye role kahan tak le ja sakta hai"},
+  {"items": [
+    {"title": "Enterprise web developer", "text": "Dashboards aur internal tools."},
+    {"title": "Product developer", "text": "Bade forms, user roles aur permissions."},
+    {"title": "Migration work", "text": "Purane Angular applications ko upgrade karna. Dhyan rahe ki purana **AngularJS** aaj ke Angular se alag framework hai."},
+    {"title": "Aage ke moves", "text": "Frontend lead, backend developer, ya bade applications ka architect."}
+  ]},
+  {"title": "Real life me", "text": "Ek bade hospital me fixed procedures hote hain taaki koi bhi trained nurse shift sambhal sake. Angular bade teams ko wahi cheez deta hai: naya banda jaanta hai ki kahan dekhna hai."},
+  {"title": "MEAN kab choose karein", "text": "Tab chuno jab tumhe jo openings chahiye unme Angular likha ho. Decide karne se pehle apni city ki kai job posts check karo, kyunki demand jagah aur company ke hisaab se alag hoti hai."},
+  {"q": "Ek team me bees developers ek business application par kaam kar rahe hain aur chahte hain ki sab code ko ek jaisa structure karein. Angular unke liye achha kyun ho sakta hai?", "options": ["Ise seekhna nahi padta", "Isme structure, routing aur forms ke built in patterns aate hain", "Ye database ko replace kar deta hai", "Isse testing ki zarurat khatam ho jaati hai"], "why": "Agreed conventions wala framework bade teams ko consistent rehne me madad karta hai. Phir bhi use seekhna aur test karna padta hai."},
+  {"title": "Khud try karo", "text": "Kaagaz par south branch ke liye doosra button jodo aur likho ki us branch me orders na hon to kya dikhega. Sahi jawab `load` ko `'south'` ke saath reuse karta hai aur `@empty` block ka text dikhata hai. Phir likho ki API ko kya check karna chahiye taaki north ka manager south ke orders na padh sake."},
+  {"title": "Interview angle", "items": [
+    {"q": "Dependency injection kya hai aur kyun use karte hain?", "a": "Class ko jo chahiye wo bahar se milta hai. Angular services provide karta hai. Isse code share karna aur fake versions ke saath test karna aasaan ho jaata hai."},
+    {"q": "Signal kab use karoge aur RxJS kab?", "a": "Signals un values ke liye theek hain jo screen padhti hai, jaise selected filter. RxJS events aur asynchronous streams ke liye hai jahan combine, delay ya cancel karna ho."},
+    {"q": "Kya tumhe React bhi aata hai?", "a": "Imandari se jawab do. Tum ye jod sakte ho ki components, state aur API calls dono me kaam aate hain, aur ek example do ki tumne kuch naya jaldi kaise seekha."}
+  ]},
+  {"items": [
+    "MEAN matlab **MongoDB, Express, Angular aur Node.js**.",
+    "Angular ek full TypeScript framework hai jiske apne conventions hain.",
+    "Order: web basics, TypeScript, Angular, server aur data, DSA.",
+    "Interviews me Angular ke andar tak poochte hain.",
+    "Business applications me common hai. Local job posts check karo."
+  ]}
+ ]
+}

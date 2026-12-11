@@ -1,0 +1,152 @@
+{
+ "title": "Indexing, B+ Trees, SQL vs NoSQL aur CAP",
+ "summary": "Indexes queries ko fast kyun banate hain, B+ tree disk par kaise bichha hota hai, aur CAP ke saath SQL aur NoSQL me se kaise choose karein.",
+ "part": "Part 3 · DBMS",
+ "blocks": [
+  {"text": "Wo problem jo indexes solve karte hain"},
+  {"text": "10 million users ki table disk par **pages** (fixed-size blocks) me rakhi hoti hai. Bina index ke `SELECT * FROM users WHERE email = 'asha@x.com'` **full table scan** karne par majboor hota hai: har page padho, har row compare karo. **Index** ek alag, sorted structure hai jo column values ko row locations se map karta hai, bilkul textbook ke peeche wale index ki tarah."},
+  {"title": "Real life me", "text": "Maan lo 500 pages ki kitaab me tumhe 'Normalization' dhoondhna hai. Ya to har page palto (full scan), ya peeche index me alphabetically dhoondho aur seedha page number par jao (index lookup). Index ki keemat: chhapne ke liye extra pages, aur kitaab edit karne par har baar index bhi update karna padta hai."},
+  {"text": "B+ trees hi kyun?"},
+  {"text": "Disk reads page-sized blocks (4–16 KB) me hote hain aur wahi slow hissa hain. Ek binary search tree (har node ke zyada se zyada do children) bahut deep hota: 10 million keys ke liye lagbhag 23 levels, yaani lagbhag 23 reads. **B+ tree** me har node me sau do sau keys hoti hain, isliye wo bahut chhota rehta hai: ~200 keys per node ke saath 3 levels 8 million rows address karte hain aur 4 levels 1.6 billion. Koi bhi row dhoondhne me lagbhag 3–4 page reads lagte hain, aur upar ke levels RAM me cached rehte hain."},
+  {"title": "Ek chhota B+ tree (order 3), indexed id column par", "caption": "Internal nodes me sirf separator keys hoti hain. Asli entries leaves me hoti hain, jo range scans ke liye left se right linked hain.", "root": {"label": "[ 30 | 60 ]", "sub": "root", "children": [
+   {"label": "[ 10 | 20 ]", "sub": "internal", "children": [
+    {"label": "5 · 8", "sub": "leaf →"},
+    {"label": "10 · 15", "sub": "leaf →"},
+    {"label": "20 · 25", "sub": "leaf →"}
+   ]},
+   {"label": "[ 40 | 50 ]", "sub": "internal", "children": [
+    {"label": "30 · 35", "sub": "leaf →"},
+    {"label": "40 · 45", "sub": "leaf →"},
+    {"label": "50 · 55", "sub": "leaf →"}
+   ]},
+   {"label": "[ 70 ]", "sub": "internal", "children": [
+    {"label": "60 · 65", "sub": "leaf →"},
+    {"label": "70 · 90", "sub": "leaf"}
+   ]}
+  ]}},
+  {"title": "B tree vs B+ tree", "head": ["", "B tree", "B+ tree"], "rows": [
+   ["Data / row pointer kahan hota hai?", "Internal aur leaf dono nodes me", "**Sirf leaves me**"],
+   ["Internal node fan-out", "Kam (data bhi store karta hai)", "**Zyada** → shallow tree"],
+   ["Range query `BETWEEN`", "Tree traversal chahiye", "Linked leaves par chalo — bahut fast"],
+   ["Search time", "Internal node par hi jaldi khatam ho sakta hai", "Hamesha leaf tak pahunchta hai — predictable"],
+   ["Kaun use karta hai", "Kuch file systems", "Lagbhag har RDBMS index (InnoDB, Postgres btree, SQL Server)"]
+  ]},
+  {"items": [
+   {"title": "Search", "text": "Root se shuru karo, wo child chuno jiski key range me target aata hai, leaf tak repeat karo. Table size ke saath reads ki ginti bahut dheere (logarithmically) badhti hai."},
+   {"title": "Insert", "text": "Leaf dhoondho; order me insert karo. Agar leaf overflow ho jaye to use do me **split** karo aur ek separator key parent ko bhejo. Splits root tak cascade ho sakte hain, aur isi tarah tree lamba hota hai — barabar, hamesha balanced."},
+   {"title": "Range scan", "text": "Tree search se pehli key dhoondho, phir upper bound tak leaf links follow karo."}
+  ]},
+  {"text": "Split hote hue dekhte hain"},
+  {"title": "Ek aise leaf me 17 insert karo jisme pehle se 10 aur 15 hain (max 2 keys)", "caption": "Leaf me teen keys ho jaati, isliye wo split hota hai. Naye right leaf ki pehli key (15) separator ke roop me parent me copy hoti hai.", "rows": [{"label": "full"}, {"label": "overflow"}, {"label": "left"}, {"label": "right"}]},
+  {"title": "Dense vs sparse index", "head": ["", "Dense", "Sparse"], "rows": [
+   ["Entries", "Har row (ya search value) ke liye ek", "Har data page ke liye ek"],
+   ["Table is column par sorted honi chahiye?", "Nahi", "**Haan**"],
+   ["Size", "Bada", "Bahut chhota"],
+   ["Lookup", "Seedha row par jao", "Sahi page dhoondho, phir uske andar search karo"]
+  ]},
+  {"text": "Secondary index dense hi hona chahiye, kyunki table uske column se ordered nahi hoti. B+ tree ke upar ke levels neeche wale level par sparse index ki tarah kaam karte hain."},
+  {"text": "Clustered, non-clustered, composite, covering"},
+  {"title": "Index ke flavours", "head": ["Kind", "Idea", "Yaad rakho"], "rows": [
+   ["**Clustered**", "Table ki rows khud key order me store hoti hain (leaf = row). InnoDB primary key; SQL Server clustered index", "Table me sirf **ek**. Random UUID keys page splits karati hain"],
+   ["**Non-clustered (secondary)**", "Alag tree jiske leaves key + pointer (ya InnoDB me primary key) store karte hain", "Lookup = index seek + extra row fetch"],
+   ["**Composite**", "`(a, b, c)` par index", "**Leftmost-prefix rule**: `a`, `a,b`, `a,b,c` ke liye kaam karta hai, akele `b` ke liye nahi"],
+   ["**Covering**", "Index me wo har column hai jo query ko chahiye", "Query ka jawab sirf index se mil jaata hai (index-only scan)"],
+   ["**Unique / partial / hash**", "Uniqueness enforce / ek subset par index / sirf equality", "Hash: equality ke liye lagbhag ek step, ranges nahi"]
+  ]},
+  {"text": "`(country, city)` par index ko aise socho: purani phone book jo surname se sorted hai, phir first name se. \"Sharma\" dhoondhna aasaan hai, aur \"Sharma, Asha\" aur bhi aasaan. Par jitne log Asha naam ke hain unhe dhoondhne ke liye poori book padhni padegi, kyunki Ashas har surname ke neeche bikhri hain."},
+  {"text": "`EXPLAIN ANALYZE` database se uska plan dikhwata hai aur query sach me chalata bhi hai. **Seq Scan** poori table padhta hai; **Index Scan** index use karta hai. Neeche ke timings sirf samjhane ke liye hain."},
+  {"title": "indexes.sql", "notes": [
+   {"text": "Plan hamesha EXPLAIN ANALYZE se check karo"},
+   {"text": "Pehle equality wala column, phir range/sort wala column — aam taur par"},
+   {"text": "status leftmost column nahi hai"},
+   {"text": "Column ko function me wrap karne se wo index se chhup jaata hai"}
+  ]},
+  {"text": "Tum apni machine par, bina kisi server ke, Python ke built-in SQLite se dekh sakte ho ki planner ye choices kaise karta hai. `EXPLAIN QUERY PLAN` SQLite ka short form hai: **SCAN** matlab sab kuch padhna, **SEARCH** matlab index ke through seedha kood jaana."},
+  {"title": "query_plan.py", "notes": [
+   {"text": "email par abhi koi index nahi"},
+   {"text": "Wahi query, ab index ke saath"},
+   {"text": "Sirf email chahiye, isliye table ko chhua hi nahi jaata"},
+   {"text": "Function column ko index se chhupa deta hai"},
+   {"text": "Primary key hi rows ke store hone ka tareeka hai"}
+  ]},
+  {"title": "Skip scan", "text": "Kuch databases (MySQL 8, PostgreSQL 18) kabhi kabhi composite index ko pehle column ke bina use kar sakte hain, us column ki har distinct value par kood kar. Ye tabhi kaam aata hai jab aisi values kam hon, isliye design leftmost-prefix rule ke hisaab se hi karo."},
+  {"title": "Indexes free nahi hote", "text": "Har INSERT/UPDATE/DELETE ko us table ke har index ko bhi update karna padta hai, aur indexes disk aur RAM khaate hain. Zyada indexing writes ko slow karti hai. WHERE, JOIN, ORDER BY me use hone wale columns par index lagao — aur bahut kam distinct values wale columns (**low cardinality**, jaise true/false flag) par akele index aam taur par worth nahi hota."},
+  {"q": "Tumhare paas (country, city, pincode) par composite index hai. Kaun si query ise efficiently use NAHI kar sakti?", "options": ["WHERE country = 'IN'", "WHERE country = 'IN' AND city = 'Pune'", "WHERE city = 'Pune'", "WHERE country = 'IN' AND city = 'Pune' AND pincode = '411001'"], "why": "Leftmost-prefix rule: index pehle country se sorted hai, isliye sirf city se filter karne par usme seek nahi ho sakta."},
+  {"text": "SQL vs NoSQL"},
+  {"title": "Database family choose karna", "head": ["", "SQL (relational)", "NoSQL"], "rows": [
+   ["Model", "Tables, rows, fixed schema, JOINs", "Document (MongoDB), key-value (Redis, DynamoDB), wide-column (Cassandra), graph (Neo4j)"],
+   ["Schema", "Strict, migrations", "Flexible / schema-on-read"],
+   ["Transactions", "Full ACID, multi-row", "Alag alag; kai single-document ya limited multi-doc ACID dete hain"],
+   ["Scaling", "Pehle vertical; replicas, sharding mushkil", "Horizontal scale / sharding ke liye bane hain"],
+   ["Queries", "Powerful ad-hoc SQL, aggregations", "Un access patterns par fast jinke liye tumne model kiya"],
+   ["Kiske liye best", "Paisa, orders, wo sab jisme relationships aur integrity ho", "Huge scale, caching, sessions, event/log data, flexible content"]
+  ]},
+  {"text": "'NoSQL scale karta hai, SQL nahi' sirf aadhi sach hai. Sahi design ke saath Postgres lakhon QPS handle karta hai. Postgres ko apna default choice banao, aur NoSQL tab uthao jab koi specific zarurat ho (scale, data shape, latency)."},
+  {"title": "Chaar NoSQL families, ek user har tarah store hua", "head": ["Family", "Data ki shape", "Natural sawaal"], "rows": [
+   ["**Key-value**", "`session:abc` → ek blob", "Is key ki value do"],
+   ["**Document**", "`{ id: 1, name: \"Asha\", addresses: [ ... ] }`", "Ye poora object do, ya uski fields par filter karo"],
+   ["**Wide-column**", "Partition key se group hui rows, har ek ke apne columns", "User 1 ke saare events, newest first"],
+   ["**Graph**", "Nodes aur edges", "Friends ke friends jo cricket pasand karte hain"]
+  ]},
+  {"text": "Scale out karna: replication aur sharding"},
+  {"text": "**Vertical scaling** matlab bigger machine. **Horizontal scaling** matlab zyada machines. **Replication** same data ki copies kai machines par rakhta hai. **Sharding** (horizontal partitioning) data ko todta hai taaki har machine ek hissa rakhe."},
+  {"title": "Replication vs sharding", "head": ["", "Replication", "Sharding"], "rows": [
+   ["Har machine ke paas", "Poori copy", "Ek slice, jaise users A se M"],
+   ["Kisme madad karta hai", "Read load, failures se bachna", "Write load, ek machine ke liye bahut bada data"],
+   ["Nayi problem", "Replicas peeche reh sakti hain", "Shards ke beech queries aur transactions mushkil"]
+  ]},
+  {"text": "Shard kaise decide karein"},
+  {"text": "Jis column se decide hota hai use **shard key** kehte hain. Aisi key chuno jo traffic ko barabar failaye aur zyadatar queries me aaye. Kharab key **hot shard** bana deti hai jo zyadatar kaam akela karta hai."},
+  {"title": "Sharding strategies", "head": ["Strategy", "Rule", "Achha", "Bura"], "rows": [
+   ["**Range**", "Users 1 se 1M shard A par, agle B par", "Range queries saath rehti hain", "Sabse naye ids sab ek hi shard par aate hain"],
+   ["**Hash**", "`hash(key) % number_of_shards`", "Barabar spread", "Shards ki ginti badalne par zyadatar keys move hoti hain"],
+   ["**Consistent hashing**", "Keys aur shards ek ring par", "Shard add karne par kam keys move hoti hain", "Range queries kai shards ko touch karti hain"],
+   ["**Directory**", "Ek lookup table batati hai ki har key kahan hai", "Poori tarah flexible", "Lookup fast aur highly available hona chahiye"]
+  ]},
+  {"title": "resharding.py", "notes": [
+   {"text": "Key tabhi tikti hai jab dono formulas same shard dein"}
+  ]},
+  {"text": "CAP theorem"},
+  {"text": "**Distributed** data store kai machines par chalta hai jo network se baat karti hain. Aise store me jab **network partition** (P) hota hai — nodes aapas me baat nahi kar paate — tumhe **Consistency** (har read ko latest write dikhe, ya error mile) aur **Availability** (har request ko non-error response mile, chahe stale data ho) me se ek chunna padta hai. Partitions zindagi ka hissa hain, isliye asli choice *partition ke dauran* CP ya AP ki hai. Jab partition nahi hota to dono mil sakte hain."},
+  {"text": "Do bank branches hain aur beech ki phone line kat gayi. Ek customer ek branch me aata hai. Tum **mana** kar sakte ho kyunki doosri branch se check nahi kar sakte (consistent), ya **phir bhi serve** kar do aur hisaab baad me mila lo (available). Line theek hone tak koi teesra jawab nahi hai."},
+  {"title": "CAP triangle: do chuno... par P optional nahi hai", "edges": [{"label": "CA: sirf single node"}, {"label": "CP: HBase, MongoDB (default), etcd"}, {"label": "AP: Cassandra, DynamoDB (eventual)"}]},
+  {"left": {"title": "CP choice", "items": [
+   "Partition ke dauran minority side par writes reject ya block karo",
+   "Jise bhi jawab milta hai use sahi jawab milta hai",
+   "Banking ledgers, inventory, leader election"
+  ]}, "right": {"title": "AP choice", "items": [
+   "Dono sides par requests serve karte raho; baad me reconcile karo",
+   "**Eventual consistency** — partition theek hone par replicas converge ho jaati hain",
+   "Shopping carts, likes counters, feeds, DNS"
+  ]}},
+  {"q": "Network partition ek replica ko majority se kaat deta hai. System us replica se link wapas aane tak writes reject karwata hai. Usne kaun sa choice kiya?", "options": ["Availability ke upar consistency (CP)", "Consistency ke upar availability (AP)", "Dono, bina kisi trade-off ke", "Koi nahi, usne partition tolerance chhod di"], "why": "Wo kuch requests ka jawab dena chhod deta hai taaki dono sides kabhi conflicting data accept na karein."},
+  {"text": "Quorums se consistency tune karna"},
+  {"text": "Kai replicated stores tumhe per request choose karne dete hain ki kitni copies jawab dein. **N** copies ke saath, **W** jo write confirm karein aur **R** jinse read me pucha jaye, agar **R + W > N** ho to dono groups me kam se kam ek copy common hoti hai, isliye read ko latest successful write dikh sakta hai."},
+  {"title": "N = 3, W = 2, R = 2", "caption": "Write replicas 1 aur 2 tak pahunchi. Replicas 2 aur 3 se poochhne wali read ko bhi replica 2 par nayi value mil jaati hai aur wo naya version use karti hai.", "rows": [{"label": "replica"}, {"label": "write ke baad"}, {"label": "read puchta hai"}]},
+  {"title": "BASE aur PACELC", "text": "NoSQL systems aksar khud ko **BASE** kehte hain: Basically Available, Soft state, Eventually consistent — ACID ka jodidaar. **PACELC** CAP ko extend karta hai: agar Partition ho, to A ya C chuno; **E**lse (normal operation me), **L**atency aur **C**onsistency me se chuno. Replication ki hamesha koi na koi keemat hoti hai."},
+  {"text": "Aam galtiyan"},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [
+   ["Query tabhi slow hoti hai jab table badhti hai", "Full scan: koi suitable index nahi", "Plan padho, filter aur sort ke liye index lagao"],
+   ["Index hai par ignore ho raha hai", "Column par function ya type conversion, shuru me `%`, ya zyadatar rows waise bhi match karti hain", "Condition rewrite karo, ya expression index banao"],
+   ["Inserts slow ho gaye", "Bahut zyada indexes", "Jo use nahi hote unhe drop karo"],
+   ["List ka page 5000 slow hai", "`OFFSET` ab bhi skip ki hui saari rows padhta hai", "Last dekhi hui key ke baad se continue karo: `WHERE id > ? ORDER BY id LIMIT 20`"],
+   ["User ko apna hi change nahi dikhta", "Read us replica par gayi jo peeche hai", "Write ke turant baad primary se read karo"]
+  ]},
+  {"title": "Khud try karo", "text": "`query_plan.py` ko extend karo: `CREATE INDEX idx_city_name ON users(city, name)` add karo, phir `WHERE city = 'Pune'` wali ek query aur `WHERE name = 'Asha'` wali ek query ka plan dekho. Sahi result me city query ke liye `idx_city_name` use karta `SEARCH` dikhta hai aur name query ke liye `SCAN`: leftmost-prefix rule action me."},
+  {"title": "Interview round: indexing aur database choice", "items": [
+   {"q": "Databases binary search trees ya hash tables ki jagah B+ trees kyun use karte hain?", "a": "B+ trees ka fan-out bahut high hota hai, isliye wo shallow hote hain aur disk page reads kam karte hain; wo balanced hain, linked leaves ke through range queries aur ordering support karte hain, aur inserts-deletes ko local splits aur merges se handle karte hain. Hashes sirf equality support karte hain."},
+   {"q": "Clustered vs non-clustered index?", "a": "Clustered index rows ka physical order decide karta hai (leaf level par asli row hoti hai), isliye table me sirf ek ho sakta hai. Non-clustered index alag structure hai jisme rows ke pointers hote hain; table me kai ho sakte hain."},
+   {"q": "Leftmost-prefix rule samjhao.", "a": "(a, b, c) par composite index pehle a se sorted hota hai, phir a ke andar b se, phir c se. Ye a par, a aur b par, ya a, b aur c par filter karne wali queries ko serve karta hai, par akele b ya c par nahi."},
+   {"q": "Index lagane se cheezein slow kyun ho sakti hain?", "a": "Har write ko har index maintain karna padta hai, indexes memory aur disk khaate hain, aur optimiser worse plan chun sakta hai. Jo indexes use nahi hote ya low-selectivity hain wo sirf cost hain."},
+   {"q": "CAP theorem batao aur ek CP aur ek AP example do.", "a": "Distributed system network partition ke dauran consistency aur availability dono guarantee nahi kar sakta. CP: etcd, ZooKeeper, HBase. AP: Cassandra aur DynamoDB (default eventual-consistency mode me)."},
+   {"q": "Postgres ki jagah document DB kab chunoge?", "a": "Jab data naturally nested ho aur poora ek saath padha jaye, schema tezi se badalta ho, ya aasaan horizontal sharding chahiye. Agar strong relations, joins aur multi-row transactions chahiye to relational hi rakho (Postgres hybrid zarurat ke liye JSONB bhi support karta hai)."}
+  ]},
+  {"items": [
+   "Index write speed aur space dekar read speed deta hai; EXPLAIN se verify karo.",
+   "B+ tree: shallow, balanced, data linked leaves me → equality aur ranges ke liye badhiya.",
+   "Clustered = rows key se ordered (table me ek); composite indexes leftmost-prefix follow karte hain.",
+   "Indexed columns par functions aur shuru ke wildcards index ko bekaar kar dete hain.",
+   "Integrity aur relations ke liye SQL, scale/shape ke liye NoSQL; CAP: partition me consistency ya availability chuno."
+  ]}
+ ]
+}

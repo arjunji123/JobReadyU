@@ -1,0 +1,90 @@
+{
+ "title": "Forward Deployed Engineer kya hota hai",
+ "summary": "Ye role kahan se aaya, kaam kaisa dikhta hai, aur software engineer, solutions engineer aur consultant se kaise alag hai.",
+ "part": "Part 1 · The role",
+ "blocks": [
+  {"text": "Ek engineer jo wahan jaata hai jahan problem hai"},
+  {"text": "**Forward Deployed Engineer** (FDE) ek software engineer hota hai jo ek customer ke saath closely kaam karta hai, samajhta hai ki unka business asal me kaise chalta hai, aur phir usi ke andar ek working solution banata hai. Customer koi bank, hospital, factory ya government office ho sakta hai."},
+  {"text": "**Forward deployed** shabd military language se liya gaya hai, jahan iska matlab hota hai headquarters ke bajay action ke paas tainaat rehna. Yahan action customer ka daily kaam hai. Tum unke office me baith sakte ho, unki calls join kar sakte ho, ya door se unke systems ke andar kaam kar sakte ho."},
+  {"title": "Real life me", "text": "Furniture factory ek hi wardrobe hazaaron gharon ke liye banati hai. Lekin jo carpenter tumhare ghar aata hai, wo tedhi deewar naapta hai, sunta hai ki tum kya rakhte ho, aur aisa kuch banata hai jo fit ho. Achha carpenter factory ko ye bhi batata hai, \"is mahine teen gharon ko deeper shelf chahiye thi\". Wahi aakhri hissa FDE ko sirf custom builder se zyada banata hai."},
+  {"title": "Wo loop jo FDE chalata hai", "caption": "Aakhri step learning ko product team tak wapas bhejta hai, taaki agla customer aur aage se shuru kare.", "steps": [
+   {"label": "Understand", "sub": "Real users ko dekho aur costly problem dhundo"},
+   {"label": "Scope", "sub": "Ek chhota goal tay karo jo measure ho sake"},
+   {"label": "Build", "sub": "Unke data par prototype banao, unke systems connect karo"},
+   {"label": "Prove and ship", "sub": "Quality test karo, pilot chalao, production me jao"},
+   {"label": "Feed back", "sub": "Baar baar hone wala kaam product features me badlo"}
+  ]},
+  {"text": "Ye role kahan se aaya"},
+  {"text": "Ye role sabse zyada **Palantir** se jura hua hai, ek company jo governments aur bade businesses ko data software bechti hai. Unke customers ka data unusual tha, rules strict the, aur problems aisi thi jise koi ready-made product solve nahi karta tha. To Palantir ne apne engineers ko seedha unke saath kaam karne bheja. Company ke andar in engineers ka nickname **Deltas** tha, aur inke saath **Echos** (ya deployment strategists) hote the, jo customer relationship aur adoption sambhalte the."},
+  {"text": "Palantir ne farak bahut achhe se samjhaya: product developer **ek capability, kai customers ke liye** banata hai, jabki forward deployed engineer **kai capabilities, ek customer ke liye** deliver karta hai. Role exact kaun se saal me shuru hua, is par sources ek mat nahi hain, lekin 2010 ke shuruaati saalon tak wahan ye achhe se established tha."},
+  {"text": "Ye ek line yaad rakho. Product engineer poochta hai \"zyada se zyada customers ko kya help karega?\". Tum poochte ho \"agle mahine tak is customer ka kaam kaise behtar hoga?\"."},
+  {"text": "**Large language models** ke aane ke baad ye title kaafi zyada visible ho gaya. Ek model demo me bahut kuch kar leta hai, lekin use aisi cheez banana jis par company bharosa kar sake, uske liye us company ke documents, systems aur rules ke saath kaam karna padta hai. OpenAI aur Anthropic jaisi AI companies ab forward deployed engineers hire karti hain, aur bahut si software firms bhi."},
+  {"title": "Kaam ka ek published example", "text": "Anthropic ki is role ke liye job posts me likha hai ki customer systems ke andar uske models se production applications banana, tool connectors aur sub-agents jaise pieces deliver karna, aur jo baar baar repeat ho use product teams ke liye patterns me badalna. Posts location aur level ke hisaab se alag hoti hain, aur kai posts me kai saal ka experience maanga jata hai. Current posting khud padho, uski summary nahi."},
+  {"q": "Product engineer aur forward deployed engineer ke beech ka farak kaun sa sentence sabse achha batata hai?", "options": ["Product engineer code likhta hai aur forward deployed engineer nahi likhta", "Forward deployed engineer sirf bugs fix karta hai", "Product engineer kai customers ke liye ek capability banata hai, forward deployed engineer ek customer ki kai zarooratein solve karta hai", "Product engineer sirf AI ke saath kaam karta hai"], "why": "Dono production code likhte hain. Farak focus ki direction ka hai: kai customers me breadth, ya ek customer ke saath depth."},
+  {"text": "Ek request, shuru se aakhir tak"},
+  {"text": "Titles abstract hote hain, isliye ek request ko follow karte hain. Ek transport company bolti hai: \"Jab koi truck kharab hota hai to hamare planners ka poora morning delivery schedule dobara banane me nikal jaata hai.\""},
+  {"title": "FDE isse kaise handle karta hai", "messages": [
+   {"text": "\"poora morning rescheduling me chala jaata hai\""},
+   {"text": "kal main aapko ye karte hue dekh sakta hu?"},
+   {"text": "orders aur trucks ka read access chahiye"},
+   {"text": "ye ek rough tool hai jo naya plan suggest karta hai"},
+   {"text": "ye driver ke rest hours ignore karta hai"},
+   {"text": "fix ho gaya, aur ab aapke purane time se measure kiya ja raha hai"},
+   {"text": "teen customers ko working-hour rules chahiye honge"},
+   {"text": "roadmap me add kar diya"}
+  ], "caption": "Code to loop ka sirf ek hissa hai. Aakhri do arrows hi is role ko one-off contractor se alag karte hain."},
+  {"title": "Role me kaun si skills chahiye", "head": ["Skill", "Kab kaam aati hai", "Kaise pata chale ki tumhare paas hai"], "rows": [
+   ["Programming aur APIs", "Build aur connect karte waqt", "Tum akele ek chhoti service ship kar sakte ho"],
+   ["Data aur SQL", "Ye samajhne me ki customer ke paas asal me kya hai", "Bina madad ke duplicates aur gaps dhundh lete ho"],
+   ["LLM application basics", "Search, drafting, agents", "Tum samjha sakte ho ki answers kaise test kiye"],
+   ["Product judgement", "Ye tay karne me ki kya nahi banana hai", "Tum pehle ek chhoti cheez propose karte ho"],
+   ["Saaf aur seedhi communication", "Har meeting me", "Koi non-engineer tumhara plan wapas dohra sake"]
+  ]},
+  {"text": "Aas-paas ke roles se kaise alag hai"},
+  {"title": "Chaar roles jo mix ho jaate hain", "head": ["Role", "Main goal", "Production code likhta hai?", "Typical timing", "Success kaisi dikhti hai"], "rows": [
+   ["**Software engineer**", "Company ka product build aur maintain karna", "Haan, zyadatar company ke apne codebase me", "Chalta rehta hai, release dar release", "Aise reliable features jo kai customers use karein"],
+   ["**Solutions engineer** (ya solutions architect)", "Dikhana ki product ek need poori kar sakta hai, aur design par salah dena", "Aam taur par demos aur proofs of concept, production kam hi", "Aksar sale se pehle aur uske aas-paas", "Customer samajh jata hai aur product chunta hai"],
+   ["**Consultant**", "Business problem par salah dena, kabhi kabhi project deliver karna", "Firm aur project par depend karta hai", "Ek fixed engagement", "Recommendations ya delivered project"],
+   ["**Forward deployed engineer**", "Customer ke real operation me working result dilana", "Haan, aksar customer ke systems ke andar", "Discovery se lekar jab tak daily kaam me use na hone lage", "Ek measured improvement, aur wo learning jisse product behtar bane"]
+  ]},
+  {"text": "Companies ye titles dheele dhaale tarike se use karti hain. Kisi firm ka \"solutions engineer\" production code ship karta hai, aur kisi doosri ka \"forward deployed engineer\" zyadatar demos chalata hai. Interview me poocho: is job me pichhle bande ne kya ship kiya?"},
+  {"text": "Tum kya karte ho aur kya nahi karte"},
+  {"left": {"title": "Job me shamil hai", "items": ["Users ke saath baithkar unka kaam samajhna", "Aisa code likhna jo data, APIs aur AI models ko jodta hai", "Naapna ki solution se madad ho rahi hai ya nahi", "Engineers aur managers ko trade-offs samjhana", "Apni product team ko batana ki kya missing hai"]}, "right": {"title": "Job ye nahi hai", "items": ["Sales ki job, bhale hi tumhara kaam sales par asar daalta ho", "Sirf support tickets aur configuration", "Perfect likhi hui requirement ka intezaar karna", "Har request par haan bol dena", "Aisi cheez banana jise sirf tum maintain kar sako"]}},
+  {"text": "Ek realistic week"},
+  {"items": [
+   {"title": "Dekho aur poocho", "text": "Do support agents ke paas baitho aur note karo ki wo time kahan kho rahe hain."},
+   {"title": "Likh lo", "text": "Customer ko problem ki ek page ki summary bhejo aur kaho ki wo ise correct karein."},
+   {"title": "Ek slice banao", "text": "Real examples par shuru se aakhir tak kaam karne wala sabse chhota version banao."},
+   {"title": "Dikhao aur suno", "text": "Thursday ko demo do. Jahan fail hua wo cases collect karo."},
+   {"title": "Report back karo", "text": "Apni product team ko batao ki kaun si missing feature ne tumhe slow kiya."}
+  ]},
+  {"title": "Mushkil hisse jaan lo", "text": "Is kaam me travel, unclear requests, access approvals me deri, aur do taraf ka pressure ho sakta hai: tumhari company aur customer. Kuch logon ko variety bahut pasand aati hai. Doosre coding ke lambe shaant stretches miss karte hain. Dono me se koi galat nahi hai."},
+  {"q": "Ek job jiska title \"Forward Deployed Engineer\" hai, usme sirf contract sign hone se pehle product demos likhe hain, customer ke environment me koi coding nahi. Sahi matlab kya hai?", "options": ["Ye solutions engineering ke zyada kareeb hai, isliye apply karne se pehle duties confirm karo", "Ye role ka har jagah ka standard form hai", "Ye zaroor research job hogi", "Titles hamesha duties se match karte hain, isliye check ki zarurat nahi"], "why": "Titles dheele tarike se use hote hain. Task list batati hai ki tum build aur ship karoge, ya zyadatar demonstrate karoge."},
+  {"text": "Kya ye tumhare liye sahi kaam hai?"},
+  {"title": "Ek imaandaar self check", "head": ["Agar tumhe pasand hai", "Role tumhe bahut deta hai", "Agar tum chahoge"], "rows": [
+   ["Un logon se baat karna jo tumhara code use karte hain", "Users se roz ka contact", "Written tickets se kaam karna: product engineering shayad tumhare liye behtar ho"],
+   ["Ek dhundhli problem se shuru karna", "Unclear requests normal hain", "Pehle ek clear specification mile"],
+   ["Is hafte kuch chhota ship karna", "Chhote loops aur quick feedback", "Ek system ko lambe time tak polish karna"],
+   ["Nayi industry seekhna", "Har customer ek nayi duniya hai", "Ek technical area me deep jana"]
+  ]},
+  {"title": "Naye FDEs ki shuruaati galtiyan", "head": ["Galti", "Nuksan kyun hota hai", "Behtar habit"], "rows": [
+   ["Meeting me hi haan bol dena", "Tum wo promise kar dete ho jo banane par kisi ne agree hi nahi kiya", "\"Main check karke Thursday tak reply karta hu\""],
+   ["Dekhne se pehle build karna", "Galat problem achhe se solve ho jaati hai", "Pehle real kaam observe karo"],
+   ["Clever one-off code likhna", "Tumhare jaane ke baad koi maintain nahi kar pata", "Customer ke standards use karo"],
+   ["Lessons apne tak rakhna", "Product kabhi behtar nahi hota", "Har engagement ke baad ghar (product team) ko ek chhota note bhejo"]
+  ]},
+  {"title": "Khud try karo", "text": "Alag companies ki do current job posts dhundo jinka title \"Forward Deployed Engineer\" ho. Likho ki har ek me kya build karna likha hai, customer contact ya travel kitna mention hai, aur kitna experience maanga hai. Sahi result ye hoga: tumhare notes me ek chhoti do column ki table, posts ke hi words me, aur har company se poochne ke liye ek sawaal."},
+  {"title": "Interview angle", "items": [
+   {"q": "Apne words me batao, forward deployed engineer kya karta hai?", "a": "Customer ke saath closely kaam karke asal problem dhundta hai, unke data aur systems ke saath ek working solution banata hai, kisi measure se prove karta hai ki isse madad hui, aur baar baar aane wali needs ko product team tak wapas le jaata hai."},
+   {"q": "Ye role kyun, product engineering kyun nahi?", "a": "Kuch sach batao: tumhe users se baat karna pasand hai, tumhe achha lagta hai jab tumhara kaam kisi real process ko badalta hai, aur tum unclear starting point me comfortable ho. Ek example do jahan tumne aisa kiya ho."},
+   {"q": "Ye consulting se kaise alag hai?", "a": "Consultant ko aam taur par salah dene ya ek project deliver karne ke liye lagaya jaata hai. FDE ek product company ka hissa hota hai, usi product par build karta hai, customer ke operation me result ka owner hota hai aur learning ko wapas product me bhejta hai."}
+  ]},
+  {"items": [
+   "FDE ek **software engineer hai jo ek customer ke kareeb rehkar** real result nikalta hai.",
+   "Ye role **Palantir** se sabse zyada jaana jaata hai aur AI products ke saath bahut failaa.",
+   "Product engineers kai customers ke liye build karte hain. FDEs ek customer ke saath deep jaate hain.",
+   "Ye sales ya support nahi hai: tum production code likhte ho.",
+   "Titles alag alag hote hain, isliye hamesha check karo ki us job me banda asal me kya ship karta hai."
+  ]}
+ ]
+}

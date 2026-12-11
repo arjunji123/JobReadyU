@@ -1,0 +1,114 @@
+{
+ "title": "Aisi scripts jin par bharosa kar sako",
+ "summary": "Aisi script jo zor se fail ho, apne baad safai kare aur do baar chalane par bhi safe ho. Hack aur tool me yahi farak hai.",
+ "part": "Part 3 · Automation",
+ "blocks": [
+  {"text": "Bash errors ke baad bhi chalta rehta hai"},
+  {"text": "Default me, agar line 3 fail ho, to bash kandhe uchka deta hai aur line 4 chala deta hai. Jab tum type karke dekh rahe ho tab theek hai. Bina dekhe chalne wali script me ye disaster ban sakta hai."},
+  {"left": {"title": "Khatarnak"}, "right": {"title": "Safe"}},
+  {"title": "set -euo pipefail kya karta hai", "head": ["Option", "Effect", "Iske bina"], "rows": [
+    ["`-e`", "Command fail ho to ruk jao", "Errors ignore ho jaate hain"],
+    ["`-u`", "Unset variable par ruk jao", "Typo khaali text ban jaata hai"],
+    ["`-o pipefail`", "Pipeline fail ho agar koi bhi hissa fail ho", "Sirf aakhri command ka result ginta hai"]
+  ]},
+  {"title": "-e ke blind spots hain", "text": "Ye `if` test ke andar ke failures par, ya `&&` aur `||` ke left side par nahi rukta. Ise safety net samjho, error handling nahi. Jo steps matter karte hain unhe khud check karo aur saaf message print karo."},
+  {"text": "Khaali dir ke saath rm -rf \"$dir/\"* ban jaata hai rm -rf /*. Typo aur us haadse ke beech -u option hi khada hai."},
+  {"q": "Ek script me `set -e` hai par `pipefail` nahi. Line hai `pg_dump shop | gzip > backup.gz` (pg_dump database export karta hai) aur pg_dump fail hota hai jabki gzip succeed hota hai. Kya hota hai?", "options": ["Script aise aage chalti hai jaise backup ho gaya", "Script turant ruk jaati hai", "gzip bhi fail ho jaata hai", "Bash pg_dump retry karta hai"], "why": "pipefail ke bina pipeline apne aakhri command, gzip, ka exit code report karti hai, jo succeed hua."},
+  {"title": "Pilot aur checklist", "text": "Pilot warning light jalne par taxiing jaari nahi rakhta. `set -e` warning par ruk jaata hai, `-u` form me khaali field ke saath udne se mana karta hai, aur `trap` ground crew hai jo flight ke saath jo bhi hua uski safai karta hai."},
+  {"title": "Teeno options ko chalte dekho", "notes": [
+    {"text": "false wo command hai jo hamesha fail hota hai. bash aage badhta hai."},
+    {"text": "-e ke saath script failure par khatam ho jaati hai."},
+    {"text": "-u unset variable ko error bana deta hai."},
+    {"text": "Pipeline sirf apne aakhri command ko report karti hai."},
+    {"text": "pipefail failure report karta hai."}
+  ]},
+  {"text": "Ek backup script, sahi tarike se"},
+  {"text": "Ye ek poori script hai jo directory compress karti hai, ek hafte ki copies rakhti hai aur ek saath do baar chalne se mana karti hai. Dheere padho. Har line apni jagah kamayi hui hai."},
+  {"title": "backup.sh", "notes": [
+    {"text": ":? argument missing ho to is message ke saath ruk jaata hai. Jaldi fail ho, batao kaise use karna hai."},
+    {"text": "Ek setting jo bahar se badli ja sakti hai: KEEP_DAYS=30 ./backup.sh a b"},
+    {"text": "Standard error par time-stamped messages."},
+    {"text": "Koi kaam karne se pehle apne inputs check karo."},
+    {"text": "flock file number 9 par lock leta hai. -n matlab agar doosra run use pakde hai to turant haar maan lo."},
+    {"text": "mktemp ek unique khaali file banata hai. Koi clash nahi, koi guess karne layak naam nahi."},
+    {"text": "trap ye tab chalata hai jab script kisi bhi wajah se exit ho, isliye adhoori likhi file peeche nahi rehti."},
+    {"text": "Rename sirf success ke baad. Dekhne wale ko ya poora backup dikhta hai ya kuch nahi."}
+  ]},
+  {"title": "Pehle temporary file me kyun likhein", "steps": [
+    {"label": ".partial me likho", "sub": "beech me fail ho sakta hai"},
+    {"label": "Succeed hua?", "sub": "nahi to trap hata deta hai"},
+    {"label": "Rename", "sub": "same disk par instant"}
+  ]},
+  {"text": "Walkthrough: do runs aur ek failure"},
+  {"text": "Destination folder ki files follow karo. Naam chhote kiye gaye hain."},
+  {"title": "Pal-pal me kya maujood hai", "head": ["Moment", "Lock", "DEST_DIR me files", "Result"], "rows": [
+    ["Run A tar start karta hai", "A ke paas", "`.partial.a1`", "Kaam chal raha hai"],
+    ["Run B beech me start hota hai", "B le nahi sakta", "`.partial.a1`", "B error ke saath exit hota hai aur kuch chhoota nahi"],
+    ["A tar khatam karke rename karta hai", "A ke exit tak", "`backup-0230.tar.gz`", "Success"],
+    ["Agli raat tar fail (disk full)", "Pakda, phir chhoda", "sirf kal wali", "`set -e` rokta hai, `trap` partial file hata deta hai"]
+  ]},
+  {"text": "Lock ko cleanup nahi chahiye. Wo khuli file number 9 ka hissa hai, isliye script khatam hone par kernel use chhod deta hai, script kill ho jaye tab bhi. `.lock` file ka disk par rehna normal hai."},
+  {"text": "Try karna, restore samet"},
+  {"title": "Jo backup restore nahi kiya wo saabit nahi hua", "notes": [
+    {"text": "-x extract karta hai, -C jagah chunta hai. Wo naam use karo jo ls ne dikhaya."},
+    {"text": "diff -r do folders compare karta hai. Koi difference nahi to kuch print nahi hota aur succeed hota hai."}
+  ]},
+  {"text": "Do baar chalane par safe"},
+  {"text": "Koi step **idempotent** hai agar use dobara chalane se aur kuch nahi badalta. Automation retry hoti hai, isliye har jagah isi ka target rakho."},
+  {"title": "Fragile aur idempotent versions", "head": ["Fragile", "Idempotent"], "rows": [
+    ["`mkdir data`", "`mkdir -p data`"],
+    ["`useradd shopapp`", "`id shopapp >/dev/null 2>&1 || useradd shopapp`"],
+    ["`echo \"$line\" >> file`", "`grep -qxF \"$line\" file || echo \"$line\" >> file`"],
+    ["`ln -s new current`", "`ln -sfn new current`"],
+    ["`rm old.log`", "`rm -f old.log`"]
+  ]},
+  {"title": "Ek saath do runs", "caption": "Lock hi ek dheemi backup ko agle run ke haathon kuchle jaane se bachata hai.", "messages": [
+    {"text": "flock: lock lo"},
+    {"text": "mil gaya"},
+    {"text": "flock -n: lock lo"},
+    {"text": "busy: B error ke saath exit hota hai"},
+    {"text": "script khatam, lock chhoot gaya"}
+  ]},
+  {"text": "Arrays, options aur dry runs"},
+  {"text": "**Array** ek variable hai jisme list hoti hai. Badalte arguments ke set ke saath command banane ka sahi tarika yahi hai, kyunki spaces hone par bhi har item poora rehta hai. **Dry run** mode, jo bina kiye print kare ki kya hoga, jaldi bharosa kamata hai."},
+  {"title": "Options ke saath clean.sh", "notes": [
+    {"text": "getopts options padhta hai. d ke baad colon matlab -d ko value chahiye."},
+    {"text": "$OPTARG wahi value hai."},
+    {"text": "Array shared search arguments ko ek baar rakhta hai."},
+    {"text": "\"${args[@]}\" har item ko alag word ki tarah expand karta hai."}
+  ]},
+  {"text": "Jo bhi kuch delete karta hai, usme main -n flag lagata hu. Pehle dry chalao, list padho, phir asli chalao."},
+  {"text": "-x ka output padhna"},
+  {"title": "Trace kaisa dikhta hai"},
+  {"text": "Har `+` line ek command hai jisme values pehle se bhari hui hain. Script kuch ajeeb kare to ye dikhata hai ki har program ko exactly kaun se words mile. Sirf ek hissa trace karne ke liye us section ke aas-paas `set -x` aur `set +x` lagao."},
+  {"text": "Check aur debug"},
+  {"title": "Bharosa karne se pehle tools", "notes": [
+    {"text": "Script padhta hai aur bina chalaye syntax errors report karta hai."},
+    {"text": "ShellCheck ek free checker hai jo quoting ki galtiyan aur traps pakadta hai. Apne package manager se install karo."},
+    {"text": "-x chalte waqt har command ko uski values ke saath print karta hai."}
+  ]},
+  {"title": "Jaano bash kab chhodna hai", "text": "Bash commands ko jodne ke liye zabardast hai. Jab nested data, asli error handling, ya sau ek lines se zyada chahiye ho, to Python jaisi language padhne aur test karne me aasaan hogi."},
+  {"title": "Scripts me secrets", "text": "Passwords kabhi script me mat likho. Files copy aur share hoti hain. Unhe mode `600` wali file se ya secret manager (aisi service jo passwords store karti hai aur approved programs ko deti hai) se padho, aur jin lines me wo hon unpar `-x` mat chalao."},
+  {"q": "`trap 'rm -f \"$tmp\"' EXIT` kis liye hai?", "options": ["Ye user ko Ctrl + C dabane se rokta hai", "Script jab bhi khatam ho, error ke baad bhi, temporary file hata deta hai", "Script chalne ke baad use delete kar deta hai", "Ye do copies ko ek saath chalne se rokta hai"], "why": "EXIT trap normal completion aur failures dono par chalta hai, isliye cleanup skip nahi hoti."},
+  {"title": "Script failures: symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["Script bina message ke ruk jaati hai", "`-e` ne fail hote command par roka", "`bash -x` se chalao taaki dikhe kaun sa"],
+    ["Kuch match na ho to `grep` par ruk jaati hai", "`grep` \"no match\" ke liye 1 return karta hai", "`grep pattern file || true`, ya use `if` se test karo"],
+    ["`$1` ke liye `unbound variable`", "`-u` aur koi argument nahi diya", "`\"${1:-}\"` ya `\"${1:?usage...}\"` use karo"],
+    ["count 0 hone par `((count++))` par ruk jaati hai", "Expression 0 hai, jo failure ginti hai", "`count=$((count + 1))` use karo"],
+    ["Do copies output kharab kar deti hain", "Lock nahi hai", "`flock -n`"]
+  ]},
+  {"title": "Khud try karo", "text": "`safe-clean.sh` likho jo pehle argument me diye folder ki `*.tmp` files delete kare, `-n` dry-run option ke saath. Use ek scratch folder par test karo jisme `a.tmp`, `my notes.tmp` aur `keep.txt` ho. Sahi dry run dono `.tmp` files ko, space wali samet, do lines me list kare aur kuch delete na kare. Asli run me sirf `keep.txt` bache."},
+  {"title": "Interview questions", "items": [
+    {"q": "`set -euo pipefail` kya karta hai?", "a": "`-e` fail hote command par exit karta hai, `-u` unset variables ko errors maanta hai aur `pipefail` pipeline ko fail karta hai agar koi bhi stage fail ho. `-e` ke exceptions hain, jaise conditions ki tarah use hue commands, isliye zaroori steps ko phir bhi explicit checks chahiye."},
+    {"q": "Cron job ko khud se overlap hone se kaise rokoge?", "a": "Lock lo, jaise `flock -n` se, taaki pehla lock pakde ho to doosra run turant exit ho jaye. Process khatam hone par lock apne aap chhoot jaata hai."},
+    {"q": "Deployment script ko idempotent kya banata hai?", "a": "Har step desired state check ya declare karta hai, isliye doosra run koi nuksan nahi karta: `mkdir -p`, `ln -sfn`, line tabhi add karna jab maujood na ho, user tabhi banana jab na ho."}
+  ]},
+  {"items": [
+    "Scripts `set -euo pipefail` se shuru karo, aur uski limits jaano.",
+    "Arguments jaldi validate karo aur usage message print karo.",
+    "Clean, single runs ke liye `mktemp`, `trap` aur `flock` use karo.",
+    "Har step ko repeat karne par safe banao.",
+    "Asli run se pehle `shellcheck` aur dry run chalao."
+  ]}
+ ]
+}

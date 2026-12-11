@@ -1,0 +1,100 @@
+{
+ "title": "Services, Ingress aur Gateway API",
+ "summary": "Jo pods badalte rehte hain unhe traffic kaise dhoondhta hai, wo cluster me kaise aata hai, aur kaun kis se baat kar sakta hai ye kaise lock karein.",
+ "part": "Part 2 · Kubernetes",
+ "blocks": [
+  {"text": "Pods move karte hain, naam wahi rehta hai"},
+  {"text": "Har pod ko apna IP address milta hai, aur wo address pod ke saath mar jata hai. **Service** pods ke group ko ek stable naam aur virtual address deti hai. Wo members ko label se dhoondhti hai, aur sirf **ready** pods ko traffic milta hai."},
+  {"text": "Parde ke peeche, Kubernetes current ready addresses ko **EndpointSlice** objects me likhta hai, aur kube-proxy (ya tumhara network plugin) har node ko program karta hai ki connections inme baant de. Service address kisi network card ka nahi hota, isliye use ping karna aksar fail hota hai chahe sab kaam kar raha ho."},
+  {"title": "Service types", "head": ["Type", "Kahan se reachable", "Use"], "rows": [
+    ["`ClusterIP` (default)", "Cluster ke andar", "Service to service calls"],
+    ["`NodePort`", "Har node par ek high port", "Labs, ya apne load balancer ke peeche"],
+    ["`LoadBalancer`", "Bahar se, cloud load balancer ke through", "Non-HTTP traffic, ya gateway ka entry point"],
+    ["Headless (`clusterIP: None`)", "DNS pod addresses seedha return karta hai", "StatefulSets, client-side balancing"],
+    ["`ExternalName`", "Bahar ke host ka DNS alias", "Kisi external database ki taraf point karna"]
+  ]},
+  {"title": "orders-service.yaml", "notes": [
+    {"text": "Naam hi DNS ban jata hai: shop namespace ke andar orders, kahin aur se orders.shop."},
+    {"text": "Pod labels se match karta hai. Ek typo se aisi Service banti hai jisme koi endpoint nahi hota aur koi error message bhi nahi aata."},
+    {"text": "Wo port jo clients Service par use karte hain."},
+    {"text": "Wo port jis par container sach me sun raha hai."}
+  ]},
+  {"title": "Prove karo ki Service ke paas traffic bhejne ki jagah hai", "notes": [
+    {"text": "Khaali addresses ka matlab selector kisi se match nahi karta, ya koi matching pod Ready nahi hai."},
+    {"text": "In labels ko selector se akshar ba akshar compare karo."},
+    {"text": "Ek throwaway pod jo andar se test karta hai, real cluster DNS use karke. Exit par delete ho jata hai."}
+  ]},
+  {"text": "Service kaam nahi kar rahi? Sabse pehle endpoints check karo. Ye sabse tez fork hai: ek taraf labels aur readiness, doosri taraf network."},
+  {"q": "Ek Service ke EndpointSlices me koi address nahi hai, jabki teen pods Running dikh rahe hain. Sabse likely wajah kya hai?", "options": ["Service type NodePort hona chahiye", "Cluster DNS down hai", "Pods Ready nahi hain ya unke labels selector se match nahi karte", "Cloud load balancer abhi ban raha hai"], "why": "Endpoints un pods se aate hain jo selector se match karte hain aur readiness pass karte hain. Running aur Ready same nahi hote, aur DNS ka endpoint membership se koi lena dena nahi."},
+  {"title": "Company ka switchboard", "text": "Staff apni desks badalta rehta hai. Callers department number dial karte hain, aur switchboard unhe kisi aise insaan se jodta hai jo desk par hai aur free hai. Service wahi department number hai. Gateway wo front reception hai jo decide karta hai ki bahar se aaye caller ko kaun sa department chahiye."},
+  {"text": "Walkthrough: web se orders tak ek call"},
+  {"title": "Cluster ke andar", "caption": "Addresses examples hain. Raaste me port 80 se targetPort 8080 ho jata hai.", "messages": [
+    {"text": "orders.shop kya hai?"},
+    {"text": "Service address 10.96.40.7"},
+    {"text": "10.96.40.7:80 se connect karo"},
+    {"text": "ek Ready pod address chuno"},
+    {"text": "10.244.2.18:8080 se connect karo"},
+    {"text": "response"}
+  ]},
+  {"title": "Poora DNS name aur uske short forms", "head": ["Tum likhte ho", "Kahan se kaam karta hai"], "rows": [
+    ["`orders`", "`shop` namespace ke pods se"],
+    ["`orders.shop`", "Kisi bhi namespace se"],
+    ["`orders.shop.svc.cluster.local`", "Cluster me kahin se bhi; full form"]
+  ]},
+  {"text": "Bahar se HTTP andar laana"},
+  {"text": "Har service ko apna cloud load balancer dena mehnga aur uljha hua hai. Iski jagah ek entry point hostname aur path padhta hai aur sahi Service ko route karta hai. Iske liye purana object **Ingress** hai. Wo stable hai par frozen: naye features **Gateway API** me ja rahe hain."},
+  {"title": "ingress-nginx retire ho chuka hai", "text": "Community ka `ingress-nginx` controller March 2026 me fixes lena band kar chuka hai, security fixes bhi. Ingress API khud doosre controllers ke saath ab bhi kaam karti hai. Agar tumhe aisa cluster mile jo retired controller chala raha ho, to migration plan karo; ye ek realistic interview scenario hai."},
+  {"title": "Gateway API kaam ko logon me baant deta hai", "layers": [
+    {"label": "GatewayClass", "sub": "kaun sa controller gateways implement karta hai. Infrastructure provider ka"},
+    {"label": "Gateway", "sub": "listeners, ports, TLS certificates. Platform team ka"},
+    {"label": "HTTPRoute", "sub": "hostnames, paths, weights. Application team ka"},
+    {"label": "Service", "sub": "pods ke liye stable naam"},
+    {"label": "Pods", "sub": "tumhare containers"}
+  ]},
+  {"title": "gateway-and-route.yaml", "notes": [
+    {"text": "Tumhare chune controller se install hui GatewayClass ka naam, jaise Envoy Gateway ya koi cloud provider implementation."},
+    {"text": "Same namespace me ek TLS Secret. cert-manager jaisa tool ise bana aur renew kar sakta hai."},
+    {"text": "Har namespace ko routes attach karne deta hai. Shared clusters me iski jagah label selector use karo."},
+    {"text": "Route traffic path me apne upar wale Gateway se attach hone ko kehta hai."},
+    {"text": "Built-in traffic splitting: 90 percent stable, 10 percent canary. Ingress me iske liye vendor annotations lagte the."}
+  ]},
+  {"text": "Gateway API ke types **custom resource definitions** (CRDs: cluster me jode gaye extra object kinds) hain. Fresh cluster me ye na hon, to CRDs aur ek controller install karne padte hain. Route kuch nahi kar raha ho to uska `status.conditions` padho: wo batata hai ki wo accept hua ya nahi aur uske backends mile ya nahi."},
+  {"title": "Internet se aane wala raasta", "edges": [null, null, {"label": "90%"}, {"label": "10%"}]},
+  {"text": "Plain HTTP ko HTTPS par redirect karo"},
+  {"text": "Jo visitors bina scheme ke naam type karte hain wo port 80 par aate hain. Gateway ko `http` naam ka doosra listener do, aur usse ek aisa route attach karo jo sirf redirect kare."},
+  {"title": "http-redirect.yaml", "notes": [
+    {"text": "Sirf port 80 listener se attach karo."},
+    {"text": "Filter request ya response ko badalta hai. Ye redirect se jawab deta hai, isliye backend ki zarurat nahi."}
+  ]},
+  {"text": "Kaun kis se baat kar sakta hai"},
+  {"text": "Default me har pod har doosre pod tak pahunch sakta hai. **NetworkPolicy** use restrict karti hai. Jab ek policy kisi direction ke liye pod ko select kar leti hai, to sirf wahi nikalta hai jo koi policy allow kare. Network plugin ko ise enforce karna padta hai; jo plugin nahi karta uspar tumhari policy chupchaap ignore ho jati hai."},
+  {"title": "Sirf web tier orders ko call kar sakta hai", "notes": [
+    {"text": "Wo pods jinhe protect karna hai."},
+    {"text": "Yahan sirf incoming traffic restricted hai. Outgoing traffic ko chheda nahi gaya."},
+    {"text": "Allowed callers, isi namespace se."},
+    {"text": "Pod port, Service port nahi."}
+  ]},
+  {"text": "Jis din outgoing traffic ke liye policy lagao, DNS allow karna yaad rakhna. Warna har call \"could not resolve host\" se fail hogi aur asli wajah achhe se chhup jayegi."},
+  {"q": "Gateway API me application team aam taur par kaun sa object edit karegi taaki apne hostname ki 5 percent requests naye version par jayein?", "options": ["HTTPRoute", "GatewayClass", "Gateway", "NetworkPolicy"], "why": "HTTPRoute me matching rules aur weighted backends hote hain. Gateway listeners aur certificates define karta hai, aur GatewayClass implementation chunti hai."},
+  {"title": "Routing problems: symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["`could not resolve host`", "Galat naam ya namespace, ya egress policy ne DNS block kiya", "`name.namespace` use karo; port 53 allow karo"],
+    ["Service ke through connection refused", "`targetPort` listening port se alag hai", "Dono match karo"],
+    ["Timeout", "NetworkPolicy traffic drop kar rahi hai", "Dekho kaun si policies pod ko select karti hain"],
+    ["Gateway 404 deta hai", "Hostname ya path kisi route se match nahi karta", "Route ka `status` aur jo `Host` bhej rahe ho wo padho"],
+    ["Route accept nahi hua", "Gateway ka `allowedRoutes` namespace ko exclude karta hai", "Selector adjust karo"]
+  ]},
+  {"title": "Khud try karo", "text": "Practice cluster par `nginx:alpine` se `web` deployment banao, `kubectl expose deployment web --port=80` se expose karo, aur uske EndpointSlices list karo. Phir `kubectl set selector service web app=nope` chalao aur dobara list karo. Sahi result me pehle pod addresses dikhte hain aur baad me koi nahi, aur Kubernetes se koi error nahi aata."},
+  {"title": "Interview questions", "items": [
+    {"q": "Internet se request pod tak kaise pahunchti hai?", "a": "DNS ek cloud load balancer ki taraf point karta hai, jo gateway ya ingress controller pods ko forward karta hai. Wo hostname aur path ko ek Service backend se match karte hain aur request uske ek ready pod address par bhej dete hain."},
+    {"q": "Naye kaam ke liye Ingress ki jagah Gateway API kyun prefer karein?", "a": "Wo vendor annotations ke bina zyada expressive hai, weighting aur header matching support karti hai, platform aur application roles ko alag karti hai, aur zyada protocols cover karti hai. Ingress frozen hai."},
+    {"q": "Cluster ke andar ka client Service tak nahi pahunch pa raha. Kaise narrow down karoge?", "a": "Pod se naam resolve karo, EndpointSlices check karo, pod IP par seedha curl karo, confirm karo ki targetPort listening port se match karta hai aur app 0.0.0.0 par sun rahi hai, phir NetworkPolicies check karo."}
+  ]},
+  {"items": [
+    "Service badalte pods ko ek stable naam deti hai; sirf Ready pods ko traffic milta hai.",
+    "Service galat chal rahi ho to sabse pehle EndpointSlices dekho.",
+    "Naye routing ke liye Gateway API use karo: GatewayClass, Gateway, HTTPRoute.",
+    "Community ka ingress-nginx controller retire ho chuka hai.",
+    "NetworkPolicy ke liye aisa plugin chahiye jo ise enforce kare, aur egress rules me DNS allow hona chahiye."
+  ]}
+ ]
+}

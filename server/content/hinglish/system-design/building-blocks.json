@@ -1,0 +1,154 @@
+{
+ "title": "Building Blocks: Client, Server, Database, Network",
+ "summary": "Yahin se shuru karo: ek request par kya hota hai, aur latency, throughput aur availability ka matlab kya hai.",
+ "part": "Part 1 · Foundations",
+ "blocks": [
+  {"text": "**System design** ka matlab hai ye decide karna ki ek software ko kaun se pieces chahiye, wo aapas me kaise baat karte hain, aur jab bahut saare log use karein ya kuch toot jaye to kya hoga. Kisi bhi badi architecture se pehle tumhe **ek request** ka saaf picture chahiye, jo kuch simple pieces se guzar rahi hai. Is topic me aage jo bhi aayega, wo isi picture par bana hai."},
+  {"text": "Teen main characters"},
+  {"head": ["Piece", "Uska kaam", "Example"], "rows": [
+    ["**Client**", "Kuch maangta hai aur result user ko dikhata hai", "Browser ya mobile app"],
+    ["**Server**", "Ek program jo requests ka wait karta hai, rules lagata hai aur reply deta hai", "Node.js ya Java backend"],
+    ["**Database**", "Data ko safely store karta hai taaki restart ke baad bhi bacha rahe", "PostgreSQL, MongoDB"]
+  ]},
+  {"text": "*Server* word do cheezon ke liye use hota hai: wo **program** jo requests ka jawab deta hai, aur wo **machine** jis par wo chalta hai. **Service** ek aisa server program hai jiski ek clear zimmedari ho, jaise payment service. Poora server side milkar **backend** kehlata hai."},
+  {"title": "Real life me", "text": "Restaurant me tum (client) waiter ko order dete ho. Kitchen (server) use taiyar karti hai. Store room (database) me ingredients rakhe hote hain. Tum khud kabhi store room me nahi ghuste, bilkul waise hi jaise browser kabhi seedha database se baat nahi karta."},
+  {"title": "server.js - ek server aur uska data, kuch lines me", "notes": [
+    {"text": "Database ka stand-in. Ye memory me rehta hai, isliye restart par saare changes mit jaate hain. Real data ke liye real database chahiye."},
+    {"text": "Ye function har aane wali request par ek baar chalta hai."},
+    {"text": "Status code client ko batata hai ki kya hua: 200 mil gaya, 404 nahi mila."},
+    {"text": "Port number. Ek machine par kai programs chal sakte hain, aur har ek apne port par sunta hai."}
+  ]},
+  {"text": "Us code me ek request ko trace karo"},
+  {"text": "Program ko `node server.js` se start karo, phir doosre terminal se kuch maango, `curl` ke saath (wo ek tool hai jo HTTP request bhejta hai aur reply print karta hai). `-i` flag body ke saath status line aur headers bhi dikhata hai."},
+  {"title": "Apne server se baat karna (Date aur kuch headers hata diye hain)", "notes": [
+    {"text": "localhost ka matlab \"yahi machine\", yaani client aur server dono tumhare laptop par hain."},
+    {"text": "Product 99 exist nahi karta. Phir bhi server jawab deta hai: saaf \"not found\" ek normal reply hai, crash nahi."}
+  ]},
+  {"items": [
+    {"title": "Request aati hai", "text": "Operating system ko port 3000 ka traffic dikhta hai aur wo use tumhare program ko de deta hai. Node tumhara function chalata hai jisme `req.url` barabar hai `/products/7`."},
+    {"title": "Input padho", "text": "`req.url.split(\"/\")` se `[\"\", \"products\", \"7\"]` milta hai. Item 2 string `\"7\"` hai."},
+    {"title": "Data fetch karo", "text": "`products.get(\"7\")` object dhoondh leta hai. `\"99\"` ke liye ye `undefined` deta hai."},
+    {"title": "Status chuno", "text": "Object mila to 200. `undefined` mila to 404."},
+    {"title": "Reply bhejo", "text": "Object ko JSON text me badla jata hai, kyunki network par sirf bytes travel karte hain. Client us text ko wapas object bana leta hai."}
+  ]},
+  {"title": "Real data ko variable me rakhna", "text": "Agar ye server naye products us `Map` me accept karta, to restart par wo gayab ho jaate. Aur agar tum server ki do copies chalate, to har ek ka **apna** Map hota, yaani ek copy se add kiya hua product doosri par milta hi nahi. Shared data ko database me hona chahiye jisse har copy baat kare."},
+  {"text": "Beech ka network"},
+  {"text": "Client aur server aam taur par alag machines hoti hain, jo **network** se jude hote hain. Har machine ka ek **IP address** hota hai (uska numeric address). Log naam use karte hain, aur **DNS** (Domain Name System) wo phone book hai jo `shop.example.com` ko IP address me badalti hai. Phir dono sides **HTTP** bolte hain: client request bhejta hai, server response wapas bhejta hai. **HTTPS** wahi cheez hai, bas **TLS** se encrypted."},
+  {"title": "Product page kholne par kya hota hai", "messages": [
+    {"text": "shop.example.com ka IP?"},
+    {"text": "203.0.113.10"},
+    {"text": "GET /products/7"},
+    {"text": "product 7 dhoondo"},
+    {"text": "wo row"},
+    {"text": "200 OK + JSON"}
+  ]},
+  {"text": "URL, request aur response ke andar kya hota hai"},
+  {"title": "https://shop.example.com:443/products/7?currency=inr ke parts", "root": {"label": "URL", "sub": "ek address", "children": [
+    {"label": "https", "sub": "kaise baat karni hai"},
+    {"label": "shop.example.com", "sub": "kaun si machine"},
+    {"label": "443", "sub": "kaun sa program"},
+    {"label": "/products/7", "sub": "kaun si cheez"},
+    {"label": "currency=inr", "sub": "extra options"}
+  ]}, "caption": "Port 443 https ka default hai (http ka 80), isliye browsers aam taur par use chhupa dete hain."},
+  {"title": "Jo text asal me travel karta hai", "notes": [
+    {"text": "Method (kya karna hai) aur path (kis par)."},
+    {"text": "Headers request ke baare me information le jaate hain. Ye wala batata hai ki maangne wala kaun hai."},
+    {"text": "Body data le jaati hai. GET me aam taur par body nahi hoti."},
+    {"text": "Response status code se shuru hota hai: 201 ka matlab \"maine bana diya\"."}
+  ]},
+  {"title": "Methods aur status codes jo tumhe aane chahiye", "head": ["Method ya code", "Matlab", "Repeat karna safe hai?"], "rows": [
+    ["`GET`", "Kuch padhna", "Haan, kuch change nahi hota"],
+    ["`POST`", "Kuch create karna ya koi action shuru karna", "Nahi: do baar matlab do orders ho sakte hain"],
+    ["`PUT`", "Kisi cheez ko is version se replace karna", "Haan, end result same rehta hai"],
+    ["`DELETE`", "Kuch hata dena", "Haan, wo hata hi rehta hai"],
+    ["2xx (200, 201)", "Kaam ho gaya", "Zarurat nahi"],
+    ["3xx (301, 302)", "Kahin aur dekho", "Naye address par jao"],
+    ["4xx (400, 401, 403, 404, 429)", "Galti request ki hai: bad input, login nahi, allowed nahi, nahi mila, bahut zyada requests", "Bina badle dobara bhejoge to phir fail hogi (429: pehle ruko)"],
+    ["5xx (500, 502, 503, 504)", "Galti server side ki hai: crash, peeche se kharab reply, unavailable, timeout", "Aksar haan, thodi der baad, agar action repeat karna safe ho"]
+  ]},
+  {"text": "Upar ke diagram me ek detail chhupi hui hai. Pehli HTTPS request se pehle dono machines ek **TCP** connection kholti hain (wo layer jo ensure karti hai ki bytes poore aur sahi order me pahunchein), phir TLS se encryption par agree karti hain. In sabme network ke extra trips lagte hain, isliye clients connection ko khula rakhte hain aur dobara use karte hain."},
+  {"text": "Server jin requests ko accept karta hai unki list, inputs aur outputs ke saath, uski **API** (Application Programming Interface) hoti hai. `GET /products/7` us list ki ek entry hai. Network kabhi perfect nahi hota: messages slow ya lost ho sakte hain, aur doosri side down ho sakti hai. System design ka bada hissa isi se nipatne ke baare me hai."},
+  {"q": "DNS kya karta hai?", "options": ["Request ko encrypt karta hai", "Domain name ko IP address me badalta hai", "Product data store karta hai", "Requests ko servers me baantta hai"], "why": "DNS insaan ke samajhne wale naam se machine ke address tak ka lookup hai. Ye HTTP request bhejne se pehle hota hai."},
+  {"text": "Latency aur throughput"},
+  {"text": "**Latency** wo time hai jo **ek** request lagati hai, bhejne se jawab milne tak. **Throughput** ye hai ki system har second me **kitni** requests poori karta hai, jo aksar **QPS** (queries per second) ya **RPS** (requests per second) likha jata hai. Ye alag cheezein hain: ek system ek user ke liye tez ho sakta hai aur hazaar users par bhi dhah sakta hai."},
+  {"title": "Highway ka socho", "text": "Latency ye hai ki tumhari car ek shehar se doosre tak kitni der me pahunchti hai. Throughput ye hai ki ek ghante me kitni cars pahunchti hain. Lanes badhane se zyada cars nikal paati hain, par khaali road chhoti nahi ho jaati. Lekin jab road jam ho, to dono kharab ho jaate hain."},
+  {"title": "Ek request ka time kahan jaa sakta hai (example)", "steps": [
+    {"label": "Server tak network", "sub": "40 ms"},
+    {"label": "Server code chalta hai", "sub": "5 ms"},
+    {"label": "Database query", "sub": "20 ms"},
+    {"label": "Wapas network", "sub": "40 ms"}
+  ], "caption": "Total: 105 ms. Yahan network sabse bada cost hai, isliye tez code se bahut fark nahi padega."},
+  {"text": "Saari requests ka time same nahi hota, isliye hum latency ko **percentiles** se batate hain. Saari timings sort karo. **p50** (median) wo value hai jisse aadhi requests tez hain. **p99** wo value hai jisse 100 me se 99 requests tez hain, yaani ye dikhata hai ki tumhare sabse unlucky 1% ko kaisa lagta hai."},
+  {"text": "\"p99 = 900 ms\" ko samajhne ke liye 100 requests ko line me socho, sabse tez se sabse slow tak. 99ve number tak chalo. Usne 900 ms liye, yaani 99 requests utne ya usse kam time me khatam hui. Ye ek **line hai jiske peeche tum khade ho**, kisi cheez ka average nahi."},
+  {"title": "percentiles.js - average gumraah kyun karta hai", "notes": [
+    {"text": "Nau tez requests aur ek bahut slow."},
+    {"text": "\"Nearest rank\" method: sorted list me us position ki value utha lo."},
+    {"text": "Ek slow request average ko us se bahut door kheench leti hai jo zyada tar users ne dekha."}
+  ]},
+  {"title": "Dono ke beech ek kaam ki link", "text": "Kisi bhi pal progress me chal rahi requests = throughput x latency (ise **Little's law** kehte hain). 1,000 requests per second par, har ek 0.2 s leti hai, to ek saath lagbhag 200 requests in flight hoti hain. Agar koi dependency 2 s ki ho jaye, to ye 2,000 ho jaata hai, isliye ek slow part poore server ko dubo sakta hai."},
+  {"text": "Little's law bas ek coffee shop hai. Agar har minute 2 log aate hain aur har koi 10 minute rukta hai, to andar aam taur par 20 log milenge. Coffee dheere banao taaki wo 30 minute rukein, to ab 60 logon ki jagah chahiye, bina ek bhi extra customer ke."},
+  {"q": "Ek server har second 500 requests poori karta hai aur har ek 100 ms leti hai. Ek saath lagbhag kitni progress me hongi?", "options": ["5", "50", "500", "5,000"], "why": "500 per second x 0.1 s = 50 requests in flight."},
+  {"title": "Percentiles ka average nahi liya ja sakta", "text": "Agar server A ka p99 100 ms hai aur server B ka 900 ms, to dono ka milkar p99 500 ms **nahi** hota. Ye is par depend karta hai ki har ek ne kitni requests handle ki aur unki timings kaise phaili hain. Monitoring tools raw counts ko milate hain (aam taur par histograms naam ke buckets me) aur phir percentile nikalte hain."},
+  {"text": "Units jo tum baar baar dekhoge"},
+  {"head": ["Unit", "Size", "Rough andaaza"], "rows": [
+    ["1 ms (millisecond)", "1/1,000 second", "Ek tez database query kuch ms ki hoti hai"],
+    ["1 us (microsecond)", "1/1,000,000 second", "SSD se read karna lagbhag 100 us"],
+    ["1 ns (nanosecond)", "1/1,000,000,000 second", "RAM se read karna lagbhag 100 ns"],
+    ["KB, MB, GB, TB, PB", "Har ek pichhle se lagbhag 1,000x", "Text ka ek page kuch KB ka hota hai"]
+  ]},
+  {"text": "**RAM** (memory) bahut tez hai par chhoti hai aur restart par khaali ho jaati hai. **SSD** (disk) slow hai par bahut badi hai aur data bachaye rakhti hai. Isi ek farq se samajh aata hai ki caches aur databases dono kyun hote hain."},
+  {"title": "Ek hi read teen jagah se, microseconds me (rough)", "rows": [
+    {"label": "kahan se"},
+    {"label": "time"}
+  ], "caption": "Distance ka cost computing se kahin zyada hota hai. Isiliye caches code ke paas hote hain aur CDNs users ke paas."},
+  {"text": "Users aane par kya badalta hai"},
+  {"text": "Ek server aur ek database hairaan karne wali sankhya me users ko serve kar sakte hain. Load badhne par koi na koi part sabse pehle bharta hai: wahi **bottleneck** hai. Aur jis part ke fail hone se sab rukk jaye, wo **single point of failure (SPOF)** hai. **Availability** wo percentage hai jitni der system kaam karta hai. **Scaling** ka matlab capacity badhana."},
+  {"title": "Day-one design ke single points of failure", "caption": "Agar inme se koi bhi red box ruka, to sab affect honge. Redundancy ka matlab hai ek doosra rakhna.", "edges": [
+    {"label": "requests"},
+    {"label": "queries"}
+  ]},
+  {"title": "Availability real time me (30 din ka mahina)", "head": ["Availability", "Mahine me allowed downtime", "Aasaan bhasha me"], "rows": [
+    ["99%", "lagbhag 7 ghante", "Ek chhota internal tool"],
+    ["99.9% (\"three nines\")", "lagbhag 43 minute", "Ek typical web product"],
+    ["99.99% (\"four nines\")", "lagbhag 4 minute", "Koi insaan itni tez react nahi kar sakta, isliye recovery automatic honi chahiye"]
+  ]},
+  {"title": "Wo helpers jo tum baad me jodoge (har ek ka apna lecture hai)", "head": ["Piece", "Seedhi bhasha me", "Kya fix karta hai"], "rows": [
+    ["**Load balancer**", "Traffic police wala jo har request ko kai servers me se ek ke paas bhejta hai", "Ek server bahut busy hai ya mar gaya"],
+    ["**Cache**", "Us data ki chhoti, bahut tez copy jo baar baar maanga jata hai", "Database wahi kaam dohra raha hai"],
+    ["**CDN**", "Duniya bhar ke servers jo files ki copies users ke paas rakhte hain", "Door ke users ke liye slow load hota hai"],
+    ["**Replica**", "Database ki ek extra copy", "Reads bahut zyada hain, ya database mar gaya"],
+    ["**Shard**", "Database ka ek slice jo machines me baanta gaya hai", "Data ya writes ab ek machine me fit nahi hote"],
+    ["**Queue**", "Un kaamon ki intezaar line jo baad me ho sakte hain", "Slow tasks user ko wait karwate hain"]
+  ]},
+  {"items": [
+    {"title": "Day one", "text": "Ek machine server aur database dono chalati hai. Simple hai aur theek hai."},
+    {"title": "Unhe alag karo", "text": "Database apni alag machine par chala jata hai, taaki dono memory aur CPU ke liye ladna band kar dein."},
+    {"title": "Server ki copy banao", "text": "Kai identical servers ek load balancer ke peeche baithte hain."},
+    {"title": "Database ko bachao", "text": "Popular reads ke liye cache jodo, phir replicas."},
+    {"title": "Aage tabhi jao jab zarurat ho", "text": "Files ke liye CDN, slow jobs ke liye queues, aur sharding sabse last me."}
+  ]},
+  {"text": "Kuch slow ya broken ho to pehle ke sawaal"},
+  {"title": "Symptom, sambhavit wajah, pehla fix", "head": ["Symptom", "Sambhavit wajah", "Pehle kya try karein"], "rows": [
+    ["Ek page sabke liye slow hai", "Slow database query", "Query ko time karo, index lagao"],
+    ["Sirf door ke users ke liye slow", "Network distance", "Files ke liye CDN; baad me, paas ka region"],
+    ["Raat ko theek, dopahar me slow", "Koi part full hai (CPU, memory, connections)", "Kuch jodne se pehle pata karo kaun sa"],
+    ["Average theek lagta hai, kuch users shikayat karte hain", "Slow tail", "p99 dekho, phir dekho un requests me common kya hai"],
+    ["Ek machine restart hote hi sab ruk jata hai", "Single point of failure", "Ek doosri copy chalao jo kaam sambhal le"],
+    ["Deploy ke baad data gayab ho jata hai", "Wo server memory me tha", "Use database me daalo"]
+  ]},
+  {"title": "Khud try karo", "text": "`server.js` apni machine par chalao. Ek doosra product add karo, phir handler ke andar `await new Promise((r) => setTimeout(r, 200))` daalo (handler ko `async` banana padega) taaki slow database ka nakli effect aaye. Request ko time karo: `curl -s -o /dev/null -w '%{time_total}' http://localhost:3000/products/7`. Sahi result `0.2` second se thoda upar hoga. Little's law se batao ki 100 requests per second par kitni requests in flight hongi. (Jawab: 100 x 0.2 = 20.)"},
+  {"text": "Architectures ratne ki koshish mat karo. Jo bhi box banao, wo sentence poora karna aana chahiye \"hume ye isliye chahiye kyunki ...\"."},
+  {"items": [
+    {"q": "Latency aur throughput me kya farq hai?", "a": "Latency ek request ka time hai. Throughput ek unit time me poori hui requests ki sankhya hai. Servers jodkar throughput badha sakte ho, bina kisi ek request ko tez kiye."},
+    {"q": "Engineers average ki jagah p99 kyun batate hain?", "a": "Average slow outliers ko chhupa deta hai. p99 sabse slow 1% ka experience dikhata hai, aur jo page bahut saari requests karta hai wo unme se kisi ek se takraega hi."},
+    {"q": "Single point of failure kya hota hai?", "a": "Koi bhi component jiske fail hone se poora system band ho jaye, jaise akeli database machine. Aam fix redundancy hai: ek doosri copy jo kaam sambhal sake."}
+  ]},
+  {"items": [
+    "Client maangta hai, server decide karta hai, database yaad rakhta hai, network sabko jodta hai.",
+    "DNS address dhoondta hai; HTTP request aur response le jaata hai; API batati hai ki kya maang sakte ho.",
+    "Latency ek request ka time hai; throughput requests per second hai.",
+    "Averages nahi, percentiles (p50, p99) use karo.",
+    "Bottleneck dhoondo, single points of failure hatao, aur pieces tabhi jodo jab wajah ho."
+  ]}
+ ]
+}

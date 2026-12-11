@@ -1,0 +1,99 @@
+{
+ "title": "Smart Pointers and Move Semantics",
+ "summary": "unique_ptr aur shared_ptr se ownership express karo, aur resources ko copy kiye bina hand over karo.",
+ "part": "Part 4 · The standard library",
+ "blocks": [
+  {"text": "Asli sawaal ownership ka hai"},
+  {"text": "Memory wale lecture me dikha tha ki raw `new` ko leak karna ya do baar delete karna aasaan hai. Asli problem ye hai: raw pointer ye nahi batata ki object ka **owner kaun hai**, yaani use destroy kaun karega. **Smart pointer** ek RAII object hai jo pointer hold karta hai aur is sawaal ka jawab apne type me hi de deta hai."},
+  {"title": "Library ki kitaabein aur shared flat", "text": "`unique_ptr` ghar ki wo chaabi hai jiski ek hi copy hai: tum use kisi ko de sakte ho, duplicate nahi kar sakte. `shared_ptr` ek shared flat hai jahan jo aakhri banda nikalta hai wo lights band karta hai. `weak_ptr` wo insaan hai jo address jaanta hai aur bas check karta hai ki wahan abhi koi rehta hai ya nahi."},
+  {"text": "unique_ptr: ek hi owner"},
+  {"title": "unique.cpp", "notes": [
+    {"text": "Object aur uska owner ek hi step me bana deta hai. `new` kahin dikhta nahi."},
+    {"text": "Normal pointer ki tarah use hota hai."},
+    {"text": "Ownership hand over karta hai. `unique_ptr` ko copy karna compile nahi hota."},
+    {"text": "Purana owner ab khaali hai."}
+  ]},
+  {"title": "Move se pehle aur baad", "caption": "Object na move hota hai na copy. Sirf owner badalta hai.", "edges": [{"label": "before"}, {"label": "after"}]},
+  {"text": "`unique_ptr` ka cost raw pointer jitna hi hai. Jab bhi heap object chahiye, ise apna default banao. Function ko object sirf **use** karne dena ho to `*ptr` ko reference ki tarah pass karo. `unique_ptr` ko khud tabhi pass karo jab ownership transfer karni ho."},
+  {"text": "shared_ptr: kai owners"},
+  {"text": "`shared_ptr` ek **reference count** rakhta hai: kitne owners hain. Copy karne se ek badhta hai, destroy hone se ek ghatta hai. Jab ye zero par pahunchta hai, object delete ho jata hai."},
+  {"title": "shared.cpp", "notes": [
+    {"text": "Object aur count dono ke liye ek hi allocation."},
+    {"text": "Count 2 ho jata hai."},
+    {"text": "Bina owner bane observe karta hai, isliye count nahi badhata."},
+    {"text": "Object abhi hai to `shared_ptr` deta hai, warna khaali wala."},
+    {"text": "Ownership chhod do. Count 0 ho jata hai aur `int` delete ho jata hai."}
+  ]},
+  {"title": "Count ko follow karo", "head": ["Line", "Owners", "Count"], "rows": [
+    ["`make_shared`", "config", "1"],
+    ["`auto copy = config`", "config, copy", "2"],
+    ["inner block ka end", "config", "1"],
+    ["`weak_ptr` created", "config", "1"],
+    ["`config.reset()`", "koi nahi", "0, object deleted"]
+  ]},
+  {"text": "Cycle ka jaal"},
+  {"text": "Agar do objects ek doosre ko `shared_ptr` se hold karein, to har ek doosre ka count hamesha 1 par rakhta hai. Koi bhi destroy nahi hota. Ek direction ko, aam taur par child se parent ko, `weak_ptr` bana do."},
+  {"title": "Ek reference cycle", "edges": [{"label": "shared_ptr"}, {"label": "isse weak_ptr banao"}]},
+  {"title": "Pointer chunna", "head": ["Type", "Matlab", "Kab use karein"], "rows": [
+    ["`unique_ptr<T>`", "Akela owner", "Default"],
+    ["`shared_ptr<T>`", "Shared ownership", "Lifetime ke sach me kai holders hon"],
+    ["`weak_ptr<T>`", "Shared object ka observer", "Caches, back links, cycles todna"],
+    ["`T*` ya `T&`", "Sirf borrow, kabhi delete nahi", "Function parameters"]
+  ]},
+  {"text": "Function signatures me smart pointers"},
+  {"title": "ownership.cpp", "notes": [
+    {"text": "Sirf dekhta hai, isliye object leta hai aur ownership se matlab nahi rakhta."},
+    {"text": "Pointer ko by value lena kehta hai: ab main owner hu."},
+    {"text": "Caller ko ise saaf dikhte hue chhodna padta hai."}
+  ]},
+  {"title": "Parameter kya promise karta hai", "head": ["Parameter", "Caller ko message"], "rows": [
+    ["`const T&`", "Main sirf padhunga"],
+    ["`T&`", "Main ise badal sakta hu"],
+    ["`std::unique_ptr<T>`", "Main ownership leta hu"],
+    ["`std::shared_ptr<T>`", "Main ek hissa apne paas rakhta hu"]
+  ]},
+  {"title": "Wo resources jo new se nahi aate", "text": "`unique_ptr` koi bhi cleanup function call kar sakta hai, jise **custom deleter** kehte hain. C style file handle ke liye: `auto closer = [](FILE* f) { std::fclose(f); };` aur phir `std::unique_ptr<FILE, decltype(closer)> file(std::fopen(\"a.txt\", \"r\"), closer);`. Use karne se pehle check karo ki wo null nahi hai."},
+  {"text": "Move semantics: copy ke badle chura lo"},
+  {"text": "Ek million items ke vector ko copy karne ka matlab hai ek million items allocate aur copy karna. Agar original bas fenka jane wala hai, to ye waste hai. **Move** internal pointer apne paas le leta hai aur source ko khaali chhod deta hai."},
+  {"title": "move.cpp", "notes": [
+    {"text": "Har element copy karta hai."},
+    {"text": "Memory block le leta hai. Koi element copy nahi hota."},
+    {"text": "String vector ke andar move ho jati hai."}
+  ]},
+  {"title": "Move vector ke headers ke saath kya karta hai", "rows": [{"label": "before"}, {"label": "after"}]},
+  {"title": "Move ke baad", "text": "Moved from object abhi bhi valid hota hai aur use destroy ya assign kiya ja sakta hai, par uski value par bharosa mat karo. (`unique_ptr` special case hai: wo pakka null hota hai.)"},
+  {"text": "`std::move` khud kuch move nahi karta. Ye ek cast hai jo kehta hai: tum isse le sakte ho. Asli kaam wo **move constructor** ya move assignment karta hai jise ye mil jata hai."},
+  {"text": "lvalues, rvalues aur apna move constructor"},
+  {"text": "**lvalue** ka naam hota hai aur wo bana rehta hai (`x`). **rvalue** ek temporary hai (`x + 1`, kisi function ka result). Parameter type `T&&` rvalues se bind hota hai, isliye class unke liye ek sasta version de sakti hai."},
+  {"title": "own-move.cpp", "notes": [
+    {"text": "Move constructor."},
+    {"text": "Purani value lo aur uski jagah nayi daal do, ek hi step me."},
+    {"text": "Source ko destroy karne ke liye safe chhodna zaroori hai: `delete[] nullptr` kuch nahi karta."}
+  ]},
+  {"text": "`noexcept` promise karta hai ki koi error throw nahi hoga. Ye matter karta hai: jab vector grow karta hai, wo tumhare objects ko tabhi move karta hai jab move `noexcept` ho, warna safe rehne ke liye unhe copy karta hai."},
+  {"text": "push_back aur emplace_back"},
+  {"text": "`push_back` ek bana-banaya object leta hai aur use copy ya move karke andar daalta hai. `emplace_back` **constructor arguments** leta hai aur object ko seedha vector ke andar bana deta hai. Jin templates ko arguments ko bina badle aage pass karna ho, unke liye C++ me `std::forward` ke saath `T&&` hai, jise **perfect forwarding** kehte hain. `emplace_back` aur `make_unique` andar yahi use karte hain."},
+  {"title": "Common mistakes", "head": ["Mistake", "Result", "Fix"], "rows": [
+    ["`std::shared_ptr<T> a(raw); std::shared_ptr<T> b(raw);`", "Do counts, double delete", "`make_shared` se ek baar banao, phir copy karo"],
+    ["`return std::move(local);`", "Compiler ko copy elide karne se rok sakta hai", "`return local;`"],
+    ["`const` object par `std::move`", "Ye chupchaap copy kar deta hai", "Move karna hai to use `const` mat banao"],
+    ["Har jagah `shared_ptr`", "Lifetimes unclear, extra cost", "`unique_ptr` se shuru karo"]
+  ]},
+  {"text": "Ye kaam me kahan dikhta hai"},
+  {"text": "Game ka ek scene apne objects ko `unique_ptr` se own karta hai. Ek cache aur ek chalti request, dono ko wahi loaded image chahiye ho sakti hai, to wo `shared_ptr` hoti hai. Listeners ki list `weak_ptr` rakhti hai, taaki events ke liye register karne se band ho chuki window zinda na rahe. Code review me ab bare `new` ya `delete` par log sawaal puchte hain."},
+  {"title": "Khud try karo", "text": "Ek `std::vector<std::unique_ptr<std::string>>` banao, ek string pointer banao aur use move karke andar daalo. Sahi result: original pointer null hai aur vector ka element abhi bhi text print karta hai."},
+  {"q": "`std::unique_ptr<int> a;` ke liye kaunsi line compile hoti hai?", "options": ["`auto b = a;`", "`auto b = std::move(a);`", "`std::unique_ptr<int> b(a);`", "`a = a;`"], "why": "`unique_ptr` ko copy nahi kar sakte, sirf move kar sakte hain."},
+  {"q": "`std::move(x)` khud kya karta hai?", "options": ["Bytes move karta hai", "x ko delete karta hai", "x ko cast karta hai taaki usse move kiya ja sake", "x ko copy karta hai"], "why": "Ye sirf rvalue reference me ek cast hai."},
+  {"title": "Interview questions", "items": [
+    {"q": "`unique_ptr` versus `shared_ptr`?", "a": "`unique_ptr` ka ek owner hota hai, wo movable hai par copyable nahi, aur uska koi extra cost nahi. `shared_ptr` owners ko atomic counter se ginta hai aur count zero hone par delete karta hai."},
+    {"q": "`weak_ptr` kaunsi problem solve karta hai?", "a": "Ye shared object ko bina own kiye observe karta hai, jisse reference cycles toot jate hain aur tum check kar sakte ho ki object abhi hai ya nahi."},
+    {"q": "Move semantics kya hain?", "a": "Jis object ko resources ki ab zarurat nahi, uske resources ko duplicate karne ke badle transfer karna, rvalue references, move constructors aur move assignment ke through."}
+  ]},
+  {"items": [
+    "Smart pointer ownership batata hai aur apne aap free karta hai",
+    "Default `unique_ptr` rakho, `shared_ptr` sirf asli sharing ke liye",
+    "Cycles ko `weak_ptr` se todo",
+    "Move resources hand over karta hai, aur `std::move` sirf ijazat deta hai"
+  ]}
+ ]
+}

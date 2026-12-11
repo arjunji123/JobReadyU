@@ -1,0 +1,117 @@
+{
+ "title": "Production me deploy karna",
+ "summary": "Environment se config, ek chhota container, migrations, health checks aur aise logs jinhe search kiya ja sake.",
+ "part": "Part 3 · AI and Production",
+ "blocks": [
+  {"text": "Production me kya badalta hai"},
+  {"text": "Apne laptop par ek hi insaan app use karta hai aur tum terminal dekhte rehte ho. Production me anjaan log poora din use karte hain, crash ke baad app restart honi chahiye, secrets protected hone chahiye aur debugging logs se hoti hai. **Deploying** ka matlab hai apna code aise server par rakhna jo hamesha on rahe, public HTTPS address ke peeche."},
+  {"title": "Ek typical chhota production setup"},
+  {"text": "Environment se configuration"},
+  {"text": "Same code har jagah chalta hai. Jo alag hota hai, jaise database address aur keys, wo **environment variables** se aata hai. `pydantic-settings` unhe startup par padhta aur validate karta hai."},
+  {"title": "app/config.py", "notes": [
+    {"text": "Local me .env file madad karti hai. Use Git se bahar rakho"},
+    {"text": "Koi default nahi: DATABASE_URL missing ho to app start hone se mana kar deti hai"},
+    {"text": "SecretStr print ya log hone par value chhupa leta hai"},
+    {"text": "Lists variable me JSON ki tarah likhi jaati hain"}
+  ]},
+  {"text": "Startup par fail hona ek tohfa hai. Deploy ke waqt subah 10 baje mili missing setting, raat 2 baje us pehle user ko mili setting se kahin behtar hai jise uski zarurat padi."},
+  {"q": "Production database password kahan rehna chahiye?", "options": [
+    "Private repository me commit ki hui Python file me",
+    "Dockerfile me",
+    "Run time par diye gaye environment variable ya secret manager me",
+    "Code ke ek comment me"
+  ], "why": "Code aur images door door tak copy hote hain. Secrets app chalte waqt inject hote hain aur rebuild ke bina rotate ho sakte hain."},
+  {"text": "Ise container me package karo"},
+  {"text": "**Container** tumhara code, Python aur packages ek image me bundle kar deta hai jo har jagah same chalti hai. Tum use `Dockerfile` me describe karte ho. Docker topic me iska poora detail hai."},
+  {"title": "Dockerfile", "notes": [
+    {"text": "Ek chhoti official image jisme Python ready hai"},
+    {"text": "Pehle dependency list copy karo, taaki installs builds ke beech cache ho jaye"},
+    {"text": "Apni app ko root user ki tarah mat chalao"},
+    {"text": "proxy-headers: aage lage proxy ke bheje HTTPS information par trust karo"}
+  ]},
+  {"title": "Build karo aur run karo", "notes": [
+    {"text": "Secrets run time par pass hote hain, image me kabhi bake nahi hote"}
+  ]},
+  {"title": "Secrets ko image se bahar rakho", "text": "`.env`, `.venv`, `.git` aur local database files ko `.dockerignore` me daalo. Jiske paas image aa jaye wo uske andar ki har file padh sakta hai, un files ko bhi jo tumne baad ki layer me delete kar di thi."},
+  {"title": "Khomche se restaurant", "text": "Ghar par tum khud pakate ho aur pan ko khud dekhte ho. Restaurant ko wahi recipe chahiye, aur saath me wo cheezein jo tumhare dekhe bina bhi chalein: kitchen ka fixed layout (image), chaabiyan tijori me (environment secrets), ek manager jo beemar cook ko replace kare (platform containers ko restart kar raha hai) aur ek order book (logs)."},
+  {"text": "Walkthrough: container start hone par kya hota hai"},
+  {"items": [
+    {"title": "Platform image pull karta hai", "text": "Wahi bytes jo tumhare CI ne build aur test kiye."},
+    {"title": "Wo environment variables set karta hai", "text": "`DATABASE_URL`, `SECRET_KEY` aur baaki platform se aate hain, image se nahi."},
+    {"title": "CMD chalta hai", "text": "`fastapi run` tumhari app import karta hai. `Settings()` variables validate karta hai aur koi missing ho to yahin ruk jata hai."},
+    {"title": "Readiness check hoti hai", "text": "Platform `/health/ready` call karta hai. Jab tak wo 200 na de, is copy par koi user nahi bheja jata."},
+    {"title": "Traffic shift hota hai", "text": "Nayi copies requests leti hain, phir purani copies ko bola jata hai ki jo chal raha hai use khatam karke ruk jao."}
+  ]},
+  {"title": "Connections ka hisaab, solve karke", "head": ["Containers", "Har ek me workers", "Pool size + overflow", "Possible connections"], "rows": [
+    ["1", "1", "5 + 10", "15"],
+    ["2", "4", "5 + 10", "120"],
+    ["6", "1", "5 + 10", "90"]
+  ]},
+  {"text": "PostgreSQL default me 100 connections allow karta hai, isliye beech wali row load me pehle hi fail ho jati hai. Pool chhota karo, kam processes chalao, ya database ke aage **connection pooler** lagao (ek chhota program jo kuch real connections ko bahut saare clients me share karta hai, jaise PgBouncer)."},
+  {"text": "Workers aur scaling"},
+  {"text": "Ek Python process zyadatar ek hi CPU core use karta hai. Zyada use karne ke liye kai **worker processes** chalao, ya kai containers. Ek single server par `fastapi run --workers 4` theek hai. Jis platform par tumhare liye containers chalte hain, wahan ek container me ek process rakho aur containers badhao."},
+  {"title": "Host kahan karein", "head": ["Option", "Examples", "Tum kya manage karte ho", "Kahan fit"], "rows": [
+    ["Managed app platform", "Render, Railway, Fly.io, FastAPI Cloud", "Lagbhag kuch nahi", "Side projects, chhoti teams"],
+    ["Managed containers", "Google Cloud Run, AWS ECS", "Image aur settings", "Zyadatar company services"],
+    ["Kubernetes", "EKS, GKE, AKS", "Bahut kuch", "Kai services, ek platform team"],
+    ["Virtual machine", "EC2, any VPS", "Sab kuch: patches, proxy, restarts", "Learning, special needs"]
+  ]},
+  {"text": "Kai workers se aayi bahut saari connections database ko exhaust kar sakti hain. Total connections lagbhag copies guna workers guna pool size plus overflow hote hain, isliye is number ko apne database limit se check karo."},
+  {"text": "Migrations aur health checks"},
+  {"text": "`alembic upgrade head` ko **alag release step** ki tarah chalao, ek baar, naya code traffic lene se pehle. Agar har worker ise startup par chalaye to wo ek doosre se race karte hain. Aisi changes pasand karo jinke saath purana code bhi jee sake: pehle column jodo, purana wala baad ke release me hatao."},
+  {"title": "Liveness aur readiness", "notes": [
+    {"text": "Kya process zinda hai? Ye fail ho to restart karo"},
+    {"text": "Kya ye sach me serve kar sakta hai? Nahi to traffic bhejna band karo"},
+    {"text": "503 ka matlab abhi temporarily serve nahi kar sakta"}
+  ]},
+  {"text": "Dekhna ki kya ho raha hai"},
+  {"text": "Raat 2 baje production se debugger attach nahi kar sakte. Har request ko **request ID**, status aur duration ke saath log karo. **Middleware** ek function hai jo har request ko wrap karta hai, isliye ek hi jagah sabko cover kar leti hai."},
+  {"title": "Request logging middleware", "notes": [
+    {"text": "App ka baaki hissa chalata hai aur response leta hai"},
+    {"text": "Path log karo, bodies ya tokens nahi, kyunki unme private data ho sakta hai"},
+    {"text": "User problem report karte waqt ye ID bata sakta hai"}
+  ]},
+  {"title": "Release checklist", "text": "Secrets environment me, sirf HTTPS, exact CORS origins, migrations apply hui, health checks juri hui, logs collect ho rahe, error alerts on, database backups **ek restore karke test kiye hue**, aur pichli image par roll back karne ka tarika."},
+  {"text": "Public `/docs` ek choice hai, accident nahi. Private API ke liye `FastAPI()` ko `docs_url=None, redoc_url=None, openapi_url=None` pass karo, ya unhe login ke peeche rakho."},
+  {"text": "Release ko automate karo"},
+  {"text": "Releases haath se karne par steps skip ho jaate hain. **CI/CD pipeline** har merge par wahi commands chalati hai: test, build, migrate, deploy, check. Ek step fail ho jaye to uske baad wale nahi chalte."},
+  {"title": "Ek release", "steps": [
+    {"label": "Test", "sub": "pytest"},
+    {"label": "Build", "sub": "commit ke tag ke saath image"},
+    {"label": "Migrate", "sub": "alembic upgrade head"},
+    {"label": "Deploy", "sub": "copies dheere dheere replace karo"},
+    {"label": "Verify", "sub": "health, error rate"}
+  ]},
+  {"text": "Har image ko Git commit se tag karo, sirf `latest` se nahi. Tab roll back ka matlab pichla tag deploy karna hota hai, aur tumhe hamesha pata rehta hai ki kaun sa code chal raha hai. Yaad rakho ki code roll back karne se migration undo nahi hoti, jo schema changes ko backward compatible rakhne ki ek aur wajah hai."},
+  {"text": "Jab deploy galat ho jaye"},
+  {"text": "Pehla deploy shayad hi kabhi chalta hai, aur ye normal hai. Platform ke logs upar se padho, kyunki pehla error aksar asli hota hai aur baaki uske natije. Code ko randomly badalne se pehle wahi image wahi variable names ke saath locally chalakar reproduce karo."},
+  {"title": "Pehle deploy ki problems", "head": ["Symptom", "Likely cause"], "rows": [
+    ["Container turant exit ho jata hai", "Koi required setting missing hai, ya package `requirements.txt` me nahi hai"],
+    ["Platform kehta hai kuch sun nahi raha", "Galat port, ya server 0.0.0.0 ke bajay 127.0.0.1 par bind hua"],
+    ["Proxy se 502", "App crash ho gayi ya abhi start ho rahi hai"],
+    ["`relation does not exist`", "Is database par migrations apply nahi hui"],
+    ["HTTPS ke peeche links http use karte hain", "Proxy headers ki settings missing hain"],
+    ["Release ke baad uploads gayab", "Files container ki apni disk par likhi gayi thi"]
+  ]},
+  {"q": "Tumhari app 4 containers me chalti hai aur har container startup par migrations chalata hai. Main risk kya hai?", "options": [
+    "Migrations ek saath chalti hain aur takra sakti hain",
+    "Containers bade ho jaate hain",
+    "CORS kaam karna band kar deta hai",
+    "Python start nahi ho sakta"
+  ], "why": "Migrations ko release step ki tarah ek baar chalao, phir naye containers start karo."},
+  {"title": "Interview round", "items": [
+    {"q": "Production me development server kyun nahi use karte?", "a": "Wo convenience ke liye bana hai: files watch karke reload karta hai, locally sunta hai aur tuned ya hardened nahi hai. `fastapi run` ya Uvicorn use karo, sahi process ya container manager ke saath, HTTPS ke peeche."},
+    {"q": "Liveness versus readiness?", "a": "Liveness puchta hai ki process restart hona chahiye ya nahi. Readiness puchta hai ki ise abhi traffic milna chahiye ya nahi, jo database aur doosri zaroori cheezon par depend kar sakta hai."},
+    {"q": "Schema change ko bina downtime ke deploy kaise karoge?", "a": "Expand and contract: naya column backward compatible tarike se jodo, aisa code deploy karo jo dono me likhe, backfill karo, reads switch karo, phir purana column baad ke release me hatao."},
+    {"q": "Tumhari API production me slow hai. Kahan dekhoge?", "a": "Request logs aur traces se slow endpoint dhundho, phir database queries aur indexes, event loop par blocking calls, external service latency, pool exhaustion aur CPU ya memory limits."}
+  ]},
+  {"title": "Khud try karo", "text": "Image build karo aur `SECRET_KEY` jaanbujhkar missing rakhkar run karo. Sahi behaviour: container turant ruk jata hai aur `docker logs` missing field ka naam batata hai. Use wapas jodo: `curl http://127.0.0.1:8000/health/live` return karta hai `{\"status\":\"ok\"}`."},
+  {"items": [
+    "Ek build, kai environments: configuration bahar se aati hai.",
+    "Slim container, non-root user aur andar koi secrets nahi.",
+    "Workers ya containers se scale karo aur database connections par nazar rakho.",
+    "Har release me ek baar migrate karo, health checks lagao.",
+    "Requests ko IDs ke saath log karo aur roll back ka plan banao."
+  ]}
+ ]
+}

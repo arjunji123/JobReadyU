@@ -1,0 +1,153 @@
+{
+ "title": "Tumhari pehli React app",
+ "summary": "React kyun exist karta hai, Vite se setup, phir components, JSX, props, events, state, lists aur conditions, ek chhota step ek baar me.",
+ "part": "Part 1 · Foundations",
+ "blocks": [
+  {"text": "React kyun?"},
+  {"text": "JavaScript se page badalna tum already jaante ho: element dhundho, uska text badlo, class lagao, child add karo. Browser memory me jo elements rakhta hai unhe **DOM** kehte hain. Ek button ke liye ye aasaan hai. Lekin cart, search box aur notifications wali real app me tumhe yaad rakhna padta hai ki screen par kaun kaun si jagah kis data par depend karti hai. Ek bhi chhoot gayi to page purani information dikhata rahega."},
+  {"text": "**React** user interfaces banane ki ek JavaScript library hai jo ye kaam tumhare sir se hata deti hai. Tum data ek jagah rakhte ho aur bas batate ho ki **us data ke liye screen kaisi dikhni chahiye**. Data badalta hai to React khud dekh leta hai ki DOM ke kaun se hisse badalne hain."},
+  {"left": {"title": "Tum page update karte ho"}, "right": {"title": "React page update karta hai"}},
+  {"text": "Right side wali syntax ki abhi chinta mat karo. Is lecture ke end tak tumhe uska ek ek character samajh aa jayega. Abhi bas ek cheez dekho: kisi line me ye nahi likha ki \"button ka text badlo\". Text bas `likes` ki value ke saath chalta hai. Pehle style ko **imperative** kehte hain (tum steps likhte ho), React ke style ko **declarative** kehte hain (tum result describe karte ho)."},
+  {"title": "Real life me", "text": "Imperative matlab driver ko turn-by-turn directions dena. Declarative matlab address de dena aur driver ko route khud dhundhne dena. React me tum address dete ho (jo screen chahiye) aur React route dhundhta hai (DOM changes)."},
+  {"title": "JavaScript jo tum baar baar use karoge", "head": ["Syntax", "Dikhta aisa hai", "React me kis liye"], "rows": [
+    ["Arrow function", "`(x) => x * 2`", "Event handlers, list rendering"],
+    ["Destructuring", "`const { name } = user`", "Props aur state padhna"],
+    ["Spread", "`[...items, item]`", "Data ki updated copies banana"],
+    ["`map` / `filter`", "`items.map(fn)`", "Lists dikhana, items hataana"],
+    ["Ternary aur `&&`", "`ok ? a : b`", "Cheezein condition ke hisaab se dikhana"],
+    ["Modules", "`import` / `export`", "Ek file me ek component"]
+  ]},
+  {"text": "Is table ki koi bhi row anjaani lage to pehle JavaScript topic me ek ghanta laga lo. \"React mushkil hai\" wali zyada tar shikayatein asal me JavaScript ke gaps hoti hain."},
+  {"text": "Vite se project setup karo"},
+  {"text": "Browser tumhara React code jaisa likha hai waisa run nahi kar sakta, isliye ek tool chahiye jo use convert kare aur kaam karte waqt serve kare. **Vite** (\"veet\" bolo) dono karta hai. Tumhe **Node.js** bhi chahiye, wo program jo browser ke bahar JavaScript chalata hai; uske saath **npm** aata hai, jo packages download karta hai. nodejs.org se current LTS (long-term support) version install karo."},
+  {"title": "terminal", "notes": [
+    {"text": "Check karo Node installed hai. Vite ko 20.19+ ya 22.12+ chahiye."},
+    {"text": "react = plain JavaScript. react-ts me TypeScript judta hai, wo baad me seekh lena."},
+    {"text": "React aur tools ko node_modules me download karta hai"},
+    {"text": "Local server start karta hai, usually http://localhost:5173. Save karte hi page update ho jata hai."}
+  ]},
+  {"title": "Jo files matter karti hain", "root": {"label": "my-app/", "children": [
+    {"label": "index.html", "sub": "isme <div id=\"root\"> hai"},
+    {"label": "package.json", "sub": "packages aur scripts"},
+    {"label": "vite.config.js", "sub": "tool settings"},
+    {"label": "src/", "sub": "tumhara code yahan rehta hai", "children": [
+      {"label": "main.jsx", "sub": "React ko start karta hai"},
+      {"label": "App.jsx", "sub": "sabse upar ka component"},
+      {"label": "index.css", "sub": "global styles"}
+    ]}
+  ]}},
+  {"title": "src/main.jsx", "notes": [
+    {"text": "react-dom React ka wo hissa hai jo browser se baat karta hai"},
+    {"text": "index.html ka khaali div lo aur uske andar ka sab kuch React ko manage karne do"},
+    {"text": "StrictMode development ke waqt extra checks lagata hai, jaise tumhare code ka kuch hissa do baar chalana taaki galtiyan pakdi jayein. Production build me ye kuch nahi karta."}
+  ]},
+  {"title": "File se screen tak", "steps": [
+    {"label": "index.html", "sub": "khaali #root div"},
+    {"label": "main.jsx", "sub": "createRoot"},
+    {"label": "<App />", "sub": "tumhari UI"},
+    {"label": "DOM", "sub": "jo users dekhte hain"}
+  ], "edges": ["load karta hai", "render karta hai", "React banata hai"]},
+  {"text": "Tumhara pehla component"},
+  {"text": "**Component** ek JavaScript function hai jo UI ka ek piece return karta hai. `App.jsx` ka content delete karo aur ye likho:"},
+  {"title": "src/App.jsx", "notes": [
+    {"text": "Component ka naam capital letter se shuru hona chahiye"},
+    {"text": "className, class nahi"},
+    {"text": "Curly braces me JavaScript value markup ke andar aa jati hai"},
+    {"text": "export default se App, main.jsx ko mil jata hai"},
+    {"text": "Component ko HTML tag ki tarah use karo"}
+  ]},
+  {"text": "HTML jaisa dikhne wala ye code **JSX** hai. Ye UI describe karne ki JavaScript syntax hai, aur Vite use normal function calls me badal deta hai. Isme kuch rules HTML se alag hain:"},
+  {"title": "Day one ke chaar JSX rules", "head": ["Rule", "Galat", "Sahi"], "rows": [
+    ["Ek hi outer element return karo", "`<h1/><p/>`", "`<><h1/><p/></>`"],
+    ["Har tag close karo", "`<br>`", "`<br />`"],
+    ["`className` use karo", "`class=\"a\"`", "`className=\"a\"`"],
+    ["JavaScript `{ }` me jata hai", "`<p>name</p>`", "`<p>{name}</p>`"]
+  ]},
+  {"text": "Khaali tags `<>...</>` ek **Fragment** hain: ek wrapper jo elements ko group karta hai bina page par kuch add kiye."},
+  {"text": "Props: component me data pass karna"},
+  {"text": "Jo component hamesha \"Hello, Asha\" hi bole, wo kaam ka nahi. **Props** (properties ka short form) wo inputs hain jo parent apne child ko deta hai. Wo HTML attributes jaise dikhte hain aur child me ek object ban kar pahunchte hain."},
+  {"title": "Ek component, kai results", "notes": [
+    {"text": "Props object ko destructure karo. lessons = 0 default hai."},
+    {"text": "Text quotes me jata hai. Numbers, booleans, arrays aur objects braces me."},
+    {"text": "Lessons nahi diye, isliye default 0 use hua"}
+  ]},
+  {"title": "Props ek hi direction me bahte hain", "steps": [
+    {"label": "App", "sub": "parent"},
+    {"label": "{ name, lessons }", "sub": "props object"},
+    {"label": "Welcome", "sub": "child padhta hai"}
+  ], "edges": ["pass karta hai", "receive karta hai"]},
+  {"text": "Props function ke arguments jaise hain, kyunki wo bilkul wahi hain. Parent ek note likhkar neeche de deta hai. Child use padhta hai. Child ko kuch badalna ho to wo note edit nahi kar sakta. Use parent se kehna padta hai, usually parent ka diya hua function call karke."},
+  {"title": "Props read-only hote hain", "text": "Child apne props padh sakta hai par badal kabhi nahi sakta. Kuch badalna ho to tumhe **state** chahiye, jo events ke turant baad aata hai."},
+  {"text": "Files badi hone lage to har component ko apni file me rakho: `Welcome.jsx` me `export default function Welcome` likho, phir jahan use karna ho wahan `import Welcome from './Welcome.jsx'`."},
+  {"text": "Events: user ke action par react karna"},
+  {"title": "Click aur typing handle karna", "notes": [
+    {"text": "Function khud pass karo. Parentheses nahi."},
+    {"text": "Arguments pass karne hain? Call ko arrow function me wrap karo."},
+    {"text": "e event object hai, wahi idea jo plain JavaScript me hota hai"}
+  ]},
+  {"left": {"title": "Screen draw karte waqt chalta hai"}, "right": {"title": "Click par chalta hai"}},
+  {"text": "State: data jo badalta hai"},
+  {"text": "Tumhara component function wahi hai jise React chalata hai ye jaanne ke liye ki kya dikhana hai. Use chalane ko **rendering** kehte hain. Normal variable renders ke beech kuch yaad nahi rakh sakta, aur use badalne se React ko dobara render karne ka signal nahi milta:"},
+  {"title": "Ye kaam nahi karta", "notes": [
+    {"text": "Function har baar chalne par 0 par reset ho jata hai"},
+    {"text": "Variable badalta hai, par React ko pata hi nahi chalta, isliye screen 0 par hi rehti hai"}
+  ]},
+  {"title": "State dono problems fix karta hai", "notes": [
+    {"text": "[current value, use badalne wala function] wapas deta hai. 0 starting value hai."},
+    {"text": "Nayi value save karta hai AUR React se dobara render karne ko kehta hai"},
+    {"text": "Agla render nayi count padhta hai"}
+  ]},
+  {"title": "Har React app ke peeche ka loop", "steps": [
+    {"label": "Click"},
+    {"label": "setCount(1)", "sub": "value save"},
+    {"label": "Render", "sub": "function chalta hai"},
+    {"label": "Screen", "sub": "1 dikhati hai"}
+  ], "edges": ["handler", "schedule karta hai", "DOM update karta hai"]},
+  {"text": "Setter call karne se do kaam hote hain jo normal variable nahi kar sakta: wo value ko aisi jagah **store** karta hai jo bachi rehti hai, aur wo ghanti **bajata hai** jisse React tumhara component dobara chalata hai. Agla run nayi value padhta hai aur nayi screen describe karta hai."},
+  {"text": "`useState` ek **Hook** hai: ek function jiska naam `use` se shuru hota hai aur jo tumhare component ko React ke kisi feature se jod deta hai. Abhi ke liye do rules: hooks ko component ke top par call karo (kabhi `if` ya loop ke andar nahi), aur unhe sirf components ya doosre hooks se call karo."},
+  {"title": "UI = f(state)", "text": "Log React ko is ek line me summarise karte hain: UI state ka function hai. Wahi data andar, wahi screen bahar. Tum data badalte ho, React redraw karta hai."},
+  {"q": "Normal variable badalne se screen update kyun nahi hoti?", "options": ["Components ke andar variables badal nahi sakte", "React ko pata hi nahi chalta, isliye wo dobara render nahi karta", "Browser refresh karna padta hai", "Sirf const variables screen update karte hain"], "why": "Sirf state setter (ya upar se aaya naya input) React ko dobara render karne ko kehta hai. Local variable to har render me phir se bhi ban jata hai."},
+  {"text": "Lists dikhana"},
+  {"text": "Array dikhane ke liye `map` se har item ko JSX me badlo. Har item ko ek `key` do: aisi value jo padosiyon me unique ho aur us item ke liye same rahe. List badalne par React isse items ko alag pehchanta hai."},
+  {"title": "Data se list", "notes": [
+    {"text": "map elements ka naya array return karta hai, aur React un sabko dikha deta hai"},
+    {"text": "key map ke andar sabse bahar wale element par lagti hai. Apne data ki id use karo."}
+  ]},
+  {"text": "Cheezein condition ke hisaab se dikhana"},
+  {"title": "Choose karne ke teen tareeke", "notes": [
+    {"text": "return se pehle plain if: bilkul alag screens ke liye"},
+    {"text": "JSX ke andar ternary: ya ye, ya wo"},
+    {"text": "&& : dikhao ya kuch mat dikhao"}
+  ]},
+  {"title": "{0} wala trap", "text": "`{items.length && <List />}` array khaali hone par screen par seedha **0** daal deta hai, kyunki React numbers draw karta hai. Aise likho `{items.length > 0 && <List />}`. (`false`, `null`, `undefined` aur `true` kuch draw nahi karte.)"},
+  {"q": "count 0 ho to {count && <Badge />} kya dikhata hai?", "options": ["Kuch nahi", "Text 0", "Error", "Badge component"], "why": "&& pehli falsy value return karta hai, yaani number 0, aur React numbers dikhata hai. count > 0 && ... use karo."},
+  {"text": "Sab jodo: ek to-do list"},
+  {"text": "Pehle ek nayi idea. User jo type kare use padhne ke liye use state me rakho aur input ko wapas do: `value={text}` aur `onChange`. Ise **controlled input** kehte hain. Aur form submit hone par page reload kar deta hai, isliye use rokne ke liye `e.preventDefault()` call karte hain."},
+  {"title": "src/App.jsx", "notes": [
+    {"text": "Ek item zyada wala NAYA array. State me kabhi push mat karo."},
+    {"text": "Input clear ho jata hai, kyunki input wahi dikhata hai jo text me hai"},
+    {"text": "filter us item ke bina naya array return karta hai"},
+    {"text": "Controlled input: state andar, changes bahar"},
+    {"text": "Khaali list ke liye conditional rendering"},
+    {"text": "Har item ke liye stable, unique key"}
+  ]},
+  {"title": "React DevTools install karo", "text": "**React Developer Tools** browser extension add karo. Uska Components tab tumhara component tree dikhata hai, har ek ke live props aur state ke saath. Ye samajhne ka sabse tez tareeka hai ki chal kya raha hai."},
+  {"title": "Khud try karo", "text": "Har to-do ko ek `done` flag aur checkbox do, phir \"Clear done\" button aur \"2 of 5 done\" line add karo. Sahi result: count render ke dauran calculate hota hai (nayi state nahi), clear sirf tick kiye hue items hataata hai, aur console me koi `key` warning nahi aati."},
+  {"title": "Interview check", "items": [
+    {"q": "React kya hai?", "a": "Components se user interfaces banane ki ek JavaScript library. Tum current data ke liye UI describe karte ho aur React DOM update karta hai."},
+    {"q": "Component kya hai?", "a": "Capital naam wala ek function jo JSX return karta hai. Use reuse kar sakte ho aur doosron ke saath combine kar sakte ho."},
+    {"q": "Props vs state?", "a": "Props parent se aaye inputs hain aur child ke liye read-only hain. State component ki apni memory hai; use update karne se React dobara render karta hai."},
+    {"q": "List me key kis liye hoti hai?", "a": "Wo har item ko stable identity deti hai taaki React purane aur naye items ko sahi match kar sake."}
+  ]},
+  {"items": [
+    "Tum data badalte ho; React DOM update karta hai (declarative UI)",
+    "npm create vite@latest my-app -- --template react, phir npm install aur npm run dev",
+    "Component capital naam wala function hai jo JSX return karta hai",
+    "Props neeche data pass karte hain aur read-only hote hain",
+    "Events me functions pass karo: onClick={save}, onClick={save()} nahi",
+    "useState value aur setter deta hai; setter React ko dobara render karwata hai",
+    "Lists ke liye map + stable key; conditions ke liye if, ternary aur &&",
+    "Purane arrays aur objects badalne ke bajay naye banao"
+  ]}
+ ]
+}

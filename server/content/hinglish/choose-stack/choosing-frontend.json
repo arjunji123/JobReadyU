@@ -1,0 +1,130 @@
+{
+ "title": "Frontend kaise choose karein",
+ "summary": "HTML, CSS aur JavaScript ke bina kaam nahi chalega. Uske baad React, Next.js, Angular, Vue ya Svelte: har ek kya hai, kaun use karta hai, aur tum kaun sa pakdo.",
+ "part": "Part 2 · Apni layers chuno",
+ "blocks": [
+  {"text": "Wo base jisse bachna possible nahi"},
+  {"text": "Har frontend framework browser me aakar HTML, CSS aur JavaScript hi ban jata hai. Inhe skip kiya to har framework ek jaadu lagega jise tum debug nahi kar paoge. Stack ka ye akela hissa hai jiska koi alternative nahi hai."},
+  {"items": [
+    {"title": "HTML", "text": "Page ka structure aur matlab: headings, forms, links, accessibility landmarks."},
+    {"title": "CSS", "text": "Layout (Flexbox, Grid), responsive design, spacing, colour, animation."},
+    {"title": "JavaScript", "text": "Browser ki language: variables, functions, arrays, objects, async code, the DOM, fetch."},
+    {"title": "TypeScript (JS ke baad)", "text": "JavaScript ke upar types jodta hai. Aaj ki zyadatar teams isse expect karti hain, lekin seekho tab jab JavaScript comfortable lagne lage."}
+  ]},
+  {"text": "Koi bhi framework chhune se pehle 4 se 6 hafte HTML, CSS aur JavaScript par lagao. JobReadyU me HTML & CSS, JavaScript aur TypeScript ke topics hain, isi order me follow karo."},
+  {"text": "Ek nazar me saare contenders"},
+  {"title": "Frontend cheat-sheet", "head": ["Option", "Ye kya hai", "Learning curve", "Job demand", "Kiske liye best", "Ek baar sochna agar"], "rows": [
+    ["**React**", "Meta ki UI library, components aur hooks par based", "Moderate", "Zyadatar markets me frameworks me sabse zyada", "Lagbhag sab kuch: start-ups, SaaS, dashboards, React Native se mobile", "Tumhe all-in-one opinionated framework chahiye"],
+    ["**Next.js**", "React par bana full-stack framework: routing, server rendering, API routes", "Moderate se steep (pehle React chahiye)", "High aur badh rahi hai, khaas kar start-ups me", "SEO sites, marketing plus app, AI apps, e-commerce", "Tumne abhi React nahi seekha"],
+    ["**Angular**", "Google ka complete framework, TypeScript use karta hai, routing, forms aur DI built in", "Steep", "Enterprises, banks aur IT-services projects me strong", "Badi teams, lambe chalne wale enterprise apps", "Tumhe chhote projects jaldi ship karne hain"],
+    ["**Vue**", "Progressive framework, gentle templates aur friendly API", "Gentle", "Moderate; India me React se kam, kuch regions aur agencies me solid", "Chhote se mid products, agencies, quick prototypes", "Tumhari target companies sirf React maangti hain"],
+    ["**Svelte**", "Compiler-based framework, boilerplate bahut kam", "Gentle", "Chhoti, par developers ko pasand", "Performance-focused sites, personal projects, chhoti teams", "Tumhara goal sabse zyada job openings hai"]
+  ]},
+  {"text": "Dhyan do, \"best\" aur \"sabse zyada jobs\" alag columns hain. Beginner ko pehle jobs aur learning resources chahiye. Elegance baad me aa jayegi."},
+  {"text": "React"},
+  {"text": "React ek JavaScript library hai jisse user interfaces chhote reusable tukdon se bante hain, jinhe components kehte hain. Ye Meta (Facebook) me bani thi. Ye bahut widely adopted hai: Meta ke products, Netflix, Airbnb aur Atlassian aam taur par bataye jaane wale users hain, aur start-ups ka bada hissa isi par build karta hai."},
+  {"items": [
+    "**Log ise kyun chunte hain:** sabse bada ecosystem, ginti ke bina tutorials, bahut saari libraries, aur zyadatar markets me frontend frameworks me sabse zyada job listings.",
+    "**Learning curve:** pehle solid JavaScript chahiye (arrays, destructuring, closures, async). Phir hooks (`useState`, `useEffect`) natural lagne me ek-do hafte lagte hain.",
+    "**Ye kya nahi deta:** routing, data fetching aur project structure tumhe khud choose karna padta hai. Isi azaadi ki wajah se kai teams uske upar Next.js jaisa framework lagati hain."
+  ]},
+  {"text": "Next.js"},
+  {"text": "Next.js React par bana framework hai, jise Vercel maintain karta hai. Ye file-based routing, server-side rendering, server components, API routes aur performance aur SEO ke liye achhe defaults jodta hai. Kai start-ups aur AI products ise apna main web app framework banate hain."},
+  {"text": "**Server-side rendering** simple words me: plain React me browser ko aam taur par lagbhag khaali page aur JavaScript milta hai, aur screen browser khud banata hai. Server rendering me page already bhara hua aata hai, jaise printed form jo bhara hua ho, na ki khaali form jis par instructions likhe hon. Log content jaldi dekhte hain aur search engines use padh sakte hain."},
+  {"title": "Order matter karta hai", "text": "Next.js React ka alternative nahi hai. Ye React plus extra features hai. Pehle plain React seekho, phir Next.js par jao. Jo log Next.js se shuru karte hain wo aksar nahi bata pate ki kaunsa behaviour React ka hai aur kaunsa Next.js ka."},
+  {"title": "Kya kis par tika hai", "layers": [
+    {"label": "Next.js, Nuxt, SvelteKit", "sub": "app framework: routing, server rendering, data loading"},
+    {"label": "React, Vue, Svelte", "sub": "UI layer: components aur state"},
+    {"label": "HTML, CSS, JavaScript", "sub": "jo browser asal me chalata hai"}
+  ], "caption": "Har layer apne neeche wali par bani hai. Angular ek hi framework me upar ki dono layers cover kar leta hai."},
+  {"text": "Angular"},
+  {"text": "Angular Google ka complete, opinionated framework hai. Isme TypeScript, routing, forms, HTTP client, dependency injection aur ek standard project structure saath aata hai. Teams ko predictability pasand hoti hai, isliye ye badi enterprise, banking aur IT-services projects me common hai, aur Google apne kuch products me bhi ise use karta hai."},
+  {"items": [
+    "**Log ise kyun chunte hain:** kaam karne ka ek hi official tarika, jo badi teams aur lambe chalne wale applications ko suit karta hai.",
+    "**Learning curve:** zyada steep. Shuru me hi modules ya standalone components, decorators, RxJS observables aur dependency injection se saamna hota hai.",
+    "**Reality check:** Angular openings React se kam hain, lekin steady hain, khaas kar services aur enterprise hiring me."
+  ]},
+  {"text": "Vue aur Svelte"},
+  {"text": "**Vue** apni gentle learning curve aur saaf documentation ke liye pasand kiya jata hai. GitLab jaisi jaani-maani companies ise use karti hain, aur Asia aur Europe ke kuch hisson me iski badi community hai. **Svelte** tumhare components ko chhote, fast JavaScript me compile kar deta hai aur boilerplate bahut kam hai. The New York Times jaisi teams ne ise interactive pieces ke liye use kiya hai. Dono seekhne me maza aata hai."},
+  {"text": "Fresher ke liye sachchi downside ye hai: zyadatar Indian cities me React se kam job openings, aur interview-focused resources bhi kam. Naukri lagne ke baad ya apne products banate waqt ye bahut achhe second frameworks hain."},
+  {"tabs": [
+    {"label": "React", "notes": [
+      {"text": "State ek hook me rehti hai. Use update karne par component dobara render hota hai."},
+      {"text": "JSX: HTML jaisi syntax jo JavaScript ke andar likhi jati hai."}
+    ]},
+    {"label": "Vue", "notes": [
+      {"text": "ref() ek reactive value banata hai."},
+      {"text": "Template syntax plain HTML ke kareeb rehti hai."}
+    ]},
+    {"label": "Svelte", "notes": [
+      {"text": "Svelte 5 me $state reactive state mark karta hai. Na hooks, na imports."}
+    ]}
+  ]},
+  {"text": "Ek hi button, teen styles. Agar teeno tumhe readable lag rahe hain, to matter concepts karte hain, syntax nahi."},
+  {"text": "Walkthrough: ek click par kya hota hai"},
+  {"text": "Teeno buttons alag dikhte hain, par har framework ka kaam wahi hai: screen ko data ke hisaab se match rakhna. React wala version follow karo."},
+  {"title": "React counter me ek click", "steps": [
+    {"label": "Screen par \"Clicked 0 times\" dikh raha hai", "sub": "cyan"},
+    {"label": "Tum click karte ho: onClick chalta hai", "sub": "amber"},
+    {"label": "setCount(1) nayi value store karta hai", "sub": "violet"},
+    {"label": "React Counter ko dobara call karta hai", "sub": "violet"},
+    {"label": "Wo naye result ko purane se compare karta hai", "sub": "gray"},
+    {"label": "Screen par sirf badla hua text update hota hai", "sub": "green"}
+  ]},
+  {"title": "Value badli, ye kaun notice karta hai?", "head": ["Option", "Value kaise badalte ho", "Screen ko kaise pata chalta hai"], "rows": [
+    ["Plain JavaScript", "Variable assign karo", "Pata nahi chalta. Page tumhe khud update karna padta hai"],
+    ["React", "Setter call karo, `setCount`", "Setter ek naya render schedule karta hai"],
+    ["Vue", "`ref` badlo", "Vue track karta hai ki kin hisson ne use use kiya"],
+    ["Svelte", "`$state` value assign karo", "Compiler update wire kar deta hai"]
+  ]},
+  {"title": "Real life me", "text": "Plain JavaScript ek notice board hai jise har change par tumhe haath se dobara likhna padta hai. Framework wo board hai jo register se juda hai: register me number badlo aur board khud update ho jata hai."},
+  {"text": "Kaun aam taur par kya use karta hai"},
+  {"title": "Company type ke hisaab se frontend", "head": ["Company type", "Pehli choice", "Ye bhi common", "Saath me kya seekhein"], "rows": [
+    ["Product start-ups, SaaS", "React, Next.js", "Vue", "TypeScript, Tailwind CSS, data fetching"],
+    ["IT-services aur enterprises", "Angular, React", "Vue (kam hi)", "TypeScript, RxJS (Angular ke liye), REST APIs"],
+    ["Big tech", "React aur internal frameworks", "Google me Angular", "Strong JavaScript, DSA, browser internals"],
+    ["AI-first start-ups", "Next.js, React", "Svelte (kam hi)", "Streaming responses, TypeScript, server actions"],
+    ["Agencies aur freelancers", "React, Next.js, WordPress", "Vue, plain HTML/CSS", "Performance, SEO, accessibility"]
+  ]},
+  {"q": "Next.js ke baare me kaun sa statement sahi hai?", "options": ["Ye React ko poori tarah replace karta hai", "Ye React ke upar bana framework hai, isliye pehle React seekho", "Ye ek database hai", "Ye sirf Angular ke saath chalta hai"], "why": "Next.js components ke liye React use karta hai aur routing, server rendering wagairah jodta hai. Pehle React samajh loge to Next.js bahut aasaan ho jata hai."},
+  {"text": "Meri recommendation"},
+  {"title": "Agar confuse ho, to React chuno", "text": "React (TypeScript ke saath, phir Next.js) zyadatar students aur career switchers ke liye sabse safe default hai: sabse zyada listings, sabse achhe learning resources, aur ye React Native, Next.js aur AI-app kaam me bhi kaam aata hai. Angular tabhi chuno jab tumhara target IT-services ya enterprise roles hon aur jo listings tumne collect ki hain unme Angular dikha ho."},
+  {"items": [
+    {"title": "HTML aur CSS", "text": "3 static pages banao jo mobile aur desktop dono par achhe dikhein."},
+    {"title": "JavaScript", "text": "Functions, arrays, objects, promises, fetch. Bina framework ke ek chhota to-do app banao."},
+    {"title": "Git aur GitHub", "text": "Roz commit karo. Sab kuch push karo."},
+    {"title": "React", "text": "Components, props, state, hooks, forms, API se data fetch karna."},
+    {"title": "TypeScript", "text": "Jo React project tum pehle poora kar chuke ho usme types jodo."},
+    {"title": "Next.js", "text": "Routing aur server rendering, jab React aasaan lagne lage."}
+  ]},
+  {"text": "Kab kaunsa NAHI chunna"},
+  {"head": ["Option", "Abhi skip karo agar..."], "rows": [
+    ["React", "Tumhe jo bhi jobs chahiye wo saaf taur par Angular maangti hain, jaise koi specific bank ya services account"],
+    ["Next.js", "Tumne kam se kam do React projects nahi banaye"],
+    ["Angular", "Tum complete beginner ho, TypeScript ya OOP nahi aata, aur jaldi wins chahiye"],
+    ["Vue", "Tumhe aise city me maximum job count chahiye jahan listings me React chhaya hua hai"],
+    ["Svelte", "Tum developer ki khushi se zyada pehli job ke chances optimise kar rahe ho"]
+  ]},
+  {"q": "Tum ek React project kholte ho aur samajh nahi aata ki list update kyun nahi ho rahi. Kaun si knowledge sabse zyada kaam aayegi?", "options": ["Teen aur frameworks aana", "Solid JavaScript, khaas kar arrays aur objects", "Next.js ki settings ratna", "Alag code editor"], "why": "UI libraries JavaScript ke upar patli layers hain. Beginner ko jo zyadatar \"framework bugs\" milte hain wo asal me arrays, objects ya async code ke galat use ke bugs hote hain."},
+  {"title": "Symptom, cause, fix", "head": ["React me beginner ki problem", "Cause", "Fix"], "rows": [
+    ["Value badli par screen nahi badli", "Array ya object ko wahin edit kar diya", "Naya banao aur use set karo"],
+    ["Page loop me chala gaya ya freeze ho gaya", "Rendering ke dauran setter call ho raha hai, ya effect wahi cheez update kar raha hai jis par wo depend karta hai", "Use event handler me le jao ya dependencies fix karo"],
+    ["\"Each child should have a unique key\" warning", "List items ka koi stable id nahi hai", "Apne data se har item ko ek `key` do"],
+    ["Click handler turant chal jata hai", "`onClick={save()}` likha", "`onClick={save}` ya `onClick={() => save(id)}` likho"]
+  ]},
+  {"title": "Khud try karo", "text": "Pehle plain HTML aur JavaScript se ek counter banao: ek button aur ek number. Uske baad hi use apne chune hue framework me dobara banao. Sahi result: dono click par count badhate hain, aur tum bata sakte ho ki plain version me kaunsi line page update karti hai aur framework version me aisi line kyun nahi chahiye."},
+  {"title": "Interview angle", "items": [
+    {"q": "Angular nahi, React kyun?", "a": "React ek library hai jo UI par focus karti hai aur iska ecosystem bahut bada hai, to main har project ke liye tools choose kar sakta hu, aur mere target market ki listings me ye sabse zyada maanga gaya. Angular badi, structured teams ke liye bahut achha hai, aur mujhe pata hai ki core ideas (components, services, routing) dono me carry hote hain."},
+    {"q": "React aur Next.js me kya difference hai?", "a": "React components se UI banata hai. Next.js React ke upar bana framework hai jo routing, server-side rendering, server components, API routes aur build optimisations jodta hai. Akela React zyadatar browser me chalta hai, jab tak aap ye pieces khud na jodo."},
+    {"q": "Framework wo kya deta hai jo plain JavaScript nahi deta?", "a": "UI ko state ke saath sync rakhne ka structured tarika, reusable components, routing, aur bada ecosystem. Iski keemat bundle size aur learning curve hai, isiliye pehle plain JavaScript samajhna matter karta hai."}
+  ]},
+  {"items": [
+    "HTML, CSS aur JavaScript sabse pehle, koi exception nahi.",
+    "React sabse safe default hai: sabse zyada listings aur sabse bada ecosystem.",
+    "Next.js matlab React plus routing, rendering aur bahut kuch. Pehle React seekho.",
+    "Angular enterprise aur IT-services hiring me fit hota hai; steeper hai par structured.",
+    "Vue aur Svelte friendly aur achhe hain, par entry-level openings kam hain.",
+    "Agar unsure ho, to React chuno, TypeScript jodo, phir Next.js."
+  ]}
+ ]
+}

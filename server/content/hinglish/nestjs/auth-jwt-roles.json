@@ -1,0 +1,120 @@
+{
+ "title": "JWT aur roles ke saath authentication",
+ "summary": "Passwords hash karo, tokens issue karo, har route ko default se protect karo aur role aur ownership checks lagao.",
+ "part": "Part 3 · A real application",
+ "blocks": [
+  {"text": "Do alag sawaal, jinhe log aksar mila dete hain. **Authentication**: tum kaun ho? **Authorization**: tumhe kya karne ki ijazat hai? Pehla sawaal fail ho to **401**; doosra fail ho to **403**."},
+  {"title": "Hotel ka key card", "text": "Reception par tum ek baar passport dikhate ho aur key card milta hai (login aur token). Card tumhara room aur gym kholta hai, staff office nahi (authorization). Card checkout par expire ho jata hai, aur doors card ko khud check karte hain, reception ko phone kiye bina."},
+  {"text": "JWT kya hai"},
+  {"text": "**JSON Web Token** ek string hai jisme teen parts dots se jude hote hain: header, payload aur signature. Server use ek secret se sign karta hai. Baad me wo check kar sakta hai ki token usi ne issue kiya tha aur kisi ne edit nahi kiya. ==Payload sirf encoded hota hai, encrypted nahi==: jiske paas token hai wo use padh sakta hai."},
+  {"title": "Teen parts", "rows": [
+    {"label": "token"},
+    {"label": "andar kya hai"}
+  ], "caption": "Payload ka ek character badlo aur signature match nahi karega."},
+  {"title": "Login, phir ek protected request", "messages": [
+    {"text": "POST /auth/login (email, password)"},
+    {"text": "access token"},
+    {"text": "GET /tasks  Authorization: Bearer ..."},
+    {"text": "token valid: req.user set karo"},
+    {"text": "200 mere tasks"}
+  ]},
+  {"text": "Pehle passwords"},
+  {"text": "Password kabhi store mat karo. **Hash** store karo: ek jaanboojh kar slow, one-way function ka output, jisme random salt pehle se hota hai. `bcrypt`, `argon2` aur Node ka apna `scrypt` sab accepted choices hain. SHA-256 jaisa fast hash nahi hai."},
+  null,
+  {"title": "auth/auth.service.ts", "notes": [
+    {"text": "12 cost hai: jitna zyada, utna slow tumhare liye bhi aur attackers ke liye bhi"},
+    {"text": "Hash kabhi return mat karo"},
+    {"text": "Dono cases ke liye ek hi message, taaki attackers ko pata na chale kaunse emails exist karte hain"},
+    {"text": "sub (subject) user id ke liye standard claim hai"}
+  ]},
+  {"text": "`findByEmailWithHash` ko hidden column maangna padega, jaise `repo.findOne({ where: { email }, select: { id: true, role: true, passwordHash: true } })`. `email` par unique constraint bhi rakho: ek hi pal me do sign-ups dono pehla check pass kar sakte hain."},
+  {"text": "Module wire karo"},
+  {"title": "auth/auth.module.ts", "notes": [
+    {"text": "JwtService har jagah injectable ho jata hai"},
+    {"text": "Chhoti life chori hue token ka nuksaan limit karti hai"},
+    {"text": "Ab har route ko token chahiye"},
+    {"text": "Doosre number par register hua, taaki jab ye chale tab req.user pehle se ho"}
+  ]},
+  {"text": "Auth guard, aur public routes"},
+  {"text": "Sab kuch default se protect karna zyada safe hai: ==decorator bhool gaye to route locked rahega, open nahi==. Kuch gine chune public routes ko explicitly mark kiya jata hai."},
+  {"title": "auth/auth.guard.ts", "notes": [
+    {"text": "@Public(true) ki tarah use karo"},
+    {"text": "\"Bearer abc.def.ghi\" do parts me split ho jata hai"},
+    {"text": "Signature aur expiry check karta hai; algorithm pin karna ek safety habit hai"},
+    {"text": "Bad token: 401"}
+  ]},
+  {"title": "Ise use karne wale controllers", "notes": [
+    {"text": "Tumhara apna parameter decorator, taaki handlers req ko chhue hi nahi"},
+    {"text": "Register ya login karne ke liye token nahi chahiye"},
+    {"text": "Protected hai, kyunki guard global hai"}
+  ]},
+  {"text": "Ek token ko follow karo"},
+  {"head": ["Step", "Kya exist karta hai", "Kahan"], "rows": [
+    ["Login succeed hota hai", "`{ sub: 7, role: \"member\" }`", "AuthService"],
+    ["`signAsync`", "`iat` (issued at) aur `exp` (issued at plus 900 seconds) jodta hai, phir sign karta hai", "JwtService"],
+    ["Client use store karta hai", "do dots wali ek lambi string", "Browser ya app"],
+    ["Agli request", "`Authorization: Bearer <string>`", "Request header"],
+    ["`verifyAsync`", "signature check hota hai, `exp` ki ab se tulna hoti hai", "AuthGuard"],
+    ["Handler", "`@CurrentUser()` `{ sub: 7, role: \"member\", iat, exp }` deta hai", "Controller"]
+  ]},
+  {"text": "Dhyan do ki protected request par database se kuch puchha nahi jata. Ek line me yahi JWT ki speed advantage bhi hai aur kamzori bhi: server wahi maanta hai jo usne pehle sign kiya tha, chahe user ek minute pehle delete ho chuka ho."},
+  {"text": "Roles"},
+  {"text": "Lifecycle lecture ke `RolesGuard` ko ab wo mil gaya jo use chahiye, kyunki `req.user.role` exist karta hai."},
+  null,
+  {"text": "Sirf roles kaafi nahi hote. Ek `member` tasks edit kar sakta hai, par sirf **apne**. Ye **ownership check** hai, aur ye query ya service me hota hai: `findOneBy({ id, owner: { id: user.sub } })`. Ise chhod dene par wo common hole banta hai jise **IDOR** (insecure direct object reference) kehte hain: URL me id badlo aur kisi aur ka data padh lo."},
+  {"title": "Status codes", "head": ["Situation", "Status"], "rows": [
+    ["Token nahi, bad token, expired token", "401"],
+    ["Valid token, role allowed nahi", "403"],
+    ["Kisi aur ka record", "404 (ya 403); 404 kam batata hai"]
+  ]},
+  {"text": "Expiry, refresh aur logout"},
+  {"text": "Signed token expire hone tak valid rehta hai; server ke paas use hatane ki koi list nahi hoti. Isliye access tokens chhote rakhte hain, aur naye lene ke liye ek doosra long-lived **refresh token** use hota hai, jo (hashed) database me store hota hai. Logout refresh token delete kar deta hai. Role change tab effect me aata hai jab agla access token issue ho."},
+  {"title": "Refresh cycle", "steps": [
+    {"label": "Access token expire hota hai"},
+    {"label": "Refresh token bhejo"},
+    {"label": "Database me check karo"},
+    {"label": "Naya access aur refresh", "sub": "purana refresh revoke"}
+  ], "caption": "Har baar refresh token badalne ko rotation kehte hain. Purane ka dobara use hona chori ka signal hai."},
+  {"title": "Refresh endpoint, simplified", "notes": [
+    {"text": "Sirf hash store hota hai. Random token ke liye fast hash chalta hai, password ke ulat"},
+    {"text": "Har refresh token sirf ek baar kaam karta hai"},
+    {"text": "Random bytes, JWT nahi: ise bas database me dhoondha jata hai"},
+    {"text": "User ko dobara padho taaki role change effect me aaye"}
+  ]},
+  {"text": "`sessions`, `sha256` aur `inDays` tumhare apne chhote helpers hain. Production me revoke aur create ek hi transaction me karo taaki do simultaneous refreshes dono succeed na ho sakein."},
+  {"title": "Browser token kahan rakhta hai", "head": ["Jagah", "Risk", "Note"], "rows": [
+    ["`localStorage`", "Kisi bhi injected script (XSS) se padha ja sakta hai", "Simple, sabse weak"],
+    ["`httpOnly` cookie", "Apne aap bheji jati hai, isliye CSRF ka dhyan rakho", "`secure` aur `sameSite` use karo"],
+    ["Sirf memory", "Reload par chala jata hai", "Refresh cookie ke saath jodo"]
+  ]},
+  {"text": "Libraries jo tumhe dikhengi"},
+  {"head": ["Option", "Ye kya hai"], "rows": [
+    ["`@nestjs/jwt` aur apna guard", "Jo ye lecture karta hai: chhota aur clear"],
+    ["`@nestjs/passport` aur `passport-jwt`", "Existing projects me bahut common; kai login methods ke liye \"strategies\""],
+    ["`@nestjs/authentication`", "Ek naya official package (late 2026 me 1.0) jisme sessions, JWT, Google sign-in aur bahut kuch built in hai"],
+    ["Hosted provider (Auth0, Cognito, Clerk)", "Wo tokens issue karte hain; tumhara guard unhe verify karta hai"]
+  ]},
+  {"text": "Jo bhi chuno, login par `@nestjs/throttler` se rate limiting lagao taaki passwords ek minute me hazaaron baar guess na ho sakein."},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["Login khud 401 deta hai", "Global guard, route public nahi hai", "`@Public(true)`"],
+    ["Admin ko 403", "Roles guard auth se pehle chala, ya purana token", "Provider order check karo; dobara login karo"],
+    ["`secretOrPrivateKey must have a value`", "Secret load nahi hua", "`registerAsync` use karo aur env validate karo"],
+    ["Deploy ke baad har token \"invalid signature\"", "Har instance ka alag secret", "Ek shared secret"]
+  ]},
+  {"q": "JWT ke baare me kaunsa statement sahi hai?", "options": ["Payload encrypted hota hai", "Token rakhne wala koi bhi payload padh sakta hai, par signature tode bina badal nahi sakta", "Server ko har token store karna padta hai", "Ye kabhi expire nahi hota"], "why": "Signed JWT integrity bachata hai, secrecy nahi. Isme passwords ya private data mat daalo."},
+  {"title": "Interview questions", "items": [
+    {"q": "Authentication versus authorization?", "a": "Authentication identity verify karta hai (fail par 401). Authorization permissions decide karta hai (fail par 403)."},
+    {"q": "JWTs ke saath user ko logout kaise karte hain?", "a": "Refresh token delete ya revoke karo aur chhote access token ko expire hone do. Turant cut-off chahiye to denylist ya token version rakho jo har request par check ho."},
+    {"q": "Nest me roles kaise implement hote hain?", "a": "Routes par ek metadata decorator aur ek guard jo use `Reflector` se padhta hai aur auth guard ke set kiye user se compare karta hai."}
+  ]},
+  {"title": "Khud try karo", "text": "Do users banao, har ek ka ek task. User A se login karo aur user B ke task id ki request karo. Sahi result: 404. Agar task mil gaya, to tumhari query me owner condition missing hai."},
+  {"text": "Roles ka demo dena aasaan hai. Ownership wo hai jo companies ko news me laata hai."},
+  {"items": [
+    "Passwords ko slow, salted algorithm se hash karo.",
+    "JWT signed hota hai, secret nahi; use short lived rakho.",
+    "Auth guard ko global banao aur public marker se opt out karo.",
+    "Roles guard auth guard ke baad; ownership query me check karo.",
+    "Refresh tokens logout aur rotation dete hain."
+  ]}
+ ]
+}

@@ -1,0 +1,121 @@
+{
+ "title": "Components aur Templates",
+ "summary": "Har Angular screen ka building block: ek class, ek template, styles aur ye list ki wo kya use karta hai.",
+ "part": "Part 2 · Components",
+ "blocks": [
+  {"text": "Component ki anatomy"},
+  {"text": "Component me ek **class** (data aur behaviour), ek **template** (wo HTML jo wo draw karta hai) aur optional **styles** hote hain. Ye teeno kaise jud-te hain, ye Angular ek **decorator** se seekhta hai: TypeScript ka ek label jo `@` se shuru hota hai, class ke upar lagta hai, aur uske saath extra information jodta hai. Component ka decorator `@Component` hai."},
+  {"title": "src/app/product-card/product-card.ts", "notes": [
+    {"text": "Decorator ek normal class ko component bana deta hai"},
+    {"text": "Is component ka custom HTML tag. app- prefix asli tags se takraav se bachata hai."},
+    {"text": "Template kahan rakha hai"},
+    {"text": "Wo styles jo sirf is component par lagte hain"},
+    {"text": "protected: template ise padh sakta hai, bahar ka code nahi"}
+  ]},
+  {"title": "src/app/product-card/product-card.html", "notes": [
+    {"text": "Double curly braces class ka field print karte hain. Isko interpolation kehte hain."},
+    {"text": "Text aur values saath saath aa sakte hain"}
+  ]},
+  {"title": "Ek component, teen files", "steps": [
+    {"label": "Class", "sub": "name, price"},
+    {"label": "Template", "sub": "{{ name }}"},
+    {"label": "DOM", "sub": "<h2>...</h2>"}
+  ], "edges": ["data padha jata hai", "Angular render karta hai"]},
+  {"text": "Template ko class ka view samjho. Agar koi naam curly braces me dikhe, to tum class me us par ungli rakh paane chahiye."},
+  {"text": "Template ke saath Angular kya karta hai"},
+  {"text": "Tumhara HTML browser ko jaisa hai waisa nahi diya jata. Build time par Angular compiler har template ko JavaScript instructions me badal deta hai. Isiliye field name me typo ho to build fail hota hai, khali jagah nahi dikhti."},
+  {"title": "Compiled template ke do kaam", "steps": [
+    {"label": "Create (ek baar)", "sub": "h2 aur p elements banao"},
+    {"label": "Fill", "sub": "name aur price unme likho"},
+    {"label": "Kuch badla", "sub": "Angular ko khabar milti hai"},
+    {"label": "Update", "sub": "sirf wahi text dobara likho jo alag hai"}
+  ], "caption": "Har change par elements dobara nahi bante. Sirf badli hui values likhi jaati hain."},
+  {"text": "Ek component ko doosre ke andar use karna"},
+  {"text": "Doosre template me `<app-product-card />` likhna kaafi nahi hai. Us doosre component ko `ProductCard` apne `imports` me list karna padta hai. Jo components apni dependencies khud declare karte hain unhe **standalone** kehte hain, aur current Angular me yahi default hai. Purani apps components ko **NgModules** me group karti thi, aur legacy code me wo ab bhi milenge."},
+  {"title": "src/app/app.ts", "notes": [
+    {"text": "Normal TypeScript import class ko is file me laata hai"},
+    {"text": "Angular ka imports array template ko batata hai ki wo us tag ko use kar sakta hai. Dono chahiye."},
+    {"text": "template me inline HTML hota hai. Bada ho jaye to templateUrl use karo."},
+    {"text": "Har tag ek alag ProductCard object banata hai jiska apna data hota hai"}
+  ]},
+  {"title": "Screen components ka ek tree hai", "root": {"label": "App", "children": [
+    {"label": "Header", "children": [{"label": "CartBadge"}]},
+    {"label": "ProductList", "children": [{"label": "ProductCard"}, {"label": "ProductCard"}]},
+    {"label": "Footer"}
+  ]}},
+  {"title": "is not a known element", "text": "Error `'app-product-card' is not a known element` ka matlab lagbhag hamesha ye hota hai ki tum us component ke `imports` me class add karna bhool gaye jiske template me wo use ho rahi hai."},
+  {"title": "Real life me", "text": "Component office ke ek form template jaisa hai. Khali design sirf ek baar hota hai. Jitni baar use karte ho, har baar ek alag sheet milti hai jisme alag jawab ho sakte hain."},
+  {"text": "Styles andar hi rehte hain"},
+  {"text": "Component ki style file ka CSS sirf us component ke template par asar karta hai. Angular elements par ek hidden attribute lagata hai aur tumhare selectors ko usse match karne ke liye rewrite karta hai. Isko **view encapsulation** kehte hain."},
+  {"title": "Styles kahan jaate hain", "head": ["Jagah", "Kis par asar", "Kis liye use karein"], "rows": [
+    ["`src/styles.css`", "Poori app", "Resets, fonts, theme variables"],
+    ["Component CSS", "Sirf ye component", "Baaki lagbhag sab kuch"],
+    ["`:host { }`", "Component ka apna tag", "Component ka khud ka layout"],
+    ["CSS variables", "Children me neeche pass hote hain", "Encapsulation tode bina theming"]
+  ]},
+  {"title": "product-card.css", "notes": [
+    {"text": ":host ka matlab app-product-card element khud"},
+    {"text": "Custom tags default me inline hote hain, jo layout karte time logon ko surprise karta hai"},
+    {"text": "Kisi doosre component ke .card ko haath nahi lagta"}
+  ]},
+  {"text": "Component tag par hi settings"},
+  {"text": "Kabhi class ya attribute bahar wale tag par chahiye hota hai, jaise `app-stock-badge`, template ke andar kisi cheez par nahi. `@Component` ki `host` property ye set karti hai."},
+  {"title": "host bindings", "notes": [
+    {"text": "ng-content wo dikhata hai jo parent tags ke beech rakhta hai. Communication lecture me aayega."},
+    {"text": "<app-alert> par ek fixed attribute."},
+    {"text": "Ek class jo value ke saath badalti hai, host element par."}
+  ]},
+  {"text": "Pipes: format aakhri moment par karo"},
+  {"text": "**Pipe** `|` character se display ke liye value ko transform karta hai. Data jaisa hai waisa hi rehta hai. Pipes bhi `imports` array me jaate hain."},
+  {"title": "invoice-line.ts", "notes": [
+    {"text": "Har pipe component ki tarah import hota hai"},
+    {"text": "Colon ke baad ka text pipe ka argument hai"},
+    {"text": "Months 0 se shuru hote hain, to 11 matlab December"}
+  ]},
+  {"text": "Format template me karo, class me raw values rakho. Price agar formatted string me save kar di, to baad me use jod nahi sakte."},
+  {"text": "Thodi behaviour wala ek card"},
+  {"title": "stock-badge.ts", "notes": [
+    {"text": "Jab tak 3 se kam bache hain, \"low\" class lagata hai. Binding syntax agle lecture me hai."},
+    {"text": "Chhote styles template ke bagal me rakh sakte ho."},
+    {"text": "Data. signal Angular ko changes dikhata hai."},
+    {"text": "update purani value se nayi value nikalta hai; ye kabhi 0 se neeche nahi jata."}
+  ]},
+  {"title": "Walkthrough: teen clicks", "head": ["Click", "left()", "Text", "Red?"], "rows": [
+    ["start", "4", "4 left", "nahi"],
+    ["1", "3", "3 left", "nahi"],
+    ["2", "2", "2 left", "haan"],
+    ["4", "0", "Sold out", "haan"]
+  ]},
+  {"text": "Tay karna ki ek component kahan khatam ho"},
+  {"text": "Beginners aksar poora page ek hi component me daal dete hain. Chalta hai, phir file chaar sau lines ki ho jati hai aur koi use chhoona nahi chahta. Tab split karo jab screen ka koi hissa repeat ho, jab uska apna state ya behaviour ho, ya jab tum use `OrderSummary` jaisa saaf naam de sako. Har heading aur paragraph ko split mat karo, kyunki har extra component padhte time ek aur file kholni padti hai."},
+  {"title": "Split karein ya saath rakhein", "head": ["Situation", "Choice"], "rows": [
+    ["Wahi card teen jagah aata hai", "Component banao"],
+    ["Ek block ka apna button logic aur data hai", "Component banao"],
+    ["Template samajhne ke liye scroll karna padta hai", "Screen area ke hisaab se split karo"],
+    ["Markup ki do lines, ek hi baar use", "Inline rehne do"],
+    ["Sirf value ki formatting repeat hoti hai", "Pipe use karo, component nahi"]
+  ]},
+  {"text": "Components ka naam business me wo kya dikhate hain us par rakho, wo kaise dikhte hain us par nahi. `InvoiceTable` redesign ke baad bhi sahi rehta hai. `BlueBox` nahi rehta. Har feature ko apne folder me rakho, taaki component, uska template, styles aur test saath saath rahein."},
+  {"q": "Angular template me `<app-user-badge />` use hua hai aur build kehta hai ki ye known element nahi hai. Usual fix kya hai?", "options": ["Selector ko ek word me rename karo", "UserBadge class ko use karne wale component ke `imports` array me add karo", "Tag ko `index.html` me add karo", "Styles ko `styles.css` me le jao"], "why": "Standalone component sirf wahi use kar sakta hai jo uske apne `imports` me list ho. File ke upar sirf TypeScript import kaafi nahi hai."},
+  {"q": "Ek Angular component ki apni CSS file me `h2 { color: red; }` likha hai. Default settings me kaunse headings red honge?", "options": ["Application ke har `h2`", "Saare child components ke `h2` elements bhi", "Koi nahi, kyunki tag selectors allowed nahi hain", "Sirf us component ke apne template ke `h2` elements"], "why": "View encapsulation component styles ko us component ke template tak limit karta hai. Child components ka apna scope hota hai."},
+  {"title": "Symptom, cause, fix", "head": ["Kya dikhta hai", "Sambhavit wajah", "Fix"], "rows": [
+    ["`Property 'nme' does not exist`", "template me typo", "class field se match karo"],
+    ["`{{ price | currency }}` build fail hota hai", "`CurrencyPipe` `imports` me nahi hai", "add karo"],
+    ["Tag kuch bhi nahi dikhata", "template path ya selector galat hai", "`templateUrl` aur tag name check karo"],
+    ["Component tag par width ka asar nahi", "custom elements inline hote hain", "`:host { display: block; }`"],
+    ["Styles child component tak nahi pahunchte", "view encapsulation", "child ke andar style karo, ya CSS variable pass karo"]
+  ]},
+  {"title": "Khud try karo", "text": "Ek `ProfileCard` banao jisme name, role aur joining date ho, date `date` pipe se dikhao, aur use `App` me teen baar use karo. Sahi tab hai jab teen cards dikhein, card CSS ka `border` rule sirf cards par lage, aur DevTools har card ko wrap karta hua `app-profile-card` element dikhaye."},
+  {"items": [
+    {"q": "Angular me standalone component kya hota hai?", "a": "Aisa component jo apni template dependencies apne `imports` array me khud declare karta hai, NgModule me declare hone ki jagah. Current Angular me ye default hai, aur ab `standalone: true` likhne ki zarurat nahi."},
+    {"q": "Angular component styles ko leak hone se kaise rokta hai?", "a": "Default me wo emulated view encapsulation use karta hai. Component ke elements par unique attributes lagata hai aur CSS selectors ko unhe include karne ke liye rewrite karta hai. `ViewEncapsulation.None` ise off karta hai, aur `ShadowDom` browser ka native isolation use karta hai."},
+    {"q": "Pipe kya hai?", "a": "Ek template transformation jo `value | name:argument` ki tarah likhi jati hai. Ye value kaise dikhe ye badalti hai, value ko nahi. Pure pipes, jo default hain, sirf tab dobara chalte hain jab unka input ya arguments badle."}
+  ]},
+  {"items": [
+    "Component ek class, template aur styles hai, jo `@Component` se jude hote hain.",
+    "Template jo bhi component aur pipe use kare, sab `imports` me list karo.",
+    "Component CSS scoped hota hai. `:host` component tag ko style karta hai.",
+    "Pipes values ko sirf display ke liye format karte hain."
+  ]}
+ ]
+}

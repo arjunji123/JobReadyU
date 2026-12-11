@@ -1,0 +1,180 @@
+{
+ "title": "Styling, Images, Fonts aur SEO",
+ "summary": "App ko achha dikhao, tez load karao, aur search aur link previews me sahi tarah se dikhao.",
+ "part": "Part 3 · Building a Full App",
+ "blocks": [
+  {"text": "Jo app chalta to hai par plain dikhta hai, load hote waqt idhar-udhar kudta hai aur share karne par sirf ek nanga link banta hai, wo poora bana hua nahi lagta. Next.js me in teeno ke liye built-in tools hain."},
+  {"text": "Styling ke teen tarike"},
+  {"head": ["Option", "Kaise kaam karta hai", "Kiske liye achha"], "rows": [
+    ["Global CSS", "Poore app ke liye normal CSS", "Resets, base fonts, variables"],
+    ["CSS Modules", "Class names jo sirf ek file ke liye private hain", "Component styles"],
+    ["Tailwind CSS", "JSX me chhoti utility classes", "Fast UI kaam, design consistency"]
+  ]},
+  {"text": "Global CSS ek hi baar, root layout me import hota hai. **CSS Module** wo file hai jo `.module.css` par khatam hoti hai. Next.js uski classes ke naam unique bana deta hai, isliye do files dono `.card` use kar sakti hain bina takraye."},
+  {"title": "components/Card.module.css", "notes": [
+    {"text": "Sirf use ke liye private jo ye file import kare."}
+  ]},
+  {"title": "components/Card.js", "notes": [
+    {"text": "Ek object jo tumhare naam ko generated naam se map karta hai."},
+    {"text": "Template string se classes combine karo."}
+  ]},
+  {"text": "**Tailwind** ke saath tum `<div className=\"rounded-xl border p-4\">` jaisi classes likhte ho. `create-next-app` ise tumhare liye setup kar deta hai, `globals.css` me `@import 'tailwindcss';` ke saath. Teeno options Server Components me chalte hain. Kuch **CSS-in-JS** libraries (jinke styles runtime par JavaScript me likhe jaate hain) ko extra setup aur Client Components chahiye, isliye choose karne se pehle check kar lo."},
+  {"text": "Global styles aur Tailwind practice me"},
+  {"title": "app/globals.css", "notes": [
+    {"text": "Tailwind laata hai. Tailwind use nahi karte to hata do."},
+    {"text": "Ek CSS variable jo modules me bhi reuse ho sakta hai."}
+  ]},
+  {"title": "Wahi card Tailwind classes ke saath", "notes": [
+    {"text": "Prefix class ko medium screens aur usse bade par lagata hai."},
+    {"text": "Poore class names likho. Tailwind wo names nahi dekh sakta jo tum tukdon se banate ho."}
+  ]},
+  {"text": "Ek project me ek main approach chuno. Teen styling systems mix karna codebase ko badalna mushkil banane ka sabse tez tarika hai."},
+  {"title": "Ek darzi", "text": "Plain `img` har visitor ko wahi bada sa suit thama deta hai. `next/image` visitor ka naap leta hai aur jo fit ho wahi bhejta hai, aur hanger par jagah reserve rakhta hai taaki aane par kuch kude nahi."},
+  {"text": "Images"},
+  {"text": "Images aam taur par page ka sabse bhaari hissa hoti hain. `next/image` ka `<Image>` component unhe har device ke hisaab se resize karta hai, modern formats serve karta hai aur unhe **lazy load** karta hai (sirf tab jab dikhne wali ho). Ye jagah bhi reserve karta hai, isliye text kudta nahi. Us kudne ko **layout shift** kehte hain."},
+  {"text": "Width aur height ka itna hungama kyun? Browser picture aane se pehle page layout kar leta hai. Agar use shape pata ho, to wo sahi size ka gap chhod deta hai. Nahi to image aate hi text neeche kud jaata hai, aur reader apni line kho deta hai."},
+  {"title": "Image source ke do kinds", "notes": [
+    {"text": "Static import: Next.js ko size pehle se pata hai."},
+    {"text": "Loading ke waqt blurred preview dikhata hai."},
+    {"text": "Screen readers padhte hain. Sirf decoration ke liye alt=\"\" use karo."},
+    {"text": "Path ya URL strings ke liye zaroori hai, jagah reserve karne ke liye."}
+  ]},
+  {"title": "Ek bada hero jo apna box bhar de", "notes": [
+    {"text": "fill ko ek positioned parent chahiye jiska size ho."},
+    {"text": "Browser ko batata hai ki wo kitna chauda dikhega, taaki wo itni chhoti file chune jo kaafi ho."},
+    {"text": "Top par ek main image ke liye. Purane priority prop ki jagah leta hai."}
+  ]},
+  {"text": "Doosre domain ki images config me allow karni padti hain. Isse ajnabi tumhare image optimiser ko apni files ke liye use nahi kar paate."},
+  {"title": "next.config.mjs", "notes": [
+    {"text": "Allow list."},
+    {"text": "Jitna ho sake narrow rakho."}
+  ]},
+  {"title": "Image ki problems", "head": ["Symptom", "Wajah aur fix"], "rows": [
+    ["Unconfigured host ka error", "Domain ko `remotePatterns` me add karo"],
+    ["`fill` image dikhti nahi", "Parent ki height ya `position` nahi hai"],
+    ["Phones par huge file", "`fill` ke saath `sizes` missing hai"],
+    ["Main image der se aati hai", "Usme `preload` ya `loading=\"eager\"` add karo"],
+    ["Picture kheench gayi", "`objectFit` ya sahi aspect ratio use karo"]
+  ]},
+  {"text": "Resizing tumhare server (ya host) par tab hota hai jab pehli baar koi size maanga jaata hai, aur result cache ho jaata hai. Bahut chhote icons aur logos aam taur par **SVG** files ke roop me behtar hote hain, jo aise drawings hain jo kisi bhi size par sharp rehte hain."},
+  {"text": "Fonts aur scripts"},
+  {"text": "`next/font` font ko build time par download karta hai aur tumhari apni site se serve karta hai. Visitors Google ko koi request nahi bhejte, aur matched fallback text ko shift hone se rokta hai."},
+  {"title": "app/layout.js", "notes": [
+    {"text": "Sirf wahi characters download karo jo chahiye."},
+    {"text": "Ek baar lagao aur poora page use karega."}
+  ]},
+  {"q": "`next/font` Google font ke saath kya karta hai?", "options": [
+    "Use build time par download karta hai aur tumhari apni site se serve karta hai",
+    "Har visit par use Google se load karta hai",
+    "Text ko images me convert kar deta hai",
+    "Sirf wahi fonts use karta hai jo device me pehle se hain"
+  ], "why": "Build time par self-host karne se visitor se third party ko request nahi jaati aur layout shift rokne me madad milti hai."},
+  {"text": "Apni font files ke liye `next/font/local` use karo. Analytics jaise third-party scripts ke liye `next/script` ka `<Script>` use karo, `strategy=\"afterInteractive\"` (default) ya `\"lazyOnload\"` ke saath, taaki wo tumhara page na rokein."},
+  {"title": "Ek image request ke saath kya hota hai", "steps": [
+    {"label": "Browser", "sub": "srcset se ek width chunta hai"},
+    {"label": "/_next/image", "sub": "us width aur quality ko maangta hai"},
+    {"label": "Optimiser", "sub": "resize aur convert karta hai, ek baar"},
+    {"label": "Cache", "sub": "agle visitor ko turant mil jaata hai"}
+  ]},
+  {"text": "Metadata aur SEO"},
+  {"text": "**Metadata** page ke baare me wo information hai jo uske `<head>` me hoti hai: tab title, search result ke neeche description, shared link me picture. Fixed values ke liye ek `metadata` object export karo."},
+  {"title": "Jab koi tumhara link share karta hai to kya hota hai", "messages": [
+    {"text": "URL paste karta hai"},
+    {"text": "page request karta hai"},
+    {"text": "title aur Open Graph tags ke saath HTML"},
+    {"text": "og:image request karta hai"},
+    {"text": "preview card dikhata hai"}
+  ], "caption": "Preview tumhare HTML ke tags se banta hai, is se nahi ki page screen par kaisa dikhta hai."},
+  {"title": "app/layout.js (metadata wala hissa)", "notes": [
+    {"text": "Relative image paths ko full URLs me badalta hai."},
+    {"text": "Tab use hota hai jab koi page title set nahi karta."},
+    {"text": "Child ka title 'About' ban jaata hai 'About | DevBlog'."}
+  ]},
+  {"text": "Jab values data par depend karti hain, to ek async `generateMetadata` function export karo. Tumhara cached `getPost` reuse hota hai, isliye isme extra query nahi lagti."},
+  {"title": "app/blog/[slug]/page.js (metadata wala hissa)", "notes": [
+    {"text": "Page ke jaise hi params. Sirf server par."},
+    {"text": "Open Graph tags social apps aur chat me link previews control karte hain."}
+  ]},
+  {"text": "Kuch metadata bas `app/` me ek special naam wali file hoti hai."},
+  {"title": "File conventions", "head": ["File", "Kya banata hai"], "rows": [
+    ["`favicon.ico`, `icon.png`", "Tab aur app icons"],
+    ["`opengraph-image.png` ya `.js`", "Link preview picture"],
+    ["`sitemap.js`", "`/sitemap.xml`, search engines ke liye tumhare pages ki list"],
+    ["`robots.js`", "`/robots.txt`, crawlers kaun se paths par ja sakte hain"]
+  ]},
+  {"title": "app/sitemap.js", "notes": [
+    {"text": "Tumhare pages ke same data se banta hai."},
+    {"text": "Hamesha full URLs."}
+  ]},
+  {"title": "app/blog/[slug]/opengraph-image.js", "notes": [
+    {"text": "Simple JSX ko PNG me badalta hai."},
+    {"text": "Yahan CSS ka sirf ek subset chalta hai, mainly flexbox."}
+  ]},
+  {"text": "Ek **JSON-LD** block, jo jaldi aane wala hai, aur ye metadata files machines ke liye likhe notes hain. Visitors unhe kabhi nahi dekhte. Search engines aur chat apps unhe padhkar samajhte hain ki tumhara page kya hai, bilkul parcel ke label ki tarah."},
+  {"title": "app/robots.js", "notes": [
+    {"text": "Saare crawlers par lagu."},
+    {"text": "Ek vinamra request hai, protection nahi. Private pages ko phir bhi login chahiye."}
+  ]},
+  {"text": "Structured data aur viewport"},
+  {"title": "Post page ke andar JSON-LD", "notes": [
+    {"text": "Search engines ko batata hai ki ye kis tarah ki cheez hai."},
+    {"text": "Raw text insert karta hai, isliye use safe banana padega."},
+    {"text": "Title ko script tag band karke code inject karne se rokta hai."}
+  ]},
+  {"text": "Browser ki appearance settings, jaise toolbar ka colour, ek alag export use karti hain, `export const viewport = { themeColor: '#663399' }`, `metadata` object nahi."},
+  {"title": "Link kaisa dikhta hai ye kis par depend karta hai", "head": ["Kahan dikhta hai", "Kahan se aata hai"], "rows": [
+    ["Browser tab", "`title` aur icon files"],
+    ["Search result", "`title` aur `description`"],
+    ["Chat ya social preview", "`openGraph` fields aur OG image"]
+  ]},
+  {"title": "SEO checklist", "text": "Har page ke liye unique title aur description, ek clear `<h1>`, asli `<Link>` anchors, descriptive `alt` text, ek sitemap, aur fast loading. Rich search results ke liye tum **JSON-LD** jod sakte ho, ek structured data script jo article ya product describe karta hai; jab ise user data se banao to `<` characters escape karo."},
+  {"text": "Launch se pehle apna link kisi chat app me paste karke dekho. Missing preview image wahan bahut aasaani se pakdi jaati hai."},
+  {"text": "Third-party scripts"},
+  {"title": "Analytics bina block kiye load karna", "notes": [
+    {"text": "Har script ek hi baar load karta hai, navigations ke beech bhi."},
+    {"text": "Load hone ke baad browser ke idle hone tak ruka rehta hai."}
+  ]},
+  {"title": "Script strategies", "head": ["strategy", "Kab load hota hai", "Kiske liye"], "rows": [
+    ["`beforeInteractive`", "App hydrate hone se pehle", "Kabhi kabhar ke critical scripts, root layout me"],
+    ["`afterInteractive`", "Thodi der baad (default)", "Analytics, tag managers"],
+    ["`lazyOnload`", "Idle hone par", "Chat widgets"]
+  ]},
+  {"text": "Har third-party script speed kharch karta hai aur tumhare page par jo kuch hai wo padh sakta hai. Sirf wahi jodo jo sach me chahiye, aur pehle aur baad me apne Web Vitals (lecture 10) check karo."},
+  {"text": "Accessibility polish ka hissa hai"},
+  {"items": [
+    "Asli `<button>` aur `<Link>` elements use karo, taaki keyboard chale.",
+    "Headings ko order me rakho aur `<html>` par `lang` set karo.",
+    "Har input ko label do aur focus visible rakho.",
+    "Light aur dark dono designs me colour contrast check karo."
+  ]},
+  {"text": "Ek page par launch pass"},
+  {"head": ["Check", "Kaise test karein"], "rows": [
+    ["Chhoti screen par layout", "DevTools ka device toolbar, phir ek asli phone"],
+    ["Loading me kuch kudta nahi", "Network throttle karo aur dekho"],
+    ["Keyboard use", "Har link aur button par Tab se jao"],
+    ["Tab title aur description", "View Source karo aur head dekho"],
+    ["Link preview", "Deployed URL ko chat me share karo"],
+    ["Sitemap aur robots", "`/sitemap.xml` aur `/robots.txt` kholo"]
+  ]},
+  {"text": "Lighthouse production build par chalao, dev server par nahi. Uske score ko hints ki list samjho. Ek fast page jo asli log padh aur use kar sakein, perfect number se zyada matter karta hai."},
+  {"q": "String source ke liye `<Image>` ko width aur height kyun chahiye?", "options": [
+    "Image ko rotate karne ke liye",
+    "Jagah reserve karne aur layout shift rokne ke liye",
+    "Kyunki CSS images ko size nahi de sakta",
+    "File ka naam chunne ke liye"
+  ], "why": "Image aane se pehle browser page layout kar sakta hai, isliye kuch kudta nahi."},
+  {"title": "Khud try karo", "text": "Ek page me `next/image` hero, `next/font` font aur `generateMetadata` jodo. Sahi result: loading me text nahi kudta, Network tab me image request tumhari screen ke liye resize hoti hai, aur \"View source\" me page ka apna title aur description dikhta hai."},
+  {"title": "Frontend polish ke sawaal", "items": [
+    {"q": "next/image kya optimise karta hai?", "a": "Har device ke liye file size, modern formats, lazy loading aur layout shift se bachne ke liye reserved space."},
+    {"q": "Dynamic page title kaise set karte ho?", "a": "generateMetadata export karo aur route params use karke title wala object return karo."},
+    {"q": "Google Fonts link tag ki jagah next/font kyun?", "a": "Font self-host hota hai, extra third-party request nahi lagti, aur fallback metrics layout shift ghatate hain."}
+  ]},
+  {"items": [
+    "Base ke liye Global CSS, components ke liye CSS Modules ya Tailwind.",
+    "`<Image>` ko asli `alt` text aur sahi sizing ke saath use karo.",
+    "`next/font` fonts ko self-host karta hai.",
+    "Fixed values ke liye `metadata`, data ke liye `generateMetadata`.",
+    "`sitemap.js`, `robots.js` aur `opengraph-image` file conventions hain."
+  ]}
+ ]
+}

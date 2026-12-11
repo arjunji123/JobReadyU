@@ -1,0 +1,149 @@
+{
+ "title": "Spring Data JPA: Entities aur Repositories",
+ "summary": "Bookshop ko PostgreSQL me le jao aur data access ka zyadatar code free me pao.",
+ "part": "Part 3 · Data",
+ "blocks": [
+  {"text": "Database kyun chahiye"},
+  {"text": "Humari books abhi memory me ek `Map` me rehti hain. App restart karo aur sab gayab. **Relational database** (jaise PostgreSQL) data ko rows aur columns wali **tables** me rakhta hai, disk par safe rakhta hai, aur use **SQL** naam ki language se query karte hain."},
+  {"text": "Java me database se baat karne ka low level tarika **JDBC** hai: tum SQL text likhte ho, parameters set karte ho, aur har column ko haath se object me copy karte ho. **ORM** (object relational mapping) ye copying automate kar deta hai. **JPA** (Jakarta Persistence) ORM ka Java standard hai, **Hibernate** wo library hai jo isse implement karti hai, aur **Spring Data JPA** uske upar baithkar tumhare repositories khud likh deta hai."},
+  {"title": "Kaun kya karta hai", "layers": [
+    {"label": "Tumhara BookRepository interface", "sub": "tum batate ho ki kya chahiye"},
+    {"label": "Spring Data JPA", "sub": "runtime par interface ko implement karta hai"},
+    {"label": "Hibernate (ek JPA implementation)", "sub": "objects ko SQL me aur wapas objects me badalta hai"},
+    {"label": "JDBC driver aur connection pool", "sub": "reuse hone wale connections par SQL bhejta hai"},
+    {"label": "PostgreSQL", "sub": "rows ko store karta hai"}
+  ]},
+  {"text": "**Connection pool** kuch database connections ko khula rakhta hai aur zarurat par udhaar deta hai, kyunki har request ke liye naya connection kholna slow hota hai. Boot HikariCP naam ka pool set up kar deta hai."},
+  {"text": "Pieces add karo"},
+  {"title": "pom.xml me add karo", "notes": [
+    {"text": "Spring Data JPA, Hibernate aur pool."},
+    {"text": "Driver chalane ke liye chahiye, compile karne ke liye nahi."}
+  ]},
+  {"title": "Docker se local PostgreSQL start karo", "notes": [
+    {"text": "Docker ready-made software ko ek isolated box (container) me chalata hai. Pehle isse install karo, ya PostgreSQL seedha install kar lo. -p database port ko tumhare computer se reachable banata hai."},
+    {"text": "Ek throwaway password, sirf local practice ke liye."}
+  ]},
+  {"title": "Container ke do matlab", "text": "**Spring container** wo object hai jo tumhare beans ko manage karta hai. **Docker container** ek packaged, isolated process hai. Dono ka aapas me koi lena-dena nahi."},
+  {"title": "application.yaml", "notes": [
+    {"text": "Database kahan hai aur kaun sa use karna hai."},
+    {"text": "Environment se, aur sirf local ke liye ek fallback ke saath."},
+    {"text": "Jab tak seekh rahe ho, Hibernate ko tables banane do. Ise jaldi hi migrations se replace karenge."},
+    {"text": "Ek default band karo jo poori web request ke dauran database access khula rakhta hai."},
+    {"text": "Har SQL statement print karo. Development me ye hamesha karo."}
+  ]},
+  {"text": "SQL log ko pehle din se dekho. ORM SQL chhupa deta hai, aur jo dikhe nahi use tum fix nahi kar sakte."},
+  {"text": "Class ko entity banana"},
+  {"text": "**Entity** ek aisi class hai jiske objects rows ke roop me store hote hain. `Book` record entity nahi ban sakta, kyunki Hibernate ko ek khaali object banana hota hai, use fill karna hota hai, aur baad ke changes notice karne hote hain. Isliye ye ek normal class ban jaata hai."},
+  {"text": "ORM tumhe kya likhne se bachata hai"},
+  {"title": "Plain JDBC se ek book dhoondhna", "notes": [
+    {"text": "SQL haath se likhi hui."},
+    {"text": "Har parameter position se set hota hai."},
+    {"text": "Har column ek ek karke copy hota hai. JPA ye sab ek findById call se kar deta hai."}
+  ]},
+  {"title": "Mapping ek nazar me", "head": ["Java", "Database"], "rows": [
+    ["Class `Book`", "Table `books`"],
+    ["Ek object", "Ek row"],
+    ["Field `title`", "Column `title`"],
+    ["`@Id Long id`", "Primary key"],
+    ["`int` / `Long`", "`integer` / `bigint`"],
+    ["`BigDecimal`", "`numeric(10,2)`"]
+  ]},
+  {"title": "Book.java", "notes": [
+    {"text": "Is class ke objects database rows se map hote hain."},
+    {"text": "Primary key: wo column jo row ko unique pehchaanta hai."},
+    {"text": "Number database assign karta hai."},
+    {"text": "Database khud duplicate ISBN ko mana kar deta hai."},
+    {"text": "JPA ko bina arguments wala constructor chahiye."},
+    {"text": "Har field ke liye setter se behtar ek naam wala change hota hai, jo clear padhta hai."}
+  ]},
+  {"text": "Ab record class ban gaya hai, isliye `BookResponse.from` ab `id()` aur `title()` ki jagah `getId()` aur `getTitle()` call karta hai. Yahi `StockAlertService`, demo data bean aur service par bhi lagta hai, jo ab bina id ke constructor call karti hai. Tumhari public API wahi rehti hai, aur isi wajah se humne DTO banaya tha."},
+  {"title": "Entities par Lombok @Data se bacho", "text": "Lombok ek library hai jo getters aur dusre methods generate karti hai. Uska `@Data` annotation saari fields se `equals`, `hashCode` aur `toString` bana deta hai, jo achanak related data load kar sakta hai ya infinite recursion me ghus sakta hai."},
+  {"q": "JPA entity ko bina arguments wala constructor kyun chahiye?", "options": [
+    "JSON output ke liye",
+    "Java har class ke liye ise zaroori karta hai",
+    "Primary key generate karne ke liye",
+    "JPA provider pehle object banata hai aur phir uski fields fill karta hai"
+  ], "why": "Hibernate rows load karte waqt entities instantiate karta hai. Constructor protected ho sakta hai taaki tumhara apna code use na kare."},
+  {"text": "Repository, bina likhe"},
+  {"title": "BookRepository.java", "notes": [
+    {"text": "Tumhe save, findById, findAll, deleteById, count aur bahut kuch mil jaata hai. Book entity hai, Long id ka type."},
+    {"text": "Spring method ka naam padhta hai aur query bana leta hai."},
+    {"text": "Kaun sa page, kitni rows, aur sort order."},
+    {"text": "Query khud JPQL me likho, jo table aur column names ki jagah class aur field names use karti hai."}
+  ]},
+  {"text": "`InMemoryBookRepository` delete kar do. Spring Data startup par is interface ki implementation khud bana deta hai. Interface par depend karne ka yahi fayda hai."},
+  {"title": "Wo method names jo Spring Data samajhta hai", "head": ["Method name", "Lagbhag SQL"], "rows": [
+    ["`findByTitle(t)`", "`where title = ?`"],
+    ["`findByPriceLessThan(p)`", "`where price < ?`"],
+    ["`findByStockGreaterThanOrderByTitleAsc(n)`", "`where stock > ? order by title`"],
+    ["`countByStock(n)`", "`select count(*) ... where stock = ?`"],
+    ["`findTop5ByOrderByPriceDesc()`", "`order by price desc limit 5`"]
+  ]},
+  {"text": "Jab method name itna lamba ho jaye ki ek sentence ban jaye aur koi padh na sake, to `@Query` par switch karo."},
+  {"text": "Paging"},
+  {"title": "Poori table kabhi return mat karo", "notes": [
+    {"text": "?page=0&size=20&sort=title padhta hai, in defaults ke saath."},
+    {"text": "Results ke ek page ke liye ek stable JSON shape."},
+    {"text": "Page ki har row ko public form me convert karo."}
+  ]},
+  {"title": "Library catalogue", "text": "Tum librarian se pucho ki kaun si books available hain, to wo har book uthakar tumhari table par nahi laata. Tumhe ek baar me ek shelf milti hai. Paging tumhare server aur user ke phone ke liye wahi kaam karti hai."},
+  {"text": "save asal me kya karta hai"},
+  {"title": "Entity ke states", "caption": "Jis jagah entities track hoti hain use persistence context kehte hain.", "steps": [
+    {"label": "New", "sub": "new se banayi gayi, database ko abhi pata nahi"},
+    {"label": "Managed", "sub": "tracked; changes apne aap likhe jaate hain"},
+    {"label": "Detached", "sub": "session khatam ho gaya; changes ignore hote hain"},
+    {"label": "Removed", "sub": "delete hone wali hai"}
+  ]},
+  {"text": "Ek **transaction** ke andar (database operations ka group jo ya to sab succeed hote hain ya sab fail; ye agle lecture me aayega), managed entity ko change kar dena kaafi hai. Hibernate notice karta hai aur end me ek `update` bhej deta hai. Isse **dirty checking** kehte hain."},
+  {"text": "save call kiye bina update karna"},
+  {"text": "Dirty checking update ka look badal deta hai. Tum entity load karte ho, change karte ho, aur transaction ko khatam hone dete ho. `@Transactional` annotation us method ko mark karta hai jiska database kaam ek transaction banata hai."},
+  {"title": "Price change karo", "notes": [
+    {"text": "Method khatam hone tak entity ko managed rakhta hai."},
+    {"text": "Jo object wapas aaya wo tracked hai."},
+    {"text": "Koi save call nahi. Update statement commit par bheja jaata hai."}
+  ]},
+  {"title": "Log me kya dikhta hai", "notes": [
+    {"text": "Simplified. Hibernate har column ko naam se list karta hai."},
+    {"text": "Default me saare columns likhe jaate hain, sirf badla hua nahi."}
+  ]},
+  {"title": "Surprise update", "text": "Agar tum managed entity ko sirf display ke liye badalte ho, jaise return karne se pehle title ko upper-case karna, to wo **save** ho jaayega. Entity nahi, DTO ko change karo."},
+  {"q": "Method name `findByTitleContainingIgnoreCase` tumhe kya deta hai?", "options": [
+    "Jab tak tum SQL na likho, kuch nahi",
+    "Title par exact match",
+    "Ek query jo Spring Data naam se banata hai, aur jo case ki parwah kiye bina title ke ek hisse ko match karti hai",
+    "Ek full text search engine"
+  ], "why": "Spring Data method name ko parse karke query bana leta hai. Implementation code ki zarurat nahi."},
+  {"text": "Walkthrough: save, phir read"},
+  {"title": "repository.save(book) phir findById(1)", "caption": "Ye do alag transactions dikhata hai. Ek hi transaction me dusra read memory se mil jaata hai aur koi select nahi bheja jaata.", "messages": [
+    {"text": "save(new Book(...))"},
+    {"text": "persist"},
+    {"text": "insert into books ..."},
+    {"text": "generated id 1"},
+    {"text": "wahi object, ab id set hai"},
+    {"text": "findById(1)"},
+    {"text": "select ... where id = 1"},
+    {"text": "ek row"},
+    {"text": "Book wala Optional"}
+  ]},
+  {"title": "Aam galtiyan", "head": ["Symptom", "Wajah", "Fix"], "rows": [
+    ["`No default constructor for entity`", "Protected no-argument constructor missing hai", "Use add karo"],
+    ["`No property 'titel' found for type 'Book'`", "Derived method name me typo", "Field name bilkul exact match karo"],
+    ["Startup connect nahi kar paata", "Database chal nahi raha, ya URL ya password galat hai", "`docker ps` aur datasource settings check karo"],
+    ["`duplicate key value violates unique constraint`", "Wahi ISBN do baar save hui", "Pehle check karo aur 409 se jawab do"],
+    ["`price` ka change gayab ho gaya", "Entity detached thi", "Use `@Transactional` method ke andar change karo"]
+  ]},
+  {"title": "Khud try karo", "text": "Repository me `findByPriceBetween(BigDecimal low, BigDecimal high)` add karo aur ek temporary endpoint se call karo. Sahi result: SQL log me `price between ? and ?` dikhega aur tumne koi SQL nahi likhi."},
+  {"title": "Interview questions", "items": [
+    {"q": "JPA, Hibernate aur Spring Data JPA me kya fark hai?", "a": "JPA ek specification hai. Hibernate uski implementation hai. Spring Data JPA ek layer hai jo JPA ke upar repository implementations aur queries generate karti hai."},
+    {"q": "Persistence context kya hai?", "a": "Ek transaction ke andar managed entities ka set. Wo us context me ek row ke liye ek hi object guarantee karta hai, first level cache ki tarah kaam karta hai, aur dirty checking ke liye changes track karta hai."},
+    {"q": "`save` aur `saveAndFlush` me fark?", "a": "`save` entity ko register karta hai aur SQL baad me, flush ya commit par, bheji ja sakti hai. `saveAndFlush` use turant bhejta hai, jisse constraint errors fauran dikh jaate hain."}
+  ]},
+  {"items": [
+    "Entity ek class ko table se map karti hai, `@Id` ke saath",
+    "`JpaRepository` extend karne se common operations free me mil jaate hain",
+    "Queries method names ya `@Query` se aati hain",
+    "Lists ko hamesha page karo, aur SQL log hamesha padho",
+    "Managed entities commit par apne aap update ho jaati hain"
+  ]}
+ ]
+}

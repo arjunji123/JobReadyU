@@ -1,0 +1,122 @@
+{
+ "title": "STL Containers",
+ "summary": "vector, map, unordered_map, set, stack, queue aur priority_queue, aur kab kaunsa chunna hai.",
+ "part": "Part 4 · The standard library",
+ "blocks": [
+  {"text": "Jo pehle se bana hai use dobara mat banao"},
+  {"text": "**Standard library** me tested aur fast collections pehle se milte hain. Inka common naam **STL** hai, yaani Standard Template Library. **Container** ek aisa object hai jo doosre objects ko hold karta hai. Sahi container chunna aksar decide kar deta hai ki program ek millisecond me chalega ya ek minute me."},
+  {"title": "Kitchen ki storage", "text": "Plates ka stack, counter par queue, label lagi masala rack aur phone book, ye sab storage hain, aur har ek kisi alag cheez me tez hai."},
+  {"title": "Wo containers jo tumhe chahiye", "root": {"label": "Containers", "children": [
+    {"label": "Sequence", "sub": "insertion ka order", "children": [{"label": "vector"}, {"label": "deque"}, {"label": "list"}]},
+    {"label": "Associative", "sub": "key ke hisaab se sorted", "children": [{"label": "set"}, {"label": "map"}]},
+    {"label": "Unordered", "sub": "hashed", "children": [{"label": "unordered_set"}, {"label": "unordered_map"}]},
+    {"label": "Adapters", "sub": "limited use", "children": [{"label": "stack"}, {"label": "queue"}, {"label": "priority_queue"}]}
+  ]}},
+  {"text": "Speed par ek baat: Big O"},
+  {"text": "**Big O** batata hai ki data badhne par kaam kaise badhta hai. `O(1)`: data kitna bhi ho, kaam same. `O(log n)`: bahut dheere badhta hai, ek million items ke liye lagbhag 20 steps. `O(n)`: items ki sankhya ke barabar."},
+  {"text": "vector: tumhara default"},
+  {"text": "`vector` elements ko ek ke baad ek rakhta hai. Index se padhna `O(1)` hai. End me add karna amortised `O(1)` hai, matlab average me sasta. Front me insert karna `O(n)` hai, kyunki sab kuch khisakna padta hai."},
+  {"title": "vector-growth.cpp", "notes": [
+    {"text": "Pehle se jagah reserve kar lo. Size abhi bhi 0 hai."},
+    {"text": "Index 1 se pehle insert karo."},
+    {"text": "Pehla element hata do."},
+    {"text": "Aakhri element hata do."}
+  ]},
+  {"text": "Walkthrough"},
+  {"title": "Har change ke baad vector", "rows": [
+    {"label": "pushes ke baad"},
+    {"label": "insert 15"},
+    {"label": "erase first"},
+    {"label": "pop_back"}
+  ]},
+  {"text": "**size** elements ki sankhya hai. **capacity** allocate ki gayi jagah hai. Jab push ko jagah nahi milti, vector ek bada block allocate karta hai, sab kuch wahan move karta hai aur purana block free kar deta hai. Purane block ke andar ka koi bhi pointer, reference ya iterator ab **invalid** ho jata hai."},
+  {"title": "Invalidation", "text": "`int& first = v[0]; v.push_back(1); first = 5;` freed memory me likh sakta hai. Vector ka size badalne ke baad apne references dobara lo."},
+  {"text": "map aur unordered_map: key se lookup"},
+  {"text": "**Map** key aur value ke pairs store karta hai, har key sirf ek baar. `std::map` keys ko sorted rakhta hai, aam taur par balanced tree me. `std::unordered_map` **hash table** use karta hai: ek function key ko bucket number me badal deta hai, isliye lookup average me `O(1)` hai, par koi order nahi hota."},
+  {"title": "word-count.cpp", "notes": [
+    {"text": "`[]` key missing ho to use value 0 ke saath bana deta hai, phir tum 1 add karte ho."},
+    {"text": "Har element ek pair hai, jo do naamo me khul jata hai."},
+    {"text": "Bina create kiye dhoondhta hai. `end()` ka matlab mila nahi."},
+    {"text": "C++20 ka haan ya naa wala test."}
+  ]},
+  {"title": "[] insert karta hai", "text": "`if (counts[\"coffee\"] > 0)` chupchaap `coffee` ko value 0 ke saath add kar deta hai. Sirf dekhna ho to `find`, `contains` ya `at` use karo."},
+  {"title": "Hash table ke andar (simplified)", "caption": "Ek bucket me do keys aa jayein to use collision kehte hain. Bahut saare collisions lookups ko slow kar dete hain, worst case me O(n) tak.", "rows": [
+    {"label": "bucket"},
+    {"label": "holds"}
+  ]},
+  {"text": "set: unique values"},
+  {"title": "set.cpp", "notes": [
+    {"text": "Duplicate 42 gira diya jata hai."},
+    {"text": "Batata hai ki kuch add hua ya nahi."},
+    {"text": "Pehla element jo 10 se chhota nahi hai. Ye sirf ordered containers me milta hai."}
+  ]},
+  {"text": "Pairs, tuples aur apne types ko elements ki tarah use karna"},
+  {"text": "`std::pair` do values (`first`, `second`) hold karta hai aur `std::tuple` kai values. Dono element by element compare hote hain, isliye ye achhe keys bante hain. Apna **khud ka** type `set` ya `map` me rakhna ho to wo `<` support kare, aur ek line ka spaceship operator ye de deta hai. `unordered_set` ko iske badle hash function aur `==` chahiye."},
+  {"title": "custom-keys.cpp", "notes": [
+    {"text": "Pehle `row`, phir `number` se order karta hai, aur `==` bhi deta hai."},
+    {"text": "Seat ko hash table ke liye number me badalta hai."},
+    {"text": "Hash type ko second argument me pass karo."},
+    {"text": "Sorted order me aakhri element: sabse high score."}
+  ]},
+  {"text": "deque"},
+  {"text": "**Deque** (double ended queue, \"deck\" jaisa bolte hain) dono ends par `O(1)` me add aur remove karta hai, aur phir bhi `d[i]` allow karta hai. Ye apne elements ko kai blocks me rakhta hai, isliye vector se thoda slow walk hota hai."},
+  {"title": "push_front aur push_back", "rows": [
+    {"label": "start"},
+    {"label": "push_front(10)"},
+    {"label": "push_back(40)"}
+  ]},
+  {"text": "stack, queue aur priority_queue"},
+  {"title": "adapters.cpp", "notes": [
+    {"text": "Last in, first out."},
+    {"text": "First in, first out."},
+    {"text": "Hamesha sabse bada pehle deta hai."},
+    {"text": "Ise ulta kar deta hai taaki sabse chhota pehle mile."}
+  ]},
+  {"text": "In par `pop()` element hata deta hai par kuch return nahi karta. Pehle `top()` ya `front()` se padh lo, aur khaali container par kabhi inhe call mat karo."},
+  {"title": "Operation cost", "head": ["Container", "Index", "Find", "Insert", "Ordered?"], "rows": [
+    ["`vector`", "`O(1)`", "`O(n)`", "End `O(1)`, beech me `O(n)`", "Tumhara order"],
+    ["`deque`", "`O(1)`", "`O(n)`", "Dono ends `O(1)`", "Tumhara order"],
+    ["`list`", "Nahi", "`O(n)`", "Known position par `O(1)`", "Tumhara order"],
+    ["`set`, `map`", "Nahi", "`O(log n)`", "`O(log n)`", "Sorted"],
+    ["`unordered_set`, `unordered_map`", "Nahi", "`O(1)` average", "`O(1)` average", "Nahi"],
+    ["`priority_queue`", "Sirf top", "Nahi", "`O(log n)`", "Sabse bada pehle"]
+  ]},
+  {"title": "Mujhe kaunsa chahiye?", "head": ["Zarurat", "Chuno"], "rows": [
+    ["Cheezon ki list", "`vector`"],
+    ["Key se fast lookup", "`unordered_map`"],
+    ["Keys sorted order me, ya sabse nazdeeki key", "`map`"],
+    ["Ye pehle dekha hai kya?", "`unordered_set`"],
+    ["Dono ends par add aur remove", "`deque`"],
+    ["Hamesha sabse urgent ko process karo", "`priority_queue`"]
+  ]},
+  {"text": "Common mistakes"},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["`top()` ya `front()` par crash", "Container khaali hai", "Pehle `empty()` check karo"],
+    ["Sirf padhne par bhi map badh gaya", "`m[key]` ne insert kar diya", "`find` ya `contains`"],
+    ["Purana reference rubbish dikhata hai", "Vector reallocate ho gaya", "Iske badle index rakho"],
+    ["`size() - 1` ek bahut bada number hai", "Size unsigned hai aur container khaali hai", "Pehle `empty()` test karo"],
+    ["Alag machines par output order alag aata hai", "Unordered container par loop chala rahe ho", "`map` use karo, ya print se pehle sort karo"]
+  ]},
+  {"text": "Containers ko combine karna"},
+  {"text": "Real data aksar nested hota hai. `std::unordered_map<std::string, std::vector<int>> marksByStudent;` har naam ko apni list deta hai: `marksByStudent[\"asha\"].push_back(91);` pehli baar use par khaali list bana deta hai, phir usme add karta hai. Yahan `[]` ka insert karne wala behaviour bilkul wahi hai jo tumhe chahiye."},
+  {"title": "marksByStudent", "root": {"label": "unordered_map", "sub": "naam se list", "children": [
+    {"label": "asha", "sub": "vector", "children": [{"label": "91"}, {"label": "84"}]},
+    {"label": "ravi", "sub": "vector", "children": [{"label": "78"}]}
+  ]}},
+  {"text": "`std::list` kaagaz par smart lagta hai. Practice me `vector` aam taur par jeet jata hai, kyunki saath saath rakhi memory padhna bahut tez hota hai."},
+  {"title": "Khud try karo", "text": "Numbers `4 1 4 2 1 4` program me padho aur print karo ki kitne distinct hain aur kaunsa sabse zyada baar aaya. Sahi result hai `3` distinct aur `4` teen baar."},
+  {"q": "Kaunsa container keys ko sorted order me rakhta hai?", "options": ["`unordered_map`", "`map`", "`vector`", "`queue`"], "why": "`std::map` key ke hisaab se ordered hota hai. Unordered version me koi order nahi hota."},
+  {"q": "Jab `\"x\"` map me nahi hai to `m[\"x\"]` kya karta hai?", "options": ["Error throw karta hai", "Null return karta hai", "`\"x\"` ko default value ke saath insert kar deta hai", "Compile nahi hota"], "why": "`operator[]` ek value initialised element insert karta hai."},
+  {"title": "Interview questions", "items": [
+    {"q": "`map` aur `unordered_map` me kya difference hai?", "a": "`map` ek sorted tree hai jisme operations `O(log n)` hote hain aur range queries milti hain. `unordered_map` hash table hai jisme average `O(1)` aur worst case `O(n)` hota hai, aur koi order nahi hota."},
+    {"q": "Vector grow kaise karta hai?", "a": "Jab size capacity se bahar jane wala ho, wo ek bada block allocate karta hai (aksar 1.5 ya 2 guna), elements move karta hai aur purana block free kar deta hai. Isse `push_back` amortised `O(1)` rehta hai, aur iterators aur references invalidate ho jate hain."},
+    {"q": "`reserve` aur `resize` me kya difference hai?", "a": "`reserve` sirf capacity badalta hai. `resize` elements ki sankhya badalta hai, unhe create ya destroy karke."}
+  ]},
+  {"items": [
+    "`vector` se shuru karo",
+    "Fast lookup ke liye `unordered_map`, order ke liye `map`",
+    "Map par `[]` missing keys ko insert kar deta hai",
+    "Vector grow karne par uske references aur iterators invalidate ho jate hain"
+  ]}
+ ]
+}

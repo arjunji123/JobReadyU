@@ -1,0 +1,147 @@
+{
+ "title": "Values, Types aur Coercion",
+ "summary": "var/let/const, 8 types, 0.1 + 0.2 weird kyun hai, aur == aur + asal me kaise decide karte hain ki kya karna hai.",
+ "part": "Part 2 · Core Language",
+ "blocks": [
+  {"text": "Cheezein declare karna: var, let, const"},
+  {"text": "Part 1 me tumne `let` aur `const` use karna seekha. Ab andar ki baat dekhte hain. Ek teesra, purana keyword `var` bhi hai, jise tumhe *padhna* aana chahiye kyunki purane code me wo milta hai aur interviewers ko wo bahut pasand hai. Fark style ka nahi hai. Fark hai **scope**, **re-assignment** aur **variable ko kab chhoo sakte ho** ka."},
+  {"title": "var vs let vs const", "head": ["", "`var`", "`let`", "`const`"], "rows": [
+    ["Scope", "function", "block `{ }`", "block `{ }`"],
+    ["Re-assign", "haan", "haan", "**nahi**"],
+    ["Same scope me re-declare", "haan (chup-chaap!)", "SyntaxError", "SyntaxError"],
+    ["Hoisted", "haan, `undefined` se initialise hota hai", "haan, lekin TDZ me", "haan, lekin TDZ me"],
+    ["`window` property ban jata hai", "haan (top-level, scripts me)", "nahi", "nahi"],
+    ["Aaj use karein?", "avoid karo", "jab value badalti ho", "**default choice**"]
+  ]},
+  {"title": "Is table me aaye words", "head": ["Word", "Seedha matlab"], "rows": [
+    ["block", "`{ }` ke beech ka code, jaise `if` ya loop ki body"],
+    ["re-declare", "jo naam pehle se hai usse dobara `let x` likhna"],
+    ["hoisted", "JS ko naam ki khabar uski line aane se pehle hi hoti hai (agle lecture me)"],
+    ["TDZ", "\"temporal dead zone\": naam pata hai, par use karna phir bhi error hai"],
+    ["`window`", "browser page ka global object, jo saari scripts me shared hota hai"],
+    ["strict mode", "ek safer mode (`'use strict'`, aur modules aur classes me apne aap), jo chup-chaap hone wali galtiyon ko errors bana deta hai"],
+    ["mutate", "object ko naya banane ki jagah usi me badlav kar dena"]
+  ]},
+  {"title": "const frozen nahi hota", "notes": [
+    {"text": "const BINDING (naam) ko lock karta hai, object ke andar ki value ko nahi"},
+    {"text": "Naam ko kisi naye object par point karna wahi hai jo const rokta hai"},
+    {"text": "Object.freeze object ko khud read-only bana deta hai (sirf shallow)"}
+  ]},
+  {"text": "Rule of thumb: const se shuru karo. let tabhi lagao jab compiler (yaani tum) shikayat kare. Naye code me kabhi var mat likho. Aur interview ka sawaal 'kya const object ko immutable bana deta hai?' ka sirf ek jawab hai: NAHI."},
+  {"text": "8 types"},
+  {"text": "JavaScript ki values ya to **primitives** hoti hain (akeli, simple values) ya **objects** (containers). Saat primitive types hain aur ek object type. Primitives **immutable** hote hain (value khud kabhi badli nahi ja sakti) aur value se compare hote hain. Objects reference se compare hote hain (kya ye memory me *wahi* object hai?)."},
+  {"title": "Type cheat-sheet", "head": ["Type", "Example", "`typeof`", "Notes"], "rows": [
+    ["string", "`'hi'`, `\"hi\"`", "`'string'`", "text, immutable (UTF-16 units me store hota hai)"],
+    ["number", "`42`, `3.14`, `NaN`, `Infinity`", "`'number'`", "ints AUR decimals dono ke liye 64-bit float"],
+    ["bigint", "`9007199254740993n`", "`'bigint'`", "Kisi bhi size ke integers, number ke saath mix nahi kar sakte"],
+    ["boolean", "`true`, `false`", "`'boolean'`", ""],
+    ["undefined", "`undefined`", "`'undefined'`", "Variable declare hua par abhi value nahi mili"],
+    ["null", "`null`", "`'object'` (!)", "Jaanbujh kar \"koi value nahi\". typeof ka bug 1995 se hai"],
+    ["symbol", "`Symbol(\"id\")`", "`'symbol'`", "Ek anokhi value, special property name ki tarah use hoti hai"],
+    ["object", "`{}`, `[]`, `function(){}`, `new Date()`", "`'object'` / `'function'`", "Arrays, functions, dates sab objects hain"]
+  ]},
+  {"title": "typeof aur uski mashhoor quirks", "notes": [
+    {"text": "null primitive hai, par typeof object bolta hai. === null se check karo"},
+    {"text": "NaN ka matlab \"Not a Number\" hai, phir bhi uska type number hai"},
+    {"text": "typeof arrays aur objects me fark nahi kar pata, Array.isArray use karo"}
+  ]},
+  {"title": "null vs undefined", "text": "`undefined` = JS khud bol raha hai 'abhi kuch assign nahi hua' (missing arg, missing property, return nahi kiya). `null` = *tum* bol rahe ho 'jaanbujh kar khali hai'. `null == undefined` true hai, `null === undefined` false hai."},
+  {"text": "Numbers: 0.1 + 0.2, 0.3 kyun nahi hota"},
+  {"text": "Har JS number 64 bits me binary fraction ki tarah store hota hai (is standard ko IEEE-754 kehte hain, aur format ko *double* ya *floating-point* number). Kuch decimals, jaise 0.1, binary me bilkul exact store nahi ho sakte, bilkul waise hi jaise 1/3 decimal me exact nahi likha ja sakta. Python, Java aur C++ me bhi yahi dikhta hai. Ye JS ka bug nahi hai."},
+  {"text": "Ye problem tum normal maths se jaante ho: ek tihai ko 0.333... likhte hain jo kabhi khatam nahi hota, to use kaat dete ho aur thoda sa hissa kho dete ho. Binary me 0.1 aur 0.2 wahi kabhi na khatam hone wale numbers hain. Store hui values bahut thodi si idhar-udhar hoti hain, aur jodne par wo dikh jati hai. Paise ke liye sabse chhoti unit me poore numbers ki tarah gino."},
+  {"title": "Float ke surprises aur safe fixes", "notes": [
+    {"text": "Floats ko tolerance se compare karo, kabhi === se nahi"},
+    {"text": "2^53 - 1 se upar integers ki precision chali jati hai"},
+    {"text": "Do alag integers barabar dikhte hain: precision kho gayi"},
+    {"text": "Paisa integer paise/cents me store karo taaki float errors se bachein"}
+  ]},
+  {"q": "`typeof null` kya return karta hai?", "options": ["'null'", "'object'", "'undefined'", "'number'"], "why": "Ye JavaScript ke bilkul pehle version ka bug hai jo existing websites tode bina kabhi fix nahi ho sakta. null ko `=== null` se check karo."},
+  {"text": "Values rehti kahan hain"},
+  {"title": "let a = 5; let b = a; b = 6;  aur phir wahi object ke saath", "rows": [
+    {"label": "a"},
+    {"label": "b"},
+    {"label": "x"},
+    {"label": "y = x"}
+  ], "caption": "Primitive copy hota hai. Object me sirf reference (uska arrow) copy hota hai, isliye y se kiya gaya change x se bhi dikhta hai."},
+  {"text": "Truthy, falsy aur logical operators"},
+  {"text": "`if`, `&&`, `||`, `!` ya ternary me JS value ko boolean me convert karta hai. Sirf ek chhoti list `false` banti hai. Use yaad kar lo, baaki sab truthy hai."},
+  {"items": [
+    {"title": "8 falsy values", "text": "`false`, `0`, `-0`, `0n`, `\"\"`, `null`, `undefined`, `NaN`"},
+    {"title": "Chauka dene wale truthy", "text": "`\"0\"`, `\"false\"`, `[]`, `{}`, `function(){}`, `new Boolean(false)` sab truthy hain"}
+  ]},
+  {"text": "Ek cheez sabko chaunka deti hai: `&&` aur `||` ko `true` ya `false` dena zaruri nahi. Wo **do values me se ek** wapas dete hain. `a || b` wapas deta hai `a` agar wo truthy ho, warna `b`. `a && b` wapas deta hai `a` agar wo falsy ho, warna `b`. Jab left side hi decide kar de, to right side evaluate hi nahi hota (**short-circuiting**). Do naye operators missing values me madad karte hain: `??` (right side tabhi use karo jab left `null` ya `undefined` ho) aur `?.` (property tabhi padho jab usse padhne ke liye kuch ho)."},
+  {"title": "|| vs ?? vs ?.", "notes": [
+    {"text": "|| har falsy value ko missing maanta hai. 0, \"\" aur false ke liye galat"},
+    {"text": "?? \"default sirf tab jab sach me missing ho\" wala operator hai"},
+    {"text": "Optional chaining ruk jata hai aur undefined return karta hai agar left side null/undefined ho"},
+    {"text": "Logical assignment (ES2021): ??=, ||=, &&="}
+  ]},
+  {"title": "|| wala default bug", "text": "`const qty = input.qty || 1` ek sahi `0` ko `1` bana deta hai. Zero items wali cart ka ek item ban jana real production bug hai. `??` use karo."},
+  {"text": "Type coercion: JS tumhare peeche cheezein convert karta hai"},
+  {"text": "**Coercion** ka matlab hai ki value ek type se doosre type me convert hoti hai, ya to explicitly (`Number('42')`) ya implicitly (`'42' * 1`). Memes implicit coercion se hi aate hain, par ye rules ke ek chhote se set par chalta hai. Rules seekh lo to memes darawne nahi rehte."},
+  {"items": [
+    {"title": "String ke saath `+`", "text": "Agar koi bhi side string ho (objects ko primitives me badalne ke baad), to `+` **concatenation** hai. `1 + '2'` ka result `'12'` hai."},
+    {"title": "Baaki har maths operator", "text": "`- * / % **` dono sides ko **numbers** me convert karte hain. `'6' - 1` ka result `5` hai, `'abc' * 2` ka `NaN`."},
+    {"title": "Objects pehle primitive bante hain", "text": "JS object se uske built-in `valueOf()` aur `toString()` methods ke zariye ek simple value maangta hai. `[1,2]` ban jata hai `'1,2'`, aur `{}` ban jata hai `'[object Object]'`."},
+    {"title": "Number() ki conversion table", "text": "`''`->0, `' 12 '`->12, `'12px'`->NaN, `true`->1, `null`->0, `undefined`->NaN, `[]`->0, `[5]`->5."}
+  ]},
+  {"title": "Coercion action me", "notes": [
+    {"text": "String hai, isliye + concatenate karta hai"},
+    {"text": "- sirf numbers jaanta hai, isliye \"5\" ban jata hai 5"},
+    {"text": "Dono arrays toString se \"\" ban jate hain, phir \"\" + \"\""},
+    {"text": "Unary + string se number banane ka sabse chhota tarika hai"},
+    {"text": "null ban jata hai 0, undefined ban jata hai NaN"}
+  ]},
+  {"text": "Explicit conversion > implicit. Number(x), String(x), Boolean(x) (ya !!x) use karo taaki padhne wale ko pata chale ki tumne jaanbujh kar kiya hai. Implicit coercion sirf chhoti cheezon me theek hai, jaise template strings ya `if (arr.length)`."},
+  {"text": "== vs ==="},
+  {"text": "`===` (strict equality) bina conversion ke compare karta hai: alag types matlab false. `==` (loose equality) pehle ek coercion algorithm chalata hai. Default me `===` use karo. `==` ka ek izzatdaar use `x == null` hai, jo `null` aur `undefined` dono ko ek saath check kar leta hai."},
+  {"title": "a == b kaise decide hota hai (simplified)", "steps": [
+    {"label": "Same type?", "sub": "=== ki tarah compare karo  (NaN kabhi khud ke barabar nahi hota)"},
+    {"label": "null ya undefined?", "sub": "null == undefined true hai, aur kisi ke barabar nahi"},
+    {"label": "number vs string?", "sub": "string ko number me convert kiya jata hai"},
+    {"label": "boolean involved?", "sub": "boolean number ban jata hai (true -> 1), phir dobara try"},
+    {"label": "object vs primitive?", "sub": "object primitive ban jata hai (valueOf/toString), phir dobara try"}
+  ], "edges": ["nahi", "nahi", "nahi", "nahi"]},
+  {"title": "== ka hall of fame (aur kyun)", "head": ["Expression", "Result", "Kyun"], "rows": [
+    ["`'' == 0`", "true", "'' ban jata hai 0"],
+    ["`'0' == false`", "true", "false ban jata hai 0, phir \"0\" ban jata hai 0"],
+    ["`[] == false`", "true", "[] ban jata hai \"\" phir 0, false ban jata hai 0"],
+    ["`[] == ![]`", "true", "![] false hai, to upar jaisa hi"],
+    ["`null == 0`", "false", "null sirf undefined ke barabar maana jata hai"],
+    ["`NaN == NaN`", "false", "NaN kisi ke barabar nahi, khud ke bhi nahi"],
+    ["`'b' + 'a' + +'a' + 'a'`", "'baNaNa'", "+'a' NaN hai, phir string concat"]
+  ]},
+  {"title": "Object.is aur NaN checks", "notes": [
+    {"text": "Object.is \"same value\" equality hai, lagbhag === jaisa par NaN aur -0 ko fix karta hai"},
+    {"text": "Global isNaN apne input ko coerce karta hai. Isse bacho"},
+    {"text": "Number.isNaN me coercion nahi hota, ye use karo"},
+    {"text": "includes SameValueZero use karta hai, isliye NaN dhoondh leta hai. indexOf === use karta hai"}
+  ]},
+  {"q": "`[] + {}` ka result kya hai?", "options": ["`'[object Object]'`", "`0`", "`NaN`", "`{}`"], "why": "Koi bhi side number nahi hai. `[]` ban jata hai `''`, `{}` ban jata hai `'[object Object]'`, aur + dono ko jod deta hai."},
+  {"text": "Strings aur template literals"},
+  {"title": "Strings jo tum roz likhoge", "notes": [
+    {"text": "Backticks me ${expression} aur multi-line strings chalti hain"},
+    {"text": "replaceAll har match replace karta hai, replace sirf pehla (string patterns ke liye)"},
+    {"text": "at(-1) end se ginta hai"}
+  ]},
+  {"title": "Strings immutable hoti hain", "text": "`str[0] = 'X'` kuch nahi karta. Har string method **nayi** string return karta hai. Sab primitives ke saath yahi hota hai."},
+  {"title": "Real life me", "text": "Types napne ki units jaise hote hain. Darwaze par \"5\", 5 kilogram aur ek \"yes\" alag-alag kism ki cheezein hain. Coercion ek madadgaar assistant hai jo jodne se pehle chup-chaap units convert kar deta hai. Kabhi ye kaam aata hai, kabhi ye tumhe 7 kilogram ki jagah 52 kilogram bhej deta hai."},
+  {"title": "Khud try karo", "text": "Pehle predict karo, phir console me chalao: `\"3\" * \"4\"`, `\"3\" + 4 + 5`, `3 + 4 + \"5\"`, `Boolean(\"false\")`, `0 ?? 9`, `0 || 9`. Sahi answers hain `12`, `\"345\"`, `\"75\"`, `true`, `0`, `9`. Jo bhi galat hua, uske liye is lecture ka wo rule batao jo use explain karta hai."},
+  {"title": "Interview round", "items": [
+    {"q": "== aur === me kya fark hai?", "a": "`===` type aur value dono check karta hai, bina conversion ke. `==` pehle abstract equality algorithm se types convert karta hai, jisse `[] == false` jaise ajeeb results aate hain. Default me `===` use karo; maana hua exception `x == null` hai, null ya undefined ko ek saath test karne ke liye."},
+    {"q": "JavaScript statically typed hai ya dynamically?", "a": "Dynamically typed (types values ke hote hain, variables ke nahi) aur weakly typed (implicit coercion hota hai). TypeScript upar se static checks jodta hai, phir build time par unhe hata deta hai."},
+    {"q": "0.1 + 0.2 !== 0.3 kyun hai aur ise kaise handle karte hain?", "a": "Binary floating point 0.1 ya 0.2 ko exactly represent nahi kar sakta. Tolerance (`Number.EPSILON`) se compare karo, `toFixed` se round karo, ya paise ke liye integers (paise) / BigInt / decimal library use karo."},
+    {"q": "Primitive vs reference types?", "a": "Primitives value se copy hote hain aur immutable hote hain. Objects (arrays, functions, dates) reference se copy hote hain: do variables ek hi object par point kar sakte hain, isliye ek se mutate karna doosre se bhi dikhta hai."}
+  ]},
+  {"items": [
+    "Default me `const` use karo, re-assign karna ho to `let`, `var` se bacho.",
+    "`const` binding ko protect karta hai, object ke contents ko nahi.",
+    "7 primitives + objects. `typeof null === \"object\"` purana bug hai; arrays ke liye `Array.isArray` chahiye.",
+    "Falsy: false, 0, -0, 0n, \"\", null, undefined, NaN. Baaki sab truthy hai.",
+    "Defaults ke liye `||` ki jagah `??` pasand karo, safe property access ke liye `?.`.",
+    "String involved ho to `+` concatenate karta hai; `- * /` hamesha numbers dete hain.",
+    "`===` use karo. Ye jaano ki `[] == false` true kyun hai, par us par depend mat karo.",
+    "Floats binary hote hain: tolerance se compare karo, paisa integers me store karo."
+  ]}
+ ]
+}

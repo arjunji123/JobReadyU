@@ -1,0 +1,111 @@
+{
+ "title": "Advanced CI/CD, GitOps aur release strategies",
+ "summary": "Short-lived credentials, ek promoted artifact, ek cluster jo Git se pull karta hai, aur releases jo chhote me fail hote hain.",
+ "part": "Part 4 · Ship and operate",
+ "blocks": [
+  {"text": "Test, build, deploy se aage"},
+  {"text": "Tum pehle hi GitHub Actions pipeline likh chuke ho. Team pipeline me chaar cheezein aur judti hain: koi long-lived cloud keys nahi, ek image jo uske **digest** se pehchani jati hai (content hash jo tag ki tarah move nahi ho sakta), environments ke beech controlled promotion, aur ek release method jo damage ko limit kare."},
+  {"title": "OIDC se cloud me keyless login", "messages": [
+    {"text": "mujhe identity token do"},
+    {"text": "signed token: repo, branch, environment"},
+    {"text": "role assume karo, ye raha token"},
+    {"text": "temporary credentials"}
+  ]},
+  {"title": ".github/workflows/release.yml", "notes": [
+    {"text": "Job ko OIDC identity token maangne deta hai. Iske bina keyless login fail hota hai."},
+    {"text": "Releases ko queue karo, kisi ko beech me cancel mat karo."},
+    {"text": "GitHub environment approval maang sakta hai aur limit kar sakta hai ki kaun si branches ise use karein."},
+    {"text": "Version tags sample ko readable rakhte hain. Real repositories me third-party actions ko poore commit SHA par pin karo."},
+    {"text": "Kahin koi access key nahi. Cloud role ko sirf isi repository aur environment par trust karna chahiye."},
+    {"text": "Commit ke saath tag karo, taaki koi bhi running image apne source tak trace ho sake."}
+  ]},
+  {"title": "Trust policy check karo", "text": "Jo OIDC role GitHub ki kisi bhi repository par trust kare wo khula darwaza hai. Subject claim ko apni repository aur us branch ya environment tak restrict karo jo deploy kar sakta hai."},
+  {"text": "Pipeline production access hai, bas aage YAML file lagi hai. Workflows ke changes ko code ke changes jitna dhyan se review karo, shayad usse bhi zyada."},
+  {"text": "Wo pipelines jo kai teams share karti hain"},
+  {"text": "Wahi 80 lines tees repositories me copy karne ka matlab fix karne ki tees jagah. GitHub **reusable workflows** deta hai (poora workflow jo doosre se `workflow_call` se call hota hai) aur **composite actions** (steps ka bundle). Shared version ek repository me rakho, use version karo, aur teams ko soch samajh kar upgrade karne do."},
+  {"title": "Slow pipeline ko tez banana", "head": ["Technique", "Kab madad karti hai", "Kis par nazar rakho"], "rows": [
+    ["Dependency aur layer caching", "Time downloads aur rebuilds me jata hai", "Cache ek convenience hai, kabhi akeli copy nahi"],
+    ["Matrix aur parallel jobs", "Independent tests ek ke baad ek chalte hain", "Shared test databases jo takrate hain"],
+    ["Sirf wahi chalao jo badla", "Bahut saari services wali badi repository", "Chhupi hui dependency chhut jana"],
+    ["Flaky tests ko quarantine karo", "Log green hone tak rerun karte hain", "Har ek ko owner aur deadline do"]
+  ]},
+  {"title": "Nayi dish chakhna", "text": "Canary matlab nayi dish pehle ek table ko serve karna aur chehre dekhna. Blue-green matlab doosri kitchen jo ek word par takeover ke liye ready hai. GitOps deewar par laga printed menu hai: kitchen wahi pakati hai jo menu kehta hai, aur dinner badalne ke liye menu badalo."},
+  {"text": "Tags move karte hain, digests nahi"},
+  {"title": "Exactly wahi promote karo jo test hua", "notes": [
+    {"text": "Registry se tag ke peeche ka content hash maangta hai."},
+    {"text": "@ reference ka matlab hamesha wahi exact bytes, chahe koi tag dobara push kar de."}
+  ]},
+  {"text": "Release strategies"},
+  {"title": "Risk aur cost se chuno", "head": ["Strategy", "Kaise kaam karti hai", "Rollback", "Cost ya catch"], "rows": [
+    ["Recreate", "Purana band karo, naya start karo", "Purana dobara deploy karo", "Downtime"],
+    ["Rolling", "Kuch kuch pods replace karo", "Roll back, time lagta hai", "Do versions saath me serve karte hain"],
+    ["Blue-green", "Dono chalao, traffic ek saath switch karo", "Turant wapas switch", "Release ke dauran double capacity"],
+    ["Canary", "Pehle chhota share bhejo, phir zyada", "Traffic wapas shift karo", "Achhe metrics aur traffic splitting chahiye"],
+    ["Feature flag", "Code off karke ship karo, kuch users ke liye enable karo", "Flag off karo", "Purane flags saaf karne padte hain"]
+  ]},
+  {"title": "Automatic gate wala canary", "steps": [
+    {"label": "5% traffic", "sub": "naya version"},
+    {"label": "Analyse", "sub": "errors aur latency"},
+    {"label": "25%, phir 50%", "sub": "phir analyse"},
+    {"label": "100%", "sub": "purana version hata diya"}
+  ], "edges": ["wait", "healthy", "healthy"]},
+  {"text": "Database changes: pehle expand, phir contract"},
+  {"text": "Kisi bhi gradual release me purana aur naya code ek hi database par chalte hain. Isliye pehle add karo (naya nullable column), aisa code deploy karo jo dono me likhe, purana data copy karo, reads switch karo, aur purana column **baad ke** release me hatao. Ek step me rename karne se wo version tootega jo use expect nahi karta."},
+  {"q": "Kaun si strategy pichhle version par lagbhag turant lautne deti hai, release ke dauran do poori copies chalane ki keemat par?", "options": ["Blue-green", "Recreate", "Rolling update", "Raat ka batch deploy"], "why": "Blue-green purana environment chalta rakhta hai, isliye wapas switch karna bas traffic change hai."},
+  {"text": "Walkthrough: numbers ke saath canary"},
+  {"text": "Rule: agar naye version ka error rate 1 percent se upar ho to abort karo. Traffic 1,000 requests per minute hai."},
+  {"title": "Har step par paanch minute", "head": ["Step", "Naye version ko milta hai", "Errors dikhe", "Error rate", "Decision"], "rows": [
+    ["5%", "250 requests", "1", "0.4%", "Aage badho"],
+    ["25%", "1,250 requests", "9", "0.7%", "Aage badho"],
+    ["50%", "2,500 requests", "80", "3.2%", "Abort: saara traffic stable par wapas"]
+  ]},
+  {"text": "Do sabak: kuch problems sirf zyada load par dikhti hain, aur canary ko judge karne ke liye kaafi traffic chahiye. 10 requests per minute par 5 percent paanch minute me 2 ya 3 requests hain, jo kuch prove nahi karte."},
+  {"text": "GitOps: cluster pull karta hai"},
+  {"text": "Classic push delivery me pipeline ke paas cluster credentials hote hain aur wo apply chalati hai. **GitOps** me cluster ke andar ka agent, jaise **Argo CD** ya **Flux**, Git repository ko watch karta hai aur cluster ko usse match karne ke liye reconcile karta hai. Deploy karna matlab merge karna. Rollback karna matlab revert karna."},
+  {"title": "CI build karta hai, Git record karta hai, cluster pull karta hai", "edges": [null, {"label": "image push karo"}, {"label": "PR: naya digest"}, {"label": "watch karta hai"}, {"label": "sync"}, {"label": "pull"}]},
+  {"title": "Argo CD Application", "notes": [
+    {"text": "Argo CD project limit karta hai ki ye application kaun si repositories aur namespaces use kar sakti hai."},
+    {"text": "Manifests ka folder jo production ko describe karta hai."},
+    {"text": "Wo cluster jisme Argo CD khud chalta hai."},
+    {"text": "Git se hataye gaye objects ko delete karo."},
+    {"text": "Cluster me manual edits undo karo, taaki Git hi truth rahe."}
+  ]},
+  {"text": "selfHeal on ho to raat 2 baje kiya kubectl edit chupke se undo ho jata hai. Sync pause karne ka apni team ka tarika zarurat padne se pehle jaan lo."},
+  {"title": "GitOps deploy aur rollback", "messages": [
+    {"text": "pull request: naya digest set karo"},
+    {"text": "reviewed aur merged"},
+    {"text": "kuch naya hai?"},
+    {"text": "difference apply karo"},
+    {"text": "commit revert karo"},
+    {"text": "apply: pichhla version wapas aa gaya"}
+  ]},
+  {"text": "Progressive delivery"},
+  {"text": "Plain Deployment traffic ko weigh nahi kar sakta aur metrics ko judge nahi kar sakta. **Argo Rollouts** ya **Flagger** ye jodte hain. Neeche ka fragment Rollout object ki rolling strategy ki jagah leta hai."},
+  {"title": "Rollout strategy fragment", "notes": [
+    {"text": "Exact percentages ke liye supported gateway ya mesh chahiye. Uske bina weight pod counts se approximate hota hai."},
+    {"text": "AnalysisTemplate metrics source ko query karta hai. Failure rollout abort karta hai aur traffic stable version par wapas bhej deta hai."},
+    {"text": "Khaali pause kisi insaan ke promote karne ka wait karta hai."}
+  ]},
+  {"q": "Self-healing enabled GitOps setup me production replica settings me permanent change kaise karoge?", "options": ["Live object ko kubectl se edit karo", "GitOps agent ko restart karo", "Config repository me manifest ko reviewed merge se badlo", "Image registry badlo"], "why": "Git desired state hai. Live edits reconciliation se revert ho jate hain."},
+  {"title": "Pipeline aur release problems", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["`Not authorized to perform sts:AssumeRoleWithWebIdentity`", "Trust policy subject match nahi karta, ya `id-token: write` missing hai", "Repository, branch aur environment compare karo"],
+    ["Argo CD hamesha `OutOfSync` dikhata hai", "Kuch aur object ko badalta rehta hai, jaise `replicas` par autoscaler", "Field ko Git se hatao ya difference ignore karo"],
+    ["Rollback kaam karta hai par data galat dikhta hai", "Release ne database badla tha", "Expand phir contract"],
+    ["Config repo me secret chahiye", "Plain values commit nahi karni chahiye", "External secrets tool ya encrypted secrets"]
+  ]},
+  {"title": "Khud try karo", "text": "Low night traffic wali payment service ke liye release strategy chuno aur likho ki use undo kaise karoge. Strong jawab blue-green chunta hai (ya canary sirf busy hours me), database change ko backward compatible rakhta hai, aur undo ko \"traffic wapas switch karo\" ki tarah likhta hai, us metric ke saath jo ise trigger kare."},
+  {"title": "Interview questions", "items": [
+    {"q": "Push-based versus pull-based deployment?", "a": "Push: pipeline cluster se connect hokar apply karti hai, isliye CI ke paas powerful credentials hote hain. Pull: cluster ke andar ka agent Git se desired state fetch karta hai, drift detect karta hai aur credentials cluster ke andar rakhta hai, us agent ko chalane ki keemat par."},
+    {"q": "Release ko staging se production tak promote kaise karoge?", "a": "Wahi exact image digest lo jo staging me pass hua aur production configuration ko pull request ya environment approval se uspar badlo. Rebuild mat karo."},
+    {"q": "Canary kab kharab choice hai?", "a": "Jab traffic itna kam ho ki meaningful signal na bane, jab versions side by side nahi chal sakte, ya jab kisi ne define hi nahi kiya ki kaun se metrics success decide karte hain."},
+    {"q": "GitOps repository se secrets ko door kaise rakhoge?", "a": "Sirf references commit karo, jaise ExternalSecret objects, ya SOPS ya Sealed Secrets jaise encrypted forms. Plain value secret manager me rehti hai ya cluster ke andar decrypt hoti hai."}
+  ]},
+  {"items": [
+    "Temporary cloud credentials ke liye OIDC use karo aur trusted logon ko restrict karo.",
+    "Ek baar build karo; digest se promote karo.",
+    "Rolling, blue-green aur canary cost aur recovery ki speed me trade-off karte hain.",
+    "GitOps Git ko source of truth banata hai aur cluster pull karta hai.",
+    "Database changes dono versions ke saath kaam karne chahiye."
+  ]}
+ ]
+}

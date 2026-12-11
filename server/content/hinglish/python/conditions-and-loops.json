@@ -1,0 +1,177 @@
+{
+ "title": "Operators, Conditions aur Loops",
+ "summary": "if se decisions lo, for aur while se kaam repeat karo, aur classic traps se bacho.",
+ "part": "Part 1 · Foundations",
+ "blocks": [
+  {"text": "Operators: values ke saath kaam karna"},
+  {"text": "**Operator** ek symbol hai jo values ko jodta hai, jaise `+`. Code ka koi bhi tukda jo value produce kare, jaise `price * 2`, **expression** kehlata hai."},
+  {"title": "Arithmetic operators", "head": ["Operator", "Matlab", "Example", "Result"], "rows": [
+    ["`+ - *`", "jodna, ghatana, multiply", "`6 * 7`", "`42`"],
+    ["`/`", "divide (hamesha float)", "`10 / 2`", "`5.0`"],
+    ["`//`", "floor division (neeche round)", "`17 // 5`", "`3`"],
+    ["`%`", "remainder (\"modulo\")", "`17 % 5`", "`2`"],
+    ["`**`", "power", "`2 ** 10`", "`1024`"]
+  ]},
+  {"title": "Division aur remainder real life me", "notes": [
+    {"text": "Kitne poore ghante fit hote hain"},
+    {"text": "Kitna bacha"},
+    {"text": "2 se divide karne par remainder 0 ka matlab number even hai"},
+    {"text": "Floor NEECHE jata hai, isliye -3.5 se -4 banta hai"},
+    {"text": "score = score + 10 ka short form"}
+  ]},
+  {"text": "Comparison aur logical operators"},
+  {"text": "**Comparisons** (`==`, `!=`, `<`, `>`, `<=`, `>=`) ek sawaal ka jawab `True` ya `False` me dete hain. Yaad rakho: `=` value store karta hai, `==` poochta hai \"kya ye barabar hain?\". **Logical operators** `and`, `or`, `not` in jawabon ko jodte hain."},
+  {"title": "and, or, not", "head": ["`a`", "`b`", "`a and b`", "`a or b`"], "rows": [
+    ["True", "True", "True", "True"],
+    ["True", "False", "False", "True"],
+    ["False", "True", "False", "True"],
+    ["False", "False", "False", "False"]
+  ]},
+  {"title": "Chaining, short-circuit aur truthiness", "notes": [
+    {"text": "Python maths ki tarah comparisons ko chain karne deta hai"},
+    {"text": "Khali string false maani jati hai, isliye \"Guest\" chuna jata hai"},
+    {"text": "Left side False hai, isliye division kabhi chalta hi nahi"}
+  ]},
+  {"text": "**Short-circuit** ka matlab hai ki jaise hi jawab pata chal jaye, Python ruk jata hai. Saath me, `and`/`or` asli values me se ek wapas dete hain, zaroori nahi ki `True` ya `False` hi dein."},
+  {"title": "Truthy aur falsy", "text": "Koi bhi value condition ki tarah use ho sakti hai. Ye sab **false** maane jaate hain: `False`, `None`, `0`, `0.0`, `\"\"` (khali text) aur khali collections. Baaki sab **true** maana jata hai."},
+  {"text": "Conditions: if, elif, else"},
+  {"text": "`if` statement code ka ek block tabhi chalata hai jab condition true ho. **Block** un lines ka group hai jo saath me belong karti hain. Python block ko **indentation** se mark karta hai: line ke shuru me spaces, convention se 4. Jo line block kholti hai wo colon par khatam hoti hai."},
+  {"title": "Grading", "notes": [
+    {"text": "Condition, phir colon"},
+    {"text": "4 spaces indent: ye if ka hissa hai"},
+    {"text": "Tabhi check hota hai jab pehla test false tha"},
+    {"text": "Baaki sab pakad leta hai; isme condition nahi hoti"},
+    {"text": "Indent nahi hai: har case me chalta hai"}
+  ]},
+  {"title": "Sirf pehli true branch chalti hai", "steps": [
+    {"label": "marks >= 90?", "sub": "nahi"},
+    {"label": "marks >= 70?", "sub": "haan: grade = \"B\""},
+    {"label": "baaki skip", "sub": "elif aur else ignore"},
+    {"label": "grade print karo"}
+  ]},
+  {"title": "Order matter karta hai", "text": "Agar tum pehle `marks >= 40` test karoge, to 95 lane wale student ko C mil jayega. Sabse strict condition pehle rakho."},
+  {"text": "Short forms: conditional expression aur match"},
+  {"title": "One-line choice aur match", "notes": [
+    {"text": "value_if_true if condition else value_if_false"},
+    {"text": "match ek value ko patterns se compare karta hai (Python 3.10+)"},
+    {"text": "| ka matlab \"inme se koi ek\""},
+    {"text": "_ catch-all case hai"}
+  ]},
+  {"text": "Loops: kuch baar baar karna"},
+  {"text": "**for loop** ek sequence ke har item ke liye block ek baar chalata hai. Numbers ki sabse simple sequence `range()` se aati hai. Loop ke har round ko **iteration** kehte hain."},
+  {"title": "range ke saath for", "notes": [
+    {"text": "range(3) deta hai 0, 1, 2: ye 0 se shuru hota hai aur 3 se PEHLE ruk jata hai"},
+    {"text": "range(start, stop): stop include nahi hota"},
+    {"text": "Result ko aise build karte jaane ke pattern ko accumulating kehte hain"},
+    {"text": "Teesra number step hai; negative ho to ulta ginta hai"}
+  ]},
+  {"text": "`for` loop text par bhi chal sakta hai, ya **list** par: square brackets me likhi ek ordered collection. Lists ka poora lecture jaldi aayega; abhi bas socho \"kai values ek line me\"."},
+  {"title": "Items par loop", "notes": [
+    {"text": "Teen strings ki list"},
+    {"text": "enumerate har baar counter AUR item dono deta hai"}
+  ]},
+  {"text": "while: jab tak kuch true hai, repeat karo"},
+  {"text": "`for` tab use karo jab pata ho ki kis par loop chalana hai. `while` tab use karo jab sirf rukne ki condition pata ho, jaise \"jab tak user valid number type na kare\"."},
+  {"title": "Valid hone tak poochte raho", "notes": [
+    {"text": "Jab tak koi rok na de, hamesha chalta hai"},
+    {"text": "text.isdigit() string se poochta hai \"kya tum poori digits ho?\""},
+    {"text": "break loop ko turant chhod deta hai"}
+  ]},
+  {"text": "`something.action()` wala form, jaise `text.isdigit()`, ek **method** hai: ek function jo kisi value ka hissa hota hai."},
+  {"title": "Loop control words", "head": ["Keyword", "Kya karta hai"], "rows": [
+    ["`break`", "Loop se abhi nikal jao"],
+    ["`continue`", "Is round ka baaki hissa skip karo, agla shuru karo"],
+    ["loop par `else`", "Sirf tab chalta hai jab loop `break` ke **bina** khatam hua"],
+    ["`pass`", "Kuch mat karo; jahan block zaroori ho wahan placeholder"]
+  ]},
+  {"title": "continue, break aur loop else", "notes": [
+    {"text": "Even numbers skip karo"},
+    {"text": "Loop ke andar loop ko nested loop kehte hain"},
+    {"text": "\"for\" ke saath aligned: tab chalta hai jab kisi divisor ne break nahi karaya"}
+  ]},
+  {"text": "Loop ke `else` ko aise padho: \"break nahi hua\". Inner loop ek divisor dhoondhne nikalta hai. Mil gaya to break karta hai aur `else` skip ho jata hai. Agar bina mile khatam ho gaya, to number prime hai."},
+  {"title": "Infinite loops", "text": "Jis `while` loop ki condition kabhi false nahi hoti wo hamesha chalta rehta hai. Dhyan rakho ki loop ke andar kuch badalta rahe. Agar tumhara program atak jaye, to use rokne ke liye `Ctrl + C` dabao."},
+  {"text": "Loop ko haath se trace karna"},
+  {"title": "Loop jab total me 1 se 5 jodta hai", "rows": [
+    {"label": "n"},
+    {"label": "total"}
+  ], "caption": "Jab loop tumhe surprise kare, ye table kaagaz par banao, har round ka ek column."},
+  {"title": "for vs while", "text": "`for` ek stack ki har plate dhone jaisa hai: stack khatam to tum ruk jate ho. `while` chamach se tab tak hilana hai jab tak cheeni ghul na jaye: kitni baar hilana hai pata nahi, bas check karne ki condition pata hai."},
+  {"text": "Off-by-one errors classic loop bug hain. Shak ho to apni range ki pehli aur aakhri value print karke dekho."},
+  {"text": "Walkthrough: ek baar me ek pass"},
+  {"text": "Jis loop ke andar condition ho, wahan beginners track kho dete hain. Ilaaj hai **trace**: ek table jisme har pass ki ek row ho, aur har variable dikhe. Ye code lo, jo sirf even prices ko jodta hai."},
+  {"title": "Even prices ka total", "notes": [
+    {"text": "Running total loop se pehle shuru karo, uske andar nahi"},
+    {"text": "2 se divide karne ke baad remainder 0 ka matlab even"},
+    {"text": "Indent nahi hai, isliye ye loop khatam hone ke baad ek baar chalta hai"}
+  ]},
+  {"title": "Trace", "head": ["Pass", "price", "price % 2 == 0", "pass ke baad total"], "rows": [
+    ["1", "15", "False", "0"],
+    ["2", "20", "True", "20"],
+    ["3", "7", "False", "20"],
+    ["4", "40", "True", "60"]
+  ]},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Aam wajah", "Fix"], "rows": [
+    ["`if` line par `SyntaxError`", "`:` missing ya `==` ki jagah `=` use kiya", "Colon lagao; `==` se compare karo"],
+    ["`IndentationError`", "Block indent nahi hai, ya tabs aur spaces mix hain", "Har jagah 4 spaces use karo"],
+    ["Total sirf aakhri item hai", "`total = 0` loop ke andar hai", "Use loop ke upar le jao"],
+    ["Loop kabhi khatam nahi hota", "Andar kuch `while` condition ko nahi badalta", "Variable update karo, ya `break` karo"],
+    ["Aakhri number missing hai", "`range` apne end se pehle ruk jata hai", "`range(1, n + 1)` use karo"]
+  ]},
+  {"text": "Operator order aur membership"},
+  {"text": "Jab ek line me kai operators ho, to Python ek fixed order follow karta hai jise **precedence** kehte hain. Poori list yaad karne ki zarurat nahi. Uska upar wala hissa seekho, aur jab bhi padhne wale ko hichkichahat ho, brackets laga do."},
+  {"title": "Precedence, sabse strong pehle", "head": ["Level", "Operators"], "rows": [
+    ["1", "`**`"],
+    ["2", "`*`, `/`, `//`, `%`"],
+    ["3", "`+`, `-`"],
+    ["4", "comparisons, `in`, `is`"],
+    ["5", "`not`, phir `and`, phir `or`"]
+  ]},
+  {"title": "Precedence, in aur None", "notes": [
+    {"text": "Multiplication pehle hota hai"},
+    {"text": "in poochta hai ki value inme se ek hai ya nahi"},
+    {"text": "Classic bug: ye (role == \"admin\") or \"editor\" hai"},
+    {"text": "None ko is se test karo"}
+  ]},
+  {"text": "Wo `or \"editor\"` wali line lagbhag sabko pakadti hai. English me tum bol sakte ho \"if the role is admin or editor\". Python do alag sawaal padhta hai: kya role `\"admin\"` hai? Aur kya text `\"editor\"` khali nahi hai? Doosre ka jawab hamesha haan hai. Likho `role in [\"admin\", \"editor\"]`."},
+  {"text": "Conditions ko saaf likhna"},
+  {"text": "Tum ek `if` ke andar doosra `if` rakh sakte ho (**nesting**), lekin har level code ko follow karna mushkil banata hai. Aksar tum conditions ko `and` se jod sakte ho, ya pehle bad cases handle kar sakte ho."},
+  {"tabs": [
+    {"label": "Nested"},
+    {"label": "Flat"}
+  ]},
+  {"text": "Teen loop patterns jo yaad rakhne layak hain"},
+  {"text": "Beginners ki bahut saari problems inme se ek hoti hain: matching items ko **count** karo, pehla match **search** karo, ya **best** item dhoondho."},
+  {"title": "Count, search, best", "notes": [
+    {"text": "Counter loop se PEHLE shuru karo, warna har round reset ho jayega"},
+    {"text": "Jaise hi jawab mil jaye, ruk jao"},
+    {"text": "Kisi real item se shuru karo, 0 se nahi: saari values negative ho sakti hain"}
+  ]},
+  {"text": "Python me built-ins hain jo ye kuch kaam kar dete hain, jaise `max(marks)`. Pehle loop khud likhne se samajh aata hai ki built-in kya karta hai, aur interviewers aksar yahi poochte hain."},
+  {"text": "Practice"},
+  {"items": [
+    "**FizzBuzz**: 1 se 30 tak print karo, lekin 3 ke multiples ke liye \"Fizz\", 5 ke multiples ke liye \"Buzz\" aur dono ke liye \"FizzBuzz\" print karo. Dono wala pehle test karo.",
+    "User jo number type kare uski multiplication table print karo.",
+    "Ek guessing game banao: jab tak guess secret number se match na kare tab tak poochte raho, aur \"higher\" ya \"lower\" bolo."
+  ]},
+  {"title": "FizzBuzz ka ek solution", "notes": [
+    {"text": "15 se divisible matlab dono se; ise pehle test karna zaroori hai"}
+  ]},
+  {"q": "`for i in range(2, 10, 3):` kitni baar chalta hai?", "options": ["2", "3", "4", "8"], "why": "Ye 2, 5 aur 8 produce karta hai. Agli value, 11, stop ke paar hai."},
+  {"q": "`print(0 or \"\" or \"last\")` kya dikhata hai?", "options": ["`True`", "`0`", "`last`", "Ek error"], "why": "`or` pehli truthy value return karta hai, ya aakhri wali. 0 aur \"\" falsy hain."},
+  {"title": "Interview questions", "items": [
+    {"q": "`/` aur `//` me kya fark hai?", "a": "`/` true division hai aur hamesha float return karta hai. `//` result ko negative infinity ki taraf floor karta hai, isliye `-7 // 2` ka result `-4` hai."},
+    {"q": "`==` aur `is` me kya fark hai?", "a": "`==` values compare karta hai. `is` check karta hai ki do naam bilkul ek hi object ko refer karte hain ya nahi. `is` ko mainly `None` ke saath use karo: `if result is None`."},
+    {"q": "Loop ka `else` kab chalta hai?", "a": "Jab loop normally khatam hota hai (items khatam ho gaye ya `while` condition false ho gayi). Agar tum `break` se nikle, to ye skip ho jata hai."}
+  ]},
+  {"title": "Khud try karo", "text": "`while True` ke saath ek ATM menu likho: options `1` balance dikhao, `2` withdraw, `3` quit. Balance 1000 se shuru karo. Zero ya balance se bada withdrawal refuse karo. Sahi behaviour: 300 withdraw karo, show balance `700` print kare, 900 withdraw karne par refusal print ho aur balance `700` hi rahe, aur `3` program khatam kar de."},
+  {"items": [
+    "`//` aur `%` quotient aur remainder dete hain.",
+    "`==` compare karta hai; `=` assign karta hai.",
+    "Indentation blocks define karti hai. 4 spaces use karo.",
+    "`if/elif/else` ki sirf pehli true branch chalti hai.",
+    "`for` sequence par chalta hai; `while` condition par repeat karta hai.",
+    "`range(a, b)` `b` se pehle ruk jata hai."
+  ]}
+ ]
+}

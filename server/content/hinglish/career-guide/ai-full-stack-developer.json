@@ -1,0 +1,98 @@
+{
+ "title": "AI Full Stack Developer",
+ "summary": "Ek full stack developer jo AI models ke upar products banata hai, aur wo ML engineer ya data scientist se kaise alag hai.",
+ "part": "Part 2 · The roles in this app",
+ "blocks": [
+  {"text": "Pehle, kuch AI words"},
+  {"text": "**Model** ek program hai jisne bahut bade data se patterns seekhe hain, har rule bataye bina. **Large Language Model**, yaani **LLM**, wo model hai jisne text se seekha hai aur jo likh sakta hai, summarise kar sakta hai aur jawab de sakta hai."},
+  {"text": "Jo text tum use dete ho use **prompt** kehte hain. OpenAI, Anthropic aur Google jaisi companies developers ko apne LLMs API ke through use karne deti hain, to tumhara backend prompt bhej sakta hai aur reply le sakta hai."},
+  {"text": "Tum dimaag nahi bana rahe. Model kisi aur company ke computers par rehta hai. Tumhara backend use ek message likhta hai, reply leta hai aur decide karta hai ki uska kya karna hai, bilkul kisi bhi doosri API ko call karne ki tarah."},
+  {"text": "Ye job kya hai"},
+  {"text": "**AI Full Stack Developer** pichhle lecture wali full stack job karta hai, aur saath me AI models se chalne wale features bhi banata hai. Food app me ye ek chat helper ho sakta hai jo tumhare real order data se \"mera order kahan hai?\" ka jawab de."},
+  {"title": "Food app ke andar ek AI helper", "caption": "Model tumhara order nahi jaanta. Tumhara backend use dhundhta hai aur prompt me daal deta hai.", "messages": [
+    {"text": "Mera khana kahan hai?"},
+    {"text": "Mera order dhundho"},
+    {"text": "Picked up"},
+    {"text": "Sawaal aur facts"},
+    {"text": "Draft reply"},
+    {"text": "Checked reply"}
+  ]},
+  {"title": "Real life me", "text": "LLM ek bahut padha-likha naya employee hai jisne tumhari company ki files kabhi nahi dekhi. Wo fluently likhta hai, par agar tum use sahi file nahi doge to wo andaza laga sakta hai. Tumhara kaam hai use sahi file dena aur jawab check karna."},
+  {"text": "Job ke andar kya hota hai"},
+  {"title": "Extra AI layer", "head": ["Piece", "Simple matlab", "Food app ka example"], "rows": [
+    ["**LLM API**", "Model ko prompts bhejna aur replies padhna", "Help chat"],
+    ["**RAG**", "Retrieval Augmented Generation: pehle sahi documents dhundho, phir model ko unhi se jawab dene do", "Refund policy se jawab dena"],
+    ["**Agent**", "Aisa model jo kaam poora karne ke liye tools chun aur use kar sakta hai", "Order dhundho, phir refund request raise karo"],
+    ["**Evals**", "Jawab kitne achhe hain, iske repeatable tests", "Har change ke baad 50 sample questions check karna"],
+    ["**Cost and safety**", "Kharcha limit karna, private data bachana, misuse rokna", "Ek user kabhi doosre user ka order nahi dekh sakta"]
+  ]},
+  {"text": "**RAG** ek picture me: open-book exam. Model jawab dene se pehle, tumhara code sahi pages (tumhara order data ya refund policy) dhundhta hai aur prompt me daal deta hai. Model ne tumhari company ratti nahi hai. Wo har baar wahi padhta hai jo tum use thamate ho."},
+  {"title": "Models confidently galat ho sakte hain", "text": "LLM aisa jawab de sakta hai jo perfect sunai de aur galat ho. Ise aksar **hallucination** kehte hain. Achhe products facts check karte hain, model kya kar sakta hai wo limit karte hain, aur risky actions ke liye kisi insaan se confirm karwate hain."},
+  {"q": "Help chat ek refund rule bana deti hai jo exist hi nahi karta. Sabse samajhdaar fix kya hai?", "options": ["Users se kehna ki replies bahut dhyan se na padhein", "Model ko real policy text do, answers test karo aur risky actions restrict karo", "Chat window bada kar do", "Database delete kar do"], "why": "Sahi information dena (RAG), evals se test karna aur actions limit karna, is problem ke normal tools hain. Ye errors kam karte hain, par har ek ko khatam nahi karte."},
+  {"text": "Model ke aas-paas tumhara code kya karta hai"},
+  {"text": "Model call aam taur par sirf kuch lines ki hoti hai. Tumhara zyadatar kaam uske pehle aur baad me hota hai. Ye version real model ke bajaye ek stand-in function use karta hai, taaki tum ise chala kar shape dekh sako."},
+  {"title": "Facts andar, checked reply bahar", "notes": [
+    {"text": "Permission code check karta hai, model kuch dekhe usse pehle."},
+    {"text": "Tumhara code real facts ko prompt me daalta hai."}
+  ]},
+  {"title": "Model call se pehle aur baad", "head": ["Stage", "Tumhara code kya karta hai", "Skip kiya to"], "rows": [
+    ["Pehle", "Check karo kaun pooch raha hai, sirf usi ka data lao", "Ek user ko doosre ka order dikh jata hai"],
+    ["Pehle", "Prompt ko chhota aur relevant rakho", "Zyada cost, slow, aur dhundhle answers"],
+    ["Baad me", "Format aur claimed facts check karo", "Toote hue screens, banaye hue rules"],
+    ["Baad me", "Results log karo aur feedback collect karo", "Tumhe kabhi pata hi nahi chalta ki wo fail ho raha hai"]
+  ]},
+  {"text": "Ye kya nahi hai"},
+  {"left": {"title": "AI Full Stack Developer ye karta hai", "items": [
+    "Complete apps banata hai",
+    "APIs ke through existing models use karta hai",
+    "Chat, document search aur agents banata hai",
+    "Answers test karta hai aur cost aur safety control karta hai"
+  ]}, "right": {"title": "Aam taur par ye nahi karta", "items": [
+    "Large models ko scratch se train karna",
+    "Naye model designs par research karna",
+    "Data scientist ki jagah lena",
+    "Model output ko hamesha sahi maan lena"
+  ]}},
+  {"title": "Teen roles jinhe log mix kar dete hain", "head": ["Role", "Main sawaal", "Daily kaam"], "rows": [
+    ["**AI Full Stack Developer**", "Hum ek model ko useful product kaise banayein?", "Screens, APIs, prompts, retrieval, evals"],
+    ["**ML Engineer**", "Hum model ko train ya adapt kaise karein aur reliably chalayein?", "Data pipelines, training, models serve karna, monitoring"],
+    ["**Data Scientist**", "Data hume kya batata hai, aur kya hum use predict kar sakte hain?", "Statistics, experiments, models, results samjhana"]
+  ]},
+  {"text": "**ML** ka matlab Machine Learning: aise programs banana jo data se seekhte hain. ML engineers aur data scientists ko aam taur par kaafi zyada mathematics aur statistics chahiye. AI me job titles abhi naye hain aur dheele-dhaale use hote hain, isliye job post me task list zarur padho."},
+  {"text": "Kuch posts isi kaam ko \"AI Engineer\" kehti hain. Kuch ML kaam ke liye use karti hain. Description batati hai ki kaun sa hai."},
+  {"text": "AI full stack kaam ke kinds"},
+  {"items": [
+    {"title": "AI product builder", "text": "Web apps ke andar chat, assistants aur writing tools."},
+    {"title": "RAG developer", "text": "Company ke apne documents se nikale gaye answers, sources ke saath."},
+    {"title": "Agent developer", "text": "Aise models jo tools use karke multi-step tasks poore karte hain."}
+  ]},
+  {"text": "Ek typical din"},
+  {"items": [
+    {"title": "Kal ke answers check karo", "text": "Wo replies padho jinhe users ne unhelpful mark kiya, aur wajah dhundho."},
+    {"title": "Feature improve karo", "text": "Prompt badlo, jin documents me search ho raha hai wo badlo, ya model ke aas-paas ka code badlo."},
+    {"title": "Evals chalao", "text": "Pakka karo ki ek sawaal fix karne se das aur nahi toote."},
+    {"title": "Aam full stack kaam", "text": "Screens, APIs, database changes, code review aur bugs. Aksar zyadatar din yahi hota hai."}
+  ]},
+  {"text": "Skills aur entry path"},
+  {"title": "AI skills full stack base ke upar baithti hain", "caption": "Neeche se upar padho. Base pehle aata hai.", "layers": [
+    {"label": "Building AI Apps", "sub": "LLM APIs, streaming, RAG, tools, agents, evals"},
+    {"label": "LLMs & Prompting", "sub": "Models kaise kaam karte hain aur unhe instruct kaise karein"},
+    {"label": "Full stack base", "sub": "HTML se React tak, Node.js, APIs & Auth, SQL, Git, DSA"},
+    {"label": "Yahan se shuru", "sub": "Computer Basics, careers, stack choose karna"}
+  ]},
+  {"text": "Nice to have: Next.js, Python, Docker & Deployment aur System Design (plan karna ki ek bada app fast aur reliable kaise rahe)."},
+  {"title": "Base ko skip karna", "text": "Seedhe AI par kood jaane ka mann karta hai. Demo banana aasaan hai. Real product ko login, data, error handling aur deployment chahiye, aur wahi full stack base hai."},
+  {"q": "Tumhe screens banane se zyada statistics aur experiments pasand hain. Kaun sa role shayad zyada match karta hai?", "options": ["AI Full Stack Developer", "Data Scientist", "Frontend developer", "DevOps engineer"], "why": "Data science data, statistics aur experiments ke ird-gird hai. AI full stack kaam product banane ke ird-gird hai."},
+  {"title": "Khud try karo", "text": "Kisi app ke liye jo tum use karte ho, ek AI feature socho. Likho ki user kya sawaal poochta hai, tumhare code ko kaun se facts lane hain, unhe kaun dekh sakta hai, aur ek cheez jo model ko kabhi nahi karni chahiye. Phir teen test questions likho, jisme ek aisa ho jise wo refuse kare. Sahi result me ek data source aur ek aisa check hoga jo code me hota hai, prompt me nahi."},
+  {"title": "Interview angle", "items": [
+    {"q": "Kya tumne apne AI project me model train kiya?", "a": "Agar tumne API ke through model use kiya, to saaf bol do. Phir ye batao ki tumne kya banaya: kaun sa data bheja, galat answers kaise handle kiye, quality kaise test ki aur cost ko control me kaise rakha."},
+    {"q": "RAG kya hai, ek ya do sentences me?", "a": "Model se poochne se pehle, app tumhare documents me relevant parts dhundhta hai aur unhe prompt me daalta hai. Phir model usi material se jawab deta hai, sirf memory se nahi."}
+  ]},
+  {"items": [
+    "AI Full Stack = **full stack developer + AI models par bane products**.",
+    "Tum zyadatar existing models use karte ho. Unhe train karna alag job hai.",
+    "RAG, agents, evals, cost aur safety extra skills hain.",
+    "Pehle full stack base seekho, phir AI topics."
+  ]}
+ ]
+}

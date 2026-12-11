@@ -1,0 +1,161 @@
+{
+ "title": "Objects, interfaces & functions",
+ "summary": "interface vs type, optional aur readonly, index signatures, function types, async functions, overloads aur this.",
+ "part": "Part 2 · Shaping data",
+ "blocks": [
+  {"text": "Object types: structural typing"},
+  {"text": "TypeScript **structurally typed** hai: matter ye karta hai ki value ka *shape* kya hai, ye nahi ki wo kis naam se declare hui thi. Agar object me required properties sahi types ke saath hain, to wo fit hai. Ise \"duck typing, jo compile time par check hoti hai\" bhi kehte hain."},
+  {"title": "Real life me", "text": "Airport par security bas ye dekhti hai ki tumhare paas valid ID aur ticket hai. Wo ye nahi puchte ki tum kis company me kaam karte ho. TypeScript bhi aise hi kaam karta hai: jis bhi cheez me `{ name, email }` hai, wo `User` ho sakti hai."},
+  {"text": "`interface` object shape ko naam dene ka doosra tareeka hai. Ise aise padho jaise `type` alias bina `=` ke."},
+  {"title": "structural.ts", "notes": [
+   {"text": "Wahi kaam jo type Point = { ... } karta hai"},
+   {"text": "Isme x aur y hain, isliye ye valid Point hai"},
+   {"text": "Wahin likha hua object: unknown keys reject ho jati hain"}
+  ]},
+  {"text": "TypeScript puchta hai \"kya isme wo hai jo mujhe chahiye?\", ye nahi ki \"ye kya kehlata hai?\". Extra properties aam taur par harmless hoti hain. Exception wo object hai jo **wahin likha** gaya ho: wahan unknown key zyada chance hai ki tumhari typo ho, isliye flag hoti hai."},
+  {"text": "Do alag jawab kyun? Jab tum object ko **seedha** wahan likhte ho jahan type expected hai (ek *fresh* object literal), to unknown key almost pakka typo hoti hai, isliye TypeScript **excess property check** chalata hai. Jo value pehle se variable me stored hai, use kahin aur un extra fields ke saath use kiya ja sakta hai, isliye wo allowed hai."},
+  {"title": "Structural typing: sirf shape compare hota hai", "rows": [
+   {"label": "Required: Point"},
+   {"label": "Given: pin"}
+  ]},
+  {"text": "Jab same shape problem ban jaye: branded types"},
+  {"text": "Structural typing ka ek blind spot hai. User id aur order id dono strings hain, isliye TypeScript khushi se ek ki jagah doosri pass karne deta hai. **Branded type** ek imaginary property add karta hai taaki unme farq ho sake. Wo sirf checker ke liye exist karti hai."},
+  {"title": "branded.ts", "notes": [
+   {"text": "Ek string plus ek label jo kisi real value me nahi hota"},
+   {"text": "Ek chhota darwaza jahan plain string UserId ban jati hai. Validate yahin karo"},
+   {"text": "Ab ye mix-up pakda jata hai, aur runtime cost zero"}
+  ]},
+  {"text": "interface vs type alias"},
+  {"text": "Dono object shapes describe karte hain aur 90% time tum koi bhi use kar sakte ho. Asli differences chhote hain, lekin interviewers ko ye bahut pasand hain."},
+  {"title": "interface vs type", "head": ["Feature", "`interface`", "`type`"], "rows": [
+   ["Object shapes", "haan", "haan"],
+   ["Unions, tuples, primitives ko naam de sakta hai", "nahi", "**haan**"],
+   ["Computed types (aage ke lectures)", "nahi", "**haan**"],
+   ["Extending", "`extends` (saaf errors)", "Intersection `&`"],
+   ["Declaration merging (same naam do baar likho to merge)", "**haan**", "nahi (duplicate error)"],
+   ["Class `implements`", "haan", "haan (agar object shape ho)"],
+   ["Bade hierarchies par error messages / perf", "Thoda behtar", "Theek"]
+  ]},
+  {"title": "extending.ts", "notes": [
+   {"text": "Key missing ho sakti hai; padhne par number ya undefined milta hai"},
+   {"text": "Sirf compile-time: runtime par kuch freeze nahi hota"},
+   {"text": "extends: poora Person plus company"},
+   {"text": "Intersection (&) me dono taraf ke SAB members hote hain"},
+   {"text": "Optional values ko use karne se pehle check karo"}
+  ]},
+  {"left": {"title": "Union: A | B", "items": [
+    "Value ya to A hai **ya** B",
+    "Jab tak check na karo, sirf shared members use ho sakte hain"
+   ]},
+   "right": {"title": "Intersection: A & B", "items": [
+    "Value A **aur** B dono hai",
+    "Dono ke saare members use ho sakte hain"
+   ]}},
+  {"title": "Conflicting properties", "text": "Agar `&` ki do taraf aapas me disagree karein, jaise `{ id: string } & { id: number }`, to `id` property `never` ban jati hai aur koi value use satisfy nahi kar sakti. `interface ... extends` clash ko turant report karta hai, isliye object types banane ke liye use prefer karne ki ek wajah ye hai."},
+  {"q": "`{ a: string } & { b: number }` type ki value me kya hona zaruri hai?",
+   "options": [
+    "`a` ya `b` me se koi ek",
+    "`a` aur `b` dono",
+    "Sirf `a`",
+    "Koi nahi"
+   ],
+   "why": "Intersection requirements ko jodta hai, isliye value ko dono taraf satisfy karna padta hai. Union (`|`) \"koi ek\" wala form hai."},
+  {"text": "Declaration merging"},
+  {"title": "merging.ts", "notes": [
+   {"text": "Wahi naam dobara: members add ho jate hain"},
+   {"text": "Type alias ko dobara open nahi kiya ja sakta"}
+  ]},
+  {"text": "Merging se hi libraries tumhe apne types me fields add karne deti hain. Jaise global declaration file me `interface Window { appVersion: string }` likhne se TypeScript ko us property ka pata chal jata hai jo tum `window` par lagate ho. Modules wala lecture dikhata hai ki aisi line kahan rakhni chahiye."},
+  {"text": "Practical rule: **object shape / public API → `interface`; baaki sab (unions, tuples, computed types) → `type`.** Team ke liye ek style chuno aur uspar tike raho. Wahi sabse zyada matter karta hai."},
+  {"text": "Index signatures aur Record"},
+  {"text": "Kabhi-kabhi key names pehle se pata nahi hote, jaise product code se keyed stock list. **Index signature** `{ [key: string]: number }` kehta hai \"koi bhi string key, har ek me number\". `Record<string, number>` wahi baat kehta hai. `Record` ek built-in type hai jisme do slots hain: key type aur value type."},
+  {"title": "dictionary.ts", "notes": [
+   {"text": "sku sirf padhne walon ke liye label hai"},
+   {"text": "noUncheckedIndexedAccess isse number | undefined bana deta hai"},
+   {"text": "Keys ke union ke saath, missing key report hoti hai"}
+  ]},
+  {"q": "Agar `interface A { a: number }` ko same scope me do baar alag extra fields ke saath declare karo, to kya hoga?",
+   "options": [
+    "Compile error: duplicate identifier",
+    "Dono declarations ek interface me merge ho jati hain",
+    "Doosri pehli ko override kar deti hai",
+    "Sirf .d.ts files me allowed hai"
+   ],
+   "why": "Interfaces declaration merging support karte hain. `type` alias ko do baar declare karna error hai."},
+  {"text": "Optional, undefined aur read-only gehrai me"},
+  {"title": "optional-readonly.ts", "notes": [
+   {"text": "Key ka zikr karna hi padega, undefined bolne ke liye bhi"},
+   {"text": "readonly property ko protect karta hai, uske andar ki cheez ko nahi"},
+   {"text": "Caller se vaada ki tum list ko modify nahi karoge"}
+  ]},
+  {"title": "Readonly arrays accept karo", "text": "Agar function sirf list padhta hai, to parameter ko `readonly T[]` type do. Fir wo normal aur read-only dono arrays accept karta hai. Zyada strict `exactOptionalPropertyTypes` option (jo `tsc --init` on karta hai) optional property me `note: undefined` likhne se bhi rokta hai."},
+  {"text": "Functions ko type karna"},
+  {"title": "functions.ts", "notes": [
+   {"text": "Default parameter ko optional aur typed bana deta hai"},
+   {"text": "Rest parameters ka type hamesha array hota hai"},
+   {"text": "Function type: (params) => return type"},
+   {"text": "a aur b ko apne types Comparator se milte hain"},
+   {"text": "? optional parameter mark karta hai; ye last me aata hai"}
+  ]},
+  {"title": "Contextual typing", "text": "`arr.map(x => x * 2)` me tum `x` ko kabhi annotate nahi karte. TS jaanta hai ki `arr` `number[]` hai, isliye wo callback parameter ko *function kahan use ho raha hai* usse infer karta hai. Isi wajah se inline callbacks ko aam taur par types nahi chahiye, lekin standalone functions ko chahiye."},
+  {"text": "Async functions Promise return karte hain"},
+  {"text": "`async` function hamesha promise return karta hai, isliye uska return type `Promise<X>` likha jata hai, jahan `X` wo hai jo `await` ke baad milta hai. Bina kaam ki value wala promise `Promise<void>` hota hai."},
+  {"title": "async-types.ts", "notes": [
+   {"text": "Promise me aakhir me User ya null aayega"},
+   {"text": "Bahut common bug, turant pakda gaya"},
+   {"text": "await Promise ko unwrap karta hai"}
+  ]},
+  {"text": "Kaun se functions kahan fit hote hain"},
+  {"items": [
+   "Function **type** me `void` ka matlab hai \"caller result ignore karta hai\". `() => void` type wala callback value return kar sakta hai, isliye `names.forEach(n => out.push(n))` theek hai, bhale hi `push` number return karta hai.",
+   "**Kam** parameters wala function wahan fit ho jata hai jahan zyada expected hon. `names.map(n => n.length)` theek hai, jabki `map` index aur array bhi pass karta hai.",
+   "**Narrow** type wala parameter fit nahi hota. Jo handler sirf `string` handle karta hai wo us handler ki jagah nahi le sakta jise `string | number` mil sakta hai."
+  ]},
+  {"title": "assignability.ts", "notes": [
+   {"text": "bad(42) number par toUpperCase call karta"},
+   {"text": "Jo zyada accept karta hai wo kam bhi accept kar sakta hai"}
+  ]},
+  {"text": "Socho function ko call kaun karta hai. `Handler` ke caller ko number pass karne ki ijazat hai. Jo function sirf strings handle karna jaanta hai, use wo number mil jayega aur wo toot jayega. Isliye jo handler **zyada** accept karta hai wo safe replacement hai, aur jo **kam** accept karta hai wo nahi."},
+  {"title": "Narrow handler reject kyun hota hai", "steps": [
+   {"label": "Caller", "sub": "42 pass kar sakta hai"},
+   {"label": "Handler type", "sub": "string | number"},
+   {"label": "onlyText", "sub": "sirf string"},
+   {"label": "Crash", "sub": "42.toUpperCase"}
+  ], "edges": ["type par bharosa karta hai", "agar allow hota", "runtime par"]},
+  {"title": "Formal words", "text": "Parameters **contravariantly** check hote hain (replacement zyada accept kar sakta hai, kam kabhi nahi) aur return values **covariantly** (wo kuch zyada specific return kar sakta hai, kam kabhi nahi). Ek exception: interface ke andar `onChange(v: string): void` ki tarah likhe methods abhi bhi loosely check hote hain, jabki property form `onChange: (v: string) => void` strictly check hota hai."},
+  {"title": "Function type likhne ke chaar tareeke", "head": ["Kahan", "Syntax"], "rows": [
+   ["Declaration", "`function area(w: number): number`"],
+   ["Arrow function", "`(w: number): number => w * w`"],
+   ["Type alias", "`type Area = (w: number) => number`"],
+   ["Object type ke andar", "`area(w: number): number`"]
+  ]},
+  {"text": "Function overloads"},
+  {"text": "Kabhi-kabhi ek function arguments ke hisaab se alag behave karta hai aur return type ko bhi usi ke saath badalna chahiye. **Overloads** tumhe kai call signatures list karne dete hain, fir ek implementation likhte ho jo sab ko cover kare."},
+  {"title": "overloads.ts", "notes": [
+   {"text": "Overload signatures: jo callers ko dikhte hain"},
+   {"text": "Implementation signature: bahar se callable NAHI hai"},
+   {"text": "Callers sirf overloads ke against check hote hain, implementation ke nahi"}
+  ]},
+  {"title": "Jahan ho sake unions ya generics prefer karo", "text": "Agar har overload ka return type same hai, to optional parameter ya union wala ek single signature simple hai. Overloads tab chamakte hain jab *return type input par depend kare*. Unhe most specific se most general ke order me rakho — TS pehla match chunta hai."},
+  {"text": "`this` aur callbacks ko type karna"},
+  {"text": "JavaScript me `this` is par depend karta hai ki function **kaise** call hua (JavaScript topic dekho). TypeScript tumhe bolne deta hai ki `this` kya hona chahiye, use ek pretend first parameter ki tarah list karke."},
+  {"title": "this-param.ts", "notes": [
+   {"text": "this naam ka nakli first parameter — compile me erase, sirf checking ke liye"},
+   {"text": "Undefined par crash hone ki jagah compile time par pakda gaya"}
+  ]},
+  {"title": "Khud try karo", "text": "Ek function `createUser(input)` type karo jo `name`, ek optional `age` aur ek read-only `id` leta hai, aur user ka `Promise` return karta hai. Sahi result: `user.id = 2` error hai, `age` ke bina call karna theek hai, aur result ko `await` kiye bina `.name` padhna error hai."},
+  {"title": "Interview round", "items": [
+   {"q": "Structural typing kya hai?", "a": "Compatibility shape (members aur unke types) se decide hoti hai, declared names ya inheritance se nahi. Same shape wali do unrelated declarations interchangeable hain. Iska opposite nominal typing hai (Java, C#)."},
+   {"q": "Excess property check kya hai?", "a": "Jab tum **fresh object literal** ko seedha typed target me pass karte ho, to TS wo properties reject karta hai jo target declare nahi karta. Ye typo pakadne wala check hai. Literal ko pehle variable me assign kar do to ye lagu nahi hota."},
+   {"q": "Overloads union parameter se kaise alag hain?", "a": "Overloads har argument pattern ko ek specific return type se jod sakte hain. Ek return type wala union parameter \"number andar, Date bahar; string andar, string bahar\" express nahi kar sakta. Implementation signature callers ko dikhta nahi."}
+  ]},
+  {"items": [
+   "TS structurally typed hai; excess property checks sirf fresh object literals par lagte hain.",
+   "Object shapes aur merging ke liye `interface`; unions, tuples, computed types ke liye `type`.",
+   "`?` ka matlab optional (shayad undefined); `readonly` sirf compile-time hai.",
+   "Dictionaries ke liye `Record<K,V>` / index signatures use karo; `noUncheckedIndexedAccess` on karo.",
+   "Contextual typing callback params infer karta hai; standalone functions annotate karo.",
+   "Overloads har signature ko alag return type dete hain; implementation signature hidden rehta hai."
+  ]}
+ ]
+}

@@ -1,0 +1,124 @@
+{
+ "title": "CSS Grid detail me",
+ "summary": "Two-dimensional layout: tracks, fr, areas, auto-fit, minmax, subgrid aur alignment.",
+ "part": "Part 4 · Layout",
+ "blocks": [
+  {"text": "Flexbox cheezon ko ek hi direction me line up karta hai. **Grid** rows aur columns dono ko ek saath control karta hai, to tum poora page (ya dashboard, gallery, form) ek table of cells ki tarah design karke usme items daal sakte ho. Ye har modern browser me supported hai."},
+  {"text": "Vocabulary"},
+  {"title": "grid-template-columns: 1fr 2fr 1fr  ·  3 columns = 4 column lines", "rows": [
+    {"label": "line numbers"},
+    {"label": "row 1"},
+    {"label": "row 2"}
+  ], "caption": "Track = ek row ya column. Line = numbered divider (1 se shuru hota hai, -1 last wali hai). Cell = ek intersection. Area = cells ka ek rectangle. Gap = tracks ke beech ki space."},
+  {"text": "Grid placement **lines** ginta hai, columns nahi, bilkul fence ke posts aur gaps ki tarah. Teen columns ke chaar posts hote hain: 1, 2, 3, 4. To `grid-column: 1 / 3` ka matlab hai \"post 1 se post 3 tak\", jo do columns cover karta hai, teen nahi."},
+  {"title": "Grid dictionary", "head": ["Term", "Matlab"], "rows": [
+    ["Grid container", "`display: grid` wala element"],
+    ["Grid item", "Container ka direct child"],
+    ["Track", "Ek single row ya column"],
+    ["Line", "Tracks ke beech ki numbered (ya named) boundary"],
+    ["Cell / Area", "Ek unit / kai cells ko span karta hua rectangle"],
+    ["Explicit grid", "Wo tracks jo tumne `grid-template-*` se define kiye"],
+    ["Implicit grid", "Extra tracks jo browser overflow items ke liye khud bana leta hai (size `grid-auto-rows/columns` se tay hota hai)"]
+  ]},
+  {"title": "Real life me", "text": "Grid ek floor plan hai jo furniture aane se pehle bana liya jata hai. Pehle tum lines kheenchte ho, phir batate ho ki kaun sa piece kin lines ke beech jayega. Flexbox me furniture pehle aa jata hai aur khud apne aap ko arrange karta hai."},
+  {"text": "Tracks define karna"},
+  {"title": "basic-grid.css", "notes": [
+    {"text": "Units ko free me mix karo: ek fixed sidebar aur do flexible columns."},
+    {"text": "Row 1 aur 3 content ke hisaab se fit hoti hain (auto); row 2 bachi hui height le leti hai."},
+    {"text": "repeat(4, 1fr) = chaar equal columns."},
+    {"text": "Media queries ke bina responsive: jitne 220px+ columns fit ho sakein utne, aur fill karne ke liye stretch."},
+    {"text": "Koi bhi extra implicit rows 180px tall hongi."}
+  ]},
+  {"title": "fr kya hai?", "text": "`fr` = fixed sizes aur gaps hatane ke baad **bachi hui** space ka ek fraction. `1fr 2fr` = bachi hui space ka ek tihai / do tihai. Dhyan rakho: `1fr` ka matlab `minmax(auto, 1fr)` hai, to lamba content phir bhi track ko chaura kar sakta hai. Sach me equal columns chahiye to `minmax(0, 1fr)` use karo."},
+  {"text": "auto-fill vs auto-fit"},
+  {"left": {"title": "auto-fill", "items": ["Jitne tracks fit ho sakein utne banata hai", "EMPTY tracks ko rakhta hai", "Items kam hon to right side me khali columns dikhte hain"]}, "right": {"title": "auto-fit", "items": ["Jitne fit ho sakein utne banata hai", "Empty tracks ko 0 me COLLAPSE kar deta hai", "Kam items stretch hokar poori row bhar dete hain"]}},
+  {"text": "Socho ek shelf hai jisme chaar boxes ki jagah hai, par tumhare paas sirf do hain. **auto-fill** do khali jagah reserved rakhta hai. **auto-fit** khali jagah ko fold kar deta hai, to tumhare do boxes poori shelf par stretch ho jate hain. Row poori bhari ho to dono same dikhte hain."},
+  {"text": "Items ko place karna"},
+  {"text": "Items apne aap cells me left to right, top to bottom flow karte hain. Khud place karne ke liye line numbers ya `span` use karo."},
+  {"title": "placement.css", "notes": [
+    {"text": "start / end lines, count nahi."},
+    {"text": "-1 last line hai: kitne bhi columns ho, kaam karta hai."},
+    {"text": "span N = auto-placement jahan bhi rakhe, wahan se N tracks le lo."},
+    {"text": "grid-area ka order: row-start / column-start / row-end / column-end."},
+    {"text": "dense visual order badal deta hai, jiska accessibility par asar padta hai."}
+  ]},
+  {"q": "Ek grid me 3 columns hain. `grid-column: 1 / -1` kya karta hai?", "options": ["Sirf pehle column me rakhta hai", "Left side me grid ke bahar le jata hai", "Column order ulta kar deta hai", "Item ko saare columns me stretch kar deta hai"], "why": "Negative line numbers end se ginte hain, to -1 explicit grid ki last line hai."},
+  {"text": "Walkthrough: browser fr columns ka size kaise nikalta hai"},
+  {"text": "Ek 1000px ka container lo jisme `grid-template-columns: 200px 1fr 3fr` aur `gap: 20px` hai."},
+  {"items": [
+    {"title": "Fixed tracks minus karo", "text": "1000 - 200 = 800px."},
+    {"title": "Gaps minus karo", "text": "Teen columns ke do gaps hote hain: 800 - 40 = 760px."},
+    {"title": "Fractions gino", "text": "1fr + 3fr = 4 shares. Ek share 190px ka hai."},
+    {"title": "Result", "text": "Columns 200px, 190px aur 570px ke hain."}
+  ]},
+  {"title": "Items ki auto-placement", "steps": [
+    {"label": "Agla item lo", "sub": "HTML order me"},
+    {"label": "Explicitly placed hai?", "sub": "use uski lines par rakho"},
+    {"label": "Warna", "sub": "agla free cell, left to right"},
+    {"label": "Koi cell nahi bacha?", "sub": "implicit row bana do"}
+  ], "caption": "Simplified: asal me explicitly placed items pehle position hote hain, aur baaki unke around fill hote hain."},
+  {"text": "Named areas: aisa layout jo padh sako"},
+  {"text": "Tum layout ko names se draw kar sakte ho. End me `@media` block narrow screens par one-column wali drawing laga deta hai."},
+  {"title": "page-areas.css", "notes": [
+    {"text": "ASCII picture HI layout hai. Har row string me har column ke liye ek area name hota hai."},
+    {"text": "Naam repeat karne se wo area span karta hai. Khali cell ke liye \".\" use karo."},
+    {"text": "Items naam se apna area claim karte hain."},
+    {"text": "Mobile par re-order bas ek nayi picture hai. HTML me koi change nahi."}
+  ]},
+  {"title": "Page areas kaisi dikhti hain"},
+  {"text": "Page ka bada structure = Grid. Uske andar chhote components (navbar, card ke buttons) = Flexbox. Dono ko mix karna normal hai. Wo ek doosre ke competitor nahi hain."},
+  {"text": "Sizing functions"},
+  {"title": "Track sizing toolbox", "head": ["Function", "Matlab", "Example"], "rows": [
+    ["`minmax(min, max)`", "Track kam se kam min, zyada se zyada max", "`minmax(200px, 1fr)`"],
+    ["`repeat(n, size)`", "Ek pattern repeat karo", "`repeat(3, 1fr)`"],
+    ["`auto`", "Content ke hisaab se fit, par fill karne ke liye stretch bhi", "fixed + auto columns"],
+    ["`min-content` / `max-content`", "Content ko kam se kam / zyada se zyada kitna chahiye", "label column"],
+    ["`fit-content(300px)`", "Content size, 300px par capped", "side panel"],
+    ["`minmax(0, 1fr)`", "Strictly equal, content se chhota hone deta hai", "equal columns jo kabhi blow out nahi karte"]
+  ]},
+  {"text": "Alignment: Flexbox wale hi words, do axes"},
+  {"text": "Grid me `justify-*` **inline (row)** axis par aur `align-*` **block (column)** axis par kaam karta hai, hamesha, direction chahe kuch bhi ho. Do families hain: *content* (poore grid ko container ke andar hilata hai) aur *items* (har item ko uske cell ke andar hilata hai)."},
+  {"title": "Alignment properties", "head": ["Property", "Kis par lagti hai", "Effect"], "rows": [
+    ["`justify-items` / `align-items`", "container", "saare items ki apne cells ke andar default alignment (`stretch` default hai)"],
+    ["`justify-self` / `align-self`", "ek item", "us item ke liye override"],
+    ["`place-items: center`", "container", "shorthand: align-items + justify-items. Instant centring"],
+    ["`justify-content` / `align-content`", "container", "grid container se chhota ho to tracks ke poore set ko position karta hai"]
+  ]},
+  {"q": "Tumhe aise cards chahiye jo row bhar dein aur sirf 2 cards hon to unused columns collapse ho jayein. Kaun sa?", "options": ["repeat(auto-fill, minmax(240px, 1fr))", "repeat(auto-fit, minmax(240px, 1fr))", "repeat(3, 240px)", "grid-auto-flow: dense"], "why": "auto-fit empty tracks ko collapse kar deta hai, to maujood items poori row use karne ke liye stretch ho jate hain; auto-fill khali columns chhod deta."},
+  {"text": "Subgrid aur real-world patterns"},
+  {"text": "**Subgrid** (late 2023 se saare major browsers me supported) ek nested grid item ko apne parent ke tracks reuse karne deta hai. Classic use: cards ki ek row jisme title, body aur button text length alag hone par bhi saare cards me line me rahein."},
+  {"title": "aligned-cards.css", "notes": [
+    {"text": "Responsive columns, media query nahi."},
+    {"text": "Har card parent grid ki teen implicit rows span karta hai."},
+    {"text": "Apni rows banane ki jagah card parent ki rows adopt kar leta hai. Titles ki row height same rehti hai, to sab align ho jata hai."}
+  ]},
+  {"tabs": [
+    {"label": "12-column system"},
+    {"label": "Overlap / stack"},
+    {"label": "Form rows"}
+  ]},
+  {"title": "Symptom, cause, fix", "head": ["Kya dikhta hai", "Likely cause", "Fix"], "rows": [
+    ["Kuch bhi grid cell nahi banta", "`display: grid` galat element par hai", "direct parent par lagao"],
+    ["Poora `grid-template-areas` ignore ho raha hai", "rows me cells ki ginti alag hai, ya koi area rectangle nahi hai", "picture theek karo"],
+    ["Ek column bahut chaura hai", "`1fr` ke neeche lamba content", "`minmax(0, 1fr)`"],
+    ["Extra items dabi hui rows banate hain", "implicit rows `auto` hain", "`grid-auto-rows` set karo"],
+    ["Chhote phones par page overflow hota hai", "`minmax(300px, 1fr)` screen se chaura hai", "`minmax(min(100%, 300px), 1fr)`"]
+  ]},
+  {"title": "Khud try karo", "text": "Named areas wala ek dashboard banao: upar header, sidebar, main aur footer, phir main ke andar `repeat(auto-fit, minmax(160px, 1fr))` se chaar stat boxes. Ye sahi tab hai jab window narrow karne par stats chaar columns se do aur phir ek ho jayein, aur 700px ke neeche sidebar HTML badle bina main ke neeche chala jaye. Apni lines dekhne ke liye DevTools me grid overlay on karo (element ke bagal wala `grid` badge)."},
+  {"title": "Interview Q&A", "items": [
+    {"q": "Grid vs Flexbox?", "a": "Flexbox 1D hai aur content-driven; Grid 2D hai aur layout-driven. Page structure aur aligned galleries ke liye Grid, components ke liye Flexbox. Dono saath me achhe chalte hain."},
+    {"q": "fr unit kya hai?", "a": "Fixed tracks aur gaps ke baad grid container ki bachi hui free space ka fraction. 1fr ka minimum auto hota hai, isliye blow-out rokne ke liye minmax(0,1fr) use karo."},
+    {"q": "auto-fill vs auto-fit?", "a": "Dono jitne tracks fit ho sakein utne repeat karte hain. auto-fill empty tracks rakhta hai; auto-fit unhe collapse kar deta hai to items stretch ho jate hain."},
+    {"q": "Explicit vs implicit grid?", "a": "Explicit = grid-template-* se define kiye gaye tracks. Implicit = wo tracks jo browser un se zyada items ke liye add karta hai, jinka size grid-auto-rows/columns se tay hota hai."},
+    {"q": "Media queries ke bina responsive grid kaise banate ho?", "a": "grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)). min(100%, ...) chhoti screens par overflow rokta hai."},
+    {"q": "Subgrid kya hai?", "a": "Ek nested grid jo apne parent ke row/column tracks inherit karta hai, taaki andar ka content bahar wale grid se align rahe."}
+  ]},
+  {"items": [
+    "Tracks grid-template-columns/rows se define karo; space gap se do.",
+    "fr bachi hui space share karta hai; minmax() aur repeat(auto-fit, ...) bina media queries ke responsive grids banate hain.",
+    "Lines (1 / -1), span, ya readable grid-template-areas se place karo.",
+    "place-items: center ek line me centre karta hai; subgrid nested content ko align karta hai.",
+    "Page ke liye Grid, components ke liye Flexbox."
+  ]}
+ ]
+}

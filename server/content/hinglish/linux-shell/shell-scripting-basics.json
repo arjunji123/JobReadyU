@@ -1,0 +1,136 @@
+{
+ "title": "Shell scripting basics",
+ "summary": "Jo commands tum baar-baar retype karte ho unhe ek program bana do: variables, quoting, decisions, loops aur functions.",
+ "part": "Part 3 · Automation",
+ "blocks": [
+  {"text": "Script ek saved baatcheet hai"},
+  {"text": "**Script** commands ki ek text file hai jise shell upar se neeche chalata hai. Agar tumne wahi paanch commands teen baar type kiye hain, to unhe likh lo. Time bachta hai, aur file khud document karti hai ki kaam kaise hota hai."},
+  {"title": "hello.sh", "notes": [
+    {"text": "Shebang: system ko batata hai ki ye file kaun sa program padhega. Ye bilkul pehli line honi chahiye."},
+    {"text": "# se shuru hone wali lines insaano ke liye comments hain."},
+    {"text": "Ek variable. $1 pehla argument hai; :-friend missing hone par default deta hai. = ke aas-paas spaces nahi."},
+    {"text": "$name value daalta hai. $( ) ek command chalata hai aur jo wo print kare wo daalta hai."}
+  ]},
+  {"title": "Chalao", "notes": [
+    {"text": "Khud ko execute karne ki permission do. Bas ek baar chahiye."},
+    {"text": "./ matlab \"yahan wali file\". Current directory apne aap search nahi hoti."},
+    {"text": "Execute bit ke bina bhi chalta hai, kyunki tum interpreter ka naam khud likhte ho."}
+  ]},
+  {"title": "Recipe card", "text": "Commands type karna yaad se khana banana hai. Script card par likhi recipe hai: wahi steps wahi order me, aur ek colleague bhi follow kar sakta hai. Variables card ke khaali jagah hain, jaise \"serves ___ people\", jo har baar pakate waqt bhare jaate hain."},
+  {"text": "Shebang asal me kya karta hai"},
+  {"text": "Jab tum `./hello.sh` chalate ho, kernel file kholta hai aur pehle do characters padhta hai. Agar wo `#!` hain, to wo unke baad likhe program ko start karta hai aur use tumhari file padhne ko deta hai. Wo program lines ek ek karke chalata hai."},
+  {"title": "./hello.sh se output tak", "steps": [
+    {"label": "./hello.sh Meera", "sub": "execute bit chahiye"},
+    {"label": "kernel line 1 padhta hai", "sub": "#!/usr/bin/env bash"},
+    {"label": "env bash dhoondhta hai", "sub": "PATH search karta hai"},
+    {"label": "bash file padhta hai", "sub": "$1 hai Meera"},
+    {"label": "exit code", "sub": "aakhri chale command ka"}
+  ]},
+  {"title": "Script me special variables", "head": ["Variable", "Isme kya hai", "`./deploy.sh web 3` ke saath"], "rows": [
+    ["`$0`", "Script ka naam jaisa type kiya", "`./deploy.sh`"],
+    ["`$1`, `$2`", "Pehla aur doosra argument", "`web`, `3`"],
+    ["`$#`", "Kitne arguments", "`2`"],
+    ["`\"$@\"`", "Saare arguments, har ek poora", "`web` `3`"],
+    ["`$?`", "Aakhri command ka exit code", "`0` agar chala"],
+    ["`$$`", "Script ka PID", "Jaise `5102`"]
+  ]},
+  {"title": "args.sh: dekho bilkul kya aaya", "notes": [
+    {"text": "$@ ke aas-paas ke quotes \"June report\" ko ek item rakhte hain."},
+    {"text": "Square brackets faltu spaces ko dikhate hain."}
+  ]},
+  {"text": "Quoting: bugs ka number ek source"},
+  {"text": "Jab shell `$file` ko uski value se replace karta hai, to bina quote wale result ko spaces par split karta hai aur usme jo `*` ho use expand karta hai. Quotes ye rokte hain."},
+  {"left": {"title": "Bina quote: spaces par toot jaata hai"}, "right": {"title": "Quote ke saath: ek value ek hi rehti hai"}},
+  {"title": "Quoting rules", "head": ["Form", "Variables replace hote hain?", "Kis liye"], "rows": [
+    ["`\"$var\"` double quotes", "Haan, bina splitting ke", "Lagbhag har variable"],
+    ["`'$var'` single quotes", "Nahi, jaisa hai waisa", "Fixed text, awk aur sed programs"],
+    ["`$var` bare", "Haan, phir split aur expand", "Shayad hi kabhi chahiye"],
+    ["`\"$@\"`", "Har argument alag rehta hai", "Saare arguments aage pass karna"]
+  ]},
+  {"text": "Mera rule boring hai par kaam karta hai: har variable ko double quotes, jab tak main exactly bata na sakun ki kyun nahi."},
+  {"q": "`greeting=\"hi\"` ke saath, `echo '$greeting there'` kya print karta hai (single quotes)?", "options": ["hi there", "there", "Ek error", "$greeting there"], "why": "Single quotes ke andar kuch replace nahi hota."},
+  {"text": "Exit codes aur decisions"},
+  {"text": "Har command **exit code** ke saath khatam hota hai, 0 se 255. **0 matlab success**, baaki sab matlab failure. `$?` aakhri wala rakhta hai. `if` true ya false values test nahi karta; wo ek command chalata hai aur uska code dekhta hai. `[[ ... ]]` ek bash command hai jo cheezein test karne ke liye bana hai."},
+  {"title": "if aur tests", "notes": [
+    {"text": "-f: kya ye regular file hai? Brackets ke andar spaces zaroori hain."},
+    {"text": ">&2 message standard error par bhejta hai, jahan complaints ki jagah hai."},
+    {"text": "Script rokta hai aur jisne call kiya use failure report karta hai."},
+    {"text": "fi if ko band karta hai. Ye \"if\" ulta hai."},
+    {"text": "Brackets nahi: grep khud test hai. -q matlab quiet."}
+  ]},
+  {"title": "[[ ]] ke andar tests", "head": ["Test", "True jab"], "rows": [
+    ["`-f path` / `-d path`", "File / directory maujood hai"],
+    ["`-z \"$s\"` / `-n \"$s\"`", "Text khaali hai / khaali nahi hai"],
+    ["`\"$a\" == \"$b\"`", "Dono texts barabar hain"],
+    ["`$x -eq 5`, `-ne`, `-lt`, `-gt`", "Numbers barabar, alag, kam, zyada"],
+    ["`cmd1 && cmd2`", "cmd2 tabhi chalao jab cmd1 succeed hua"],
+    ["`cmd1 || cmd2`", "cmd2 tabhi chalao jab cmd1 fail hua"]
+  ]},
+  {"text": "Loops aur functions"},
+  {"title": "Repeat aur reuse", "notes": [
+    {"text": "Function: ek named block jise command ki tarah call kar sakte ho."},
+    {"text": "local variable ko function ke andar rakhta hai."},
+    {"text": "return function ka exit code set karta hai. exit poori script khatam kar deta."},
+    {"text": "for words ki list me chalta hai."},
+    {"text": "$(( )) whole-number arithmetic karta hai."},
+    {"text": "File ko line by line padhne ka safe tarika. IFS= shuru ke spaces rakhta hai, -r backslashes rakhta hai."}
+  ]},
+  {"title": "Ye health check kya karta hai", "steps": [
+    {"label": "Agla URL"},
+    {"label": "curl karo", "sub": "5 second ki limit"},
+    {"label": "Exit code?", "sub": "0 matlab OK"},
+    {"label": "Failures gino"}
+  ]},
+  {"text": "case: saaf branching"},
+  {"title": "Ek chhota command menu", "notes": [
+    {"text": "Pehla argument dekho, ya khaali text agar koi nahi diya."},
+    {"text": "* baaki sab se match karta hai. $0 script ka naam hai. ;; branch khatam karta hai."}
+  ]},
+  {"text": "Bash me return value bas success ya failure ka number hota hai. Text wapas dene ke liye use echo karo aur $( ) se pakdo."},
+  {"q": "Shell script me exit code 0 ka matlab kya hai?", "options": ["Command fail hua", "Command ne kuch print nahi kiya", "Command succeed hua", "Command abhi chal raha hai"], "why": "Convention se 0 success hai aur baaki har value kisi na kisi failure ka signal hai."},
+  {"text": "Walkthrough: ek kharab address ke saath health check"},
+  {"text": "Maan lo loop ka doosra address down hai. Run me `failures` ko follow karo."},
+  {"title": "check_site ka trace", "head": ["Step", "url", "curl exit code", "Function kya return karta hai", "failures"], "rows": [
+    ["Start", "-", "-", "-", "0"],
+    ["Pehla pass", "`https://example.com`", "0", "0, isliye `||` ke baad wala hissa skip", "0"],
+    ["Doosra pass", "`https://example.org`", "0 nahi", "1, isliye `||` ke baad wala hissa chalta hai", "1"],
+    ["Loop ke baad", "-", "-", "-", "1"]
+  ]},
+  {"title": "Jawab pakadna", "text": "Function se text wapas paane ke liye use print karo aur call ko wrap karo: `today=$(date +%F)`. Haan ya na wapas paane ke liye exit code use karo: `if check_site \"$url\"; then`. `return \"hello\"` try mat karo; return sirf 0 se 255 ka number leta hai."},
+  {"text": "Parent aur child"},
+  {"title": "Child program kya inherit karta hai", "caption": "Environment neeche ki taraf copy hota hai, wapas upar kabhi nahi.", "messages": [
+    {"text": "NAME=asha (exported nahi)"},
+    {"text": "export PORT=4000"},
+    {"text": "PORT ki copy ke saath script start karo"},
+    {"text": "PORT 4000 hai, NAME khaali hai"},
+    {"text": "PORT=9999 sirf copy badalta hai"},
+    {"text": "exit: shell me abhi bhi PORT=4000 hai"}
+  ]},
+  {"text": "Wo aakhri arrow ek paheli suljhata hai: jo script `cd /tmp` chalati hai ya variable set karti hai, wo tumhara apna shell nahi badalti. Agar change rakhna ho to file ko `source settings.sh` se **source** karo, jo uski lines tumhare current shell ke andar chalata hai."},
+  {"text": "Variables jo doosre programs dekh sakte hain"},
+  {"text": "Jo variable tum set karte ho wo tumhare shell ke andar rehta hai. Tumhare start kiye programs use nahi dekhte jab tak tum use **export** na karo, jo use unke **environment** me daalta hai, yaani named settings ka set jo program apne start karne wale se inherit karta hai. `export PORT=4000` uske baad tumhare start kiye har program ko affect karta hai. `PORT=4000 node server.js` likhna use sirf us ek command ke liye set karta hai. Environment variables ke liye capital letters ki aadat hai, aur apni script ke private variables ke liye small letters."},
+  {"text": "Ek variable baaki sab se zyada matter karta hai. `PATH` directories ki colon-separated list hai jisme shell commands dhoondhta hai. Tumhari nayi script naam se \"not found\" aaye to uski directory us list me nahi hai."},
+  {"text": "Errors jo beginners ko milte hain"},
+  {"title": "Symptom, cause, fix", "head": ["Tum dekhte ho", "Cause", "Fix"], "rows": [
+    ["`name = \"x\"` ke baad `name: command not found`", "`=` ke aas-paas spaces se `name` command ban jaata hai", "`name=\"x\"` likho"],
+    ["`/usr/bin/env: 'bash\\r': No such file or directory`", "File me Windows line endings hain", "LF endings ke saath save karo, ya `sed -i 's/\\r$//' file` chalao"],
+    ["`[[: command not found` ya `[[x: command not found`", "`sh` se chalaya, ya `[[` ke baad space missing", "Bash use karo aur spaces rakho"],
+    ["`unary operator expected`", "`[ $x = y ]` jab `x` khaali ho", "`[[ ]]` use karo aur quote karo"],
+    ["`syntax error: unexpected end of file`", "`fi`, `done` ya quote missing", "`bash -n script.sh` aur report ki gayi line ke upar dekho"],
+    ["Script chalti hai par tumhare shell me kuch nahi badalta", "Wo child process me chali", "Use `source` karo"]
+  ]},
+  {"title": "Khud try karo", "text": "`backup-name.sh` likho jo pehle argument me project name le aur aaj ke liye `NAME-YYYY-MM-DD.tar.gz` print kare. Argument na ho to wo standard error par usage line print kare aur exit code 2 ke saath nikle. Sahi run: `./backup-name.sh shop` kuch aisa print kare `shop-2026-12-09.tar.gz`, aur `./backup-name.sh; echo $?` usage line ke baad `2` dikhaye."},
+  {"title": "Interview questions", "items": [
+    {"q": "`$@` aur `$*` me kya difference hai?", "a": "Double quotes ke andar, `\"$@\"` har argument ko alag word ki tarah expand karta hai, spaces bachakar. `\"$*\"` saare arguments ko ek word me jod deta hai. Arguments aage forward karne ke liye `\"$@\"` use karo."},
+    {"q": "Shebang line kya hai aur `/usr/bin/env bash` kyun use karte hain?", "a": "Ye file ke liye interpreter ka naam batati hai. `env` use karne se bash `PATH` se milta hai, jo un systems par kaam karta hai jahan bash `/bin/bash` ke alawa kahin aur rehta hai."},
+    {"q": "Script run karne aur source karne me kya difference hai?", "a": "Run karne par naya shell process start hota hai, isliye variables aur directory changes baad me gayab ho jaate hain. `source file` lines ko current shell me chalata hai, isliye wo bache rehte hain."}
+  ]},
+  {"items": [
+    "`#!/usr/bin/env bash` se shuru karo aur file ko executable banao.",
+    "`=` ke aas-paas spaces nahi; variables ko double quotes me rakho.",
+    "Exit code 0 success hai, aur `if` exit codes test karta hai.",
+    "`for` lists me chalta hai; `while IFS= read -r` lines me chalta hai.",
+    "Scripts readable rakhne ke liye `local` variables wale functions use karo."
+  ]}
+ ]
+}

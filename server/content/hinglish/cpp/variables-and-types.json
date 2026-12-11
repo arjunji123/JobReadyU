@@ -1,0 +1,117 @@
+{
+ "title": "Variables, types aur conversions",
+ "summary": "Values ko safely store karo, sahi type chuno, aur number ke wo jaal pehchano jinse real bugs aate hain.",
+ "part": "Part 1 · Shuruaat",
+ "blocks": [
+  {"text": "Variable memory ka ek naam wala hissa hai"},
+  {"text": "**Variable** computer ki memory ki ek jagah ka naam hai jo ek value rakhti hai. C++ me variable banate waqt uska **type** batana padta hai. Type decide karta hai ki wo kitne bytes lega, kaun si values fit hongi aur tum uske saath kya kar sakte ho."},
+  {"title": "Label wale dibbe", "text": "Kitchen me masale ka dibba, doodh ki bottle aur chawal ka drum hota hai. Har ek ka label aur size hota hai, aur tum doodh masale ke dibbe me nahi daloge. Label variable ka naam hai aur dibbe ki shape type hai."},
+  {"title": "Roz ke types", "notes": [
+    {"text": "Whole numbers."},
+    {"text": "Decimal point wale numbers."},
+    {"text": "Sirf `true` ya `false`."},
+    {"text": "Ek character, single quotes me."},
+    {"text": "Text, double quotes me. Iske liye `<string>` chahiye."},
+    {"text": "Assignment value ko badal deta hai. Type `int` hi rehta hai."}
+  ]},
+  {"text": "Output dekho: `true` ka print `1` aaya. `std::cout` ka default yahi hai. `bool` true ya false ke roop me store hota hai, aur jab tak tum alag se na kaho, 1 ya 0 ke roop me print hota hai."},
+  {"title": "Memory me variables (simplified)", "caption": "Har variable ko type ke hisaab se fixed bytes milte hain.", "rows": [
+    {"label": "naam"},
+    {"label": "value"},
+    {"label": "bytes"}
+  ]},
+  {"text": "Sizes aur ranges"},
+  {"text": "**Bit** ek akela 0 ya 1 hai. **Byte** 8 bits ka hota hai. Zyada bytes ke saath type zyada alag alag values rakh sakta hai. Standard sirf minimum sizes ka promise karta hai. Table dikhata hai ki common 64 bit systems par kya milta hai."},
+  {"title": "Built-in types jo tumhe milenge", "head": ["Type", "Usual size", "Kya rakhta hai", "Kis liye use karein"], "rows": [
+    ["`bool`", "1 byte", "`true`, `false`", "Yes ya no flags"],
+    ["`char`", "1 byte", "Ek character", "Letters, raw bytes"],
+    ["`int`", "4 bytes", "Lagbhag -2.1 billion se 2.1 billion", "Default whole number"],
+    ["`long long`", "8 bytes", "Lagbhag -9.2e18 se 9.2e18", "Bade sums aur products"],
+    ["`unsigned int`", "4 bytes", "0 se lagbhag 4.2 billion", "Bit patterns. Normal counting ke liye nahi"],
+    ["`std::size_t`", "8 bytes", "0 se upar", "Containers ke sizes"],
+    ["`float`", "4 bytes", "Lagbhag 7 sahi digits", "Graphics, jab memory matter kare"],
+    ["`double`", "8 bytes", "Lagbhag 15 sahi digits", "Default decimal number"]
+  ]},
+  {"title": "Exact sizes", "text": "`long` 64 bit Linux aur macOS par 8 bytes ka hota hai, lekin Windows par 4 bytes ka. Jab size matter kare, `<cstdint>` include karo aur `std::int32_t` ya `std::int64_t` use karo, jo har jagah same hote hain."},
+  {"text": "Declare, initialise, aur ye kyun zaroori hai"},
+  {"text": "**Declaring** variable banata hai. **Initialising** use pehli value deta hai. C++ me jis local `int` ko tumne initialise nahi kiya usme **garbage** hota hai: jo bhi bytes wahan pade the. Ise padhna **undefined behaviour** hai."},
+  {"title": "Undefined behaviour", "text": "Is phrase ka matlab hai ki language aage kya hoga uska koi promise nahi karti. Program crash ho sakta hai, bakwaas print kar sakta hai, ya aaj chalta dikhe aur agle compile ke baad fail ho jaye. Ye term tumhe baar baar milega. Ise avoid karna achhi C++ likhne ka bada hissa hai."},
+  {"tabs": [
+    {"label": "Bug"},
+    {"label": "Fixed"}
+  ]},
+  {"text": "const, constexpr aur auto"},
+  {"text": "`const` ka matlab: ek baar set hone ke baad ye value badal nahi sakti. `constexpr` isse strong hai: value compile karte waqt hi nikal li jati hai. `auto` compiler se kehta hai ki value dekhkar type khud samajh le."},
+  {"title": "Constants aur type deduction", "notes": [
+    {"text": "Baad me ise assign karne ki koshish compile error hai."},
+    {"text": "Compiler ne compute kiya, isliye run time par koi cost nahi."},
+    {"text": "Type `int` hai, hamesha ke liye fixed."},
+    {"text": "Digit separators padhne me madad karte hain. `LL` ise `long long` banata hai."}
+  ]},
+  {"left": {"title": "const", "items": [
+    "Set hone ke baad value badal nahi sakti",
+    "Value sirf run time par pata ho sakti hai, jaise input se",
+    "Jis cheez ko modify karne ka irada nahi, uske liye use karo"
+  ]}, "right": {"title": "constexpr", "items": [
+    "Value compile time par pata honi chahiye",
+    "Array size ya template argument ki jagah use ho sakti hai",
+    "Apne program ke sachche constants ke liye use karo"
+  ]}},
+  {"text": "Default me `const` lagao, aur tabhi hatao jab sach me value badalni ho. Tumhara future self jaan lega ki kya hil sakta hai aur kya nahi."},
+  {"text": "Arithmetic aur uske jaal"},
+  {"title": "Division, remainder aur decimal", "notes": [
+    {"text": "Dono `int` hain, isliye fraction phenk diya jata hai."},
+    {"text": "Division ke baad bacha hua remainder."},
+    {"text": "Pehle ek side convert karo, tab division fraction rakhta hai."},
+    {"text": "0.3 print karta hai kyunki sirf kuch digits dikhte hain, par wo exactly 0.3 ke barabar nahi hota."}
+  ]},
+  {"text": "Decimal types numbers ko binary me store karte hain, aur 0.1 ka binary me exact form nahi hota. Isliye do decimals ko kabhi `==` se compare mat karo. Ye check karo ki difference bahut chhota hai, jaise `std::abs(a - b) < 1e-9`. Paise ke liye integer me poore paise store karo."},
+  {"text": "Overflow"},
+  {"text": "Har type ki ek limit hoti hai. **Signed** integer ki limit paar karna undefined behaviour hai. **Unsigned** ki limit paar karne par wo wapas zero par wrap ho jata hai, jo defined hai par aam taur par phir bhi bug hota hai."},
+  {"title": "Overflow aur uska fix", "notes": [
+    {"text": "Library se sabse bada `int` maango."},
+    {"text": "Multiply karne se **pehle** widen karo. `long long total = price * quantity;` likhne par multiplication pehle `int` me hota hai aur overflow ho jata hai."},
+    {"text": "Unsigned values negative nahi ho sakti, isliye ye wrap hokar maximum ban jata hai."}
+  ]},
+  {"title": "Overflow kahan hota hai", "caption": "Calculation ka type uske operands se aata hai, is se nahi ki tum jawab kahan store kar rahe ho.", "steps": [
+    {"label": "price * quantity", "sub": "dono int"},
+    {"label": "int me compute hua", "sub": "bahut bada: undefined"},
+    {"label": "long long me store hua", "sub": "ab madad ke liye der ho gayi"}
+  ]},
+  {"text": "Types ke beech conversion"},
+  {"text": "Kuch conversions chupchaap ho jaate hain. `double` ko `int` me assign karne par fraction kat jata hai. Braces `{}` aise conversions mana kar dete hain jisme information jaati hai, isi liye kai teams unhe pasand karti hain."},
+  {"title": "Initialise karne ke tarike", "head": ["Aise likha", "`3.9` ke saath kya hota hai", "Comment"], "rows": [
+    ["`int a = 3.9;`", "`a` 3 hai", "Language allow karti hai. Kuch compilers warn karte hain, kuch chup rehte hain"],
+    ["`int b(3.9);`", "`b` 3 hai", "Wahi chupchaap loss"],
+    ["`int c{3.9};`", "Compile error", "Braces narrowing mana karte hain"],
+    ["`int d = static_cast<int>(3.9);`", "`d` 3 hai", "Saaf batata hai ki tumne ye jaan-boojhkar kiya"]
+  ]},
+  {"text": "`static_cast<Type>(value)` convert karne ka standard aur dikhne wala tarika hai. Tumhe `(int)value` bhi dikh sakta hai, jo purana C style hai. Ye tumhari soch se kahin zyada khatarnak cheezein kar sakta hai, isliye isse bacho."},
+  {"text": "Names aur scope"},
+  {"text": "Naam me letters, digits aur underscores ho sakte hain, wo digit se shuru nahi ho sakta aur case sensitive hota hai. Variable apni declaration se lekar us block ke closing brace tak exist karta hai jisme wo hai. Is region ko uska **scope** kehte hain."},
+  {"title": "Scope aur shadowing", "notes": [
+    {"text": "Naya variable jo bahar wale ko chhupa deta hai. Ise shadowing kehte hain, aur ye confusion karta hai."},
+    {"text": "`bonus` ab yahan exist nahi karta, aur `count` phir se bahar wala hai."}
+  ]},
+  {"title": "Aam galtiyan", "head": ["Symptom", "Wajah", "Fix"], "rows": [
+    ["Ajeeb sa bada number", "Variable kabhi initialise nahi hua", "Jahan declare karo wahin initialise karo"],
+    ["3.4 ki jagah average 3", "Integer division", "Ek side ko `double` me cast karo"],
+    ["Positive numbers se negative total", "Signed overflow", "Multiply karne se pehle `long long` use karo"],
+    ["Loop condition jo kabhi false nahi hoti", "Unsigned value zero se neeche gayi", "Ulti counting ke liye signed type use karo"]
+  ]},
+  {"title": "Khud try karo", "text": "1000 rupees ka bill 3 doston me baanto. Har share whole number me, remainder, aur decimals ke saath share print karo. Sahi result `333`, `1` aur `333.333` hai."},
+  {"q": "Dono `int` hon to `7 / 2` ki value kya hai?", "options": ["3.5", "3", "4", "Compile nahi hota"], "why": "Integer division fraction ko hata deta hai."},
+  {"q": "Kaun si line compiler reject karta hai?", "options": ["`int a = 2.5;`", "`int b{2.5};`", "`double c = 2;`", "`auto d = 2.5;`"], "why": "Brace initialisation aisa conversion allow nahi karta jisme information jaati hai."},
+  {"title": "Interview questions", "items": [
+    {"q": "`const` aur `constexpr` me kya difference hai?", "a": "Dono baad me change hone se rokte hain. `constexpr` ke liye additionally ye zaroori hai ki value compile time par compute ho sake, isliye use wahan kar sakte ho jahan compiler ko constant chahiye, jaise array size."},
+    {"q": "Undefined behaviour kya hai? Do examples do.", "a": "Aisa code jiske baare me standard kuch promise nahi karta. Examples: uninitialised local variable padhna, signed integer overflow, array ke end ke aage padhna, memory free hone ke baad pointer use karna."},
+    {"q": "Floating point numbers ko `==` se compare kyun nahi karna chahiye?", "a": "Zyadatar decimal fractions binary me exactly store nahi ho sakte, isliye chhote rounding errors aate hain. Absolute difference ko ek chhoti tolerance se compare karo."}
+  ]},
+  {"items": [
+    "Har variable ka fixed type hota hai, aur type uska size aur range tay karta hai",
+    "Hamesha initialise karo: garbage padhna undefined behaviour hai",
+    "Integer division fraction gira deta hai, aur calculations operand ke types se hoti hain",
+    "`const` ko prefer karo, silent narrowing rokne ke liye `{}` use karo, aur `static_cast` se convert karo"
+  ]}
+ ]
+}

@@ -1,0 +1,100 @@
+{
+ "title": "Shuru se aakhir tak ek worked case study",
+ "summary": "BrightHome ke warranty assistant ko chhe hafton me follow karo, surprises aur final decision ke saath.",
+ "part": "Part 5 · Put it together",
+ "blocks": [
+  {"title": "Ek invented kahani", "text": "BrightHome exist nahi karti. Company, log aur numbers sirf ye dikhane ke liye banaye gaye hain ki steps kaise jud-te hain. Inhe real results ki tarah quote mat karna."},
+  {"text": "Situation"},
+  {"text": "BrightHome ke paas 12 support agents hain jo hafte me lagbhag 300 warranty tickets handle karte hain. Head of support ek customer chatbot maangti hai. Tum ek aisi company ke FDE ho jo AI platform bechti hai, aur tumhare paas chhe hafte hain."},
+  {"title": "Ek page par chhe hafte", "steps": [
+   {"label": "Week 1: discovery", "sub": "Agents ko dekho, problem note likho, access maango"},
+   {"label": "Week 2: prototype", "sub": "20 documents par search, 40 labelled questions"},
+   {"label": "Week 3: data aur integration", "sub": "Versions fix karo, orders connect karo, help desk panel jodo"},
+   {"label": "Week 4: quality aur safety", "sub": "Eval set badhao, security review, shadow mode"},
+   {"label": "Weeks 5 aur 6: pilot", "sub": "4 agents, naapo, decide karo"}
+  ]},
+  {"text": "Week 1: request ka shape badal jaata hai"},
+  {"text": "Agents ko dekhne se pata chalta hai ki slow step sahi warranty rule dhundhna hai. Tum customers ke chatbot ke bajay **agents ke liye** ek assistant propose karte ho. Head of support hichkichati hai, to tum observed ticket timeline dikhate ho aur samjhate ho ki customer ko seedha bheja gaya galat answer ek aisa promise hai jise company ko nibhana pad sakta hai. Wo maan jaati hai."},
+  {"text": "Dhyan do ki kisi ko nahi bola gaya ki wo galat hai. Real kaam ko dekhne se mile evidence ne plan badal diya."},
+  {"text": "Week 2: prototype ek jaal dhundh leta hai"},
+  {"text": "Search part names ke liye kaam karta hai aur symptoms ke liye fail. Aur bura ye ki do folders me alag saalon ke rules hain, aur system khushi se purane wale lauta deta hai. Dono findings week two me aati hain, jab wo sasti hain."},
+  {"text": "Week 3: data ki baat-cheet"},
+  {"text": "Ek senior agent rule confirm karti hai: jo warranty lagu hoti hai wo **delivery date** par valid wali hai, aaj ki nahi. To har document ko `valid_from` aur `valid_to` fields milte hain, aur service search se pehle order system se delivery date padhti hai."},
+  {"title": "Delivery date par valid rules chuno", "notes": [
+   {"text": "Purana rule purane purchases ke liye ab bhi sahi hai. Use delete mat karo."},
+   {"text": "Code me ek plain date filter. Koi model tay nahi karta ki kaun sa version lagu hota hai."},
+   {"text": "Zero ya do matches ka matlab documents galat hain. Ruko aur kisi ko batao."}
+  ]},
+  {"q": "Warranty version code se kyun chuna jaata hai, model par kyun nahi chhoda gaya?", "options": ["Models dates padh hi nahi sakte", "Code likhna hamesha sasta hota hai", "Customer ko AI pasand nahi", "Ye ek exact business rule hai jo har baar wahi sahi result de"], "why": "Jahan rule precise ho, use code ki tarah likho. Model ko language ke liye use karo: symptom samajhna aur rule samjhana."},
+  {"text": "Week 4: quality aur safety"},
+  {"title": "Eval results (invented), har version final 100 questions par chalaya gaya", "head": ["Version", "Sahi rule mila, 100 me se", "Main change"], "rows": [
+   ["First prototype", "52", "Sirf keyword matching"],
+   ["Meaning search jodi", "74", "Symptoms ab parts se match hote hain"],
+   ["Dates aur product filter", "88", "Purane versions ab galat tarah se nahi aate"],
+   ["Agents ki synonym list", "93", "Agreed threshold 90 pass karta hai"]
+  ]},
+  {"text": "Security do cheezein maangti hai: customer names aur addresses model ko nahi bheje jaayen, aur access maujooda agent logins ko follow kare. Dono aasaan hain kyunki search ko sirf product, symptom aur delivery date chahiye. Shadow mode me tum dekhte ho ki bahut se tickets me photos hain, jinhe system ignore karta hai. Tum scope badhane ke bajay ise limits list me jod dete ho."},
+  {"text": "Yahan ka sabse achha privacy decision bas ye tha ki jo zaroori nahi tha wo bheja hi nahi."},
+  {"text": "Finished system me ek ticket"},
+  {"text": "Ye poora design ek single invented ticket par kaam karta hua hai, taaki dikhe ki pehle ke decisions kaise fit hote hain."},
+  {"title": "Ticket T-204: \"drum not spinning\"", "messages": [
+   {"text": "ticket kholti hai"},
+   {"text": "product, symptom, order id"},
+   {"text": "is order ki delivery date?"},
+   {"text": "10 June 2024"},
+   {"text": "us date par valid motor rules"},
+   {"text": "matching rule aur uski id"},
+   {"text": "rule, source, validity dates"},
+   {"text": "agent ke check karne ke liye dikhaya gaya"}
+  ], "caption": "Customer ka naam aur address help desk se kabhi bahar nahi jaate. Model ko product, symptom aur matching rule diya jaata hai."},
+  {"title": "Kya banaya gaya, aur baad me kiska hai", "layers": [
+   {"label": "Help desk panel", "sub": "owner: IT"},
+   {"label": "Date filter ke saath search service", "sub": "owner: IT, runbook diya gaya"},
+   {"label": "valid_from aur valid_to ke saath rules index", "sub": "content owner: support lead"},
+   {"label": "100 questions ka eval set", "sub": "har report hui miss ke saath badhta hai"},
+   {"label": "Order system", "sub": "pehle se tha, sirf read access"}
+  ]},
+  {"title": "Decisions, aur kya chhoda gaya", "head": ["Decision", "Kya mila", "Kya chhoda"], "rows": [
+   ["Agents ke liye tool, customer chatbot nahi", "Har answer ko ek insaan check karta hai", "Customers ke liye abhi self-service nahi"],
+   ["Date code se chuni gayi", "Predictable aur testable", "Documents me dates bharni padengi"],
+   ["Pilot me photos ignore", "Timeline bachi rahi", "Kuch tickets ko ab bhi poora manual kaam chahiye"],
+   ["Pehle chaar agents", "Tez, honest feedback", "Company-wide effect dikhane me dheema"]
+  ]},
+  {"text": "Agar ulta ho jata to?"},
+  {"text": "Achhe engineers bata sakte hain ki unhappy path par wo kya karte. Maan lo week four ke end me quality 100 me se 74 par hi atki rahti."},
+  {"title": "Threshold miss hone par decision path", "steps": [
+   {"label": "26 failures padho aur group karo", "sub": "amber"},
+   {"label": "Zyadatar missing ya galat documents?", "sub": "support lead ke saath data fix karo"},
+   {"label": "Zyadatar ek product ya language?", "sub": "pilot ko wahan tak narrow karo jahan kaam karta hai"},
+   {"label": "Koi saaf pattern nahi, phir bhi bahut kam?", "sub": "sponsor ko batao, extend karo ya ruko"}
+  ]},
+  {"text": "Jo tum nahi karte: chupchap threshold kam karna, ya test set se mushkil sawaal hata dena. Dono number ko behtar aur product ko kharab banate hain."},
+  {"text": "Weeks 5 aur 6: pilot"},
+  {"title": "Scope ke against result (invented)", "head": ["Measure", "Baseline", "Target", "Pilot"], "rows": [
+   ["Median ticket time, minutes", "10.5", "6", "6.5"],
+   ["Test set par sahi rule", "none", "100 me se 90", "100 me se 93"],
+   ["Expired rule quote karne wali replies, 50 ke weekly sample me", "4", "no rise", "1"]
+  ]},
+  {"text": "Time target thode se farak se miss hua, aur tum bilkul wahi bolte ho. Quality aur safety behtar hui. Agents batati hain ki bacha hua delay order system me repair history check karna hai. Sponsor sab agents tak badhane aur ek doosre step ko fund karne ka decision leta hai jo wahi panel me repair history dikhaye."},
+  {"title": "Real life me", "text": "Jo trainer kehta hai \"tumne 30 minute me 5 kilometre ka target rakha tha aur 31 me daude, aur tumhari saans pehle se kahin behtar hai\", wo us trainer se zyada kaam ka hai jo bas bolta hai \"great job\"."},
+  {"items": [
+   {"title": "Product team ko wapas", "text": "Date-aware document versions haath se banane pade. Jin doosre customers ki policies badalti hain unhe iski zarurat hogi."},
+   {"title": "Handover", "text": "Documents ka owner support lead hai. Service ka owner IT hai. Runbook refresh aur rollback cover karta hai."},
+   {"title": "Abhi bhi baaki", "text": "Photos, doosri languages aur customer chat bahar hain, aage ke liye likh liye gaye hain."}
+  ]},
+  {"q": "Pilot 6 ke target ke saamne 6.5 minutes par pahuncha. Ise kaise report karoge?", "options": ["Bolo ki target poora hua, kaafi kareeb hai", "Miss report karo, doosre measures me gains, likely cause aur ek recommendation ke saath", "Baad me target ko 7 kar do", "Is measure ka zikr hi mat karo"], "why": "Agreed measures tabhi matlab rakhte hain jab tum unhe honestly report karo. Ek saaf cause miss ko agle step me badal deta hai."},
+  {"title": "Khud try karo", "text": "Week 2 ko aise dobara likho jaise documents scanned images nikle hon. Sahi answer batata hai ki tum jaldi kaise pata karoge, plan me kya badalta hai (text recognition aur uski accuracy check karna, ya original files maangna), date par kya asar hota hai, aur sponsor ko kaise bataoge."},
+  {"title": "Interview angle", "items": [
+   {"q": "Is case me sabse important decision kaun sa tha?", "a": "Kaam dekhne ke baad customer chatbot se agent assistant par badalna. Isse risk kam hua aur asli bottleneck par hamla hua."},
+   {"q": "Agar retrieval 74 par hi rehta to kya karte?", "a": "Pilot ko wide nahi karta. Failures analyse karta, document quality check karta, un product lines tak narrow karne par sochta jahan kaam karta hai, aur sponsor ko saaf bata deta."},
+   {"q": "Doosre customer ke liye kaun sa hissa reuse karoge?", "a": "Method: problem note, labelled eval set, validity dates wale versioned documents, staged release aur handover. Code sirf wahan jahan need sach me repeat ho."}
+  ]},
+  {"items": [
+   "Observation ne code likhne se pehle hi request ka shape badal diya.",
+   "Prototype ne **data version** ki problems jaldi dhundh li.",
+   "Exact business rules code me jaate hain, language tasks model me.",
+   "Results agreed measures ke against report hue, miss samet.",
+   "Engagement owners, runbook aur product ko feedback ke saath khatam hua."
+  ]}
+ ]
+}

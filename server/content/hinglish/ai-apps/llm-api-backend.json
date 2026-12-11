@@ -1,0 +1,197 @@
+{
+ "title": "Node backend se LLM APIs call karna",
+ "summary": "Tumhari pehli call, messages ka shape, key ki safety, errors, retries aur bill ko control me rakhna.",
+ "part": "Part 1 · Foundations",
+ "blocks": [
+  {"text": "LLM API bas ek HTTP API hai"},
+  {"text": "Hype hata do to model ko call karna ek `POST` request hai: JSON andar, JSON bahar. Tum ek model ka naam aur **messages** ki list bhejte ho. Badle me generated text milta hai aur saath me **usage**: us call ne kitne *tokens* (LLMs & Prompting topic wale word pieces) kharch kiye. Is topic ki baaki sab cheezein (streaming, tools, RAG, agents) isi ek call ke upar bani hain."},
+  {"text": "Zyadatar providers ka mental model same hota hai: conversation ek array hai jisme `{ role, content }` objects hote hain. Model **stateless** hai, matlab calls ke beech wo kuch yaad nahi rakhta. Chat chahiye to *tum* har baar poori history dobara bhejte ho."},
+  {"title": "Ek chat turn, shuru se aakhir tak", "messages": [
+    {"text": "POST /api/chat { message }"},
+    {"text": "login + limits check karo, history load karo"},
+    {"text": "{ model, system, messages, max_tokens }"},
+    {"text": "{ content, stop_reason, usage }"},
+    {"text": "turn save karo, token usage log karo"},
+    {"text": "reply"}
+  ]},
+  {"title": "Is topic ka code kaise padhein", "text": "Saara code simple modern JavaScript hai (ES modules: `import` aur `export`). Jahan database aata hai, wahan SQL ko saade shabdon me samjhaya gaya hai; SQL & PostgreSQL topic use properly sikhata hai. Examples me Anthropic ka official SDK use hua hai (**SDK** = ek library jo HTTP API ko tumhare liye wrap kar deti hai). Doosre providers bhi bahut milte-julte hain."},
+  {"text": "Tumhari pehli call, step by step"},
+  {"items": [
+    {"title": "Project banao", "text": "`npm init -y` chalao, phir `npm pkg set type=module`, phir `npm install @anthropic-ai/sdk`."},
+    {"title": "API key lo", "text": "Provider ke developer console me ek key banao. **API key** ek secret string hai jo tumhare account ko pehchanti hai aur usi par billing hoti hai."},
+    {"title": "Key store karo", "text": "Use code ke bagal me `.env` file me rakho, aur pehle commit se pehle `.env` ko `.gitignore` me daal do."},
+    {"title": "Run karo", "text": "`node --env-file=.env first.js`. `--env-file` flag (Node 20.6+) file ko `process.env` me load kar deta hai."}
+  ]},
+  {"title": "first.js", "notes": [
+    {"text": "Ek client banao aur use reuse karo. Usme timeout aur retry settings rehti hain."},
+    {"text": "Model id `.env` me rehta hai, jaise tumhare provider ki model list ka current model. Models retire hote rehte hain, isliye naam ko code me jagah-jagah mat bikhero."},
+    {"text": "Zaroori hai. Model kitne tokens generate kar sakta hai, uski hard limit."},
+    {"text": "`content` blocks ka ARRAY hai, string nahi. Tumhara exact text aur counts sample output se alag honge."}
+  ]},
+  {"text": "SDK andar se kya bhejta hai"},
+  {"text": "`client.messages.create` me koi jaadu nahi hai. Wo bas ek HTTPS request banata hai. Ek baar raw form me dekh lo to network logs padhna, bina SDK wali language se API call karna aur error messages samajhna aasaan ho jata hai. Ye aise terminal me chalao jahan `ANTHROPIC_API_KEY` set ho, aur `YOUR_MODEL_ID` ki jagah apne provider ki model list se asli model id daalo."},
+  {"title": "Wahi call curl se", "notes": [
+    {"text": "Key header me jaati hai, URL me kabhi nahi, kyunki URLs logs me chali jaati hain."},
+    {"text": "**API version** request aur response ka format pin karta hai. SDK ye tumhare liye set kar deta hai."},
+    {"text": "Conversation. Neeche wala reply chhota kiya gaya hai aur uske numbers banaye hue hain."}
+  ]},
+  {"title": "Content block types jo tumhe milenge", "head": ["Block `type`", "Usme kya hota hai", "Kahan covered hai"], "rows": [
+    ["`text`", "Normal generated text", "Ye lecture"],
+    ["`thinking`", "Answer dene se pehle model ki reasoning. Aksar khaali text ke saath aata hai", "Neeche note"],
+    ["`tool_use`", "Request ki tumhara code ek function chalaye", "Tool calling"]
+  ]},
+  {"text": "Aaj ke kai models answer dene se pehle **sochte** hain: wo extra output tokens reasoning me lagate hain, phir reply likhte hain. Isliye pehla block text na bhi ho sakta hai, aur thinking `max_tokens` aur tumhare bill dono me count hoti hai. Text blocks hamesha `type` se chuno, kabhi `res.content[0].text` se nahi."},
+  {"text": "Ek reply ek chhota sa bundle hota hai: thoda thinking, thoda text, kisi tool ki request. `res.content[0]` bas wahi utha leta hai jo upar pada ho. Bundle me dhundo ki kaun se blocks `text` ke hain."},
+  {"title": "stop_reason: model kyun ruka", "head": ["Value", "Matlab", "Tumhe kya karna chahiye"], "rows": [
+    ["`end_turn`", "Normal tarah se khatam hua", "Answer use karo"],
+    ["`max_tokens`", "Tumhari cap tak pahunch gaya. Answer kat gaya", "Cap badhao ya chhota answer maango"],
+    ["`tool_use`", "Chahta hai tum ek tool chalao", "Tool chalao aur dobara call karo"],
+    ["`refusal`", "Safety reasons se mana kar diya", "Ek polite message dikhao. Andhadhundh retry mat karo"],
+    ["`stop_sequence`", "Tumhari set ki hui stop string aa gayi", "Expected hai, agar tumne set ki thi"]
+  ]},
+  {"text": "Tumhari app ke liye ek reusable wrapper"},
+  {"title": "llm.js: wo ek file jo provider se baat karti hai", "notes": [
+    {"text": "Ek chhota helper jo is poore topic me baar-baar kaam aayega."},
+    {"text": "**System prompt**: standing instructions jo poori conversation par lagti hain."},
+    {"text": "Aisa array: `[{ role: \"user\", content: \"Hi\" }, ...]`."},
+    {"text": "Content par bharosa karne se pehle `stop_reason` check karo."}
+  ]},
+  {"title": "Request fields jo roz chhuoge", "head": ["Field", "Kya karta hai", "Gotcha"], "rows": [
+    ["`model`", "Call kaun sa model serve karega", "Simple kaam ke liye chhota, fast model; mushkil reasoning ke liye strong wala"],
+    ["`system`", "Role, tone aur rules", "Use code me rakho aur uske changes ko baaki code ki tarah review karo"],
+    ["`messages`", "Conversation, `user` aur `assistant` baari-baari", "Har baar SAB kuch bhejna padta hai"],
+    ["`max_tokens`", "Generated tokens par cap", "Bahut kam rakhoge to answer kat jayenge, khaas kar thinking ke saath"],
+    ["`output_config.effort`", "Model kitni mehnat kare: `low` se `max`", "Sirf naye models par supported. Kam effort matlab zyada fast aur sasta"]
+  ]},
+  {"title": "Temperature ka kya hua?", "text": "LLMs & Prompting topic me `temperature` samjhaya gaya tha, ek randomness knob. Bahut se tutorials `temperature: 0` bhejte hain. Anthropic ka current API version aur SDK ab `temperature`, `top_p` ya `top_k` accept nahi karte aur 400 error dete hain, aur kuch doosre reasoning models bhi unhe fix ya ignore kar dete hain. Output ko control karo clear instructions se, schemas se (lecture 3) aur jahan mile wahan effort setting se."},
+  {"title": "Doosre providers", "text": "OpenAI ki main API **Responses API** hai, Anthropic ki **Messages API**, aur Google ki Gemini API. Field names alag hain (`input` vs `messages`, `max_output_tokens` vs `max_tokens`) par ideas same hain. Saara provider code `llm.js` ke andar rakho, taaki switch karna ek file ka kaam rahe."},
+  {"q": "Tumhari call `stop_reason: \"max_tokens\"` return karti hai. Kya hua?", "options": [
+    "Input bahut lamba tha",
+    "Model apni output cap tak pahunch gaya aur answer truncate ho gaya",
+    "Tumhe rate limit kar diya gaya",
+    "Model ne answer dene se mana kar diya"
+  ], "why": "`max_tokens` OUTPUT ko limit karta hai. Text beech me hi kat jata hai, isliye cap badhao ya chhota answer maango."},
+  {"text": "Multi-turn chat: tumhari app hi memory hai"},
+  {"title": "Har turn par tum kya bhejte ho (U = user, A = assistant)", "rows": [
+    {"label": "Turn 1"},
+    {"label": "Turn 2"},
+    {"label": "Turn 3"}
+  ], "caption": "Sirf highlighted message naya hai. Uske pehle ka sab kuch dobara bheja jata hai aur dobara bill hota hai."},
+  {"title": "chat-service.js: load karo, call karo, save karo", "notes": [
+    {"text": "Seedhe shabdon me: mujhe last 20 rows do. Ye history trimming ka sabse simple form hai."},
+    {"text": "Trim ki hui window bhi user message se shuru honi chahiye."},
+    {"text": "Model sirf wahi dekhta hai jo `history` ke andar hai."},
+    {"text": "`$1`, `$2` placeholders user ke text ko SQL banne se rokte hain (SQL injection)."}
+  ]},
+  {"text": "Ek turn ko real values ke saath trace karo"},
+  {"items": [
+    {"title": "Ek request aati hai", "text": "Browser conversation 7 ke liye `{ \"message\": \"And how long does it take?\" }` bhejta hai. Akela \"it\" ka koi matlab nahi banta."},
+    {"title": "History load karo", "text": "Query do rows return karti hai, newest pehle: assistant ka \"Yes, we refund unused items.\" aur phir user ka \"Can I get a refund?\". `reverse()` unhe wapas time order me laga deta hai."},
+    {"title": "Naya message jodo", "text": "Ab `history` me teen entries hain: user, assistant, user."},
+    {"title": "Model ko call karo", "text": "Teeno `messages` me jaati hain, saath me system prompt. Ab model dekh sakta hai ki \"it\" matlab refund hai. Maan lo `usage` bolta hai 58 input aur 31 output tokens."},
+    {"title": "Dono taraf save karo", "text": "Ek `INSERT` sawaal aur answer dono add kar deta hai. Agla turn paanch messages bhejega, aur paisa paanchon ka lagega."}
+  ]},
+  {"text": "Keys: wo ek cheez jisme galti nahi karni"},
+  {"text": "Leak hui API key se koi ajnabi tumhare paise tab tak udata hai jab tak tumhe pata na chale ya limit na lag jaye. Bots public GitHub ko lagatar scan karte hain, isliye push ki gayi key minutes me abuse ho sakti hai."},
+  {"left": {"title": "Kabhi nahi", "items": [
+    "LLM ko seedha React ya browser se call karna",
+    "Key ko `VITE_*` ya `NEXT_PUBLIC_*` variables me rakhna (ye browser tak ship ho jaate hain)",
+    "`.env` commit karna",
+    "Keys ko chats ya screenshots me paste karna"
+  ]}, "right": {"title": "Hamesha", "items": [
+    "Browser TUMHARE backend ko call kare; key sirf backend ke paas ho",
+    "Keys env variables ya secret manager me",
+    "Sirf `.env.example` commit karo, khaali values ke saath",
+    "Har environment ki alag keys, aur dashboard me spend limit",
+    "Leak hui key turant revoke karo. Commit delete karna kaafi nahi hai"
+  ]}},
+  {"text": "\"Ye bas demo hai, to API seedha frontend se call kar lunga.\" Interviewers sabse pehle yahi galti pakadte hain. Beech me hamesha backend rakho."},
+  {"text": "Errors, retries aur rate limits"},
+  {"text": "LLM calls normal REST call se slow aur kam reliable hoti hain. Inme seconds lagte hain, providers ke bure ghante aate hain, aur har account par **rate limits** hoti hain (har minute me requests aur tokens ki maximum sankhya). Pehle din se failure ke liye plan karo."},
+  {"title": "Status codes cheat-sheet", "head": ["Code", "Matlab", "Retry?", "Kya karein"], "rows": [
+    ["400", "Invalid request, ya prompt bahut lamba", "Nahi", "Apna code fix karo ya input trim karo"],
+    ["401 / 403", "Galat key ya permission nahi", "Nahi", "Configuration problem hai. Kisi insaan ko alert karo"],
+    ["404", "Model id unknown", "Nahi", "Typo ya retired model"],
+    ["429", "Rate limited", "Haan, backoff ke saath", "`retry-after` header ki baat maano"],
+    ["500 / 529", "Provider error ya overloaded", "Haan, backoff ke saath", "Retry karo; fallback model socho"],
+    ["Network / timeout", "Koi response nahi", "Haan, dhyaan se", "Ho sakta hai provider ne us attempt ka bhi bill kiya ho"]
+  ]},
+  {"title": "400 aur 429 ke baare me do surprises", "text": "Anthropic par, **tumhari** set ki hui spend limit tak pahunchne par **400** aata hai, 429 nahi. Plan ki monthly spend cap tak pahunchne par 429 aata hai bina `retry-after` header ke, aur retry karne se kuch nahi hoga. Sirf status code nahi, error message bhi log karo. Bytes me bahut bada request (jaise ek huge file) 413 deta hai."},
+  {"text": "Achhi khabar: official SDK connection errors, 429s aur 5xx errors ko **pehle se retry karta hai** (default 2 retries) badhte delays ke saath. Apna loop lagane ke bajay use configure karo, aur typed error classes catch karo."},
+  {"title": "errors.js: configure karo, phir bacha hua handle karo", "notes": [
+    {"text": "Web user 10 minute wait nahi karega. Feature ke hisaab se limit chuno."},
+    {"text": "Yahan pahunche matlab SDK ne retry kiya aur phir bhi 429 mila."},
+    {"text": "Ye general `APIError` se pehle check karo: order sabse specific pehle."},
+    {"text": "Details apne liye log karo; users ko saada message dikhao."}
+  ]},
+  {"text": "Phir bhi **exponential backoff with jitter** samajhna chahiye, kyunki interviewers poochte hain aur doosri APIs ko iski zaroorat padti hai: wait karo, phir double wait karo, aur thodi randomness jodo."},
+  {"title": "retry.js: kisi bhi promise-returning call ke liye backoff", "notes": [
+    {"text": "Sirf wahi retry karo jo baad me succeed ho sakta hai. 400 ko retry karna bas time aur paisa barbaad karna hai."},
+    {"text": "Agar server batata hai kitna wait karna hai, to maan lo. SDK ke errors par `headers` ek `Headers` object hota hai, isliye `.get()` use karo."},
+    {"text": "0.5s, 1s, 2s, 4s, 30s par capped."},
+    {"text": "Jitter hazaaron clients ko ek hi millisecond par retry karne se rokta hai."}
+  ]},
+  {"title": "Retries multiply ho jaate hain", "text": "Agar tum SDK call ko apne retry loop me wrap karo aur SDK ke retries on chhod do, to tumhare 5 attempts 15 asli requests ban sakte hain. Ek chuno: ya to SDK ko retry karne do, ya `maxRetries: 0` set karo aur khud retry karo."},
+  {"text": "Cost control: tokens hi paisa hain"},
+  {"text": "Tum per token pay karte ho, input aur output tokens ki alag per-million prices hoti hain, aur output aksar kai guna mehenga hota hai. Chat apni history dobara bhejti hai, isliye ek conversation ka total input turns ki sankhya se kahin tez badhta hai. Khud numbers nikaal ke dekho."},
+  {"title": "cost.js: lambi chats mehengi kyun hoti hain", "notes": [
+    {"text": "Naya sawaal plus har pehle ka sawaal aur answer."},
+    {"text": "Turns 10 guna, par input tokens lagbhag 112 guna."}
+  ]},
+  {"text": "Turn 50 ki cost turn 1 jitni nahi hoti. Wo apne saath pichhle 49 exchanges bhi ghaseet laata hai, aur unhe dobara bhejne ka paisa tum dete ho. Isi wajah se total input chat se kahin tez badhta hai."},
+  {"items": [
+    "**Model ko right-size karo.** Classification aur rewriting chhote model ko bhejo.",
+    "**History trim karo.** Last N messages rakho, ya purane turns ko ek chhote summary se replace karo.",
+    "**Sab par cap lagao.** Input length, har user ke roz ke messages, aur safety ceiling ke taur par `max_tokens`.",
+    "**Prompt caching** (neeche) us lambe text ke liye jo tum baar-baar bhejte ho.",
+    "**Batch API** us kaam ke liye jo ruk sakta hai (raat ki tagging, evals). Anthropic aur OpenAI iske liye lagbhag aadha charge karte hain.",
+    "**Bhejne se pehle count karo** jab inputs bahut bade ho sakte hon: `client.messages.countTokens({ model, messages })` kuch generate kiye bina `input_tokens` return karta hai."
+  ]},
+  {"text": "Prompt caching"},
+  {"text": "Providers tumhari request ke **prefix** (unchanged shuruati hissa) ki processed copy store kar sakte hain. Jab agli request bilkul usi text se shuru hoti hai, to un tokens ka bill price ke chhote se hisse par hota hai. Anthropic par ise ek field se on karte ho."},
+  {"title": "cached.js", "notes": [
+    {"text": "Automatic caching. Cache lagbhag 5 minute rehta hai aur har use usse refresh kar deta hai."},
+    {"text": "Prompt me shuru ka ek bhi character badla (jaise timestamp) to uske baad ka kuch reuse nahi ho sakta."},
+    {"text": "Agar ye repeated calls me bhi 0 rahe, to ya prefix me kuch badal raha hai, ya prompt model ki minimum cacheable length se chhota hai."}
+  ]},
+  {"text": "Cache me likhna normal input se thoda mehenga hai aur padhna kahin sasta. Logs ke liye yaad rakho: total input matlab `input_tokens` plus dono cache fields."},
+  {"q": "Ek lambe system prompt ki shuruat current time se hoti hai, second tak. Har request par `cache_read_input_tokens` 0 hi rehta hai. Kyun?", "options": [
+    "System prompt kabhi cache nahi ho sakta",
+    "Caching sirf output tokens par lagti hai",
+    "Shuru me badalta hua time prefix ko kabhi match nahi hone deta",
+    "`max_tokens` ki value bahut high hai"
+  ], "why": "Caching ek identical shuruaat ko reuse karti hai. Badalne wali values ko stable text ke baad rakho, behtar hai latest message me."},
+  {"text": "Har user ka daily budget"},
+  {"title": "usage-guard.js", "notes": [
+    {"text": "Is user ke pichhle 24 ghante ke tokens jodo (koi na ho to 0)."},
+    {"text": "Model ko call karne se PEHLE check karo. BAAD me record karo."},
+    {"text": "Cached tokens bhi gino, warna tumhare numbers kam dikhenge."}
+  ]},
+  {"text": "Pehle hafte me milne wali galtiyan"},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Possible cause", "Fix"], "rows": [
+    ["Laptop par `401 authentication_error`", "`.env` load nahi hui, ya key me extra space ya quote hai", "`--env-file=.env` ke saath chalao; print karo ki variable hai ya nahi, uski value kabhi nahi"],
+    ["Model ka zikr karta `404 not_found_error`", "`MODEL_NAME` khaali, galat spelling wala ya retired hai", "Provider ki model list se id copy karo"],
+    ["`.text` par `Cannot read properties of undefined`", "Tumne `content[0]` padha aur wo text block nahi tha", "`textOf` use karo aur `type` se filter karo"],
+    ["Bot abhi kahi baat bhool jata hai", "Sirf naya message bheja ja raha hai", "History load karke dobara bhejo"],
+    ["Answers sentence ke beech me ruk jaate hain", "`stop_reason` `max_tokens` hai", "Cap badhao; code me `stop_reason` check karo"],
+    ["Bill raat bhar me jump kar gaya", "Leak hui key, retry loop ya ek bahut heavy user", "Spend limit, per-user budget, user ids ke saath usage log"],
+    ["`Cannot use import statement outside a module`", "Project ES modules par set nahi hai", "`npm pkg set type=module`"]
+  ]},
+  {"title": "Khud try karo", "text": "`repl.js` likho: `node:readline/promises` se ek line padho, `history` array rakho, `askModel` call karo, reply aur `usage.input_tokens` print karo, aur repeat karo. **Sahi result:** use apna naam batao, phir poocho \"What is my name?\" aur wo jawab de; har turn par input token count bada hona chahiye. Phir sirf newest message bhejo aur dekho ki wo kaise bhool jata hai."},
+  {"title": "Real life me", "text": "LLM API taxi meter jaisi chalti hai. Wo har token par chalti hai, aur har baar purani conversation dobara bhejne par phir se chalti hai. Meter par koi nazar na rakhe to mahine ke ant me bill ek jhatka hota hai."},
+  {"title": "Interview check", "items": [
+    {"q": "LLM call frontend se nahi, backend se kyun ki jati hai?", "a": "API key secret rehni chahiye, aur backend wahi jagah hai jahan tum login, rate limits, budgets, logging aur input validation enforce karte ho. Browser code me key public hoti hai."},
+    {"q": "Model stateless hai. To chat app \"yaad\" kaise rakhti hai?", "a": "App conversation ko database me store karti hai aur har request me relevant history `messages` me dobara bhejti hai. Lambi chats ko trim ya summarise karna padta hai."},
+    {"q": "429s ko kaise handle karte ho?", "a": "SDK ko backoff ke saath retry karne do (ya khud backoff aur jitter ke saath karo, `retry-after` ko maante hue), extra load ko apne server par queue ya reject karo, aur per-user limits lagao taaki ek user poora quota na kha jaye."},
+    {"q": "Prompt caching kya hai?", "a": "Ek provider feature jo identical request prefix ki processing reuse karta hai. Cached input kahin sasta aur fast hota hai. Stable content pehle rakho, badalne wala content aakhir me."}
+  ]},
+  {"items": [
+    "Ek call = `model` + `max_tokens` + `messages` (+ `system`). Response me content blocks, `stop_reason` aur `usage` hote hain.",
+    "Text blocks type se chuno aur `stop_reason` check karo.",
+    "Model stateless hai; history tum store karke dobara bhejte ho.",
+    "Keys sirf server par rehti hain. Alag keys, spend limits, leak par revoke.",
+    "SDK 429 aur 5xx retry karta hai. Baaki 4xx errors kabhi retry mat karo.",
+    "Usage per user log karo. Cost ko model choice, trimming, caching aur limits se control karo."
+  ]}
+ ]
+}

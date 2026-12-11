@@ -1,0 +1,134 @@
+{
+ "title": "APIs, Clients, Servers, URLs aur JSON",
+ "summary": "Yahan se shuru karo: API kya hota hai, kaun kisse baat karta hai, URL kaise padhte hain, aur wo JSON format jisme dono data exchange karte hain.",
+ "part": "Part 1 · The Web Contract",
+ "blocks": [
+  {"text": "API kya hota hai?"},
+  {"text": "**API** ka matlab hai *Application Programming Interface*. Ye un cheezon ki list hai jo ek program doosre program ko karne ke liye bolne deta hai, saath me bolne ka exact tareeka bhi. API tum pehle se use kar chuke ho: `Math.round(4.6)` ek chhoti si API hai. Tumhe bas ye pata hona chahiye ki kya pass karna hai aur kya wapas aayega, andar se ye kaise chalta hai ye nahi."},
+  {"text": "Is topic me \"API\" ka matlab **web API** hai: idea wahi hai, bas dono programs alag machines par hain aur network ke through baat karte hain. Food delivery app ke paas restaurant ki list nahi hoti. Wo API se use *maangta* hai."},
+  {"title": "Restaurant ka counter", "text": "Tum seedha kitchen me jaakar khana nahi banate. Tum **menu** padhte ho (kya possible hai), expected form me order dete ho, aur dish wapas milti hai, ya ek politely \"sold out\". Menu aur counter hi API hain. Kitchen poora naya bhi bana do, tumhe pata bhi nahi chalega."},
+  {"text": "Client aur server"},
+  {"text": "Jo program **maangta** hai wo **client** hai. Jo program **wait karke jawab deta** hai wo **server** hai. Browser, mobile app ya ek script client ho sakti hai. Node.js topic me tumne jo Express app banayi thi wo ek server hai. Client hamesha pehle bolta hai."},
+  {"title": "Kaun kisse puchta hai", "messages": [
+    {"text": "Mujhe product 1 dikhao"},
+    {"text": "SELECT ... WHERE id = 1"},
+    {"text": "ek row"},
+    {"text": "{\"id\":1,\"name\":\"Notebook\"}"}
+  ]},
+  {"title": "Client aur server roles hain", "text": "Is picture me tumhari API app ke liye **server** hai aur database ke liye **client**. Ek hi program dono ho sakta hai."},
+  {"text": "URL ka anatomy"},
+  {"text": "**URL** web par kisi cheez ka address hota hai. Har API call ek URL se shuru hoti hai, isliye use tukde tukde karke padhna seekho."},
+  {"title": "Ek URL, chhe parts"},
+  {"title": "URL ke parts", "head": ["Part", "Example", "Matlab"], "rows": [
+    ["Scheme", "`https`", "Kaun sa protocol (rules ka set) bolna hai. `https` `http` ka encrypted form hai"],
+    ["Host", "`api.shop.com`", "Kaun sa server. `api`, `shop.com` ka **subdomain** hai"],
+    ["Port", "`443`", "Us machine par kaun sa program. Aam taur par hidden rehta hai: https ke liye 443, http ke liye 80"],
+    ["Path", "`/v1/products`", "Us server par tumhe kaun si cheez chahiye"],
+    ["Query", "`?category=books&sort=price`", "Extra options, `key=value` pairs me, `&` se jude hue"],
+    ["Fragment", "`#top`", "Page ke andar ki position. Browser ise server ko **kabhi nahi bhejta**"]
+  ]},
+  {"title": "url-parts.js: JavaScript se URL todo", "notes": [
+    {"text": "Scheme ka default port empty string ke roop me aata hai"},
+    {"text": "Origin = scheme + host + port. Ye word CORS me kaam aayega"},
+    {"text": "URL me space aur & ka special matlab hota hai, isliye user ka text encode karna padta hai"}
+  ]},
+  {"text": "URL me do tarah ki values chalti hain. **Path parameter** ek specific cheez ka naam batata hai (`/products/17`). **Query parameter** list ko filter ya adjust karta hai (`/products?category=books`). Express me inhe `req.params` aur `req.query` se padhte hain."},
+  {"text": "Choose karne ka quick tareeka: agar value hata dene se tum **doosri cheez** ki baat karne lagte ho, to wo path me jaati hai. Agar tum wahi list ki baat kar rahe ho, bas chhoti ya sorted, to wo query me jaati hai."},
+  {"text": "Dono machines ke beech kya hota hai"},
+  {"title": "URL se jawab tak", "steps": [
+    {"label": "DNS lookup", "sub": "api.shop.com ek IP address ban jaata hai, machine ka number"},
+    {"label": "TCP connection", "sub": "us IP aur port tak ek reliable two-way channel"},
+    {"label": "TLS handshake", "sub": "sirf https me: server ki identity check karo, encryption shuru karo"},
+    {"label": "HTTP request", "sub": "tumhara asli sawaal"},
+    {"label": "HTTP response", "sub": "jawab"}
+  ]},
+  {"text": "**HTTP** sawaal aur jawab likhne ke rules ka set hai. Agla lecture ise detail me cover karta hai. Neeche ki layers CS Fundamentals topic me explain hain; abhi ke liye upar wali picture kaafi hai."},
+  {"text": "JSON: common language"},
+  {"text": "Client Swift me likha ho sakta hai aur server JavaScript me, to unhe ek aisa text format chahiye jo dono samjhein. Wo aam taur par **JSON** (JavaScript Object Notation) hota hai. Dikhta JavaScript object jaisa hai, par ye **sirf text** hai aur rules zyada strict hain."},
+  {"title": "JSON ke rules", "head": ["Allowed", "Allowed nahi"], "rows": [
+    ["Objects `{ }` aur arrays `[ ]`", "Functions"],
+    ["**Double** quotes me strings", "Single quotes"],
+    ["Double quotes me keys", "Bina quotes ki keys"],
+    ["Numbers, `true`, `false`, `null`", "`undefined`, `NaN`"],
+    ["Kitni bhi nesting", "Comments aur trailing commas"]
+  ]},
+  {"title": "json.js: object se text aur wapas", "notes": [
+    {"text": "undefined ka JSON form nahi hota, isliye ye key chupchaap gayab ho jaati hai"},
+    {"text": "stringify: object se text, bhejne ke liye ready"},
+    {"text": "parse: text wapas object me"},
+    {"text": "Date is safar me survive nahi karti. Wo string ban kar wapas aati hai"},
+    {"text": "Single quotes valid JSON nahi hain, isliye parse throw karta hai"}
+  ]},
+  {"text": "Do programs ek live object ko wire par pass nahi kar sakte, sirf text. `JSON.stringify` object ko ek chitthi me flatten kar deta hai, chitthi travel karti hai, aur `JSON.parse` doosri taraf object dobara bana deta hai. Ye ek **copy** hai: wahan change karne se yahan kuch change nahi hota."},
+  {"text": "Tumhari pehli complete API call"},
+  {"text": "Ye ek hi file me server aur client dono hain, taaki tum dono side dekh sako. Express install karo (`npm install express`), dhyan rakho ki `package.json` me `\"type\": \"module\"` ho, aur run karo."},
+  {"title": "first-api.js", "notes": [
+    {"text": "Ek endpoint: ek method (GET) plus ek path"},
+    {"text": "Path parameters strings ke roop me aate hain, isliye convert karo"},
+    {"text": "404 \"aisi koi cheez nahi\" ka status code hai"},
+    {"text": "fetch client hai. Ye 404 par bhi resolve ho jaata hai, isliye status check karo"}
+  ]},
+  {"items": [
+    {"title": "curl", "text": "Terminal se API call karo: `curl -i http://localhost:3000/products/1`. `-i` status aur headers bhi print karta hai."},
+    {"title": "Postman / Bruno", "text": "Graphical apps jisme requests banate ho, save karte ho aur team ke saath share karte ho."},
+    {"title": "Browser DevTools", "text": "Network tab me page ki har request dikhti hai. Debugging ka tumhara sabse achha dost."}
+  ]},
+  {"text": "Data bhejna: tumhara pehla POST"},
+  {"text": "`GET` sirf maangta hai. Kuch create karne ke liye client ke saath **data** bhejta hai. POST request me teen cheezein sahi rakhni hoti hain: **method**, ek `Content-Type` header jo batata hai data kis format me hai, aur **body**, yani data khud text ke roop me."},
+  {"title": "Request kis se bani hoti hai", "layers": [
+    {"label": "POST /products HTTP/1.1", "sub": "method + path: tum kya karna chahte ho"},
+    {"label": "Content-Type: application/json", "sub": "headers: is request ke baare me facts"},
+    {"label": "(empty line)", "sub": "headers ke khatam hone ka nishaan"},
+    {"label": "{\"name\":\"Pen\",\"price\":10}", "sub": "body: JSON text"}
+  ]},
+  {"title": "post-api.js", "notes": [
+    {"text": "JSON body ko req.body bana deta hai. Ye tabhi chalta hai jab Content-Type JSON bole"},
+    {"text": "Server har value check karta hai. Client kuch bhi bhej sakta hai"},
+    {"text": "201 ka matlab hai kuch naya create hua"},
+    {"text": "Price text ke roop me bheja, isliye check use mana kar deta hai"},
+    {"text": "Content-Type nahi: body kabhi parse nahi hui, isliye dono fields missing dikhte hain"}
+  ]},
+  {"items": [
+    {"title": "Client text banata hai", "text": "`JSON.stringify` object ko `{\"name\":\"Pen\",\"price\":10}` bana deta hai."},
+    {"title": "Wo travel karta hai", "text": "fetch method, headers aur wo text network par port 3000 tak bhejta hai."},
+    {"title": "Middleware parse karta hai", "text": "`express.json()` JSON content type dekhta hai aur `req.body` me ek asli object rakh deta hai."},
+    {"title": "Handler check karke save karta hai", "text": "Types verify hote hain, id di jaati hai, product array me add ho jaata hai."},
+    {"title": "Server jawab deta hai", "text": "`res.status(201).json(product)` object ko wapas text bana deta hai, jise client `res.json()` se parse karta hai."}
+  ]},
+  {"title": "Pehli API ki problems", "head": ["Symptom", "Likely cause", "Fix"], "rows": [
+    ["`req.body` `undefined` hai", "`express.json()` nahi hai, ya JSON `Content-Type` nahi hai", "Dono add karo"],
+    ["`ECONNREFUSED`", "Server chal nahi raha, ya port galat hai", "Server start karo aur port check karo"],
+    ["`Unexpected token '<'`", "Tumhe HTML page mila (aksar 404) aur tumne use JSON ki tarah parse kiya", "Pehle `res.status` aur `await res.text()` print karo"],
+    ["URL sahi dikhta hai phir bhi 404", "Method ya path route se alag hai", "Dono exactly compare karo, `/v1` samet"],
+    ["Browser call block karta hai par curl chalta hai", "CORS (security lecture me aayega)", "Server par apne front end ka origin allow karo"]
+  ]},
+  {"title": "Khud try karo", "text": "`GET /products?maxPrice=50` add karo jo sirf sasti products return kare, aur `DELETE /products/:id` jo **204** (success, bina body) se reply kare. Sahi result: pen add karne ke baad `?maxPrice=50` sirf pen return karta hai, pehla delete 204 deta hai aur wahi id dobara delete karne par 404 aata hai. Yaad rakho ki query values strings ke roop me aati hain."},
+  {"text": "Wo words jo tumhe baar baar milenge"},
+  {"title": "Seedhe shabdon me glossary", "head": ["Word", "Matlab"], "rows": [
+    ["**Endpoint**", "Ek method + path jis par tumhari API jawab deti hai, jaise `GET /products/:id`"],
+    ["**Resource**", "Wo cheez jise API manage karti hai: product, order, user"],
+    ["**Header**", "Request ya response ke saath bheji gayi extra information ki `Name: value` line"],
+    ["**Body** / payload", "Jo asli content bheja ja raha hai, aksar JSON"],
+    ["**Redis**", "Memory me rakha bahut fast key-value store, aksar temporary data ke liye. Keys apne aap expire ho sakti hain"],
+    ["**Proxy** / load balancer", "Beech ka server jo requests receive karke tumhare app servers ko pass karta hai"],
+    ["**CDN**", "Duniya bhar ke servers jo responses ki copies users ke paas rakhte hain"],
+    ["**Hash**", "Data ka fixed-size fingerprint. Same input, same output; peeche ki taraf nahi ja sakte"],
+    ["**Token**", "Ek string jo client bhejta hai ye prove karne ke liye ki wo kaun hai ya kya kar sakta hai"]
+  ]},
+  {"text": "Aage ke code me tumhe `db`, `users` ya `orders` jaise naam dikhenge jo kabhi define nahi hote. Ye tumhare apne database code ki jagah hain, taaki example idea par focus kare."},
+  {"q": "`https://shop.com/products/17?currency=inr`, ye `currency=inr` kya hai?", "options": ["Path parameter", "Query parameter", "Fragment", "Port"], "why": "`?` ke baad sab kuch query string hai. `17` path parameter hai."},
+  {"q": "Inme se valid JSON kaun sa hai?", "options": ["{'name': 'Asha'}", "{name: \"Asha\"}", "{\"name\": \"Asha\"}", "{\"name\": \"Asha\",}"], "why": "JSON me keys aur strings double quotes me chahiye aur trailing comma allowed nahi hai."},
+  {"title": "Interview round", "items": [
+    {"q": "API kya hai?", "a": "Ek defined interface jisse ek program doosre se data ya actions maangta hai. Web API ye HTTP par karti hai, aam taur par JSON exchange karke."},
+    {"q": "Path parameter aur query parameter me kya difference hai?", "a": "Path parameter ek specific resource ko identify karta hai (`/users/7`). Query parameter filter, sort ya paginate karta hai (`/users?role=mentor`)."},
+    {"q": "Kya JSON aur JavaScript object same hain?", "a": "Nahi. JSON strict syntax aur kam types wala text hai. Object memory me ek live value hai. `JSON.stringify` aur `JSON.parse` dono ke beech convert karte hain."}
+  ]},
+  {"items": [
+    "API ek contract hai: kya maang sakte ho, kaise maangna hai, aur kya wapas aayega.",
+    "Client maangta hai, server jawab deta hai. Ye roles hain, machine ke types nahi.",
+    "URL = scheme, host, port, path, query, fragment. Origin = scheme + host + port.",
+    "JSON text hai. Bhejne ke liye `JSON.stringify`, padhne ke liye `JSON.parse`.",
+    "Endpoint matlab method plus path."
+  ]}
+ ]
+}

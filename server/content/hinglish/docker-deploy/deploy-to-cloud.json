@@ -1,0 +1,144 @@
+{
+ "title": "Cloud par deploy karna: managed platform ya apna server",
+ "summary": "Do tarah se live jao: managed platform par aasaan tareeke se, aur Linux server par reverse proxy aur HTTPS ke saath seekhne wale tareeke se.",
+ "part": "Part 4 · Ship it",
+ "blocks": [
+  {"text": "\"Cloud\" kya hai"},
+  {"text": "**Cloud** ka matlab hai us company se computers, aur unpar chalti services, kiraye par lena jiske paas data centres hain. Hardware kharidne ke badle tum jitna use karte ho utna dete ho."},
+  {"title": "Tum khud kitna manage karte ho?", "layers": [
+    {"label": "Serverless functions", "sub": "tum code do; call hone par chalta hai"},
+    {"label": "Managed platform (PaaS)", "sub": "tum code ya image do; wo chalate hain"},
+    {"label": "Managed Kubernetes", "sub": "kai machines par kai apps ke liye, baad me cover karenge"},
+    {"label": "Virtual server (IaaS)", "sub": "tumhe khali Linux machine milti hai"}
+  ], "caption": "Upar: sabse kam kaam aur sabse kam control. Neeche: dono sabse zyada."},
+  {"title": "Examples, endorsement nahi", "head": ["Style", "Examples", "Kiske liye achha"], "rows": [
+    ["Managed platform", "Render, Railway, Fly.io, Google Cloud Run, Azure Container Apps", "Zyadatar pehle projects aur kai companies"],
+    ["Frontend-focused platform", "Vercel, Netlify, Cloudflare", "Websites aur frontend frameworks"],
+    ["Virtual server", "AWS EC2, DigitalOcean, Hetzner, Azure VMs", "Learning, control, predictable bills"]
+  ]},
+  {"title": "Prices us din check karo", "text": "Free plans aur prices aksar badalte hain. Kuch free services idle hone par so jaati hain, isliye pehli visit slow hoti hai. Experiment karne se pehle spending limit ya billing alert set karo."},
+  {"title": "Taxi, kiraye ki car, apni car", "text": "Serverless taxi hai: tum batate ho kahan jana hai aur har ride ka paisa dete ho. Managed platform servicing included wali kiraye ki car hai: tum chalate ho, koi aur maintain karta hai. Apna server car ka malik hona hai: per mile sabse sasta aur seekhne ko sabse zyada, aur flat tyre tumhara."},
+  {"title": "Kaun kya karta hai", "head": ["Kaam", "Managed platform", "Apna server"], "rows": [
+    ["Operating system updates", "Provider", "Tum"],
+    ["Crash hui app ko restart karna", "Provider", "Docker restart policy, tumhari set ki hui"],
+    ["Certificates", "Provider", "Caddy ya Certbot, tumhara set kiya hua"],
+    ["Tumhara code, settings aur data", "Tum", "Tum"]
+  ]},
+  {"text": "Path A: managed platform"},
+  {"items": [
+    {"title": "Code GitHub par push karo", "text": "Dockerfile aur `.dockerignore` saath rakho."},
+    {"title": "Web service banao", "text": "Repository connect karo. Platform Dockerfile dhundhta hai, build karta hai aur chalata hai."},
+    {"title": "Managed database add karo", "text": "Ek database jo provider tumhare liye chalata hai, zyadatar paid plans par backups ke saath. Uska connection address copy karo."},
+    {"title": "Environment variables set karo", "text": "`DATABASE_URL` aur doosre secrets dashboard me daalo, code me nahi."},
+    {"title": "Health check path set karo", "text": "Jaise `/health`. Platform traffic tabhi bhejta hai jab wo achhe se jawab de."},
+    {"title": "Deploy karo aur logs padho", "text": "Tumhe HTTPS ke saath temporary web address milta hai. Chal jaye to apna domain jodo."}
+  ]},
+  {"title": "Do cheezein jo har platform expect karta hai", "notes": [
+    {"text": "Kai platforms PORT ke through batate hain ki tumhari app kaunsa port use kare."},
+    {"text": "Express setting: aage khade ek proxy par visitor address aur HTTPS use hua ya nahi, is baare me bharosa karo."},
+    {"text": "Ek sasta address jo kehta hai \"main zinda hu\"."},
+    {"text": "Container ke andar 127.0.0.1 par sunna app ko unreachable bana deta."}
+  ]},
+  {"text": "Agar platform bole \"no open ports detected\" ya start par time out ho, to pehle ye do lines check karo: PORT wala port, aur address 0.0.0.0."},
+  {"q": "Tumhari app locally chalti hai par platform bolta hai wo kabhi reachable nahi hui. Wo 127.0.0.1:3000 par sunti hai. Sambhavit fix kya hai?", "options": ["Bada server lo", "Compose file me EXPOSE add karo", "0.0.0.0 par aur PORT me diye gaye port par listen karo", "HTTPS se HTTP par switch karo"], "why": "127.0.0.1 sirf usi container ke andar se connections accept karta hai."},
+  {"text": "Path B: apna Linux server"},
+  {"title": "Hum kya bana rahe hain", "edges": [
+    {"label": "HTTPS"},
+    {"label": "HTTP"},
+    null
+  ]},
+  {"text": "Ek chhota Ubuntu LTS server kiraye par lo aur banate time apni SSH key add karo. Ek baar `root` ki tarah login karo, phir ordinary user banao aur wo darwaze band karo jo chahiye nahi."},
+  {"title": "Naye server par pehle das minute", "notes": [
+    {"text": "Wo user banao jisse tum kaam karoge. Ye password poochta hai."},
+    {"text": "Is user ko sudo use karne do."},
+    {"text": "Apni allowed SSH key naye user ko copy karo. rsync files ko unki settings ke saath copy karta hai."},
+    {"text": "Firewall enable karne se PEHLE SSH allow karo, warna khud ko lock kar loge."},
+    {"text": "Jo list me nahi hai wo ab bahar se blocked hai (Docker ke published ports exception hain)."}
+  ]},
+  {"text": "Check karo ki `ssh deploy@your-server` **doosri** window me chalta hai. Phir SSH server ke liye `PasswordAuthentication no` aur `PermitRootLogin no` set karke password aur root login band karo (`/etc/ssh/sshd_config.d/` ke neeche ki file me), aur `sudo systemctl restart ssh` chalao. Pehli value jo milti hai wahi jeetti hai, isliye apni file ko `00-hardening.conf` jaisa pehle aane wala naam do. Naya login succeed hone tak pehli window khuli rakho."},
+  {"text": "SSH settings badalte time apna akela chalta session kabhi band mat karo. Wo khuli window tumhari spare chaabi hai."},
+  {"text": "Docker install karo aur app start karo"},
+  {"text": "`docs.docker.com/engine/install/ubuntu` ka official Ubuntu page follow karke Docker Engine aur Compose plugin install karo. Phir `sudo usermod -aG docker deploy` karo aur dobara login karo, taaki ye user `sudo` ke bina `docker` chala sake. `sudo mkdir -p /srv/notes` se app folder banao aur `sudo chown deploy:deploy /srv/notes` se use hand over karo. Dhyan rakho ki `docker` group ki membership asal me root access hai."},
+  {"title": "Server par /srv/notes/compose.yaml", "notes": [
+    {"text": "Server built image download karta hai. Source se build nahi karta."},
+    {"text": "Sirf server se hi reachable, jahan proxy chalta hai."},
+    {"text": "Crash aur reboot ke baad wapas aa jata hai."},
+    {"text": "Isi ke bagal ki .env file se padhta hai, permission 600 ke saath."}
+  ]},
+  {"text": "`IMAGE_TAG` aur `POSTGRES_PASSWORD` ko `/srv/notes/.env` me daalo, phir `docker compose up -d` chalao. Agar image private hai to pehle `docker login ghcr.io` chalao aisa token lekar jo sirf packages padh sake. Server par `curl http://127.0.0.1:3000/health` confirm karta hai ki app jawab de rahi hai."},
+  {"text": "Walkthrough: server par pehli deploy"},
+  {"title": "Start karo, check karo, padho", "notes": [
+    {"text": "File me password hai."},
+    {"text": "--quiet sirf problems report karta hai, isliye secrets print nahi hote."},
+    {"text": "--wait tab return hota hai jab services running aur healthy hon."},
+    {"text": "Pehle server par test karo, DNS aur proxy ke involve hone se pehle."}
+  ]},
+  {"title": "Andar se bahar test karo", "caption": "Kuch fail ho to tumhe exactly pata hota hai ki kaunsi nayi layer ne kiya.", "steps": [
+    {"label": "app", "sub": "curl 127.0.0.1:3000"},
+    {"label": "proxy config", "sub": "nginx -t ya caddy validate"},
+    {"label": "DNS", "sub": "dig +short tumhara naam"},
+    {"label": "bahar se", "sub": "curl -i https://your naam"}
+  ]},
+  {"text": "Reverse proxy aur HTTPS"},
+  {"text": "HTTPS encryption ke liye **TLS** naam ka protocol use karta hai, aur **certificate**: ek signed file jo prove karti hai ki server sach me tumhare domain ki taraf se bolne ke liye authorised hai. **Let's Encrypt** ek free, automated authority hai jo unhe issue karti hai. Pehle ek A record banao jo tumhare domain ko server IP par point kare."},
+  {"text": "**Caddy** ek web server hai jo certificates khud leta aur renew karta hai. Use `caddyserver.com/docs/install` ke official instructions se install karo, phir use ye file do."},
+  {"title": "/etc/caddy/Caddyfile", "notes": [
+    {"text": "Tumhara domain. Asli naam diya hai isliye Caddy HTTPS apne aap on kar deta hai."},
+    {"text": "Responses compress karo taaki wo tez travel karein."},
+    {"text": "Har request app ko pass karo."}
+  ]},
+  {"text": "Use `sudo systemctl reload caddy` se apply karo. Certificate issue hone ke liye domain is server par point karna chahiye aur ports 80 aur 443 reachable hone chahiye."},
+  {"text": "Wahi Nginx ke saath"},
+  {"text": "Dono proxies me se **ek** chalao, dono nahi: ports 80 aur 443 par sirf ek program sun sakta hai. Pehle Caddy try kiya ho to use `sudo systemctl disable --now caddy` se stop karo."},
+  {"text": "**Nginx** doosra bahut common choice hai, aur interviewers ise pasand karte hain. **Certbot** naam ka tool certificate leta hai aur tumhare liye config edit karta hai."},
+  {"title": "/etc/nginx/sites-available/notes", "notes": [
+    {"text": "Ye block sirf is naam ke liye jawab deta hai."},
+    {"text": "App ko forward karo."},
+    {"text": "Headers request par extra information wali lines hain. Ye app ko original host, visitor aur scheme batati hain."}
+  ]},
+  {"title": "Site enable karo aur HTTPS add karo", "notes": [
+    {"text": "sites-enabled me ek link site ko on kar deta hai."},
+    {"text": "Configuration test karo. Isse pehle kabhi reload mat karo."},
+    {"text": "Certificate leta hai aur HTTPS configure karta hai."},
+    {"text": "Renewal ki rehearsal. Certificates short-lived hote hain, isliye renewal automatic honi chahiye."}
+  ]},
+  {"text": "Certificate lifetimes chhoti hoti ja rahi hain: Let's Encrypt ne 90 din se 45 ki taraf jane ka elaan kiya hai. Jo calendar reminder se renew karta hai use jhatka lagega."},
+  {"q": "Reverse proxy wale server par app ko 127.0.0.1:3000:3000 ki tarah publish kyun karte hain?", "options": ["Isse requests tez ho jaati hain", "Volumes ke liye ye zaroori hai", "Isse HTTPS enable hota hai", "Taaki app internet se seedhi reach na ho, sirf proxy ke through"], "why": "Visitors ko proxy se aana chahiye, jo HTTPS sambhalta hai. 127.0.0.1 par bind karne se app ka port private rehta hai."},
+  {"title": "Kaunsa path chunna chahiye?", "head": ["", "Managed platform", "Apna server"], "rows": [
+    ["Pehli deploy tak ka time", "Minutes", "Ek ghanta ya zyada"],
+    ["Updates aur security patches", "Zyadatar unke", "Tumhare"],
+    ["HTTPS", "Built in", "Tum set up karte ho"],
+    ["Database backups", "Paid plans par aksar included", "Tumhare"],
+    ["Control aur learning", "Limited", "Poora"]
+  ]},
+  {"text": "Certificate kaise issue hota hai"},
+  {"title": "HTTP challenge", "messages": [
+    {"text": "mujhe notes.example.com ka certificate chahiye"},
+    {"text": "ye token ek khaas path par publish karo"},
+    {"text": "notes.example.com kahan hai?"},
+    {"text": "tumhare server ka IP"},
+    {"text": "port 80 par token fetch karo"},
+    {"text": "match ho gaya: ye lo certificate"}
+  ]},
+  {"title": "Server deploy problems", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["Certificate issue nahi hota", "DNS kahin aur point karta hai, ya port 80 band hai", "`dig +short`, 80 aur 443 kholo"],
+    ["Proxy se 502", "App down hai ya doosre port par hai", "`docker compose ps` aur `logs api`"],
+    ["Pull par `denied` ya `unauthorized`", "Image private hai", "`docker login ghcr.io`"],
+    ["Hafton me disk bhar jata hai", "Purani images aur unlimited logs", "`docker image prune` aur log rotation"],
+    ["Firewall enable karne ke baad lock out", "SSH pehle allow nahi kiya tha", "Rule add karne ke liye provider ka web console use karo"]
+  ]},
+  {"title": "Khud try karo", "text": "Kuch kiraye par liye bina, apni compose file locally chalao `image:` ko `build: .` se replace karke, phir `docker compose up -d --wait` aur `curl -i http://127.0.0.1:3000/health`. Sahi result `HTTP/1.1 200 OK` hai. Agar tumhari app me `/health` route nahi hai to Path A me dikhaya gaya add karo."},
+  {"title": "Interview questions", "items": [
+    {"q": "Reverse proxy kya karta hai?", "a": "Wo client requests receive karke backend apps ko forward karta hai. Wo aam taur par TLS sambhalta hai, ek address se kai domains serve karta hai, compress karta hai, request rates limit karta hai aur copies ke beech load balance karta hai."},
+    {"q": "PaaS ya virtual server: kaise decide karte ho?", "a": "Platform paise aur flexibility dekar kam operational kaam kharidta hai. Server control deta hai aur steady load par sasta ho sakta hai, par patching, backups, monitoring aur recovery tumhara kaam ban jata hai."},
+    {"q": "Let's Encrypt ko kaise pata chalta hai ki domain tumhara hai?", "a": "Wo challenge bhejta hai: jaise tumhara server port 80 par ek khaas path par jawab de, ya tum ek khaas DNS record add karo."}
+  ]},
+  {"items": [
+    "Managed platforms sabse tez raasta hain; server sabse zyada sikhata hai.",
+    "`0.0.0.0` par listen karo aur `PORT` ka dhyan rakho.",
+    "Naye server ko harden karo: normal user, sirf SSH keys, firewall.",
+    "Proxy internet ke saamne hota hai; app aur database private rehte hain.",
+    "Certificates automate karo aur renewal test karo."
+  ]}
+ ]
+}

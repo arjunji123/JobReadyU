@@ -1,0 +1,107 @@
+{
+ "title": "Async: Bina Block Kiye Wait Karna",
+ "summary": "async def asal me kya karta hai, plain def kab use karein, aur wo ek galti jo poore server ko freeze kar deti hai.",
+ "part": "Part 2 · Real APIs",
+ "blocks": [
+  {"text": "Web request ka zyadatar hissa waiting hota hai"},
+  {"text": "Ek typical endpoint database se kuch poochta hai, doosri service call karta hai, shayad language model bhi call karta hai. In calls ke dauran tumhara CPU kuch nahi karta. Wo bytes aane ka wait kar raha hota hai. Model ka reply aane me kai seconds lag sakte hain, jo server ke liye poori umar jaisa hai."},
+  {"text": "**Asynchronous** code ek thread ko ye karne deta hai ki wo slow operation start kare, use side me rakhe aur jab tak answer ready na ho kisi aur ko serve kare. Ye **concurrency** hai: kai tasks ek saath progress me. Ye **parallelism** nahi hai, jahan kai CPU cores ek hi pal me compute karte hain."},
+  {"title": "Ek cook, kai pateele", "text": "Achha cook chawal ubalte hue khade hokar use dekhta nahi rehta. Wo use chadhata hai, sabzi kaat-ta hai, oven check karta hai aur timer bajne par wapas aata hai. Ek insaan, kai dishes progress me. Par agar wahi cook das minute tak upar dekhe bina haath se aata goondhta rahe, to har pateela jal jayega."},
+  {"text": "Shabd: coroutine, await, event loop"},
+  {"title": "waiting.py: sirf standard library", "notes": [
+    {"text": "async def ek coroutine function banata hai. Use call karne se wo abhi run nahi hota"},
+    {"text": "await yahan pause karta hai aur control event loop ko wapas de deta hai"},
+    {"text": "Ek ke baad ek: waits jud jaate hain"},
+    {"text": "gather dono ko saath chalata hai: total sabse lamba wait hota hai"},
+    {"text": "Event loop start karta hai. FastAPI ka server ye tumhare liye karta hai"}
+  ]},
+  {"title": "Ek event loop, do requests", "messages": [
+    {"text": "await model call (pause A)"},
+    {"text": "aati hai, chalna shuru"},
+    {"text": "await database (pause B)"},
+    {"text": "database ne jawab diya, B resume"},
+    {"text": "model ne jawab diya, A resume"}
+  ]},
+  {"text": "**Event loop** ek scheduler hai jiska rule simple hai: ek task ko tab tak chalao jab tak wo aise `await` par na pahunche jisme wait karna pade, phir koi doosra ready task uthao. Ordinary code ke beech me task ko kabhi interrupt nahi kiya jata. Use control khud chhodna padta hai."},
+  {"text": "Ye rule hi poora raaz hai. `await` wo jagah hai jahan tumhara function kehta hai \"main wait kar raha hu, koi aur ja sakta hai\". `await` nahi, to sharing nahi."},
+  {"text": "FastAPI me async def ya def?"},
+  {"text": "FastAPI dono accept karta hai. `async def` endpoint **event loop par** chalta hai. Plain `def` endpoint **thread pool** me chalta hai, jo worker threads ka ek chhota group hai, isliye wahan blocking call loop ko freeze nahi karti."},
+  {"title": "Teen endpoints, ek khatarnaak", "notes": [
+    {"text": "Awaitable wait: is dauran doosri requests serve hoti rehti hain"},
+    {"text": "Blocking hai, par worker thread me, isliye loop free rehta hai"},
+    {"text": "Event loop par blocking. Baaki har request do second wait karti hai"}
+  ]},
+  {"title": "Freeze", "text": "`async def` blocking code ko non-blocking nahi banata. `async def` ke andar `time.sleep`, `requests.get`, synchronous database driver ya heavy loop **sab kuch** rok deta hai, tumhare health check ko bhi. Agar kisi library ka async version nahi hai, to plain `def` use karo."},
+  {"title": "Chunna kaise hai", "head": ["Tumhara endpoint kya karta hai", "Kya likho", "Kyun"], "rows": [
+    ["Async library call karta hai (`httpx2`, `httpx`, `AsyncAnthropic`, async SQLAlchemy)", "`async def` aur `await`", "Wait ke dauran loop doosron ko serve kar sakta hai"],
+    ["Blocking library call karta hai", "`def`", "Thread pool me chalta hai"],
+    ["Sirf quick pure Python", "Dono me se koi", "Lagbhag turant khatam ho jata hai"],
+    ["Heavy CPU work (image processing, local model inference)", "Use worker process me daalo", "Pure Python code me na threads na async CPU power badhate hain"]
+  ]},
+  {"q": "Ek `async def` endpoint `requests.get()` se aisi service ko call karta hai jo 10 seconds leti hai. Us worker par baaki requests ka kya hota hai?", "options": ["Wo wait karti hain, kyunki blocking call event loop ko pakde rehti hai", "Wo normal chalti hain, kyunki function async hai", "Unhe automatically doosre thread me bhej diya jata hai", "Wo 404 ke saath fail ho jaati hain"], "why": "Sirf `await` hi control wapas deta hai. Coroutine ke andar blocking call loop ko tab tak freeze rakhti hai jab tak wo return na ho."},
+  {"text": "Async code se blocking function call karna"},
+  {"title": "Use thread me bhejo, aur time limit lagao", "notes": [
+    {"text": "Ek purana function jise tum rewrite nahi kar sakte"},
+    {"text": "Agar block 5 seconds se zyada leta hai to TimeoutError raise hota hai"},
+    {"text": "to_thread use loop ke bahar chalata hai aur tumhe await karne ke liye kuch deta hai"}
+  ]},
+  {"text": "Jis cheez par tumhara control nahi, uske har call par timeout lagao. Bina timeout ke ek atki hui partner service chupchaap tumhari requests ikatthi karti rehti hai, jab tak kuch aur nikal hi na paye."},
+  {"text": "Fan out karo, par tameez se"},
+  {"text": "`gather` se ek saath 500 calls chalane par rate limits aur memory ka issue aayega. `asyncio.Semaphore` limit karta hai ki kitni ek saath in flight hon."},
+  {"title": "Ek time par zyada se zyada paanch", "notes": [
+    {"text": "Paanch permits jo saare tasks me shared hain"},
+    {"text": "Ek permit lo, ya uska wait karo"},
+    {"text": "TaskGroup saare tasks ka wait karta hai aur ek fail ho to baaki cancel kar deta hai"}
+  ]},
+  {"title": "20 jobs, 5 ek saath, har ek 0.2 seconds", "rows": [
+    {"label": "wave"},
+    {"label": "jobs"},
+    {"label": "time"}
+  ]},
+  {"title": "gather ya TaskGroup", "head": ["", "`asyncio.gather`", "`asyncio.TaskGroup`"], "rows": [
+    ["Results", "List ki tarah, order me return hote hain", "Har task se padhne padte hain"],
+    ["Ek fail ho to", "Error raise hota hai, baaki chalte rehte hain", "Baaki cancel ho jaate hain"],
+    ["Kab achha hai", "Chhoti independent calls", "Aisa kaam jo saath me succeed ya stop hona chahiye"]
+  ]},
+  {"text": "Bina block kiye doosri API call karna"},
+  {"text": "Sabse common real use hai ek response ke liye do-teen services call karna. Async HTTP client use karo, calls ko saath chalao aur decide karo ki agar optional wali fail ho to kya hoga."},
+  {"title": "Dashboard jo slow partner se bhi bach jata hai", "notes": [
+    {"text": "4xx aur 5xx replies ko exceptions bana deta hai"},
+    {"text": "Timeouts, connection errors aur bad statuses cover karta hai"},
+    {"text": "Teen second wo sabse lamba time hai jo partner tumhe rok sakta hai"},
+    {"text": "Agar data optional hai to toota hua page se behtar ek missing section hai"}
+  ]},
+  {"text": "Walkthrough: do requests jo har ek 2 seconds wait karti hai"},
+  {"title": "Doosre caller ko answer kab milta hai?", "head": ["Endpoint", "Kahan chalta hai", "Request 2 is beech kya karti hai", "Request 2 lagbhag kab khatam hoti hai"], "rows": [
+    ["`/good-async` (`await asyncio.sleep`)", "Event loop", "Turant start hoti hai; request 1 side me hat gayi", "2 s"],
+    ["`/good-sync` (`def`, `time.sleep`)", "Har ek ka apna worker thread", "Doosre thread par turant start hoti hai", "2 s"],
+    ["`/bad` (`async def`, `time.sleep`)", "Event loop", "Wait karti hai: loop request 1 me atka hai", "4 s"]
+  ]},
+  {"text": "Thread pool anant nahi hai (default me 40 threads). Agar bahut saare `def` endpoints wait me atke hon, to naye unke peeche queue me lag jaate hain, jo timeouts set karne ki ek aur wajah hai."},
+  {"text": "Blocking call dhundhna"},
+  {"text": "Blocked event loop ka ek pakka nishaan hota hai: sab kuch ek saath slow ho jata hai, wo endpoints bhi jo kuch nahi karte. Test karne ke liye, jab tumhara suspect endpoint chal raha ho tab `/health` call karo. Agar health bhi hang ho jaye, to loop par koi cheez await nahi kar rahi. Python ko environment variable `PYTHONASYNCIODEBUG=1` ke saath start karne par asyncio un steps ke baare me warn bhi karta hai jo bahut der chalte hain."},
+  {"title": "Blocking calls aur unke async dost", "head": ["Loop ko block karta hai", "`async def` ke andar use karo"], "rows": [
+    ["`time.sleep(1)`", "`await asyncio.sleep(1)`"],
+    ["`requests.get(url)`", "Async HTTP client ke saath `await client.get(url)`"],
+    ["Ek synchronous database session", "`AsyncSession`, ya endpoint ko `def` banao"],
+    ["`Anthropic()` client", "`AsyncAnthropic()` client"],
+    ["`open` se bahut badi file padhna", "`await asyncio.to_thread(...)`"],
+    ["Lamba number-crunching loop", "Alag worker process"]
+  ]},
+  {"q": "Teen independent calls har ek 2 seconds leti hai. Tum unhe `asyncio.gather` se await karte ho. Lagbhag kitna time lagega?", "options": ["6 seconds", "4 seconds", "2 seconds", "0 seconds"], "why": "Waits overlap karte hain, isliye total lagbhag sabse lambi single call jitna hota hai."},
+  {"title": "Interview round", "items": [
+    {"q": "Concurrency versus parallelism?", "a": "Concurrency matlab kai tasks ke beech switch karke sab par progress karna, jo I/O ka wait karne ke liye ideal hai. Parallelism matlab kai cores par ek hi pal me execute karna, jo CPU-heavy kaam ke liye chahiye."},
+    {"q": "FastAPI `def` endpoint kaise chalata hai?", "a": "Thread pool me, aur result ko await karta hai. Isse event loop free rehta hai, par pool ka size limited hota hai."},
+    {"q": "Async kab madad nahi karega?", "a": "Jab kaam CPU bound ho, ya libraries blocking hon. Async tabhi madad karta hai jab awaitable waits ho."},
+    {"q": "Slow third party ko call karne wali service ko kaise protect karoge?", "a": "Timeouts set karo, semaphore ya connection pool se concurrency limit karo, sirf safe operations ko backoff ke saath retry karo, aur saaf error ya fallback return karo."}
+  ]},
+  {"title": "Khud try karo", "text": "Teeno endpoints chalao, phir do requests ek saath fire karo: `for i in 1 2; do curl -s -w ' %{time_total}s\\n' http://127.0.0.1:8000/bad & done; wait`. Sahi experiment me `/bad` ke liye lagbhag 2 s aur 4 s dikhte hain, aur `/good-async` ke liye lagbhag 2 s do baar. (Browsers identical requests ko queue kar sakte hain, isliye curl use karo.)"},
+  {"items": [
+    "Async ek thread ko kai cheezon ka ek saath wait karne deta hai.",
+    "`await` wo ekmatra point hai jahan task control chhodta hai.",
+    "`async def` ke andar blocking calls kabhi mat chalao. `def` ya `asyncio.to_thread` use karo.",
+    "Independent waits ko overlap karne ke liye `gather` ya `TaskGroup` use karo.",
+    "Timeouts set karo aur limit karo ki ek saath kitni calls chalein."
+  ]}
+ ]
+}

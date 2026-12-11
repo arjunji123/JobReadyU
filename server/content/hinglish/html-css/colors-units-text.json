@@ -1,0 +1,153 @@
+{
+ "title": "Colours, Units, Text aur Spacing",
+ "summary": "Roz ke wo properties jo ek plain page ko designed dikhate hain.",
+ "part": "Part 1 · Start Here",
+ "blocks": [
+  {"text": "Tum elements chun sakte ho. Ab wo values seekho jo unhe doge. Ye kuch hi properties roz ki zyadatar styling cover kar deti hain."},
+  {"text": "Colours"},
+  {"title": "Ek hi orange likhne ke tarike", "head": ["Format", "Example", "Kaise padhein"], "rows": [
+    ["Name", "`orange`", "lagbhag 140 built-in names"],
+    ["Hex", "`#ffa500`", "red, green, blue, har ek do digits me, 00 se ff tak"],
+    ["RGB", "`rgb(255 165 0)`", "red, green, blue 0 se 255 tak"],
+    ["HSL", "`hsl(39 100% 50%)`", "hue (0-360), saturation, lightness"]
+  ]},
+  {"title": "colors.css", "notes": [
+    {"text": "color TEXT ka colour set karta hai."},
+    {"text": "background-color element ke peeche paint karta hai."},
+    {"text": "Slash ke baad wali value opacity hai: 50% see-through black."},
+    {"text": "Gradient ek image hai jo browser tumhare liye draw karta hai."},
+    {"text": "cover picture ko scale karke box bhar deta hai, zarurat ho to crop karke."}
+  ]},
+  {"title": "Readable colours", "text": "White par light grey text elegant lagta hai aur padhna mushkil hota hai. Strong contrast rakho. Colour swatch par click karne par DevTools contrast ratio dikhata hai; normal text ke liye 4.5 ya usse zyada ka target rakho."},
+  {"text": "Hex colour kaise padhein"},
+  {"title": "#ffa500 ke teen parts", "rows": [
+    {"label": "digits"},
+    {"label": "channel"},
+    {"label": "0 to 255"}
+  ], "caption": "Hex base 16 me ginta hai: digits 0 se 9, phir a se f. ff maximum hai, 255. Full red, medium green, zero blue milkar orange dete hain."},
+  {"text": "Shortcuts jo tumhe dikhenge: `#fff` white hai (`#ffffff`, har digit double karke), `#000` black hai, aur barabar red, green, blue hamesha gray ka koi shade dete hain. Aakhir me ek extra pair, jaise `#ffa50080`, opacity set karta hai."},
+  {"text": "HSL se shades banana"},
+  {"text": "Colours ka ek set haath se banane ke liye HSL sabse friendly format hai. Hue rakho, jo ki colour khud hai, aur sirf lightness badlo. Backgrounds, borders aur text ke liye matching shades mil jaate hain."},
+  {"title": "Ek blue, paanch kaam: hsl(220 80% L)", "rows": [
+    {"label": "lightness"},
+    {"label": "use"}
+  ]},
+  {"title": "ek chhota palette", "notes": [
+    {"text": "Bahut light, isliye dark text readable rehta hai."},
+    {"text": "Wahi hue, bahut dark: background ke saath strong contrast."}
+  ]},
+  {"text": "Units"},
+  {"title": "Wo units jo pehle chahiye", "head": ["Unit", "Matlab", "Kis ke liye"], "rows": [
+    ["`px`", "ek CSS pixel, fixed size", "borders, chhote details"],
+    ["`%`", "parent ka hissa", "widths"],
+    ["`rem`", "root font size ka multiple (aam taur par 16px)", "text aur spacing"],
+    ["`em`", "current font size ka multiple", "spacing jo text ke saath badhe"],
+    ["`vw` / `vh`", "window ki width / height ka 1%", "full-screen sections"]
+  ]},
+  {"text": "`rem` ka matlab hai \"page ke base text size ka kitna guna\", aam taur par 16px. Agar koi reader apni aankhon ke liye wo setting 20px kar de, to rem me likhi har cheez uske saath badhti hai. `px` ek ziddi ruler hai jo request ignore kar deta hai. `em` rem jaisa hi hai, par naapta current element ke apne text size se hai."},
+  {"title": "16px root size ke saath rem", "rows": [
+    {"label": "rem"},
+    {"label": "pixels"}
+  ], "caption": "Visitor browser me bada default font set kare to rem sizes uske saath badhte hain. px sizes nahi badhte."},
+  {"text": "Walkthrough: em aur rem side by side"},
+  {"title": "em-vs-rem.css", "notes": [
+    {"text": "Sirf hisaab saaf karne ke liye dikhaya hai. Asli projects me root size ko mat chhedo."},
+    {"text": "font-size par em parent ke text size ko multiply karta hai."},
+    {"text": "padding par em element ke apne size ko multiply karta hai."}
+  ]},
+  {"title": "Browser jo pixel values calculate karta hai", "head": ["Declaration", "Hisaab", "Result"], "rows": [
+    ["`h2` `1.5em`", "1.5 × 20 (card)", "30px"],
+    ["`button` `1rem`", "1 × 16 (root)", "16px"],
+    ["`button` padding `0.5em`", "0.5 × 16 (button)", "8px"],
+    ["`button` padding `1em`", "1 × 16 (button)", "16px"]
+  ]},
+  {"text": "Text styling"},
+  {"title": "text.css", "notes": [
+    {"text": "Font stack: browser jo pehla available ho wahi use karta hai. Aakhir me ek generic family rakho."},
+    {"text": "Lines ke beech space, font size ke multiple me. 1.4 se 1.7 achha padhta hai."},
+    {"text": "400 normal hai, 700 bold."},
+    {"text": "Underline hata deta hai. Links ko kisi aur tarike se pehchanne layak rakho."}
+  ]},
+  {"text": "Web font use karna"},
+  {"title": "web-font.css", "notes": [
+    {"text": "Browser ko tumhari host ki hui file se ek naya font sikhata hai."},
+    {"text": "WOFF2 compact web font format hai."},
+    {"text": "Text ko turant fallback font me dikhao, font aane par swap karo."},
+    {"text": "Jo naam declare kiya wahi use karo, uske baad fallbacks."}
+  ]},
+  {"text": "Text aur background properties ek nazar me"},
+  {"title": "Jo tum roz type karoge", "head": ["Property", "Common values", "Effect"], "rows": [
+    ["`font-weight`", "`400`, `600`, `700`", "akshar kitne mote hain"],
+    ["`line-height`", "`1.5`", "lines ke beech jagah"],
+    ["`text-align`", "`left`, `center`, `right`", "lines box me kahan baithti hain"],
+    ["`text-decoration`", "`none`, `underline`", "text par lines"],
+    ["`background-size`", "`cover`, `contain`", "bharo aur crop karo, ya poora fit karo"],
+    ["`background-repeat`", "`no-repeat`", "picture ko tile hone se roko"],
+    ["`opacity`", "`0` to `1`", "poore element ko fade karta hai, text samet"]
+  ]},
+  {"text": "Size, space aur borders"},
+  {"text": "Har element ek rectangle hai. **Padding** uske andar ka space hai, content aur edge ke beech. **Border** edge hai. **Margin** bahar ka space hai, jo padosiyon ko door dhakelta hai. Box Model lecture me aur gehraai se padhoge."},
+  {"title": "Ek box ka slice, left se right"},
+  {"text": "Padding ya margin ka quick test: box ko background colour do. Colour **padding** me bharta hai par **margin** me kabhi nahi. Colour ke andar text ke aas-paas aur jagah chahiye? Padding. Padosi ko door dhakelna hai? Margin."},
+  {"title": "card.css", "notes": [
+    {"text": "Chaaron taraf wahi 16px."},
+    {"text": "Do values: pehle top aur bottom, phir left aur right. auto box ko centre karta hai."},
+    {"text": "Shorthand: width, style, colour."},
+    {"text": "Corners gol karta hai. 50% square ko circle bana deta hai."},
+    {"text": "Shadow: x offset, y offset, blur, colour."}
+  ]},
+  {"title": "Margin aur padding ka shorthand order", "head": ["Tum likhte ho", "Matlab"], "rows": [
+    ["`8px`", "saari sides"],
+    ["`8px 16px`", "top/bottom, left/right"],
+    ["`8px 16px 4px`", "top, left/right, bottom"],
+    ["`8px 16px 4px 2px`", "top, right, bottom, left (clockwise)"]
+  ]},
+  {"q": "`margin: 8px 16px` ka kya matlab hai?", "options": [
+    "left aur right 8px, top aur bottom 16px",
+    "top aur bottom 8px, left aur right 16px",
+    "top par 8px, bottom par 16px, sides par kuch nahi",
+    "har side 24px"
+  ], "why": "Do values hon to pehli top aur bottom ke liye hoti hai, doosri left aur right ke liye."},
+  {"text": "4, 8, 16, 24, 32 jaisa ek chhota spacing scale chuno aur usi par tike raho. Tumhare pages turant zyada tidy dikhenge."},
+  {"title": "Real life me", "text": "Ek frame ki hui photo: picture content hai, frame ke andar wala white border card padding hai, frame border hai, aur deewar par agle frame tak ka gap margin hai."},
+  {"q": "Root font size 16px hai. `1.5rem` kitna bada hai?", "options": [
+    "15px",
+    "24px",
+    "17.5px",
+    "32px"
+  ], "why": "1.5 × 16 = 24 pixels."},
+  {"text": "Units aur values jo galat ho jaati hain"},
+  {"title": "Symptom, cause, fix", "head": ["Tumhe kya dikhta hai", "Sambhavit wajah", "Fix"], "rows": [
+    ["Declaration ignore ho rahi hai", "unit missing hai: `width: 300`", "`300px` likho (sirf `0` aur `line-height` jaisi kuch properties bina unit ke numbers leti hain)"],
+    ["`margin: 0 auto` centre nahi karta", "box ki width nahi hai, ya wo inline hai", "width do aur use block banao"],
+    ["Nested text bada hota jata hai", "`em` font sizes har level par multiply hote hain", "font size ke liye `rem` use karo"],
+    ["Text box se bahar nikal raha hai", "fixed `height`", "`min-height` use karo ya height mat do"],
+    ["Web font kabhi nahi aata", "`url()` me galat path", "CSS me paths CSS file se shuru hote hain, HTML file se nahi"],
+    ["`height: 50%` kuch nahi karta", "parent ki height set nahi hai", "`vh` use karo ya content ko decide karne do"]
+  ]},
+  {"title": "Unit chunna", "steps": [
+    {"label": "Text ya spacing hai?", "sub": "haan: rem"},
+    {"label": "Parent ki width follow karni chahiye?", "sub": "haan: %"},
+    {"label": "Window follow karni chahiye?", "sub": "haan: vw ya vh"},
+    {"label": "Hairline ya shadow?", "sub": "haan: px"}
+  ], "caption": "Sawaal order me poochho aur pehle haan par ruk jao."},
+  {"title": "Khud try karo", "text": "Ek profile card banao: 300px wide, centred, 16px padding, 1px border, rounded corners, `2rem` ka naam aur line height 1.6 wala gray description. Phir browser settings kholo aur default font size 20px kar do. Ye sahi hai agar text bada ho jaye aur 1px border patla hi rahe."},
+  {"title": "Realistic: ek readable article", "notes": [
+    {"text": "Text styles body par ek baar set karo; children inherit kar lete hain."},
+    {"text": "ch \"0\" character ki width hai. Ek line me lagbhag 65 padhne me aaramdeh hai."},
+    {"text": "left aur right auto column ko centre karta hai."},
+    {"text": "Bade text ko body text se kam line spacing chahiye."}
+  ]},
+  {"title": "Interview Q&A", "items": [
+    {"q": "px vs rem?", "a": "px ek fixed CSS pixel hai. rem root font size ke relative hai, isliye wo user ki font-size setting ka respect karta hai."},
+    {"q": "Padding vs margin?", "a": "Padding border ke andar hota hai aur element ka background dikhata hai; margin border ke bahar hota hai aur transparent hota hai."},
+    {"q": "Font stack ko generic family par kyun khatam karte hain?", "a": "Taaki naam wale fonts me se koi bhi available na ho to browser ke paas ek sensible fallback ho."}
+  ]},
+  {"items": [
+    "`color` text ka hai; `background-color` uske peeche ka.",
+    "Text aur spacing ke liye rem, widths ke liye %, fine details ke liye px.",
+    "Font stack, font-size, font-weight, line-height aur text-align zyadatar text styling cover karte hain.",
+    "Padding andar, border aas-paas, margin bahar."
+  ]}
+ ]
+}

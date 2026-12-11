@@ -1,0 +1,119 @@
+{
+ "title": "Ansible se configuration management",
+ "summary": "Terraform machines banata hai. Ansible un ke andar ka sab kuch sahi rakhta hai, baar baar.",
+ "part": "Part 3 · Infrastructure as code",
+ "blocks": [
+  {"text": "Ansible kahan fit hota hai"},
+  {"text": "Server ban jane ke baad kisi ko packages install karne, config files likhne, users banane aur services chalte rakhne padte hain. **Configuration management** us desired state ko describe karta hai aur enforce karta hai. **Ansible** popular hai kyunki use agent nahi chahiye: wo **control node** se SSH (ya Windows ke liye WinRM) par connect karta hai aur Linux target par Python ke alawa kam hi kuch chahiye."},
+  {"title": "Kaam ke liye sahi tool", "head": ["Zarurat", "Aam tool", "Kyun"], "rows": [
+    ["Networks, servers, databases banana", "Terraform ya OpenTofu", "Cloud resources ko state me track karta hai"],
+    ["Long-lived servers ke andar configure karna", "Ansible", "Agentless, readable, ordered tasks me achha"],
+    ["Application ship karna", "Container image", "Ek baar build, replace hoti hai, edit nahi"],
+    ["Machine image taiyaar karna", "Packer, chaaho to Ansible chalate hue", "Naye servers pehle se configured boot hote hain"]
+  ]},
+  {"left": {"title": "Mutable servers", "items": ["Machines ko in place update karte hain", "Databases, legacy aur on-premise systems me fit", "Risk: har server dheere dheere unique ho jata hai"]}, "right": {"title": "Immutable servers", "items": ["Nayi image banao aur machines replace karo", "Rollback ka matlab pichhli image use karna", "Risk: image pipeline par dhyan dena padta hai"]}},
+  {"title": "Ek playbook run", "steps": [
+    {"label": "Inventory", "sub": "kaun se hosts"},
+    {"label": "Gather facts", "sub": "har machine ko jaano"},
+    {"label": "Tasks order me", "sub": "zarurat ho tabhi change"},
+    {"label": "Handlers", "sub": "changes par react karte hain"},
+    {"label": "Recap", "sub": "ok, changed, failed"}
+  ]},
+  {"title": "inventory.yml", "notes": [
+    {"text": "Ek group. Playbooks groups ko target karte hain, individual machines ko nahi."},
+    {"text": "Is group ke liye ek variable. Bade projects inhe group_vars/ files me le jate hain."},
+    {"text": "Har host ke liye SSH user."}
+  ]},
+  {"title": "web.yml", "notes": [
+    {"text": "Tasks ko sudo ke saath chalao."},
+    {"text": "Ek time par ek host, taaki doosra serve karta rahe. Ye rolling update hai."},
+    {"text": "Poora module name (collection.module) confusion se bachata hai."},
+    {"text": "Ye ek state describe karta hai, action nahi. Nginx installed hai to kuch nahi hota."},
+    {"text": "Handler tabhi chalta hai jab ye task file badle, aur sirf ek baar, play ke end me."},
+    {"text": "Facts ansible_facts se padho. ansible_distribution jaise bare variables ki purani aadat deprecated hai."}
+  ]},
+  {"text": "Wahi playbook do baar chalao. Doosre run me changed=0 report hona chahiye. Na ho to koi task apni state ke baare me jhooth bol raha hai, aam taur par shell command."},
+  {"title": "Hotel rooms taiyaar karne ki checklist", "text": "List me likha hai \"rail par do towels\", \"do towels add karo\" nahi. Jo cleaner ko do mil jayein wo kuch nahi karta; jise ek bhi na mile wo do le aata hai. Isi liye list ko do baar follow karna harmless hai."},
+  {"title": "Ek host par ek task", "messages": [
+    {"text": "SSH karke chhota module copy karo"},
+    {"text": "check: kya nginx installed hai?"},
+    {"text": "installed nahi: install karo"},
+    {"text": "result: changed"},
+    {"text": "agla run: wahi check"},
+    {"text": "result: ok, kuch nahi kiya"}
+  ]},
+  {"text": "Recap padhna"},
+  {"title": "Pehla run, phir doosra run", "notes": [
+    {"text": "ok har successful task ginta hai, changed wale aur fact gathering bhi."},
+    {"text": "Ek kam: handler nahi chala, kyunki kuch badla nahi."}
+  ]},
+  {"title": "Handler kab chalta hai", "caption": "Change nahi to notification nahi aur reload nahi.", "steps": [
+    {"label": "template task", "sub": "file alag hai?"},
+    {"label": "haan: changed", "sub": "notify queue me"},
+    {"label": "baaki tasks chalte hain"},
+    {"label": "play ka end", "sub": "ek baar reload"}
+  ]},
+  {"text": "Idempotency"},
+  {"text": "Koi operation **idempotent** hai agar use kai baar karne par wahi result mile jo ek baar karne par milta. Modules act karne se pehle check karte hain. `command` aur `shell` nahi jaan sakte ki tumhari script ne kya kiya, isliye wo har baar change report karte hain jab tak tum unhe guide na karo."},
+  {"tabs": [
+    {"label": "Fragile", "notes": [{"text": "Doosre run me fail hota hai kyunki user pehle se exist karta hai."}]},
+    {"label": "Idempotent", "notes": [
+      {"text": "User sirf tab banata hai jab missing ho."},
+      {"text": "Batata hai ki kya exist karna chahiye, owner aur permissions samet."}
+    ]}
+  ]},
+  {"q": "Ek task har playbook run par service restart karta hai, chahe kuch badla na ho. Aam fix kya hai?", "options": ["Task me ignore_errors add karo", "Restart ko handler me le jao jo us task se notify hota hai jo config badalta hai", "Playbook kam baar chalao", "Shell module use karo"], "why": "Handlers tabhi chalte hain jab koi notifying task change report kare, isse faltu restarts nahi hote."},
+  {"text": "Templates, variables aur precedence"},
+  {"text": "Template ek normal config file hai jisme **Jinja2** placeholders hote hain. Ansible use har host ke liye alag alag bharta hai, isliye ek file har server ko serve karti hai. Template module ka `validate` option nayi file ko purani ki jagah lene se pehle us par checker chala sakta hai, jab bhi program ek akeli file check karne ka tarika deta ho."},
+  {"title": "templates/shop.conf.j2", "notes": [
+    {"text": "Agle insaan ko batata hai ki ise haath se edit mat karo."},
+    {"text": "Ek loop, jisme variable define na ho to fallback list hai."},
+    {"text": "Ek built-in variable: current host ka naam jaisa inventory me likha hai."}
+  ]},
+  {"text": "Wahi variable kai jagah set ho sakta hai. Kaam ka rule of thumb: role `defaults` sabse kamzor hain aur override hone ke liye hi hain, `group_vars` unhe hara dete hain, `host_vars` group values ko hara dete hain, aur command line ka `-e` sabko hara deta hai. Jahan ho sake har value ek hi jagah define karo, warna ek dopahar ye puchne me jayegi ki change ka asar kyun nahi ho raha."},
+  {"text": "Wahi kaam role ki tarah package kiya hua"},
+  {"title": "Disk par ek role", "root": {"label": "roles", "children": [
+    {"label": "webserver", "children": [
+      {"label": "defaults", "sub": "main.yml: override hone ke liye values"},
+      {"label": "tasks", "sub": "main.yml: kya karna hai"},
+      {"label": "handlers", "sub": "main.yml: Reload nginx"},
+      {"label": "templates", "sub": "shop.conf.j2"}
+    ]}
+  ]}},
+  {"title": "site.yml", "notes": [
+    {"text": "Ansible roles/webserver dhoondhta hai aur uske tasks, handlers aur templates chalata hai."},
+    {"text": "Is use ke liye ek default override karo. Ab playbook aise padhta hai jaise server kya hai uski list."}
+  ]},
+  {"text": "Roles, secrets aur safety"},
+  {"text": "**Role** ek reusable folder hai jisme `tasks/`, `handlers/`, `templates/` aur `defaults/` hote hain. **Collections** roles aur modules ko sharing ke liye package karte hain. **Ansible Vault** secret values ko encrypt karta hai taaki file Git me reh sake."},
+  {"title": "Badalne se pehle check karo", "notes": [
+    {"text": "Network ping nahi: ye har host par SSH login aur Python check karta hai."},
+    {"text": "Deprecated syntax aur risky aadatein pakadta hai."},
+    {"text": "Dry run jo file differences dikhata hai. Kuch tasks simulate nahi ho sakte, isliye ise strong hint maano."},
+    {"text": "Pehle ek host par try karo."}
+  ]},
+  {"title": "Secrets ko logs se door rakho", "text": "Jo tasks passwords ya tokens handle karte hain unme `no_log: true` lagao. Verbose output aksar CI logs me mahino tak rehta hai."},
+  {"text": "Managed server ko haath se fix karke kabhi chhod ke mat jao. Agla run chupke se tumhara change revert kar deta hai, aam taur par sabse bure waqt par. Playbook badlo."},
+  {"q": "Ansible ko agentless kyun kehte hain?", "options": ["Use inventory nahi chahiye", "Wo remote machines ko change nahi kar sakta", "Wo sirf containers ke andar chalta hai", "Wo SSH jaise existing channels se connect karta hai aur managed machine par permanent daemon nahi chahiye"], "why": "Control node kaam SSH ya WinRM se push karta hai. Targets par Ansible ka koi specific cheez chalti nahi rehti."},
+  {"title": "Ansible problems: symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["`UNREACHABLE`", "SSH fail: address, user ya key", "Same user se seedha `ssh` try karo"],
+    ["`Missing sudo password`", "`become` ko ek chahiye", "`-K` add karo ya deploy user ke liye sudo configure karo"],
+    ["Variable undefined hai", "Galat group ya file name", "`ansible-inventory --host NAME` dikhata hai ki host ko kya milta hai"],
+    ["Handler kabhi nahi chala", "Pehle koi baad wala task fail hua, ya kuch badla nahi", "Failure fix karo; zarurat ho to `--force-handlers`"],
+    ["`{{` ke paas YAML syntax error", "Brace se shuru hone wali value quote nahi hai", "Poori value ko quote karo"]
+  ]},
+  {"title": "Khud try karo", "text": "`hosts: localhost` aur `connection: local` wala playbook likho jo `ansible.builtin.copy` se `content: \"hello\"` ko `/tmp/ansible-demo.txt` me likhe. Use do baar chalao. Sahi result pehle `changed=1` aur doosre me `changed=0` dikhata hai. File delete karke phir chalao: `changed=1`."},
+  {"title": "Interview questions", "items": [
+    {"q": "Idempotency kya hai aur kyun matter karti hai?", "a": "Run ko dohrane se wahi end state rehti hai. Isse retries safe hote hain, scheduled enforcement possible hota hai aur changed count ek meaningful signal ban jata hai."},
+    {"q": "Ansible ya Terraform?", "a": "Dono overlap karte hain par unki strengths alag hain. Terraform cloud resources ka lifecycle state ke saath manage karta hai. Ansible systems configure karta hai aur ordered steps orchestrate karta hai. Kai teams dono use karti hain."},
+    {"q": "200 servers par change safely kaise roll out karoge?", "a": "Staging me test karo, check mode chalao, ek canary host par apply karo, phir max_fail_percentage aur health checks ke saath serial batches use karo taaki damage failne se pehle run ruk jaye."}
+  ]},
+  {"items": [
+    "Ansible configuration SSH se push karta hai, agent ki zarurat nahi.",
+    "Runs idempotent rahein isliye shell ki jagah modules prefer karo.",
+    "Handlers real changes par react karte hain.",
+    "Reuse ke liye roles, secrets ke liye Vault, apply se pehle check aur diff.",
+    "Immutable images live servers ko configure karne ki zarurat kam karti hain."
+  ]}
+ ]
+}

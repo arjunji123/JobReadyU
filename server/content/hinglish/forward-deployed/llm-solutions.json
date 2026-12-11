@@ -1,0 +1,99 @@
+{
+ "title": "LLM solutions banana: RAG aur agents",
+ "summary": "Sabse simple design chuno jo kaam kare: ek single prompt, documents par retrieval, ek fixed workflow, ya tools wala agent.",
+ "part": "Part 3 · Build",
+ "blocks": [
+  {"text": "Utna simple shuru karo jitna problem allow kare"},
+  {"text": "**Large language model** (LLM) ek **prompt** se text likhta hai, yaani wo instructions aur material jo tum use bhejte ho. Use customer ke private rules nahi pata, aur wo galat baatein bhi confidently bol sakta hai. Tumhara design facts deta hai aur actions ko limit karta hai. **LLMs & Prompting** aur **Building AI Apps** topics basics gehrai se sikhate hain. Yahan hum ye dekhte hain ki customer ke liye sahi choice kaise karein."},
+  {"title": "Designs ki seedhi", "head": ["Design", "Kab use karein", "BrightHome use", "Galat hone ki cost"], "rows": [
+   ["**One prompt**", "Zaroori saara text request me fit ho jaaye", "Ek lambe ticket ki summary", "Low"],
+   ["**RAG**", "Answers un documents par depend karte hain jo badalte rehte hain", "Warranty rule dhundhna aur samjhana", "Galat ya purana rule quote ho jaata hai"],
+   ["**Fixed workflow**", "Steps pehle se pata hain", "Order dekho, rule dhundho, reply draft karo", "Galat draft, jo review me pakda jaata hai"],
+   ["**Agent**", "Steps is par depend karte hain ki raste me kya mila", "Ek unusual dispute ki investigation", "Galat actions, agar tools cheezein badal sakte hain"]
+  ]},
+  {"text": "Tabhi upar chadho jab neeche wala step real examples par fail ho. Har rung cost, delay aur galat hone ke naye tareeke jodti hai, aur ye sab tumhare support kaam ban jaate hain."},
+  {"text": "RAG: pehle dhundho, phir answer do"},
+  {"text": "**Retrieval Augmented Generation** (RAG) ka matlab hai pehle relevant passages dhundhna aur unhe prompt me daalna. Documents ko **chunks** me todte hain. **Embedding** ek chunk ko numbers ki list me badalti hai, taaki milte-julte meaning wala text paas paas aaye."},
+  {"title": "RAG se ek sawaal ka safar", "messages": [
+   {"text": "Drum not spinning"},
+   {"text": "Passages dhundho"},
+   {"text": "Rules + ids"},
+   {"text": "Question + rules"},
+   {"text": "Answer + ids"},
+   {"text": "Check karo ids exist karti hain"},
+   {"text": "Source ke saath dikhao"}
+  ]},
+  {"items": [
+   "**Meaning ke hisaab se chunk karo.** Rule ko uski heading aur exceptions ke saath rakho.",
+   "**Metadata rakho** jaise product, country aur wo date jab se rule lagu hai, aur usi par filter karo.",
+   "**Searches ko milao.** Meaning search \"drum not spinning\" sambhalta hai. Keyword search model numbers sambhalta hai.",
+   "**Model ke kuch dekhne se pehle permission se filter karo.** Model par bharosa nahi kar sakte ki wo diya hua secret rakhega.",
+   "**Koi answer na ho to bhi allow karo.** Agar kuch relevant nahi mila, to wahi bolo."
+  ]},
+  {"title": "Sources ke saath prompt, phir citation verify karo", "notes": [
+   {"text": "Citations se agent seconds me answer check kar leti hai."},
+   {"text": "Model ko ek honest nikasi do."},
+   {"text": "Tags tumhare instructions ko document text se alag karte hain."},
+   {"text": "Ek sasta code check. Ye saabit karta hai ki id cite hui, ye nahi ki answer sahi hai."}
+  ]},
+  {"q": "Ek RAG system me user ko doosre department ke documents nahi dikhne chahiye. Ye kahan enforce karna chahiye?", "options": ["Model se kaho ki unhe secret rakhe", "Screen styling se unhe chhupa do", "Users par bharosa karo ki wo nahi poochenge", "Retrieval results model tak pahunchne se pehle user ki permissions ke hisaab se documents ko filter karo"], "why": "Prompt me jo kuch bhi hai wo answer me aa sakta hai. Access control tumhare code aur data layer me, model se pehle, hona chahiye."},
+  {"text": "Walkthrough: chunking answer badal deta hai"},
+  {"text": "Maan lo ek policy kehti hai: \"Pump: covered 24 months. Exception: not covered if used commercially.\" Tum ise kaise kaatte ho, wahi tay karta hai ki model kya jaan sakta hai."},
+  {"title": "Size se kaato ya section se kaato", "notes": [
+   {"text": "Har 32 characters par, jo bhi wahan ho."},
+   {"text": "Har heading ka ek chunk, taaki rule apne exception ke saath rahe."}
+  ]},
+  {"text": "Agar sirf pehla fixed-size chunk retrieve hota hai, to model cover period dekhta hai par exception kabhi nahi. Phir wo confidently galat answer deta hai, aur koi prompt ise theek nahi kar sakta."},
+  {"text": "Workflows aur agents"},
+  {"text": "**Tool** ek function hai jise tum model ko maangne dete ho, jaise `find_order`. **Workflow** me tumhara code steps ka order tay karta hai. **Agent** me model agla tool chunta hai, result padhta hai aur kaam khatam hone tak repeat karta hai."},
+  {"title": "Brakes wala agent loop", "caption": "Brakes ordinary code hain, model ke liye instructions nahi.", "steps": [
+   {"label": "Model ek tool call propose karta hai"},
+   {"label": "Code use check karta hai", "sub": "Tool allowed hai? Input valid hai? Is user ko ijazat hai?"},
+   {"label": "Risky action?", "sub": "Kisi insaan ke approve karne ka intezaar karo"},
+   {"label": "Tool chalao aur log karo"},
+   {"label": "Repeat karo ya khatam karo", "sub": "Fixed number of steps ke baad ruk jao"}
+  ]},
+  {"text": "Prompt me \"never refund more than 50\" likhna ek vinamra request hai. Tumhare tool me `if amount > 50` ek rule hai."},
+  {"title": "Real life me", "text": "Naye employee ko pehle reference binder milta hai (retrieval), routine cases ke liye checklist (workflow), aur bahut baad me khud investigate karne ki azaadi (agent), phir bhi spending limit ke saath."},
+  {"text": "Galat answer ko debug karna"},
+  {"text": "Pehle prompt dobara likhne mat baitho. Pata karo kaun sa stage fail hua. Har answer ke liye question, retrieve hue passages ki ids aur final text log karo."},
+  {"title": "Galti kahan hui?", "steps": [
+   {"label": "Kya sahi rule document store me hai?", "sub": "nahi hai to: data problem"},
+   {"label": "Kya wo retrieve hue passages me tha?", "sub": "nahi tha to: search ya chunking problem"},
+   {"label": "Kya wo bheje gaye prompt me tha?", "sub": "nahi tha to: filter ya length problem"},
+   {"label": "Kya model ne use sahi use kiya?", "sub": "nahi kiya to: prompt ya model problem"},
+   {"label": "Kya answer saaf dikhaya gaya?", "sub": "nahi dikhaya to: screen problem"}
+  ]},
+  {"title": "Jo stage fail hua use dikhao", "notes": [
+   {"text": "Usi order me check karo jisme data behta hai. Pehli failure wahi hai jise fix karna hai."}
+  ]},
+  {"title": "RAG, fine-tuning ya tool?", "head": ["Need", "Aam taur par kya fit hota hai", "Kyun"], "rows": [
+   ["Aise facts jo badalte hain, sources ke saath", "RAG", "Document update karo, retraining nahi"],
+   ["Consistent style ya format jo prompting se nahi milta", "Fine-tuning", "Behaviour badalta hai, reliable fact store nahi hai"],
+   ["Exact live values, jaise order status", "Ek tool call", "System of record se poochho"],
+   ["Exact calculations ya business rules", "Ordinary code", "Har baar sahi hona chahiye"]
+  ]},
+  {"text": "Model chunna"},
+  {"title": "Customer ke saath tay karne wale sawaal", "head": ["Sawaal", "Kyun matter karta hai"], "rows": [
+   ["Kya data unke environment se bahar ja sakta hai?", "Ye tay karta hai ki kaun se hosting options possible hain bhi ya nahi"],
+   ["Answer kitna tez aana chahiye?", "Kuch models tez aur sasta hote hain, kuch slow aur zyada strong"],
+   ["Kitna volume expected hai?", "Per request cost guna mahine ki requests"],
+   ["Kaun si languages aur file types?", "Unpar test karo, benchmark claims par nahi"]
+  ]},
+  {"title": "Model ko replaceable rakho", "text": "Models ko apne ek chhote module ke through call karo. Models aur prices aksar badalte hain. Test set ke saath switch karna rewrite ke bajay ek dopahar ka measurement ban jaata hai."},
+  {"q": "Ek task me hamesha wahi teen steps wahi order me hote hain. Aam taur par kaun sa design sabse achha hai?", "options": ["Har tool ke saath ek free agent", "Code me likha fixed workflow, aur model ko sirf un steps me use karna jahan chahiye", "Kai agents jo ek doosre se baat karein", "Naya model train karna"], "why": "Jaane hue steps workflow ke roop me sasta, tez aur test karne me aasaan hote hain. Agents tab apni cost vasool karte hain jab raasta pehle se pata nahi ho sakta."},
+  {"title": "Khud try karo", "text": "Ek college admissions help desk ke liye teen user questions likho aur har ek ko seedhi par rakho: one prompt, RAG, workflow ya agent. Sahi answer data se jura reason deta hai. \"Is course ki fee kitni hai?\" ko retrieval ya lookup chahiye, kyunki wo badalti hai. \"Is email ko politely rewrite karo\" ko sirf ek prompt chahiye."},
+  {"title": "Interview angle", "items": [
+   {"q": "Company ke policy documents ke liye RAG ya fine-tuning?", "a": "Pehle RAG. Policies badalti hain, answers ko sources aur access control chahiye. Fine-tuning style ya behaviour ko shape karta hai aur un facts ko store karne ka reliable tarika nahi hai jinhe update karna padta hai."},
+   {"q": "RAG system galat answer deta hai. Debug kaise karoge?", "a": "Check karunga ki sahi passage retrieve hua ya nahi. Nahi hua to chunking, metadata ya search fix karunga. Hua tha to prompt ya model fix karunga, ya ho sakta hai document khud unclear ya outdated ho."},
+   {"q": "Agent ko safe kaise rakhoge?", "a": "Kam aur narrow tools, code me permission checks, risky actions ke liye approval, step aur spend limits, poore logs, aur documents aur web pages ke text ko untrusted maanna."}
+  ]},
+  {"items": [
+   "Seedhi chadho: **prompt, RAG, workflow, agent**, sirf jab zarurat ho.",
+   "RAG ki quality sabse pehle sahi passage dhundhne par depend karti hai.",
+   "Permissions aur limits code me enforce karo, prompt me nahi.",
+   "Sources dikhao aur \"not found\" ko allow karo.",
+   "Model ko badalna aasaan rakho aur apne tests ko decide karne do."
+  ]}
+ ]
+}

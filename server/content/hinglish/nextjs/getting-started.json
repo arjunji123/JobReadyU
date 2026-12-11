@@ -1,0 +1,143 @@
+{
+ "title": "Next.js kyun aur tumhara pehla project",
+ "summary": "Plain React kya chhod deta hai, Next.js kya add karta hai, aur project ka layout kaisa hota hai.",
+ "part": "Part 1 · Foundations",
+ "blocks": [
+  {"text": "React tum already jaante ho: components likhte ho, state rakhte ho, aur React screen update kar deta hai. Lekin React sirf ek **UI library** hai. Ye decide nahi karti ki tumhare URLs kaise chalenge, data kahan se aayega, ya pehla page browser tak kaise pahunchega. Real product me in sab ke jawab tumhe dene padte hain."},
+  {"text": "**Next.js** React ke upar bana ek **framework** hai. Framework matlab library plus kuch decisions: files kahan rakhni hain, kaise build hongi, aur kaise chalengi. Tum abhi bhi React components hi likhte ho. Unke aas-paas ka plumbing Next.js sambhal leta hai."},
+  {"title": "Engine vs car", "text": "React ek bahut achha engine hai. Next.js wo car hai jo us engine ke around bani hai, steering, brakes aur doors pehle se lage hue. Engine ke around apni car bhi bana sakte ho, par zyadatar teams seedha gaadi chalana pasand karti hain."},
+  {"text": "Sirf browser me chalne wale React app ki problem"},
+  {"text": "Vite se bana typical React app **client-side rendering** (CSR) use karta hai. *Rendering* matlab tumhare components ko HTML ya DOM elements me badalna. *Client* matlab browser. To CSR me server lagbhag khaali HTML file bhejta hai aur saara kaam browser karta hai."},
+  {"title": "Client-rendered React app ki pehli visit", "messages": [
+    {"text": "GET /products"},
+    {"text": "Khaali <div id=\"root\">"},
+    {"text": "GET app.js (large)"},
+    {"text": "JavaScript"},
+    {"text": "GET product data"},
+    {"text": "JSON, ab page draw karo"}
+  ], "caption": "Aakhri arrow tak user ko kuch kaam ka nahi dikhta."},
+  {"text": "Isse do real problems aati hain. Slow phones par users blank screen ya spinner ko ghurte rehte hain. Aur kuch search engines aur link previewers sirf wahi HTML padhte hain jo pehle aata hai, aur wo khaali hota hai. Search engines me dikhne ko **SEO** (search engine optimisation) kehte hain."},
+  {"text": "Next.js order ulta kar deta hai. Wo tumhare components ko pehle **server** par chalata hai aur real HTML bhejta hai. Browser use turant paint kar sakta hai. Phir JavaScript aata hai aur us HTML par event handlers laga deta hai. Is step ko **hydration** kehte hain."},
+  {"title": "Next.js ke saath pehli visit", "steps": [
+    {"label": "Server render karta hai", "sub": "components HTML ban jaate hain"},
+    {"label": "Browser paint karta hai", "sub": "user page padh sakta hai"},
+    {"label": "JavaScript load hota hai", "sub": "sirf wo jo interactive hai"},
+    {"label": "Hydration", "sub": "buttons kaam karne lagte hain"}
+  ]},
+  {"text": "**Hydration** simple shabdon me: server ek poora dikhne wala page bhejta hai, jaise tumhare app ki chhapi hui tasveer. Phir JavaScript aakar us tasveer ko \"wire up\" karta hai taaki buttons respond karein. Page tum pehle dekh sakte ho, har button chalane se pehle."},
+  {"text": "React ke upar tumhe kya milta hai"},
+  {"title": "Plain React vs Next.js", "head": ["Zarurat", "React + Vite", "Next.js"], "rows": [
+    ["Pages aur URLs", "React Router add karo", "Folders hi URLs ban jaate hain"],
+    ["Pehla HTML", "Default me khaali", "Server par render hota hai"],
+    ["Backend code", "Alag project", "Same project me"],
+    ["Images aur fonts", "Khud optimise karo", "Built-in components"],
+    ["SEO tags", "Extra setup", "Built-in metadata API"],
+    ["Code splitting", "Zyadatar manual", "Har page ke hisaab se automatic"]
+  ]},
+  {"text": "**Code splitting** matlab apni JavaScript ko chhoti files me kaatna, taaki visitor sirf wahi code download kare jo us page ke liye chahiye jo usne kholi."},
+  {"title": "Jab plain React kaafi hai", "text": "Login ke peeche ka internal admin tool, jisme SEO ki zarurat nahi aur backend pehle se hai, Vite aur React me bilkul theek chalta hai. Next.js tab lo jab first-load speed, search visibility ya ek single full-stack codebase matter karta ho. Interview me ye bolna tumhari samajh dikhata hai."},
+  {"text": "Versions aur do routers"},
+  {"text": "Ye notes **Next.js 16** use karte hain, jo current major version hai (likhte waqt 16.5). **Router** framework ka wo hissa hai jo decide karta hai ki kaunsa code kaunse URL par chalega. Next.js me do routers hain."},
+  {"head": ["Router", "Folder", "Status"], "rows": [
+    ["**App Router**", "`app/`", "Default hai. Ye seekho."],
+    ["**Pages Router**", "`pages/`", "Purana hai. Abhi bhi supported hai, purane code me dikhta hai."]
+  ]},
+  {"title": "Purane tutorials har jagah hain", "text": "Agar koi tutorial `getServerSideProps`, `getStaticProps` ya `_app.js` use karta hai, to wo Pages Router sikha raha hai. Agar wo `middleware.js` naam ki file use karta hai ya `params` ko bina `await` ke padhta hai, to wo Next.js 16 se pehle ka hai. Copy karne se pehle version check kar lo."},
+  {"text": "Apna pehla project banao"},
+  {"text": "Tumhe **Node.js 20.9 ya naya** chahiye. Node.js wo program hai jo JavaScript ko browser ke bahar chalata hai. nodejs.org se current LTS (long-term support) release install karo, phir `node -v` se check karo."},
+  {"title": "Terminal", "notes": [
+    {"text": "v20.9.0 ya usse upar print hona chahiye."},
+    {"text": "`npx` ek tool ko download karke ek baar chalata hai. `--js` JavaScript chunta hai."},
+    {"text": "Development server start karta hai, address http://localhost:3000."}
+  ]},
+  {"text": "Tool kuch sawaal puchta hai. Recommended defaults me ESLint (code ki galtiyan pakadta hai), Tailwind CSS (styling ke liye utility classes) aur **Cache Components** (current caching model, jo lectures 4 aur 5 me aayega) shamil hain. TypeScript bhi tool me default hai. Hum yahan plain JavaScript use karte hain, to tumhe bas wahi chahiye jo tum pehle se jaante ho."},
+  {"text": "Cache Components ko **on** rakho. In notes ka har example isi ko maan kar chalta hai. Agar settings customise karo, to isse yes bolo aur `src/` directory ko no bolo, taaki tumhare paths hamare jaise rahein."},
+  {"text": "File structure"},
+  {"title": "Ek fresh project (simplified)", "root": {"label": "devblog/", "children": [
+    {"label": "app/", "sub": "tumhare routes", "children": [
+      {"label": "layout.js", "sub": "shared shell"},
+      {"label": "page.js", "sub": "/ wala page"}
+    ]},
+    {"label": "public/", "sub": "static files"},
+    {"label": "next.config.mjs", "sub": "settings"},
+    {"label": "package.json", "sub": "scripts, deps"}
+  ]}},
+  {"title": "Har hisse ka kaam", "head": ["Path", "Kaam"], "rows": [
+    ["`app/`", "Pages, layouts aur API endpoints"],
+    ["`public/`", "Jaisi hain waisi serve hone wali files: `public/logo.png` hi `/logo.png` hai"],
+    ["`next.config.mjs`", "Project settings"],
+    ["`jsconfig.json`", "`@/` set karta hai, to `@/lib/posts` ka matlab \"project root se\" hota hai"],
+    ["`.next/`", "Generated build output. Kabhi edit ya commit mat karo"],
+    ["`node_modules/`", "Installed packages. Kabhi commit mat karo"]
+  ]},
+  {"text": "Aage chal kar tum aam taur par reusable UI ke liye `components/` aur data aur helper code ke liye `lib/` add karoge. Ye naam conventions hain, rules nahi."},
+  {"title": "next.config.mjs", "notes": [
+    {"text": "Current caching aur rendering model on karta hai."},
+    {"text": "Links ko agle page ka reusable hissa pehle se load karne deta hai."}
+  ]},
+  {"text": "Tumhara pehla page aur layout"},
+  {"text": "Pehle din do special file names matter karte hain. `page.js` ek URL ka content hai. `layout.js` pages ko shared UI se wrap karta hai. `app/layout.js` wala layout **root layout** hai. Ye required hai, aur ise `<html>` aur `<body>` tags render karne hote hain."},
+  {"text": "`page.js` painting hai, `layout.js` uske aas-paas ka frame. Pages ke beech jao to frame deewar par wahi rehta hai aur sirf painting badalti hai. Layout me jo kuch bhi ho, jaise header, wo ek hi baar likhna padta hai."},
+  {"title": "app/layout.js", "notes": [
+    {"text": "Poore app ka CSS, yahan ek baar import hota hai."},
+    {"text": "Next.js isse <title> aur description tags bana deta hai."},
+    {"text": "Current page yahan aakar baith jaata hai."}
+  ]},
+  {"title": "app/page.js", "notes": [
+    {"text": "Page ko default export hona zaroori hai. Function ka naam tumhari marzi."},
+    {"text": "Sirf browser console nahi, apna terminal bhi dekho."}
+  ]},
+  {"text": "Wo `console.log` tumhara pehla bada clue hai. Wo **terminal** me print hota hai, kyunki ye component server par chalta hai. App Router me har page aur layout ek **Server Component** hota hai, jab tak tum kuch aur na bolo. Lecture 3 me ye poori tarah samjhayenge."},
+  {"text": "Das me se nau baar \"mera console.log nahi dikh raha\" ka matlab bas itna hota hai ki tum galat window me dekh rahe ho."},
+  {"text": "Doosra page add karo"},
+  {"text": "Core rule khud try karo. `app/about` folder banao aur uske andar ek `page.js` rakho. Save karo, phir ye kholo: `http://localhost:3000/about`. Tumne koi route register nahi kiya, kuch restart nahi kiya, aur koi config file edit nahi ki."},
+  {"title": "app/about/page.js", "notes": [
+    {"text": "@/ ka matlab project root, to lambe ../../ paths nahi chahiye."},
+    {"text": "Root layout ke {children} me daal diya jaata hai."},
+    {"text": "Ordinary React components aur props hamesha ki tarah kaam karte hain."}
+  ]},
+  {"title": "components/Author.js", "notes": [
+    {"text": "app/ ke bahar ka component kabhi URL nahi banta."}
+  ]},
+  {"text": "Page kholo aur browser me **View Source** dekho. Heading aur author line seedhe HTML me maujood hain. Vite React app par yahi karo to tumhe sirf ek khaali `div` milega. Shuru me jo difference padha tha, wo ab apni aankhon se dekh liya."},
+  {"text": "package.json ke andar kya hai"},
+  {"title": "package.json (shortened)", "notes": [
+    {"text": "npm run dev bas yahan likhi command chala deta hai."},
+    {"text": "Tumhare numbers us din ke honge jis din project banaya."},
+    {"text": "React ka wo hissa jo web pages ke saath kaam karta hai."}
+  ]},
+  {"text": "Wo teen commands jo roz use karoge"},
+  {"head": ["Command", "Kya karta hai", "Kab"], "rows": [
+    ["`npm run dev`", "Instant updates wala development server", "Coding ke dauran"],
+    ["`npm run build`", "Optimised production version banata hai", "Deploy se pehle"],
+    ["`npm run start`", "Built version serve karta hai", "Production me, ya use test karne ke liye"]
+  ]},
+  {"q": "Release se pehle tum check karna chahte ho ki app real users ke liye kaisa behave karega. Kya chalaoge?", "options": ["`npm run build`, phir `npm run start`", "Sirf `npm run dev`", "Dobara `npm install`", "`node app/page.js`"], "why": "Dev server fast editing ke liye tune hota hai. build aur start production version chalate hain, jahan prerendering aur caching waise hi behave karte hain jaise live par karenge."},
+  {"text": "Development me file save karte ho to browser me sirf badla hua hissa update hota hai aur component state aam taur par bani rehti hai. Isse **Fast Refresh** kehte hain. Tumhari files ko bundle karne wala tool **Turbopack** hai, jo Next.js 16 se default hai. *Bundler* tumhari bahut saari source files ko un files me jodta hai jo browser download karta hai."},
+  {"text": "`npm run dev` jaan-boojh kar production jaisa behave nahi karta. Pages har request par dobara render hote hain aur kuch errors sirf `npm run build` me dikhte hain. Kisi feature ko poora kehne se pehle hamesha ek baar build zaroor karo."},
+  {"text": "Pehle din ki problems aur fixes"},
+  {"head": ["Tumhe dikhta hai", "Sambhavit wajah", "Fix"], "rows": [
+    ["Naye page par 404", "File ka naam `page.js` nahi hai", "Rename kar do"],
+    ["\"default export is not a React Component\"", "`export default` missing hai", "Add kar do"],
+    ["\"Port 3000 is in use\"", "Koi aur server chal raha hai", "Use band karo, ya jo port suggest ho wo use karo"],
+    ["Page me Hooks error", "Page server par chalta hai", "Stateful hissa `'use client'` file me le jao"],
+    ["Install fail ho jata hai", "Purana Node.js", "20.9 ya naye par upgrade karo"]
+  ]},
+  {"text": "Development me kuch ajeeb lage to browser me aane wala **error overlay** aur terminal ka message padho. Next.js ke messages aam taur par file ka naam batate hain aur fix suggest karte hain. Server band karke `.next` folder delete karke dobara start karne se purana build output saaf ho jaata hai."},
+  {"title": "Wo docs jo tumhare version se match karein", "text": "`next` package apni documentation `node_modules/next/dist/docs/` me saath leke aata hai, to wo hamesha tumhare install kiye version se match karti hai. Setup jo `AGENTS.md` file bana sakta hai, wo AI coding assistants ko bhi wahin point karti hai."},
+  {"q": "Tum `app/page.js` ke andar `console.log` lagate ho (setup me aur koi change nahi). Pehle kahan dikhega?", "options": ["Sirf browser console me", "Dev server chalane wale terminal me", "public/log.txt me", "Kahin nahi, pages log nahi kar sakte"], "why": "Pages by default Server Components hote hain, to unka code server par chalta hai. Development me Next.js server logs ko browser console me bhi replay kar sakta hai, jahan unpar server se aaye hone ka mark hota hai."},
+  {"title": "Khud try karo", "text": "`app/about/page.js` banao aur root layout me uska link add karo. Sahi result: `/about` load ho, link click karne par page full reload ke bina badle, aur uske aas-paas ka layout bana rahe."},
+  {"title": "Interview warm-up", "items": [
+    {"q": "Next.js kya hai, ek ya do sentences me?", "a": "Ek React framework jo file-based routing, server rendering, data caching, backend endpoints aur build optimisations add karta hai. Tum React components likhte ho, aur wo decide karta hai ki wo kaise aur kahan chalenge."},
+    {"q": "Hydration kya hai?", "a": "React ka us HTML par event handlers aur state lagana jo server par pehle hi render ho chuka tha, taaki page ko scratch se dobara draw kiye bina interactive ban jaye."},
+    {"q": "App Router ya Pages Router?", "a": "Naye kaam ke liye App Router: nested layouts, Server Components, streaming aur current caching model wahin hain. Pages Router existing projects ke liye abhi bhi supported hai."}
+  ]},
+  {"items": [
+    "React ek UI library hai. Next.js uske aas-paas ka framework hai.",
+    "Server rendering pehle real HTML bhejta hai, phir hydration use interactive banata hai.",
+    "`app/` me routes rehte hain. `page.js` ek URL hai, `layout.js` shared shell.",
+    "Pages aur layouts by default server par chalte hain.",
+    "Coding ke time `dev` use karo, aur ship karne se pehle `build` aur `start` se check karo."
+  ]}
+ ]
+}

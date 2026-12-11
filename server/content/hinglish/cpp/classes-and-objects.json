@@ -1,0 +1,119 @@
+{
+ "title": "Classes aur Objects",
+ "summary": "Data ko un functions ke saath bundle karo jo use protect karte hain, aur apne khud ke types design karo.",
+ "part": "Part 3 · Object oriented C++",
+ "blocks": [
+  {"text": "Alag-alag variables se apne type tak"},
+  {"text": "Bank account me ek holder, ek balance aur rules hote hain jaise \"balance zero se neeche nahi ja sakta\". Agar ye loose variables aur free functions hain, to koi bhi line balance ko -5000 set kar sakti hai. **Class** data aur allowed operations ko saath rakhti hai."},
+  {"text": "Class ek **blueprint** hai. **Object** us se bani ek cheez hai. Andar ka data **data members** hai, aur andar ke functions **member functions** (methods) hain."},
+  {"title": "Ek ATM", "text": "Tum machine ke andar haath daal kar numbers nahi badal sakte. Tum buttons dabate ho: deposit, withdraw, show balance. Buttons public interface hain. Andar ka paisa aur records private hain."},
+  {"title": "Ek class, kai objects", "caption": "Har object ke paas data ki apni copy hoti hai. Member functions ka code shared hota hai.", "root": {
+    "label": "class Account", "sub": "blueprint", "children": [
+      {"label": "asha", "sub": "balance 500"},
+      {"label": "ravi", "sub": "balance 90"},
+      {"label": "meena", "sub": "balance 1200"}
+    ]}},
+  {"title": "account.cpp", "notes": [
+    {"text": "Jo aage aata hai use koi bhi use kar sakta hai."},
+    {"text": "**Constructor**: ye object bante hi chalta hai."},
+    {"text": "Rule data ke paas hi rehta hai, isliye koi use skip nahi kar sakta."},
+    {"text": "Brackets ke baad `const` promise karta hai ki ye function object ko nahi badlega."},
+    {"text": "Jo aage aata hai use sirf class ke apne functions chhoo sakte hain."},
+    {"text": "Dot ek object par member function call karta hai."}
+  ]},
+  {"title": "Access levels", "head": ["Level", "Apni class", "Derived class", "Bahar ka code"], "rows": [
+    ["`public`", "Haan", "Haan", "Haan"],
+    ["`protected`", "Haan", "Haan", "Nahi"],
+    ["`private`", "Haan", "Nahi", "Nahi"]
+  ]},
+  {"text": "Is chhupane ko **encapsulation** kehte hain. Fayda practical hai: agar balance kabhi galat ho, to tumhe sirf class ke andar ke kuch functions me dhundna hai. Data members ko mark karne ka common tarika end me underscore hai, jaise `balance_`."},
+  {"text": "Walkthrough"},
+  {"title": "asha ki zindagi", "head": ["Call", "Check", "`balance_` baad me", "Result"], "rows": [
+    ["`Account asha{\"Asha\", 500}`", "koi nahi", "500", "object ban gaya"],
+    ["`deposit(200)`", "200 > 0", "700", "kuch nahi"],
+    ["`withdraw(1000)`", "1000 > 700", "700", "`false`, 0 ke roop me print"]
+  ]},
+  {"text": "class versus struct"},
+  {"text": "C++ me ye lagbhag ek hi cheez hain. Fark default me hai: `struct` ke members public hote hain, `class` ke members private. Aadat ke taur par, simple data bundles ke liye `struct` aur jahan protect karne wale rules hon wahan `class` use karo."},
+  {"text": "this pointer aur const objects"},
+  {"text": "Member function ke andar `this` us object ka pointer hai jis par call hui. Isi se `deposit` ko pata chalta hai ki kiska balance badalna hai. `balance_` likhna asal me `this->balance_` hai."},
+  {"title": "asha.deposit(200)", "messages": [
+    {"text": "this = &asha, amount = 200"},
+    {"text": "this->balance_ += 200"},
+    {"text": "return"}
+  ]},
+  {"title": "*this se chaining, aur const", "notes": [
+    {"text": "Object ko hi return karta hai, isliye calls chain ho sakti hain."},
+    {"text": "Class me diya gaya default value."},
+    {"text": "`const` reference ke through sirf `const` member functions call kar sakte ho."}
+  ]},
+  {"title": "Getter par const bhool jaana", "text": "Agar `value()` par `const` nahi lagaya, to `print` compile nahi hoga, `this argument has type 'const Counter', but function is not marked const` jaise error ke saath. Jo bhi function sirf read karta hai use mark karo."},
+  {"text": "static members: poori class ke liye shared"},
+  {"title": "static-member.cpp", "notes": [
+    {"text": "Class par call hota hai, isme `this` nahi hota."},
+    {"text": "Ek variable jo saare tickets share karte hain."}
+  ]},
+  {"title": "Per object aur per class data", "rows": [
+    {"label": "object a"},
+    {"label": "object b"},
+    {"label": "class Ticket"}
+  ]},
+  {"text": "Operator overloading"},
+  {"text": "Tum bata sakte ho ki `+`, `==` ya `<<` tumhare type ke liye kya matlab rakhte hain. Ye tabhi karo jab matlab obvious ho. C++20 ek line se saari comparisons tumhare liye likh sakta hai."},
+  {"title": "money.cpp", "notes": [
+    {"text": "**Spaceship** operator. `= default` members ko order me compare karta hai aur `==` bhi deta hai."},
+    {"text": "`tea + snack` define karta hai."},
+    {"text": "`std::cout` ko tumhara type print karna sikhata hai. Ye stream return karta hai taaki `<<` chain ho sake."}
+  ]},
+  {"text": "Class ko todna aur parts se banana"},
+  {"text": "Badi classes apne functions class ke andar declare karti hain aur bahar define, aur `ClassName::` se batati hain ki wo kis ke hain. Declaration header me jaata hai, definitions source file me. Class me doosri classes ke objects bhi ho sakte hain: ise **composition** kehte hain."},
+  {"title": "composition.cpp", "notes": [
+    {"text": "Sirf declare kiya gaya."},
+    {"text": "**Friend** ek bahar ka function hai jise private members read karne ki ijazat hai."},
+    {"text": "`Order::` is definition ko class se jodta hai."},
+    {"text": "`const` yahan bhi likhna zaroori hai."}
+  ]},
+  {"title": "Order parts se bana hai", "root": {
+    "label": "Order", "sub": "ke paas hai", "children": [
+      {"label": "vector<Line>", "sub": "ke paas kai hain", "children": [
+        {"label": "Line", "sub": "item, price"},
+        {"label": "Line", "sub": "item, price"}
+      ]}
+    ]}},
+  {"text": "Class design karna"},
+  {"title": "Aam galtiyan", "head": ["Galti", "Kyun nuksan karti hai", "Behtar"], "rows": [
+    ["Saara data public", "Rules kahin bhi bypass ho sakte hain", "Private data, chhota public interface"],
+    ["Har cheez ke liye getter aur setter", "Public data jaisa hi, bas zyada typing", "`withdraw` jaise actions offer karo"],
+    ["Class ke baad `;` bhool jaana", "Agli line par confusing errors", "Class ko `};` se khatam karo"],
+    ["`Account a();`", "Function declare hota hai, object nahi", "`Account a;` ya `Account a{};` likho"]
+  ]},
+  {"items": [
+    {"title": "Cheez ko naam do", "text": "Ek noun: `Account`, `Order`, `Matrix`."},
+    {"title": "Likho ki kya hamesha true rehna chahiye", "text": "Jaise: balance kabhi negative nahi hota."},
+    {"title": "Data private rakho", "text": "Taaki sirf tumhare functions use badal sakein."},
+    {"title": "Actions offer karo", "text": "Har ek rules ko true rakhta hai."}
+  ]},
+  {"text": "Kaam me classes kahan dikhti hain"},
+  {"text": "Interview ke design questions jaise parking lot, library ya cart class exercises hain. Nouns ke naam likho (`Car`, `Slot`, `Ticket`), har ek ko wo data do jise use guard karna hai, phir har action us class ko do jo wo data own karti hai. `Slot::park(car)` slot bhara hone par mana kar sakta hai, isliye kisi aur code ko wo rule yaad rakhne ki zarurat nahi."},
+  {"title": "Parking lot classes ki tarah", "edges": [
+    {"label": "ke paas kai hain"},
+    {"label": "0 ya 1 rakhta hai"},
+    {"label": "issue karta hai"}
+  ]},
+  {"text": "Jo cheezein hamesha true rehni chahiye unki list ka ek naam hai: class invariant. Interviewers ye sunna pasand karte hain."},
+  {"title": "Khud try karo", "text": "Ek `class Stock` likho jisme private `quantity_`, aur `add(int)`, `bool` return karne wala `sell(int)`, aur `quantity() const` ho. Khaali se shuru karke `add(5)`, `sell(7)`, `sell(2)` ka result `false`, `true` aur final quantity 3 hona chahiye."},
+  {"q": "`class` me members ka default access kya hai?", "options": ["public", "private", "protected", "static"], "why": "`class` default me private hoti hai, `struct` public."},
+  {"q": "Member function ke baad `const` ka kya matlab hai?", "options": ["Ye constant return karta hai", "Ye jis object par call hua use modify nahi karta", "Ise override nahi kiya ja sakta", "Ise sirf ek baar call kar sakte hain"], "why": "Isse function ke andar `this` const object ko point karta hai, isliye aise functions const objects par bhi chalte hain."},
+  {"title": "Interview questions", "items": [
+    {"q": "Class aur object me kya difference hai?", "a": "Class type definition hai. Object uska instance hai jiska memory me apna data hota hai."},
+    {"q": "Encapsulation kya hai aur kyun use karte hain?", "a": "Data ko private rakhna aur aise operations expose karna jo use valid rakhein. Ye invariants ko protect karta hai aur andar ka hissa badalne par callers nahi tootte."},
+    {"q": "`this` pointer kya hai?", "a": "Ek hidden pointer jo non static member functions me milta hai aur us object ko point karta hai jis par function call hua."}
+  ]},
+  {"items": [
+    "Class data aur un functions ko group karti hai jo use valid rakhte hain",
+    "Data private rakho aur actions expose karo",
+    "Sirf read karne wale member functions ko `const` mark karo",
+    "`static` members class ke hote hain, kisi ek object ke nahi"
+  ]}
+ ]
+}

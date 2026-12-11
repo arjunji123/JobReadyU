@@ -1,0 +1,107 @@
+{
+ "title": "Positioning, Z-index aur Stacking Contexts",
+ "summary": "static, relative, absolute, fixed, sticky — aur z-index: 9999 kabhi kabhi kuch kyun nahi karta.",
+ "part": "Part 3 · CSS Core",
+ "blocks": [
+  {"text": "**Normal flow** default arrangement hai: blocks upar se neeche stack hote hain aur inline content left se right chalta hai. `position` property tumhe is flow se bahar nikalne deti hai, badges, dropdowns, sticky headers, modals ke liye. Ye powerful hai aur iska galat use bhi aasaan hai. Aajkal page layout ka zyada tar kaam Flexbox aur Grid ka hai; positioning *overlays aur pinning* ke liye hai."},
+  {"title": "Paanch position values", "head": ["Value", "Normal flow me?", "Offsets (top/left...) kisse relative", "Typical use"], "rows": [
+    ["`static`", "haan", "ignore hote hain", "default"],
+    ["`relative`", "haan (apni jagah rakhta hai)", "apni khud ki original jagah se", "thoda khisakna; absolute children ke liye **reference** banana"],
+    ["`absolute`", "**nahi** (jagah khatam ho jati hai)", "sabse paas ka positioned ancestor (non-static), warna page/viewport", "badges, tooltips, dropdowns, overlays"],
+    ["`fixed`", "nahi", "viewport", "chat bubble, top bar jo kabhi hilta nahi"],
+    ["`sticky`", "haan", "apna scroll container: ek threshold par relative se fixed ban jata hai", "sticky table header, sidebar"]
+  ]},
+  {"text": "**Positioned** element wo hai jiski `position` `static` ke alawa kuch bhi ho. Absolute box family tree me **upar** chadhta hai aur pehle mile positioned ancestor se naapta hai."},
+  {"title": ".badge kahan se naapta hai?", "root": {"label": "body", "sub": "static: skip", "children": [
+    {"label": ".wrapper", "sub": "static: skip", "children": [
+      {"label": ".card", "sub": "relative: USE hota hai", "children": [
+        {"label": ".badge", "sub": "absolute"}
+      ]}
+    ]}
+  ]}, "caption": ".card se relative hata do to badge page ke corner me chala jata hai."},
+  {"text": "`absolute` poochta hai \"mera sabse paas ka ancestor kaun hai jiske paas `position` hai?\" aur usi box se naapta hai. Agar tree me upar kisi ke paas nahi hai, to tumhara badge page ke ek corner me ud jata hai. Card par `position: relative` lagana tumhara ye kehna hai ki \"mujhse naapo\", aur card ko hilaye bina."},
+  {"text": "Code me `min(90vw, 480px)` dono me se jo value chhoti hai wo chun leta hai, aur `fit-content` ka matlab hai \"utna hi lamba jitna content ko chahiye\"."},
+  {"title": "badge-and-overlay.css", "notes": [
+    {"text": "bina offsets ke relative = \"mujhe reference point bana do\" aur dikhne me kuch nahi badalta."},
+    {"text": "Element flow se bahar nikal jata hai. Siblings aise behave karte hain jaise wo hai hi nahi."},
+    {"text": "inset chaaron offsets ka shorthand hai."},
+    {"text": "inset: 0 + margin: auto + ek size box ko dono axes par center kar deta hai."}
+  ]},
+  {"text": "Absolute uthane se pehle khud se pucho: kya Flexbox ya Grid ye kar sakta hai? Lagbhag 90% layouts me haan. Absolute ko overlays aur badges ke liye rakho."},
+  {"title": "Real life me", "text": "Normal flow matlab log line me khade hain. `relative` matlab apni jagah rakhte hue ek taraf jhuk jana. `absolute` matlab line se bahar nikalkar kisi khaas deewar se naap ke ek jagah par khade ho jana. `fixed` matlab khidki ke sheeshe par chipka sticker. `sticky` matlab line ke saath chalna jab tak darwaza na aa jaye, phir chaukhat pakad lena."},
+  {"title": "Teen boxes A, B, C jab B ki position badalti hai", "rows": [
+    {"label": "static"},
+    {"label": "relative, top: 20px"},
+    {"label": "absolute"}
+  ], "caption": "Screen par har row ko upar se neeche padho. Sirf absolute aur fixed jagah chhodte hain."},
+  {"text": "Transform: padosiyon ko hilaye bina khisakna"},
+  {"text": "`transform` property box ko kaise **draw** kiya jata hai wo badalti hai, par layout me wo jo jagah leta hai use nahi badalti. Ye positioning ke saath achhi tarah jodti hai, aur aage tum ise animate karoge."},
+  {"title": "Common transforms", "head": ["Value", "Effect"], "rows": [
+    ["`translate(10px, -5px)`", "10px right aur 5px upar khisko"],
+    ["`translateY(-50%)`", "apni khud ki height ka aadha upar khisko"],
+    ["`scale(1.1)`", "10% bada draw karo"],
+    ["`rotate(45deg)`", "45 degrees clockwise ghumao"]
+  ]},
+  {"title": "Ek side effect jo yaad rakhna", "text": "`transform` wala element apne `absolute` AUR `fixed` descendants ke liye reference box ban jata hai. Uske andar ka \"fixed\" popup ab window se chipka nahi rahega."},
+  {"q": "Tum `transform: translateX(100px)` se ek box khisakate ho. Uske aas-paas ke elements ka kya hota hai?", "options": ["Wo bhi 100px khisak jaate hain", "Kuch nahi, wo aise behave karte hain jaise wo kabhi hila hi nahi", "Wo uski chhodi hui jagah bhar lete hain", "Wo chhup jaate hain"], "why": "Transform sirf ye badalta hai ki box kahan draw hota hai. Layout phir bhi uski original jagah reserve rakhta hai."},
+  {"text": "Sticky: wo jo \"kaam nahi karta\""},
+  {"title": "sticky-header.css", "notes": [
+    {"text": "Threshold (top/bottom/left/right) ZAROORI hai, warna sticky kuch nahi karta."},
+    {"text": "Background chahiye, warna content neeche se dikhte hue scroll hota hai."}
+  ]},
+  {"title": "Sticky fail kyun hota hai", "text": "`top` value nahi di; kisi ancestor par `overflow: hidden/auto/scroll` hai (tab wo ancestor scroll container ban jata hai, page nahi); ya parent sirf sticky item jitna hi lamba hai, to chipakne ki jagah hi nahi bachti. Pehle ye teen check karo."},
+  {"text": "z-index aur stacking contexts"},
+  {"text": "`z-index` sirf **positioned** elements (non-static) aur flex/grid items par kaam karta hai. Beginners 9999 daal dete hain aur sochte hain kuch badalta kyun nahi. Wajah hai **stacking context**: ek mini-duniya jiske andar z-index values compare hoti hain. Child apne parent context se kabhi nahi nikal sakta, chahe uska number kitna bhi bada ho."},
+  {"title": "Do stacking contexts", "root": {"label": "root context", "children": [
+    {"label": ".header  z:10", "sub": "ek context banata hai", "children": [
+      {"label": ".dropdown  z:9999", "sub": "fansa hua: header ke andar hi rank hota hai"}
+    ]},
+    {"label": ".content  z:20", "sub": "ek context banata hai", "children": [
+      {"label": ".tooltip  z:1"}
+    ]}
+  ]}, "caption": "z:9999 wala dropdown phir bhi .content (20) ke PEECHE render hota hai, kyunki poora header context sirf 10 ka hai."},
+  {"text": "Stacking context transparent sheets ka ek folder hai. `z-index` sirf **ek hi folder ke andar** sheets ka order badalta hai. Agar folder A, folder B ke neeche hai, to A ki 9999 number wali sheet bhi B ki har cheez ke neeche rehti hai. To folder ka order theek karo, sheet ka number nahi."},
+  {"text": "Naya stacking context in cheezon se banta hai: root `<html>`; `auto` ke alawa z-index wala positioned element; 1 se kam `opacity`; `transform`, `filter`, `perspective`, `will-change`; `isolation: isolate`; z-index wale flex/grid children; `position: fixed/sticky`."},
+  {"text": "Neeche `--z-modal` ek **CSS variable** hai: tum `--` se shuru hone wala naam ek baar define karte ho aur `var()` se dobara use karte ho. `:root` ka matlab `<html>` element hai. Variables ke baare me Variables aur Modern CSS lecture me poora aayega."},
+  {"title": "z-index-scale.css", "notes": [
+    {"text": "Random 9999 values ki jagah ek named scale rakho. Sabko pata rehta hai kaun kisse upar hai."},
+    {"text": "isolation: isolate bina kisi aur side effect ke ek context banata hai."}
+  ]},
+  {"q": "z-index: 9999 wala tooltip phir bhi ek sibling section ke peeche chhup jata hai. Sabse sambhavit wajah?", "options": ["z-index ka max 999 hai", "Tooltip kisi alag, neeche wale stacking context me hai", "z-index sirf even numbers leta hai", "Tooltip par display: block hai"], "why": "Kisi ancestor ne stacking context bana diya (jaise opacity, transform, ya positioned parent par z-index), isliye 9999 sirf uske andar compare hota hai."},
+  {"text": "Dialogs aur popovers browser par chhodo"},
+  {"text": "Haath se banaye popups me hi zyada tar z-index ki ladaiyan hoti hain. Do built-in features ek khaas **top layer** me sab cheezon ke upar draw hote hain, isliye stacking contexts aur `overflow` unhe fansa nahi sakte."},
+  {"title": "popover aur dialog", "notes": [
+    {"text": "Button popover ko toggle karta hai. JavaScript nahi."},
+    {"text": "Bahar click karne ya Escape dabane par band ho jata hai."},
+    {"text": "method=\"dialog\" wala form dialog ko band kar deta hai."},
+    {"text": "showModal baaki page ko block kar deta hai. JavaScript ki bas yahi ek line chahiye."}
+  ]},
+  {"text": "Floats, overflow aur purane tricks"},
+  {"items": [
+    "`float` element ko ek taraf dhakel deta hai taaki text uske aas-paas wrap ho. Flexbox aane tak ise page layouts ke liye galat tarah use kiya gaya. Sirf text wrapping ke liye use karo (`float: left; shape-outside: circle()`), aur parent par `display: flow-root` se clear karo.",
+    "`overflow: hidden | auto | scroll | clip`. `hidden`, `auto` aur `scroll` (par `clip` nahi) ek **block formatting context** bhi banate hain: ek self-contained area jo apne floats ko wrap karta hai aur child margins ko uske through collapse hone se rokta hai.",
+    "`display: none` hata deta hai; `visibility: hidden` chhupata hai par jagah rakhta hai; `hidden` attribute `display: none` hi hai.",
+    "`aspect-ratio: 16 / 9` fixed-ratio boxes ke liye purane padding-hack ki jagah leta hai."
+  ]},
+  {"title": "Symptom, cause, fix", "head": ["Tumhe kya dikhta hai", "Shayad cause", "Fix"], "rows": [
+    ["Badge page ke corner me baitha hai", "koi positioned ancestor nahi", "card par `position: relative`"],
+    ["Absolute box neeche ke content ko dhak deta hai", "wo flow se bahar nikal gaya", "padding se jagah reserve karo, ya grid/flex use karo"],
+    ["`z-index` ka koi asar nahi", "element `static` hai", "`position: relative` add karo"],
+    ["Fixed popup page ke saath scroll hota hai", "kisi ancestor par `transform` ya `filter` hai", "popup ko usse bahar nikalo, ya `dialog` use karo"],
+    ["Dropdown kata hua dikhta hai", "kisi ancestor par `overflow: hidden` hai", "overflow badlo, ya dropdown ko kahin aur rakho"]
+  ]},
+  {"title": "Khud try karo", "text": "Ek product card banao jiske top-right corner par \"Sale\" badge ho, `max-height: 200px` ke box ke andar sticky header wali table, aur do overlapping boxes. Ek parent par `opacity: 0.99` lagao aur uske child ko `z-index: 9999` do. Sahi tab hai jab resize karne par badge card par hi rahe, rows scroll hone par header dikhta rahe, aur tum samjha sako ki 9999 phir bhi kyun haar jata hai."},
+  {"title": "Interview Q&A", "items": [
+    {"q": "relative aur absolute me kya difference hai?", "a": "Relative flow me rehta hai aur apni jagah se offset hota hai; absolute flow se hata diya jata hai aur sabse paas ke positioned ancestor se offset hota hai."},
+    {"q": "fixed vs sticky?", "a": "Fixed hamesha viewport se relative hota hai aur flow se bahar. Sticky flow me hota hai aur scroll threshold aane tak relative kaam karta hai, phir apne container ke andar chipak jata hai."},
+    {"q": "z-index kaam kyun nahi karta?", "a": "Element static hai (position ya flex/grid item chahiye), ya wo kisi neeche wale stacking context ke andar hai."},
+    {"q": "div ko center kaise karte hain?", "a": "Modern: parent par `display: grid; place-items: center`, ya flexbox me justify-content/align-items center. Absolute: inset 0 + margin auto + fixed size. Sirf horizontal: margin-inline auto."}
+  ]},
+  {"items": [
+    "Positioning overlays/pinning ke liye use karo, page layout ke liye nahi.",
+    "absolute ko reference ke liye positioned ancestor (aksar relative) chahiye.",
+    "sticky ko threshold aur bina overflow wali ancestor chain chahiye.",
+    "z-index sirf ek stacking context ke andar compare hota hai; z-index scale aur isolation use karo."
+  ]}
+ ]
+}

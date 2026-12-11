@@ -1,0 +1,168 @@
+{
+ "title": "Lists, Tuples, Sets aur Dictionaries",
+ "summary": "Wo chaar containers jinme Python ka lagbhag saara data rehta hai, unme se kaise chunein, aur copying ka trap.",
+ "part": "Part 2 · Data",
+ "blocks": [
+  {"text": "Containers kyun?"},
+  {"text": "Har value ke liye ek variable scale nahi karta: koi `student1`, `student2`, `student3` nahi likhna chahta. **Collection** (ya container) ek naam ke neeche kai values rakhta hai. Python tumhe chaar deta hai jo tum lagatar use karoge."},
+  {"title": "Big four", "head": ["Type", "Kaise likhte hain", "Ordered?", "Badal sakta hai?"], "rows": [
+    ["`list`", "`[1, 2, 2]`", "haan", "haan"],
+    ["`tuple`", "`(1, 2, 2)`", "haan", "nahi"],
+    ["`set`", "`{1, 2}`", "nahi", "haan (duplicates nahi)"],
+    ["`dict`", "`{\"a\": 1}`", "insertion order", "haan"]
+  ]},
+  {"text": "Lists: tumhara default choice"},
+  {"text": "**List** ek ordered, badli ja sakne wali sequence hai. Indexing aur slicing bilkul strings jaisi chalti hai. Strings se alag, list ko apni jagah par modify kar sakte ho: wo **mutable** hai."},
+  {"title": "List badalna", "notes": [
+    {"text": "append end me ek item jodta hai"},
+    {"text": "insert(position, item) baaki items ko right me khiska deta hai"},
+    {"text": "Index par assign karne se wo item replace ho jata hai"},
+    {"text": "pop aakhri item hatata hai aur return karta hai"},
+    {"text": "remove pehli matching value delete karta hai"}
+  ]},
+  {"title": "append ek item jodta hai, extend kai", "notes": [
+    {"text": "extend doosri list ke har item ko alag alag jodta hai"},
+    {"text": "append poori list ko EK item ki tarah jodta hai, isliye list ke andar list ban jati hai"}
+  ]},
+  {"title": "Sorting aur summarising", "notes": [
+    {"text": "sorted() ek NAYI sorted list return karta hai"},
+    {"text": "Original ko haath nahi lagta"},
+    {"text": ".sort() list ko khud rearrange karta hai"},
+    {"text": ".sort() None return karta hai. Bahut common surprise"}
+  ]},
+  {"text": "Copying ka trap"},
+  {"text": "`b = a` list ko copy **nahi** karta. Dono naam ek hi object ko point karte hain, isliye ek naam se kiya gaya change doosre naam se bhi dikhta hai."},
+  {"title": "Alias, shallow copy, deep copy", "notes": [
+    {"text": "import ek ready-made toolbox le aata hai (Modules lecture me aur)"},
+    {"text": "Wahi list, doosra naam"},
+    {"text": "Wahi items wali nayi list"},
+    {"text": "is poochta hai: bilkul wahi object?"},
+    {"text": "Sirf bahar ki list copy hoti hai; andar ki lists ab bhi shared hain"},
+    {"text": "Sab kuch copy karta hai, ekdum neeche tak"}
+  ]},
+  {"title": "b = a aur c = a.copy() ke baad"},
+  {"text": "Variable ek name tag hai, box nahi. `b = a` usi list par doosra tag bandh deta hai, kuch copy nahi hota. Isiliye `a` se kiya change `b` me dikhta hai. Alag list chahiye? `a.copy()` se maango."},
+  {"title": "Grid banana", "text": "`[[0] * 3] * 2` **ek hi** inner list ko do baar repeat karta hai, isliye ek row badalne par dono badal jaati hain. Iski jagah `[[0] * 3 for _ in range(2)]` likho (ye compact loop form *list comprehension* hai, baad me aayega; ye har baar nayi row banata hai)."},
+  {"text": "Tuples: fixed groups"},
+  {"text": "**Tuple** ek aisi list jaisa hai jo badli nahi ja sakti. Isse chhote, fixed, related values ke group ke liye use karo, jaise point `(x, y)`. **Unpacking** har hisse ko uske apne naam me assign karti hai."},
+  {"title": "Tuples aur unpacking", "notes": [
+    {"text": "Do naam, do values"},
+    {"text": "Temporary variable ke bina swap"},
+    {"text": "*rest jo bacha use list me collect karta hai"},
+    {"text": "Tuple comma se banta hai, brackets se nahi"}
+  ]},
+  {"text": "Sets: unique items aur fast lookup"},
+  {"text": "**Set** har value ko zyada se zyada ek baar store karta hai aur uske positions nahi hote. `x in my_set` check karna million items ke saath bhi fast rehta hai, aur sets wo operations karte hain jo tum maths se jaante ho."},
+  {"title": "Set operations", "notes": [
+    {"text": "& intersection: dono me (sorted taaki print order stable rahe)"},
+    {"text": "| union: kisi ek me"},
+    {"text": "- difference: sirf pehle me"},
+    {"text": "set() duplicates hata deta hai"},
+    {"text": "{} khali DICT banata hai, isliye khali set ke liye set() chahiye"}
+  ]},
+  {"text": "Dictionaries: naam se cheezein dhoondho"},
+  {"text": "**Dictionary** (`dict`) **key: value** pairs store karti hai. Position 0, 1, 2 ke bajay tum apni chuni hui key se values dhoondhte ho."},
+  {"title": "Phone contacts", "text": "Tumhe yaad nahi ki Ravi entry number 148 hai. Tum naam (**key**) search karte ho aur number (**value**) paa jate ho. Har naam ek hi baar aata hai."},
+  {"title": "Roz ka dict kaam", "notes": [
+    {"text": "Yahan missing key KeyError raise karti"},
+    {"text": "Nayi key assign karne se pair add ho jata hai"},
+    {"text": "get fail hone ke bajay None return karta hai"},
+    {"text": "...ya wo fallback jo tum do"},
+    {"text": "items() (key, value) pairs deta hai"},
+    {"text": "in keys check karta hai, values nahi"}
+  ]},
+  {"title": "Counting aur grouping", "notes": [
+    {"text": "Counting ka pattern jo tum hamesha use karoge"},
+    {"text": "setdefault pehli baar khali list banata hai, phir use return karta hai"},
+    {"text": "| dicts merge karta hai; right side jeetti hai"}
+  ]},
+  {"text": "Sets aur dicts itne fast kaise hain"},
+  {"text": "Dono **hash table** use karte hain. **Hash** value se nikala gaya ek number hota hai. Python items ek ek karke check karne ke bajay uski madad se lagbhag seedha sahi slot par pahunch jata hai."},
+  {"title": "Key dhoondhna", "steps": [
+    {"label": "key", "sub": "\"ravi\""},
+    {"label": "hash(key)", "sub": "ek bada number"},
+    {"label": "slot", "sub": "number use chunta hai"},
+    {"label": "value", "sub": "mil gayi"}
+  ]},
+  {"text": "Coat check socho. Ticket number attendant ko seedha ek hook par bhej deta hai, chahe kitne bhi coats hon. Hash wahi ticket number hai, jo key se hi nikala jata hai. Agar key badal sakti, to uska number badal jata aur coat koi dhoondh nahi paata, isliye keys badalni nahi chahiye."},
+  {"text": "Isiliye keys (aur set items) **hashable** honi chahiye, jiska practical matlab hai unchangeable: strings, numbers aur tuples chalte hain, lists aur dicts nahi."},
+  {"title": "Typical speed (n = items ki sankhya)", "head": ["Operation", "list", "set / dict"], "rows": [
+    ["`x in c`", "slow: O(n)", "fast: O(1) average"],
+    ["end me add / key insert", "O(1)", "O(1) average"],
+    ["front me insert ya remove", "O(n)", "lagu nahi"],
+    ["index / key se get", "O(1)", "O(1) average"]
+  ]},
+  {"text": "**O(1)** ka matlab hai ki collection kitni bhi badi ho, time lagbhag same rehta hai. **O(n)** ka matlab hai ki wo size ke saath badhta hai. DSA Essentials topic me is notation ko theek se cover kiya gaya hai."},
+  {"text": "Agar tum khud ko loop ke andar `if x in big_list` karte pao, to pehle us list ko set bana lo. Aksar ye seconds aur ghanton ka fark hota hai."},
+  {"text": "Walkthrough: dictionary se counting"},
+  {"text": "`counts[word] = counts.get(word, 0) + 1` wali line ginti ke programs aur interviews me aati hai, isliye words `tea, chai, tea` ke liye ise ek baar trace karo."},
+  {"title": "Har word ke liye ek pass", "head": ["word", "`counts.get(word, 0)`", "line ke baad counts"], "rows": [
+    ["`\"tea\"`", "`0` (abhi nahi hai)", "`{'tea': 1}`"],
+    ["`\"chai\"`", "`0` (abhi nahi hai)", "`{'tea': 1, 'chai': 1}`"],
+    ["`\"tea\"`", "`1` (mil gaya)", "`{'tea': 2, 'chai': 1}`"]
+  ]},
+  {"title": "Dictionaries hatana aur merge karna", "notes": [
+    {"text": "| nayi dict banata hai; takrao par right side jeetti hai (3.9+)"},
+    {"text": "pop key hatata hai aur uski value wapas deta hai"},
+    {"text": "Doosra argument KeyError se bachata hai"}
+  ]},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Wajah", "Fix"], "rows": [
+    ["`KeyError`", "Aisi key padhi jo hai hi nahi", "`.get(key)` ya `if key in d` check karo"],
+    ["`IndexError: list index out of range`", "Position end ke paar hai", "Items par loop chalao, ya `len` check karo"],
+    ["Variable achanak `None` ho gaya", "`x = items.sort()` ya `items.append(...)`", "Ye apni jagah badalte hain; inhe assign mat karo"],
+    ["`TypeError: unhashable type: 'list'`", "List ko key ya set item banaya", "`tuple(...)` se convert karo"],
+    ["`{}` set jaisa behave nahi karta", "`{}` ek khali dict hai", "`set()` likho"]
+  ]},
+  {"text": "Containers ko mila kar use karna"},
+  {"text": "Containers me doosre containers ho sakte hain. **Dictionaries ki list** wo data shape hai jo tumhe sabse zyada milegi: database ya web service aam taur par yahi return karti hai. Har dictionary ek record hai."},
+  {"title": "Ek chhoti gradebook", "notes": [
+    {"text": "Ek list jiske items dicts hain"},
+    {"text": "Har record me ek nayi key jodo"},
+    {"text": "Left se right padho: pehla student, marks, doosra mark"}
+  ]},
+  {"title": "Us data ka shape", "root": {"label": "students", "sub": "list", "children": [
+    {"label": "[0] dict", "children": [
+      {"label": "name"},
+      {"label": "marks", "sub": "list"}
+    ]},
+    {"label": "[1] dict", "children": [
+      {"label": "name"},
+      {"label": "marks", "sub": "list"}
+    ]}
+  ]}},
+  {"text": "zip aur rule se sorting"},
+  {"title": "Pair banana aur order karna", "notes": [
+    {"text": "zip items ko position ke hisaab se pair karta hai; dict pairs ko keys aur values bana deta hai"},
+    {"text": "key= ek function leta hai; har item ko uske result se rank kiya jata hai"},
+    {"text": "Wo naam jiski age sabse badi hai"}
+  ]},
+  {"text": "Loop ke dauran remove mat karo"},
+  {"text": "Jis list par loop chal raha hai usme se items delete karoge to positions khisak jaati hain, aur items skip ho jate hain. Copy par loop chalao, ya jo rakhna hai uski nayi list banao."},
+  {"title": "Skipping bug", "notes": [
+    {"text": "2 hatane ke baad loop 4 ko kood jata hai"},
+    {"text": "Safe: original sirf padha jata hai"}
+  ]},
+  {"title": "Kaun sa container?", "head": ["Tumhe chahiye", "Use karo"], "rows": [
+    ["order me items, jo waqt ke saath badalte hain", "`list`"],
+    ["ek fixed record, jaise coordinate", "`tuple`"],
+    ["unique items, ya \"kya maine ye pehle dekha hai?\"", "`set`"],
+    ["naam ya id se lookup", "`dict`"],
+    ["dono sire par add aur remove", "`collections.deque` (baad me)"]
+  ]},
+  {"q": "`a = [1]`, `b = a`, `b += [2]` ke baad `a` kya hai?", "options": ["`[1]`", "`[1, 2]`", "`[2]`", "Ek error"], "why": "`b` wahi list hai jo `a` hai, aur list par `+=` use apni jagah badal deta hai."},
+  {"q": "Dictionary key kaun ban sakta hai?", "options": ["`[1, 2]`", "`{1, 2}`", "`(1, 2)`", "`{\"a\": 1}`"], "why": "Numbers ka tuple hashable hai. Lists, sets aur dicts mutable hain aur hashable nahi hain."},
+  {"title": "Interview questions", "items": [
+    {"q": "List vs tuple?", "a": "Dono ordered sequences hain. List mutable hai; tuple nahi, isliye wo dict key ban sakta hai (agar uska content hashable ho) aur fixed record ka signal deta hai."},
+    {"q": "Kya dictionaries ordered hoti hain?", "a": "Haan. Python 3.7 se language guarantee karti hai ki dict insertion order rakhta hai. Sets ka koi guaranteed order nahi hota."},
+    {"q": "Shallow vs deep copy?", "a": "Shallow copy ek nayi outer container banati hai jo wahi inner objects refer karti hai. Deep copy (`copy.deepcopy`) inner objects ko bhi copy karti hai."}
+  ]},
+  {"title": "Khud try karo", "text": "`orders = [(\"asha\", 250), (\"ravi\", 100), (\"asha\", 50)]` se har person ka total spend ki dictionary banao, phir sabse bada spender print karo. Sahi result: `{'asha': 300, 'ravi': 100}` aur `asha`."},
+  {"items": [
+    "list: ordered aur badli ja sakti hai; tuple: ordered aur fixed.",
+    "set: unique values, membership test fast.",
+    "dict: key se value; optional keys ke liye `.get()` use karo.",
+    "`b = a` object share karta hai; `.copy()` shallow hai.",
+    "`.sort()` `None` return karta hai; `sorted()` nayi list return karta hai."
+  ]}
+ ]
+}

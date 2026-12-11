@@ -1,0 +1,97 @@
+{
+ "title": "Customer systems aur messy data",
+ "summary": "Safely access lo, aise systems ko call karo jo tumhare liye bane hi nahi the, aur data ki problems chhupaye bina use clean karo.",
+ "part": "Part 3 · Build",
+ "blocks": [
+  {"text": "Solution wahin rehna chahiye jahan kaam hota hai"},
+  {"text": "Alag tab me rakha hua clever tool aksar ignore ho jaata hai. **Integration** ka matlab hai apne solution ko un systems se jodna jo customer pehle se use karta hai: help desk, order database, document store aur login system."},
+  {"title": "BrightHome ke systems", "caption": "Tumhari service beech me baithti hai aur aise systems se padhti hai jinki wo owner nahi hai.", "edges": [
+   null,
+   {"label": "API"},
+   null,
+   {"label": "read"},
+   null
+  ]},
+  {"title": "Connect karne ke aam tareeke", "head": ["Method", "Kis kaam ke liye achha", "Kis baat se savdhan rahein"], "rows": [
+   ["**REST API**", "Zarurat par records padhna aur likhna", "Rate limits, pagination, expire hone wale tokens"],
+   ["**Webhook**", "Kuch hone par khabar milna", "Duplicate ya chhute hue deliveries, sender ko verify karna"],
+   ["**Database read access**", "Bulk reading aur joins", "Live system ko slow kar dena. Read replica maango"],
+   ["**File export (CSV, spreadsheet)**", "Purane systems jinme API nahi", "Badalte columns, encodings, stale files"],
+   ["**MCP server**", "AI applications ko tools aur data use karne ka standard tarika dena", "Kisi bhi API jaisi hi permissions aur review chahiye"]
+  ]},
+  {"text": "**MCP**, yaani Model Context Protocol, AI applications ko tools aur data sources se jodne ka ek open standard hai. Isse har application ke liye alag connector likhne se bachte ho. Ye tay nahi karta ki kaun kya dekh sakta hai. Wo ab bhi tumhara kaam hai."},
+  {"text": "Access day one par maango. Approvals me code se zyada time lag sakta hai, aur password ka intezaar karta project bahar se kuch na karte hue project jaisa hi dikhta hai."},
+  {"text": "Sabse kam power wala access"},
+  {"text": "**Least privilege** follow karo: sirf utna access maango jitna task ko chahiye. Search tool ko documents aur orders padhne hain. Use dono delete karne ki zarurat nahi. Keys ko secrets store ya environment variables me rakho, kabhi code ya chat messages me nahi."},
+  {"q": "IT team time bachane ke liye tumhe administrator account offer karti hai. Sabse achha response kya hai?", "options": ["Le lo aur har jagah use karo", "Password team ke saath chat me share kar do", "Ek service account maango jo sirf utne read access tak limited ho jitna tool ko chahiye", "Password code me daal do taaki kho na jaaye"], "why": "Narrow account galtiyon ya leaks se hone wale nuksan ko limit karta hai, aur security review ko bahut aasaan bana deta hai."},
+  {"text": "Aise systems ko call karna jo kabhi kabhi fail hote hain"},
+  {"title": "Sirf wahi retry karo jo retry karne layak hai", "notes": [
+   {"text": "Timeouts aur busy errors retry karo. Galat password retry mat karo."},
+   {"text": "Aakhri try ke baad error ko upar aane do. Use kabhi nigal mat jao."},
+   {"text": "Har baar zyada wait karo, taaki struggle kar raha system recover kar sake."},
+   {"text": "Real API ka stand-in, taaki tum jaanbujhkar failure test kar sako."}
+  ]},
+  {"title": "Writes ko retry karna alag baat hai", "text": "Read ko repeat karna harmless hai. \"Create refund\" ko repeat karne se do refund ban sakte hain. Writes ko **idempotency key** chahiye, ek unique id jisse receiver repeat ko pehchaan kar ignore kar de."},
+  {"text": "Saare pages padhna"},
+  {"text": "Zyadatar APIs hazaaron records ek saath nahi lautati. Wo ek **page** aur agle ka marker deti hain. Ye bhool jaana wahi classic wajah hai jisse tool test data par \"kaam karta hai\" aur real records me se zyadatar chupchap chhoot jaate hain."},
+  {"title": "Cursor ko tab tak follow karo jab tak wo khatam na ho", "notes": [
+   {"text": "Tabhi ruko jab API bole ki agla page nahi hai, tab nahi jab page chhota dikhe."}
+  ]},
+  {"text": "Events ko safely receive karna"},
+  {"text": "**Webhook** me customer system **tumhare** web address ko call karta hai jab kuch hota hai, jaise \"ticket created\". Do cheezein galat ho sakti hain: jise bhi address pata chale wo fake events bhej sakta hai, aur wahi real event do baar aa sakta hai. Isliye signature check karo aur event ids yaad rakho."},
+  {"title": "Do checks wala webhook", "messages": [
+   {"text": "event e-17 plus signature"},
+   {"text": "kya signature shared secret se match karta hai?"},
+   {"text": "kya hamne e-17 pehle dekha hai?"},
+   {"text": "nahi"},
+   {"text": "e-17 yaad rakho"},
+   {"text": "200 OK"},
+   {"text": "e-17 phir se (use pakka nahi tha ki hume mila)"},
+   {"text": "200 OK, kuch bhi do baar nahi hua"}
+  ]},
+  {"title": "Signature check aur duplicate check", "notes": [
+   {"text": "HMAC: ek fingerprint jo sirf wahi bana sakta hai jiske paas secret ho."},
+   {"text": "compare_digest utna hi time leta hai chahe pehla character alag ho ya aakhri, isse hints leak nahi hote."},
+   {"text": "Real service me seen ids database me rehte hain, taaki restart ho to bhoolein nahi."}
+  ]},
+  {"text": "Har provider ke apne header names aur signing rules hote hain, isliye uski documentation follow karo. Idea wahi rehta hai."},
+  {"text": "Messy data normal hai"},
+  {"text": "Real data me kai date formats, duplicate customers, khaali fields, copy kiye hue documents aur aise columns hote hain jinka matlab unke naam se alag hota hai. Ye kharab customer ki nishani nahi hai. Saalon ke real kaam aise hi dikhte hain."},
+  {"title": "Clean karo, aur jo clean na ho paaye use report karo", "notes": [
+   {"text": "Wo formats list karo jo data owner ke saath confirm kiye. Uske bina 03/04 ambiguous hai."},
+   {"text": "Warranty date guess karne se behtar hai kuch na lautana."},
+   {"text": "Key ko normalise karne se wo duplicates saamne aate hain jo alag dikhte the."},
+   {"text": "Rejected rows rakho aur customer ko dikhao."}
+  ]},
+  {"text": "Wo rejected list ek tohfa hai. \"Ye rahe 212 orders jinki koi usable delivery date nahi\" customer fix kar sakta hai, aur use aksar pata hi nahi hota."},
+  {"title": "Pehle chalane layak data checks", "head": ["Check", "Kyun matter karta hai"], "rows": [
+   ["Kitni rows me key fields khaali hain?", "Jo answers unpar depend karte hain wo fail honge"],
+   ["Kya duplicates hain?", "Counts aur search results bhatkane wale ho jaate hain"],
+   ["Sabse naya record kitna purana hai?", "Stale copy confident purane answers deti hai"],
+   ["Conflict hone par do sources me se kaun jeetega?", "Ye sirf customer tay kar sakta hai"],
+   ["Kya documents ko text ke roop me padha ja sakta hai?", "Scans ko pehle text recognition chahiye"]
+  ]},
+  {"title": "Real life me", "text": "Customer systems se connect karna purane ghar me plumbing jaisa hai. Naksha kuch aur kehta hai, deewar me kuch aur nikalta hai. Deewar band karne se pehle har joint ko test karo."},
+  {"q": "Do warranty documents is baat par alag bolte hain ki pump kitne time tak covered hai. Tumhari pipeline ko kya karna chahiye?", "options": ["Conflict ko flag kare aur document owner se poochhe ki kaun sa lagu hota hai aur kis date se", "Lambi file chun le", "Dono numbers ka average le", "Model ko random choose karne de"], "why": "Kaun sa rule valid hai ye ek business fact hai. Code me ise guess karna ek real problem chhupa deta hai aur customers ko bhatka sakta hai."},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Sambhavit wajah", "Fix"], "rows": [
+   ["Testing me chalta hai, ek hafte baad fail", "Access token expire ho gaya", "Tokens ko automatically refresh karo, failure par alert"],
+   ["Sirf pehle 100 records dikhte hain", "API pages lautati hai", "Next-page value ko tab tak follow karo jab tak wo khatam na ho"],
+   ["`429 Too Many Requests`", "Rate limit hit hua", "Slow ho jao, `Retry-After` header ka maan rakho"],
+   ["Names me ajeeb characters dikhte hain", "Export me galat text encoding", "UTF-8 maango ya padhte waqt encoding declare karo"],
+   ["Counts unki report se alag hain", "Duplicates, time zones ya filtered rows", "Ek din saath baithkar reconcile karo"]
+  ]},
+  {"title": "Khud try karo", "text": "Cleaning script me `{\"order\": \"A-1003\", \"delivered\": \"03/04/2025\"}` wali row jodo. Sahi result: `2 clean, 1 rejected`, aur data owner ko tumhara note poochta hai ki wo date 3 April hai ya 4 March, kyunki code ne day first maan liya tha."},
+  {"title": "Interview angle", "items": [
+   {"q": "Customer system me API nahi hai. Tumhare options kya hain?", "a": "Scheduled file exports, database ki copy par read access, ya vendor ki di hui integration. Screen automation aakhri raasta hai kyunki screen badalne par wo toot jaata hai."},
+   {"q": "Idempotency kya hai aur kyun matter karti hai?", "a": "Ek hi operation do baar karne ka wahi effect hota hai jo ek baar karne ka. Isse retries safe ho jaate hain, khaaskar payments aur doosre writes ke liye."},
+   {"q": "Kharab data quality se kaise deal karte ho?", "a": "Use measure karta hu, owner ko examples dikhata hu, cleaning ke rules agree karta hu, jis par bharosa na ho use reject karta hu, aur aise checks jodta hu jo bigadne par warn karein."}
+  ]},
+  {"items": [
+   "Solution ko **maujooda workflow ke andar** rakho.",
+   "Narrow access jaldi maango aur secrets ko surakshit rakho.",
+   "Failures ki umeed rakho: reads ko badhte waits ke saath retry karo, aur writes ko repeat karne ke liye safe banao.",
+   "Cleaning me chupchap guess mat karo. Jo reject hua wo report karo.",
+   "Conflicting business rules customer tay karta hai, tumhara code nahi."
+  ]}
+ ]
+}

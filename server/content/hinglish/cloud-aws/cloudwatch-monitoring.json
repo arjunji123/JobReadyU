@@ -1,0 +1,122 @@
+{
+ "title": "CloudWatch se monitoring",
+ "summary": "Users batayein usse pehle jaan lo ki system toota hai: metrics, logs, alarms aur ek audit trail.",
+ "part": "Part 5 · Operate",
+ "blocks": [
+  {"text": "Ehsaas me SSH nahi kar sakte"},
+  {"text": "\"Site slow lag rahi hai\" aisi cheez nahi jise tum fix kar sako. Monitoring use numbers aur records me badal deti hai. **Amazon CloudWatch** iske liye AWS ki main service hai."},
+  {"title": "Chaar ideas", "head": ["Cheez", "Kya hai", "Kaun sa sawaal solve karti hai"], "rows": [
+    ["**Metric**", "Time ke saath naapa gaya number", "Kitna, kitni baar?"],
+    ["**Log**", "Program ki likhi text lines", "Exactly kya hua?"],
+    ["**Alarm**", "Metric par nazar rakhne wala rule", "Kya kisi ko abhi action lena chahiye?"],
+    ["**Dashboard**", "Graphs ka ek page", "Abhi sab kuch kaisa hai?"]
+  ]},
+  {"title": "Symptom se insaan tak", "steps": [
+    {"label": "Resource", "sub": "metrics emit karta hai"},
+    {"label": "CloudWatch", "sub": "store aur compare karta hai"},
+    {"label": "Alarm", "sub": "threshold cross hua"},
+    {"label": "SNS topic", "sub": "messages fan out karta hai"},
+    {"label": "Tum", "sub": "email, chat, phone"}
+  ]},
+  {"title": "Hospital ka ward", "text": "Metrics har bed ke paas ke monitors hain, din bhar lines banate hue. Logs nurse ke notes hain. Alarms wo beeps hain jo insaan ko bulate hain. CloudTrail darwaze ka visitor register hai: kaun aaya, kab aur kis cheez par sign kiya."},
+  {"text": "Metric kaise store hota hai"},
+  {"text": "Metric ek **namespace**, ek **name** aur **dimensions** se pehchana jata hai. Har measurement time ke saath ek data point hai. Jab tum use maangte ho, ek **period** (bucket ki width) aur ek **statistic** (har bucket ko summarise kaise karna hai) chunte ho."},
+  {"title": "Ek minute ke response times: 0.1, 0.1, 0.2, 0.2, 3.4 seconds", "head": ["Statistic", "Value", "Kya batata hai"], "rows": [
+    ["Average", "0.8", "Halka slow lagta hai, shape chhupa deta hai"],
+    ["p50 (median)", "0.2", "Typical request theek hai"],
+    ["Maximum", "3.4", "Ek request bahut slow thi"],
+    ["SampleCount", "5", "Kitna traffic tha"]
+  ]},
+  {"text": "Jo metrics milte hain, aur jo nahi milte"},
+  {"text": "Kai services metrics apne aap publish karti hain. EC2 ke liye tumhe processor use, network aur disk activity, aur status checks milte hain, default me har paanch minute (detailed monitoring me ek minute, extra cost par). Memory use ya disk kitni bhari hai ye tumhe **nahi** milta, kyunki AWS tumhare operating system ke andar nahi dekh sakta. Ye bhejne ke liye **CloudWatch agent** install karo, instance par ek chhota program."},
+  {"title": "Pehle jo dekhne layak hai", "head": ["Layer", "Metric", "Kyun"], "rows": [
+    ["Load balancer", "`HTTPCode_Target_5XX_Count`", "Tumhari app errors return kar rahi hai"],
+    ["Load balancer", "`TargetResponseTime`", "Users wait kar rahe hain"],
+    ["Load balancer", "`UnHealthyHostCount`", "Capacity gayab ho rahi hai"],
+    ["EC2", "`CPUUtilization`, `StatusCheckFailed`", "Overload ya bimaar machine"],
+    ["RDS", "`FreeStorageSpace`, `DatabaseConnections`", "Do classic database outages"],
+    ["SQS", "`ApproximateAgeOfOldestMessage`", "Workers peeche reh rahe hain"],
+    ["Lambda", "`Errors`, `Throttles`", "Failures aur refuse hui calls"]
+  ]},
+  {"text": "Wahan se shuru karo jo user ko feel hota hai: errors aur slowness. Khush users ke saath high CPU bas busy machine hai."},
+  {"text": "Alarm banao"},
+  {"text": "**SNS** (Simple Notification Service) ek **topic** ke saare subscribers ko message deliver karta hai. Alarms topic ko publish karte hain, aur topic logon tak pahunchta hai."},
+  {"title": "Errors spike hon to mujhe email karo", "notes": [
+    {"text": "Recipient ko email me confirmation link click karna hoga, nahi to kuch nahi aayega."},
+    {"text": "Namespace ek service ke metrics ko group karta hai."},
+    {"text": "Dimension chunti hai ki kaun sa resource. Value apne load balancer ARN se lo."},
+    {"text": "Pichhle 5 me se 3 bure minutes. Isse akele blips ignore ho jaate hain."},
+    {"text": "Errors nahi to data points nahi, jo yahan achhi khabar hai."}
+  ]},
+  {"title": "Alarm ki teen states", "edges": [{"label": "breach"}, {"label": "recovers"}, {"label": "data arrives"}]},
+  {"q": "In me se kya EC2 bina agent ke CloudWatch ko report NAHI karta?", "options": ["CPU utilisation", "Network traffic", "Status check results", "Memory utilisation"], "why": "Memory sirf operating system ke andar se dikhti hai, isliye CloudWatch agent ko bhejna padta hai."},
+  {"text": "Walkthrough: kya ye alarm fire hoga?"},
+  {"text": "Upar wale alarm ko pichhle 5 one-minute sums me se 3 ka 10 se **zyada** hona chahiye."},
+  {"title": "Errors per minute", "rows": [
+    {"label": "minute"},
+    {"label": "errors"},
+    {"label": "10 se zyada?"}
+  ]},
+  {"text": "Paanch me se teen breach karte hain, isliye state ALARM ban jati hai aur SNS email bhejta hai. Sirf minute 2 ke akele spike ke saath wo OK rehta."},
+  {"title": "Logs kaise organised hote hain", "root": {"label": "log group /ecs/shop-api", "sub": "retention yahan set hota hai", "children": [
+    {"label": "stream api/api/task-1", "sub": "ek running copy"},
+    {"label": "stream api/api/task-2"}
+  ]}},
+  {"text": "Logs"},
+  {"text": "CloudWatch Logs lines ko **log groups** (har application ka ek) me organise karta hai jisme **log streams** hote hain (har source ka ek, jaise ek task). Default me group logs hamesha rakhta hai, aur tum hamesha storage ka pay karte ho. Retention period set karo."},
+  {"title": "Retention aur live tail", "notes": [
+    {"text": "30 din se purani lines apne aap delete karo."},
+    {"text": "File follow karne jaisa, lekin group ke saare streams ke liye."},
+    {"text": "Sirf wo lines jinme ERROR hai."}
+  ]},
+  {"text": "**Logs Insights** un logs par ek query language hai. Agar tumhari app har line me ek JSON object likhti hai (**structured logging**), to tum field se filter aur group kar sakte ho."},
+  {"title": "Logs Insights: sabse slow routes", "notes": [
+    {"text": "@timestamp built in hai; baaki tumhari JSON log lines se aate hain."},
+    {"text": "Failed ya slow requests rakho."},
+    {"text": "Route se group karo aur summarise karo."}
+  ]},
+  {"text": "Har log line me request ID daalo. Jab user ek failure report kare to tum us ek request ko poore system me follow kar sakte ho."},
+  {"title": "Secrets log karna", "text": "Passwords, tokens aur card numbers kabhi print nahi hone chahiye. Logs door door copy hote hain aur bahut log unhe padhte hain."},
+  {"text": "CloudTrail: kisne kya kiya"},
+  {"text": "CloudWatch dekhta hai ki cheezein kaise behave karti hain. **AWS CloudTrail** tumhare account me hui API calls record karta hai: kisne, kya, kab aur kahan se. Recent management events Event history me 90 din dikhte hain. Unhe S3 me zyada der rakhne ke liye **trail** banao."},
+  {"title": "Wo server kisne stop kiya?", "notes": [
+    {"text": "API action ke naam se search karo."},
+    {"text": "Sirf time aur identity dikhao. Use us Region me chalao jahan ye hua."}
+  ]},
+  {"q": "Kal raat ek security group badla gaya aur tumhe jaanna hai kisne kiya. Kaun si service khologe?", "options": ["CloudWatch metrics", "CloudTrail", "Route 53", "S3 lifecycle rules"], "why": "CloudTrail API calls ka audit log hai, us identity ke saath jisne har call ki."},
+  {"text": "Poori kahani batao"},
+  {"text": "Metrics dikhate hain ki kuch galat hai aur logs dikhate hain ki ek component ne kya kaha. Jab request kai services se guzarti hai, to tum ye bhi dekhna chahte ho ki time kahan gaya. Ise **tracing** kehte hain: har request ek ID leke chalti hai, aur har step apna duration record karta hai. AWS ye **X-Ray** aur CloudWatch Application Signals se deta hai, aur **OpenTelemetry** wo open standard hai jisse ye data banta hai."},
+  {"text": "Apne system ko bahar se bhi check karo. **Synthetic check** ek robot visitor hai jo schedule par page load karta hai ya API call karta hai. Wo expired certificate ya toota hua DNS record pakad leta hai chahe har server metric theek dikhe aur abhi koi asli user online na ho."},
+  {"items": [
+    {"title": "Alarm padho", "text": "Kya breach hua, kab se, aur kaun sa resource?"},
+    {"title": "Badlaav dhundo", "text": "Deployment, CloudTrail me settings edit, ya traffic me jump."},
+    {"title": "Metrics se narrow karo", "text": "Kaun si layer pehle kharab hui: balancer, app ya database?"},
+    {"title": "Logs se confirm karo", "text": "Us time window ka asli error message dhundo."},
+    {"title": "Fix karo aur follow up", "text": "Service restore karo, phir wo alarm ya test add karo jo ise pehle pakad leta."}
+  ]},
+  {"text": "Aisi log line jo query karne layak ho"},
+  {"title": "Har request ka ek JSON object", "notes": [
+    {"text": "Wahi names jo query use karti hai: route, status, durationMs."},
+    {"text": "Standard output wo hai jo log driver collect karta hai."}
+  ]},
+  {"title": "Monitoring problems", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["Alarm `INSUFFICIENT_DATA` rehta hai", "Dimension value galat ya abhi data nahi", "Console ke metric se compare karo"],
+    ["Koi email nahi aata", "Subscription confirm nahi hui", "Link click karo, ya dobara subscribe karo"],
+    ["Container se koi logs nahi", "Log group missing ya role ke paas permission nahi", "Banao; execution role check karo"],
+    ["Sab alerts ignore karte hain", "Bahut saare jinpar action nahi chahiye", "Delete ya retune karo"]
+  ]},
+  {"title": "Khud try karo", "text": "\"Database disk lagbhag full hai\" ke liye alarm settings words me likho. Sahi answer: namespace `AWS/RDS`, metric `FreeStorageSpace`, dimension database identifier, statistic 5 minute ka Minimum, comparison byte value se **kam**, jaise 5 GB jo `5000000000` likha jata hai, action `ops-alerts` topic."},
+  {"title": "Interview questions", "items": [
+    {"q": "CloudWatch versus CloudTrail?", "a": "CloudWatch metrics, logs aur alarms se performance aur behaviour monitor karta hai. CloudTrail API calls record karke account activity ka audit karta hai."},
+    {"q": "Alert fatigue se kaise bachoge?", "a": "Un symptoms par alarm lagao jo users feel karte hain, kai breaching periods maango, logon ko sirf actionable alarms bhejo, baaki dashboards ko route karo, aur noisy alarms ko regularly review karo."},
+    {"q": "Pehle dashboard par kya rakhoge?", "a": "Request count, error rate, response time aur saturation (cheezein kitni bhari hain: CPU, memory, connections, queue age), saath me deployments ke markers."}
+  ]},
+  {"items": [
+    "Metrics batate hain kitna; logs batate hain kya hua; alarms kehte hain action lo.",
+    "EC2 par memory aur disk space ke liye CloudWatch agent chahiye.",
+    "User-visible symptoms par alarm lagao aur SNS se bhejo.",
+    "Log retention set karo.",
+    "CloudTrail batata hai kisne kya kiya."
+  ]}
+ ]
+}

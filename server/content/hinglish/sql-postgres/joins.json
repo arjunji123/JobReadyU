@@ -1,0 +1,124 @@
+{
+ "title": "JOINs, sabhi",
+ "summary": "INNER, LEFT, RIGHT, FULL, CROSS, self-joins aur anti-joins, saath me wo exact rows jo match hoti hain ya gayab ho jaati hain.",
+ "part": "Part 3 · Combining data",
+ "blocks": [
+  {"text": "Joins ki zarurat kyun padti hai"},
+  {"text": "Achhi schemas data ko tables me baant deti hain taaki kuch bhi do baar store na ho (lecture 8). Iski keemat: \"kaun sa student ne kaun sa course liya?\" ka jawab dene ke liye tumhe keys ke through tables ko wapas **join** karna padta hai. Join do tables ki wo rows jodta hai jahan **ON** condition true ho."},
+  {"title": "Aise socho", "text": "Ek class attendance sheet me sirf roll numbers hain, aur doosri sheet me har roll number ke saath naam. Dono sheets ko roll number se match karna JOIN hai. Jo roll number dono me hai wo INNER JOIN ke result me aata hai; jo sirf ek sheet me hai wo LEFT JOIN me NULLs ke saath dikhta hai."},
+  {"text": "Hamari do sides"},
+  {"title": "students.id vs enrollments.student_id", "caption": "Highlighted cells ko doosri side par partner milta hai. Rohan (5) ki koi enrollment nahi hai. Aarav (1) aur Diya (2) right side par do-do baar aate hain.", "rows": [
+   {"label": "students.id"},
+   {"label": "enrollments.student_id"}
+  ]},
+  {"text": "INNER JOIN: sirf matches"},
+  {"title": "inner join", "notes": [
+   {"text": "s ek table alias hai: chhota hai aur columns ko unambiguous banata hai"},
+   {"text": "ON batata hai ki rows kaise pair hoti hain: FK = PK. INNER optional hai; seedha JOIN ka matlab INNER JOIN"}
+  ]},
+  {"text": "Aarav do baar dikhta hai kyunki uski do enrollments hain: join **har matching pair ke liye ek output row** banata hai. \"Mera SUM jitna hona chahiye usse double kyun hai\" wale zyadatar bugs ki jad yahi hai."},
+  {"text": "LEFT JOIN: left ki sab kuch rakho"},
+  {"text": "psql NULL ko blank dikhata hai. Ek baar `\\pset null '<null>'` type kar do taaki NULL dikhe, jaise neeche ke outputs me."},
+  {"title": "left join", "notes": [
+   {"text": "Har student kam se kam ek baar aata hai. Jab koi enrollment match nahi karti, e.* columns NULL hote hain"}
+  ]},
+  {"title": "LEFT JOIN: Rohan ki output row kaise banti hai", "rows": [
+   {"label": "students row"},
+   {"label": "right side"},
+   {"label": "output row"}
+  ]},
+  {"text": "Walkthrough: inner join rows ko kaise pair karta hai"},
+  {"text": "Join ko aise socho ki wo rows ke har possible pair ko test karta hai aur unhe rakhta hai jahan `ON` true ho. Postgres andar se smart methods use karta hai, lekin answer hamesha isi ke jaisa aata hai."},
+  {"title": "Pehle do students ke liye test kiye gaye pairs", "head": ["student", "enrollment (student_id, course_id)", "s.id = e.student_id?", "result me?"], "rows": [
+   ["1 Aarav", "(1, 1)", "yes", "yes"],
+   ["1 Aarav", "(1, 2)", "yes", "yes"],
+   ["1 Aarav", "(2, 1)", "no", "no"],
+   ["2 Diya", "(1, 1)", "no", "no"],
+   ["2 Diya", "(2, 1)", "yes", "yes"]
+  ]},
+  {"text": "Join family ek page par"},
+  {"title": "Join types cheat-sheet", "head": ["Join", "Kya rakhta hai", "Hamare data me result", "Typical use"], "rows": [
+   ["`INNER JOIN`", "Sirf wo pairs jo ON satisfy karein", "6 rows (Rohan nahi)", "Normal lookups"],
+   ["`LEFT JOIN`", "Saari left rows + matches (na ho to NULL)", "7 rows (Rohan NULLs ke saath)", "\"Saare students, chahe enrollment na ho\""],
+   ["`RIGHT JOIN`", "Saari right rows + matches", "LEFT ka mirror", "Kam use hota hai: table order badlo aur LEFT use karo"],
+   ["`FULL OUTER JOIN`", "Dono sides ki saari rows", "Dono taraf ki unmatched rows NULLs ke saath aati hain", "Data reconciliation / diffs"],
+   ["`CROSS JOIN`", "Har left row × har right row", "5 × 4 = 20 rows", "Combinations, calendars banane ke liye"],
+   ["`NATURAL JOIN`", "Same naam wale columns par join karta hai", "Bachna: columns badalne par chupchap toot jaata hai", "Lagbhag kabhi nahi"],
+   ["`LATERAL JOIN`", "Right side left row ko use kar sakti hai", "Subquery par depend karta hai", "Har group ke Top-N (lecture 6)"]
+  ]},
+  {"title": "Courses vs enrollments: kaun unmatched hai?", "caption": "DSA (4) me koi student nahi hai; FULL / RIGHT JOIN yahi dikhate hain.", "rows": [
+   {"label": "courses.id"},
+   {"label": "enrollments.course_id"}
+  ]},
+  {"title": "full outer join", "notes": [
+   {"text": "Rohan (enrollment row nahi) c.title NULL ke saath aata hai"},
+   {"text": "DSA (enrollment row nahi) s.name NULL ke saath aata hai"},
+   {"text": "Enrollment row nahi ka matlab kuch match nahi hua. Kaam ki audit query"}
+  ]},
+  {"text": "Teen tables join karna"},
+  {"title": "student → enrollment → course", "notes": [
+   {"text": "Chain joins: har ON naye table ko pehle se maujood kisi cheez se jodta hai"},
+   {"text": "LEFT JOIN taaki jis course ka instructor NAHI hai wo kho na jaye (inner join uske students gira deta)"},
+   {"text": "Left/inner side par WHERE safe hai. LEFT JOIN ki right side ke liye neeche wali warning dekho"}
+  ]},
+  {"q": "Ek student ki 3 enrollment rows aur 2 payment rows hain. Tum ek hi query me `students` ko dono tables se join karte ho. Us student ko kitni result rows milti hain?", "options": [
+   "3",
+   "5",
+   "2",
+   "6"
+  ], "why": "Har enrollment har payment se pair hoti hai: 3 guna 2. Un rows par koi bhi SUM inflate ho jaata hai, isliye pehle har side ka total subquery ya CTE me nikaalo."},
+  {"title": "Chupa hua LEFT JOIN + WHERE bug", "text": "`LEFT JOIN enrollments e ON ... WHERE e.score > 80` NULL rows ko fenk deta hai, aur chupchap tumhare LEFT JOIN ko wapas INNER JOIN bana deta hai. Agar condition optional side ke baare me hai, to use **ON** clause me rakho: `LEFT JOIN enrollments e ON e.student_id = s.id AND e.score > 80`."},
+  {"text": "`ON` matchmaking rule hai: kaun pair ban sakta hai. `WHERE` baad ka inspection hai, bani hui rows par. Rohan matchmaking me ek blank partner ke saath bach jaata hai, phir inspection me `e.score > 80` par fail ho jaata hai, kyunki blank score kisi se bada nahi hota."},
+  {"q": "Tumhe har student aur uske courses ki ginti chahiye, un students ke saath bhi jinke zero hain. Kaun sa sahi hai?", "options": [
+   "`FROM students s JOIN enrollments e ON ... GROUP BY s.id` aur `COUNT(*)`",
+   "`FROM students s LEFT JOIN enrollments e ON ... GROUP BY s.id` aur `COUNT(*)`",
+   "`FROM students s LEFT JOIN enrollments e ON ... GROUP BY s.id` aur `COUNT(e.course_id)`",
+   "`FROM enrollments e RIGHT JOIN students s` aur `COUNT(s.id)`"
+  ], "why": "LEFT JOIN me Rohan ki ek output row NULLs ki hoti hai; COUNT(*) use 1 course bolta. COUNT(e.course_id) NULL skip karta hai aur 0 deta hai. Option 4 isi wajah se galat hai (s.id kabhi NULL nahi hota)."},
+  {"text": "Anti-join aur semi-join patterns"},
+  {"text": "\"Wo students jinki koi enrollment **nahi** hai\" ek **anti-join** hai. Teen tareeke hain: pehle do idiomatic hain."},
+  {"tabs": [
+   {"label": "NOT EXISTS"},
+   {"label": "LEFT JOIN … IS NULL"},
+   {"label": "NOT IN (careful!)"}
+  ]},
+  {"text": "Agar NOT IN list me ek NULL ghus jaye, to poora result khaali aata hai. Interviewers is trap ke baare me puchna pasand karte hain. NOT EXISTS hamesha safe hai."},
+  {"text": "Self join aur CROSS join"},
+  {"title": "self join aur cross join", "notes": [
+   {"text": "Wahi table do baar, alag aliases ke saath. a.id < b.id (Aarav,Kabir) aur (Kabir,Aarav) dono dikhne se aur self-pairs se rokta hai"},
+   {"text": "CROSS JOIN me ON nahi hota. 5 x 4 = 20 rows. Bade tables par khatarnak: 1M x 1M = ek trillion"}
+  ]},
+  {"text": "Socho students list ki do photocopies hain, ek par `a` likha hai aur ek par `b`. Join ek copy ki line ko doosri copy ki line se compare karta hai. `a.id < b.id` kisi ko khud se pair karne se, ya wahi pair do baar list karne se rokta hai."},
+  {"title": "Self join: same city ke pairs", "head": ["first", "second", "city"], "rows": [
+   ["Aarav", "Kabir", "Pune"]
+  ]},
+  {"text": "`CROSS JOIN` 5 students x 4 courses = **20 rows** return karta hai: har combination, chahe kisi ne enroll kiya ho ya nahi."},
+  {"text": "USING, aur planner joins ko kaise execute karta hai"},
+  {"text": "`JOIN enrollments e USING (student_id)` shorthand hai jab dono sides me *same* column name ho, aur ye output me column ko merge kar deta hai. Hamari `students` table apne column ko `id` kehti hai, isliye ye form us pair par fit nahi hota; wahan `ON` hi use karte raho. Andar se Postgres teen methods me se ek chunta hai. Unke naam tum `EXPLAIN` me dekhoge, wo command jo query ka plan dikhati hai (lecture 9, jahan indexes bhi samjhaye jaayenge)."},
+  {"title": "Join algorithms", "head": ["Algorithm", "Kaise", "Kab best hai"], "rows": [
+   ["**Nested Loop**", "Har outer row ke liye inner me lookup (ideally index se)", "Outer side chhoti ho, inner par index ho"],
+   ["**Hash Join**", "Chhoti side ka hash table (instant key lookup) banao, doosri side se use probe karo", "Bade unsorted inputs, equality joins"],
+   ["**Merge Join**", "Dono sides key par sorted; saath me chalo", "Pehle se sorted / indexed inputs, bahut bade joins"]
+  ]},
+  {"title": "Interview corner", "items": [
+   {"q": "INNER JOIN vs LEFT JOIN?", "a": "INNER sirf wahi rows rakhta hai jinka dono sides par match ho. LEFT har left row rakhta hai aur jab kuch match na ho to right columns NULL se bharta hai."},
+   {"q": "A me wo rows kaise dhundoge jinka B me match nahi hai?", "a": "Anti-join: `NOT EXISTS (SELECT 1 FROM B WHERE B.a_id = A.id)` ya `LEFT JOIN B ... WHERE B.a_id IS NULL`. Jab subquery ka column NULL ho sakta hai to `NOT IN` se bacho."},
+   {"q": "Self join kya hai? Ek real example do.", "a": "Ek table ko do aliases ke saath khud se join karna, jaise employees jisme `manager_id` employees ko hi point karta hai: `SELECT e.name, m.name AS manager FROM employees e LEFT JOIN employees m ON m.id = e.manager_id`."},
+   {"q": "Agar ON condition missing ho ya hamesha true ho to kya hota hai?", "a": "Cartesian product milta hai (har row × har row). Row count explode ho jaata hai: runaway queries ki common wajah."}
+  ]},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Wajah", "Fix"], "rows": [
+   ["Expected se bahut zyada rows", "`ON` condition missing ya incomplete", "Poori key par match karo"],
+   ["Sums double aa rahe hain", "Do one-to-many joins ek doosre ko multiply karte hain", "Har side ko alag aggregate karo, phir join"],
+   ["`LEFT JOIN` rows kho deta hai", "`WHERE` optional side ko filter karta hai", "Condition ko `ON` me le jao"],
+   ["`column reference \"id\" is ambiguous`", "Dono tables me `id` hai", "Alias prefix lagao: `s.id`"]
+  ]},
+  {"title": "Khud try karo", "text": "Har course ka title, students ki ginti aur instructor ka naam list karo, un courses ke saath bhi jinke dono nahi hain. Sahi result me chaar rows hain: SQL Basics 3 Neha Verma, Node.js 2 Sandeep Rao, React 1 Sandeep Rao, DSA 0 NULL."},
+  {"items": [
+   "Join har matching pair ke liye ek output row banata hai: ek side par duplicates rows ko multiply kar dete hain.",
+   "INNER = sirf matches; LEFT = saari left + NULLs; FULL = dono sides ki saari; CROSS = cartesian product.",
+   "LEFT JOIN ki optional side par conditions ON me jaati hain, WHERE me nahi.",
+   "Anti-join = NOT EXISTS ya LEFT JOIN … IS NULL. NOT IN + NULL = empty result.",
+   "Planner size aur indexes ke hisaab se Nested Loop, Hash ya Merge join chunta hai."
+  ]}
+ ]
+}

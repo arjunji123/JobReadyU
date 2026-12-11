@@ -1,0 +1,116 @@
+{
+ "title": "Redis: caching aur shared state",
+ "summary": "In-memory store jo caches, sessions, rate limits aur queues ke peeche hota hai, aur Node se use sahi tareeke se kaise use karein.",
+ "part": "Part 4 · Building Real APIs",
+ "blocks": [
+  {"text": "**Redis** ek server hai jo data memory me rakhta hai aur local network par ek millisecond se bhi kam me jawab deta hai. Tum use chhote commands se baat karte ho. Ye backend job posts me isliye dikhta hai kyunki ek hi tool kai problems solve karta hai: caching, sessions, rate limits, queues aur live leaderboards."},
+  {"title": "Shared store kyun", "edges": [{"label": "pehle check karo"}, {"label": "same data"}, {"label": "miss hone par API yahan se padhti hai"}], "caption": "Ek Node process ke andar ka Map doosre processes ko dikhta hi nahi. Redis wo memory hai jo har instance share karta hai."},
+  {"title": "Filing room ke bagal me whiteboard", "text": "Database filing room hai: complete aur safe, par thoda door. Redis tumhare desks ke paas ka whiteboard hai: chhota, instant, poori team ke liye shared, aur uspar likha hua mit sakta hai. Yahan copies aur short-lived notes rakho, apna akela record nahi."},
+  {"text": "Redis andar se kaise kaam karta hai"},
+  {"text": "Normal database data disk par rakhta hai aur zarurat padne par thoda thoda memory me padhta hai. Redis **sab kuch** memory me rakhta hai. Ek main thread har client ke commands leta hai aur unhe ek ek karke chalata hai. Har command chhota hota hai, isliye unki queue bahut tezi se khatam hoti hai, aur do commands kabhi ek doosre me interfere nahi kar sakte."},
+  {"title": "Bahut saare clients, ek line", "steps": [
+    {"label": "App servers", "sub": "TCP par commands bhejte hain, port 6379"},
+    {"label": "Command queue", "sub": "jo pehle aaya, pehle serve hua"},
+    {"label": "Main thread", "sub": "ek command ko poora chalata hai"},
+    {"label": "RAM me data", "sub": "chaho to disk par bhi save hota hai"}
+  ]},
+  {"text": "Try karne ke liye redis.io se Redis install karo (Windows par WSL ya koi hosted free instance use karo), ek terminal me `redis-server` aur doosre me `redis-cli` chalao. `PING` type karne par `PONG` aana chahiye. Single thread ka ek catch hai: ek slow command **sabko** wait karwa deta hai."},
+  {"text": "Keys, values aur expiry"},
+  {"text": "Har item ki ek **key** hoti hai, jiska naam aksar colons ke saath rakha jata hai jaise `user:42:cart`. **TTL** (time to live) key ko khud delete kar deta hai. Ye `redis-cli` me try karo, jo command line client hai."},
+  {"title": "redis-cli", "notes": [
+    {"text": "EX 300: ye copy paanch minute tak zinda rehti hai"},
+    {"text": "Bache hue seconds. -1 matlab expiry nahi hai, -2 matlab key exist hi nahi karti"},
+    {"text": "Atomic counter: do servers kabhi same purani value nahi padhenge, to koi count kho nahi jayega"},
+    {"text": "NX: sirf tab set karo jab key na ho. Pehle caller ko OK milta hai"},
+    {"text": "Doosre ko (nil) milta hai, to use pata chal jata hai ki lock kisi aur ke paas hai"}
+  ]},
+  {"text": "Sahi data type chuno"},
+  {"title": "Ek screen par Redis types", "head": ["Type", "Commands", "Kis ke liye use karo"], "rows": [
+    ["String", "`SET` `GET` `INCR`", "Cached JSON, counters, flags, locks"],
+    ["Hash", "`HSET` `HGETALL` `HINCRBY`", "Fields wala ek object: session, OTP record"],
+    ["List", "`LPUSH` `BRPOP` `LRANGE`", "Simple queue, recent activity"],
+    ["Set", "`SADD` `SISMEMBER` `SCARD`", "Unique members: kaun online hai, kisne like kiya"],
+    ["Sorted set", "`ZADD` `ZRANGE` `ZRANK`", "Leaderboards, sliding window rate limits, scheduled jobs"],
+    ["Stream", "`XADD` `XREADGROUP`", "Event log jise kai consumers padhte hain"]
+  ]},
+  {"title": "Chaar commands me ek leaderboard", "notes": [
+    {"text": "Points atomically add karo; order khud update ho jata hai"},
+    {"text": "Top three, sabse zyada wala pehle"},
+    {"text": "Position 0 se ginti hai, isliye asha teesre number par hai"}
+  ]},
+  {"q": "Tumhe score ke hisaab se top 10 players chahiye, jo ek second me kai baar update hote hain. Kaun sa Redis type sabse fit hai?", "options": ["Ek list jise tumhara code har change ke baad sort kare", "Player se score ka ek hash", "Ek string jisme JSON array ho", "Ek sorted set"], "why": "Sorted set members ko score ke order me rakhta hai, isliye updates aur top-N reads dono sasta hain. Baaki options me har baar sab kuch sort karna padta hai."},
+  {"text": "Node se use karna"},
+  {"text": "Official client `npm install redis` se install karo. App start hote hi **ek** client banao aur use reuse karo. (`ioredis` library, jo tumhe aage milegi, ka idea similar hai par method names thode alag hain.)"},
+  {"title": "src/lib/redis.js aur ek cached read", "notes": [
+    {"text": "Error listener ke bina dropped connection process crash kar sakta hai"},
+    {"text": "Toota hua cache app ko slow kare, kharab nahi"},
+    {"text": "Jaan-boojhkar await nahi kiya: user cache bharne ka wait nahi karta"},
+    {"text": "Cached data ko hamesha expiry do"},
+    {"text": "Write par delete karo; agla read fresh row load karega"}
+  ]},
+  {"title": "Agar Redis down ho", "text": "Default me client reconnect karte waqt commands queue kar leta hai, isliye request ko wait karna pad sakta hai. Timeouts set karo, ya `redis.isReady` check karo aur false hone par cache skip kar do."},
+  {"text": "Jo bhi cheez jawab badalti hai use key me daalo: user id, page, language. Private data ke liye shared key ek user ko doosre user ki screen dikha deti hai."},
+  {"text": "Cache-aside, request dar request"},
+  {"text": "Upar wala `cached` function ek pattern follow karta hai jise **cache-aside** kehte hain: app pehle cache me dekhti hai aur miss hone par use khud bharti hai. Redis ko tumhare database ke baare me kuch nahi pata."},
+  {"title": "Miss, hit, phir ek update", "messages": [
+    {"text": "GET product:p1"},
+    {"text": "nil (miss)"},
+    {"text": "SELECT product p1"},
+    {"text": "SET product:p1 ... EX 300"},
+    {"text": "agli request: GET product:p1"},
+    {"text": "cached JSON (database ko chhua nahi)"},
+    {"text": "price badla: UPDATE"},
+    {"text": "DEL product:p1"}
+  ]},
+  {"title": "Teen cache problems jo interviewers puchte hain", "head": ["Naam", "Kya hota hai", "Fix"], "rows": [
+    ["**Stale data**", "Database badal gaya par purani copy ab bhi serve ho rahi hai", "Write ke baad key delete karo, aur safety net ke liye TTL rakho"],
+    ["**Cache stampede**", "Ek popular key expire hoti hai aur saikdon requests ek saath database par tut padti hain", "Sirf ek request ko rebuild karne do (`SET ... NX` lock), ya TTLs me random seconds jodo"],
+    ["**Cache penetration**", "Jo ids exist hi nahi karte unki requests har baar miss hoti hain", "\"Not found\" jawab ko thodi der ke liye cache karo, aur pehle ids validate karo"]
+  ]},
+  {"text": "Sessions jo har server padh sake"},
+  {"title": "session-store.js (upar wala redis client use karta hai)", "notes": [
+    {"text": "Lambe random ids guess nahi kiye ja sakte"},
+    {"text": "Chhodi hui sessions khud saaf ho jaati hain"},
+    {"text": "Har visit expiry ko aage badha deti hai (sliding session)"},
+    {"text": "Logout asli hota hai: id har server par ek saath kaam karna band kar deti hai"}
+  ]},
+  {"text": "Atomic kaam: ek se zyada commands"},
+  {"text": "Redis commands ek ek karke chalata hai, isliye ek akela command atomic hota hai. Do commands nahi: beech me koi aur client ghus sakta hai. Unhe `multi()` se group karo, jo ek transaction hai aur unhe back to back chalata hai."},
+  {"title": "Fixed window rate limiter", "notes": [
+    {"text": "Is request ko ginta hai aur naya total return karta hai"},
+    {"text": "NX expiry sirf pehli baar set karta hai (Redis 7 ya naya), isliye window aage khisakti nahi rehti"},
+    {"text": "Dono commands saath chalte hain aur replies array me wapas aate hain"}
+  ]},
+  {"text": "Redis restart ho ya bhar jaye to kya hota hai"},
+  {"head": ["Topic", "Kya pata hona chahiye"], "rows": [
+    ["**RDB** snapshot", "Kabhi kabhi poora data set save karta hai. Compact hai, par recent writes kho sakte hain"],
+    ["**AOF** log", "Har write ko file me append karta hai. Bahut kam loss hota hai, disk zyada lagti hai"],
+    ["`maxmemory`", "Memory ki limit. Cache ke liye `allkeys-lru` jaisi policy chuno; default naye writes ko mana kar deta hai"],
+    ["Pub/sub", "Fire-and-forget messages. Jo subscriber offline hai wo unhe miss kar deta hai"],
+    ["`KEYS *`", "Sab kuch scan karte waqt server ko block kar deta hai. Production me `SCAN` use karo"],
+    ["**Valkey**", "Open source fork jo wahi commands bolta hai; kuch cloud services ise offer karti hain"]
+  ]},
+  {"text": "Yahan data rakhne se pehle ek sawaal pucho: agar Redis ye abhi kho de, to user ko kya dikhega? 'Page thoda slow' theek hai. 'Unka order gayab ho gaya' matlab ye database me hona chahiye."},
+  {"q": "Ek app counter ko GET se padhti hai, JavaScript me ek jodti hai aur SET se likhti hai. Load me count kam aata hai. Kya fix karega?", "options": ["Key par lamba TTL", "INCR command use karna", "Number ko JSON me store karna", "Har request par naya client connect karna"], "why": "Do requests same purana number padh sakti hain. INCR padhna aur likhna Redis ke andar ek atomic step me karta hai."},
+  {"title": "Jab Redis gadbad kare", "head": ["Symptom", "Sambhavit wajah", "Fix"], "rows": [
+    ["`ECONNREFUSED 127.0.0.1:6379`", "Server chal nahi raha ya URL galat hai", "`redis-server` start karo, `REDIS_URL` check karo"],
+    ["`WRONGTYPE` error", "Key me doosra type hai, jaise hash par `GET`", "Matching command use karo, aur har type ke liye ek naming pattern rakho"],
+    ["Memory badhti hi ja rahi hai", "Keys bina TTL ke likhi gayi hain", "Har cache key par expiry set karo"],
+    ["Users ek doosre ka data dekh rahe hain", "Key me user shamil nahi hai", "`cart:42`, kabhi sirf `cart` nahi"]
+  ]},
+  {"title": "Khud try karo", "text": "Ek slow route ko `cached(...)` se wrap karo aur loader ko `setTimeout` se ek second wait karwao. Sahi result: pehli request me lagbhag ek second lagta hai, agli requests lagbhag instant hoti hain, `redis-cli` me `TTL product:p1` ginti ulti karta hai, aur `redis-server` band karne ke baad bhi route jawab deta hai (slowly). Agar wo hang ho jaye to upar bataya hua `redis.isReady` check jodo."},
+  {"title": "Interview questions", "items": [
+    {"q": "Redis fast kyun hai?", "a": "Data memory me rehta hai, data structures efficient hain, aur command execution single-threaded hai, to commands ke beech lock contention nahi hota. Isliye ek slow command sabko delay kar deta hai."},
+    {"q": "Cache-aside samjhao.", "a": "Cache padho; miss hone par database padho aur result TTL ke saath store karo. Writes par database update karo aur key delete kar do."},
+    {"q": "Kya Redis tumhara main database ho sakta hai?", "a": "Wo snapshots aur append-only log se persist kar sakta hai, par data memory me fit hona chahiye aur querying limited hai. Zyadatar apps use primary database ke saath use karti hain."},
+    {"q": "Kai servers ke liye sessions kaise store karoge?", "a": "Opaque session id httpOnly cookie me rakho aur session data Redis me TTL ke saath, taaki koi bhi instance use padh sake aur logout use delete kar sake."}
+  ]},
+  {"items": [
+    "Redis ek shared in-memory store hai: caches, sessions, limits, queues, leaderboards",
+    "Cache keys ko TTL do aur source badalne par unhe delete karo",
+    "Sawaal ke hisaab se type chuno: objects ke liye hash, uniqueness ke liye set, ranking ke liye sorted set",
+    "Ek command atomic hota hai; group ke liye multi use karo",
+    "Ek process me ek client, errors handle karo, aur cache outage me bhi app ko zinda rakho"
+  ]}
+ ]
+}

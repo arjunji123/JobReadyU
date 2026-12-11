@@ -1,0 +1,155 @@
+{
+ "title": "Strings: Text ke saath kaam",
+ "summary": "Indexing, slicing, roz use hone wale methods, f-string formatting, aur ye ki text apni jagah par kabhi badalta kyun nahi.",
+ "part": "Part 2 · Data",
+ "blocks": [
+  {"text": "Strings banana"},
+  {"text": "**String** (type `str`) **characters** ki ek sequence hai: letters, digits, spaces, symbols. Single aur double quotes ka matlab same hai. Wo wala chuno jo text ke andar ke quotes se na takraye."},
+  {"title": "Quotes aur escapes", "notes": [
+    {"text": "\\n ek escape sequence hai jiska matlab \"new line\""},
+    {"text": "Triple quotes se text kai lines me phail sakta hai"},
+    {"text": "r ka matlab raw: backslashes simple backslash hi rehte hain"}
+  ]},
+  {"title": "Common escape sequences", "head": ["Likha hua", "Matlab"], "rows": [
+    ["`\\n`", "new line"],
+    ["`\\t`", "tab"],
+    ["`\\\\`", "ek backslash"],
+    ["`\\\"`", "double-quoted string ke andar ek double quote"]
+  ]},
+  {"text": "Indexing aur slicing"},
+  {"text": "Har character ka ek position number hota hai jise **index** kehte hain. Ginti **0** se shuru hoti hai. Negative indexes end se ginte hain, isliye `-1` aakhri character hai."},
+  {"title": "word = \"PYTHON\"", "rows": [
+    {"label": "char"},
+    {"label": "index"},
+    {"label": "negative"}
+  ]},
+  {"text": "**Slice** ek hissa nikalta hai: `text[start:stop:step]`. `range` ki tarah, `stop` include nahi hota. Jo hissa tum chhod do, uska ek sensible default ban jata hai."},
+  {"title": "Slicing", "notes": [
+    {"text": "Indexes 0, 1, 2. Index 3 chhoota hua hai"},
+    {"text": "3 se end tak"},
+    {"text": "Har doosra character"},
+    {"text": "Step -1 peeche ki taraf chalta hai: classic reverse"},
+    {"text": "len() characters ginta hai"},
+    {"text": "Slices out-of-range numbers maaf kar dete hain; single index nahi karte"}
+  ]},
+  {"text": "Socho ki slice ke numbers letters par nahi, letters ke beech ke gaps par baithe hain. `word[0:3]` ka matlab \"gap 0 par kaato aur gap 3 par kaato\", isliye tumhe theek 3 letters milte hain. Isi wajah se stop position chhoot jati hai."},
+  {"title": "IndexError", "text": "`word[10]` `IndexError: string index out of range` raise karta hai. Aakhri valid index hamesha `len(word) - 1` hota hai."},
+  {"text": "Strings immutable hoti hain"},
+  {"text": "**Immutable** ka matlab hai ki value banne ke baad badli nahi ja sakti. Tum string ka ek character edit nahi kar sakte. Har \"change\" ek **nayi** string banata hai."},
+  {"title": "Methods nayi strings return karte hain", "notes": [
+    {"text": "Nayi string banti hai aur phir fenk di jati hai"},
+    {"text": "Result ko assign karke rakho"},
+    {"text": "+ strings jodta hai (concatenation); name[0] = \"U\" error hota"}
+  ]},
+  {"text": "String method ka result store karna bhool jana number one string bug hai. Agar kuch badalta nahi dikh raha, to missing equals sign dhoondho."},
+  {"text": "Wo methods jo tum har hafte use karoge"},
+  {"title": "String method cheat-sheet", "head": ["Method", "Kya karta hai", "Example result"], "rows": [
+    ["`.strip()`", "dono sire ke spaces hatata hai", "`\" hi \".strip()` → `\"hi\"`"],
+    ["`.lower()` `.upper()`", "case badalta hai", "`\"Hi\".lower()` → `\"hi\"`"],
+    ["`.replace(a, b)`", "text badalta hai", "`\"a-b\".replace(\"-\", \"+\")` → `\"a+b\"`"],
+    ["`.split(sep)`", "list me kaat deta hai", "`\"a,b\".split(\",\")` → `[\"a\", \"b\"]`"],
+    ["`sep.join(list)`", "list ko jod deta hai", "`\"-\".join([\"a\",\"b\"])` → `\"a-b\"`"],
+    ["`.find(sub)`", "pehla index, ya -1", "`\"hello\".find(\"l\")` → `2`"],
+    ["`.count(sub)`", "kitni baar aaya", "`\"hello\".count(\"l\")` → `2`"],
+    ["`.startswith(x)`", "True ya False", "`\"report.pdf\".startswith(\"rep\")`"],
+    ["`.isdigit()`", "sirf digits?", "`\"42\".isdigit()` → `True`"]
+  ]},
+  {"title": "User input saaf karna", "notes": [
+    {"text": "Method chaining: har method pichle result par kaam karta hai"},
+    {"text": "split do pieces deta hai; hum unhe do naamon me unpack karte hain"},
+    {"text": "Dots par split karo, spaces se join karo, har word capitalise karo"},
+    {"text": "in check karta hai ki text kisi doosre text ke andar hai ya nahi"}
+  ]},
+  {"title": "Chain, step by step", "steps": [
+    {"label": "\" Hi,YOU \"", "sub": "raw input"},
+    {"label": ".strip()", "sub": "\"Hi,YOU\""},
+    {"label": ".lower()", "sub": "\"hi,you\""},
+    {"label": ".split(\",\")", "sub": "['hi', 'you']"}
+  ]},
+  {"text": "Walkthrough: ek line me se data nikalna"},
+  {"text": "Asli kaam me aksar ek line text me kai facts hote hain. Ye ek server log ki line hai. Hume level, user aur lagne wala time number ki tarah chahiye."},
+  {"title": "Log line parse karo", "notes": [
+    {"text": "bina argument ka split() kisi bhi spaces par kaatta hai aur newline hata deta hai"},
+    {"text": "\"user=asha\" se [\"user\", \"asha\"] banta hai; index 1 value hai"},
+    {"text": "Maths karne se pehle text ko int banana padega"}
+  ]},
+  {"title": "split() aur split(\" \") same nahi hain", "head": ["Input", "`.split()`", "`.split(\" \")`"], "rows": [
+    ["`\"a  b\"` (do spaces)", "`['a', 'b']`", "`['a', '', 'b']`"],
+    ["`\" a \"`", "`['a']`", "`['', 'a', '']`"],
+    ["`\"\"`", "`[]`", "`['']`"]
+  ]},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Wajah", "Fix"], "rows": [
+    ["`TypeError: can only concatenate str (not \"int\") to str`", "Text aur number ko `+` se joda", "f-string use karo"],
+    ["`TypeError: 'str' object does not support item assignment`", "`s[0] = \"A\"` likha", "Nayi string banao: `\"A\" + s[1:]`"],
+    ["Do barabar dikhne wali strings barabar nahi hain", "Hidden spaces, newline ya alag case", "Dono par `.strip().casefold()`; dekhne ke liye `repr()` se print karo"],
+    ["`ValueError: not enough values to unpack`", "`split` ko separator mila hi nahi", "Pehle `in` se check karo, ya `.partition()` use karo"]
+  ]},
+  {"text": "f-strings gehrai me"},
+  {"text": "**f-strings** tumne pehle lecture me dekhi thi. Value ke baad `:` aur ek **format specification** lagakar width, alignment aur decimals control kar sakte ho."},
+  {"title": "Ek saaf receipt", "notes": [
+    {"text": "Har (name, price, quantity) group ek tuple hai: agle lecture me"},
+    {"text": "<10 10 columns me left-align karta hai, >4 4 me right-align"},
+    {"text": "Har group teen naamon me unpack hota hai"},
+    {"text": "% 100 se multiply karta hai aur sign lagata hai"},
+    {"text": "03 width 3 tak zeros se pad karta hai"},
+    {"text": "= expression aur uski value dono print karta hai: debugging ke liye mast"}
+  ]},
+  {"text": "Tumhe purane styles bhi dikh sakte hain: `\"Hi {}\".format(name)` aur `\"Hi %s\" % name`. Unhe padh lo, par likho f-strings hi."},
+  {"text": "Characters, codes aur Unicode"},
+  {"text": "Python strings **Unicode** hoti hain: ek standard jo har writing system ke har character ko ek number deta hai, jise **code point** kehte hain. `ord()` number deta hai, `chr()` wapas le jata hai. Text save ya send karne ke liye use bytes (0 se 255 tak ke chhote numbers) me **encode** kiya jata hai, aam taur par **UTF-8** encoding se."},
+  {"title": "Code points aur bytes", "notes": [
+    {"text": "encode str ko bytes me badalta hai"},
+    {"text": "4 characters, lekin é ko 2 bytes chahiye"},
+    {"text": "Comparison code points se hota hai: capitals small letters se pehle aate hain"}
+  ]},
+  {"text": "`str` wo text hai jaisa tum padhte ho. `bytes` wahi text hai jo travel ke liye pack kiya gaya, kyunki files aur networks sirf bytes le jaate hain. Jate waqt tum encode karte ho, aate waqt decode. Agar é ajeeb symbols ban jaye, to kisi ne use galat encoding se unpack kiya hai."},
+  {"title": "Case ki parwah kiye bina compare karna", "text": "Pehle dono sides convert karo: `a.casefold() == b.casefold()`. `casefold()` ek stronger `lower()` hai jo comparisons ke liye bana hai."},
+  {"title": "Lamba text banana", "text": "Bade loop ke andar string me jodte jaane se wo baar baar copy ho sakti hai. Pieces ko ek list me collect karo aur aakhir me ek baar `\"\".join(pieces)` call karo."},
+  {"title": "Printed page", "text": "String ek printed page jaisi hai. Tum ek letter ragad kar mita nahi sakte. Tum correction ke saath nayi page print karte ho, aur purani page waisi hi rehti hai."},
+  {"text": "String me ghoomna"},
+  {"text": "Kyunki string ek sequence hai, `for` loops ke baare me jo bhi seekha wo yahan lagu hota hai. Text inspect karne ke liye loop ko neeche ke character tests ke saath mila do."},
+  {"title": "Character tests", "head": ["Method", "True tab jab"], "rows": [
+    ["`.isalpha()`", "sirf letters"],
+    ["`.isdigit()`", "sirf digits"],
+    ["`.isalnum()`", "sirf letters ya digits"],
+    ["`.isspace()`", "sirf spaces, tabs ya newlines"],
+    ["`.isupper()` / `.islower()`", "saare letters capital / small hain"]
+  ]},
+  {"title": "Ek password checker", "notes": [
+    {"text": "Flag: ek True/False variable jo yaad rakhta hai ki humne kuch dekha ya nahi"},
+    {"text": "ch ek ek karke har character leta hai"},
+    {"text": "Teeno requirements ek saath honi chahiye"},
+    {"text": "in \"aeiou\" vowel test karne ka saaf tarika hai"}
+  ]},
+  {"text": "Kuch aur kaam ke methods"},
+  {"title": "Prefixes, padding aur lines", "notes": [
+    {"text": "Ending tabhi hatata hai jab wo maujood ho"},
+    {"text": "Bracket wale group ka matlab \"inme se koi bhi\""},
+    {"text": "Har line ka ek list item"},
+    {"text": "AAKHRI dot par split; _ us value ka naam hai jise hum ignore karte hain"}
+  ]},
+  {"title": "strip ka matlab \"ye word hatao\" nahi hai", "text": "`\"report.pdf\".strip(\".pdf\")` dono sire se characters `.`, `p`, `d`, `f` me se koi bhi hata deta hai, jo tumhare irade se zyada kha sakta hai. Exact ending hatane ke liye `removesuffix` use karo."},
+  {"text": "Practice"},
+  {"items": [
+    "Poora naam poochho aur initials print karo, jaise \"A.K.\".",
+    "Ek sentence me kitne words hain ginto.",
+    "Check karo ki koi word ulta padhne par bhi same hai ya nahi.",
+    "Phone number chhupao taaki sirf aakhri chaar digits dikhein: `******4321`."
+  ]},
+  {"q": "`\"developer\"[-3:]` kya hai?", "options": ["`\"per\"`", "`\"dev\"`", "`\"ope\"`", "`\"r\"`"], "why": "End se teen peeche shuru karo aur end tak jao: \"per\"."},
+  {"q": "`s = \"hi\"` aur `s.replace(\"h\", \"b\")` ke baad `s` kya hai?", "options": ["`\"bi\"`", "`\"hi\"`", "`None`", "Ek error"], "why": "Strings immutable hoti hain. Nayi string kabhi store hi nahi hui."},
+  {"title": "Interview questions", "items": [
+    {"q": "Kaise check karoge ki string palindrome hai?", "a": "Use normalise karo, phir uske reverse se compare karo: `t = s.casefold()` aur `t == t[::-1]`. Agar question kahe to pehle spaces aur punctuation hata do."},
+    {"q": "Strings immutable kyun hoti hain?", "a": "Isse unhe share karna safe ho jata hai, Python unka hash cache kar sakta hai jisse wo dictionary keys ban sakti hain, aur kuch memory reuse bhi ho jati hai. Keemat ye hai ki har change ek naya object banata hai."},
+    {"q": "`str` aur `bytes` me kya fark hai?", "a": "`str` Unicode characters ki sequence hai. `bytes` 0 se 255 ke raw numbers ki sequence hai. `encode` aur `decode` ek se doosre me convert karte hain."}
+  ]},
+  {"title": "Khud try karo", "text": "`raw = \"  PUNE, mumbai ,Delhi  \"` diya hai, to string `Delhi | Mumbai | Pune` banao. Tumhe `split`, `strip`, `title`, `sorted` aur `join` chahiye. Agar tumhara result space se shuru ho raha hai, to tumne poori line strip ki hai, har piece nahi."},
+  {"items": [
+    "Indexes 0 se shuru hote hain; `-1` aakhri character hai.",
+    "`s[a:b:c]` slice karta hai; `b` include nahi hota; `s[::-1]` reverse karta hai.",
+    "Strings immutable hain: return hui value ko rakho.",
+    "`split` aur `join` ek doosre ke ulte hain.",
+    "`f\"{value:>10.2f}\"` se format karo."
+  ]}
+ ]
+}

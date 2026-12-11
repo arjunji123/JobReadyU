@@ -1,0 +1,126 @@
+{
+ "title": "Node.js asal me kaise kaam karta hai",
+ "summary": "V8, libuv, single thread aur event loop ke phases: wo cheezein jo har interviewer poochta hai.",
+ "part": "Part 2 · Runtime Internals",
+ "blocks": [
+  {"text": "Blocking aur non-blocking"},
+  {"text": "Tumhara server chal raha hai. Ab sawaal ye hai ki ek program ek saath itne logon ko kaise serve karta hai? Ek chhote experiment se shuru karte hain. File padhna do tarike se ho sakta hai: **blocking** (program ruk jata hai aur wait karta hai) ya **non-blocking** (program read shuru karta hai, aage badh jata hai, aur result baad me callback se milta hai). Is script ke bagal me `name.txt` file rakho jisme `Asha` likha ho."},
+  {"title": "block.js", "notes": [
+    {"text": "fs built-in file system module hai"},
+    {"text": "Naam me Sync ka matlab blocking: is dauran koi aur cheez run nahi ho sakti"},
+    {"text": "Node callbacks \"error first\" hote hain: pehla argument error hota hai, ya null"},
+    {"text": "Ye line file aane se pehle run hoti hai"}
+  ]},
+  {"text": "Blocking matlab counter par khade rehna jab tak tumhari coffee ready na ho, aur peeche line atki ho. Non-blocking matlab token lekar side me hat jana. Call ke baad wala code **turant** chalta hai, isliye file ka content sirf callback ke andar milta hai, agli line par nahi."},
+  {"text": "Node ke andar kya hai"},
+  {"text": "Node kuch C aur C++ projects ko jodkar bana hai. Do sabse zaruri hain: **V8**, Google ka JavaScript engine (ye tumhari JS ko machine code me badalta hai), aur **libuv**, ek C library jo non-blocking kaam karti hai. libuv **event loop** deta hai (wo loop jo result ready hone par tumhare callbacks chalata hai) aur ek **thread pool** bhi. **Thread** program ke andar execution ki ek line hoti hai; pool matlab kuch spare threads jo ready rakhe jaate hain."},
+  {"title": "Node.js dabbe ke andar", "layers": [
+    {"label": "Tumhara code", "sub": "app.js, Express, npm packages"},
+    {"label": "Node core API (JS)", "sub": "fs, http, path, events, stream, crypto"},
+    {"label": "C++ bindings", "sub": "JS aur native code ke beech ka bridge"},
+    {"label": "V8  |  libuv  |  OpenSSL  |  zlib  |  llhttp", "sub": "V8 JS chalata hai, libuv event loop + thread pool + OS I/O sambhalta hai"},
+    {"label": "Operating system", "sub": "epoll (Linux), kqueue (macOS), IOCP (Windows)"}
+  ]},
+  {"title": "Classic sawaal", "text": "Kya Node.js single-threaded hai? **Tumhari JavaScript ek thread par chalti hai**, lekin Node khud nahi: libuv file system, DNS lookup, crypto aur zlib ke liye thread pool rakhta hai (default 4), aur network sockets ko OS asynchronously sambhalta hai. Ye wo jawab hai jo dikhata hai ki tum machine samajhte ho, sirf slogan nahi."},
+  {"text": "Ek thread hazaron users ko kaise handle karta hai"},
+  {"text": "Backend ka zyada kaam **wait karna** hota hai: database ka, disk read ka, kisi doosri API ka. Thread-per-request server (classic Java ya PHP model) har waiting request ke liye ek thread park kar deta hai. Node operation shuru karta hai, callback register karta hai, aur agli request par chala jata hai. Jab OS bolta hai 'data ready', callback queue me lag jata hai."},
+  {"title": "Real life me", "text": "Ek chhota restaurant socho jisme **sirf ek waiter** hai. Wo order leta hai, kitchen ko deta hai, aur wahan khada wait nahi karta; agli table par chala jata hai. Kitchen ghanti bajati hai to wo dish pahunchata hai. Waiter = event loop. Kitchen = OS / thread pool. Dikkat tab shuru hoti hai jab waiter ek table par 10 minute baith kar haath se bill banata hai (CPU-heavy code): poora restaurant ruk jata hai."},
+  {"left": {"title": "Thread-per-request", "items": ["Har waiting request par ek thread blocked", "Concurrent users ke saath memory badhti hai (thread stack ka lagbhag 1 MB+)", "CPU-heavy kaam parallel me chalane ke liye achha", "Shared-state bugs (locks, races)"]}, "right": {"title": "Node event loop", "items": ["Ek thread, bahut saari in-flight requests", "Har connection par bahut kam memory", "I/O-heavy APIs, websockets, proxies ke liye shandaar", "Ek slow synchronous function sabko block kar deta hai"]}},
+  {"text": "Event loop, phase by phase"},
+  {"text": "Event loop libuv ke andar ek `while (true)` loop hai. Har poora chakkar ek **tick** kehlata hai, aur har chakkar fixed phases me order se jata hai. Har phase ki apni FIFO (first in, first out) queue hoti hai callbacks ki. Tumhari script ka top-level code pehle poora chalta hai; uske baad hi loop ghoomna shuru karta hai."},
+  {"title": "Scheduling functions, seedhe shabdon me", "head": ["Tum call karte ho", "Matlab"], "rows": [
+    ["`setTimeout(fn, ms)`", "`fn` ko kam se kam `ms` milliseconds ke baad chalao"],
+    ["`setImmediate(fn)`", "`fn` ko current round of I/O ke turant baad chalao"],
+    ["`promise.then(fn)` / `await`", "**Microtask** ki tarah chalta hai: current code khatam hote hi"],
+    ["`process.nextTick(fn)`", "Sirf Node me: promise microtasks se bhi pehle chalta hai"]
+  ]},
+  {"title": "Event loop ka ek chakkar", "steps": [
+    {"label": "timers", "sub": "wo setTimeout / setInterval jinka time ho gaya"},
+    {"label": "pending callbacks", "sub": "deferred system errors (jaise TCP)"},
+    {"label": "idle / prepare", "sub": "sirf internal"},
+    {"label": "poll", "sub": "naye I/O events lao, I/O callbacks chalao; yahan wait karke ruk bhi sakta hai"},
+    {"label": "check", "sub": "setImmediate callbacks"},
+    {"label": "close callbacks", "sub": "socket.on('close')"}
+  ], "edges": ["", "", "", "", "", "loop ki agli tick"]},
+  {"text": "Event loop naya callback tabhi uthata hai jab tumhari current JavaScript **khatam** ho chuki ho. Use koi beech me nahi rokta. Isliye 0 ms ka timer \"abhi\" nahi hota, uska matlab hai \"jaise hi tum free ho aur meri baari aaye\"."},
+  {"title": "Har callback ke beech: do \"queue todne\" wali lanes", "layers": [
+    {"label": "1. process.nextTick queue", "sub": "sabse pehle, poori khaali hoti hai"},
+    {"label": "2. Promise microtask queue", "sub": "then / catch / await continuations"},
+    {"label": "3. Current phase ka agla macrotask", "sub": "timer cb, I/O cb, immediate cb ..."}
+  ]},
+  {"text": "Node 11 se nextTick aur microtask queues **har ek callback ke baad** khaali hoti hain, sirf phases ke beech nahi. Isliye ek resolved promise hamesha agle `setTimeout` se jeet jata hai, 0 ms wale se bhi. **I/O** (input/output) ka matlab bas bahar ki duniya se baat karna: files, network, database. **Macrotask** ek aam queued callback hota hai, jaise timer ya I/O callback."},
+  {"title": "order.cjs", "notes": [
+    {"text": "Timers phase me jata hai (minimum delay asal me 1 ms hai)"},
+    {"text": "Loop ke check phase me jata hai"},
+    {"text": "Microtask: current script khatam hote hi chalta hai"},
+    {"text": "nextTick promises ko haraata hai - iski apni, higher-priority queue hai"}
+  ]},
+  {"items": [
+    {"title": "Main script", "text": "1 print karti hai, timer, immediate, promise callback aur tick register karti hai, 2 print karti hai."},
+    {"title": "Tick queue", "text": "Script khatam ho gayi, to Node nextTick queue khaali karta hai: 3 print hota hai."},
+    {"title": "Microtasks", "text": "Phir promise queue: 4 print hota hai."},
+    {"title": "Loop shuru", "text": "Timers aur check phases aakhri do chalate hain. Yahan inka aapas ka order badal sakta hai (neeche dekho)."}
+  ]},
+  {"title": "File ka naam order.cjs kyun hai", "text": "`.cjs` matlab CommonJS file, purana module style (agle lecture me). **ES module** file me (tumhari `.js` files jinme `\"type\": \"module\"` hai) top-level code khud ek promise job ki tarah chalta hai, isliye lines 3 aur 4 aapas me badal jaati hain: promise callback nextTick wale se **pehle** print hota hai. Baad ke kisi bhi callback ke andar dono styles me nextTick pehle jata hai."},
+  {"title": "Yahan dhyan rakho", "text": "**Main module** se `setTimeout(0)` vs `setImmediate` ka order guaranteed nahi hai: ye is par depend karta hai ki process kitni tezi se start hua (1 ms ka timer due ho ya na ho). **I/O callback** ke andar `setImmediate` hamesha pehle chalta hai kyunki loop poll se seedha check me jata hai. Examiners ko ye nuance bahut pasand hai."},
+  {"title": "inside-io.cjs", "notes": [
+    {"text": "Ab hum ek I/O callback ke andar hain, jo poll phase me chalta hai"},
+    {"text": "Sabse baad me schedule hua, sabse pehle print hua"}
+  ]},
+  {"q": "Ek timer callback ke andar saath me queue kiye gaye resolved Promise .then() aur process.nextTick() callback me se pehle kaun print hoga?", "options": ["Promise .then()", "process.nextTick()", "Random", "setImmediate"], "why": "nextTick queue promise microtask queue se pehle khaali hoti hai. Dono loop ke agle macrotask par jaane se pehle chalte hain."},
+  {"text": "Thread pool: bhaari kaam kaun karta hai?"},
+  {"title": "Kaam asal me kahan chalta hai?", "head": ["Operation", "Kahan chalta hai", "Notes"], "rows": [
+    ["TCP / HTTP sockets, pipes", "OS kernel, epoll/kqueue/IOCP ke zariye", "Thread-pool ka koi thread use nahi hota. Isiliye Node connections par scale karta hai."],
+    ["`fs.*` (async versions)", "libuv thread pool", "Har OS par file systems ke liye achhi non-blocking API nahi hai"],
+    ["`dns.lookup` (http default me yahi use karta hai)", "thread pool", "`dns.resolve*` network use karta hai"],
+    ["`crypto.pbkdf2`, `scrypt`, `randomBytes`", "thread pool", "bcrypt libs bhi yahi karti hain"],
+    ["`zlib` compression", "thread pool", "bade payloads ka gzip"],
+    ["Tumhari JS (JSON.parse, loops, regex)", "**Main thread**", "Jab tak chalta hai sab kuch block rehta hai"],
+    ["`worker_threads`", "Tumhare apne extra threads", "CPU-heavy JS ke liye (async patterns lecture)"]
+  ]},
+  {"text": "Pool ki limit tum apni aankhon se dekh sakte ho. `pbkdf2` `crypto` module ka jaanbujhkar slow password-hashing function hai. Chhe ek saath shuru karo aur sirf chaar chal paayenge."},
+  {"title": "pool-demo.js", "notes": [
+    {"text": "Loop bas kaam shuru karta hai; wo turant khatam ho jata hai"},
+    {"text": "Hashing ke 600 000 rounds, pool ke ek thread par"}
+  ]},
+  {"text": "Tumhare numbers aur order alag honge, lekin shape wahi rahega: chaar saath me khatam hote hain, aakhri do lagbhag ek round baad aate hain kyunki unhe free thread ka wait karna pada."},
+  {"text": "Thread pool size default me 4 hota hai. Env var UV_THREADPOOL_SIZE se badlo (max 1024). 5 simultaneous pbkdf2 calls? Paanchvi wait karti hai. Ye 'trick' aksar interview demo me poochi jati hai."},
+  {"text": "Teen requests ko ek thread me follow karo"},
+  {"text": "Poora idea ek chhote program me. Teen requests ek saath aati hain. Har ek ko database ki zarurat alag-alag der ke liye hai, jise ek timer represent karta hai."},
+  {"title": "three.mjs", "notes": [
+    {"text": "await sirf handle ke is ek call ko rokta hai. Thread agle ke liye free hai"},
+    {"text": "Yahan await nahi hai, isliye teeno ek saath start hote hain"}
+  ]},
+  {"title": "Single thread kya kar raha hai", "head": ["Time", "Thread", "Kahin aur wait kar rahe"], "rows": [
+    ["0 ms", "A, B aur C ko ek ke baad ek start karta hai", "A, B, C"],
+    ["1 se 99 ms", "Idle. Ye aur requests serve kar sakta tha", "A, B, C"],
+    ["100 ms", "B ka baaki hissa chalata hai", "A, C"],
+    ["200 ms", "C ka baaki hissa chalata hai", "A"],
+    ["300 ms", "A ka baaki hissa chalata hai. Kuch bacha nahi, isliye process exit ho jata hai", "koi nahi"]
+  ]},
+  {"text": "Total 300 ms hai, 600 ms nahi, kyunki teeno waits **overlap** karte hain. JavaScript me kuch bhi ek hi pal me nahi chala: thread ne har request ke liye thoda sa kaam kiya aur baaki time free raha."},
+  {"title": "Node program kab khatam hota hai?", "text": "Jab tak kuch aur expected hai, loop ghoomta rehta hai: pending timer, khula server, chalta hua file read ya network request. Jab kuch nahi bachta, process apne aap exit ho jata hai. Isiliye jo script sirf ek line print karti hai wo turant ruk jati hai, jabki server Ctrl+C dabane tak chalta rehta hai."},
+  {"text": "Loop ko block karna: Node ka ek hi paap"},
+  {"text": "Agar tumhara code main thread ko 500 ms pakde rahe, to **har** doosri request 500 ms wait karti hai: health checks, logins, sab kuch. **Handler** tumhara wo function hai jo ek request sambhalta hai. Aam doshi ye hain: 50 MB body ka `JSON.parse`, request handler me sync `fs.readFileSync`, bade arrays par nested loops, aisi regular expression jo crafted string par seconds tak backtrack kare, aur popular bcrypt password library ka `hashSync`."},
+  {"tabs": [
+    {"label": "Sabko block karta hai", "notes": [{"text": "Jab tak ye ghoomta hai, GET /fast bhi 5 seconds atka rehta hai"}]},
+    {"label": "Block nahi karta", "notes": [{"text": "Wait karna free hai; sirf computing loop ko mehengi padti hai"}]}
+  ]},
+  {"q": "Ek request main thread par 2 second ka pure JavaScript loop chalati hai. Is dauran aayi doosri request ka kya hoga?", "options": ["Wo turant doosre thread par chal jati hai", "Wo loop khatam hone tak wait karti hai", "Use error ke saath reject kar diya jata hai", "Node uske liye doosra process start karta hai"], "why": "Tumhari JavaScript ek thread par chalti hai, isliye jab tak wo loop control wapas nahi deta, kuch aur handle nahi ho sakta."},
+  {"title": "Khud try karo", "text": "Pehle predict karo, phir run karo: ek file jo `1` log kare, `setTimeout` schedule kare (log `2`), ek resolved promise (log `3`) aur `process.nextTick` (log `4`), phir `5` log kare. CommonJS file me sahi result: `1 5 4 3 2`. Phir end se pehle 2 second ka `while` loop add karo aur dekho timer late chalta hai."},
+  {"title": "Interview round", "items": [
+    {"q": "Event loop kya hai?", "a": "libuv ka diya hua ek loop jo complete hua async kaam uthata hai aur uske callbacks single JS thread par chalata hai. Ye phases (timers, pending, poll, check, close) me ghoomta hai aur callbacks ke beech nextTick/microtask queues khaali karta hai, isliye async operations ko extra JS threads ki zarurat nahi padti."},
+    {"q": "process.nextTick aur setImmediate me kya farak hai?", "a": "Naam confusing hain. `nextTick` loop ke aage badhne se **pehle** chalta hai: current operation ke turant baad, promise callbacks se aage (siwaye ES module ke top level ke, jahan promise jobs pehle se chal rahe hote hain). `setImmediate` loop ke *agle* hisse ke **check** phase me chalta hai, I/O polling ke baad. nextTick ko recursively zyada use karne se I/O starve ho sakta hai."},
+    {"q": "Node me CPU-intensive tasks kaise handle karte hain?", "a": "Unhe event loop par mat chalao. worker_threads, child process, alag workers ke saath job queue (BullMQ) use karo, ya kisi doosri service ko de do. setImmediate se chunking aakhri raasta hai."},
+    {"q": "Kya Node video encoding jaise CPU-heavy apps ke liye achha hai?", "a": "Main thread par nahi. Wo I/O-bound kaam me shandaar hai: APIs, real-time chat, streaming, proxies. Heavy CPU ke liye workers ya ffmpeg jaise native tools ko delegate karo."}
+  ]},
+  {"items": [
+    "Node = V8 (JS chalata hai) + libuv (event loop, thread pool, async I/O) + core APIs",
+    "Tumhari JS single-threaded hai; Node poora nahi (4 ka thread pool, OS async sockets)",
+    "Loop phases: timers, pending, idle/prepare, poll, check, close",
+    "Har callback ke beech nextTick queue, phir promise microtasks chalte hain",
+    "Loop ko kabhi block mat karo: handlers me sync fs, heavy loops, sync crypto nahi",
+    "Default me thread pool ke chaar threads: extra file ya crypto jobs ko apni baari ka wait karna padta hai"
+  ]}
+ ]
+}

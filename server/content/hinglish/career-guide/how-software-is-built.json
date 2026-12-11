@@ -1,0 +1,98 @@
+{
+ "title": "App kaise banta hai, aur kaun kya karta hai",
+ "summary": "Ek food order ko apne thumb se kitchen tak follow karo, aur frontend, backend, database aur unke aas-paas ki team se milo.",
+ "part": "Part 1 · The big picture",
+ "blocks": [
+  {"text": "Shuru karo us cheez se jo tum already use karte ho"},
+  {"text": "Tumne shayad phone se food order kiya hoga. App kholi, restaurant chuna, do items add kiye, pay kiya, aur map par ek chhota sa rider chalta dekha. Bas ek minute lagta hai. Is ek minute ke peeche ek poori team hoti hai, jinke kaam bahut alag-alag hote hain."},
+  {"text": "**Software** matlab wo instructions jo computer follow karta hai. **App** (application ka short form) wo software hai jo logon ke use ke liye banta hai, phone par ya Chrome jaise web browser me. Likhe hue instructions ko **code** kehte hain, aur **developer** wo insaan hai jo use likhta hai."},
+  {"text": "Yahan coding aani zaroori nahi hai. Koi naya word aayega to wahin samjha diya jayega."},
+  {"text": "Ek app, teen main parts"},
+  {"text": "Lagbhag har app ko teen parts me baanta ja sakta hai. Ye teen samajh lo, to zyadatar job titles samajh aane lagte hain."},
+  {"title": "App ke teen parts", "caption": "Tum sirf sabse upar wali layer ko chhute ho. Baaki do nazar se door kaam karti hain.", "layers": [
+    {"label": "Frontend", "sub": "Wo screens, buttons aur forms jo tum dekhte aur tap karte ho"},
+    {"label": "Backend", "sub": "Wo program jo rules lagata hai aur decisions leta hai"},
+    {"label": "Database", "sub": "Wo organised store jo sab kuch yaad rakhta hai"}
+  ]},
+  {"title": "Food delivery app me teen parts", "head": ["Part", "Kya karta hai", "Food app ka example"], "rows": [
+    ["**Frontend**", "Information dikhata hai aur tumhare taps aur typing leta hai", "Restaurant list, menu, cart, \"Place order\" button"],
+    ["**Backend**", "Rules check karta hai, calculate karta hai, doosri services se baat karta hai", "Restaurant khula hai kya? Total kitna hai? Payment hua ya nahi?"],
+    ["**Database**", "Data ko safe rakhta hai, app band karne ke baad bhi", "Users, menus, prices, tumhare purane orders"]
+  ]},
+  {"text": "Backend ek **server** par chalta hai. Server bas ek computer hai jo hamesha on rehta hai aur doosre computers ko jawab deta hai. Tumhara phone **client** hai: wo jo maangta hai."},
+  {"title": "Real life me", "text": "Ek restaurant socho. Dining area aur menu card **frontend** hain. Kitchen, jahan orders check hote hain aur pakte hain, wo **backend** hai. Store room aur order register **database** hain. Aur beech me message le jaane wala waiter API hai, jiski baat aage aa rahi hai."},
+  {"text": "Worked example: tum \"Place order\" tap karte ho"},
+  {"text": "Frontend seedha database me ghus kar jo chahe nahi utha sakta. Use backend se poochna padta hai. Jo sawaal wo pooch sakta hai, unki agreed list ko **API** (Application Programming Interface) kehte hain. Ek sawaal ek **request** hai, aur jawab **response**."},
+  {"text": "**API** ek menu jaisi hai. Tum kitchen me ghus kar khana nahi bana sakte, par menu me jo likha hai wo kuch bhi order kar sakte ho. Menu ye nahi dikhata ki dish kaise banti hai, aur kitchen naya menu chhapwaye bina apna tarika badal sakti hai."},
+  {"title": "Ek order, step by step", "caption": "Seedhe arrows kuch maangte hain. Dashed arrows jawab dete hain.", "messages": [
+    {"text": "Place order: 2 items"},
+    {"text": "Real prices lao"},
+    {"text": "Prices"},
+    {"text": "Total jodo, payment check karo"},
+    {"text": "Order save karo"},
+    {"text": "Saved"},
+    {"text": "Order confirmed"}
+  ]},
+  {"text": "Phone aur backend ke beech jo asal me travel karta hai wo simple, labelled text hota hai. Isme ek bahut common format **JSON** hai. Abhi use seekhne ki zarurat nahi. Bas ek form ki tarah padh lo."},
+  {"title": "Tumhara phone jo order bhejta hai", "notes": [
+    {"text": "Kaun sa restaurant. Computers ko names se zyada numbers pasand hain."},
+    {"text": "Dish number 7, do plates."},
+    {"text": "Dhyan do, yahan price nahi hai. Backend prices khud dhundhta hai."}
+  ]},
+  {"text": "JSON ko labels aur values ki tarah padho: `\"quantity\": 2` ka matlab hai \"quantity naam ke box me 2 hai\". Curly brackets `{ }` ek cheez ko wrap karte hain, jaise ek order. Square brackets `[ ]` ek list ko wrap karte hain, jaise us order ki dishes."},
+  {"title": "Frontend par kabhi bharosa mat karo", "text": "Tumhare phone par jo bhi hai, use koi determined insaan badal sakta hai. Agar app price bhejti, to koi 1 rupaye ka price bhej deta. Isliye zaroori checks hamesha backend par hote hain."},
+  {"q": "Final bill amount kahan calculate hona chahiye?", "options": ["Sirf phone par, kyunki wo tez hai", "Backend me, database ke prices use karke", "Delivery rider dwara", "Design file me"], "why": "Backend company ke control me hota hai aur sahi prices padhta hai. Phone total dikha sakta hai, par decide backend karta hai."},
+  {"text": "Wahi order, backend ki nazar se"},
+  {"text": "\"Kitchen\" ko ek baar dekh lena achha hai. Backend upar wala JSON receive karta hai, real prices dekhta hai, aur total khud calculate karta hai. Har symbol samajhne ki zarurat nahi. Bas side notes padh lo."},
+  {"title": "Backend ek order ke saath kya karta hai", "notes": [
+    {"text": "Prices server side par rehte hain, jahan users unhe edit nahi kar sakte."},
+    {"text": "Dishes ko ek ek karke dekho."},
+    {"text": "Bekaar cheezein mana kar do: anjaan dish, ya zero plates."},
+    {"text": "Price ko quantity se multiply karo, aur running total me jodo."}
+  ]},
+  {"title": "Values ko follow karo", "head": ["Step", "dishId", "quantity", "price", "total"], "rows": [
+    ["Start", "-", "-", "-", "0"],
+    ["Pehla item", "7", "2", "180", "360"],
+    ["Doosra item", "11", "1", "60", "420"]
+  ]},
+  {"text": "Jab kuch galat ho jaye"},
+  {"text": "Users ko bas \"ye kaam nahi kar raha\" dikhta hai. Teams ye dhundhti hain ki **kaun sa part** galat hai. Sirf ye ek aadat tumhe developer jaisa sound karwa degi."},
+  {"title": "Symptom aur pehle dekhne wala part", "head": ["User ko kya dikhta hai", "Kaun sa part hone ka chance", "Kyun"], "rows": [
+    ["Chhote phone par button text ke upar aa gaya", "Frontend", "Ye screen kaise draw hoti hai uski baat hai"],
+    ["Pay tap karne ke baad \"Something went wrong\"", "Backend", "Koi rule ya payment service ka call fail hua"],
+    ["Kal ke orders gayab ho gaye", "Database", "Yaad rakha hua data hi problem hai"],
+    ["Kuch bhi load nahi ho raha, sabke liye", "Servers ya network", "App tak pahunch hi nahi paa rahe"],
+    ["Tumhare liye chal raha hai, ek user ke liye nahi", "Unka data, device ya connection", "Dekho ki dono me kya alag hai"]
+  ]},
+  {"text": "Code ke aas-paas ki team"},
+  {"text": "Code likhna product banane ka sirf ek hissa hai. Kisi ko decide karna hota hai ki kya banana hai, koi use draw karta hai, koi check karta hai, aur koi use chalta rakhta hai."},
+  {"title": "Ek naya feature kaise travel karta hai", "caption": "Example feature: \"order ko baad ke liye schedule karo\". Real teams aksar peeche bhi loop karti hain.", "steps": [
+    {"label": "Product manager", "sub": "Decide karta hai ki kaun si problem solve karni hai aur kyun"},
+    {"label": "UI/UX designer", "sub": "Screens aur user journey draw karta hai"},
+    {"label": "Developers", "sub": "Frontend, backend aur database ka code likhte hain"},
+    {"label": "QA engineer", "sub": "Users se pehle use todne ki koshish karta hai"},
+    {"label": "DevOps engineer", "sub": "Use release karta hai aur dekhta hai ki wo up rahe"}
+  ]},
+  {"title": "Wo words jo har team me sunoge", "head": ["Word", "Simple matlab"], "rows": [
+    ["**Feature**", "Ek cheez jo app kar sakti hai, jaise \"coupon apply karo\""],
+    ["**Bug**", "Ek galti jis wajah se app galat behave karti hai"],
+    ["**Testing**", "Check karna ki sab chal raha hai, haath se ya aise code se jo code ko check karta hai"],
+    ["**Deploy**", "Naya version online daalna taaki real log use karein"],
+    ["**Cloud**", "Wo servers jo tum internet par kisi company se rent par lete ho, khareedne ke bajaye"]
+  ]},
+  {"title": "Chhoti teams, badi teams", "text": "Teen logon ke start-up me ek hi developer frontend, backend, testing aur release sab kar sakta hai. Badi company me upar wala har box ek poori team ho sakta hai. Kaam dono jagah hota hai."},
+  {"q": "App reinstall karne ke baad bhi tumhare purane orders dikh rahe hain. Ye kis part ki wajah se possible hua?", "options": ["Frontend", "Button design", "Database", "Tumhare phone ki battery"], "why": "Orders company ke database me store hain, sirf tumhare phone par nahi. Dobara sign in karne par backend unhe padhta hai aur wapas bhej deta hai."},
+  {"title": "Khud try karo", "text": "Koi aur app chuno jo tum use karte ho, jaise ticket booking ya music app. Ek action ke liye likho ki kya frontend ka hai, kya backend ka aur kya database ka, aur requests ko arrows se draw karo. Sahi result ye hoga: screen kabhi database se seedha baat nahi karti, aur kam se kam ek check backend par hota hai."},
+  {"title": "Khud ko check karo (ye aksar pehle interview questions bhi hote hain)", "items": [
+    {"q": "Frontend aur backend me kya fark hai?", "a": "Frontend wo hai jo user ke device par chalta hai aur jo wo dekhta hai. Backend server par chalta hai, rules lagata hai, data ko protect karta hai aur frontend ki requests ka jawab deta hai."},
+    {"q": "API kya hoti hai?", "a": "Requests ka ek agreed set jo ek program doosre se kar sakta hai, aur responses ka shape. App me, isi se frontend backend se cheezein maangta hai."},
+    {"q": "Hume database kyun chahiye?", "a": "Data ko safely rakhne ke liye aur use jaldi dhundhne ke liye, app band hone ke baad ya server restart hone ke baad bhi."}
+  ]},
+  {"items": [
+    "Ek app me aam taur par teen parts hote hain: **frontend** (jo dikhta hai), **backend** (rules) aur **database** (memory).",
+    "Frontend maangta hai aur backend jawab deta hai, **API** ke through.",
+    "Zaroori checks backend par hote hain, kabhi sirf phone par nahi.",
+    "Product ko sirf developers nahi chahiye: product, design, testing aur release bhi real jobs hain."
+  ]}
+ ]
+}

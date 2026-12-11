@@ -1,0 +1,136 @@
+{
+ "title": "Raw network se assistant tak: LLMs train kaise hote hain",
+ "summary": "Pretraining, instruction tuning, preference tuning aur reasoning training, plus khud fine-tune kab karna chahiye.",
+ "part": "Part 2 · Inside the model",
+ "blocks": [
+  {"text": "Stages"},
+  {"text": "Naya bana network random parameters ke saath hota hai aur bakwaas output deta hai. Wo stages me ek kaam ka assistant banta hai. Har stage lecture 2 wala training loop hi hai, bas alag data aur alag goal ke saath."},
+  {"title": "Random numbers se helpful assistant tak", "steps": [
+    {"label": "1. Pretraining", "sub": "bahut bade text aur code par next token predict karo"},
+    {"label": "2. Instruction tuning", "sub": "example conversations se seekho"},
+    {"label": "3. Preference tuning", "sub": "seekho ki log kaun se answers pasand karte hain"},
+    {"label": "4. Reasoning training", "sub": "aisi problems practise karo jinhe check kiya ja sake"}
+  ]},
+  {"title": "Doctor kaise banta hai", "text": "Pehle saalon tak textbooks padhna (pretraining): bahut knowledge, bedside manner nahi. Phir achhi consultations dekhna aur copy karna (instruction tuning). Phir supervisors se feedback ki do explanations me se kaun si behtar thi (preference tuning). Aakhir me aise practice cases jahan diagnosis ko test results se check kiya ja sake (reasoning training)."},
+  {"title": "Chaaron stages ek saath", "head": ["Stage", "Training data", "\"Behtar\" batane wala signal", "Kya milta hai"], "rows": [
+    ["Pretraining", "Bahut saara raw text aur code", "Asli next token sahi predict kiya", "Knowledge aur language"],
+    ["Instruction tuning", "Achhe answers wali likhi hui conversations", "Ideal answer predict kiya", "Requests follow karta hai"],
+    ["Preference tuning", "Answers ke pairs jinme ek winner hai", "Log ya AI judge use pasand karte hain", "Behtar tone aur judgement"],
+    ["Reasoning training", "Checkable results wali problems", "Final result check pass karta hai", "Plan banata hai aur khud ko correct karta hai"]
+  ]},
+  {"text": "1. Pretraining: base model"},
+  {"text": "Model trillions of tokens padhta hai aur agla token predict karna seekhta hai. Isme hazaaron GPUs par hafte ya mahine lagte hain. Result ek **base model** hai. Use bahut kuch pata hai, par wo sirf **text continue karta hai**. Wo tumhari madad karne ki koshish nahi karta."},
+  {"left": {"title": "Base model"}, "right": {"title": "Instruction-tuned model"}},
+  {"text": "Base model toota hua nahi hai: jo page ek sawaal se shuru hota hai wo aksar aur sawaalon se hi aage badhta hai. **Knowledge cutoff** bhi pretraining se hi aata hai, kyunki text collection kisi date par ruk jata hai."},
+  {"text": "Base model aisa autocomplete hai jisne internet ka bahut bada hissa padha hai. Wo tumhe answer nahi de raha; wo guess kar raha hai ki is page ka baaki hissa kaisa hoga. Baad ki training use sikhati hai ki ye page ek conversation hai aur uska kaam reply karna hai."},
+  {"text": "2. Instruction tuning (SFT)"},
+  {"text": "Phir model bahut saare *instruction, phir ideal answer* examples par train hota hai. Ye **supervised fine-tuning** hai. **Fine-tuning** ka matlab hai pehle se trained model ko ek chhote, focused data set par training jaari rakhna. Yahan wo chat format bhi seekhta hai: kaun sa text developer ka tha, kaun sa user ka aur kaun sa assistant ka."},
+  {"title": "Ek training example (simplified)", "notes": [
+    {"text": "Developer ki standing instructions"},
+    {"text": "Insaan ne kya pucha"},
+    {"text": "Wo answer jo model ko produce karna seekhna hai"}
+  ]},
+  {"text": "Ye teen roles (`system`, `user`, `assistant`) wahi hain jo tum code se model call karte waqt use karoge. Peeche inhe ek lambi sequence me special marker tokens me badal diya jata hai."},
+  {"text": "Model ko kis par grade kiya jata hai"},
+  {"text": "Poori conversation ek token sequence hai. Model ko sirf **assistant** tokens par penalty milti hai: hum chahte hain ki wo answer dena seekhe, user ke sawaal likhna nahi."},
+  {"title": "Tokens ki tarah ek training example (simplified)", "caption": "Loss sirf wahan count hota hai jahan \"graded\" me yes hai. End marker bhi graded hota hai, isi se model seekhta hai ki kab rukna hai.", "rows": [
+    {"label": "token"},
+    {"label": "graded"}
+  ]},
+  {"text": "3. Preference tuning (RLHF, DPO aur saathi)"},
+  {"text": "Sahi dikhne wale bahut saare answers hote hain, aur kuch bahut behtar hote hain. Is stage me log (ya likhe hue principles follow karne wala koi aur AI) do answers compare karke batate hain ki kaun sa behtar hai. Phir model ko pasand kiye gaye style ki taraf dhakela jata hai."},
+  {"title": "Jo naam tum sunoge", "head": ["Term", "Matlab"], "rows": [
+    ["**Reinforcement learning (RL)**", "Reward se training: kuch try karo, score pao, jo achha score kare use zyada karo"],
+    ["**RLHF**", "Human feedback se RL: ek \"reward model\" insaani preferences seekhta hai aur answers ko score karta hai"],
+    ["**RLAIF**", "Wahi idea, bas feedback likhe rules se guide hue AI model se aata hai"],
+    ["**DPO**", "Ek simple method jo seedha \"A, B se behtar hai\" pairs se seekhta hai, alag RL loop ke bina"]
+  ]},
+  {"title": "RLHF, step by step", "steps": [
+    {"label": "Model se poocho", "sub": "same prompt, do ya zyada answers"},
+    {"label": "Log compare karte hain", "sub": "\"B, A se behtar hai\""},
+    {"label": "Reward model train karo", "sub": "B jaise answers ko zyada score dena seekhta hai"},
+    {"label": "Reinforcement learning", "sub": "LLM ko high-scoring answers ki taraf dhakelo"},
+    {"label": "Guard rail", "sub": "instruction-tuned model se bahut door mat bhatko"}
+  ]},
+  {"title": "Ek preference example (jaisa DPO seekhta hai)", "notes": [
+    {"text": "Raters ne ise pasand kiya: useful aur short"},
+    {"text": "Galat nahi, bas kam helpful. Training is style se door dhakelti hai"}
+  ]},
+  {"text": "Reward model sirf insaani taste ka stand-in hai. Agar usme blind spot hai, jaise lambe confident answers ko high score dena, to LLM use exploit karna seekh jata hai. Ise **reward hacking** kehte hain."},
+  {"text": "Ye stage tone, helpfulness aur ye shape karta hai ki model kab request decline kare. Ye buri aadatein bhi sikha sakta hai: agar raters ko agreement pasand hai, to model wahi bol sakta hai jo tum sunna chahte ho. Ise **sycophancy** kehte hain."},
+  {"title": "Practical aadat", "text": "Neutral sawaal poocho. *\"Is this design good? It is great, right?\"* agreement ko bulaata hai. *\"List the three biggest weaknesses of this design\"* se kuch kaam ka milta hai."},
+  {"text": "4. Reasoning training"},
+  {"text": "Naye models ko aise tasks par bhi reinforcement learning milti hai jinka answer **automatically check** ho sakta hai: ek maths result, ya aisa code jo tests pass karna chahiye. Safal attempts ko reward milta hai. Model answer dene se pehle working steps likhna, approaches try karna aur khud ko correct karna seekhta hai."},
+  {"text": "Isiliye tumhe **thinking** ya **reasoning** modes dikhte hain. Working-out normal tokens se bana hota hai, isliye time lagta hai aur aam taur par tum uska paisa dete ho, chahe app use tumse chhupa de."},
+  {"q": "Ek model tumhare sawaal ko sirf aur sawaalon se continue karta hai. Use sabse zyada kya miss ho raha hai?", "options": ["Bada context window", "Instruction aur preference tuning: ye ek base model hai", "Alag tokenizer", "Internet access"], "why": "Instructions follow karna baad ke tuning stages se aata hai, akele pretraining se nahi."},
+  {"text": "Ek sawaal, saare stages se guzarta hua"},
+  {"title": "Same prompt, \"What is 17 x 24?\" (illustrative replies)", "head": ["Is stage ke baad", "Ek typical reply", "Kya badla"], "rows": [
+    ["Pretraining", "`What is 18 x 24? What is 19 x 24?`", "Answer dene ki jagah worksheet continue karta hai"],
+    ["Instruction tuning", "`17 x 24 is 398.`", "Answer deta hai, par galat ho sakta hai"],
+    ["Preference tuning", "`17 x 24 = 398. Let me know if you need the steps!`", "Zyada friendly; politeness se arithmetic theek nahi hoti"],
+    ["Reasoning training", "Sochta hai: 17 x 24 = 340 + 68. Reply: `408`", "Problem ko todta hai aur sahi answer pata hai"]
+  ]},
+  {"text": "Safety training aur testing"},
+  {"text": "In baad ke stages me providers models ko saaf taur par harmful requests decline karna bhi sikhate hain, aur release se pehle unhe test karte hain, jisme **red teaming** bhi hai: log jaanbujhkar model ko galat behave karwane ki koshish karte hain. Isse risk kam hota hai; khatam nahi hota. Tumhari app ko apne checks chahiye hi."},
+  {"text": "Har release par tumhe **benchmarks** quote hote dikhenge: sawaalon ke fixed sets jo models compare karne ke liye use hote hain. Ye ek rough signal hain. Sawaal training data me leak ho sakte hain, aur exam puzzles par high score tumhare support tickets ke baare me kam hi batata hai."},
+  {"text": "Prompting, retrieval ya fine-tuning?"},
+  {"text": "Developer ke taur par tumhare paas model ka behaviour badalne ke teen tarike hain. Inme se sirf ek uske parameters badalta hai."},
+  {"title": "Isi order me chuno", "head": ["Method", "Kya badalta hai", "Kab use karo", "Update ka cost"], "rows": [
+    ["**Prompting**", "Jo instructions tum bhejte ho", "Lagbhag hamesha pehle", "Text edit karo"],
+    ["**Retrieval (RAG)**", "Input me relevant documents jodna", "Use tumhare private ya fresh facts chahiye", "Documents update karo"],
+    ["**Fine-tuning**", "Khud parameters", "Bade scale par consistent style ya format chahiye, ya ek narrow kaam ke liye sasta chhota model", "Dobara train karo"]
+  ]},
+  {"text": "Ek naye employee ko socho. Prompting instructions dena hai. Retrieval unhe padhne ke liye sahi file thama dena hai. Fine-tuning hafton ki coaching hai jo unki aadatein badal deti hai. Tum kisi ko hafton coach nahi karoge sirf isliye ki use aaj ki price list pata ho."},
+  {"title": "Ek bahut common confusion", "text": "\"Main model ko apne company documents par fine-tune karunga taaki use wo pata ho.\" Fine-tuning **behaviour** sikhane me achhi hai, aur jin facts ko exactly quote karna ho unhe store karne ke liye bharosemand nahi. Facts ke liye sahi document input me daalo (retrieval, jo is course me aage aayega)."},
+  {"text": "Agar tum fine-tune karo: asli workflow"},
+  {"items": [
+    {"title": "Pehle eval banao", "text": "Test inputs ka ek fixed set aur unhe score karne ka tarika (last lecture dikhata hai kaise). Iske bina tum nahi bata sakte ki tuning se fayda hua ya nahi."},
+    {"title": "Behtar prompt aur examples try karo", "text": "Score record karo. Fine-tuning ko yahi number todna hai."},
+    {"title": "Training examples ikatthe karo", "text": "Ideal outputs ke saath real inputs, kisi insaan se check kiye hue. Quality aur variety raw count se zyada matter karti hain."},
+    {"title": "File check karo", "text": "Providers aam taur par **JSONL** chahte hain: har line me ek JSON object. Exact fields alag hote hain, isliye unki format guide padho."},
+    {"title": "Train karo aur compare karo", "text": "Tuned model par wahi eval chalao. Use tabhi rakho jab quality, cost ya speed me jeete."},
+    {"title": "Dobara karne ka plan rakho", "text": "Jab base model retire ho jaye ya tumhare rules badal jayein, tumhe dobara train karna padega."}
+  ]},
+  {"title": "check-data.js: train ka paisa dene se pehle kharab examples pakdo", "notes": [
+    {"text": "Har line apne aap parse honi chahiye"},
+    {"text": "Last message wahi hai jo model ko produce karna seekhna hai"},
+    {"text": "Duplicates chupke se ek case ko zyada weight de dete hain"}
+  ]},
+  {"text": "Models ko chhota banana"},
+  {"items": [
+    {"title": "LoRA", "text": "Sab parameters ki jagah sirf extra parameters ke ek chhote set ko fine-tune karta hai. Bahut sasta, open-weight models me popular."},
+    {"title": "Quantization", "text": "Har parameter ko kam bits me store karta hai. Model ko kam memory chahiye aur tez chalta hai, thodi quality loss ke saath."},
+    {"title": "Distillation", "text": "Ek bada \"teacher\" model examples banata hai jinse ek chhota \"student\" model train hota hai."}
+  ]},
+  {"title": "7-billion-parameter model ko sirf hold karne ki rough memory", "head": ["Precision", "Per parameter", "Lagbhag"], "rows": [
+    ["16-bit", "2 bytes", "14 GB"],
+    ["8-bit", "1 byte", "7 GB"],
+    ["4-bit", "aadha byte", "3.5 GB"]
+  ]},
+  {"title": "memory.js: upar ki table ek hi multiplication hai", "notes": [
+    {"text": "8 bits = 1 byte. Ye sirf weights hain: model chalane ke liye KV cache ki memory bhi chahiye"}
+  ]},
+  {"text": "Isi table ki wajah se ek quantized chhota model achhe laptop par chal sakta hai jabki full version nahi."},
+  {"q": "Ek support bot ko policy document se answer dena hai jo har hafte badalta hai. Sabse achha pehla approach kya hai?", "options": ["Har hafte naya model pretrain karo", "Har hafte policy par fine-tune karo", "Request ke waqt current policy text model ko do", "Output limit badha do"], "why": "Current text ko input me daalna sasta hai, turant update ho jata hai aur tumhe check karne deta hai ki answer kis par based tha."},
+  {"title": "Training ke baare me aam galtiyan", "head": ["Galti", "Galat kyun hai", "Iske badle"], "rows": [
+    ["\"Jaise jaise main type karta hu, model mere chats se seekhta hai\"", "Answer dete waqt weights frozen hote hain", "Baad ki kisi bhi training ko data-policy ka sawaal samjho; terms padho"],
+    ["Is hafte ke facts jodne ke liye fine-tuning", "Facts unreliably yaad aate hain aur purane ho jate hain", "Request ke waqt document retrieve karo"],
+    ["20 lagbhag ek jaise examples par tuning", "Model us ek pattern ko copy karta hai", "Varied, checked examples plus ek held-out set"],
+    ["Benchmark rank se model chunna", "Benchmarks tumhara task nahi hain", "Apna eval chalao"],
+    ["Safety training se app protect hone ki ummeed", "Wo sirf risk kam karti hai", "Code me permissions aur checks jodo"]
+  ]},
+  {"title": "Khud try karo", "text": "Teen needs lo aur prompting, retrieval ya fine-tuning chuno, har ek ka ek sentence me reason ke saath: (a) answers me is mahine ki price list use honi chahiye, (b) replies bahut lambe hain, (c) ek chhote, sasta model ko lakhon tickets ek hi tarah label karne hain. Achha answer: (a) **retrieval**, kyunki facts badalte hain; (b) **prompting**, kyunki ek instruction se theek ho jata hai; (c) pehle prompting try karo aur agar chhota model tumhara target score nahi pahunch pata to **fine-tuning** par jao."},
+  {"title": "Interview corner", "items": [
+    {"q": "Base model vs instruct ya chat model?", "a": "Base model sirf pretrain hua hai aur text continue karta hai. Chat model instruction aur preference tuning se bhi guzra hai, isliye wo instructions follow karta hai aur baat-cheet karta hai."},
+    {"q": "RLHF kya hai aur zaruri kyun hai?", "a": "Pretraining likely text ke liye optimise karti hai, helpful ya safe text ke liye nahi. RLHF human preference data use karta hai, aksar reward model ke zariye, taaki behaviour wahi ho jo log asal me chahte hain."},
+    {"q": "RAG vs fine-tuning?", "a": "RAG request ke waqt input me knowledge deta hai. Fine-tuning behaviour shape karne ke liye weights badalti hai. Badalte facts ke liye RAG, consistent behaviour ke liye fine-tuning."}
+  ]},
+  {"items": [
+    "Pretraining knowledge deti hai par sirf text continuation",
+    "Instruction tuning chat format aur requests follow karna sikhati hai",
+    "Preference tuning tone aur helpfulness shape karti hai, sycophancy ke risk ke saath",
+    "Reasoning training cheezein work out karna sikhati hai, token cost par",
+    "Pehle prompting, phir retrieval, phir fine-tuning try karo"
+  ]}
+ ]
+}

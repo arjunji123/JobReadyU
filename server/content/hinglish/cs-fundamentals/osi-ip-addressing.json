@@ -1,0 +1,127 @@
+{
+ "title": "OSI/TCP-IP Layers, IP Addressing aur Subnetting",
+ "summary": "Network layers, encapsulation, MAC vs IP vs port, subnets aur CIDR, VLSM, DHCP, routing, NAT aur IPv6.",
+ "part": "Part 2 · Computer Networks",
+ "blocks": [
+  {"text": "Pehle network ke words"},
+  {"text": "**Network** un devices ka set hai jo data exchange kar sakte hain. **Host** us par koi bhi device hai. **Client** kuch maangta hai aur **server** jawab deta hai. Data chhote chhote chunks me travel karta hai jinhe **packets** kehte hain, har packet apni destination saath lekar chalta hai, isliye kai conversations same wires share kar sakti hain (**packet switching**). **Protocol** baat karne ke agreed rules ka set hai."},
+  {"title": "Basic vocabulary", "head": ["Term", "Matlab"], "rows": [["**LAN / WAN**", "Local network (ghar, office) / shehron ya deshon ke paar ka network"], ["**Bandwidth**", "Link ek second me kitna data le ja sakta hai (pipe ki chaudai)"], ["**Latency**", "Ek cheez ko pahunchne me kitna time lagta hai (pipe ki lambai)"], ["**RTT**", "Round-trip time: jaana aur wapas aana"], ["**ISP**", "Internet service provider, wo company jo tumhe connect karti hai"]]},
+  {"title": "Real life me", "text": "Parcel bahar desh bhejna. Tum letter likhte ho (application). Courier use numbered box me daalta hai taaki khoye hue boxes pakde ja sakein (transport). Box par poora destination address lagta hai (network). Raaste ki har van, plane aur truck sirf agle leg ke liye apna label lagati hai (link). Box ka address kabhi nahi badalta; leg wale labels badalte rehte hain."},
+  {"text": "Networks layers me kyun banaye jaate hain"},
+  {"text": "Email bhejne me wires, radio, continents ke paar routing, reliable delivery aur ek text format sab shaamil hain. Ise koi ek gole me design nahi karta. Networks **layers** me baante jaate hain: har layer ek problem solve karti hai, sirf apne neeche wali layer use karti hai, aur apne upar wali ko ek saaf service deti hai. Wi-Fi ko Ethernet se badal do, tumhare browser ko farak nahi padta."},
+  {"title": "OSI model (7 layers) vs TCP/IP (4 layers)", "caption": "OSI teaching model hai; TCP/IP wo hai jo internet asal me chalata hai. Interviewers dono sunna chahte hain.", "layers": [
+   {"label": "7 · Application", "sub": "HTTP, DNS, SMTP, FTP: user program jo bolta hai"},
+   {"label": "6 · Presentation", "sub": "encoding, compression, encryption (TLS aksar yahin rakha jaata hai)"},
+   {"label": "5 · Session", "sub": "dialogues kholti, chalaati aur band karti hai"},
+   {"label": "4 · Transport", "sub": "TCP / UDP: ports, reliability, flow control. Unit: segment / datagram"},
+   {"label": "3 · Network", "sub": "IP, routers: logical addressing aur routing. Unit: packet"},
+   {"label": "2 · Data Link", "sub": "Ethernet, Wi-Fi, MAC addresses, switches. Unit: frame"},
+   {"label": "1 · Physical", "sub": "cables, radio, voltage, light. Unit: bits"}
+  ]},
+  {"title": "Dono models ka mapping", "head": ["TCP/IP layer", "OSI layers", "Examples", "Device"], "rows": [["Application", "5, 6, 7", "HTTP, DNS, SMTP, SSH", "Proxy, L7 firewall"], ["Transport", "4", "TCP, UDP, QUIC", "L4 load balancer"], ["Internet", "3", "IP, ICMP", "Router"], ["Link", "1, 2", "Ethernet, Wi-Fi, ARP", "Switch, network card, hub"]]},
+  {"text": "Diagram ki chhoti glossary: **HTTP** web ka protocol hai, **DNS** names ko addresses me badalta hai, **TLS** encrypt karta hai, **TCP** aur **UDP** programs ke beech data pahunchate hain, **IP** use networks ke beech le jaata hai. Har ek ka apna section aage aayega. **Proxy** beech me baitha server hai, aur **firewall** unwanted traffic ko block karta hai. ARP ko aksar layer 2 aur 3 ke beech rakha jaata hai."},
+  {"text": "Ek memory trick (upar se neeche): **A**ll **P**eople **S**eem **T**o **N**eed **D**ata **P**rocessing (Application se Physical tak). Neeche se upar: Please Do Not Throw Sausage Pizza Away."},
+  {"text": "Encapsulation: Russian-doll wala idea"},
+  {"text": "Data jab stack me neeche jaata hai, har layer use apne **header** me lapet deti hai, jo kuch bytes ki control information hota hai (Ethernet ek trailer bhi lagata hai). Receiver par har layer apna header utaarti hai aur payload ko upar bhej deti hai."},
+  {"title": "HTTP request ka encapsulation", "steps": [
+   {"label": "HTTP data", "sub": "GET /index"},
+   {"label": "TCP segment", "sub": "+ ports, seq #"},
+   {"label": "IP packet", "sub": "+ src/dst IP, TTL"},
+   {"label": "Ethernet frame", "sub": "+ MAC addrs, CRC"}
+  ], "edges": ["TCP header lagao", "IP header lagao", "frame header lagao"]},
+  {"text": "Us picture ki do cheezon ko ek line chahiye. **TTL** (time to live) ek counter hai jise har router 1 se ghatata hai; 0 par packet drop ho jaata hai, isliye loops hamesha nahi chal sakte. **CRC** (cyclic redundancy check) frame ke bits se nikala gaya ek number hai; receiver use dobara nikalta hai, aur mismatch ka matlab frame kharab hua aur use fenk diya jaata hai. Aur simple checks hain **parity bit** (koi bhi ek flipped bit pakadta hai) aur **checksum**."},
+  {"text": "Kharab bits ko pakadna"},
+  {"text": "**Even parity** me ek extra bit aise jodta hai ki 1s ki total ginti even ho. Data `1011001` me chaar 1s hain, to parity bit 0 hai. Koi bhi ek bit flip ho to ginti odd ho jaati hai, jise receiver notice kar leta hai. Do bits flip ho jayein to ginti phir even ho jaati hai, to kharabi nikal jaati hai. **CRC** kaafi mazboot hai: sender bits ko ek agreed pattern se divide karta hai aur remainder bhej deta hai, jo errors ke bursts pakad leta hai."},
+  {"title": "Teen addresses: kaun sa layer kiska maalik", "head": ["Address", "Layer aur example", "Kise identify karta hai", "Har hop par badalta hai?"], "rows": [["**MAC**", "2: `3C:22:FB:9A:11:0E`", "Local link par ek network card", "**Haan**, har router rewrite karta hai"], ["**IP**", "3: `192.168.1.7`", "Ek host, end to end", "Nahi (NAT ko chhodkar)"], ["**Port**", "4: `443`", "Host par ek program", "Nahi (NAT ko chhodkar)"]]},
+  {"title": "Switch vs router", "text": "**Hub** andhadhund sab kuch har port par repeat karta hai. **Switch** (L2) seekhta hai ki kaun sa MAC kis port par baitha hai aur frames sirf wahin bhejta hai, ek LAN ke andar. **Router** (L3) IP addresses se networks ke beech packets forward karta hai. ARP gond ka kaam karta hai: 'kiske paas 192.168.1.1 hai? uska MAC batao'."},
+  {"q": "Ek packet tumhare laptop se do routers ke through server tak jaata hai, raaste me koi NAT nahi. Poore safar me kaun se addresses same rehte hain?", "options": ["Sirf MAC addresses", "MAC aur IP dono", "Source aur destination IP addresses", "Koi nahi, har router dono rewrite karta hai"], "why": "IP addresses dono ends ko naam dete hain. MAC addresses sirf current link ke agle hop ko naam dete hain, isliye har router naye likhta hai."},
+  {"text": "Walkthrough: door ke server tak tumhara pehla packet"},
+  {"text": "Tumhara laptop `192.168.1.9` hai, subnet mask `255.255.255.0` hai (to `192.168.1` network part hai), router `192.168.1.1` hai, aur server `203.0.113.10` hai. Laptop network parts compare karta hai, dekhta hai ki server uske apne subnet par **nahi** hai, aur packet router ko bhejne ka decide karta hai. Isliye use router ka MAC address chahiye, server ka nahi."},
+  {"title": "ARP, phir router tak ek hop, phir aage", "messages": [
+   {"text": "ARP broadcast: 192.168.1.1 kiske paas hai?"},
+   {"text": "ARP reply: wo mere MAC par hai"},
+   {"text": "frame router MAC ko, IP 203.0.113.10 ko"},
+   {"text": "naya frame, TTL 1 kam, NAT source badalta hai"},
+   {"text": "reply public IP ko"},
+   {"text": "NAT 192.168.1.9 wapas lagata hai"}
+  ]},
+  {"title": "Har leg par wire par kya hota hai", "head": ["Leg", "Source MAC se destination MAC", "Source IP se destination IP"], "rows": [["Laptop se router", "laptop se router (ghar wala side)", "192.168.1.9 se 203.0.113.10"], ["Router se agle router", "router (internet side) se next hop", "router ka public IP se 203.0.113.10"], ["Aakhri router se server", "aakhri router se server", "router ka public IP se 203.0.113.10"]]},
+  {"title": "Collision aur broadcast domains", "head": ["Device", "Collision domains todta hai?", "Broadcast domains todta hai?"], "rows": [["Hub", "Nahi: sab ek hi share karte hain", "Nahi"], ["Switch", "Haan: har port ka ek", "Nahi (jab tak VLANs, virtual LANs, me na baanto)"], ["Router", "Haan", "**Haan**"]]},
+  {"text": "IP addressing: IPv4, 60 second me"},
+  {"text": "IPv4 address 32 bits ka hota hai, chaar decimal bytes me likha jaata hai: `192.168.10.37`. Isme ek **network part** aur ek **host part** hota hai; **subnet mask** (ya CIDR prefix) batata hai ki split kahan hai. `/26` ka matlab pehle 26 bits network hain, host ke liye 6 bits bachte hain. Is slash style ko **CIDR** (classless inter-domain routing) kehte hain. **Subnet** addresses ka aisa ek block hai. (Bits aur binary pehle lecture me samjhaye gaye hain.)"},
+  {"title": "192.168.10.37/26 binary me", "caption": "Pehle 26 bits = network. Aakhri 6 bits = host. AND ka matlab: bit sirf wahin rakho jahan address aur mask dono me 1 ho. Isse network address milta hai.", "rows": [
+   {"label": "address"},
+   {"label": "mask /26"},
+   {"label": "network"}
+  ]},
+  {"text": "Phone number ko area code ke saath socho. Mask sirf ye batata hai ki **shuru ke kitne bits area code hain**. Same area code wale do devices seedhe baat kar sakte hain. Codes alag hon to packet router ko de diya jaata hai."},
+  {"items": [
+   {"title": "Per subnet hosts", "text": "Pehla address network ka naam hai aur aakhri **broadcast** address hai (subnet me sabke liye). To usable hosts = 2^(32 − prefix) − 2. /26 ke liye: 2⁶ − 2 = **62** usable (network address aur broadcast ko hatakar)."},
+   {"title": "Block size", "text": "**Octet** un chaar bytes me se ek hai. Wo octet dekho jahan mask na 255 hai na 0: 256 − 192 = **64**. Subnets 0, 64, 128, 192 se shuru hote hain."},
+   {"title": "192.168.10.37 dhundho", "text": "37, 0–63 me aata hai, to network = 192.168.10.**0**, broadcast = 192.168.10.**63**, usable hosts .1 se .62."}
+  ]},
+  {"title": "CIDR cheat-sheet", "head": ["Prefix", "Mask", "Addresses", "Usable hosts"], "rows": [["/8", "255.0.0.0", "16,777,216", "16,777,214"], ["/16", "255.255.0.0", "65,536", "65,534"], ["/24", "255.255.255.0", "256", "254"], ["/26", "255.255.255.192", "64", "62"], ["/30", "255.255.255.252", "4", "2 (point-to-point links)"], ["/32", "255.255.255.255", "1", "ek akela host"]]},
+  {"title": "subnet.py", "notes": [
+   {"text": "subnets() ek block ko chhote blocks me todta hai"},
+   {"text": "hosts() network aur broadcast addresses ko chhod deta hai"},
+   {"text": "Membership test bilkul wahi mask-and-compare hai jo router karta hai"}
+  ]},
+  {"text": "Doosra example: split teesre octet me hai"},
+  {"text": "`172.16.45.14/20` ka subnet dhundho. /20 mask `255.255.240.0` hai. Teesre octet me block size 256 − 240 = **16** hai, to blocks 0, 16, 32, 48 se shuru hote hain. Value 45, 32 wale block me aati hai. Network = **172.16.32.0**, broadcast = **172.16.47.255**, usable hosts = 2¹² − 2 = **4094**."},
+  {"text": "Mask-and-compare sirf kuch lines ka code hai. Ise khud likhne se dikhta hai ki isme koi jaadu nahi: address ek 32-bit number hai, aur AND network bits ko rakh leta hai."},
+  {"title": "mask_by_hand.py", "notes": [
+   {"text": "Chaar bytes ek number me pack"},
+   {"text": "prefix jitne 1s, phir 0s"},
+   {"text": "AND sirf network bits rakhta hai"},
+   {"text": "Broadcast address ke liye har host bit ko 1 kar do"}
+  ]},
+  {"text": "VLSM: ek block se alag alag sizes"},
+  {"text": "**Variable-length subnet masking** har department ko bas utna deta hai jitna use chahiye. `192.168.10.0/24` ko 100, 50, 25 hosts ki teams aur do routers ke beech ek link ke liye split karo. **Sabse bada pehle** allocate karo."},
+  {"title": "VLSM plan", "head": ["Zarurat", "Subnet", "Usable range", "Broadcast"], "rows": [["100 hosts", "`.0/25`", ".1 se .126", ".127"], ["50 hosts", "`.128/26`", ".129 se .190", ".191"], ["25 hosts", "`.192/27`", ".193 se .222", ".223"], ["2 (router link)", "`.224/30`", ".225 se .226", ".227"]]},
+  {"q": "/27 subnet me kitne usable host addresses hote hain?", "options": ["32", "30", "62", "28"], "why": "/27 me 5 host bits bachte hain: 2^5 = 32 addresses, network aur broadcast hatao to 30 usable."},
+  {"text": "Address classes (purani, par abhi bhi poochhi jaati hain)"},
+  {"text": "CIDR se pehle pehla byte network ka size decide karta tha. Is **classful** scheme me bahut saare addresses barbaad hote the aur ab routing ke liye use nahi hoti, phir bhi interviewers ranges poochhte hain."},
+  {"title": "IPv4 classes", "head": ["Class", "Pehla octet", "Default mask", "Kiske liye"], "rows": [["A", "1 se 126", "/8", "Bahut bade networks"], ["B", "128 se 191", "/16", "Medium networks"], ["C", "192 se 223", "/24", "Chhote networks"], ["D", "224 se 239", "none", "Multicast (ek sender, ek chuna hua group)"], ["E", "240 se 255", "none", "Reserved"]]},
+  {"title": "Special addresses jo tumhe milenge", "head": ["Address", "Matlab"], "rows": [["`127.0.0.1` (poora `127.0.0.0/8`)", "Loopback: yahi machine, jise localhost bhi kehte hain"], ["`0.0.0.0`", "Server me: mere saare addresses par suno. Routing me `0.0.0.0/0` ka matlab \"sab kuch\""], ["`255.255.255.255`", "Local link par sabko broadcast"], ["`169.254.x.x`", "Khud se assign hua: machine ne DHCP se maanga par jawab nahi mila"]]},
+  {"text": "Address milna aur raasta dhundhna"},
+  {"text": "Tumhare laptop ko aam taur par address apne aap **DHCP** (Dynamic Host Configuration Protocol) se milta hai, jo ghar me tumhare router me chalta hai. IP ke saath use subnet mask, **default gateway** (subnet ke bahar ki har cheez ke liye router) aur ek DNS server bhi milta hai."},
+  {"title": "DHCP: chaar messages (DORA)", "messages": [
+   {"text": "Discover (broadcast)"},
+   {"text": "Offer: 192.168.1.9 use karo"},
+   {"text": "Us address ki Request"},
+   {"text": "Acknowledge, lease time ke saath"}
+  ]},
+  {"text": "**Router** ek routing table rakhta hai. Har packet ke liye wo **longest prefix** wali matching entry chunta hai, yaani sabse specific wali."},
+  {"title": "10.1.2.7 ka packet kahan jayega?", "head": ["Route", "Match?", "Next hop"], "rows": [["`0.0.0.0/0` (default)", "Haan, sab match", "Internet router"], ["`10.0.0.0/8`", "Haan", "Router A"], ["`10.1.0.0/16`", "Haan", "Router B"], ["`10.1.2.0/24`", "**Haan, sabse lamba**", "**Router C**"]]},
+  {"title": "Routing aur helper protocols", "head": ["Protocol", "Kaam"], "rows": [["**OSPF**", "Ek organisation ke andar routing; har router ek map banata hai aur shortest paths nikalta hai"], ["**RIP**", "Purani inside-routing jo hops gintee hai"], ["**BGP**", "Organisations ke beech routing; internet ko jodke rakhta hai"], ["**ICMP**", "Error aur test messages; `ping` isse chalta hai"], ["**traceroute**", "Ek tool: TTL 1, 2, 3 ... ke packets bhejta hai taaki har router baari baari se report kare"]]},
+  {"text": "Private addresses, NAT aur IPv6"},
+  {"text": "IPv4 me sirf lagbhag 4.3 billion addresses hain, jo saalon pehle khatam ho gaye. Jugaad ye hai: **private ranges** reserve karo jinhe koi bhi ghar ya office reuse kar sakta hai, aur router unhe ek public IP me translate kar de. Wahi translation **NAT** hai."},
+  {"title": "Private IPv4 ranges (RFC 1918)", "head": ["Range", "CIDR", "Typical use"], "rows": [["10.0.0.0 – 10.255.255.255", "10.0.0.0/8", "Badi companies, cloud VPCs"], ["172.16.0.0 – 172.31.255.255", "172.16.0.0/12", "Docker ka default network, mid-size LANs"], ["192.168.0.0 – 192.168.255.255", "192.168.0.0/16", "Ghar ke Wi-Fi routers"]]},
+  {"title": "Ghar ke router par NAT (PAT)", "caption": "Kai private devices ek public IP share karte hain; router ek table rakhta hai jo (private IP:port) ko (public IP:port) se map karti hai.", "edges": [
+   {"label": "src port 50001"},
+   {"label": "src port 50001"},
+   {"label": "103.21.4.8:40001 / :40002"}
+  ]},
+  {"title": "IPv6", "text": "128-bit addresses (`2001:db8::1`), NAT ki zarurat nahi, broadcast nahi (uski jagah multicast), simplified header. Adoption Google traffic ka 40% se kaafi upar hai aur India me Jio jaise mobile carriers zyadatar IPv6 par hain. Dual-stack (dono ek saath) common transition hai."},
+  {"text": "NAT side effect me thodi security deta hai (bahar se koi seedha andar connect nahi kar sakta), lekin NAT firewall nahi hai. Port forwarding se tum khud usme ched kar sakte ho."},
+  {"text": "Troubleshooting neeche se upar"},
+  {"title": "Symptom, sambhavit cause, check", "head": ["Symptom", "Sambhavit cause", "Check"], "rows": [["Address `169.254` se shuru hota hai", "DHCP ka jawab nahi aaya", "Cable ya Wi-Fi, router restart; `ipconfig` (Windows) ya `ip addr` (Linux)"], ["Gateway ko ping nahi ho raha", "Local link problem ya galat subnet mask", "Apna address aur mask router se compare karo"], ["`ping 8.8.8.8` chalta hai par names nahi khulte", "DNS problem", "`nslookup example.com`"], ["Ek site slow ya unreachable hai", "Raaste me kahin problem", "`traceroute` (Windows par `tracert`)"], ["Ping fail hota hai par website khulti hai", "Firewall ICMP block kar raha hai", "Asli port test karo, jaise `curl -v` se"]]},
+  {"title": "Subnetting ki phisalan", "text": "Usable hosts ke liye 2 ghatana mat bhoolo, aur aisa block mat chuno jo bilkul hosts ki sankhya ke barabar ho: 30 hosts /27 me fit hote hain, lekin 31 ya 32 ke liye /26 chahiye. Ye bhi yaad rakho ki router khud bhi ek usable address leta hai."},
+  {"title": "Khud try karo", "text": "`10.20.30.200/28` ke liye mask, network address, broadcast address aur usable range nikalo. Sahi answer: mask `255.255.255.240`, network `10.20.30.192`, broadcast `10.20.30.207`, usable `.193` se `.206` (14 hosts). `describe('10.20.30.200', 28)` se confirm karo."},
+  {"title": "Interview round: layers aur addressing", "items": [
+   {"q": "OSI aur TCP/IP models me kya difference hai?", "a": "OSI 7-layer reference model hai (application, presentation, session, transport, network, data link, physical) jo teaching ke liye use hota hai; TCP/IP 4-layer practical model hai jo internet use karta hai (application, transport, internet, link), jisme OSI ki layers 5-7 aur 1-2 merge hain. TCP/IP protocols pehle aaye aur model unhe describe karta hai."},
+   {"q": "Routers, switches aur hubs kis layer par kaam karte hain?", "a": "Routers layer 3 par, switches layer 2 par (multilayer wale 3 par bhi), hubs layer 1 par."},
+   {"q": "MAC vs IP address?", "a": "MAC NIC me burn hua hardware address hai, flat hota hai, sirf local link par matlab rakhta hai, aur har hop par rewrite hota hai. IP logical hierarchical address hai jo end-to-end routing ke liye use hota hai."},
+   {"q": "ARP kya hai?", "a": "Address Resolution Protocol: local network par request broadcast karke aur reply cache karke IP address ko MAC address se map karta hai."},
+   {"q": "NAT kya hai aur kyun use hota hai?", "a": "Router outgoing packets ka source IP/port apne public IP se rewrite karta hai aur replies forward karne ke liye ek translation table rakhta hai. Isse kai private hosts ek public IPv4 address share kar sakte hain, aur address space bachta hai."},
+   {"q": "10.0.0.0/22 me kitne hosts hote hain?", "a": "32 − 22 = 10 host bits, to 2^10 − 2 = 1022 usable hosts."}
+  ]},
+  {"items": [
+   "Layers: neeche jaate hue har layer header jodti hai (encapsulation), upar jaate hue hata deti hai.",
+   "Link = MAC, frames, switches. Network = IP, packets, routers. Transport = ports, segments, TCP/UDP.",
+   "Usable hosts = 2^(32 − prefix) − 2; block size = 256 − mask octet.",
+   "Private ranges: 10/8, 172.16/12, 192.168/16; NAT/PAT se kai devices ek public IP share karte hain.",
+   "MAC har hop par badalta hai, IP end-to-end rehta hai (NAT aane tak)."
+  ]}
+ ]
+}

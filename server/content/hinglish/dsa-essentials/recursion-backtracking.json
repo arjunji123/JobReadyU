@@ -1,0 +1,174 @@
+{
+ "title": "Recursion & backtracking",
+ "summary": "Function par bharosa rakho ki wo apne se chhote version ko solve kar lega, phir wahi idea use karke har possibility explore karo, bina track khoye.",
+ "part": "Part 3 · Structures & recursion",
+ "blocks": [
+  {"text": "Recursion ek line me"},
+  {"text": "Recursive function problem ko **usi problem ki ek chhoti copy solve karke** hal karta hai aur answer ko combine kar deta hai. Isme bas do cheezein chahiye: ek **base case** (itna chhota ki seedha answer de do, yahi recursion ko rokta hai) aur ek **recursive case** (problem chhoti karo aur khud ko call karo)."},
+  {"title": "Aise socho", "text": "Tum queue me khade ho aur apni position jaanna chahte ho. Tum aage wale se poochte ho, \"Aap kaunse number par ho?\", wo apne aage wale se poochta hai. Sabse aage wala bolta hai \"1\". Phir sab 1 jodkar answer peeche pass karte hain. Sabse aage wala banda base case hai."},
+  {"title": "factorial.js", "notes": [
+    {"text": "Iske bina function khud ko hamesha call karta rahega → \"Maximum call stack size exceeded\""},
+    {"text": "Har call par problem ek se chhoti hoti hai, isliye hum hamesha base case ki taraf badhte hain"}
+  ]},
+  {"text": "Computer in sab adhoore calls ko yaad kaise rakhta hai? Wo ek **call stack** rakhta hai: ek pile jisme har naya call upar rakha jaata hai, aur sirf sabse upar wala chal raha hota hai. Wo return kare to hata diya jaata hai aur uske neeche wala aage badhta hai. Pile ki har entry ek **stack frame** hai jisme us call ke apne variables hote hain."},
+  {"title": "factorial(3) compute karte waqt call stack (top = abhi chal raha hai)", "layers": [
+    {"label": "factorial(1)", "sub": "base case → 1 return karta hai"},
+    {"label": "factorial(2)", "sub": "wait kar raha hai: 2 * factorial(1)"},
+    {"label": "factorial(3)", "sub": "wait kar raha hai: 3 * factorial(2)"},
+    {"label": "main", "sub": "factorial(3) call karta hai"}
+  ], "caption": "Har call ko apna stack frame milta hai jisme uska apna n hota hai. Base case return kare to frames ek ek karke unwind hote hain: 1 → 2 → 6. Depth n matlab O(n) space."},
+  {"text": "**Neeche** jaate waqt kuch multiply nahi hota. `factorial(3)` ek sticky note par \"3 x ?\" likhta hai aur \"?\" dhundne chala jaata hai. Jab sabse neeche wala call 1 batata hai tabhi notes bharte hain, naye wale pehle."},
+  {"title": "Teen sawaal", "text": "1) Sabse **chhota input** kaunsa hai jiska answer seedha de sakta hu (base case)? 2) Input ko ek step se **chhota** kaise karu? 3) Maan lo chhote ka answer sahi hai, to usse apna answer kaise **banau**? Har call ko dimaag me trace mat karo; bharosa karo, phir ek chhote example se verify karo."},
+  {"text": "Jab recursion tree banata hai"},
+  {"text": "Factorial ek akeli chain banata hai. Fibonacci khud ko **do baar** call karta hai, isliye calls ka tree ban jaata hai, aur wahi sub-problems baar baar aate hain."},
+  {"title": "fib(4): repeated kaam gino", "root": {"label": "fib(4)", "children": [
+    {"label": "fib(3)", "children": [
+      {"label": "fib(2)", "children": [{"label": "fib(1)"}, {"label": "fib(0)"}]},
+      {"label": "fib(1)"}
+    ]},
+    {"label": "fib(2)", "children": [{"label": "fib(1)"}, {"label": "fib(0)"}]}
+  ]}, "caption": "fib(2) do baar compute hota hai. fib(40) ke liye naive tree me 30 crore se zyada calls hoti hain: O(2ⁿ). Ye picture yaad rakho; dynamic programming ki poori wajah yahi hai."},
+  {"q": "Naive recursive fib(n) ki space complexity kya hai?", "options": ["O(1)", "O(n)", "O(2ⁿ)", "O(log n)"], "why": "Time exponential hai, lekin stack me ek samay par sirf EK root-to-leaf path hota hai, jo n frames gehra hai. Time aur space me bahut fark ho sakta hai."},
+  {"text": "Backtracking = recursion jo try karta hai, phir undo karta hai"},
+  {"text": "Backtracking saare possible choices par brute-force search hai, jo ek **decision tree** ki tarah banta hai. Har level par hum kuch **choose** karte hain, aur gehre **explore** karte hain, phir **un-choose** (undo) karte hain taaki agla sibling saaf state se shuru ho. Jahan adhoora choice pehle hi koi rule tod de, wahan hum **prune** karte hain aur us branch me jaate hi nahi."},
+  {"items": [
+    {"title": "Choose", "text": "Current `path` me ek option jodo (aur use used mark karo)."},
+    {"title": "Explore", "text": "Baaki positions decide karne ke liye recurse karo."},
+    {"title": "Un-choose", "text": "State restore karne ke liye use wapas hatao (pop / unmark)."},
+    {"title": "Record", "text": "Jab path poora answer ho, use results me **copy** karo (`[...path]`)."}
+  ]},
+  {"text": "Subsets (power set)"},
+  {"text": "`[1, 2, 3]` ke liye `2³ = 8` subsets hain. Hum har ek ko aise banate hain ki baad ke kaun se elements jodne hain wo choose karein, aur `start` index ke saath hamesha aage badhein taaki `[1, 2]` ke baad `[2, 1]` kabhi na bane."},
+  {"title": "[1,2,3] ke subsets: har node ek answer hai", "root": {"label": "[ ]", "children": [
+    {"label": "[1]", "children": [
+      {"label": "[1,2]", "children": [{"label": "[1,2,3]"}]},
+      {"label": "[1,3]"}
+    ]},
+    {"label": "[2]", "children": [{"label": "[2,3]"}]},
+    {"label": "[3]"}
+  ]}, "caption": "Edge = \"nums[i] jodo\". [1,2,3] khatam hone ke baad hum 3 pop karte hain, phir 2 pop, phir 3 try karte hain → [1,3]. Pop karna hi \"backtrack\" hai."},
+  {"tabs": [
+    {"label": "JavaScript", "notes": [
+      {"text": "Copy push karo! path badalta rehta hai, reference push karoge to end me n khali arrays milenge"},
+      {"text": "start pehle ke elements ko dobara use hone se rokta hai aur duplicate orderings bachata hai"},
+      {"text": "i + 1 (start + 1 nahi): agla element abhi liye hue element ke baad aana chahiye"},
+      {"text": "Backtrack step. Bhool gaye to path badhta hi jayega"}
+    ]},
+    {"label": "Python"},
+    {"label": "Java"}
+  ]},
+  {"text": "`path` ek shared notepad hai jis par har call likhta hai. Ek branch explore karne ke liye pencil se 2 likha, to wapas aakar mita do, nahi to agli branch tumhare bache hue nishaan ke saath shuru hogi. Aur answer mile to page ki photo le lo (`[...path]`), kyunki page badalta rahega."},
+  {"text": "Complexity: `2ⁿ` subsets hain aur har ek ko copy karne me zyada se zyada `n` lagta hai, to `O(n · 2ⁿ)`. Ye bach nahi sakta kyunki output ka size hi itna hai."},
+  {"title": "Dry run: subsets([1, 2, 3]) ke pehle moves", "head": ["Call", "Action", "`path`", "`result` me jud gaya"], "rows": [
+    ["dfs(0)", "record", "[]", "[]"],
+    ["dfs(0)", "1 choose karo, dfs(1) call karo", "[1]", "[1]"],
+    ["dfs(1)", "2 choose karo, dfs(2) call karo", "[1,2]", "[1,2]"],
+    ["dfs(2)", "3 choose karo, dfs(3) call karo", "[1,2,3]", "[1,2,3]"],
+    ["dfs(3)", "loop khali hai, return; 3 pop karo", "[1,2]", "-"],
+    ["dfs(1)", "2 pop karo, 3 choose karo", "[1,3]", "[1,3]"],
+    ["dfs(0)", "3 pop, 1 pop, 2 choose karo", "[2]", "[2]"]
+  ]},
+  {"text": "Permutations"},
+  {"text": "Yahan order matter karta hai, isliye har position par hum **koi bhi unused** element utha sakte hain. Kaun se elements `path` me hain ye hum ek `used` array se track karte hain."},
+  {"title": "[1,2,3] ke permutations: answers leaves hain", "root": {"label": "[ ]", "children": [
+    {"label": "1", "children": [
+      {"label": "12", "children": [{"label": "123"}]},
+      {"label": "13", "children": [{"label": "132"}]}
+    ]},
+    {"label": "2", "children": [
+      {"label": "21", "children": [{"label": "213"}]},
+      {"label": "23", "children": [{"label": "231"}]}
+    ]},
+    {"label": "3", "children": [
+      {"label": "31", "children": [{"label": "312"}]},
+      {"label": "32", "children": [{"label": "321"}]}
+    ]}
+  ]}},
+  {"title": "permutations.js", "notes": [
+    {"text": "Base case: poori length ka path ek complete permutation hai"},
+    {"text": "Jo elements is branch me pehle se rakhe ja chuke hain unhe skip karo"},
+    {"text": "DONO changes undo karo: path se hatao aur used unmark karo"},
+    {"text": "n! results, O(n · n!) time"}
+  ]},
+  {"text": "Pruning: Combination Sum"},
+  {"text": "Candidates `[2, 3, 6, 7]`, target `7`; har number dobara use ho sakta hai. Sort karo, aur jaise hi bacha hua total negative ho jaye, branch rok do. Pruning hi achhe backtracking solution aur slow solution me fark karti hai."},
+  {"title": "combinationSum.js", "notes": [
+    {"text": "Pruning: sorting ki wajah se hum break se loop ka baaki poora hissa kaat sakte hain"},
+    {"text": "Same number dobara use karne ke liye i pass karo; \"har number ek baar\" ke liye i + 1"}
+  ]},
+  {"text": "Input me duplicates: Subsets II"},
+  {"text": "`[1, 2, 2]` ke saath plain subsets code `[1, 2]` do baar deta hai, har 2 ke liye ek baar. Sort karo taaki barabar values saath baithein, phir tree ke **ek level** par har value sirf ek baar try karo."},
+  {"title": "subsetsWithDup.js", "notes": [
+    {"text": "Skip tabhi chalega jab barabar values padosi hon"},
+    {"text": "i > start ka matlab \"is value ka twin is level par pehle try ho chuka hai\". Gehre jaana (i === start) abhi bhi allowed hai"}
+  ]},
+  {"text": "Rules ko pruning banana: Generate Parentheses"},
+  {"text": "`n` bracket pairs ki saari well-formed strings banao. Har step par sirf do choices hain, aur har ek ka rule hai: `(` tab tak add kar sakte ho jab tak `n` se kam use hue hain, aur `)` tabhi jab wo kisi khuli hui ko band kare."},
+  {"title": "generateParentheses.js", "notes": [
+    {"text": "Rule 1: n se zyada kabhi open mat karo"},
+    {"text": "Rule 2: jo open nahi hai use close mat karo. Invalid strings banti hi nahi"},
+    {"text": "Strings immutable hoti hain, isliye har call ki apni copy hai aur undo karne ko kuch nahi"}
+  ]},
+  {"title": "n = 2 ke liye Generate Parentheses", "root": {"label": "empty", "children": [
+    {"label": "(", "children": [
+      {"label": "((", "children": [{"label": "(()", "children": [{"label": "(())"}]}]},
+      {"label": "()", "children": [{"label": "()(", "children": [{"label": "()()"}]}]}
+    ]}
+  ]}, "caption": "\")\" se shuru hone wali branch exist hi nahi karti: rule 2 ne use shuru hone se pehle hi prune kar diya."},
+  {"text": "Board par backtracking: N-Queens"},
+  {"text": "`n x n` chess board par `n` queens aise rakho ki koi do ek row, column ya diagonal share na karein. Har row me theek ek queen rakho. Teen Sets `O(1)` me bata dete hain ki \"ye column ya diagonal liya hua hai?\": ek diagonal ke cells ka `row - col` same hota hai, doosre diagonal ke cells ka `row + col`."},
+  {"title": "nQueens.js", "notes": [
+    {"text": "Har row me queen hai: ek solution"},
+    {"text": "Rakhne se pehle prune karo: attacked squares skip hote hain"},
+    {"text": "Choose"},
+    {"text": "Jo add kiya tha theek wahi un-choose karo"}
+  ]},
+  {"title": "Pehla 4-queens solution, [1, 3, 0, 2]", "rows": [
+    {"label": "row 0"},
+    {"label": "row 1"},
+    {"label": "row 2"},
+    {"label": "row 3"}
+  ]},
+  {"text": "Grid me backtracking: Word Search"},
+  {"title": "wordSearch.js", "notes": [
+    {"text": "Galat letter, board se bahar ya pehle se use hua: ye path chhod do"},
+    {"text": "Path ek cell ko do baar use nahi kar sakta"},
+    {"text": "Restore karo, taaki doosre paths us cell ko use kar sakein"},
+    {"text": "Koi bhi cell start ho sakta hai. L length ke word ke liye O(R x C x 3^L)"}
+  ]},
+  {"title": "Backtracking ke top bugs", "text": "(1) Copy ki jagah `path` hi push kar dena. (2) State undo karna bhool jaana (`pop`, `used[i] = false`). (3) Input me duplicates: sort karo, phir `if (i > start && nums[i] === nums[i - 1]) continue;`. (4) Pruning nahi, to 15 elements ka input bhi bahut der leta hai. (5) Base case missing → stack overflow."},
+  {"text": "Backtracking ke liye pehle dimaag me decision tree banao. Har node par poocho: \"Mere choices kya hain? Kab rukna hai? Kya undo karna hai?\" Uske baad code lagbhag khud likh jaata hai."},
+  {"title": "Backtracking cheat-sheet", "head": ["Problem", "Loop yahan se shuru", "Reuse allowed?", "Result size / time"], "rows": [
+    ["Subsets", "`start`, recurse `i + 1`", "nahi", "`2ⁿ`"],
+    ["Permutations", "`0`, `used` skip karo", "nahi", "`n!`"],
+    ["Combinations (n choose k)", "`start`, `path.length === k` par ruko", "nahi", "`C(n, k)`"],
+    ["Combination Sum", "`start`, recurse `i`", "haan", "target par depend"],
+    ["N-Queens / Sudoku", "row by row, pehle conflicts check karo", "nahi", "bahut pruning chahiye"],
+    ["Generate Parentheses", "open < n ho to `(`, close < open ho to `)` choose karo", "n/a", "Catalan number"]
+  ]},
+  {"q": "Hum result.push(path) ki jagah result.push([...path]) kyun likhte hain?", "options": ["Spread tez hai", "path baad me mutate hota hai, isliye snapshot store karna padta hai", "Path ko sort karne ke liye", "JS me zaruri hai"], "why": "Arrays references hote hain. Copy kiye bina har stored answer ek hi array ko point karta hai, jo saare pops ke baad khali ho jaata hai."},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["\"Maximum call stack size exceeded\"", "base case missing, ya input chhota nahi ho raha", "sabse chhote input (0 aur negatives samet) par base case check karo"],
+    ["Saare answers khali arrays hain", "`path` hi store kar diya", "`[...path]` store karo"],
+    ["Answers me bache hue items hain", "undo step missing hai", "call se pehle jo change kiya, call ke baad uska matching change hona chahiye"],
+    ["Same answer do baar aaya", "input me duplicate values", "sort karo, phir `i > start` se skip karo"],
+    ["Sahi hai par bahut slow", "pruning nahi hai", "recurse karne se pehle bure choices reject karo"]
+  ]},
+  {"title": "Khud try karo", "text": "`combine(n, k)` likho: `1..n` me se `k` numbers chunne ke saare tarike. `start` value use karo aur `path.length === k` par ruko. Sahi result: `combine(4, 2)` 6 lists deta hai, `[1,2]` se `[3,4]` tak, aur `combine(5, 5)` sirf `[1,2,3,4,5]` deta hai."},
+  {"title": "Practice & interview", "items": [
+    {"q": "Generate Parentheses (n = 3 → 5 strings).", "a": "dfs(open, close, current): open < n ho to \"(\" jodo; close < open ho to \")\" jodo; length 2n ho to record karo. Ye do conditions har invalid string prune kar deti hain, alag se check nahi chahiye."},
+    {"q": "Grid me Word Search.", "a": "Har cell ke liye jo word[0] se match kare, 4 directions me dfs karo. Cell ko visited mark karo (jaise temporarily \"#\" set karo), agle character ke liye recurse karo, phir use restore karo (backtrack)."},
+    {"q": "Palindrome Partitioning.", "a": "dfs(start): har end index ke liye jahan s[start..end] palindrome ho, wo piece choose karo, end + 1 se recurse karo, phir pop. Speed ke liye palindromes DP se pehle nikal lo."},
+    {"q": "Interview: Recursion vs iteration, recursion kab nuksan karta hai?", "a": "Gehri recursion stack overflow kar sakti hai (JS ~10k frames, Python default 1000) aur har frame ka overhead hota hai. Explicit stack ke saath loop me badlo, ya tail recursion me likho agar language use optimise kare (zyadatar JavaScript engines nahi karte)."},
+    {"q": "Interview: Recursion ki complexity kaise analyse karte ho?", "a": "Call tree banao: time = (nodes ki sankhya) × (har node ka kaam); space = max depth (aur koi extra structures). Branching b aur depth d ke liye ye lagbhag b^d hai."}
+  ]},
+  {"items": [
+    "Recursion ko base case chahiye aur ek call jo uski taraf badhe; chhote call par bharosa karo.",
+    "Har call ka apna stack frame hota hai; recursion depth n ki cost O(n) space hai.",
+    "Call tree banao: naive fib O(2ⁿ) time lekin O(n) space hai, aur kaam repeat karta hai (DP ki wajah).",
+    "Backtracking template: choose → explore → un-choose, leaf par COPY record karo.",
+    "Subsets start index use karte hain, permutations used[] array, combination sum i pass karke reuse karta hai.",
+    "Jaldi prune karo (sorting + break, constraint checks) aur sort ke baad duplicates skip karo."
+  ]}
+ ]
+}

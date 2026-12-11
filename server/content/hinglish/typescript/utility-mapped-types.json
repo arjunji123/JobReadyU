@@ -1,0 +1,127 @@
+{
+ "title": "Type operators, utility & mapped types",
+ "summary": "typeof, keyof, indexed access, Partial, Pick, Omit, Record, ReturnType aur unke peeche chhupe mapped types.",
+ "part": "Part 3 · Advanced typing",
+ "blocks": [
+  {"text": "Purane types se naye types banana"},
+  {"text": "Tum har type haath se nahi likhte. TypeScript tumhe doosre types se naye types **derive** karne deta hai: ek jagah badlo, baaki sab apne aap follow karte hain. Ye lecture teen chhote operators se shuru hota hai, phir ready-made *utility types* par jaata hai, aur end me unhe kholkar dekhta hai ki wo kaam kaise karte hain."},
+  {"title": "base-model.ts", "notes": [
+   {"text": "Hum is ek single source of truth se bahut saare types derive karenge"}
+  ]},
+  {"text": "typeof, keyof aur indexed access"},
+  {"text": "Ye teen **type operators** kisi aisi cheez se type banate hain jo tumhare paas pehle se hai. `typeof value` (jab ise wahan likho jahan type expected ho) variable ka type deta hai. `keyof T` kisi type ke property names deta hai. `T[\"name\"]`, jise **indexed access** kehte hain, ek property ka type deta hai."},
+  {"title": "type-operators.ts", "notes": [
+   {"text": "Type position me typeof ek value ka type padhta hai"},
+   {"text": "Property names ka ek union"},
+   {"text": "Union se index karo, types ka union milta hai"},
+   {"text": "[number] ka matlab \"is array ka koi bhi element\""}
+  ]},
+  {"title": "(typeof colors)[number] ko padhna", "steps": [
+   {"label": "colors", "sub": "ek value"},
+   {"label": "typeof colors", "sub": "readonly [\"red\", \"green\", \"blue\"]"},
+   {"label": "[number]", "sub": "koi bhi position"},
+   {"label": "Color", "sub": "\"red\" | \"green\" | \"blue\""}
+  ], "edges": ["typeof", "index", "result"]},
+  {"text": "`typeof colors` poochta hai \"is value ka type kya hai?\". Phir `[number]` poochta hai \"agar isse kisi bhi number se index karun to kya milega?\", yaani koi ek element. Nateeja: saare elements ka union. Types ko andar se bahar ki taraf solve karte hain, bilkul maths ke brackets ki tarah."},
+  {"title": "Do alag typeof", "text": "`if (typeof x === \"string\")` me ye JavaScript ka operator hai aur tumhare program me run hota hai. `type T = typeof x` me ye sirf TypeScript ka hai aur build time par gayab ho jaata hai."},
+  {"title": "Real life me", "text": "Spreadsheet formula numbers ko repeat karne ki jagah doosre cells ko point karta hai. Derived types bhi aise hi kaam karte hain: original badlo aur usse bane har type ka update ho jaata hai."},
+  {"text": "Indexed access nested data ke andar bhi pahunch jaata hai. Ye tab kaam aata hai jab koi library ya generated file ek bada type de aur tumhe uske ek chhote hisse ka type chahiye."},
+  {"title": "nested-access.ts", "notes": [
+   {"text": "Ek property ka type"},
+   {"text": "Array ke andar, phir \"koi bhi element\""},
+   {"text": "Item shape ki doosri copy maintain karne ki zarurat nahi"}
+  ]},
+  {"text": "Built-in utility types"},
+  {"title": "Cheat sheet (screenshot-worthy)", "head": ["Utility", "Kya karta hai", "User par example"], "rows": [
+   ["`Partial<T>`", "Saari props optional", "Patch/update payloads"],
+   ["`Required<T>`", "Saari props required", "Defaults lagne ke baad `?` hatao"],
+   ["`Readonly<T>`", "Saari props readonly", "Frozen config"],
+   ["`Pick<T, K>`", "Sirf keys K rakho", "`Pick<User, \"id\" | \"name\">`"],
+   ["`Omit<T, K>`", "Keys K hata do", "`Omit<User, \"password\">`"],
+   ["`Record<K, V>`", "Keys K aur values V wala object", "`Record<User[\"role\"], string[]>`"],
+   ["`Exclude<U, X>`", "Union se members hatao", "`Exclude<\"a\"|\"b\", \"a\">` → `\"b\"`"],
+   ["`Extract<U, X>`", "Union ke members rakho", "`Extract<string | number, number>`"],
+   ["`NonNullable<T>`", "null/undefined hatao", "`NonNullable<string | null>`"],
+   ["`ReturnType<F>`", "Function type ka return type", "`ReturnType<typeof fn>`"],
+   ["`Parameters<F>`", "Parameters ka tuple", "`Parameters<typeof fn>`"],
+   ["`Awaited<T>`", "Promise unwrap karo", "`Awaited<Promise<string>>`"]
+  ]},
+  {"title": "utility-in-action.ts", "notes": [
+   {"text": "API responses me password kabhi leak mat karo, use type me hi encode kar do"},
+   {"text": "Utilities ko compose karo: id nahi, baaki sab optional"},
+   {"text": "User[\"role\"] ek indexed-access type hai"},
+   {"text": "Real code se derive karo taki types kabhi us se alag na ho jaayein"}
+  ]},
+  {"text": "Union aur function helpers"},
+  {"text": "Utilities ka pehla group objects ko reshape karta hai. Doosra group **unions** par kaam karta hai, aur teesra **function types** se information nikalta hai. Ye tumhe wo dobara type karne se bachate hain jo pehle se maujood hai, khaaskar un library functions ke saath jo apne types export nahi karti."},
+  {"title": "union-and-function-helpers.ts", "notes": [
+   {"text": "Union se members hatao"},
+   {"text": "Sirf wahi rakho jo dono taraf ho"},
+   {"text": "Parameter list ek tuple ke roop me"},
+   {"text": "Result shape haath se likhne ki zarurat nahi"}
+  ]},
+  {"title": "Utility types shallow hote hain", "text": "`Readonly<Config>` `config.db = other` ko rokta hai, lekin `config.db.port = 1` phir bhi allowed hai. `Partial` ka bhi yahi haal hai: sirf pehla level optional banta hai. Agle lecture me ek recursive version dikhayenge."},
+  {"title": "omit-gotcha.ts", "notes": [
+   {"text": "Kuch bhi remove nahi hua"},
+   {"text": "Pick apni keys check karta hai"},
+   {"text": "Ek line ka helper jo ye gap band kar deta hai"}
+  ]},
+  {"text": "`Pick` apni keys check karta hai, `Omit` nahi. `Omit<User, \"pasword\">` jaisa typo chupchaap password ko tumhare \"public\" type me rehne deta hai. Ye ek famous gotcha hai."},
+  {"q": "PATCH /users/:id request ki body ke liye kaun sa type best hai, jahan `id` ke alawa koi bhi field bheji ja sakti hai?", "options": ["`Partial<User>`", "`Partial<Omit<User, \"id\">>`", "`Pick<User, \"id\">`", "`Required<User>`"], "why": "Omit id ko hata deta hai (wo editable nahi hai), aur Partial bachi hui fields ko optional bana deta hai."},
+  {"text": "Record ko completeness check ki tarah use karna"},
+  {"text": "Keys ke union ke saath `Record` use karoge to har member ki entry deni padegi. Ye pakka karne ka bahut practical tarika hai ki nayi value add hone par labels, colours ya handlers rah na jaayein."},
+  {"title": "status-labels.ts", "notes": [
+   {"text": "Ek list se runtime array bhi milta hai aur type bhi"},
+   {"text": "Koi member chhoota to turant error aata hai"},
+   {"text": "Wahi array bahar se aaye text ko validate karta hai"}
+  ]},
+  {"text": "Mapped types"},
+  {"text": "Ek **mapped type** keys ke union par loop chalata hai aur naya object type banata hai: `{ [K in Keys]: ... }`. Ise aise padho jaise ek `for...of` loop jo type-checking ke time chalta hai. `Partial`, `Readonly` aur `Pick` isi tarah likhe gaye hain."},
+  {"title": "MyPartial<{ id: number; name: string }>, ek-ek key karke", "rows": [
+   {"label": "keyof T"},
+   {"label": "T[K]"},
+   {"label": "result"}
+  ]},
+  {"text": "`[K in keyof T]` ko ek `for` loop ki tarah padho jo type-checking ke time chalta hai: \"T ke har property name K ke liye, ek property K banao\". `T[K]` ka matlab \"wo type jo pehle tha\". Loop ke andar `?` ya `readonly` laga do to har property ko mil jaata hai."},
+  {"title": "mapped.ts", "notes": [
+   {"text": "K in keyof T: har key par iterate karo; ? use optional banata hai"},
+   {"text": "-readonly modifier hata deta hai"},
+   {"text": "-? optionality hata deta hai (yahi Required hai)"},
+   {"text": "as har key ka naam badalta hai (template literal types: agla lecture)"}
+  ]},
+  {"text": "Mapped types roz ke code me bhi kaam aate hain. Jab do objects me hamesha same keys honi chahiye, ek ko doosre se derive kar do aur compiler dono ko sync me rakhega."},
+  {"title": "form-errors.ts", "notes": [
+   {"text": "Keys same, har value ek optional message"},
+   {"text": "Har rule ko apni field ka type milta hai"},
+   {"text": "Form field add karo to ye object update hone tak error dega"}
+  ]},
+  {"items": [
+   {"title": "Omit<User, \"id\"> se shuru", "text": "Built-in definition `Pick<T, Exclude<keyof T, K>>` hai."},
+   {"title": "keyof User", "text": "`\"id\" | \"name\" | \"email\" | \"password\" | \"role\"`"},
+   {"title": "Exclude \"id\" ko hata deta hai", "text": "`\"name\" | \"email\" | \"password\" | \"role\"`"},
+   {"title": "Pick un keys ko rakhta hai", "text": "Ek mapped type chaaron keys par chalta hai aur har property type copy karta hai."}
+  ]},
+  {"title": "Kuch aur built-ins", "head": ["Utility", "Kya milta hai"], "rows": [
+   ["`InstanceType<typeof Cls>`", "Wo type jo `new Cls()` banata hai"],
+   ["`ConstructorParameters<typeof Cls>`", "Constructor ke arguments ek tuple ke roop me"],
+   ["`Uppercase<S>`, `Lowercase<S>`", "Doosre case me ek string literal type"],
+   ["`NoInfer<T>`", "Ek position ko `T` decide karne se rokta hai (Generics dekho)"]
+  ]},
+  {"q": "Tum `Status` union me `\"cancelled\"` add karte ho. Kaun sa declaration tab tak error dega jab tak use update na karo?", "options": ["`Record<Status, string>`", "`Partial<Record<Status, string>>`", "`Record<string, string>`", "`Status[]`"], "why": "`Record<Status, string>` me har member ki entry zaroori hai. Baaki options me keys missing ho sakti hain."},
+  {"title": "Derive kahan se karein", "text": "Ek **source of truth** chuno (ek model type, ek constant object, ek function) aur baaki sab usse derive karo. Agar do types ek hi data describe karte hain aur haath se type kiye gaye hain, to wo alag-alag ho jaayenge."},
+  {"title": "Khud try karo", "text": "Ek `User` type (`id`, `name`, `email`, `passwordHash`) se `PublicUser`, `NewUser` (bina `id`) aur `UserPatch` (sab optional, bina `id`) derive karo, bina koi field dobara likhe. Sahi result: `User` me `phone` add karo to wo teeno me dikhe, aur `PublicUser` autocomplete me kabhi `passwordHash` na de."},
+  {"title": "Interview round", "items": [
+   {"q": "`Partial<T>` ko khud kaise implement karoge?", "a": "`type MyPartial<T> = { [K in keyof T]?: T[K] }`. T ki keys par ek mapped type jo optional modifier jodta hai."},
+   {"q": "`Omit` aur `Exclude` me kya difference hai?", "a": "`Omit<T, K>` object type se **properties** hatata hai. `Exclude<U, X>` union type se **members** hatata hai."},
+   {"q": "Constants ke array se union type kaise nikaalte hain?", "a": "Use `as const` se declare karo aur `(typeof arr)[number]` use karo."},
+   {"q": "Kya `Partial` ya `Readonly` deep hota hai?", "a": "Nahi. Wo sirf top level badalte hain. Nested objects apne original modifiers rakhte hain jab tak tum recursive type na likho."}
+  ]},
+  {"items": [
+   "Types ko repeat karne ki jagah derive karo: `Partial`, `Pick`, `Omit`, `Record`, `ReturnType`, `Awaited`.",
+   "`typeof`, `keyof` aur `T[K]` values aur shapes ko types me badalte hain.",
+   "Mapped types `{ [K in keyof T]: ... }` Partial/Readonly/Pick ko power karte hain; `-?` aur `-readonly` modifiers hatate hain; `as` keys ka naam badalta hai.",
+   "`Pick` apni keys check karta hai lekin `Omit` nahi.",
+   "Utility types object ka sirf top level badalte hain."
+  ]}
+ ]
+}

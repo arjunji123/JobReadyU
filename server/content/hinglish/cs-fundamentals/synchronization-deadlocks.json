@@ -1,0 +1,178 @@
+{
+ "title": "Synchronization, Deadlocks aur Classic Problems",
+ "summary": "Race conditions, mutex vs semaphore, producer-consumer, dining philosophers aur deadlock ki chaar conditions.",
+ "part": "Part 1 · Operating Systems",
+ "blocks": [
+  {"text": "Critical section problem"},
+  {"text": "Processes wale lecture me shared `balance` isliye toota kyunki do threads ne ek hi time par shared data ko chhua. Code ka jo hissa shared state ko touch karta hai wo **critical section** hai. Sahi solution ko teen guarantees chahiye:"},
+  {"items": [
+    "**Mutual exclusion**: ek time par critical section ke andar sirf ek thread.",
+    "**Progress**: agar andar koi nahi hai, to wait kar rahe thread ko andar jaane dena chahiye; decisions hamesha ke liye taale nahi ja sakte.",
+    "**Bounded waiting**: koi thread hamesha ke liye wait nahi karta jabki doosre andar aate rahen."
+  ]},
+  {"title": "Real life me", "text": "Public restroom ke lock ke baare me socho. Ek time par andar sirf ek insaan ho sakta hai (mutual exclusion). Agar andar koi nahi hai, to bahar wait kar rahe insaan ko rukna nahi padna chahiye (progress). Aur koi line me teen ghante tak atka nahi rehna chahiye (bounded waiting)."},
+  {"text": "Sirf software wala solution: Peterson's algorithm"},
+  {"text": "Bilkul do threads ke liye, **Peterson's algorithm** do shared variables se teeno guarantees poori karta hai. Har thread bolta hai *mujhe andar aana hai* aur phir tameez se turn doosre ko de deta hai."},
+  {"title": "peterson.c (thread i, doosra j hai)", "notes": [
+    {"text": "Agar dono saath aaye, to turn par aakhri write decide karta hai"},
+    {"text": "Tabhi wait karo jab doosra andar aana chahta ho AUR turn uska ho"}
+  ]},
+  {"title": "Sirf teaching tool", "text": "Modern compilers aur CPUs in reads aur writes ko reorder kar sakte hain, jisse plain version toot jata hai. Real code me language ya OS ke diye hue locks use hote hain."},
+  {"text": "Mutex aur semaphore"},
+  {"text": "**Atomic** operation ya poora hota hai ya bilkul nahi: koi doosra thread use aadha hua nahi dekh sakta. Hardware compare-and-swap jaisi atomic instructions deta hai (value tabhi badlo jab wo abhi bhi wahi ho jo tum expect karte ho), aur locks inhi par bante hain. **Mutex** (mutual exclusion lock) me *ownership* hoti hai: jis thread ne lock kiya wahi unlock karega. **Semaphore** ek counter hai jisme do atomic operations hote hain: `wait` (jise P bhi kehte hain) ek unit leta hai, count 0 ho to sota rehta hai, aur `signal` (V) ek unit wapas deta hai aur kisi sote hue ko jagata hai. **Condition variable** thread ko tab tak sulaye rakhta hai jab tak doosra bole ki kuch badla hai, aur **monitor** ek lock ko condition variables ke saath bundle kar deta hai."},
+  {"text": "**Mutex** ek akele toilet ki chaabi hai: jisne li wahi wapas laayega. **Semaphore** parking gate par tokens ka katora hai. Andar jaane ke liye ek token lo, katora khaali ho to wait karo, aur koi bhi token wapas daal sakta hai. Wo free jagahein ginta hai aur ye nahi dekhta ki kaun kaun hai."},
+  {"title": "Mutex vs semaphore vs monitor", "head": ["Tool", "Value", "Owner?", "Typical use"], "rows": [
+    ["**Mutex**", "locked / unlocked", "**Haan**", "Critical section ko protect karna"],
+    ["**Binary semaphore**", "0 ya 1", "Nahi", "Ek thread doosre ko signal kare"],
+    ["**Counting semaphore**", "0 se N", "Nahi", "N ek jaise resources, jaise database connections ka pool"],
+    ["**Monitor**", "Lock + condition variables", "Haan", "Java `synchronized` ke saath `wait`/`notify`"]
+  ]},
+  {"title": "fixed_race.py", "notes": [
+    {"text": "with-block critical section hai. Ise jitna ho sake CHHOTA rakho"},
+    {"text": "with guarantee deta hai ki exception aaye tab bhi release hoga. try/finally ke bina akela acquire() kabhi use mat karo"}
+  ]},
+  {"title": "Locks lambe time tak pakdo to slow ho jate hain", "text": "I/O, network calls ya sleep critical section ke *bahar* karo. Lock sirf un kuch lines ke aas-paas lagao jo shared data ko touch karti hain. Aur better, sharing hi avoid karo: message passing, immutable data, thread-local state."},
+  {"q": "Ek counting semaphore 2 se shuru hota hai. Teen threads har ek `wait` call karte hain aur koi `signal` call nahi karta. Kya hota hai?", "options": [
+    "Do threads aage badhte hain aur teesra tab tak sota hai jab tak koi signal na kare",
+    "Teeno aage badhte hain aur count hamesha ke liye -1 ho jata hai",
+    "Teeno so jate hain",
+    "Sirf ek thread aage badhta hai"
+  ], "why": "Har successful wait ek unit leta hai. Do ke baad count 0 ho jata hai, to teesra thread tab tak sota hai jab tak ek unit wapas na aa jaye."},
+  {"text": "Lock ke andar kya hota hai"},
+  {"text": "Ordinary variable se lock kyun nahi ban sakta? `if (locked == 0) locked = 1;` do steps hain, aur beech me koi doosra thread ghus sakta hai. Hardware ise **test-and-set** se solve karta hai: ek atomic step me `true` likho aur purani value wapas pao. Agar purani value `false` thi, to lock tumhara hai. Nahi to dobara try karo. Is tarah baar baar retry karne wala lock **spinlock** hai."},
+  {"title": "spinlock.c", "notes": [
+    {"text": "Ek flag jo atomic test-and-set support karta hai"},
+    {"text": "OLD value return karta hai aur flag ko ek hi step me set kar deta hai"},
+    {"text": "Ise bhoolne par baaki har thread hamesha spin karta rehta hai"}
+  ]},
+  {"text": "Spinning CPU jalata hai, isliye ye sirf bahut chhote waits ke liye theek hai. Lambe waits ke liye lock ko thread ko **sula** dena chahiye. Blocking semaphore aise hi kaam karta hai: OS counter ke saath sote hue threads ki ek queue rakhta hai."},
+  {"title": "Sote hue waiters wala mutex", "messages": [
+    {"text": "lock(): free hai, A owner hai"},
+    {"text": "lock(): le liya gaya hai"},
+    {"text": "wait queue me so jao, CPU use nahi hota"},
+    {"text": "unlock()"},
+    {"text": "jaago, ab tum le sakte ho"}
+  ]},
+  {"title": "Spinlock vs blocking lock", "head": ["", "Spinlock", "Blocking mutex"], "rows": [
+    ["Wait karte waqt", "CPU par loop karta hai", "Sota hai; CPU doosra kaam karta hai"],
+    ["Kya cost chukani padti hai", "Barbaad cycles", "Do context switches"],
+    ["Kab choose karein", "Wait ek switch se chhota ho aur kai cores hon", "Wait lamba ho sakta ho, jo normal case hai"]
+  ]},
+  {"text": "Kuch hone ka wait karna"},
+  {"text": "Lock doosron ko bahar rakhta hai. Aksar tumhe *tab tak sona bhi hota hai jab tak koi condition true na ho*, jaise jab tak lene ke liye koi item na aa jaye. Ye condition variable ka kaam hai."},
+  {"title": "condition.py", "notes": [
+    {"text": "while, kabhi if nahi: condition dobara false ho sakti hai"},
+    {"text": "wait() unlock karta hai, sota hai, phir dobara lock karta hai"},
+    {"text": "Signal do ki kuch badla hai"}
+  ]},
+  {"text": "Classic 1: producer–consumer (bounded buffer)"},
+  {"text": "Producers ek fixed-size buffer me items daalte hain, consumers unhe nikalte hain. Producers ko **full** hone par wait karna hota hai, consumers ko **empty** hone par, aur buffer ke updates exclusive hone chahiye. Teen synchronisers ise solve karte hain: ek mutex aur do counting semaphores, `empty` (free slots) aur `full` (bhare hue slots)."},
+  {"title": "producer_consumer.py", "notes": [
+    {"text": "empty N se shuru hota hai: N free slots"},
+    {"text": "full 0 se shuru hota hai: abhi consume karne ko kuch nahi"},
+    {"text": "ORDER MATTER KARTA HAI: semaphore mutex se PEHLE lo"},
+    {"text": "Agar pehle mutex pakda aur phir full par block ho gaye, to producer andar aakar add nahi kar sakta → deadlock"}
+  ]},
+  {"text": "Wo bug jo har beginner likhta hai: pehle mutex lo, phir semaphore par wait karo. Tum mutex pakde pakde so jate ho, to doosra thread kabhi andar nahi aa sakta. Deadlock!"},
+  {"text": "Classic 2: readers–writers"},
+  {"text": "Kai readers ek saath padh sakte hain; writer ko exclusive access chahiye. Naive version readers ko favour karta hai aur **writers ko starve** kar sakta hai. Variants writers ko prefer karte hain ya fair hote hain. Practice me tum **read-write lock** use karte ho (Java me `ReentrantReadWriteLock`, Go me `RWMutex`, databases me `SELECT` vs `UPDATE` locks)."},
+  {"title": "Readers-writers (reader preference), pseudocode", "notes": [
+    {"text": "Sirf pehla reader kamre ko leta hai"},
+    {"text": "Sirf aakhri reader use wapas deta hai"},
+    {"text": "Writer ko kamra akele chahiye"}
+  ]},
+  {"text": "Classic 3: dining philosophers"},
+  {"text": "Paanch philosophers ek table ke aas-paas baithe hain aur paanch forks hain, har pair ke beech ek. Khaane ke liye philosopher ko left aur right dono **fork** chahiye. Agar paanchon ek saath apna left fork utha len, to sab right wale ka hamesha intezaar karenge, ek textbook **deadlock**."},
+  {"title": "Dining philosophers deadlock me (circular wait)", "caption": "Har philosopher ek taraf ka fork pakde hai aur padosi ke pakde hue fork ka wait kar raha hai.", "edges": [
+    {"label": "waits for"},
+    {"label": "waits for"},
+    {"label": "waits for"},
+    {"label": "waits for"},
+    {"label": "waits for"}
+  ]},
+  {"text": "Fixes: zyada se zyada 4 philosophers ko baithne do; forks par **order lagao** (hamesha chhote number wala fork pehle uthao, jisse cycle toot jata hai); ek philosopher ko left-handed bana do; ya ek waiter (monitor) use karo jo dono forks atomically deta hai."},
+  {"text": "Deadlock: chaar conditions"},
+  {"text": "Deadlock processes ka wo set hai jisme har ek us resource ka wait kar raha hai jo set ka doosra process pakde hue hai. Ye **tabhi ho sakta hai jab chaaron Coffman conditions ek saath true hon**. Koi ek tod do aur deadlock impossible ho jata hai."},
+  {"title": "Coffman conditions aur har ek par attack kaise karein", "head": ["Condition", "Matlab", "Kaise todein"], "rows": [
+    ["Mutual exclusion", "Resource share nahi ho sakta", "Use shareable banao (read-only files); locks ke liye aksar possible nahi"],
+    ["Hold and wait", "Kuch resources pakde hue aur zyada ka wait", "Sab kuch ek saath maango, ya dobara maangne se pehle release karo"],
+    ["No preemption", "Resource zabardasti nahi liya ja sakta", "Preemption / timeouts allow karo (`tryLock`)"],
+    ["Circular wait", "P1→P2→…→P1 waiting ki chain", "**Global lock ordering**: practical favourite"]
+  ]},
+  {"title": "Do-thread lock deadlock (resource allocation graph)", "edges": [
+    {"label": "held by"},
+    {"label": "wants"},
+    {"label": "held by"},
+    {"label": "wants"}
+  ]},
+  {"tabs": [
+    {"label": "Deadlock-prone"},
+    {"label": "Fixed: lock ordering"}
+  ]},
+  {"q": "Kaun sa ek change do-thread lock deadlock ko impossible bana deta hai?", "options": ["Aur threads add karna", "Locks hamesha ek hi global order me lena", "Bada CPU use karna", "Threads ko random sulana"], "why": "Fixed acquisition order circular-wait condition hata deta hai, to wait-for graph me cycle kabhi ban hi nahi sakti. Sulane se bas ye kam hota hai, impossible nahi."},
+  {"text": "Deadlocks ko general tarike se handle karna"},
+  {"items": [
+    {"title": "Prevention", "text": "Aisa design karo ki koi ek Coffman condition kabhi hold na kare (lock ordering, sab ek saath maangna)."},
+    {"title": "Avoidance", "text": "Banker's algorithm: request tabhi grant karo jab system ek **safe state** me rahe, jahan koi order sabko khatam hone de. Max needs pehle se pata honi chahiye."},
+    {"title": "Detection & recovery", "text": "Hone do, wait-for graph (kaun kiska wait kar raha hai) me cycles dhundo, phir ek victim ko kill ya roll back karo. Databases yahi karte hain."},
+    {"title": "Ostrich algorithm", "text": "Ignore kar do. Linux aur Windows user processes ke liye zyada tar yahi karte hain, kyunki deadlocks rare hain aur check karna mehenga."}
+  ]},
+  {"text": "Deadlock detect karna: cycle dhundo"},
+  {"text": "Jab har resource ki sirf ek copy ho, to har waiting process se us process tak ek arrow banao jiska wo wait kar raha hai. Ye **wait-for graph** hai, aur isme cycle **hi** deadlock hai. Cycle dhundna simple hai: arrows follow karo aur dekho ki kya tum kisi aisi jagah wapas aate ho jahan pehle ja chuke ho."},
+  {"title": "find_deadlock.py", "notes": [
+    {"text": "T4 cycle ka wait karta hai par uska hissa nahi hai"},
+    {"text": "Ek node ko do baar dekhna cycle ka saboot hai"},
+    {"text": "Recovery: ek member abort karo aur cycle toot jati hai"}
+  ]},
+  {"text": "**Recovery** ka matlab ek **victim** chunna: ek process abort karo, ya ek resource wapas lekar us process ko pehle ke point par roll back karo. Samajhdaar choices wo hain jisne sabse kam kaam kiya ho ya sabse kam pakda ho. Hamesha ek hi victim chunoge to wo starve ho jayega."},
+  {"text": "Banker's algorithm, worked"},
+  {"text": "Paanch processes teen resource types A, B, C share karte hain, jinke kul **10, 5 aur 7** units hain. Har ek ne apni **maximum** need declare ki hai. **Need = Max − Allocation**. Abhi **Available = (3, 3, 2)** hai."},
+  {"title": "Current state (A, B, C)", "head": ["Process", "Allocation", "Max", "Need"], "rows": [
+    ["P0", "0 1 0", "7 5 3", "7 4 3"],
+    ["P1", "2 0 0", "3 2 2", "1 2 2"],
+    ["P2", "3 0 2", "9 0 2", "6 0 0"],
+    ["P3", "2 1 1", "2 2 2", "0 1 1"],
+    ["P4", "0 0 2", "4 3 3", "4 3 1"]
+  ]},
+  {"text": "Aisa process dhundo jiski Need Available me fit ho jaye, maan lo wo khatam hokar jo pakda hai wo lauta deta hai, phir repeat karo. Agar sab khatam ho sakte hain, to state **safe** hai."},
+  {"text": "Banker udhaar dene se pehle ek hi sawaal poochta hai: \"Agar main ye de doon, to kya mujhe ab bhi **koi order** dikhta hai jisme sab apna maximum paa kar mujhe wapas kar dein?\" Use ye nahi chahiye ki sab ek saath khatam ho sakein. Use ek aisa insaan chahiye jo kar sake, aur uska lautaya hua paisa agle ko khatam karne de."},
+  {"title": "Safety check", "head": ["Step", "Khatam ho sakta hai", "Lautata hai", "Baad me Available"], "rows": [
+    ["1", "P1", "2 0 0", "5 3 2"],
+    ["2", "P3", "2 1 1", "7 4 3"],
+    ["3", "P4", "0 0 2", "7 4 5"],
+    ["4", "P0", "0 1 0", "7 5 5"],
+    ["5", "P2", "3 0 2", "10 5 7"]
+  ]},
+  {"items": [
+    "Safe sequence: **P1, P3, P4, P0, P2**. Aur bhi safe sequences hain.",
+    "Ab P1 (1, 0, 2) maangta hai: ye uski Need ke andar hai aur Available ke andar bhi, aur naya state ab bhi safe hai, to **grant** karo. Available (2, 3, 0) ho jata hai.",
+    "Phir P0 (0, 2, 0) maangta hai: resources free hain, par uske baad Available (2, 1, 0) hai aur koi khatam nahi ho sakta. State **unsafe** hai, to P0 ko wait karna padega."
+  ]},
+  {"text": "Unsafe ka matlab ye nahi ki deadlock ho chuka hai. Matlab ye hai ki system ab ye *guarantee* nahi kar sakta ki deadlock bachega. Har resource ka ek instance ho to resource graph me cycle matlab deadlock; kai instances ho to cycle ka matlab sirf deadlock possible hai."},
+  {"title": "Deadlock vs livelock vs starvation", "text": "**Deadlock**: koi nahi hilta, sab blocked. **Livelock**: sab hilte rehte hain (retry, back off) par progress nahi hoti, jaise corridor me do log ek hi taraf side hote hue. **Starvation**: ek thread ko resource kabhi nahi milta jabki baaki sab theek hain."},
+  {"text": "Aam galtiyan"},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["Program freeze, CPU lagbhag zero", "Deadlock: threads soye hue hain, ek doosre ka wait kar rahe", "Ek global order me lock lo; pair dhundne ke liye timeouts use karo"],
+    ["Program freeze, CPU 100%", "Livelock, ya aisa spin loop jo khatam nahi hota", "Retry se pehle random delay daalo; check karo ki unlock chal raha hai"],
+    ["Galat totals, sirf load me", "Shared variable lock ke bahar padhi ya likhi ja rahi hai", "**Har** access ko same lock se guard karo"],
+    ["Error ke baad lock kabhi release nahi hua", "Exception ne unlock line skip kar di", "Python me `with`, baaki jagah `try/finally` use karo"],
+    ["Consumer jaagne ke baad empty queue par crash hota hai", "`wait()` ke around `if` use kiya", "`while` use karo aur dobara check karo"]
+  ]},
+  {"title": "Khud try karo", "text": "`producer_consumer.py` me `N` ko 1 karo aur chalao. Sahi result strictly alternate karta hai: produced 0, consumed 0, produced 1, consumed 1, aur aise hi, kyunki sirf ek slot hai. Phir jaan boojhkar consumer ke `with mutex:` block ke andar `full.acquire()` le jao. Agar consumer wahan pehle pahunch gaya, to program hang ho jayega. Ctrl+C se rok do aur samjhao ki kaun sa thread kya pakde hai."},
+  {"title": "Interview round: synchronisation", "items": [
+    {"q": "Mutex vs binary semaphore?", "a": "Mutex me ownership hoti hai: sirf wahi thread unlock kar sakta hai jisne lock kiya, aur ye mutual exclusion ke liye hai. Binary semaphore ka koi owner nahi hota, to koi bhi thread use signal kar sakta hai, jo use threads ke beech signalling ke liye suitable banata hai. Mutexes priority inheritance bhi support kar sakte hain."},
+    {"q": "Deadlock ki chaar necessary conditions kya hain?", "a": "Mutual exclusion, hold and wait, no preemption aur circular wait: chaaron ek saath hone chahiye."},
+    {"q": "Race condition kya hai?", "a": "Ek bug jahan outcome shared data ko access kar rahe threads ke unpredictable interleaving par depend karta hai, jisme kam se kam ek write ho. Synchronisation se ya shared mutable state avoid karke fix hota hai."},
+    {"q": "Spinlock kya hai aur kab useful hai?", "a": "Aisa lock jahan waiter sone ki jagah flag check karte hue busy-loop karta hai. Ye CPU waste karta hai par context-switch ki cost bachata hai, to ye sirf multiprocessors par bahut chhote critical sections ke liye theek hai, jaise kernel ke andar."},
+    {"q": "Banker's algorithm kya hai?", "a": "Ek deadlock-avoidance algorithm. Request grant karne se pehle wo simulate karta hai ki nayi state safe hogi ya nahi, matlab koi aisa sequence hai jisme har process apni maximum demand paakar khatam ho sake. Agar safe nahi, to request wait karti hai."},
+    {"q": "Condition-variable wait ke around if ki jagah while loop kyun?", "a": "Spurious wakeups ki wajah se, aur isliye ki signal aur tumhare jaagne ke beech koi doosra thread condition consume kar sakta hai. Jaagne ke baad predicate dobara check karna zaroori hai."}
+  ]},
+  {"items": [
+    "Critical section ko mutual exclusion, progress aur bounded waiting chahiye.",
+    "Mutex = ownership wala lock; semaphore = counter (signalling ke liye binary, pools ke liye counting).",
+    "Producer–consumer: do semaphores + ek mutex, semaphore mutex se pehle acquire karo.",
+    "Deadlock ko chaaron Coffman conditions chahiye; global lock ordering circular wait ko maar deti hai.",
+    "Prevention, avoidance (Banker), detection/recovery, ya ignore: chaaron jaano."
+  ]}
+ ]
+}

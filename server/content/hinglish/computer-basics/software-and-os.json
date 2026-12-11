@@ -1,0 +1,139 @@
+{
+ "title": "Software aur operating system",
+ "summary": "Us manager program se milo jo tumhara computer chalata hai, aur dekho ki power button se lekar khule hue app tak kya kya hota hai.",
+ "part": "Part 2 · Using it",
+ "blocks": [
+  {"text": "Operating system hota hi kyun hai"},
+  {"text": "Socho har app ko har kism ki screen, keyboard aur drive se baat karna aana chahiye. Apps banana bahut mushkil ho jaata, aur do apps ek hi memory pakad kar ek doosre ko crash kar sakte the."},
+  {"text": "Iska solution ek khaas program hai jo hardware ko manage karta hai aur use sabme barabar baant deta hai. Use **operating system**, ya **OS** kehte hain. Apps OS se maangte hain, aur OS hardware se baat karta hai."},
+  {"title": "Kaun kis se baat karta hai", "layers": [
+    {"label": "Tum", "sub": "click aur type karte ho"},
+    {"label": "Apps", "sub": "browser, editor, music"},
+    {"label": "Operating system", "sub": "beech ka manager"},
+    {"label": "Hardware", "sub": "CPU, RAM, SSD, devices"}
+  ]},
+  {"title": "Real life me", "text": "OS ek hotel ka manager hai. Guests (apps) seedha power room me nahi ghus jaate, na hi apni pasand ka koi bhi bedroom le lete hain. Wo front desk se maangte hain, aur manager rooms deta hai aur guests ko ek doosre ko pareshan karne se rokta hai."},
+  {"title": "Common operating systems", "head": ["OS", "Kahan chalta hai"], "rows": [
+    ["**Windows**", "Zyadatar office aur ghar ke PCs"],
+    ["**macOS**", "Apple ke laptops aur desktops"],
+    ["**Linux**", "Zyadatar servers (wo computers jo doosre computers ko serve karte hain), kuch desktops"],
+    ["**Android**", "Bahut saare phones. Ye Linux ke core par bana hai"],
+    ["**iOS**", "iPhones"]
+  ]},
+  {"text": "OS poora din kya karta hai"},
+  {"text": "Neeche ek word milega: **driver** ek chhota software hai jo OS ko sikhata hai ki ek khaas device se baat kaise karni hai, jaise tumhara printer ya graphics chip. Agar koi naya device kuch nahi karta, to driver ka missing ya purana hona ek common wajah hai."},
+  {"items": [
+    {"title": "Programs chalata hai", "text": "Unhe start karta hai, stop karta hai aur har ek ko CPU par uski baari deta hai."},
+    {"title": "Memory baantta hai", "text": "Har program ko RAM ka uska apna hissa deta hai."},
+    {"title": "Files sambhalta hai", "text": "SSD par jo kuch hai use organise karta hai taaki tum use dhundh sako."},
+    {"title": "Devices handle karta hai", "text": "**Drivers** use karta hai, chhote programs jo ek device se baat karna jaante hain."},
+    {"title": "Tumhe protect karta hai", "text": "Check karta hai ki tum kaun ho aur har app ko kya chhune ki permission hai."}
+  ]},
+  {"text": "App OS se kuch kaise maangta hai"},
+  {"text": "Kisi app ko drive ya screen ko seedha chhune ki permission nahi hoti. Wo OS ko ek request bhejta hai, jise **system call** kehte hain. OS check karta hai ki app ko allowed hai ya nahi, driver ke zariye kaam karta hai, aur wapas report deta hai."},
+  {"title": "Ek notes app file save karta hai", "messages": [
+    {"text": "Please ye text notes.txt me likh do"},
+    {"text": "Kya ye app wahan likh sakta hai?"},
+    {"text": "Ye bytes likho"},
+    {"text": "Inhe store karo"},
+    {"text": "Ho gaya"},
+    {"text": "Ho gaya"},
+    {"text": "Saved"}
+  ]},
+  {"text": "Isi ek rule se wo zyadatar safety milti hai jise tum normal maan lete ho. Crash hone wala app aam taur par sirf khud ko gira deta hai, kyunki uske paas machine ka seedha control kabhi tha hi nahi. OS ka wo core jiske paas poora control hota hai, **kernel** kehlata hai. Baaki sab kuch limits ke saath chalta hai."},
+  {"text": "Ek CPU bahut saare kaam kaise karta hai"},
+  {"text": "Ek CPU core ek samay me instructions ki ek hi stream chalata hai (kuch chips ek core par do chalate hain). OS har program ko bahut chhoti baari deta hai, second ka kuch hazaarvaan hissa, phir switch kar deta hai. Ise **scheduling** kehte hain."},
+  {"title": "Ek core, second ke ek chhote se hisse me", "rows": [
+    {"label": "time slice"},
+    {"label": "chal raha hai"}
+  ], "caption": "Music ko regular baariyan milti hain, isliye tumhe koi gap nahi sunai deta. Jo program sirf wait kar raha hai, kisi key press ya download ke liye, use skip kar diya jaata hai aur usse lagbhag kuch cost nahi hota."},
+  {"title": "Words jo tum dobara sunoge", "head": ["Word", "Matlab"], "rows": [
+    ["**Program**", "Files me saved instructions, abhi kuch kar nahi rahe"],
+    ["**Process**", "Ek program jo chal raha hai, apni memory ke saath"],
+    ["**Thread**", "Ek process ke andar kaam ki ek line. Ek process me kai ho sakte hain"],
+    ["**Scheduler**", "OS ka wo hissa jo decide karta hai ki agla kaun chalega"],
+    ["**Background process**", "Bina window wala process, jaise sync tool ya update checker"]
+  ]},
+  {"text": "Power dabane par kya hota hai"},
+  {"text": "Computer start karne ko **booting** kehte hain. Is waqt RAM khaali hoti hai, isliye machine ko khud ko step by step load karna padta hai."},
+  {"title": "Booting", "steps": [
+    {"label": "Power on", "sub": "bijli parts tak pahunchti hai"},
+    {"label": "Firmware", "sub": "hardware check karta hai"},
+    {"label": "Bootloader", "sub": "SSD par OS dhundhta hai"},
+    {"label": "OS core load hota hai", "sub": "RAM me copy hota hai"},
+    {"label": "Login screen", "sub": "tumhare liye ready"}
+  ]},
+  {"head": ["Term", "Matlab"], "rows": [
+    ["**Firmware**", "Motherboard ki ek chip par saved chhota program. Ye sabse pehle chalta hai. PCs par ise aksar UEFI ya BIOS kehte hain"],
+    ["**Bootloader**", "Ek chhota program jiska sirf ek kaam hai: operating system ko load karna"],
+    ["**Kernel**", "OS ka core, jo CPU, memory aur devices ko control karta hai"]
+  ]},
+  {"text": "App kholne par kya hota hai"},
+  {"items": [
+    {"title": "Tum icon par double-click karte ho", "text": "OS ko click mil jaata hai."},
+    {"title": "OS program ko dhundhta hai", "text": "Program SSD par files ki tarah saved hota hai."},
+    {"title": "Use RAM me copy kiya jaata hai", "text": "Sirf wahi jo pehle chahiye. Baaki baad me load hota hai."},
+    {"title": "Ek process banta hai", "text": "**Process** ek program hai jo abhi chal raha hai, apni memory ke saath."},
+    {"title": "CPU use chalata hai", "text": "Window aa jaati hai. Ab wo tumhare clicks ka wait karta hai."}
+  ]},
+  {"text": "**Program** kitaab me likhi recipe hai. **Process** wo recipe hai jo abhi pak rahi hai, apne bartanon aur counter space ke saath. Wahi app do baar kholo to ek recipe se do baar cooking ho sakti hai."},
+  {"text": "Ek saath 50 ya kai sau processes chal rahe ho sakte hain, jabki CPU cores sirf kuch hi hain. OS unke beech itni tezi se switch karta hai ki lagta hai sab ek saath chal rahe hain."},
+  {"title": "Khud dekho", "text": "Windows par **Task Manager** kholo (`Ctrl + Shift + Esc`) ya Mac par **Activity Monitor** (`Cmd + Space` dabao, uska naam type karo). Tumhe chal rahe processes dikhenge aur ye bhi ki har ek kitna CPU aur memory use kar raha hai."},
+  {"title": "Software ke kinds", "text": "**System software** computer ko chalta rakhta hai (OS, drivers). **Application software** kisi kaam me madad karta hai (browser, editor, games). Developer dono bana sakta hai, par zyadatar beginners applications banate hain."},
+  {"text": "Jab koi app freeze ho jaye, use band karne se uska process khatam ho jaata hai. \"Force quit\" ka bas yahi matlab hai."},
+  {"q": "Process kya hota hai?", "options": [
+    "SSD par saved ek file",
+    "Ek program jo abhi chal raha hai",
+    "Ek kism ki cable",
+    "Login screen"
+  ], "why": "Program saved instructions hain. Jab wo load hokar chal raha ho, tab wo process hai."},
+  {"q": "Restart karne se ajeeb problems aksar theek kyun ho jaate hain?", "options": [
+    "Isse SSD badi ho jaati hai",
+    "Isse RAM saaf ho jaati hai aur saare programs fresh start hote hain",
+    "Isse CPU badal jaata hai",
+    "Isse tumhari files delete ho jaati hain"
+  ], "why": "Restart se wo saari kharab state hat jaati hai jo chalte hue programs ne jama kar li thi. Saved files bachi rehti hain."},
+  {"text": "Users aur permissions"},
+  {"text": "OS ye bhi jaanta hai ki tum **kaun** ho. Har user account ka apna home folder aur settings hote hain. **Administrator** account system badal sakta hai, jaise sabke liye software install karna. Isiliye kuch install karne se pehle kabhi kabhi tumse password type karne ko kaha jaata hai."},
+  {"title": "Jab koi administrator rights maangta hai", "steps": [
+    {"label": "Ek program system badalne ko kehta hai", "sub": "cyan"},
+    {"label": "OS ek prompt dikhata hai", "sub": "yahan ruko"},
+    {"label": "Kya ye tumne khud shuru kiya, kisi bharosemand source se?", "sub": "violet"},
+    {"label": "Haan: allow karo", "sub": "green"},
+    {"label": "Nahi: cancel karo", "sub": "red"}
+  ]},
+  {"title": "Symptom, kaaran, fix", "head": ["Symptom", "Ho sakta hai kaaran", "Kya try karein"], "rows": [
+    ["Ek app frozen hai, baaki chal rahe hain", "Wo process atak gaya hai", "Use force quit karo. Windows: Task Manager, End task. Mac: `Cmd + Option + Esc`"],
+    ["Poori machine ghisat rahi hai", "Bahut saare processes ya free RAM bahut kam", "Dekho kaun sa process sabse zyada use kar raha hai, use band karo"],
+    ["\"Permission denied\"", "Tumhara account ya ye app us file ko chhu nahi sakta", "Apne home folder ke andar kahin save karo"],
+    ["Naya printer ya webcam kuch nahi karta", "Driver missing ya purana hai", "System updates install karo, phir maker ka official driver"],
+    ["App install nahi ho raha", "Kisi doosre OS ya chip ke liye bana hai", "Wo version download karo jo tumhare computer se match kare"]
+  ]},
+  {"title": "Ek aur tasveer", "text": "Scheduler ek teacher hai jiski ek hi jodi aankhein hain aur tees students. Har ek ko baari baari kuch second ka dhyan milta hai. Itni tezi se ho to har student ko lagta hai ki use dekha ja raha hai."},
+  {"title": "Khud try karo", "text": "Task Manager ya Activity Monitor kholo. Lagbhag ginti karo ki kitne processes chal rahe hain aur sabse zyada memory use karne wale teen dhundho. Phir calculator app kholo aur list me uska process dhundho, calculator band karo aur dekho wo line gayab ho jaati hai. Sahi result: program kholne par ek process dikha aur band karne par gayab ho gaya."},
+  {"text": "OS ko order dene ke do tareeke"},
+  {"text": "Tum OS se click karke ya type karke kuch maang sakte ho. Pehla **GUI** (graphical user interface) hai: windows, icons aur menus. Doosra **CLI** (command line interface) hai: tum text ki ek line type karte ho aur jawab padhte ho. Dono aakhir me kernel ko ek jaisi requests hi bhejte hain."},
+  {"title": "Ek hi OS ke do darwaze", "layers": [
+    {"label": "Tum", "sub": "gray"},
+    {"label": "GUI: windows aur icons, ya CLI: typed commands", "sub": "maangne ke do tareeke"},
+    {"label": "Operating system aur kernel", "sub": "violet"},
+    {"label": "Hardware", "sub": "amber"}
+  ]},
+  {"title": "GUI aur CLI", "head": ["Sawaal", "GUI", "CLI"], "rows": [
+    ["Shuru karna aasaan", "Haan, idhar udhar dekh sakte ho", "Nahi, command pata honi chahiye"],
+    ["100 baar repeat karna", "Thakane wala", "Ek line ya chhota script"],
+    ["Servers par common", "Aksar installed hi nahi hota", "Normal tareeka"]
+  ]},
+  {"title": "Interview style", "items": [
+    {"q": "Operating system kya hai?", "a": "Wo software jo hardware ko manage karta hai aur apps ko use karne ka ek safe, common tareeka deta hai."},
+    {"q": "Program ya process: kya difference hai?", "a": "Program disk par saved instructions hain. Process wo program hai jo memory me chal raha hai. Ek program ke kai processes ho sakte hain."}
+  ]},
+  {"items": [
+    "**OS** apps aur hardware ke beech khada hota hai.",
+    "Booting: firmware, bootloader, OS core, login.",
+    "App kholne se wo RAM me copy hota hai aur ek **process** banta hai.",
+    "OS CPU ko processes ke beech bahut tezi se switch karta hai.",
+    "**Drivers** OS ko khaas devices se baat karne dete hain."
+  ]}
+ ]
+}

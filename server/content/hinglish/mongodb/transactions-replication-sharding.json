@@ -1,0 +1,138 @@
+{
+ "title": "Transactions, replica sets aur sharding",
+ "summary": "All-or-nothing writes, bachne ke liye copies, \"consistent\" ka matlab kya hai, aur data ko kai servers me baantna.",
+ "part": "Part 3 · Beyond simple queries",
+ "blocks": [
+  {"text": "Atomicity: ya sab, ya kuch nahi"},
+  {"text": "Koi change **atomic** tab hota hai jab wo poora hota hai ya bilkul nahi hota. MongoDB ye tumhe **single document** par har write ke liye deta hai, chahe wo kitne bhi fields aur array elements badle. Achhi modelling aksar related data ko ek hi document me rakhti hai, taaki tumhe bas yahi chahiye."},
+  {"text": "Order place karna alag baat hai: `products` me stock kam karo **aur** `orders` me insert karo. Agar dono ke beech server crash ho gaya, to stock gaayab ho jayega aur order bhi nahi hoga. **Transaction** kai operations ko wrap karta hai taaki ya sab succeed hon ya sab roll back ho jayein."},
+  {"title": "mongosh me transaction", "notes": [
+    {"text": "**Session** ek client ke related operations ko group karta hai"},
+    {"text": "Session ki collections use karo, warna writes transaction ke bahar rahenge"},
+    {"text": "Function return hone par commit hota hai, throw karne par abort"},
+    {"text": "Throw karne se andar ka sab kuch undo ho jata hai"}
+  ]},
+  {"title": "Commit ya abort", "messages": [
+    {"text": "start, stock - 1"},
+    {"text": "order insert karo"},
+    {"text": "commit"},
+    {"text": "dono changes visible"}
+  ], "caption": "Commit se pehle kuch bhi throw hua to transaction abort ho jata hai aur koi change nahi rakha jata."},
+  {"title": "Transactions ke rules", "text": "Inhe replica set ya sharded cluster chahiye, standalone nahi. Inhe chhota rakho: by default transaction 60 seconds ke baad abort ho jata hai. Andar email ya payment APIs call mat karo, kyunki write conflict jaisi temporary error ke baad `withTransaction` poore function ko dobara chala sakta hai."},
+  {"text": "Agar lagbhag har request ke liye transaction chahiye, to apna data model dobara dekho."},
+  {"text": "ACID simple shabdon me"},
+  {"head": ["Letter", "Promise", "Order example me"], "rows": [
+    ["Atomicity", "Ya sab ya kuch nahi", "Stock aur order saath me badalte hain"],
+    ["Consistency", "Rules satisfy rehte hain", "Validation aur unique indexes bane rehte hain"],
+    ["Isolation", "Doosre aadha kiya hua kaam nahi dekhte", "Commit ke bina koi kam hua stock nahi dekhta"],
+    ["Durability", "Commit hua data crash se bach jata hai", "Restart ke baad bhi order wahan hai"]
+  ]},
+  {"text": "Replica sets: copies jo kaam sambhal lein"},
+  {"text": "Ek server ek point of failure hota hai. **Replica set** `mongod` servers ka group hai jo same data rakhta hai, aam taur par teen, alag alag machines par."},
+  {"title": "Teen members wala replica set", "caption": "Writes primary ke paas jaate hain. Secondaries operations log copy karke use replay karti hain.", "edges": [{"label": "writes"}, {"label": "oplog"}, {"label": "oplog"}]},
+  {"items": [
+    "**Primary**: akela member jo writes accept karta hai.",
+    "**Secondaries**: **oplog** replay karke copies rakhti hain, jo primary par har change ka log hai.",
+    "**Election**: agar primary gaayab ho jaye, to baaki naye primary ke liye vote karte hain, aam taur par lagbhag 10 se 12 seconds me. Voting members ka majority reachable hona chahiye.",
+    "**Replication lag**: secondaries thodi peeche hoti hain, kyunki copy hone me time lagta hai."
+  ]},
+  {"text": "Odd number kyun? Teen members me ek fail ho sakta hai aur do phir bhi majority bana lete hain. Chaar members bhi sirf ek failure survive karte hain, isliye chautha kam kaam ka hai. Drivers naya primary apne aap dhoondh lete hain aur by default fail hue write ko ek baar retry karte hain (**retryable writes**)."},
+  {"text": "\"Saved\" kitna safe hai? Write concern"},
+  {"text": "**Write concern** batata hai ki server tumhe success batane se pehle kitne members ko write confirm karna hoga."},
+  {"title": "Write concern", "head": ["Setting", "Kis ka wait karta hai", "Trade-off"], "rows": [
+    ["`w: 'majority'`", "Zyadatar members (usual default)", "Failover me safe"],
+    ["`w: 1`", "Sirf primary", "Faster, roll back ho sakta hai"],
+    ["`w: 0`", "Kisi ka nahi", "Fire and forget, kam hi sahi hota hai"],
+    ["`j: true`", "On-disk journal me likha gaya", "Us member ke crash se bach jata hai"]
+  ]},
+  {"text": "Write concern poochta hai: tumhe \"saved\" kehne se pehle kitne logon ko ye likhna hoga? Ek tez hai, lekin agar wo insaan chala gaya to note bhi chala gaya. Majority me thoda zyada time lagta hai aur kisi ek ko khone par bhi bach jata hai."},
+  {"notes": [
+    {"text": "`wtimeout` wait ko milliseconds me limit karta hai. Timeout write ko undo nahi karta; iska matlab bas itna hai ki confirmation time par nahi aaya"}
+  ]},
+  {"text": "Trace: confirmed write gaayab kaise ho sakta hai"},
+  {"text": "Teen members ka set: P primary hai, S1 aur S2 secondaries. Tumhari app order o8 insert karti hai aur uske turant baad P ka network fail ho jata hai."},
+  {"title": "Wahi failure, do write concerns ke saath", "head": ["Moment", "`w: 1` ke saath", "`w: 'majority'` ke saath"], "rows": [
+    ["P o8 store karta hai", "P turant \"saved\" bol deta hai", "P jawab dene se pehle wait karta hai"],
+    ["S1 ko copy", "Abhi hua nahi", "S1 ke paas o8 hai, to 3 me se 2 ke paas hai. Ab P \"saved\" bolta hai"],
+    ["P unreachable ho jata hai", "S1 aur S2 bina o8 ke naya primary elect karte hain", "S1 ya S2 aisa naya primary elect karte hain jiske paas o8 hai"],
+    ["P wapas aata hai", "Wo o8 ko roll back kar deta hai. User ko bola gaya tha saved, aur wo gaayab hai", "Kuch khoya nahi"]
+  ]},
+  {"text": "Koi member election tabhi jeet sakta hai jab wo majority jitna up to date ho, isliye jo write majority ke paas hai wo bach jata hai."},
+  {"text": "Read kya dekh sakta hai? Read concern aur read preference"},
+  {"head": ["Read concern", "Kya return karta hai"], "rows": [
+    ["`'local'`", "Default. Us member ka latest data, jo abhi bhi roll back ho sakta hai"],
+    ["`'majority'`", "Sirf wo data jo majority ne confirm kiya hai"],
+    ["`'snapshot'`", "Time ka ek consistent point, mainly transactions me"],
+    ["`'linearizable'`", "Read se pehle poore hue saare majority writes dikhata hai; sabse slow"]
+  ]},
+  {"head": ["Read preference", "Kahan se padhta hai", "Kis liye"], "rows": [
+    ["`primary` (default)", "Primary", "Normal app traffic"],
+    ["`primaryPreferred`", "Primary, nahi to secondary", "Failover me readable rehna"],
+    ["`secondaryPreferred`", "Secondary, nahi to primary", "Wo reports jo purana data sah sakti hain"],
+    ["`nearest`", "Sabse kam network delay", "Poori duniya me phaile users"]
+  ]},
+  {"title": "Gaayab hota order", "text": "User order place karta hai, tumhari app secondary se padhti hai, aur order abhi wahan hai hi nahi. Wo dobara click karta hai aur do baar kharid leta hai. Apne hi writes primary se padho, ya causally consistent session use karo. Secondaries se padhna free speed boost nahi hai, kyunki unhe bhi har write apply karna padta hai."},
+  {"text": "Change streams"},
+  {"text": "Kyunki har change oplog me hai, tumhari app changes ko subscribe kar sakti hai: `db.orders.watch()`. Isse live dashboards, notifications aur cache refreshes bina polling ke chalte hain. Code Node wale lecture me dikhaya hai."},
+  {"text": "Sharding: jab ek set kaafi nahi hota"},
+  {"text": "Replication **same** data ki copies rakhti hai. **Sharding** **alag alag** data ko kai replica sets me baantti hai, jinme se har ek **shard** kehlata hai. Ise horizontal scaling kehte hain: bada server kharidne (vertical scaling) ki jagah machines badhao."},
+  {"title": "Replication vs sharding", "head": ["", "Replication", "Sharding"], "rows": [
+    ["Har server group me kya hota hai", "Data ki poori copy", "Data ka sirf ek slice"],
+    ["Mukhya problem jo solve karta hai", "Server ka mar jana", "Ek replica set ke liye bahut zyada data ya write load"],
+    ["Write capacity badhata hai?", "Nahi, har copy har write apply karti hai", "Haan, writes shards me divide hote hain"],
+    ["Kise chahiye", "Lagbhag har production app ko", "Sirf badi apps ko"]
+  ]},
+  {"title": "Sharded cluster", "caption": "App mongos se baat karti hai, jo config servers ke metadata se requests route karta hai.", "edges": [null, {"label": "map"}, null, null, null]},
+  {"text": "Tum ek **shard key** chunte ho, ek ya zyada fields jo decide karti hain ki har document kahan rahega. Key space **ranges** (chunks bhi kehte hain) me kata jata hai aur background **balancer** unhe shards me failata hai."},
+  {"title": "sharded cluster par", "notes": [
+    {"text": "Hashing values ko scramble karti hai, isliye customers barabar spread hote hain"}
+  ]},
+  {"title": "Shard key chunna", "head": ["Property", "Kharab key", "Kyun nuksan karti hai"], "rows": [
+    ["Bahut saari distinct values", "`status`", "Sirf kuch values hain, isliye data barik nahi bant sakta"],
+    ["Barabar frequency", "`city`", "Ek bada city ek shard ko overload kar deta hai"],
+    ["Hamesha badhti nahi", "`createdAt`", "Saare naye writes usi shard par lagte hain"],
+    ["Tumhari queries use karti hain", "aisi field jis par kabhi filter nahi hota", "Har query ko har shard se poochna padta hai"]
+  ]},
+  {"text": "Shard key ye rule hai ki kaun si library branch ko kaun si book milegi. Agar har nayi book ek hi branch me jaye, to wo branch saara kaam karti hai aur baaki khaali baithi rehti hain. Achha rule naya kaam failata hai **aur** search karte waqt batata hai ki kaun si branch jaana hai."},
+  {"text": "Jis query me shard key hoti hai wo sahi shard par jati hai (**targeted**). Jisme nahi hoti wo saare shards ko bheji jati hai aur merge hoti hai (**scatter-gather**). Key ko baad me resharding se badal sakte ho, lekin wo bhaari operation hai, isliye soch samajh kar chuno. Zyadatar apps ko sharding kabhi chahiye hi nahi: pehle indexes aur queries theek karo, phir bada server lo."},
+  {"title": "Library branches", "text": "Replication matlab poore catalogue ki photocopies teen buildings me rakhna, taaki ek me aag lage to kuch na khoye. Sharding matlab authors A se H ek building me, I se P doosri me. Real clusters dono karte hain: har branch ki apni copies hoti hain."},
+  {"text": "Optimistic locking: aksar transaction ke bina kaafi hai"},
+  {"text": "Do admins ek hi product kholte hain aur dono Save dabate hain. Doosra chupchaap pehle ko overwrite kar deta hai. Ek **version** number rakho aur sirf tab update karo jab wo tumhare padhne ke baad badla na ho."},
+  {"notes": [
+    {"text": "Sirf tab save karo jab beech me kisi aur ne save na kiya ho"},
+    {"text": "Har successful save number badha deta hai"},
+    {"text": "App admin B ko batati hai ki product badal gaya"}
+  ]},
+  {"title": "Sabse halka sahi tool chuno", "head": ["Zarurat", "Tool"], "rows": [
+    ["Ek document safely badalna", "Operators ke saath ek single update"],
+    ["Kisi aur ko overwrite na karna", "Filter me version field"],
+    ["Kai documents saath me badalna", "Transaction"],
+    ["Baad me doosre systems update karna", "Change stream ya outbox collection"]
+  ]},
+  {"text": "Failover ke dauran tumhari app kya dekhti hai"},
+  {"items": [
+    {"title": "Primary jawab dena band kar deta hai", "text": "Members regular **heartbeats** bhejte hain aur khamoshi notice kar lete hain."},
+    {"title": "Election", "text": "Up-to-date data wali eligible secondary votes maangti hai. Is dauran koi writes accept nahi hote."},
+    {"title": "Naya primary", "text": "Driver use discover karta hai aur naye operations wahan bhejta hai. Retryable writes chhoti si hichki ko cover karte hain."},
+    {"title": "Purana primary wapas aata hai", "text": "Wo secondary ki tarah rejoin karta hai. Jo writes kabhi majority tak nahi pahunche wo **roll back** ho jaate hain."}
+  ]},
+  {"text": "Tumhare code ko phir bhi errors handle karne chahiye: driver jitna wait karta hai usse lambi outage exception ki tarah aayegi. Retry message dikhao, aur important operations ko **idempotent** banao, yaani unhe do baar chalane ka wahi effect ho jo ek baar chalane ka (jaise insert se pehle order id khud chun kar)."},
+  {"title": "Doosre member types", "text": "**Arbiter** vote deta hai par data nahi rakhta; ye paisa bachata hai aur safety kamzor karta hai, isliye asli teesra member prefer karo. **Hidden** ya delayed member backups ya analytics serve karta hai. Sharded clusters me **zones** data ki ranges ko chune hue region ke shards par pin kar sakte hain."},
+  {"q": "Teen members wale replica set ka primary fail ho jaye to kya hota hai?", "options": ["Database khatam", "Ek secondary naya primary elect ho jata hai", "Saare members writable ho jaate hain", "Writes config server ke paas jaate hain"], "why": "Bache hue do members majority banate hain aur naya primary elect karte hain."},
+  {"q": "Heavy inserts wali orders collection ke liye sabse kamzor shard key kaun si hai?", "options": ["`customerId` hashed", "Hashed `_id`", "`createdAt` ranged", "`{ customerId: 1, createdAt: 1 }`"], "why": "Hamesha badhti ranged key saare naye inserts ek hi shard par bhejti hai."},
+  {"title": "Khud try karo", "text": "Aisi orders collection ke liye shard key chuno jo zyadatar \"ek customer ke orders, naya pehle\" ke liye use hoti hai. `{ createdAt: 1 }`, `{ customerId: \"hashed\" }` aur `{ customerId: 1, createdAt: 1 }` ko compare karo. Sahi result: tum pehli ko reject karte ho kyunki saare naye writes ek shard par lagte hain, aur tum samjha sakte ho ki baaki do me se kaun si tumhari query ko target karti hai aur bahut bada customer uspar kya asar daalta hai."},
+  {"title": "Interview ke favourites", "items": [
+    {"q": "Kya MongoDB ACID transactions support karta hai?", "a": "Haan. Single-document writes hamesha atomic hote hain, aur multi-document ACID transactions replica sets aur sharded clusters par kaam karte hain."},
+    {"q": "Replication versus sharding?", "a": "Replication availability aur durability ke liye same data ki copies rakhti hai. Sharding storage aur throughput scale karne ke liye data ko servers me partition karti hai. Har shard khud ek replica set hota hai."},
+    {"q": "Write concern majority aur read preference ka matlab kya hai?", "a": "Write concern tay karta hai ki kitne members ko write acknowledge karna hoga. Read preference tay karti hai ki kaun se members reads serve karein. Read concern tay karta hai ki return hua data kitna settled hona chahiye."},
+    {"q": "CAP theorem me MongoDB kahan baithta hai?", "a": "CAP kehta hai ki network partition ke dauran system ko consistency ya availability me se ek ko chunna padta hai. Default settings (single primary, majority writes) ke saath MongoDB consistency ki taraf jhukta hai: jis side ke paas majority nahi hai wo writes accept nahi kar sakti."}
+  ]},
+  {"items": [
+    "Ek document ka write atomic hota hai; documents ke across all-or-nothing ke liye transactions use karo.",
+    "Replica sets copies aur automatic failover dete hain.",
+    "Write concern, read concern aur read preference safety aur speed ke beech trade-off karte hain.",
+    "Sharding data ko baantti hai; shard key sab kuch decide karti hai.",
+    "Scale tabhi karo jab queries aur indexes healthy ho jaayein."
+  ]}
+ ]
+}

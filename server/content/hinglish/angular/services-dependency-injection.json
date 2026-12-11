@@ -1,0 +1,111 @@
+{
+ "title": "Services aur Dependency Injection",
+ "summary": "Shared logic ko components se bahar nikalo, aur samjho ki Angular kaise tay karta hai ki tumhe kaunsa instance milega.",
+ "part": "Part 3 · State and services",
+ "blocks": [
+  {"text": "Components patle hone chahiye"},
+  {"text": "Header ke cart badge aur product card ke Add button, dono ko cart chahiye. Beech ke har parent se use pass karna dard hai. **Service** ek plain class hai jo wo logic ya state rakhti hai jo kai components share karte hain."},
+  {"title": "src/app/cart/cart.ts", "notes": [
+    {"text": "@Service() poori app ke liye ek shared instance banata hai, jab pehli baar chahiye tab create hota hai"},
+    {"text": "private: sirf service list badal sakti hai"},
+    {"text": "Baaki sab ke liye signal ka read-only view"},
+    {"text": "Yahan ek baar derive kiya, har component me nahi"}
+  ]},
+  {"text": "`@Service` Angular 22 me naya hai. Zyadatar existing code `@Injectable({ providedIn: 'root' })` likhta hai, jo wahi kaam karta hai. Dono comfortably padhna aana chahiye."},
+  {"text": "Dependency injection"},
+  {"text": "Component `new Cart()` nahi likhta. Wo `Cart` maangta hai, aur Angular ek de deta hai. Class ko jo chahiye wo uski **dependency** hai, aur use bahar se supply karna **dependency injection** (DI) hai. Angular me tum `inject()` function se maangte ho."},
+  {"title": "cart-badge.ts", "notes": [
+    {"text": "Template service ke signals padhta hai, isliye koi bhi item add kare to ye update ho jata hai"},
+    {"text": "Angular Cart dhoondhta hai ya banata hai. Class hi lookup key hai."}
+  ]},
+  {"title": "Ek instance, kai users", "steps": [
+    {"label": "ProductCard", "sub": "cart.add()"},
+    {"label": "Cart", "sub": "ek shared instance"},
+    {"label": "CartBadge", "sub": "cart.total()"}
+  ], "edges": ["me likhta hai", "dwara padha jata hai"]},
+  {"title": "Real life me", "text": "Office me tum apna printer khud nahi banate. Office jo deta hai wahi use karte ho. Office model badal de, tab bhi tumhara kaam nahi badalta, bas print hona chahiye."},
+  {"text": "inject() sirf tab kaam karta hai jab Angular object bana raha ho: field initializer ya constructor me, baad me kisi click handler ke andar nahi. Is window ko injection context kehte hain."},
+  {"text": "Purana code constructor se maangta hai, jaise `constructor(private cart: Cart) {}`. Ye `@Injectable` ke saath chalta hai. `@Service` se mark ki hui class ko `inject()` hi use karna padta hai."},
+  {"text": "Walkthrough: inject(Cart) kya karta hai"},
+  {"title": "Pehli aur doosri request", "steps": [
+    {"label": "ProductCard maangta hai", "sub": "inject(Cart)"},
+    {"label": "Injector tree me dhoondho", "sub": "root par mila"},
+    {"label": "Abhi instance nahi hai", "sub": "Cart banao, store karo"},
+    {"label": "CartBadge maangta hai", "sub": "wahi instance wapas mila"}
+  ], "caption": "Instance pehli use par banta hai, phir un sab ke liye reuse hota hai jo usi injector tak pahunchte hain."},
+  {"title": "Services doosri services use kar sakti hain", "notes": [
+    {"text": "Wahi shared cart jo components use karte hain."},
+    {"text": "HttpClient HTTP lecture me cover hai."},
+    {"text": "Component sirf placeOrder call karta hai aur subscribe karta hai. Rule yahan rehta hai."}
+  ]},
+  {"title": "Optional dependencies aur factories", "notes": [
+    {"text": "Analytics koi provide na kare to error ki jagah null. Ise this.tracker?.track() ki tarah call karo."},
+    {"text": "Function runtime par tay karta hai ki kya supply karna hai. Isme inject kaam karta hai."}
+  ]},
+  {"text": "Providers aur injector tree"},
+  {"text": "**Injector** wo object hai jo instances banata aur store karta hai. **Provider** wo instruction hai jo use batata hai ki kaise. Injectors ek tree banate hain. Component kuch maange to Angular pehle paas me dekhta hai, phir upar ki taraf."},
+  {"title": "Lookup order, sabse nazdeek se sabse door", "layers": [
+    {"label": "Component ke apne providers", "sub": "phir har parent element"},
+    {"label": "Route ke providers", "sub": "pages ke ek section ke liye"},
+    {"label": "Root", "sub": "@Service, app.config.ts"},
+    {"label": "Kuch nahi mila", "sub": "error NG0201: no provider"}
+  ]},
+  {"title": "Har component ke liye private instance", "notes": [
+    {"text": "autoProvided: false ka matlab app-wide instance nahi hai. Kisi ko provide karna padega."},
+    {"text": "Screen par har wizard ko apna WizardState milta hai, jo uske children ke saath shared hai"},
+    {"text": "Sabse nazdeeki provider jeetta hai"}
+  ]},
+  {"title": "Provide kahan karein", "head": ["Kahan", "Instances", "Kab tak jeeta hai"], "rows": [
+    ["`@Service()`", "App ke liye ek", "Jab tak app hai"],
+    ["Route `providers`", "Us section ke liye ek", "Route injector ke saath"],
+    ["Component `providers`", "Har component ke liye ek", "Component ke saath"]
+  ]},
+  {"title": "Galti se do carts", "text": "Component par `providers: [Cart]` lagane se use ek **naya, khali** cart milta hai. Badge kabhi update na ho to koi stray `providers` entry dhoondho."},
+  {"text": "Implementations badlo aur values inject karo"},
+  {"text": "Key ko khud ko build karna zaruri nahi. Tum injector ko bata sakte ho ki kuch aur supply kare. Jo cheezein classes nahi hain, jaise URL, unke liye `InjectionToken` banao, jo ek unique key object hai."},
+  {"title": "tokens aur providers", "notes": [
+    {"text": "Type argument TypeScript ko batata hai ki inject kya return karega"},
+    {"text": "Abstract class contract aur key dono ban sakti hai"},
+    {"text": "useValue ek tayyar value supply karta hai"},
+    {"text": "Jo bhi Logger maangta hai use ConsoleLogger milta hai"}
+  ]},
+  {"title": "Provider recipes", "head": ["Recipe", "Matlab"], "rows": [
+    ["`useClass`", "Iske badle ye class banao"],
+    ["`useValue`", "Ye exact value de do"],
+    ["`useFactory`", "Ise banane ke liye ye function call karo"],
+    ["`useExisting`", "Doosre key wala hi instance"]
+  ]},
+  {"text": "Iska fayda tests me dikhta hai. Fake Cart ya fake API provide karo, aur component ko farak pata hi nahi chalta."},
+  {"text": "Recipe chunna"},
+  {"title": "Mujhe kaunsa provider chahiye?", "steps": [
+    {"label": "Apni class, app ke liye ek?", "sub": "@Service()"},
+    {"label": "Fixed value ya settings object?", "sub": "useValue"},
+    {"label": "Wahi kaam, par doosri class?", "sub": "useClass"},
+    {"label": "Runtime par tay hona hai?", "sub": "useFactory"}
+  ], "caption": "Sawaalon me neeche jao aur pehli haan par ruk jao."},
+  {"text": "Service me kya aana chahiye"},
+  {"text": "Ek kaam ka test: agar screen redesign ho jaye to kya ye code phir bhi sense banayega? Prices ke rules, server ke calls aur signed-in user redesign me bache rehte hain, isliye wo services me jaate hain. Kaunsa tab khula hai ya dropdown expanded hai ye component ka hai."},
+  {"title": "Component ya service?", "head": ["Code", "Ghar"], "rows": [
+    ["Order par tax calculate karna", "Service"],
+    ["Server ko requests", "Service"],
+    ["Menu khula hai ya nahi", "Component"],
+    ["Current user aur uska role", "Service"],
+    ["Focus ko input par le jaana", "Component"]
+  ]},
+  {"text": "Services focused rakho. `DataService` naam ki class jo users, orders aur themes sab sambhale, jaldi kachre ka dher ban jati hai. `OrderApi`, `Session` aur `Theme` better hain. Services doosri services inject kar sakti hain, par do jo ek doosre ko inject karein unse **circular dependency** error aata hai. Shared hissa teesri me le jao."},
+  {"q": "Angular service `@Service()` se bina options ke mark hai, aur koi component use `providers` me list nahi karta. Chalti app me aam taur par kitne instances honge?", "options": ["Use inject karne wale har component ke liye ek", "Har template file ke liye ek", "Poori application ke liye ek", "Koi nahi, kyunki use `providers` me list karna padta hai"], "why": "Ye automatically root par provide hota hai, isliye har `inject` call ko wahi instance milta hai."},
+  {"q": "Ek component `providers: [Cart]` add karta hai, jabki Cart already app-wide Angular service hai. Kya hota hai?", "options": ["Component aur uske children ko ek alag naya Cart instance milta hai", "Duplicate provider ki wajah se build fail hota hai", "App-wide Cart delete ho jata hai", "Kuch nahi badalta"], "why": "Angular sabse nazdeeki injector se resolve karta hai. Component-level provider tree ke us hisse ke liye root instance ko chhupa deta hai."},
+  {"title": "Khud try karo", "text": "Ek `Cart` service likho, ek component me Add button aur doosre me badge, jo na parent ho na child. Phir button wale component me `providers: [Cart]` lagao aur dekho ki badge update hona band ho jata hai. Sahi tab hai jab wo line hatane par dono phir share karein aur tum ek line me wajah bata sako: sabse nazdeeki provider jeetta hai."},
+  {"items": [
+    {"q": "Dependency injection kya hai aur Angular ise kyun use karta hai?", "a": "Class batati hai ki use kya chahiye aur injector use supply karta hai, class khud use construct nahi karti. Isse instances share hote hain, code concrete implementations se decouple hota hai, aur testing aasaan hoti hai kyunki fakes provide kiye ja sakte hain."},
+    {"q": "Angular dependency ko kaise resolve karta hai?", "a": "Wo maangne wale component ke element injector se shuru karta hai, parent elements ke upar chadhta hai, phir route aur root ke wider injectors check karta hai. Pehla mila provider jeetta hai. Koi na mile to error throw karta hai, jab tak injection `optional` mark na ho."},
+    {"q": "`@Service` aur `@Injectable` me kya fark hai?", "a": "`@Service` (Angular 22) root-provided class ka shorthand hai jo sirf `inject()` use karti hai. `@Injectable` purana chala aa raha decorator hai jo constructor injection, `providedIn` scopes aur decorator me provider recipes bhi support karta hai."}
+  ]},
+  {"items": [
+    "Services shared logic aur state rakhti hain. Components use dikhate hain.",
+    "Construction ke time `inject()` se maango.",
+    "Sabse nazdeeki provider jeetta hai. Root ka matlab ek instance.",
+    "`InjectionToken` aur provider recipes se values aur classes badal sakte ho."
+  ]}
+ ]
+}

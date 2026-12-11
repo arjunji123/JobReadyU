@@ -1,0 +1,111 @@
+{
+ "title": "Role kaise choose karein",
+ "summary": "Daily kaam ko apni pasand se match karo, chhote experiments karo, phir itni der tak commit karo ki pata chal sake.",
+ "part": "Part 4 · Your plan",
+ "blocks": [
+  {"text": "Title nahi, daily kaam chuno"},
+  {"text": "Ek title bahut exciting sun sakta hai jabki roz ke tasks tumhe bore karein. To ek behtar sawaal pucho: **kaun si problems par main ek dopahar atka rehne se mind nahi karunga?** Atakna in saari jobs ka normal hissa hai."},
+  {"title": "Jo pasand hai usse explore karne wale role tak", "head": ["Agar tumhe pasand hai", "Explore karo"], "rows": [
+    ["Screen par kuch jaldi se ban kar aata dekhna", "Frontend ya Full Stack"],
+    ["Rules, logic aur data kaise organise hota hai", "Backend ya Software Developer"],
+    ["Mushkil puzzles aur bade systems design karna", "Software Engineer"],
+    ["Products banana aur AI ke saath experiment karna", "AI Full Stack"],
+    ["Akele JavaScript me poore web apps banana", "MERN, ya Angular chahiye to MEAN"],
+    ["Mazboot structure aur bade business systems", "Java Full Stack"],
+    ["Automation, servers aur cheezein chalti rakhna", "DevOps Engineer"],
+    ["Customers ke saath aamne-saamne problems solve karna", "Forward Deployed Engineer"],
+    ["Numbers, charts aur findings explain karna", "Data Analyst ya Data Scientist"],
+    ["Screens draw karna aur logon ko unhe use karte dekhna", "UI/UX Designer"],
+    ["Wo dhundhna jo doosre miss kar gaye", "QA / SDET ya Cybersecurity"]
+  ]},
+  {"text": "Ye starting points hain, personality test nahi. Asal me tumhe tab pata chalta hai jab kaam try karte ho."},
+  {"text": "Ek hafte ka experiment chalao"},
+  {"items": [
+    {"title": "Do roles chuno", "text": "Chhe nahi. Compare karne ke liye do kaafi hain."},
+    {"title": "Har ek se ek chhota task try karo", "text": "Jaise ek simple web page banao, phir orders ki table ke baare me kuch sawaalon ke jawab do."},
+    {"title": "Real job posts padho", "text": "Har role ki paanch openings dekho. Jo skills repeat ho rahi hain unhe note karo."},
+    {"title": "Ek insaan se baat karo", "text": "Us role me kaam kar rahe kisi se pucho ki pichhle hafte usne kya kiya."},
+    {"title": "Teen mahine ke liye decide karo", "text": "Ek chuno aur itni der tak usi par tike raho ki kuch real bana sako."}
+  ]},
+  {"text": "Chhote tasks ko concrete banao. Frontend: ek login screen ka look copy karo. Backend: delivery fee decide karne ke rules likho. Data: apne ek mahine ke kharche lo aur ek pattern dhundho. Dhyaan do ki rukne ka irada karne ke baad bhi tum kis par kaam karte rahe."},
+  {"title": "Real life me", "text": "Role chunna aisa hai jaise koi sport chunna. Sabke baare me padhne se kam pata chalta hai. Ek dopahar khelne se bahut kuch pata chalta hai."},
+  {"text": "Apne experiment ko score karna"},
+  {"text": "Memory beimaan hoti hai: tumhe aakhri ghanta yaad rehta hai aur baaki bhool jaate ho. Har chhote task ke turant baad kuch numbers likh lo."},
+  {"title": "Ek score card (1 kam, 5 zyada), example values", "head": ["Sawaal", "Task A: web page", "Task B: data question"], "rows": [
+    ["Kya mujhe time ka pata hi nahi chala?", "4", "2"],
+    ["Atakne par kya main aage badhna chahta tha?", "4", "3"],
+    ["Kya jo openings mere liye reachable hain wo ise maangti hain?", "4", "3"],
+    ["Kya main ise apne paas jo hai usse practise kar sakta hu?", "5", "5"]
+  ]},
+  {"title": "Jodo"},
+  {"text": "Total sochne ka ek prompt hai, faisla nahi. Agar number ek baat kahe aur tumhara gut doosri, to khud se pucho kyun. Aksar ek sawaal tumhare liye baaki sabse kahin zyada matter karta hai."},
+  {"title": "Log kahan atakte hain", "head": ["Is wajah se atke", "Kya madad karta hai"], "rows": [
+    ["\"Main galat choose kar sakta hu\"", "Teen mahine ke liye decide karo, phir review karo. Bahut saara seekha hua carry over hota hai"],
+    ["\"Meri maths kamzor hai\"", "Bahut saare app roles me advanced maths kam lagti hai. Data science aur ML me zyada lagti hai"],
+    ["\"Main der se shuru kar raha hu\"", "Apne aap ko pichhle mahine ke apne se compare karo, doosron se nahi"],
+    ["\"Mujhe do cheezein barabar pasand hain\"", "Wo lo jiski zyada openings tum sach me apply kar sakte ho"]
+  ]},
+  {"title": "Ek achha decision kis par tika hota hai", "layers": [
+    {"label": "Daily kaam jo tumhe pasand hai", "sub": "sabse important"},
+    {"label": "Openings jinke liye tum realistically apply kar sakte ho", "sub": "khud check karo"},
+    {"label": "Jo tum abhi practise kar sakte ho", "sub": "time aur equipment"},
+    {"label": "Jo doosre kehte hain ki hot hai", "sub": "sabse kam reliable"}
+  ]},
+  {"text": "Job post ko detective ki tarah padhna"},
+  {"text": "Experiment ka teesra step kehta hai ki real posts padho. Ye banayi hui post dikhati hai ki kya dekhna hai."},
+  {"title": "Ek example post, kaam ki lines mark ke saath", "notes": [
+    {"text": "Title se kam hi pata chalta hai."},
+    {"text": "Asli kaam: ye full stack work hai."},
+    {"text": "Interview me shayad kya test hoga."},
+    {"text": "In wajah se apply karne me der mat karo."},
+    {"text": "Roz ki zindagi ki ek shart. Pucho ki isme kya hota hai."}
+  ]},
+  {"title": "Har post ke liye ye sawaal solve karo", "head": ["Sawaal", "Kyun"], "rows": [
+    ["Main kya banaunga ya chalaunga?", "Wahi daily kaam hai"],
+    ["Kaun si skills required hain?", "Tumhari study list"],
+    ["Mujhe kaun sikhayega ya review karega?", "Pehli job me ye bahut matter karta hai"],
+    ["Kya hours ya travel ki conditions hain?", "Ye tumhari life par title se zyada asar daalti hain"]
+  ]},
+  {"text": "Ek simple decision path"},
+  {"title": "Is app ke roadmaps ke liye", "caption": "Agar decide nahi kar paa rahe ho, to Full Stack shuru karne ke liye ek broad, flexible jagah hai.", "steps": [
+    {"label": "Poore web apps banana chahte ho?", "sub": "Yes: Full Stack. AI features bhi chahiye: AI Full Stack"},
+    {"label": "Logic aur backend pasand hai?", "sub": "Yes: Software Developer"},
+    {"label": "Deep SDE interviews ki tayari kar rahe ho?", "sub": "Yes: Software Engineer"},
+    {"label": "Target jobs me koi stack likha hota hai?", "sub": "Yes: MERN, MEAN ya Java Full Stack"},
+    {"label": "Operations ya customer ka kaam pasand hai?", "sub": "Yes: DevOps ya Forward Deployed Engineer"}
+  ]},
+  {"title": "Baad me switch karna normal hai", "text": "Roadmaps topics share karte hain: Computer Basics, ye wala aur Git & GitHub saare nau me hain, aur bahut saare SQL, APIs & Auth ya DSA share karte hain. Goal badalne se jo lectures tumne done mark kiye hain wo mit nahi jaate."},
+  {"q": "Tumne do hafte se das roles ke baare me padha hai aur ab bhi decide nahi kar paa rahe. Ab sabse zyada kya madad karega?", "options": [
+    "Das aur roles ke baare me padhna",
+    "Do roles se ek chhota task try karna aur phir kuch mahino ke liye commit karna",
+    "Tab tak ruknaa jab tak bilkul pakka na lage",
+    "Saare roadmaps ek saath seekhna"
+  ], "why": "Karne se wo information milti hai jo padhne se nahi milti. Pakka yakeen aksar shuru karne ke baad aata hai, pehle nahi."},
+  {"left": {"title": "Kamzor wajahein", "items": [
+    "\"Meri class me sabne ye choose kiya\"",
+    "\"Ek video me bola tha ki yahi akela future hai\"",
+    "\"Ye impressive sunai deta hai\""
+  ]}, "right": {"title": "Behtar wajahein", "items": [
+    "\"Mujhe wo chhota task pasand aaya\"",
+    "\"Jin openings ke liye main apply kar sakta hu wo ise maangti hain\"",
+    "\"Main khud ko ise roz practise karte dekh sakta hu\""
+  ]}},
+  {"title": "Promises se savdhaan raho", "text": "Koi role ya course job ya salary ki guarantee nahi de sakta. Demand city, company aur saal ke hisaab se badalti hai. Kisi advertisement ke number par bharosa karne ke bajay current job posts khud check karo."},
+  {"q": "Is baat ka sabse achha sign kya hai ki koi role tumhe suit karta hai?", "options": [
+    "Uska title senior sunai deta hai",
+    "Problem aane ke baad bhi tum ek chhote task par lage rehte ho",
+    "Ek dost ne use chuna",
+    "Isme yaad karne ke liye sabse zyada tools hain"
+  ], "why": "Atke hue bhi curious rehna ek mazboot signal hai, kyunki zyadatar kaam aisa hi lagta hai."},
+  {"title": "Khud try karo", "text": "Is hafte do chhote tasks karo aur har ek ke liye usi din score card bharo. Sahi result: do imaandaar columns, ek sentence ki tumhe kis cheez ne surprise kiya, aur teen mahine aage ki ek date jab tum apne choice ko review karoge."},
+  {"title": "Interview angle", "items": [
+    {"q": "Aap ye role kyun chahte ho?", "a": "Kisi aisi cheez ki taraf ishara karo jo tumne sach me ki ho: \"Maine ek chhota order tracker banaya aur tables aur API design karna mujhe pasand aaya, isliye mujhe backend kaam chahiye.\" Specific, grand se behtar hota hai."}
+  ]},
+  {"items": [
+    "Jo **daily kaam** pasand hai, usse choose karo.",
+    "Chhote tasks try karo, job posts padho, phir kuch mahino ke liye commit karo.",
+    "Pehla choice permanent nahi hota.",
+    "Guaranteed jobs ya salaries se savdhaan raho."
+  ]}
+ ]
+}

@@ -1,0 +1,144 @@
+{
+ "title": "Databases, MySQL aur tumhara pehla session",
+ "summary": "Database asal me kya hota hai, MySQL kaise install karein, client kholkar pehle commands kaise chalayein.",
+ "part": "Part 1 · Foundations",
+ "blocks": [
+  {"text": "Database kya hota hai?"},
+  {"text": "Ek app ko cheezein yaad rakhni padti hain: kisne sign up kiya, kisne kya order kiya, kitni copies bachi hain. Agar wo ye sab sirf program ki memory me rakhe, to program band hote hi sab gayab ho jata hai. Isliye data **database** me jata hai: data ka ek organised collection jo disk par save hota hai aur jise safely search aur change kiya ja sakta hai."},
+  {"text": "In files ko tum khud edit nahi karte. Ek program jise **database server** kehte hain, unka malik hota hai. Doosre programs, jinhe **clients** kehte hain, use requests bhejte hain aur wo jawab wapas bhejta hai. **MySQL** aisa hi ek database server hai. Ye open source hai, 1995 se chal raha hai, aur ab Oracle isse maintain karta hai. Bahut saari websites isi par chalti hain, jisme zyadatar WordPress sites bhi aati hain."},
+  {"title": "Client aur server", "caption": "Tumhari app bhi bilkul waise hi ek client hai jaise mysql command-line tool.", "messages": [
+    {"text": "user name aur password ke saath connect karo"},
+    {"text": "request: 400 se kam wali books dikhao"},
+    {"text": "stored data padho"},
+    {"text": "raw bytes"},
+    {"text": "result: do books"}
+  ]},
+  {"text": "Tables, rows aur columns"},
+  {"text": "MySQL ek **relational database** hai. Matlab data **tables** me rehta hai. Table ek spreadsheet ke grid jaisi dikhti hai. Har **column** ka ek naam hota hai aur wo ek type ka fact rakhta hai. Har **row** ek cheez hoti hai: ek book, ek customer, ek order."},
+  {"title": "books naam ki ek table", "head": ["id", "title", "price", "stock"], "rows": [
+    ["1", "The Silent River", "350.00", "12"],
+    ["2", "Learning SQL by Doing", "650.00", "5"],
+    ["3", "Night Train", "299.00", "0"]
+  ]},
+  {"title": "Spreadsheet jaisa, bas ek sakht clerk ke saath", "text": "Spreadsheet me koi bhi price column me \"cheap\" type kar sakta hai. Database me darwaze par ek clerk baitha hota hai jo har value ko us column ke rules se check karta hai aur jo fit nahi hota use mana kar deta hai. Ye sakhti hi asli point hai."},
+  {"text": "Relational database se baat karne ki language **SQL** hai (Structured Query Language, bolte hain \"S-Q-L\" ya \"sequel\"). Ek poori instruction ko **statement** kehte hain aur wo semicolon par khatam hoti hai. Jo statement data maangta hai use aksar **query** kehte hain."},
+  {"items": [
+    {"title": "Server", "text": "MySQL program (naam mysqld) jo background me chalta rehta hai aur data ka malik hota hai."},
+    {"title": "Client", "text": "Jo bhi usse connect hota hai: mysql command, koi graphical tool, ya tumhari Node.js app."},
+    {"title": "Database (schema)", "text": "Tables ka ek named folder. MySQL me \"database\" aur \"schema\" ka matlab same hai."},
+    {"title": "Port", "text": "Computer par ek numbered darwaza. MySQL by default port 3306 par sunta hai."}
+  ]},
+  {"text": "Teen words aksar mix ho jaate hain. Server wo program hai jo hamesha chalta rehta hai. Database uske andar tables ka ek folder hai. Client wo hai jisme tum type karte ho. Client band karne se server band nahi hota aur koi data lose nahi hota."},
+  {"text": "Kaunsa version install karein"},
+  {"text": "MySQL do tarah ke releases nikalta hai. **LTS** (Long Term Support) releases ko saalon tak fixes milte hain aur unka behaviour stable rehta hai. **Innovation** releases naye features jaldi laate hain aur har kuch mahine me replace ho jaate hain. Ye notes **8.4 LTS** ko target karte hain."},
+  {"title": "MySQL version lines", "head": ["Version", "Kind", "Tumhare liye iska matlab"], "rows": [
+    ["5.7", "Old", "October 2023 se support khatam. Purane projects me mil sakta hai"],
+    ["8.0", "Older", "Existing systems me bahut common. Support April 2026 me khatam hua"],
+    ["**8.4**", "LTS", "Wo version jo ye notes use karte hain"],
+    ["9.0 to 9.6", "Innovation", "Chhoti umr ke feature releases"],
+    ["9.7", "LTS", "Naya LTS line, April 2026 me release hua. Yahan jo seekhoge wo isme bhi kaam aayega"]
+  ]},
+  {"title": "MariaDB ek alag product hai", "text": "MariaDB MySQL ki copy ke taur par shuru hua tha aur ab dono alag direction me chal pade hain. Zyadatar basic SQL dono par chalti hai, lekin kuch features aur behaviour alag hain. Server asal me kya chala raha hai ye `SELECT VERSION();` se check karo."},
+  {"text": "MySQL install karna"},
+  {"text": "**Terminal** wo text window hai jisme tum commands type karte ho: macOS aur Linux par Terminal, Windows par PowerShell. Neeche se ek row chuno. Sabse ek running server mil jata hai."},
+  {"title": "Install karne ke tarike", "head": ["Tumhara system", "Kya karna hai", "Server start kaise karein"], "rows": [
+    ["Windows", "dev.mysql.com se MySQL 8.4 MSI installer download karo, phir jo **MySQL Configurator** offer ho wo chalao", "Configurator ise Windows service bana sakta hai jo apne aap start hoti hai"],
+    ["macOS", "`brew install mysql@8.4` (Homebrew), ya dev.mysql.com se DMG package", "`brew services start mysql@8.4`"],
+    ["Ubuntu / Debian", "MySQL APT repository add karo, 8.4 chuno, phir `sudo apt install mysql-server`", "`sudo systemctl start mysql`"],
+    ["Docker", "Official image chalao (neeche dekho). Docker programs ko isolated boxes me chalata hai", "Container ke saath hi start ho jata hai"]
+  ]},
+  {"title": "terminal: Docker aur Homebrew ke install paths", "notes": [
+    {"text": "Administrator account ka password set karta hai aur port 3306 map karta hai. Connect karne se pehle lagbhag aadha minute ruko"},
+    {"text": "Container ke andar mysql client kholta hai. -u user name hai, -p password maangta hai"},
+    {"text": "Server ko background me chalata hai aur reboot ke baad dobara start kar deta hai"},
+    {"text": "Versioned formula tumhare PATH me add nahi hota, isliye use full path se call karo. Fresh Homebrew install me abhi root password nahi hota"}
+  ]},
+  {"title": "Root password set karo", "text": "`root` administrator account hai jo kuch bhi kar sakta hai. Agar tumhare install ne use bina password ke chhod diya hai, to ek baar `mysql_secure_installation` chalao. Wo password set karta hai aur test ke bache hue leftovers hata deta hai."},
+  {"text": "Client kholna"},
+  {"text": "`mysql` command official command-line client hai. Agar tumhe windows aur buttons pasand hain, to **MySQL Workbench** (Oracle ka), **DBeaver** ya **TablePlus** wahi kaam karte hain. Phir bhi command line zarur seekho, kyunki servers par aksar graphical screen hoti hi nahi."},
+  {"title": "connect", "notes": [
+    {"text": "Is computer par server se connect karo. Password poocha jata hai, isliye wo screen par kabhi nahi dikhta"},
+    {"text": "-h host hai (kaunsa computer), capital -P port hai. 127.0.0.1 ka matlab \"ye computer\""},
+    {"text": "Aakhir me ek naam likhne se seedha ek database chun liya jata hai (wo pehle se exist karna chahiye)"}
+  ]},
+  {"q": "`mysql -u root -p` me akela `-p` kya karta hai?", "options": [
+    "Port number ko default par set karta hai",
+    "Server version print karta hai",
+    "Client ko password poochne par majboor karta hai",
+    "root naam ka database chunta hai"
+  ], "why": "Lowercase `-p` ka matlab password hai. Uske baad kuch na likho to client khud poochta hai. Capital `-P` port hai."},
+  {"text": "Tumhara pehla session"},
+  {"text": "Ab tumhe `mysql>` prompt dikhega. Statements type karo aur Enter dabao. Jab tak MySQL ko semicolon nahi dikhta kuch nahi chalta, isliye ek lamba statement kai lines me failaya ja sakta hai. `-- ` (do dashes aur ek space) ke baad ka sab kuch **comment** hai jise MySQL ignore karta hai."},
+  {"title": "pehle commands", "notes": [
+    {"text": "SELECT ka matlab \"dikhao\". VERSION() ek function hai: ek named operation jo value return karta hai"},
+    {"text": "AS result column ko naam deta hai. CONCAT text ke tukde jodta hai"},
+    {"text": "Ek khaali database banata hai. Hamara poora course isi ke andar chalta hai"},
+    {"text": "USE aage ke statements ke liye database chunta hai. Bhool gaye to \"No database selected\" aata hai"},
+    {"text": "Tables ki list dikhata hai. Abhi jawab \"Empty set\" hoga"}
+  ]},
+  {"text": "Login karne se tum server ke andar aa jaate ho, lekin abhi kisi folder ke andar nahi. `USE bookshop;` folder kholta hai. Ye choice sirf is connection tak rehti hai, isliye kal dobara connect karo to phir se chuno."},
+  {"title": "line 2 kya return karti hai"},
+  {"title": "Jaanne layak client commands", "head": ["Ye type karo", "Ye karta hai"], "rows": [
+    ["`SHOW DATABASES;`", "Databases ki list dikhata hai"],
+    ["`USE bookshop;`", "Database badalta hai"],
+    ["`SHOW TABLES;`", "Current database ki tables ki list dikhata hai"],
+    ["`DESCRIBE books;`", "Table ke columns dikhata hai"],
+    ["`SHOW CREATE TABLE books;`", "Wo exact statement dikhata hai jo table ko dobara bana dega"],
+    ["Statement ko `\\G` par khatam karo", "Har row ko vertically print karta hai, chaude results ke liye mast"],
+    ["`\\c`", "Aadha type kiya hua statement cancel karta hai"],
+    ["`source setup.sql`", "File me saved statements chalata hai"],
+    ["`exit`", "Client se bahar nikalta hai"]
+  ]},
+  {"title": "-> prompt par atak gaye?", "text": "Agar prompt `->` dikhaye to MySQL abhi bhi intezaar kar raha hai. Aksar tum semicolon bhool gaye hote ho. Agar `'>` dikhe to tumne quote khula chhod diya hai: closing quote type karo, phir cancel karne ke liye `\\c`."},
+  {"text": "Har statement khud type karo. Copy paste se tumhara clipboard seekhta hai, tum nahi."},
+  {"text": "Walkthrough: Enter dabane par kya hota hai"},
+  {"title": "Ek statement, keyboard se screen tak", "steps": [
+    {"label": "mysql client", "sub": "; tak text jama karta hai"},
+    {"label": "Network", "sub": "port 3306"},
+    {"label": "Parser", "sub": "kya ye valid SQL hai?"},
+    {"label": "Optimizer", "sub": "rows kaise nikalni hain"},
+    {"label": "Storage engine", "sub": "InnoDB pages padhta hai"}
+  ], "caption": "Jawab usi raaste se wapas aata hai aur client use text table ki tarah draw kar deta hai."},
+  {"items": [
+    {"title": "Tum connect karte ho", "text": "Server user name, tum kis host se aa rahe ho aur password check karta hai. Uske baad hi tumhe `mysql>` prompt milta hai."},
+    {"title": "Tum database chunte ho", "text": "`USE bookshop;` server ko batata hai ki bina qualifier wale table names kahan rehte hain. Tum har baar `bookshop.books` bhi likh sakte ho."},
+    {"title": "Tum statement bhejte ho", "text": "Semicolon ke bina kuch bheja nahi jata. Server pehle syntax check karta hai, phir names, phir tumhari permission."},
+    {"title": "Tum reply padhte ho", "text": "Query rows aur `3 rows in set` return karti hai. Change `Query OK, 1 row affected` return karta hai. Failure `ERROR` return karta hai, ek number ke saath jise tum search kar sakte ho."}
+  ]},
+  {"title": "Symptom, cause, fix", "head": ["Tumhe kya dikhta hai", "Cause", "Fix"], "rows": [
+    ["`ERROR 2002` / `2003` Can't connect", "Server chal nahi raha, ya host ya port galat hai", "Service ya container start karo"],
+    ["`ERROR 1045` Access denied", "User, host ya password galat hai", "`-u`, `-h` check karo aur password prompt par type karo"],
+    ["`ERROR 1046` No database selected", "Tumne `USE` skip kar diya", "`USE bookshop;`"],
+    ["`ERROR 1064` You have an error in your SQL syntax", "Typo; message wo text quote karta hai jahan parsing ruki", "Quote kiye hue hisse se thoda **pehle** dekho"],
+    ["`ERROR 1146` Table does not exist", "Database, naam ya letter case galat hai", "`SHOW TABLES;`"]
+  ]},
+  {"text": "Naming aur letter case"},
+  {"items": [
+    "`SELECT` jaise keywords kisi bhi case me chalte hain. Capitals me likhne se bas wo aasani se dikhte hain.",
+    "Column names har system par case ignore karte hain.",
+    "Table aur database names by default **Linux par case-sensitive** hote hain, lekin Windows ya macOS par nahi. Underscores ke saath lowercase use karo (`order_items`) to kabhi problem nahi aayegi.",
+    "Text values ko single quotes me likho: `'Pune'`. Backticks sirf un names ke liye hain jo keyword se takrate hain."
+  ]},
+  {"q": "`Orders` naam ki table par query tumhare Mac par chalti hai lekin Linux server par \"table does not exist\" ke saath fail hoti hai, jahan table `orders` naam se bani thi. Kyun?", "options": [
+    "Linux par table names by default case-sensitive hote hain",
+    "Linux me table names ke aas-paas double quotes zaroori hain",
+    "Linux par SQL keywords capitals me hone chahiye",
+    "Semicolon sirf macOS par optional hai"
+  ], "why": "Table names files se map hote hain, aur default setting file system ko follow karti hai. Har naam lowercase rakhne se ye problem nahi aati."},
+  {"title": "Interview corner", "items": [
+    {"q": "SQL aur MySQL me kya difference hai?", "a": "SQL relational data ke saath kaam karne ki **language** hai. MySQL ek **database server program** hai jo SQL samajhta hai (apne kuch extensions ke saath). PostgreSQL, SQL Server aur Oracle bhi SQL bolte hain, sabme kuch differences ke saath."},
+    {"q": "Relational database kya hota hai?", "a": "Aisa database jo data ko rows aur typed columns ki tables me store karta hai, aur tables ko shared key values se jodta hai. Wo rules enforce kar sakta hai aur ek hi query me tables ko combine kar sakta hai."},
+    {"q": "MySQL me database aur schema me kya difference hai?", "a": "Koi nahi. `CREATE SCHEMA`, `CREATE DATABASE` ka synonym hai. Kuch doosre products me, jaise PostgreSQL, schema database ke andar ka ek level hota hai."},
+    {"q": "MySQL kaunsa default port use karta hai?", "a": "Classic protocol ke liye 3306. Alag X Protocol 33060 use karta hai."}
+  ]},
+  {"title": "Khud try karo", "text": "Connect karo, phir `SELECT CURRENT_USER(), 10 DIV 3 AS q, 10 % 3 AS r;` chalao. Sahi result ek row hogi jisme tumhara account (jaise `root@localhost`), `3` aur `1` dikhenge. Phir `SHOW DATABASES;` chalao aur `bookshop` ko system databases jaise `mysql` aur `information_schema` ke paas dhundo."},
+  {"items": [
+    "Database server data store karta hai; clients use SQL statements bhejte hain.",
+    "Relational data tables me rehta hai: columns describe karte hain, rows items hain.",
+    "8.4 LTS install karo, phir `mysql -u root -p` se connect karo.",
+    "Statements `;` par khatam hote hain. Cancel ke liye `\\c` aur vertical output ke liye `\\G` use karo.",
+    "`CREATE DATABASE bookshop; USE bookshop;` hamari starting point hai.",
+    "Table names lowercase rakho: Linux case ko significant maanta hai."
+  ]}
+ ]
+}

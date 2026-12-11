@@ -1,0 +1,129 @@
+{
+ "title": "Java Full Stack Developer",
+ "summary": "Server par Java aur Spring Boot, screen par React ya Angular, aur neeche ek relational database.",
+ "part": "Part 2 · The roles in this app",
+ "blocks": [
+  {"text": "Ye role kya hai"},
+  {"text": "**Java Full Stack Developer** server side **Java** me likhta hai aur screens kisi web framework me, jaise **React** ya **Angular**. Data aam taur par ek **relational database** me rehta hai, jo use rows aur columns wali tables me store karta hai."},
+  {"text": "**Spring Boot** Java ka usual framework hai. Ye web server set up karta hai aur pieces ko jodta hai, taaki tum business ke rules par dhyan de sako. Java ek purani aur established language hai, jo banking, insurance, retail aur kaafi bade product companies me widely use hoti hai."},
+  {"title": "Spring Boot app me ek request", "caption": "Layers har concern ko ek jagah rakhti hain. Interviewers aksar is path ko explain karne ko kehte hain.", "steps": [
+    {"label": "Screen (React ya Angular)", "sub": "Request bhejti hai"},
+    {"label": "Controller", "sub": "Use receive karta hai aur input check karta hai"},
+    {"label": "Service", "sub": "Business rules lagati hai"},
+    {"label": "Repository", "sub": "Data padhti aur likhti hai"},
+    {"label": "Database", "sub": "Tables store karta hai"}
+  ]},
+  {"text": "Wahi food order, teen kaam: controller order leta hai, service decide karti hai ki wo allowed hai ya nahi aur uski cost kya hai, repository use register me likh deti hai."},
+  {"title": "Tools simple words me", "head": ["Tool", "Kis kaam ka hai"], "rows": [
+    ["**Java**", "Programming language. Types program chalne se pehle check hote hain"],
+    ["**Spring Boot**", "Java me APIs aur services banata hai"],
+    ["**JPA aur Hibernate**", "Java objects ko database tables se map karte hain"],
+    ["**Spring Security**", "Login aur permissions handle karti hai"],
+    ["**Maven ya Gradle**", "Project build karte hain aur zaroori libraries le aate hain"],
+    ["**JUnit**", "Automated tests likhne ke liye"]
+  ]},
+  {"text": "Ek din me tum kya karte ho"},
+  {"items": [
+    {"title": "Stand-up", "text": "Progress aur blocks par chhoti team meeting."},
+    {"title": "Endpoint add karo", "text": "Jaise \"order cancel karo\": controller, service, repository."},
+    {"title": "Data ko protect karo", "text": "**Transaction** use karo taaki order status aur refund record ya to saath me badlein, ya bilkul nahi."},
+    {"title": "Tests likho", "text": "Check karo ki delivered order cancel nahi ho sakta."},
+    {"title": "Screen update karo", "text": "Cancel button lagao aur fail hone par reason dikhao."},
+    {"title": "Logs padho", "text": "Test environment me kuch fail hota hai. Log batata hai ki kahan."}
+  ]},
+  {"title": "Service layer ka ek namuna", "notes": [
+    {"text": "Spring repository ko andar pass kar deta hai. Ye dependency injection hai."},
+    {"text": "Andar ke saare changes saath me succeed hote hain, ya rolled back ho jaate hain."},
+    {"text": "Business rule server par rehta hai, jahan user use bypass nahi kar sakte."}
+  ]},
+  {"q": "Layered Spring Boot application me \"delivered orders cancel nahi ho sakte\" jaisa rule kahan aata hai?", "options": ["Service layer me", "Sirf button ke colour me", "Database password me", "Build tool me"], "why": "Service layer business rules rakhti hai. Screen button chhupa bhi sakti hai, par rule server ko hi enforce karna padta hai."},
+  {"text": "Walkthrough: order 88 cancel karna"},
+  {"title": "Ek cancel request", "messages": [
+    {"text": "POST /orders/88/cancel"},
+    {"text": "cancel(88)"},
+    {"text": "transaction shuru"},
+    {"text": "findById(88)"},
+    {"text": "SELECT ..."},
+    {"text": "status PREPARING"},
+    {"text": "rule: delivered nahi hai, to allowed"},
+    {"text": "status ko CANCELLED set karo"},
+    {"text": "commit UPDATE likh deta hai"},
+    {"text": "success"}
+  ]},
+  {"text": "Dhyan do ki code kabhi `save` call nahi karta. Transaction ke andar JPA un objects par nazar rakhta hai jo usne load kiye, aur transaction commit hone par unke changes likh deta hai. Ise **dirty checking** kehte hain, aur interviewers isse poochna pasand karte hain."},
+  {"title": "Agar wo delivered ho to?", "head": ["Step", "Result"], "rows": [
+    ["Rule check", "`IllegalStateException` throw karta hai"],
+    ["Transaction", "Rollback ho jaata hai, kuch nahi badalta"],
+    ["HTTP reply", "Default me `500`. Exception handler se ise `409 Conflict` me map karo"],
+    ["Screen", "\"Delivered orders cannot be cancelled\" dikhati hai"]
+  ]},
+  {"title": "Java aur JavaScript", "head": ["Sawaal", "Java", "JavaScript"], "rows": [
+    ["Types", "Chalne se pehle check hote hain", "Chalte waqt check hote hain (TypeScript pehle checks jodta hai)"],
+    ["Kahan chalta hai", "Java Virtual Machine par", "Browsers aur Node.js me"],
+    ["Yahan aam use", "Backend services", "Screens, aur Node.js ke saath backends"],
+    ["Rishta", "Alag language hai, naam milta-julta hone ke bawajood", "Naam kuch had tak marketing ke liye chuna gaya tha"]
+  ]},
+  {"text": "Jo kaam aam taur par tumhara nahi hota"},
+  {"left": {"title": "Job ka hissa", "items": [
+    "Spring Boot se services aur APIs",
+    "React ya Angular se screens",
+    "Relational data aur transactions",
+    "Tests aur build pipeline"
+  ]}, "right": {"title": "Zaroori nahi ya aam nahi", "items": [
+    "Shuru me React aur Angular dono master karna",
+    "Servers akele manage karna",
+    "Visuals design karna",
+    "Machine learning models train karna"
+  ]}},
+  {"text": "Kuch log sochte hain ki Java ka kaam matlab sirf purana code. Lambe chalne wala bahut software maintain karna padta hai, aur bahut saari nayi services bhi banti hain. Interview me pooch lo ki tumhe kaun sa kaam milega."},
+  {"text": "Beginners ki aam problems"},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Possible cause", "Fix"], "rows": [
+    ["`NullPointerException`", "Aisa object use kiya jo kabhi set hi nahi hua", "Inputs check karo, missing results ke liye `Optional` use karo"],
+    ["App start nahi hota: port in use", "Doosri copy pehle se chal rahi hai", "Use band karo, ya `server.port` badlo"],
+    ["`@Transactional` ignore hota lagta hai", "Method ko usi class ke andar se call kiya gaya", "Spring-managed object ke through call karo"],
+    ["Ek page ke liye bahut saari chhoti queries", "JPA relations ke saath \"N+1\" problem", "Related rows ek hi query me fetch karo"],
+    ["Rollback nahi hua", "Checked exception throw hua", "Default me sirf unchecked exceptions rollback karte hain. `rollbackFor` configure karo"]
+  ]},
+  {"text": "**N+1** ka matlab hai orders ki list ke liye ek query, phir har order ke items load karne ke liye ek-ek query aur. Sau orders ho to 101 queries ho jaati hain. Ise pakadne ke liye SQL logging on karo aur dekho kya bheja ja raha hai."},
+  {"text": "Kya seekhna hai, order me"},
+  {"title": "Java full stack roadmap, upar se neeche padho", "layers": [
+    {"label": "1. Yahan se shuru karo", "sub": "Computer Basics, Tech Careers Explained, Choose Your Stack"},
+    {"label": "2. Web basics", "sub": "HTML & CSS, JavaScript, Git & GitHub"},
+    {"label": "3. Server", "sub": "Java, phir Java & Spring Boot"},
+    {"label": "4. Data aur APIs", "sub": "SQL & PostgreSQL, REST APIs & Auth"},
+    {"label": "5. Screens", "sub": "React"},
+    {"label": "6. Interviews", "sub": "DSA Essentials, CS Fundamentals"}
+  ]},
+  {"text": "Nice to have: **MySQL**, **Angular**, **Docker & Deployment** aur **System Design**. Roadmap screen par **Java** topic **Java & Spring Boot** ke neeche listed ho sakta hai. Pehle **Java** padho. Kuch topics par abhi bhi \"Coming soon\" dikh sakta hai."},
+  {"text": "Interviews me kya poochte hain"},
+  {"title": "Java full stack interview areas", "head": ["Area", "Ek typical sawaal"], "rows": [
+    ["Core Java", "OOP, collections, exceptions, streams aur threads"],
+    ["Spring Boot", "Dependency injection kya hai? JPA kaise kaam karta hai? API ko secure kaise karte hain?"],
+    ["SQL", "Joins, indexes aur transactions"],
+    ["DSA", "Ek coding problem, aksar Java me"],
+    ["Frontend", "Basic React ya Angular: components, state, API call karna"]
+  ]},
+  {"text": "Ye role kahan tak le ja sakta hai"},
+  {"items": [
+    {"title": "Enterprise developer", "text": "Banking, insurance aur retail systems."},
+    {"title": "Backend ki taraf", "text": "Zyadatar Spring services, ek common specialisation."},
+    {"title": "Service company roles", "text": "Kai tarah ke client projects."},
+    {"title": "Aage ke moves", "text": "Senior backend developer, technical lead ya architect."}
+  ]},
+  {"title": "Real life me", "text": "Bank branch me forms, checks aur signatures chalte hain. Ye formal lagta hai, aur isi wajah se paisa gum nahi hota. Bade systems me Java ke types aur layers bhi kuch aisa hi role nibhate hain."},
+  {"q": "Tum beginner ho aur Java full stack ka target hai. Kaun sa order sabse sahi hai?", "options": ["Pehle Spring Boot, Java baad me", "Pehle System Design", "Java basics, phir Spring Boot", "Java se pehle React aur Angular dono"], "why": "Spring Boot Java me likha hai aur uski classes, interfaces aur annotations use karta hai. Pehle language seekho."},
+  {"title": "Khud try karo", "text": "\"Delivery address badlo\" ke liye teen layers describe karo. Sahi jawab: controller naya address validate karta hai, service mana kar deti hai agar order nikal chuka ho, repository use store karti hai, aur poora change ek hi transaction me chalta hai."},
+  {"title": "Interview angle", "items": [
+    {"q": "Java aur JavaScript me kya difference hai?", "a": "Dono alag languages hain jinke naam milte-julte hain. Java statically typed hai aur Java Virtual Machine par chalti hai. JavaScript dynamically typed hai aur browsers aur Node.js par chalti hai."},
+    {"q": "Transaction kyun use karte hain?", "a": "Taaki related changes ya to sab ho jayein ya koi nahi, jisse beech me kuch fail hone par bhi data consistent rehta hai."},
+    {"q": "Spring Boot, Spring me kya jodta hai?", "a": "Sensible default configuration, starter packages aur built in web server, jisse application bahut kam setup me chal jaata hai."}
+  ]},
+  {"items": [
+    "Java full stack matlab **peeche Java aur Spring Boot, aage React ya Angular**.",
+    "Relational databases aur transactions central hain.",
+    "Spring Boot se pehle Java seekho.",
+    "Interviews me core Java, Spring, SQL aur DSA test hote hain.",
+    "Shuru karne ke liye ek screen framework kaafi hai."
+  ]}
+ ]
+}

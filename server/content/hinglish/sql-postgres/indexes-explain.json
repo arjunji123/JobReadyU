@@ -1,0 +1,141 @@
+{
+ "title": "Indexes & EXPLAIN ANALYZE",
+ "summary": "B-tree lakhon-karodon rows me se ek row kaise dhoondhta hai, query plans kaise padhte hain, composite/partial/GIN indexes, aur kab indexes nuksaan karte hain.",
+ "part": "Part 5 · Design & performance",
+ "blocks": [
+  {"text": "Problem: Seq Scan"},
+  {"text": "Index ke bina `WHERE email = 'diya@mail.com'` dhoondhne ke liye Postgres table ki **har row** padhta hai: isse **sequential scan** kehte hain. 5 students ke liye theek hai, 5 million ke liye bahut bura. **Index** ek alag sorted structure hota hai jo database ko seedha matching rows tak jump karne deta hai."},
+  {"title": "Aise socho", "text": "Textbook ke peeche ek **index** page hota hai: \"Normalization — page 214\". Tum poori book nahi padhte. Index me dekhte ho aur seedha page 214 kholte ho. Database index bhi aise hi kaam karta hai, bas har nayi entry ke saath index ko bhi update karna padta hai (isi wajah se writes thode slow hote hain)."},
+  {"text": "B-tree ke andar"},
+  {"text": "Default index type **B-tree** (balanced tree) hota hai. Postgres data ko 8 KB ke blocks me padhta aur likhta hai, jinhe **pages** kehte hain. Table ke apne pages, jahan poori rows bina kisi order ke rehti hain, **heap** kehlate hain. Har index page me sainkdon keys (jo values search ho rahi hain) aati hain, isliye tree bahut chaudha aur bahut kam gehra hota hai: **millions** rows wali table me kisi bhi key tak pahunchne ke liye bas lagbhag **3–4 levels**, yani 3–4 page reads lagte hain. Leaf pages left se right link hote hain, jisse range queries (`BETWEEN`, `ORDER BY`) sasti padti hain."},
+  {"text": "Heap poori rows ka dher hai, bina kisi kaam ke order me. Index ek alag sorted list hai: \"value, aur uski row kahan hai\". To lookup me aam taur par do kadam hote hain: index me address dhoondho, phir heap se row uthao."},
+  {"title": "Id column par B-tree (simplified)", "caption": "Asli pages me sainkdon keys hoti hain. Har leaf entry me ye bhi stored hota hai ki uski row heap me kahan hai.", "root": {"label": "50 | 100", "sub": "root page", "children": [
+    {"label": "10 | 25", "sub": "ids < 50", "children": [{"label": "1–9"}, {"label": "10–24"}, {"label": "25–49"}]},
+    {"label": "60 | 80", "sub": "50 se 99", "children": [{"label": "50–59"}, {"label": "60–79"}, {"label": "80–99"}]},
+    {"label": "120", "sub": "ids ≥ 100", "children": [{"label": "100–119"}, {"label": "120+"}]}
+  ]}},
+  {"items": [
+    "65 search karo: root bolta hai \"50 aur 100 ke beech\" → beech wala internal page bolta hai \"60–79\" → wo sabse neeche wala page (**leaf**) 65 rakhta hai, saath me heap ki row ka pointer (**tid**).",
+    "Lookup cost table size ke saath bahut dheere badhti hai (O(log n) likhte hain): sainkdon million rows par bhi lagbhag 4 page reads.",
+    "Inserts full pages ko split karke tree ko balanced rakhte hain. Yahi har index ka extra write cost hai."
+  ]},
+  {"text": "Postgres primary keys aur UNIQUE constraints ke liye apne aap B-tree index bana deta hai. Foreign keys ke liye NAHI banata. Wo tumhe khud add karna padta hai."},
+  {"text": "Indexes banana"},
+  {"text": "`CREATE INDEX index_name ON table_name (column);` poora basic form hai. Neeche wale uske variations hain jo zarurat padne par seekh jaoge."},
+  {"title": "index ki variety", "notes": [
+    {"text": "Har wo foreign key index karo jis par JOIN ya filter karte ho"},
+    {"text": "WHERE course_id = ? aur WHERE course_id = ? ORDER BY score DESC ke liye achha. Sirf score par filter ke liye nahi"},
+    {"text": "Full index se bahut chhota, jab tum hamesha rows ke ek chhote slice me hi search karte ho"},
+    {"text": "Query me bilkul lower(email) = ... likhna padega tabhi ye index lagega"},
+    {"text": "INCLUDE columns index me store hote hain par searchable nahi, isliye kuch queries table ko chhuti hi nahi"},
+    {"text": "CONCURRENTLY build ke dauran inserts aur updates ko block nahi karta (zyada time lagta hai, transaction ke andar nahi chal sakta)"}
+  ]},
+  {"text": "Composite index: leftmost-prefix rule"},
+  {"text": "`(a, b, c)` par index pehle a se sorted hota hai, phir a ke andar b se, phir b ke andar c se, jaise phone book pehle surname, phir first name se sorted hoti hai. Ye un queries me madad karta hai jo `a`, ya `a,b`, ya `a,b,c` par filter karti hain. Sirf `b` ya `c` par query me aam taur par **madad nahi** karta."},
+  {"title": "(course_id, score) par index: kaun si queries use kar sakti hain?", "head": ["Query", "Index use hota hai?", "Kyun"], "rows": [
+    ["`WHERE course_id = 1`", "Haan", "Leftmost column"],
+    ["`WHERE course_id = 1 AND score > 80`", "Haan, best case", "Course 1 par seek, phir scores par range-scan"],
+    ["`WHERE course_id = 1 ORDER BY score`", "Haan, aur sort step nahi", "Index pehle se ordered hai"],
+    ["`WHERE score > 80`", "Kamzor / nahi", "Leading column skip ho jata hai. Postgres 18+ me agar `course_id` ki distinct values kam hain to \"skip scan\" ho sakta hai"],
+    ["`WHERE course_id > 1 AND score = 90`", "Aanshik", "Pehle column par range hone se doosre column ka precise use ruk jata hai"]
+  ]},
+  {"title": "Column order ka rule of thumb", "text": "**Equality** columns pehle rakho, **range/sort** column aakhir me. `(status, created_at)` par `WHERE status = 'paid' ORDER BY created_at DESC LIMIT 20` ekdum perfect chalta hai."},
+  {"text": "EXPLAIN ANALYZE padhna"},
+  {"text": "`EXPLAIN` wo plan dikhata hai jo planner *use karne wala hai*. `EXPLAIN ANALYZE` query ko sach me **chalata** hai aur real timings aur row counts jodta hai. (Ye sach me execute hota hai, isliye UPDATE/DELETE ko transaction me wrap karke ROLLBACK karo.) `EXPLAIN (ANALYZE, BUFFERS)` page reads bhi dikhata hai."},
+  {"text": "Paanch rows itni kam hain ki kuch dikhega hi nahi: Postgres sahi me sab padh lega. Alag practice table banao jisme ek million rows ho. `generate_series(1, n)` 1 se n tak ke numbers banata hai."},
+  {"title": "practice ke liye ek million rows", "notes": [
+    {"text": "INSERT ... SELECT kisi query ka result insert karta hai"},
+    {"text": "n / 3 ke remainder se teen cities me se ek chunta hai"},
+    {"text": "Statistics collect karta hai taaki planner ko pata ho table kaisi dikhti hai"}
+  ]},
+  {"title": "email par index ke bina lookup"},
+  {"title": "Smell pehchano", "text": "`Parallel Seq Scan` ka matlab hai kai processes (\"workers\") milkar poori read baant rahe hain. `Rows Removed by Filter: 333333` ko `loops=3` se guna karo = lagbhag ek million rows padhi gayin sirf **ek** return karne ke liye. Missing index aisa hi dikhta hai."},
+  {"title": "wahi query index ke saath"},
+  {"text": "Lagbhag 134 ms se 0.13 ms ho gaya. `Index Cond` ka matlab hai filtering index ne khud ki aur kuch phenka nahi gaya. Tumhare timings alag honge, aur naye versions kuch extra lines print karte hain (PostgreSQL 18 ne buffer counts jode), par shape wahi rehta hai. Kaam khatam hone par `DROP TABLE big_students;` chala do."},
+  {"text": "Plan padhte waqt kiye gaye kaam ko zaruri kaam se compare karo. Ek row return karne ke liye ek million rows padhna waste hai. `Seq Scan` apne aap me bura nahi hai: jab tumhe zyadatar rows chahiye to sab padhna sahi hai, aur jab ek needle chahiye to galat."},
+  {"title": "Plan kaise padhein", "steps": [
+    {"label": "Sabse andar wala pehle", "sub": "leaf nodes pehle chalte hain"},
+    {"label": "cost=a..b", "sub": "planner ka estimate, arbitrary units"},
+    {"label": "actual time", "sub": "real ms (sirf ANALYZE me)"},
+    {"label": "rows: est vs actual", "sub": "bada mismatch = stale stats"},
+    {"label": "loops", "sub": "time ko loops se guna karo"}
+  ]},
+  {"title": "Scan node types", "head": ["Node", "Matlab", "Kab achha hai"], "rows": [
+    ["`Seq Scan`", "Poori table padhna", "Table chhoti hai, ya zyadatar rows chahiye"],
+    ["`Index Scan`", "Index me chalo, phir har row heap se uthao", "Kam rows match hoti hain"],
+    ["`Index Only Scan`", "Sirf index se jawab (haal me vacuum hui table par best)", "Zaruri saare columns index me hain"],
+    ["`Bitmap Index Scan` + `Bitmap Heap Scan`", "Matching rows ki locations jama karo, phir heap pages order me padho", "Medium selectivity, ya kai indexes combine karne ho (OR / AND)"]
+  ]},
+  {"q": "Ek query table ki 60% rows return karti hai. Index hone par bhi planner sabse zyada kya karega?", "options": [
+    "Phir bhi index use karega, indexes hamesha tez hote hain",
+    "Seq Scan karega, kyunki lagbhag sab kuch index se random padhna slow hota hai",
+    "Chalne se mana kar dega",
+    "Pehle index rebuild karega"
+  ], "why": "Index lookups har row par random I/O karte hain. Jab table ka bada hissa chahiye hota hai, to ek sequential pass sasta padta hai. Planner ye statistics se estimate karta hai."},
+  {"text": "Jab indexes madad NAHI karte (ya nuksaan karte hain)"},
+  {"left": {"title": "Index ignore hota hai / bekaar hai", "items": [
+    "`WHERE lower(email) = ...` jab index sirf plain `email` par hai",
+    "`WHERE name LIKE '%arav'` (leading wildcard)",
+    "`WHERE id::text = '5'` (column ko cast karna)",
+    "Bahut kam alag values wale columns (true/false flag)",
+    "Chhoti tables"
+  ]}, "right": {"title": "Index tumhe kaise costly padta hai", "items": [
+    "Har INSERT/UPDATE/DELETE ko har index bhi update karna padta hai",
+    "Disk space aur memory (cache) ka use",
+    "Slow bulk loads: bade imports ke liye indexes drop karke baad me dobara banao",
+    "Bahut saare overlapping indexes maintenance ko uljha dete hain",
+    "Unused indexes: `pg_stat_user_indexes` check karo"
+  ]}},
+  {"title": "Column par function lagane se index mar jata hai", "text": "`WHERE date(joined_at) = '2026-01-01'` `joined_at` ke index ko use nahi kar sakta. Range me likho: `WHERE joined_at >= '2026-01-01' AND joined_at < '2026-01-02'`. `WHERE fee + 100 > 1500` ke liye bhi yahi: arithmetic ko constant wali side me le jao."},
+  {"q": "`joined_at` par B-tree index hai. Kaun sa filter index use karke ek din ki rows tak jump kar sakta hai?", "options": [
+    "`WHERE date(joined_at) = '2026-01-01'`",
+    "`WHERE joined_at::text LIKE '2026-01-01%'`",
+    "`WHERE joined_at >= '2026-01-01' AND joined_at < '2026-01-02'`",
+    "`WHERE EXTRACT(DOY FROM joined_at) = 1`"
+  ], "why": "Index raw column value ke hisaab se sorted hai. Seedhe column par plain range index use kar sakti hai; column ko function ya cast me lapetne par nahi."},
+  {"text": "Walkthrough: ek email dono tarah se dhoondhna"},
+  {"title": "Ek million rows par wahi lookup", "head": ["Step", "Index ke bina", "idx_big_email ke saath"], "rows": [
+    ["1", "Table ka pehla page kholo", "B-tree ka root page padho"],
+    ["2", "Us par har email compare karo", "`user777777` wali range ka pointer follow karo"],
+    ["3", "Har page ke liye repeat karo (kai workers baant lete hain)", "Leaf page tak pahuncho, entry dhoondho"],
+    ["4", "Ek match return karo", "Heap se wo ek row uthao"]
+  ]},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["Index hai par plan me `Seq Scan` dikh raha hai", "Table chhoti hai, ya zyadatar rows match hoti hain", "Kuch nahi: planner sahi hai"],
+    ["Estimate 10 rows, actual 100000", "Stale statistics", "`ANALYZE tablename;`"],
+    ["`WHERE lower(email) = ...` slow hai", "Index `email` par hai, `lower(email)` par nahi", "Expression index banao"],
+    ["Parent row delete karna slow hai", "Foreign key column par index nahi hai", "Referencing column ko index karo"],
+    ["`EXPLAIN ANALYZE` ne real rows delete kar di", "ANALYZE statement ko chalata hai", "Usse `BEGIN; ... ROLLBACK;` me wrap karo"]
+  ]},
+  {"text": "Doosre index types"},
+  {"title": "Postgres index types", "head": ["Type", "Kisme achha hai", "Example"], "rows": [
+    ["**B-tree** (default)", "`= < > BETWEEN`, ORDER BY. Prefix `LIKE 'abc%'` ke liye `text_pattern_ops` (ya C collation) chahiye", "ids, emails, dates"],
+    ["**Hash**", "Sirf equality", "B-tree se kam hi better"],
+    ["**GIN**", "Multi-value data par \"contains\": JSONB, arrays, full-text", "`CREATE INDEX ON events USING gin (payload)`"],
+    ["**GiST**", "Geometry, ranges, nearest-neighbour", "PostGIS, exclusion constraints"],
+    ["**BRIN**", "Bade append-only tables jahan values physical order se match karti hain (timestamps)", "Log table par chhota sa index"],
+    ["**HNSW / IVFFlat**", "Vector similarity (pgvector extension)", "AI embeddings search"]
+  ]},
+  {"text": "Planner ko informed rakhna"},
+  {"text": "Planner **statistics** (row counts, value distributions) dekhkar decide karta hai, jo `ANALYZE` jama karta hai. Autovacuum ye background me karta hai, par bulk load ke baad khud `ANALYZE table;` chalao. **Autovacuum** ek background helper hai. Statistics ke alawa ye updated aur deleted rows ki purani copies bhi saaf karta hai (`VACUUM`); lecture 10 samjhata hai ki wo copies kyun hoti hain."},
+  {"title": "practical toolbox", "notes": [
+    {"text": "Kharab statistics se kharab plans bante hain — plan ajeeb dikhe to sabse pehle ye check karo"},
+    {"text": "Lambe time tak idx_scan = 0 ka matlab hai dead index jiska kharcha tum har write par uthate ho (PK/UNIQUE wale rakhna!)"}
+  ]},
+  {"title": "Interview corner", "items": [
+    {"q": "Index kya hai aur queries ko tez kaise karta hai?", "a": "Ek alag sorted data structure (aam taur par B-tree) jo column values ko row locations se map karta hai. Lookups poori table scan karne ki jagah O(log n) page reads ban jate hain."},
+    {"q": "Clustered vs non-clustered index — Postgres me kya hota hai?", "a": "SQL Server/MySQL InnoDB jaise engines me clustered index khud table hota hai, key se sorted. Postgres table rows ko unordered heap me rakhta hai aur har index secondary hota hai; `CLUSTER` ek baar reorder karta hai par order maintain nahi karta."},
+    {"q": "Composite index me columns ka order matter karta hai?", "a": "Haan. Ye leftmost prefixes ko support karta hai. Equality columns pehle, range/sort column aakhir me."},
+    {"q": "Har column ko index kyun nahi karte?", "a": "Har index writes slow karta hai, space aur cache leta hai, aur kai kabhi use hi nahi hote. Apne real query patterns ke hisaab se index banao, EXPLAIN se verify karke."}
+  ]},
+  {"title": "Khud try karo", "text": "`big_students` par `EXPLAIN ANALYZE SELECT * FROM big_students WHERE city = 'Pune' AND id < 100;` chalao, phir email index drop karke dobara banao aur email lookup compare karo. Sahi observation ye hai: id condition primary key index use karti hai, aur email index ke bina email lookup wapas sequential scan par aa jata hai jo sainkdon guna slow hai. Exact timings tumhari machine par depend karte hain."},
+  {"items": [
+    "B-tree = chaudha, kam gehra, balanced; millions me se kisi bhi row tak 3–4 page reads.",
+    "PK aur UNIQUE ko indexes apne aap milte hain; foreign keys ko nahi.",
+    "Composite indexes leftmost-prefix rule follow karte hain; equality columns pehle.",
+    "EXPLAIN ANALYZE: estimated vs actual rows compare karo; aise Seq Scans dhoondho jo millions rows hata rahe hain.",
+    "Indexed column ko function me lapetna, ya leading `%`, B-tree ko haraa deta hai. Expression index ya trigram index (lecture 12) use karo.",
+    "Partial, covering (INCLUDE), GIN, GiST, BRIN khaas problems solve karte hain. Har index writes par tax lagata hai."
+  ]}
+ ]
+}

@@ -1,0 +1,143 @@
+{
+ "title": "Production me deploy karna",
+ "summary": "Build karo, harden karo, containerise karo, health-check lagao aur cleanly shut down karo.",
+ "part": "Part 4 · Shipping it",
+ "blocks": [
+  {"text": "\"Deploying\" ka matlab hai apna app ek aisi machine par chalana jahan doosre log pahunch sakein, aur use chalta rakhna. Nest app ek Node process hai, isliye Node deploy karne ke baare me jo bhi tum jaante ho wo sab yahan lagu hota hai. Ye lecture Nest-specific checklist jodta hai."},
+  {"title": "Opening night", "text": "Rehearsal me lights on hoti hain aur director corrections chillata rehta hai (watch mode). Opening night par set fix hota hai, exits mark hote hain, koi trouble par nazar rakhta hai, aur parda sahi se girane ka plan hota hai."},
+  {"title": "Code se running service tak", "steps": [
+    {"label": "Git par push"},
+    {"label": "CI: install, lint, test, build"},
+    {"label": "Container image banao"},
+    {"label": "Database migrations chalao", "sub": "har release me ek baar"},
+    {"label": "Naye instances start karo", "sub": "health check pass ho"},
+    {"label": "Traffic move karo, purane instances band karo"}
+  ]},
+  {"text": "Build aur run"},
+  {"notes": [
+    {"text": "Production me start:dev kabhi mat chalao"}
+  ]},
+  {"text": "Production bootstrap"},
+  {"title": "main.ts", "notes": [
+    {"text": "Har log line me ek JSON object, log tools ke liye search karna aasaan"},
+    {"text": "Samajhdaar security headers (npm install helmet)"},
+    {"text": "Apne proxy ke address par set karo taaki client IPs sahi aayein"},
+    {"text": "SIGTERM par react karo taaki connections cleanly band hon"},
+    {"text": "0.0.0.0 taaki container bahar ke connections accept kare"}
+  ]},
+  {"text": "`@nestjs/throttler` se rate limiting lagao. Dhyan rakho ki `ttl` milliseconds me hota hai."},
+  {"notes": [
+    {"text": "Har client ke liye minute me 100 requests"},
+    {"text": "Limit paar karne par 429 Too Many Requests milta hai"}
+  ]},
+  {"text": "Release checklist"},
+  {"head": ["Item", "Confirm kaise karein"], "rows": [
+    ["Configuration validated", "Staging me ek variable hata do: startup uske naam ke saath fail hota hai"],
+    ["Unknown fields reject", "`isAdmin: true` bhejo: 400 milta hai ya wo strip ho jata hai"],
+    ["CORS limited", "Doosre origin ki request ko allow header nahi milta"],
+    ["Errors internals chhupate hain", "500 force karo: body me stack ya SQL nahi hona chahiye"],
+    ["Login rate limited", "Baar baar galat password par 429 aata hai"],
+    ["Image me koi secrets nahi", "`docker history` aur file list me `.env` nahi dikhta"]
+  ]},
+  {"text": "Pehle deployment ko trace karo"},
+  {"items": [
+    {"title": "Database banao", "text": "Managed PostgreSQL tumhe ek connection URL deta hai. Access sirf apne app se allow karo."},
+    {"title": "Variables set karo", "text": "`DATABASE_URL`, `JWT_SECRET` (ek nayi lambi random value generate karo) aur `NODE_ENV=production`."},
+    {"title": "Migrations chalao", "text": "Ek one-off ya release command ke roop me, naya code traffic serve karne se pehle."},
+    {"title": "Image deploy karo", "text": "Platform container start karta hai aur `PORT` pass karta hai."},
+    {"title": "Verify karo", "text": "`/health/ready` call karo, phir login karo aur ek record banao. Warnings ke liye logs padho."},
+    {"title": "Wapas jaane ka raasta jaano", "text": "Pichli image rakho taaki minutes me rollback kar sako. Rollback code wapas laata hai, data nahi, isliye migrations backward compatible honi chahiye."}
+  ]},
+  {"text": "Ek achha Dockerfile"},
+  {"text": "**Multi-stage** build ek image me compile karta hai aur sirf result ko ek chhoti final image me copy karta hai, TypeScript ya test tools ke bina."},
+  {"title": "Dockerfile", "notes": [
+    {"text": "Pehle manifests copy karo taaki install layer cache ho"},
+    {"text": "Development dependencies hata do"},
+    {"text": "ESM apps ke liye package.json me \"type\": \"module\" hota hai"},
+    {"text": "Root ki tarah mat chalao"},
+    {"text": "node ko seedha chalao taaki SIGTERM use khud mile"}
+  ]},
+  {"title": ".dockerignore"},
+  {"title": "Ek typical production setup", "layers": [
+    {"label": "Load balancer", "sub": "HTTPS yahin khatam hota hai"},
+    {"label": "Do ya zyada app containers", "sub": "identical aur stateless"},
+    {"label": "PostgreSQL aur Redis", "sub": "managed services state rakhti hain"}
+  ]},
+  {"text": "**Stateless** ka matlab hai ki instance apni memory ya disk me kuch zaroori nahi rakhta: variable me sessions nahi, locally save ki hui uploaded files nahi. Fir tum instances ko aaram se add, remove ya replace kar sakte ho."},
+  {"text": "Health checks"},
+  {"text": "Platform ko \"tum theek ho?\" poochne ka tareeka chahiye. `@nestjs/terminus` wo endpoint banata hai."},
+  {"notes": [
+    {"text": "Load balancer ke paas token nahi hota"},
+    {"text": "Liveness: kya process respond kar raha hai? Koi dependencies nahi"},
+    {"text": "Readiness: kya wo traffic serve kar sakta hai? Database unreachable ho to 503"}
+  ]},
+  {"head": ["Check", "Sawaal", "Fail hone par"], "rows": [
+    ["Liveness", "Kya process atka hua hai?", "Use restart karo"],
+    ["Readiness", "Kya wo abhi requests handle kar sakta hai?", "Traffic bhejna band karo, restart mat karo"]
+  ]},
+  {"text": "Graceful shutdown"},
+  {"title": "Release ke dauran ek instance replace karna", "messages": [
+    {"text": "SIGTERM"},
+    {"text": "onModuleDestroy"},
+    {"text": "in-flight requests poori karo"},
+    {"text": "connections band karo"},
+    {"text": "process exit"}
+  ]},
+  {"text": "`enableShutdownHooks()` ke bina lifecycle hooks signal par kabhi nahi chalte. Apna cleanup `onModuleDestroy` ya `onApplicationShutdown` me daalo."},
+  {"text": "Logs aur monitoring"},
+  {"text": "App server par chalne lage to debugger attach nahi kar sakte. Logs, numbers aur alerts hi tumhari aankhein hain. `console.log` ki jagah Nest ka `Logger` use karo, taaki har line me level aur context ho."},
+  {"notes": [
+    {"text": "Har line par class ka naam dikhta hai"},
+    {"text": "Ids log karo, passwords, tokens ya card numbers kabhi nahi"},
+    {"text": "Errors ke liye stack trace rakho"}
+  ]},
+  {"title": "Kya dekhna hai", "head": ["Signal", "Alert kab"], "rows": [
+    ["Error rate (5xx)", "Normal level se upar jaye"],
+    ["Latency (95th percentile)", "Slow requests aam ho jayein"],
+    ["Traffic", "Achanak girawat ya spike"],
+    ["Saturation: CPU, memory, database connections", "Limit ke kareeb"],
+    ["Queue length", "Jobs khatam hone se tez aa rahi hain"]
+  ]},
+  {"text": "Safely release karna"},
+  {"text": "Release ke dauran purane aur naye instances **ek** database ke saath saath chalte hain. Column rename karne wali migration purane instances ko turant tod deti hai. Ise stages me karo, jise aksar **expand and contract** kehte hain."},
+  {"title": "Bina downtime ke column rename karna", "steps": [
+    {"label": "Naya column add karo"},
+    {"label": "Aisa code release karo jo dono me likhe"},
+    {"label": "Purana data copy karo"},
+    {"label": "Aisa code release karo jo sirf naya use kare"},
+    {"label": "Purana column drop karo"}
+  ]},
+  {"title": ".github/workflows/ci.yml, uska core", "notes": [
+    {"text": "Saaf, reproducible install"},
+    {"text": "Type error release yahin rok deti hai, production me nahi"}
+  ]},
+  {"text": "Host kahan karein"},
+  {"head": ["Option", "Kiske liye achha", "Kis par nazar rakho"], "rows": [
+    ["Platform (Render, Railway, Fly.io)", "Chhoti teams, quick start", "Scale par cost"],
+    ["Containers (AWS ECS, Cloud Run, Kubernetes)", "Zyada tar companies", "Zyada setup"],
+    ["PM2 ya systemd ke saath virtual machine", "Simple, sasta", "Patch aur restart tum karte ho"],
+    ["Serverless functions", "Spiky, halka traffic", "Cold starts; WebSockets aur workers ke liye theek nahi"]
+  ]},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["Platform kehta hai app kabhi healthy nahi hua", "Galat port ya sirf localhost par sun raha hai", "`PORT` aur `0.0.0.0` use karo"],
+    ["`Cannot find module dist/main.js`", "Entry `dist/src/main.js` me chali gayi", "Build se bhatke hue `.ts` files exclude karo ya path adjust karo"],
+    ["Release ke turant baad errors: column missing", "Migrations nahi chali", "Unhe release step ke roop me chalao"],
+    ["Sab ek hi rate limit share karte hain", "Proxy IP ko client samjha ja raha hai", "`trust proxy` configure karo"],
+    ["Har deploy ke dauran requests fail hoti hain", "Graceful shutdown ya readiness check nahi", "Dono add karo"]
+  ]},
+  {"q": "Production me `npm run start:dev` ki jagah `node dist/main.js` kyun chalate hain?", "options": ["Dev command files watch karta hai, zyada memory leta hai aur runtime par compile karta hai", "npm Linux me chal nahi sakta", "start:dev HTTPS disable kar deta hai", "Koi fark nahi hai"], "why": "Production sirf compiled output chalata hai. Watch mode development ki suvidha hai."},
+  {"title": "Interview questions", "items": [
+    {"q": "Nest app ko production ke liye kaise taiyar karte ho?", "a": "Compiled build, validated configuration, security headers, CORS allow list, validation, rate limiting, structured logs, health checks, shutdown hooks, migrations aur monitoring."},
+    {"q": "Stateless ka kya matlab hai aur parwah kyun?", "a": "Instances koi zaroori local data nahi rakhte, isliye koi bhi instance koi bhi request serve kar sakta hai aur tum horizontally scale kar sakte ho."},
+    {"q": "Multi-stage Docker build kyun?", "a": "Chhoti image jisme kam tools hote hain: ship karna tez aur attack karne ko kam cheezein."}
+  ]},
+  {"title": "Khud try karo", "text": "Image build karo aur apne environment variables ke saath chalao, phir database band kar do. Sahi result: `/health/live` ab bhi 200 deta hai, `/health/ready` 503 deta hai, aur `docker stop` container ko das second kill hone ka wait karwaye bina jaldi band kar deta hai."},
+  {"items": [
+    "Ek baar build karo, `node dist/main.js` chalao, environment se configure karo.",
+    "Harden karo: helmet, CORS, validation, rate limits.",
+    "Multi-stage Docker, non-root user, stateless instances.",
+    "Liveness aur readiness alag checks hain.",
+    "Shutdown hooks enable karo aur migrations ko release step ke roop me chalao."
+  ]}
+ ]
+}

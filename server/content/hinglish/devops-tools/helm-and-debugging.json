@@ -1,0 +1,121 @@
+{
+ "title": "Helm aur cluster debugging",
+ "summary": "Apne manifests ek baar package karo, unhe kai environments me release karo, aur pata lagao ki pod naraaz kyun hai.",
+ "part": "Part 2 · Kubernetes",
+ "blocks": [
+  {"text": "Helm kyun"},
+  {"text": "Ek application matlab Deployment, Service, route, config, autoscaler aur bahut kuch. Isse teen environments ke liye copy karoge to copies alag alag direction me chali jati hain. **Helm** files ko **chart** ki tarah package karta hai, unhe **values** se bharta hai, aur har install ko **release** ki tarah record karta hai jisme numbered revisions hote hain."},
+  {"title": "Disk par ek chart", "root": {"label": "orders-chart/", "children": [
+    {"label": "Chart.yaml", "sub": "naam, chart version, app version"},
+    {"label": "values.yaml", "sub": "safe defaults"},
+    {"label": "templates/", "sub": "placeholders wale manifests", "children": [
+      {"label": "deployment.yaml"},
+      {"label": "service.yaml"},
+      {"label": "_helpers.tpl", "sub": "shared snippets"}
+    ]},
+    {"label": "charts/", "sub": "dependencies"}
+  ]}},
+  {"title": "templates/deployment.yaml (hissa)", "notes": [
+    {"text": "Double braces Go templates hain. Release name se wahi chart do baar install ho sakta hai."},
+    {"text": "Shuru ka dash khaali line ko trim karta hai. Jab count autoscaler ke paas ho to replicas chhod diye jate hain."},
+    {"text": "Rendered ConfigMap ka hash. Config badalta hai to pod template badalta hai, isliye rollout hota hai."},
+    {"text": "Tag na diya ho to Chart.yaml ke app version par fall back karo."},
+    {"text": "Values se poora YAML block copy karo aur sahi indent karo. Template bugs ka aam source indentation hota hai."}
+  ]},
+  {"title": "Release karo", "notes": [
+    {"text": "Locally render karo aur cluster ke dekhne se pehle YAML padho."},
+    {"text": "Naya ho to install, hai to upgrade. Helm 4 me --rollback-on-failure, --atomic ka naya naam hai: wo wait karta hai, aur failed upgrade ko undo kar deta hai."},
+    {"text": "Har revision apne status ke saath."},
+    {"text": "Revision 6 par wapas jao. Ye purane manifests ke saath ek naya revision banata hai. Ye database changes undo nahi karta."}
+  ]},
+  {"title": "Helm 3 ya Helm 4", "text": "Helm 4 November 2025 me aaya aur naye releases ko server-side apply se lagu karta hai. Helm 3 ko ab February 2027 tak sirf security fixes milte hain. Existing charts aam taur par chalte hain, par apni pipeline me renamed flags aur post-renderer plugins check karo."},
+  {"text": "Sab kuch template mat karo. 300 knobs wali values file us YAML se zyada mushkil hoti hai jise usne replace kiya. Knob tab add karo jab doosre environment ko sach me uski zarurat ho."},
+  {"title": "Helm aur Kustomize", "head": ["", "Helm", "Kustomize (kubectl me built in)"], "rows": [
+    ["Method", "Values se bhare templates", "Plain YAML aur overlays jo use patch karte hain"],
+    ["Versioned releases", "Haan, history aur rollback ke saath", "Nahi, Git par rely karo"],
+    ["Kisme best", "Doosron ke install karne ke liye software ship karna", "Apne environments ke beech chhote differences"],
+    ["Apply kaise", "`helm upgrade --install`", "`kubectl apply -k overlays/prod`"]
+  ]},
+  {"q": "helm rollback kya restore karta hai?", "options": ["Database ko uske pehle ke contents par", "Git repository ko pehle ke commit par", "Pehle ke release revision me record kiye Kubernetes objects", "Cluster ko pehle ke Kubernetes version par"], "why": "Helm har revision ke manifests store karta hai. Data, external resources aur Git history uske control ke bahar hain."},
+  {"title": "Form letter aur doctor", "text": "Chart ek form letter hai jisme khaali jagah hai; values file use bharti hai, aur release wo copy hai jo tumne sach me post ki aur file me rakhi. Debugging doctor ke paas jana hai: patient ko dekho (`get`), history padho (`describe`), phir unki baat suno (`logs`)."},
+  {"text": "Template se cluster tak"},
+  {"title": "helm upgrade kya karta hai", "steps": [
+    {"label": "values merge karo", "sub": "defaults, phir -f, phir --set"},
+    {"label": "templates render karo", "sub": "plain YAML"},
+    {"label": "API server ko bhejo"},
+    {"label": "readiness ka wait karo", "sub": "jab kaha jaye"},
+    {"label": "ek revision record karo", "sub": "cluster me store hota hai"}
+  ]},
+  {"title": "values.yaml aur ek override", "notes": [
+    {"text": "Wo default jo har jagah use hota hai jab tak override na ho."},
+    {"text": "Khaali tag ka matlab \"Chart.yaml ka appVersion use karo\"."},
+    {"text": "Production sirf wahi badalta hai jo alag hai."}
+  ]},
+  {"title": "Walkthrough: kya render hota hai", "head": ["Placeholder", "Jo source jeetta hai", "Result"], "rows": [
+    ["`.Release.Name`", "helm command me diya naam", "`orders`"],
+    ["`.Values.replicaCount`", "`values-prod.yaml`", "`3`"],
+    ["`.Values.image.tag`", "`--set image.tag=1.9.0`", "`registry.example.com/orders:1.9.0`"],
+    ["`.Values.resources`", "`values.yaml`", "Requests block, 12 spaces indent ke saath"]
+  ]},
+  {"title": "Release revisions", "caption": "Rollback ek naya revision add karta hai; history kabhi dobara nahi likhi jati.", "rows": [
+    {"label": "revision"}, {"label": "kya"}, {"label": "status"}
+  ]},
+  {"text": "Debugging: states ko follow karo"},
+  {"text": "Andaza mat lagao. Pod status batata hai ki kaun sa stage fail hua, aur har stage ka apna evidence hota hai."},
+  {"title": "Pod kahan atak sakta hai", "steps": [
+    {"label": "Pending", "sub": "schedule nahi hua: events padho"},
+    {"label": "ContainerCreating", "sub": "volumes, secrets, pod network"},
+    {"label": "ImagePullBackOff", "sub": "naam, tag ya registry credentials"},
+    {"label": "CrashLoopBackOff", "sub": "start hota hai, phir exit: previous logs padho"},
+    {"label": "Running, not Ready", "sub": "readiness probe fail ho raha hai"},
+    {"label": "Ready", "sub": "ab Service aur route check karo"}
+  ]},
+  {"title": "Pehle paanch commands", "notes": [
+    {"text": "State, restart count aur kaun sa node. Saare broken pods ek hi node par hon to node ki taraf ishara hai."},
+    {"text": "Neeche ke Events aur exit code ke saath Last State block padho."},
+    {"text": "Crashed container ke logs, us naye wale ke nahi jo abhi start hua."},
+    {"text": "Objects ke across ek timeline. Events expire ho jate hain, aam taur par lagbhag ek ghante me."},
+    {"text": "Tools ke saath ek temporary ephemeral container jodta hai, kaam ka hai jab tumhari image me shell nahi hota."}
+  ]},
+  {"title": "Symptom se pehla suspect", "head": ["Tum dekhte ho", "Pehla suspect"], "rows": [
+    ["Events me `Insufficient cpu`", "Requests kisi bhi free node se bade hain, ya autoscaler apni limit par hai"],
+    ["`had untolerated taint`", "Node reserved ya unhealthy hai"],
+    ["Exit code `1`", "Application error: kharab config ya missing dependency"],
+    ["Exit code `137`", "SIGKILL: aksar OOMKilled, reason check karo"],
+    ["Exit code `143`", "SIGTERM: kisi ne ise rukne ko kaha"],
+    ["`CreateContainerConfigError`", "Refer kiye Secret ya ConfigMap ki key missing hai"],
+    ["`exec format error`", "Image alag CPU architecture ke liye build hui hai"]
+  ]},
+  {"text": "Restart count badh raha hai par logs saaf hain? Describe dekho. Fail hota liveness probe ya out of memory kill application log me kuch nahi chhodte."},
+  {"text": "Walkthrough: ek crash hota pod"},
+  {"title": "Evidence ko order me padho"},
+  {"text": "`0/1` batata hai ki ek container ready nahi hai. Chaar minute me paanch restarts batate hain ki wo jaldi mar jata hai. Previous log wajah batata hai, isliye fix config ya Secret me hai, cluster me nahi. Kubernetes har restart ke beech zyada der wait karta hai (back-off), isliye fix kiya hua pod dobara try karne me kuch minute le sakta hai jab tak tum use roll na karo."},
+  {"text": "Permissions ki problems"},
+  {"text": "**RBAC** (role based access control) decide karta hai ki kaun kis resource par kaun sa verb chala sakta hai. `Role` namespace ke andar permissions list karta hai aur `RoleBinding` use user, group ya **ServiceAccount** ko deta hai, jo pod ki identity hai. Cluster-wide versions `ClusterRole` aur `ClusterRoleBinding` hain."},
+  {"title": "Cluster se pucho", "notes": [
+    {"text": "Doosri identity ke liye yes ya no batata hai. Tab perfect jab app forbidden report kare."},
+    {"text": "Is namespace me tumhari current identity jo kuch kar sakti hai sab."},
+    {"text": "Haath se manage kiye Deployment ke liye wapas jaane ka quick tarika. Helm ya GitOps me wahin revert karo."}
+  ]},
+  {"q": "Ek pod CrashLoopBackOff me hai. Kaun sa command sabse seedha dikhata hai ki pichhla attempt kyun mara?", "options": ["kubectl logs POD --previous", "kubectl get nodes", "kubectl scale deployment orders --replicas=0", "kubectl get service"], "why": "Previous flag us container instance ka output dikhata hai jo crash hua. Exit code aur reason ke liye ise describe ke saath milao."},
+  {"title": "Ek Role aur uski binding", "notes": [
+    {"text": "Khaali group ka matlab core API."},
+    {"text": "Sirf reading. Create ya delete nahi."},
+    {"text": "Permission kise milti hai."},
+    {"text": "Unhe kaun sa Role milta hai."}
+  ]},
+  {"title": "Khud try karo", "text": "`helm create demo` se chart likho, phir `helm template demo ./demo --set replicaCount=4` chalao. Sahi result screen par rendered YAML hai jisme `replicas: 4` wala Deployment hai, aur kisi cluster me kuch install nahi hua."},
+  {"title": "Interview questions", "items": [
+    {"q": "Pod Pending me atka hai. Kaise investigate karoge?", "a": "Pod ko describe karo aur scheduler events padho. Requests ko node capacity se, taints aur tolerations, selectors aur affinity, unbound volume claims aur unki zone, aur namespace quota se check karo. Dekho ki node autoscaler node add kar sakta hai ya nahi."},
+    {"q": "Chart version aur app version me kya difference hai?", "a": "Chart version packaging ke changes track karta hai. App version record karta hai ki chart default me kaun sa application release deploy karta hai. Dono me se koi ek doosre ke bina badal sakta hai."},
+    {"q": "Jis container me shell nahi hai use debug kaise karoge?", "a": "kubectl debug se tools wala ephemeral container attach karo, application container ko target karke uska process namespace share karo, ya debug image ke saath pod ki copy banao. Ye karne ka access restricted hona chahiye."}
+  ]},
+  {"items": [
+    "Helm templates plus values ko versioned releases me badalta hai.",
+    "Apply karne se pehle `helm template` se render karo.",
+    "Pehle pod state padho, phir describe, previous logs aur events.",
+    "Exit 137 ka matlab aksar out of memory hota hai, par reason confirm karo.",
+    "`kubectl auth can-i` permission ki behas khatam kar deta hai."
+  ]}
+ ]
+}

@@ -1,0 +1,164 @@
+{
+ "title": "Caching, CDN aur Eviction",
+ "summary": "Cache strategies, eviction policies, CDNs, invalidation aur cache stampede se kaise bachein.",
+ "part": "Part 2 · Building Blocks",
+ "blocks": [
+  {"text": "**Cache** mehenge-se-milne wale data ki copy ek tez jagah rakhta hai taaki agli request slow raste ko skip kar de. RAM SSD se lagbhag 1000x tez hai aur database query chalane se bahut tez, isliye ek achha cache system design ki sabse sasti performance jeet hai. **Hit** ka matlab data cache me tha, **miss** ka matlab nahi tha, aur **TTL** (time to live) ye hai ki ek entry expire hone tak kitni der rehti hai. Caching ke peeche wo mashhoor mazaak bhi hai: *do hi cheezein mushkil hain, cache invalidation aur naming things.* **Invalidation** ka matlab ek aisi copy ko hatana ya refresh karna jo ab sach nahi rahi."},
+  {"text": "Caches kahan rehte hain"},
+  {"title": "User se disk tak cache layers", "layers": [
+    {"label": "Browser cache", "sub": "HTTP cache headers, service worker"},
+    {"label": "CDN edge", "sub": "static files, images, even API responses"},
+    {"label": "API gateway / reverse proxy", "sub": "tumhari app ke aage ka server: Nginx, Varnish"},
+    {"label": "Application cache", "sub": "Redis / Memcached, in-process LRU"},
+    {"label": "Database", "sub": "hot data pages ko memory me rakhta hai"}
+  ]},
+  {"text": "Caching strategies"},
+  {"title": "Read aur write patterns", "head": ["Pattern", "Kaise kaam karta hai", "Achha", "Bura"], "rows": [
+    ["Cache-aside (lazy)", "App cache check karti hai; miss par DB se padhti hai aur cache bharti hai", "Simple; sirf maanga gaya data cache hota hai", "Pehli read slow; chhoti stale window"],
+    ["Read-through", "Miss par cache khud DB se load karta hai", "App code simple", "Smarter cache layer chahiye"],
+    ["Write-through", "Har write reply se pehle cache aur DB dono me jaati hai", "Cache fresh rehta hai", "Slow writes; wo data bhi cache hota hai jise koi nahi padhta"],
+    ["Write-behind (write-back)", "Abhi cache me likho, DB me baad me batches me", "Bahut tez writes", "Save hone se pehle cache mar jaye to data lost"],
+    ["Write-around", "Sirf DB me likho, cache skip", "Cache cold data se nahi bharta", "Fresh writes ki pehli read miss hoti hai"]
+  ]},
+  {"title": "cache-aside.js", "notes": [
+    {"text": "Namespaced keys alag entities ke beech collision rokti hain."},
+    {"text": "Fast path: ek Redis round trip, DB nahi."},
+    {"text": "TTL tumhara safety net hai. Invalidation chhoot bhi jaye, staleness 5 min me khatam ho jaati hai."},
+    {"text": "Delete update se behtar hai: do concurrent writers purani value ko cache me nahi chhod sakte."}
+  ]},
+  {"text": "Interview tip: default answer cache-aside + TTL + write par delete hai. Isme tum shayad hi kabhi galat padoge, aur phir tum variations discuss kar sakte ho."},
+  {"title": "Ek race ab bhi hai", "text": "Ek reader miss karta hai aur purani row fetch karta hai. Cache bharne se pehle ek writer DB update karta hai aur key delete karta hai. Reader phir **purani** value store kar deta hai. Ye rare hai, aur TTL nuksan ko limit karta hai. Isiliye hamesha ek TTL set karo."},
+  {"text": "Ghadi follow karo: tumne purana price padha, kisi ne price badla aur cache saaf kiya, phir tumne apna note, **purane** price ke saath, ab khaali cache me chipka diya. Tumhara note chipkane se pehle hi purana ho chuka tha. Aakhir me TTL hi use utaarta hai."},
+  {"text": "Real values ke saath trace karo"},
+  {"title": "Product 7: ek miss, ek hit, ek price change", "messages": [
+    {"text": "GET product:7"},
+    {"text": "kuch nahi (miss)"},
+    {"text": "product 7 dhoondo"},
+    {"text": "price 99"},
+    {"text": "SET product:7 = price 99, EX 300"},
+    {"text": "GET product:7 -> 99 (hit, database nahi)"},
+    {"text": "UPDATE price = 120"},
+    {"text": "DEL product:7"},
+    {"text": "GET product:7 -> miss, to 120 reload"}
+  ]},
+  {"left": {"title": "Write par cache update karo", "items": ["Writer A DB me 100 save karta hai", "Writer B DB me 120 save karta hai (DB ab 120 kehta hai)", "B cache me 120 likhta hai", "A, late chalte hue, cache me 100 likhta hai", "TTL khatam hone tak cache 100 kehta hai"]}, "right": {"title": "Write par key delete karo", "items": ["Writer A 100 save karta hai aur key delete karta hai", "Writer B 120 save karta hai aur key delete karta hai", "Deletes ka order matter nahi karta", "Agla reader DB se 120 load karta hai", "Koi writer cache me value nahi daalta, isliye koi purani bhi nahi daal sakta"]}},
+  {"text": "Kya cache worth it hai? Hit ratio"},
+  {"title": "Cache read 1 ms, miss par DB read ke 20 ms extra", "head": ["Hit ratio", "Average read", "Har 10,000 me DB tak pahunchi reads"], "rows": [
+    ["0%", "21 ms", "10,000"],
+    ["50%", "11 ms", "5,000"],
+    ["90%", "3 ms", "1,000"],
+    ["99%", "1.2 ms", "100"]
+  ]},
+  {"text": "Aakhri do rows dekho: 90% se 99% par jaane se database load **das guna** kam ho jaata hai. Ulta bhi sach hai. Agar 99% reads absorb karne wala cache gayab ho jaye, to database ko achanak apne normal load ka 100x milta hai."},
+  {"text": "Eviction policies"},
+  {"text": "Memory limited hai, isliye cache full hone par kuch to jaana padega. Ise **eviction** kehte hain. Redis me tum `maxmemory` se memory limit set karte ho aur `maxmemory-policy` se rule chunte ho. Default `noeviction` hai, jo full hone par naye writes reject karta hai, isliye cache ke liye `allkeys-lru` ya `allkeys-lfu` jaisa kuch chuno."},
+  {"head": ["Policy", "Kya evict karta hai", "Kiske liye achha", "Catch"], "rows": [
+    ["LRU", "Sabse kam recently use hua", "General purpose, temporal locality", "Bada scan hot items ko flush kar deta hai"],
+    ["LFU", "Sabse kam frequently use hua", "Stable popular items", "Purane popular items tik jaate hain; decay chahiye"],
+    ["FIFO", "Sabse pehle daala gaya", "Simple queues", "Usefulness ignore karta hai"],
+    ["TTL-based", "Pehle expired keys", "Jis data ki natural lifetime ho", "Akela ho to memory limit nahi karta"],
+    ["Random", "Koi random key", "Bahut sasta", "Hit rate unpredictable"]
+  ]},
+  {"title": "lru.js - Map insertion order se O(1) LRU", "notes": [
+    {"text": "JS Map insertion order me iterate karta hai. Pehli key = least recently used."},
+    {"text": "Read par dobara insert karne se recency refresh hoti hai."},
+    {"text": "Full hai aur key nayi hai: pehli (sabse purani) key hata do."},
+    {"text": "a padhne ke baad b sabse kam recent tha, isliye b evict hua."}
+  ]},
+  {"title": "Size 2 ka wo LRU cache, step by step (left = sabse purana)", "rows": [
+    {"label": "put a"},
+    {"label": "put b"},
+    {"label": "get a"},
+    {"label": "put c"}
+  ], "caption": "a padhne se wo newest end par chala gaya, isliye b sabse purana ban gaya aur c aate hi nikaal diya gaya."},
+  {"text": "Real Redis har key ka perfect order nahi rakhta, kyunki isme memory lagti hai. Uske LRU aur LFU **approximations** hain: jab jagah chahiye hoti hai to wo kuch sampled keys dekhta hai aur unme se best candidate evict karta hai (`maxmemory-samples` setting batati hai kitni dekhni hain). Do milte-julte ideas ko alag bhi rakho. **Expiry** key ko isliye hatata hai kyunki uski TTL khatam ho gayi. **Eviction** key ko, expired ho ya nahi, isliye hatata hai kyunki memory full hai."},
+  {"q": "Ek nightly job tumhare LRU cache se karodon aisi rows scan karta hai jinhe shayad hi dobara use kiya jaye. Risk kya hai?", "options": ["Cache poisoning", "Hot items evict ho jaate hain (cache pollution)", "TTL kaam karna band kar deta hai", "Stampede"], "why": "Ek baar ka scan cold rows ko recent mark kar deta hai aur sach me hot keys ko dhakel deta hai. Job ko database bina cache bhare padhne do, ya LFU use karo."},
+  {"text": "CDN: edge par caching"},
+  {"text": "**Content Delivery Network** tumhare content ki copies users ke paas ke servers par rakhta hai, jinhe **edge** locations kehte hain. Tumhara apna server, jahan original hota hai, **origin** hai. Mumbai ka user US origin se image laye to ~200 ms lagte hain; Mumbai edge se ~10 ms. **Pull CDN**: edge pehli request par origin se fetch karta hai, phir cache karta hai (default choice). **Push CDN**: tum content pehle se upload karte ho (bade, kam badalne wale files ke liye achha). Ise headers se control karo."},
+  {"title": "Cache-Control headers", "notes": [
+    {"text": "Filename me content hash rakho taaki deploy par naya URL mile, jisse invalidation ka jhanjhat hi nahi rehta."},
+    {"text": "no-cache ka matlab cache mat karo NAHI hai. Iska matlab pehle origin se pucho. ETag (version tag) ke saath origin 304 Not Modified, bina body ke, reply kar sakta hai."},
+    {"text": "private CDNs ko user-specific responses cache karne se rokta hai."}
+  ]},
+  {"q": "Ek response `Cache-Control: no-cache` aur ETag ke saath bheja gaya. Browser iska kya karta hai?", "options": ["Ise store kar sakta hai, par dobara use karne se pehle server se check karna padta hai", "Ise kabhi cache me nahi likhna chahiye", "Bina puchhe ek saal tak reuse karta hai", "Ise baaki sab users ke saath share karta hai"], "why": "Naam gumraah karta hai. no-cache ka matlab \"pehle revalidate karo\". Agar ETag ab bhi match kare, to server 304 reply karta hai aur stored copy reuse hoti hai. Save karne se rokne wala no-store hai."},
+  {"title": "Classic CDN bug", "text": "Aise response ko edge par cache kar dena jisme user ka personal data ho (jaise logged-in homepage), taaki doosra user use dekh le. Aise responses ko `private, no-store` mark karo, aur cookies ya Authorization header wali requests ko cache mat karo."},
+  {"text": "Cache invalidation aur consistency"},
+  {"items": [
+    "**TTL**: sabse simple, bounded staleness. Random jitter jodo (TTL +- 10%) taaki keys ek saath expire na hon.",
+    "**Explicit invalidation**: write par key delete karo. Tez hai par koi code path chhootna aasaan hai.",
+    "**Event-driven**: har database change ek message ke roop me publish hota hai (*change data capture*, CDC kehte hain) aur caches matching keys delete kar dete hain.",
+    "**Versioned keys**: `user:42:v7`. Purane versions bas padhe jaana band ho jaate hain."
+  ]},
+  {"text": "Cache stampede (thundering herd)"},
+  {"text": "Ek hot key expire hoti hai. Usi pal 5,000 requests sab miss karti hain aur sab database par ise rebuild karne ke liye toot padti hain. Database gir jaata hai, jisse rebuild aur slow hota hai, jisse aur misses hote hain. Ye **cache stampede** hai, aur ye ek favourite follow-up question hai. Ek fix Redis me **lock** hai: `SET key value NX EX 10` tabhi succeed hota hai jab key abhi exist na karti ho, isliye sirf ek request rebuild ka kaam jeet paati hai."},
+  {"text": "Sab ek hi pal doodh lene fridge ke paas pahunchte hain, fridge khaali milta hai, aur 5,000 log dukaan ki taraf daud padte hain. Fix ye hai ki darwaze par ek note laga do: \"**Main le aane gaya hu**\". Baaki thodi der rukte hain, ya kal ke doodh se kaam chalate hain."},
+  {"title": "Lock se stampede roka gaya (single flight)", "messages": [
+    {"text": "GET hot:key"},
+    {"text": "miss"},
+    {"text": "SET lock:hot:key NX EX 10"},
+    {"text": "OK (A rebuild ka owner hai)"},
+    {"text": "GET hot:key"},
+    {"text": "miss, lock le liya gaya: wait/retry karo ya stale serve karo"},
+    {"text": "value load karo"},
+    {"text": "row"},
+    {"text": "SET hot:key, phir lock release"}
+  ]},
+  {"text": "Lock ko TTL do taaki crash hua owner use hamesha pakde na rakhe. Uske andar ek random value bhi rakho aur use tabhi delete karo jab wo value abhi bhi tumhari ho, warna ek slow request kisi aur ka lock delete kar sakti hai."},
+  {"text": "Ek lock jo kai servers me kaam kare"},
+  {"title": "redis-lock.js - poore fleet me ek rebuild (redis ek ioredis client hai)", "notes": [
+    {"text": "Lock tabhi delete karo jab usme ab bhi hamari random value ho. Ek script \"compare and delete\" ko ek step bana deti hai."},
+    {"text": "NX ka matlab \"sirf agar absent ho\": bilkul ek caller ko OK milta hai. EX 10 lock ko free kar deta hai agar wo caller crash ho jaye."},
+    {"text": "Cache dobara check karo. Ho sakta hai lock milne se theek pehle kisi aur owner ne use bhar diya ho."},
+    {"text": "Baaki sab thodi der wait karte hain aur cache dobara dekhte hain, ek limit ke saath taaki koi hamesha wait na kare."}
+  ]},
+  {"title": "Redis lock kaam bachane ke liye hai, paise ki raksha ke liye nahi", "text": "Agar owner lock TTL se zyada der ruk jaye, to doosra owner aa jaata hai. Cache rebuild ke liye iska matlab bas ek extra query hai. Jahan do owners data kharab kar denge, wahan correctness ko database enforce karne do (transaction, unique constraint ya version check), ya **fencing token** use karo: har lock ke saath badhta hua ek number, jise storage purane owner ke writes refuse karne ke liye use karta hai."},
+  {"text": "Bloom filters: sasta \"bilkul nahi\" bolna"},
+  {"text": "**Bloom filter** bits ki ek row hai, shuru me sab 0. Key add karne ke liye use kai tarah se hash karo aur wo bits 1 kar do. Key test karne ke liye wahi bits dekho. Agar koi bhi 0 hai, to key **kabhi add nahi hui**. Agar sab 1 hain, to wo **shayad** add hui thi, kyunki doosri keys ne ittefaq se wo bits set kiye ho sakte hain."},
+  {"title": "2 hashes wala 10-bit filter (positions samjhane ke liye chuni gayi)", "rows": [
+    {"label": "bit number"},
+    {"label": "add apple: 1, 4"},
+    {"label": "add mango: 4, 7"},
+    {"label": "test kiwi: 1, 8"}
+  ], "caption": "Bit 8 0 hai, isliye kiwi pakka set me nahi hai aur hum database skip kar sakte hain."},
+  {"title": "bloom.js - chalao", "notes": [
+    {"text": "Ek strong hash se kaate gaye saat alag positions."},
+    {"text": "Saare bits set ka matlab \"shayad\". Ek bhi zero ka matlab \"nahi\"."},
+    {"text": "10 bits per key par lagbhag 1% false positives. Wo database tak pahunch jaate hain, jo harmless hai. Ye kabhi us key ko \"nahi\" nahi bolta jo add hui thi."}
+  ]},
+  {"text": "Catch ye hai: basic Bloom filter se tum key hata nahi sakte, aur har naya ID bante hi use filter me add karna padta hai."},
+  {"title": "Teen alag cache failure modes", "head": ["Problem", "Kya hota hai", "Fixes"], "rows": [
+    ["Stampede / dogpile", "Ek hot key expire hoti hai, kai concurrent rebuilds", "Lock ya single-flight, TTL jitter (random extra time), refresh hote waqt purani value serve karo"],
+    ["Penetration", "Jo keys kabhi exist hi nahi karti unki requests har baar cache bypass karti hain", "\"Not found\" ko thodi der cache karo; Bloom filter check karo (ek chhota structure jo \"bilkul wahan nahi\" bol sakta hai); input validate karo"],
+    ["Avalanche", "Kai keys ek saath expire hoti hain ya cache node mar jaata hai", "TTL jitter, replicated cache, traffic se pehle pre-fill, DB load limit karo"]
+  ]},
+  {"title": "single-flight.js - ek process me ek key ka ek rebuild", "notes": [
+    {"text": "Is process ke concurrent callers ek hi loader call share karte hain."},
+    {"text": "Random jitter expiry phailata hai taaki keys ek saath na marein."},
+    {"text": "Hamesha cleanup karo, loader throw kare tab bhi."},
+    {"text": "Kai servers me tumhe diagram ki tarah ek Redis lock (SET NX EX) bhi chahiye."}
+  ]},
+  {"title": "Symptom, wajah, fix", "head": ["Symptom", "Sambhavit wajah", "Fix"], "rows": [
+    ["Users ko der tak purana data dikhta hai", "TTL nahi hai, ya write path delete karna bhool jaata hai", "Hamesha TTL set karo; ek shared data-access function me delete karo"],
+    ["Hit ratio bahut kam hai", "Keys bahut specific (key me timestamp), ya TTL bahut chhoti", "Wo cache karo jo kai requests share karti hain; TTL badhao"],
+    ["Database regular intervals par spike karta hai", "Kai keys ek saath expire hoti hain", "TTLs me random jitter jodo"],
+    ["Cache memory bhar jaati hai aur writes fail", "`noeviction` policy", "`maxmemory-policy` ko LRU ya LFU rule par set karo"],
+    ["Ek cache server baaki se bahut zyada busy hai", "Ek hot key", "Har app server ke andar ek short-lived copy rakho; ya copies kai keys ke neeche store karo"],
+    ["Cache restart hote hi site mar jaati hai", "Database poora load nahi utha sakta", "Cache replicate karo; traffic bhejne se pehle warm karo; database load limit karo"]
+  ]},
+  {"title": "Khud try karo", "text": "`lru.js` me `get` ke andar wo do lines hata do jo key ko delete aur dobara insert karti hain, phir dobara chalao. Sahi result `2 undefined` print karta hai. `a` padhne se ab wo protect nahi hota, yaani tumne LRU ko FIFO (first in, first out) bana diya."},
+  {"title": "Real life me", "text": "Cache wo popular items jaisa hai jo dukaan counter par rakhti hai. Warehouse (database) se laane me time lagta hai. Agar har customer ek saath maange aur counter khaali ho, to sab warehouse ki taraf daudte hain aur gate jam ho jaata hai. Isliye sirf ek banda lene jaata hai, baaki line me wait karte hain."},
+  {"items": [
+    {"q": "Cache-aside vs write-through?", "a": "Cache-aside read par lazily load karta hai aur app cache manage karti hai. Write-through har write par cache aur DB dono ko saath update karta hai, isliye reads hamesha fresh hoti hain par writes slow hoti hain aur unused data cache bhar sakta hai."},
+    {"q": "Cache ka size kaise decide karte ho?", "a": "Working set estimate karo, yaani wo data jo sach me aksar maanga jaata hai (common rule of thumb: 20% items 80% traffic lete hain). Hot items ki ginti ko item size se multiply karo, overhead jodo, phir hit ratio dekho aur tab tak resize karo jab tak fayda flat na ho jaye."},
+    {"q": "Redis vs Memcached?", "a": "Memcached ek simple multi-threaded string cache hai. Redis data structures (lists, sets, sorted sets), optional disk par saving, replication, scripting, publish/subscribe aur clustering jodta hai. Aaj Redis (ya uska open-source fork Valkey) usual choice hai."}
+  ]},
+  {"items": [
+    "Cache-aside + TTL + delete-on-write default pattern hai.",
+    "LRU usual eviction policy hai; LFU aur uska trade-off jaano.",
+    "CDN static content ko users ke paas cache karta hai. Hashed filenames aur Cache-Control sahi use karo.",
+    "Stampede: lock/single-flight, jittered TTL, stale serve karo. Penetration: nulls cache karo ya Bloom filter.",
+    "Private data ko shared caches me kabhi cache mat karo.",
+    "Hit ratio naapo; kam hit ratio wala cache bas extra latency hai."
+  ]}
+ ]
+}

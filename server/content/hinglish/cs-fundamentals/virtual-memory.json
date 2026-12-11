@@ -1,0 +1,158 @@
+{
+ "title": "Virtual Memory, Paging aur Page Replacement",
+ "summary": "Har process ko apna private address space kaise milta hai: page tables, TLB, page faults, FIFO/LRU/Optimal aur thrashing.",
+ "part": "Part 1 · Operating Systems",
+ "blocks": [
+  {"text": "Virtual memory kyun hai"},
+  {"text": "Shuruaati computers programs ko raw physical addresses dete the. Ek kharab pointer doosre program ko overwrite kar sakta tha, aur program ko poora ka poora RAM me ek contiguous chunk me fit hona padta tha. **Virtual memory** ye sab ek trick se theek karta hai: har process ko apna private, bada, contiguous address space dikhta hai, aur hardware plus OS har access par un **virtual addresses** ko **physical addresses** me translate karte hain."},
+  {"items": [
+    {"title": "Isolation", "text": "Process A, B ka koi address naam hi nahi le sakta. Kharab access us process ko crash karta hai (segmentation fault), doosron ko corrupt nahi karta."},
+    {"title": "RAM se bada chalna", "text": "Sirf use me aane wale pages ko RAM me hona chahiye; baaki disk par intezaar karte hain."},
+    {"title": "Sharing", "text": "C standard library ek baar load hoti hai; kai processes wahi physical memory read-only share karte hain."},
+    {"title": "Copy-on-write", "text": "fork() sasta hai: jab tak koi write na kare, parent aur child pages share karte hain."}
+  ]},
+  {"title": "Real life me", "text": "Ek student ke paas chhoti desk (RAM) aur badi bookshelf (disk) hai. Desk par sirf khuli hui books rehti hain. Jab koi book chahiye jo wahan nahi hai, student uthkar le aata hai (page fault), aur pehle ek doosri book wapas rakhni pad sakti hai (page replacement). Agar desk itni chhoti ho ki har sentence ke liye shelf tak jaana pade, to padhai hoti hi nahi (thrashing)."},
+  {"text": "Paging: memory ko barabar tukdon me kaatna"},
+  {"text": "Virtual memory fixed-size **pages** (aam taur par 4 KB) me bati hoti hai; physical RAM same size ke **frames** me. Koi bhi page kisi bhi frame me baith sakta hai, isliye **external fragmentation nahi** hoti. Har process ka **page table** record karta hai ki kaun sa frame kaun sa page rakhta hai. Virtual address `page number | offset` me toot jata hai."},
+  {"title": "Ek process ka page table", "caption": "Page 2 disk par hai (valid bit = 0). Use chhune par page fault trigger hota hai.", "rows": [
+    {"label": "page #"},
+    {"label": "frame #"},
+    {"label": "valid"}
+  ]},
+  {"items": [
+    {"title": "Address ko todo", "text": "Page size 4 KB = 2¹² bytes, to neeche ke 12 bits **offset** hain, baaki **page number**. Virtual address 13000 → page 13000 ÷ 4096 = **3**, offset 13000 − 12288 = **712**."},
+    {"title": "Page table me dekho", "text": "Page 3 → frame 7 (valid = 1)."},
+    {"title": "Physical address banao", "text": "frame × page size + offset = 7 × 4096 + 712 = **29384**."},
+    {"title": "RAM access karo", "text": "MMU (memory management unit) ye sab har load/store par hardware me karta hai."}
+  ]},
+  {"text": "Ye kitab ke page number jaisa kaam karta hai. \"Position 13000\" ban jata hai \"page 3, 712 characters andar\". Kitab ko doosri shelf par rakhne se **page 3 kahan rakha hai** badalta hai, 712 kabhi nahi. To hardware ko sirf page wala hissa translate karna hota hai aur offset ko jyon ka tyon copy kar dena hota hai."},
+  {"title": "Internal fragmentation", "text": "Paging jagah sirf allocation ke aakhri page ke *andar* waste karta hai: 4097 bytes maango to 2 pages (8192 B) lagte hain, aur ek page tak waste ho sakta hai. Variable-size schemes jaise segmentation (agla lecture) me ulta problem hota hai: external fragmentation."},
+  {"title": "Ek page table entry me kya hota hai", "head": ["Field", "Matlab"], "rows": [
+    ["Frame number", "Page RAM me kahan baitha hai"],
+    ["Valid (present) bit", "Kya page abhi RAM me hai?"],
+    ["Protection bits", "Kya process use read, write ya execute kar sakta hai?"],
+    ["Dirty bit", "Load hone ke baad kya ye badla gaya?"],
+    ["Reference bit", "Kya ye haal me use hua?"]
+  ]},
+  {"text": "Speed ka problem: TLB"},
+  {"text": "Page table RAM me rehta hai, to seedha dekho to har memory access ki cost **do** accesses hai (table, phir data). Isliye CPUs haal ke translations ka ek chhota, bahut fast cache rakhte hain: **TLB** (translation lookaside buffer). Hit ho to table skip; miss ho to pehle table walk karna padta hai."},
+  {"title": "Address translation ka raasta", "steps": [
+    {"label": "CPU", "sub": "virtual addr"},
+    {"label": "TLB", "sub": "hit? ~1 cycle"},
+    {"label": "Page table walk", "sub": "TLB miss par"},
+    {"label": "Physical RAM", "sub": "data"}
+  ], "edges": ["page #", "miss", "frame #"]},
+  {"text": "99% TLB hit rate, 1 ns TLB lookup, 100 ns memory aur single-level page table ke saath effective access time = 0.99×(1+100) + 0.01×(1+100+100) = **102 ns**, translation ke bina se mushkil se kharab. Ye isliye chalta hai kyunki programs me **locality** hoti hai: wo wahi kuch pages baar baar use karte hain."},
+  {"text": "Multi-level page tables"},
+  {"text": "32-bit addresses aur 4 KB pages lo: lagbhag ek million pages hote hain. 4 bytes per entry par ek flat table **har process ke liye 4 MB** leta hai, chhote process ke liye bhi. Fix ye hai ki page table ko hi page karo: use tukdon me todo aur sirf wahi tukde banao jo use hote hain."},
+  {"title": "32-bit address ka two-level lookup", "caption": "Address 10 + 10 + 12 bits me tootta hai.", "steps": [
+    {"label": "Outer table", "sub": "pehle 10 bits ek entry chunte hain"},
+    {"label": "Inner table", "sub": "agle 10 bits frame chunte hain"},
+    {"label": "Physical address", "sub": "frame + aakhri 12 bits (offset)"}
+  ]},
+  {"text": "64-bit x86 processors 4 ya 5 levels use karte hain, to ek TLB miss par 4 ya 5 extra memory reads lag sakte hain. **Inverted page table** ek aur design hai: har virtual page ki jagah har physical frame ke liye ek entry."},
+  {"text": "Demand paging aur page faults"},
+  {"text": "OS poora program load nahi karta. Pages **on demand** laye jate hain. Har table entry me ek **valid bit** hota hai jo batata hai ki page RAM me hai ya nahi. Jab CPU aisa page chhuta hai jiska bit 0 hai, hardware **page fault** raise karta hai (kernel me ek trap). RAM se bahar dhakele gaye pages ko disk ke ek area me rakha ja sakta hai jise **swap** kehte hain. Load hone ke baad badle hue page ka **dirty bit** set hota hai aur uske frame ko reuse karne se pehle use wapas likhna padta hai."},
+  {"title": "Page fault handle karna", "messages": [
+    {"text": "trap: page 2 memory me nahi hai"},
+    {"text": "access legal hai ya nahi check karo; free frame dhundo"},
+    {"text": "page 2 swap/file se padho"},
+    {"text": "page data (milliseconds!)"},
+    {"text": "page table update karo: valid=1"},
+    {"text": "instruction ko dobara chalao"}
+  ]},
+  {"text": "Ek baar hisaab laga lo. Memory 100 ns leti hai aur hard disk se serve hua fault lagbhag 8 ms. 1,000 accesses me 1 fault ho to average lagbhag 100 + 0.001 × 8,000,000 = 8,100 ns: lagbhag 80 guna slow."},
+  {"q": "Ek system 4 KB pages use karta hai. Virtual address 8200 kaunse page aur offset par map hota hai?", "options": ["page 1, offset 8", "page 2, offset 8", "page 2, offset 200", "page 8, offset 2"], "why": "8200 / 4096 = 2 (8192), remainder 8. To page 2, offset 8."},
+  {"text": "Page replacement: kisko nikaala jaye?"},
+  {"text": "Jab RAM full ho aur naya page aana ho, OS ko ek **victim** evict karna padta hai. Goal: page faults minimise karna. Chalo textbook ki reference string **3 frames** ke saath chalate hain."},
+  {"title": "Reference string (20 accesses)"},
+  {"text": "**Reference string** wo order hai jisme pages use hote hain. **Frame count** 3 ka matlab RAM me ek saath sirf teen pages fit hote hain. Pehle teen loads bhi faults hain."},
+  {"title": "Is string par 3 frames ke saath result", "head": ["Algorithm", "Evicts", "Page faults", "Notes"], "rows": [
+    ["**FIFO** (first in, first out)", "Sabse purana load hua page", "15", "Simple queue. Belady's anomaly se jujhta hai (neeche)"],
+    ["**LRU** (least recently used)", "Sabse der se unused page", "12", "Past se future ka andaza lagata hai. Hardware/approximation chahiye"],
+    ["**Optimal (OPT / MIN)**", "Future me sabse door use hone wala page", "9", "Practice me impossible (future chahiye). Doosron ke liye yardstick"]
+  ]},
+  {"title": "LRU: pehle 8 accesses, har step ke baad frames", "caption": "F = fault. Har cell pages ko least se most recently used order me dikhata hai.", "rows": [
+    {"label": "access"},
+    {"label": "fault?"},
+    {"label": "frames"}
+  ]},
+  {"text": "4th access (page 2) par LRU 7 ko evict karta hai kyunki wo sabse pehle use hua tha. 6th (page 3) par 1 ko, aur 8th (page 4) par 2 ko."},
+  {"q": "Teen frames me pages 1, 2 aur 3 hain, isi order me load hue. Page 1 dobara use hota hai, phir page 4 maanga jata hai. LRU kaun sa page evict karta hai?", "options": ["2", "1", "3", "4"], "why": "LRU last use dekhta hai, load time nahi. Page 1 abhi use hua, to sabse der se unused 2 hai. FIFO 1 ko evict karta."},
+  {"title": "Wahi 8 accesses Optimal ke under", "caption": "Page 2 par OPT 7 ko evict karta hai (kaafi der tak dobara nahi chahiye). Frames slot order me dikhaye gaye hain.", "rows": [
+    {"label": "access"},
+    {"label": "fault?"},
+    {"label": "frames"}
+  ]},
+  {"text": "Do aur naam jaanne layak hain. **LFU** (least frequently used) sabse kam use count wale page ko evict karta hai, to ek purana page jo kabhi popular tha wo atka reh sakta hai. **MFU** (most frequently used) ulta karta hai aur kam hi kaam aata hai. Hamari string par 3 frames ke saath, jab tie me pehle load hua page jaye, LFU 13 faults deta hai."},
+  {"text": "Clock (second chance)"},
+  {"text": "Real kernels LRU ko sasti tarah approximate karte hain. Har frame ka ek **reference bit** hota hai jo page use hone par 1 ho jata hai. Ek hand frames ke chakkar lagata hai: agar bit 1 hai to use clear karke aage badho (second chance); agar 0 hai to wo page evict karo."},
+  {"text": "Reference bit ek \"kya tumne mujhe haal me use kiya?\" ka tick hai. Clock ka hand chakkar lagakar har page se poochta hai. Tick wale pages bach jate hain par apna tick kho dete hain. Jo page agli visit tak naya tick nahi kama paya, wahi jayega."},
+  {"title": "1 2 3 2 4 1 par Clock, 3 frames ke saath (page:bit)", "head": ["Access", "Baad me frames", "Fault?", "Kya hua"], "rows": [
+    ["1, 2, 3", "1:1  2:1  3:1", "Haan, 3", "Khaali frames bhar rahe hain"],
+    ["2", "1:1  2:1  3:1", "Nahi", "2 ka bit 1 hi rehta hai"],
+    ["4", "4:1  2:0  3:0", "Haan", "Hand har bit clear karta hai, phir 1 ko evict karta hai"],
+    ["1", "4:1  1:1  3:0", "Haan", "2 ka bit 0 hai, to wo jata hai"]
+  ]},
+  {"title": "Belady's anomaly", "text": "FIFO ke saath, process ko **zyada** frames dene se **zyada** faults ho sakte hain. String `1 2 3 4 1 2 5 1 2 3 4 5` par FIFO ke 3 frames me 9 faults hain par 4 frames me 10. LRU aur OPT *stack algorithms* hain aur ye kabhi nahi dikhate."},
+  {"title": "page_replacement.py", "notes": [
+    {"text": "FIFO ye nahi dekhta ki page abhi bhi hot hai ya nahi"},
+    {"text": "Hit recency ko REFRESH karta hai: FIFO se yahi asli farak hai"},
+    {"text": "OrderedDict order rakhta hai; pehla item LRU victim hai"}
+  ]},
+  {"text": "Belady's anomaly ko hote hue dekhna"},
+  {"title": "belady.py", "notes": [
+    {"text": "FIFO wo page hataata hai jo sabse pehle aaya"},
+    {"text": "OPT aage dekhta hai: sabse door use hone wala, ya kabhi nahi hone wala page evict karo"},
+    {"text": "Classic Belady string"}
+  ]},
+  {"text": "Frames baantna"},
+  {"title": "Allocation ke choices (62 frames, process A ko 10 pages, B ko 127 chahiye)", "head": ["Choice", "Idea", "Result"], "rows": [
+    ["**Equal allocation**", "Sabko same share", "31 aur 31"],
+    ["**Proportional allocation**", "Size ke hisaab se share: size / total × frames", "A ko lagbhag 4, B ko lagbhag 57"],
+    ["**Local replacement**", "Process sirf apne hi pages evict kar sakta hai", "Ek lalchi process doosron ko nuksaan nahi pahunchata"],
+    ["**Global replacement**", "Koi bhi page evict ho sakta hai", "Overall use better, par kam predictable"]
+  ]},
+  {"text": "Thrashing aur working set"},
+  {"text": "**Degree of multiprogramming** ye hai ki kitne processes memory me hain. Agar processes ko apne **working set** (jo pages wo actively use kar rahe hain) ke liye kaafi frames na milen, to wo lagataar fault karte hain, apna poora time swapping me bitate hain, aur CPU utilisation gir jata hai: **thrashing**. Ek naive OS ko low CPU use dikhta hai to wo *aur* processes shuru kar deta hai, jisse halat aur bigadti hai. Ilaaj: multiprogramming kam karo, har process ke working set ko track karke guarantee do, page-fault-frequency control use karo, ya zyada RAM kharido."},
+  {"text": "**Working set** pichhle *k* accesses me use hue alag pages ka set hai, jahan *k* ko **window** kehte hain. Accesses `1 2 1 3 4 4 4 3 4 4` lo, window 4 ke saath."},
+  {"title": "Jab program loop me settle ho jata hai to working set sikud jata hai", "caption": "4th access ke baad pichhle chaar 1 2 1 3 hain, to 3 pages chahiye. 10th ke baad wo 4 3 4 4 hain, to 2 frames kaafi hain.", "rows": [
+    {"label": "access"},
+    {"label": "set size"}
+  ]},
+  {"title": "Memory-management cheat-sheet", "head": ["Concept", "Ek line me"], "rows": [
+    ["Page / frame", "Virtual / physical memory ka fixed-size block"],
+    ["Page table", "Per-process map page → frame"],
+    ["TLB", "Haal ke translations ka cache"],
+    ["Page fault", "RAM me na hone wale page ka access → OS use load karta hai"],
+    ["Swap", "Evict kiye gaye pages rakhne wala disk area"],
+    ["Thrashing", "Execute karne se zyada time paging me"],
+    ["Dirty bit", "Page modify hua; reuse se pehle wapas likho"],
+    ["Copy-on-write", "Likhne tak share karo, phir page copy karo"]
+  ]},
+  {"text": "Aam galtiyan"},
+  {"title": "Learners kahan phisalte hain", "head": ["Galti", "Sudhaar"], "rows": [
+    ["Offset ko translate karna", "Sirf page number translate hota hai; offset copy hota hai"],
+    ["\"TLB miss matlab page fault\"", "TLB miss ka matlab sirf ye hai ki translation cached nahi hai. Page RAM me ho sakta hai"],
+    ["\"Page fault matlab program kharab hai\"", "Zyada tar faults normal demand loading hain. Program ko illegal access maarta hai"],
+    ["Faults gintey waqt pehle loads bhool jana", "Khaali frames bharna bhi faults me ginte hain"],
+    ["\"Virtual memory matlab swap file\"", "Swap ek hissa hai. Virtual memory private addresses aur translation ki poori scheme hai"]
+  ]},
+  {"title": "Khud try karo", "text": "3 khaali frames ke saath `2 3 2 1 5 2 4 5 3 2 5 2` ko FIFO, LRU aur Optimal me haath se chalao. Sahi fault counts hain **FIFO 9, LRU 7, Optimal 6**. Phir string ko `page_replacement.py` me daalkar check karo."},
+  {"title": "Interview round: memory", "items": [
+    {"q": "Virtual memory kya hai aur hume ye kyun chahiye?", "a": "Ek abstraction jo har process ko apna bada contiguous address space deta hai jise MMU physical frames se map karta hai, aur unused pages disk par rehte hain. Ye isolation deta hai, programs ko RAM se bada hone deta hai, sharing enable karta hai aur loading simple banata hai."},
+    {"q": "Paging vs segmentation?", "a": "Paging fixed-size blocks use karta hai jo programmer ko dikhte nahi, aur sirf internal fragmentation hoti hai. Segmentation variable-size logical segments (code, data, stack) use karta hai, jo programmer ke view se match karte hain par external fragmentation se jujhte hain. Kai systems dono ko combine karte hain."},
+    {"q": "TLB kya hai aur miss par kya hota hai?", "a": "Recent page-to-frame translations ka ek hardware cache. Miss par page table walk hota hai (x86 par hardware se, MIPS par kabhi kabhi software se) aur entry TLB me load hoti hai. Process switch par TLB flush hota hai, ya entries address-space id se tag hoti hain taaki wo rah sakein."},
+    {"q": "Belady's anomaly samjhao.", "a": "FIFO ke liye frames ki sankhya badhane se page faults badh sakte hain. Ye LRU aur OPT jaise stack algorithms me nahi hota."},
+    {"q": "Thrashing kya hai aur isse kaise bachein?", "a": "Itni zyada paging ki asli kaam kam hota hai, kyunki processes ka working set RAM me nahi hai. Degree of multiprogramming limit karke, working-set model ya page-fault-frequency control se bachte hain."},
+    {"q": "LRU algorithm exactly implement kyun kam hi hota hai?", "a": "Har memory access par timestamp update karna ya list reorder karna bahut mehenga hai. Systems ise reference bits, Clock algorithm ya aging counters se approximate karte hain."}
+  ]},
+  {"items": [
+    "Virtual address = page number + offset; page table page → frame map karta hai; MMU ye hardware me karta hai.",
+    "TLB translations cache karta hai; multi-level page tables sparse address spaces me jagah bachate hain.",
+    "Page fault: trap → frame dhundo → disk se padho → table update karo → instruction restart karo.",
+    "Classic string par FIFO (15), LRU (12), OPT (9) faults; FIFO me Belady's anomaly hai.",
+    "Thrashing tab hoti hai jab working sets RAM me fit nahi hote; aur processes shuru karna galat ilaaj hai."
+  ]}
+ ]
+}

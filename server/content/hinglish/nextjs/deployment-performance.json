@@ -1,0 +1,171 @@
+{
+ "title": "Deployment aur Performance",
+ "summary": "Build karo, ship karo, secrets configure karo aur app ko real users ke liye fast rakho.",
+ "part": "Part 4 · Production",
+ "blocks": [
+  {"text": "Laptop par rakha app kisi ke kaam nahi aata. **Deploying** ka matlab hai use aise server par chalana jahan doosre pahunch sakein. Uske pehle dekh lo ki production build healthy hai."},
+  {"items": [
+    {"title": "Lint", "text": "`npm run lint`. Next.js 16 se build ab tumhare liye linter nahi chalata."},
+    {"title": "Build", "text": "`npm run build`. Har error fix karo aur route table padho."},
+    {"title": "Try karo", "text": "`npm run start` karo aur user ki tarah poore app me click karke dekho."},
+    {"title": "Commit", "text": "GitHub par push karo. Confirm karo ki `.env` files ignored hain."}
+  ]},
+  {"title": "Dukaan kholna", "text": "Development apni kitchen me khana banana hai. Build sab kuch pehle se taiyaar karke pack karna hai. Hosting wo dukaan hai jo khuli rehti hai. Measuring asli customers ko dekhna hai ki wo kahan intezaar karte hain."},
+  {"text": "Kahan host karein"},
+  {"head": ["Option", "Features", "Kab choose karein"], "rows": [
+    ["Vercel", "Sab", "Sabse kam setup chahiye"],
+    ["Node.js server", "Sab", "Tum server ya platform manage karte ho"],
+    ["Docker container", "Sab", "Tumhari company containers chalati hai"],
+    ["Static export", "Limited", "Sirf static files, koi server nahi"]
+  ]},
+  {"text": "**Vercel** wo company hai jo Next.js ke peeche hai. Apni GitHub repository import karo, environment variables add karo, aur deploy karo. Har pull request ko apna **preview** URL milta hai. Netlify, Cloudflare aur Render jaise doosre platforms bhi Next.js host karte hain, feature support alag-alag hota hai, isliye unka documentation check karo."},
+  {"text": "**Static export** (`output: 'export'`) plain HTML files likhta hai. Koi server nahi hota, isliye Server Actions, proxy, ISR aur default image optimisation jaise features available nahi hote."},
+  {"text": "Docker ke saath self-hosting"},
+  {"text": "**Docker** ek app ko uski zarurat ki har cheez ke saath ek **image** me pack karta hai, jo kisi bhi machine par **container** ki tarah chalti hai. Config me `output: 'standalone'` set karne se build sirf wahi files collect karta hai jo chalane ke liye chahiye."},
+  {"title": "Dockerfile", "notes": [
+    {"text": "Pehla stage: build karne ke saare tools yahan hain."},
+    {"text": "Bilkul wahi install karta hai jo package-lock.json me listed hai."},
+    {"text": "Build se bana minimal server."},
+    {"text": "Standalone me included nahi hai, isliye khud copy karo."},
+    {"text": "Administrator account se mat chalao."}
+  ]},
+  {"text": "Ek `.dockerignore` add karo jisme `node_modules`, `.next` aur `.env*` ho, taaki local files aur secrets image se bahar rahein. Ye bhi dhyan rakho ki jo bhi prerendered hai wo build ke dauran chalta hai, isliye uske liye zaroori data us waqt reachable hona chahiye."},
+  {"text": "Vercel par deploy karna, step by step"},
+  {"items": [
+    {"title": "GitHub par push karo", "text": "Check karo ki `node_modules`, `.next` aur `.env.local` repository me nahi hain."},
+    {"title": "Hosted database banao", "text": "Us par apna `schema.sql` chalao aur pooled connection string copy karo."},
+    {"title": "Repository import karo", "text": "Platform Next.js detect karke build command set kar deta hai."},
+    {"title": "Variables add karo", "text": "`DATABASE_URL`, `SESSION_SECRET` aur koi public wale."},
+    {"title": "Deploy karo aur test karo", "text": "Live URL par sign up, log in, create aur delete karke dekho."}
+  ]},
+  {"text": "Agar build sirf host par fail ho, to Node.js version compare karo, koi missing environment variable dhundo, aur file names ke capital letters check karo. Tumhara laptop `Card.js` aur `card.js` ko ek hi file maan sakta hai jabki Linux server nahi maanta."},
+  {"text": "Apne server par chalana"},
+  {"text": "Plain Node.js server ke saath, HTTPS aur request limits ke liye saamne ek **reverse proxy** lagao (Nginx jaisa front server jo traffic receive karke forward karta hai). Dhyan rakho ki wo responses ko buffer na kare, nahi to streaming ek saath aa jaayegi. Ye `proxy.js` se alag cheez hai."},
+  {"text": "Practice me static export"},
+  {"title": "Static site ke liye next.config.mjs", "notes": [
+    {"text": "npm run build ab out folder me plain files likhta hai."},
+    {"text": "Images resize karne ke liye server nahi hai, isliye unhe jaisa hai waisa serve karo."}
+  ]},
+  {"text": "`out` folder ko kisi bhi static host par upload karo, jaise GitHub Pages ya object storage bucket. Ye config example chhota rakhne ke liye jaanbujhkar Cache Components chhod deta hai. Static export documentation ya portfolio ke liye choose karo, aise app ke liye nahi jisme accounts tumhara Next.js server handle karta ho."},
+  {"text": "Production me environment variables"},
+  {"head": ["Variable", "Kab padha jaata hai", "Badalne par chahiye"], "rows": [
+    ["`DATABASE_URL`", "Runtime par, server par", "Restart"],
+    ["`NEXT_PUBLIC_*`", "Build ke dauran copy hota hai", "Naya build"]
+  ]},
+  {"text": "`NEXT_PUBLIC_` values build ke waqt JavaScript me **chhap** jaati hain, jaise package par date ki stamp. Baad me server setting badalne se jo pehle ship ho chuka wo dobara stamp nahi hota, isliye dobara build karna padta hai. Aur wahan jo bhi chhapa hai wo public hai."},
+  {"text": "Secrets ko apne host ki settings me set karo, commit hone wali files me nahi. Preview aur production ke liye alag values use karo."},
+  {"title": "Kai servers chalana", "text": "Default caches har server ki memory me rehte hain, isliye update ke baad servers ek doosre se alag baat bol sakte hain. Shared cache handler configure karo, aur `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` ko har jagah same value par set karo."},
+  {"text": "Performance measure karna"},
+  {"text": "Andaza mat lagao. Google ke **Core Web Vitals** teen measurements hain ki page kaisa feel hota hai. Chrome DevTools me Lighthouse lab report deta hai; real-user data sabse zyada matter karta hai."},
+  {"title": "Core Web Vitals", "head": ["Metric", "Kya naapta hai", "Achha"], "rows": [
+    ["**LCP**", "Sabse bada content kab dikhta hai", "2.5 s ya kam"],
+    ["**INP**", "User interaction ke baad delay", "200 ms ya kam"],
+    ["**CLS**", "Layout kitna kudta hai", "0.1 ya kam"]
+  ]},
+  {"text": "Teen seedhe sawaal: **LCP**, \"mujhe main cheez kitni jaldi dikhti hai?\". **INP**, \"jab main tap karta hoon, kitni jaldi react karta hai?\". **CLS**, \"padhte waqt cheezein idhar-udhar kudti hain kya?\". Jis sawaal ka jawab sabse kharab ho pehle use fix karo."},
+  {"title": "Symptom se fix tak", "head": ["Problem", "Pehle kya try karein"], "rows": [
+    ["Slow first byte", "Data cache karo, Suspense lagao, server ko database ke paas rakho"],
+    ["Poor LCP", "Hero image ko `preload` karo, `sizes` set karo"],
+    ["Poor INP", "Kam client JavaScript, chhote `'use client'` areas"],
+    ["Poor CLS", "Image sizes, `next/font`, match karte skeletons"],
+    ["Slow navigation", "`<Link>`, `loading.js`, shared data cache karo"]
+  ]},
+  {"text": "JavaScript chhota karna"},
+  {"text": "Sabse sasta code wo hai jo tum kabhi bhejte hi nahi. Components ko server par rakho, aur bhaari client widgets ko sirf zarurat par `next/dynamic` se load karo."},
+  {"q": "Kaun sa change aam taur par visitor ke download kiye JavaScript ko kam karta hai?", "options": [
+    "Root layout me `'use client'` add karna",
+    "Components ko server par rakhna aur `'use client'` ko chhote leaf parts me le jaana",
+    "Zyada third-party scripts use karna",
+    "Image optimisation band karna"
+  ], "why": "Server Component ka code browser ko nahi bheja jaata. Tree me upar ki client boundary jo kuch bhi import karti hai use bundle me kheench leti hai."},
+  {"title": "components/Report.js", "notes": [
+    {"text": "Chart ka code apni alag file me split ho jaata hai."},
+    {"text": "Wo file download hone tak ye dikhta hai."},
+    {"text": "User maange tab tak kuch download nahi hota."}
+  ]},
+  {"title": "Dekho tumhare bundle me kya hai", "notes": [
+    {"text": "Ek interactive map kholta hai ki har route kya ship karta hai."}
+  ]},
+  {"text": "Tum **React Compiler** bhi on kar sakte ho (`babel-plugin-react-compiler` install karne ke baad `reactCompiler: true`), jo apne aap memoization add karta hai, isliye tumhe kam `useMemo` calls likhne padte hain."},
+  {"text": "Live app ko dekhte rehna"},
+  {"title": "instrumentation.js (project root)", "notes": [
+    {"text": "Server instance start hone par ek baar chalta hai. Monitoring yahan setup karo."},
+    {"text": "Server errors ke liye call hota hai. Inhe apni error service ko bhejo."},
+    {"text": "Wahi ID jo tumhara error page users ko dikha sakta hai."}
+  ]},
+  {"title": "components/WebVitals.js", "notes": [
+    {"text": "Component ke bahar define kiya hai taaki dobara na bane."},
+    {"text": "Page ko der kiye bina data bhejta hai. /api/vitals ke liye handler add karo."},
+    {"text": "Ise root layout me ek baar render karo."}
+  ]},
+  {"title": "next.config.mjs: security headers", "notes": [
+    {"text": "Har path par lagu hote hain."},
+    {"text": "Browser ko file types ka andaza nahi lagana chahiye."},
+    {"text": "Doosri sites tumhari site ko frame me nahi daal sakti."}
+  ]},
+  {"text": "Ek basic automated check"},
+  {"title": ".github/workflows/ci.yml", "notes": [
+    {"text": "Har proposed change par chalta hai. Git & GitHub topic dekho."},
+    {"text": "Toota hua build merge hone se pehle pakda jaata hai."}
+  ]},
+  {"text": "Ye **CI** hai (continuous integration): ek service tumhare checks apne aap chalati hai. Agar tumhara build prerendered pages ke liye database padhta hai, to job ko ek test database aur matching variables do."},
+  {"text": "Next.js app ko test karna"},
+  {"text": "Build ye prove karta hai ki code compile hota hai, ye nahi ki kaam karta hai. Do tarah ke tests common hain. **Vitest** ya Jest functions par aur Client ya synchronous Server Components par chhote checks chalata hai. **Playwright** chalte hue app par ek asli browser chalata hai, aur `async` Server Components aur poore flows check karne ka ye recommended tarika hai."},
+  {"tabs": [
+    {"label": "Unit (Vitest)"},
+    {"label": "End to end (Playwright)"}
+  ]},
+  {"title": "Har ek ke kitne", "layers": [
+    {"label": "Kuch end-to-end tests", "sub": "login, checkout: wo flows jo kabhi toot nahi sakte"},
+    {"label": "Kuch component tests", "sub": "forms aur interactive widgets"},
+    {"label": "Bahut saare unit tests", "sub": "validation, prices, formatting"}
+  ]},
+  {"text": "Launch ke baad"},
+  {"items": [
+    "**Logs aur errors**: error tracking service use karo. Error screen ke `digest` ko server logs se match karo.",
+    "**Real users**: `useReportWebVitals` Web Vitals ko tumhari analytics me bhejta hai.",
+    "**Updates**: `npx next upgrade` regularly chalao. Security fixes patch releases me aate hain, aur kuch serious rahe hain.",
+    "**Security headers**: unhe config me `headers()` se set karo, ek Content Security Policy samet jo limit kare ki kaun se scripts chal sakte hain."
+  ]},
+  {"title": "Pre-launch checklist", "text": "Build pass hota hai. `error.js` aur `not-found.js` maujood hain. Har action user check karta hai. `NEXT_PUBLIC_` me koi secret nahi. Titles, sitemap aur preview image set hain. Ek asli phone par slow connection ke saath test kiya."},
+  {"title": "Ek simple release pipeline", "steps": [
+    {"label": "Pull request", "sub": "lint aur build chalte hain"},
+    {"label": "Preview URL", "sub": "review aur test"},
+    {"label": "Merge", "sub": "production deploy"},
+    {"label": "Monitor", "sub": "errors aur vitals"}
+  ]},
+  {"text": "Ek performance fix ka worked example"},
+  {"text": "Maan lo tumhara blog post page slow lagta hai. Order me kaam karo, aur har change ke baad dobara measure karo taaki pata chale kya kaam aaya."},
+  {"head": ["Tum paate ho", "Change", "Kyun madad karta hai"], "rows": [
+    ["Post query har visit par chalti hai", "Tag ke saath `'use cache'`", "Article static shell me aa jaata hai"],
+    ["Comments article ko block karte hain", "Unhe `<Suspense>` me wrap karo", "Padhna jaldi shuru hota hai"],
+    ["Teen queries ek ke baad ek chalti hain", "`Promise.all`", "Total time sabse slow wali jitna ho jaata hai"],
+    ["Page par `'use client'` laga hai", "Use like button tak neeche le jao", "Bahut kam JavaScript"],
+    ["Bada cover image", "`sizes` aur `preload` ke saath `<Image>`", "Behtar LCP"],
+    ["Database doosre region me hai", "Server ya database ko paas le aao", "Har query tez ho jaati hai"]
+  ]},
+  {"text": "Mid-range phone aur throttled network par measure karo. Office Wi-Fi par tumhara fast laptop zyadatar problems chhupa deta hai."},
+  {"text": "Rolling back"},
+  {"text": "Kharab release ki plan banao. Pichla version restore karne ke liye ready rakho (Vercel aur zyadatar container platforms ye dete hain), aur database changes aise steps me karo jinke saath purana version bhi chal sake. Column add karna safe hai. Ek hi step me use rename karna chalte hue app ko tod deta hai."},
+  {"text": "Pehle din hi deploy karo, chahe app sirf hello bolta ho. Deployment ki problems jaldi fix karna bahut sukoon wala hai."},
+  {"q": "Tum server par `NEXT_PUBLIC_API_URL` badalte ho aur restart karte ho, lekin browser abhi bhi purani value use karta hai. Kyun?", "options": [
+    "Sirf browser cache",
+    "Value build time par inline ho gayi thi",
+    "Restart karna allowed nahi hai",
+    "NEXT_PUBLIC_ variables server-only hote hain"
+  ], "why": "Public variables next build ke dauran JavaScript me likh diye jaate hain, isliye dobara build karna padta hai."},
+  {"title": "Khud try karo", "text": "Locally `next build` aur `next start` chalao, phir ek page ko Lighthouse se measure karo. Jo sabse badi problem report ho use fix karo aur dobara measure karo. Sahi result: tum bata sako ki kaun sa metric improve hua, kitna, aur kis change se. Wo ek sentence achha interview answer hai."},
+  {"title": "Production ke sawaal", "items": [
+    {"q": "Kya Next.js ko Vercel ke bahar deploy kar sakte ho?", "a": "Haan. Node.js server ya Docker container saare features support karta hai. Static export un sites ke liye chalta hai jinhe server nahi chahiye."},
+    {"q": "Slow page ko debug kaise karoge?", "a": "Pehle measure karo: Web Vitals aur server timings. Phir build output, waterfalls, uncached queries, image sizes aur client bundle size check karo."},
+    {"q": "output standalone kya karta hai?", "a": "Wo trace karta hai ki server ko sach me kaun si files chahiye aur ek chhota server.js folder banata hai, jisse Docker images chhote rehti hain."}
+  ]},
+  {"items": [
+    "Ship karne se pehle lint, build aur locally run karo.",
+    "Node aur Docker har feature support karte hain; static export nahi.",
+    "`NEXT_PUBLIC_` values build time par fixed ho jaati hain.",
+    "LCP, INP aur CLS measure karo, phir sabse badi problem fix karo.",
+    "Next.js updated rakho aur production errors par nazar rakho."
+  ]}
+ ]
+}

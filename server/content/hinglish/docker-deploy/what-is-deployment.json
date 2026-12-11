@@ -1,0 +1,139 @@
+{
+ "title": "Deployment ka matlab kya hai, aur ek request tumhari app tak kaise pahunchti hai",
+ "summary": "Tumhari app laptop par chal rahi hai. Ab dekho ki duniya ke doosre kone ka koi bhi insaan use kholne ke liye kya kya lagta hai.",
+ "part": "Part 1 · Yahan se shuru",
+ "blocks": [
+  {"text": "Mere laptop par to chal raha hai. Ab aage?"},
+  {"text": "Tumne ek app banayi. Start ki, browser khola, aur ye dikh gayi. Phir ek dost link maangta hai, aur tumhe pata chalta hai ki dene ke liye koi link hai hi nahi. App tumhari machine par rehti hai. Laptop ka lid band karo to app gayab."},
+  {"text": "**Deployment** wo sab kuch hai jo tum app ko ek aise computer par rakhne ke liye karte ho jo hamesha on rahe, internet par reach ho sake, aur kuch gadbad hone par bhi chalta rahe. Us computer ko aam taur par **server** kehte hain. Server koi jaadui dibba nahi hai. Ye ek computer hi hai, aksar ek badi building (**data centre**) me, jo aise programs chalata hai jo doosron ke sawaal ka intezaar karte hain."},
+  {"title": "Tumhara laptop aur ek server", "head": ["Sawaal", "Tumhara laptop", "Ek server"], "rows": [
+    ["Kya hamesha on rehta hai?", "Nahi, sleep ho jata hai", "Haan, din raat"],
+    ["Kya anjaan log reach kar sakte hain?", "Aam taur par nahi", "Haan, uska public address hota hai"],
+    ["Screen aur mouse?", "Haan", "Aam taur par nahi: tum commands type karke control karte ho"],
+    ["Kaun nazar rakhta hai?", "Tum, jab kaam kar rahe ho", "Aise tools jo fail hone par alert bhejte hain"]
+  ]},
+  {"text": "Client, server, request, response"},
+  {"text": "Jo program poochta hai wo **client** hai (browser ya mobile app). Jo program jawab deta hai use bhi server kehte hain, kyunki wo serve karta hai. Sawaal ko **request** aur jawab ko **response** kehte hain. Dono likhne ke rules ko **HTTP** kehte hain. **HTTPS** wahi cheez hai bas encrypted, taaki beech me koi use padh ya badal na sake."},
+  {"title": "Real life me", "text": "Ek khane ka stall socho. Ghar par tumhari recipe hi laptop par tumhara code hai. Deployment matlab busy road par stall kiraye par lena, bijli paani lena, signboard lagana, aur ye dekhna ki chulha band ho jaye to koi notice kare."},
+  {"text": "Tumhari app dhundhne ke liye teen cheezein chahiye"},
+  {"text": "Network par har computer ka ek number hota hai jise **IP address** kehte hain, jaise `203.0.113.10`. Ek computer par kai programs chalte hain, isliye connection lene wala har program ek numbered darwaza leta hai jise **port** kehte hain. Aur kyunki log numbers yaad nahi rakh sakte, hum `notes.example.com` jaise naam use karte hain, jinhe **domain name** kehte hain."},
+  {"text": "Kisi ko naam ko number me translate karna padta hai. Wo kaam **DNS** (Domain Name System) karta hai. Ise internet ki contact list samjho. Us list ki ek entry ko **record** kehte hain, aur **A record** bolta hai \"ye naam is IP address par rehta hai\"."},
+  {"title": "Wo ports jo baar baar milenge", "head": ["Port", "Kaun use karta hai", "Public ke liye open?"], "rows": [
+    ["`22`", "SSH: remote computer par commands type karne ka secure tarika", "Haan, par keys se locked down"],
+    ["`80`", "HTTP", "Haan"],
+    ["`443`", "HTTPS", "Haan"],
+    ["`3000`", "Development me Node.js app ke liye common choice", "Nahi, private rakho"],
+    ["`5432`", "PostgreSQL, ek popular database (ek program jo data safely store karta hai)", "Nahi, kabhi nahi"]
+  ]},
+  {"text": "IP address tumhe building tak pahunchata hai. Port tumhe sahi darwaze tak. Dono mix kar diye to ghanta bhar deewar khatkhatate rahoge."},
+  {"text": "Ek request ka safar"},
+  {"title": "Naam type karne se page dikhne tak", "messages": [
+    {"text": "notes.example.com kahan hai?"},
+    {"text": "203.0.113.10"},
+    {"text": "HTTPS GET /notes (port 443)"},
+    {"text": "HTTP GET /notes (port 3000)"},
+    {"text": "mujhe notes do"},
+    {"text": "rows"},
+    {"text": "200 OK + data"},
+    {"text": "wahi response, encrypted"}
+  ]},
+  {"text": "Yahan ek naya naam aaya. **Reverse proxy** ek program hai jo tumhari app ke aage khada rehta hai. Wo har visitor ko port 80 aur 443 par receive karta hai, encryption sambhalta hai, aur request ko private port par tumhari app tak pahunchata hai. Nginx aur Caddy do popular options hain, aur hum baad me ek set up karenge."},
+  {"text": "Ek chhoti si app jo hum deploy kar sakein"},
+  {"text": "Poore topic me hum JavaScript me likhi ek chhoti notes service ship karenge. **Node.js** wo program hai jo browser ke bahar JavaScript chalata hai. Ye uska sabse chhota version hai, `server.js` naam ki file me."},
+  {"title": "server.js", "notes": [
+    {"text": "HTTP bolne ke liye Node ka built-in toolbox. Kuch install nahi karna."},
+    {"text": "Environment variable ek named setting hai jo program ko bahar se di jaati hai. Hosting machine code badle bina port choose kar sakti hai."},
+    {"text": "Ye function har request par ek baar chalta hai."},
+    {"text": "JSON data ka ek common text format hai. Yahan hum kuch wapas bhej rahe hain."},
+    {"text": "0.0.0.0 ka matlab \"is machine ke kisi bhi network connection par aane wale connections accept karo\", sirf machine ke apne se nahi."}
+  ]},
+  {"text": "Save karo, uske saath `package.json` file banao jisme `{ \"type\": \"module\" }` ho (isse `import` syntax chalta hai), aur `node server.js` se start karo. **Terminal** ek window hai jisme tum commands type karte ho (agla lecture iske baare me hai). Doosri terminal window me `curl` se kuch poocho. curl ek chhota command hai jo request bhejta hai aur response print karta hai."},
+  {"title": "Apni app se baat karo", "notes": [
+    {"text": "Program start karta hai. Ctrl + C dabane tak chalta rehta hai."},
+    {"text": "localhost wo naam hai jo har computer apne liye use karta hai."}
+  ]},
+  {"title": "localhost share karne wala link nahi hai", "text": "Agar tum dost ko bhejo `http://localhost:3000`, to uska browser app ko **uske apne** computer par dhundhega. Ye word hamesha \"main khud\" ka matlab rakhta hai."},
+  {"q": "Doosre network par baitha ek dost http://localhost:3000, jo tumne bheja, kholta hai. Kya hoga?", "options": ["Use internet ke through tumhari app dikhegi", "Uska browser apne hi computer par koi program dhundhega", "DNS request ko tumhare laptop par forward kar dega", "Request tumhare router ko bhej di jayegi"], "why": "localhost hamesha us machine ko refer karta hai jo request bhej rahi hai."},
+  {"text": "Walkthrough: real values ke saath ek request follow karo"},
+  {"text": "Ek reader kholta hai `https://notes.example.com/notes`. Har participant kya jaanta hai aur kya karta hai, ye dekho."},
+  {"title": "Ek request, hop by hop", "head": ["Hop", "Kaun kaam karta hai", "Kya use karta hai", "Kya nikalta hai"], "rows": [
+    ["1", "Browser", "Naam `notes.example.com`", "DNS se ek sawaal"],
+    ["2", "DNS", "A record", "`203.0.113.10`"],
+    ["3", "Browser", "IP plus port 443 (`https` se implied)", "Ek encrypted connection"],
+    ["4", "Reverse proxy", "Path `/notes` aur uski settings", "`127.0.0.1:3000` par forward hui request"],
+    ["5", "Tumhari app", "`req.url` hai `/notes`", "Status 200 aur JSON"],
+    ["6", "Proxy, phir browser", "Wahi response", "Screen par text"]
+  ]},
+  {"title": "Hop 2, 3 aur 5 khud dekho", "notes": [
+    {"text": "dig DNS se address poochta hai. WSL ke bina Windows par nslookup use karo."},
+    {"text": "-v connection ka haal sunata hai. -o /dev/null page ko phenk deta hai taaki sirf baatcheet dikhe."}
+  ]},
+  {"text": "`curl -v` output me `*` se shuru hone wali lines connection ke notes hain (kaunsa address chuna, kaunsa certificate check kiya), `>` se shuru hone wali lines tumhari request hain, aur `<` se shuru hone wali lines response hain."},
+  {"title": "Ek chhote server par kya kya baitha hota hai", "layers": [
+    {"label": "Reverse proxy", "sub": "public, ports 80 aur 443"},
+    {"label": "Tumhari app", "sub": "private, port 3000"},
+    {"label": "Database", "sub": "private, port 5432"},
+    {"label": "Linux", "sub": "teeno ko chalata aur alag rakhta hai"},
+    {"label": "Data centre me machine", "sub": "hamesha on, public IP"}
+  ]},
+  {"text": "Wo server paane ke tarike"},
+  {"title": "Kaun kya sambhalta hai", "head": ["Option", "Tum manage karte ho", "Pehle choice ke liye achha jab"], "rows": [
+    ["Virtual server (kiraye ki Linux machine)", "Operating system, proxy, app, updates", "Tum sab kuch kaise chalta hai ye seekhna chahte ho"],
+    ["Platform jo tumhara code ya container chalata hai", "Tumhari app aur uski settings", "Tumhe aaj hi link chahiye"],
+    ["Static hosting", "Sirf files: HTML, CSS, JavaScript", "Koi server program hai hi nahi"],
+    ["Serverless functions (code sirf tab chalta hai jab request aaye)", "Ek time par ek function", "Traffic kam hai ya achanak bursts me aata hai"]
+  ]},
+  {"text": "Environments: wahi app alag alag jagah"},
+  {"text": "Teams ek app ki kai copies chalati hain. Har copy aur uski settings ko **environment** kehte hain. Code same rehta hai, settings alag hoti hain."},
+  {"title": "Ek change ka aam raasta", "steps": [
+    {"label": "Development", "sub": "tumhara laptop, nakli data"},
+    {"label": "Staging", "sub": "asli cheez ki rehearsal copy"},
+    {"label": "Production", "sub": "real users, real data"}
+  ], "edges": ["theek lag raha hai", "test ho gaya"]},
+  {"text": "Jab koi colleague bole \"prod me toot gaya hai\", to uska matlab production hai. Jo kar rahe ho chhodo aur logs padho, yaani app ne kya kiya uska likha hua record."},
+  {"text": "Request fail ho to wo kahan ruki?"},
+  {"head": ["Tum kya dekhte ho", "Kahan dekhna hai"], "rows": [
+    ["\"Server not found\"", "Naam: DNS"],
+    ["Page ghoomta rehta hai, phir time out", "Network: blocked port ya band machine"],
+    ["\"Connection refused\"", "Machine ne jawab diya, par us port par kuch sun nahi raha"],
+    ["Number wala error page", "Proxy ya app tak tumhari request pahunchi thi"]
+  ]},
+  {"text": "Settings code ke bahar se aati hain"},
+  {"text": "Environments tabhi kaam karte hain jab code apni settings apne aas-paas se padhe. Upar wali app `PORT` ke liye ye pehle se karti hai."},
+  {"title": "Ek program, teen behaviours", "notes": [
+    {"text": "PORT diya nahi gaya, isliye code 3000 par fall back karta hai."},
+    {"text": "Command se pehle likhne par variable sirf us run ke liye hota hai."},
+    {"text": "Wahi file, doosri setting. Kuch edit nahi kiya."}
+  ]},
+  {"text": "Agla run shuru karne se pehle har run ko `Ctrl + C` se rok do."},
+  {"text": "Ek achhi deployment tumhe kya deti hai"},
+  {"items": [
+    {"title": "Reachable", "text": "Ek naam, ek address aur open ports, HTTPS ke saath."},
+    {"title": "Repeatable", "text": "Wahi steps har baar wahi result dete hain. Yahan Docker madad karta hai, ek packaging tool jisse hum jaldi milenge."},
+    {"title": "Observable", "text": "Tum dekh sakte ho ki app kya kar rahi hai aur kab fail hoti hai."},
+    {"title": "Reversible", "text": "Kharab release ko jaldi undo kiya ja sakta hai."}
+  ]},
+  {"text": "Is topic ka baaki hissa in chaaron boxes ko bharta hai: pehle Linux basics, phir containers, phir automation, hosting, aur cheezon ko healthy rakhna."},
+  {"q": "DNS A record ka main kaam kya hai?", "options": ["Traffic ko encrypt karna", "App kaunsa port use karegi ye choose karna", "Domain name ko IP address se map karna", "Crash hui app ko restart karna"], "why": "A record is sawaal ka jawab deta hai: \"ye naam kaunse IP address par point karta hai?\"."},
+  {"title": "Pehli deploy ki problems", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["Server par `localhost` se chalta hai, bahar se nahi", "App sirf `127.0.0.1` par sun rahi hai, ya firewall port block kar raha hai", "Proxy ke peeche `0.0.0.0` par listen karo; 80 aur 443 kholo"],
+    ["`EADDRINUSE`", "Koi doosri copy ne abhi bhi port pakda hua hai", "Use stop karo, ya doosra port choose karo"],
+    ["Naam abhi bhi purane server par ja raha hai", "DNS ke answers kuch der cache rehte hain", "Record lifetime (TTL) pass hone tak ruko"],
+    ["Log out karte hi band ho jata hai", "Tumne use haath se start kiya tha", "Use service ya restart policy wale container ki tarah chalao"],
+    ["`Cannot use import statement outside a module`", "`package.json` me `\"type\": \"module\"` nahi hai", "Use add karo"]
+  ]},
+  {"title": "Khud try karo", "text": "`server.js` ko port 4000 par chalao aur `curl -i` se `/hello` request karo. Sahi result me `HTTP/1.1 200 OK`, `Content-Type: application/json` header aur `\"path\":\"/hello\"` wali body hogi. Phir server band karo aur wahi `curl` dobara chalao: tumhe connection failure dikhega, jo \"kuch sun nahi raha\" ka asli roop hai."},
+  {"title": "Interview questions", "items": [
+    {"q": "URL type karke Enter dabane par kya hota hai? Short version batao.", "a": "Browser DNS se IP address poochta hai, us address par port 443 par connection kholta hai, encryption set up karta hai, aur HTTP request bhejta hai. Ek server, aksar pehle reverse proxy, use application tak forward karta hai, jo database query kar sakti hai. Response wapas aata hai aur browser use draw kar deta hai."},
+    {"q": "IP address aur port me kya difference hai?", "a": "IP address network par ek machine ko identify karta hai. Port batata hai ki us machine ka kaunsa program connection receive kare."},
+    {"q": "Staging environment kyun rakhte hain?", "a": "Release ko production jaisi conditions me try karne ke liye, real jaisi settings aur data shapes ke saath, users par asar padne se pehle."}
+  ]},
+  {"items": [
+    "Deployment ka matlab hai app ko aisi jagah chalana jahan doosre reliably reach kar sakein.",
+    "DNS naam ko IP address me badalta hai; port program chunta hai.",
+    "Reverse proxy public traffic leta hai aur tumhari app tak pahunchata hai.",
+    "`localhost` ka matlab hamesha wo computer jis par tum ho.",
+    "Development, staging aur production wahi code alag settings ke saath chalate hain."
+  ]}
+ ]
+}

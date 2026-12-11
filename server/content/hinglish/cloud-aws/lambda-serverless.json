@@ -1,0 +1,113 @@
+{
+ "title": "Lambda aur serverless",
+ "summary": "Code tabhi chalao jab kuch ho, bina kisi server ki dekhbhal ke, aur jaano ki ye model kahan takleef deta hai.",
+ "part": "Part 4 · Modern runtimes",
+ "blocks": [
+  {"text": "Code jo events ka intezaar karta hai"},
+  {"text": "**Serverless** ka matlab ye nahi ki servers hain hi nahi. Matlab ye hai ki tum unhe kabhi dekhte ya manage nahi karte. **AWS Lambda** me tum ek **function** upload karte ho, code ka chhota sa tukda, aur AWS use tab chalata hai jab koi **event** hota hai: file upload hui, web request aayi, message aaya, timer baja. Tum requests aur running time ka pay karte ho, intezaar ka nahi."},
+  {"title": "Event andar, kaam bahar", "steps": [
+    {"label": "Event source", "sub": "S3, queue, web request, schedule"},
+    {"label": "Lambda function", "sub": "tumhara handler chalta hai"},
+    {"label": "Doosri services", "sub": "database, S3, email"}
+  ]},
+  {"title": "app.py: har naya upload record karo", "notes": [
+    {"text": "boto3 Python ka AWS SDK hai. Lambda Python runtime me ye included hai."},
+    {"text": "Handler ke bahar banaya, taaki warm runs use reuse karein. Table ka naam environment variable se aata hai, jo bahar se pass ki gayi setting hai."},
+    {"text": "Handler wo function hai jise Lambda call karta hai. event me details hoti hain."},
+    {"text": "File names encoded aate hain, spaces + ki jagah. Unhe decode karo."},
+    {"text": "Same key do baar likhne par same result milta hai, isliye repeat se koi nuksaan nahi."},
+    {"text": "Jo bhi print hota hai wo CloudWatch Logs me jata hai, AWS ka log store."}
+  ]},
+  {"title": "Deploy karo aur try karo", "notes": [
+    {"text": "app.handler ka matlab app.py ka function handler. Runtime language environment hai."},
+    {"text": "Execution role: code kya kar sakta hai. Use table aur logs me likhna aana chahiye."},
+    {"text": "30 seconds ke baad haar maan lo. Zyada memory ka matlab zyada processor bhi."},
+    {"text": "Ek sample event jo tum haath se likhte ho, S3 record ka shape copy karke."}
+  ]},
+  {"text": "Ise asli uploads par fire karne ke liye bucket par S3 **event notification** add karte ho (console ye function ke Add trigger button ke neeche karta hai, aur S3 ko use call karne ki permission deta hai)."},
+  {"title": "Wo infinite loop jo tumhara bill banata hai", "text": "Bucket se trigger hone wala function agar file wapas **usi** bucket me likhta hai to wo khud ko dobara trigger karta hai, baar baar. Results alag bucket me likho."},
+  {"text": "Main timeout hamesha soch samajhkar set karta hu. Default sirf 3 seconds hai, aur symptom hota hai function jo rahasyamay tareeke se beech me ruk jata hai."},
+  {"title": "Taxi stand, chauffeur nahi", "text": "Server chauffeur hai jise tum poore din pay karte ho chahe travel karo ya nahi. Lambda function taxi hai: bulane par aati hai, tum ride ka pay karte ho, aur agar ek saath sau log bulayein to sau taxis aati hain, shehar ki allowed limit tak. Shaant raat ke baad pehli taxi ko aane me thoda zyada time lagta hai."},
+  {"text": "Event jo tumhara handler receive karta hai"},
+  {"title": "test-event.json", "notes": [
+    {"text": "Ek list, kyunki ek event me kai records ho sakte hain."},
+    {"text": "File name ka space + ban kar aata hai."}
+  ]},
+  {"title": "Walkthrough: handler ke andar ki values", "head": ["Variable", "Value"], "rows": [
+    ["`bucket`", "`shop-uploads-demo`"],
+    ["`key` decode karne se pehle", "`invoices/June+report.pdf`"],
+    ["`unquote_plus` ke baad `key`", "`invoices/June report.pdf`"],
+    ["`size`", "`2048`"],
+    ["Likha gaya item", "`fileKey = shop-uploads-demo/invoices/June report.pdf`"],
+    ["Return value", "`{\"processed\": 1}`"]
+  ]},
+  {"text": "Warm aur cold starts"},
+  {"text": "AWS tumhara code **execution environment** ke andar chalata hai. Naya banane me extra time lagta hai, jise **cold start** kehte hain. Phir environment kuch der reuse hota hai, isliye baad ki calls fast hoti hain. Standard function ka har environment ek time me ek request handle karta hai. Ek saath chal rahe environments ki sankhya tumhari **concurrency** hai."},
+  {"title": "Pehli call versus agli", "messages": [
+    {"text": "request 1"},
+    {"text": "banao, code load karo (cold start)"},
+    {"text": "response, slower"},
+    {"text": "request 2"},
+    {"text": "reuse (warm)"},
+    {"text": "response, fast"}
+  ]},
+  {"title": "Wo limits jo designs ka shape tay karti hain", "head": ["Setting", "Value", "Consequence"], "rows": [
+    ["Maximum timeout", "Standard functions ke liye 30 minutes (November 2026 tak ye 15 tha)", "Lambe jobs ko alag approach chahiye"],
+    ["Memory", "128 MB se 10,240 MB", "Uske saath processor power badhti hai"],
+    ["Concurrency per Region", "Default me 1,000, naye accounts ke liye kam", "Spike throttle ho sakta hai (abhi ke liye refuse)"],
+    ["Direct request aur response size", "Har ek 6 MB", "Bade files S3 se pass karo"]
+  ]},
+  {"text": "Kitni concurrency chahiye?"},
+  {"text": "Concurrency lagbhag **requests per second times seconds per request** hoti hai."},
+  {"title": "Same traffic, alag speed", "head": ["Requests per second", "Duration", "Concurrent environments"], "rows": [
+    ["100", "0.2 s", "20"],
+    ["100", "2 s", "200"],
+    ["1000", "2 s", "2000, default limit 1,000 se upar"]
+  ]},
+  {"text": "Isliye function ko fast banana limit ke neeche rehne ka tarika bhi hai. Tum ek function ke liye concurrency **reserve** kar sakte ho, jo use guarantee bhi karta hai aur cap bhi, aur chhote database ko flood se bachata hai."},
+  {"text": "Queues, retries aur kaam do baar ho jana"},
+  {"text": "**SQS** (Simple Queue Service) ek **queue** hai: producers messages add karte hain aur workers ready hone par unhe lete hain. Busy source aur function ke beech queue rakhne se spikes smooth ho jaate hain. Events ek se zyada baar deliver ho sakte hain aur failures retry hote hain, isliye tumhara code **idempotent** hona chahiye: do baar chalane ka wahi effect jo ek baar ka. Jo messages baar baar fail hon unhe **dead-letter queue** me move karo, jo inspection ke liye side queue hai."},
+  {"title": "Retry kaun karta hai?", "head": ["Kaise call hua", "Example", "Failure par"], "rows": [
+    ["Synchronous (caller wait karta hai)", "Ek web request", "Caller ko error milta hai aur wo decide karta hai"],
+    ["Asynchronous", "S3 upload event", "Lambda retry karta hai, default me do baar aur"],
+    ["Queue ko poll karna", "SQS", "Message queue me wapas jata hai aur dobara try hota hai"]
+  ]},
+  {"q": "Ek function queue message milne par customer ko charge karta hai. Use idempotent kyun hona chahiye?", "options": ["Queues wahi message ek se zyada baar deliver kar sakti hain", "Lambda numbers nahi padh sakta", "Cold starts database erase kar dete hain", "SQS sirf raat ko kaam karta hai"], "why": "Repeat delivery se do baar charge nahi hona chahiye. Unique ID record karo aur jo handle ho chuke unhe skip karo."},
+  {"text": "Web **API** ke liye aage **API Gateway** (managed front door jo requests route karta hai aur callers check kar sakta hai) ya function URL lagao. Front door aksar function ki apni limit se kaafi pehle wait karna band kar deta hai."},
+  {"left": {"title": "Lambda fit hai", "items": ["Spiky ya rare traffic", "Events par react karna", "Chhote scheduled jobs", "Services ke beech glue"]}, "right": {"title": "Dobara socho", "items": ["Poore din steady heavy load", "Bahut lambe chalne wale processes", "Bina extra cost ke cold starts bilkul nahi chahiye", "Hazaaron copies se bahut saare database connections (RDS Proxy unhe share karke madad karta hai)"]}},
+  {"text": "Serverless kaam ko shift karta hai, hatata nahi. Tum machines patch karna band karte ho aur retries, limits aur permissions ke baare me sochna shuru karte ho."},
+  {"q": "Lambda cold start kya hai?", "options": ["Function ka winter Regions me fail hona", "Naya execution environment taiyaar hone tak extra delay", "AWS account ka restart", "Database ka restore hona"], "why": "Naye environment par pehli request use banane aur code load karne ki keemat chukati hai."},
+  {"text": "Message jo baar baar fail hota hai"},
+  {"title": "Retry, phir ek taraf rakh do", "messages": [
+    {"text": "message bhejo"},
+    {"text": "deliver; message hidden hai"},
+    {"text": "error"},
+    {"text": "visibility timeout guzar gaya: dobara visible"},
+    {"text": "dobara deliver"},
+    {"text": "phir error"},
+    {"text": "receive count limit se upar: ise move karo"}
+  ]},
+  {"text": "Kisi bhi aur code ki tarah ship karo aur observe karo"},
+  {"text": "Zip haath se upload karna ek baar theek hai. Uske baad function, uska role aur triggers files me describe karo aur pipeline se deploy karo. AWS iske liye **SAM** (Serverless Application Model) aur **CDK** (Cloud Development Kit) deta hai, aur Terraform bhi chalta hai. **Versions** publish karo, function ke fixed snapshots, aur `live` jaisa **alias** ek par point karo. Rollback ka matlab phir alias ko move karna hai."},
+  {"title": "Lambda problems: symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["`Task timed out`", "Default 3 second timeout, ya unreachable network target ka wait", "Timeout badhao; VPC routes check karo"],
+    ["`Unable to import module`", "Handler ka naam galat ya libraries zip me nahi", "`file.function` match karo; dependencies package karo"],
+    ["`AccessDeniedException`", "Execution role me wo action nahi hai", "Exactly wahi permission add karo"],
+    ["Ek baar chalta hai, phir ajeeb data", "Warm calls ke beech global variable me state rakhi", "Handler ke bahar sirf reusable clients rakho"],
+    ["Throttled", "Concurrency limit", "Aage queue, faster code, ya quota increase"]
+  ]},
+  {"title": "Khud try karo", "text": "Handler ka logic AWS ke bina apne laptop par chalao: use naye file me copy karo `boto3` aur `table = ...` lines ke bina, `table.put_item` ko `print` se replace karo, `test-event.json` ko `json` module se load karo aur `handler(event, None)` call karo. Sahi result ek line print karta hai jisme `June report.pdf` hai bina `+` ke, aur `{\"processed\": 1}` return karta hai."},
+  {"title": "Interview questions", "items": [
+    {"q": "Cold start delay kaise kam karoge?", "a": "Package chhota rakho, sirf zaruri cheezein initialise karo, zyada memory do, aur jahan latency matter kare wahan provisioned concurrency (extra cost par ready rakhe gaye environments) ya SnapStart use karo jahan runtime support kare."},
+    {"q": "Function par execution role aur resource policy me kya difference hai?", "a": "Execution role batata hai ki function kya kar sakta hai. Resource-based policy batati hai ki function ko kaun invoke kar sakta hai."},
+    {"q": "Hazaaron uploaded images ko kaise process karoge?", "a": "S3 me upload, events SQS queue ko bhejo, Lambda ko batches me consume karne do concurrency limit ke saath, results doosre bucket me likho, aur failures ko alarm ke saath dead-letter queue me bhejo."}
+  ]},
+  {"items": [
+    "Lambda events ke jawab me code chalata hai aur use ke hisaab se bill karta hai.",
+    "Clients ko handler ke bahar reuse karo.",
+    "Retries ke liye design karo: idempotent raho aur dead-letter queue use karo.",
+    "Timeout, memory aur concurrency limits jaano.",
+    "Function ko kabhi us bucket me mat likhne do jo use trigger karta hai."
+  ]}
+ ]
+}

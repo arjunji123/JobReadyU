@@ -1,0 +1,126 @@
+{
+ "title": "Testing, performance aur production readiness",
+ "summary": "node:test, vitest, supertest, phir caching, compression, security headers, health checks aur deployment checklists.",
+ "part": "Part 5 · Production Skills",
+ "blocks": [
+  {"text": "Backends ke liye tests kyun zaroori hain"},
+  {"text": "API ek contract hai. Refactor ke baad bhi contract sahi hai ya nahi, ye prove karne ka sabse sasta tareeka tests hain. Jo fresher GitHub project me tests dikhata hai wo turant zyada professional lagta hai."},
+  {"text": "**Test** wo code hai jo tumhara code chalata hai aur result check karta hai. **Unit test** ek function ko akele check karta hai. **Integration test** kai real parts ko saath me check karta hai. **End-to-end test** poore system ko user ki tarah chalata hai. **Mock** kisi asli cheez ki jagah ek nakli stand-in hai."},
+  {"title": "Node API ke liye test pyramid", "layers": [
+    {"label": "End-to-end", "sub": "real DB + real HTTP, kam aur slow"},
+    {"label": "Integration (API) tests", "sub": "test DB ke saath createApp() par supertest"},
+    {"label": "Unit tests", "sub": "services, utils, validators: bahut saare, har ek milliseconds me"}
+  ]},
+  {"title": "Test runners", "head": ["Tool", "Taakat", "Notes"], "rows": [
+    ["`node:test` (built in)", "Zero dependencies, Node 20 se stable", "`node --test`; isme `describe`/`it` aur mocks hain; coverage `--experimental-test-coverage` se"],
+    ["`vitest`", "Fast, Jest-compatible API, watch mode, TypeScript/ESM ke saath mast", "Naye projects ke liye sabse popular choice"],
+    ["`jest`", "Bahut bada ecosystem, purana", "ESM support thoda clunky hai"],
+    ["`supertest`", "Express app par bina port par listen kiye HTTP requests fire karta hai", "Kisi bhi runner ke saath kaam karta hai"]
+  ]},
+  {"title": "src/services/pricing.js (jis code ko test karna hai)", "notes": [
+    {"text": "audit bahar se pass hota hai, isliye test ek fake de sakta hai"}
+  ]},
+  {"title": "test/pricing.test.js (unit, node:test)", "notes": [
+    {"text": "assert/strict equal ko === jaisa behave karwata hai"},
+    {"text": "assert.throws message/class bhi check karta hai"},
+    {"text": "mock.fn() node:test ka spy hai, sinon ki zarurat nahi"}
+  ]},
+  {"text": "Ise `node --test` se chalao; wo `.test.js` par khatam hone wali files khud dhundh leta hai. API tests ke liye `npm i -D vitest supertest` install karo. Example maanta hai ki app `/api/notes` ko auth middleware se protect karti hai, aur `TEST_TOKEN` me test user ka valid token hai."},
+  {"text": "Test bas ek example hai jisme jawab likha hota hai: \"100 ki price aur is coupon ke liye mujhe ye expect hai\". **Mock** kisi slow ya mehengi cheez ka stand-in actor hai, jaise email sender. Wo record karta hai ki use call kiya gaya, aur kuch bhejta nahi."},
+  {"title": "test/notes.api.test.js (integration, vitest + supertest)", "notes": [
+    {"text": "Ye tabhi possible hai kyunki app.js listen() call nahi karta"},
+    {"text": "Alag TEST database use karo, kabhi apna dev ya prod data nahi"},
+    {"text": "Pool band karo, warna test process hang ho jata hai"},
+    {"text": "supertest har request ke liye ek ephemeral server set up karta hai"},
+    {"text": "Unhappy paths test karo: validation, auth, not found"}
+  ]},
+  {"title": "Kya mock karein", "text": "Wo cheezein mock karo jo tumhari nahi hain aur slow ya paid hain: email providers, payment gateways, third-party APIs (MSW ya `nock`). Integration tests me apna database mock **mat** karo; real Postgres chalao (Docker ya Testcontainers) taaki SQL bugs dikh jayein."},
+  {"q": "Test setup server.js ki jagah createApp() kyun import karta hai?", "options": ["Faster JavaScript", "Isse fixed port par listen nahi karna padta aur supertest requests manage kar leta hai", "Ye middleware disable kar deta hai", "vitest me zaroori hai"], "why": "App creation ko listen() se alag karne se parallel tests me port clashes nahi hote aur tests isolated rehte hain."},
+  {"title": "Ek fire drill", "text": "Test asli aag lagne se pehle ki drill hai. Ye sasta hai, tum ise roz repeat kar sakte ho, aur ye dikhata hai ki kaun sa darwaza atka hua hai jab koi khatre me nahi hota."},
+  {"text": "Test run ko padhna"},
+  {"text": "Zyadatar tests ke teen parts hote hain: **arrange** (input set up karo), **act** (code call karo) aur **assert** (expected jawab se compare karo). Sab theek ho to runner har test ke aage ek tick print karta hai. Kuch galat ho to wo dono values dikhata hai, jo aksar bug bata deti hain."},
+  {"title": "broken.test.js", "notes": [
+    {"text": "Isse fail hota hai: 990 !== 900"}
+  ]},
+  {"title": "Failure se wapas cause tak", "head": ["Tum kya padhte ho", "Wo kya batata hai"], "rows": [
+    ["Test ka naam", "Tumhare code ka kaun sa promise toota hai"],
+    ["`990 !== 900`", "Pehle kya nikla, phir kya expected tha"],
+    ["File aur line", "Kaun sa assertion fail hua"],
+    ["End me `pass 0`, `fail 1`", "Wo summary jo CI use karta hai: koi bhi failure build rok deta hai"]
+  ]},
+  {"text": "Performance: pehle naapo"},
+  {"text": "Samay se pehle optimisation hafton barbaad karta hai. Pehle load tool se **measure** karo, jo ek saath bahut saari requests fire karta hai (`autocannon`, `k6`, `wrk`), aur profiler se, phir asli bottleneck fix karo. API services me wo lagbhag hamesha database hota hai, Node nahi."},
+  {"title": "High-impact optimisations, usi order me jis me aam taur par fayda dete hain", "head": ["Area", "Kya karna hai"], "rows": [
+    ["Database", "WHERE/JOIN/ORDER BY columns ke liye indexes lagao, N+1 hatao, paginate karo, sirf zaroori columns select karo, `EXPLAIN ANALYZE` use karo"],
+    ["Caching", "Hot reads ke liye TTL ke saath Redis; public data ke liye HTTP caching headers (`Cache-Control`, `ETag`); writes par invalidate karo"],
+    ["Payloads", "Compress karo (gzip/brotli, aksar nginx/CDN par), lists paginate karo, bade JSON se bacho"],
+    ["Event loop", "Sync I/O nahi, handlers me heavy CPU nahi, bade responses stream karo"],
+    ["Parallelism", "Independent calls ke liye `Promise.all`; CPU/slow tasks ke liye worker threads ya queues"],
+    ["Scaling", "Load balancer ke peeche kai instances; app ko stateless rakho (sessions Redis/DB me)"],
+    ["Node khud", "LTS version use karo, dependencies kam rakho, memory leaks se bacho (unbounded Maps, listeners)"]
+  ]},
+  {"text": "Us table me use hue words: **index** ek lookup structure hai jo database ko har row scan karne se bachata hai. **Cache** result ki copy reuse ke liye rakhta hai, aur **TTL** (time to live) batata hai ki copy kitni der valid rehti hai. **Load balancer** requests ko tumhari app ki kai copies me baanta hai, aur app **stateless** tab hoti hai jab koi bhi copy koi bhi request serve kar sake."},
+  {"title": "TTL ke saath chhota cache-aside", "notes": [
+    {"text": "In-memory cache per process hota hai aur unbounded: real code me max size (LRU) lagao"},
+    {"text": "Cache-aside: cache check karo, source par fall back karo, phir cache bharo"}
+  ]},
+  {"text": "**Cache-aside** aise kaam karta hai: pehle apni shelf me dekho. Wahan hai aur abhi fresh hai to use karo. Nahi hai to store room se laao aur expiry time ke saath ek copy shelf par chhod do. Mushkil hissa ye yaad rakhna hai ki original badle to copy hata do."},
+  {"title": "Memory leak kaise dhundte ho?", "text": "`process.memoryUsage().heapUsed` ko time ke saath badhte dekho, Chrome DevTools (`--inspect`) me do alag moments par heap snapshots lo aur retained objects compare karo. Typical sources: global arrays/Maps jo sirf badhte hain, bhoole hue event listeners, closures jo bade objects pakde rehte hain, un-cleared timers."},
+  {"text": "Load test padhna: p99 kyun matter karta hai"},
+  {"text": "Load tool **percentiles** report karta hai. \"p99 = 800 ms\" matlab 100 me se 99 requests 800 ms ke andar khatam hui aur 1 ne zyada time liya. Average us slow wali ko chhupa deta hai, jaise ye dikhata hai."},
+  {"title": "percentile.js", "notes": [
+    {"text": "Times ko sort karo, phir us position ki value padho"}
+  ]},
+  {"text": "80 ms ka average healthy lagta hai, phir bhi har sau me se do users ne teen second wait kiya. Change ke pehle aur baad p99 compare karo, tabhi pata chalega ki usse fayda hua ya nahi. Ek typical command hai `npx autocannon -c 50 -d 20 http://localhost:3000/api/notes`: 20 second ke liye 50 connections, sirf apne hi server par."},
+  {"text": "Production readiness checklist"},
+  {"text": "**Deploying** matlab apni app ko aise server par rakhna jahan doosre pahunch sakein. **Docker** app aur uski sab zarurat ki cheezein ek **image** me pack karta hai; uski chalti hui copy **container** hai. **nginx** ek popular **reverse proxy** hai: ek server jo tumhare server ke aage khada hota hai, HTTPS (**TLS**) sambhalta hai aur requests forward karta hai."},
+  {"q": "Dockerfile me baaki code copy karne se pehle `package*.json` copy karke install kyun karte hain?", "options": ["Node ko files alphabetical order me chahiye", "Jab sirf tumhara code badla ho to Docker cached install step reuse kar sakta hai", "Isse app zyada requests handle karti hai", "Isse source code chhup jata hai"], "why": "Har step cache hota hai. Agar package files nahi badli, to agle build me slow install skip ho jata hai."},
+  {"title": "Production tak ka raasta", "steps": [
+    {"label": "Code + tests", "sub": "CI: lint, test, npm audit"},
+    {"label": "Image build karo", "sub": "Docker, npm ci --omit=dev"},
+    {"label": "Deploy", "sub": "Render / Railway / AWS / K8s"},
+    {"label": "Load balancer", "sub": "health check /health"},
+    {"label": "Observe", "sub": "logs, metrics, alerts"}
+  ], "edges": ["green build", "push", "route traffic", "monitor"]},
+  {"items": [
+    {"title": "Security", "text": "helmet, CORS allow-list, rate limiting, saara input validate karo, parameterised SQL, passwords ke liye bcrypt/argon2, `npm audit`, secrets env/secret manager me."},
+    {"title": "Config", "text": "NODE_ENV=production, boot par env validate karo, hard-coded URLs nahi, har environment ke liye alag values."},
+    {"title": "Health", "text": "/health (process zinda hai?) aur /ready (DB tak pahunch sakta hai?) endpoints; SIGTERM par graceful shutdown."},
+    {"title": "Observability", "text": "Request ids ke saath structured logs, metrics (Prometheus), error tracking (Sentry), uptime alerts."},
+    {"title": "Resilience", "text": "Har outgoing call par timeouts, backoff ke saath retries, process manager ya orchestrator restarts, DB pool limits."},
+    {"title": "Proxy ke peeche", "text": "nginx/ALB ke peeche chalao; `app.set(\"trust proxy\", 1)` set karo taaki req.ip aur secure cookies kaam karein; TLS proxy par terminate karo."}
+  ]},
+  {"title": "Dockerfile (minimal, production)", "notes": [
+    {"text": "Dev dependencies ke bina reproducible install"},
+    {"text": "Package files pehle copy karo taaki Docker install layer cache kare"},
+    {"text": "Container ke andar root ki tarah mat chalao"},
+    {"text": "CMD seedha node use karta hai (npm start nahi) taaki SIGTERM tumhare process tak pahunche"}
+  ]},
+  {"title": "Rate limiting example", "text": "`app.use('/api/auth', rateLimit({ windowMs: 15 * 60 * 1000, limit: 20 }))` : login routes par brute-force protection 1 line me (`express-rate-limit`). Proxy ke peeche pehle `trust proxy` set karo, warna har user ek hi IP share karega."},
+  {"text": "Health checks aur pipeline, code me"},
+  {"title": "health routes", "notes": [
+    {"text": "Zinda hai? Nahi to platform container restart kar deta hai"},
+    {"text": "Sabse sasti possible query: kya hum database tak pahunch sakte hain?"},
+    {"text": "503 matlab abhi yahan traffic mat bhejo"}
+  ]},
+  {"title": ".github/workflows/test.yml", "notes": [
+    {"text": "Har push aur pull request par chalao"},
+    {"text": "Lockfile se exact versions"},
+    {"text": "Fail hota test commit ko red kar deta hai"}
+  ]},
+  {"text": "**CI** (continuous integration) matlab har change par ek server tumhare liye ye steps chalata hai, taaki toota hua code users tak pahunchne se pehle pakda jaye. Container ko locally try karne ke liye: `docker build -t notes-api .` phir `docker run -p 3000:3000 --env-file .env notes-api`."},
+  {"title": "Khud try karo", "text": "Apni notes app ko `node --test` aur supertest se test karo: har route ke liye ek success aur do failure cases. Sahi result: `npm test` pass hota hai, koi port nahi khulta, aur validation ko jaan-boojhkar todne par bilkul wahi related test fail hota hai."},
+  {"items": [
+    {"q": "Express endpoint ko test kaise karoge?", "a": "createApp() factory export karo, port par listen kiye bina requests bhejne ke liye supertest use karo, beforeEach me reset hone wale test database par chalao, aur status, body aur side effects assert karo. Happy path, validation errors, auth failures aur not-found cover karo."},
+    {"q": "Unit aur integration tests me kya fark hai?", "a": "Unit tests ek function/module ko isolation me check karte hain, dependencies fake karke. Integration tests kai real parts (route, middleware, service, database) ko saath me chalate hain. Bahut saare unit tests aur kam, targeted integration tests rakho."},
+    {"q": "Node API ko production ready kaise banate ho?", "a": "Config aur input validate karo, central error handling, structured logging, health checks, graceful shutdown, security headers + rate limits, timeouts aur retries, CI me tests, non-root Docker image, monitoring aur alerts, aur stateless instances ke saath horizontal scaling."}
+  ]},
+  {"items": [
+    "Pyramid: bahut saare unit tests, kuch supertest wale API tests, kam end-to-end",
+    "`node:test` ko kuch install nahi karna padta; vitest popular, behtar DX wala alternative hai",
+    "Unhappy paths test karo aur real test DB use karo; sirf external services mock karo",
+    "Optimise karne se pehle measure karo; DB indexes, caching aur event-loop block na karna pehle jeette hain",
+    "Production: helmet, rate limit, health checks, graceful shutdown, structured logs, non-root container"
+  ]}
+ ]
+}

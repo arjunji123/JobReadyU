@@ -1,0 +1,121 @@
+{
+ "title": "Bimaar server ka troubleshooting",
+ "summary": "\"Site down hai\" ke liye ek shaant, repeatable method, aur disk, memory, CPU aur network ke commands.",
+ "part": "Part 4 · Job par",
+ "blocks": [
+  {"text": "Method yaad se behtar hai"},
+  {"text": "Kuch toote to bas restart karke dua karne ka man hota hai. Isse aksar saboot mit jaata hai. Doctor ki tarah kaam karo: symptom kya hai, kya badla, facts jama karo, ek andaza lagao, use test karo, aur tabhi action lo."},
+  {"title": "Loop", "steps": [
+    {"label": "Symptom define karo", "sub": "kisko ho raha hai, kab se"},
+    {"label": "Pucho kya badla", "sub": "deploys, settings, traffic, expiry dates"},
+    {"label": "Resources aur logs check karo", "sub": "disk, memory, CPU, network"},
+    {"label": "Ek idea test karo", "sub": "ek hi cheez badlo"},
+    {"label": "Confirm karo aur likh lo", "sub": "taaki dobara na ho"}
+  ]},
+  {"title": "Emergency room ka doctor", "text": "Achha doctor darwaze par hi dawai nahi baantta. Pehle vital signs, phir \"kya badla?\", phir ek ek test. `uptime`, `df` aur `free` pulse, temperature aur blood pressure hain."},
+  {"title": "Server kahan bimaar ho sakta hai", "layers": [
+    {"label": "Application", "sub": "crashes, bugs, kharab settings: app logs"},
+    {"label": "Services", "sub": "chal nahi rahi, galat order: systemctl"},
+    {"label": "Resources", "sub": "CPU, memory, disk: uptime, free, df"},
+    {"label": "Network", "sub": "names, ports, firewall: dig, ss, curl"},
+    {"label": "Kernel aur hardware", "sub": "OOM kills, disk errors: journalctl -k"}
+  ]},
+  {"title": "Sweep ko padhna"},
+  {"title": "Wo output kya kehta hai", "head": ["Reading", "Verdict", "Wajah"], "rows": [
+    ["Load 0.42, 0.61, 0.55", "Healthy", "Cores ki ginti se kaafi neeche"],
+    ["`/` 100% par", "Yahi problem hai", "Programs likh nahi sakte"],
+    ["`free` sirf 180Mi", "Theek hai", "`available` 1.6Gi hai; cache zarurat par wapas de diya jaata hai"]
+  ]},
+  {"text": "Pehla minute"},
+  {"title": "Jaldi health sweep", "notes": [
+    {"text": "Boot ke baad kitna time hua, saath me 1, 5 aur 15 minute ke load averages."},
+    {"text": "Har filesystem par bacha space. 100 percent dhoondho."},
+    {"text": "Memory. \"available\" column padho, \"free\" nahi."},
+    {"text": "Wo services jinhe systemd failed mark karta hai."},
+    {"text": "Poore system me recent errors."}
+  ]},
+  {"text": "**Load average** lagbhag ye hai ki kitne tasks chal rahe hain ya wait kar rahe hain. Use processor cores ki ginti se compare karo, jo `nproc` dikhata hai. 4 ka load 8 cores par aaram ka hai aur 1 core par ek queue. Linux disk par wait karte tasks bhi ginta hai, isliye idle processor ke saath high load slow storage ki taraf ishara karta hai."},
+  {"text": "Linux bachi hui memory ko files cache karne me lagata hai, isliye healthy box par \"free\" bahut chhota dikhta hai. Jab tak \"available\" kam na ho, ghabrao mat."},
+  {"text": "Disk full"},
+  {"text": "Full disk ajeeb errors deta hai: databases writes refuse karte hain, logins fail hote hain, services start nahi hoti."},
+  {"title": "Space ka shikaar", "notes": [
+    {"text": "du directories naapta hai. -x ek filesystem me rehta hai; sort -h K, M aur G samajhta hai. Sabse bade me ghuso aur repeat karo."},
+    {"text": "Inodes: har file ek record use karti hai. Laakhon chhoti files saare inodes kha sakti hain jabki space bacha ho."},
+    {"text": "Wo files jo delete ho chuki hain par kisi process ne abhi khuli rakhi hain. Unka space tabhi free hota hai jab wo process unhe band kare. lsof missing ho to install karo."}
+  ]},
+  {"q": "Tumne 20 GB ki log file delete kar di, par `df` abhi bhi disk full dikhata hai. Sabse likely wajah kya hai?", "options": ["Disk ko format karna padega", "df din me sirf ek baar update hota hai", "File recycle bin me chali gayi", "Ek chalta process abhi bhi delete hui file ko khula rakhe hue hai"], "why": "Space tab tak reserved rehta hai jab tak file pakadne wala aakhri process use band na kare, aam taur par service ko restart ya reload karke."},
+  {"text": "Walkthrough: full disk saaf karna"},
+  {"items": [
+    {"title": "Confirm", "text": "`df -h /` 100 percent dikhata hai."},
+    {"title": "Neeche utro", "text": "`sudo du -xh --max-depth=1 / | sort -h` me `/var` 31G dikhta hai. `/var` ke andar, phir `/var/log` ke andar repeat karo."},
+    {"title": "File dhoondho", "text": "`/var/log/shop/app.log` 29G hai. Kisi ne rotation set up nahi kiya."},
+    {"title": "Space safely free karo", "text": "`sudo truncate -s 0 /var/log/shop/app.log` use delete kiye bina khaali kar deta hai, isliye chalti app ke paas valid file rehti hai. Saboot chahiye to pehle uski tail kahin aur copy kar lo."},
+    {"title": "Rokne ke liye", "text": "logrotate file aur 80 percent par disk alert jodo."}
+  ]},
+  {"title": "truncate kyun, rm kyun nahi", "steps": [
+    {"label": "app file ko khula rakhe hai", "sub": "29 GB"},
+    {"label": "rm", "sub": "naam gaya, space abhi bhi use me"},
+    {"label": "truncate", "sub": "same file, size 0, space wapas"}
+  ]},
+  {"text": "Memory aur CPU"},
+  {"title": "Symptoms se causes tak", "head": ["Tum kya dekhte ho", "Command", "Likely cause"], "rows": [
+    ["Ek process bina error ke gayab", "`journalctl -k | grep -i \"killed process\"`", "**OOM killer**: memory khatam hone par kernel ek process ko khatam kar deta hai"],
+    ["Sab slow hai, disk busy", "`vmstat 1`", "Swapping: memory pages disk par dhakel diye gaye"],
+    ["Ek core 100 percent par atka", "`top`, phir P dabao", "Busy loop ya heavy job"],
+    ["High load, low CPU use", "`vmstat 1`, high `wa`", "Slow disk ya network storage ka wait"],
+    ["\"Too many open files\"", "`cat /proc/PID/limits`", "Leak, ya limit bahut kam set hai"]
+  ]},
+  {"text": "`vmstat 1` me, jo har second ek line print karta hai, `si` aur `so` (data swapped in aur out) aur `wa` (processor ka wo time jo input ya output ke wait me gaya) dekho. Rokne ke liye `Ctrl + C` dabao."},
+  {"text": "Site error de rahi hai"},
+  {"text": "Bahut se servers application ke aage **reverse proxy**, yaani nginx jaisa front program, rakhte hain. Wo visitors ko receive karta hai aur requests aage pass karta hai. Uske status codes batate hain ki kaun si taraf fail hui."},
+  {"title": "502 kahan se aata hai", "messages": [
+    {"text": "GET /orders"},
+    {"text": "request aage forward karo"},
+    {"text": "koi jawab nahi ya connection refused"},
+    {"text": "502 Bad Gateway"}
+  ]},
+  {"title": "502 ko narrow down karo", "notes": [
+    {"text": "App chal bhi rahi hai?"},
+    {"text": "Kya wo wahan listen kar rahi hai jahan proxy expect karta hai?"},
+    {"text": "Proxy ko chhodkar app se seedha baat karo."},
+    {"text": "Proxy likhta hai ki wo app tak kyun nahi pahunch paya."},
+    {"text": "Reload karne se pehle proxy ki configuration check karo."}
+  ]},
+  {"title": "Status codes clues ki tarah", "head": ["Code", "Kis par sochein"], "rows": [
+    ["403", "File permissions ya access rules"],
+    ["404", "Galat path ya missing file"],
+    ["500", "Request handle karte waqt app crash hui: uske logs padho"],
+    ["502", "Proxy ko app se achha jawab nahi mila"],
+    ["503", "Service unavailable: overloaded ya maintenance me"],
+    ["504", "App ne jawab dene me bahut der lagayi"]
+  ]},
+  {"text": "504, 502 ya 500?"},
+  {"title": "Har shak ke liye ek test", "head": ["Test", "Result", "Conclusion"], "rows": [
+    ["`curl -i http://127.0.0.1:3000/health`", "Connection refused", "App down hai ya kisi aur port par hai"],
+    ["Wahi", "200, par site phir bhi 502 deti hai", "Proxy galat jagah point kar raha hai"],
+    ["`curl -w \"%{time_total}\\n\" http://127.0.0.1:3000/orders`", "75 second lagte hain", "504: app slow hai, aksar database query"],
+    ["App log", "Har request par stack trace", "500: bug ya missing setting"]
+  ]},
+  {"text": "Aur gehraai me dekhna"},
+  {"text": "Kabhi logs khaamosh hote hain. `lsof -p PID` list karta hai ki process ne kya khola hai. `strace -p PID` kernel se kiya gaya har request dikhata hai, jisse missing file ya atka hua connection pakad me aata hai. Ye process ko slow karta hai, isliye thodi der ke liye use karo. `last` recent logins dikhata hai, ye puchne me kaam aata hai ki cheezein tootne se thodi der pehle yahan kaun tha."},
+  {"text": "Incident ke dauran jo bhi change karo, time ke saath likh lo. Aadhe ghante baad tumhe yaad nahi rahega, aur team puchegi."},
+  {"title": "Restart se pehle capture karo", "text": "Restart aksar problem ko kuch der ke liye chhupa deta hai aur clues mita deta hai. Pehle status output aur recent logs save karo. Users takleef me hain to service restore karo, par saboot rakho."},
+  {"q": "Ek server me 2 processor cores hain aur 15-minute load average 12 hai. Ye kya suggest karta hai?", "options": ["Machine zyadatar idle hai", "Kaam queue me hai: machine sambhal sakti hai usse kahin zyada tasks chalna chahte hain ya disk par wait kar rahe hain", "Barah users logged in hain", "Disk 12 percent full hai"], "why": "Core count se kaafi upar sustained load ka matlab tasks wait kar rahe hain. Aage CPU use aur disk waiting check karo."},
+  {"text": "Chupe hue gunahgaar"},
+  {"text": "Kuch failures calendar se aati hain, change se nahi. Expired HTTPS certificate har visitor ko ek saath tod deta hai: `curl -vI https://yoursite` uski expiry date print karta hai. Galat system clock valid certificates aur login tokens ko invalid dikhata hai, isliye `timedatectl` check karo. Aur kuch ghante pehle badla gaya DNS record kuch visitors abhi bhi yaad rakh sakte hain, yaani **cached** rakhte hain, jo \"mere liye chal raha hai par unke liye nahi\" samjhata hai."},
+  {"title": "Ek saath teen cheezein badalna", "text": "Site wapas aa gayi to tumhe pata nahi kis change ne kiya, aur baaki do me se koi agla outage la sakta hai. Ek cheez badlo, test karo, aur farak na pade to use undo karo."},
+  {"title": "Khud try karo", "text": "Kisi bhi Linux machine par jo tum use kar sako, ek screen ki health report jama karo: cores (`nproc`), load (`uptime`), sabse bhari filesystem (`df -h`), available memory (`free -h`) aur failed services. Sahi report ek sentence par khatam hoti hai jaise \"healthy: 2 cores par load 0.3, disk 41 percent, 2.1 GiB available, koi failed unit nahi\". Wo sentence likhna hi skill hai."},
+  {"title": "Interview questions", "items": [
+    {"q": "Server slow hai. Sabse pehle kya check karoge?", "a": "Load ke liye `uptime` ko `nproc` se compare, CPU aur memory hogs ke liye `top`, available memory ke liye `free -h`, disk space ke liye `df -h`, swapping aur disk waits ke liye `vmstat 1`, phir recent errors aur recent changes."},
+    {"q": "OOM killer kya hai?", "a": "Jab system kaafi memory free nahi kar pata, kernel ek process chunta hai, aam taur par bada wala, aur use kill kar deta hai taaki zinda rahe. Kernel log use record karta hai. Leak fix karo, process ko limit karo ya memory badhao."},
+    {"q": "Inode kya hai?", "a": "Ek record jisme file ka metadata hota hai: owner, permissions, times aur data kahan hai. Naam directory me rehta hai. Filesystem space khatam hone se pehle inodes khatam kar sakta hai."}
+  ]},
+  {"items": [
+    "Kuch chhoone se pehle symptom define karo aur pucho kya badla.",
+    "`uptime`, `df -h`, `free -h`, `systemctl --failed` se sweep karo.",
+    "Disk ke numbers ajeeb hon to inodes aur deleted-but-open files check karo.",
+    "502 matlab proxy ke peeche dekho.",
+    "Saboot aur timeline rakho."
+  ]}
+ ]
+}

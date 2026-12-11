@@ -107,6 +107,17 @@ export default function Landing() {
         </div>
       </section>
 
+      <section id="hinglish" className="sec hing">
+        <p className="eyebrow" data-reveal>Notes in your language</p>
+        <h2 className="sec-h" data-reveal>Samajh nahi aaya? Hinglish me padho.</h2>
+        <p className="hing-sub" data-reveal>Every lecture comes in English, and in Hinglish too: Hindi written the way you chat on WhatsApp, with technical words kept in English so they match what interviewers say. Switch with one tap, anywhere in a lecture.</p>
+        <div className="hing-cards" data-reveal>
+          <div><span>English</span><p>A closure is a function that remembers the variables around it, even after the outer function has finished.</p></div>
+          <div className="on"><span>Hinglish</span><p>Closure ek aisa function hai jo apne aas-paas ke variables ko yaad rakhta hai, chahe bahar wala function khatam ho chuka ho.</p></div>
+        </div>
+        <p className="hing-note" data-reveal>Quizzes, interview answers, tables and diagrams switch too. Code stays exactly as it is.</p>
+      </section>
+
       <section id="feel" className="sec">
         <p className="eyebrow" data-reveal>Try it</p>
         <h2 className="sec-h" data-reveal>This is how a lecture feels.</h2>

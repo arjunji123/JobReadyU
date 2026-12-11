@@ -1,0 +1,121 @@
+{
+ "title": "Interview round: classic query problems",
+ "summary": "Wo problems jo baar baar aate hain, step by step solve kiye hue, aur traps bataye hue.",
+ "part": "Part 5 · Interview preparation",
+ "blocks": [
+  {"text": "Query question ka jawab kaise dein"},
+  {"items": [
+    {"title": "Output ko restate karo", "text": "Batao ki result ki ek row kya represent karti hai: ek employee, ek department, ek streak."},
+    {"title": "Ties aur NULLs ke baare me pucho", "text": "\"Agar do logon ki top salary same ho, to dono chahiye?\" Ye ek sawaal impress karta hai."},
+    {"title": "Layers me banao", "text": "Join, filter, group, rank. Layers ko CTEs se naam do aur har ek check karo."},
+    {"title": "Index ka zikr karo", "text": "Aakhir me batao ki badi table par kaun sa index ise fast banayega."}
+  ]},
+  {"text": "Practice data"},
+  {"title": "interview.sql", "notes": [
+    {"text": "Employees doosre employees ko point karte hain: classic self reference"},
+    {"text": "Legal me koi employee nahi hai, jaan-bujhkar"},
+    {"text": "Arjun aur Sana ka tie hai, jaan-bujhkar"}
+  ]},
+  {"title": "Kaun kisko report karta hai", "root": {"label": "Priya", "sub": "220000", "children": [
+    {"label": "Arjun", "sub": "180000", "children": [{"label": "Imran", "sub": "140000"}]},
+    {"label": "Sana", "sub": "180000"},
+    {"label": "Leela", "sub": "150000", "children": [{"label": "Dev", "sub": "90000"}, {"label": "Tara", "sub": "160000"}]},
+    {"label": "Joseph", "sub": "80000", "children": [{"label": "Nisha", "sub": "80000"}]}
+  ]}},
+  {"text": "1. Second highest salary"},
+  {"tabs": [
+    {"label": "Subquery", "notes": [{"text": "Sabse bade se chhoti wali sabse badi value. Doosri value na ho to NULL return hota hai"}]},
+    {"label": "Nth highest", "notes": [{"text": "DENSE_RANK me gaps nahi hote, isliye r = N Nth distinct salary hai"}]},
+    {"label": "LIMIT", "notes": [{"text": "DISTINCT ke bina top par tie ho to top value hi dobara aa jati"}]}
+  ]},
+  {"text": "\"Second highest salary\" ka matlab doosra sabse bada *number* hai, list ka doosra insaan nahi. Arjun aur Sana dono ki 180000 hai, to wo ek hi baar ginti hai. Isliye tumhe `DISTINCT`, `DENSE_RANK` ya \"maximum se kam\" dikhta hai."},
+  {"text": "2. Har department ke top two earners"},
+  {"title": "har group me top N", "notes": [
+    {"text": "Har department ke liye ranking restart karo"},
+    {"text": "Filter bahar hona chahiye: window functions WHERE ke baad compute hote hain"}
+  ]},
+  {"q": "Tumhe har employee return karna hai jiski salary apne department ki do sabse high distinct values me hai, ties samet. Kaun sa function fit baithta hai?", "options": ["ROW_NUMBER", "RANK", "DENSE_RANK", "NTILE"], "why": "DENSE_RANK distinct values ko bina gaps ke ginta hai. RANK tie ke baad numbers skip karta hai, aur ROW_NUMBER tied logon ko hata deta."},
+  {"text": "3. Manager se zyada kamana, aur khali departments"},
+  {"title": "self join", "notes": [{"text": "m wahi table hai jo \"managers\" ki tarah dekhi gayi"}]},
+  {"title": "zero samet headcount", "notes": [{"text": "COUNT(e.id), COUNT(*) nahi: Legal ki NULL row zero ginni chahiye"}]},
+  {"text": "4. Department average se upar"},
+  {"title": "window average", "notes": [{"text": "Table par ek pass, har row ke liye correlated subquery ki jagah"}]},
+  {"text": "5. Duplicates dhundho aur hatao"},
+  {"title": "practice table par duplicates", "notes": [
+    {"text": "a@example.com ko 3 copies ke saath dhundhta hai"},
+    {"text": "MySQL multi-table delete: wo alias naam do jiski rows jaani chahiye"},
+    {"text": "Har wo row jiska ek purana twin hai hat jati hai, isliye sabse chhoti id bachti hai (ids 1 aur 2 rehti hain)"},
+    {"text": "Cause fix karo, taaki ye dobara na ho sake"}
+  ]},
+  {"text": "6. Lagataar login days"},
+  {"text": "Ye **gaps and islands** problem hai. Har user ki dates ko order me number do. Bina tute run me date aur number dono ek ek se badhte hain, isliye **date minus number** same rehta hai. Wo constant island ko label karta hai."},
+  {"title": "User 1: date minus row number", "caption": "Pehle teen ka result same hai, isliye wo ek streak hain. 07-06 par jump naya streak shuru karta hai.", "rows": [{"label": "date"}, {"label": "row number"}, {"label": "difference"}]},
+  {"text": "Do counters ko saath dekho: date aur row number. Lagataar dino par dono ek ek se badhte hain, isliye unke beech ka gap wahi rehta hai. Ek din skip karo to date aage kud jati hai, difference badal jata hai, aur naya island shuru hota hai."},
+  {"title": "do ya zyada din ke streaks", "notes": [
+    {"text": "Ek din me do logins ek hi baar ginne chahiye"},
+    {"text": "Row number ko, days me, date se ghatao"},
+    {"text": "Har distinct grp value ek bina tuta run hai"}
+  ]},
+  {"text": "7. Rows ko columns me pivot karo, aur median"},
+  {"title": "conditional aggregation (bookshop orders)", "notes": [{"text": "MySQL me PIVOT keyword nahi hai. Har column apna conditional sum hai"}]},
+  {"title": "median salary", "notes": [
+    {"text": "OVER () ka matlab poora result: har row total count jaanti hai"},
+    {"text": "Odd count: dono expressions beech wali row dete hain. Even count: beech ki do rows"}
+  ]},
+  {"text": "Walkthrough: Engineering aur Sales ko haath se rank karna"},
+  {"title": "DENSE_RANK har department me restart hota hai", "head": ["department", "name", "salary", "rnk", "rnk <= 2 se bachi?"], "rows": [
+    ["Engineering", "Priya", "220000", "1", "haan"],
+    ["Engineering", "Arjun", "180000", "2", "haan"],
+    ["Engineering", "Sana", "180000", "2", "haan"],
+    ["Engineering", "Imran", "140000", "3", "nahi"],
+    ["Sales", "Tara", "160000", "1", "haan"],
+    ["Sales", "Leela", "150000", "2", "haan"],
+    ["Sales", "Dev", "90000", "3", "nahi"]
+  ]},
+  {"title": "duplicate delete se pehle aur baad signups", "head": ["id", "email", "DELETE ke baad"], "rows": [
+    ["1", "a@example.com", "rakhi (sabse chhoti id)"],
+    ["2", "b@example.com", "rakhi"],
+    ["3", "a@example.com", "delete hui"],
+    ["4", "a@example.com", "delete hui"]
+  ]},
+  {"title": "Galtiyan jo interviewers dekhte hain", "head": ["Galti", "Kya galat hota hai", "Fix"], "rows": [
+    ["`DISTINCT` ke bina `LIMIT 1 OFFSET 1`", "Pehle number ka tie \"second\" ki tarah return ho jata hai", "`DISTINCT` ya `DENSE_RANK` use karo"],
+    ["`LEFT JOIN` ke baad `COUNT(*)`", "Khali departments 1 dikhate hain", "`COUNT(e.id)`"],
+    ["Nullable column ke saath `NOT IN`", "Ek bhi row nahi aati", "`NOT EXISTS`"],
+    ["`WHERE` me window function", "Error", "Outer query me filter karo"]
+  ]},
+  {"title": "Wo cook jo base recipes jaanta hai", "text": "Achha cook hazaar dishes rat nahi leta. Wo kuch bases jaanta hai aur unhe adapt karta hai. Query rounds bhi aise hi hain: ranking, anti-join, self join, group aur filter, gaps and islands. Pehle base ka naam lo, phir sawaal ki details jodo."},
+  {"text": "Pattern cheat-sheet"},
+  {"title": "Question se technique", "head": ["Jab ye suno", "Ye uthao"], "rows": [
+    ["\"Nth highest\"", "`DENSE_RANK`, ya DISTINCT ke saath LIMIT aur OFFSET"],
+    ["\"Har ek me top N\"", "PARTITION BY ke saath window function, filter bahar"],
+    ["\"Kabhi nahi\", \"bina\", \"missing\"", "`NOT EXISTS` ya IS NULL ke saath LEFT JOIN"],
+    ["\"Jinki zero hai unko samet\"", "LEFT JOIN aur `COUNT(child.id)`"],
+    ["\"Apne manager / pichli row se compare\"", "Self join, ya `LAG`"],
+    ["\"Running\" ya \"cumulative\"", "`SUM() OVER (ORDER BY ...)`"],
+    ["\"Consecutive\"", "Gaps and islands"],
+    ["\"Duplicates\"", "`GROUP BY ... HAVING COUNT(*) > 1`"],
+    ["\"Rows ko columns me\"", "`SUM(condition)` ya `SUM(CASE ...)`"]
+  ]},
+  {"title": "Zor se sochte hue bolo", "text": "Interviewers final query jitna hi tumhari soch ko bhi grade karte hain. Ties ke baare me apni assumption batao, simple version likho, phir use behtar karo."},
+  {"text": "Inhe khali screen par practice karo jab tak bina jhanke likh na sako. Solution padhna aisa lagta hai jaise aata hai. Aata nahi hai."},
+  {"q": "Tum LEFT JOIN se har department ka headcount list karte ho. Kaun sa expression bina employees wale department ke liye 0 dikhata hai?", "options": ["COUNT(*)", "COUNT(employees.id)", "SUM(1)", "COUNT(departments.id)"], "why": "Unmatched department phir bhi ek row banata hai jisme employee columns NULL hain. Sirf employee column ginne se wo skip hoti hai."},
+  {"title": "Rapid-fire theory round", "items": [
+    {"q": "UNION aur UNION ALL me kya farak hai?", "a": "UNION duplicate rows hata deta hai, jisme extra kaam lagta hai. UNION ALL har row rakhta hai aur tez hai."},
+    {"q": "DDL, DML, DCL aur TCL kya hain?", "a": "DDL structure define karta hai (CREATE, ALTER, DROP). DML data ke saath kaam karta hai (INSERT, UPDATE, DELETE; SELECT ko aksar yahan ya DQL me rakhte hain). DCL permissions control karta hai (GRANT, REVOKE). TCL transactions control karta hai (COMMIT, ROLLBACK, SAVEPOINT)."},
+    {"q": "DELETE, TRUNCATE aur DROP me kya farak hai?", "a": "DELETE chuni hui rows hatata hai aur roll back ho sakta hai. TRUNCATE table khali karta hai, AUTO_INCREMENT reset karta hai aur implicitly commit karta hai. DROP table hi hata deta hai."},
+    {"q": "SELECT ka logical execution order kya hai?", "a": "FROM aur JOIN, WHERE, GROUP BY, HAVING, window functions, SELECT, DISTINCT, ORDER BY, LIMIT."},
+    {"q": "\"Like\" feature kaise design karoge taaki ek user ek post ko sirf ek baar like kar sake?", "a": "`post_likes(user_id, post_id, created_at)` table, primary key `(post_id, user_id)` aur foreign keys ke saath. Key rule ko concurrent clicks me bhi enforce karti hai. User ne kya like kiya wo list karne ke liye `user_id` par index lagao, aur agar count bahut padha jata hai to use cache karo."},
+    {"q": "Wo customers kaise dhundhoge jinhone ek category ki har book khareedi?", "a": "Unki us category ki purchases ko customer se group karo aur wo groups rakho jahan `COUNT(DISTINCT book_id)` category ki books ki sankhya ke barabar hai."}
+  ]},
+  {"title": "Khud try karo", "text": "`employees` use karke har manager ka naam aur direct reports ki ginti nikalo, zyada wale pehle, phir naam se. Sahi result: Priya 4, Leela 2, Arjun 1, Joseph 1."},
+  {"items": [
+    "Clear karo ki result ki ek row ka kya matlab hai, aur ties kaise behave karein.",
+    "DENSE_RANK Nth highest aur ties ke saath top N solve karta hai.",
+    "LEFT JOIN plus child column ka COUNT zero cases sambhalta hai.",
+    "Gaps and islands: date minus row number.",
+    "Duplicates self join se delete karo, phir UNIQUE constraint add karo.",
+    "Jawab ka ant madadgar index ka naam lekar karo."
+  ]}
+ ]
+}

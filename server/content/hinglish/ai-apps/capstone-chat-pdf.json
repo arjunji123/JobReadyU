@@ -1,0 +1,189 @@
+{
+ "title": "Capstone: \"Chat with your PDF\" banao",
+ "summary": "Architecture, schema, upload, ingestion, streaming RAG route, citations aur ek build plan.",
+ "part": "Part 5 · Ship it",
+ "blocks": [
+  {"text": "Tum kya bana rahe ho"},
+  {"text": "Ek web app jisme user sign in karta hai, ek PDF upload karta hai aur uske saath chat karta hai. Answers stream hote hain aur page numbers cite karte hain, aur citation par click karne se wo page khulta hai. Ye is topic ka har idea aur stack ki har layer use karta hai, isi liye ye ek strong portfolio project banta hai."},
+  {"title": "System architecture", "edges": [
+    {"label": "REST + SSE"},
+    {"label": "PDF save karo"},
+    {"label": "ingest job"},
+    {"label": "chunks"},
+    {"label": "search"},
+    {"label": "answer"}
+  ], "caption": "Worker embedding API ko bhi call karta hai. \"AI APIs\" matlab LLM, embedding aur rerank services."},
+  {"title": "Worker kyun?", "text": "Bade PDF ko padhne aur embed karne me ek minute lag sakta hai. Upload request ko intezaar mat karwao. Document id ke saath `202 Accepted` reply karo, background me process karo, aur UI ko status poll karne do. **Worker** wahi background process hai. Shuru same server me ek simple function call se karo; jab retries aur aise restarts chahiye jo kaam na khoyein, tab job queue (jaise Redis ke saath BullMQ) par jao."},
+  {"text": "Us picture me se do journeys follow karo. Jo bhi tum banate ho wo inme se ek ko serve karta hai."},
+  {"title": "Journey 1: upload", "messages": [
+    {"text": "POST /api/documents (file)"},
+    {"text": "row insert karo: processing"},
+    {"text": "ingestion shuru karo"},
+    {"text": "202 { id: 7 }"},
+    {"text": "chunks insert karo, ready mark karo"},
+    {"text": "GET /api/documents/7 (har 2 s)"},
+    {"text": "{ status: \"ready\" }"}
+  ]},
+  {"title": "Journey 2: poochna", "messages": [
+    {"text": "POST .../7/chat { question }"},
+    {"text": "budget check"},
+    {"text": "question embed karo"},
+    {"text": "doc 7 ke nearest chunks, ye user"},
+    {"text": "sources + question (stream)"},
+    {"text": "deltas, phir sources"},
+    {"text": "turn aur usage save karo"}
+  ]},
+  {"text": "Folder structure"},
+  {"title": "Project layout", "root": {
+    "label": "chat-pdf/",
+    "children": [
+      {"label": "web/", "children": [
+        {"label": "Chat.jsx"},
+        {"label": "Upload.jsx"},
+        {"label": "PdfViewer.jsx"},
+        {"label": "Answer.jsx"},
+        {"label": "streamChat.js"}
+      ]},
+      {"label": "server/", "children": [
+        {"label": "routes/", "children": [
+          {"label": "auth.js"},
+          {"label": "documents.js"},
+          {"label": "chat.js"}
+        ]},
+        {"label": "rag/", "children": [
+          {"label": "extract.js"},
+          {"label": "chunk.js"},
+          {"label": "embed.js"},
+          {"label": "rerank.js"}
+        ]},
+        {"label": "llm.js"},
+        {"label": "db.js"},
+        {"label": "usage-guard.js"},
+        {"label": "limits.js"},
+        {"label": "app.js"},
+        {"label": "ingest.js"},
+        {"label": "schema.sql"}
+      ]},
+      {"label": "evals/"},
+      {"label": ".env.example"}
+    ]
+  }},
+  {"text": "Data model"},
+  {"title": "schema.sql", "notes": [
+    {"text": "\"Processing\" spinner aur failure message isi se chalte hain."},
+    {"text": "Apne embedding model se match karo."},
+    {"text": "Hybrid retrieval ke liye keyword search column."},
+    {"text": "Har answer ke saath save hota hai, taaki purani chats me bhi citations dikhein."}
+  ]},
+  {"title": "API contract", "head": ["Method aur path", "Kaam", "Notes"], "rows": [
+    ["`POST /api/auth/register`, `/login`", "Accounts", "Passwords hash karo; httpOnly cookie"],
+    ["`POST /api/documents`", "PDF upload karo", "Size aur type checks; 202 + id"],
+    ["`GET /api/documents/:id`", "Status", "Har route ki tarah owner check"],
+    ["`POST /api/documents/:id/chat`", "Poocho", "SSE stream, phir sources"],
+    ["`DELETE /api/documents/:id`", "Delete", "Rows AUR stored file dono hatao"]
+  ]},
+  {"q": "Chat-with-PDF app me URL ka id badalkar ek user doosre user ka document padhe, ise kya rokta hai?", "options": [
+    "React code me document ids chhupana",
+    "Upload hui files ko lambe random naam dena",
+    "Model se kehna ki doosre users ko mana kare",
+    "Har query aur search ko logged-in user id se filter karna"
+  ], "why": "Koi bhi koi bhi id bhej sakta hai. Sirf session se liya hua server-side owner check data ko bachata hai."},
+  {"text": "Upload aur ingestion"},
+  {"text": "File upload `multipart/form-data` ki tarah aata hai, jise `express.json()` padh nahi sakta. `multer` package ise handle karta hai."},
+  {"title": "routes/documents.js", "notes": [
+    {"text": "Bahut badi files ko memory aur embedding fees kharch karne se pehle hi reject karo."},
+    {"text": "Type client ka claim hai. Parser ka baad me fail hona tumhara doosra check hai."},
+    {"text": "Kaam shuru karo aur turant jawab do. `ingestDocument` apne errors khud pakadta hai."},
+    {"text": "Owner check. Iske bina koi bhi koi bhi id padh sakta hai."}
+  ]},
+  {"title": "rag/extract.js", "notes": [
+    {"text": "`npm install unpdf`. Version 3 Node 24 ya naya list karta hai, isliye jo version install karo use check karo. `pdfjs-dist` lower-level alternative hai."},
+    {"text": "Pages ko alag rakho, warna citations ke liye page numbers kho jaate hain."}
+  ]},
+  {"title": "ingest.js", "notes": [
+    {"text": "Scanned page sirf ek picture hai. Saaf error dikhao; OCR (images se text padhna) ek stretch goal hai."},
+    {"text": "Ek **transaction**: saare inserts ho jaate hain ya koi nahi. Aadha-index hua document kabhi ready mark nahi hota."},
+    {"text": "UI retry offer kar sakta hai."}
+  ]},
+  {"text": "All-or-nothing jaan-boojhkar hai. Aadha-index hua document fail hue document se bura hai: app pehle 20 pages se aatmavishwas se answer degi aur baaki ke baare me kuch nahi bolegi."},
+  {"text": "Chat route: RAG plus streaming"},
+  {"title": "routes/chat.js", "notes": [
+    {"text": "Kuch bhi kharch karne se pehle limits check karo."},
+    {"text": "`search` user se filter karta hai, isliye kisi aur ke document id par kuch nahi milta."},
+    {"text": "Stream karte waqt text ki ek server copy rakho."},
+    {"text": "Stop ya dropped connection ke baad bhi save hota hai."}
+  ]},
+  {"text": "Wo lamba route bas kuch steps hai: budget check karo, search karo, stream kholo, text forward karo, cost record karo, turn save karo. Is order me padho to darawna nahi lagega."},
+  {"text": "`db.js` me connection pool hai: ek line, `export { pool } from \"./rag/embed.js\"`, kaafi hai. `requireLogin` REST APIs & Auth topic ka auth middleware hai; wo `req.user` set karta hai. Ye route jaan-boojhkar pehla version hai: sirf vector search, na query rewriting na rerank. Unhe ek-ek karke jodo aur har ek ko naapo. Abort hui calls yahan final usage object nahi lautatin, isliye apni usage table ko ek kareebi andaza maano aur provider dashboard ko sach."},
+  {"text": "Sab kuch jodna"},
+  {"text": "Ek file server start karti hai aur pieces ko jodti hai. Middleware ka order dekho: parse, authenticate, limit, phir route."},
+  {"title": "server/app.js", "notes": [
+    {"text": "Iske bina chat route me `req.body` khaali hota hai."},
+    {"text": "Pehle login, kyunki rate limit user ke hisaab se gintu hai."},
+    {"text": "Ek error handler. Budget error yahan status 429 ke saath aata hai. Ye Express 5 par depend karta hai, jo `async` handlers ke errors khud aage pass kar deta hai."},
+    {"text": "4xx ke liye apne messages dikhao; 500 par internal details kabhi leak mat karo."}
+  ]},
+  {"text": "Browser side streaming lecture ka `streamChat` reuse karta hai, do badlaavon ke saath: URL `/api/documents/7/chat` ban jata hai aur body `{ question }` hoti hai. Iska return value final `done` event hai, isliye `sources` wahin aata hai. Upload `FormData` se karo: `const form = new FormData(); form.append(\"file\", file);` aur `Content-Type` khud set **mat** karo, warna multipart boundary kho jati hai."},
+  {"text": "Clickable citations"},
+  {"title": "Answer.jsx", "notes": [
+    {"text": "Pattern ke brackets separators ko result me rakhte hain."},
+    {"text": "Gadha hua citation number toote bina plain text rehta hai."},
+    {"text": "PDF viewer is page par kood jata hai."}
+  ]},
+  {"text": "Jab ye kaam na kare"},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Possible cause", "Fix"], "rows": [
+    ["Status hamesha `processing` rehta hai", "Ingestion ke dauran server restart hua", "Start-up par purani `processing` rows ko failed mark karo; baad me job queue use karo"],
+    ["`req.file` undefined hai", "Field name `upload.single(\"file\")` se alag hai, ya content type galat hai", "`FormData` me file ko `file` naam se append karo"],
+    ["`expected 1024 dimensions`", "Schema aur embedding model me mel nahi", "Ek ko badlo taaki match karein, phir dobara ingest karo"],
+    ["Upload ke turant baad chat 404 deti hai", "Ingestion khatam nahi hua, isliye chunks nahi hain", "Status `ready` hone tak input disable rakho"],
+    ["Answers page 1 ke content ko ignore karte hain", "Extraction ne garbled ya khaali text diya", "Extracted pages print karo aur padho"],
+    ["Streaming sirf locally chalti hai", "Host ya proxy response ko buffer ya cut karta hai", "Host ki streaming aur time limits check karo"]
+  ]},
+  {"text": "Build plan"},
+  {"items": [
+    {"title": "Skeleton aur login", "text": "React app, Express API, Postgres, register aur login. Ek hello-world jaldi deploy karo."},
+    {"title": "Plain streaming chat", "text": "Lectures 1 aur 2, Stop button ke saath. Abhi documents nahi."},
+    {"title": "Upload aur extract", "text": "Ek asli, messy PDF ke page texts print karo aur padho."},
+    {"title": "Chunk, embed, store", "text": "Dikhne wale status ke saath background ingestion."},
+    {"title": "Grounded answers", "text": "Search, sources prompt, \"I do not know\" wala raasta, UI me citations."},
+    {"title": "Evals", "text": "Ek public PDF se expected pages ke saath 20 se 30 questions."},
+    {"title": "Quality upgrades", "text": "Query rewriting, hybrid search, reranking. Har ek ko tabhi rakho jab score badhe."},
+    {"title": "Guardrails aur limits", "text": "Rate limit, token budget, safe Markdown, delete-my-data."},
+    {"title": "Polish aur ship", "text": "Empty aur error states, mobile layout, logs, README, chhota demo video."}
+  ]},
+  {"title": "Link share karne se pehle", "head": ["Check", "Kyun"], "rows": [
+    ["Provider spend limit set hai", "Public demo ka abuse hoga"],
+    ["Secrets sirf host ki environment settings me", "Repo ya web bundle me kabhi nahi"],
+    ["AI routes par login aur rate limit", "Anonymous spending rokta hai"],
+    ["Deployed host par streaming chalti hai", "Proxies aur time limits tumhare laptop se alag hote hain"],
+    ["Files server disk ke bahar stored hain", "Kai hosts restart par local files mita dete hain"]
+  ]},
+  {"title": "Project ko interview-proof banao", "text": "Taiyar raho samjhane ke liye: tumhara chunk size, pgvector kyun, ek user doosre ka data kaise nahi padh sakta, tumhara eval score kya hai aur wo kaise badla, aur scanned PDF par kya hota hai. README me asli naapi hui numbers daalo. Kabhi gadho mat: poocha jayega ki kaise naapa."},
+  {"title": "Real life me", "text": "App ek chhoti reference desk hai. Upload ek librarian hai jo kitaab leta hai aur uske index cards banata hai. Sawaal ek visitor hai: librarian kuch relevant cards nikaalta hai, ek writer ko deta hai, aur writer page numbers ke saath jawab likhta hai. Kisi aur ki kitaab ke cards koi nahi maang sakta."},
+  {"items": [
+    {"title": "Stretch: OCR", "text": "Scanned pages ko vision-capable model ko bhejo."},
+    {"title": "Stretch: kai documents", "text": "Ek folder search karo aur file plus page cite karo."},
+    {"title": "Stretch: tools", "text": "Ek \"summarise this section\" tool."},
+    {"title": "Stretch: trace page", "text": "Har answer ke liye retrieved chunks aur scores dikhao."}
+  ]},
+  {"text": "Pehle ek bhadda version end to end chalao. Phir ek-ek cheez improve karo aur use naapo."},
+  {"title": "Khud try karo", "text": "Koi bhi UI likhne se pehle `curl` se apni app ki deewarein do alag users ban kar test karo. User A ke roop me upload karo, phir user B ke session se `GET /api/documents/<A's id>` aur uska chat route maango. **Sahi result:** dono 404 dete hain, aur koi language model call nahi hoti (chat route kuch milne se pehle question ko embed phir bhi kar sakta hai). Login cookie ke bina 401 milta hai."},
+  {"q": "PDF ingestion ko upload request ke andar ke bajay background me kyun chalate hain?", "options": [
+    "PDFs synchronously parse nahi ho sakte",
+    "Wo slow hai, aur user ke intezaar me request time out ho sakti hai",
+    "Postgres ko ye chahiye",
+    "Validation se bachne ke liye"
+  ], "why": "Turant 202 se reply karo, lamba kaam alag karo aur progress status field se batao."},
+  {"title": "Interview check", "items": [
+    {"q": "Har chunk ke saath page number kyun store karte ho?", "a": "Taaki answer ek page cite kar sake aur viewer use khol sake. Saare pages ka text merge hone ke baad wo link kho jata hai."},
+    {"q": "Ek user scanned PDF upload karta hai aur app ko koi answer nahi milta. Kyun?", "a": "Scan text ki tasveer hai, extract karne ko text nahi hota. Lagbhag-khaali extraction detect karo, document ko saaf message ke saath failed mark karo, aur scans chahiye to OCR ya vision-capable model jodo."},
+    {"q": "100 guna traffic par kya badloge?", "a": "Ingestion ko alag workers ke saath job queue me daalo, files object storage me rakho, pooled database connections ke peeche kai API instances chalao, vector index memory par nazar rakho, aur rate limits aur budgets kaso."}
+  ]},
+  {"items": [
+    "React, Express, ek background ingestion step, pgvector ke saath Postgres, aur AI APIs.",
+    "Page numbers, status, sources aur usage store karo: wo citations, UX aur cost control chalate hain.",
+    "Har route aur har search me ownership check karo.",
+    "Pehle simple version banao, phir evals ko guide bana kar upgrade karo."
+  ]}
+ ]
+}

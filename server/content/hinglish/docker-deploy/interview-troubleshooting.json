@@ -1,0 +1,131 @@
+{
+ "title": "Interview aur troubleshooting",
+ "summary": "Toote hue deployments ke liye ek shaant method, wo errors jo tumhe sach me milenge, aur wo sawaal jo interviewers pasand karte hain.",
+ "part": "Part 6 · Scale and interview",
+ "blocks": [
+  {"text": "Method andaze se behtar hai"},
+  {"text": "Kuch down ho to random cheezein restart karne ka mann karta hai. Iske badle request ko bahar se andar ki taraf follow karo, aur wo **pehla** step dhundho jo fail hota hai."},
+  {"title": "Request ke raaste par chalo", "steps": [
+    {"label": "1. DNS", "sub": "kya naam sahi IP par point karta hai?"},
+    {"label": "2. Network", "sub": "kya ports 80 aur 443 open hain?"},
+    {"label": "3. Proxy", "sub": "chal raha hai, configured hai, certificate valid hai?"},
+    {"label": "4. Container", "sub": "up hai, healthy hai, sun raha hai?"},
+    {"label": "5. App", "sub": "logs kya kehte hain?"},
+    {"label": "6. Database aur baaki", "sub": "reachable hain, credentials sahi hain?"}
+  ]},
+  {"title": "Har layer ke liye ek check", "notes": [
+    {"text": "Step 1: kya address wahi hai jo tum expect karte ho?"},
+    {"text": "-v connection aur certificate details dikhata hai, -I sirf headers maangta hai."},
+    {"text": "Proxy ne haal me kis baare me shikayat ki."},
+    {"text": "Proxy ko skip karo aur app se seedha poochho. Isse problem aadhi ho jati hai."},
+    {"text": "Kya database connections accept kar raha hai?"},
+    {"text": "Bhara hua disk ya free memory na hona har jagah ajeeb failures karta hai."}
+  ]},
+  {"text": "Kuch bhi karne se pehle poochho \"kya badla?\". Ek deploy, ek edit ki hui setting, ek expire hua certificate. Systems sirf bore hokar kam hi tootte hain."},
+  {"title": "Leak ka pata lagana", "text": "Tum ghar ka har pipe nahi badalte. Tum meter se shuru karte ho aur paani ke peeche chalte ho jab tak pehli sookhi jagah na mil jaye. Kharabi aakhri geeli jagah aur us sookhi jagah ke beech hai."},
+  {"title": "Har check pass hone par kya prove karta hai", "head": ["Check", "Pass hona prove karta hai", "To skip karo"], "rows": [
+    ["`dig` tumhara IP dikhata hai", "Naam sahi hai", "DNS"],
+    ["`curl` ko koi bhi HTTP status milta hai", "Network, port aur certificate kaam kar rahe hain", "Firewall"],
+    ["Local `/health` 200 hai", "App chal rahi hai aur sun rahi hai", "Container aur `CMD`"],
+    ["`pg_isready` accept karta hai", "Database up hai", "Database process (password nahi)"]
+  ]},
+  {"text": "Exit codes"},
+  {"text": "Program khatam hota hai to ek number chhod jata hai, **exit code**. Zero ka matlab success. Use `docker ps -a` se dhundho, ya details ke liye `docker inspect`."},
+  {"title": "Container exit codes", "head": ["Code", "Matlab", "Typical cause"], "rows": [
+    ["`0`", "Normally khatam hua", "Command ke paas karne ko kuch bacha nahi"],
+    ["`1`", "App fail hui", "Unhandled error, missing setting"],
+    ["`125`", "`docker run` khud fail hua", "Galat option"],
+    ["`126`", "Command chal nahi sakta", "Execute permission missing"],
+    ["`127`", "Command nahi mila", "Typo, ya image me program missing"],
+    ["`137`", "Killed (SIGKILL)", "Out of memory, ya usne `docker stop` ignore kiya"],
+    ["`143`", "SIGTERM se khatam hua", "Normal stop, agar app use `0` me nahi badalti"]
+  ]},
+  {"text": "Code 137 akela memory problem prove nahi karta. `docker inspect --format \"{{.State.OOMKilled}}\" notes` batata hai ki kernel ne use memory khatam hone par kill kiya ya nahi."},
+  {"q": "Ek container code 127 ke saath exit hota hai. Ye aam taur par kis taraf ishara karta hai?", "options": ["App ki memory khatam ho gayi", "Port le liya gaya hai", "Chalane wala command image me nahi mila", "Successful run"], "why": "127 \"command not found\" ke liye shell ka convention hai."},
+  {"text": "Symptoms aur ilaaj"},
+  {"title": "Build aur run karna", "head": ["Tum dekhte ho", "Sambhavit wajah", "Try karo"], "rows": [
+    ["`port is already allocated`", "Koi doosra container ya program host port pakde hai", "`docker ps`, `sudo ss -tlnp`, ya doosra port use karo"],
+    ["Container turant exit ho jata hai", "Main process khatam ya crash hua", "`docker logs`, `CMD` check karo"],
+    ["`COPY` fail: file not found", "File build context ke bahar hai ya `.dockerignore` me listed hai", "Dono check karo"],
+    ["`exec format error`", "Image doosre processor ke liye bani hai, ya script me pehli `#!` line nahi hai", "`--platform` ke saath build karo"],
+    ["File likhne par `permission denied`", "Non-root user us folder ka owner nahi hai", "`USER` se pehle Dockerfile me `chown`"],
+    ["`no space left on device`", "Purani images, build cache ya logs", "`docker system df`, phir dhyan se prune"],
+    ["Code change ka koi asar nahi", "Purani image abhi bhi chal rahi hai", "`docker compose up -d --build`"]
+  ]},
+  {"title": "Production me", "head": ["Tum dekhte ho", "Matlab", "Check karo"], "rows": [
+    ["`502 Bad Gateway`", "Proxy ko app se valid jawab nahi mila", "Kya app up hai, us port par jo proxy expect karta hai?"],
+    ["`503 Service Unavailable`", "Koi healthy backend nahi, ya overload", "Health checks aur capacity"],
+    ["`504 Gateway Timeout`", "App ne bahut time liya", "Slow queries, atke hue bahar ke calls"],
+    ["`500`", "App ne error raise kiya", "App logs"],
+    ["Database ke liye `ECONNREFUSED`", "Galat host ya port, ya database down", "Service name use karo, `localhost` nahi"],
+    ["`password authentication failed`", "Galat credentials, ya volume pehli baar bane ke baad password variable badla", "Database ke andar badlo; variable sirf khali volume par lagu hota hai"],
+    ["Browser ka certificate warning", "Expired ya galat naam wala certificate", "Renewal logs, DNS"]
+  ]},
+  {"text": "Password wali galti sabko ek baar kaatti hai. Tum .env edit karte ho, restart karte ho, aur database kandhe uchka deta hai. Usne wo variable sirf apne pehle din padha tha."},
+  {"q": "Tumhari site 502 Bad Gateway deti hai. Proxy chal raha hai. Agla kya check karoge?", "options": ["Domain registrar ka invoice", "CSS files", "Sirf Git history", "Kya app chal rahi hai aur wahan sun rahi hai jahan proxy forward karta hai"], "why": "502 ka matlab proxy ko backend se achha response nahi mila."},
+  {"text": "Doosra case: slow, down nahi"},
+  {"title": "Pages 8 second lete hain", "caption": "Index ek lookup structure hai jo database ko har row padhne se bachata hai.", "steps": [
+    {"label": "naapo", "sub": "curl -w time_total"},
+    {"label": "baanto", "sub": "local /health tez, /orders slow"},
+    {"label": "dekho", "sub": "logs me /orders par ms: 7900"},
+    {"label": "database", "sub": "ek query har row scan karti hai"},
+    {"label": "fix aur verify", "sub": "index add karo, dobara naapo"}
+  ]},
+  {"title": "Server se hi ek request ko time karo"},
+  {"text": "Ek real case se guzro"},
+  {"items": [
+    {"title": "Report", "text": "\"Pichhle release ke baad site 502 de rahi hai.\""},
+    {"title": "Chhota karo", "text": "DNS sahi hai aur proxy chal raha hai. `curl http://127.0.0.1:3000/health` fail hota hai."},
+    {"title": "Dekho", "text": "`docker compose ps` me api restart hoti dikhti hai. Uske logs bolte hain `Missing settings: SESSION_SECRET`."},
+    {"title": "Restore karo", "text": "Naye release ko ek setting chahiye jo kisi ne add nahi ki. Use add karo, ya pichhle tag par roll back karo."},
+    {"title": "Rokthaam", "text": "Naam ko `.env.example` aur release checklist me daalo, aur pipeline ko healthy services ka wait karwao taaki failure build ko red kar de."}
+  ]},
+  {"title": "Poora topic ek page par", "layers": [
+    {"label": "Domain aur DNS", "sub": "naam se address"},
+    {"label": "HTTPS ke saath reverse proxy"},
+    {"label": "Tagged images se containers", "sub": "Compose, platform ya Kubernetes"},
+    {"label": "Volume aur backups ke saath database"},
+    {"label": "CI/CD, logs, health checks, rollbacks", "sub": "sab ke aas-paas"}
+  ]},
+  {"text": "Model answer: database ke saath web app deploy karna"},
+  {"items": [
+    {"title": "Package", "text": "Multi-stage Dockerfile, normal user ki tarah chalta hua, settings environment se."},
+    {"title": "Describe", "text": "Compose file ya platform settings: app, volume wala database, health checks."},
+    {"title": "Expose", "text": "A record wala domain, HTTPS ke saath reverse proxy, sirf ports 80, 443 aur SSH open."},
+    {"title": "Automate", "text": "CI jo tests chalaye, commit se tagged ek image build kare, aur use deploy kare."},
+    {"title": "Operate", "text": "Logs, uptime check, wo backups jinhe tumne restore kiya hai, aur tag se rollback."}
+  ]},
+  {"title": "Chhote jawab jinki rehearsal karna chahiye", "head": ["Sawaal", "Jawab ka core"], "rows": [
+    ["Do containers dono 3000 par kaise sun sakte hain?", "Har ek ka apna network namespace hai; sirf published host ports alag hone chahiye"],
+    ["Horizontal ya vertical scaling?", "Zyada copies, ya badi machine. Copies ke liye state app ke bahar rakhni padti hai"],
+    ["Zero downtime release?", "Naya start karo, readiness ka wait karo, traffic move karo, phir purana stop karo"],
+    ["Image ya container?", "Read-only template, aur uska chalta hua instance"]
+  ]},
+  {"text": "Interview practice"},
+  {"title": "Jawab kaise do", "text": "Ek line ki definition do, phir batao ki ye kyun matter karta hai, phir kuch aisa jo tumne khud kiya. \"Maine pehle package files copy karke apna build time kaata\" ratte hue paragraph se behtar hai."},
+  {"title": "Khud try karo", "text": "Apne compose stack ko jaanbujhkar teen tareeke se todo: API settings me galat password, `CMD` me typo, aur ek published port jo pehle se use me hai. Har ek ke liye ek line likho: kya dikha, kaunsa command cause dikhata hai, aur fix. Sahi set me logs se `password authentication failed`, exit code 127 ya `Cannot find module`, aur `port is already allocated` aate hain."},
+  {"title": "Interview questions", "items": [
+    {"q": "Samjhao ki database ke saath web app ko scratch se kaise deploy karoge.", "a": "Multi-stage Dockerfile aur local use ke liye Compose file likho. CI me tests chalao, commit se tagged image build karo aur push karo. Use platform ya hardened server par reverse proxy ke peeche HTTPS ke saath chalao, secrets image ke bahar rakho, managed ya backed-up database lo, health checks, logs aur rollback plan rakho."},
+    {"q": "Ek container baar baar restart ho raha hai. Debug kaise karoge?", "a": "`docker ps -a` aur exit code check karo, `docker logs` padho, out-of-memory kill ke liye state inspect karo, aur image ko shell ke saath chalao (`docker run --rm -it --entrypoint sh image`) taaki files aur settings dekh sako."},
+    {"q": "Do containers dono port 3000 par kyun sun sakte hain?", "a": "Har ek ka apna network namespace hota hai. Wo tabhi takrate hain jab dono ek hi host port par publish hon."},
+    {"q": "Horizontal aur vertical scaling me kya difference hai?", "a": "Vertical matlab badi machine. Horizontal matlab load balancer (jo requests unme baantta hai) ke peeche zyada copies. Horizontal scaling ke liye app ko apni memory ya disk me koi important state nahi rakhni chahiye."},
+    {"q": "Bina downtime ke release kaise karte ho?", "a": "Kam se kam do copies ya doosra set chalao, naya version start karo, readiness ka wait karo, traffic move karo, purane ko SIGTERM ke baad apni requests poori karne do, aur database changes ko backward compatible rakho."},
+    {"q": "Image ko production ready kya banata hai?", "a": "Pinned chhota base, multi-stage build, non-root user, koi secrets nahi, `.dockerignore`, exec-form start command, signal handling aur scanning ke saath regular rebuilds."}
+  ]},
+  {"title": "Ek project jo skills prove kare", "head": ["Ye karo", "Ye dikhata hai"], "rows": [
+    ["Apni app ko containerise karo", "Dockerfile aur caching"],
+    ["Database ke saath Compose file add karo", "Networks, volumes, configuration"],
+    ["GitHub Actions workflow add karo", "CI/CD"],
+    ["Domain aur HTTPS ke saath online daalo", "Deployment aur DNS"],
+    ["Jaanbujhkar todo, phir roll back karo aur likho", "Operations thinking"]
+  ]},
+  {"text": "Aakhri row wahi hai jo logon ko hire karwati hai. Koi bhi keh sakta hai ki deploy kiya. Kam log shaanti se samjha pate hain ki jab nahi hua to kya kiya."},
+  {"items": [
+    "Bahar se andar debug karo aur pehli failing layer dhundho.",
+    "Exit codes aur logs batate hain ki container kyun mara.",
+    "502 proxy aur app ke beech ki taraf ishara karta hai.",
+    "Pehle service restore karo, phir samjho, phir roktham karo.",
+    "Ek real project end to end banao aur uske baare me baat karne ke liye ready raho."
+  ]}
+ ]
+}

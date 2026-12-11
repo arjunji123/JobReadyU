@@ -1,0 +1,111 @@
+{
+ "title": "Closures (aur Real Patterns)",
+ "summary": "Closure asal me kya hai, loop ka trap, private state, memoize, once, debounce aur throttle.",
+ "part": "Part 3 · Functions in Depth",
+ "blocks": [
+  {"text": "Closure kya hai?"},
+  {"text": "**Closure** ek function hota hai jo apni *creation* wali jagah ke variables ke saath bundle hota hai. JS ka scope lexical hai, isliye inner function apne outer scope ka access hamesha rakhta hai, **outer function ke chalna khatam kar dene ke baad bhi**. Poora idea bas yahi hai."},
+  {"title": "Tiffin box", "text": "Mummy tiffin pack karti hain (outer function variables bind karta hai). Tum office pahunch gaye, ghar door hai, phir bhi tum dabba khol kar wo khana (variable) kha sakte ho. Function apne saath thodi si 'ghar ki rasoi' le jaata hai. Wahi closure hai."},
+  {"title": "Sabse chhota closure", "notes": [
+    {"text": "Normally makeCounter return hote hi count garbage-collect ho jata"},
+    {"text": "increment ab bhi count ko reference karta hai, isliye engine use zinda rakhta hai"},
+    {"text": "makeCounter ki har call bilkul naya scope banati hai, isliye naya count"},
+    {"text": "clicks apna hi count update karta rehta hai. Dono counters kabhi ek-doosre me dakhal nahi dete"}
+  ]},
+  {"text": "Normally function khatam hote hi local variables phenk diye jaate hain. Yahan return kiye gaye function ko ab bhi `count` chahiye, isliye JavaScript use bacha ke rakhta hai, jaise ek backpack jo function jahan jaye saath le jata hai. `makeCounter()` ki har call ek **naya** backpack pack karti hai."},
+  {"title": "makeCounter() return hone ke baad kya kahan rehta hai", "edges": [
+    {"label": "[[Environment]]"},
+    {"label": "[[Environment]]"},
+    null,
+    null
+  ], "caption": "Har function object ke andar ek hidden pointer hota hai us scope ka jahan wo paida hua. Wahi pointer closure hai."},
+  {"text": "Closure value ki copy nahi banata. Wo khud VARIABLE ko pakde rehta hai (live reference). Agar count baad me badle, to closure ko nayi value dikhti hai."},
+  {"text": "Use 1: private state (encapsulation)"},
+  {"text": "Classes me `#private` fields aane se pehle, data chhupane ka tarika closures hi the. Bahar ki duniya ko sirf wahi functions milte hain jo tum return karo, variable khud kabhi nahi."},
+  {"title": "Ek bank account jisme koi cheating nahi kar sakta", "notes": [
+    {"text": "balance kisi object ki property nahi hai: sirf ye functions use dekh sakte hain"},
+    {"text": "Validation data ke bagal me rehti hai aur bypass nahi ho sakti"},
+    {"text": "Seedha access namumkin hai: asli encapsulation"}
+  ]},
+  {"q": "`const a = makeCounter(); a(); const b = makeCounter();` ke baad `b()` kya return karta hai?", "options": ["1", "2", "3"], "why": "`makeCounter` ki har call apne `count` ke saath naya scope banati hai, isliye `b` zero se shuru hota hai."},
+  {"text": "Walkthrough: debounce, millisecond by millisecond"},
+  {"title": "`debounce(search, 400)` jab koi \"tea\" type kar raha ho", "head": ["Time", "Event", "Closure kya karta hai", "timer me hai"], "rows": [
+    ["0 ms", "\"t\" type kiya", "400 par search schedule karta hai", "timer A"],
+    ["150 ms", "\"e\" type kiya", "A cancel, 550 par schedule", "timer B"],
+    ["300 ms", "\"a\" type kiya", "B cancel, 700 par schedule", "timer C"],
+    ["700 ms", "shanti", "C fire hota hai: `search(\"tea\")`", "(khatam)"]
+  ]},
+  {"text": "Mashhoor loop ka trap"},
+  {"text": "Ye lagbhag har JavaScript interview me poocha jata hai. Yaad rakho ki `setTimeout(fn, ms)` `fn` ko *baad me* chalata hai, jab current code (poora loop bhi) khatam ho jaye. Code padho aur dekhne se pehle output predict karo."},
+  {"tabs": [
+    {"label": "Broken (var)", "notes": [
+      {"text": "Poore function ke liye EK shared i"},
+      {"text": "Jab callbacks chalte hain (100ms baad) loop kab ka khatam ho chuka hota hai aur i 3 hota hai"}
+    ]},
+    {"label": "Fix 1: let", "notes": [
+      {"text": "let HAR iteration ke liye naya i banata hai, isliye har callback apni hi copy par close hota hai"}
+    ]},
+    {"label": "Fix 2: IIFE", "notes": [
+      {"text": "Purane zamane ka fix: i ko function me pass karo taaki current value n ke roop me capture ho jaye"}
+    ]}
+  ]},
+  {"text": "`var` ke saath poore loop ka sirf ek `i` hota hai, aur teeno timers loop khatam hone ke baad usi ek dabbe ko padhte hain. `let` ke saath har round ko naya dabba milta hai, isliye har timer apne round ki value rakhta hai."},
+  {"q": "`var` wala version 3 3 3 kyun print karta hai?", "options": ["setTimeout toota hua hai", "Saare callbacks usi ek `i` par close hote hain, jo chalte waqt 3 hota hai", "Loop 3 baar extra chalta hai", "var functions ko async bana deta hai"], "why": "Closures variable ko capture karte hain, us waqt ki value ko nahi. `var` ke saath ek hi `i` hota hai; `let` ke saath har iteration ko apna milta hai."},
+  {"text": "Use 2: function factories aur memoize"},
+  {"text": "Do classic tools. `once(fn)` `fn` ka aisa version banata hai jo sach me sirf pehli baar chalta hai. `memoize(fn)` answers yaad rakhta hai (cache karta hai) taaki same input do baar compute na ho. Ye do cheezein use karte hain jo tum jaldi seekhoge: `Map`, jo key-value store hai aur jisme `has`, `get` aur `set` hote hain, aur `fn.apply(this, args)` / `fn.call(this, n)`, jinka bas itna matlab hai \"`fn` ko in arguments aur same `this` ke saath chalao\" (agla lecture)."},
+  {"title": "once() aur memoize()", "notes": [
+    {"text": "done aur result private state hain jo return kiye gaye function ki har call me shared hain"},
+    {"text": "apply(this, args) caller ka this aur arguments jyon ke tyon rakhta hai"},
+    {"text": "Cache calls ke beech bacha rehta hai kyunki inner function use close kar leta hai"},
+    {"text": "Map har key type handle karta hai, plain object ke ulat"}
+  ]},
+  {"text": "Use 3: debounce aur throttle"},
+  {"text": "Search boxes, window resize, scroll aur button spam events ko **ek second me kai baar** fire karte hain. Har ek par mehenga kaam (API call, layout) chalana bekaar hai. Ye do closure-based tools control karte hain ki tumhara function asal me kitni baar chale."},
+  {"title": "Events ek minute me", "text": "**Event** page me hone wali koi cheez hai: key press, click, scroll. `element.addEventListener('input', fn)` browser se kehta hai ki jab bhi wo hoga `fn` call kare. `document.querySelector('#search')` id `search` wala element dhoondhta hai. Interview prep se pehle ka aakhri lecture ye sab achhe se cover karta hai."},
+  {"title": "Debounce vs Throttle", "head": ["", "Debounce", "Throttle"], "rows": [
+    ["Idea", "Tab tak ruko jab tak user N ms ke liye **ruk** na jaye, phir ek baar chalao", "**Har N ms me adhiktam ek baar** chalao"],
+    ["Timeline", "Har event par timer reset hota rehta hai", "Cooldown window ke andar ke events ignore karta hai"],
+    ["Analogy", "Lift ka darwaza: tabhi band hota hai jab 5 sec tak koi andar na aaye", "Machine gun jisme fire rate fix hai"],
+    ["Kiske liye", "Search-as-you-type, auto-save, typing par validate, resize ka end", "Scroll position, mousemove, drag, infinite scroll check"],
+    ["Result", "Aakhri call jeet-ti hai", "Pehli (ya periodic) call jeet-ti hai"]
+  ]},
+  {"title": "Events ka wahi burst, do behaviours (har cell = 100ms, E = event, run = function fire hua)", "rows": [
+    {"label": "events"},
+    {"label": "debounce 300ms"},
+    {"label": "throttle 300ms"}
+  ]},
+  {"title": "Debounce aur throttle scratch se", "notes": [
+    {"text": "timer wo closed-over variable hai jo pending call yaad rakhta hai"},
+    {"text": "Har naya event purana timer cancel karta hai: sirf aakhri shaant pal par fire hota hai"},
+    {"text": "lastRun closure ki wajah se calls ke beech bacha rehta hai"},
+    {"text": "Tabhi allowed hai jab pichhle execution ke baad kaafi time ho chuka ho"},
+    {"text": "EK baar wrap karo, listener ke bahar. Handler ke andar debounce banaoge to har call ka apna timer hoga aur kuch nahi hoga"}
+  ]},
+  {"title": "Whiteboard par debounce likho", "text": "Frontend aur full-stack rounds me bahut common. 3 lines yaad rakho: `clearTimeout(timer)`, `timer = setTimeout(...)`, aur `fn.apply(this, args)`. Impress karne ke liye `leading`/`trailing` options aur `cancel()` ka zikr karo."},
+  {"text": "Closures aur memory"},
+  {"text": "Closure **jo variables use karta hai** unhe tab tak zinda rakhta hai jab tak function khud tak pahunchna possible ho. Aam taur par harmless, par lambe samay tak zinda rehne wala closure (event listener, global cache) jo bahut bada array pakde ho, classic memory leak hai."},
+  {"left": {"title": "Leaky", "items": ["Listener `hugeData` par close hota hai", "Kabhi remove nahi hota, isliye hugeData hamesha zinda rehta hai"]}, "right": {"title": "Safer", "items": ["Sirf wahi rakho jo chahiye", "Kaam khatam hone par listeners hatao: `removeEventListener`, ya `AbortController` (ek off switch jisme listeners plug kar sakte ho)"]}},
+  {"title": "Symptom, cause, fix", "head": ["Tum kya dekhte ho", "Sambhavit cause", "Fix"], "rows": [
+    ["Debounce kuch bhi delay nahi karta", "har event par naya debounced function ban raha hai", "ek baar banao, handler ke bahar"],
+    ["Callback purani value dikhata hai", "usne pehle bani copy capture kar li: `const n = count`", "variable ko callback ke andar padho"],
+    ["Saare buttons aakhri index batate hain", "loop me `var`", "`let` use karo"],
+    ["Counters ek hi value share karte hain", "variable factory ke bahar hai", "use andar declare karo"],
+    ["Memory badhti hi jaati hai", "unbounded memo cache ya listeners kabhi remove nahi hue", "cache limit karo, listeners hatao"]
+  ]},
+  {"title": "Khud try karo", "text": "`makeLimiter(n)` likho jo aisa function return kare jo pehli `n` calls ke liye `true` aur uske baad `false` de. Ye sahi hai jab `const a = makeLimiter(2)` se `true true false` mile, aur doosra limiter bilkul naya shuru ho."},
+  {"title": "Interview round", "items": [
+    {"q": "Closure ko example ke saath define karo.", "a": "Closure ek function plus wo lexical environment hai jisme wo bana tha. Example: `makeCounter` ek inner function return karta hai jo `makeCounter` ke return hone ke baad bhi `count` ko padhta aur update karta hai. Uses: private state, factories, context yaad rakhne wale callbacks, memoization, debounce/throttle, module pattern."},
+    {"q": "Kya closure variables ko copy karta hai?", "a": "Nahi. Wo variable ki binding ka live reference rakhta hai. Agar outer variable baad me badle, to closure ko nayi value dikhti hai."},
+    {"q": "Debounce vs throttle?", "a": "Debounce execution ko tab tak delay karta hai jab tak events N ms ke liye ruk na jayein (aakhri call jeet-ti hai). Throttle guarantee deta hai ki execution har N ms me adhiktam ek baar ho (regular rate). Search input ke liye debounce, scroll handlers ke liye throttle."},
+    {"q": "Kya closures memory leaks kar sakte hain?", "a": "Haan, jab koi lambe samay tak zinda function (timer, listener, global) bade objects capture kar le aur kabhi release na ho. Listeners hatao, intervals clear karo, aur zarurat se zyada capture karne se bacho."}
+  ]},
+  {"items": [
+    "Closure = function + wo scope jisme wo paida hua. Outer function ke return hone ke baad bhi zinda rehta hai.",
+    "Ye variables ko reference se capture karta hai, values ki copy se nahi.",
+    "Loops me `var` ek variable share karta hai (3 3 3). `let` har iteration ko ek deta hai (0 1 2).",
+    "Private state, `once`, `memoize`, partial application (kuch arguments pehle se bhar dena) aur factories ke liye bahut achha.",
+    "Debounce = shanti ka intezaar; throttle = rate limit. Dono timer/timestamp ke around closures hain.",
+    "Lambe samay tak zinda closures apna captured data zinda rakhte hain: listeners aur timers clean up karo."
+  ]}
+ ]
+}

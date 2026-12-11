@@ -1,0 +1,122 @@
+{
+ "title": "Responsive Design: Units, Media aur Container Queries",
+ "summary": "Mobile-first soch, relative units, clamp() se fluid type, media queries aur naye container queries.",
+ "part": "Part 5 · Responsive and Beyond",
+ "blocks": [
+  {"text": "India me zyadatar web traffic phones se aata hai, aur tumhara page 1920px ke monitor, tablet aur foldable par bhi chalna chahiye. **Responsive design** ka matlab hai ek hi codebase jo sab par adapt ho jaye. Ye teen pillars par khada hai: **fluid layout** (flex, grid, percentages), **flexible media** (images jo apne box se kabhi bahar na jayein, `max-width: 100%`), aur **conditional rules** jinhe media aur container queries kehte hain."},
+  {"title": "Bhoolna mat", "text": "`<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">` ke bina mobile browsers ~980px ka virtual page render karke use shrink kar dete hain. Tumhari saari media queries toot-ti hui lagengi."},
+  {"title": "Real life me", "text": "Paani apne glass ka shape le leta hai. Fluid layout screen ke saath yehi karta hai, aur breakpoints wo kuch pal hain jahan tum decide karte ho ki ab bilkul alag glass use karna hai."},
+  {"text": "CSS units, poori list"},
+  {"title": "Units cheat-sheet", "head": ["Unit", "Kiske relative", "Kis liye use karein"], "rows": [
+    ["`px`", "CSS pixel (fixed)", "borders, shadows, chhote details"],
+    ["`rem`", "root `<html>` font-size (default 16px)", "**font sizes, spacing** - user settings ka respect karta hai"],
+    ["`em`", "element ka apna font-size (padding/margin ke liye) ya parent ka (font-size ke liye)", "wo components jo apne text ke saath scale hon, jaise button padding"],
+    ["`%`", "parent (property par depend karta hai)", "flow me widths"],
+    ["`vw`, `vh`", "viewport width / height ka 1%", "full-bleed sections"],
+    ["`dvh`, `svh`, `lvh`", "dynamic / small / large viewport height", "`100dvh` mobile address-bar ki wo problem fix karta hai jo `100vh` me hoti hai"],
+    ["`ch`", "\"0\" glyph ki width", "`max-width: 65ch` se readable lines"],
+    ["`lh`, `cqw`", "line-height; container width ka 1%", "vertical rhythm; container-relative sizing"],
+    ["`fr`", "grid me free space", "grid tracks"]
+  ]},
+  {"text": "Agar tum font-size px me fix kar do, to user ke browser ki font-size setting ignore ho jati hai (accessibility failure). Uski jagah rem use karo."},
+  {"text": "Mobile-first"},
+  {"text": "Chhoti screen ke styles ko **default** likho, phir screen badi hone par `min-width` queries se complexity *add* karo. Phones ko kam rules load karne padte hain, base code simple rehta hai, aur desktop styles ko undo nahi karna padta."},
+  {"title": "Styles ka mobile-first stack", "steps": [
+    {"label": "Base", "sub": "saari screens: 1 column"},
+    {"label": "≥ 640px", "sub": "tablet: 2 columns"},
+    {"label": "≥ 1024px", "sub": "laptop: sidebar + 3 cols"},
+    {"label": "≥ 1440px", "sub": "wide: max-width container"}
+  ], "edges": ["min-width", "min-width", "min-width"]},
+  {"text": "**Media query** ek `@media (condition) { rules }` block hota hai: rules sirf tab lagte hain jab condition true ho. **Breakpoint** wo width hai jahan layout badalta hai."},
+  {"title": "mobile-first.css", "notes": [
+    {"text": "Default = mobile: single column."},
+    {"text": "Screen chaudi hone par base me add karte jao."},
+    {"text": "Media features sirf width nahi hain: accessibility ke liye user preferences matter karti hain."},
+    {"text": "Dark mode: system theme dark hone par do CSS variables (--bg, --text) dobara define karta hai."},
+    {"text": "Hover effects sirf wahan lagao jahan hover sach me hota hai, touch par nahi."},
+    {"text": "Modern range syntax (ab sab jagah supported) min-/max- pairs se aasaan hai."}
+  ]},
+  {"q": "Mobile-first CSS me `@media (min-width: 640px) { ... }` kya karta hai?", "options": ["640px aur usse badi screens ke liye rules add karta hai", "Sirf 640px se patli screens ke liye rules add karta hai", "Page ki width 640px set kar deta hai", "Chhoti screens par page chhupa deta hai"], "why": "min-width ka matlab \"kam se kam itni chaudi\". Default styles chhoti screens ko serve karte hain, aur space badhne par har query unme kuch add karti hai."},
+  {"title": "Breakpoints content se chuno", "text": "Specific devices (\"iPhone 14\") ko target mat karo. Browser ko narrow karte jao jab tak layout toot na jaye, phir wahin breakpoint lagao. Typical values: 640, 768, 1024, 1280 px. 3-4 hi rakho."},
+  {"text": "clamp() se fluid typography aur spacing"},
+  {"text": "`clamp(min, preferred, max)` preferred value deta hai, par min se neeche ya max se upar kabhi nahi jata. `rem` ko `vw` ke saath mila do to heading bina kisi breakpoint ke smoothly scale hoti hai."},
+  {"text": "`clamp(1.75rem, 1.2rem + 2.5vw, 3.5rem)` ko aise padho: \"screen width ko follow karo, par pehli value se chhota kabhi nahi aur aakhri se bada kabhi nahi\". Ye ek volume knob hai jisme do stoppers lage hain. Beech ka `rem` zoom aur font settings ko kaam karta rakhta hai."},
+  {"title": "fluid.css", "notes": [
+    {"text": "28px se chhota kabhi nahi, 56px se bada kabhi nahi; beech me viewport ke saath badhta hai. rem mix karne se user zoom kaam karta rehta hai."},
+    {"text": "padding-block top+bottom ke liye logical property hai."},
+    {"text": "Side gutters wala centred container, ek line me, media queries ke bina."},
+    {"text": "Readable measure: lagbhag 45-75 characters per line."}
+  ]},
+  {"title": "min(), max(), clamp()", "head": ["Function", "Matlab", "Example"], "rows": [
+    ["`min(a, b)`", "chhota wala (maximum ki tarah kaam karta hai)", "`width: min(90%, 600px)`"],
+    ["`max(a, b)`", "bada wala (minimum ki tarah kaam karta hai)", "`padding: max(1rem, 3vw)`"],
+    ["`clamp(lo, mid, hi)`", "`max(lo, min(mid, hi))`", "`font-size: clamp(1rem, 2.5vw, 2rem)`"]
+  ]},
+  {"text": "Fixed shape me fit hone wali images"},
+  {"title": "bina stretch kiye cover", "notes": [
+    {"text": "Box har width par yehi shape rakhta hai."},
+    {"text": "Picture box ko bharti hai aur crop hoti hai, kabhi pichakti nahi."},
+    {"text": "Crop hote waqt kaun sa hissa visible rahega."}
+  ]},
+  {"title": "Ek card component, do jagah, ek window", "root": {
+    "label": "1400px window",
+    "children": [
+      {"label": "sidebar 300px ", "sub": " card-wrap narrow hai", "children": [
+        {"label": "card ", "sub": " stacked layout"}
+      ]},
+      {"label": "main 1000px ", "sub": " card-wrap wide hai", "children": [
+        {"label": "card ", "sub": " image text ke bagal me"}
+      ]}
+    ]
+  }, "caption": "Media query dono cards ko same layout dega. Container query har card ko uske apne wrapper ko follow karne deti hai."},
+  {"text": "Container queries: components jo apne parent ke hisaab se respond karein"},
+  {"text": "Media query sirf **viewport** jaanti hai. Narrow sidebar me rakha card aur wide main area me rakha wahi card, dono 1400px ke viewport me ho sakte hain, to media query unme fark nahi kar sakti. **Container queries** (2023 se saare major browsers me baseline) component ko us *container ke size* ke hisaab se respond karne deti hain jisme wo rakha hai."},
+  {"title": "container-query.css", "notes": [
+    {"text": "Is element ko query container bana deta hai, jo apna inline (width) size measure karta hai. Zaruri hai."},
+    {"text": "Optional naam, taaki tum kisi specific container ko target kar sako."},
+    {"text": "Tab lagta hai jab .card-wrap kam se kam 480px chaudi ho, wo kahin bhi ho."},
+    {"text": "1cqi = container inline size ka 1% (yahan uski width), fluid component text ke liye badhiya."}
+  ]},
+  {"text": "Media query puchti hai \"**window** kitni chaudi hai?\". Container query puchti hai \"**jis jagah mujhe rakha gaya hai** wo kitni chaudi hai?\". To wahi card narrow sidebar me tall aur main area me wide ho sakta hai, bilkul same screen par."},
+  {"title": "Query ek ANCESTOR ko target karti hai", "text": "Tum container ko uski apni container query se style nahi kar sakte; tum uske descendants ko style karte ho. Isiliye wrapper (`.card-wrap`) aur card alag elements hote hain. **Style queries** (`@container style(--theme: dark)`) size ki jagah variable ki value ke baare me puchti hain. Ye 2026 me saare major browsers tak pahunchi hain, to purane devices par shayad na hon."},
+  {"left": {"title": "Media query", "items": ["Viewport / user preferences ke baare me puchti hai", "Page-level layout changes", "Component is par depend karta hai ki wo kahan rakha hai"]}, "right": {"title": "Container query", "items": ["Parent component ke baare me puchti hai", "Reusable components jo kahin bhi adapt ho jayein", "Wahi card sidebar, grid ya modal me"]}},
+  {"text": "Walkthrough: teen screen widths par clamp()"},
+  {"title": "`clamp(1.75rem, 1.2rem + 2.5vw, 3.5rem)` with a 16px root", "head": ["Window", "Preferred value", "Result"], "rows": [
+    ["320px", "19.2 + 8 = 27.2px", "28px (minimum)"],
+    ["800px", "19.2 + 20 = 39.2px", "39.2px"],
+    ["1600px", "19.2 + 40 = 59.2px", "56px (maximum)"]
+  ]},
+  {"text": "Baaki sab kuch responsive banana"},
+  {"items": [
+    "**Images**: `max-width: 100%; height: auto`, `srcset/sizes`, aur `object-fit: cover` taaki bina distortion ke box me crop ho jayein.",
+    "**Tables**: `overflow-x: auto` wale container me wrap karo.",
+    "**Touch**: tap targets 44px, hover-only menus nahi, `:focus-visible` rings.",
+    "**Logical properties**: `margin-inline`, `padding-block`, `inset-inline-start` right-to-left languages ke liye apne aap adapt ho jate hain.",
+    "**Test**: Chrome DevTools device toolbar, network throttle karo, aur ek asli sasta Android phone par test karo."
+  ]},
+  {"q": "Safe floor aur ceiling ke saath smooth font scaling kaun sa approach deta hai?", "options": ["font-size: 3vw", "font-size: clamp(1rem, 0.8rem + 1vw, 2rem)", "font-size: calc(100% + 2px)", "font-size: max(1vw, 8px)"], "why": "Simple vw user zoom ignore karta hai aur uski koi limit nahi hoti; clamp min, fluid beech ka hissa aur max deta hai, aur rem mix karne se zoom accessible rehta hai."},
+  {"title": "Symptom, cause, fix", "head": ["Kya dikhta hai", "Likely cause", "Fix"], "rows": [
+    ["Phone par chhota sa desktop page dikhta hai", "viewport meta nahi hai", "add karo"],
+    ["Page side me scroll hota hai", "fixed width, lamba word, wide table ya image", "`max-width: 100%`, `overflow-x: auto`, `overflow-wrap: anywhere`"],
+    ["Media query kabhi apply nahi hoti", "baad wala unconditional rule use override kar deta hai", "queries ko base rules ke baad rakho"],
+    ["Container query kuch nahi karti", "kisi ancestor par `container-type` nahi hai", "wrapper par `container-type: inline-size` lagao"],
+    ["Neeche wala button phone toolbar ke peeche chhup jata hai", "`100vh`", "`100dvh` use karo"]
+  ]},
+  {"title": "Khud try karo", "text": "Ek product list banao jisme phone par ek column ho, 640px se do aur 1024px se teen, aur heading ka size `clamp()` se ho. DevTools device toolbar me 360px, 768px aur 1280px par test karo. Ye sahi tab hai jab kisi bhi width par sideways scrollbar na aaye, aur browser font size 20px karne par text bade ho jaye aur kuch overlap na kare."},
+  {"title": "Interview Q&A", "items": [
+    {"q": "Mobile-first design kya hai?", "a": "Base styles chhoti screens ke liye likhna, phir min-width media queries se enhance karna. Isse CSS lean hoti hai aur phones par performance achhi rehti hai."},
+    {"q": "rem vs em vs px?", "a": "px absolute hai. rem root font size se scale hota hai, typography aur spacing ke liye ideal. em current element/parent ke font size se scale hota hai, components ke liye achha hai par nested hone par compound hota hai."},
+    {"q": "100vh aur 100dvh me kya fark hai?", "a": "Mobile par 100vh sabse bade viewport ke barabar hota hai (address bar chhupi hui), to bar dikhne par content overflow ho jata hai. dvh visible area ke saath dynamically update hota hai."},
+    {"q": "Media vs container queries?", "a": "Media queries viewport/user prefs par react karti hain; container queries parent container ke size par react karti hain, jisse components portable ban jate hain."},
+    {"q": "Images ko responsive kaise banate ho?", "a": "max-width 100% + height auto; resolution switching ke liye srcset aur sizes; art direction/format ke liye picture; crop ke liye object-fit; CLS se bachne ke liye width aur height attributes."},
+    {"q": "Viewport meta tag kya hai?", "a": "Ye mobile browsers ko batata hai ki device width ko layout width maano aur initial zoom 1 rakho. Iske bina pages ~980px par render hote hain aur shrink ho jate hain."}
+  ]},
+  {"items": [
+    "Viewport meta hamesha set karo; min-width queries ke saath mobile-first banao.",
+    "Type/spacing ke liye rem, line length ke liye ch, full-height mobile sections ke liye dvh.",
+    "clamp(), min() aur max() breakpoints ke bina fluid sizing dete hain.",
+    "Container queries components ko screen ke nahi, apne parent ke hisaab se adapt karti hain.",
+    "prefers-reduced-motion, prefers-color-scheme aur hover/pointer capabilities ka respect karo."
+  ]}
+ ]
+}

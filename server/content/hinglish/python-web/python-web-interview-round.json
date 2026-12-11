@@ -1,0 +1,138 @@
+{
+ "title": "Interview Round: Python Backends",
+ "summary": "Design, debugging aur coding questions ka jawab kaise dein, AI aur customer-facing roles ke liye ek worked example ke saath.",
+ "part": "Part 4 · Django and Interviews",
+ "blocks": [
+  {"text": "Interviewers asal me kya check kar rahe hain"},
+  {"text": "Wo features ki ratti hui list shayad hi chahte hain. Wo dekhna chahte hain ki tum **ek request ko shuru se aakhir tak samjha sakte ho**, kya galat ho sakta hai ye notice karte ho aur ek sensible trade-off chunte ho. AI full stack aur Forward Deployed Engineer interviews me aksar ek uljha hua customer scenario hota hai, aur wo dekhte hain ki tum use kaise narrow down karte ho."},
+  {"title": "Kisi bhi design question ke liye kaam karne wala raasta", "steps": [
+    {"label": "Clarify", "sub": "users, size, must-haves"},
+    {"label": "Data", "sub": "tables aur ownership"},
+    {"label": "Endpoints", "sub": "methods, inputs, status codes"},
+    {"label": "Failure", "sub": "slow, down, abused"},
+    {"label": "Operate", "sub": "logs, cost, rollout"}
+  ]},
+  {"text": "Design karne se pehle do-teen sawaal pucho. Seedha tools par kood jana wo sabse common tarika hai jisse strong coders ye round haar jaate hain."},
+  {"text": "Worked scenario: company documents ke baare me sawaal puchna"},
+  {"text": "\"Ek customer chahta hai ki staff policy documents upload kare aur unke baare me sawaal puche.\" Sawaalon se shuru karo: Kitne documents aur users? Kya har koi har document dekh sakta hai? Answers kitne fresh hone chahiye? Answer galat ho to kya hoga?"},
+  {"title": "Pehla API design", "head": ["Endpoint", "Kya karta hai", "Notes"], "rows": [
+    ["`POST /documents`", "File upload karta hai", "Auth, size aur type limits, 202 aur ID return karta hai"],
+    ["`GET /documents/{id}`", "Processing status", "Owner ya team check"],
+    ["`POST /questions`", "Puchta hai aur answer stream karta hai", "SSE, rate limit, source passages cite karo"],
+    ["`POST /questions/{id}/feedback`", "Thumbs up ya down", "Tumhare evaluation set ko feed karta hai"]
+  ]},
+  {"title": "Slow kaam worker ko jata hai", "messages": [
+    {"text": "document upload"},
+    {"text": "indexing job enqueue"},
+    {"text": "202 Accepted + id"},
+    {"text": "job"},
+    {"text": "GET status"},
+    {"text": "ready"}
+  ]},
+  {"text": "Phir risks khud batao: teams ke beech documents leak hona (retrieval ko permission se filter karo, sirf final answer ko nahi), banaye hue answers (sources dikhao aur jab kuch na mile to bolo), documents ke andar chhupi instructions (model ko unpar act karne ki power mat do) aur cost (limits aur usage logs)."},
+  {"text": "Walkthrough: ek request, order me"},
+  {"title": "\"User sawaal puchta hai to kya hota hai?\" ke liye kya narrate karein", "layers": [
+    {"label": "Browser", "sub": "token ke saath HTTPS request bhejta hai"},
+    {"label": "Proxy ya load balancer", "sub": "TLS, size limit, ek copy chunta hai"},
+    {"label": "Uvicorn aur middleware", "sub": "request ID, CORS, logging"},
+    {"label": "Dependencies aur validation", "sub": "ye kaun hai, input valid hai kya"},
+    {"label": "Tumhara endpoint", "sub": "permission-filtered search, model call"},
+    {"label": "Database aur model API", "sub": "timeouts ke saath"}
+  ]},
+  {"text": "Practice ke liye ek coding task"},
+  {"text": "Ek frequent exercise: \"har user ko ek minute me N requests tak limit karo.\" Ye raha ek clear single-process version."},
+  {"title": "rate_limit.py: ek sliding window", "notes": [
+    {"text": "Clock ko pass karne se time sleep kiye bina testable ho jata hai"},
+    {"text": "Har user ke liye timestamps ki ek queue"},
+    {"text": "Jo hits window se bahar ho gaye unhe hatao"},
+    {"text": "Reject hui call record nahi hoti"}
+  ]},
+  {"text": "Ab wo bolo jo isme galat hai, unke bolne se pehle. Counts ek process me rehte hain, isliye chaar copies ho to user ko chaar guna limit mil jati hai. Restart par wo gayab ho jaate hain, aur idle users dictionary me bane rehte hain. Production me counters ko Redis jaise shared store me rakhoge, ya API gateway ka limiter use karoge."},
+  {"title": "Trade-off ko zor se bolo", "text": "\"Main isse shuru karunga kyunki ye simple hai aur ek server ke liye sahi hai. Doosra server jodte hi ye toot jayega, tab main state ko Redis me le jaunga.\" Ye ek sentence complicated pehle answer se zyada seniority dikhata hai."},
+  {"q": "Ek in-memory rate limiter 10 requests per minute allow karta hai. Service load balancer ke peeche 3 independent processes chalati hai. Ek user ko kitna mil sakta hai?", "options": [
+    "Bilkul 10 per minute",
+    "Lagbhag 30 per minute tak",
+    "Zero, kyunki processes takrate hain",
+    "10 per second"
+  ], "why": "Har process alag count karta hai. Redis jaisa shared store ek common count deta hai."},
+  {"text": "Limiter ko trace karna"},
+  {"title": "limit=2, window=60", "head": ["Time", "Pehle stored hits", "Action", "allow kya return karta hai"], "rows": [
+    ["0", "`[]`", "0 jodo", "True"],
+    ["0", "`[0]`", "0 jodo", "True"],
+    ["0", "`[0, 0]`", "full", "False"],
+    ["61", "`[0, 0]`", "dono hatao (61 seconds purane), 61 jodo", "True"]
+  ]},
+  {"text": "Dhyaan do ki reject hui call record nahi hoti. Hoti to jo client baar baar hammer karta rehta wo kabhi wapas andar nahi aa paata, jo product ko chahiye ho bhi sakta hai aur nahi bhi. Ye sawaal uthana ek achha sign hai."},
+  {"text": "Debugging questions"},
+  {"title": "Symptom, pehle shak kispar", "head": ["Symptom", "Kahan dekhein"], "rows": [
+    ["Saari requests ek saath slow", "`async def` ke andar blocking call, exhausted pool, CPU saturated"],
+    ["Ek list endpoint slow", "N+1 queries, missing index, pagination nahi"],
+    ["Locally chalta hai, deployed me fail", "Environment variables, migrations apply nahi hui, CORS origin, file system"],
+    ["Random 500 errors", "Request ID ke hisaab se logs, external timeouts, toote hue database connections"],
+    ["Stream ek saath aa jati hai", "Proxy ya compression layer jo response buffer kar rahi hai"],
+    ["Users ek doosre ka data dekhte hain", "Missing ownership filter, shared global state, galat cache key"]
+  ]},
+  {"text": "Batao ki tum guess karne se pehle wajah **kaise dhundhoge**: logs padho, reproduce karo, measure karo, ek cheez badlo."},
+  {"title": "Problems pakdo (ek classic review question)", "notes": [
+    {"text": "Global list jo har user share karta hai"},
+    {"text": "Mutable default badhta rehta hai, aur login ki zarurat nahi"},
+    {"text": "SQL injection, aur event loop par blocking call"},
+    {"text": "Poori rows return karta hai, password hashes samet, bina limit ke"}
+  ]},
+  {"title": "Review snippet ka jawab", "head": ["Problem", "Effect", "Fix"], "rows": [
+    ["f-string SQL banata hai", "SQL injection", "`term` ko parameter ki tarah pass karo"],
+    ["`results=results_cache` ek shared list hai", "Ye hamesha badhti rehti hai aur users ek doosre ki rows dekhte hain", "List ko function ke andar banao"],
+    ["`async def` ke andar blocking `db.execute`", "Har request atak jati hai", "Plain `def` ya async driver use karo"],
+    ["Users par `SELECT *`", "Password hashes leak ho sakte hain", "Named columns select karo aur response model use karo"],
+    ["Na login, na limit, na page size", "Koi bhi table dump kar sakta hai", "Dependency aur `LIMIT` jodo"]
+  ]},
+  {"text": "Customer-facing roles ke liye"},
+  {"items": [
+    {"title": "Chhota scope rakho", "text": "Ek pehla version offer karo jo ek team ke real data par dino me kaam kare."},
+    {"title": "Success ko agree karo", "text": "Banane se pehle ek measure chuno, jaise per ticket bachne wale minutes."},
+    {"title": "Simple me samjhao", "text": "Batao ye kya karta hai, kahan galat ho sakta hai aur kaun check karta hai."},
+    {"title": "Runnable chhodo", "text": "Docs, tests, config aur ek handover note."}
+  ]},
+  {"title": "Doctor, pharmacist nahi", "text": "Pharmacist wahi deta hai jo maanga jaye. Doctor pehle puchta hai ki dard kahan hai. Scenario round me \"hume ek chatbot chahiye\" ek symptom hai. Kuch prescribe karne se pehle uske peeche ki problem dhundho."},
+  {"text": "Apni project story batana"},
+  {"text": "\"Ek backend jo tumne banaya uske baare me batao\" expect karo. Achhe se samjhaya hua chhota project us bade project se behtar hai jise tum defend nahi kar sakte. Do minute ka answer is order me taiyaar karo."},
+  {"items": [
+    {"title": "Problem", "text": "Kisko chahiye tha aur kyun. Ek ya do sentences."},
+    {"title": "Shape", "text": "Main endpoints, data model aur kya kahan hosted hai."},
+    {"title": "Ek mushkil hissa", "text": "Ek real bug ya decision, tumhe jo options dikhe aur ek kyun chuna."},
+    {"title": "Proof aur limits", "text": "Kaise test kiya, kya measure kiya aur aage kya improve karoge."}
+  ]},
+  {"text": "Weak aur strong answers"},
+  {"text": "Fark aksar knowledge ka nahi hota. Strong answer specific hota hai, ek condition batata hai aur ek cost maanta hai. Apne answers zor se bolkar practice karo, kyunki jo sentence dimaag me clear lagta hai wo pehli baar aksar uljha hua nikalta hai."},
+  {"title": "Answer ko concrete banao", "head": ["Question", "Weak", "Stronger"], "rows": [
+    ["FastAPI kyun?", "Ye fast aur popular hai", "Hamara zyadatar time model calls ka wait karne me jata hai, isliye async madad karta hai, aur typed validation bad input jaldi pakad leti hai"],
+    ["Ise scale kaise karoge?", "Aur servers jodunga", "Pehle limit dhundhunga. Phir stateless copies jodunga aur database connections par nazar rakhunga"],
+    ["Kya ye secure hai?", "Hum JWT use karte hain", "Passwords hashed hain, tokens expire hote hain, aur har query owner se filter hoti hai, aur uska test bhi hai"],
+    ["Kaise pata ki ye kaam karta hai?", "Maine try kiya", "Har push par API tests, request logs aur model answers ke liye ek evaluation set"]
+  ]},
+  {"q": "Ek customer kehta hai \"hume ek AI assistant bana do\". Sabse achha pehla step kya hai?", "options": [
+    "Vector database chuno",
+    "Model fine-tune karo",
+    "Frontend likho",
+    "Puchho ki ise kaun use karega, kis task ke liye, kis data ke saath, aur success kaise naapi jayegi"
+  ], "why": "Scope aur success criteria aage ke har technical choice ko decide karte hain."},
+  {"title": "Rapid fire", "items": [
+    {"q": "Request aane aur tumhare FastAPI function ke chalne ke beech kya hota hai?", "a": "Uvicorn HTTP parse karke ASGI app ko call karta hai, middleware chalta hai, router path aur method match karta hai, dependencies resolve hoti hain, parameters validate hote hain, phir function call hota hai."},
+    {"q": "Dependencies kis kaam ki hain?", "a": "Shared setup ke liye jaise database sessions, current user, settings aur permission checks. Ye composable hain, default me per request cache hoti hain aur tests me replace ho sakti hain."},
+    {"q": "Idempotent operation kya hai, aur parwah kyun karein?", "a": "Use do baar karne ka effect ek baar jaisa hi hota hai. Clients timeouts ke baad retry karte hain, isliye payments ya orders banane ke liye idempotency key accept karo aur repeat par pehla result return karo."},
+    {"q": "Bahut badi table ko paginate kaise karoge?", "a": "Offset paging simple hai par slow ho jati hai aur data badalne par rows skip kar sakti hai. Cursor paging, jisme last dekhe gaye indexed value se filter hota hai, fast aur stable rehti hai."},
+    {"q": "GIL kya hai, aur kya ye web apps ke liye matter karta hai?", "a": "Standard CPython build me ek waqt par ek hi thread Python bytecode execute karta hai. I/O ise release kar deta hai, isliye web apps ko threads aur async se phir bhi fayda milta hai. CPU-heavy kaam processes use karta hai. Free-threaded build bhi hai, isliye check karo ki tum kaun sa build aur libraries chalate ho."},
+    {"q": "API ko version kaise karoge?", "a": "Sirf fields jodkar breaking changes se bacho. Todna pade to `/v2` jaisa naya version publish karo, ek bataye hue period tak dono support karo aur dekho ki purane ko kaun abhi bhi call karta hai."},
+    {"q": "Caching safely kaise jodoge?", "a": "Wo cache karo jo aksar padha jata hai aur kam badalta hai, data private ho to key me user ya tenant daalo, expiry set karo aur decide karo ki updates ise kaise invalidate karenge."},
+    {"q": "Ek LLM endpoint ko structured data return karna hai. Kya karoge?", "a": "Provider ke structured output feature se schema follow karne wala output maango, use Pydantic se validate karo, aur failure, truncation aur refusal ko explicitly handle karo."}
+  ]},
+  {"title": "Khud try karo", "text": "Apne aap ko record karo \"CSV files upload karne aur bad rows report karne ki API design karo\" ka jawab paanch minute me dete hue. Achhi recording file size aur kaun upload kar sakta hai ye puchti hai, kam se kam teen endpoints status codes ke saath batati hai, slow kaam worker ko deti hai, aur do cheezein batati hai jo fail ho sakti hain aur tumhe kaise pata chalega."},
+  {"items": [
+    "Clarify karo, phir data, endpoints, failures aur operations.",
+    "Apne solution ki limits aur trade-offs pehle khud batao.",
+    "Evidence ke saath debug karo: logs, reproduction, measurement.",
+    "Reviews me injection, shared state, blocking calls aur leaked fields dhundho.",
+    "Customer problems me chhota scope rakho aur success naapne ka tarika agree karo."
+  ]}
+ ]
+}

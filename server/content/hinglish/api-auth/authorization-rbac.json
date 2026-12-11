@@ -1,0 +1,129 @@
+{
+ "title": "Authorization: RBAC, Permissions aur Ownership",
+ "summary": "Roles, permissions, ownership checks, ABAC, multi-tenancy, aur number-one API bug: broken access control.",
+ "part": "Part 3 · Authorization & Security",
+ "blocks": [
+  {"text": "Zyada tar asli breaches authorization me hoti hain"},
+  {"text": "**OWASP** (Open Worldwide Application Security Project) ek non-profit hai jo sabse serious risks ki lists publish karta hai. Wo **Broken Access Control** ko #1 web risk rank karta hai, aur **BOLA** (Broken Object Level Authorization, IDOR ka doosra naam) ko apni API Security Top 10 me #1. Attackers tumhari crypto kam hi todte hain; wo `/orders/42` ko `/orders/43` karke dekhte hain ki tum check karte ho ya nahi."},
+  {"title": "Checks ki teen layers", "steps": [
+    {"label": "Authenticated?", "sub": "valid session/token"},
+    {"label": "Role / permission?", "sub": "kya ye user type ye action kar sakta hai?"},
+    {"label": "Is object ka owner?", "sub": "kya ye USKA order / tenant hai?"}
+  ], "edges": ["nahi to 401", "nahi to 403"]},
+  {"text": "Seedhe shabdon me: **authentication** ne pata kiya ki call kaun kar raha hai. **Authorization** ab decide karta hai ki ye caller *is record* par *ye action* kar sakta hai ya nahi. Ye tumhare liye koi nahi karta. Agar tumne route likha aur check bhool gaye, to wo route sab ke liye chalta hai."},
+  {"title": "Hotel ka key card", "text": "Reception tumhara ID ek baar check karke tumhe card deta hai (authentication). Phir har darwaza card ko dobara padhta hai. Guests gym aur apna room kholte hain, cleaners apni floor ke rooms kholte hain, manager sab kholta hai. Guest card room 43 isliye nahi kholta ki guest asli guest hai."},
+  {"title": "Ek request, teen sawaal, isi order me", "messages": [
+    {"text": "GET /orders/43 + cookie ya token"},
+    {"text": "kaun: req.user = { id: 1, role: \"student\" } (warna 401)"},
+    {"text": "kya students orders padh sakte hain? haan (warna 403)"},
+    {"text": "order 43 dhoondo WHERE user_id = 1"},
+    {"text": "koi row nahi"},
+    {"text": "404 Not Found"}
+  ]},
+  {"text": "`req.user` jaadu se nahi aata. `requireAuth` ek middleware hai jo tum likhte ho: wo session cookie ya token check karta hai (pichhle lectures), phir identity ko `req.user` par rakhta hai aur `next()` call karta hai. Iske baad ka har check wahin se padhta hai, client ne body ya URL me jo type kiya us se kabhi nahi."},
+  {"text": "RBAC: Role-Based Access Control"},
+  {"text": "Users ko **roles** milte hain; roles **permissions** se map hote hain. Code me tum permissions check karte ho, role names nahi, isliye naya role add karne par code change nahi karna padta."},
+  {"title": "Roles se permissions matrix", "head": ["Permission", "student", "mentor", "admin"], "rows": [
+    ["`course:read`", "yes", "yes", "yes"],
+    ["`course:write`", "no", "yes", "yes"],
+    ["`submission:create`", "yes", "no", "no"],
+    ["`submission:grade`", "no", "yes", "yes"],
+    ["`user:delete`", "no", "no", "yes"],
+    ["`billing:read`", "no", "no", "yes"]
+  ]},
+  {"title": "Permission middleware", "notes": [
+    {"text": "Production me ye aksar DB table me hota hai taaki admins edit kar sakein"},
+    {"text": "Deny by default: unknown role ko empty list milti hai"},
+    {"text": "401 = login nahi, 403 = login hai par allowed nahi"},
+    {"text": "Middleware chain policy ki tarah padhti hai: authenticate, phir authorize, phir act"}
+  ]},
+  {"text": "Ownership checks (jo hissa log bhool jaate hain)"},
+  {"text": "Role batata hai ki tum *kis tarah* ke user ho. Wo ye nahi batata ki order 43 tumhara hai. Har us endpoint ke liye jo id leta hai, query khud caller tak scoped honi chahiye."},
+  {"text": "Do alag sawaal. \"Kya ek **student** orders dekh sakta hai?\" role check hai. \"Kya order 43 **is** student ka hai?\" ownership check hai. Pehla pass karne se doosre ke baare me kuch nahi pata chalta. Sabse simple fix hai owner id ko database query ke andar daalna."},
+  {"tabs": [
+    {"label": "Vulnerable (IDOR)", "notes": [
+      {"text": "Authenticated hai, par ownership kabhi check nahi hui"}
+    ]},
+    {"label": "Fixed", "notes": [
+      {"text": "Data layer par filter lagao taaki bhoolna mushkil ho"},
+      {"text": "404 (403 nahi) confirm nahi karta ki order exist karta hai"}
+    ]}
+  ]},
+  {"title": "Mass assignment", "text": "`User.update(req.body)` client ko `{\"role\":\"admin\"}` bhejne deta hai aur wo khud ko promote kar leta hai. Har endpoint ke liye fields whitelist karo (zod schema, DTO). Ye OWASP API ki \"BOPLA\" (Broken Object Property Level Authorization) family hai."},
+  {"title": "Whitelist ke saath safe update", "notes": [
+    {"text": "strictObject role ya isAdmin jaisi unknown keys ko chupchaap girane ki jagah reject karta hai"},
+    {"text": "\"Meri apni profile\" endpoints ke liye id token se aati hai, body ya URL se kabhi nahi"}
+  ]},
+  {"q": "Update ko `req.body` seedha database ko dene ki jagah allowed fields ki list se validate kyun karte hain?", "options": ["Taaki client wo fields set na kar sake jo `role` jaise uske control me nahi hone chahiye", "Request ko chhota karne ke liye", "Kyunki JSON roles hold nahi kar sakta", "Taaki user ko login ki zarurat na pade"], "why": "Body me kya hai ye client decide karta hai. Sirf wahi fields chuno jo user ko badalne chahiye."},
+  {"text": "Decisions ko hote dekho"},
+  {"text": "Is chhoti script me koi server nahi hai, isliye tum rules ko akele dekh sakte ho. Ise `node authz.js` se chalao."},
+  {"title": "authz.js", "notes": [
+    {"text": "Sawaal 1: kya hum jaante hain tum kaun ho?"},
+    {"text": "Sawaal 2: kya tumhara role is tarah ka kaam kar sakta hai?"},
+    {"text": "Sawaal 3: kya ye record tumhara hai? Admins stated exception hain"}
+  ]},
+  {"title": "Wahi paanch calls, trace ke saath", "head": ["Caller aur target", "Logged in?", "`order:read` hai?", "Row match?", "Reply"], "rows": [
+    ["Koi nahi, order 42", "Nahi", "Puchha nahi", "Puchha nahi", "401"],
+    ["Guest, order 42", "Haan", "Nahi", "Puchha nahi", "403"],
+    ["Asha, order 42", "Haan", "Haan", "Haan, uska", "200"],
+    ["Asha, order 43", "Haan", "Haan", "Nahi", "404"],
+    ["Admin, order 43", "Haan", "Haan", "Admin rule", "200"]
+  ]},
+  {"title": "Kisi aur ke record ke liye 403 ya 404?", "text": "403 bolta hai \"ye exist karta hai, par tumhara nahi hai\", jisse attacker ko pata chal jaata hai ki order 43 asli hai. Kai APIs un records ke liye **404** deti hain jo caller dekh nahi sakta. 403 un actions ke liye rakho jo poora role nahi kar sakta, jaise student ka delete-user route call karna."},
+  {"text": "Roles store karna aur kin attacks ki ummeed rakhein"},
+  {"text": "Shuru me hard-coded object theek hai. Jab admins ko bina deploy ke roles banane ya edit karne hon, to use tables me le jao. User ke roles hote hain, aur role ki permissions hoti hain. Dono links many-to-many hain, isliye har ek ko join table chahiye."},
+  {"title": "User se haan ya na tak", "steps": [
+    {"label": "users", "sub": "id, email"},
+    {"label": "user_roles", "sub": "user_id, role_id"},
+    {"label": "roles", "sub": "id, name"},
+    {"label": "role_permissions", "sub": "role_id, permission"},
+    {"label": "permission set", "sub": "per user cached"}
+  ]},
+  {"title": "Privilege escalation: wo rights paana jo diye nahi gaye", "head": ["Kind", "Attacker kya karta hai", "Defence"], "rows": [
+    ["**Horizontal**", "Same role wale doosre user tak pahunchta hai: `/orders/42` ko `/orders/43` karta hai", "Har query ke andar owner ya tenant id"],
+    ["**Vertical**", "Higher role tak pahunchta hai: `/admin/users` call karta hai, ya `{\"role\":\"admin\"}` bhejta hai", "Har route par permission middleware, writable fields ki allow-list"],
+    ["Bhoola hua route", "`/export` ya bina check wala purana `/v1` path dhoondh leta hai", "Deny by default: poore router par auth lagao, phir public routes jaan-boojh kar kholo"],
+    ["Purane rights", "Demote hone ke baad bhi token use karta rehta hai", "Token ki chhoti life, ya sensitive actions ke liye role dobara padho"]
+  ]},
+  {"title": "Sirf success nahi, refusals bhi test karo", "notes": [
+    {"text": "supertest port khole bina tumhari app ko requests bhejta hai"},
+    {"text": "Tumhara apna helper jo test login banata hai"},
+    {"text": "Har us route ke liye jo id leta hai aisa ek test likho"}
+  ]},
+  {"title": "Khud try karo", "text": "`authz.js` me ek `support` role add karo jo **kisi bhi** order ko padh sake par submissions create na kar sake. Support ke kisi aur user ka order padhne par ek log line add karo. Sahi result: support ko order 42 aur 43 dono par 200 milta hai, `guest` ko ab bhi 403, Asha ko order 43 par ab bhi 404, aur log me sirf support ke reads aate hain (ye log **audit trail** ki shuruaat hai)."},
+  {"text": "RBAC ke aage"},
+  {"text": "Roles kaafi nahi hote jab rule details par depend kare, jaise kaun, kaun sa record, ya kab. Ye common models hain."},
+  {"head": ["Model", "Decision kis par based", "Example", "Kab use karein"], "rows": [
+    ["RBAC", "User ka role", "mentors grade kar sakte hain", "Kuch stable job functions"],
+    ["ABAC", "User, resource, context ke attributes", "doctors apne hospital ke patients ke records padhte hain, shift ke dauran", "Fine-grained, kai conditions"],
+    ["ReBAC", "Graph me relationships", "edit kar sakte ho agar doc ke folder ki team ke member ho (Google Drive, Zanzibar)", "Sharing, nested resources"],
+    ["ACL", "Per-object list ki kaun kya kar sakta hai", "file in 3 logon ke saath shared", "Chhote scale ki sharing"]
+  ]},
+  {"text": "Multi-tenancy"},
+  {"text": "Kai companies ko serve karne wala SaaS kabhi unke beech data leak nahi kar sakta. Har row par `tenantId` rakho, use authenticated identity se nikaalo (client ke bheje field se kabhi nahi), aur centrally enforce karo: ORM scopes, middleware ya **Postgres Row Level Security** taaki bhoola hua `WHERE` bhi leak na kar sake."},
+  {"text": "**Row Level Security** (RLS) ek filter hai jo database har query me khud lagata hai."},
+  {"text": "Normally har query ko `WHERE tenant_id = ...` yaad rakhna padta hai, aur ek bhooli hui line data leak kar deti hai. Row Level Security wo rule database me le jaata hai, jo use khud lagata hai. Ise usi database user se test karo jo tumhari app use karti hai, kyunki owners aur superusers ise bypass kar sakte hain."},
+  {"title": "Postgres Row Level Security", "notes": [
+    {"text": "Table owners RLS ko bypass karte hain jab tak FORCE ROW LEVEL SECURITY use na karo; app ko non-owner role se connect karna chahiye"},
+    {"text": "Database khud har query par filter enforce karta hai"}
+  ]},
+  {"text": "Golden rule: authorization checks server par hone chahiye. Frontend me button chhupana sirf UX hai, security nahi. Attacker curl se seedha tumhari API par aayega."},
+  {"q": "User A `GET /invoices/981` call karta hai jahan invoice 981 user B ka hai, aur use data mil jaata hai. Ye kaun si vulnerability hai?", "options": ["XSS", "BOLA / IDOR", "CSRF", "SQL injection"], "why": "Broken Object Level Authorization: endpoint ne caller ko authenticate kiya par kabhi verify nahi kiya ki wo object ka owner hai."},
+  {"text": "Tokens, scopes aur claims"},
+  {"text": "Third-party ya machine access ke liye tokens **scopes** (`orders:read`, `orders:write`) le jaate hain. Unhe permissions ki tarah check karo. JWT me `role` rakhna convenient hai, par yaad rakho ki wo expiry tak purana ho sakta hai; sensitive operations ke liye database dobara check karo. Least privilege prefer karo: jo kaam kare utne minimum scopes aur sabse chhoti life ke tokens issue karo."},
+  {"title": "Interview round", "items": [
+    {"q": "RBAC vs ABAC?", "a": "RBAC role se access deta hai; simple aur auditable. ABAC policies ke zariye attributes (user dept, resource owner, time, IP) evaluate karta hai; zyada flexible par manage aur debug karna mushkil."},
+    {"q": "IDOR kya hai aur use kaise rokte hain?", "a": "Insecure Direct Object Reference: client ki di hui id par bharosa karna. Rokne ke liye queries ko authenticated user/tenant tak scope karo, central policy layer me ownership check karo, aur unguessable ids defence in depth ke roop me use karo (kabhi akeli defence nahi)."},
+    {"q": "Authorization kahan enforce hona chahiye?", "a": "Server par, data ke jitna paas ho sake, har request par, deny by default. Frontend checks sirf cosmetic hain."},
+    {"q": "Principle of least privilege?", "a": "Har user, service aur token ko sirf wahi permissions milti hain jo uske kaam ke liye zaroori hain, aur kuch nahi; isse bugs aur compromise ka blast radius limit hota hai."}
+  ]},
+  {"items": [
+    "Teen checks: authenticated, role/permission se permitted, is object ka owner.",
+    "Permissions check karo, role names nahi; deny by default.",
+    "DB queries ko user/tenant se scope karo; defence in depth ke liye RLS use karo.",
+    "Mass assignment rokne ke liye writable fields whitelist karo.",
+    "Broken access control aur BOLA real-world ke #1 API bugs hain.",
+    "UI chhupana security nahi hai; server decide karta hai."
+  ]}
+ ]
+}

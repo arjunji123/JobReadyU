@@ -1,0 +1,153 @@
+{
+ "title": "pandas: Load, Inspect & Filter Data",
+ "summary": "CSV, Excel aur JSON ko tables me padho, bharosa karne se pehle dekho, aur jo rows chahiye bas wahi nikalo.",
+ "part": "Part 6 · Build & Interview",
+ "blocks": [
+  {"text": "pandas kyun?"},
+  {"text": "Customer ek export bhejta hai: idhar-udhar spaces, commas wale numbers, khaali cells, ek hi row do baar. Tum ise `csv` module aur loops se theek kar sakte ho. **pandas** ek third-party library hai jo wahi kaam poore columns par, kuch lines me kar deti hai. Forward Deployed Engineers aur AI developers ko ye kaam baar-baar milta hai, kyunki application ya model use kare, usse pehle data clean karna padta hai."},
+  {"title": "Ek spreadsheet jise tum code se chalate ho", "text": "Ek spreadsheet socho jisme named columns aur numbered rows hain. Click aur drag karne ke bajay tum har step likh dete ho. Agle hafte jab nayi file aaye, to wahi steps dobara chala dete ho."},
+  {"text": "Virtual environment me install karo"},
+  {"title": "Ek fresh project (macOS ya Linux)", "notes": [
+   {"text": "Is project ke liye ek private environment"},
+   {"text": "Windows PowerShell: .venv\\Scripts\\Activate.ps1"},
+   {"text": "openpyxl wo hai jo pandas .xlsx padhne aur likhne ke liye use karta hai"},
+   {"text": "Check karo ki asal me kaunsa version mila"}
+  ]},
+  {"text": "uv ke saath yahi step `uv add pandas openpyxl` hai. Ye do lectures **pandas 3** use karte hain, jise Python 3.11 ya naya chahiye. Sab ise `pd` ke naam se import karte hain."},
+  {"title": "Online ke purane jawab", "text": "Search me jo kuch milta hai uska bahut sa hissa pandas 1 ya 2 ke liye likha gaya tha. pandas 3 me text columns ka type `str` hota hai (`object` nahi), aur filtered copy ko badalne se original table nahi badalti. Dono baatein neeche dikhayi gayi hain."},
+  {"text": "Series aur DataFrame"},
+  {"text": "pandas ke do main objects hain. **Series** values ka ek column hai, har value ke saath ek label. **DataFrame** ek table hai: kai Series side by side, jo same row labels share karti hain. In row labels ko **index** kehte hain."},
+  {"title": "DataFrame ek index share karne wale columns hain", "rows": [
+   {"label": "index"},
+   {"label": "item"},
+   {"label": "price"},
+   {"label": "qty"}
+  ], "caption": "Yahan har line table ka ek column hai, side me ghuma kar banayi gayi. Highlighted `price` column akela ek Series hai."},
+  {"title": "Dono ko haath se banana", "notes": [
+   {"text": "index har value ko ek label deta hai, kuch kuch dict keys ki tarah"},
+   {"text": "Maths har value par lagta hai: loop ki zarurat nahi"},
+   {"text": "Lists ka dict: har key ek column ban jati hai"},
+   {"text": "Ek naya column, jo tumhare liye row by row calculate hota hai"}
+  ]},
+  {"text": "Columns me socho, rows me nahi. Agar DataFrame par `for` likhte pakde jao, to ruko aur column operation dhundho. Wo aam taur par chhota aur bahut tez hota hai."},
+  {"text": "Files padhna"},
+  {"text": "Ye script ek baar chalao, jo jaan-boojhkar ek messy file banati hai. Ye lecture aur agla dono ise use karte hain."},
+  {"title": "make_data.py", "notes": [
+   {"text": "Extra spaces, aur number ke andar ek comma"},
+   {"text": "N/A: pandas ise missing maanta hai"},
+   {"text": "Ek date jo date hai hi nahi"},
+   {"text": "Wahi order dobara"},
+   {"text": "City hai hi nahi"}
+  ]},
+  {"text": "CSV"},
+  {"title": "read_csv", "notes": [
+   {"text": "IDs ko text rakho, warna 007 chupchaap 7 ban jata hai"}
+  ]},
+  {"text": "`NaN` (\"not a number\") wo tarika hai jisse pandas aam taur par missing value dikhata hai, text column me bhi. Real files ko aksar inme se ek-do options chahiye hote hain."},
+  {"title": "read_csv ke options jo tumhe sach me chahiye honge", "head": ["File ki problem", "Option"], "rows": [
+   ["`;` ya tabs se separated", "`sep=\";\"` ya `sep=\"\\t\"`"],
+   ["`UnicodeDecodeError` (aksar Windows par save ki hui file)", "`encoding=\"cp1252\"`, ye confirm karne ke baad ki wo kahan se aayi"],
+   ["IDs ya phone numbers ke leading zeros chale jate hain", "`dtype={\"phone\": \"str\"}`"],
+   ["Custom \"missing\" words jaise `-` ya `TBD`", "`na_values=[\"-\", \"TBD\"]`"],
+   ["Numbers jo `1,200` likhe hain", "`thousands=\",\"`"],
+   ["Asli header ke upar title lines", "`skiprows=2`"],
+   ["Sirf kuch columns chahiye", "`usecols=[\"order_id\", \"amount\"]`"],
+   ["Bahut badi file par pehli quick nazar", "`nrows=1000`"]
+  ]},
+  {"text": "Excel"},
+  {"text": "Ye maan kar chalta hai ki tumhare paas `targets.xlsx` naam ka apna workbook hai, jisme `Q1` naam ki sheet hai aur header ke upar do title rows hain."},
+  {"title": "read_excel", "notes": [
+   {"text": "Iske bina sirf pehli sheet milti hai"},
+   {"text": "Title rows ko kood jao"},
+   {"text": "Engine ka naam do: pandas 3.1 warn karta hai ki iska default badal sakta hai"},
+   {"text": "None ka matlab har sheet, name se DataFrame ke dict ki tarah"}
+  ]},
+  {"text": "JSON"},
+  {"text": "`pd.read_json` un files ke liye hai jo pehle se table-shaped hain, jaise flat objects ki list. API replies aksar nested hote hain, aur `pd.json_normalize` unhe flatten karta hai."},
+  {"title": "Flat aur nested JSON", "notes": [
+   {"text": "pandas 3 ko path ya file-like object chahiye, isliye string ko StringIO me wrap karo"},
+   {"text": "Socho ye json.load ya API call se aaya hai"},
+   {"text": "Nested keys user.name jaise columns ban jati hain"}
+  ]},
+  {"title": "JSON Lines", "text": "Logs aur AI training data aksar `.jsonl` me aate hain: har line par ek JSON object. Ise `pd.read_json(\"events.jsonl\", lines=True)` se padho."},
+  {"text": "Haath lagane se pehle dekho"},
+  {"title": "Pehle chhe sawaal", "notes": [
+   {"text": "(rows, columns). Brackets nahi: ye method nahi hai"},
+   {"text": "amount str hai, isliye abhi use jod nahi sakte"},
+   {"text": "Har column me missing values"},
+   {"text": "paid, Paid aur PAID ko teen alag values dikhata hai"},
+   {"text": "Wo rows jo pehle ki row ko exactly repeat karti hain"}
+  ]},
+  {"text": "Bade tables par do aur madad karte hain: `orders.info()` types, non-missing counts aur memory use dikhata hai, aur `orders.describe()` numeric columns ka summary deta hai (sabse chhota, sabse bada, average, aur aise)."},
+  {"text": "Dhyan do ki `order_date` zero missing values dikhata hai, phir bhi do rows me \"not known\" likha hai. pandas sirf wahi gintaa hai jo wo missing pehchanta hai. Hamesha kuch asli values apni aankhon se padho."},
+  {"text": "Walkthrough: file se ek jawab tak"},
+  {"text": "Sawaal: har paid order ki value kitni hai, jabki amounts `\"1,200\"` jaise text me aaye hain? Dekho ek column ka type kaise badalta hai."},
+  {"title": "Pehle text, phir number", "notes": [
+   {"text": "Ek comma ne poore column ko text bana diya; N/A missing pehchana gaya"},
+   {"text": "thousands reader ko batata hai ki comma ka kya matlab hai"},
+   {"text": "sum aur count missing values chhod dete hain; len har row ginta hai"}
+  ]},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [
+   ["`KeyError: 'amount'`", "Header me spaces hain ya spelling alag hai", "`df.columns.tolist()` print karo; `df.columns.str.strip()` se strip karo"],
+   ["`sum()` text ko jod deta hai", "Column `str` hai, numeric nahi", "`pd.to_numeric` se convert karo"],
+   ["`The truth value of a Series is ambiguous`", "Masks ke beech `and` / `or` use kiya", "Brackets ke saath `&` / `|` use karo"],
+   ["`FileNotFoundError`", "Script kisi aur folder se chalayi", "Project folder se chalao ya path banao"]
+  ]},
+  {"text": "Columns aur rows select karna"},
+  {"text": "Naam ke saath square brackets ek column chunte hain. Rows aur columns saath me chunne ke liye `.loc` (**label** se) ya `.iloc` (**position** se, 0 se ginti) use karo. Dono pehle rows lete hain, phir columns."},
+  {"title": "Brackets, loc aur iloc", "notes": [
+   {"text": "Ek naam se Series milti hai"},
+   {"text": "Naamon ki list (double brackets) se DataFrame milta hai"},
+   {"text": "Row label pad, column label price"},
+   {"text": "Pehli row, doosra column"},
+   {"text": "loc slice end label ko INCLUDE karta hai"},
+   {"text": "iloc slice end ko exclude karta hai, list ki tarah"}
+  ]},
+  {"text": "Rows filter karna"},
+  {"text": "Column par comparison se `True` aur `False` ki ek Series milti hai, jise **mask** kehte hain. Mask ko brackets me daalo aur sirf `True` rows bachti hain."},
+  {"title": "stock[stock[\"qty\"] > 0] kaise kaam karta hai", "steps": [
+   {"label": "qty column", "sub": "10, 0, 4, 0"},
+   {"label": "compare > 0", "sub": "True, False, True, False"},
+   {"label": "True rows rakho", "sub": "pen aur bag"}
+  ]},
+  {"title": "Filter karo, phir safely update karo", "notes": [
+   {"text": "& ka matlab and. Har comparison ko apne brackets chahiye"},
+   {"text": "isin list ki kisi bhi value se match karta hai"},
+   {"text": "~ ka matlab not; loc columns bhi chunta hai"},
+   {"text": "ONE step me update karo: rows aur column ek hi loc ke andar"},
+   {"text": "Sorting nayi table return karti hai; stock nahi badalta"}
+  ]},
+  {"title": "Python logic vs column logic", "head": ["Tumhara matlab", "Plain Python", "pandas columns"], "rows": [
+   ["dono true hain", "`and`", "`&`"],
+   ["koi ek true hai", "`or`", "`|`"],
+   ["not", "`not`", "`~`"],
+   ["kai values me se ek", "`x in [..]`", "`col.isin([..])`"]
+  ]},
+  {"tabs": [
+   {"label": "Kuch nahi hota", "notes": [
+    {"text": "Do bracket steps: tum ek temporary copy edit karte ho, aur pandas warn karta hai"}
+   ]},
+   {"label": "Kaam karta hai", "notes": [
+    {"text": "Original table par ek step"}
+   ]}
+  ]},
+  {"text": "Isse **chained assignment** kehte hain. pandas 3 ka rule simple hai: select karke jo bhi milta hai wo copy ki tarah behave karta hai. Table badalni hai to seedha usi table me assign karo."},
+  {"q": "DataFrame `df` me numeric columns `age` aur `score` hain. Kaunsi line wo rows rakhti hai jahan age 18 se zyada aur score 50 se zyada hai?", "options": ["`df[df[\"age\"] > 18 and df[\"score\"] > 50]`", "`df[df[\"age\"] > 18 & df[\"score\"] > 50]`", "`df[(df[\"age\"] > 18) & (df[\"score\"] > 50)]`", "`df.iloc[age > 18, score > 50]`"], "why": "`and` poore columns ko combine nahi kar sakta, aur `&` `>` se zyada tight bind hota hai, isliye har comparison ko brackets chahiye."},
+  {"q": "Ek CSV column `pincode` me `004512` jaisi values hain. Zeros kaise bachaoge?", "options": ["`read_csv` ko `dtype={\"pincode\": \"str\"}` pass karo", "Padhne ke baad `.astype(\"str\")` call karo", "`thousands=\",\"` pass karo", "Kuch nahi: pandas default me unhe rakhta hai"], "why": "Default me column number ki tarah padha jata hai aur zeros chale jate hain. Baad me text me convert karne se wo wapas nahi aate."},
+  {"title": "Interview questions", "items": [
+   {"q": "Series vs DataFrame?", "a": "Series ek akela labelled column hai. DataFrame ek index share karne wale columns ki table hai. DataFrame se ek column select karne par Series milti hai."},
+   {"q": "`loc` vs `iloc`?", "a": "`loc` label se select karta hai aur slice ka end include karta hai. `iloc` integer position se select karta hai aur end exclude karta hai."},
+   {"q": "pandas 3 me Copy-on-Write kya hai?", "a": "Har selection ya method result ek alag copy ki tarah behave karta hai, isliye use badalne se original nahi badalta. Asli copying pandas tab tak taalta hai jab tak write na ho. Isliye chained assignment ab kaam nahi karta."},
+   {"q": "Tumhe ek unknown file mili. Sabse pehle kya check karoge?", "a": "Kuch badalne se pehle: shape, rows ka sample, column types, har column me missing values, category columns ki distinct values aur duplicates."}
+  ]},
+  {"title": "Khud try karo", "text": "`orders.csv` ko `customer_id` text ke saath load karo, phir sirf wahi rows print karo jinka status `paid` hai, kisi bhi letter case me, aur sirf `order_id` aur `city` dikhao. Hint: `.str.strip().str.lower()`. Sahi result me orders 1001 aur 1002 honge, aur koi refunded order nahi."},
+  {"items": [
+   "venv me install karo: `python -m pip install pandas openpyxl`.",
+   "Series ek column hai; DataFrame shared index wali table hai.",
+   "`read_csv`, `read_excel`, `read_json` aur `json_normalize` data andar late hain. IDs ko `str` rakho.",
+   "`head`, `dtypes`, `isna().sum()`, `value_counts()` aur `duplicated()` se inspect karo.",
+   "`&`, `|`, `~` aur brackets ke saath masks se filter karo.",
+   "Ek hi `df.loc[rows, column] = value` se update karo."
+  ]}
+ ]
+}

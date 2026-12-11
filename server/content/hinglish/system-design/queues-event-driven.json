@@ -1,0 +1,162 @@
+{
+ "title": "Message Queues aur Event-Driven Design",
+ "summary": "Kafka aur RabbitMQ ke concepts, delivery guarantees, idempotency, DLQs aur outbox pattern.",
+ "part": "Part 3 · Resilient Systems",
+ "blocks": [
+  {"text": "Jab service A, service B ko synchronously call karti hai, to A utni hi tez aur reliable hoti hai jitni B. **Message queue** dono ke beech ek durable buffer rakh deti hai. A ek message daal kar aage badh jaati hai; B apni raftaar se process karti hai. Bhejne wala **producer** hai, lene wala **consumer** (aksar background **worker** process), messages rakhne wala server **broker** hai, aur **ack** (acknowledgement) consumer ka \"ho gaya\" kehna hai. Isse **decoupling**, **load levelling** (spikes absorb karna), **retries**, aur kai consumers ko **fan-out** milta hai."},
+  {"text": "Sync vs async: queue kab apni jagah kamati hai"},
+  {"left": {"title": "Synchronous call", "items": ["Caller jawab ka wait karta hai", "Callee fail ho to caller bhi fail", "Tab achha jab user ko result abhi chahiye (login, balance check)"]}, "right": {"title": "Asynchronous message", "items": ["Caller turant wapas aa jaata hai", "Callee down ho sakta hai, message wait karta hai", "Emails, thumbnails, analytics, payments post-processing ke liye achha"]}},
+  {"title": "Async order flow: user sirf step 1 ka wait karta hai", "caption": "202 Accepted ka matlab: mil gaya, baad me process hoga. order.created event ka naam hai.", "steps": [
+    {"label": "POST /orders", "sub": "order save karo, 202 reply"},
+    {"label": "Queue", "sub": "order.created"},
+    {"label": "Workers", "sub": "invoice, stock, email"},
+    {"label": "User ko notify karo", "sub": "push ya email"}
+  ], "edges": ["publish", "consume", "done"]},
+  {"text": "Sabse chhoti queue jo idea dikhaye"},
+  {"text": "Real brokers se pehle ye toy chalao. Message queue se tabhi nikalta hai jab handler succeed ho. Fail ho to wo dobara try ke liye wapas jaata hai, aur teen tries ke baad use **dead-letter queue** me alag rakh diya jaata hai (un messages ki side queue jo process nahi ho paaye)."},
+  {"title": "mini-queue.js - ack, retry, dead letter", "notes": [
+    {"text": "Ack kaam ke baad aata hai. Agar kaam ke beech process mar jaye, to real broker message dobara deliver karta."},
+    {"text": "Fail hue messages peeche chale jaate hain, taaki ek kharab message baaki ko block na kare."},
+    {"text": "Jo message kabhi kaam nahi karta, uski retrying band honi chahiye."}
+  ]},
+  {"title": "Run ka trace", "head": ["Message", "Kya galat tha", "Outcome"], "rows": [
+    ["m1", "Kuch nahi", "Turant acked"],
+    ["m2", "Kharab address: permanent", "Teen failures, phir dead-letter queue"],
+    ["m3", "Mail server ek pal ke liye atka: temporary", "Doosri try me succeed"]
+  ]},
+  {"text": "Ye toy messages ko memory me rakhta hai, isliye restart par wo lost ho jaate hain, aur ye turant retry karta hai. Real broker messages ko disk par save karta hai, aam taur par kai machines par, aur tum tries ke beech badhta hua delay jodte ho."},
+  {"text": "Do models: queue vs log"},
+  {"title": "RabbitMQ (broker) vs Kafka (distributed log)", "head": ["Aspect", "RabbitMQ / SQS style", "Kafka style"], "rows": [
+    ["Model", "Smart broker, messages exchanges ke through queues me route hote hain", "Append-only partitioned log, consumers offsets track karte hain"],
+    ["Consumption ke baad", "Ack hote hi message hat jaata hai", "Retention expire hone tak message rehta hai; replay ho sakta hai"],
+    ["Ordering", "Per queue (competing consumers se kamzor)", "Per partition guaranteed"],
+    ["Consumers scale karna", "Queue par competing consumers jodo", "Classic consumer group: har partition par zyada se zyada ek active consumer"],
+    ["Throughput", "Das hazaaron msg/s", "Lakhon se millions msg/s"],
+    ["Best for", "Task queues, complex routing, RPC-like jobs", "Event streams, analytics, history replay karna"],
+    ["Routing", "Exchanges: direct, topic, fanout, headers", "Producer topic aur partition chunta hai"]
+  ]},
+  {"text": "Kafka 5 concepts me"},
+  {"title": "3 partitions aur ek consumer group wala Kafka topic", "caption": "Dono consumers ek hi group ke hain, jiska naam billing hai.", "edges": [{"label": "key hash"}, null, null, null, null, null]},
+  {"items": [
+    "**Topic**: events ki naam wali stream (`orders`). Parallelism ke liye **partitions** me bati hoti hai.",
+    "**Partition**: ordered, immutable log. Same key wale messages same partition me jaate hain, isliye per-key order bachta hai (order 77 ke saare events order me rehte hain).",
+    "**Offset**: partition me message ki position. Consumers progress yaad rakhne ke liye offsets commit karte hain.",
+    "**Consumer group**: kaam share karne wale consumers; group me har partition ek samay me ek hi consumer padhta hai. Alag groups me se har ek ko har message milta hai (**fan-out**). Kafka 4.2 *share groups* bhi deta hai, jisme kai consumers ek partition ko task queue ki tarah share karte hain aur strict ordering chhod dete hain.",
+    "**Replication**: har partition ka ek leader aur doosre brokers par followers hote hain; 3 replicas ke saath `acks=all` (saari in-sync copies ka wait) plus `min.insync.replicas=2` (kam se kam do chahiye) broker kho dene se bachata hai."
+  ]},
+  {"text": "Ek partition ek checkout line hai. Ek hi line ke log order me serve hote hain, par do lines ke beech koi vaada nahi. Key decide karti hai ki tum kaun si line join karoge, isliye **order 77** ki har cheez ek hi line me lagti hai."},
+  {"q": "Ek Kafka topic me 3 partitions hain aur classic consumer group me 5 consumers. Kya hota hai?", "options": ["Saare 5 partitions ko message by message share karte hain", "Har message 5 baar process hota hai", "Teen consumers ko ek-ek partition milta hai aur do khaali baithe rehte hain", "Kafka do aur partitions bana deta hai"], "why": "Classic group me ek partition ka sirf ek active consumer hota hai, isliye partition count parallelism ki seema tay karta hai. Bache hue consumers tab kaam aate hain jab koi doosra fail ho."},
+  {"text": "Offsets, trace kiye hue"},
+  {"title": "Ek partition, do groups ne apni raftaar se padha", "rows": [
+    {"label": "offset"},
+    {"label": "event"},
+    {"label": "billing group"},
+    {"label": "analytics group"}
+  ], "caption": "Committed offset agle padhne wale message ki position hai. Billing ka lag 2 hai (offsets 4 aur 5), analytics ka lag 5. Padhne se kuch delete nahi hota."},
+  {"title": "Wahi ideas Kafka command line tools ke saath", "notes": [
+    {"text": "Teen partitions har classic group me teen tak active consumers allow karte hain. Teen replicas ke liye kam se kam teen brokers chahiye."},
+    {"text": "Wahi group name dekar doosri copy start karo aur partitions baant diye jaate hain. Is reassignment ko **rebalance** kehte hain."},
+    {"text": "Har partition ke liye committed offset, newest offset aur dono ka farq print karta hai: yahi lag hai."}
+  ]},
+  {"text": "Offsets ya to har kuch seconds me automatically commit hote hain (Kafka Java client ka default) ya tumhare code se. Automatic commit kisi message ko done mark kar sakta hai jab tum abhi uspar kaam kar rahe ho, jisse crash par loss ka risk hai. Jo kaam matter karta hai uske liye auto commit band karo aur processing ke baad commit karo."},
+  {"text": "Delivery guarantees"},
+  {"head": ["Guarantee", "Matlab", "Kaise hota hai", "Use"], "rows": [
+    ["At-most-once", "Kabhi duplicate nahi, lost ho sakta hai", "Processing se pehle ack/commit offset", "Metrics, non-critical logs"],
+    ["At-least-once", "Kabhi lost nahi, duplicate ho sakta hai", "Process karo, phir ack. Ack se pehle crash ka matlab redelivery", "Zyada tar systems ka default"],
+    ["Exactly-once (effect)", "Asar me ek hi baar process hua", "At-least-once + ek consumer jo repeats ko ignore kare", "Payments, inventory"]
+  ]},
+  {"title": "Sachchi baat", "text": "Unreliable network par asli end-to-end exactly-once delivery mumkin nahi hai. Hum jo banate hain wo hai **at-least-once delivery + idempotent processing = exactly-once effect**. Kafka transactions exactly-once sirf Kafka ke andar read-process-write ke liye dete hain."},
+  {"text": "Idempotency: duplicates ko harmless banana"},
+  {"text": "Koi operation **idempotent** hai agar use do baar chalane ka asar ek baar jaisa ho. `status = shipped` set karna idempotent hai; `balance = balance - 100` nahi. Non-idempotent kaam ke liye ek unique message ya request ID record karo aur repeats ko skip karo."},
+  {"text": "Light switch aur doorbell ko compare karo. \"ON karo\" switch ko paanch baar dabane se light on hi rehti hai, ek baar jaisi: repeat karna safe hai. Doorbell paanch baar dabane se paanch baar bajti hai: safe nahi. Queues kabhi kabhi do baar dabaengi **hi**, isliye apne doorbells ko switches bana do."},
+  {"title": "Duplicate kaise hota hai", "messages": [
+    {"text": "message m1"},
+    {"text": "100 charge karo (commit)"},
+    {"text": "ack lost: consumer crash"},
+    {"text": "m1 phir se"},
+    {"text": "m1 pehle dekha ja chuka: skip"}
+  ]},
+  {"title": "idempotent-consumer.js", "notes": [
+    {"text": "Producer ko ID har payment ke liye ek baar banani chahiye, har retry par nayi nahi."},
+    {"text": "db.tx tumhari library ke transaction helper ki jagah hai: ID row aur paise ka change saath commit hote hain."},
+    {"text": "Primary key repeat insert ko kuch karne nahi deti, isliye rowCount 0 hota hai."},
+    {"text": "Duplicate delivery yahan chupchaap khatam ho jaati hai."},
+    {"text": "Commit ke baad ack karo. Beech me crash sirf ek harmless redelivery karwata hai."}
+  ]},
+  {"q": "Consumer ek payment process karta hai, phir apna Kafka offset commit karne se pehle crash ho jaata hai. Restart par kya hota hai?", "options": ["Message lost ho jaata hai", "Message redeliver hota hai; idempotency chahiye", "Kafka use delete kar deta hai", "Exactly-once automatically"], "why": "Offset commit nahi hua tha, isliye message dobara padha jaata hai. Idempotent processing ise safe bana deti hai."},
+  {"text": "Failure handling patterns"},
+  {"items": [
+    {"title": "Backoff ke saath retry", "text": "Transient errors badhte delays ke baad retry hote hain. Retry topics (retry-1m, retry-10m) main queue ko chalte rakhte hain."},
+    {"title": "Dead-letter queue", "text": "N failures ke baad, poison message ko sab kuch block karne ki jagah inspection ke liye DLQ me park kar do."},
+    {"title": "Outbox pattern", "text": "Event ko data ke saath usi DB transaction me outbox table me likho; ek alag publisher (relay) use baad me bhejta hai. Ye **dual-write** problem fix karta hai: database me save karna aur message publish karna seedhe atomic nahi banaya ja sakta."},
+    {"title": "Backpressure", "text": "Jab consumers peeche padein, to producers ko slow karo, consumers jodo, ya kam-value kaam chhod do. **Consumer lag** wo messages ki sankhya hai jo abhi bhi wait kar rahe hain."}
+  ]},
+  {"title": "Lag ka hisaab: 10 minute ka spike", "head": ["Quantity", "Math", "Result"], "rows": [
+    ["Aa rahe hain", "diya hua", "1,000 msg/s"],
+    ["Processing", "4 workers x 200 msg/s", "800 msg/s"],
+    ["10 min baad backlog", "(1,000 - 800) x 600 s", "120,000 messages"],
+    ["Traffic 500 par girne ke baad drain hone ka time", "120,000 / (800 - 500)", "400 s"]
+  ]},
+  {"title": "outbox.sql - dual-write bug se bacho", "notes": [
+    {"text": "Ek local transaction, isliye dono rows ya to commit hoti hain ya koi nahi."},
+    {"text": "Iske bina \"DB me save karo phir publish karo\" beech me crash ho sakta hai aur event lost ho jaata hai."},
+    {"text": "Relay ek row ko do baar publish kar sakta hai, isliye consumers ko ab bhi idempotency chahiye."}
+  ]},
+  {"title": "outbox-relay.js - saved events ko broker tak pahunchao", "notes": [
+    {"text": "Maan ke chalta hai ki outbox table me `created_at` aur `published_at` columns hain. Sirf unsent rows uthaayi jaati hain."},
+    {"text": "Pehle bhejo. Agar ye throw kare, to row unsent rehti hai aur agla loop use retry karta hai."},
+    {"text": "Outbox row ID event ke saath jaati hai, taaki consumers repeats ko drop kar sakein."},
+    {"text": "Tabhi mark karo jab broker ne accept kar liya ho. Is line se theek pehle crash event ko do baar bhejta hai, kabhi zero baar nahi."}
+  ]},
+  {"title": "Outbox, worst jagah crash ke saath", "messages": [
+    {"text": "order + outbox row, ek transaction"},
+    {"text": "koi unsent rows?"},
+    {"text": "row u1"},
+    {"text": "publish u1"},
+    {"text": "deliver u1: handled"},
+    {"text": "u1 mark karne se pehle crash"},
+    {"text": "restart ke baad: u1 phir publish"},
+    {"text": "u1 pehle dekha ja chuka: skipped"}
+  ]},
+  {"text": "Poison message ek kharab message hai jo baar baar fail hota hai aur poori queue ko block kar deta hai. Dead-letter queue ke bina tumhare on-call ka phone aadhi raat ko bajega."},
+  {"text": "Line ko block kiye bina retry karna"},
+  {"title": "Ek retry ladder", "steps": [
+    {"label": "orders", "sub": "pehli try"},
+    {"label": "1 min baad retry", "sub": "doosri try"},
+    {"label": "10 min baad retry", "sub": "teesri try"},
+    {"label": "dead-letter queue", "sub": "ek insaan dekhta hai"}
+  ], "edges": ["failed", "failed", "failed"], "caption": "Trade: retry queue me bheja gaya message baad wale messages se aage nikal sakta hai, isliye strict ordering lost ho jaati hai."},
+  {"title": "Dead-letter queue jise koi padhta nahi", "text": "Message ko park kar dena use handle karna nahi hai. Jab dead-letter queue khaali na ho to alert lagao, har message ke saath error rakho, aur bug fix hone ke baad unhe **replay** karne ka tarika rakho. Replay karna ek aur wajah hai ki consumers idempotent hone chahiye."},
+  {"text": "Event-driven patterns jinke naam jaanna zaroori hai"},
+  {"head": ["Pattern", "Ek line me", "Dhyan rakho"], "rows": [
+    ["Pub/Sub fan-out", "Ek event, kai independent subscribers", "Consumers ke beech schema evolution"],
+    ["Event sourcing", "Events ko source of truth ki tarah store karo, state derive karo", "Replay cost, snapshots"],
+    ["CQRS", "Write model ko read model se alag rakho", "Dono ke beech eventual consistency"],
+    ["Saga", "Multi-service operation local steps ki tarah, har ek ke saath undo", "Aadhe-adhoore states (aage ke lectures me ek dikhega)"],
+    ["Competing consumers", "Kai workers ek queue ko drain karte hain", "Ordering lost ho jaati hai"]
+  ]},
+  {"title": "Real life me", "text": "Restaurant kitchen order slips ki ek rail use karta hai. Waiter slip clip karke chala jaata hai (publish). Cooks free hote hi slips uthate hain (consume). Slip tabhi phenki jaati hai jab dish serve ho jaye (ack). Jo slip koi padh nahi sakta wo manager ke paas jaati hai (dead-letter queue). Busy raat me rail bhar jaati hai (lag), aur iska jawab ek aur cook hai, waiters par chillana nahi."},
+  {"title": "Symptom, wajah, fix", "head": ["Symptom", "Sambhavit wajah", "Fix"], "rows": [
+    ["Lag badhta hi ja raha hai", "Consumers producers se slow hain", "Consumers (aur partitions) jodo, har message ko sasta banao, ya batch karo"],
+    ["Extra consumers khaali baithe hain", "Partitions se zyada consumers", "Partitions jodo, key remapping ka dhyan rakhte hue"],
+    ["Customers se do baar paisa kata", "Non-idempotent consumer ke saath redelivery", "Processed IDs ko usi transaction me record karo"],
+    ["Ek order ke events out of order handle hue", "Key nahi thi, ya retries line se aage nikal gayi", "Order ID se key karo; current state se purane event ko reject karo"],
+    ["Ek partition lag kar raha hai, baaki theek", "Hot key ya atka hua message", "Behtar key chuno; poison message ko dead-letter karo"],
+    ["Wahi message baar baar process ho raha hai", "Processing broker ke ack wait se zyada time leti hai", "Chhote batches process karo ya timeout badhao"]
+  ]},
+  {"title": "Khud try karo", "text": "`mini-queue.js` me `MAX_ATTEMPTS` ko 1 karo aur chalao. Sahi result `m2` aur `m3` dono ko dead letters me bhejta hai, jisse dikhta hai ki retries ke bina ek harmless blip haath ka kaam ban jaata hai. Phir processed IDs ka ek `Set` jodo aur `m1` ko do baar publish karo: doosri copy skip honi chahiye."},
+  {"items": [
+    {"q": "Kafka me ordering kaise guarantee karte ho?", "a": "Ordering sirf ek partition ke andar guaranteed hai. Key (jaise orderId) use karo taaki saare related events ek hi partition me jaayein, aur group me har partition par ek consumer rakho."},
+    {"q": "Ek topic me kitne partitions hone chahiye?", "a": "Target throughput aur maximum consumer parallelism ke liye kaafi (group me consumers partitions se zyada nahi ho sakte), headroom ke saath, kyunki baad me badhane se key kis partition par jaati hai wo badal jaata hai. Har consumer ke measured throughput se nikalo."},
+    {"q": "Database ko hi queue kyun nahi bana lete?", "a": "Chhote scale par `SELECT ... FOR UPDATE SKIP LOCKED` (row lock karo, jo doosre ne pakdi hain unhe skip karo) se table padhna theek kaam karta hai. High throughput, fan-out, replay aur back-pressure me ye struggle karta hai, isliye dedicated brokers hote hain."}
+  ]},
+  {"items": [
+    "Queues decouple karti hain, spikes buffer karti hain, retries aur fan-out possible banati hain.",
+    "RabbitMQ ack ke baad delete karta hai aur smartly route karta hai; Kafka replayable partitioned log rakhta hai.",
+    "Ordering per partition hai; entity ID se key karo.",
+    "At-least-once + idempotent consumer = effectively exactly-once.",
+    "Poison messages ke liye DLQ aur dual-write bugs se bachne ke liye outbox pattern use karo.",
+    "Consumer lag ko monitor karo; wo tumhara early warning signal hai."
+  ]}
+ ]
+}

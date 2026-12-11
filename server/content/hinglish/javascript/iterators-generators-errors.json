@@ -1,0 +1,99 @@
+{
+ "title": "Iterators, Generators aur Error Handling",
+ "summary": "for...of asal me kaise kaam karta hai, pause hone wale generator functions, aur aisa error handling jo bugs ko chhupata nahi.",
+ "part": "Part 5 · Advanced Language",
+ "blocks": [
+  {"text": "Iteration protocol"},
+  {"text": "Arrays, strings, Maps, Sets aur `arguments` sab `for...of`, spread aur destructuring ke saath chalte hain. Isme koi jaadu nahi hai. Ye sab ek chhote se contract ko follow karte hain: ek object **iterable** hai agar uske paas special key `[Symbol.iterator]` ke neeche ek method hai (symbol ek unique value hoti hai, yahan isliye use hota hai ki naam tumhare naam se na takraye) jo ek **iterator** return kare, yaani ek object jisme `next()` method ho jo `{ value, done }` return karta hai."},
+  {"title": "for (const x of iterable) kya karta hai", "messages": [
+    {"text": "[Symbol.iterator]()"},
+    {"text": "iterator banata hai"},
+    {"text": "next()"},
+    {"text": "{ value: 10, done: false }"},
+    {"text": "next()"},
+    {"text": "{ value: undefined, done: true }"}
+  ], "caption": "done true hote hi loop ruk jaata hai. Agar tum beech me break karo, to ye iterator.return() bhi call karta hai taaki resources cleanup ho sakein."},
+  {"text": "**Iterable** ek kitaab hai. **Iterator** usme ek bookmark hai. `for...of` kitaab se naya bookmark maangta hai, phir \"agla page\" bolta rehta hai jab tak bookmark `done: true` na bol de. Poora protocol bas itna hi hai."},
+  {"title": "Apne object ko iterable banana", "notes": [
+    {"text": "Ye well-known symbol for...of, spread aur destructuring ka hook hai"},
+    {"text": "Har next() call agli value deta hai aur state aage badhata hai"},
+    {"text": "done: true loop ko khatam kar deta hai"},
+    {"text": "Spread, for...of, Array.from, Promise.all, Map(...) sab iterables consume karte hain"}
+  ]},
+  {"title": "for, for...in, for...of, forEach", "head": ["Loop", "Kya deta hai", "Kahan chalta hai", "break / await?"], "rows": [
+    ["`for (let i...)`", "index", "kuch bhi indexed", "yes / yes"],
+    ["`for...in`", "enumerable **keys** (strings), inherited bhi", "objects (arrays ke liye avoid karo)", "yes / yes"],
+    ["`for...of`", "**values**", "koi bhi iterable", "yes / yes"],
+    ["`arr.forEach(fn)`", "value, index", "arrays", "no / no (wait nahi karta)"]
+  ]},
+  {"q": "`for (const x in [\"a\", \"b\"])` kya log karta hai?", "options": ["'a' phir 'b'", "'0' phir '1'", "0 phir 1 (numbers)", "Kuch nahi"], "why": "`for...in` keys par loop karta hai, aur keys hamesha strings hoti hain: '0' aur '1'. Values ke liye `for...of` use karo."},
+  {"text": "Generators: functions jo pause ho sakte hain"},
+  {"text": "**Generator** (`function*`) call karne par chalta nahi hai. Wo ek iterator return karta hai. Har `next()` use agle `yield` tak chalata hai, jo ek value bahar deta hai aur **function ko freeze kar deta hai** uske saare local variables ke saath. Isse lazy sequences aur custom iterables bahut chhote code me ban jaate hain."},
+  {"title": "Generator basics", "notes": [
+    {"text": "Infinite loop yahan safe hai: function sirf maangne par aage badhta hai"},
+    {"text": "yield yahin pause karta hai aur value bahar deta hai"},
+    {"text": "Pehle next() tak idGenerator me kuch bhi nahi chala hota"},
+    {"text": "next(x) ka argument paused yield ka RESULT ban jaata hai"},
+    {"text": "Generator ke andar return final { value, done: true } banata hai"}
+  ]},
+  {"title": "Pause button", "text": "Normal function ek poori video hai jo ek hi baar me chalti hai. Generator pause button wali video hai: `yield` par pause hota hai aur `next()` par phir chalta hai. Aur har pause par video ki poori state (variables) bilkul waise hi rehti hai."},
+  {"title": "Real life me generators kahan matter karte hain", "text": "Lazy sequences, bade ya kabhi na khatam hone wale data ko ek-ek piece karke chalna, aur custom iterables. Iska ek async version bhi hai, jo agle lecture ke end me dikhaya hai jab tum `async` aur `await` jaan loge."},
+  {"q": "Generator function call karne par, kisi bhi `next()` se pehle, kya chalta hai?", "options": ["Poori body", "Pehle yield tak", "Body ka kuch bhi nahi"], "why": "Call karne se sirf generator object banta hai. Body pehle `next()` par shuru hoti hai."},
+  {"text": "Walkthrough: pause aur resume"},
+  {"title": "idGenerator par next() ke do calls", "messages": [
+    {"text": "next()"},
+    {"text": "pehle yield tak chala (n 2 ho gaya)"},
+    {"text": "{ value: \"ORD-1\", done: false }"},
+    {"text": "next()"},
+    {"text": "yield ke baad resume hua, loop ek baar chala"},
+    {"text": "{ value: \"ORD-2\", done: false }"}
+  ]},
+  {"text": "Error handling"},
+  {"text": "`throw` aur `try / catch` tum Part 1 me mil chuke ho. Ab poori picture dekho. Errors to honge hi: galat input, network drop, `undefined.name`. Achhe error handling ka matlab hai development me **zor se fail hona**, users ke liye **shaanti se fail hona**, aur kisi problem ko chupchaap nigal na jaana."},
+  {"title": "try / catch / finally", "notes": [
+    {"text": "throw kuch bhi throw kar sakta hai, par hamesha Error objects throw karo: unme stack trace hota hai (un function calls ki list jo yahan tak laayi)"},
+    {"text": "Sirf wahi errors handle karo jo tum samajhte ho"},
+    {"text": "{ cause } (ES2022) debugging ke liye original error ko chain kar deta hai"},
+    {"text": "Baaki ko re-throw karo taaki wo kahin to surface ho"},
+    {"text": "finally hamesha chalta hai: timers, file handles, spinners ka cleanup"}
+  ]},
+  {"text": "Error return nahi hota, wo **escape** karta hai: current function se nikalta hai, phir uske caller se, aur aise hi stack me upar jaata hai jab tak koi `catch` use rok na le. Throw ke baad ki lines skip ho jaati hain. `finally` dono hi raaston me nikalte waqt chalta hai, isliye cleanup wahin rakho."},
+  {"title": "Custom errors", "notes": [
+    {"text": "Error ko extend karne par stack trace free me mil jaata hai"},
+    {"text": "name set karo taaki logs me Error ki jagah ValidationError dikhe"},
+    {"text": "instanceof se callers specific failure types par react kar sakte hain"}
+  ]},
+  {"title": "Built-in error types", "head": ["Type", "Aam wajah"], "rows": [
+    ["`TypeError`", "`undefined.x`, non-function ko call karna, const me assign karna"],
+    ["`ReferenceError`", "variable exist nahi karta / TDZ"],
+    ["`SyntaxError`", "galat code ya galat `JSON.parse` input"],
+    ["`RangeError`", "invalid array length, infinite recursion (stack overflow)"],
+    ["`URIError`, `EvalError`", "kam hi dikhte hain"]
+  ]},
+  {"title": "Khaali catch", "text": "`catch (e) {}` bugs ko mahino tak chhupa deta hai. Kam se kam log to karo. Ye bhi yaad rakho: `try/catch` sirf wahi errors pakadta hai jo **synchronously** throw hue (jab uske andar ka code chal raha ho). Rejected promise ya `setTimeout` callback ka error isse bach nikalta hai. Async errors `.catch()` ya `try/await/catch` se handle hote hain, jo aage aayega."},
+  {"text": "Browser me global safety net: `window.addEventListener('error', ...)` aur `'unhandledrejection'`. Production me Sentry jaisa tool yahin se errors report karta hai. Node me `process.on('uncaughtException')` use karo."},
+  {"title": "Throw hua error kahan jaata hai", "steps": [
+    {"label": "throw", "sub": "sabse gehre function ke andar"},
+    {"label": "Yahan catch hai?", "sub": "nahi: is function se bahar niklo"},
+    {"label": "Caller check karo", "sub": "upar ki taraf repeat"},
+    {"label": "catch mil gaya", "sub": "handle karo"},
+    {"label": "koi nahi mila", "sub": "uncaught error"}
+  ], "caption": "Raaste ke finally blocks function chhodne se pehle chalte hain."},
+  {"title": "Khud try karo", "text": "Ek generator `fibonacci()` likho jo 0, 1, 1, 2, 3, 5 aur aise hi hamesha yield kare, aur uski pehli 8 values lo. Sahi tab hai jab tumhe `[0, 1, 1, 2, 3, 5, 8, 13]` mile aur tumhara program khatam ho jaaye. Phir `JSON.parse` ko `safeParse(text, fallback)` me wrap karo jo galat input par fallback return kare."},
+  {"title": "Do readers ke liye do messages", "text": "Real app me jab tum error pakdo, to **user** ko batao wo kya kar sakta hai (\"Save nahi ho paya. Dobara try karo.\") aur **developer** ko details do (`console.error` ya logging service, original error ke saath). Visitor ko kabhi stack trace mat dikhao: wo confuse hota hai aur isse tumhara system kaise bana hai ye bhi khul sakta hai."},
+  {"title": "Interview round", "items": [
+    {"q": "Iterator aur iterable me kya fark hai?", "a": "Iterable ke paas `[Symbol.iterator]()` method hota hai jo iterator return karta hai. Iterator ke paas `next()` hota hai jo `{ value, done }` return karta hai. Generators dono hain: call karne par jo object milta hai wo khud apna iterator bhi hai aur iterable bhi."},
+    {"q": "`yield` kya karta hai?", "a": "Ye generator ko pause karta hai, `next()` ke caller ko ek value deta hai, aur local state rakhta hai. Agla `next(arg)` `yield` ke baad se resume karta hai, aur `arg` yield expression ki value ban jaata hai."},
+    {"q": "Jab try aur finally dono me return ho to kya hota hai?", "a": "`finally` aakhir me chalta hai aur uska `return` try ke return ko override kar deta hai (aur thrown error ko bhi nigal jaata hai). Isiliye `finally` se return karna bad practice maana jaata hai."},
+    {"q": "for...in vs for...of?", "a": "`for...in` enumerable property keys par iterate karta hai (strings, inherited bhi). `for...of` iterable ke iterator se mili values par iterate karta hai."}
+  ]},
+  {"items": [
+    "Iterable = `[Symbol.iterator]` hai; iterator = `next()` hai jo `{ value, done }` return karta hai.",
+    "`for...of`, spread, destructuring, `Array.from` sab isi protocol par chalte hain.",
+    "`for...in` = keys; `for...of` = values.",
+    "Generators (`function*` + `yield`) apni state ke saath pause aur resume hote hain; lazy data ke liye badhiya.",
+    "`Error` objects throw karo (custom subclasses + `cause`), sirf wahi catch karo jo handle kar sako, baaki re-throw karo.",
+    "`try/catch` sirf synchronous errors handle karta hai; `finally` hamesha chalta hai."
+  ]}
+ ]
+}

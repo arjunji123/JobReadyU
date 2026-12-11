@@ -1,0 +1,163 @@
+{
+ "title": "Files, Packages, Maven aur Testing",
+ "summary": "Files padho aur likho, project organise karo, build tool use karo aur apne pehle tests likho.",
+ "part": "Part 6 · Job ready",
+ "blocks": [
+  {"text": "Files"},
+  {"text": "`Path` aur `Files` classes zyada tar file ka kaam kuch lines me kar deti hain."},
+  {"text": "Variable program khatam hote hi gayab ho jaata hai. File bani rehti hai. `Path` sirf file ka address hai (ho sakta hai file abhi exist hi na kare), aur `Files` us address par kaam karne wale tools ka set hai."},
+  {"title": "Roz ke file operations", "head": ["Call", "Kya karta hai"], "rows": [
+    ["`Files.exists(path)`", "Is address par kuch hai kya?"],
+    ["`Files.readString(path)`", "Poori file ek string me"],
+    ["`Files.writeString(path, text)`", "File banao ya replace karo"],
+    ["`Files.writeString(path, text, StandardOpenOption.APPEND)`", "Maujooda file ke end me add karo"],
+    ["`Files.createDirectories(path)`", "Folder aur jo parents missing hain wo banao"],
+    ["`Files.delete(path)`", "Hata do, missing ho to error"]
+  ]},
+  {"title": "Likho, padho aur process karo", "notes": [
+    {"text": "File banata ya replace karta hai. Ye calls IOException throw karte hain."},
+    {"text": "Sab kuch memory me load karta hai: chhoti files ke liye theek hai."},
+    {"text": "Lazily, line by line padhta hai. Ise try with resources se close karo."}
+  ]},
+  {"text": "`readAllLines` poori file memory me dal deta hai. `Files.lines` ek time par ek line deta hai. Shopping list ke liye koi fark nahi padta. 5 GB ke log ke liye sirf doosra bachta hai."},
+  {"text": "Paths aur kya galat ho sakta hai"},
+  {"title": "Paths ko safely banana", "notes": [
+    {"text": "Slashes haath se nahi likhe, isliye har system par chalta hai."},
+    {"text": "Folder ke neeche ek naam add karta hai."},
+    {"text": "IOException ki subclass, java.nio.file se."}
+  ]},
+  {"text": "**Relative path** jaise `data/reports` us folder se shuru hota hai jahan se tumne program chalaya, us folder se nahi jisme source file hai. Jab maujood file \"not found\" aaye, to `file.toAbsolutePath()` print karo aur dekho Java asal me kahan dhoondh raha hai."},
+  {"text": "File me add karna aur folder list karna"},
+  {"title": "Append, phir list", "notes": [
+    {"text": "Iske bina doosra write pehli line ko replace kar deta."},
+    {"text": "Folder ke seedhe andar ki entries. Stream ko close karo."}
+  ]},
+  {"title": "File read ki zindagi", "caption": "`Files` methods UTF-8 use karte hain jab tak tum koi aur encoding na maango, jisse har machine par result same rehta hai.", "steps": [
+    {"label": "Path", "sub": "bas ek address"},
+    {"label": "open", "sub": "OS file dhoondhta hai"},
+    {"label": "read", "sub": "bytes aate hain"},
+    {"label": "decode", "sub": "UTF-8 bytes ko text banata hai"},
+    {"label": "close", "sub": "handle free ho jaata hai"}
+  ]},
+  {"text": "Output maanta hai ki jis folder se tum chalate ho usme `app.log` hi `.log` par khatam hone wali akeli file hai."},
+  {"title": "Worked example: CSV file ka total", "notes": [
+    {"text": "`pen,20` do hisson `pen` aur `20` me toot jaata hai."},
+    {"text": "File ka text add karne se pehle convert karna padta hai."}
+  ]},
+  {"text": "CSV file plain text hoti hai jisme values ke beech commas hote hain. Aise simple data ke liye commas par split karna theek hai. Asli files me quoted values ke andar commas ho sakte hain, unke liye CSV library use karo."},
+  {"text": "Packages aur imports"},
+  {"text": "**Package** related classes ko group karta hai aur folder path se match karta hai. `import` se tum class ko uske chhote naam se use kar sakte ho."},
+  {"title": "Ek standard Maven project", "root": {"label": "my-app", "children": [
+    {"label": "pom.xml", "sub": "build file"},
+    {"label": "src/main/java", "sub": "tumhara code"},
+    {"label": "src/test/java", "sub": "tumhare tests"},
+    {"label": "target", "sub": "generated output"}
+  ]}},
+  {"text": "Build tools"},
+  {"text": "Real projects doosron ki likhi libraries use karte hain. **Maven** ya **Gradle** unhe download karta hai, compile karta hai, test karta hai aur tumhari app ko package karta hai."},
+  {"title": "pom.xml (zaruri hissa)", "notes": [
+    {"text": "Library kaun publish karta hai."},
+    {"text": "Kaunsi library."},
+    {"text": "Sirf testing ke dauran chahiye. Project shuru karte waqt sabse naya version check karo."}
+  ]},
+  {"title": "Roz ke Maven commands", "notes": [
+    {"text": "Main code compile karo."},
+    {"text": "Compile karo aur tests chalao."},
+    {"text": "target me jar file banao."}
+  ]},
+  {"title": "mvn package order me kya karta hai", "caption": "Baad wala step maangoge to pehle ke saare chalenge. Fail hone wala test build rok deta hai.", "steps": [
+    {"label": "validate", "sub": "project theek hai ya nahi"},
+    {"label": "compile", "sub": "main code"},
+    {"label": "test", "sub": "tests compile karo aur chalao"},
+    {"label": "package", "sub": "jar banao"}
+  ]},
+  {"text": "Dependency tumhare program tak kaise pahunchti hai"},
+  {"title": "pom.xml ki ek entry ke saath kya hota hai", "caption": "Classpath wo jagahein hain jahan Java classes dhoondhta hai. Ek library apne saath aur libraries bhi la sakti hai, jinhe transitive dependencies kehte hain. `mvn dependency:tree` unhe sab dikha deta hai.", "steps": [
+    {"label": "pom.xml padho", "sub": "group, artifact, version"},
+    {"label": "~/.m2 check karo", "sub": "pehle se download hai?"},
+    {"label": "Download", "sub": "Maven Central se"},
+    {"label": "Classpath me add", "sub": "compile ya test ke liye"},
+    {"label": "Package", "sub": "scope ke hisaab se"}
+  ]},
+  {"title": "Dependency scopes", "head": ["Scope", "Kab available hota hai", "Example"], "rows": [
+    ["`compile` (default)", "Compile, test aur run karte waqt", "JSON library"],
+    ["`test`", "Sirf tests me", "JUnit"],
+    ["`runtime`", "Run aur test karte waqt, compile me nahi", "Database driver"],
+    ["`provided`", "Compile aur test me, server ye baad me deta hai", "External server me Servlet API"]
+  ]},
+  {"text": "Tumhara pehla test"},
+  {"text": "**Unit test** code ke ek chhote hisse ko call karta hai aur jawab automatically check karta hai."},
+  {"text": "Har test ka shape same hota hai: inputs **arrange** karo, code call karke **act** karo, jo expect karte ho use **assert** karo. `mvn test` chalane se wo sab seconds me chal jaate hain, isliye pata turant chal jaata hai ki kisi change ne kuch tod diya."},
+  {"title": "PriceTest.java", "notes": [
+    {"text": "`@Test` ek method ko JUnit ke chalane ke liye mark karta hai."},
+    {"text": "Pehle expected value, phir actual."},
+    {"text": "Tabhi pass hota hai jab call wahi exception throw kare."}
+  ]},
+  {"text": "Setup karna aur repeat karna"},
+  {"title": "Ek setup, kai inputs", "notes": [
+    {"text": "Har test se pehle chalta hai, isliye koi test wo nahi dekhta jo doosre ne badla."},
+    {"text": "Ek test method, har row ke liye ek baar chalta hai."},
+    {"text": "Har string arguments ki ek row hai."}
+  ]},
+  {"text": "Imports `org.junit.jupiter.api` aur `org.junit.jupiter.params` se aate hain, dono upar dikhayi `junit-jupiter` dependency me included hain."},
+  {"text": "Test tumhari manual checking hai jo ek baar likh di gayi. Har baar program chalakar output ko ghoorne ke bajaye, tum batate ho ki sahi jawab kya hai, aur computer ghoor kar dekh leta hai."},
+  {"title": "mvn test kya print karta hai (chhota kiya hua)", "notes": [
+    {"text": "Failure wo check hai jo hold nahi hua. Error ek unexpected exception hai."}
+  ]},
+  {"text": "Check fail ho to expected aur actual values dikhti hain, jaise `expected: <900> but was: <1000>`. Ye line aam taur par bug bata deti hai. JUnit 6 abhi ka current major version hai aur wahi `org.junit.jupiter` annotations rakhta hai jo yahan dikh rahe hain; naya project sabse naye release par shuru karo."},
+  {"title": "Java aage kahan jaata hai", "steps": [
+    {"label": "Core Java", "sub": "ye topic"},
+    {"label": "SQL", "sub": "data store karo"},
+    {"label": "JDBC aur JPA", "sub": "database se baat karo"},
+    {"label": "Spring Boot", "sub": "APIs banao"},
+    {"label": "Docker", "sub": "ship karo"}
+  ]},
+  {"title": "Suppliers ke saath recipe", "text": "Build file ingredients aur steps list karti hai. Build tool ingredients ko order me lagata hai aur har baar wahi dish pakata hai."},
+  {"title": "Kya test karna hai", "head": ["Case ka kind", "`discounted(price, percent)` ke liye"], "rows": [
+    ["Normal", "1000 par 10 percent se 900 aata hai"],
+    ["Edges", "0 percent aur 100 percent"],
+    ["Invalid input", "-1 aur 150 reject hote hain"]
+  ]},
+  {"text": "JDBC se database se baat karna"},
+  {"text": "**JDBC** Java ke databases se baat karne ka standard tareeka hai. Frameworks iske upar baithe hain, lekin interviewers abhi bhi poochte hain ki ye kaise kaam karta hai."},
+  {"title": "Ek safe query", "notes": [
+    {"text": "`?` ek placeholder hai. User input ko SQL text me kabhi chipkao mat."},
+    {"text": "Yahan jo kuch khola gaya wo apne aap close ho jaata hai."},
+    {"text": "Value alag se bheji jaati hai, jisse SQL injection ruk jaata hai."},
+    {"text": "`next` agli row par jaata hai."}
+  ]},
+  {"text": "Project ki aadatein jo matter karti hain"},
+  {"items": [
+    "Passwords jaise secrets environment variables me rakho, code me kabhi nahi",
+    "`pom.xml` commit karo, `target` folder ignore karo",
+    "Aisa README likho jo teen commands me bataye ki project kaise chalana hai",
+    "Har push se pehle tests chalao"
+  ]},
+  {"title": "Maven aur Gradle", "head": ["", "Maven", "Gradle"], "rows": [
+    ["Build file", "`pom.xml` (XML)", "`build.gradle` ya `build.gradle.kts`"],
+    ["Style", "Fixed lifecycle, convention pehle", "Scriptable aur flexible"],
+    ["Kahan common", "Enterprise services", "Android aur bade builds"]
+  ]},
+  {"title": "Aam galtiyan", "head": ["Symptom", "Wajah", "Fix"], "rows": [
+    ["`unreported exception IOException`", "File calls checked exception throw karte hain", "`throws IOException` add karo ya catch karo"],
+    ["Tests chalte hi nahi", "Galat folder ya class name", "Unhe `src/test/java` me rakho aur naam `Test` par khatam karo"],
+    ["`package org.junit.jupiter.api does not exist`", "Dependency missing ya scope galat", "`pom.xml` check karo, phir project reload karo"],
+    ["Editor me chalta hai, jar se fail hota hai", "`src` ke andar ke path se file padhi gayi", "Use `src/main/resources` me rakho aur classpath se load karo"],
+    ["`no main manifest attribute`", "Jar me start class ka naam nahi hai", "Jar plugin configure karo, ya `java -cp app.jar com.example.App` chalao"]
+  ]},
+  {"title": "Khud try karo", "text": "Ek chhota command line to-do app banao: tasks add, list aur delete karo jo text file me save hon, aur add aur delete logic ke liye unit tests ho. Use GitHub par daalo."},
+  {"text": "Tests aur clear README wala chhota project interview me course certificates ki list se zyada bolta hai."},
+  {"q": "Maven ka kaam kya hai?", "options": ["Dependencies manage karna aur project build karna", "Code edit karna", "JVM ko replace karna", "Websites host karna"], "why": "Ye libraries resolve karta hai aur build lifecycle chalata hai."},
+  {"q": "Maven project me test classes kahan jaati hain?", "options": ["src/main/java", "src/test/java", "target", "Project root"], "why": "Ye standard layout hai."},
+  {"title": "Interview questions", "items": [
+    {"q": "Jar file kya hoti hai?", "a": "Class files aur resources ka zip archive, aksar ek manifest ke saath jo main class ka naam batata hai. Java code ship karne ka ye usual tareeka hai."},
+    {"q": "Achha unit test kaisa hota hai?", "a": "Wo fast hota hai, doosre tests se independent, deterministic, aur ek behaviour ko clear naam ke saath check karta hai."}
+  ]},
+  {"items": [
+    "File ke kaam ke liye `Path` aur `Files` use karo",
+    "Standard project layout follow karo",
+    "Maven ya Gradle libraries manage karta hai",
+    "Normal cases aur failure cases dono test karo"
+  ]}
+ ]
+}

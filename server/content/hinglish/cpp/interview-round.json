@@ -1,0 +1,126 @@
+{
+ "title": "The C++ Interview Round",
+ "summary": "Output predict karo, bugs pakdo, aur wo sawaal jawab do jo C++ interviewers sabse zyada puchte hain.",
+ "part": "Part 5 · Interview ready",
+ "blocks": [
+  {"text": "Aam taur par kya test hota hai"},
+  {"text": "C++ interview me aksar chaar cheezein mix hoti hain: ek coding problem, language ke sawaal, \"ye kya print karega\" ya \"bug dhoondo\", aur ek chhota class design. Rounds companies ke hisaab se alag hote hain, isliye job description padho."},
+  {"title": "Topics aur kaunsa lecture revise karein", "head": ["Area", "Typical sawaal", "Revise"], "rows": [
+    ["References aur pointers", "Differences, dangling", "Functions, Pointers"],
+    ["Memory", "Stack aur heap, leaks", "Memory"],
+    ["Object lifetime", "RAII, rule of three ya five", "Constructors and RAII"],
+    ["Polymorphism", "vtable, virtual destructor, slicing", "Inheritance"],
+    ["STL", "map aur unordered_map, invalidation", "Containers"],
+    ["Modern C++", "Smart pointers, move", "Smart pointers"]
+  ]},
+  {"title": "Driving test", "text": "Examiner ko engines par bhashan nahi chahiye. Wo dekhna chahta hai ki tum mudne se pehle mirror check karte ho. Aadatein dikhao: empty input check karo, `const` reference se pass karo, batao ki memory ka owner kaun hai."},
+  {"text": "Sawaal ka jawab kaise dein"},
+  {"title": "Achhe jawab ka shape", "steps": [
+    {"label": "Ek line", "sub": "definition"},
+    {"label": "Kyun", "sub": "ye kaunsi problem solve karta hai"},
+    {"label": "Example", "sub": "kuch lines"},
+    {"label": "Trade off", "sub": "kab use nahi karna"}
+  ]},
+  {"left": {"title": "Weak: virtual function kya hai?", "items": ["\"Ye virtual keyword wala function hai.\""]}, "right": {"title": "Strong", "items": ["\"Isse base pointer ke through ki gayi call derived version chalati hai, jo run time par chuna jata hai. Jaise `Shape::area`. Isme ek indirect call ka cost aata hai, aur base ko virtual destructor chahiye.\""]}},
+  {"text": "Output predict karo"},
+  {"text": "Output ko dhak do, kaagaz par khud nikalo, phir check karo."},
+  {"title": "puzzle-copy.cpp", "notes": [
+    {"text": "Akela `auto` copy bana deta hai."},
+    {"text": "Ek alias."},
+    {"text": "Har `x` ek copy hai, isliye kuch nahi badalta."}
+  ]},
+  {"title": "puzzle-order.cpp", "notes": [
+    {"text": "Pehle Base construct hota hai, phir Derived."},
+    {"text": "Virtual hai, isliye asli type decide karta hai."},
+    {"text": "Virtual destructor: pehle Derived, phir Base."}
+  ]},
+  {"title": "Puzzle two me order", "messages": [
+    {"text": "construct: B"},
+    {"text": "construct: D"},
+    {"text": "who(): derived"},
+    {"text": "destroy: ~D"},
+    {"text": "destroy: ~B"}
+  ]},
+  {"text": "Bug dhoondo"},
+  {"text": "Har snippet compile hota hai, ya lagbhag hota hai, aur har ek me ek classic galti hai."},
+  {"tabs": [{"label": "Bug 1"}, {"label": "Bug 2"}, {"label": "Bug 3"}, {"label": "Bug 4"}]},
+  {"title": "Fixes", "head": ["Bug", "Fix"], "rows": [
+    ["1", "`std::string` ko by value return karo"],
+    ["2", "`for (std::size_t i = v.size(); i-- > 0;)` se loop karo, ya `std::views::reverse` use karo"],
+    ["3", "`std::erase(v, 0);`"],
+    ["4", "`std::vector<int>` use karo, ya copy operations likho ya delete karo"]
+  ]},
+  {"text": "Follow-up: threads"},
+  {"text": "Kai C++ roles concurrency ke baare me puchte hain. **Thread** tumhare program ke andar execution ki ek alag line hai, aur saare threads uski memory share karte hain. Jab do threads ek hi variable ko touch karein, aur kam se kam ek likhe, bina coordination ke, to wo **data race** hai: undefined behaviour."},
+  {"title": "Do increments se 1 kyun aa sakta hai", "caption": "Dono ne ek add kiya, phir bhi counter sirf ek baar badha.", "messages": [
+    {"text": "read 0"},
+    {"text": "read 0"},
+    {"text": "write 1"},
+    {"text": "write 1"}
+  ]},
+  {"title": "threads.cpp", "notes": [
+    {"text": "Ek lock jo ek waqt me sirf ek thread hold kar sakta hai."},
+    {"text": "Ek number jiske single operations bina lock ke safe hain. Ise mutex nahi chahiye, ye yahan sirf demo ke liye hai."},
+    {"text": "Phir RAII: abhi lock karta hai, block ke end par unlock."},
+    {"text": "Thread ka wait karo. Bina join kiye thread destroy karne se program khatam ho jata hai."}
+  ]},
+  {"title": "Threads ke saath build karo", "notes": [
+    {"text": "Kai Linux systems par GCC ko iski zarurat hoti hai."}
+  ]},
+  {"title": "Wo words jo wo use karenge", "head": ["Term", "Matlab", "Ilaaj ya note"], "rows": [
+    ["Data race", "Bina synchronisation ke access jisme write ho", "Mutex ya atomic"],
+    ["Deadlock", "Do threads, har ek us lock ka wait karta hai jo doosre ke paas hai", "Ek hi order me lock karo, ya dono ke liye `std::scoped_lock` use karo"],
+    ["`std::jthread`", "C++20 thread jo khud join ho jata hai", "Check karo ki tumhari library me hai"],
+    ["`std::async`", "Task chalao aur uska result baad me future se lo", "Value ke liye `get()` call karo"]
+  ]},
+  {"text": "Chhota class design: ek LRU cache"},
+  {"text": "Ek favourite task. **LRU** (least recently used) cache fixed number of entries rakhta hai, aur bhar jane par wo entry hata deta hai jise sabse zyada der se touch nahi kiya gaya. `get` aur `put` dono `O(1)` hone chahiye."},
+  {"text": "Ek list entries ko use ke order me rakhti hai, sabse naya pehle. Ek hash map har key se list me uski jagah tak point karta hai. `splice` list ke node ko bina copy kiye front me le aata hai."},
+  {"title": "Dono structures saath me", "edges": [null, null, {"label": "nodes dhoondhta hai"}]},
+  {"title": "lru.cpp", "notes": [
+    {"text": "Node ko front me le jao. Map me stored iterators valid rehte hain."},
+    {"text": "Mila nahi."},
+    {"text": "Sabse purana dono structures se hatao. Isi wajah se list key store karti hai."},
+    {"text": "Wo gine-chune kaam jahan `list` sahi choice hai."}
+  ]},
+  {"title": "Capacity 2 ke saath trace", "head": ["Call", "List, sabse naya pehle", "Note"], "rows": [
+    ["`put(1,10)`", "1", ""],
+    ["`put(2,20)`", "2, 1", ""],
+    ["`get(1)`", "1, 2", "1 sabse naya ho gaya"],
+    ["`put(3,30)`", "3, 1", "2 evict hua"]
+  ]},
+  {"text": "Ek hafte ka plan"},
+  {"items": [
+    {"title": "Days 1 aur 2", "text": "Types, references, pointers, memory. Har ek kaagaz par draw karo."},
+    {"title": "Days 3 aur 4", "text": "Classes, RAII, virtual, smart pointers, move. `Buffer` class yaad se likho."},
+    {"title": "Days 5 aur 6", "text": "Containers aur algorithms. Har pattern ke liye problems solve karo, zor se bolte hue."},
+    {"title": "Day 7", "text": "Dost ke saath mock interview. Apna banaya ek project explain karo."}
+  ]},
+  {"title": "Room me hone wali galtiyan", "head": ["Galti", "Iske badle"], "rows": [
+    ["Chupchaap coding", "Pehle plan bolo, phir code karo"],
+    ["Bina puchhe kud padna", "Empty input, duplicates, limits ke baare me pucho"],
+    ["Bluff karna", "\"Mujhe pakka nahi pata, main ye aise check karunga\""],
+    ["\"Chal gaya\" par ruk jana", "Ek example trace karo aur complexity batao"]
+  ]},
+  {"text": "Interviewers ko perfect answer kam hi yaad rehta hai. Unhe wo insaan yaad rehta hai jisne apna code khud test kiya aur bug bataye jaane se pehle pakad liya."},
+  {"title": "Khud try karo", "text": "Bina dekhe `lru.cpp` dobara likho. Sahi result `10 -1 30` print karta hai. Phir do sentences me batao ki `list` ke badle `vector` use karne se ye slow kyun hota."},
+  {"q": "`auto x = v[0];` phir `x = 5;`. `v[0]` ka kya hoga?", "options": ["Wo 5 ho jata hai", "Wo wahi rehta hai", "Compile error", "Undefined"], "why": "`auto` reference ko hata deta hai, isliye `x` ek copy hai."},
+  {"q": "LRU cache me sabse purani entry ka `O(1)` removal aur `O(1)` reordering kaun deta hai?", "options": ["`std::vector`", "`std::list` plus hash map", "Akela `std::set`", "`std::stack`"], "why": "Map node dhoondhta hai, list use constant time me move ya remove karti hai."},
+  {"title": "Interview questions", "items": [
+    {"q": "Base pointer se derived object ko bina virtual destructor ke `delete` karo to kya hota hai?", "a": "Undefined behaviour. Aam taur par derived destructor skip ho jata hai aur uske resources leak ho jate hain."},
+    {"q": "`struct` versus `class`?", "a": "Sirf default access ka fark: `struct` me public, `class` me private, members aur inheritance dono ke liye."},
+    {"q": "Alag alag jagah par `static` ka kya matlab hai?", "a": "Local variable par: ek instance jo calls ke beech bana rehta hai. Class member par: saare objects me shared. File level ke function ya variable par: sirf us source file me dikhta hai."},
+    {"q": "`new` / `delete` aur smart pointers me kya difference hai?", "a": "Pehle me har path par manually pair karna padta hai. Smart pointers deletion ko object lifetime se jod dete hain, isliye wo apne aap ho jata hai."},
+    {"q": "`nullptr` kya hai aur `NULL` kyun nahi?", "a": "`nullptr` ka apna pointer type hai. `NULL` integer jaisi constant hai aur galat overload chun sakta hai."},
+    {"q": "Shallow aur deep copy me kya difference hai?", "a": "Shallow pointer ko copy karta hai, to dono objects data share karte hain. Deep data ko hi copy karta hai."},
+    {"q": "Aaj `inline` ka kya matlab hai?", "a": "Mainly ye ki function ya variable ko aise header me define kiya ja sakta hai jo kai files include karein, bina linker error ke. Inlining ke baare me ye sirf ek halka hint hai."},
+    {"q": "C++20 aur C++23 me kya naya hai jo tum use karte ho?", "a": "Jaise concepts, ranges aur views, `std::format` aur `std::print`, spaceship operator, `std::span`, `contains`, `std::expected`. Sirf wahi batao jo explain kar sako."}
+  ]},
+  {"items": [
+    "Jawab do definition, reason, example aur trade off ke saath",
+    "Output predict karna aur dangling, invalidation aur copy bugs pakadna practise karo",
+    "LRU cache ko ek design exercise ki tarah jaano",
+    "Code karte waqt bolo aur apna kaam khud test karo"
+  ]}
+ ]
+}

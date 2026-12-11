@@ -1,0 +1,132 @@
+{
+ "title": "Matrix (2D grid) problems",
+ "summary": "Grid bas arrays ka array hota hai. Isme chalna, rotate karna, spiral me ghumna aur search karna seekho, bina index ki galtiyon ke.",
+ "part": "Part 2 · Core patterns",
+ "blocks": [
+  {"text": "Matrix kya hota hai"},
+  {"text": "**Matrix** (ya 2D array) values ki ek table hoti hai jisme rows aur columns hote hain. JavaScript me koi special matrix type nahi hai: tum use **ek aisa array jiske items arrays hain** banake hi bante ho. Har inner array ek row hai. Value do indices se padhte hain, `grid[row][col]`, dono 0 se shuru."},
+  {"title": "Aise socho", "text": "Cinema hall. Apni seat dhundne ke liye pehle row chahiye, phir us row me seat number. `grid[2][1]` ka matlab \"teesri row, doosri seat\", kyunki ginti 0 se shuru hoti hai."},
+  {"title": "3 x 4 matrix: grid[row][col]", "rows": [
+    {"label": "row 0"},
+    {"label": "row 1"},
+    {"label": "row 2"}
+  ], "caption": "grid.length rows ki sankhya hai (3). grid[0].length columns ki sankhya hai (4)."},
+  {"title": "matrixBasics.js", "notes": [
+    {"text": "Arrow function har row ke liye ek baar chalta hai, isliye har row alag array hai"},
+    {"text": "Outer loop row chunta hai, inner loop uske across chalta hai: O(rows x cols)"},
+    {"text": "Teeno rows ek hi shared array hain, isliye ek badlo to sab badal jaati hain"}
+  ]},
+  {"text": "`fill(row)` row ki teen photocopy nahi banata. Wo teen signposts lagata hai jo sab **ek hi** row ki taraf point karte hain. Kisi bhi signpost se likho, baaki me change dikhega. `Array.from` ko function ke saath do to har call par nayi row banti hai."},
+  {"title": "Matrix operations ki cost (R rows, C columns)", "head": ["Operation", "Time", "Note"], "rows": [
+    ["`grid[r][c]` read / write", "`O(1)`", "do array jumps"],
+    ["Har cell visit karna", "`O(R x C)`", "agar har cell matter karta hai to isse behtar nahi ho sakta"],
+    ["Ek row ya column walk karna", "`O(C)` ya `O(R)`", ""],
+    ["Matrix ki copy", "`O(R x C)`", "`grid.map((row) => [...row])`"]
+  ]},
+  {"text": "Neighbours: direction list"},
+  {"text": "Bahut saare grid questions me up, down, left aur right dekhna padta hai. Chaar `if` blocks likhne se galtiyan hoti hain. Moves ko `[rowChange, colChange]` pairs ki ek chhoti list me rakho, us par loop chalao, aur boundaries ek hi baar check karo."},
+  {"title": "neighbours.js", "notes": [
+    {"text": "Agar problem 8 neighbours maanti hai to chaar diagonal pairs jodo"},
+    {"text": "grid[nr][nc] padhne SE PEHLE bounds check karo"}
+  ]},
+  {"q": "R rows aur C columns wale grid me bottom-right corner kaunsa cell hai?", "options": ["grid[R][C]", "grid[R - 1][C - 1]", "grid[C - 1][R - 1]", "grid[R - 1][R - 1]"], "why": "Indices 0 se shuru hote hain, isliye last row R - 1 hai aur last column C - 1. Row hamesha pehle aata hai."},
+  {"title": "Cell (r, c) ke chaar neighbours", "edges": [
+    {"label": "up"},
+    {"label": "down"},
+    {"label": "left"},
+    {"label": "right"}
+  ], "caption": "Up ka matlab CHHOTA row number: row 0 sabse upar hai."},
+  {"text": "Image ko 90 degrees rotate karo"},
+  {"text": "`n x n` matrix ko clockwise **in place** ghumana hai. Do aasaan moves me karo. Pehle **transpose** (`m[r][c]` ko `m[c][r]` se swap karo, jo main diagonal ke along flip karta hai). Phir **har row reverse** karo."},
+  {"title": "Dry run: transpose, phir har row reverse", "rows": [
+    {"label": "start r0"},
+    {"label": "start r1"},
+    {"label": "start r2"},
+    {"label": "transposed r0"},
+    {"label": "transposed r1"},
+    {"label": "transposed r2"},
+    {"label": "final r0"},
+    {"label": "final r1"},
+    {"label": "final r2"}
+  ], "caption": "Purana left column (1, 4, 7), neeche se upar padho, ab top row hai."},
+  {"title": "rotateImage.js", "notes": [
+    {"text": "r + 1 se shuru karo. 0 se shuru karoge to har pair do baar swap hoga aur kaam undo ho jayega"},
+    {"text": "Rows reverse karne se transpose clockwise rotation ban jaata hai"}
+  ]},
+  {"text": "Spiral order"},
+  {"text": "Matrix ko ghonghe ke khol ki tarah print karo: top par right ki taraf, right side par neeche, bottom par left ki taraf, left side par upar, phir andar ke liye repeat. Chaar **boundaries** rakho (`top`, `bottom`, `left`, `right`) aur ek side khatam hote hi us boundary ko shrink karo."},
+  {"title": "spiralOrder.js", "notes": [
+    {"text": "Jaise hi boundaries cross ho jayein, ruk jao"},
+    {"text": "Top row use ho chuki, to boundary ko neeche karo"},
+    {"text": "Is check ke bina akeli beech ki row do baar print hoti hai"},
+    {"text": "Akele beech ke column ke liye wahi protection"}
+  ]},
+  {"text": "Spiral code ko 1 x 4 aur 4 x 1 matrix par test karo. Square examples double-printing bug chhupa dete hain."},
+  {"title": "Dry run: 3 x 4 matrix 1..12 par spiralOrder", "head": ["Walk ki gayi side", "Add hui values", "top", "bottom", "left", "right"], "rows": [
+    ["top row, left se right", "1 2 3 4", "1", "2", "0", "3"],
+    ["right column, neeche ki taraf", "8 12", "1", "2", "0", "2"],
+    ["bottom row, right se left", "11 10 9", "1", "1", "0", "2"],
+    ["left column, upar ki taraf", "5", "1", "1", "1", "2"],
+    ["top row phir se (inner)", "6 7", "2", "1", "1", "2"]
+  ]},
+  {"text": "Set matrix zeroes"},
+  {"text": "Agar koi cell 0 hai to uski poori row aur column ko 0 kar do. Jaal ye hai: scan karte waqt cells zero karoge to naye zeroes aur zeroing trigger kar denge. Isliye **do passes** me kaam karo: pehle yaad rakho kaun si rows aur columns affected hain, phir likho."},
+  {"title": "setZeroes.js", "notes": [
+    {"text": "Set unique values rakhta hai. Pass 1 sirf record karta hai, kuch badalta nahi"},
+    {"text": "Pass 2 likhta hai. O(R x C) time, O(R + C) extra space"}
+  ]},
+  {"title": "Follow-up", "text": "\"Kya `O(1)` extra space me ho sakta hai?\" Haan: matrix ki pehli row aur pehla column hi markers ki tarah use karo, aur do booleans rakho jo yaad rakhein ki wo pehli row ya column me originally zero tha ya nahi."},
+  {"title": "setZeroesInPlace.js", "notes": [
+    {"text": "Ye pehle yaad rakho, PEHLI row aur column ko notes ki tarah reuse karne se pehle"},
+    {"text": "Row ki shuruaat me aur column ki shuruaat me mark chhodo"},
+    {"text": "Marks padho aur inner cells likho"},
+    {"text": "Ab hi marker row aur column ko overwrite karna safe hai"}
+  ]},
+  {"text": "Sorted matrix me search"},
+  {"text": "Maano har row sorted hai aur har column bhi sorted hai. **Top-right corner** se shuru karo. Value bahut badi hai to neeche ka poora column aur bhi bada hoga, isliye left jao. Value bahut chhoti hai to left ki poori row aur bhi chhoti hogi, isliye neeche jao. Har step ek poori row ya column hata deta hai."},
+  {"title": "5 search karo, top-right se shuru", "rows": [
+    {"label": "row 0"},
+    {"label": "row 1"},
+    {"label": "row 2"}
+  ], "caption": "Path: 7 (left jao), 4 (neeche jao), 5 (mil gaya). Nau ki jagah teen baar dekha."},
+  {"tabs": [
+    {"label": "Staircase O(R + C)", "notes": [
+      {"text": "Bahut bada: ye column hata do"},
+      {"text": "Bahut chhota: ye row hata do"}
+    ]},
+    {"label": "Binary search O(log RC)", "notes": [
+      {"text": "Grid ko ek lambi sorted list maano: row = index / cols, column = index % cols"}
+    ]}
+  ]},
+  {"text": "2D prefix sums"},
+  {"text": "Prefix-sum ka idea 2 dimensions me bhi chalta hai. `p[r][c]` ko top-left corner se lekar row `r` aur column `c` tak (unhe chhodkar) ke rectangle ka sum maano. Phir **kisi bhi** rectangle ka sum chaar lookups me nikal aata hai."},
+  {"title": "rectangleSum.js", "notes": [
+    {"text": "Above + left top-left block ko do baar ginta hai, isliye ek baar subtract karo"},
+    {"text": "Upar wala aur left wala hissa hatao, phir jo corner do baar hata use wapas jodo"}
+  ]},
+  {"text": "Chaar boxes banao. Corner se bada rectangle lo, apne area ke **upar** wali strip kaato, uske **left** wali strip kaato. Chhota top-left piece dono strips me tha, to wo do baar kata. Use ek baar wapas jodo. Bas yahi poora formula hai."},
+  {"q": "Tum square matrix ko transpose karte ho aur phir rows ka ORDER reverse karte ho (har row ke andar ke items nahi). Kya milega?", "options": ["90 degrees clockwise", "90 degrees anticlockwise", "180 degrees", "Original matrix"], "why": "Har row ke andar reverse karne se clockwise milta hai. Rows ka order reverse karne se anticlockwise. 2 x 2 example se check kar lo."},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["Ek cell badalne se poora column badal gaya", "`fill` ne ek hi row array share kar diya", "rows `Array.from` se banao"],
+    ["`Cannot read properties of undefined`", "row index range se bahar", "`grid[nr][nc]` se pehle bounds check karo"],
+    ["Sirf non-square input par galat", "columns ki sankhya ke liye `grid.length` use kiya", "columns `grid[0].length` hain"],
+    ["Transpose kuch karta hi nahi lagta", "inner loop 0 se shuru hota hai aur wapas swap kar deta hai", "`c = r + 1` se shuru karo"],
+    ["Spiral kuch values do baar print karta hai", "boundary checks missing", "`top <= bottom` aur `left <= right` dobara check karo"]
+  ]},
+  {"title": "Khud try karo", "text": "Square matrix ke liye in place `rotateAnticlockwise(m)` likho: transpose karo, phir rows ka order reverse karo (`m.reverse()`). Sahi result: `[[1,2,3],[4,5,6],[7,8,9]]` ban jaata hai `[[3,6,9],[2,5,8],[1,4,7]]`."},
+  {"title": "Practice & interview", "items": [
+    {"q": "Valid Sudoku: check karo ki koi row, column ya 3 x 3 box digit repeat na kare.", "a": "Har filled cell ko ek baar visit karo aur Set me teen keys daalo, jaise `r4-7`, `c2-7`, `b3-7`. Key repeat ho to invalid. Box number `Math.floor(r / 3) * 3 + Math.floor(c / 3)` hai."},
+    {"q": "Matrix ko diagonal by diagonal print karo.", "a": "Top-right se bottom-left wale ek hi diagonal ke cells ka `r + c` same hota hai. Doosri direction wale cells ka `r - c` same hota hai. Us number se group karo."},
+    {"q": "Row by row loop karna column by column se aam taur par fast kyun hota hai?", "a": "Ek row ki values memory me paas paas hoti hain, isliye processor cache achhe se use hota hai. Dono O(R x C) hain; sirf constant badalta hai."},
+    {"q": "Interview: grid problems graphs se kaise judte hain?", "a": "Har cell ek point hai aur uske neighbours connections. Islands, flood fill aur maze me shortest path grid par graph searches hain. Graphs lecture me ye aayenge."}
+  ]},
+  {"items": [
+    "Matrix row arrays ka array hai: `grid[row][col]`, rows = `grid.length`, columns = `grid[0].length`.",
+    "Rows `Array.from` se banao; array ke saath `fill` ek row share kar deta hai.",
+    "Neighbours ke liye direction list aur ek bounds check use karo.",
+    "Clockwise rotate = transpose, phir har row reverse.",
+    "Spiral order chaar shrink hoti boundaries use karta hai.",
+    "Row aur column dono se sorted matrix: top-right se shuru karo aur har step me ek row ya column hatao."
+  ]}
+ ]
+}

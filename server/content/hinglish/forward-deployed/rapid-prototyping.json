@@ -1,0 +1,87 @@
+{
+ "title": "Rapid prototyping",
+ "summary": "Kuch dinon me end to end chalne wala ek thin slice banao, taaki real feedback tab aaye jab changes abhi sasta hai.",
+ "part": "Part 3 · Build",
+ "blocks": [
+  {"text": "Prototype ek sawaal ka jawab deta hai"},
+  {"text": "**Prototype** ek rough working version hota hai jo kuch seekhne ke liye banta hai. Shuru karne se pehle sawaal ka naam lo: \"Kya hum in documents se sahi warranty rule dhundh sakte hain?\" Jo cheez is sawaal ka jawab dene me madad nahi karti wo ruk sakti hai."},
+  {"text": "Ek **thin vertical slice** ka target rakho: ek real input poora raasta tay karke ek real output tak pahunche. Fake answers wali khoobsurat screen risky hisse ke baare me kuch nahi sikhati."},
+  {"title": "Thin slice har layer ko thoda sa chhuta hai", "caption": "Har layer utni simple hai jitni ho sakti hai, par phir bhi real hai.", "layers": [
+   {"label": "Screen", "sub": "Ek text box aur ek answer area"},
+   {"label": "API", "sub": "Ek endpoint, abhi accounts nahi, sirf team ke liye chalta hai"},
+   {"label": "Search", "sub": "Kuch documents par simple matching"},
+   {"label": "Data", "sub": "20 real documents, permission se copy kiye hue"}
+  ]},
+  {"text": "Sabse risky hisse se shuru karo, sabse aasaan se nahi. Agar documents kaagaz ki scanned photos hain, to ye tumhe day one par pata hona chahiye, login screen banne ke baad nahi."},
+  {"text": "Sabse chhota search jo kaam kar sake"},
+  {"title": "Pehla slice, bina libraries aur bina model ke", "notes": [
+   {"text": "Teen real rules baat-cheet shuru karne ke liye kaafi hain."},
+   {"text": "Shared words gino. Crude hai, par dikhata hai ki crude kahan fail hota hai."},
+   {"text": "Prototype ko bhi ye bolna aana chahiye ki use nahi pata."},
+   {"text": "Pehle din se hi text ke saath source id lautao."}
+  ]},
+  {"text": "Ye kisi agent ko dikhao aur wo turant kuch aisa type karegi jiski tumne umeed nahi ki thi: \"drum not spinning, bought last March\". Kuch bhi achhe se match nahi hota. Tumne seekha ki customers **symptoms** batate hain, jabki rules **parts** ka naam lete hain. Ye finding polishing ke ek hafte se zyada keemti hai."},
+  {"q": "Prototype sabse pehle kya karne ke liye banana chahiye?", "options": ["Poora finished dikhne ke liye", "Real inputs ke saath sabse risky open sawaal ka jawab dene ke liye", "Ek million users handle karne ke liye", "Zyada se zyada tools use karne ke liye"], "why": "Prototype seekhne ke liye hota hai. Sabse bade risk ko jaldi test karne se changes sasta rehta hai."},
+  {"text": "Walkthrough: symptom wala sawaal fail kyun hota hai"},
+  {"text": "Sawaal `drum not spinning, bought last March` ko upar ke code me trace karo, taaki failure sirf sunne ke bajay khud dikhe."},
+  {"title": "Har rule ke saath shared words", "head": ["Rule", "Sawaal ke saath shared words", "Score", "Result"], "rows": [
+   ["pump-2025", "koi nahi", "0", "2 se kam"],
+   ["motor-2025", "koi nahi", "0", "2 se kam"],
+   ["glass-2025", "`not`", "1", "2 se kam"]
+  ]},
+  {"text": "Ekmatra match `not` word hai, jiska yahan koi matlab nahi. Isiliye threshold hota hai. Iske bina tool drum ke sawaal ka jawab oven glass ke rule se poore confidence ke saath de deta."},
+  {"title": "Ek sasta agla step: users se synonym list", "notes": [
+   {"text": "Ek agent ke saath dus minute me likhi. Wo jaanti hai customers kya bolte hain."},
+   {"text": "Jab bhi koi symptom word aaye, part ka naam add karo. Ab expanded sawaal motor rule ke saath teen words share karta hai."}
+  ]},
+  {"text": "Ye finished product ke liye kaafi nahi hai, aur ye tumhe bolna chahiye. Ye \"symptoms ko parts me translate karna padega\" wale idea ko test karne ke liye kaafi hai, ek behtar search par ek hafta lagane se pehle."},
+  {"title": "Symptom, cause, fix", "head": ["Tum kya dekhte ho", "Sambhavit wajah", "Pehle kya try karein"], "rows": [
+   ["Sahi document hai par mil nahi raha", "Alag words", "Synonyms, phir meaning based search"],
+   ["Purana rule lautaya gaya", "Documents par dates nahi", "Version dates jodo aur filter karo"],
+   ["Answer ka kisi document me aadhar nahi", "Model ne gap bhar diya", "Source zaroori karo, \"not found\" allow karo"],
+   ["User ko pata nahi kya type kare", "Screen koi hint nahi deti", "Do example questions dikhao"]
+  ]},
+  {"title": "Khud try karo", "text": "Pehla slice ek file me copy karo, apni jaani hui cheez ke baare me teen rules jodo (library fines, hostel mess menu), aur ek dost ke likhe paanch sawaal poochho. Sahi result: ye `python3 file.py` se chalta hai, kam se kam ek ka answer deta hai, kam se kam ek off-topic sawaal par bolta hai ki match nahi mila, aur tum bata sakte ho ki har miss kyun hua."},
+  {"text": "Boring aur tez tools chuno"},
+  {"title": "Prototype ke achhe choices", "head": ["Need", "Prototype choice", "Baad me, agar kamaye"], "rows": [
+   ["Screen", "Ek simple web page ya notebook", "Unke help desk ke andar ek screen"],
+   ["Server", "Ek chhoti FastAPI ya Express app", "Unka standard deployment platform"],
+   ["Storage", "Files ya SQLite", "PostgreSQL ya unka approved database"],
+   ["Search", "Keyword matching", "Embeddings plus keyword search"],
+   ["Model", "Ek strong hosted model, taaki quality unknown na rahe", "Sabse sasta model jo phir bhi tumhare tests pass kare"]
+  ]},
+  {"text": "Pehle behtar model use karo aur baad me chhota karo. Agar ek strong model sahi document ke saath bhi answer nahi de pata, to problem tumhare data ya design me hai, bill me nahi."},
+  {"left": {"title": "Prototype me skip karna theek hai", "items": ["Polished design", "Scaling", "Har edge case", "Perfect code structure"]}, "right": {"title": "Prototype me bhi kabhi skip mat karo", "items": ["Data use karne ki permission", "Secrets ko code se bahar rakhna", "Ise saaf taur par prototype label karna", "\"Mujhe nahi pata\" bolne ka tarika"]}},
+  {"title": "Real life me", "text": "Darzi mehnga kapda kaatne se pehle tum par mota kapda pin karke dekhta hai. Wo rough version jaanbujhkar kadha hota hai. Wo isliye hai ki galti ki cost kuch pins ho."},
+  {"text": "Hafte ka ek rhythm"},
+  {"title": "Chhote feedback cycles", "caption": "Kai chhote loops ek bade reveal se behtar hain.", "steps": [
+   {"label": "10 real questions collect karo", "sub": "Asli purane tickets se"},
+   {"label": "Tab tak build karo jab tak try kar sako"},
+   {"label": "Ek user ke saath baitho", "sub": "Use type karne do. Guide mat karo"},
+   {"label": "Failures ko sort karo", "sub": "Data, search, model ya screen"},
+   {"label": "Sabse bade group ko fix karo, repeat karo"}
+  ]},
+  {"title": "Wo demo jo product ban gaya", "text": "Jo prototype impress kar de, use seedha roz ke use me daal diya jaa sakta hai, bina login aur bina error handling ke. Jaldi aur likhkar batao ki kya missing hai aur gap bharne me kya lagega."},
+  {"q": "Ek manager tumhara teen din ka prototype dekhta hai aur Monday ko saare staff ke liye roll out karne ko kehta hai. Tum kya karte ho?", "options": ["Haan bol do, momentum sabse zaroori hai", "Mana kar do aur prototypes dikhana band kar do", "Weekend me chupchap features jodte jao", "Samjhao ki kya missing hai, jaise access control aur testing, aur date ke saath ek limited pilot offer karo"], "why": "Tum josh bhi bacha lete ho aur risk ke baare me honest bhi rehte ho, aur ek concrete next step dete ho."},
+  {"text": "Do din ka plan"},
+  {"title": "Jab tumhare paas sirf do din hon", "head": ["Kab", "Kya karo", "Tumhare paas kya hona chahiye"], "rows": [
+   ["Day 1, subah", "10 real questions aur documents lo", "Ek likha hua sawaal jiska jawab prototype ko dena hai"],
+   ["Day 1, dopahar", "Search plus command line test", "Pehle hits aur pehle misses"],
+   ["Day 2, subah", "Ek box wali screen, source dikhao", "Aisi cheez jo user try kar sake"],
+   ["Day 2, dopahar", "Do users ko dekho, failures likho", "Ek chhoti list: works, fails, next"]
+  ]},
+  {"text": "Aakhri ek ghanta khaali rakho. Kuch na kuch hamesha toot jaata hai, aur kam cheezon ka shaant demo, zyada cheezon ke hadbadi wale demo se behtar hai."},
+  {"title": "Interview angle", "items": [
+   {"q": "Tumhare paas customer ke liye demo banane ko do din hain. Kaise bitaoge?", "a": "Ek user task chunuga, real data ka chhota sample lunga, input se output tak ek path banaunga, failure ko visible rakhunga, aur real examples ke saath rehearse karunga. Jo fake hai wo batata hu."},
+   {"q": "Prototype kab fenkoge?", "a": "Jab wo apne sawaal ka jawab de chuka ho aur uska structure real kaam ko slow karega. Jo rakhte hain wo learning, test cases aur decisions hain."},
+   {"q": "Prototype ko honest kaise rakhoge?", "a": "Unseen real inputs use karunga, har answer ka source dikhaunga, aur successes ke saath failures bhi report karunga."}
+  ]},
+  {"items": [
+   "Prototype ek **named sawaal ka jawab dene** ke liye hota hai.",
+   "Real input se real output tak ka ek thin slice banao.",
+   "Sabse bade risk par pehle hamla karo aur tools boring rakho.",
+   "Rough versions ko bhi data permission aur \"nahi pata\" bolne ka tarika chahiye.",
+   "Saaf batao ki prototype aur production system me kya farak hai."
+  ]}
+ ]
+}

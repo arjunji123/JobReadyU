@@ -1,0 +1,146 @@
+{
+ "title": "pandas: Clean, Combine & Export",
+ "summary": "Text, types, duplicates aur gaps theek karo, phir group, merge aur export karo, aur ye bhi jaano ki SQL kab behtar tool hai.",
+ "part": "Part 6 · Build & Interview",
+ "blocks": [
+  {"text": "Cleaning ka ek order jo kaam karta hai"},
+  {"text": "Order matter karta hai. `Pune` aur ` pune ` tab tak alag values hain jab tak tum text tidy nahi karte, isliye jo rows duplicate honi chahiye wo bach nikalti hain. Text me stored number ko add nahi kar sakte. Ye ek bharosemand sequence hai."},
+  {"title": "Raw file se report tak", "steps": [
+   {"label": "Load raw", "sub": "source file kabhi edit mat karo"},
+   {"label": "Tidy text", "sub": "spaces aur letter case"},
+   {"label": "Fix types", "sub": "numbers aur dates"},
+   {"label": "Remove duplicates", "sub": "ab wo match karenge"},
+   {"label": "Decide on gaps", "sub": "fill, drop ya keep"},
+   {"label": "Group, merge, export", "sub": "row counts check karo"}
+  ]},
+  {"text": "Examples upar se neeche tak **ek script** banate hain, isliye usi file me jodte jao. Ye pichle lecture me `make_data.py` se bani `orders.csv` padhti hai."},
+  {"text": ".str se text cleanup"},
+  {"text": "Jo string methods tum jaante ho wo `.str` ke through poore column par chalte hain. Missing values error dene ke bajay missing hi rehti hain."},
+  {"title": "clean.py, part 1", "notes": [
+   {"text": "orders = raw ka matlab hoga ek hi table do naamon se"},
+   {"text": "Har .str step poore column par chalta hai"},
+   {"text": "Result wapas assign karo, warna kuch nahi badlega"}
+  ]},
+  {"title": "Text tools", "head": ["Kaam", "Method"], "rows": [
+   ["Bahar ke spaces hatana", "`.str.strip()`"],
+   ["Same letter case", "`.str.lower()`, `.str.title()`"],
+   ["Plain text replace karna", "`.str.replace(\"Rs.\", \"\", regex=False)`"],
+   ["Repeated spaces ko ek karna", "`.str.replace(r\"\\s+\", \" \", regex=True)`"],
+   ["Text wali rows dhundhna", "`.str.contains(\"refund\", case=False)`"],
+   ["Columns me todna", "`.str.split(\"@\", expand=True)`"],
+   ["Jaani-pehchani spellings ko ek value par map karna", "`.replace({\"Bombay\": \"Mumbai\"})` (`.str` nahi)"]
+  ]},
+  {"text": "Types fix karna"},
+  {"text": "Column ka type uska **dtype** hota hai. `astype` use convert karta hai, par pehli bad value par fail ho jata hai. Messy input ke liye `to_numeric` aur `to_datetime` ko `errors=\"coerce\"` ke saath use karo, jo har unreadable cheez ko missing value bana deta hai."},
+  {"title": "clean.py, part 2", "notes": [
+   {"text": "Pehle thousands wala comma hatao"},
+   {"text": "coerce: unreadable text NaN ban jata hai"},
+   {"text": "Format batao, taaki 03-04 ka galat guess kabhi na ho"}
+  ]},
+  {"text": "`NaT` dates ki missing value hai. Jab column asli date ban jaye, to `.dt` tumhe uske parts deta hai, jaise `orders[\"order_date\"].dt.month`."},
+  {"title": "coerce badi tabahi chhupa sakta hai", "text": "Agar har amount `Rs 450` jaise likha hota, to coerce chupchaap poora column khaali kar deta. Convert karne se **pehle aur baad** missing values gino, aur jo rows badli hain unhe dekho."},
+  {"title": "dtypes jo tumhe milenge", "head": ["dtype", "Kya rakhta hai", "Dhyan rakho"], "rows": [
+   ["`int64`", "whole numbers", "gap nahi rakh sakta"],
+   ["`float64`", "decimals, ya gaps wale numbers", "IDs `7.0` ban jati hain"],
+   ["`Int64` (capital I)", "gaps ke saath whole numbers", "tumhe maangna padta hai: `.astype(\"Int64\")`"],
+   ["`str`", "text", "pandas 3 se pehle `object` tha"],
+   ["`bool`", "`True` / `False`", "`astype(bool)` text `\"False\"` ko true bana deta hai"],
+   ["`datetime64`", "dates aur times", "`to_datetime` se parse karo"],
+   ["`category`", "kuch values jo bahut baar repeat hoti hain", "memory bachata hai"]
+  ]},
+  {"text": "Duplicates"},
+  {"title": "clean.py, part 3", "notes": [
+   {"text": "Wo rows hatata hai jo har column me identical hain"},
+   {"text": "Wo column bhi check karo jo unique hona chahiye"}
+  ]},
+  {"text": "Agar do rows ka ID same hai par baaki me fark hai, to decide karo kaun jeetega. Jaise update time se sort karo aur phir `drop_duplicates(subset=[\"order_id\"], keep=\"last\")` use karo."},
+  {"text": "Missing values"},
+  {"text": "Koi automatic sahi jawab nahi hota. Missing city ko `Unknown` label kar sakte ho. Missing amount alag baat hai: use 0 se bharna matlab ek zero ki sale invent karna, aur tumhara average neeche kheench dena."},
+  {"title": "clean.py, part 4", "notes": [
+   {"text": "Ek column fill karo, aur wapas assign karo"},
+   {"text": "Sirf wahi rows drop karo jisme tumhe jo chahiye wo missing hai"}
+  ]},
+  {"title": "Do traps", "text": "`x == None` column me missing values kabhi nahi dhundhta; `.isna()` ya `.notna()` use karo. Aur `df[\"city\"].fillna(\"Unknown\", inplace=True)` pandas 3 me `df` ko update nahi karta. Likho `df[\"city\"] = df[\"city\"].fillna(\"Unknown\")`."},
+  {"text": "Customer ke liye rows drop karne se pehle unhe batao ki kitni aur kyun. \"Maine amount na hone wale 40 orders hata diye\" ek finding hai. Chupchaap unhe kho dena bug hai."},
+  {"text": "groupby: har group ka summary"},
+  {"text": "\"Har city ka revenue\" ka matlab: rows ko city se todo, har group ke andar calculate karo, aur jawabon ko ek nayi table me jodo."},
+  {"title": "Split, apply, combine", "root": {"label": "sales rows", "sub": "Pune 100, Goa 40, Pune 60", "children": [
+   {"label": "Pune group", "sub": "100 aur 60: sum 160"},
+   {"label": "Goa group", "sub": "40: sum 40"}
+  ]}, "caption": "Dono sums ek result me stack ho jate hain, har city ki ek row."},
+  {"title": "clean.py, part 5", "notes": [
+   {"text": "as_index=False city ko normal column rakhta hai"},
+   {"text": "new_name=(column, function)"},
+   {"text": "Sabse bada pehle"}
+  ]},
+  {"title": "Missing keys gayab ho jati hain", "text": "`groupby` un rows ko chhod deta hai jinki group key missing hai. Pehle key fill karo, jaise upar kiya, ya `dropna=False` pass karo. Warna tumhare totals source se match nahi karenge."},
+  {"text": "merge: do tables ko jodna"},
+  {"text": "Orders me `customer_id` hota hai; naam doosri table me rehte hain. `merge` us shared **key** column se rows match karta hai."},
+  {"title": "Guest list aur seating plan", "text": "Ek sheet batati hai kisne kya order kiya, ticket number ke saath. Doosri batati hai kaunsa ticket number kiska hai. Tum dono me ungli phirake numbers milate ho. `merge` wahi ungli hai."},
+  {"title": "clean.py, part 6", "notes": [
+   {"text": "Yahan dono sides ka dtype same hona chahiye"},
+   {"text": "Har order rakho, chahe matching customer na ho"},
+   {"text": "Agar right side me customer ID do baar aaye to error do"},
+   {"text": "_merge add karta hai jo dikhata hai ki har row kahan se aayi"}
+  ]},
+  {"title": "how argument", "head": ["how", "Kaunsi rows rakhta hai"], "rows": [
+   ["`\"inner\"` (default)", "sirf wo keys jo dono tables me hain"],
+   ["`\"left\"`", "left ki saari rows; jahan right me match nahi wahan gaps"],
+   ["`\"right\"`", "right ki saari rows"],
+   ["`\"outer\"`", "dono ka sab kuch"]
+  ]},
+  {"text": "Har merge se pehle aur baad me `len()` print karo. Right side par repeat hui key tumhari rows multiply kar deti hai, aur bina kisi error ke revenue double ho jata hai. Missing key wali rows bhi pehle hata do: pandas missing key ko missing key se match kar deta hai, jo SQL nahi karta."},
+  {"text": "Same columns wali tables ko stack karne ke liye, jaise har mahine ki ek file, uski jagah `pd.concat([jan, feb], ignore_index=True)` use karo."},
+  {"text": "Exporting"},
+  {"title": "clean.py, part 7", "notes": [
+   {"text": "index=False: row labels ko column ki tarah mat likho"},
+   {"text": "records objects ki list deta hai, jo APIs expect karti hain"}
+  ]},
+  {"title": "clean.py, part 8: ek Excel report (openpyxl chahiye)", "notes": [
+   {"text": "with workbook ko tumhare liye save aur close kar deta hai"},
+   {"text": "Usi file me doosri sheet"}
+  ]},
+  {"title": "Excel me garbled characters", "text": "Agar customer tumhari CSV Excel me khole aur accents ya non-Latin letters wale naam toote hue dikhein, to `encoding=\"utf-8-sig\"` ke saath export karo. Ye ek chhota marker jodta hai jo Excel ko batata hai ki file UTF-8 hai."},
+  {"text": "Walkthrough: ek merge jo tumhara paisa double kar deta hai"},
+  {"text": "Ye pandas ki sabse mehngi galti hai, isliye ise ek baar chhote data par dekh lo. Customer table me galti se wahi ID do baar hai."},
+  {"title": "Repeated key par rows multiply ho jati hain", "notes": [
+   {"text": "Order 1 do customer rows se match karta hai, isliye do baar aata hai"},
+   {"text": "validate tumhari assumption batata hai aur galat hone par ruk jata hai"}
+  ]},
+  {"title": "Ek order, do matches", "caption": "Har arrow ek output row ban jata hai: do orders se teen rows."},
+  {"text": "pandas ya SQL?"},
+  {"text": "pandas aam taur par poori table **memory me** rakhta hai. Database data ko disk par rakhta hai, indexes use karta hai, aur kai users aur programs ko ek saath safely kaam karne deta hai. Agar data pehle se database me hai, to wahin filter aur summarise karo, phir sirf result pandas me lao."},
+  {"title": "Tool choose karna", "head": ["Situation", "Kya uthao"], "rows": [
+   ["Customer ne kuch spreadsheets email ki hain", "pandas"],
+   ["Messy values explore ya repair karna", "pandas"],
+   ["Data pehle se PostgreSQL ya kisi aur database me hai", "pehle SQL"],
+   ["Memory me fit hone se bahut zyada data", "SQL (ya chunks me padho)"],
+   ["Ek app jo records banati aur update karti hai", "database, DataFrames nahi"],
+   ["Rules jaise \"ye ID unique honi chahiye\"", "database constraints"]
+  ]},
+  {"title": "Bhaari kaam SQL ko karne do", "notes": [
+   {"text": "DataFrame ko database table me likhta hai"},
+   {"text": "? ek placeholder hai: values ko kabhi SQL me paste mat karo"},
+   {"text": "Result DataFrame ban kar wapas aata hai"}
+  ]},
+  {"text": "sqlite3 seedha kaam karta hai. Doosre databases ke liye pandas SQLAlchemy ya ADBC driver jaisi library se connection expect karta hai, aur placeholder symbol driver par depend karta hai."},
+  {"text": "Memory se bada CSV tukdon me padha ja sakta hai. `read_csv(\"big.csv\", chunksize=100_000)` ek time par ek DataFrame deta hai, isliye tum sirf running totals rakhte ho. Yaad rakho ki alag chunks ke duplicates ek doosre ko nahi dekh paate."},
+  {"q": "Ek table me 100 orders hain. Tum use customers table ke saath left-merge karte ho aur 108 rows milti hain. Sabse likely wajah kya hai?", "options": ["Kuch orders ka matching customer nahi hai", "Left merge hamesha kuch rows add karta hai", "Key columns ke naam alag hain", "Customers table me kuch customer IDs ek se zyada baar aati hain"], "why": "Har extra match order ko repeat kar deta hai. Unmatched orders ek-ek row hi rehte hain. `validate=\"many_to_one\"` error raise kar deta."},
+  {"q": "`pd.to_numeric(column, errors=\"coerce\")` value `\"abc\"` ke saath kya karta hai?", "options": ["Error raise karta hai", "Use missing value bana deta hai", "Use 0 bana deta hai", "Text jaisa hai waisa chhod deta hai"], "why": "Coerce har unreadable cheez ko `NaN` se replace karta hai, isliye baad me gaps gino."},
+  {"title": "Interview questions", "items": [
+   {"q": "Missing values ko kaise handle karte ho?", "a": "Pehle pata karo ki wo missing kyun hain, phir har column ke hisaab se choose karo: rakho, us column ke liye ek imaandaar value se fill karo, ya rows drop karo. Kitni affect hui ye record karo."},
+   {"q": "`merge` vs `concat`?", "a": "`merge` tables ko side by side jodta hai key values match karke, SQL join ki tarah. `concat` tables ko stack karta hai, aam taur par same columns wali rows ke neeche rows."},
+   {"q": "`groupby` ka `agg` vs `transform`?", "a": "`agg` har group ki ek row return karta hai. `transform` har original row ke liye ek value return karta hai, jo har order ke saath \"city total\" column jodne me kaam aata hai."},
+   {"q": "`iterrows` se loop karna aam taur par bura idea kyun hai?", "a": "Ye Python me ek time par ek row handle karta hai, jo bade tables par slow hai, aur mixed types wali row me column dtypes kho sakte hain. Column operations ko prefer karo."}
+  ]},
+  {"title": "Khud try karo", "text": "`clean.py` ko extend karo taaki paid orders se har mahine ka revenue nikle (hint: date par `dt.to_period(\"M\")`, phir `groupby`). Sahi result me har mahine ki ek row hogi, aur uska total `paid[\"amount\"].sum()` minus un paid rows ke barabar hoga jinki date missing hai. Koi bhi gap ho to samjhao."},
+  {"items": [
+   "Text tidy karo, types fix karo, duplicates hatao, phir missing values par decide karo.",
+   "`errors=\"coerce\"` kaam ka hai, par gino ki isne kya hataya.",
+   "`groupby(...).agg(...)` summarise karta hai; missing keys se bacho.",
+   "`merge` me `how` choose karo, `validate` set karo aur row counts check karo.",
+   "`index=False` ke saath export karo.",
+   "Data database me hai? Pehle SQL me filter aur aggregate karo."
+  ]}
+ ]
+}

@@ -1,0 +1,107 @@
+{
+ "title": "Kubernetes architecture aur workloads",
+ "summary": "Jab tum file apply karte ho to har component kya karta hai, aur Deployment, StatefulSet, DaemonSet aur Job me se kaise choose karein.",
+ "part": "Part 2 · Kubernetes",
+ "blocks": [
+  {"text": "Cluster ke andar"},
+  {"text": "Promise to tum jaante ho: desired state declare karo aur Kubernetes reality ko usse match karta rehta hai. DevOps roles ke interviews ek level neeche jaate hain aur pochhte hain ki ye kaam **kaun** karta hai. Jawab hai: ek **control plane** jo decisions leta hai aur **worker nodes** jo tumhare containers chalate hain."},
+  {"title": "Sab kuch API server ke through baat karta hai", "caption": "API server ke alawa koi component database ko directly edit nahi karta.", "edges": [
+    {"label": "HTTPS"}, {"label": "store"}, {"label": "watch"}, {"label": "watch"}, {"label": "watch"}, {"label": "CRI"}
+  ]},
+  {"title": "Kaun kya karta hai, aur uske bina kya tootega", "head": ["Component", "Kaam", "Ruk gaya to"], "rows": [
+    ["API server", "Front door: authenticate karta hai, permissions check karta hai, validate karta hai, store karta hai", "Koi change nahi hoga aur `kubectl` nahi chalega. Running pods chalte rehte hain"],
+    ["etcd", "Poore cluster state ka consistent key-value store", "Cluster ki yaaddasht chali jati hai. Iska backup lo"],
+    ["Scheduler", "Jis pod ka node nahi hai uske liye node chunta hai", "Naye pods `Pending` rehte hain"],
+    ["Controller manager", "Deployments, nodes, Jobs aur baaki ke loops chalata hai", "Kuch replace ya roll out nahi hota"],
+    ["kubelet", "Har node par agent jo pods start karta hai aur health report karta hai", "Node `NotReady` ho jata hai"],
+    ["Container runtime", "Images pull karta hai aur containers chalata hai (containerd ya CRI-O)", "Us node ke pods start nahi ho sakte"],
+    ["kube-proxy ya CNI replacement", "Service addresses ko pods tak route karwata hai", "Service traffic toot jata hai"]
+  ]},
+  {"text": "Ek favourite interview question: control plane down hai, to kya site down hai? Aam taur par turant nahi. Existing pods aur routes chalte rehte hain; bas tum kuch change ya heal nahi kar sakte."},
+  {"title": "Airport ka control tower", "text": "API server wo radio channel hai jo sabko use karna padta hai. etcd wo flight board hai jo plan record karta hai. Scheduler gates assign karta hai, controllers missing ya late flights notice karte hain, aur har kubelet ek gate ka ground crew hai. Crews ek doosre ko phone nahi karte. Wo board dekhte hain aur action lete hain."},
+  {"title": "Parts aur wo kahan chalte hain", "root": {"label": "cluster", "children": [
+    {"label": "control plane", "sub": "decide karta hai", "children": [{"label": "API server"}, {"label": "etcd"}, {"label": "scheduler"}, {"label": "controller manager"}]},
+    {"label": "worker node", "sub": "tumhare pods chalata hai", "children": [{"label": "kubelet"}, {"label": "container runtime"}, {"label": "kube-proxy or CNI"}]}
+  ]}},
+  {"text": "Apply ke baad kya hota hai"},
+  {"title": "File se running container tak", "messages": [
+    {"text": "Deployment apply karo (replicas: 3)"},
+    {"text": "ek ReplicaSet banao, phir 3 pods"},
+    {"text": "har pod ko ek node se bind karo"},
+    {"text": "mere pods kaun se hain?"},
+    {"text": "ye do"},
+    {"text": "pull hua, start hua, Ready"}
+  ]},
+  {"text": "Koi kisi ko chain me call nahi karta. Har part API server ko **watch** karta hai, apne hisse ka kaam notice karta hai, aur use kar deta hai. Isi wajah se restart ke baad system recover ho jata hai: wo desired aur actual ko phir se compare karta hai, khoye hue commands replay nahi karta. Isse **reconciliation** kehte hain."},
+  {"text": "Sahi workload chuno"},
+  {"title": "Workload objects", "head": ["Object", "Kab use karein", "Identity", "Example"], "rows": [
+    ["Deployment", "Stateless services", "Pods interchangeable hain", "Ek web API"],
+    ["StatefulSet", "Aise members jinhe stable naam aur apni disk chahiye", "`db-0`, `db-1`, ordered", "Database ya message broker"],
+    ["DaemonSet", "Har (matching) node par ek pod", "Har node par ek", "Log ya metrics agent"],
+    ["Job", "Poora hone tak chalao, fail ho to retry", "Khatam ho jata hai", "Database migration"],
+    ["CronJob", "Schedule par ek Job", "Jobs banata hai", "Raat ka backup"]
+  ]},
+  {"text": "Production jaisa Deployment"},
+  {"title": "orders-deployment.yaml", "notes": [
+    {"text": "Namespace naamon, permissions aur quotas ka folder hai. Akela security wall nahi hai."},
+    {"text": "Selector ko line 17 ke pod labels se match karna zaruri hai, aur ise baad me badla nahi ja sakta."},
+    {"text": "Rollout ke dauran kabhi teen ready pods se neeche mat jao: pehle ek naya pod add karo, phir ek purana hatao."},
+    {"text": "Copies ko zones me failao, taaki ek data centre fail ho to saari copies na jayein."},
+    {"text": "initContainers ke andar restartPolicy: Always native sidecar banata hai: wo app se pehle start hota hai aur uske bagal me chalta rehta hai."},
+    {"text": "Ek specific version, kabhi latest nahi, taaki rollback ka matlab bane."}
+  ]},
+  {"q": "Tumhe cluster ke har node par ek log collecting agent chahiye, un nodes par bhi jo agle hafte add honge. Kaun sa object fit hai?", "options": ["Ek DaemonSet", "High replica count wala Deployment", "Ek StatefulSet", "Ek CronJob jo har minute chale"], "why": "DaemonSet har matching node par ek pod rakhta hai aur naye nodes ko apne aap cover kar leta hai. Deployment ka replica count placement ke baare me kuch nahi kehta."},
+  {"text": "Walkthrough: orders ko 1.9.0 se 1.10.0 par roll karo"},
+  {"text": "3 replicas, `maxSurge: 1` aur `maxUnavailable: 0` ke saath, Deployment ek doosra **ReplicaSet** banata hai (wo object jo ek template ke N pods rakhta hai) aur pods ko ek ek karke shift karta hai."},
+  {"title": "Har ReplicaSet me pods", "head": ["Step", "Old (1.9.0)", "New (1.10.0)", "Ready"], "rows": [
+    ["Start", "3", "0", "3"],
+    ["Surge", "3", "1 starting", "3"],
+    ["Naya wala Ready", "2", "1", "3"],
+    ["Repeat", "1", "2", "3"],
+    ["Done", "0", "3", "3"]
+  ]},
+  {"title": "Dekho, aur undo karo", "notes": [
+    {"text": "app manifest me container ka naam hai."},
+    {"text": "Tab tak wait karta hai jab tak har replica naye version par na chale, ya report karta hai ki progress ruk gayi."},
+    {"text": "Purana ReplicaSet 0 pods ke saath rehta hai. Wahi rollback hai."},
+    {"text": "Pichhle ReplicaSet ko phir se scale up karta hai."}
+  ]},
+  {"title": "Purana ReplicaSet kyun rakha jata hai", "caption": "revisionHistoryLimit batata hai ki kitne purane rakhne hain.", "steps": [
+    {"label": "undo"}, {"label": "purana template scale up"}, {"label": "naya wala scale down"}, {"label": "kisi bhi rollout jaise rules"}
+  ]},
+  {"text": "Jobs aur schedules"},
+  {"title": "nightly-report.yaml", "notes": [
+    {"text": "Cron syntax: minute, hour, day of month, month, day of week. Ye roz 01:30 hai."},
+    {"text": "Iske bina schedule controller manager ke time zone ko follow karta hai, aam taur par UTC."},
+    {"text": "Pichhla run chal raha ho to ek run skip karo, taaki do copies ek hi report na likhein."},
+    {"text": "Teen retries ke baad haar maan lo."},
+    {"text": "Atke hue job ko 15 minute baad kill kar do."}
+  ]},
+  {"text": "Har Job aisa likho ki use do baar chalana harmless ho. Ek din retry ya missed schedule hoga hi."},
+  {"text": "Placement: pod wahin kyun land karta hai"},
+  {"text": "Scheduler pehle un nodes ko **filter** karta hai jo pod nahi chala sakte (requested CPU ya memory kam, aisa taint jo pod tolerate nahi karta, doosri zone me volume), phir bache hue ko **score** karta hai. Node par **taint** pods ko door dhakelta hai; pod par **toleration** use wapas aane deta hai. **Affinity** pod ko nodes ya doosre pods ki taraf kheenchti hai."},
+  {"title": "Pod delete karne se app delete nahi hota", "text": "Agar Deployment uska owner hai, to kuch seconds me naya pod aa jata hai. **Owner** ko change ya delete karo. `ownerReferences` follow karo: pod, phir ReplicaSet, phir Deployment."},
+  {"q": "Cluster me scheduler process crash ho gaya hai. Tum kya expect karoge?", "options": ["Saare running containers turant ruk jate hain", "API server har request reject kar deta hai", "Naye bane pods Pending rehte hain jabki existing pods chalte rehte hain", "Nodes apne pods delete kar dete hain"], "why": "Scheduler sirf unscheduled pods ko node assign karta hai. Jo pods pehle se kisi node se bound hain, unhe us node ka kubelet manage karta hai."},
+  {"title": "Workload problems: symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["Pod `Pending`", "Koi node requests, taints ya volume zone satisfy nahi karta", "`kubectl describe pod` karo aur Events padho"],
+    ["Rollout kabhi khatam nahi hota", "Naye pods kabhi Ready nahi hote", "Logs aur readiness probe check karo; undo karo"],
+    ["CronJob galat ghante par chalta hai", "`timeZone` nahi hai", "Use set karo"],
+    ["Bahut saari purani failed Jobs jama ho jati hain", "History limited nahi hai", "`failedJobsHistoryLimit` ya `ttlSecondsAfterFinished`"],
+    ["Delete kiya pod wapas aa jata hai", "Ek controller uska owner hai", "Owner ko scale ya delete karo"]
+  ]},
+  {"title": "Khud try karo", "text": "Practice cluster par `kubectl create deployment web --image=nginx:alpine --replicas=2` chalao, phir `kubectl get pod NAME -o jsonpath=\"{.metadata.ownerReferences[0].kind}\"`. Sahi result `ReplicaSet` print karta hai. Wahi us ReplicaSet par chalao to `Deployment` print hota hai."},
+  {"title": "Interview questions", "items": [
+    {"q": "Kubernetes Deployment apply karne par kya hota hai, step by step batao.", "a": "API server authenticate, authorise karta hai, admission checks chalata hai aur object ko etcd me store karta hai. Deployment controller ek ReplicaSet banata hai, jo pods banata hai. Scheduler har pod ko node assign karta hai. Us node ka kubelet runtime se containers pull aur start karwata hai aur status wapas report karta hai."},
+    {"q": "Deployment ki jagah StatefulSet kab use karoge?", "a": "Jab har replica ko stable network name, apna persistent volume aur ordered start ya update chahiye, jaise kai databases aur brokers me. Ye identity deta hai, replication nahi: data members ke beech copy karna application ko hi padta hai."},
+    {"q": "Sidecar kya hota hai?", "a": "Same pod me ek helper container, jo uska network aur volumes share karta hai, jaise log shipper ya proxy. Native sidecar ek init container hota hai jisme restartPolicy Always hota hai, isliye wo pehle start hota hai, up rehta hai aur Job ko complete hone se nahi rokta."},
+    {"q": "Taint aur node affinity me kya difference hai?", "a": "Taint se node pods ko door dhakel sakta hai jab tak wo tolerate na karein. Affinity pod ki preference ya requirement hai ki wo kuch nodes ya pods ke paas rahe. Toleration placement ki ijaazat deta hai par force nahi karta."}
+  ]},
+  {"items": [
+    "API server cluster state ka akela darwaza hai, jo etcd me rehta hai.",
+    "Components watch aur reconcile karte hain; kuch bhi ek baar ke command par depend nahi karta.",
+    "Stateless ke liye Deployment, identity aur disks ke liye StatefulSet, per node DaemonSet, finite kaam ke liye Job aur CronJob.",
+    "Replicas ko zones me failao aur capacity matter kare to `maxUnavailable: 0` use karo.",
+    "Jobs ko do baar chalane par safe hona chahiye."
+  ]}
+ ]
+}

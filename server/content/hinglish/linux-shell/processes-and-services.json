@@ -1,0 +1,133 @@
+{
+ "title": "Processes, signals aur services",
+ "summary": "Dekho kya chal raha hai, use tameez se roko, aur apni app ko crashes aur reboots ke baad bhi zinda rakho.",
+ "part": "Part 2 · System chalana",
+ "blocks": [
+  {"text": "Chalta hua program"},
+  {"text": "Program disk par padi ek file hai. **Process** wahi program hai jab wo chal raha ho, apni memory ke saath. Har process ka ek number hota hai, **PID** (process ID), aur ek **parent** jisne use start kiya. Pehla process, PID 1, baaki sab start karta hai. Zyadatar distributions par wo **systemd** hota hai."},
+  {"title": "Processes ka parivaar", "root": {"label": "systemd (PID 1)", "children": [
+    {"label": "sshd", "sub": "remote logins accept karta hai", "children": [{"label": "bash", "sub": "tumhara shell", "children": [{"label": "top", "sub": "tumhara chalaya hua command"}]}]},
+    {"label": "nginx", "sub": "web server", "children": [{"label": "nginx worker"}, {"label": "nginx worker"}]},
+    {"label": "cron", "sub": "scheduled jobs chalata hai"}
+  ]}},
+  {"title": "Recipe aur cooking session", "text": "Program kitab me chhapi recipe hai. Process ek cook hai jo abhi use follow kar raha hai, apne bowls aur page par apni jagah ke saath. Do cooks ek hi recipe ek saath follow kar sakte hain, bina ingredients mix kiye. systemd head chef hai jo opening time par cooks ko rakhta hai aur jo bhi behosh ho jaye use badal deta hai."},
+  {"text": "Process kaise paida hota aur khatam hota hai"},
+  {"text": "Process kabhi hawa se nahi banta. Koi maujood process kernel se kehta hai ki apni ek copy bana do (**fork**), aur phir wo copy apne program ko naye program se replace kar leti hai (**exec**). Isi liye har process ka parent hota hai. Jab wo khatam hota hai, apna exit status chhod jaata hai jo parent collect karta hai (**wait**)."},
+  {"title": "Tumhara shell ek command chalata hai", "messages": [
+    {"text": "fork: meri copy banao"},
+    {"text": "naya PID ban gaya"},
+    {"text": "exec: ls ban jao"},
+    {"text": "ls apna kaam karta hai"},
+    {"text": "status 0 ke saath exit"},
+    {"text": "wait: kaisa raha?"},
+    {"text": "status 0"}
+  ]},
+  {"text": "`exit` aur `wait` ke beech child wahi **zombie** hota hai jo neeche state table me hai: na memory, na code chal raha, bas kernel ki list me ek line jisme result rakha hai."},
+  {"text": "Processes ko dekhna"},
+  {"title": "Kaun chal raha hai, aur kitna bhookha hai?", "notes": [
+    {"text": "Har user ka har process, uske CPU aur memory share ke saath."},
+    {"text": "Sabse zyada memory use karne wale pehle. Extra line header hai."},
+    {"text": "Naam se processes dhoondho aur unki poori command line dikhao."},
+    {"text": "Family tree. Agar missing ho to psmisc package install karo."},
+    {"text": "Live screen. P dabao CPU se sort, M memory se, q quit. htop ek friendly version hai jo install kar sakte ho."}
+  ]},
+  {"title": "STAT column me process states", "head": ["Letter", "State", "Tumhare liye matlab"], "rows": [
+    ["`R`", "Running ya run hone ko ready", "Processor use kar raha hai ya uska wait kar raha hai"],
+    ["`S`", "Sleeping", "Kisi cheez ka wait kar raha hai. Zyadatar processes ke liye normal"],
+    ["`D`", "Uninterruptible sleep", "Disk ya network storage par atka hai. Wapas aane tak kill nahi ho sakta"],
+    ["`T`", "Stopped", "Paused, jaise `Ctrl + Z` se"],
+    ["`Z`", "Zombie", "Khatam ho gaya, par parent ne result collect nahi kiya"]
+  ]},
+  {"title": "Ek process list padho", "notes": [
+    {"text": "-e matlab har process, -o columns chunta hai. ppid parent PID hai."}
+  ]},
+  {"title": "Un columns ko padhna", "head": ["Column", "Kya batata hai", "Example me"], "rows": [
+    ["`PID`", "Wo number jis par tum action lete ho", "4821 busy wala hai"],
+    ["`PPID`", "Kisne start kiya", "1, yaani systemd manage karta hai"],
+    ["`USER`", "Wo kya chhoo sakta hai", "Service account `shopapp`"],
+    ["`STAT`", "State, plus extra letters", "`R` running; `s` aur `l` matlab session leader aur multi-threaded"],
+    ["`%CPU`", "Ek processor core ka share", "96 percent: ek core full hai"]
+  ]},
+  {"text": "Signals: process ko rukne ke liye kaise kahein"},
+  {"text": "**Signal** ek chhota message hai jo kernel process ko deta hai. `kill` command ek signal bhejta hai, apne dramatic naam ke bawajood."},
+  {"title": "Signals jo tum use karoge", "head": ["Signal", "Number", "Matlab", "Kya program ise handle kar sakta hai?"], "rows": [
+    ["`SIGTERM`", "15", "Please khatam karo aur exit ho jao. `kill` ka default", "Haan"],
+    ["`SIGINT`", "2", "Interrupt. `Ctrl + C` yahi bhejta hai", "Haan"],
+    ["`SIGHUP`", "1", "Terminal band hua; kai services settings reload karti hain", "Haan"],
+    ["`SIGKILL`", "9", "Abhi khatam karo", "Nahi"]
+  ]},
+  {"title": "Rokna, pehle pyaar se phir sakhti se", "notes": [
+    {"text": "SIGTERM. Program requests poori kar sakta hai aur data save kar sakta hai."},
+    {"text": "Paanch second wait karo taaki use time mile."},
+    {"text": "kill -0 kuch bhejta nahi, sirf test karta hai ki process abhi hai ya nahi. && agla command tabhi chalata hai jab ye succeed ho."},
+    {"text": "Command line match karke signal bhejo. Pehle pgrep -af se check karo."}
+  ]},
+  {"text": "Sabse pehle kill -9 uthana waisa hi hai jaise document band karne ke liye plug kheench dena. Program ko alvida kehne ka mauka do."},
+  {"q": "Kaun sa signal aisa hai jise program na pakad sakta hai na ignore kar sakta hai?", "options": ["SIGKILL", "SIGTERM", "SIGINT", "SIGHUP"], "why": "SIGKILL par kernel khud process khatam kar deta hai, isliye program ko react karne ka mauka nahi milta."},
+  {"text": "Apne program me signal handle karna"},
+  {"text": "SIGTERM tabhi kaam ka hai jab program sun raha ho. **Graceful shutdown** naya kaam lena band karta hai, jo haath me hai wo poora karta hai aur phir exit hota hai. Ye chhoti script wahi karti hai, taaki tum dekh sako."},
+  {"title": "worker.sh", "notes": [
+    {"text": "Ye pehli line batati hai ki file kaun sa program chalayega."},
+    {"text": "trap register karta hai ki signal aane par kya karna hai."},
+    {"text": "$$ is script ka PID hai."},
+    {"text": "Signal tab handle hota hai jab current sleep khatam ho."}
+  ]},
+  {"text": "Isse `bash worker.sh &` se chalao, phir jo PID print hua uske saath `kill` bhejo. Wo alvida kehta hai aur ruk jaata hai. Uski jagah `kill -9` bhejo to koi message nahi dikhega: program ko mauka hi nahi mila."},
+  {"text": "Foreground aur background"},
+  {"text": "Command aam taur par tumhara terminal tab tak pakde rehta hai jab tak khatam na ho. `&` lagao to wo **background** me chalta hai. `Ctrl + Z` current ko pause karta hai, `bg` use background me resume karta hai, `fg` wapas laata hai aur `jobs` unki list deta hai. Background jobs phir bhi tumhare session se bandhe hote hain. `nohup cmd &` use logout ke baad bhi zinda rakhta hai, aur tool `tmux` poora terminal session zinda rakhta hai jisme baad me wapas ja sakte ho. Dono crash hue program ko restart nahi karte. Uske liye service chahiye."},
+  {"text": "Services aur systemd"},
+  {"text": "**Service** ek lamba chalne wala background program hai jise system manage karta hai: boot par start, crash ke baad restart. systemd har ek ko **unit file** me describe karta hai, aur tum use `systemctl` se control karte ho."},
+  {"title": "/etc/systemd/system/shop.service", "notes": [
+    {"text": "Network up hone ke baad start ho."},
+    {"text": "Service account ki tarah chalao, root nahi."},
+    {"text": "NAME=value settings ki file, program ko di jaati hai. Use mode 600 rakho."},
+    {"text": "Program ka poora path. Apna check karo command -v node se."},
+    {"text": "Crash ho to restart karo, par tum jaan-boojh kar rokte ho to nahi."},
+    {"text": "Boot ka kaun sa stage is service ko kheeche."}
+  ]},
+  {"title": "Load karo aur dekho", "notes": [
+    {"text": "systemd ko kaho unit files dobara padhe. Har edit ke baad zaroori."},
+    {"text": "enable matlab boot par start; --now use abhi bhi start kar deta hai."},
+    {"text": "Kya active hai? PID aur latest messages dikhata hai."},
+    {"text": "Journal systemd ka log store hai. -u ek service chunta hai, -f follow karta hai."}
+  ]},
+  {"title": "Service ki zindagi", "edges": [{"label": "start"}, {"label": "stop"}, {"label": "crash loop"}, {"label": "fix, start"}]},
+  {"text": "enable aur start alag cheezein hain. enable bhool gaye to sab theek lagta hai jab tak raat ke 3 baje pehla reboot na ho."},
+  {"q": "Ek service aaj theek chal rahi hai lekin server reboot ke baad nahi chal rahi. Sabse zyada kya miss hua?", "options": ["`systemctl status`", "`systemctl enable`", "`journalctl -f`", "unit file par `chmod 755`"], "why": "start sirf current boot ko affect karta hai. enable service ko boot par start hone ke liye register karta hai."},
+  {"text": "Walkthrough: service jo start nahi ho rahi"},
+  {"text": "Tumne unit file edit ki aur ab app down hai. Teen commands poori kahani bata dete hain."},
+  {"title": "Pehle status, phir journal", "notes": [
+    {"text": "Summary: state, kaise exit hua aur aakhri kuch messages."},
+    {"text": "--no-pager less kholne ki jagah seedha screen par print karta hai."}
+  ]},
+  {"title": "Isse kaise padhein", "steps": [
+    {"label": "activating (auto-restart)", "sub": "start hota hai, mar jaata hai, repeat"},
+    {"label": "status=1", "sub": "program ne khud failure report kiya"},
+    {"label": "EADDRINUSE", "sub": "port 3000 le liya gaya hai"},
+    {"label": "ss -tlnp", "sub": "dhoondho kiske paas hai aur use rokdo"}
+  ]},
+  {"title": "Unit failures: symptom, cause, fix", "head": ["Journal kya kehta hai", "Cause", "Fix"], "rows": [
+    ["`status=203/EXEC`", "ExecStart ka path galat hai ya executable nahi", "`command -v` wala poora path use karo"],
+    ["`status=217/USER`", "`User=` wala account exist nahi karta", "Service account banao"],
+    ["`status=200/CHDIR`", "`WorkingDirectory` missing hai ya us user ke liye band", "Path ya permissions theek karo"],
+    ["Haath se chalta hai, service ki tarah fail", "Alag user aur lagbhag khaali environment", "Settings `EnvironmentFile` me daalo; file ownership check karo"],
+    ["`start request repeated too quickly`", "Kuch seconds me kai baar crash hua", "Cause fix karo, phir `systemctl reset-failed shop`"]
+  ]},
+  {"text": "Priority aur limits"},
+  {"text": "Har job barabar urgent nahi hoti. Har process ki ek **niceness** hoti hai, -20 (lalchi) se 19 (bahut sharif). Heavy report ya compression job `nice -n 10 command` se start karo, aur jab dono chalna chahein to processor tumhari web app ko favour karta hai. Jo pehle se chal raha hai uske liye `renice -n 10 -p PID` wahi karta hai. Unit file bhi service ko cap kar sakti hai, `MemoryMax=500M` jaisi lines se, taaki ek leak karti app poori machine ko bhookha na maar de."},
+  {"title": "Unit file edit kar ke sirf restart karna", "text": "systemd purani copy memory me rakhta hai jab tak tum `sudo systemctl daemon-reload` na chalao. Pehle reload, phir `restart`. Aur apni app ko unit ke andar foreground me chalao. Agar command khud ko background me daal kar return ho jaye, to systemd sochta hai service khatam ho gayi."},
+  {"title": "Khud try karo", "text": "`sleep 300 &` start karo. `pgrep -af sleep` se uska PID dhoondho, `ps -o pid,ppid,cmd -p PID` se uska parent check karo, phir `kill PID` se rokdo. Sahi run: parent PID `echo $$` (tumhara shell) ke output ke barabar ho, aur `kill` ke baad `jobs` command job ko `Terminated` bataye."},
+  {"title": "Interview questions", "items": [
+    {"q": "Zombie process kya hai aur use kaise hatate hain?", "a": "Aisa process jo exit ho chuka hai par uske parent ne abhi tak uska exit status nahi padha. Wo koi memory ya CPU use nahi karta, bas process table me ek slot. Use kill nahi kar sakte kyunki wo pehle se mara hua hai. Parent ko fix ya restart karo; parent exit ho jaye to PID 1 zombie ko adopt karke saaf kar deta hai."},
+    {"q": "Process aur thread me kya difference hai?", "a": "Process ka apna memory space hota hai. Threads ek process ke andar execution ke raaste hain jo uski memory share karte hain, isliye aasani se baat karte hain par ek doosre ka data corrupt bhi kar sakte hain."},
+    {"q": "Tumhari service baar-baar restart ho rahi hai. Kaise pata karoge kyun?", "a": "`systemctl status` se exit code (wo number jo program khatam hone par wapas deta hai), phir `journalctl -u name -n 100` se program ke apne messages. ExecStart ka path, user ki permissions, environment file, aur ye check karo ki jis network port ki use zarurat hai wo kisi aur program ne to nahi le rakha."}
+  ]},
+  {"items": [
+    "Process ek chalta hua program hai jiska PID aur parent hota hai.",
+    "Kya chal raha hai dekhne ke liye `ps`, `pgrep` aur `top` use karo.",
+    "Pehle SIGTERM bhejo, SIGKILL sirf aakhri raasta.",
+    "Unit file plus `systemctl enable --now` app ko service bana deta hai.",
+    "`journalctl -u name` dikhata hai service kyun fail hui."
+  ]}
+ ]
+}

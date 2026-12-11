@@ -1,0 +1,130 @@
+{
+ "title": "cron se scheduling aur logs padhna",
+ "summary": "Jobs ko tab chalao jab tum so rahe ho, aur dhyan rakho ki wo subah padhne layak nishaan chhodein.",
+ "part": "Part 3 · Automation",
+ "blocks": [
+  {"text": "cron: wo ghadi jo commands chalati hai"},
+  {"text": "**cron** ek service hai jo commands ko tay waqt par chalati hai. Har user ke paas jobs ki ek table hoti hai jise **crontab** kehte hain. Ubuntu ise ready-to-use deta hai. Kuch distributions, Amazon Linux 2023 samet, ise default me install nahi karte; wahan package `cronie` hai, ya tum systemd timers use karte ho."},
+  {"title": "Time ke paanch fields", "caption": "Ye padhta hai: 02:30, har Monday.", "rows": [{"label": "Field"}, {"label": "Range"}, {"label": "Example"}]},
+  {"title": "Schedules jo copy kar sakte ho", "head": ["Expression", "Kab chalta hai"], "rows": [
+    ["`*/5 * * * *`", "Har 5 minute"],
+    ["`0 * * * *`", "Har ghante ke shuru me"],
+    ["`30 2 * * *`", "Roz 02:30 par"],
+    ["`0 9 * * 1-5`", "Monday se Friday 09:00 par"],
+    ["`0 0 1 * *`", "Har mahine ki pehli tarikh ko raat 12 baje"],
+    ["`@reboot`", "Machine start hone ke baad ek baar"]
+  ]},
+  {"title": "Apni jobs manage karo", "notes": [
+    {"text": "Apni jobs ki list."},
+    {"text": "Unhe edit karo. Savdhan: crontab -r, jo ek key door hai, sab bina puchhe delete kar deta hai."},
+    {"text": "Doosre user ki jobs dekho."},
+    {"text": "Ye machine kaun se time zone me hai? cron use follow karta hai, aur servers aksar UTC par set hote hain, jo duniya ka reference time hai."}
+  ]},
+  {"title": "Ek alarm clock jise tum yaad nahi", "text": "cron ek alarm clock hai jo ek ajnabi ko jagata hai aur use ek parchi thama deta hai. Ajnabi nahi jaanta tum cheezein kahan rakhte ho, usne tumhari settings nahi padhi, aur wo hallway se shuru karta hai. To parchi me likha hona chahiye ki sab kuch kahan hai aur kya hua wo kahan likhna hai."},
+  {"text": "cron har minute kya karta hai"},
+  {"title": "cron ka loop", "steps": [
+    {"label": "minute tick karta hai", "sub": "jaise 02:30"},
+    {"label": "har crontab padho", "sub": "paanch fields compare karo"},
+    {"label": "match?", "sub": "saare fields fit hone chahiye"},
+    {"label": "/bin/sh start karo", "sub": "tumhari command line chalata hai"},
+    {"label": "output collect karo", "sub": "mail karo, ya phenk do"}
+  ]},
+  {"text": "Dhyan do ki line `/bin/sh` chalata hai, bash nahi. `[[` jaisa bash-only feature wahan fail hota hai jab tak wo apne bash shebang wali script ke andar na ho. Ek aur rule logon ko pakadta hai: agar day of month aur day of week **dono** restricted hain, to job tab chalti hai jab **koi ek** match kare. `0 0 1 * 1` ka matlab mahine ki 1 tarikh aur saath me har Monday."},
+  {"title": "Pakdo ki cron tumhari job ko asal me kya deta hai", "notes": [
+    {"text": "Ek temporary crontab line. Ek minute wait karo, file padho, phir line hata do."}
+  ]},
+  {"text": "\"Haath se chalta hai par cron me nahi\" kyun"},
+  {"text": "cron tumhari job ko bahut chhote **environment** ke saath chalata hai, yaani named settings ka set jo program inherit karta hai. `PATH`, programs search karne ki jagahon ki list, chhoti hoti hai. Tumhari login settings load nahi hotin aur working directory tumhara home hoti hai."},
+  {"title": "Aisa crontab jo tameez se behave kare", "notes": [
+    {"text": "Ummeed karne ke bajaye batao ki programs kahan hain."},
+    {"text": "cron default me output mail karta hai. Empty ise band karta hai, isliye tumhe log karna hoga."},
+    {"text": "Har jagah full paths, aur dono output streams log me append. Pehle /var/log/shop banao aur job ke user ko write access do."},
+    {"text": "flock ye run skip kar deta hai agar pichhla abhi chal raha ho."},
+    {"text": "Crontab me akela % newline hota hai, isliye use \\% likho."}
+  ]},
+  {"text": "Bina log wali cron job ek afwah hai. Koi puche ki kal raat ka backup chala ya nahi, to tumhe time wali ek line chahiye."},
+  {"q": "Schedule `0 */6 * * *` kab chalta hai?", "options": ["Har 6 minute", "Roz ek baar 06:00 par", "Har chhathe ghante ke minute 0 par: 00:00, 06:00, 12:00, 18:00", "Har mahine ke chhathe din"], "why": "Minute 0 par fixed hai aur hour field har chhathi value par step karta hai."},
+  {"text": "systemd timers: modern alternative"},
+  {"text": "**Timer** ek systemd unit hai jo schedule par service start karta hai. Isme do chhoti files lagti hain, aur badle me tumhe journal me logs, overlapping runs nahi, aur downtime ke baad catch up ka option milta hai."},
+  {"tabs": [{"label": "backup.service"}, {"label": "backup.timer"}]},
+  {"text": "Dono ko `/etc/systemd/system/` me rakho, `sudo systemctl daemon-reload` chalao, phir `sudo systemctl enable --now backup.timer`. `systemctl list-timers` dikhata hai ki har ek agli baar kab chalega."},
+  {"text": "Timer kaise fire hota hai"},
+  {"title": "systemd timer se journal tak", "messages": [
+    {"text": "enable: wait karna shuru"},
+    {"text": "ghadi 02:30 par pahunchti hai"},
+    {"text": "usi naam wali service start karo"},
+    {"text": "jo kuch wo print kare sab store hota hai"},
+    {"text": "exit code 0 ya failed"}
+  ]},
+  {"title": "cron ya systemd timer?", "head": ["Sawaal", "cron", "systemd timer"], "rows": [
+    ["Setup", "Ek line", "Do files"],
+    ["Output", "Redirect tumhe khud karna padta hai", "Apne aap journal me jaata hai"],
+    ["Us waqt machine off thi", "Run skip ho jaata hai", "`Persistent=true` agle boot par chala deta hai"],
+    ["Pichhla run abhi chal raha hai", "Doosra start kar deta hai", "Doosri copy start nahi karta"],
+    ["Agla run dekhna", "Khud nikalo", "`systemctl list-timers`"]
+  ]},
+  {"text": "Logs kahan rehte hain"},
+  {"title": "Aam jagahein", "head": ["Source", "Kahan", "Notes"], "rows": [
+    ["Services", "`journalctl -u name`", "systemd journal"],
+    ["General messages", "`/var/log/syslog` ya journal", "Distribution par depend karta hai"],
+    ["Logins aur sudo", "`/var/log/auth.log` (Debian family)", "RHEL family par `/var/log/secure`, ya journal"],
+    ["Web server", "`/var/log/nginx/`", "`access.log` aur `error.log`"],
+    ["Kernel", "`journalctl -k` ya `dmesg`", "Disk errors, out of memory kills"]
+  ]},
+  {"title": "Journal se sateek sawaal pucho", "notes": [
+    {"text": "Relative times kaam karte hain."},
+    {"text": "Kisi incident ke aas-paas ki window."},
+    {"text": "-p err errors aur usse bure dikhata hai; -b current boot tak seemit karta hai."},
+    {"text": "Memory khatam hone par kernel ek process kill karta hai aur yahan batata hai."}
+  ]},
+  {"text": "Log rotation"},
+  {"text": "Logs hamesha badhte rehte hain jab tak koi unhe trim na kare. **Log rotation** current file ka naam badalta hai, nayi shuru karta hai, purani compress karta hai aur sabse purani delete karta hai. Tool `logrotate` hai, jo `/etc/logrotate.d/` me configure hota hai."},
+  {"title": "/etc/logrotate.d/shop", "notes": [
+    {"text": "14 purani files rakho, phir delete."},
+    {"text": "Sabse nayi purani file ko aasani se padhne ke liye uncompressed chhodo."},
+    {"text": "File copy karo phir khaali karo, taaki jo program use khula rakhe wo likhta rahe. Beech me kuch lines ja sakti hain."}
+  ]},
+  {"title": "Log file ki zindagi", "steps": [
+    {"label": "app.log", "sub": "likhi ja rahi hai"},
+    {"label": "app.log.1", "sub": "kal ki"},
+    {"label": "app.log.2.gz", "sub": "compressed"},
+    {"label": "deleted", "sub": "14 ke baad"}
+  ]},
+  {"text": "Apni config file par logrotate -d se test karo. Ye batata hai ki wo kya karega aur kuch chhoota nahi."},
+  {"q": "Ek script tumhare terminal me theek chalti hai par cron ek program ke liye \"command not found\" bolta hai jo wo call karti hai. Sabse likely wajah kya hai?", "options": ["cron tumhare login shell se bahut chhota PATH use karta hai", "cron doosron ke likhe programs nahi chala sakta", "Program sirf din me kaam karta hai", "cron execute permission hata deta hai"], "why": "cron tumhari login settings load nahi karta. Full paths use karo ya crontab me PATH set karo."},
+  {"text": "Walkthrough: \"kya kal raat backup chala?\""},
+  {"items": [
+    {"title": "Kya schedule hai?", "text": "`sudo crontab -u shopapp -l` line `30 2 * * *` dikhata hai."},
+    {"title": "Kya cron ne start kiya?", "text": "`journalctl -u cron --since \"02:29\" --until \"02:35\"` 02:30 par ek `CMD (...)` line dikhata hai. RHEL family par unit `crond` hai."},
+    {"title": "Usne kya kaha?", "text": "`tail -n 5 /var/log/shop/backup.log` `ERROR: no such directory: /srv/shop` par khatam hota hai."},
+    {"title": "Kyun?", "text": "Ek deploy ne folder move kar diya. Schedule theek tha; command nahi."},
+    {"title": "Rokne ke liye", "text": "Path update karo aur ek check jodo jo alert kare jab sabse naya backup ek din se purana ho."}
+  ]},
+  {"title": "Ek line me heartbeat", "notes": [
+    {"text": "&& monitor ko tabhi ping karta hai jab backup succeed hua. Address ek placeholder hai: wo use karo jo tumhari monitoring service de. Ping na aane par wo alert karti hai."}
+  ]},
+  {"text": "Ye jaanna ki job fail hui"},
+  {"text": "Sabse buri scheduled job wo hai jo mahino pehle kaam karna band kar chuki hai aur kisi ko pata nahi chala. Log tabhi madad karta hai jab koi use padhe. Job ko success kahin aisi jagah report karne do jo report na aane par shikayat kare: ise aksar **heartbeat** ya dead man's switch kehte hain. Kam se kam, sabse naye backup ki umar alag monitor se check karo, aur kabhi-kabhi usse restore karne ki practice karo. Bina test kiya backup bas ek ummeed hai."},
+  {"title": "Scheduled job problems", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["Kabhi chalti hi nahi", "cron service band hai ya installed nahi", "`systemctl status cron`"],
+    ["Galat ghante par chalti hai", "Server clock UTC hai", "`timedatectl`, time convert karo"],
+    ["Sirf haath se chalti hai", "Chhota PATH, doosra folder, doosra shell", "Full paths; logic shebang wali script me daalo"],
+    ["Command beech me kat jaata hai", "Akela `%`", "`\\%` likho"],
+    ["Aakhri line ignore hoti hai", "`/etc/cron.d` ki file ke end me newline nahi", "Ek jodo"],
+    ["`/etc/cron.d` ki line kuch nahi karti", "In files me paanch fields ke baad user name chahiye", "`30 2 * * * shopapp /usr/local/bin/job.sh`"]
+  ]},
+  {"title": "Khud try karo", "text": "In ke schedules likho: weekdays par office hours me har 10 minute, aur Sundays par 23:45. Sahi jawab `*/10 9-17 * * 1-5` (jisme 17:50 bhi aata hai) aur `45 23 * * 0` hain. Phir ek minute ki test job jodo jo apne home folder ki file me `date` append kare, do lines aate dekho, aur use `crontab -e` se hata do."},
+  {"title": "Interview questions", "items": [
+    {"q": "Ek scheduled job nahi chali. Kaise investigate karoge?", "a": "Check karo ki cron service chal rahi hai, entry sahi user ke crontab me hai, schedule aur time zone, aur journal ya syslog me cron ke apne messages. Phir command ko minimal environment me chalao aur job ka log padho."},
+    {"q": "cron ke bajaye systemd timer kab chunoge?", "a": "Jab journal me logs, doosri services par dependencies, resource limits, overlapping runs nahi, ya `Persistent=true` se chhoote run ka catch up chahiye."},
+    {"q": "Server ko log rotation kyun chahiye?", "a": "Iske bina log files disk full hone tak badhti hain, jisse databases aur applications likh nahi paate aur service down ho sakti hai."}
+  ]},
+  {"items": [
+    "Cron fields: minute, hour, day, month, weekday.",
+    "Full paths use karo aur dono streams ek log me redirect karo.",
+    "Schedule chunne se pehle time zone check karo.",
+    "systemd timers journal logs aur catch-up runs jodte hain.",
+    "Disk bharne se pehle logs rotate karo."
+  ]}
+ ]
+}

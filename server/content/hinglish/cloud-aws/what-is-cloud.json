@@ -1,0 +1,106 @@
+{
+ "title": "Cloud kya hai, aur kahan rehta hai",
+ "summary": "Computers ko second ke hisaab se rent par lena, aur regions aur zones ka wo map jis par aage ka har decision depend karta hai.",
+ "part": "Part 1 · Safely shuru karo",
+ "blocks": [
+  {"text": "Kisi aur ke computers, jab chaho tab"},
+  {"text": "**Server** ek aisa computer hota hai jo hamesha on rehta hai aur doosre computers ki requests ka jawab deta hai. Servers **data centres** me rehte hain: bade buildings jahan power, cooling aur fast network links hote hain. Pehle company ko khud servers kharidne padte the, hafton delivery ka wait karna padta tha, aur andaza lagana padta tha ki kitne chahiye honge."},
+  {"text": "**Cloud computing** ka matlab hai in resources ko internet par minutes me rent par lena, aur sirf jitna use kiya utna hi pay karna. **AWS** (Amazon Web Services) bade providers me se ek hai, Microsoft Azure aur Google Cloud ke saath. AWS jo cheezein rent par deta hai wo **services** me organised hain, aur har service ek tarah ka kaam karti hai."},
+  {"title": "Real life me", "text": "Bijli jaisa socho. Ek pankha chalane ke liye tum power station nahi banate. Bas plug lagao, jitni zarurat utni use karo aur meter ka bill do. Catch bhi same hai: sab kuch on chhod diya to bill badhta rehta hai."},
+  {"title": "Apna khud ka vs rent par", "head": ["Sawaal", "Tumhare apne servers", "Cloud"], "rows": [
+    ["Nayi machine milne me time", "Din ya hafte", "Minutes"],
+    ["Cost ka shape", "Shuru me bada payment", "Usage ka chalta hua bill"],
+    ["Traffic double ho gaya", "Aur kharido aur wait karo", "Capacity add karo, baad me hata do"],
+    ["Kharab disk kaun badlega?", "Tum", "Provider"],
+    ["Main risk", "Zyada ya kam kharid lena", "Kuch chalta chhod dena"]
+  ]},
+  {"text": "Cloud apne aap sasta nahi hota. Wo tez aur flexible hota hai. Sasta tab banta hai jab jo use nahi kar rahe use band kar do."},
+  {"text": "Tum kitna manage karte ho?"},
+  {"text": "**Virtual machine** software se bana computer hota hai. Ek physical server ko kai virtual machines me baant diya jata hai, aur har ek alag computer jaisa behave karti hai. Isi trick se provider tumhe ek slice rent par de pata hai. Services is baat me alag hoti hain ki kitna kaam tumhare upar chhodti hain."},
+  {"title": "Service ke teen levels", "layers": [
+    {"label": "SaaS: software as a service", "sub": "tum bas use karte ho, jaise web email"},
+    {"label": "PaaS: platform as a service", "sub": "tum code aur data lao; platform use chalata hai"},
+    {"label": "IaaS: infrastructure as a service", "sub": "tumhe virtual machine milti hai aur uspar sab kuch tum chalate ho"},
+    {"label": "Apna hardware", "sub": "sab kuch tum sambhalte ho, building tak"}
+  ]},
+  {"text": "**Managed service** shabd bhi sunoge: AWS tumhare liye software chalata hai, patching aur aksar backups ke saath. Jo database tum khud virtual machine par install karte ho wo managed nahi hai. Jo AWS operate karta hai wo managed hai."},
+  {"text": "Server maangne par kya hota hai"},
+  {"text": "Shuru me tum kisi machine se seedhe baat nahi karte. Tum ek service **API** ko request bhejte ho (wo requests ki list jo service accept karti hai), aur baaki kaam AWS apne data centre me kar leta hai."},
+  {"title": "Click se running machine tak", "caption": "Aakhri arrow wo hissa hai jo beginners bhool jaate hain: meter chalta rehta hai jab tak tum use hata nahi dete.", "messages": [
+    {"text": "Mumbai me ek chhoti Linux machine start karo"},
+    {"text": "check karo tum kaun ho aur kya kar sakte ho"},
+    {"text": "jahan jagah khaali ho wo host chuno"},
+    {"text": "virtual machine banao, disk attach karo"},
+    {"text": "ye lo uski ID"},
+    {"text": "use karne ke liye ready, billing shuru ho gayi"}
+  ]},
+  {"title": "Wo service names jo pehle milte hain", "head": ["Tumhe chahiye", "AWS service", "Simple matlab"], "rows": [
+    ["Control karne ke liye server", "EC2", "Virtual machines"],
+    ["Files rakhne ki jagah", "S3", "Object storage"],
+    ["Tumhare liye chalta database", "RDS", "Managed relational database"],
+    ["Code jo sirf bulane par chale", "Lambda", "Serverless functions"],
+    ["Private network", "VPC", "AWS me tumhara baad lagaya hua hissa"],
+    ["Kaun kya kar sakta hai", "IAM", "Identities aur permissions"],
+    ["Logs aur alarms", "CloudWatch", "Monitoring"],
+    ["Tumhari site ka naam", "Route 53", "DNS"]
+  ]},
+  {"text": "Shared responsibility model"},
+  {"text": "AWS cloud ki security sambhalta hai: buildings, hardware aur neeche ka network. Tum wo secure karte ho jo tum cloud **me** rakhte ho: kaun sign in kar sakta hai, internet ko kya dikh raha hai, tumhara data aur tumhara software. Zyadatar cloud leaks customer wale hisse se hote hain."},
+  {"left": {"title": "AWS sambhalta hai", "items": ["Data centres ki physical security", "Hardware ki repair aur replacement", "Wo software jo virtual machines banata hai", "Managed services ke andar ka software"]}, "right": {"title": "Tum sambhalte ho", "items": ["Accounts, passwords aur permissions", "Internet kya reach kar sakta hai", "Tumhara data aur uska backup hai ya nahi", "Apni virtual machines ke andar ke updates"]}},
+  {"q": "Tumhare AWS account ka ek storage folder poore internet ke liye readable ho gaya aur data leak ho gaya. Shared responsibility model ke hisaab se ise rokna kiski zimmedari thi?", "options": ["AWS ki, kyunki disks uski hain", "Internet provider ki", "Customer ki, jo access settings control karta hai", "Kisi ki nahi, public access avoid nahi ho sakta"], "why": "Access configuration customer ki zimmedari hai. AWS neeche ka infrastructure secure karta hai."},
+  {"text": "Regions aur Availability Zones"},
+  {"text": "**Region** ek geographic area hota hai, jaise Mumbai (`ap-south-1`) ya North Virginia (`us-east-1`). Har Region me kai **Availability Zones** (AZs) hote hain. AZ ek ya zyada data centres hote hain jinki apni power aur networking hoti hai, baaki se physically alag, lekin bahut fast links se jude hue."},
+  {"title": "Ek Region upar se", "root": {"label": "Region ap-south-1", "sub": "Mumbai", "children": [
+    {"label": "AZ ap-south-1a", "sub": "data centres, apni power"},
+    {"label": "AZ ap-south-1b", "sub": "alag site"},
+    {"label": "AZ ap-south-1c", "sub": "alag site"}
+  ]}},
+  {"text": "**Edge locations** bhi hoti hain: users ke paas bahut saari chhoti sites. Content delivery network (CDN), jise AWS **CloudFront** kehta hai, tumhari files ki copies wahan rakhta hai, taaki door baitha visitor unhe jaldi paa le."},
+  {"title": "Region chunna", "head": ["Pucho", "Kyun matter karta hai"], "rows": [
+    ["Users kahan hain?", "Distance delay badhata hai, jise **latency** kehte hain"],
+    ["Data par koi law lagta hai?", "Kuch data ek particular country me hi rehna chahiye"],
+    ["Kya wahan service milti hai?", "Nayi services kuch Regions me baad me aati hain"],
+    ["Wahan cost kitni hai?", "Regions me prices alag hote hain. Pricing page check karo"]
+  ]},
+  {"text": "Kal banaya hua server nahi mil raha? Console ke top right me Region menu dekho. Das me se nau baar tum galat Region dekh rahe hote ho."},
+  {"text": "Walkthrough: ek chhoti shop ko map par rakho"},
+  {"text": "Tumhare shoppers India me hain, data wahin rehna chahiye, aur shop ko ek data centre ki problem se bachna chahiye. Is order me decide karo."},
+  {"items": [
+    {"title": "Region", "text": "`ap-south-1` (Mumbai): users ke paas, aur data country ke andar rehta hai. India me `ap-south-2` (Hyderabad) bhi hai."},
+    {"title": "Zones", "text": "App ki ek copy `ap-south-1a` me chalao aur doosri `ap-south-1b` me."},
+    {"title": "Data", "text": "Database jiska standby doosre zone me ho."},
+    {"title": "Edge", "text": "CloudFront images ko har visitor ke paas wali sites se serve karta hai."},
+    {"title": "Check", "text": "Agar zone `a` ki power chali jaye to kya bachta hai? Doosre zones me app ki copy aur standby database. Shop bikti rehti hai."}
+  ]},
+  {"title": "Do zones aur ek edge"},
+  {"text": "AWS chalane ke teen tarike"},
+  {"text": "**Console** buttons wali website hai. **CLI** (command line interface) ek program `aws` hai jo tum terminal me type karte ho, jo typed commands ki window hoti hai. **SDKs** libraries hain jinhe tumhara code call karta hai. Teeno ek hi **API** (application programming interface) se baat karte hain, yaani wo requests ka set jo service accept karti hai. Neeche ke commands sign in karne ke baad chalte hain, jo agla lecture safely setup karta hai."},
+  {"title": "Map explore karo (read-only)", "notes": [
+    {"text": "Check karo ki tool installed hai."},
+    {"text": "Shape hai aws, service, action. ec2 virtual machine service hai. --query answer ko chhota karta hai."},
+    {"text": "Line ke end me backslash ka matlab command agli line me continue hota hai."},
+    {"text": "Ek Region ke zones ki list."}
+  ]},
+  {"title": "Kuch bhi banane se pehle", "text": "Pehle agla lecture karo. Wo spending alert lagata hai aur tumhara account lock down karta hai. Jo learners ise skip karte hain wahi \"mujhe surprise bill aa gaya\" wali posts likhte hain."},
+  {"q": "App ki copies do Availability Zones me kyun chalaoge?", "options": ["Taaki ek data centre site fail ho to bhi wo up rahe", "Bill aadha karne ke liye", "Kyunki ek zone me sirf ek server aa sakta hai", "Code ko double speed se chalane ke liye"], "why": "Zones independently fail hote hain, isliye doosre zone ki copy serve karti rehti hai."},
+  {"title": "Beginner confusions: symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["Jo server banaya tha wo gayab hai", "Console doosra Region dikha raha hai", "Region switch karo, ya command me `--region` lagao"],
+    ["`Unable to locate credentials`", "CLI sign in nahi hai", "Agle lecture me dikhaye tarike se sign in karo"],
+    ["`You must specify a region`", "Default set nahi hai", "`aws configure set region ap-south-1`"],
+    ["\"Sab delete kar diya\" ke baad bhi bill", "Resources doosre Region me ya disks aur addresses bache reh gaye", "Cost Explorer me Region aur service ke hisaab se group karke dekho"]
+  ]},
+  {"title": "Khud try karo", "text": "Kuch banaye bina, EC2 ka AWS pricing page kholo aur `us-east-1` aur `ap-south-1` me ek chhote instance type ka hourly price compare karo. Phir 730 se multiply karo (ek mahine ke lagbhag ghante). Sahi answer me do monthly figures hone chahiye aur ek line ki India ke users ke liye tum kaun sa Region chunoge, aur sirf price se decision kyun nahi hota."},
+  {"title": "Interview questions", "items": [
+    {"q": "Region aur Availability Zone me kya difference hai?", "a": "Region ek alag geographic area hota hai. Usme kai Availability Zones hote hain, har ek ya zyada data centres jinki independent power aur networking hoti hai. High availability ke liye multiple zones use karte hain, aur disaster recovery ya door ke users ke paas rehne ke liye multiple Regions."},
+    {"q": "IaaS, PaaS aur SaaS ko examples ke saath samjhao.", "a": "IaaS raw building blocks deta hai, jaise virtual machines (EC2). PaaS tumhara code ek platform par chalata hai jise tumhe administer nahi karna padta (AWS Elastic Beanstalk ek example hai). SaaS ready software hota hai jise tum bas use karte ho, jaise hosted email."},
+    {"q": "Shared responsibility model kya hai?", "a": "AWS cloud ki security ka zimmedar hai (facilities, hardware, core software); customer cloud me security ka zimmedar hai (identities, access, network exposure, data, aur guest operating systems). Ye line shift hoti hai: managed services me AWS zyada zimmedari leta hai."}
+  ]},
+  {"items": [
+    "Cloud ka matlab hai resources on demand rent par lena aur use ke hisaab se pay karna.",
+    "Service jitni zyada managed, utna kam tumhe khud operate karna padta hai.",
+    "AWS infrastructure secure karta hai; tum apna setup aur data secure karte ho.",
+    "Ek Region me kai independent Availability Zones hote hain.",
+    "Build karne se pehle cost alerts lagao aur account secure karo."
+  ]}
+ ]
+}

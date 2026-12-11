@@ -1,0 +1,140 @@
+{
+ "title": "Controllers aur routing",
+ "summary": "URLs ko methods se map karo, request ka har hissa padho, aur status code aur response ko control karo.",
+ "part": "Part 1 · The building blocks",
+ "blocks": [
+  {"text": "**Controller** wo class hai jo HTTP requests receive karti hai. Iska kaam chhota aur saaf hai: client ne kya bheja wo padho, sahi service method call karo, aur result return karo. ==Yahan na business rules rehte hain, na database queries.=="},
+  {"title": "Ek waiter", "text": "Waiter tumhara order leta hai, kitchen ko deta hai aur plate wapas laata hai. Jo waiter tumhari table par hi khana banane lage, wo restaurant ko slow aur manage karne layak nahi chhodta. Patle controllers achhe waiters hote hain."},
+  {"text": "Decorators se routes"},
+  {"text": "`@Controller()` ka path ek prefix hai. `@Get()`, `@Post()` aur baaki ka path usme jud jata hai."},
+  {"title": "tasks/tasks.controller.ts", "notes": [
+    {"text": "Is class ke har route ka prefix"},
+    {"text": ":id ek route parameter hai, Express jaisa hi idea"},
+    {"text": "Route params hamesha strings ki tarah aate hain"},
+    {"text": "@Body() parsed JSON body deta hai"}
+  ]},
+  {"title": "Isse banne wala route table", "head": ["Method aur path", "Handler", "Default status"], "rows": [
+    ["GET /tasks", "`findAll`", "200"],
+    ["GET /tasks/:id", "`findOne`", "200"],
+    ["POST /tasks", "`create`", "**201**"],
+    ["PATCH /tasks/:id", "`update`", "200"],
+    ["DELETE /tasks/:id", "`remove`", "200"]
+  ]},
+  {"text": "Sirf `@Post()` ka default 201 hai. Baaki sab ka default 200 hai. App start karte hi Nest har mapped route log karta hai, jo path check karne ka sabse tez tarika hai."},
+  {"text": "Request padhna"},
+  {"title": "Parameter decorators", "head": ["Decorator", "Express me equivalent", "Example"], "rows": [
+    ["`@Param(\"id\")`", "`req.params.id`", "`/tasks/7`"],
+    ["`@Query(\"status\")`", "`req.query.status`", "`/tasks?status=open`"],
+    ["`@Body()` / `@Body(\"title\")`", "`req.body` / `req.body.title`", "POST JSON"],
+    ["`@Headers(\"authorization\")`", "`req.headers.authorization`", "Bearer token"],
+    ["`@Ip()`", "`req.ip`", "Rate limiting, logs"],
+    ["`@Req()` / `@Res()`", "`req` / `res`", "Escape hatch"]
+  ]},
+  {"title": "Defaults aur conversion ke saath query strings", "notes": [
+    {"text": "Optional: na bheja jaye to undefined"},
+    {"text": "Pipes left se right chalte hain: pehle 1 bharo, phir string ko number banao"}
+  ]},
+  {"text": "ParseIntPipe: haath se convert karna band karo"},
+  {"text": "`Number(\"abc\")` se `NaN` milta hai, jo phir tumhari database query tak pahunch jata hai. **Pipe** ek chhoti class hai jo value ko ==tumhara method chalne se pehle== convert ya check karti hai. Use parameter par laga do."},
+  {"notes": [
+    {"text": "id ab sach me number hai, ya method call hi nahi hota"}
+  ]},
+  {"text": "Baaki built-in pipes bhi isi shape ke hain: `ParseBoolPipe`, `ParseUUIDPipe`, `ParseEnumPipe`, `ParseArrayPipe`, `ParseDatePipe` aur `DefaultValuePipe`. Poore object ka validator validation lecture ka topic hai."},
+  {"title": "GET /tasks/7 method tak pahunchte hue", "steps": [
+    {"label": "URL /tasks/7"},
+    {"label": "Router match karta hai", "sub": "tasks/:id"},
+    {"label": "@Param(\"id\")", "sub": "string \"7\""},
+    {"label": "ParseIntPipe", "sub": "number 7, ya 400"},
+    {"label": "findOne(7)"}
+  ]},
+  {"text": "Route ka order matter karta hai"},
+  {"text": "Express routes ko usi order me match karta hai jisme wo register hue, aur Nest unhe class me jis order me likhe hain usi me register karta hai. Fixed route ke upar likha parameter route use nigal jata hai."},
+  {"left": {"title": "Toota hua"}, "right": {"title": "Fixed"}},
+  {"text": "Response ko control karna"},
+  {"text": "Tum jo return karte ho wahi body decide karta hai. Object ya array JSON ban kar jata hai. String text ban kar jati hai. Promise ka await hota hai, aur RxJS Observable ko subscribe karke uski final value bheji jati hai."},
+  {"notes": [
+    {"text": "204 No Content: success, par body khaali"},
+    {"text": "Fixed response headers declaratively set karo"},
+    {"text": "res ko chhue bina redirect karo"}
+  ]},
+  {"title": "@Res() ka trap", "text": "Agar tum `@Res() res` inject karte ho, to Nest maan leta hai ki response **tum** bhejoge. Value return karo to kuch nahi hota: request hang ho jati hai. Response shape karne wale interceptors bhi kaam karna band kar dete hain. Agar bas cookie ya status set karna hai, to `@Res({ passthrough: true })` use karo aur values return karte raho."},
+  {"notes": [
+    {"text": "passthrough: extras ke liye res use karo, body Nest ko bhejne do"},
+    {"text": "Phir bhi normal Nest tareeke se return hota hai"}
+  ]},
+  {"text": "Ek request, shuru se aakhir tak"},
+  {"text": "Client `PATCH /tasks/7?notify=true` bhejta hai body `{\"done\":true}` ke saath. Handler hai `update(@Param(\"id\", ParseIntPipe) id, @Query(\"notify\", ParseBoolPipe) notify, @Body() dto)`."},
+  {"title": "Values, step by step", "head": ["Step", "id", "notify", "dto"], "rows": [
+    ["Text ki tarah aata hai", "`\"7\"`", "`\"true\"`", "`{\"done\":true}`"],
+    ["Express parse karne ke baad", "`\"7\"`", "`\"true\"`", "object `{ done: true }`"],
+    ["Pipes ke baad", "number `7`", "boolean `true`", "checked object"],
+    ["Handler task return karta hai", "JSON ki tarah status 200 ke saath jata hai", "", ""]
+  ]},
+  {"text": "Async handlers"},
+  {"text": "Handlers `async` ho sakte hain. Nest promise ka wait karta hai. Rejected promise exception layer me chala jata hai, isliye purane Express code ki tarah `try`, `catch` aur `next(err)` ki zarurat nahi. Ek hi rule: ==jo promise start karo use await ya return karo==. Floating chhodi hui promise request ke bahar ho jati hai, to uska error kabhi response me convert nahi hota."},
+  {"left": {"title": "Error kho jata hai"}, "right": {"title": "Error Nest tak pahunchta hai"}},
+  {"text": "File uploads"},
+  {"text": "Uploads `multipart/form-data` ki tarah aate hain, JSON nahi. Express par Nest **multer** library ko ek interceptor me wrap karta hai. Size aur type hamesha limit karo; bina limit wala upload endpoint server bharne ka aasaan tarika hai."},
+  {"notes": [
+    {"text": "\"file\" wo form field name hai jo client ko use karna hoga"},
+    {"text": "Lagbhag 1 MB se upar ki cheez par 400 se reject karo"},
+    {"text": "Types @types/multer package se aate hain"}
+  ]},
+  {"text": "Routes ke achhe naam"},
+  {"head": ["Iske badle", "Ye likho", "Kyun"], "rows": [
+    ["`GET /getAllTasks`", "`GET /tasks`", "Method khud hi \"get\" keh raha hai"],
+    ["`POST /tasks/delete/7`", "`DELETE /tasks/7`", "HTTP verb use karo"],
+    ["`GET /task/7`", "`GET /tasks/7`", "Har jagah ek plural noun"],
+    ["`GET /tasks` jo 50,000 rows return kare", "`GET /tasks?page=2`", "Hamesha paginate karo"]
+  ]},
+  {"text": "Prefix, versioning aur nested routes"},
+  {"title": "main.ts aur ek nested controller", "notes": [
+    {"text": "Ab har route /api se shuru hota hai"},
+    {"text": "URL me /v1, /v2 jodta hai"},
+    {"text": "Kaun se browser origins tumhe call kar sakte hain"}
+  ]},
+  {"title": "Final URL kaise banta hai", "root": {"label": "/api", "sub": "global prefix", "children": [
+    {"label": "/v1", "sub": "version", "children": [
+      {"label": "/projects/:projectId/tasks", "sub": "controller path", "children": [
+        {"label": "GET", "sub": "list()"},
+        {"label": "POST", "sub": "create()"},
+        {"label": "GET /:taskId", "sub": "findOne()"}
+      ]}
+    ]}
+  ]}},
+  {"title": "Express 5 ke saath wildcards badal gaye", "text": "Nest 11 se default platform Express 5 hai. Path me akela `*` ab named wildcard jaise `*splat` se replace hota hai, aur `{*splat}` khaali path ko bhi match karta hai. Purane tutorials ab bhi akela star dikhate hain."},
+  {"text": "Custom parameter decorator"},
+  {"text": "Agar kai handlers request se wahi cheez nikalte hain, to use ek naam de do. `createParamDecorator` tumhara apna `@Body()` ya `@Query()` banata hai."},
+  {"notes": [
+    {"text": "data wo hai jo tum brackets me pass karte ho; yahan use nahi hua"},
+    {"text": "Pehli preference lo, warna fallback"}
+  ]},
+  {"text": "Reviews me dikhne wali galtiyan"},
+  {"head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["`id === 7` false aata hai", "Params strings hote hain; `number` type convert nahi karta", "`ParseIntPipe` lagao"],
+    ["Request hamesha ke liye hang", "`@Res()` inject kiya aur kabhi jawab nahi diya", "`passthrough: true` ya hata do"],
+    ["`/tasks/stats` numbers ke bare me 400 deta hai", "`:id` route `stats` ke upar declare hai", "Fixed routes upar le jao"],
+    ["`req.body` jaisa field `undefined` hai", "Client ne `Content-Type: application/json` nahi bheja", "Header set karo"],
+    ["Mota controller, test karna namumkin", "Handlers ke andar queries aur rules", "Unhe service me le jao"]
+  ]},
+  {"q": "Handler hai `findOne(@Param(\"id\") id: number)`, na pipe, na global transform. `/tasks/5` ke liye `typeof id` kya hoga?", "options": [
+    "number",
+    "string",
+    "undefined",
+    "object"
+  ], "why": "TypeScript types runtime par gayab ho jate hain. Pipe ke bina URL se aayi value string hi rehti hai."},
+  {"title": "Interview questions", "items": [
+    {"q": "Controller ki responsibility kya hai?", "a": "Sirf HTTP wala side handle karna: routing, input nikalna, status codes chunna, aur kaam providers ko delegate karna."},
+    {"q": "`@Res()` se door kyun rehna chahiye?", "a": "Ye Nest ki standard response handling band kar deta hai, to interceptors aur `@HttpCode` lagu hona band ho jate hain, code Express se bandh jata hai, aur testing mushkil ho jati hai. Response object chahiye to `passthrough: true` use karo."},
+    {"q": "POST by default kaun sa status return karta hai?", "a": "201 Created. Ise `@HttpCode()` se badlo."}
+  ]},
+  {"title": "Khud try karo", "text": "In-memory array se paanch task routes banao. Sahi result: `POST /tasks` naye task ke saath 201 deta hai, `ParseIntPipe` lagane ke baad `GET /tasks/abc` 400 deta hai, aur `@HttpCode(204)` ke saath `DELETE /tasks/1` khaali body ke saath jawab deta hai."},
+  {"items": [
+    "Controller path plus method path milkar URL banate hain.",
+    "Parameter decorators `req` me haath daalne ki jagah lete hain.",
+    "Params aur query values strings hi rehte hain jab tak pipe convert na kare.",
+    "Values return karo; baaki ke liye `@HttpCode`, `@Header`, `@Redirect` use karo.",
+    "Fixed routes ko parameter routes se pehle declare karo."
+  ]}
+ ]
+}

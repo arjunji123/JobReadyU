@@ -1,0 +1,109 @@
+{
+ "title": "Logs, traces, SLOs aur incident response",
+ "summary": "Ek request ko services ke across follow karo, decide karo ki kitna reliable kaafi reliable hai, aur jab sab toote to shaant raho.",
+ "part": "Part 4 · Ship and operate",
+ "blocks": [
+  {"text": "Teen signals, ek kahani"},
+  {"title": "Har signal kis sawaal ka jawab deta hai", "head": ["Signal", "Sawaal", "Cost kis se badhti hai", "Aam tools"], "rows": [
+    ["Metrics", "Kuch galat hai, aur kitna?", "Series ki sankhya", "Prometheus, Mimir"],
+    ["Logs", "Exactly kya hua?", "Text ki volume", "Loki, Elasticsearch, cloud logging"],
+    ["Traces", "Chain me kahan slow ya broken tha?", "Rakhe gaye spans ki sankhya", "Tempo, Jaeger, vendor tools"]
+  ]},
+  {"text": "Cluster me applications logs standard output par likhti hain, aur har node par ek agent unhe door bhej deta hai, kyunki pod ki files gayab ho jati hain. Loki ke liye wo agent aam taur par **Grafana Alloy** ya OpenTelemetry Collector hota hai. Purane guides Promtail use karte hain, jo March 2026 me end of life par pahunch gaya."},
+  {"text": "**Trace** ek request ko follow karta hai. Har step ek **span** hai jisme start aur duration hota hai, aur services request headers me trace id aage pass karti hain."},
+  {"title": "Ek slow checkout, trace ki tarah", "root": {"label": "POST /checkout", "sub": "total 2.4 s", "children": [
+    {"label": "auth service", "sub": "40 ms"},
+    {"label": "orders service", "sub": "2.3 s", "children": [
+      {"label": "insert order", "sub": "25 ms"},
+      {"label": "payment API call", "sub": "2.2 s"}
+    ]}
+  ]}},
+  {"text": "**OpenTelemetry** teeno ko produce karne ka vendor-neutral standard hai. Tumhara code uski libraries use karta hai, aur ek **Collector** data receive, process aur forward karta hai, isliye tum application dobara likhe bina backends badal sakte ho."},
+  {"title": "otel-collector.yaml", "notes": [
+    {"text": "OTLP OpenTelemetry protocol hai. Applications yahan bhejti hain."},
+    {"text": "Pipeline me sabse pehle rakho: Collector ki memory khatam hone se pehle ye pushback karta hai."},
+    {"text": "gRPC exporter ka naya naam. Purani files me otlp likha hota hai, jo deprecated alias ke roop me abhi bhi chalta hai."},
+    {"text": "Plain text sirf trusted network ke andar theek hai. Networks ke across TLS use karo."},
+    {"text": "Component declare karne se kuch nahi hota jab tak koi pipeline use use na kare."}
+  ]},
+  {"text": "Har log line me trace id daalo. Phir tum ek error message se us request ke poore safar tak kood sakte ho. Ye cheating jaisa lagta hai."},
+  {"text": "Logs jo machine search kar sake"},
+  {"text": "Har line me ek JSON object likho, consistent field names ke saath: time, level, service, message, `trace_id`. Loki sirf namespace aur app jaise labels ko index karta hai, poore text ko nahi, isliye metrics wala wahi cardinality rule lagu hota hai: ids line ke andar rehte hain, label me kabhi nahi. Passwords, tokens aur personal data store hone se pehle hata do."},
+  {"title": "Noise se failing request tak", "notes": [
+    {"text": "Braces ke labels streams chunte hain, phir line JSON ki tarah parse hoti hai aur ek field se filter hoti hai."},
+    {"text": "Log lines ko number me badalta hai: paanch minute me har application ke kitne timeout ka zikr karte hain."}
+  ]},
+  {"title": "Courier parcel track karna", "text": "Metric kehta hai \"aaj deliveries late hain\". Trace ek parcel ka tracking page hai, jo dikhata hai ki wo har depot par kitne ghante pada raha. Log wo note hai jo kisi worker ne depot par likha: \"label padha nahi ja raha\". Error budget wo late parcels ki sankhya hai jise tumne maana hai ki is mahine tum jhel sakte ho."},
+  {"title": "Trace id kaise travel karta hai", "caption": "traceparent standard header hai. Har service apne spans same trace id ke saath report karti hai, aur backend unhe jod deta hai.", "messages": [
+    {"text": "POST /checkout"},
+    {"text": "traceparent: id abc, span 1"},
+    {"text": "traceparent: id abc, span 2"},
+    {"text": "2.2 s baad response"},
+    {"text": "response"},
+    {"text": "response"}
+  ]},
+  {"text": "SLI, SLO, SLA aur error budget"},
+  {"head": ["Term", "Matlab", "Example"], "rows": [
+    ["SLI (indicator)", "Naapa gaya number", "Checkout requests ka share jo 1 s se kam me succeed hoti hain"],
+    ["SLO (objective)", "Uske liye tumhara internal target", "30 din me 99.9%"],
+    ["SLA (agreement)", "Natijon wala contract", "99.5% se neeche ho to credit"],
+    ["Error budget", "SLO tumhe kitna kharch karne deta hai", "0.1% requests fail ho sakti hain"]
+  ]},
+  {"text": "30 din me 99.9% par poore outage ka budget lagbhag 43 minute hai. Budget bacha hai to features ship karo. Khatam ho jaye to agreed policy effort ko reliability ki taraf shift kar deti hai. Ye speed aur safety ki behas ko arithmetic bana deta hai."},
+  {"title": "30 din me allowed poora downtime", "rows": [{"label": "SLO"}, {"label": "Budget"}]},
+  {"q": "Ek service ka 99.9% success SLO hai, jis period me 2,000,000 requests hain. Error budget me kitni failed requests aa sakti hain?", "options": ["200", "20,000", "2,000", "999"], "why": "Budget 2,000,000 ka 0.1% hai, jo 2,000 hai."},
+  {"text": "Burn rate par alert do"},
+  {"text": "**Burn rate** batata hai ki tum budget kitni tez kharch kar rahe ho. 1 par window ke end tak poora budget theek khatam hota hai; 14.4 par ek ghante me lagbhag 2% gayab ho jata hai. Aam recipe ek lambi aur ek chhoti window ko saath me check karti hai, taaki alerts meaningful bhi hon aur jaldi clear bhi."},
+  {"title": "99.9% SLO ke liye fast burn page", "notes": [
+    {"text": "0.001 99.9% SLO ka budget ratio hai. Ye recording rules tum define karte ho, har window ke liye ek."},
+    {"text": "Dono true hone chahiye. Chhoti window alert ko problem khatam hone ke jaldi baad band karwati hai."},
+    {"text": "Paging ke liye ek slower pair (6 h aur 30 m, burn rate 6) add karo, aur ticket ke liye 3 days aur 6 h, rate 1."}
+  ]},
+  {"text": "Walkthrough: error budget ka ek mahina"},
+  {"text": "Checkout SLO 3,000,000 requests ka 99.9 percent hai, isliye budget 3,000 failures hai."},
+  {"title": "Budget kharch karna", "head": ["Kab", "Event", "Failures", "Budget bacha", "Policy"], "rows": [
+    ["Day 3", "Normal background errors", "300", "2,700", "Hamesha ki tarah ship karo"],
+    ["Day 9", "Bad release, 10 min me rollback", "1,800", "900", "Release process review karo"],
+    ["Day 17", "Payment provider blip", "700", "200", "Risky changes slow karo"],
+    ["Day 24", "Ek aur failed release", "400", "-200", "SLO miss: pehle reliability ka kaam"]
+  ]},
+  {"text": "Ab burn rate. Agar 1.44 percent requests fail ho rahi hain, to wo allowed 0.1 percent ka 14.4 guna hai. 30 din ki window me 720 ghante hain, isliye is speed par poora budget 720 / 14.4 = 50 ghante chalta hai, aur ek ghanta uska 2 percent kharch karta hai."},
+  {"text": "Incident chalana"},
+  {"title": "Incident ka raasta", "steps": [
+    {"label": "Detect", "sub": "alert ya user report"},
+    {"label": "Declare aur roles assign karo", "sub": "severity, ek commander"},
+    {"label": "Mitigate", "sub": "rollback, traffic shift, capacity badhao"},
+    {"label": "Resolve", "sub": "user-facing signal se confirm karo"},
+    {"label": "Review", "sub": "blameless, owned actions ke saath"}
+  ]},
+  {"title": "Wo roles jo order rakhte hain", "head": ["Role", "Kya karta hai", "Kya nahi karta"], "rows": [
+    ["Incident commander", "Coordinate, decide aur delegate karta hai", "Terminal me ghusta nahi"],
+    ["Operations lead", "Investigate karta hai aur changes apply karta hai", "Har stakeholder ko jawab nahi deta"],
+    ["Communications lead", "Regular updates post karta hai", "Causes ka andaza nahi lagata"],
+    ["Scribe", "Timeline record karta hai", "Baad me yaaddasht par bharosa nahi karta"]
+  ]},
+  {"text": "Pehle khoon rokho, samajhna baad me. Errors se das minute pehle deploy hua tha to abhi rollback karo aur chai pe investigate karo."},
+  {"title": "Review jo padhne layak ho", "text": "Impact, timeline, kaise detect hua, kya cheez isse possible bana gayi, kya achha gaya aur owner aur date ke saath kuch actions likho. \"Zyada careful raho\" action nahi hai."},
+  {"q": "Release ke kuch minute baad errors spike karte hain aur users pay nahi kar pa rahe. Sabse pehle kya hona chahiye?", "options": ["Kuch chhune se pehle exact faulty line dhoondho", "Rollback ya kisi aur tarah mitigate karo, baad ke analysis ke liye evidence rakhte hue", "Review meeting schedule karo", "SLO target badhao"], "why": "Service restore karna pehle aata hai. Logs, traces aur diff root cause analysis ke liye baad me bhi available rehte hain."},
+  {"title": "Observability problems", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["Traces tukdon me toote hain", "Koi service header forward nahi karti", "Har hop par, queues samet, OpenTelemetry libraries use karo"],
+    ["Log search slow ya mehnga hai", "Bahut zyada debug output ya high-cardinality labels", "Level kam karo; ids ko line me rakho"],
+    ["Crashed pod ke logs nahi hain", "Sirf `kubectl logs` use hua, aur pod ja chuka", "Logs ko node se bahar ship karo"],
+    ["SLO hamesha green, users shikayat kar rahe", "Indicator galat cheez naap raha hai", "User-facing edge par measure karo"]
+  ]},
+  {"title": "Khud try karo", "text": "Apne kisi project me ek action chuno aur uske liye SLI aur SLO likho, phir 100,000 requests ke mahine ka budget. Sahi jawab kuch aisa padhta hai: \"30 din me 99.5 percent logins 2 s ke andar succeed hote hain\", aur budget 500 requests hai."},
+  {"title": "Interview questions", "items": [
+    {"q": "SLI, SLO aur error budget samjhao.", "a": "SLI user experience ka measurement hai, SLO ek window par uska target hai, aur budget ek minus target hai. Budget guide karta hai ki team kitna risk le sakti hai."},
+    {"q": "100% availability ka target kyun nahi rakhte?", "a": "Wo practically reachable nahi hai, har extra nine ki cost bahut badh jati hai, ek point ke baad users farak mehsoos nahi kar sakte kyunki unka apna network fail hota hai, aur wo har change ko rok dega."},
+    {"q": "Tracing ko affordable kaise rakhoge?", "a": "Sample karo. Head sampling request ke start par decide karta hai. Collector me tail sampling poora trace dekhne ke baad decide karta hai, isliye tum errors aur slow requests rakh sakte ho."},
+    {"q": "Postmortem ko blameless kya banata hai?", "a": "Wo maanta hai ki logon ne jo information thi usme reasonably kaam kiya, aur puchhta hai ki system, tooling aur process ne galti kaise hone di. Actions unhi cheezon ko badalte hain."}
+  ]},
+  {"items": [
+    "Metrics detect karte hain, traces locate karte hain, logs explain karte hain.",
+    "OpenTelemetry instrumentation ko backend se alag karta hai.",
+    "SLOs reliability ko ek budget me badal dete hain jo tum kharch kar sakte ho.",
+    "Burn rate par alert do, ek lambi aur ek chhoti window par.",
+    "Incidents me: roles assign karo, mitigate karo, phir bina blame ke seekho."
+  ]}
+ ]
+}

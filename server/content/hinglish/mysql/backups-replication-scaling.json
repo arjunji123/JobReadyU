@@ -1,0 +1,124 @@
+{
+ "title": "Backups, replication, scaling aur MySQL vs PostgreSQL",
+ "summary": "MySQL ko production me chalao: disaster se recover karo, data replicas me copy karo, scale karo, aur PostgreSQL se compare karo.",
+ "part": "Part 4 · MySQL in real applications",
+ "blocks": [
+  {"text": "Backups"},
+  {"text": "Disks fail hoti hain, aur log `WHERE` ke bina `DELETE` chala dete hain. **Backup** ek copy hai jisse tum restore kar sakte ho. **Logical** backup SQL statements ki file hai jo data dobara bana deti hai. **Physical** backup data files ko hi copy karta hai."},
+  {"title": "Backup tools", "head": ["Tool", "Kind", "Kis liye achha"], "rows": [
+    ["`mysqldump`", "Logical, single thread", "Chhote aur medium databases, versions ke beech move karna"],
+    ["MySQL Shell dump utilities", "Logical, parallel", "Bade databases, restore bahut tez"],
+    ["Percona XtraBackup", "Physical, chalte hue", "Bade databases (free, third party)"],
+    ["MySQL Enterprise Backup", "Physical, chalte hue", "Paid Oracle edition"],
+    ["Cloud snapshots", "Physical", "Amazon RDS jaisi managed services"]
+  ]},
+  {"title": "dump aur restore", "notes": [
+    {"text": "--single-transaction writes ko block kiye bina InnoDB tables ka consistent snapshot leta hai. Triggers default me included hote hain; procedures aur events ke liye flags chahiye"},
+    {"text": "--databases CREATE DATABASE aur USE jodta hai, isliye file akele restore ho jati hai"},
+    {"text": "Restore karna bas SQL chalana hai. < file ko client me bhejta hai"}
+  ]},
+  {"text": "Point-in-time recovery"},
+  {"text": "**Binary log** (binlog) server ke har change ko order me record karta hai. 8.0 se ye default me on hai. Kal raat ke backup plus binlog ke saath tum restore kar sakte ho aur phir galti se theek pehle ke moment tak changes replay kar sakte ho."},
+  {"title": "14:05 par kharab DELETE se recover karna", "steps": [
+    {"label": "02:00 ka backup restore karo", "sub": "alag server par"},
+    {"label": "Binlog replay karo", "sub": "backup position se"},
+    {"label": "14:05 se pehle ruko", "sub": "mysqlbinlog options"},
+    {"label": "Khoi hui rows wapas copy karo"}
+  ]},
+  {"text": "Backup 02:00 par li gayi photo hai. Binlog uske baad hui har cheez ki diary hai. 14:04 tak wapas pahunchne ke liye tum photo se shuru karte ho aur diary ki entries order me dobara chalate ho, galti se theek pehle ruk jaate ho."},
+  {"title": "Bina test kiya backup bas ek ummeed hai", "text": "Apna backup spare server par regularly restore karo aur time naapo. Copies doosri machine par rakho. Apna **RPO** (kitna data kho sakte ho) aur **RTO** (kitni der down reh sakte ho) jaano."},
+  {"text": "Walkthrough: kharab DELETE se recover karna"},
+  {"items": [
+    {"title": "Nuksan rokho", "text": "App pause karo ya affected table par writes block karo, aur galti ka time note karo: 14:05."},
+    {"title": "02:00 ka backup restore karo", "text": "**Spare** server par restore karo, live wale par kabhi nahi."},
+    {"title": "Binlog replay karo", "text": "`mysqlbinlog` se backup me record position se `DELETE` ke **theek pehle** tak changes apply karo."},
+    {"title": "Check karo", "text": "Rows count karo aur kuch jaane-pehchane records dekho."},
+    {"title": "Wapas copy karo", "text": "Khoi hui rows export karo aur live server me load karo, taaki 14:05 ke baad jo orders aaye wo fenke na jaayein."}
+  ]},
+  {"title": "RPO aur RTO numbers me", "head": ["Setup", "Data jo kho sakte ho (RPO)", "Wapas aane me time (RTO)"], "rows": [
+    ["Sirf nightly dump", "24 ghante tak", "Bade dump ke liye ghante"],
+    ["Nightly backup plus binlogs jo kahin aur store hain", "Minutes ya kam", "Restore time plus replay"],
+    ["Ek replica jo promote hone ko ready hai", "Replication lag (kharab `DELETE` ke khilaf madad nahi karta)", "Minutes"]
+  ]},
+  {"text": "Replication"},
+  {"text": "**Replication** data ki copies doosre servers par rakhta hai. Ek server, **source**, writes accept karta hai aur unhe binlog me record karta hai. **Replicas** log fetch karte hain aur wahi changes apply karte hain. Purane material me inhe master aur slave kehte hain; wo commands 8.4 me hata diye gaye."},
+  {"title": "Change replica tak kaise pahunchta hai", "messages": [
+    {"text": "COMMIT"},
+    {"text": "binlog me likho"},
+    {"text": "OK"},
+    {"text": "binlog events bhejo"},
+    {"text": "relay log me store karo"},
+    {"text": "changes apply karo"}
+  ]},
+  {"title": "replica par (8.4 syntax)", "notes": [
+    {"text": "REPLICATION SLAVE privilege wala dedicated account (privilege ke naam me purana word rah gaya)"},
+    {"text": "GTIDs use karta hai: har transaction ki unique id, taaki replica jaane ki use aur kya chahiye. Dono servers par GTID mode on hona chahiye"},
+    {"text": "Check karo ki dono replication threads chal rahe hain aur Seconds_Behind_Source dekho"}
+  ]},
+  {"text": "Ye sirf replica ki taraf hai. Har server ko apna `server_id` bhi chahiye, GTID mode enable hona chahiye, aur replica ko source data ki copy se shuru karna hoga."},
+  {"title": "Replication modes", "head": ["Mode", "Source kis ka wait karta hai", "Trade-off"], "rows": [
+    ["Asynchronous (default)", "Kisi ka nahi", "Tez, par crash me aakhri changes kho sakte hain"],
+    ["Semi-synchronous (plugin)", "Ek replica ka confirm karna ki change mil gaya", "Zyada safe, network delay jodta hai. Timeout ke baad async par wapas aa jata hai"],
+    ["Group Replication (InnoDB Cluster)", "Group ke majority ka accept karna", "Automatic failover, zyada moving parts"]
+  ]},
+  {"title": "Replication backup nahi hai", "text": "Source par `DROP TABLE` har replica par kuch hi pal me imandari se repeat ho jata hai. Asli backups rakho."},
+  {"q": "User apna profile save karta hai aur agla hi page purana data dikhata hai. Reads replica par jaate hain. Likely cause kya hai?", "options": ["Transaction roll back ho gaya", "Replication lag: replica ne abhi change apply nahi kiya", "Primary key badal gayi", "Replica ka collation alag hai"], "why": "Replicas changes thoda der se apply karte hain. Abhi likha data source se padho, ya replica ke catch up karne ka wait karo."},
+  {"text": "Scaling, order me"},
+  {"items": [
+    {"title": "Queries aur indexes fix karo", "text": "Ab tak ka sabse sasta fayda, kharab query par aksar sau guna."},
+    {"title": "Server ko zyada do", "text": "Buffer pool ke liye memory, tez disks, zyada CPU. Ye **vertical scaling** hai."},
+    {"title": "Hot reads cache karo", "text": "Bar bar maange jaane wale results ko Redis jaise in-memory store me rakho, aur plan karo ki wo expire kaise hon."},
+    {"title": "Read replicas jodo", "text": "Reads ko phailao. ProxySQL ya MySQL Router jaisa proxy (beech ka program) unhe route kar sakta hai. Writes phir bhi ek source par jaate hain."},
+    {"title": "Bade tables partition karo", "text": "Ek table ko date ya range se ek server ke andar tukdon me baanto, taaki purana data sasta drop ho sake. Partitioned InnoDB tables foreign keys use nahi kar sakti."},
+    {"title": "Shard karo", "text": "Data ko kai servers par **shard key** (jaise customer id) se baanto. Writes scale hote hain, par cross-shard joins aur transactions mushkil ho jaate hain. Vitess MySQL sharding ke liye jaana-maana system hai."}
+  ]},
+  {"title": "Reads ke liye replicas, writes ke liye shards", "edges": [null, {"label": "writes"}, {"label": "reads"}, {"label": "binlog"}, {"label": "binlog"}]},
+  {"text": "Replicas photocopies hain: zyada log ek saath padh sakte hain, par har change phir bhi ek original se hokar jaata hai. Shards encyclopedia ke volumes hain: har ek me alag data hai, isliye writes phail jaate hain, par jo sawaal kai volumes me phailta hai wo mehnat ka kaam ban jata hai."},
+  {"text": "MySQL versus PostgreSQL"},
+  {"text": "**PostgreSQL** doosra bada open-source relational database hai. Dono mature aur reliable hain. Jo core SQL tumne seekhi wo dono par chalti hai, par interviewers differences sunna pasand karte hain."},
+  {"title": "Differences jo matter karte hain", "head": ["Topic", "MySQL 8.4", "PostgreSQL"], "rows": [
+    ["Default isolation", "REPEATABLE READ", "READ COMMITTED"],
+    ["Table storage", "Primary key par clustered", "Heap: rows saare indexes se alag store hoti hain"],
+    ["Purane row versions", "Undo log, purge se saaf", "Table me rehte hain, VACUUM se saaf"],
+    ["Connections", "Har connection par ek thread", "Har connection par ek process, isliye pooler aam hai"],
+    ["Names quote karna", "Backticks", "Double quotes"],
+    ["Text jodna", "`CONCAT()`", "`||` ya `concat()`"],
+    ["Auto numbers", "`AUTO_INCREMENT`", "`GENERATED ... AS IDENTITY`"],
+    ["Insert hui rows wapas paana", "`LAST_INSERT_ID()`", "`RETURNING`"],
+    ["Upsert", "`ON DUPLICATE KEY UPDATE`", "`ON CONFLICT ... DO UPDATE`"],
+    ["FULL OUTER JOIN", "Nahi", "Haan"],
+    ["Partial indexes", "Nahi", "Haan"],
+    ["Materialised views", "Nahi", "Haan"],
+    ["Transaction ke andar DDL", "Implicitly commit ho jata hai", "Zyadatar roll back ho sakta hai"],
+    ["JSON", "`JSON` type", "`jsonb`, rich general indexing ke saath"],
+    ["Text comparison", "Default me case-insensitive", "Default me case-sensitive"],
+    ["Ascending sort me NULL", "Pehle", "Aakhir me"]
+  ]},
+  {"left": {"title": "MySQL natural pick hai jab", "items": ["Tumhari team aur hosting pehle se use karte hain", "Tum aisa software use karte ho jo ispe bana hai, jaise WordPress", "Workload key se bahut saare simple reads aur writes ka hai", "Tum aise replication aur sharding tools chahte ho jo bahut aajmaye hue hain"]}, "right": {"title": "PostgreSQL natural pick hai jab", "items": ["Tumhe complex queries aur richer types chahiye", "Tum PostGIS ya pgvector jaise extensions par depend karte ho", "Tumhe transactional schema changes chahiye", "Tumhe partial indexes ya materialised views chahiye"]}},
+  {"text": "Interview me kabhi mat bolo ki ek \"better\" hai. Bolo ki workload ko kya chahiye, phir chuno."},
+  {"q": "Default settings ke saath MySQL replication ke baare me kaun sa statement sahi hai?", "options": ["Source commit confirm karne se pehle saare replicas ka wait karta hai", "Replicas writes accept karte hain aur source ko wapas bhejte hain", "Source replicas ka wait kiye bina commit confirm kar deta hai", "Replication har raat data files copy karta hai"], "why": "Default replication asynchronous hai. Replicas binlog events tab apply karte hain jab source commit confirm kar chuka hota hai."},
+  {"title": "Interview corner", "items": [
+    {"q": "MySQL replication kaise kaam karta hai?", "a": "Source changes ko binary log me likhta hai. Replica ka receiver thread events ko relay log me copy karta hai aur applier threads unhe execute karte hain. Ye default me asynchronous hai."},
+    {"q": "Replication versus sharding?", "a": "Replication wahi data kai servers par copy karta hai, reads aur availability me madad karta hai. Sharding alag alag data servers me baanta hai, write volume aur size me madad karta hai."},
+    {"q": "Galti se hue DELETE se recover kaise karte ho?", "a": "Aakhri backup ko alag server par restore karo, statement se theek pehle tak binary log replay karo, phir missing rows wapas copy karo."},
+    {"q": "MySQL aur PostgreSQL ke main differences?", "a": "Default isolation (REPEATABLE READ versus READ COMMITTED), clustered storage versus heap tables, per connection thread versus process, PostgreSQL me transactional DDL aur richer index types, aur upsert aur RETURNING jaise kai syntax differences."},
+    {"q": "InnoDB versus MyISAM?", "a": "InnoDB transactions, row locks, foreign keys aur crash recovery support karta hai, aur default hai. MyISAM me table locks hain, transactions nahi, foreign keys nahi, aur ye legacy hai."}
+  ]},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["Replica aur peeche hota jata hai", "Bade transactions ya kamzor hardware", "Chhote batches; `Seconds_Behind_Source` check karo"],
+    ["Replica duplicate key error ke saath ruk jata hai", "Kisi ne seedha replica par likh diya", "Replicas par `super_read_only` set karo"],
+    ["Restore me procedures missing hain", "Dump `--routines` ke bina liya", "`--routines --events` add karo"],
+    ["Backup file khali ya bahut chhoti hai", "Dump fail hua aur kisi ne check nahi kiya", "Exit status check karo aur restores test karo"]
+  ]},
+  {"title": "Photocopies, diaries aur branches", "text": "Backup kal ki ledger ki photocopy hai. Binlog uske baad ki har entry ki diary hai. Replica ek clerk hai jo har nayi entry ko hote hi doosri ledger me copy karta hai, galtiyon samet. Sharding branches kholna hai, jinme se har ek ki apni ledger apne customers ke liye hai."},
+  {"title": "Khud try karo", "text": "Upar wale command se `bookshop` ka dump lo, `.sql` file kholo aur `CREATE TABLE` aur `INSERT` statements dhundho. Phir sirf **practice** server par `DROP DATABASE bookshop;` karo aur restore karo. Sahi restore me `SELECT COUNT(*) FROM order_items;` ka jawab `8` aata hai, agar tumhara data abhi original sample hai."},
+  {"items": [
+    "Backups mysqldump ya behtar tools se lo aur restore karke test karo.",
+    "Backup plus binlog se point-in-time recovery milti hai.",
+    "Replication: source binlog likhta hai, replicas apply karte hain; lag asli hai.",
+    "Replication backup nahi hai.",
+    "Order me scale karo: queries, hardware, cache, replicas, partitions, shards.",
+    "MySQL aur PostgreSQL ke differences rat lo."
+  ]}
+ ]
+}

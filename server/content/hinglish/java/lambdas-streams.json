@@ -1,0 +1,176 @@
+{
+ "title": "Lambdas, Streams aur Optional",
+ "summary": "Behaviour ko value ki tarah pass karo aur data ko ek readable pipeline me process karo.",
+ "part": "Part 4 · Modern Java",
+ "blocks": [
+  {"text": "Lambdas"},
+  {"text": "**Lambda** ek chhota sa function hota hai jiska naam nahi hota. Ye wahan chalta hai jahan functional interface (jisme sirf ek abstract method ho) chahiye."},
+  {"text": "Kabhi kabhi tum method ko value nahi, ek **rule** dena chahte ho: length se sort karo, 50 se bade rakho, har ek print karo. Java 8 se pehle iske liye ek line ki logic ke liye poori class likhni padti thi. Lambda bas wahi ek line hai."},
+  {"items": [
+    {"title": "Ek method se shuru karo", "text": "`boolean isLong(String s) { return s.length() > 4; }`"},
+    {"title": "Naam aur return type hata do", "text": "Interface ye pehle se bata deta hai: `(String s) -> { return s.length() > 4; }`"},
+    {"title": "Parameter type hata do", "text": "Compiler khud infer kar leta hai: `s -> { return s.length() > 4; }`"},
+    {"title": "Ek expression ho to braces ya return ki zarurat nahi", "text": "`s -> s.length() > 4`"}
+  ]},
+  {"left": {"title": "Anonymous class"}, "right": {"title": "Lambda"}},
+  {"text": "`->` ko \"gives\" padho. Left me wo hai jo andar aa raha hai, right me wo jo uske saath karna hai. `s -> s.length()` matlab \"s mila to uski length wapas do\". Likhte hi kuch run nahi hota. Ye tab chalta hai jab koi ise call kare."},
+  {"title": "Rule ko store karke baad me use karna", "notes": [
+    {"text": "Rule ek variable me stored hai."},
+    {"text": "Har interface ka apna method name hota hai: yahan `test`."},
+    {"text": "Function ke liye `apply`."}
+  ]},
+  {"text": "Lambda ke bahar ki values use karna"},
+  {"text": "Lambda apne aas paas wale method ke local variables padh sakta hai, bas shart ye hai ki set hone ke baad wo kabhi change na hon. Java ise **effectively final** kehta hai. Lambda value ki copy rakhta hai, to original ko change hone dena confusing hota."},
+  {"title": "Ek limit capture karna", "notes": [
+    {"text": "`limit` aas paas wale method se aa raha hai."},
+    {"text": "Slashes hata do to lambda wali line compile hi nahi hogi."}
+  ]},
+  {"title": "Method reference ke chaar prakaar", "head": ["Form", "Example", "Iske barabar"], "rows": [
+    ["Static method", "`Integer::parseInt`", "`s -> Integer.parseInt(s)`"],
+    ["Ek particular object ka method", "`System.out::println`", "`x -> System.out.println(x)`"],
+    ["Jo bhi object aaye uska method", "`String::toUpperCase`", "`s -> s.toUpperCase()`"],
+    ["Constructor", "`ArrayList::new`", "`() -> new ArrayList<>()`"]
+  ]},
+  {"title": "Built in functional interfaces", "head": ["Interface", "Leta hai", "Deta hai", "Example"], "rows": [
+    ["`Predicate<T>`", "T", "boolean", "`s -> s.isEmpty()`"],
+    ["`Function<T,R>`", "T", "R", "`s -> s.length()`"],
+    ["`Consumer<T>`", "T", "kuch nahi", "`s -> System.out.println(s)`"],
+    ["`Supplier<T>`", "kuch nahi", "T", "`() -> new ArrayList<>()`"]
+  ]},
+  {"text": "Jab lambda sirf kisi existing method ko call kar raha ho, to **method reference** likho: `String::length` ya `System.out::println`."},
+  {"text": "Streams"},
+  {"text": "**Stream** elements ko steps ke through move karata hai. Jab tak **terminal operation** result na maange, kuch nahi hota."},
+  {"text": "Teen stages"},
+  {"title": "Pipeline ki anatomy", "head": ["Stage", "Kitne", "Kya return karta hai", "Kaam karta hai?"], "rows": [
+    ["Source: `list.stream()`, `Stream.of`, `IntStream.range`", "Bilkul ek", "Ek stream", "Abhi nahi"],
+    ["Intermediate: `filter`, `map`, `sorted`", "Zero ya zyada", "Doosra stream", "Abhi nahi"],
+    ["Terminal: `toList`, `count`, `forEach`", "Bilkul ek", "Ek result ya kuch nahi", "Haan, poora kaam"]
+  ]},
+  {"left": {"title": "Loop ke saath"}, "right": {"title": "Stream ke saath"}},
+  {"text": "Loop batata hai ki kaise: list banao, chalo, test karo, add karo, sort karo. Stream batata hai ki kya chahiye: lambe names, capitals me, order me. Dono me se koi `names` ko change nahi karta."},
+  {"title": "Ek pipeline", "steps": [
+    {"label": "source", "sub": "ek list"},
+    {"label": "filter", "sub": "kuch rakho"},
+    {"label": "map", "sub": "har ek ko badlo"},
+    {"label": "sorted", "sub": "order me lao"},
+    {"label": "toList", "sub": "terminal"}
+  ]},
+  {"title": "Ek time par ek element", "head": ["Element", "`filter(n > 2)`", "`map(n * 10)`", "Ab tak collect hua"], "rows": [
+    ["1", "reject", "yahan tak pahunche hi nahi", "[]"],
+    ["5", "rakha", "50", "[50]"],
+    ["2", "reject", "yahan tak pahunche hi nahi", "[50]"],
+    ["7", "rakha", "70", "[50, 70]"]
+  ]},
+  {"text": "Stream list nahi hota. Ye kuch store nahi karta. Ye kaam ka description hai, aur terminal operation wo insaan hai jo aakhir me Start dabata hai. Phir har element saare steps se guzarta hai, uske baad agla element shuru hota hai (`sorted` apwaad hai, kyunki use pehle sab kuch dekhna padta hai)."},
+  {"title": "Kaunsa functional interface chahiye?", "root": {"label": "Kya andar jaata hai aur kya bahar aata hai?", "children": [
+    {"label": "value andar, boolean bahar", "sub": "Predicate: test"},
+    {"label": "value andar, value bahar", "sub": "Function: apply"},
+    {"label": "value andar, kuch nahi bahar", "sub": "Consumer: accept"},
+    {"label": "kuch nahi andar, value bahar", "sub": "Supplier: get"},
+    {"label": "do andar, ek bahar", "sub": "BiFunction: apply"}
+  ]}},
+  {"title": "Laziness khud dekho", "notes": [
+    {"text": "Step ke andar print sirf order dekhne ke liye hai."},
+    {"text": "Ek result collect hote hi stream ruk jaata hai. 2 aur 7 ko kabhi dekha hi nahi jaata."}
+  ]},
+  {"title": "Orders se result tak", "notes": [
+    {"text": "Intermediate step: lazy."},
+    {"text": "Terminal step: kaam ab hota hai. `toList` ke liye Java 16 chahiye."},
+    {"text": "City ke hisaab se group karo, sorted map me."},
+    {"text": "Har group ke andar amounts add karo."}
+  ]},
+  {"title": "Ye operations yaad rakhne layak hain", "head": ["Intermediate", "Terminal"], "rows": [
+    ["`filter`, `map`, `flatMap`", "`toList`, `collect`"],
+    ["`sorted`, `distinct`", "`reduce`, `count`"],
+    ["`limit`, `skip`, `peek`", "`anyMatch`, `allMatch`, `findFirst`"]
+  ]},
+  {"title": "Sirf ek baar use", "text": "Stream sirf ek baar consume hota hai. Doosra terminal operation call karoge to `IllegalStateException` aayega."},
+  {"text": "Optional"},
+  {"text": "`Optional<T>` ek container hai jo khaali bhi ho sakta hai. Ye \"shayad kuch na mile\" wali baat ko method signature me hi dikha deta hai."},
+  {"title": "Absence ko handle karna", "notes": [
+    {"text": "Ho sakta hai koi match na mile, isliye result Optional hai."},
+    {"text": "Value ho to transform karo, warna fallback use karo. Andhadhundh `get()` call mat karo."}
+  ]},
+  {"title": "Assembly line", "text": "Items ek ek station se guzarte hain. Jab tak aakhir me koi box pack karne ke liye ready na ho, kuch nahi hilta."},
+  {"text": "Step by step: orders pipeline ne kya kiya"},
+  {"title": "Upar wali pehli pipeline, stage by stage", "head": ["Iske baad", "Contents"], "rows": [
+    ["`orders.stream()`", "Pune 450, Jaipur 900, Pune 700, Jaipur 120"],
+    ["`filter(amount > 400)`", "Pune 450, Jaipur 900, Pune 700"],
+    ["`map(Order::amount)`", "450, 900, 700"],
+    ["`sorted()`", "450, 700, 900"],
+    ["`toList()`", "List `[450, 700, 900]`"]
+  ]},
+  {"text": "Lambi pipeline debug karni ho to do steps ke beech `.peek(System.out::println)` laga do, taaki dikhe us point se kya guzar raha hai. Kaam ho jaye to hata dena."},
+  {"text": "`Optional` ek dabba hai jisme ya to ek cheez hoti hai ya wo khaali hota hai. `null` return karke ye umeed karne ke bajaye ki caller check karna yaad rakhega, tum dabba return karte ho, aur caller ko use kholna hi padta hai."},
+  {"title": "Optional ko kholna", "head": ["Method", "Value ho to", "Khaali ho to"], "rows": [
+    ["`orElse(x)`", "Value", "`x`"],
+    ["`orElseThrow()`", "Value", "`NoSuchElementException` throw karta hai"],
+    ["`map(f)`", "`f(value)` ka `Optional`", "Khaali hi rehta hai"],
+    ["`ifPresent(f)`", "`f` chalata hai", "Kuch nahi karta"]
+  ]},
+  {"text": "Optional banana, aur kab nahi banana"},
+  {"title": "Apne method se Optional return karna", "notes": [
+    {"text": "Value null ho to khaali, warna usse bhara hua."}
+  ]},
+  {"title": "Optional kahan sahi baithta hai", "head": ["Use", "Salah"], "rows": [
+    ["Aise method ka return type jise kuch na mile", "Haan, isi ke liye bana hai"],
+    ["Class ka field", "Avoid karo"],
+    ["Method parameter", "Avoid karo, do methods de do"],
+    ["Aisi list jo khaali ho sakti hai", "Nahi, khaali list hi return karo"],
+    ["`Optional.of(null)`", "Turant throw karta hai. `ofNullable` use karo"]
+  ]},
+  {"text": "`orElse(x)` hamesha `x` ko evaluate karta hai, chahe value maujood ho. Agar fallback banana mehnga hai ya usme side effects hain, to `orElseGet(() -> loadDefault())` use karo, jo sirf tab chalta hai jab dabba khaali ho."},
+  {"text": "Aur kuch useful operations"},
+  {"title": "flatMap, reduce aur matching", "notes": [
+    {"text": "Lists ke stream ko names ke stream me badal deta hai."},
+    {"text": "0 se shuru karo aur add karte jao."},
+    {"text": "Separators ke saath ek string banata hai."}
+  ]},
+  {"title": "Grouping aur splitting", "notes": [
+    {"text": "`partitioningBy` hamesha bilkul do groups banata hai: true aur false."}
+  ]},
+  {"text": "Numbers ke streams"},
+  {"title": "IntStream aur statistics", "notes": [
+    {"text": "1, 2, 3 aur 4. `rangeClosed` end ko include karta hai."},
+    {"text": "Count, sum, minimum, maximum aur average, sab ek hi pass me."}
+  ]},
+  {"text": "reduce ko follow karna, aur counts ke saath grouping"},
+  {"title": "5, 10, 15 par reduce(0, Integer::sum) ka trace", "head": ["Step", "Ab tak ka total", "Agla element", "Naya total"], "rows": [
+    ["1", "0", "5", "5"],
+    ["2", "5", "10", "15"],
+    ["3", "15", "15", "30"]
+  ]},
+  {"title": "Counting aur maps banana", "notes": [
+    {"text": "Har group me kitne aaye. Type Long hota hai."},
+    {"text": "toMap repeated key par throw karta hai, isliye pehle repeats hata do."}
+  ]},
+  {"text": "`parallelStream()` kaam ko kai threads me baant deta hai. Ye sirf tab help karta hai jab bahut zyada independent calculation ho, aur jab steps block karte hon, data share karte hon ya list chhoti ho to ulta nuksan karta hai. Use karne se pehle measure karo."},
+  {"text": "Loop ya stream"},
+  {"title": "Chunna kaise hai", "head": ["Stream tab use karo jab", "Loop tab use karo jab"], "rows": [
+    ["Tum filter, transform aur collect kar rahe ho", "Tumhe complex tareeke se break out karna ho"],
+    ["Har element alag se handle hota hai", "Tum ek saath kai variables change karte ho"],
+    ["Pipeline ek sentence ki tarah padhi jaati hai", "Index khud matter karta hai"]
+  ]},
+  {"title": "Aam galtiyan", "head": ["Symptom", "Wajah", "Fix"], "rows": [
+    ["Kuch nahi hota", "Terminal operation nahi hai", "`toList`, `count` ya `forEach` par khatam karo"],
+    ["`stream has already been operated upon or closed`", "Stream do baar use hua", "Source se naya stream banao"],
+    ["`toMap` se `Duplicate key`", "Do elements ne same key banayi", "Teesra argument do jo merge kare, jaise `Integer::sum`"],
+    ["`local variables referenced from a lambda must be final`", "Tumne captured variable change kiya", "Variable update karne ke bajaye `sum`, `count` ya `reduce` use karo"],
+    ["`a - b` comparators se galat order", "Subtraction overflow kar sakta hai", "`Integer.compare(a, b)` ya `Comparator.comparingInt`"]
+  ]},
+  {"title": "Khud try karo", "text": "Student records ki list di hai. 75 se upar wale students ke names marks ke hisaab se sorted nikaalo, average mark nikaalo, aur pass ya fail se students ki list tak ka map banao."},
+  {"text": "Agar kisi stream ko samjhane ke liye poora paragraph chahiye, to simple loop zyada meherbaan choice hai."},
+  {"q": "Inme se kaunsa terminal operation hai?", "options": ["count", "map", "filter", "sorted"], "why": "`count` result deta hai aur pipeline ko trigger karta hai."},
+  {"q": "`list.stream().filter(x -> x > 0);` likhne ke baad aur kuch na likho to kya hoga?", "options": ["List wahin filter ho jaati hai", "Kuch evaluate nahi hota", "Ye throw karta hai", "Ye nayi list return karta hai"], "why": "Intermediate operations lazy hote hain."},
+  {"title": "Interview questions", "items": [
+    {"q": "`map` aur `flatMap` me kya fark hai?", "a": "`map` har element ko ek result me badalta hai. `flatMap` har element ko ek stream me badalta hai aur sabko flatten karke ek stream bana deta hai."},
+    {"q": "Effectively final ka matlab kya hai?", "a": "Lambda ke andar use hone wala local variable set hone ke baad kabhi reassign nahi hona chahiye, chahe use `final` declare na kiya ho."}
+  ]},
+  {"items": [
+    "Lambdas functional interfaces ko implement karte hain",
+    "Streams terminal operation tak lazy rehte hain",
+    "Grouped results ke liye `groupingBy` use karo",
+    "Jo value missing ho sakti hai uske liye Optional return karo"
+  ]}
+ ]
+}

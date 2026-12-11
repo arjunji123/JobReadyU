@@ -1,0 +1,127 @@
+{
+ "title": "Templates aur Generic Code",
+ "summary": "Ek function ya class likho jo kai types ke liye kaam kare, aur compile time par check ho.",
+ "part": "Part 3 · Object oriented C++",
+ "blocks": [
+  {"text": "Alag types ke liye wahi code"},
+  {"text": "Tum do `int` values ke liye `maxOf` likhte ho. Phir `double` ke liye chahiye, phir `std::string` ke liye. Bodies bilkul same hain, bas type alag hai. **Template** ek pattern hai jisme type ke liye khaali jagah hoti hai. Compiler khaali jagah bharta hai aur asli function generate karta hai."},
+  {"title": "Cookie cutter", "text": "Cutter cookie nahi hai. Use chocolate dough me dabao to chocolate star milta hai, plain dough me dabao to plain star. Template cutter hai aur har type ek alag dough."},
+  {"tabs": [
+    {"label": "Templates ke bina"},
+    {"label": "Template ke saath"}
+  ]},
+  {"title": "function-template.cpp", "notes": [
+    {"text": "`T` type ka placeholder hai."},
+    {"text": "`T` ko `int` deduce kiya jaata hai."},
+    {"text": "Mixed types deduce nahi ho sakte, isliye tum `T` ka naam likhte ho."}
+  ]},
+  {"text": "Compiler kya karta hai"},
+  {"title": "Instantiation", "caption": "Ye compile hote waqt hota hai, isliye program chalte waqt koi cost nahi.", "steps": [
+    {"label": "Template", "sub": "ek pattern"},
+    {"label": "int ke saath call", "sub": "T = int"},
+    {"label": "Generate", "sub": "int ke liye asli maxOf"},
+    {"label": "Compile karo", "sub": "type check hua"}
+  ]},
+  {"title": "Ek template, kai asli functions", "root": {
+    "label": "template maxOf", "sub": "ek baar likha", "children": [
+      {"label": "maxOf<int>", "sub": "generate hua"},
+      {"label": "maxOf<double>", "sub": "generate hua"},
+      {"label": "maxOf<std::string>", "sub": "generate hua"}
+    ]}},
+  {"text": "Code generate karne ke liye compiler ko poora pattern chahiye, isliye template definitions aam taur par **header** files me rehti hain, alag `.cpp` me nahi."},
+  {"text": "Class templates"},
+  {"text": "Class bhi template ho sakti hai. `std::vector<int>` bilkul wahi hai. Ye raha tumhara apna chhota stack."},
+  {"title": "stack.cpp", "notes": [
+    {"text": "Poori class par lagta hai."},
+    {"text": "Element type wahi hai jo user ne choose kiya."},
+    {"text": "Object banate waqt tum type ka naam likhte ho."}
+  ]},
+  {"text": "Walkthrough"},
+  {"title": "Samay ke saath stack ke contents", "caption": "Last in, first out.", "rows": [
+    {"label": "push home"},
+    {"label": "push cart"},
+    {"label": "pop se cart mila"},
+    {"label": "pop se home mila"}
+  ]},
+  {"text": "Template arguments ke roop me values"},
+  {"title": "non-type.cpp", "notes": [
+    {"text": "Template parameter ke roop me ek number. `std::array<int, 3>` isi tarah kaam karta hai."},
+    {"text": "Numbers ke liye zero, strings ke liye khaali."}
+  ]},
+  {"text": "if constexpr: alag types ke liye alag code"},
+  {"text": "Template ke andar `if constexpr` compile karte waqt branch choose karta hai. Jo branch nahi li gayi wo generate nahi hoti, isliye usme aisa code ho sakta hai jo is type ke liye compile nahi hota."},
+  {"title": "describe.cpp", "notes": [
+    {"text": "Har `T` ke liye compiler decide karta hai."},
+    {"text": "Concept ko true ya false test ki tarah use kar sakte hain."}
+  ]},
+  {"text": "Kitne bhi arguments"},
+  {"text": "**Variadic template** kisi bhi count ke arguments leta hai. `...` poore pack ko dikhata hai, aur **fold expression** uske upar ek operator lagata hai."},
+  {"title": "variadic.cpp", "notes": [
+    {"text": "Types ka ek pack."},
+    {"text": "`1 + (2 + (3 + (4 + 0)))` me expand hota hai."},
+    {"text": "Har argument ke liye print ek baar chalta hai, left se right."}
+  ]},
+  {"text": "Specialisation: pattern ka ek exception"},
+  {"title": "specialise.cpp", "notes": [
+    {"text": "Full specialisation: `bool` ke liye general pattern ki jagah ye use hota hai."}
+  ]},
+  {"title": "Compiler kaise choose karta hai", "steps": [
+    {"label": "Printer<bool>", "sub": "maanga gaya"},
+    {"label": "Special version hai?", "sub": "haan: use karo"},
+    {"label": "Warna", "sub": "general pattern"}
+  ]},
+  {"text": "Concepts: batao ki T kya kar sakta hona chahiye"},
+  {"text": "Agar tum `maxOf` ko aise type par call karte ho jisme `>` nahi hai, to error template ke andar gehrai me aata hai aur pages lamba ho sakta hai. C++20 ke **concepts** se tum requirement pehle hi bata sakte ho."},
+  {"title": "concepts.cpp", "notes": [
+    {"text": "Sirf whole number types accept hote hain. `isEven(2.5)` chhota, saaf error deta hai."},
+    {"text": "Tumhari apni requirement: type me `size()` hona chahiye."},
+    {"text": "Short form: koi bhi type jo concept ko satisfy kare."}
+  ]},
+  {"title": "Kaam ke standard concepts", "head": ["Concept", "Kya accept karta hai"], "rows": [
+    ["`std::integral`", "`int`, `long`, `char`, `bool`"],
+    ["`std::floating_point`", "`float`, `double`"],
+    ["`std::same_as<T, U>`", "Bilkul same type"],
+    ["`std::convertible_to<T, U>`", "Ek se doosre me convert ho"],
+    ["`std::ranges::range`", "Jis par loop chal sake"]
+  ]},
+  {"title": "auto parameters", "text": "`void show(const auto& value)` bhi ek template hai, bas chhote me likha. Har argument type apna alag version banata hai."},
+  {"text": "Templates aur virtual functions"},
+  {"left": {"title": "Templates (compile time)", "items": [
+    "Type compile karte waqt pata hota hai",
+    "Run time cost nahi, inline ho sakta hai",
+    "Bada executable, slow builds",
+    "Ek container me types mix nahi kar sakte"
+  ]}, "right": {"title": "Virtual functions (run time)", "items": [
+    "Type chalte waqt pata chalta hai",
+    "Har call par thodi si cost",
+    "Code ki ek hi copy",
+    "Ek container me kai derived types"
+  ]}},
+  {"text": "Templates jo behaviour lete hain"},
+  {"text": "Template parameter function ya lambda bhi ho sakta hai. `sort` isi tarah tumhara comparator leta hai: compiler ko exact lambda type dikhta hai aur wo use inline kar sakta hai."},
+  {"title": "count-matching.cpp", "notes": [
+    {"text": "Caller jo bhi callable type pass kare."},
+    {"text": "Rule bahar se diya jaata hai."}
+  ]},
+  {"title": "Aam galtiyan", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["`deduced conflicting types`", "Alag types ke arguments", "Ek ko cast karo, ya `<T>` likho"],
+    ["Template ke liye linker error", "Definition `.cpp` file me rakhi", "Use header me le jao"],
+    ["Bahut bada error message", "Type me zaroori operation nahi hai", "Pehla error padho, concept lagao"]
+  ]},
+  {"text": "Tum templates ko likhne se bahut pehle roz use karoge. Har `vector<...>` jo tum type karte ho wo ek template hai jo bhara ja raha hai."},
+  {"title": "Khud try karo", "text": "`template <typename T> T minOfThree(T a, T b, T c)` likho. Sahi result: `minOfThree(5, 2, 8)` se `2` aur `minOfThree('z', 'm', 'q')` se `m` milta hai."},
+  {"q": "`maxOf<int>` ka code kab generate hota hai?", "options": ["Program chalte waqt", "Compile karte waqt", "Install karte waqt", "Kabhi nahi, template seedha chalta hai"], "why": "Instantiation compile time par hota hai."},
+  {"q": "Concept kya karta hai?", "options": ["Program ko tez karta hai", "Template kaun se types accept kare ye limit karta hai aur requirement batata hai", "Classes ki jagah leta hai", "Memory allocate karta hai"], "why": "Concept types par ek named compile time requirement hai."},
+  {"title": "Interview questions", "items": [
+    {"q": "Template instantiation kya hai?", "a": "Compiler ka kisi template se specific arguments ke liye concrete function ya class banana."},
+    {"q": "Templates headers me kyun define hote hain?", "a": "Jo bhi translation unit template ko instantiate karti hai use compile time par poori definition chahiye."},
+    {"q": "Template specialisation kya hai?", "a": "Kisi particular type ke liye alag implementation dena, jo `template <> ...` ki tarah likha jaata hai, jab general pattern us type ke liye galat ya slow ho."}
+  ]},
+  {"items": [
+    "Template ek pattern hai, compile time par bhara jaata hai",
+    "Types aam taur par arguments se deduce hote hain",
+    "Class templates standard containers ko power karte hain",
+    "Concepts saaf requirements aur saaf errors dete hain"
+  ]}
+ ]
+}

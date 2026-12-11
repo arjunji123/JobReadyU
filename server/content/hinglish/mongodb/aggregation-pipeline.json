@@ -1,0 +1,171 @@
+{
+ "title": "Aggregation pipeline",
+ "summary": "Reports aur analytics step by step: match, group, sort, unwind, lookup, facets, window functions aur tuning.",
+ "part": "Part 3 · Beyond simple queries",
+ "blocks": [
+  {"text": "Jab find() kaafi nahi hota"},
+  {"text": "`find` documents jaise hain waise hi return karta hai. Lekin manager poochta hai: \"Hamare top customers kaun hain? Sabse achha kya bika? Mahine ka revenue kitna hai?\" Inke liye documents ke across calculation chahiye. **Aggregation** ye database ke andar hi karta hai."},
+  {"text": "Aggregation **pipeline** **stages** ka ek array hota hai. Documents pehle stage me jaate hain, aur har stage ka output agle stage ka input banta hai. Agar tumne JavaScript me arrays par `filter`, `map` aur `reduce` chain kiye hain, to tumhare paas sahi picture pehle se hai."},
+  {"title": "Assembly line", "text": "Kacha maal ek taraf se andar jata hai. Ek station kharab piece phenk deta hai, agla unhe boxes me sort karta hai, agla har box gintaa hai, aakhri boxes ko order me lagata hai. Har station sirf wahi dekhta hai jo pichle ne aage bheja."},
+  {"title": "Core stages", "head": ["Stage", "Kya karta hai", "Jaisa"], "rows": [
+    ["`$match`", "Filter pass karne wale documents rakho", "`filter`"],
+    ["`$group`", "Documents ko key se combine karo", "`reduce`"],
+    ["`$project`", "Fields chuno ya reshape karo", "`map`"],
+    ["`$set` / `$addFields`", "Fields add karo, baaki rakho", "`map` with spread"],
+    ["`$sort`", "Documents ko order karo", "`sort`"],
+    ["`$limit` / `$skip`", "List ko kaato", "`slice`"],
+    ["`$unwind`", "Array ke har element ke liye ek output", "`flatMap`"],
+    ["`$lookup`", "Doosri collection se matching documents lao", "a join"]
+  ]},
+  {"text": "Worked example: top customers"},
+  {"text": "Goal: har customer ke liye orders ki ginti aur kul kharch kiya hua paisa, cancelled orders ignore karke, sabse bada spender pehle. Reseed karo, phir hum ise ek ek stage karke banate hain."},
+  {"text": "Stage 1: $match"},
+  {"notes": [
+    {"text": "`find` jaisi hi filter language"}
+  ]},
+  {"title": "$match ke baad: 6 me se 5 orders (o4 hata)", "head": ["_id", "customerId", "total"], "rows": [
+    ["o1", "c1", "4599"],
+    ["o2", "c2", "16898"],
+    ["o3", "c1", "1798"],
+    ["o5", "c1", "1000"],
+    ["o6", "c2", "3499"]
+  ]},
+  {"text": "Stage 2: $group"},
+  {"notes": [
+    {"text": "Group key. `'$customerId'` (`$` aur quotes ke saath) ka matlab us field ki value"},
+    {"text": "Har document ke liye 1 jodo: count"},
+    {"text": "Group ke andar totals ka sum"}
+  ]},
+  {"text": "`$group` ke andar `_id` document id nahi hai. Iska matlab hai \"is cheez ki har alag value ke liye ek dher banao\". `'$customerId'` ka `$` kehta hai \"wo field dekho\". Use hata do to sab kuch ek hi dher me aa jata hai jis par us word ka hi label hota hai."},
+  {"title": "$group paanch orders ko buckets me kaise baantta hai", "root": {"label": "customerId se $group", "children": [
+    {"label": "c1", "sub": "spent 7397", "children": [
+      {"label": "o1", "sub": "4599"},
+      {"label": "o3", "sub": "1798"},
+      {"label": "o5", "sub": "1000"}
+    ]},
+    {"label": "c2", "sub": "spent 20397", "children": [
+      {"label": "o2", "sub": "16898"},
+      {"label": "o6", "sub": "3499"}
+    ]}
+  ]}},
+  {"title": "$group ke andar common accumulators", "head": ["Accumulator", "Kya deta hai"], "rows": [
+    ["`$sum`, `$avg`", "Total aur average"],
+    ["`$min`, `$max`", "Sabse chhota aur sabse bada"],
+    ["`$count: {}`", "Documents ki ginti"],
+    ["`$first`, `$last`", "Current order me pehla ya aakhri (grouping se pehle sort karo)"],
+    ["`$push`", "Saari values ka array"],
+    ["`$addToSet`", "Distinct values ka array"],
+    ["`$topN`, `$bottomN`", "Sort order ke hisaab se best ya worst N"]
+  ]},
+  {"title": "Sab kuch ka ek total", "text": "Saare documents ko ek hi group me daalne ke liye `_id: null` use karo, jaise shop ka total revenue."},
+  {"text": "Stages 3 se 6: sort, join, flatten, tidy"},
+  {"title": "poori pipeline", "notes": [
+    {"text": "Sabse bada spender pehle"},
+    {"text": "Har document ke liye wo customers dhoondho jinki `_id` hamari id ke barabar hai"},
+    {"text": "Matches `customer` me array ki tarah aate hain"},
+    {"text": "Ek element wale array ko plain object bana do"},
+    {"text": "Final shape: rename karo aur wo hata do jo screen ko nahi chahiye"}
+  ]},
+  {"title": "Har stage par documents ki ginti", "steps": [
+    {"label": "orders", "sub": "6 documents"},
+    {"label": "$match", "sub": "5: cancelled hata"},
+    {"label": "$group", "sub": "2: har customer ka ek"},
+    {"label": "$sort", "sub": "2: c2, c1 se pehle"},
+    {"label": "$lookup + $unwind", "sub": "2: customer joda gaya"},
+    {"label": "$project", "sub": "2: name, orders, spent"}
+  ]},
+  {"text": "$unwind: arrays ko kholna"},
+  {"text": "Best sellers `items` arrays ke andar rehte hain. `$unwind` har element ke liye document ki ek copy banata hai, taaki unhe group kiya ja sake."},
+  {"title": "Order o1 par $unwind", "steps": [
+    {"label": "o1", "sub": "items: [kb, book]"},
+    {"label": "o1", "sub": "items: kb"},
+    {"label": "o1", "sub": "items: book"}
+  ], "edges": ["$unwind", "aur"]},
+  {"text": "`$unwind` database me kuch nahi badalta. Pipeline chalte waqt wo order ki har item ke liye ek photocopy bana deta hai taaki `$group` items ko ek ek karke gin sake. Dhyan rakho: `total` ab har copy par hai, isliye use jodoge to wo do baar gina jayega."},
+  {"title": "revenue ke hisaab se top teen products", "notes": [
+    {"text": "Ab har document me ek hi item object hai"},
+    {"text": "Ek **expression**: sum karne se pehle har document ki value calculate karo"}
+  ]},
+  {"text": "`$unwind` un documents ko hata deta hai jinka array khaali ya missing hai. Unhe rakhne ke liye `{ $unwind: { path: '$items', preserveNullAndEmptyArrays: true } }` use karo."},
+  {"text": "Dates, conditions aur computed fields"},
+  {"title": "mahine ke hisaab se revenue", "notes": [
+    {"text": "Computed key se group karo. Local-time reports ke liye `timezone` lagao; default UTC hai"}
+  ]},
+  {"title": "condition ke saath $set", "notes": [
+    {"text": "`$group` ke bahar `$sum` ek hi document ke andar ke array ko add karta hai"},
+    {"text": "`$cond: [test, valueIfTrue, valueIfFalse]`"}
+  ]},
+  {"text": "$lookup thoda detail me"},
+  {"text": "`$lookup` ek **left outer join** hai: har input document rakha jata hai, match na ho tab bhi. Tum joined side par ek chhoti pipeline bhi chala sakte ho."},
+  {"title": "har customer apne do latest orders ke saath", "notes": [
+    {"text": "Is field par index lagao (`orders.customerId`), warna har lookup orders ko scan karta hai"},
+    {"text": "Extra stages sirf matched orders par lagte hain"}
+  ]},
+  {"text": "Ek saath kai jawab: $facet aur $bucket"},
+  {"title": "product page ke sidebar filters", "notes": [
+    {"text": "Har facet same input par apni alag pipeline hai"},
+    {"text": "Value se group karo, gino, aur count se sort karo"},
+    {"text": "Ranges me lower bound include hota hai aur upper exclude"}
+  ]},
+  {"text": "Window functions: running totals"},
+  {"text": "`$group` rows ko collapse kar deta hai. `$setWindowFields` related documents ke across calculate karta hai aur **har document ko rakhta hai**."},
+  {"notes": [
+    {"text": "Har customer ke liye calculation dobara shuru karo"},
+    {"text": "Partition ke pehle document se leke is wale tak"}
+  ]},
+  {"title": "Result (selected fields)", "head": ["_id", "total", "runningTotal", "orderNo"], "rows": [
+    ["o1 (c1)", "4599", "4599", "1"],
+    ["o3 (c1)", "1798", "6397", "2"],
+    ["o5 (c1)", "1000", "7397", "3"],
+    ["o2 (c2)", "16898", "16898", "1"],
+    ["o6 (c2)", "3499", "20397", "2"]
+  ]},
+  {"text": "Results save karna: $merge aur $out"},
+  {"notes": [
+    {"text": "Results ko ek collection me likhta hai. Aakhri stage hona zaruri hai. `$out` similar hai par poore target ko replace kar deta hai"}
+  ]},
+  {"text": "Ise schedule par chalao to tumhara dashboard har baar dobara calculate karne ki jagah ek chhoti ready-made collection padhta hai. Tum `db.createView(name, source, pipeline)` se read-only **view** bhi bana sakte ho, jo har read par pipeline chalata hai."},
+  {"text": "Pipelines ko fast banana"},
+  {"items": [
+    "`$match` pehle rakho. Sirf shuru me hi wo index use kar sakta hai (aur uske baad wala `$sort` bhi).",
+    "`$sort` ke baad `$limit` sasta hai: server memory me sirf top N rakhta hai.",
+    "`$group` ya `$sort` jaise stage ki 100 MB memory limit hoti hai; by default wo disk par temporary files me spill ho jata hai, jo slow hai. Jaldi filter karo.",
+    "Har output document ab bhi 16 MB se chhota hona chahiye, isliye bade groups par `$push` se savdhan raho.",
+    "`db.orders.explain('executionStats').aggregate([...])` se check karo."
+  ]},
+  {"title": "Updates me pipelines", "text": "Updates bhi pipeline accept karte hain, jo ek field ko doosre fields se compute kar sakta hai: `db.orders.updateMany({}, [{ $set: { itemCount: { $sum: '$items.qty' } } }])`. Square brackets par dhyan do."},
+  {"text": "Lambi pipeline me atak gaye? Neeche se stages delete karo aur har ek ke baad output dekho. Compass ye live dikhata hai."},
+  {"text": "Kuch aur stages jo jaanne layak hain"},
+  {"head": ["Stage", "Kis kaam ke liye"], "rows": [
+    ["`$count`", "Ek document output karo jisme inputs ki ginti ho"],
+    ["`$replaceWith`", "Embedded object ko poora document bana do"],
+    ["`$unionWith`", "Doosri collection ke results append karo"],
+    ["`$graphLookup`", "References ko baar baar follow karo, jaise category trees"],
+    ["`$sample`", "Random documents chuno"],
+    ["`$densify` / `$fill`", "Time series results ke gaps bharo"]
+  ]},
+  {"text": "Practice problems"},
+  {"title": "Pehle pipeline likho, phir check karo", "items": [
+    {"q": "Total revenue aur delivered orders ki ginti.", "a": "`[{ $match: { status: 'delivered' } }, { $group: { _id: null, revenue: { $sum: '$total' }, n: { $sum: 1 } } }]` 3 orders se revenue 22497 deta hai."},
+    {"q": "Wo customers jinhone kabhi order nahi kiya.", "a": "`customers` par: orders ko `o` me `$lookup` karo, phir `{ $match: { o: { $size: 0 } } }`. Jawab Meera Nair hai."},
+    {"q": "Har category ka average price aur total stock.", "a": "`[{ $group: { _id: '$category', avg: { $avg: '$price' }, stock: { $sum: '$stock' } } }]`. Books ka average 500, clothing 399, electronics 6799."},
+    {"q": "Wo products jo kam se kam do alag customers ne kharide.", "a": "Items ko unwind karo, `$items.productId` se group karo `buyers: { $addToSet: '$customerId' }` ke saath, phir `$match: { 'buyers.1': { $exists: true } }`. Jawab p1 aur p2 hai."}
+  ]},
+  {"q": "Performance ke liye aam taur par kaun sa stage pehle aana chahiye?", "options": ["`$group`", "`$match`", "`$project`", "`$lookup`"], "why": "Jaldi filter karne se data chhota ho jata hai aur MongoDB index use kar sakta hai."},
+  {"q": "Ek order ke `items` me 3 elements hain. `$unwind: '$items'` uske liye kitne documents banata hai?", "options": ["1", "2", "3", "0"], "why": "Array ke har element ke liye ek output document."},
+  {"title": "Khud try karo", "text": "Delivered orders se category ke hisaab se revenue nikalo: `$match`, items ko `$unwind`, product ko `$lookup`, `$group`, `$sort`. Sahi result: category totals sab delivered items par `price * qty` ke total ke barabar hote hain. Ek ek karke stages add karo aur har ek ke baad output dekho."},
+  {"title": "Interview ke favourites", "items": [
+    {"q": "Aggregation pipeline kya hai?", "a": "Stages ka ek sequence jisme har stage pichle ke documents ko transform karta hai, database ke andar filtering, grouping, joining aur reshaping ke liye use hota hai."},
+    {"q": "$project versus $set (ya $addFields)?", "a": "`$project` output shape define karta hai, sirf wahi rakhta hai jo tum include karo (ya jo exclude karo wo hata deta hai). `$set` aur `$addFields` fields add ya overwrite karte hain aur baaki sab rakhte hain."},
+    {"q": "Join kaise karte ho?", "a": "`$lookup` se, jo ek left outer join hai aur matches ko array me daalta hai. Foreign field par index lagao, aur aksar result ko `$unwind` karo."},
+    {"q": "SQL HAVING ki jagah kya aata hai?", "a": "`$group` ke baad rakha hua `$match` stage."}
+  ]},
+  {"items": [
+    "Pipeline stages ki list hai; har stage agle ko feed karta hai.",
+    "`$match` filter karta hai, `$group` summarise karta hai, `$sort` aur `$limit` rank karte hain, `$project` shape deta hai.",
+    "`$unwind` arrays kholta hai aur `$lookup` collections join karta hai.",
+    "`$facet`, `$setWindowFields` aur `$merge` dashboards, running totals aur saved reports cover karte hain.",
+    "Jaldi filter karo aur `$match`, `$sort` aur `$lookup` me use hone wali fields par index lagao."
+  ]}
+ ]
+}

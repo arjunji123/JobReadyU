@@ -1,0 +1,165 @@
+{
+ "title": "Low-Level Design: Object-Oriented Design Round",
+ "summary": "Parking lot ke classes design karo: method, code aur follow-up questions.",
+ "part": "Part 5 · Object-Oriented Design",
+ "blocks": [
+  {"text": "Har design round millions of users ke baare me nahi hota. **Low-level design** (LLD) round me, jise object-oriented design ya machine coding bhi kehte hain, tum ek program ke andar ke classes design karte ho: parking lot, library, expenses split karne wala app. Interviewer dekhta hai ki tum vague words ko clean code me kaise badalte ho. CS Fundamentals topic me OOP, SOLID aur patterns samjhaye gaye hain; yahan tum unhe kaam me lagate ho."},
+  {"title": "High-level versus low-level design", "head": ["", "High-level (HLD)", "Low-level (LLD)"], "rows": [
+    ["Sawaal", "Millions ke liye chat service design karo", "Parking lot ke classes design karo"],
+    ["Tum draw karte ho", "Services, databases, queues", "Classes, methods, relationships"],
+    ["Tum discuss karte ho", "Scale, failure, trade-offs", "Responsibilities, extensibility, edge cases"],
+    ["Output", "Architecture diagram", "Working ya lagbhag working code"]
+  ]},
+  {"text": "Ek method jo tum repeat kar sako"},
+  {"items": [
+    {"title": "1. Clarify (5 minutes)", "text": "Poocho ki aaj kya kaam karna chahiye. 4 se 6 requirements likho aur batao ki kya chhod rahe ho."},
+    {"title": "2. Nouns dhundho", "text": "Nouns classes ka suggestion dete hain: lot, spot, vehicle, ticket. Jinme na data hai na behaviour unhe hata do."},
+    {"title": "3. Har ek ko ek kaam do", "text": "Verbs methods ka suggestion dete hain. Method wahan rakho jahan uska data pehle se rehta hai."},
+    {"title": "4. Relationships draw karo", "text": "Has-a (composition) ya is-a (inheritance). Has-a prefer karo, jab tak child poori tarah parent ki jagah na le sake."},
+    {"title": "5. Main flow code karo", "text": "Shuru se end tak ek path, phir edge cases. Pattern tabhi lagao jab sach me kuch vary karta ho."}
+  ]},
+  {"title": "Chhoti dukaan me staffing", "text": "Har insaan ko ek kaam do: ek paisa leta hai, ek parking jagah dhundhta hai, ek tickets likhta hai. Pricing rules badlein to ek insaan ko retrain karte ho, poori dukaan ko nahi. Yahi **single responsibility** ka idea hai."},
+  {"text": "Worked example: parking lot"},
+  {"text": "Interviewer ke saath tay hui requirements: spots do sizes ke hain, bikes dono me aa sakti hain, cars ko large chahiye. Entry par ticket milta hai. Exit par started hour ke hisaab se charge lagta hai, aur pricing rule baad me badlega."},
+  {"title": "Requirements se classes tak", "head": ["Requirement kehti hai", "Noun ya verb", "Ban jaata hai"], "rows": [
+    ["\"spots do sizes ke hain\"", "noun: spot, size", "`Spot` jisme `size` hai"],
+    ["\"cars ko large chahiye\"", "fit hone ka rule", "`Spot.canFit(vehicle)`"],
+    ["\"entry par ticket milta hai\"", "noun: ticket; verb: enter", "ek ticket object; `ParkingLot.park()`"],
+    ["\"exit par started hour se charge\"", "verb: leave, charge", "`ParkingLot.leave()` ek pricing object se poochta hai"],
+    ["\"pricing rule badlega\"", "kuch jo vary karta hai", "alag `PricingStrategy`"],
+    ["vehicle ki plate aur type", "sirf data, abhi behaviour nahi", "plain object, class nahi"]
+  ]},
+  {"title": "Classes ke beech relationships", "caption": "PricingStrategy code me class nahi hai: price(ms) method wala koi bhi object fit ho jaata hai. Java ya TypeScript me tum ise interface likhte.", "edges": [
+    {"label": "has many"},
+    {"label": "banata aur rakhta hai"},
+    {"label": "refer karta hai"},
+    {"label": "use karta hai"},
+    {"label": "implement karta hai"}
+  ]},
+  {"title": "Relationships ke words", "head": ["Relationship", "Matlab", "Example"], "rows": [
+    ["Association", "Ek object doosre ke baare me jaanta hai", "Ticket ek spot ko refer karta hai"],
+    ["Aggregation", "A ke paas B hain jo A ke bina bhi zinda reh sakte hain", "Library ke members hain"],
+    ["Composition", "A ke paas B hain jinka A ke bina koi matlab nahi", "Parking lot aur uske spots"],
+    ["Inheritance (is-a)", "B, A ki ek kism hai aur uski jagah le sakta hai", "`SavingsAccount` ek `Account` hai"],
+    ["Implements", "Class ek zaroori methods ka set poora karti hai", "`HourlyPricing`, `price(ms)` poora karti hai"]
+  ]},
+  {"title": "Kaun kya rakhta hai", "root": {"label": "ParkingLot", "sub": "park, leave", "children": [
+    {"label": "Spot (many)", "sub": "size, vehicle"},
+    {"label": "Ticket (many)", "sub": "spot, entry time"},
+    {"label": "PricingStrategy", "sub": "price(ms)", "children": [
+      {"label": "HourlyPricing"},
+      {"label": "FlatPricing"}
+    ]}
+  ]}},
+  {"title": "parking-lot.js", "notes": [
+    {"text": "Private field: spot liya hua hai ya nahi ye sirf Spot decide karta hai"},
+    {"text": "Ek strategy: ParkingLot ko chhue bina pricing badlo"},
+    {"text": "Clock bahar se pass hoti hai, isliye test 90 minutes turant aage kood sakta hai"},
+    {"text": "Bikes pehle small spots leti hain, taaki large cars ke liye bachein"},
+    {"text": "Ticket sabse pehle delete karo, taaki do baar use na ho sake"}
+  ]},
+  {"title": "Us example ke dauran spots", "rows": [
+    {"label": "spot"},
+    {"label": "start"},
+    {"label": "park bike KA01"},
+    {"label": "park car KA02"},
+    {"label": "bike leaves"}
+  ], "caption": "Agar bike pehle L1 le leti, to car wapas bhej di jaati jabki bike ke liye jagah thi."},
+  {"title": "Vehicle jaate waqt kaun kise call karta hai", "messages": [
+    {"text": "leave(ticketId)"},
+    {"text": "ticket dhundho aur delete karo"},
+    {"text": "free()"},
+    {"text": "price(duration)"},
+    {"text": "80"},
+    {"text": "80"}
+  ]},
+  {"title": "Is design me SOLID", "head": ["Principle", "Seedhe words me", "Yahan kahan dikhta hai"], "rows": [
+    ["Single responsibility", "Badalne ki ek hi wajah", "Pricing badalne se `Spot` nahi chhuta"],
+    ["Open/closed", "Chal rahe code ko edit kiye bina behaviour jodo", "Naya pricing class"],
+    ["Liskov substitution", "Replacement ko wahi behave karna chahiye jo promise hai", "Koi bhi pricing object kisi bhi duration ke liye fee deta hai"],
+    ["Interface segregation", "Kisi par unused methods mat thopo", "Pricing ko sirf `price` chahiye"],
+    ["Dependency inversion", "Shape par depend karo, concrete class par nahi", "`ParkingLot` pricing aur clock bahar se leta hai"]
+  ]},
+  {"text": "Done bolne se pehle ek example zor se bolkar chalao. Ek bike andar, ek car andar, 90 minutes, bike bahar: do started hours 40 ke hisaab se 80 hote hain."},
+  {"q": "Agle mahine weekend pricing jud rahi hai. Kaun sa design is change ko sabse chhota banata hai?", "options": ["leave() ke andar weekends ke liye ek if", "Har din ke liye alag ParkingLot subclass", "Ek naya pricing class jo lot me pass hota hai", "Din rakhne wala global variable"], "why": "Lot sirf price() call karta hai. Naya strategy chal rahe code ko edit kiye bina behaviour jodta hai, yahi open/closed principle hai."},
+  {"text": "Jin follow-ups ki ummeed rakho"},
+  {"text": "Pehla solution round ka sirf aadha hissa hai. Phir changes aate hain. Jawab me batao ki kaun sa class badalta hai aur baaki kyun same rehte hain."},
+  {"text": "Follow-up 1: trucks aur flat weekend fee jodo"},
+  {"text": "`canFit` ke andar ka `if` do sizes ke liye theek tha. Teen ke saath wo badhne lagta hai. Rule ko data bana do: sizes ko rank do aur batao ki har vehicle ko kya chahiye."},
+  {"title": "extensions.js - data ke roop me rule, doosri strategy, ek factory", "notes": [
+    {"text": "Naya vehicle type yahan ek nayi entry hai. Edit karne ko `if` chain nahi. (Ye rules badal deta hai: ab bikes small hain, cars medium.)"},
+    {"text": "Vehicle apni zarurat ke barabar ya usse bade kisi bhi spot me fit hota hai. `Spot.canFit` ise call karta."},
+    {"text": "Ek **factory**: ek jagah jo ek naam (config se) ko sahi object me badalti hai."}
+  ]},
+  {"text": "Follow-up 2: concurrency aur observers"},
+  {"tabs": [
+    {"label": "Kai gates", "notes": [
+      {"text": "Har transaction ek alag free row lock karta hai"}
+    ]},
+    {"label": "Display board ko notify karo", "notes": [
+      {"text": "Observer: lot ko nahi pata kaun sun raha hai"}
+    ]}
+  ]},
+  {"title": "Pattern triggers", "head": ["Tum sunte ho", "Socho", "Example"], "rows": [
+    ["\"Rule badal sakta hai\"", "Strategy", "Pricing, discount, driver match karna"],
+    ["\"Hone par doosron ko batao\"", "Observer", "Notifications, display boards"],
+    ["\"Kai kinds me se ek banao\"", "Factory", "Type string se vehicle ya payment method"],
+    ["\"Stage ke hisaab se alag behave\"", "State", "Vending machine, order lifecycle"],
+    ["\"Last action undo karo\"", "Command", "Editor, board game moves"]
+  ]},
+  {"title": "Is round me fail hone ke aam tareeke", "text": "Requirements tay karne se pehle coding. Ek giant class jo sab kuch karti hai. Deep inheritance trees (`Car extends Vehicle` jisme andar kuch alag nahi). Paanch patterns jahan koi zaroori nahi tha. Type karte waqt chup rehna."},
+  {"text": "Doosra example: vending machine (State pattern)"},
+  {"text": "Kuch objects alag alag actions accept karte hain is par depend karke ki pehle kya ho chuka hai. Vending machine paisa daale bina drink nahi de sakti. Pehle states draw karo, kyunki drawing hi design **hai**."},
+  {"title": "States aur unke beech move karne wale actions", "caption": "Aur coins daalne, ya paise ya stock kam hone par choose karne se machine hasMoney me hi rehti hai.", "edges": [
+    {"label": "insert"},
+    {"label": "choose"},
+    null,
+    {"label": "refund"},
+    null
+  ]},
+  {"title": "vending.js - har state sirf wahi batati hai jo wo allow karti hai", "notes": [
+    {"text": "Har state ki ek entry. Jo action kisi state me nahi hai wo wahan impossible hai, bina idhar-udhar bikhre `if` checks ke."},
+    {"text": "Edge cases me paisa rukta hai: user aur daal sakta hai ya refund maang sakta hai."},
+    {"text": "Machine sirf delegate karti hai. \"maintenance\" state jodne ke liye ek entry jodo."}
+  ]},
+  {"text": "Teesra example: expenses split karna"},
+  {"text": "Requirements: koi pay karta hai, cost barabar ya exact amounts me baanta jaata hai, aur app dikhata hai kaun kise kitna dena hai. Jo hissa vary karta hai wo hai **kaise split karna hai**, isliye wahi strategy hai. Jo hissa kabhi galat nahi hona chahiye wo paisa hai."},
+  {"title": "split.js - do split rules aur ek balance sheet", "notes": [
+    {"text": "Rs 100 ko 3 se divide nahi kiya ja sakta. Bacha hua paise pehle logon ko do, taaki shares phir bhi exactly jod pe aayein."},
+    {"text": "Darwaze par validate karo. Kharab input balances tak nahi pahunchna chahiye."},
+    {"text": "Payer ko total milta hai, har participant apna share khota hai. Saare balances hamesha milake zero hote hain: ek achha test."}
+  ]},
+  {"title": "60 minutes kaise kharch karein", "text": "Lagbhag 5 minute requirements par, 10 classes aur relationships par, 30 main flow ke code par, 10 edge cases aur demo run par, aur 5 extensions par. Aadhe time tak kuch chalta hua dikhao."},
+  {"text": "Ye practise karo"},
+  {"items": [
+    {"title": "Library management", "text": "Books, copies, members, due dates, fines."},
+    {"title": "Expenses split karna, extended", "text": "Percentage splits, groups aur kam payments wala settle-up plan jodo."},
+    {"title": "Tic-tac-toe ya chess", "text": "Board, players, move validation, win detection."},
+    {"title": "Vending machine, extended", "text": "Dispensing state, change ke liye limited coins aur maintenance mode jodo."},
+    {"title": "Elevator system", "text": "Requests, direction, scheduling strategy."},
+    {"title": "Logger library", "text": "Levels, formats, kai outputs."}
+  ]},
+  {"text": "Khud ko 60 minutes par time karo aur kuch aisa khatam karo jo chalta ho. Chhota working design bade adhoore design se behtar hai."},
+  {"q": "Inheritance kab ek reasonable choice hai?", "options": ["Jab bhi do classes ek method share karein", "Jab child ko parent ki jagah bina surprise ke kahin bhi use kiya ja sake", "Constructors me objects pass karne se bachne ke liye", "Jab kam files chahiye"], "why": "Ye Liskov substitution principle hai. Agar child ko parent ka behaviour refuse ya weak karna pade, to composition use karo."},
+  {"title": "Tumhare design me symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["Ek class me darjanon methods", "Wo sab kuch karti hai", "Behaviour ko us data ke paas le jao jo wo use karta hai"],
+    ["Same `switch` on type kai jagah dikhta hai", "Variation ek jagah capture nahi hua", "Strategy, lookup table ya polymorphism"],
+    ["Subclass \"not supported\" throw karti hai", "Jahan sachchi is-a nahi wahan inheritance", "Composition"],
+    ["Tests ko real time ya real database chahiye", "Class apni dependencies khud banati hai", "Unhe constructor me pass karo"],
+    ["Totals me ek paisa ka farak", "Paisa floating point me", "Sabse chhoti unit me integers"]
+  ]},
+  {"title": "Khud try karo", "text": "`split.js` me `percentSplit(total, { asha: 50, ravi: 25, meena: 25 })` jodo. Sahi version un percentages ko reject karta hai jo 100 tak nahi jode, poore paise return karta hai jo 1,001 jaise amounts ke liye bhi total se exactly mil jaate hain, aur `Group` ke andar **koi change** nahi chahiye. Agar tumhe `Group` edit karna pada, to strategy ki boundary galat jagah hai."},
+  {"title": "Interview questions", "items": [
+    {"q": "Aisa design question jo kabhi nahi dekha, uska start kaise karte ho?", "a": "Use dobara bolo, requirements aur out of scope list karo, core entities chuno, phir code likhne se pehle ek main flow batao."},
+    {"q": "Composition ya inheritance?", "a": "Default composition: ye run time par parts badalne deta hai aur fragile hierarchies se bachata hai. Sirf sachchi is-a relationship ke liye inherit karo."},
+    {"q": "Design ko testable kaise banate ho?", "a": "Clock, pricing rule ya storage jaisi dependencies constructor me pass karo, taaki test fakes de sake."}
+  ]},
+  {"items": [
+    "Clarify karo, nouns dhundho, responsibilities do, relate karo, phir ek flow code karo",
+    "Behaviour ko us data ke paas rakho jo use chahiye",
+    "Pattern tabhi lagao jab kuch vary karta ho",
+    "Dependencies inject karo taaki changes aur tests chhote rahein",
+    "Concurrency aur nayi requirement ke liye taiyar raho"
+  ]}
+ ]
+}

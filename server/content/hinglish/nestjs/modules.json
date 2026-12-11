@@ -1,0 +1,126 @@
+{
+ "title": "Modules",
+ "summary": "App ko features me kaise todte hain, imports aur exports asal me kya control karte hain, aur dynamic modules.",
+ "part": "Part 1 · The building blocks",
+ "blocks": [
+  {"text": "**Module** ek class hoti hai jis par `@Module()` laga hota hai. Class ki body aam taur par khaali hoti hai. Kaam ki cheez decorator ke andar wala object hai, jo kehta hai: ==ye classes ek saath hain, inhe bahar se ye chahiye, aur ye doosron ko offer karte hain=="},
+  {"title": "Company ke departments", "text": "Accounts department ka apna staff hai. Doosre log andar ghus kar kisi bhi employee ko use nahi kar sakte. Wo sirf wahi services use kar sakte hain jo department apne front desk par officially offer karta hai (exports), aur ek department ko doosre ke saath kaam karne ke liye formally maangna padta hai (imports)."},
+  {"text": "Chaar arrays"},
+  {"title": "tasks/tasks.module.ts", "notes": [
+    {"text": "UsersModule jo kuch export karta hai wo andar le aata hai"},
+    {"text": "Wo classes jo requests receive karti hain"},
+    {"text": "Wo classes jo Nest banata hai aur is module ke andar inject kar sakta hai"},
+    {"text": "Public hissa: importers ko sirf yahi dikhta hai"}
+  ]},
+  {"title": "Module metadata", "head": ["Key", "Kya rakhta hai", "Kisko dikhta hai"], "rows": [
+    ["`providers`", "Services, repositories, guards, factories", "Sirf is module ko"],
+    ["`controllers`", "Route classes", "Router ko; inhe kabhi inject nahi karte"],
+    ["`imports`", "Doosre modules", "Unke exports yahan available ho jate hain"],
+    ["`exports`", "Share karne wale providers (ya imported modules)", "Har wo module jo is module ko import kare"]
+  ]},
+  {"text": "Encapsulation: wo rule jis par log atakte hain"},
+  {"text": "Providers ==default me apne module ke liye private== hote hain. Service ko `providers` me likh dene se wo poori app me available nahi ho jati. Kahin aur use karne ke liye do files me do lines chahiye: owner use **export** kare, aur user **owner module ko import** kare."},
+  {"tabs": [
+    {"label": "Owner export karta hai"},
+    {"label": "User module import karta hai"},
+    {"label": "Service bas maangti hai"},
+    {"label": "Galat"}
+  ]},
+  {"title": "TaskFlow ke liye ek module graph", "edges": [
+    {"label": "imports"},
+    {"label": "imports"},
+    {"label": "imports"},
+    {"label": "imports"}
+  ], "caption": "UsersModule do baar import hua hai par bana ek hi baar. Dono taraf ek hi UsersService instance share hota hai."},
+  {"text": "Modules **singletons** hote hain. Das modules `UsersModule` import karein, tab bhi Nest use ek hi baar banata hai. Isiliye `UsersService` ko doosre `providers` array me declare karna asli bug hai: tumhe do instances milte hain, aur service jo kuch memory me rakhti hai (cache, counter) wo chupchap do hisson me bant jata hai."},
+  {"text": "Walkthrough: Nest import ko kaise resolve karta hai"},
+  {"items": [
+    {"title": "Root se shuru karo", "text": "`NestFactory.create(AppModule)` `imports: [AuthModule, TasksModule]` padhta hai."},
+    {"title": "Imports follow karo", "text": "`TasksModule`, `UsersModule` ko import karta hai, to `UsersModule` graph me add ho jata hai."},
+    {"title": "Pehle leaves banao", "text": "`UsersService` banti hai kyunki doosri classes ko iski zarurat padegi."},
+    {"title": "TasksService banao", "text": "Iska constructor `UsersService` maangta hai. Nest pehle `TasksModule` ke providers me dekhta hai (wahan nahi hai), phir imported modules ke exports me (mil gayi)."},
+    {"title": "Controller banao", "text": "`TasksController` ko ready `TasksService` mil jati hai."}
+  ]},
+  {"text": "Feature ke hisaab se organise karo"},
+  {"left": {"title": "File type ke hisaab se"}, "right": {"title": "Feature ke hisaab se"}},
+  {"title": "CLI se files banao aur register karo", "notes": [
+    {"text": "g ka matlab generate; ye TasksModule ko AppModule me bhi add kar deta hai"},
+    {"text": "Poochta hai ki REST chahiye, GraphQL, websockets ya microservice"}
+  ]},
+  {"text": "Kaun kya dekh sakta hai"},
+  {"text": "Teen modules lo. `UsersModule`, `UsersService` aur `PasswordHasher` provide karta hai par export sirf service karta hai. `AuthModule`, `UsersModule` ko import karta hai. `TasksModule` sirf `AuthModule` ko import karta hai."},
+  {"title": "Visibility, class by class", "head": ["Consumer", "Kya chahiye", "Kaam karta hai?", "Wajah"], "rows": [
+    ["`UsersService`", "`PasswordHasher`", "Yes", "Same module"],
+    ["`AuthService`", "`UsersService`", "Yes", "Exported aur imported"],
+    ["`AuthService`", "`PasswordHasher`", "No", "Export nahi hua"],
+    ["`TasksService`", "`UsersService`", "No", "Imports aage pass nahi hote"],
+    ["`TasksService`", "`UsersService`, agar `AuthModule`, `UsersModule` ko export kare", "Yes", "Re-export"]
+  ]},
+  {"text": "Chauthi row se log chaunk jate hain. `AuthModule` import karne par tumhe wahi milta hai jo **AuthModule** export karta hai, wo sab nahi jo wo use karta hai. Isse ek module apne helpers badal sakta hai bina doosron ko tode."},
+  {"text": "Teen tarah ke module jo tumhe milenge"},
+  {"head": ["Kind", "Kya hota hai", "Kaun import karta hai"], "rows": [
+    ["Feature module", "Ek business area: controller, service, entities", "Root module aur wo features jinhe iski zarurat hai"],
+    ["Shared module", "Bina business rules ke helpers: mail, storage, hashing", "Koi bhi feature jise inki zarurat ho"],
+    ["Root module", "App-wide setup: config, database, global guards", "Koi nahi; Nest yahin se start karta hai"]
+  ]},
+  {"title": "Ek saaf root module", "notes": [
+    {"text": "Pehle infrastructure, taaki upar se neeche padhna aasaan ho"},
+    {"text": "Phir har feature ki ek line; yahan controllers ya services nahi"}
+  ]},
+  {"text": "Apni boundaries ka achha test: kya tum `tasks` folder aur ek import line delete karke bhi aisi app rakh sakte ho jo start ho jaye? Agar bahut saari doosri files toot rahi hain, to features uljhe hue hain."},
+  {"text": "Global modules aur re-exports"},
+  {"text": "`@Global()` module ke exports ko bina import kiye har jagah available kar deta hai. Phir bhi use ek baar import karna padta hai, aam taur par root module me. Ise sach me app-wide cheezon ke liye use karo, jaise configuration ya database client. Agar sab kuch global ho gaya, to module padhkar ye pata nahi chalta ki wo kis par depend karta hai."},
+  {"notes": [
+    {"text": "Exports poori app me visible ho jate hain"},
+    {"text": "Re-export: jo bhi CoreModule import karega use dono milenge"}
+  ]},
+  {"text": "Dynamic modules: wo modules jo settings lete hain"},
+  {"text": "Kabhi kabhi module ko configuration chahiye: kaun sa database, kaun sa secret. **Dynamic module** ek static method hota hai jo runtime par module ka description return karta hai. Ye shape tumne libraries me dekha hi hoga: `ConfigModule.forRoot()`, `JwtModule.register()`, `TypeOrmModule.forFeature()`."},
+  {"title": "Khud likh kar dekho", "notes": [
+    {"text": "Ek simple static method; naam bas convention hai"},
+    {"text": "Zaruri: batata hai ki ye description kis class ka hai"},
+    {"text": "Settings ek injectable value ban jati hain (agle lectures me)"}
+  ]},
+  {"title": "Nest libraries ka naming convention", "head": ["Method", "Matlab"], "rows": [
+    ["`forRoot()` / `forRootAsync()`", "Poori app ke liye ek baar configure karo"],
+    ["`forFeature()`", "Root setup use karo, is feature ke liye cheezein add karo (entities, queues)"],
+    ["`register()` / `registerAsync()`", "Har importing module ke liye alag configure karo"],
+    ["`...Async`", "Settings startup par compute hoti hain, aksar `ConfigService` se"]
+  ]},
+  {"text": "Circular imports"},
+  {"text": "Agar `UsersModule`, `TasksModule` ko import kare aur `TasksModule`, `UsersModule` ko, to koi bhi pehle nahi ban sakta. Dono taraf `forwardRef(() => OtherModule)` lagane se kaam chal jata hai, par ise warning sign samjho. Behtar fix ye hai ki shared logic ko teesre module me daal do jise dono import karein."},
+  {"text": "Shak ho ki loop hai, to har file ke upar ki import lines bhi padho, sirf `imports` arrays nahi. Wo index files jo folder se sab kuch re-export karti hain (jinhe aksar barrel files kehte hain) aksar chhupa hua cause hoti hain: do files index ke through ek doosre ko import karti hain, aur ek ko `undefined` milta hai."},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["`UnknownDependenciesException`", "Provider export nahi hua, ya uska module import nahi hua", "Owner me export karo, user me import karo"],
+    ["Features ke beech in-memory data alag alag hai", "Wahi provider do modules me listed hai", "Ek baar provide karo, export karo, module import karo"],
+    ["`imports` me module startup par `undefined` hai", "Circular file ya module dependency", "Shared hissa alag nikalo, ya `forwardRef`"],
+    ["Service `imports` me listed hai", "Wahan sirf modules jate hain", "Use `providers` me le jao"]
+  ]},
+  {"text": "Async dynamic modules"},
+  {"text": "Upar wale `register` method ko options turant chahiye. Asli libraries `registerAsync` bhi deti hain, jo ek factory leta hai. Ise haath se likhna repetitive hai, isliye Nest `ConfigurableModuleBuilder` deta hai, jo dono generate kar deta hai."},
+  {"notes": [
+    {"text": "Options ka shape ek baar describe karo"},
+    {"text": "MailModule me ab register() aur registerAsync() dono hain"},
+    {"text": "Register karne ke dono tareeko ke liye same token kaam karta hai"}
+  ]},
+  {"q": "`ReportsService` ko `UsersService` chahiye, jo `UsersModule` me hai. Sahi setup kya hai?", "options": [
+    "UsersService ko ReportsModule ke providers me add karo",
+    "UsersModule se UsersService export karo aur UsersModule ko ReportsModule me import karo",
+    "UsersService ko ReportsModule ke imports me add karo",
+    "ReportsService ke andar new se bana lo"
+  ], "why": "Visibility ke liye dono taraf chahiye: owner me export, consumer me module import. Service ko dobara list karne se doosra instance ban jata."},
+  {"title": "Interview questions", "items": [
+    {"q": "providers aur exports me kya difference hai?", "a": "`providers` wo hain jo ye module banata hai aur andar use kar sakta hai. `exports` unka subset hai jo doosre modules is module ko import karne ke baad use kar sakte hain."},
+    {"q": "Dynamic module kya hota hai?", "a": "Aisa module jiska metadata runtime par ek static method return karta hai, taaki importer options pass kar sake. `ConfigModule.forRoot()` roz ka example hai."},
+    {"q": "Kya modules singletons hote hain?", "a": "Haan. Jo module kai jagah import ho, wo ek hi baar instantiate hota hai aur uske providers share hote hain."}
+  ]},
+  {"title": "Khud try karo", "text": "`users` aur `tasks` modules generate karo. `UsersService` ko bina export kiye `TasksService` me inject karo aur app start karo. Tumhe ek error dikhna chahiye jisme `TasksService`, index 0 par argument `UsersService`, aur `TasksModule` context ka naam ho. Phir export aur import add karo, app start ho jayegi."},
+  {"items": [
+    "Module ek feature ko group karta hai aur batata hai ki use kya chahiye aur wo kya share karta hai.",
+    "Providers private hote hain jab tak export na hon; consumer module import karta hai, service nahi.",
+    "Modules singletons hain, isliye exported providers share hote hain.",
+    "Dynamic modules (`forRoot`, `register`) settings lete hain.",
+    "Circular import ka matlab aam taur par ye hota hai ki ek teesra module banna chahta hai."
+  ]}
+ ]
+}

@@ -1,0 +1,172 @@
+{
+ "title": "Arrays aur Strings",
+ "summary": "Fixed-size lists, immutable text, string pool aur StringBuilder.",
+ "part": "Part 1 · Shuruaat",
+ "blocks": [
+  {"text": "Arrays"},
+  {"text": "**Array** ek type ki fixed number of values hold karta hai. Har position ka ek **index** hota hai jo 0 se shuru hota hai."},
+  {"title": "int[] marks = {72, 85, 90, 66}", "rows": [
+    {"label": "index"},
+    {"label": "value"}
+  ]},
+  {"text": "Array lockers ki ek row jaisa hai. Wo numbered hain, saath saath rakhe hain, aur ek baar ban jaane ke baad row lambi nahi ho sakti. Kyunki wo saath saath hain, Java pehle 499 se guzre bina seedha locker number 500 par kood sakta hai."},
+  {"title": "Arrays ke saath kaam karna", "notes": [
+    {"text": "Teen slots banata hai, har ek by default 0."},
+    {"text": "Yahan `length` ek field hai, parentheses ke bina."},
+    {"text": "for-each har value ko order me padhta hai."},
+    {"text": "Wahi array jagah par hi sort ho jaata hai."},
+    {"text": "Array ko seedha print karne par type aur hash dikhta hai, isliye `Arrays.toString` use karo."}
+  ]},
+  {"title": "Out of bounds", "text": "Length 4 ke array me `marks[4]` padhne par `ArrayIndexOutOfBoundsException` throw hota hai. Aakhri index `length - 1` hai."},
+  {"title": "Array ke facts jo yaad rakhne hain", "head": ["Tumhe chahiye", "Likho", "Note"], "rows": [
+    ["Slots ki ginti", "`marks.length`", "Brackets nahi"],
+    ["Pehli value", "`marks[0]`", "Index 0 se shuru hote hain"],
+    ["Aakhri value", "`marks[marks.length - 1]`", "`marks[marks.length]` nahi"],
+    ["Asli copy", "`marks.clone()`", "`other = marks` sirf reference copy karta hai"],
+    ["Bada array", "`Arrays.copyOf(marks, 10)`", "Naya array banata hai, purana waisa hi rehta hai"]
+  ]},
+  {"text": "Index 0 se kyun shuru hota hai"},
+  {"text": "Array variable pehle slot ka address hold karta hai. Index batata hai ki wahan se **kitne slots aage badhna hai**. Pehle element ke liye zero steps chahiye. Kyunki sab slots ka size same hota hai, slot `i` ka address ek multiplication aur ek addition hai, chahe `i` 3 ho ya 3 million."},
+  {"title": "marks[2] padhna", "caption": "Java har access par index check karta hai. Wahi check ek chupchap memory bug ko saaf exception bana deta hai.", "steps": [
+    {"label": "marks", "sub": "array ka address"},
+    {"label": "index check", "sub": "kya 0 <= 2 < 4 ?"},
+    {"label": "2 slots aage", "sub": "2 x int ka size"},
+    {"label": "padho", "sub": "90"}
+  ]},
+  {"title": "Array ke kaam jo tumse likhne ko kahe jaayenge", "notes": [
+    {"text": "Cast ke bina average ke decimals chale jaate."},
+    {"text": "Aisi value jo kabhi asli index nahi hoti, matlab \"nahi mila\"."},
+    {"text": "Aage dekhne ki zarurat nahi."},
+    {"text": "Copy nahi. Wahi array ka doosra naam."},
+    {"text": "Same values wala naya array."}
+  ]},
+  {"title": "Do naam, ek array aur ek asli copy"},
+  {"text": "Strings immutable hain"},
+  {"text": "`String` banne ke baad kabhi badal nahi sakta. `toUpperCase` jaise methods **naya** string return karte hain."},
+  {"title": "Common string methods", "notes": [
+    {"text": "Bahar ke spaces ke bina naya string return karta hai."},
+    {"text": "Strings ke liye `length()` ek method hai."},
+    {"text": "Index 0 se 4 tak, 4 ko chhodkar."},
+    {"text": "Ab bhi wahi hai: kisi call ne ise nahi badla."}
+  ]},
+  {"text": "\"Immutable\" ajeeb lagta hai jab tum `name = name + \"!\"` likh sakte ho. Tumne purana text nahi badla. Java ne ek naya string banaya aur name ko us par move kar diya. Purana waise ka waisa rehta hai jab tak koi use use na kare."},
+  {"title": "Reassign karne se naam hilta hai, letters nahi", "rows": [
+    {"label": "pehle"},
+    {"label": "baad me"},
+    {"label": "peeche chhoda"}
+  ]},
+  {"text": "== aur string pool"},
+  {"text": "`==` poochta hai ki kya do variables **same object** ko point karte hain. `equals` poochta hai ki kya text same hai. Literals ek shared area me ek hi baar store hote hain jise **string pool** kehte hain."},
+  {"title": "Classic interview question", "notes": [
+    {"text": "Same literal, isliye same pooled object."},
+    {"text": "`new` pool ke bahar ek alag object banane par majboor karta hai."},
+    {"text": "`intern` pooled copy return karta hai."}
+  ]},
+  {"title": "Teeno strings kahan point karte hain"},
+  {"text": "`==` poochta hai \"kya ye bilkul wahi object hai?\" aur `equals` poochta hai \"kya isme wahi likha hai?\". Ek kitaab ki do printed copies equal hain, par wo wahi copy nahi hain."},
+  {"title": "String methods jo ratt lene layak hain", "head": ["Method", "Kya deta hai", "`\"banana\"` ke saath example"], "rows": [
+    ["`length()`", "Characters ki ginti", "6"],
+    ["`charAt(i)`", "Index i par character", "`charAt(0)` hai `b`"],
+    ["`indexOf(s)`", "Pehli position, ya -1", "`indexOf(\"an\")` hai 1"],
+    ["`lastIndexOf(s)`", "Aakhri position, ya -1", "`lastIndexOf(\"an\")` hai 3"],
+    ["`substring(a, b)`", "a se b tak, b ko chhodkar", "`substring(1, 4)` hai `ana`"],
+    ["`replace(x, y)`", "Naya string jisme har x badal diya gaya", "`replace('a', 'o')` hai `bonono`"],
+    ["`isBlank()`", "True agar khaali ho ya sirf spaces", "false"],
+    ["`startsWith(s)` / `endsWith(s)`", "True ya false", "`startsWith(\"ba\")` true hai"]
+  ]},
+  {"title": "Characters gino, bahut common sawaal", "notes": [
+    {"text": "Har lowercase English letter ke liye ek counter."},
+    {"text": "'a' ko 0, 'b' ko 1 aur aise hi aage badal deta hai."},
+    {"text": "Position ko wapas letter me badal deta hai."}
+  ]},
+  {"title": "\"banana\" padhne ke baad counters", "caption": "Ye sirf a se z letters ke liye chalta hai. Kisi bhi character ke liye map use karo, jo baad ka lecture cover karega.", "rows": [
+    {"label": "letter"},
+    {"label": "count"}
+  ]},
+  {"text": "Loop me strings banana"},
+  {"text": "Loop me seedha `+=` kyun nuksan karta hai? Har round me naya string banana padta hai aur usme **saare purane characters** copy karne padte hain. Text jitna lamba hota hai, har round utni zyada copying karta hai. `StringBuilder` characters ka ek bada array rakhta hai aur naye characters end me likhta hai."},
+  {"title": "Ek ek letter 5 baar jodna", "head": ["Round", "`s += \"x\"` copy karta hai", "`builder.append(\"x\")` likhta hai"], "rows": [
+    ["1", "1 character", "1"],
+    ["2", "2 characters", "1"],
+    ["3", "3 characters", "1"],
+    ["4", "4 characters", "1"],
+    ["5", "5 characters", "1"],
+    ["Total", "15", "5"]
+  ]},
+  {"text": "5 letters ke liye koi parwah nahi karta. 100,000 letters ke liye pehla column lagbhag 5 billion character copies tak pahunchta hai, jabki builder lagbhag 100,000 writes plus kabhi kabhi ek resize karta hai. Chhote me: O(n squared) versus O(n), matlab pehla length ke square ke saath badhta hai aur doosra length ke barabar."},
+  {"title": "StringBuilder", "notes": [
+    {"text": "Ek text buffer jo badal sakta hai."},
+    {"text": "`append` naye strings banane ki jagah usi buffer me jodta hai."}
+  ]},
+  {"title": "String, StringBuilder, StringBuffer", "head": ["Class", "Badal sakta hai", "Thread safe", "Kis liye use karein"], "rows": [
+    ["`String`", "Nahi", "Haan, kyunki immutable", "Lagbhag sab text"],
+    ["`StringBuilder`", "Haan", "Nahi", "Ek thread me text banana"],
+    ["`StringBuffer`", "Haan", "Haan, locking ke saath", "Kabhi kabhar legacy cases"]
+  ]},
+  {"title": "Kaam ke builder methods", "notes": [
+    {"text": "Ek position par insert karo. Uske baad ka sab shift ho jaata hai."},
+    {"text": "Ek character ko jagah par badlo, jo String nahi kar sakta."},
+    {"text": "Aakhri character hata do."}
+  ]},
+  {"text": "Two dimensional arrays"},
+  {"title": "Grid arrays ka array hai", "notes": [
+    {"text": "Row 1, column 2. Dono 0 se shuru hote hain."},
+    {"text": "Har row khud ek int array hai."}
+  ]},
+  {"title": "int[][] grid rows ki ek row hai", "caption": "`grid[1][2]` ka matlab: row 1 lo, phir uske andar slot 2. Rows ki lengths alag bhi ho sakti hain.", "rows": [
+    {"label": "grid"},
+    {"label": "row 0"},
+    {"label": "row 1"}
+  ]},
+  {"text": "Array ko reverse karna: do pointer wala idea"},
+  {"title": "Dono ends se swap karo aur andar ki taraf chalo", "rows": [
+    {"label": "start"},
+    {"label": "swap 1"},
+    {"label": "swap 2"}
+  ]},
+  {"title": "Jagah par hi reverse", "notes": [
+    {"text": "Jab pointers mil jaayein tab ruk jao."},
+    {"text": "Overwrite karne se pehle ek value ko safe rakho."}
+  ]},
+  {"text": "Sorted array me search karna"},
+  {"text": "Jab array sorted ho jaata hai, to tum beech wali value check karke har baar aadha hissa phenk kar value dhoondh sakte ho. Ise **binary search** kehte hain. Ek million items ko zyada se zyada lagbhag 20 checks chahiye."},
+  {"title": "23 ko dhoondhna", "caption": "15 bahut chhota hai, isliye right jao. 42 bahut bada hai, isliye left jao. Phir 23 mil jaata hai.", "rows": [
+    {"label": "check 1"},
+    {"label": "check 2"},
+    {"label": "check 3"}
+  ]},
+  {"title": "Arrays helper class", "notes": [
+    {"text": "Binary search sirf sorted data par sahi hai."},
+    {"text": "Index return karta hai. Negative result ka matlab nahi mila."},
+    {"text": "Har slot me wahi value daal deta hai."}
+  ]},
+  {"text": "Text ko todna aur jodna"},
+  {"title": "Text ki line se parts tak aur wapas", "notes": [
+    {"text": "Text ko har comma par todta hai."},
+    {"text": "Negative ka matlab pehla string dictionary order me pehle aata hai."}
+  ]},
+  {"title": "Common galtiyan", "head": ["Symptom", "Wajah", "Fix"], "rows": [
+    ["`ArrayIndexOutOfBoundsException`", "Loop me `length` ke saath `<=` use hua", "`<` use karo"],
+    ["`StringIndexOutOfBoundsException`", "`charAt` ya `substring` end ke aage gaya, aksar khaali string par", "Pehle `length()` check karo"],
+    ["Array print karne par `[I@1b6d3586` dikhta hai", "Arrays ka koi friendly `toString` nahi hota", "`Arrays.toString(a)`, ya 2D ke liye `Arrays.deepToString`"],
+    ["`s.toUpperCase()` kuch karta nahi lagta", "Result phenk diya gaya", "`s = s.toUpperCase();`"],
+    ["Do barabar arrays `equals` nahi hain", "Arrays par `equals` references compare karta hai", "`Arrays.equals(a, b)`"],
+    ["`split(\".\")` kuch return nahi karta", "Argument ek regular expression hai, aur `.` ka matlab koi bhi character", "`split(\"\\\\.\")`"]
+  ]},
+  {"title": "Ek printed ticket", "text": "String ek printed train ticket jaisa hai. Tum us par seat number nahi badal sakte. Seat badalti hai to naya ticket milta hai, aur purana waisa hi rehta hai jaisa print hua tha."},
+  {"title": "Khud try karo", "text": "Check karo ki koi word ulta padhne par bhi same hai ya nahi. Ek sentence me vowels gino. Ek array me doosra sabse bada number bina sort kiye dhoondho."},
+  {"text": "Strings ko hamesha `equals` se compare karo. `\"yes\".equals(input)` null `input` par bhi bacha leta hai."},
+  {"q": "`\"java\".toUpperCase()` original string ke saath kya karta hai?", "options": ["Kuch nahi, wo naya string return karta hai", "Use JAVA me badal deta hai", "Use delete kar deta hai", "Exception throw karta hai"], "why": "Strings immutable hain."},
+  {"q": "`int[] a = new int[5];` diya ho, to `a[4]` kya hai?", "options": ["Error", "0", "null", "4"], "why": "Valid indexes 0 se 4 hain, aur int elements ki default value 0 hoti hai."},
+  {"title": "Interview questions", "items": [
+    {"q": "String immutable kyun hai?", "a": "Isse pooling possible hoti hai, strings threads ke beech share karne ke liye safe hote hain, map keys ke liye hash codes stable rehte hain aur file paths aur URLs jaisi values checks ke baad badalne se bachti hain."},
+    {"q": "StringBuilder kab use karna chahiye?", "a": "Jab tum string ko tukdon me banate ho, khaaskar loop me. Wahan `+=` har round me naya string banata hai."}
+  ]},
+  {"items": [
+    "Arrays ki length fixed hoti hai aur index 0 se shuru hota hai",
+    "Strings kabhi nahi badalte",
+    "`==` references compare karta hai, `equals` content",
+    "Loops me text banane ke liye StringBuilder use karo"
+  ]}
+ ]
+}

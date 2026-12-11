@@ -1,0 +1,171 @@
+{
+ "title": "React Interview Playbook",
+ "summary": "Wo sawaal jo sach me poochhe jaate hain: concepts, output-prediction puzzles, bug hunts aur ek machine-coding checklist.",
+ "part": "Part 8 · Interview",
+ "blocks": [
+  {"text": "React interviews kaise structured hote hain"},
+  {"items": [
+    {"title": "Concept round", "text": "Virtual DOM, hooks, keys, re-renders, useEffect, state management. Samjhao, ratto mat."},
+    {"title": "Output / bug round", "text": "Snippet padho aur behaviour predict karo: stale closures, batching, keys, effect order."},
+    {"title": "Machine coding", "text": "45-90 minutes me todo, autocomplete, pagination, accordion, tabs ya infinite scroll banao."},
+    {"title": "Design round (senior)", "text": "Folder structure, state strategy, performance plan, data fetching, auth, testing."}
+  ]},
+  {"text": "Ek rule: jawab *definition* se shuru karo, phir *kyun exist karta hai*, phir ek chhota *example*, sab kuch lagbhag 3 lines me. Interviewer aur gehra pooche to aur add karo."},
+  {"title": "Ek cooking exam", "text": "Examiner sirf dish nahi chakhta. Wo ye bhi dekhta hai ki tumne order padha ya nahi, bench saaf rakhi ya nahi, aur kuch jalte hue dikha to tumne notice kiya ya nahi. React interviewer bhi yahi karta hai: kaam karti screen zaroori hai, aur ye bhi ki tum state, edge cases aur galtiyon ke baare me kaise sochte ho."},
+  {"title": "Har round asal me kya test karta hai", "head": ["Round", "Wo kya dekhna chahte hain", "Fail hone ka common tareeka"], "rows": [
+    ["Concepts", "Tum sirf kya nahi, kyun bhi samjha sakte ho", "Bina example ke definition ratna"],
+    ["Output aur bugs", "Tum renders, snapshots aur effects trace kar sakte ho", "Ek render ko walk through karne ki jagah andaza lagana"],
+    ["Machine coding", "Working software, sensible state, edge cases", "Aadha time styling me laga dena"],
+    ["Design", "Trade-offs aur reasons", "Libraries ke naam lena bina ye bataye ki wo kaunsi problem solve karti hain"]
+  ]},
+  {"text": "Core concepts, rapid-fire"},
+  {"title": "Fundamentals", "items": [
+    {"q": "React kya hai aur use kyun karte hain?", "a": "Components se UIs banane ki ek JavaScript library. Declarative rendering (UI = f(state)), component reuse, one-way data flow, bada ecosystem, aur reconciliation ke through efficient updates."},
+    {"q": "Virtual DOM aur reconciliation samjhao.", "a": "Components UI ko describe karne wale element objects return karte hain. State badalne par React naya tree render karta hai, use pichle fiber tree se diff karta hai (same type + position update hota hai, different type remount hota hai, keys list items ko identify karti hain) aur sirf minimal DOM changes commit karta hai."},
+    {"q": "Keys kya hain, aur array index kyun nahi use karte?", "a": "Keys list items ko renders ke beech stable identity deti hain. Index keys me insert/remove/reorder karne par identities shift ho jaati hain, to state (input text, focus) galat rows se jud jaati hai aur extra DOM kaam hota hai. Stable ids use karo."},
+    {"q": "Props vs state?", "a": "Props: parent se aaye inputs, read-only. State: component ki apni memory jo update hone par re-render trigger karti hai."},
+    {"q": "Lifting state up kya hai?", "a": "Shared state ko sabse paas ke common ancestor me le jana aur props ke through neeche pass karna, updates ke liye callbacks ke saath."},
+    {"q": "Controlled vs uncontrolled?", "a": "Controlled inputs ki value React state se aati hai (value + onChange). Uncontrolled inputs value DOM me rakhte hain, refs ya FormData se padhi jaati hai."},
+    {"q": "Component ka naam capital letter se kyun hota hai?", "a": "JSX lowercase tags ko built-in HTML elements maanta hai aur capitalised names ko component references."},
+    {"q": "Element aur component me kya fark hai?", "a": "Element ek plain object hai jo batata hai kya render karna hai (type, props). Component ek function hai jo elements return karta hai."}
+  ]},
+  {"title": "Hooks aur rendering", "items": [
+    {"q": "Component kab re-render hota hai?", "a": "Jab uski state badle, uska parent re-render ho, ya jo context wo consume karta hai wo badle. Akele props se nahi hota; props isliye badalte hain kyunki parent render hua. React.memo parent-driven re-renders skip kar sakta hai."},
+    {"q": "useEffect dependency array: [], [x] aur kuch nahi dene par kya hota hai?", "a": "[] pehle commit ke baad chalta hai (aur unmount par cleanup). [x] un commits ke baad chalta hai jahan x badla. Array na ho to har render ke baad chalta hai."},
+    {"q": "Stale closure kya hai?", "a": "Aisa function jisne purane render ki values capture kar li hon. Ye un timers aur listeners me dikhta hai jo aise effect me bane jisme dependencies chhoot gayi thi. Fix: sahi deps, functional updates ya ref."},
+    {"q": "useMemo vs useCallback vs React.memo?", "a": "useMemo computed value cache karta hai, useCallback function reference cache karta hai, React.memo component ka render output cache karta hai jab props shallow-equal hon. Ye saath me unneeded kaam bachate hain, par tabhi matter karte hain jab measure karo."},
+    {"q": "useRef vs useState?", "a": "Dono renders ke beech bache rehte hain. Ref ko mutate karne se re-render nahi hota; refs DOM nodes aur non-UI values ke liye use karo."},
+    {"q": "Hooks conditions me call kyun nahi kar sakte?", "a": "React hooks ko unki state se call order ke hisaab se har render me match karta hai. Order badalne se wo matching toot jaati hai."},
+    {"q": "useLayoutEffect kya hai?", "a": "useEffect jaisa, par DOM mutation ke baad aur paint se pehle synchronously chalta hai. Layout measure karne aur flicker rokne ke liye use karo."},
+    {"q": "Unnecessary re-renders kaise bachate ho?", "a": "State ko wahin rakho jahan use hoti hai, components split karo, children pass karo, props ko memo/useCallback/useMemo (ya React Compiler) se stable karo, contexts split karo, lists virtualise karo, heavy kaam ko transitions se defer karo."},
+    {"q": "Batching kya hai?", "a": "Kai state updates ko ek hi re-render me group karna. React 18+ me ye har jagah automatic hai, promises, timeouts aur native handlers me bhi."},
+    {"q": "Suspense kya hai?", "a": "Declaratively fallback dikhane ka mechanism jab tak koi subtree code (lazy) ya data (use, Suspense-enabled libraries) ka wait kar raha ho, aur UI ko tukdon me stream karne ka bhi."},
+    {"q": "Class vs function components?", "a": "Dono UI render karte hain. Classes this.state aur lifecycle methods use karti hain; functions hooks. Naya code functions me likhte hain; error boundaries wo main case hai jise abhi bhi class chahiye."},
+    {"q": "Portal kya hai?", "a": "createPortal children ko kisi doosre DOM node me draw karta hai, modals aur tooltips ke liye. Events aur context phir bhi React tree ko follow karte hain."}
+  ]},
+  {"text": "Output-prediction puzzles"},
+  {"text": "Ye test karte hain ki tum snapshots, batching aur effect timing sach me samajhte ho ya nahi. Jawab kholne se pehle har ek try karo."},
+  {"title": "Har puzzle ko ek render cycle se guzaaro", "steps": [
+    {"label": "Event handler chalta hai", "sub": "state values pichle render ka snapshot hain"},
+    {"label": "Updates queue hote hain", "sub": "handler khatam hone ke baad saath me apply hote hain"},
+    {"label": "Render", "sub": "components chalte hain, parent child se pehle"},
+    {"label": "Commit", "sub": "DOM update hota hai"},
+    {"label": "Effects", "sub": "pehle purane cleanups, phir naye setups, children parents se pehle"}
+  ], "caption": "Batao ki puzzle ki har line kis stage ki hai, aur output order apne aap nikal aata hai."},
+  {"title": "Puzzle 1: ek click ke BAAD button kya dikhata hai?", "notes": [
+    {"text": "Queue: 1 par set (n 0 hai)"},
+    {"text": "Queue: phir 1 par set"},
+    {"text": "Queue: updater latest queued value (1) par chalta hai → 2"}
+  ]},
+  {"title": "Puzzle 2: mount par logs ka order (StrictMode off)"},
+  {"text": "Render top-down hota hai (parent pehle). Effects commit ke baad bottom-up chalte hain (children pehle). Dev StrictMode me tumhe upar se mount → cleanup → mount cycle bhi dikhega."},
+  {"title": "Puzzle 3: kya log hota hai?"},
+  {"title": "Puzzle 4: ye hamesha kyun loop karta hai?", "notes": [
+    {"text": "Har render par naya object identity"},
+    {"text": "options har render badalta hai → effect chalta hai → setUser → render → ..."}
+  ]},
+  {"q": "Puzzle 5: list ke andar <Item key={Math.random()} />. Iska kya asar hota hai?", "options": ["Kuch nahi, random keys theek hain", "Har render par har Item remount hota hai, state kho jaati hai aur performance bigadti hai", "React error throw karta hai", "Sirf pehla item remount hota hai"], "why": "Keys stable honi chahiye. Nayi key ka matlab nayi identity, isliye React har render par purana item unmount karke naya mount karta hai."},
+  {"text": "Puzzle 1, jaise zor se bolkar trace karte hain"},
+  {"text": "Interviewers ko number se zyada trace ki parwah hoti hai. Puzzle 1 ke liye bolo: \"Is render me `n` 0 hai. Har call queue me ek item daalta hai. React agle render se pehle queue ko process karta hai.\""},
+  {"head": ["Kisne queue kiya", "Queue me item", "Apply karne ke baad value"], "rows": [
+    ["`setN(n + 1)`", "1 se replace", "1"],
+    ["`setN(n + 1)`", "1 se replace", "1"],
+    ["`setN((x) => x + 1)`", "current value par function chalao", "2"]
+  ]},
+  {"title": "Puzzle 6: tabs switch karte ho. Typed text ka kya hota hai?", "notes": [
+    {"text": "Same position me same component type, isliye React instance aur uski state rakhta hai"},
+    {"text": "Label badalta hai, par typed text saath chala jaata hai. Inhe alag karne ke liye key=\"home\" aur key=\"work\" lagao"}
+  ]},
+  {"title": "Batao ki state ka har piece kahan rehta hai", "root": {
+    "label": "Kya ye server data ki copy hai?",
+    "children": [
+     {"label": "Haan: query library", "sub": "TanStack Query"},
+     {"label": "Nahi: kya link ya refresh ko ise rakhna chahiye?", "children": [
+       {"label": "Haan: URL", "sub": "filters, page, tab"},
+       {"label": "Nahi: kise chahiye?", "children": [
+         {"label": "Ek component: useState"},
+         {"label": "Kuch padosi: lift it up"},
+         {"label": "Door door: context ya store"}
+       ]}
+     ]}
+    ]
+  }},
+  {"text": "Debugging checklist (bug-hunt round)"},
+  {"title": "Symptom → likely cause", "head": ["Symptom", "Kahan dekho"], "rows": [
+    ["setState ke baad UI update nahi hota", "State mutate hui (push/assign) isliye same reference; ya copy ko update kar rahe ho"],
+    ["State \"ek step peeche\"", "Setter ke turant baad state padh rahe ho; updater ya effect chahiye"],
+    ["Infinite re-render", "Render ke time setState, ya deps me object/array/function jo har render dobara bante hain"],
+    ["Effect do baar chalta hai", "StrictMode dev check; cleanup missing"],
+    ["Har keystroke par input focus kho deta hai", "Component kisi doosre component ke andar define hai, ya key badal rahi hai"],
+    ["Fast navigation ke baad purana data", "Fetch effect me race condition; abort missing"],
+    ["\"Each child needs a unique key\"", "Key nahi hai, ya duplicates"],
+    ["Input value atak gayi", "onChange ke bina value"],
+    ["Hydration mismatch", "SSR par render me Date.now(), Math.random(), window checks"],
+    ["Memo kaam nahi kar raha", "Unstable prop references"]
+  ]},
+  {"text": "Machine-coding checklist"},
+  {"items": [
+    {"title": "Clarify karo aur plan banao (3 min)", "text": "Requirements, edge cases aur kya prioritise karna hai, ye pucho. Comment me component tree aur state sketch karo."},
+    {"title": "Pehle working version nikalo", "text": "Hardcoded data, minimal UI, ek flow end to end chalta hua. Ek simple state shape par commit karo."},
+    {"title": "4 states handle karo", "text": "Loading, error, empty, success. Interviewers yahi dekhte hain."},
+    {"title": "Derive karo, duplicate mat karo", "text": "Filtered lists, counts, totals render ke time compute karo, store mat karo."},
+    {"title": "Polish", "text": "Keys, semantic HTML, labels, keyboard support, search par debounce, submit ke time disabled states."},
+    {"title": "Trade-offs par baat karo", "text": "Zyada time hota to kya add karte: tests, pagination, memoization, error boundary, TypeScript."}
+  ]},
+  {"title": "Autocomplete skeleton (bahut common ask)", "notes": [
+    {"text": "Debounce (Custom Hooks lecture se): typing me pause ka wait karo"},
+    {"text": "Khaali query: kuch mat bhejo"},
+    {"text": "URL me jane wale user input ko hamesha encode karo"},
+    {"text": "Pichli request cancel karo, taaki purane jawab kabhi na jeetein"},
+    {"text": "Status derived hai, isliye data se kabhi contradict nahi karta"}
+  ]},
+  {"text": "Full solution me keyboard support (arrow keys, Enter, Esc) aur ARIA combobox pattern add karo, ya bolo ki tum accessible UI library use karoge."},
+  {"text": "Doosra common ask: pagination"},
+  {"text": "Pehle logic banao, buttons baad me. Ekmatra state page number hai. Baaki sab, dikhane wali rows samet, usi se calculate hota hai."},
+  {"title": "PagedList.jsx", "notes": [
+    {"text": "Kam se kam ek page, taaki khaali list kabhi \"of 0\" na bole"},
+    {"text": "Page 4 par rehte hue list chhoti ho jaye to kuch na dikhane ki jagah clamp karo. Effect ki zarurat nahi"},
+    {"text": "Render ke time derive hota hai: state me kabhi store nahi"},
+    {"text": "Ends par disabled buttons wahi edge case hai jo interviewers dekhte hain"}
+  ]},
+  {"title": "Follow-up sawaal aur achhi direction", "head": ["Wo poochte hain", "Bolo"], "rows": [
+    ["\"Ek million rows hain\"", "Server par page karo: `?page=` ya cursor bhejo, aur page ko URL me rakho"],
+    ["\"Next dabane par page khaali flash hota hai\"", "Loading ke time pichla page dikhate raho (TanStack Query `placeholderData: keepPreviousData`)"],
+    ["\"Search resets galat hain\"", "Page ko search ke `onChange` handler me 1 par set karo, effect me nahi"],
+    ["\"Ise test kaise karoge?\"", "12 items render karo, 5 rows check karo, Next do baar click karo, 2 rows aur Next disabled expect karo"]
+  ]},
+  {"text": "Senior-level aur system questions"},
+  {"title": "Khud try karo", "text": "45 minute ka timer lagao aur public ya fake API se searchable, paginated list banao, bina kuch dekhe. Sahi result: loading, error aur empty states hain, typing har letter par request nahi bhejti, aur tum har hook jo use kiya wo zor se samjha sakte ho."},
+  {"title": "In sab ke liye ready raho", "items": [
+    {"q": "Bade app ke liye state management kaise design karoge?", "a": "Server state (TanStack Query) ko client state se alag karo. UI state local rakho, zarurat par hi lift karo, filters/pagination ke liye URL, kam badalne wale globals (auth, theme) ke liye Context, aur shared fast-changing client state ke liye Zustand/Redux Toolkit. Server data duplicate mat karo."},
+    {"q": "Slow React page ki performance kaise behtar karoge?", "a": "React DevTools aur browser performance tab se profile karo. Pehle structure fix karo (state colocate karo, components split karo), phir memoization, virtualisation, code-splitting, heavy kaam defer karna, bundle size kam karna, aur images aur network optimise karna."},
+    {"q": "CSR vs SSR vs SSG vs RSC?", "a": "CSR browser me render hota hai (fast navigation, slow first paint, kamzor SEO). SSR har request par HTML render karke hydrate karta hai. SSG build time par pre-render karta hai. RSC components ko sirf server par render karta hai, client JS zero, aur interactivity ke liye Client Components ke saath mix hota hai; Next.js jaise frameworks se use hota hai."},
+    {"q": "React SPA me authentication kaise handle karte ho?", "a": "Server se set hui httpOnly, Secure, SameSite cookies prefer karo (tokens ko XSS se bachati hain). User info auth context ya query cache me rakho, routes ko redirect karne wale wrapper se guard karo, aur authorisation server par hamesha enforce karo."},
+    {"q": "Hydration kya hai aur mismatch errors kyun aate hain?", "a": "Hydration React ko server HTML se jodta hai. Mismatch tab hota hai jab pehla client render server output se alag ho: time, random values, browser-only checks (typeof window), invalid HTML nesting. Fix: client-only values ke liye effects, ya intentional differences ke liye suppressHydrationWarning."},
+    {"q": "React app ko XSS se kaise secure karte ho?", "a": "JSX default me escape karta hai. dangerouslySetInnerHTML se bacho ya DOMPurify se sanitise karo, user-supplied URLs validate karo (React 19 javascript: URLs block karta hai, phir bhi sirf wahi schemes allow karo jinki tum expect karte ho), ho sake to tokens localStorage me mat rakho, aur Content Security Policy use karo."},
+    {"q": "React 18 se 19 me kya badla?", "a": "useActionState/useFormStatus/useOptimistic ke saath Actions, use(), ref as prop, Context as provider, built-in metadata, stable Server Components aur Server Functions; 19.2 me Activity aur useEffectEvent aaye, 19.3 me ViewTransition aur Fragment refs. React Compiler alag se 1.0 par pahuncha."}
+  ]},
+  {"title": "Jawab ko kya alag banata hai", "text": "Trade-offs batao (\"memoization memory aur complexity ki keemat leta hai, isliye pehle profile karta hu\"), failure mode ka naam lo (\"stale closure\", \"race condition\"), aur use kisi chiz se jodo jo tumne banayi hai. Ek concrete project story das definitions se behtar hai."},
+  {"left": {"title": "Kamzor jawab", "items": [
+    "\"useEffect mount aur update par chalta hai.\"",
+    "\"Performance ke liye main har jagah useMemo lagata hu.\"",
+    "\"Redux Context se behtar hai.\""
+  ]}, "right": {"title": "Mazboot jawab", "items": [
+    "\"Effect commit ke baad component ko external system ke saath sync karta hai; deps batate hain wo kya padhta hai; cleanup use undo karta hai.\"",
+    "\"Pehle profile karta hu; stable props wale hot spots memoize karta hu, aur React Compiler zyadatar cases cover kar leta hai.\"",
+    "\"Depend karta hai: kam badalne wale globals ke liye Context, baar baar updates ke liye selectors wala store, server data ke liye TanStack Query.\""
+  ]}},
+  {"q": "Ek teammate filtered results ko useState me rakhta hai aur list ya query badalne par useEffect se sync karta hai. Sabse achhi salah kya hai?", "options": ["Rakho, effects sync karne ke liye hote hain", "Filtered results render ke time compute karo (useMemo sirf slow ho to)", "Redux me le jao", "useLayoutEffect use karo"], "why": "Filtered results derived data hain. Render me compute karne se extra render pass aur out-of-sync state ka chance bach jaata hai."},
+  {"text": "Aakhri tip: ek chhota project banao (auth + CRUD + routing + TanStack Query + tests) aur GitHub par daalo. Agar interview me us project ke decisions samjha sakte ho, to aadhi ladai tum jeet chuke ho."},
+  {"title": "Interview se pehle revision list", "items": [
+    "UI = f(state); render → reconcile → commit; keys identity deti hain",
+    "State ek snapshot hai; updater functions use karo aur kabhi mutate mat karo",
+    "Effects bahar ki duniya se sync karte hain; deps, cleanup, races; derive-in-render aur event handlers prefer karo",
+    "Memoize karne se pehle measure karo; state ko neeche le jao; React Compiler exists",
+    "Context transport karta hai, select nahi karta; server state TanStack Query ki hai",
+    "Controlled vs uncontrolled; custom hooks logic share karte hain, state nahi",
+    "React 19: Actions, useOptimistic, use(), ref prop, Server Components",
+    "RTL se behaviour test karo; loading/error/empty/success handle karo; trade-offs batao"
+  ]}
+ ]
+}

@@ -1,0 +1,134 @@
+{
+ "title": "Static, Dynamic, Streaming aur ISR",
+ "summary": "HTML kab banta hai, aur ek hi page me ready-made aur live content kaise mix hote hain.",
+ "part": "Part 2 · How Next.js Renders",
+ "blocks": [
+  {"text": "Ab tum jaante ho ki code *kahan* chalta hai aur *kya* cache hota hai. Ye lecture *kab* ka jawab deta hai. Page kisi ke maangne se pehle bhi ban sakta hai, ya jis pal koi maange tab, ya aadha-aadha dono tarah."},
+  {"text": "Vocabulary"},
+  {"text": "**Build time** wo hai jab tum `npm run build` chalate ho. **Request time** wo hai jab koi visitor page maangta hai. HTML ko pehle se banane ko **prerendering** kehte hain."},
+  {"title": "Rendering strategies", "head": ["Strategy", "HTML kab banta hai", "Kiske liye achha"], "rows": [
+    ["**Static** (SSG)", "Build time par", "Docs, marketing pages"],
+    ["**Dynamic** (SSR)", "Har request par", "Personal dashboards"],
+    ["**ISR**", "Pehle se, baad me refresh", "Blogs, product catalogues"],
+    ["**Streaming**", "Tukdon me bheja jaata hai", "Slow hisson wale pages"],
+    ["**Client** (CSR)", "Browser me", "Bahut interactive widgets"]
+  ]},
+  {"text": "SSG matlab static site generation, SSR matlab server-side rendering, aur **ISR** matlab **incremental static regeneration**: ek static page jo redeploy kiye bina background me dobara ban jaata hai."},
+  {"title": "Ek food counter", "text": "Static subah ka pack kiya khana hai: instant, par fixed. Dynamic order par bana khana hai: fresh, par wait karna padta hai. ISR wo tray hai jo har ghante badal jaati hai. Streaming matlab main dish pakte-pakte tumhara drink aa jaana."},
+  {"text": "Partial Prerendering: ek page, kai speeds"},
+  {"text": "Purana Next.js static ya dynamic **poore route ke liye** chunta tha. Ek cookie padhne se poora page dynamic ho jaata tha. Cache Components ke saath ye choice **har component ke hisaab se** hoti hai. Yahi **Partial Prerendering** (PPR) hai."},
+  {"text": "Build time par Next.js jitna ho sake use ek **static shell** me render kar deta hai: aisa HTML jo turant bheja ja sakta hai. Jahan use live data milta hai, wahan wo tumhara Suspense fallback rakh deta hai aur request time par us khaali jagah ko bharta hai."},
+  {"text": "Ek akhbaar ka page socho jo pehle se chhapa hai aur kuch dibbe khaali hain. Chhapa hua hissa tum tak turant pahunchta hai. Dibbe (tumhara cart, live stock) taiyar hote hi bhar diye jaate hain. `<Suspense>` wo tarika hai jisse tum dibbe ki border banate ho aur batate ho ki tab tak kya dikhana hai."},
+  {"title": "Ek product page", "layers": [
+    {"label": "Header aur nav", "sub": "plain JSX: shell me"},
+    {"label": "Product details", "sub": "'use cache': shell me"},
+    {"label": "Cart count", "sub": "cookies padhta hai: stream hota hai"},
+    {"label": "Live stock", "sub": "uncached: stream hota hai"}
+  ]},
+  {"title": "Content kahan jaata hai", "head": ["Tum likhte ho", "Result"], "rows": [
+    ["Plain components, koi data nahi", "Static shell"],
+    ["`'use cache'` data", "Static shell, apne timer par refresh hota hai"],
+    ["`<Suspense>` me uncached data", "Shell me fallback, content stream hota hai"],
+    ["Bina boundary ke uncached data", "Build error jo tumse choose karne ko kehta hai"]
+  ]},
+  {"title": "app/products/page.js", "notes": [
+    {"text": "Static."},
+    {"text": "Cached hai, to ye bhi shell ka hissa hai."},
+    {"text": "Har-visitor wale hisse ke aas-paas zaroori hai."},
+    {"text": "Sirf ye component request time par chalta hai."}
+  ]},
+  {"text": "Request data hamesha await hota hai"},
+  {"text": "Kuch values tabhi hoti hain jab asli request aati hai. Current Next.js me wo sab asynchronous hain. Version 15 ne ye shuru kiya aur version 16 ne purana synchronous access hata diya."},
+  {"title": "Request-time APIs", "head": ["Kya padhna hai", "Kaise", "Kya hota hai"], "rows": [
+    ["Cookies", "`await cookies()`", "Session aur preferences"],
+    ["Headers", "`await headers()`", "Browser info, language"],
+    ["Query string", "`await searchParams`", "Filters, page number"],
+    ["Route values", "`await params`", "Dynamic segment"]
+  ]},
+  {"text": "Current time aur random numbers par bhi decision chahiye. Har visitor ko naya dikhana hai, ya wahi saved wala? Naya chahiye to pehle `connection()` call karo, jiska matlab hai \"asli request ka wait karo\"."},
+  {"title": "app/now/page.js", "notes": [
+    {"text": "Iske bina build ye guess karne se mana kar deta hai ki kaunsa time print karna hai."},
+    {"text": "Shell fallback ke saath ship hota hai."}
+  ]},
+  {"text": "Dynamic routes ko prerender karna"},
+  {"text": "`/blog/[slug]` ke liye, Next.js tumhare slugs tab tak nahi jaan sakta jab tak tum na batao. `generateStaticParams` export karo aur wo un pages ko pehle se bana dega."},
+  {"title": "app/blog/[slug]/page.js", "notes": [
+    {"text": "Build time par chalta hai."},
+    {"text": "Key ko folder name [slug] se match karna chahiye."},
+    {"text": "'use cache' se cached hai, isliye prerender ho sakta hai."}
+  ]},
+  {"title": "npm run build ka output padhna"},
+  {"text": "Har build ke baad wo table padho. `○` matlab poori tarah pehle se ready. `◐` matlab streamed holes wala shell. `ƒ` matlab on demand render hota hai. Time columns `cacheLife` se aate hain: `/blog` `hours` use karta hai, aur posts default profile."},
+  {"text": "Cache Components ke saath, `generateStaticParams` ko kam se kam ek entry return karni hi hogi. Khaali array build error hai."},
+  {"text": "ISR: static jaisi speed, fresh content"},
+  {"text": "Build ke baad publish hue post ka kya? Pehle visitor ko turant generic shell milta hai, post stream hokar aata hai, aur Next.js poora bana page agle visitor ke liye save kar leta hai. Existing pages apne `cacheLife` timer par ya tag invalidate karne par refresh hote hain."},
+  {"text": "\"Stale-while-revalidate\" ka matlab hai ki timer khatam hone ke baad pehle visitor ko bhi **purani** copy turant milti hai, aur uski visit rebuild shuru karti hai. Agle visitor ko nayi milti hai. To publish karne ke baad ek baar purana page dikhna expected hai, bug nahi."},
+  {"title": "Revalidate time guzarne ke baad time-based refresh", "messages": [
+    {"text": "/blog ki request"},
+    {"text": "Purana page, turant"},
+    {"text": "Background me rebuild"},
+    {"text": "Naya page save hua"},
+    {"text": "Agli request"},
+    {"text": "Naya page"}
+  ]},
+  {"text": "Jab tak koi visit nahi karta, timer par kuch rebuild nahi hota. Refresh ko request hi trigger karti hai."},
+  {"text": "Ek request ko partial page se follow karo"},
+  {"title": "/products page ki visit", "messages": [
+    {"text": "GET /products"},
+    {"text": "Static shell turant"},
+    {"text": "Cart component chalao"},
+    {"text": "Result"},
+    {"text": "Cart ka HTML stream karo"}
+  ], "caption": "Ek HTTP response, do hisson me deliver hua."},
+  {"text": "**CDN** (content delivery network) duniya bhar ke servers ka set hai jo files ki copies visitors ke paas rakhte hain. Static shell wahan se serve ho sakta hai. Chunks aate hi browser har fallback ko real content se badal deta hai, tumhare code ki taraf se kisi extra request ke bina."},
+  {"text": "Ek nateeja yaad rakhne layak hai. Status code aur headers pehle hisse ke saath bheje jaate hain, isliye baad me badle nahi ja sakte. Isiliye streamed section ke andar `redirect()` ya `notFound()` browser handle karta hai, jabki 200 status pehle hi wire par ja chuka hota hai. Jo redirects asli HTTP redirects hone chahiye, wo proxy ya config me jaate hain."},
+  {"q": "Jo page stream hona shuru kar chuka hai, wo apna status code 404 kyun nahi kar sakta?", "options": ["404 sirf images ke liye kaam karta hai", "Streaming saare status codes band kar deti hai", "Status aur headers response ke pehle tukde ke saath bhej diye gaye the", "Browser status codes ignore karta hai"], "why": "HTTP status line pehle bhejta hai. Shell raste me ho to use badalne me der ho chuki hoti hai, isliye jab status matter kare to missing data ko jaldi check karo."},
+  {"text": "Worked decisions"},
+  {"head": ["Page", "Shell me", "Streamed"], "rows": [
+    ["Landing page", "Sab kuch", "Kuch nahi"],
+    ["Blog post", "Article (cached)", "Like count, comments"],
+    ["Product page", "Details (cached)", "Stock, cart"],
+    ["Search results", "Heading, filters", "`searchParams` ke results"],
+    ["Bank dashboard", "Menu, skeletons", "Poora account data"]
+  ]},
+  {"text": "Navigation bhi wahi split use karta hai"},
+  {"text": "Jab user `<Link>` par click karta hai, server se poora HTML page nahi maanga jaata. Partial Prefetching ke saath router ne aam taur par target route ka reusable **App Shell** (wo shell jisme us URL ka kuch specific nahi hota) pehle hi load kar liya hota hai, isliye wo turant dikhta hai. Baaki baad me aata hai. Aise link ke liye jahan tum cached, URL-specific content bhi pehle se fetch karwana chahte ho, `<Link prefetch={true}>` likho. Isme server ka kaam lagta hai, isliye kuch important links par hi use karo."},
+  {"text": "\"Outside Suspense\" error fix karna"},
+  {"title": "Ek build error jo tumhe milega"},
+  {"items": [
+    {"title": "Kya ye data sab share kar sakte hain?", "text": "Use `'use cache'` se cache karo aur ek `cacheLife` chuno."},
+    {"title": "Kya ye fresh ya personal hona chahiye?", "text": "Us component ko `<Suspense>` me wrap karo (ya `loading.js` add karo)."},
+    {"title": "Kya poora page wait kare?", "text": "Kam hi hota hai. `export const instant = false` blocking route allow karta hai."}
+  ]},
+  {"text": "Phir waiting ko **jitna ho sake gehra** dhakel do. Agar layout upar hi `await params` kare, to uske neeche kuch bhi shell me nahi aa sakta. Promise ko `<Suspense>` ke andar ke ek chhote child ko pass karo aur child ko await karne do."},
+  {"left": {"title": "Sab wait karte hain"}, "right": {"title": "Banner instant hai"}},
+  {"text": "`npm run dev` me pages har request par render hote hain. Caching aur static behaviour ko `npm run build` ke baad `npm run start` se test karo."},
+  {"text": "Cache Components ke bina purane projects me tumhe uski jagah route-level switches milenge: ISR ke liye `export const revalidate = 3600` aur SSR ke liye `export const dynamic = 'force-dynamic'`. Wahan cookies ya headers padhne se poora route dynamic ho jaata hai."},
+  {"items": [
+    "**Mistake**: aise component ko cache karna jo cookies padhta hai. Bahar padho aur value andar pass karo.",
+    "**Mistake**: poore page ke aas-paas ek `<Suspense>`, to shell bas ek spinner ban jaata hai. Sirf live hisson ko wrap karo.",
+    "**Mistake**: skeleton asli content se bahut chhota, jisse page uchhalta hai.",
+    "**Mistake**: dev server se speed judge karna."
+  ]},
+  {"title": "Ek skeleton jo apni jagah rokta hai", "notes": [
+    {"text": "Assistive technology ko batata hai ki content aa raha hai."},
+    {"text": "Uchhal se bachne ke liye asli row ki height match karo."}
+  ]},
+  {"text": "Acronyms ratne ki zarurat nahi. Poochho \"ise kaun dekhta hai, aur ye kitna fresh hona chahiye?\" aur strategy khud chun jaati hai."},
+  {"q": "Ek blog post page mahine me kuch baar badalta hai aur usme heavy traffic aata hai. Sabse kya fit baithta hai?", "options": ["Har request par render", "Client-side rendering", "Cached aur prerendered, edit hone par tag se invalidate", "Har edit ke liye sirf naya deploy"], "why": "Visitors ko static jaisi speed milti hai, aur tag invalidation edit ke baad bina deploy ke page update kar deta hai."},
+  {"title": "Khud try karo", "text": "Ek shop ka home page, product page aur account page lo, aur likho ki kaunse hisse static, cached ya per request hain. Phir `next build` ke route summary se check karo. Sahi result: jo bhi cookies padhta hai wo static shell me nahi hai, aur tum har hisse ke liye wajah bata sakte ho."},
+  {"title": "Rendering questions", "items": [
+    {"q": "SSR vs SSG vs ISR?", "a": "SSR har request par render karta hai. SSG build time par ek baar render karta hai. ISR ek prerendered page serve karta hai aur time limit ke baad ya on demand use background me regenerate karta hai."},
+    {"q": "Partial Prerendering kya hai?", "a": "Ek route jisme prerendered static shell hota hai aur Suspense ke holes request time par stream hote hain. Cache Components ke saath ye default behaviour hai."},
+    {"q": "Streaming kya hai aur kyun madad karti hai?", "a": "HTML ko chunks me bhejna jaise hisse khatam hote hain. User ko content jaldi dikhta hai aur ek slow query poore page ko block nahi karti."},
+    {"q": "Kaunsi APIs request par depend karti hain?", "a": "cookies(), headers(), searchParams, unlisted values ke liye params, aur connection(). Sab await hoti hain."}
+  ]},
+  {"items": [
+    "Static pehle bana hota hai, dynamic har request par, ISR background me rebuild hota hai.",
+    "Cache Components ke saath choice har component ki hoti hai, route ki nahi.",
+    "Shared data ko cache karo. Live data ko `<Suspense>` ke peeche rakho.",
+    "`generateStaticParams` pehle se banane wale dynamic pages ki list deta hai.",
+    "Build output padho aur confirm karo ki asal me kya mila."
+  ]}
+ ]
+}

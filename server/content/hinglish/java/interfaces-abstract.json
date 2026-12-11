@@ -1,0 +1,153 @@
+{
+ "title": "Interfaces aur Abstract Classes",
+ "summary": "Batao ki koi cheez kya kar sakti hai, aur shared behaviour ke liye sahi tool chuno.",
+ "part": "Part 2 · Object oriented Java",
+ "blocks": [
+  {"text": "Interfaces contracts hote hain"},
+  {"text": "**Interface** un methods ki list hai jo ek class dene ka promise karti hai. Jo code interface par depend karta hai wo har us class ke saath chalta hai jo promise nibhati hai."},
+  {"text": "Maan lo tumhari app ko naye user ko \"welcome\" bolna hai. Aaj SMS se, agle mahine email se, tests me bilkul nahi. Agar signup code seedha SMS class ka naam likhe, to har badlav par use edit karna padega. Agar wo bas \"koi aisi cheez jo message bhej sake\" maange, to tum use wo sab de sakte ho jo bhej sakta hai."},
+  {"title": "Kya, kaise nahi", "text": "Interface batata hai ki **kya** ho sakta hai, **kaise** ho, iske baare me kuch nahi. Jo class `implements Notifier` likhti hai wo is contract par sign kar rahi hai, aur compiler tab tak build nahi karta jab tak har promised method ki body na ho."},
+  {"title": "Swappable implementations", "notes": [
+    {"text": "Koi body nahi. Implicitly public aur abstract."},
+    {"text": "`default` method (Java 8) ki body hoti hai jo classes inherit karti hain."},
+    {"text": "Implementations `public` hone chahiye."},
+    {"text": "Channel badalne ke liye bas ye ek line badlo."}
+  ]},
+  {"text": "Tum `new Notifier()` nahi likh sakte, kyunki promise me chalane ke liye code nahi hota. Lekin variable ka type `Notifier` ho sakta hai. Matlab: \"Mujhe parwah nahi andar kya hai, bas wo bhej sake\"."},
+  {"title": "Code contract par depend karta hai", "edges": [
+    {"label": "uses"},
+    {"label": "implements"},
+    {"label": "implements"}
+  ]},
+  {"title": "Wall socket", "text": "Sahi plug wala koi bhi appliance chalta hai. Socket ko farak nahi padta ki wo fan chala raha hai ya laptop."},
+  {"text": "Call ko apna code kaise milta hai"},
+  {"text": "Jab compiler `channel.send(...)` dekhta hai, to wo bas check karta hai ki `Notifier` me `send` declare hai. Run time par JVM us object ko dekhta hai jise variable asal me point kar raha hai aur us class ka method chalata hai. Ye wahi dynamic dispatch hai jo tumne inheritance me dekha."},
+  {"title": "channel.sendAll(\"Code sent\", \"Welcome\")", "caption": "Default method interface me ek baar likha jata hai aur wo har class ke diye hue method ko call karta hai.", "messages": [
+    {"text": "sendAll(...)"},
+    {"text": "class me sendAll nahi hai, default use karo"},
+    {"text": "send(\"Code sent\")"},
+    {"text": "send(\"Welcome\")"}
+  ]},
+  {"title": "Interface ke andar kya aa sakta hai", "head": ["Member", "Body hai?", "Kaise call hota hai"], "rows": [
+    ["Abstract method", "Nahi", "`object.send(...)`"],
+    ["`default` method", "Haan", "`object.sendAll(...)`"],
+    ["`static` method", "Haan", "`Notifier.helper()`"],
+    ["`private` method (Java 9)", "Haan", "Sirf interface ke doosre methods se"],
+    ["Field", "Ye constant hota hai (`public static final`)", "`Notifier.MAX_LENGTH`"]
+  ]},
+  {"text": "Abstract classes"},
+  {"text": "**Abstract class** seedhe create nahi ho sakti. Usme fields aur poore methods ho sakte hain, aur kuch methods subclasses ke liye khali chhode ja sakte hain."},
+  {"title": "Gap wala template", "notes": [
+    {"text": "Abstract classes state rakh sakti hain."},
+    {"text": "Fixed outline. `final` subclasses ko ise badalne se rokta hai."},
+    {"text": "Har subclass ko ye bharna padega."}
+  ]},
+  {"title": "Kaun sa chunein?", "head": ["Sawaal", "Interface", "Abstract class"], "rows": [
+    ["Instance fields", "Nahi, sirf constants", "Haan"],
+    ["Constructors", "Nahi", "Haan"],
+    ["Ek class ke liye kitne", "Kai", "Ek"],
+    ["Kis ke liye best", "Ek capability: Comparable, Runnable", "Kareebi relatives ke beech shared state aur code"]
+  ]},
+  {"text": "Abstract class ek aadha bana ghar hai: deewarein aur wiring ho chuki hai, aur har owner apna kitchen apne tarike se poora karta hai. Interface bas un kamron ki list hai jo ghar me hone chahiye."},
+  {"title": "report.render() kya karta hai", "steps": [
+    {"label": "render()", "sub": "Report me ek baar likha gaya"},
+    {"label": "title", "sub": "parent ke field se"},
+    {"label": "body()", "sub": "child gap bharta hai"},
+    {"label": "result", "sub": "dono jud gaye"}
+  ]},
+  {"title": "Template use karna", "notes": [
+    {"text": "Abstract class variable type ki tarah kaam karti hai."},
+    {"text": "Parent method chalta hai aur gap bharne ke liye child ka body() call karta hai."}
+  ]},
+  {"text": "Is shape ka ek naam hai: **template method** pattern. Parent steps ka order fix karta hai, aur har child sirf wahi hisse deta hai jo alag hain. Frameworks ise aksar use karte hain."},
+  {"text": "Dono saath me"},
+  {"text": "Interfaces aur abstract classes aksar saath use hote hain: interface public promise hai, aur abstract class kareebi relatives ko code repeat karne se bachati hai. Ek chhote design me dono ko compare karo."},
+  {"title": "Ek promise, shared code, do relatives", "notes": [
+    {"text": "Promise: jo bhi payable hai wo bata sakta hai ki kitna dena hai."},
+    {"text": "Shared state (`name`) abstract class me rehti hai, jo `amountDue` ko likhe bina chhod deti hai."},
+    {"text": "Vendor staff nahi hai, phir bhi use pay kiya ja sakta hai."},
+    {"text": "Loop ko sirf interface chahiye."}
+  ]},
+  {"title": "Kaun kisse related hai", "root": {
+    "label": "Payable",
+    "sub": "interface",
+    "children": [
+     {"label": "Staff", "sub": "abstract, name rakhta hai", "children": [
+       {"label": "Salaried"},
+       {"label": "Hourly"}
+     ]},
+     {"label": "Vendor", "sub": "staff se unrelated"}
+    ]
+  }},
+  {"text": "Same naam ke do defaults"},
+  {"text": "Ek class kai interfaces implement kar sakti hai, to unme se do ek hi default method de sakte hain. Java andaza nahi lagata. Tum method ko override karte ho aur batate ho ki tumhe kya chahiye."},
+  {"title": "Clash solve karna", "notes": [
+    {"text": "Neeche wale override ke bina ye compile nahi hota."},
+    {"text": "Ek named interface ka default chunta hai."}
+  ]},
+  {"text": "Functional interfaces"},
+  {"text": "Jis interface me theek ek abstract method ho wo **functional interface** hai. Use lambda ki tarah likha ja sakta hai, jo tum streams wale lecture me milenge."},
+  {"text": "Interface ke liye programming"},
+  {"text": "Dekho neeche `SignupService` kabhi email ya SMS ka naam nahi leta. Yahi point hai: use fake ke saath test kiya ja sakta hai aur naye channel ke saath extend kiya ja sakta hai, bina use edit kiye."},
+  {"text": "Neeche `List<String>` ka matlab hai text ki ek badhne wali list, aur `ArrayList` wo usual class hai jo use deti hai. Dono collections wale lecture me cover hain."},
+  {"title": "Service ko wahi milta hai jo use chahiye", "notes": [
+    {"text": "Dependency bahar se di jati hai."},
+    {"text": "Tests ke liye ek fake: wo messages bhejne ke bajay yaad rakhta hai."}
+  ]},
+  {"title": "Kuch bhejne ke bina service ko test karna", "notes": [
+    {"text": "Service farak nahi pehchan sakti."},
+    {"text": "Ab test bilkul check kar sakta hai ki kya bheja jata."}
+  ]},
+  {"text": "Java library ke interfaces"},
+  {"title": "Inhe tum implement karoge ya receive karoge", "head": ["Interface", "Matlab", "Method"], "rows": [
+    ["`Comparable<T>`", "Objects ka ek natural order hota hai", "`compareTo`"],
+    ["`Comparator<T>`", "Class ke bahar define kiya gaya order", "`compare`"],
+    ["`Runnable`", "Kaam ka ek tukda", "`run`"],
+    ["`AutoCloseable`", "try with resources se close ho sakta hai", "`close`"],
+    ["`Iterable<T>`", "for-each me use ho sakta hai", "`iterator`"]
+  ]},
+  {"text": "Example me ek `record` hai, jo aisi class likhne ka one-line tarika hai jo sirf values rakhti hai. Angle brackets me `<Version>` batata hai ki ek version ko kis se compare kiya ja sakta hai: doosre versions se."},
+  {"text": "Doosra order, class ke bahar define kiya hua"},
+  {"text": "`Comparable` class ko ek natural order deta hai. Jab doosra order chahiye, ya tum class edit nahi kar sakte, to `Comparator` likho: ek alag object jo do cheezon ko compare karta hai."},
+  {"title": "Naamon ko length se sort karna", "notes": [
+    {"text": "String ka natural order use karta hai, jo alphabetical hai."},
+    {"text": "Comparator ka ek method implement karne ka short tarika. Ise \"a aur b diye hon to\" padho."},
+    {"text": "Wahi data, alag rule."}
+  ]},
+  {"title": "Sort tumhare rule ke saath kya karta hai", "caption": "Sorting method tumhari class ke aane se saalon pehle likha gaya tha. Wo isliye chalta hai kyunki wo sirf interface par depend karta hai.", "steps": [
+    {"label": "sort", "sub": "do items uthata hai"},
+    {"label": "compare(a, b)", "sub": "tumhara code"},
+    {"label": "negative, 0 ya positive", "sub": "faisla"},
+    {"label": "reorder", "sub": "sorted hone tak repeat"}
+  ]},
+  {"title": "Comparable ke saath natural order", "notes": [
+    {"text": "Negative, zero ya positive: chhota, barabar ya bada."},
+    {"text": "Minor number sirf tie todne ke liye use karo."}
+  ]},
+  {"text": "`compareTo` yaad rakhne ke liye sign ko `this` ki position ki tarah padho: negative matlab main doosre se pehle aata hu, positive matlab baad me, zero matlab hum barabar hain."},
+  {"text": "Tumhara define kiya order use karna"},
+  {"title": "Versions sort karna", "notes": [
+    {"text": "Ye kaun pehle aaye ye decide karne ke liye tumhara compareTo call karta hai."}
+  ]},
+  {"title": "Aam galtiyan", "head": ["Symptom", "Wajah", "Fix"], "rows": [
+    ["`is not abstract and does not override abstract method`", "Promised method missing hai", "Use implement karo, ya class ko `abstract` declare karo"],
+    ["`attempting to assign weaker access privileges`", "Implementing method se `public` chhoot gaya", "Interface methods public hote hain, to tumhare bhi hone chahiye"],
+    ["`ClassCastException ... cannot be cast to Comparable`", "Aise objects sort kiye jinka koi order define nahi hai", "`Comparable` implement karo ya `Comparator` pass karo"],
+    ["Har jagah ek hi implementation wala interface", "Aadat ke chalte jod diya", "Tab jodo jab doosri implementation ho ya test ko fake chahiye"]
+  ]},
+  {"title": "Khud try karo", "text": "`pay(int amount)` ke saath ek `PaymentMethod` interface define karo. Do implementations likho aur ek checkout method jo dono me se koi bhi le sake."},
+  {"text": "Shak ho to interface se shuru karo. Isse tumhare options khule rehte hain."},
+  {"q": "Interfaces ke baare me kaun sa statement sahi hai?", "options": ["Ek class kai implement kar sakti hai", "Ek class sirf ek implement kar sakti hai", "Unme instance fields ho sakte hain", "Unhe seedha `new` se create kiya ja sakta hai"], "why": "Java multiple interface implementation support karta hai."},
+  {"q": "Report abstract ho to kya tum `new Report()` likh sakte ho?", "options": ["Haan, hamesha", "Nahi", "Sirf package ke andar", "Sirf agar usme abstract methods na hon"], "why": "Abstract class ka instance nahi banta."},
+  {"title": "Interview questions", "items": [
+    {"q": "Agar do interfaces same default method dein to kya hota hai?", "a": "Class ko use override karna padta hai aur wo `InterfaceName.super.method()` se explicitly ek chun sakti hai."},
+    {"q": "Kya interface me private methods ho sakte hain?", "a": "Haan, Java 9 se, apne default ya static methods ke beech code share karne ke liye."}
+  ]},
+  {"items": [
+    "Interface behaviour describe karta hai",
+    "Class kai interfaces implement karti hai par extend ek hi class karti hai",
+    "Abstract classes state rakh sakti hain",
+    "Ek abstract method interface ko functional bana deta hai"
+  ]}
+ ]
+}

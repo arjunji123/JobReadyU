@@ -1,0 +1,151 @@
+{
+ "title": "Sampling, parameters aur hallucinations",
+ "summary": "Temperature, top-p, output limits aur stop sequences, aur models cheezein gadhne ke imaandaar kaaran.",
+ "part": "Part 3 · Using LLMs",
+ "blocks": [
+  {"text": "Probabilities se ek chune hue token tak"},
+  {"text": "Model har token ki probability deta hai. Ek chunne ka rule **decoding** ya **sampling** kehlata hai. Sabse simple rule **greedy** hai: hamesha sabse likely wala lo. Doosri extreme hai probabilities ke hisaab se random draw karna, jaise weighted lottery."},
+  {"title": "Greedy vs sampling", "head": ["", "Greedy", "Sampling"], "rows": [
+    ["Kya chunta hai", "Hamesha top token", "Koi bhi token, uski probability ke anupaat me"],
+    ["Repeatable", "Zyadatar", "Nahi"],
+    ["Style", "Safe, par boring ya repetitive ho sakta hai", "Varied, kabhi kabhi ajeeb"]
+  ]},
+  {"text": "Temperature"},
+  {"text": "**Temperature** pick se pehle probabilities ki shape badalta hai. Raw scores (logits) ko softmax se pehle temperature `T` se divide kiya jata hai. Chhota `T` gaps ko kheenchta hai, isliye favourite lagbhag hamesha jeetta hai. Bada `T` gaps ko chhota karta hai, isliye unlikely tokens ko asli mauka milta hai."},
+  {"title": "temperature.js", "notes": [
+    {"text": "Plain softmax se ekmaatra farq: pehle T se divide karo"},
+    {"text": "Model ke raw scores, teeno runs me same"},
+    {"text": "Low, normal aur high temperature"}
+  ]},
+  {"title": "Same scores teen temperatures par", "caption": "Upar ke code ki values, rounded. T = 0 ko greedy maana jata hai, kyunki zero se divide nahi kar sakte.", "rows": [
+    {"label": "token"},
+    {"label": "T = 0.2"},
+    {"label": "T = 1"},
+    {"label": "T = 2"}
+  ]},
+  {"text": "Temperature ye nahi badalta ki model kya sochta hai, sirf ye ki pick kitna adventurous hai. Ise kam karo to favourite lagbhag har draw jeetta hai. Badhao to outsiders ko lottery me zyada tickets milte hain."},
+  {"text": "top-k aur top-p: tail kaatna"},
+  {"text": "Dono lottery se pehle unlikely tokens hata dete hain. **top-k** ek fixed number of favourites rakhta hai. **top-p** (nucleus sampling bhi kehte hain) favourites ka sabse chhota group rakhta hai jinki probabilities ka total kam se kam `p` ho, isliye jab model sure ho to group chhota hota hai aur jab sure na ho to bada."},
+  {"title": "T = 1 wali row par top-p = 0.9", "caption": "Sabse bade se neeche ki taraf jodo. Jaise hi running total 0.9 tak pahunche, baaki hata do aur bache hue ko rescale karo taaki total 1 ho.", "rows": [
+    {"label": "token"},
+    {"label": "running"}
+  ]},
+  {"text": "Poora sampler code me"},
+  {"text": "Pehle temperature, phir top-p, phir lottery. Random number ki jagah hum lottery ticket ko `r` (0 aur 1 ke beech) ke roop me pass karte hain, taaki tum dekh sako ki har token kyun jeet raha hai."},
+  {"title": "sampler.js", "notes": [
+    {"text": "Step 1: temperature shape badalta hai"},
+    {"text": "Step 2: top-p tab jodna band karta hai jab kaafi probability cover ho jaye"},
+    {"text": "Step 3: ticket ko survivors ke hisaab se scale karo, yahi \"rescale to 1\" hai"},
+    {"text": "Ek unlucky ticket bhi banana draw kar sakta hai"},
+    {"text": "top-p 0.9 ke saath banana draw se pehle hata diya gaya tha"}
+  ]},
+  {"text": "Settings jo tumhe milengi"},
+  {"title": "Generation settings", "head": ["Setting", "Kya karti hai", "Typical use"], "rows": [
+    ["`temperature`", "Probabilities ko sharp ya flat karti hai", "Extraction aur code ke liye low, brainstorming ke liye high"],
+    ["`top_p`", "Wo likely group rakhta hai jo p cover kare", "Ya ye tune karo ya temperature, dono nahi"],
+    ["`top_k`", "Sirf k tokens rakhta hai", "Kam hi zarurat padti hai"],
+    ["`max_tokens`", "Output length par hard cap", "Cost limit karne ke liye jaanbujhkar set karo"],
+    ["stop sequences", "Chuni hui string aate hi output rok deti hain", "`</answer>` jaise marker ke baad kaat do"],
+    ["effort / thinking", "Model pehle kitna reason kare", "Mushkil problems ke liye high"],
+    ["repetition penalties", "Repeats ko discourage karti hain (kuch APIs me)", "Looping text kam karo"]
+  ]},
+  {"title": "Kai current models ne ye knobs hata diye hain", "text": "Isse purane tutorials copy karne wale phansate hain. Kai current hosted models, khaaskar reasoning wale, `temperature`, `top_p` aur `top_k` ko reject ya ignore karte hain. Jaise, Anthropic ka current API version inme se koi bhi bhejne par error deta hai. Tum iske badle **prompt** aur **effort** setting se steer karte ho. Sampling ke ideas model ke andar ab bhi hote hain, aur kai open-weight models aur doosri APIs ab bhi unhe expose karti hain. Apne provider ki documentation check karo."},
+  {"tabs": [
+    {"label": "Current hosted style", "notes": [
+      {"text": "Thinking plus visible answer dono cover karta hai"},
+      {"text": "Ye string produce hote hi generation ruk jata hai"},
+      {"text": "Anthropic effort setting; har model support nahi karta"}
+    ]},
+    {"label": "APIs with sampling", "notes": [
+      {"text": "Low: hume ek stable, factual list chahiye"},
+      {"text": "Kuch newer APIs ise max_completion_tokens kehti hain"}
+    ]}
+  ]},
+  {"text": "Temperature 0 par bhi hosted models me bilkul same answers ki guarantee nahi hai. Parallel arithmetic ke chhote farq kareebi call badal sakte hain. Aise tests mat likho jo exact wording expect karein."},
+  {"q": "Jis API me support hai, wahan temperature kam karne se kya hota hai?", "options": ["Model ko zyada facts pata ho jate hain", "Probability sabse likely tokens par concentrate ho jati hai, isliye output kam badalta hai", "Output limit badh jati hai", "Tokens sasta ho jate hain"], "why": "Temperature sirf tokens ke beech ki choice ki shape badalta hai. Isse knowledge nahi judti."},
+  {"text": "Effort: naya knob"},
+  {"text": "Jo models answer se pehle sochte hain unme **effort** lagbhag tay karta hai ki wo kitni mehnat karein. Zyada effort matlab zyada thinking tokens: mushkil tasks par aksar behtar, par jab extra thinking hoti hai to hamesha slow aur mehnga. Level ke naam aur default models ke beech alag hote hain."},
+  {"title": "Anthropic effort levels (availability model par depend karti hai)", "steps": [
+    {"label": "low", "sub": "tez, sasta"},
+    {"label": "medium"},
+    {"label": "high"},
+    {"label": "xhigh"},
+    {"label": "max", "sub": "sabse slow, sabse zyada tokens"}
+  ]},
+  {"text": "Stop sequences kaam me"},
+  {"text": "**Stop sequence** ek aisi string hai jo model ke produce karte hi generation rok deti hai. String khud reply me include nahi hoti. Agar tum *ek* item maango aur apne format ko marker se khatam karo, to model item do tak bakwaas karte nahi ja sakta."},
+  {"title": "Stop sequence \"</answer>\" ke saath", "head": ["Model likhta", "Tumhe milta hai"], "rows": [
+    ["`<answer>42</answer> Also, note that...`", "`<answer>42`"],
+    ["`<answer>yes</answer>`", "`<answer>yes`"]
+  ]},
+  {"text": "Task ke hisaab se settings chunna"},
+  {"title": "Shuruaati points", "head": ["Task", "Variety (agar offered ho)", "Reasoning effort"], "rows": [
+    ["Form se fields nikaalna", "Low", "Low"],
+    ["Product names brainstorm karna", "Higher", "Low"],
+    ["Ek tricky race condition debug karna", "Default", "High"],
+    ["Casual chat", "Default", "Low"]
+  ]},
+  {"title": "Output bigad raha hai: symptom, cause, fix", "head": ["Symptom", "Likely cause", "Fix"], "rows": [
+    ["`temperature` ka zikr karne wala 400 error", "Model ya API ab ise accept nahi karta", "Hata do; prompt se steer karo"],
+    ["Wahi phrase repeat hota hai", "Chhote model par greedy ya bahut low temperature", "Temperature badhao ya jahan available ho repetition penalty lagao"],
+    ["Bilkul off-topic text", "Temperature bahut high", "Kam karo"],
+    ["Visible answer khaali, stop reason `max_tokens`", "Thinking ne poora budget kha liya", "Cap badhao ya effort kam karo"],
+    ["Har test run me alag wording", "Sampling me normal hai", "Meaning ya structure par assert karo, exact strings par nahi"]
+  ]},
+  {"text": "Models hallucinate kyun karte hain"},
+  {"text": "**Hallucination** fluent, confident text hai jo galat ya unsupported hota hai: ek invented book, ek function jo exist nahi karta, ek galat date. Ye in systems ke banne ke tareeke se hi nikalta hai."},
+  {"items": [
+    {"title": "Plausible hi target hai", "text": "Pretraining likely-dikhne wale text ko reward karti hai. Banayi hui citation bilkul asli jaisi dikhti hai."},
+    {"title": "Gaps bhar diye jate hain", "text": "Rare facts, recent events ya tumhare private data ke liye signal kamzor hota hai, phir bhi model agla token produce karta hai."},
+    {"title": "Guess karna reward ho sakta hai", "text": "Agar training aur tests lucky guess ko \"I do not know\" se zyada score dete hain, to models guess karna seekh jate hain."},
+    {"title": "Galtiyan snowball banti hain", "text": "Ek baar galat token likh diya jaye, to baad ke tokens use ke saath consistent hone ke liye likhe jate hain."}
+  ]},
+  {"text": "Jab model ko kuch nahi pata hota to uske andar koi laal batti nahi jalti. Sach answer aur invented answer ek hi process se, ek hi confident awaaz me nikalte hain. Isiliye checking model ke bahar honi chahiye."},
+  {"left": {"title": "Invention ko bulaata hai"}, "right": {"title": "Grounded"}},
+  {"title": "Wo student jo kabhi kuch khaali nahi chhodta", "text": "Ek exam socho jahan khaali answer ka zero milta hai aur guess par kabhi kabhi ek mark mil jata hai. Tez student har sawaal ke liye kuch convincing likh deta hai. Is tarah train aur test hua model bhi wahi karta hai. Tum exam tab badalte ho jab kaho ki *\"not found\"* ek sahi answer hai, aur kaam ko check karo."},
+  {"text": "Hallucinations kaise kam karein"},
+  {"items": [
+    "**Ground karo:** source text prompt me daalo aur kaho ki usi se answer do.",
+    "**Exit do:** \"I do not know\" ya \"not found\" ko saaf taur par allow karo.",
+    "**Quotes maango**, phir code me check karo ki har quote source me sach me hai.",
+    "**Tools use karo** (aise functions jo tumhara code model ke liye chalata hai, do lectures aage samjhaye jayenge) facts, maths, dates aur database look-ups ke liye.",
+    "**Outputs verify karo:** code chalao, link check karo, numbers validate karo.",
+    "Jahan galat answer mehnga ho wahan **insaan ko loop me rakho**."
+  ]},
+  {"title": "check-quote.js", "notes": [
+    {"text": "Spacing aur capitals ke farq ignore karo"},
+    {"text": "Plain code hai, isliye model baaton se isse bach nahi sakta"}
+  ]},
+  {"text": "Asli quote ye sabit nahi karta ki answer sahi hai, par invented quote sabit karta hai ki kuch galat hai. Aise sasti checks bahut kuch pakad lete hain."},
+  {"q": "Tumhari company policy ke baare me banaye hue answers ko sabse seedha kaun sa change kam karta hai?", "options": ["Prompt me lamba greeting", "Policy text dena aur \"not found\" allow karna", "Model se confident rehne ko kehna", "Bada output cap"], "why": "Grounding model ko facts deta hai, aur abstain karne ki permission guess karne ka pressure hata deti hai."},
+  {"text": "Common kinds pehchano"},
+  {"title": "Hallucinations jo developers ko asal me milte hain", "head": ["Kind", "Example", "Kaise pakdo"], "rows": [
+    ["Invented code", "Ek library method jo exist nahi karta", "Run aur type-check karke"],
+    ["Invented package", "Ek `npm install` naam jo asli nahi hai", "Install se pehle registry check karke"],
+    ["Invented source", "Ek paper ya court case jo kabhi tha hi nahi", "Source kholkar"],
+    ["Unfaithful summary", "Aisa claim jodta hai jo document me tha hi nahi", "Quote checks, ek doosra review"]
+  ]},
+  {"title": "Invented package names ek security risk hain", "text": "Attackers un naamon par malicious packages publish kar sakte hain jo models invent karte hain. Install karne se pehle check karo ki suggest kiya hua package asli, established wala hi hai."},
+  {"text": "Ek grounded answer trace karo"},
+  {"items": [
+    {"title": "Sawaal aata hai", "text": "\"How fast are refunds?\""},
+    {"title": "Tumhara code source attach karta hai", "text": "Policy text `<policy>` tags ke andar jata hai, rule ke saath: sirf isi se answer do, jo sentence use kiya uska quote do, nahi to \"Not found\" bolo."},
+    {"title": "Model reply karta hai", "text": "Answer: \"Within 7 working days.\" Quote: \"Refunds are processed within 7 working days.\""},
+    {"title": "Code quote check karta hai", "text": "`quoteExists(policy, quote)` `true` return karta hai, isliye answer ko uske quote ke saath dikhao."},
+    {"title": "Agar false aaye", "text": "Answer mat dikhao. Ek baar retry karo, ya bolo ki confirm nahi kar paye."}
+  ]},
+  {"title": "Khud try karo", "text": "`sampler.js` chalao aur `console.log(sample(0.999, { temperature: 2, topP: 0.9 }))` jodo. Sahi result `the` hai: zyada temperature probabilities ko flat kar deta hai, isliye 0.9 tak pahunchne ke liye zyada tokens chahiye aur aakhri survivor list me aur neeche hota hai. `banana` ab bhi kat jata hai."},
+  {"title": "Interview corner", "items": [
+    {"q": "Temperature vs top-p?", "a": "Temperature poori distribution ko rescale karta hai; top-p use tokens ke us sabse chhote set tak truncate karta hai jo probability p cover kare. Dono variety control karte hain, aur aam taur par sirf ek tune karte hain."},
+    {"q": "LLMs hallucinate kyun karte hain aur kaise kam karein?", "a": "Wo likely continuations produce karte hain, verified facts nahi, aur gaps bhar dete hain. Sources se ground karo, abstain karne do, tools use karo, outputs verify karo aur high-stakes paths par insaan rakho."},
+    {"q": "Kya temperature 0 output ko deterministic bana deta hai?", "a": "Hosted services par guarantee nahi: arithmetic ordering, batching aur model updates se ab bhi farq aa sakta hai."}
+  ]},
+  {"items": [
+    "Sampling wo tarika hai jisse probabilities me se ek token chuna jata hai",
+    "Temperature shape badalta hai; top-p aur top-k trim karte hain",
+    "Kai current APIs ne in knobs ko prompting aur effort se replace kar diya hai",
+    "Hallucination built-in hai: plausible ka matlab true nahi",
+    "Ground karo, abstain karne do, tools use karo aur verify karo"
+  ]}
+ ]
+}

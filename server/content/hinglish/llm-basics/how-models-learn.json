@@ -1,0 +1,134 @@
+{
+ "title": "Model seekhta kaise hai (bina darawne wale maths ke)",
+ "summary": "Parameters, loss, gradient descent, neural networks aur vectors, ek chhote se example se samjhaye jo tum khud run kar sakte ho.",
+ "part": "Part 1 · Foundations",
+ "blocks": [
+  {"text": "Ek parameter bhi already ek model hai"},
+  {"text": "Maan lo auto ka fare per kilometre fixed hai, par tumhe rate pata nahi. Tumhare paas teen purani rides hain: 1 km ka 20, 2 km ka 40, 3 km ka 60. Tumhara model hai `fare = w * km`. Ye ek akela number `w` **parameter** hai. Learning ka matlab hai ek achha `w` dhundhna."},
+  {"title": "w ki values haath se try karna", "head": ["w ka guess", "Predicted fares", "Kitna galat?"], "rows": [
+    ["5", "5, 10, 15", "Bahut galat"],
+    ["15", "15, 30, 45", "Kareeb"],
+    ["20", "20, 40, 60", "Bilkul sahi"],
+    ["30", "30, 60, 90", "Zyada high"]
+  ]},
+  {"text": "Loss: \"kitna galat\" ka ek number"},
+  {"text": "Apne aap improve karne ke liye computer ko galti naapni padti hai. Ye naap **loss** hai: jitna kam, utna achha. Aam tarika hai har error (predicted minus real) ka square lena aur average nikalna. Square karne se har error positive ho jata hai aur bade misses ko zyada saza milti hai."},
+  {"text": "Ab ek graph socho jisme neeche `w` hai aur upar loss. Ye ek valley jaisa dikhta hai. Sabse achha `w` valley ke bottom par hai. Agar tum valley ki dhalaan par khade ho, to tumhe bas ye jaanna hai ki **downhill kis taraf hai**."},
+  {"title": "Kohre me pahaad se utarna", "text": "Tum bottom dekh nahi sakte, par pairon ke neeche ki dhalaan mehsoos kar sakte ho. Downhill ek chhota kadam lo, phir mehsoos karo, phir kadam lo. Yahi **gradient descent** hai. *Gradient* matlab slope. *Learning rate* matlab tum kitna bada kadam lete ho."},
+  {"title": "learn.js", "notes": [
+    {"text": "Parameters random ya zero se shuru hote hain. Model ko abhi kuch nahi pata"},
+    {"text": "Loss: squared errors ka average"},
+    {"text": "Loss ka slope: batata hai kis direction me loss badhta hai"},
+    {"text": "Slope ke ulta chalo. Repeat karo, aur w khisakkar 20 par aa jata hai"}
+  ]},
+  {"text": "Minus sign steering karta hai. Negative slope ka matlab \"bada `w` better hai\", isliye use subtract karne se `w` upar jata hai. Positive slope `w` ko neeche dhakelta hai. Zameen flat hone par steps khud chhote bhi ho jate hain."},
+  {"text": "Kisi ne program ko nahi bataya ki rate 20 hai. Usne use baar baar guess karke, loss naapke aur parameter ko thoda hilake dhundh liya. **LLM ki training yahi loop hai**, bas ek parameter ki jagah billions parameters."},
+  {"text": "Pehle do steps, haath se"},
+  {"text": "Numbers se baat clear hoti hai, to `w` ko loop ke pehle do turns me follow karo. Har ride ke liye error hai `w * km - fare`."},
+  {"title": "learn.js kya compute karta hai", "head": ["Quantity", "Step 1 (w = 0)", "Step 2 (w = 9.33)"], "rows": [
+    ["1, 2, 3 km ke predictions", "0, 0, 0", "9.3, 18.7, 28.0"],
+    ["Errors", "-20, -40, -60", "-10.7, -21.3, -32.0"],
+    ["Loss (squares ka mean)", "1866.67", "530.96"],
+    ["Slope (2 x error x km ka mean)", "-186.67", "-99.56"],
+    ["Naya w = w - 0.05 x slope", "0 + 9.33 = 9.33", "9.33 + 4.98 = 14.31"]
+  ]},
+  {"title": "Loss valley ke alag alag points par khade hona", "caption": "Hamari teen rides ka loss. 20 ke left me slope negative hai (right jao); 20 ke right me positive hai (left jao).", "rows": [
+    {"label": "w"},
+    {"label": "loss"},
+    {"label": "slope"}
+  ]},
+  {"title": "Training loop (har scale par wahi)", "steps": [
+    {"label": "Predict", "sub": "input ko model se guzaro"},
+    {"label": "Loss naapo", "sub": "real answer se compare karo"},
+    {"label": "Slopes dhundho", "sub": "har parameter ke liye (backpropagation)"},
+    {"label": "Update", "sub": "har parameter ko downhill thoda hilao, phir repeat"}
+  ]},
+  {"text": "**Backpropagation** ek efficient bookkeeping method hai jo har parameter ka slope ek saath nikaalti hai, output se input ki taraf peeche jaate hue. App developer ke taur par tum ise kabhi haath se nahi likhoge; ye jaanna kaafi hai ki ye kis liye hai."},
+  {"text": "Step ka size matter karta hai"},
+  {"text": "Learning rate ek setting hai jo **tum** chunte ho; training use nahi seekhti. Aisi settings **hyperparameters** kehlati hain. `learn.js` me ise badal kar dekho."},
+  {"title": "Same data, alag learning rates", "head": ["Learning rate", "Kya hota hai", "Picture"], "rows": [
+    ["0.001", "w dheere dheere badhta hai aur 40 steps ke baad bhi 20 se door hai", "Pahaad se bachchon wale kadam"],
+    ["0.05", "w jaldi 20 par settle ho jata hai", "Samajhdaar kadam"],
+    ["0.3", "w 20 ko paar kar jata hai, har baar aur door, aur loss explode ho jata hai", "Valley ke upar se kudna"]
+  ]},
+  {"title": "rates.js: teeno behaviours khud dekho", "notes": [
+    {"text": "Ekmaatra line jise rate chhooti hai"},
+    {"text": "Columns: rate, 5 steps ke baad w, 40 steps ke baad w (2.00e+1 = 20 ki tarah)"}
+  ]},
+  {"text": "0.3 ke saath har step itna overshoot karta hai ki agla error pichle se bada ho jata hai. Real training me ye aise dikhta hai ki loss achanak bahut bada ho jata hai ya `NaN` (not a number) ban jata hai."},
+  {"text": "Real training har step se pehle poora data bhi nahi dekhti. Wo ek chhota random mutthi bhar data leti hai, jise **batch** kehte hain, update karti hai, aur agla batch leti hai. Poore data par ek full pass ko **epoch** kehte hain."},
+  {"text": "Text ke liye \"right answer\" kya hai?"},
+  {"text": "LLMs ka smart hissa yahi hai. Kisi ko kuch label nahi karna padta, kyunki text ke andar hi answers maujood hain. Koi bhi sentence lo, agla token chhupa do, model se use predict karwao, phir reveal kar do."},
+  {"title": "Ek sentence se bahut saare training examples", "head": ["Model kya dekhta hai", "Sahi agla token"], "rows": [
+    ["The", "cat"],
+    ["The cat", "sat"],
+    ["The cat sat", "on"],
+    ["The cat sat on", "the"],
+    ["The cat sat on the", "sofa"]
+  ]},
+  {"text": "Isse **self-supervised learning** kehte hain. Text ke liye loss tab high hota hai jab model ne asli agle token ko low probability di thi, aur tab low hota hai jab high probability di thi."},
+  {"q": "Training loop me loss tumhe kya batata hai?", "options": ["GPU kitni tez hai", "Current predictions kitni galat hain", "Kitne parameters hain", "Prompt kitna lamba hai"], "why": "Loss galti ka ek single score hai. Training parameters ko badalti hai taaki wo chhota ho."},
+  {"text": "Agle-token guess ka loss"},
+  {"text": "Fare me humne error ka square liya tha. Text me model probabilities deta hai, to hum poochte hain: **jo token asal me aaya use tumne kitni probability di?** Standard score `-log(p)` hai, jise **cross-entropy** kehte hain. Yahan `log` bas ek function hai jo probability ko penalty me badal deta hai."},
+  {"title": "text-loss.js", "notes": [
+    {"text": "p wo probability hai jo sahi token ko di gayi"},
+    {"text": "Sach par high probability: bahut chhoti penalty"},
+    {"text": "Sach par lagbhag koi probability nahi: badi penalty"}
+  ]},
+  {"text": "`-log(p)` ek penalty meter hai. Sahi token ko 1 ke kareeb probability do to lagbhag kuch pay nahi karte. 0 ke kareeb do to penalty achanak oopar chali jati hai. Pure yakeen ke saath galat hona sabse zyada chubhta hai."},
+  {"text": "Training enormous number of tokens par is penalty ka average kam karti hai. Dhyan do ki reward kis cheez ka mil raha hai: **text ne asal me jo kaha** use high probability dene ka. Is score me kahin ye nahi pucha jata ki text sach tha ya nahi. Hallucinations ke topic par ye yaad rakhna."},
+  {"text": "Vectors: models cheezein kaise represent karte hain"},
+  {"text": "**Vector** bas numbers ki ek list hai, jaise `[0.9, 0.1, 0.0]`. Model har cheez (ek word, ek sentence, ek image patch) ko vectors me badalta hai, kyunki numbers ke saath maths ho sakta hai. **Matrix** numbers ki ek table hai; vector ko matrix se multiply karne par naya vector milta hai. Model ke andar lagbhag poora kaam yahi multiplication hai, isliye GPUs matter karte hain."},
+  {"title": "Words ka ek banaya hua 3-number description", "head": ["Word", "animal?", "food?", "tech?"], "rows": [
+    ["dog", "0.9", "0.0", "0.0"],
+    ["cat", "0.9", "0.0", "0.1"],
+    ["mango", "0.0", "0.9", "0.0"],
+    ["laptop", "0.0", "0.0", "0.9"]
+  ]},
+  {"text": "`dog` aur `cat` ki lists milti-julti hain, isliye model unhe ek jaisa treat kar sakta hai. Real models me har item ke liye hazaaron numbers hote hain, aur unke *animal* jaise saaf labels nahi hote: training unhe khud invent karti hai."},
+  {"text": "Ek parameter se neural network tak"},
+  {"text": "`fare = w * km` sirf seedhi lines bana sakta hai. **Neuron** kai inputs leta hai, har ek ko uske apne weight se multiply karta hai, sab jodta hai, aur phir result ko ek simple function se mod deta hai (jaise: *agar negative hai to zero kar do*). **Layer** matlab bahut saare neurons ek saath. **Deep** network kai layers ko stack karta hai, har ek pichli layer ke output par kaam karti hai."},
+  {"title": "Ek chhota network: har line ka apna weight hai", "caption": "Har beech ke neuron me mod (bend) ke bina, stacked layers ek hi seedhi-line wale rule me simat jati."},
+  {"text": "Ek neuron, haath se"},
+  {"title": "neuron.js", "notes": [
+    {"text": "3 x 10 + 2 x 5 - 4 = 36. Bias ek aur parameter hai"},
+    {"text": "Activation function: negative results zero ban jate hain"},
+    {"text": "Sum -24 hai, isliye ye neuron chup rehta hai"}
+  ]},
+  {"text": "Poora building block yahi hai. Weights aur bias parameters hain, aur gradient descent unsabko saath me adjust karta hai."},
+  {"text": "Ratta marna seekhna nahi hai"},
+  {"text": "Jo model sirf apna training data ratta maar leta hai, wo naye inputs par kharab perform karta hai. Ise **overfitting** kehte hain. Ise pakadne ke liye tum kuch data alag rakhte ho jo training me kabhi use nahi hota, aur model ko us par naapte ho. Yahi idea last lecture me prompts test karte waqt wapas aayega."},
+  {"title": "Teen data sets jinke naam tum sunoge", "head": ["Set", "Kis liye", "College me jaise"], "rows": [
+    ["Training", "Parameters badalna", "Padhai ka material"],
+    ["Validation", "Build karte waqt settings chunna", "Mock test"],
+    ["Test", "Ek imaandaar final check", "Asli exam"]
+  ]},
+  {"title": "10 labelled examples ko split karna", "caption": "Pehle shuffle karo, phir split. Agar ek hi example do sets me aa gaya, to tumhara score jhooth bolta hai.", "rows": [
+    {"label": "example"},
+    {"label": "used as"}
+  ]},
+  {"title": "Training ki dikkatein: symptom, cause, fix", "head": ["Symptom", "Likely cause", "Aam fix"], "rows": [
+    ["Loss achanak oopar jata hai ya `NaN` ban jata hai", "Learning rate bahut high", "Use kam karo"],
+    ["Loss mushkil se hilta hai", "Rate bahut low, ya inputs me signal hi nahi", "Badhao; data check karo"],
+    ["Training loss low, validation loss badh raha hai", "Overfitting", "Zyada varied data, ya jaldi rok do"],
+    ["Dono losses high rehte hain", "Model bahut simple (**underfitting**)", "Bada model ya behtar inputs"],
+    ["Test score zabardast, real use me kharab", "Test data training me leak hua, ya real inputs alag hain", "Test set ko real inputs se dobara banao"]
+  ]},
+  {"title": "Khud try karo", "text": "`learn.js` me rides ko `[[1, 15], [2, 30], [4, 60]]` kar do. Sahi result: `w` **15** ke aas-paas settle hota hai. Phir ek fare ko galat value jaise `[4, 90]` kar ke dobara run karo: `w` 15 aur 22.5 ke beech kahin aa jata hai aur loss ab 0 tak nahi pahunchta, kyunki koi ek rate har ride par fit nahi hota. Ye bacha hua loss hi noisy data ka asar hai."},
+  {"title": "Tum shayad kabhi LLM train nahi karoge", "text": "Bada model scratch se train karne me enormous data aur bahut zyada paisa aur hardware lagta hai. App developers trained models **use** karte hain. Ye lecture isliye hai taaki *parameters*, *fine-tuning* aur *overfitting* jaise words tumhare liye concrete matlab rakhein."},
+  {"text": "Agar koi bole ki model me \"70 billion parameters\" hain, to socho 70 billion chhote `w` values, jinhe kai baar downhill hilaya gaya hai."},
+  {"q": "Ek model apne training data par 99% aur naye data par 55% score karta hai. Likely problem kya hai?", "options": ["GPU kamzor hai", "Overfitting: usne pattern seekhne ki jagah ratta maara", "Learning rate bilkul sahi hai", "Test data itna chhota hai ki matter nahi karta"], "why": "Dekhe hue aur na dekhe hue data ke beech bada gap overfitting ka classic sign hai."},
+  {"title": "Interview corner", "items": [
+    {"q": "Gradient descent kya hai?", "a": "Ek iterative method jo har parameter ke respect me loss ka slope nikalta hai aur parameters ko downhill direction me ek chhota kadam hilata hai."},
+    {"q": "Language model ke liye loss function kya hota hai?", "a": "Aam taur par cross-entropy: ye model ko is hisaab se penalty deta hai ki usne asli agle token ko kitni low probability di thi."},
+    {"q": "Neural networks ko non-linear activation functions kyun chahiye?", "a": "Inke bina layers ka koi bhi stack mathematically ek single linear layer ke barabar hota hai aur curved ya complex patterns nahi seekh sakta."}
+  ]},
+  {"items": [
+    "Parameter ek number hai jise training process adjust karta hai",
+    "Loss galti naapta hai; gradient descent use step by step kam karta hai",
+    "Text ke liye agla token free me mila \"correct answer\" hai",
+    "Models har cheez ko vectors (numbers ki lists) me represent karte hain",
+    "Overfitting pakadne ke liye na dekhe hue data par test karo"
+  ]}
+ ]
+}

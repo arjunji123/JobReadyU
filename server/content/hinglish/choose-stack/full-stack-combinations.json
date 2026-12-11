@@ -1,0 +1,108 @@
+{
+ "title": "MERN, MEAN, Java ya Python full stack",
+ "summary": "Job posts me sabse zyada dikhne wale chaar combinations, side by side tulna ke saath, aur ek tarika ki tum kaun sa chunoge.",
+ "part": "Part 2 · Apni layers chuno",
+ "blocks": [
+  {"text": "Kaam wahi, tools ke chaar set"},
+  {"text": "Chaaron ek hi tarah ki cheez banate hain: ek screen, ek server aur ek database. User tap karta hai, server request check karta hai, database yaad rakhta hai. Jo badalta hai wo hai har layer ki language aur tools."},
+  {"title": "Chaar combinations, layer by layer", "root": {"label": "Full stack", "children": [
+    {"label": "MERN", "children": [{"label": "React"}, {"label": "Express"}, {"label": "MongoDB"}]},
+    {"label": "MEAN", "children": [{"label": "Angular"}, {"label": "Express"}, {"label": "MongoDB"}]},
+    {"label": "Java", "children": [{"label": "React"}, {"label": "Spring"}, {"label": "SQL"}]},
+    {"label": "Python", "children": [{"label": "React"}, {"label": "FastAPI"}, {"label": "SQL"}]}
+  ]}},
+  {"text": "MERN aur MEAN dono me server **Node.js** par chalta hai, isliye unke naam me N hai. Java full stack me React ki jagah Angular ho sakta hai, aur Python full stack me FastAPI ki jagah Django. Yahan **SQL** ka matlab PostgreSQL ya MySQL jaisa relational database hai."},
+  {"text": "Dekho kya repeat ho raha hai: ek screen, requests, ek server, stored data, login. Ye ek baar achhe se seekh lo to doosra combination zyadatar nayi spelling hai."},
+  {"text": "Side by side"},
+  {"title": "MERN, MEAN, Java aur Python full stack", "head": ["", "MERN", "MEAN", "Java full stack", "Python full stack"], "rows": [
+    ["**Screens**", "React", "Angular", "React ya Angular", "React (ya Django pages)"],
+    ["**Server**", "Express ke saath Node.js", "Express ke saath Node.js", "Spring Boot ke saath Java", "FastAPI ya Django ke saath Python"],
+    ["**Usual database**", "MongoDB", "MongoDB", "PostgreSQL, MySQL ya Oracle", "PostgreSQL"],
+    ["**Seekhne wali languages**", "JavaScript", "TypeScript aur JavaScript", "Java aur JavaScript", "Python aur JavaScript"],
+    ["**Beginner ke liye shuruaat**", "Gentle: ek language", "Steeper: TypeScript aur framework rules", "Steeper: types, OOP, build tools", "Gentle server language, plus screens ke liye JavaScript"],
+    ["**Aksar kahan dikhta hai**", "Startups, products, freelance kaam", "Enterprise dashboards aur internal tools", "Banks, enterprises, service aur product companies", "AI aur data heavy products, startups"],
+    ["**Strength**", "Isse banana jaldi hota hai", "Badi teams ke liye consistent structure", "Badi systems ke liye mature tooling", "AI aur data libraries ke kareeb"],
+    ["**Dhyan rakhna**", "Kai jobs me SQL ab bhi expected hai", "Kai markets me React se kam openings", "Result dekhne se pehle zyada setup", "Frontend skills phir bhi chahiye"]
+  ]},
+  {"title": "Tendencies hain, rules nahi", "text": "\"Aksar kahan dikhta hai\" common patterns batata hai. Demand city aur saal ke hisaab se alag hoti hai. Decide karne se pehle apne target ki job posts khud gino."},
+  {"title": "Real life me", "text": "Chaar kitchens ek hi khana bana sakte hain. Ek me gas hai, ek me induction, ek me wood oven. Achha cook inke beech move kar leta hai, par seekhna ek par hi chahiye."},
+  {"q": "Kaun se do combinations ke server aur database tools same hain aur sirf screens banane ka tarika alag hai?", "options": ["Java aur Python full stack", "MERN aur Python full stack", "MERN aur MEAN", "MEAN aur Java full stack"], "why": "MERN aur MEAN dono Node.js, Express aur MongoDB use karte hain. MERN screens React se banata hai, MEAN Angular se."},
+  {"text": "Wahi endpoint teen server tools me"},
+  {"text": "Ye ek chhota kaam hai, \"mujhe order number 5 do\", har server style me. Har symbol samajhna zaruri nahi. Bas dekho ki idea kitna milta-julta hai."},
+  {"tabs": [
+    {"label": "Express (MERN, MEAN)", "notes": [
+      {"text": "Address, badalti hui id ke saath."},
+      {"text": "404 ka matlab not found."}
+    ]},
+    {"label": "Spring Boot (Java)", "notes": [
+      {"text": "Wahi address, annotation ki tarah likha hua."},
+      {"text": "Wahi 404."}
+    ]},
+    {"label": "FastAPI (Python)", "notes": [
+      {"text": "Phir wahi address."},
+      {"text": "Type hint aisi id ko reject kar deta hai jo number nahi hai."}
+    ]}
+  ]},
+  {"text": "Real apps order return karne se pehle ye bhi check karte hain ki pooch kaun raha hai. Ye na ho to koi bhi number badal kar order 6 padh sakta hai, teeno me se kisi me bhi."},
+  {"text": "Walkthrough: har combination me ek tap"},
+  {"title": "Java full stack app me \"Show order 5\"", "messages": [
+    {"text": "/orders/5 kholo"},
+    {"text": "login token ke saath GET /api/orders/5"},
+    {"text": "kaun pooch raha hai? kya ye uska order hai?"},
+    {"text": "findById(5)"},
+    {"text": "SELECT ..."},
+    {"text": "ek row"},
+    {"text": "JSON"},
+    {"text": "draw karo"}
+  ]},
+  {"text": "Beech ke teen actors badal do aur tumhare paas baaki combinations aa jate hain. MERN me wo Express handler, Mongoose model aur MongoDB ban jate hain. Python me FastAPI function, database layer aur PostgreSQL. Pehla aur aakhri arrow bilkul nahi badalte."},
+  {"title": "Tumhare saath kya move karta hai", "head": ["Skill", "Kya doosre combination me carry hota hai?", "Naya kya seekhna hai"], "rows": [
+    ["HTML, CSS, React", "Poori tarah", "Kuch nahi, jab tak Angular par na jao"],
+    ["HTTP, REST, status codes", "Poori tarah", "Routes ki nayi syntax"],
+    ["Login aur permissions", "Ideas poori tarah", "Library"],
+    ["SQL", "Java aur Python ke beech", "MongoDB se aa rahe ho to: tables aur joins"],
+    ["Server language", "Thoda", "Syntax, tooling, testing habits"]
+  ]},
+  {"title": "Har ek shuru karne ke liye command sheet", "notes": [
+    {"text": "Vite kuch sawaal puchta hai aur project folder bana deta hai."},
+    {"text": "Ek web page jahan tum jo chahiye tick karte ho aur ready project download karte ho."},
+    {"text": "Virtual environment ek project ke Python packages ko doosron se alag rakhta hai."}
+  ]},
+  {"title": "Symptom, cause, fix", "head": ["Problem", "Cause", "Fix"], "rows": [
+    ["Development me screen API call nahi kar pa rahi", "Alag ports hain, isliye browser block kar deta hai", "Development proxy use karo ya CORS configure karo"],
+    ["\"MERN ya Java?\" par hafton behes", "Koi target role nahi", "Posts gino aur decide karo"],
+    ["Do stacks me aadhe-adhoore projects", "Atakne par switch kar jana", "Ek ko poora karo aur deploy karo"]
+  ]},
+  {"title": "Real life me", "text": "Doosra stack seekhna aise desh me jaane jaisa hai jahan gaadi doosri side chalti hai. Steering aur braking wahi skills hain. Kuch aadaton par do hafte dhyan dena padta hai."},
+  {"text": "Kaise chunein"},
+  {"title": "Ek decision path", "caption": "Tumhare target market ki job posts sabse pehle.", "steps": [
+    {"label": "Kya tumhari target jobs koi ek naam leti hain?", "sub": "Haan: wahi seekho"},
+    {"label": "Campus ya enterprise hiring?", "sub": "Java full stack strong choice hai"},
+    {"label": "AI ya data products?", "sub": "Python full stack"},
+    {"label": "Ek language me jaldi ship karna hai?", "sub": "MERN"},
+    {"label": "Aas-paas Angular openings hain?", "sub": "MEAN"}
+  ]},
+  {"title": "Har ek ke liye kaun se topics padhein", "head": ["Combination", "Is app me main topics", "Kaun sa career goal chunein"], "rows": [
+    ["MERN", "HTML & CSS, JavaScript, React, Node.js & Express, MongoDB, REST APIs & Auth", "MERN Stack Developer"],
+    ["MEAN", "HTML & CSS, JavaScript, TypeScript, Angular, Node.js & Express, MongoDB, REST APIs & Auth", "MEAN Stack Developer"],
+    ["Java full stack", "HTML & CSS, JavaScript, Java, Java & Spring Boot, SQL & PostgreSQL, REST APIs & Auth, React", "Java Full Stack Developer"],
+    ["Python full stack", "HTML & CSS, JavaScript, React, Python, FastAPI & Django, SQL & PostgreSQL, REST APIs & Auth", "Full Stack Developer, phir Python topics khud jodo"]
+  ]},
+  {"text": "Chaaron ko **Git & GitHub** aur **DSA Essentials** bhi chahiye. Kuch topics abhi \"Coming soon\" dikha sakte hain."},
+  {"text": "Aaj is app me alag se Python full stack goal nahi hai. Full Stack roadmap web ka base sikhata hai, aur tum Node.js practice ki jagah Python lagate ho."},
+  {"q": "Ek student ki target companies zyadatar Spring Boot roles nikalti hain, par ek video kehta hai MERN aasaan hai. Sabse samajhdaar choice kya hai?", "options": ["Java full stack seekho, kyunki wo unki chahi hui jobs se match karta hai", "MERN seekho aur umeed karo ki companies badal jayengi", "Chaaron ek saath seekho", "Intezaar karo jab tak ek stack jeet na jaye"], "why": "Jin jobs ka tum target kar rahe ho wo is baat se zyada matter karti hain ki video me kaun sa stack aasaan lagta hai."},
+  {"title": "Khud try karo", "text": "Ek combination chuno aur har layer ke tool ka naam, har ek ki language, aur ye likho ki login kahan check hota hai. Sahi result me permission check server par hota hai, kabhi sirf screen par nahi."},
+  {"title": "Interview angle", "items": [
+    {"q": "MERN aur MEAN ka full form kya hai?", "a": "MongoDB, Express, React, Node.js aur MongoDB, Express, Angular, Node.js."},
+    {"q": "MongoDB ki jagah relational database kab chunoge?", "a": "Jab data me clear relationships hon aur records ke across joins, constraints aur transactions chahiye hon, jaise orders, payments aur stock."},
+    {"q": "Tumne MERN me build kiya hai. Python backend ke liye kaise approach karoge?", "a": "HTTP, API design, login aur data ke ideas carry hote hain. Main Python basics seekhunga, phir compare karne ke liye apni ek API FastAPI me dobara banaunga."}
+  ]},
+  {"items": [
+    "Chaaron **full stack** hain: screen, server, database.",
+    "MERN aur MEAN screen tool me alag hain: React ya Angular.",
+    "Java full stack enterprise hiring me common hai. Python full stack AI aur data ke kareeb hai.",
+    "Jo jobs chahiye unse choose karo, phir jo tumhe pasand ho usse.",
+    "Doosre ko chhune se pehle ek ko achhe se seekho."
+  ]}
+ ]
+}

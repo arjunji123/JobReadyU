@@ -1,0 +1,124 @@
+{
+ "title": "Prefix sums aur binary search",
+ "summary": "Ek baar precompute karo aur range queries turant answer karo, aur binary search ko sirf number dhundhne ka nahi, sochne ka tareeka samjho.",
+ "part": "Part 2 · Core patterns",
+ "blocks": [
+  {"text": "Prefix sums: ek baar kharch karo, hamesha query karo"},
+  {"text": "Maan lo tumhe 100,000 queries milti hain jaise \"`nums[l..r]` ka sum kya hai?\". Har baar loop chalana per query `O(n)` hai. Iski jagah ek baar `O(n)` me ek **prefix array** banao, jisme `prefix[i]` pehle `i` elements ka sum rakhta hai. Phir koi bhi range sum **ek subtraction** hai: `prefix[r + 1] - prefix[l]`."},
+  {"title": "prefix sums se nums[2..4] ka sum", "rows": [{"label": "nums"}, {"label": "prefix"}], "caption": "14 - 4 = 10 = 4 + 1 + 5. Prefix me shuru ka 0 jaanbujhkar hai: isse index 0 se shuru hone wali ranges bina special case ke kaam karti hain."},
+  {"title": "prefixSum.js", "notes": [
+    {"text": "Length n+1: prefix[0] = 0 ka matlab \"kuch nahi ka sum\""},
+    {"text": "Har prefix entry pichhli par O(1) me banti hai"},
+    {"text": "O(n) preprocessing ke baad har query O(1) hai"}
+  ]},
+  {"text": "Prefix sum + hash map: subarray sum equals k"},
+  {"text": "Wo subarrays gino jinka sum bilkul `k` ho; numbers negative ho sakte hain, to sliding window fail hoti hai. Idea: `nums[i+1..j]` ka sum `prefix[j] - prefix[i]` ke barabar hai. Hume wo `k` chahiye, yaani koi pehle ka prefix jo `prefix[j] - k` ke barabar ho. To scan karte waqt ek **map rakho ki har prefix sum kitni baar aaya**."},
+  {"text": "Highway par distance board socho. Tum 40 km ka mark paar kar chuke ho aur ab 43 km par ho, to wo hissa 3 km tha. Yahan bhi wahi hai: agar ab tak ka total 10 hai aur k 3 hai, to pucho \"pehle kitni baar mera total bilkul 7 tha?\" Un har moments se ek subarray shuru hota hai jo yahin khatam hota hai."},
+  {"title": "Dry run: nums = [1, 2, 1, 2], k = 3", "rows": [{"label": "x"}, {"label": "running sum"}, {"label": "sum-3 dhundho"}, {"label": "mila (count)"}], "caption": "Teen subarrays ka sum 3 hai: [1,2], [2,1] aur [1,2]. Step do par 0 isliye milta hai kyunki Map {0: 1} se shuru hota hai."},
+  {"title": "subarraySum.js", "notes": [
+    {"text": "{0: 1} se seed karo, warna index 0 se shuru hone wale subarrays chhoot jate hain"},
+    {"text": "Kitne pehle ke prefixes se YAHAN khatam hone wala sum k ka subarray banta hai?"},
+    {"text": "Current prefix ko query KE BAAD record karo, taaki empty subarray kabhi count na ho"}
+  ]},
+  {"title": "Wahi trick, doosre kapdon me", "text": "Difference arrays (range add updates), matrix rectangle sums ke liye 2D prefix sums (agli lecture), aur \"product of array except self\" (prefix aur suffix products). Jab bhi **bahut saari range queries** dikhein, precompute karo."},
+  {"text": "Aaine ki doosri taraf: difference arrays"},
+  {"text": "Prefix sums fixed data par bahut saare **range questions** answer karte hain. **Difference array** ulta kaam sambhalta hai: bahut saare **range updates**, aur final values ek baar end me padhna. `l` se `r` tak har item me `v` jodne ke liye, jahan shuru ho wahan `+v` aur jahan ruke uske ek baad `-v` mark karo. Phir running sum values ko wapas bana deta hai."},
+  {"title": "differenceArray.js", "notes": [
+    {"text": "Extra amount yahan se on hota hai"},
+    {"text": "aur r ke baad off ho jata hai"},
+    {"text": "Per update O(1) aur end me ek O(n) pass, per update O(n) ki jagah"}
+  ]},
+  {"title": "Updates [1..3, +2] aur [2..4, +3]", "rows": [{"label": "diff"}, {"label": "running sum"}], "caption": "Typical problems: flight bookings, car pooling, \"har ghante par kitne log maujood hain\"."},
+  {"q": "prefix = [0, 2, 5, 6, 10]. nums[1..3] (inclusive) kya hai?", "options": ["6", "8", "4", "10"], "why": "prefix[3 + 1] - prefix[1] = 10 - 2 = 8. (nums [2, 3, 1, 4] hai; 3 + 1 + 4 = 8.)"},
+  {"title": "Aise socho", "text": "Gaadi ka trip meter. Do shehron ke beech kitna chale ye jaanne ke liye sadak dobara nahi napte: doosre shehar ki reading me se pehle shehar ki reading ghata dete ho. Prefix sum wahi reading hai, har position par likhi hui."},
+  {"text": "Binary search: problem ko aadha karo"},
+  {"text": "Binary search tab kaam karta hai jab tum ek position dekhkar bachi hui possibilities ka **aadha hissa phenk** sako. Sorted array ke liye: beech ko target se compare karo, phir wo aadha hissa hata do jisme target ho hi nahi sakta. `n = 10⁹` ke liye bas lagbhag 30 steps chahiye."},
+  {"title": "[1, 3, 5, 7, 9, 11, 13] me 11 dhundho", "rows": [{"label": "lo=0 hi=6 mid=3 (7 < 11)"}, {"label": "lo=4 hi=6 mid=5 (11 = 11)"}], "caption": "7 check karne ke baad indices 0..3 hamesha ke liye hat gaye. Chhe ki jagah do comparisons."},
+  {"tabs": [
+    {"label": "JavaScript", "notes": [
+      {"text": "<= kyunki bacha hua ek akela element (lo === hi) bhi check hona chahiye"},
+      {"text": "lo + (hi - lo)/2 Java/C++ me integer overflow se bachata hai jahan (lo+hi) 2³¹ se upar ja sakta hai"},
+      {"text": "mid + 1 aur mid - 1, kabhi mid nahi, warna loop hamesha ke liye atak sakta hai"}
+    ]},
+    {"label": "Java"},
+    {"label": "Python"}
+  ]},
+  {"title": "Binary search loop ka ek turn", "steps": [
+    {"label": "lo <= hi?", "sub": "nahi: mila nahi"},
+    {"label": "mid", "sub": "beech ka index"},
+    {"label": "compare", "sub": "barabar: ho gaya"},
+    {"label": "ek end move karo", "sub": "lo = mid+1 ya hi = mid-1"}
+  ], "caption": "Har turn par range chhoti hona zaroori hai. Yahi guarantee hai ki loop khatam hoga."},
+  {"text": "Wo version jo tum 90% time use karoge: lower bound"},
+  {"text": "Aksar target missing ya duplicate hota hai, aur tumhe \"**pehla index jahan condition true ho jati hai**\" chahiye (pehla element `>= target`, pehla bad version, insertion position). Half-open range `[lo, hi)` use karo aur `hi` ko ek candidate rakho."},
+  {"title": "lowerBound.js", "notes": [
+    {"text": "Answer \"sab ke baad\" bhi ho sakta hai, isliye hi = length, length - 1 nahi"},
+    {"text": "lo < hi (<= nahi): jab milte hain to wahi index answer hai"},
+    {"text": "Condition true → answer mid par ya uske left me hai → hi = mid"},
+    {"text": "Condition false → answer right me hona chahiye → lo = mid + 1"}
+  ]},
+  {"text": "Binary search ke peeche ka asli sawaal: \"Mere paas aisa kya hai jo pehle False, phir True hai?\" Us boundary ko dhundhna hi binary search hai."},
+  {"title": "Ek lower bound, kai sawaal (sorted array `a`)", "head": ["Sawaal", "Expression"], "rows": [
+    ["Pehla index jahan value `>= x`", "`lowerBound(a, x)`"],
+    ["Pehla index jahan value `> x` (**upper bound**, integers)", "`lowerBound(a, x + 1)`"],
+    ["`x` kitni baar aata hai?", "`lowerBound(a, x + 1) - lowerBound(a, x)`"],
+    ["Kitni values `< x` hain?", "`lowerBound(a, x)`"],
+    ["Sabse badi value `<= x`", "`a[lowerBound(a, x + 1) - 1]` (check karo ki index -1 na ho)"],
+    ["Kya `x` maujood hai?", "`a[lowerBound(a, x)] === x`"]
+  ]},
+  {"text": "Poora sorted nahi: rotated array me search"},
+  {"text": "`[4, 5, 6, 7, 0, 1, 2]` ek sorted array hai jise rotate kiya gaya hai. Beech me kahin bhi kaato to **kam se kam ek hissa abhi bhi order me hota hai**. Wo hissa dhundho, check karo ki target uske dono ends ke beech hai kya, aur use rakho ya hata do."},
+  {"title": "searchRotated.js", "notes": [
+    {"text": "lo aur mid ke beech koi drop nahi matlab wo hissa order me hai (yahan values distinct hain)"},
+    {"text": "Target sorted hisse me tabhi hai jab wo uske dono ends ke beech ho"},
+    {"text": "Warna drop left me hai, to right hissa order me hai"}
+  ]},
+  {"title": "Dry run: [4, 5, 6, 7, 0, 1, 2] me target 0", "head": ["lo", "hi", "mid", "nums[mid]", "Sorted hissa", "Move"], "rows": [
+    ["0", "6", "3", "7", "left (4..7), 0 andar nahi", "lo = 4"],
+    ["4", "6", "5", "1", "left (0..1), 0 andar hai", "hi = 4"],
+    ["4", "4", "4", "0", "-", "4 par mila"]
+  ]},
+  {"text": "Answer par search"},
+  {"text": "Sabse powerful upgrade: tum array me search nahi kar rahe, tum **possible answers ki range** me search kar rahe ho. Agar tum ek function `feasible(x)` likh sako jo chhote `x` ke liye false aur bade `x` ke liye true ho (**monotonic**), to binary search sabse chhota feasible `x` dhundh deta hai."},
+  {"text": "Ye ek guess-the-number game jaisa hai. Beech ki ek speed guess karo aur test karo. Time me ho gaya? To har tez speed bhi chalegi, isliye neeche dekho. Bahut slow? To har slow speed bhi fail hogi, isliye upar dekho. Jis \"array\" me tum search kar rahe ho wo bas 1, 2, 3, ... hai aur use banane ki zarurat hi nahi."},
+  {"text": "*Koko Eating Bananas.* Piles `[3, 6, 7, 11]`, tumhare paas `h = 8` ghante hain; har ghante Koko ek pile se zyada se zyada `speed` bananas khati hai. Wo minimum integer `speed` dhundho jisse time me khatam ho jaye. Tez speed kabhi nuksan nahi karti, isliye feasibility monotonic hai: `speed = 1..max(pile)`."},
+  {"title": "minEatingSpeed.js", "notes": [
+    {"text": "Feasibility check hi asli problem hai; binary search bas uska wrapper hai"},
+    {"text": "Har pile me ceil(p / speed) ghante lagte hain"},
+    {"text": "Answer range [1, max pile]. Bounds sahi set karna aadhi jang hai"}
+    ,
+    {"text": "Wahi lower-bound loop, nums[mid] >= target ki jagah feasible() ke saath"}
+  ]},
+  {"title": "Dry run: piles [3, 6, 7, 11], h = 8", "head": ["lo", "hi", "mid (speed)", "Kitne ghante lage", "Time me?", "Move"], "rows": [
+    ["1", "11", "6", "1 + 1 + 2 + 2 = 6", "haan", "hi = 6"],
+    ["1", "6", "3", "1 + 2 + 3 + 4 = 10", "nahi", "lo = 4"],
+    ["4", "6", "5", "1 + 2 + 2 + 3 = 8", "haan", "hi = 5"],
+    ["4", "5", "4", "1 + 2 + 2 + 3 = 8", "haan", "hi = 4"]
+  ]},
+  {"title": "\"Answer par binary search\" pehchano", "head": ["Problem", "Search space", "feasible(x) ka matlab"], "rows": [
+    ["Koko eating bananas", "speed 1..max pile", "h ghanton ke andar khatam"],
+    ["Ship packages in D days", "capacity max(w)..sum(w)", "<= D days me baant sakte hain"],
+    ["Split array largest sum", "max(a)..sum(a)", "<= m parts me baant sakte hain, har sum <= x"],
+    ["Integer square root", "0..x", "`mid * mid <= x` (sabse bada dhundho, template ko mirror karo)"],
+    ["Aggressive cows (minimum gap ko maximise karo)", "1..max gap", "sab items ko kam se kam x door rakh sakte hain (aisa SABSE BADA x dhundho)"]
+  ]},
+  {"title": "Trigger words", "text": "\"Minimise the maximum...\", \"maximise the minimum...\", \"smallest x such that...\", sorted structure ke saath \"kth smallest\". Jab bhi answer ek range ka number ho aur candidate check karna aasaan ho, answer par binary search socho. Total complexity: `O(log(range) × cost of feasible)`."},
+  {"title": "Wo bugs jo offers le jate hain", "text": "(1) Infinite loop: neeche round hue `mid` ke saath `lo = mid`. (2) Half-open template ke saath `<=` use karna, ya closed template ke saath `<`. (3) Java/C++ me `(lo + hi) / 2` overflow. (4) Binary search tab lagana jab condition monotonic na ho. (5) Ye bhoolna ki array sorted hona chahiye, ya answer space ordered."},
+  {"q": "lowerBound me `hi = nums.length` kyun hai, `nums.length - 1` kyun nahi?", "options": ["Typo hai", "Kyunki answer \"end me insert karo\" bhi ho sakta hai", "Loop ko ek baar aur chalane ke liye", "Isse farq nahi padta"], "why": "Agar har element target se chhota hai, to pehla index jahan nums[i] >= target ho wo nums.length hai. Search range me ye possibility honi chahiye."},
+  {"title": "Khud try karo", "text": "`shipWithinDays(weights, days)` likho: sabse chhoti ship capacity jo packages ko order me `days` ke andar le jaye. Sabse bhaari package aur total weight ke beech search karo, ek `canShip(cap)` helper ke saath. Sahi result: `([1,2,3,4,5,6,7,8,9,10], 5)` ka 15 aur `([3,2,2,4,1,4], 3)` ka 6."},
+  {"title": "Practice problems", "items": [
+    {"q": "Search in Rotated Sorted Array ([4,5,6,7,0,1,2]).", "a": "Har step par ek hissa (lo..mid ya mid..hi) hamesha sorted hota hai. Check karo ki target sorted hisse me hai kya; haan to wahin jao, warna doosre hisse me. O(log n)."},
+    {"q": "Sorted Array me Element ki First aur Last Position dhundho.", "a": "first = lowerBound(nums, t); last = lowerBound(nums, t + 1) - 1. Agar first range ke bahar hai ya nums[first] !== t to [-1, -1] return karo."},
+    {"q": "Peak Element dhundho.", "a": "nums[mid] ko nums[mid + 1] se compare karo. Badh raha hai to peak right me hai (lo = mid + 1); warna mid par ya left me (hi = mid). Array sorted na hone par bhi kaam karta hai, kyunki hum ek boundary dhundh rahe hain."},
+    {"q": "Interview: Subarray sum = k ke liye prefix-sum + map sliding window se behtar kyun hai?", "a": "Sliding window maanti hai ki elements jodne se sum sirf badhta hai (sab positive). Negatives ke saath sum upar-neeche ja sakta hai, to shrinking monotonic nahi rehti; prefix + map me aisi koi assumption nahi."}
+  ]},
+  {"items": [
+    "Prefix sums: O(n) build, prefix[r+1] - prefix[l] se O(1) range sum; shuru ka 0 rakho.",
+    "Prefix sum + hash map sum k wale subarrays gintata hai (negatives allowed); map ko {0: 1} se seed karo.",
+    "Binary search ko monotonic condition chahiye, zaroori nahi ki array sorted ho.",
+    "lo + (hi - lo)/2 use karo; infinite loops se bachne ke liye hamesha mid se aage badho (mid ± 1).",
+    "Lower-bound template `[lo, hi)` jisme `hi = mid` / `lo = mid + 1` first-true problems solve karta hai.",
+    "Answer par search: feasible(x) define karo, value range me search karo, cost = log(range) × check."
+  ]}
+ ]
+}

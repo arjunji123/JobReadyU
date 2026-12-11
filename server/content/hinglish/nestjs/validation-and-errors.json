@@ -1,0 +1,153 @@
+{
+ "title": "DTOs, validation pipes aur exception filters",
+ "summary": "Kharab input ko apne code tak pahunchne se pehle hi reject karo, aur clients ko ek consistent error shape do.",
+ "part": "Part 2 · Requests done properly",
+ "blocks": [
+  {"text": "Koi bhi tumhari API ko kuch bhi bhej sakta hai. TypeScript tumhe bacha nahi sakta, kyunki ==types program chalne se pehle erase ho jate hain==. `{ title: string }` type wali body bhi `{ title: 42, isAdmin: true }` ban kar aa sakti hai. Tumhe aisa check chahiye jo runtime par, darwaze par chale."},
+  {"title": "Venue par ticket check", "text": "Staff entrance par ek baar tumhara ticket check karta hai. Andar koi dobara nahi poochta. Darwaze par validation ka matlab hai ki uske peeche ki har service jo receive kare us par bharosa kar sakti hai. Exception filter help desk hai: kuch bhi galat ho, visitor ko polite aur consistent jawab milta hai."},
+  {"text": "DTOs"},
+  {"text": "**DTO** (data transfer object) ek class hai jo boundary cross karne wale data ka shape describe karti hai, aam taur par request body. Ye **class** hai, interface nahi, kyunki validator ko aisi cheez chahiye jo runtime par bhi exist kare, jis par wo apne rules laga sake."},
+  null,
+  {"title": "tasks/dto/create-task.dto.ts", "notes": [
+    {"text": "class-validator decorators rules record karte hain"},
+    {"text": "Value missing ya null ho to baaki rules skip karo"},
+    {"text": "? TypeScript ke liye hai; @IsOptional runtime ke liye"}
+  ]},
+  {"text": "ValidationPipe on karo"},
+  {"text": "Rules akele kuch nahi karte. Built-in `ValidationPipe` unhe padhta hai. Poori app ke liye ise ek baar register karo."},
+  {"title": "main.ts", "notes": [
+    {"text": "DTO me jis property par decorator nahi hai use hata do"},
+    {"text": "Behtar: chupchap hatane ki jagah request reject kar do"},
+    {"text": "Method ko asli CreateTaskDto instance do aur primitive params convert karo"}
+  ]},
+  {"title": "Teen requests, teen outcomes"},
+  {"title": "Whitelist security setting kyun hai", "text": "Iske bina `{\"title\":\"x\",\"role\":\"admin\"}` pass ho jata hai. Agar tumhari service poora object save kar de, to user ne abhi apna role khud badal liya. Ise **mass assignment** kehte hain."},
+  {"title": "ValidationPipe ke andar", "steps": [
+    {"label": "Plain JSON body"},
+    {"label": "class-transformer", "sub": "usse CreateTaskDto instance banao"},
+    {"label": "class-validator", "sub": "har decorator chalao, whitelist lagao"},
+    {"label": "Errors?", "sub": "haan: BadRequestException throw karo"},
+    {"label": "Handler ko DTO milta hai"}
+  ]},
+  {"title": "Decorators jo tum har hafte use karoge", "head": ["Decorator", "Kya check karta hai"], "rows": [
+    ["`@IsString()` `@IsInt()` `@IsBoolean()`", "Basic type"],
+    ["`@IsNotEmpty()`", "Khaali string, null ya undefined nahi"],
+    ["`@IsEmail()` `@IsUUID()` `@IsUrl()`", "Format"],
+    ["`@MinLength()` `@MaxLength()` `@Min()` `@Max()`", "Bounds"],
+    ["`@IsEnum(Status)` `@IsIn([\"a\",\"b\"])`", "Allowed values"],
+    ["`@IsDateString()`", "ISO 8601 date text"],
+    ["`@ValidateNested()` plus `@Type(() => ItemDto)`", "Nested objects; **dono** zaruri hain"],
+    ["`@IsArray()` ke saath rule par `{ each: true }`", "List ka har element"]
+  ]},
+  {"text": "Ek kharab request trace karo"},
+  {"text": "Body hai `{\"title\":\"a\",\"priority\":\"high\"}`. Ye dekho har rule har value se kaise milta hai."},
+  {"head": ["Rule", "Value", "Pass hua?"], "rows": [
+    ["`title` string hai", "`\"a\"`", "Yes"],
+    ["`title` me kam se kam 3 characters hain", "`\"a\"`", "No"],
+    ["`priority` missing ho to chalega (`@IsOptional`)", "`\"high\"` maujood hai", "Isliye baaki rules chalte hain"],
+    ["`priority` integer hai", "`\"high\"`", "No"],
+    ["`priority` kam se kam 1 hai", "`\"high\"`", "No"]
+  ]},
+  {"text": "Saari failures collect hoke saath me return hoti hain, taaki client ek baar me har field fix kar sake. `stopAtFirstError: true` use badalkar har property ka ek message kar deta hai."},
+  {"title": "Implicit conversion se savdhaan", "text": "`transformOptions: { enableImplicitConversion: true }` bina `@Type` ke declared type ke hisaab se values convert karta hai. Ye convenient bhi hai aur chaunkane wala bhi: `boolean` property ke liye string `\"false\"` `true` ban jati hai, kyunki koi bhi non-empty string truthy hoti hai. Booleans ke liye explicit conversion pasand karo."},
+  {"text": "Tumhara apna rule"},
+  {"text": "Jab koi built-in decorator fit na ho, jaise \"due date future me honi chahiye\", to validator likho."},
+  {"notes": [
+    {"text": "Accept karne ke liye true return karo"},
+    {"text": "$property field ke naam se replace ho jata hai"},
+    {"text": "Kisi bhi doosre rule ki tarah use karo"}
+  ]},
+  {"text": "Jo rules database maangte hain, jaise \"ye email pehle se nahi liya gaya\", wo service me, write ke paas, rehte hain, aur unique constraint aakhri guarantee hota hai."},
+  {"text": "Query strings, nesting aur partial updates"},
+  {"notes": [
+    {"text": "Query values strings hoti hain: check se pehle convert karo"},
+    {"text": "?page absent ho to ye default use hota hai"},
+    {"text": "Wahi rules, sab optional. @nestjs/mapped-types se"},
+    {"text": "@Type ke bina nested items sahi se validate nahi hote"}
+  ]},
+  {"text": "`PartialType`, `PickType`, `OmitType` aur `IntersectionType` maujooda DTOs se naye DTOs banate hain, taaki rules ek hi baar likhne pade. Agar project Swagger use karta hai, to inhe `@nestjs/swagger` se import karo taaki API docs bhi saath chalein."},
+  {"text": "Naya option: schema validation"},
+  {"text": "Nest 12 koi bhi **Standard Schema** library bhi accept karta hai, jaise Zod, Valibot ya ArkType. Tum parameter par schema lagate ho aur `StandardSchemaValidationPipe` register karte ho. Dono styles ek hi app me reh sakte hain."},
+  {"notes": [
+    {"text": "Type schema se nikalta hai: sachchai ka ek hi source"},
+    {"text": "Schema option Nest 12 me naya hai"}
+  ]},
+  {"head": ["", "class-validator DTO", "Schema (Zod aur saathi)"], "rows": [
+    ["Types aur rules", "Class par likhe jate hain", "Type schema se infer hota hai"],
+    ["Kahan milta hai", "Zyadatar maujooda Nest codebases me", "Naya code, frontends ke saath shared"],
+    ["Swagger CLI plugin aur mapped types", "Inke saath kaam karta hai", "Alag tareeke se handle hota hai"]
+  ]},
+  {"text": "Custom pipes"},
+  {"notes": [
+    {"text": "Raw value leta hai; wahi return karta hai jo handler ko milni chahiye"},
+    {"text": "Reject karne ke liye pipe ke andar BadRequestException throw karo"}
+  ]},
+  {"text": "Exceptions: errors response kaise bante hain"},
+  {"text": "Request handle karte waqt jo bhi throw hota hai wo Nest ki **exception layer** me aata hai. `HttpException` (ya koi built-in subclass) throw karo to client ko wahi status milta hai. Kuch aur throw karo to client ko plain 500 milta hai, taaki internal details leak na ho."},
+  {"notes": [
+    {"text": "Object poori body ko replace kar deta hai"},
+    {"text": "errorCode (Nest 12) clients ko switch karne ke liye stable value deta hai"},
+    {"text": "HttpException nahi hai: server par log hota hai, client se chhupa rehta hai"}
+  ]},
+  {"title": "Built-in exceptions", "head": ["Class", "Status", "Matlab"], "rows": [
+    ["`BadRequestException`", "400", "Input galat hai"],
+    ["`UnauthorizedException`", "401", "Tum kaun ho?"],
+    ["`ForbiddenException`", "403", "Main tumhe jaanta hu; tumhe allowed nahi"],
+    ["`NotFoundException`", "404", "Aisi koi cheez nahi"],
+    ["`ConflictException`", "409", "Maujooda state se takrata hai (duplicate email)"],
+    ["`UnprocessableEntityException`", "422", "Samajh aaya par process nahi ho sakta"],
+    ["`InternalServerErrorException`", "500", "Hamari galti"]
+  ]},
+  {"text": "Exception filters"},
+  {"text": "**Exception filter** error ko response me badalne ka kaam apne haath me le leta hai. Tab likho jab chahte ho ki har error ek hi shape me ho, ya kisi library error ko sensible status me translate karna ho."},
+  {"title": "common/all-exceptions.filter.ts", "notes": [
+    {"text": "Khaali @Catch() ka matlab sab kuch pakdo"},
+    {"text": "ArgumentsHost websockets aur RPC ke liye bhi kaam karta hai"},
+    {"text": "Asli cause log karo; client ko kabhi mat bhejo"}
+  ]},
+  {"title": "Ise register karo taaki ye DI use kar sake", "notes": [
+    {"text": "Global, aur container ke dwara bana hua. app.useGlobalFilters(new X()) kuch inject nahi kar sakta"}
+  ]},
+  {"title": "Ek missing task, trace karke", "messages": [
+    {"text": "GET /tasks/99"},
+    {"text": "findOne(99)"},
+    {"text": "throw NotFoundException"},
+    {"text": "tumhare JSON shape ke saath 404"}
+  ]},
+  {"text": "Ek type ke liye `@Catch(SomeError)` use karo, jaise database \"unique violation\" ko 409 me badalne ke liye. Filters ko method, controller ya globally bind kar sakte ho, aur ==jo sabse specific match kare wahi jeetta hai==. Filters sirf request chain ke errors dekhte hain: jis promise ko `await` karna bhool gaye, uska error unhe kabhi nahi milta."},
+  {"text": "Database error translate karo"},
+  {"text": "Real projects me ye sabse kaam ka chhota filter hai. PostgreSQL duplicate key ko code `23505` se report karta hai."},
+  {"notes": [
+    {"text": "Yahan sirf TypeORM query errors aate hain"},
+    {"text": "Default response format ko behtar status ke saath reuse karo"},
+    {"text": "Baaki sab logged 500 hi rehta hai"}
+  ]},
+  {"text": "Ise `APP_FILTER` se register karo. Agar catch-all filter bhi hai, to catch-all ko `providers` me **pehle** likho, taaki specific filter uske pehle try ho."},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["Invalid data accept ho gaya", "Koi `ValidationPipe` register nahi hai", "Globally add karo"],
+    ["Har field \"should not exist\" ke saath reject", "DTO properties par decorators nahi hain (whitelist ke saath)", "Har property ko decorate karo"],
+    ["Body kabhi validate nahi hui", "`@Body()` interface ya `any` type ka hai", "DTO class use karo"],
+    ["`?page=2` `@IsInt()` fail karta hai", "Value string hai", "`@Type(() => Number)`"],
+    ["Duplicate email par 500 aata hai", "Database error translate nahi hua", "Use pakdo aur `ConflictException` throw karo"]
+  ]},
+  {"q": "Service `new Error(\"connection refused 10.0.0.5\")` throw karti hai aur koi custom filter nahi hai. Client ko kya dikhega?", "options": [
+    "Poora message aur stack",
+    "Message ke saath 400",
+    "\"Internal server error\" ke saath 500",
+    "Request hang ho jayegi"
+  ], "why": "Unknown errors generic 500 ban jate hain taaki internal details private rahein. Asli error server par log hota hai."},
+  {"title": "Interview questions", "items": [
+    {"q": "DTO class hi kyun honi chahiye?", "a": "Validation decorators aur reflected parameter type ko runtime value chahiye. Interfaces compile time par gayab ho jate hain."},
+    {"q": "`whitelist` aur `forbidNonWhitelisted` kya karte hain?", "a": "Pehla undeclared properties hata deta hai. Doosra jodne par request 400 ke saath reject ho jati hai."},
+    {"q": "Pipe ya exception filter?", "a": "Pipe handler se pehle input ko transform ya validate karta hai. Filter tabhi chalta hai jab kuch throw hua ho, aur error response ka shape banata hai."}
+  ]},
+  {"title": "Khud try karo", "text": "Ek `dueDate` field add karo jo optional ho aur ISO date honi chahiye. Sahi result: `\"2026-12-31\"` accept hoti hai, `\"next week\"` par 400 aata hai jiske message me `dueDate` ka zikr ho, aur field chhod dene par bhi accept hota hai."},
+  {"items": [
+    "TypeScript types runtime input ko validate nahi karte.",
+    "DTO classes plus `whitelist` aur `transform` ke saath global `ValidationPipe`.",
+    "Nest 12 Zod jaisi Standard Schema libraries se bhi validate kar sakta hai.",
+    "`HttpException` subclasses throw karo; unknown errors 500 ban jate hain.",
+    "Exception filters ek error shape dete hain; DI ke liye `APP_FILTER` se register karo."
+  ]}
+ ]
+}

@@ -1,0 +1,171 @@
+{
+ "title": "Tumhari pehli LLM API call",
+ "summary": "API keys, request aur reply, chat history, stop reasons aur streaming.",
+ "part": "Part 3 · Using LLMs",
+ "blocks": [
+  {"text": "Chat app vs API"},
+  {"text": "Chat website ek finished product hai jo model ke **aas-paas** bana hai. Apna product banane ke liye tum model ko uski **API** se call karte ho: tumhara program internet par request bhejta hai aur reply paata hai. Aam taur par tum provider ka **SDK** use karte ho, ek library jo un requests ko normal functions me wrap kar deti hai."},
+  {"title": "Kaun kisse baat karta hai", "messages": [
+    {"text": "user ek sawaal type karta hai"},
+    {"text": "request + secret API key"},
+    {"text": "reply + token usage"},
+    {"text": "dikhane ke liye answer"}
+  ]},
+  {"text": "**API key** ek secret password hai jo tumhare account ko pehchanta hai, aur is se hui har call ka bill tumhe aata hai. Isiliye browser **tumhare** server se baat karta hai, aur key sirf server ke paas hoti hai."},
+  {"title": "API key ko kabhi front-end code me mat daalo", "text": "Browser ko jo bhi bheja jata hai use koi bhi padh sakta hai. Key ko **environment variable** (code ke bahar rakhi setting) me rakho, use kabhi Git me commit mat karo, aur provider ke dashboard me spending limit set karo. Agar key leak ho jaye to turant revoke karo."},
+  {"title": "Real life me", "text": "API ek restaurant counter hai. Tum ek fixed format me order slip dete ho (request), kitchen pakata hai (model), aur tumhe food aur bill ke saath ek tray milti hai (reply aur uska token usage). API key wo account hai jisme bill jata hai, isliye use public table par pada mat chhodo."},
+  {"text": "Ek baar setup, khaali folder se"},
+  {"text": "Tumhe Node.js ka current long-term support (LTS) version chahiye, 22 ya naya. Provider ke developer console me ek key banao, phir terminal me ye chalao. **Terminal** wo window hai jahan tum commands type karte ho."},
+  {"title": "Project setup (macOS ya Linux)", "notes": [
+    {"text": "Official SDK"},
+    {"text": "File edit karo aur asli values bharo"},
+    {"text": "Ye pehle commit se pehle karo, baad me nahi"},
+    {"text": "Node file ko environment variables me load kar leta hai, koi extra library nahi"}
+  ]},
+  {"text": "Claude ke saath local kaam ke liye Anthropic ke command line tool se ek browser sign-in bhi hai, `ant auth login`. SDK use bina key file ke utha leta hai. Servers aur deployed apps aam taur par key ya cloud platform ka apna login use karte hain."},
+  {"text": "Sabse chhoti kaam ki call"},
+  {"text": "Ye example Anthropic ka JavaScript SDK use karta hai. Ise `npm install @anthropic-ai/sdk` se install karo, phir `ANTHROPIC_API_KEY` aur `MODEL_NAME` set karo (documentation se ek current model ID). `await` ka matlab bas *aage badhne se pehle reply ka intezaar karo*."},
+  {"title": "hello.mjs", "notes": [
+    {"text": "Model ID ko config me rakho: models replace hote rehte hain"},
+    {"text": "Output tokens par hard cap (yahan zaruri hai)"},
+    {"text": "Poori conversation ke liye standing instructions"},
+    {"text": "Ab tak ki conversation, sabse purana pehle"},
+    {"text": "Reply blocks ki list hai; kuch thinking ho sakte hain, isliye text wala chuno"},
+    {"text": "Kyun ruka, aur tumhe kitne tokens ka bill hua"}
+  ]},
+  {"title": "Reply ki shape (trimmed)", "notes": [
+    {"text": "List kyunki ek reply me kai tarah ke blocks ho sakte hain"},
+    {"text": "end_turn matlab model normal tareeke se khatam hua"},
+    {"text": "Ise har call par log karo; ye tumhara bill hai"}
+  ]},
+  {"text": "`content` ka list hona lagbhag sabko uljhata hai. Ek parcel socho jisme kai items hain: shayad thinking, shayad text, shayad tool chalane ki request. Use kholo aur `text` label wale items chuno, ye maan kar mat chalo ki pehla wahi tumhara answer hai."},
+  {"title": "Teen roles", "head": ["Role", "Kaun likhta hai", "Kis liye"], "rows": [
+    ["`system`", "Tum, developer", "Behaviour, rules, tone, output format"],
+    ["`user`", "Insaan (ya tumhara code)", "Sawaal aur data"],
+    ["`assistant`", "Model", "Uske pehle ke replies, jo tum wapas bhejte ho"]
+  ]},
+  {"text": "Ek request trace karo"},
+  {"items": [
+    {"title": "Tumhara code request banata hai", "text": "`model`, `max_tokens: 2000`, system text aur ek user message."},
+    {"title": "SDK headers jodta hai aur bhejta hai", "text": "Tumhari key aur API version saath jate hain, HTTPS (encrypted) par."},
+    {"title": "Provider check karta hai", "text": "Key valid hai? Tumhari limits ke andar hai? Fields is model ke liye allowed hain? Nahi to error status milta hai aur kuch generate nahi hota."},
+    {"title": "Model generate karta hai", "text": "Tumhare messages ek token sequence ban jate hain (lecture 3), phir next-token loop chalta hai (lecture 1)."},
+    {"title": "Reply wapas aata hai", "text": "Content blocks, `stop_reason: \"end_turn\"`, aur `usage`, maan lo 27 input aur 41 output tokens."},
+    {"title": "Tumhara code use use karta hai", "text": "Stop reason check karo, text blocks ikatthe karo, usage log karo."}
+  ]},
+  {"text": "SDK tumhare liye kya bhejta hai"},
+  {"title": "Wahi idea raw HTTP request ki tarah", "notes": [
+    {"text": "Ek web address request receive karta hai"},
+    {"text": "Key ek header me travel karti hai"},
+    {"text": "API version; naye versions behaviour badal sakte hain, isliye docs check karo"},
+    {"text": "Body plain JSON hai"}
+  ]},
+  {"text": "Koi jaadu nahi hai: LLM call ek normal HTTPS request hai jisme JSON body hoti hai. Jo bhi language web requests kar sakti hai use use kar sakti hai. SDK types, retries aur streaming helpers jodta hai."},
+  {"text": "Realistic: beech me tumhara apna server"},
+  {"text": "Ye wahi arrangement hai jo pehle diagram me tha. Browser sirf sawaal bhejta hai. Server key rakhta hai, input size limit karta hai aur sirf text wapas karta hai. Ye Node ka built-in web server aur ek **fake** model client use karta hai, isliye bina key ke chalta hai. Ise asli banane ke liye fake ki jagah `new Anthropic()` lagao."},
+  {"title": "server.mjs", "notes": [
+    {"text": "Fake: model ke aas-paas ki har cheez free me test karne deta hai"},
+    {"text": "Bahut bade input ko process karne ka paisa dene se pehle mana kar do"},
+    {"text": "Browser jo bhejta hai us par kabhi bharosa mat karo"},
+    {"text": "Usage server par log karo, jahan tum use jod sako"},
+    {"text": "Raw provider errors users ko forward mat karo"},
+    {"text": "Test calls. Real app me fixed port use karo aur ye hissa hata do"}
+  ]},
+  {"text": "Ek real public endpoint ko apna login ya rate limit bhi chahiye. Uske bina, jo bhi URL dhundh le wo tumhare paise kharch kar sakta hai, chahe tumhari key chhupi rahe."},
+  {"text": "Doosre providers bhi milte-julte hain"},
+  {"text": "Naam alag hote hain, ideas same. Ye wahi request OpenAI ke SDK me uske **Responses API** ke saath hai. Tumhe kai tutorials me aur uska format copy karne wale tools me purana `chat.completions` style bhi dikhega."},
+  {"tabs": [
+    {"label": "OpenAI Responses", "notes": [
+      {"text": "System prompt ka role nibhata hai"},
+      {"text": "Output cap, reasoning tokens samet"}
+    ]},
+    {"label": "OpenAI-style chat", "notes": [
+      {"text": "Yahan system prompt pehla message hai (kuch models ise \"developer\" kehte hain)"}
+    ]}
+  ]},
+  {"text": "Open-weight model khud chalana"},
+  {"text": "**Ollama** jaise tools open-weight model download karke use tumhare apne computer par serve karte hain. In local servers me se kai OpenAI chat format copy karte hain, isliye wahi SDK use ho jata hai, bas use apni machine par point karna hota hai."},
+  {"title": "local.mjs", "notes": [
+    {"text": "Company server ki jagah tumhari apni machine"},
+    {"text": "Chhote models bade hosted models se kaafi kamzor hote hain"}
+  ]},
+  {"text": "Model names me aksar ek size hota hai jaise *8B*, matlab 8 billion parameters, aur ek tag jaise *base* ya *instruct*. Size aur tag se lagbhag pata chal jata hai ki kya ummeed rakhni hai."},
+  {"text": "Conversation: history tum rakhte ho"},
+  {"text": "Model stateless hai, isliye chat jaari rakhne ke liye tum uska reply apni list me jodte ho aur naye sawaal ke saath poori list dobara bhejte ho."},
+  {"title": "chat.mjs", "notes": [
+    {"text": "Naya sawaal history me jodo"},
+    {"text": "Har baar sab kuch bhejo"},
+    {"text": "Reply blocks ko bilkul waise store karo jaise wapas aaye"},
+    {"text": "Isliye kaam karta hai kyunki pehla turn dobara bheja gaya"}
+  ]},
+  {"title": "Har turn ke saath input badhta hai", "caption": "Illustrative: har turn me 200 naye tokens. Turn 4 tak tumne total 2,000 input tokens ka paisa diya hai, 800 ka nahi.", "rows": [
+    {"label": "turn"},
+    {"label": "input sent"}
+  ]},
+  {"text": "Ye aise hai jaise kisi ko chitthi likhna jo har reply ke baad sab bhool jata hai, to har chitthi me ab tak ka poora patrachaar hona chahiye. Newest sawaal ek line ka ho sakta hai, par paisa sab bhejne ka lagta hai."},
+  {"text": "Image bhejna"},
+  {"text": "Jo model images leta hai uske saath `content` ek list ban jata hai jisme image block aur text block mile hote hain. Images URL se ya **base64** me bheji jati hain, jo file ko plain text ki tarah likhne ka ek tarika hai."},
+  {"title": "Tasveer ke saath ek user message", "notes": [
+    {"text": "Tasveer, address se"},
+    {"text": "Uske baare me tumhara sawaal"}
+  ]},
+  {"text": "Hamesha check karo ki kyun ruka"},
+  {"title": "Stop reasons (Anthropic ke naam)", "head": ["`stop_reason`", "Matlab", "Kya karna hai"], "rows": [
+    ["`end_turn`", "Normal tareeke se khatam hua", "Answer use karo"],
+    ["`max_tokens`", "Tumhara cap pahunch gaya, isliye kat gaya", "Cap badhao ya kam maango"],
+    ["`stop_sequence`", "Tumhari set ki hui stop string produce hui", "Answer use karo"],
+    ["`tool_use`", "Chahta hai ki tumhara code ek function chalaye", "Use chalao aur result wapas bhejo"],
+    ["`refusal`", "Safety reasons se decline kiya", "Ek helpful message dikhao; use parse mat karo"],
+    ["`pause_turn`", "Lambe server-side tool run (jaise web search) ne pause kiya", "Reply jaisa hai waisa wapas bhejo, taaki wo continue kare"],
+    ["`model_context_window_exceeded`", "Reply ne context window bhar di", "Kata hua maano; input chhota karo"]
+  ]},
+  {"text": "Ye table poori list nahi hai, isliye unknown values ko safely handle karo. Doosre providers alag naam use karte hain: OpenAI chat responses me kate hue answer me `finish_reason: 'length'` hota hai; Responses API me reply me `status: 'incomplete'` hota hai."},
+  {"title": "Thinking usi budget se chalti hai", "text": "Jo models answer se pehle sochte hain unme thinking tokens output cap ke andar count hote hain. Bahut chhota `max_tokens` kisi visible text ke aane se pehle hi khatam ho sakta hai. Kaafi jagah chhodo."},
+  {"text": "Streaming: words aate hi dikhao"},
+  {"text": "Lamba answer aane me kai seconds lag sakte hain. **Streaming** me server generate hote hi chhote pieces bhejta hai, isliye user ko text lagbhag turant dikhta hai. Isse lambi requests par timeouts bhi bachte hain."},
+  {"title": "stream.mjs", "notes": [
+    {"text": "Same fields jo pehle the, bas piece by piece aate hain"},
+    {"text": "Visible text ke har naye bit par call hota hai"},
+    {"text": "Poora message, stop reason aur usage bhi deta hai"}
+  ]},
+  {"text": "Jab call fail ho"},
+  {"title": "HTTP status codes jo tumhe milenge", "head": ["Code", "Matlab", "Retry?"], "rows": [
+    ["400", "Tumhari request galat hai (bad field, bahut lambi)", "Nahi, theek karo"],
+    ["401 / 403", "Galat ya unauthorised key", "Nahi"],
+    ["413", "Request body me bahut zyada bytes hain (bahut badi file)", "Nahi, kam bhejo"],
+    ["429", "Rate limit, ya spending cap pahunch gaya", "Rate limit: haan, wait ke baad. Spending cap: nahi"],
+    ["500 aur upar", "Provider ki problem; Anthropic \"overloaded\" ke liye 529 use karta hai", "Haan, wait ke baad"]
+  ]},
+  {"text": "Official SDKs temporary errors ko pehle se kuch baar retry kar lete hain aur tumhe timeout set karne dete hain. Ye retry logic kaise kaam karta hai wo limits aur cost wale lecture me dekhoge."},
+  {"title": "errors.mjs: failures ko type ke hisaab se handle karo", "notes": [
+    {"text": "Is SDK me milliseconds. Retries built-in hain; 2 default hai"},
+    {"text": "Sabse specific classes pehle"},
+    {"text": "Baaki har API failure, 400 aur 500 samet"},
+    {"text": "Tumhare apne code ka bug nigla nahi jana chahiye"}
+  ]},
+  {"title": "Pehle din ki problems", "head": ["Tum kya dekhte ho", "Cause", "Fix"], "rows": [
+    ["401 authentication error", "Key load nahi hui ya galat type hui", "`--env-file=.env` ke saath chalao; variable name check karo"],
+    ["Error ki model nahi mila", "`MODEL_NAME` set nahi ya retire ho chuka", "Docs se current ID copy karo"],
+    ["`Cannot use import statement`", "File ko purane-style CommonJS maana ja raha hai", "Use `.mjs` naam do ya `\"type\": \"module\"` set karo"],
+    ["Browser me CORS error", "Front-end code se provider ko call kar rahe ho", "Iske badle apne server ko call karo"],
+    ["`content[0].text` undefined hai", "Pehla block text block nahi hai", "Blocks ko `type` se filter karo"],
+    ["Model ko pichhle turn ki yaad nahi", "History dobara nahi bheji", "`messages` list rakho aur bhejo"]
+  ]},
+  {"title": "Khud try karo", "text": "`server.mjs` ko jaisa hai waisa chalao, key ki zarurat nahi. Sahi result upar dikhayi gayi teen lines hain. Phir 4,000 characters se lamba teesra test sawaal jodo (`'x'.repeat(5000)`): tumhe status **413** dikhna chahiye. Agar tumhare paas key hai, to fake ko real client se replace karo aur check karo ki print hue token counts tumhare sawaal ki length ke saath badalte hain."},
+  {"text": "Shuru me poora reply object ek baar print karke dekho. Asli shape dekhne se ek ghante ki guessing bach jati hai."},
+  {"q": "Tumhara answer sentence ke beech me khatam ho jata hai. Pehle kya check karoge?", "options": ["Temperature", "Stop reason, ye dekhne ke liye ki output cap hit hua ya nahi", "Tokenizer version", "Key expire hui ya nahi"], "why": "max_tokens (ya length / incomplete) stop reason ka matlab output kat gaya."},
+  {"q": "Web app ki API key kahan rehni chahiye?", "options": ["React code me", "Public config file me", "Tumhare server par, environment variable ya secret store me", "URL me"], "why": "Browser ko jo bhi ship hota hai wo public hai. Provider ko sirf tumhara server call kare."},
+  {"title": "Interview corner", "items": [
+    {"q": "Stateless API ke saath multi-turn chat kaise kaam karti hai?", "a": "Application messages store karti hai aur har nayi request ke saath history bhejti hai, jab wo badhti hai to use trim ya summarise karte hue."},
+    {"q": "System prompt kis liye hota hai?", "a": "Developer ki set ki hui instructions jo poori conversation par lagti hain: role, rules, tone aur format."},
+    {"q": "Stream kyun karein?", "a": "User ko output jaldi dikhta hai aur lambi generations HTTP timeouts se bachti hain. Total generation time lagbhag same rehta hai."}
+  ]},
+  {"items": [
+    "Models ko apne server se secret key ke saath call karo",
+    "Request me model, output cap, instructions aur messages hote hain",
+    "Chat history tum rakhte ho aur dobara bhejte ho",
+    "Stop reason check karo aur token usage log karo",
+    "Lambe answers stream karo; sirf temporary errors retry karo"
+  ]}
+ ]
+}

@@ -1,0 +1,86 @@
+{
+ "title": "Success measures ke saath scoping",
+ "summary": "Ek uljhi hui problem ko ek chhote first release me badlo, aur ek aisa number rakho jo bataye ki kaam kiya ya nahi.",
+ "part": "Part 2 · Understand the problem",
+ "blocks": [
+  {"text": "Scope ek aisa promise hai jiski seemayein hoti hain"},
+  {"text": "**Scoping** ka matlab hai ye tay karna ki pehle kya banaoge, kya chhodoge, kitne time tak koshish karoge, aur dono taraf result ko kaise judge karengi. Iske bina project chupke chupke badhta rehta hai, jab tak koi bata hi nahi sakta ki wo succeed hua ya nahi."},
+  {"title": "Problem se scoped pilot tak", "steps": [
+   {"label": "Possible solutions ki list banao", "sub": "Boring wale bhi rakho, jaise folder saaf karna"},
+   {"label": "Value aur effort ko score karo", "sub": "Kitna dard hatata hai, aur kitna mushkil hai"},
+   {"label": "Ek narrow slice chuno", "sub": "Ek user group, ek task, ek data source"},
+   {"label": "Measures aur date tay karo", "sub": "Aaj ka baseline, target, decision day"}
+  ]},
+  {"title": "BrightHome ke options, score ke saath", "head": ["Option", "Value", "Effort", "Risk", "Verdict"], "rows": [
+   ["Warranty folder ko tidy karo", "Medium", "Low", "Low", "Phir bhi kar do, baaki sab me madad karta hai"],
+   ["Agents ke liye search tool jo rule aur uska source dikhaye", "High", "Medium", "Medium", "**First pilot**"],
+   ["Poori reply draft karna", "Medium", "Medium", "Medium", "Baad me, jab rules reliably mil jaayein"],
+   ["Chatbot jo customers se baat kare", "Chale to High", "High", "High", "Abhi nahi"],
+   ["Automatic refund decisions", "Unclear", "High", "Very high", "Out of scope"]
+  ]},
+  {"text": "List me hamesha ek non-AI option rakho. Kabhi kabhi saaf kiya hua folder aur ek naming rule ek din me aadhi problem solve kar dete hain, aur ye bolna kisi bhi demo se zyada bharosa dilata hai."},
+  {"text": "Success measures"},
+  {"text": "**Success measure** wo cheez hai jise tum pehle aur baad me ginti ya check kar sako. Pehle **baseline** record karo, yaani aaj cheezein kaisi hain. Iske bina tum bas itna keh sakte ho ki log khush lag rahe hain."},
+  {"title": "Measure ke teen kisam", "head": ["Kind", "Kis sawaal ka jawab deta hai", "BrightHome example"], "rows": [
+   ["**Outcome**", "Kya business problem behtar hui?", "Warranty ticket resolve hone ka median time"],
+   ["**Quality**", "Kya answers sahi hain?", "Un test questions ka share jahan sahi rule dikhaya gaya"],
+   ["**Guardrail**", "Kya hamne kuch aur tod diya?", "Expired rule quote karne wali replies badhni nahi chahiye"]
+  ]},
+  {"text": "Guardrail tumhe galat game jeetne se rokta hai. Agar agents replies check karna band kar dein to replies bahut tez ho jaati hain. Akeli speed ise success bol degi."},
+  {"title": "Build karne se pehle baseline naapo", "notes": [
+   {"text": "Customer ka real data, meeting me kiya hua andaza nahi."},
+   {"text": "Koi bhi result dekhne se pehle target likh lo."},
+   {"text": "Median ko kuch bahut lambe tickets upar nahi kheenchte."},
+   {"text": "Dono print karne se dikhta hai ki lambi tail average ko kitna kheench deti hai."}
+  ]},
+  {"q": "Ek pilot report karta hai ki agents ko \"tool bahut pasand hai\". Shuru hone se pehle koi numbers record nahi hue the. Sabse badi kamzori kya hai?", "options": ["Koi baseline nahi hai, isliye improvement dikhaya nahi ja sakta", "Agents kabhi reliable nahi hote", "Tool ko achha design chahiye", "Kuch nahi, enthusiasm hi sabse achha measure hai"], "why": "Tool pasand aana matter karta hai, lekin before value ke bina koi nahi bata sakta ki kaam tez ya behtar hua ya nahi."},
+  {"text": "Walkthrough: options ko score karna"},
+  {"text": "\"High\" aur \"low\" judgements hain, aur ye batana ki tum wahan kaise pahunche unhe challenge karna aasaan bana deta hai. Ek simple tarika: value, effort aur risk ko 1 se 5 ka number do, phir value ko uski cost ke saath compare karo."},
+  {"title": "Discussion shuru karne ke liye ek mota score", "notes": [
+   {"text": "Zyada value score badhati hai. Zyada effort ya risk use ghatata hai."},
+   {"text": "Ranking ek baat-cheet ka point hai, arithmetic se liya gaya decision nahi."}
+  ]},
+  {"text": "Dhyan do ki folder tidy karna sabse upar aata hai kyunki wo bahut sasta hai, phir bhi akela wo time target tak nahi pahunch sakta. Isliye pehle kuch dinon me wo karo aur saath me search tool ka pilot bhi."},
+  {"title": "Value versus effort", "caption": "Left me kam effort, upar zyada value. Pehle upar left dekho."},
+  {"text": "Scope likho"},
+  {"title": "Ek page ka pilot scope", "notes": [
+   {"text": "Ek chhota, willing group honest feedback deta hai aur nuksan limit karta hai."},
+   {"text": "Jab koi ek aur cheez maange, tab sabse kaam ki line."},
+   {"text": "Abhi agree hua threshold baad me result ko achha dikhane ke liye hilaya nahi ja sakta."},
+   {"text": "Customer ki bhi duties hoti hain. Unke bina date real nahi hai."},
+   {"text": "Rukna ek normal outcome ke roop me likha hai, failure ke roop me nahi."}
+  ]},
+  {"title": "Real life me", "text": "Kitchen ka quote dene wala builder likhta hai ki kya included hai, kya nahi, owner ko kya arrange karna hai, aur inspection kab hogi. Ye bharose ki kami nahi hai. Ye us behes ko rokta hai jo \"maine socha tha flooring bhi isi me hai\" se shuru hoti hai."},
+  {"text": "Assumptions aur risks, jaldi likho"},
+  {"title": "Pilot ke liye ek chhoti risk list", "head": ["Assumption ya risk", "Kaise pata karoge", "Agar galat nikla"], "rows": [
+   ["Documents current hain", "Senior agent week 1 me review karta hai", "Aur build karne se pehle documents fix karo"],
+   ["Documents ko text ke roop me padha ja sakta hai", "Day 1 par dus kholkar dekho", "Text recognition jodo, ya source files maango"],
+   ["Agents ke paas test karne ka time hai", "Abhi hafte ke do slots book karo", "Doosre volunteers chuno ya date khisko"],
+   ["Security model provider ko approve karti hai", "Week 1 me data flow bhejo", "Approved option use karo, quality dobara test karo"]
+  ]},
+  {"text": "Har line ka ek early check hai. Jis risk list me pata karne ka tarika nahi, wo sirf chintaon ki list hai."},
+  {"text": "Jab nayi requests aati hain"},
+  {"text": "Aayengi hi. Mana mat karo, aur chupchap haan bhi mat bolo. Batao ki iski cost kya hogi: \"Hum Hindi tickets add kar sakte hain. Date lagbhag do hafte aage jaayegi, ya hum reply drafting hata denge. Aap kya prefer karenge?\" Customer real information ke saath trade chunta hai."},
+  {"title": "Apne assumptions ka naam lo", "text": "Likho \"ye plan maanta hai ki documents current hain aur text ke roop me padhe ja sakte hain\". Jab koi assumption galat nikle, tum bina kisi ko dosh diye plan dobara khol sakte ho."},
+  {"q": "BrightHome ke pehle pilot ke liye sabse achha success measure kaun sa hai?", "options": ["Tool sabse naya model use karta hai", "Team 5,000 lines of code likhti hai", "Median warranty ticket time 10.5 se 6 minutes tak aaye bina zyada wrong rule quotes ke", "Demo par taaliyan milti hain"], "why": "Isme baseline, target aur guardrail hain, aur ye technology ke bajay business problem ko describe karta hai."},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [
+   ["\"Hum ho gaye?\" ka koi answer nahi", "Koi threshold likha nahi", "Numbers aur decision date par agree karo"],
+   ["Har hafte nayi requests", "\"Not in\" list nahi hai", "Wo likho, aur additions ko trades ki tarah treat karo"],
+   ["Measures behtar hote hain par users shikayat karte hain", "Galat cheez naapi gayi", "Quality ya guardrail measure jodo"],
+   ["Pilot shuru hone se pehle hi slip ho jaata hai", "Access ya expert time secure nahi hua", "Customer duties ko naam aur dates ke saath scope me daalo"]
+  ]},
+  {"title": "Khud try karo", "text": "Discovery lecture me jo problem note ki thi, uske liye ek page ka pilot scope likho. Sahi result me ye hona chahiye: ek user group, kam se kam do items wali \"not in\" line, aaj ki value aur target ke saath ek measure, ek guardrail, ek end date, aur possible decisions jisme stop bhi shamil ho."},
+  {"title": "Interview angle", "items": [
+   {"q": "Ek vague request ko scope kaise karoge?", "a": "Problem, users aur volume confirm karunga, kuch solutions list karunga, wo sabse narrow chunuga jo value prove kare, jo excluded hai wo likhunga, baseline, target aur guardrail set karunga, aur decision date fix karunga."},
+   {"q": "Customer first release me sab kuch chahta hai. Kya bologe?", "a": "Samjhaunga ki narrow slice real users tak jaldi pahunchti hai aur risks jaldi dikhati hai. Baaki cheezon ka order agree karunga, taaki kuch fenka hua na lage."},
+   {"q": "Agar outcome ko seedha naap hi na sako to?", "a": "Koi proxy use karunga jise check kiya ja sake, jaise labelled sample ya cases ka weekly review, aur saaf bolunga ki ye proxy hai."}
+  ]},
+  {"items": [
+   "Scope batata hai **kya in hai, kya out hai, kitne time tak aur kaise judge hoga**.",
+   "Build karne se pehle baseline record karo.",
+   "Outcome, quality aur guardrail measures ek saath use karo.",
+   "Nayi requests ko trades ki tarah lo, haan ya na ki tarah nahi.",
+   "Decision date agree karo, aur maano ki rukna bhi sahi jawab ho sakta hai."
+  ]}
+ ]
+}

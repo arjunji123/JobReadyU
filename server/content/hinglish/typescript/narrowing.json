@@ -1,0 +1,157 @@
+{
+ "title": "Narrowing, guards & discriminated unions",
+ "summary": "TS if-blocks ke andar union types ko kaise refine karta hai, custom guards kaise likhte hain, aur discriminated unions se state kaise model karte hain.",
+ "part": "Part 2 · Shaping data",
+ "blocks": [
+  {"text": "Narrowing kya hai"},
+  {"text": "`string | number` jaisa union tab tak kaam ka nahi jab tak pata na chale ki asal me kaun sa hai. **Narrowing** wo hai jisme TS tumhara control flow (`if`, `switch`, early `return`) follow karta hai aur har branch ke andar type ko chhota kar deta hai. Tumhe kuch annotate nahi karna padta; compiler bas *tumhare checks padhta hai*."},
+  {"title": "string | number | null type ki value ko narrow karna", "steps": [
+   {"label": "value", "sub": "string | number | null"},
+   {"label": "if (value == null) return", "sub": "ab string | number"},
+   {"label": "typeof value === \"string\"", "sub": "branch: string"},
+   {"label": "else", "sub": "jo bacha: number"}
+  ], "edges": ["null ko rule out karo", "test", "bacha hua"]},
+  {"title": "narrowing-basics.ts", "notes": [
+   {"text": "Equality check union se null hata deta hai"},
+   {"text": "typeof classic primitive guard hai"},
+   {"text": "Early return ke baad sirf number bacha: flow analysis"},
+   {"text": "Truthiness check undefined hata deta hai"}
+  ]},
+  {"text": "TypeScript tumhare `if`s ko waise hi padhta hai jaise tum padhte ho. `if (value === null) return` ke baad wo jaanta hai ki neeche ki har line par null impossible hai. Tum kuch convert nahi kar rahe. Tum **options ko rule out** kar rahe ho jab tak ek na bach jaye."},
+  {"title": "Suspects ko rule out karta detective", "text": "Tum shuru karte ho \"ye string hai, number hai ya null\" se. Har check suspects hatata hai. `if (value === null) return;` ke baad function ke baaki hisse me null gaya, aur TypeScript tumhare liye ye yaad rakhta hai."},
+  {"text": "Built-in narrowing tools"},
+  {"title": "Sahi check chuno", "head": ["Check", "Kya narrow karta hai", "Kis liye use karein", "Gotcha"], "rows": [
+   ["`typeof x === \"string\"`", "primitives, function", "string, number, boolean, bigint, symbol, function", "`typeof null === \"object\"`"],
+   ["`x instanceof Date`", "class instances", "Error, Date, tumhari classes", "Realms ke beech / interfaces ke liye fail hota hai"],
+   ["`\"swim\" in animal`", "us key wale objects", "Alag object shapes ke unions", "Key exist karti hai ye check karta hai, uski value nahi"],
+   ["`x === y` / `x != null`", "literals, null/undefined", "null hatane ke liye; `!= null` dono hatata hai", "Truthiness se explicit behtar hai"],
+   ["`Array.isArray(x)`", "arrays", "string | string[]", "—"],
+   ["`if (x)` truthiness", "falsy values bahar", "Optional values", "`0`, `\"\"` bhi hat jate hain!"]
+  ]},
+  {"text": "**Truthiness** ka matlab hai JavaScript ka `if` ke andar kisi value ko true ya false maanna. Falsy values hain `false`, `0`, `-0`, `0n`, `\"\"`, `null`, `undefined` aur `NaN`. Table ke do words: **guard** wo check hai jo type ko narrow karta hai, aur **realm** ek alag JavaScript duniya hai jaise iframe, jiske paas `Array` aur `Error` ki apni copy hoti hai."},
+  {"title": "Truthiness ka trap", "text": "Agar `count` `number | undefined` hai, to `if (!count)` `0` ko bhi \"missing\" maan leta hai. Jab 0 aur \"\" valid values hon, to `if (count === undefined)` likho ya `||` ki jagah `??` use karo."},
+  {"text": "in aur instanceof action me"},
+  {"title": "in-instanceof.ts", "notes": [
+   {"text": "Sirf Fish me swim hai, isliye key decide karti hai"},
+   {"text": "Class se bani har cheez ke liye kaam karta hai"},
+   {"text": "Date handle ho gaya, to sirf string bacha"}
+  ]},
+  {"text": "Narrowing assignments ko follow karta hai, aur kho bhi sakta hai"},
+  {"title": "flow.ts", "notes": [
+   {"text": "TS track karta hai ki aakhri baar kya assign hua"},
+   {"text": "Callback reassignment ke baad chal sakta hai"},
+   {"text": "Ye baad ka change hi wajah hai ki TS check par bharosa nahi kar sakta"}
+  ]},
+  {"title": "Const me copy karo", "text": "Agar callback ke andar narrowing gayab ho jaye, to pehle value ko ek `const` me copy karo. `const` kabhi badal nahi sakta, isliye narrowed type har jagah valid rehta hai. TypeScript 5.4 se, last assignment ke baad bane callbacks me bhi narrowing bachi rehti hai."},
+  {"text": "catch me unknown errors handle karna"},
+  {"title": "catch.ts", "notes": [
+   {"text": "JS kuch bhi throw karne deta hai, isliye unknown imaandar type hai"},
+   {"text": "instanceof Error tak narrow karta hai aur .message unlock karta hai"}
+  ]},
+  {"q": "`const n: number | undefined = 0; const shown = n || 10;` `shown` kya hai, aur 0 ko bachane ke liye kya likhna chahiye?",
+   "options": [
+    "0, kuch badalna nahi",
+    "10; `n ?? 10` use karo",
+    "undefined; `n!` use karo",
+    "10; `n as number` use karo"
+   ],
+   "why": "`||` har falsy value ko replace karta hai, 0 ko bhi. `??` sirf `null` aur `undefined` ko replace karta hai."},
+  {"text": "Custom type guards"},
+  {"text": "Jab check built-ins ke liye bahut complex ho, to aisa function likho jiska return type **type predicate** ho: `value is Type`. Agar wo true return kare, to TS calling code me argument ko narrow kar deta hai."},
+  {"title": "guards.ts", "notes": [
+   {"text": "Predicate \"pet is Cat\" contract hai"},
+   {"text": "Guard ke saath filter sahi narrowed array return karta hai"}
+  ]},
+  {"title": "Guards imaandari par chalte hain", "text": "TypeScript verify nahi karta ki tumhare `value is Type` function ki body sahi hai ya nahi. Agar `isCat` dogs ke liye `true` return kare, to compiler tumhari baat maan lega. Guards chhote rakho aur unhe test karo."},
+  {"title": "inferred-guards.ts", "notes": [
+   {"text": "TS 5.5+ is arrow se predicate infer kar leta hai"},
+   {"text": "Boolean pass karne se type narrow nahi hota"}
+  ]},
+  {"text": "Assertion functions"},
+  {"text": "**Assertion function** ek aisa guard hai jo `false` return karne ki jagah throw karta hai. Uska return type `asserts value is Type` likha jata hai, matlab \"agar ye function return hua hi, to value ka wo type hai\"."},
+  {"title": "assert.ts", "notes": [
+   {"text": "Normally return hona type prove karta hai"},
+   {"text": "Baaki scope ke liye if-block ki zarurat nahi"}
+  ]},
+  {"text": "Discriminated unions: TS ki superpower"},
+  {"text": "Har variant ko ek shared **literal property** do (discriminant, aksar `type`, `kind` ya `status`). Use check karne se TS ko exactly pata chal jata hai ki tumhare paas kaun sa variant hai. Aise hi API results, Redux actions, form states aur reducers ko bina ugly optional fields ke model karte hain."},
+  {"text": "Ye ek form jaisa hai jiske upar tick box hai: \"card\" ya \"cash\". Jab dikh jaye ki kaun sa box tick hai, to pata chal jata hai ki neeche kaun se fields bhare hone chahiye. Optional fields se bhare ek hi object me \"cash\" ke saath card number aane se koi nahi rokta."},
+  {"left": {"title": "Optionals wala ek mota object", "items": [
+    "Impossible states allowed hain (`loading` ke saath `error`)",
+    "`data?` ko har jagah dobara check karna padta hai",
+    "Koi case bhool jana aasan hai"
+   ]},
+   "right": {"title": "Discriminated union", "items": [
+    "Sirf valid combinations exist karte hain",
+    "`status` se narrow karne par sahi fields unlock hote hain",
+    "Compiler unhandled cases flag karta hai"
+   ]}},
+  {"title": "Ek tag, ek set fields ka", "root": {"label": "Shape", "sub": "s.kind check karo", "children": [
+   {"label": "\"circle\"", "sub": "radius"},
+   {"label": "\"rect\"", "sub": "w, h"},
+   {"label": "\"square\"", "sub": "side"}
+  ]}},
+  {"text": "**Exhaustive** ka matlab hai \"har case handle hua\". Tum compiler se ye prove karwa sakte ho: saare cases ke baad kuch nahi bachta, to value ka type `never` hota hai. Use `never` variable me assign karna tabhi compile hota hai jab ye sach rahe."},
+  {"title": "exhaustive.ts", "notes": [
+   {"text": "discriminant par switch karne se har case me s narrow hota hai"},
+   {"text": "Yahan sirf s.radius dikhta hai, s.w error hota"},
+   {"text": "Saare cases ke baad s never hai. Naya Shape add karo to YEHI line error degi"}
+  ]},
+  {"text": "Ye `never` trick interviews me bonus points dilati hai. Naya variant add karo aur compiler har switch par laal ho jata hai, to refactors ke dauran bugs tumhare liye pakde jate hain."},
+  {"q": "`Shape` ke saare cases handle hone ke baad `default` branch me `s` ka type kya hai?",
+   "options": [
+    "Shape",
+    "unknown",
+    "never",
+    "undefined"
+   ],
+   "why": "Union ka har member eliminate ho gaya, to kuch nahi bacha: `never`. Use `never` variable me assign karna exhaustiveness prove karta hai."},
+  {"text": "Ek pattern jo baar-baar use hoga: success ya failure"},
+  {"text": "Errors throw karna type system ko dikhta nahi: function signature me kuch nahi batata ki wo kya throw kar sakta hai. Jin failures ki tum **umeed** karte ho, jaise galat user input, unke liye discriminated union return kar sakte ho, taaki caller ko dekhna hi pade."},
+  {"title": "result.ts", "notes": [
+   {"text": "ok tag hai: true ya false"},
+   {"text": "Check kiye bina value nahi padh sakte"},
+   {"text": "Ek check matching fields unlock kar deta hai"}
+  ]},
+  {"text": "satisfies: shape check karo bina widen kiye"},
+  {"text": "Annotation (`const x: T = ...`) value check karta hai lekin phir details **bhool jata** hai: `x` bas ek `T` rehta hai. `value satisfies T` likhne se check bhi hota hai aur jo TypeScript ne infer kiya wo **bachta** bhi hai."},
+  {"title": "satisfies.ts", "notes": [
+   {"text": "Annotation ne bhula diya ki kaun si value kaun si hai"},
+   {"text": "Har entry validate karo, precise types rakho"},
+   {"text": "Exact keys bhi yaad rehti hain"}
+  ]},
+  {"title": "Apne code se narrow karne ke teen tareeke", "head": ["Style", "Return type", "Fail hone par", "Kab use karein"], "rows": [
+   ["Inline check", "koi nahi", "else branch", "Ek baar ke liye"],
+   ["Type guard", "`v is T`", "false return karta hai", "Jab branch karna ho"],
+   ["Assertion function", "`asserts v is T`", "throw karta hai", "Jab bad data bug ho"]
+  ]},
+  {"items": [
+   "Khud **discriminant** check karo (`state.status`), ye nahi ki koi field exist karti hai ya nahi.",
+   "Tag ko literal type rakho. Agar wo `string` me widen ho gaya, to narrowing kaam karna band kar deti hai.",
+   "Narrowing ke baad destructure karo, ya tag ko uske data ke saath ek hi statement me destructure karo.",
+   "Agar TypeScript computed key se dobara padhi hui property ko narrow karne se mana kare, to pehle use `const` me rakh lo."
+  ]},
+  {"q": "Ek function ka return type `v is User` hai lekin body sirf `return true` hai. Kya hoga?",
+   "options": [
+    "Compile error",
+    "Compile ho jata hai, aur galat data ko User maan liya jata hai",
+    "TypeScript missing checks add kar deta hai",
+    "Ye hamesha never me narrow karta hai"
+   ],
+   "why": "Compiler predicate par bharosa karta hai. Body ki zimmedari tumhari hai, isliye guards ko kisi bhi aur code ki tarah test karo."},
+  {"title": "Khud try karo", "text": "Ek payment ko `card` (jisme `last4` hai), `upi` (jisme `upiId` hai) ya `cash` ke roop me model karo, `method` field ke saath. `switch` aur `default` me `never` check ke saath `receipt(p)` likho. Sahi result: ye compile hota hai; chautha method `wallet` add karne par `default` wali line tab tak fail hoti hai jab tak use handle na karo."},
+  {"title": "Interview round", "items": [
+   {"q": "Discriminated union kya hai aur kyun use karte hain?", "a": "Object types ka union jo ek literal-typed property (tag) share karte hain. Tag check karne se ek variant tak narrow ho jata hai. Ye illegal states ko represent hi nahi hone deta aur `never` ke through exhaustive switch checking deta hai."},
+   {"q": "Type guard vs type assertion?", "a": "Guard asli runtime check karta hai jise TS narrowing ke liye use karta hai. Assertion (`as`) koi check nahi karta; bas compiler ko override karta hai. Guards prefer karo."},
+   {"q": "`catch (e)` ka type `unknown` kyun hai?", "a": "Kyunki JS koi bhi value throw kar sakta hai. `useUnknownInCatchVariables` (strict ka hissa) ke saath, `e.message` padhne se pehle narrow karna padta hai, jaise `e instanceof Error`."}
+  ]},
+  {"items": [
+   "Narrowing = TS control flow follow karta hai (`typeof`, `instanceof`, `in`, equality, truthiness, early return).",
+   "Truthiness se savdhan: ye `0` aur `\"\"` bhi hata deta hai.",
+   "Custom guards `x is T` use karte hain; assertion functions `asserts x is T`. Dono tumhari imaandari par tike hain.",
+   "Discriminated unions + `switch` + `never` = exhaustive, refactor-proof code.",
+   "`satisfies` value ko type ke against validate karta hai bina uska precise inferred type khoye.",
+   "Agar variable reassign ho to callbacks me narrowing kho sakti hai; `const` use bachaye rakhta hai."
+  ]}
+ ]
+}

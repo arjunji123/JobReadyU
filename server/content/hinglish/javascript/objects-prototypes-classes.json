@@ -1,0 +1,110 @@
+{
+ "title": "Objects, Prototypes aur Classes",
+ "summary": "Object basics, property descriptors, prototype chain, class asal me kaise kaam karti hai, aur inheritance.",
+ "part": "Part 4 · Objects & Data",
+ "blocks": [
+  {"text": "Objects: sab kuch rakhne wala container"},
+  {"text": "Tumne objects ko simple records ki tarah use kiya hai. Ab poori tasveer dekho. Object **key-value pairs** ka collection hota hai. Keys strings ya symbols hoti hain; values kuch bhi ho sakti hain, functions bhi (tab unhe methods kehte hain). JS me lagbhag har non-primitive cheez andar se object hai: arrays, functions, dates, regular expressions (text patterns), yahan tak ki class **instances** (`new` se bane objects) bhi."},
+  {"title": "Modern object literal features", "notes": [
+    {"text": "Property shorthand: variable ka naam hi key ban jata hai"},
+    {"text": "Square brackets key ko runtime par compute karte hain"},
+    {"text": "Getter: property ki tarah access hota hai, function ki tarah chalta hai"},
+    {"text": "Object.hasOwn(obj, key) (ES2022) obj.hasOwnProperty(key) ki jagah leta hai"},
+    {"text": "fromEntries entries ka ulta hai, objects ko transform karne me kaam aata hai"}
+  ]},
+  {"text": "Copying: shallow vs deep"},
+  {"title": "References kaat lete hain", "notes": [
+    {"text": "Assignment reference copy karta hai, object nahi"},
+    {"text": "Spread aur Object.assign sirf ek level copy karte hain"},
+    {"text": "structuredClone (built in) nested data, Dates, Maps, Sets handle karta hai. Functions clone nahi kar sakta"}
+  ]},
+  {"title": "JSON trick: uski limits jaano", "text": "`JSON.parse(JSON.stringify(obj))` bhi deep-copy karta hai, par wo `undefined`, functions aur symbols gira deta hai, Dates ko strings bana deta hai, aur circular references par error throw karta hai (aisa object jisme wo khud ho, seedha ya ghuma kar). `structuredClone` ko pasand karo."},
+  {"q": "`const copy = { ...original }` ke baad `copy.address.city = \"Goa\"` `original.address.city` ko bhi badal deta hai. Kyun?", "options": ["Spread deep copy hai", "Spread sirf top level copy karta hai, nested objects shared references hain", "const objects ko shared bana deta hai", "Ye nahi badalta"], "why": "Spread shallow hai: `address` ek object hai, isliye sirf reference copy hua. `structuredClone` use karo ya nested hissa bhi copy karo."},
+  {"title": "Real life me", "text": "Prototype ek shared office handbook hai. Har employee apna name badge (own properties) khud rakhta hai, par handbook ki private copy koi nahi rakhta. Jab kisi ko koi procedure nahi pata hota, wo shared copy me dekhta hai, aur ek page theek karne se sabke liye theek ho jata hai."},
+  {"text": "Property descriptors (property ke peeche kya chhupa hai)"},
+  {"title": "Properties ko control karna", "notes": [
+    {"text": "defineProperty ke defaults sab false hain, normal assignment ke ulta"},
+    {"text": "Sloppy mode me chup-chaap ignore, strict mode me TypeError"},
+    {"text": "Freeze shallow hai: nested objects mutable rehte hain"}
+  ]},
+  {"text": "Prototype chain"},
+  {"text": "Har object ka ek chhupa hua link doosre object se hota hai jise uska **prototype** kehte hain. Jab tum `obj.x` padhte ho aur `obj` me `x` nahi hota, to JS link follow karke prototype me try karta hai, phir uske prototype me, aur aise hi tab tak jab tak property mil na jaye ya `null` aa jaye. Ye **prototypal inheritance** hai aur isi se arrays ko `.map` milta hai bina har array ke apni copy rakhe."},
+  {"title": "Dog instance ki prototype chain", "steps": [
+    {"label": "rex", "sub": "own: name, breed"},
+    {"label": "Dog.prototype", "sub": "bark(), constructor"},
+    {"label": "Animal.prototype", "sub": "eat(), sleep()"},
+    {"label": "Object.prototype", "sub": "toString, hasOwnProperty"},
+    {"label": "null", "sub": "chain ka end"}
+  ], "edges": ["[[Prototype]]", "[[Prototype]]", "[[Prototype]]", "[[Prototype]]"], "caption": "rex.eat(): rex par nahi, Dog.prototype par nahi, Animal.prototype par mil gaya. rex.fly(): null tak pahunch gaya, result undefined."},
+  {"text": "Socho kisi family se recipe pooch rahe ho. Pehle apni notebook dekhte ho. Wahan nahi hai to mummy se poochte ho, phir nani se, jab tak kisi ke paas ho ya koi bacha na ho (`undefined`). Methods har object me copy nahi hote. Zarurat padne par unhe **dhoondha** jata hai."},
+  {"title": "Bina class keyword ke prototypes", "notes": [
+    {"text": "Methods prototype par jaate hain taaki SAARE instances ek hi copy share karein"},
+    {"text": "Parent ke fields naye object par initialise karo"},
+    {"text": "Aisa object banao jiska prototype Animal.prototype ho aur use Dog.prototype bana do"},
+    {"text": "Purane __proto__ accessor ki jagah Object.getPrototypeOf pasand karo"},
+    {"text": "instanceof chain par chalkar Animal.prototype dhoondhta hai"}
+  ]},
+  {"title": "__proto__ vs prototype (confusing jodi)", "head": ["", "`__proto__` / `[[Prototype]]`", "`prototype`"], "rows": [
+    ["Kahan hota hai", "har object par", "sirf functions par (constructors, classes)"],
+    ["Kis par point karta hai", "us object par jisse wo inherit karta hai", "us object par jisse **instances inherit karenge**"],
+    ["Kaun set karta hai", "`Object.create`, `new`, `Object.setPrototypeOf`", "JS har normal function ke liye banata hai"],
+    ["Relation", "`rex.__proto__ === Dog.prototype`", "`Dog.prototype.constructor === Dog`"]
+  ]},
+  {"text": "Yaad rakho: prototype = 'wo blueprint jisse bachche banenge', __proto__ = 'mere parent se mera apna link'. `new Dog()` ka poora kaam is link ko jodna hai: instance.__proto__ = Dog.prototype."},
+  {"title": "Object.create: constructors ke bina prototypes", "notes": [
+    {"text": "bike ka apna describe nahi hai: chain se ek level upar mil gaya"},
+    {"text": "Null-prototype objects \"constructor\" ya \"__proto__\" jaise key clashes se bachate hain"}
+  ]},
+  {"text": "Classes: prototypes ke upar dost jaisa syntax"},
+  {"text": "ES6 `class` koi naya inheritance model nahi lata. Andar se methods ab bhi `Class.prototype` par hi baithte hain aur `extends` ab bhi prototype chain jodta hai. Jo milta hai wo hai saaf syntax, private fields, `static`, aur `super`."},
+  {"title": "Ek poori class", "notes": [
+    {"text": "static members class par rehte hain, Account.bankName ki tarah call karo"},
+    {"text": "# field ko private banata hai. Subclasses bhi use chhoo nahi sakte"},
+    {"text": "Setter ke bina getter = read-only property"},
+    {"text": "this return karne se calls chain ho jaati hain: s.deposit(1).deposit(2)"},
+    {"text": "Derived constructors ko this chhoone se pehle super() call karna zaruri hai"},
+    {"text": "Subclass public getter padhta hai kyunki #balance Account ke liye private hai"},
+    {"text": "super.method() parent wala version call karta hai"}
+  ]},
+  {"title": "class vs function constructor: asal me kya alag hai", "head": ["Point", "class", "function + prototype"], "rows": [
+    ["`new` ke bina call ho sakti hai", "TypeError", "chalti hai (`this` ko gandha karti hai)"],
+    ["Hoisting", "`let` jaisa TDZ", "declaration hoist hoti hai"],
+    ["Methods enumerable?", "nahi", "haan (jab haath se assign ho)"],
+    ["Strict mode", "hamesha", "optional"],
+    ["Private fields `#x`", "haan", "nahi"],
+    ["Andar ka mechanism", "wahi prototype chain", "wahi prototype chain"]
+  ]},
+  {"title": "Inheritance se zyada composition", "text": "Gehri class hierarchies jaldi nazuk ho jaati hain. Kai teams chhote objects/functions ko jodna pasand karti hain (`const duck = { ...canSwim, ...canQuack }`) aur inheritance ko shallow rakhti hain (1-2 levels). React khud classes se functions + hooks par shift ho gaya."},
+  {"q": "`class A { run() {} }` ke andar define kiya gaya method kahan rehta hai?", "options": ["Har instance par", "`A.prototype` par", "`Object.prototype` par", "`A` khud par"], "why": "Saare instances prototype ke zariye ek hi copy share karte hain. Sirf `static` methods class (constructor function) khud par rehte hain."},
+  {"text": "Walkthrough: rex.eat() ko dhoondhna"},
+  {"title": "JavaScript kahan-kahan dhoondhta hai, order me", "rows": [
+    {"label": "step"},
+    {"label": "object"},
+    {"label": "eat hai?"}
+  ], "caption": "Step 3 par mila function phir this = rex ke saath call hota hai, kyunki rex dot ke left me hai."},
+  {"title": "Symptom, cause, fix", "head": ["Tum kya dekhte ho", "Sambhavit cause", "Fix"], "rows": [
+    ["`Class constructor X cannot be invoked without 'new'`", "`new` bhool gaye", "laga do"],
+    ["`Must call super constructor`", "`super()` se pehle `this` use kiya", "pehle `super()` call karo"],
+    ["Saare instances ek hi array share karte hain", "array prototype par rakha gaya", "use constructor me ya class field ki tarah banao"],
+    ["Copy badalne se original badal jata hai", "shallow copy", "`structuredClone`"],
+    ["`rex.eat is not a function`", "prototype link instance banne ke baad set hua", "`new` se pehle link karo, ya `class` use karo"]
+  ]},
+  {"title": "Khud try karo", "text": "`class Shape { area() { return 0 } describe() { return `area ${this.area()}` } }` likho aur use extend karne wali `Square` banao. Ye sahi hai jab `new Square(3).describe()` `area 9` print kare, jabki `describe` sirf `Shape` me likha hai."},
+  {"title": "Interview round", "items": [
+    {"q": "Prototypal inheritance samjhao.", "a": "Har object ka ek internal [[Prototype]] link hota hai. Property lookup us chain par chalta hai jab tak key mil na jaye ya null aa jaye. Methods prototype par ek hi baar rehte hain aur saare instances unhe share karte hain. `class` isi mechanism ke upar ka syntax hai."},
+    {"q": "`new` step by step kya karta hai?", "a": "1) Ek khali object banata hai jiska prototype `Constructor.prototype` hota hai. 2) Constructor ko `this` us object par set karke call karta hai. 3) Object return karta hai, jab tak constructor koi doosra object return na kare."},
+    {"q": "Kaise check karein ki property own hai ya inherited?", "a": "`Object.hasOwn(obj, key)` (ya `hasOwnProperty`) sirf own check karta hai; `in` operator prototype chain bhi check karta hai; `Object.keys` own enumerable keys deta hai; `for...in` me inherited enumerable bhi aate hain."},
+    {"q": "Shallow copy vs deep copy?", "a": "Shallow (`{...obj}`, `Object.assign`, `slice`) sirf pehla level copy karta hai, nested objects shared rehte hain. Deep (`structuredClone`) sab kuch recursively copy karta hai."},
+    {"q": "Kya JS classes asli classes hain?", "a": "Ye constructor functions aur prototypes ke upar syntactic sugar hain. Class ka typeof 'function' hota hai. Kuch farq hain (TDZ, strict mode, private fields), par model abhi bhi prototypal hai."}
+  ]},
+  {"items": [
+    "Objects: shorthand, computed keys, getters, `Object.keys/entries/fromEntries`, `Object.hasOwn`.",
+    "Assignment references share karta hai; spread shallow hai; `structuredClone` deep hai.",
+    "`freeze` shallow hai; `defineProperty` writable/enumerable/configurable control karta hai.",
+    "Lookup prototype chain par `null` tak chalta hai; methods prototype par ek hi baar rehte hain.",
+    "`new` = object banao, prototype link karo, constructor chalao, return karo.",
+    "`class` sugar hai: `extends` prototypes jodta hai, `super` parent ko call karta hai, `#x` sach me private hai, `static` class ka hota hai.",
+    "Composition pasand karo; hierarchies shallow rakho."
+  ]}
+ ]
+}

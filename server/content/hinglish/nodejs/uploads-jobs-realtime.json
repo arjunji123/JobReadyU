@@ -1,0 +1,98 @@
+{
+ "title": "File uploads, background jobs aur live updates",
+ "summary": "Wo features jo har real product ko chahiye: files accept karna, slow kaam baad me karna, aur browser ko updates push karna.",
+ "part": "Part 4 · Building Real APIs",
+ "blocks": [
+  {"text": "Lagbhag har real app me teen kaam dikhte hain: file receive karna, slow kaam baad me karna, aur kuch badalne par browser ko batana. Ek example teeno ko jodta hai: user video upload karta hai, ek worker use process karta hai, aur page progress dikhata hai."},
+  {"text": "Files upload karna"},
+  {"text": "File wala form JSON nahi bhejta. Wo `multipart/form-data` naam ka format use karta hai, jise `express.json()` padh nahi sakta. Iske liye common middleware **multer** hai (`npm i multer`)."},
+  {"title": "upload.js (Express app pehle se set up hai)", "notes": [
+    {"text": "File ko random naam se disk par stream karta hai"},
+    {"text": "Size limit hamesha set karo"},
+    {"text": "mimetype sirf wo hai jo client claim karta hai. Asli security ke liye content verify karo"},
+    {"text": "'avatar' form field name se match hona chahiye"},
+    {"text": "413 = Content Too Large"}
+  ]},
+  {"title": "File ke naam par bharosa mat karo", "text": "File ko kabhi us naam se save mat karo jo user ne bheja hai: `../../server.js` jaisa naam tumhara code overwrite kar sakta hai (ye **path traversal** attack hai). Apna naam khud generate karo. Production me files **object storage** me rakho (files ke liye service, jaise Amazon S3), kyunki server ki disk agle deploy par saaf ho sakti hai."},
+  {"title": "Badi files: seedha storage me upload karo", "messages": [
+    {"text": "Mujhe upload karna hai"},
+    {"text": "short-lived signed URL"},
+    {"text": "file us URL par PUT karo"},
+    {"text": "ho gaya, ye file key hai"}
+  ]},
+  {"q": "Direct upload flow me tumhara server short-lived signed URL kyun deta hai?", "options": ["Taaki file tumhare server se guzre bina seedha storage me jaye, aur permission limited rahe", "Taaki koi bhi hamesha upload kar sake", "File ko automatically compress karne ke liye", "Taaki database poori file store kare"], "why": "URL ek chhoti, temporary permission deta hai. Tumhara server bhaari transfer se free rehta hai aur apni storage keys kabhi kisi ko nahi deta."},
+  {"text": "Multipart request kaisi dikhti hai"},
+  {"text": "Body ko ek random **boundary** line se parts me baanta jata hai. Har part ke apne headers hote hain, isliye text fields aur raw file bytes saath me travel karte hain. multer unhe ek ek karke padhta hai: text `req.body` me jata hai, file `req.file` me."},
+  {"title": "Wire par (chhota kiya hua)"},
+  {"title": "Browser se bhejna", "notes": [
+    {"text": "Name upload.single(\"avatar\") se match hona chahiye"},
+    {"text": "Content-Type khud set mat karo. Browser ko boundary add karne do"}
+  ]},
+  {"text": "Background jobs"},
+  {"text": "Email bhejna ya PDF banana me kuch seconds lag sakte hain. User ko wait mat karwao. Task ko **queue** (intezaar ki list) me likh do, turant reply do, aur alag **worker** process ko wo karne do. Ek popular choice **BullMQ** hai, jo queue ko **Redis** me rakhta hai, jo ek bahut fast in-memory data store hai."},
+  {"title": "Queue aur worker", "steps": [
+    {"label": "API", "sub": "job add karti hai, 202 reply deti hai"},
+    {"label": "Redis", "sub": "queue rakhta hai"},
+    {"label": "Worker", "sub": "email bhejta hai, retry karta hai"}
+  ], "edges": ["add", "take"]},
+  {"text": "Background job board par lagi ek parchi hai: \"user 42 ko welcome email bhejo\". Web server parchi laga deta hai aur turant reply deta hai. Alag **worker** board se parchiyan utha leta hai. Bhejna fail ho jaye to parchi retry ho sakti hai, aur user ko kabhi wait nahi karna pada."},
+  {"title": "BullMQ ke saath jobs (chalta hua Redis chahiye)", "notes": [
+    {"text": "Ids store karo, poore objects nahi: job chalne se pehle data badal sakta hai"},
+    {"text": "Failed jobs retry hote hain, har baar pehle se zyada wait karke"},
+    {"text": "202 Accepted: mil gaya, abhi khatam nahi hua"},
+    {"text": "Crash ke baad job do baar chal sakta hai, isliye use repeat karne par safe banao"}
+  ]},
+  {"title": "Ek job ki zindagi", "edges": [{"label": "worker utha leta hai"}, {"label": "success"}, {"label": "error, retry"}, {"label": "backoff ke baad"}, {"label": "attempts khatam"}]},
+  {"text": "`attempts: 3` aur 1000 ms ke exponential backoff ke saath, jo job baar baar fail hota hai wo chalta hai, 1 second wait karta hai, phir chalta hai, 2 seconds wait karta hai, teesri baar chalta hai, phir **failed** me chala jata hai taaki tum use inspect kar sako. Jo job do baar effect nahi karna chahiye, jaise payment, use **idempotent** banaya jata hai: kuch karne se pehle wo stored record check karta hai jaise \"order 42 ka email already bhej diya\"."},
+  {"text": "Live updates"},
+  {"text": "HTTP me client puchta hai, server jawab deta hai. Chat ya notifications ke liye server ko pehle bolna padta hai. Tumhare paas do main tools hain."},
+  {"title": "Browser ko data push karna", "head": ["Approach", "Direction", "Kis ke liye achha hai"], "rows": [
+    ["Polling: har kuch seconds me puchho", "Client puchta hai", "Simple, kabhi kabhi hone wale updates"],
+    ["**SSE** (Server-Sent Events)", "Server se client", "Notifications, progress, AI text streaming"],
+    ["**WebSocket**", "Dono taraf", "Chat, games, collaboration"]
+  ]},
+  {"text": "Pucho ki baat kisko karni hai. Sirf server ke paas khabar hai (notifications, progress)? **SSE** kaafi hai: ek lamba reply jo lines jodta rehta hai. Dono taraf se khulkar baat hoti hai (chat, games)? **WebSocket** use karo, jo ek khuli phone call jaisa hai."},
+  {"title": "SSE: aisa response jo khatam nahi hota (jab tak band na ho)", "notes": [
+    {"text": "Har message \"data: ...\" hota hai aur uske baad ek blank line"},
+    {"text": "Client jaye to cleanup karo, warna timers hamesha jama hote rehte hain"}
+  ]},
+  {"text": "WebSockets ke liye usual libraries `ws` (chhoti, plain) aur `socket.io` (rooms aur automatic reconnection jodti hai, apne protocol ke saath) hain."},
+  {"title": "Real life me", "text": "Food court ka token. Tum order karte ho, turant ek number milta hai (202), aur kitchen queue me kaam karta hai. Jo display board tumhara number bulata hai wahi live update hai."},
+  {"text": "Socket.IO ke saath chat room"},
+  {"text": "`socket.io` wo library hai jo tumhe Node chat projects me aksar milegi. Ye named **events**, **rooms** (groups jinhe tum bhej sakte ho), **acknowledgements** naam ke replies aur automatic reconnection jodti hai. Server par `socket.io` aur React me `socket.io-client` install karo. Dono saath use hone chahiye: plain WebSocket client Socket.IO server se baat nahi kar sakta."},
+  {"title": "server.js", "notes": [
+    {"text": "Connection banate waqt ek baar authenticate karo. verifyToken tumhara apna function hai"},
+    {"text": "Real app me join karne se pehle check karo ki ye user room me aa sakta hai ya nahi"},
+    {"text": "Message ke roomId par bharosa mat karo: confirm karo ki sender ne join kiya hai"},
+    {"text": "Room ke sabko bhejo, sender ko bhi"},
+    {"text": "Socket.IO HTTP server se attach hota hai, isliye wo server listen karna chahiye"}
+  ]},
+  {"title": "React me Chat.jsx", "notes": [
+    {"text": "Component ke bahar ek baar banaya, taaki re-renders naye connections na kholein"},
+    {"text": "Har connect par join karo: reconnection ke baad server tumhare rooms bhool chuka hota hai"},
+    {"text": "Listeners hatao, warna har message do baar dikhega"}
+  ]},
+  {"title": "Ek se zyada server", "text": "Rooms ek hi process me rehte hain. Kai instances ho to Redis adapter (`@socket.io/redis-adapter`) jodo taaki message doosri jagah connected members tak pahunche, aur agar HTTP long-polling on hai to sticky sessions rakho. Jo messages client ke offline hone par bheje gaye wo tumhare liye replay nahi hote: unhe database me save karo aur reconnect ke baad missed wale load karo."},
+  {"text": "Thumb rule: agar user spinner ko do-teen second se zyada dekhega, to background job ke baare me socho."},
+  {"q": "Ek signup route 6 seconds leta hai kyunki reply se pehle welcome email bhejta hai. Sabse achha fix kya hai?", "options": ["await hata do aur errors ignore karo", "Email job queue karo aur turant reply do", "Client timeout badha do", "readFileSync use karo"], "why": "Queue response ko fast rakhti hai aur failures ko phir bhi retry karti hai. await hataane se error handling chali jati hai aur process restart hone par job gayab ho jata hai."},
+  {"title": "Jab kaam na kare", "head": ["Symptom", "Sambhavit wajah", "Fix"], "rows": [
+    ["`req.file` undefined hai", "Field name alag hai, ya form multipart nahi hai", "Name match karo; `FormData` bhejo"],
+    ["`MulterError: Unexpected field`", "Client ne doosra field name use kiya", "`form.append` aur `upload.single` me same string"],
+    ["Jobs waiting me hi rehte hain", "Koi worker process nahi chal raha", "`node worker.js` ko alag process ki tarah start karo"],
+    ["SSE messages ek bade lump me aate hain", "Proxy ya compression stream ko buffer kar raha hai", "Us route ke liye buffering aur compression band karo"],
+    ["Chat messages do baar dikhte hain", "Listeners bina hataye dobara add ho gaye", "Aisa cleanup return karo jo `socket.off` call kare"]
+  ]},
+  {"title": "Khud try karo", "text": "2 MB limit ke saath `/api/avatar` banao aur teen files test karo is command se: `curl -F \"avatar=@photo.png\" http://localhost:3000/api/avatar`. Sahi result: chhota PNG **201** deta hai aur `uploads/` me random naam se dikhta hai, PDF **400** deta hai, aur 5 MB image **413** deti hai."},
+  {"items": [
+    {"q": "File uploads safely kaise handle karte ho?", "a": "Size aur count limit karo, type check karo (behtar hai content se), file names khud generate karo, code folder ke bahar ya object storage me store karo, aur memory me buffer karne ki jagah stream karo."},
+    {"q": "Job queue kyun use karte hain?", "a": "Slow ya unreliable kaam ko request se bahar nikalne ke liye: faster responses, retries, controlled concurrency, aur aise jobs jo API restart hone par bhi bache rahein."},
+    {"q": "SSE ya WebSocket?", "a": "SSE plain HTTP par one-way hai aur automatic reconnect ke saath: notifications aur streamed text ke liye ideal. WebSocket two-way hai: tab use karo jab client bhi frequent messages bhejta ho."}
+  ]},
+  {"items": [
+    "Files multipart me aati hain: multer limits aur apne file names ke saath use karo",
+    "Badi files: browser ko signed URL se seedha object storage me upload karne do",
+    "Slow kaam queue aur worker ko do; 202 reply do aur jobs ko repeat karne par safe banao",
+    "Server se client updates ke liye SSE, two-way traffic ke liye WebSocket"
+  ]}
+ ]
+}

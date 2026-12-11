@@ -1,0 +1,119 @@
+{
+ "title": "Pydantic ke saath Path, Query aur Body Data",
+ "summary": "Data teen jagah se aata hai, aur type hints untrusted input ko safe Python objects me kaise badalte hain.",
+ "part": "Part 1 · Web Foundations",
+ "blocks": [
+  {"text": "Incoming data par kabhi bharosa mat karo"},
+  {"text": "Client jo bhi bhejta hai wo text hota hai, aur koi bhi kuch bhi bhej sakta hai. Koi negative quantity post karega, koi 10 MB ka title, ya jahan number chahiye wahan `banana` likh dega. **Validation** ka matlab hai data ko darwaze par hi check karna, taaki tumhara baaki code us par bharosa kar sake."},
+  {"title": "Input kahan se aata hai", "steps": [
+    {"label": "Path", "sub": "/tickets/7 : kaun si cheez"},
+    {"label": "Query", "sub": "?status=open&limit=20 : filter ya adjust karna"},
+    {"label": "Headers", "sub": "Authorization, request IDs : call ke baare me information"},
+    {"label": "Body", "sub": "JSON : jo content create ya change ho raha hai"}
+  ]},
+  {"text": "Path parameters"},
+  {"title": "URL se liya gaya ek value", "notes": [
+    {"text": "Enum allowed values ki ek fixed list hota hai"},
+    {"text": "Braces me likha naam parameter ke naam se match hona chahiye"},
+    {"text": "int text 7 ko number 7 me badalta hai, ya request reject kar deta hai"},
+    {"text": "Sirf support ya billing accept hote hain, aur /docs me dropdown dikhta hai"}
+  ]},
+  {"text": "`/tickets/abc` call karo aur tumhara function chalta hi nahi. FastAPI **422** se jawab deta hai, jiski body batati hai ki kaun si value galat thi aur kyun."},
+  {"title": "Routes ka order matter karta hai", "text": "Routes upar se neeche check hote hain. Agar `/tickets/{ticket_id}` `/tickets/stats` se pehle aaya, to `stats` ki request ko ticket ID maan liya jata hai aur wo 422 ke saath fail hoti hai. Fixed paths pehle declare karo."},
+  {"text": "Query parameters"},
+  {"text": "Koi bhi function parameter jo path me **nahi** hai aur simple type ka hai, query string se padha jata hai. Default value use optional bana deti hai."},
+  {"title": "Filtering aur paging", "notes": [
+    {"text": "Annotated type ke saath rules rakhta hai. ge aur le ka matlab at least aur at most"},
+    {"text": "str ya None, default None ke saath: client ise chhod sakta hai"},
+    {"text": "Repeated key list ban jati hai. Query() chahiye taaki use body na samjha jaye"}
+  ]},
+  {"text": "List endpoints ko hamesha cap karo. `le=100` ke bina koi curious banda `limit=10000000` bhej dega aur tumhara server ek minute lagake wo response banayega jo kisi ko nahi chahiye tha."},
+  {"q": "FastAPI me function parameter `page: int = 1` route path me nahi hai. FastAPI use kahan se padhta hai?", "options": ["JSON body se", "Request header se", "Cookie se", "Query string se"], "why": "Jo simple types path ka hissa nahi hote wo query parameters hote hain. Default use optional banata hai."},
+  {"text": "Pydantic ke saath request bodies"},
+  {"text": "Structured data ke liye tum uska shape ek baar class ki tarah describe karte ho. **Pydantic** wo library hai jo incoming data ko us shape se check karti hai."},
+  {"title": "Rules wala form", "text": "Pydantic model bank counter ka paper form hai. Har box ka label, type aur rules hote hain. Clerk adhura form back office tak pahunchne se pehle hi wapas thama deta hai."},
+  {"title": "schemas.py aur ek POST endpoint", "notes": [
+    {"text": "Unknown fields reject karo, taaki priorty jaisa typo zor se fail ho"},
+    {"text": "Default nahi hai matlab field required hai"},
+    {"text": "default_factory har object ke liye nayi list banata hai"},
+    {"text": "Custom rules jo types aur Field express nahi kar sakte"},
+    {"text": "Model type FastAPI ko batata hai ki JSON body padho"},
+    {"text": "model_dump model ko wapas plain dict bana deta hai"}
+  ]},
+  {"text": "`create_ticket` ke andar tumhe ek real object milta hai. `ticket.title` string hai, `ticket.priority` range ke andar ka integer hai, aur tumhara editor dono ko autocomplete kar sakta hai."},
+  {"title": "Bad request ko kya wapas milta hai (chhota kiya hua)", "notes": [
+    {"text": "Ek stable error type jo tumhara frontend check kar sakta hai"},
+    {"text": "loc bilkul batata hai ki problem kahan hai"}
+  ]},
+  {"title": "FastAPI kaise decide karta hai ki parameter kahan se aata hai", "head": ["Tumhara parameter", "Kahan se padha jata hai"], "rows": [
+    ["Naam path me hai, jaise `{ticket_id}`", "Path"],
+    ["Simple type (`int`, `str`, `bool`) jo path me nahi hai", "Query string"],
+    ["Ek Pydantic model", "JSON body"],
+    ["`Annotated[str, Header()]`", "Header (`x_request_id` `X-Request-Id` se match hota hai)"],
+    ["`Annotated[str, Form()]` ya `UploadFile`", "Form data"]
+  ]},
+  {"text": "Updates, aur missing aur null ka difference"},
+  {"text": "`PATCH` me har field optional hota hai, aur tumhe sirf wahi apply karna hai jo client ne sach me bheja."},
+  {"title": "Partial update", "notes": [
+    {"text": "Client ne sirf due_in_days bheja, aur use jaan-bujhkar null set kiya"},
+    {"text": "Full dump title ko None se mita deta"},
+    {"text": "exclude_unset sirf wahi fields rakhta hai jo bheje gaye the"}
+  ]},
+  {"title": "Strictness", "text": "Default me Pydantic samajhdaar values convert kar deta hai, isliye `int` ke liye `\"5\"` accept ho jata hai. Agar tumhe exact JSON types chahiye, to model par `ConfigDict(strict=True)` use karo. `Content-Type: application/json` bhi bhejo: current FastAPI uske bina body ko JSON ki tarah parse nahi karta."},
+  {"text": "Yahan `title: str | None = None` ka matlab hai \"tum ise chhod sakte ho\". Ye explicit `null` ko bhi allow karta hai. Agar null tumhare database ko tod dega, to use validator me check ya reject karo."},
+  {"text": "Nested data aur headers"},
+  {"text": "Models me doosre models aur models ki lists ho sakti hain, isliye JSON ka poora tree ek hi baar me check ho jata hai. Errors exact jagah point karte hain, jaise `body, contacts, 1, email`."},
+  {"title": "Nested body aur ek header", "notes": [
+    {"text": "Models ki list, aur kam se kam ek zaroori hai"},
+    {"text": "Underscores hyphens ban jaate hain: ye X-Request-Id header padhta hai"},
+    {"text": "Nested values real objects hote hain, dicts nahi"}
+  ]},
+  {"text": "Walkthrough: ek request, field ke hisaab se"},
+  {"text": "Upar wale model ko `POST /tickets` bhejo is body ke saath `{\"title\": \"  VPN down  \", \"priority\": \"2\"}` aur dekho har field ke saath kya hota hai."},
+  {"title": "Raw JSON se TicketCreate object tak", "head": ["Field", "Aise aata hai", "Pydantic kya karta hai", "Tumhara function kya dekhta hai"], "rows": [
+    ["`title`", "`\"  VPN down  \"`", "Length check karta hai, phir tumhara validator spaces strip karta hai", "`\"VPN down\"`"],
+    ["`priority`", "`\"2\"` (text)", "int me convert karta hai, 1 se 5 check karta hai", "`2`"],
+    ["`tags`", "missing", "`default_factory` call karta hai", "`[]`"],
+    ["`due_in_days`", "missing", "Default use karta hai", "`None`"],
+    ["`colour` (agar bheja)", "`\"red\"`", "`extra=\"forbid\"` ki wajah se reject", "kuch nahi: reply 422 hai"]
+  ]},
+  {"title": "body, contacts, 1, email jaisi error location ko padhna", "root": {"label": "body", "children": [
+    {"label": "name"},
+    {"label": "contacts", "children": [
+      {"label": "0", "children": [{"label": "name"}, {"label": "email"}]},
+      {"label": "1", "children": [{"label": "name"}, {"label": "email"}]}
+    ]}
+  ]}, "caption": "`loc` list JSON tree me neeche jaane ka ek raasta hai. Lists me positions 0 se ginti hoti hain."},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["`\"loc\": [\"body\"]` aur \"Field required\" ke saath 422", "Body bheji hi nahi gayi, ya fields galat level par hain", "Model se match karta JSON bhejo, `Content-Type: application/json` ke saath"],
+    ["`\"loc\": [\"query\", \"ticket\"]` ke saath 422", "Body parameter ko simple type likh diya", "Pydantic model use karo"],
+    ["PATCH baaki fields mita deta hai", "`model_dump()` me defaults bhi aa gaye", "`model_dump(exclude_unset=True)`"],
+    ["List parameter body ki tarah padha ja raha hai", "`Query()` ke bina `list[str]`", "`Annotated[list[str] | None, Query()]`"]
+  ]},
+  {"text": "Types jo tumhara kaam bachate hain"},
+  {"text": "Pydantic `int` aur `str` se kahin zyada samajhta hai. Precise type chunna sabse sasti validation hai: tumhe checking code nahi likhna padta, docs format describe karte hain, aur tumhara function ek ready-made Python object paata hai, wo string nahi jise tumhe parse karna pade."},
+  {"title": "Kaam ke field types", "head": ["Type", "Kya accept karta hai", "Tumhe kya milta hai"], "rows": [
+    ["`datetime`, `date`", "ISO text jaise `2026-12-07T10:30:00Z`", "Real date objects"],
+    ["`UUID`", "Ek UUID string", "`uuid.UUID`"],
+    ["`Literal[\"open\", \"closed\"]`", "Sirf wahi exact values", "Ek `str`"],
+    ["`Decimal`", "Exact decimal numbers, paise ke liye achha", "`decimal.Decimal`"],
+    ["`HttpUrl`", "Valid http ya https address", "Ek URL object"],
+    ["`EmailStr` (`pydantic[email]` install karo)", "Sahi bana hua email address", "Ek `str`"],
+    ["`Annotated[int, Field(gt=0)]`", "Positive integers", "Ek `int`"]
+  ]},
+  {"q": "PATCH body model me saare fields optional hain. Sirf wahi kaise update karoge jo client ne bheja?", "options": ["`model_dump(exclude_unset=True)`", "`model_dump()` aur sab kuch save kar do", "Har field ko empty string se compare karo", "GET use karo"], "why": "`exclude_unset` un fields ko hata deta hai jinhone default rakha kyunki wo request me the hi nahi, aur explicit null ko rakhta hai."},
+  {"title": "Interview round", "items": [
+    {"q": "FastAPI app me Pydantic kya karta hai?", "a": "Wo typed models ke against input parse aur validate karta hai, values convert karta hai, detailed errors deta hai, output serialise karta hai aur docs me use hone wala JSON schema deta hai."},
+    {"q": "`/users/me` kabhi kabhi validation error kyun deta hai?", "a": "`/users/{user_id}` jaisa route integer type ke saath pehle declare hua tha, isliye `me` ko ID maan liya jata hai. Fixed route ko parameterised route se pehle declare karo."},
+    {"q": "Create, update aur output ke liye alag models kyun rakhein?", "a": "Unke rules alag hote hain. Create par client ID ya owner set nahi kar sakta, update me har field optional hota hai, aur output me password hash jaise internal fields nahi dikhne chahiye."}
+  ]},
+  {"title": "Khud try karo", "text": "Ek `Booking` model banao jisme `room` (`Literal[\"small\", \"large\"]`), `start` (`date`) aur `nights` (1 se 14 ka int) ho, aur ek `POST /bookings` endpoint. `/docs` me sahi behaviour: valid body 201 deta hai, jabki `nights: 0`, `room: \"huge\"` aur `start: \"tomorrow\"` har ek 422 deta hai jo us field ka naam batata hai."},
+  {"items": [
+    "Path batata hai kaun si cheez, query request adjust karti hai, body content le jati hai.",
+    "Type hints convert aur validate karte hain. Invalid input ko tumhare code se pehle 422 mil jata hai.",
+    "Limits lagane ke liye `Annotated` ke saath `Query`, `Path` ya `Field` use karo.",
+    "Pydantic models request bodies describe karte hain. Typos pakadne ke liye `extra=\"forbid\"` use karo.",
+    "PATCH ke liye `model_dump(exclude_unset=True)` use karo."
+  ]}
+ ]
+}

@@ -1,0 +1,124 @@
+{
+ "title": "Transactions, isolation, locks aur deadlocks",
+ "summary": "Jab bahut saare users ek saath data badal rahe hon, tab bhi data ko sahi rakhna.",
+ "part": "Part 3 · Performance and safety",
+ "blocks": [
+  {"text": "Transactions kyun hote hain"},
+  {"text": "Order place karne me teen changes chahiye: order insert karo, uske items insert karo, stock kam karo. Agar pehle ke baad server crash ho gaya, to tumhare paas aisa order hai jisme kuch hai hi nahi. **Transaction** statements ko group karta hai taaki **ya to sab ho jayein ya koi nahi**."},
+  {"title": "order safely place karna", "notes": [
+    {"text": "BEGIN bhi wahi kaam karta hai"},
+    {"text": "Agar ye 0 rows change kare to book sold out hai: tumhari app ko ab roll back kar dena chahiye"},
+    {"text": "@order_id ek user variable hai: ek value jo is connection ke liye yaad rakhi jati hai"},
+    {"text": "Hum undo karte hain taaki sample data waisa hi rahe. Asli order COMMIT par khatam hota"}
+  ]},
+  {"text": "Default me MySQL **autocommit** mode me chalta hai: har statement apna alag transaction hai aur turant save ho jata hai. `START TRANSACTION` use `COMMIT` (rakho) ya `ROLLBACK` (undo) tak rok deta hai. `SAVEPOINT name` ek jagah mark karta hai jahan tak tum `ROLLBACK TO SAVEPOINT name` se wapas ja sakte ho."},
+  {"title": "DDL chupke se commit kar deta hai", "text": "Jo statements structure badalte hain, yani **DDL** (data definition language: `CREATE`, `ALTER`, `DROP`, `TRUNCATE`), wo **implicit commit** kar dete hain. Jo kuch open tha wo save ho jata hai, aur change roll back nahi ho sakta. (Temporary tables CREATE aur DROP ke liye exception hain.)"},
+  {"text": "ACID"},
+  {"title": "Chaar guarantees", "head": ["Letter", "Promise", "InnoDB ise kaise deta hai"], "rows": [
+    ["**A**tomicity", "Ya sab ya kuch nahi", "**undo log** purane versions record karta hai taaki changes reverse ho sakein"],
+    ["**C**onsistency", "Rules pehle aur baad dono me sahi rahein", "Constraints, foreign keys, aur tumhara apna sahi logic"],
+    ["**I**solation", "Ek saath chalte transactions ek doosre ko kuchalte nahi", "Locks aur row versions (MVCC)"],
+    ["**D**urability", "Commit hua data crash ke baad bhi bacha rehta hai", "Commit par **redo log** disk par flush hota hai (`innodb_flush_log_at_trx_commit = 1`)"]
+  ]},
+  {"title": "COMMIT kis par tikta hai", "steps": [
+    {"label": "Memory me page change karo", "sub": "buffer pool"},
+    {"label": "Purana version save karo", "sub": "undo log"},
+    {"label": "Redo log disk par likho", "sub": "COMMIT par"},
+    {"label": "Data pages baad me likho", "sub": "background me"}
+  ]},
+  {"text": "Concurrency me kya galat ho sakta hai"},
+  {"title": "Read anomalies", "head": ["Naam", "Tumhe kya dikhta hai"], "rows": [
+    ["Dirty read", "Wo data jo doosre transaction ne commit nahi kiya, aur wo use undo bhi kar sakta hai"],
+    ["Non-repeatable read", "Ek row do baar padhi aur alag values mili"],
+    ["Phantom read", "Query dobara chalayi aur nayi rows aa gayi"],
+    ["Lost update", "Do transactions padhte hain, compute karte hain aur likhte hain; ek ka change doosre ko overwrite kar deta hai"]
+  ]},
+  {"text": "**Isolation level** chunta hai ki tum isme se kitna accept karte ho. Zyada isolation matlab zyada safety aur zyada waiting."},
+  {"title": "SQL standard ke chaar isolation levels", "head": ["Level", "Dirty read", "Non-repeatable", "Phantom"], "rows": [
+    ["READ UNCOMMITTED", "ho sakta hai", "ho sakta hai", "ho sakta hai"],
+    ["READ COMMITTED", "rokta hai", "ho sakta hai", "ho sakta hai"],
+    ["**REPEATABLE READ** (InnoDB default)", "rokta hai", "rokta hai", "standard me ho sakta hai; InnoDB zyadatar cases rokta hai"],
+    ["SERIALIZABLE", "rokta hai", "rokta hai", "rokta hai"]
+  ]},
+  {"title": "level check karo aur badlo", "notes": [
+    {"text": "Default server par REPEATABLE-READ print hota hai"},
+    {"text": "Sirf is connection ke aage ke transactions par lagta hai"}
+  ]},
+  {"text": "MVCC: readers writers ko block nahi karte"},
+  {"text": "**MVCC** (multi-version concurrency control) rows ke purane versions undo log me rakhta hai. Plain `SELECT` ek **snapshot** se padhta hai, yani ek point in time par data ki tasveer, bina locks liye. REPEATABLE READ me snapshot transaction ke pehle read par banta hai. READ COMMITTED me har statement naya snapshot leta hai."},
+  {"title": "Do terminals kholo aur ye try karo (REPEATABLE READ)", "messages": [
+    {"text": "START TRANSACTION"},
+    {"text": "Book 1 ka stock SELECT karo: 12"},
+    {"text": "UPDATE stock to 11 (autocommit)"},
+    {"text": "Dobara SELECT: abhi bhi 12"},
+    {"text": "SELECT ... FOR UPDATE: 11"},
+    {"text": "ROLLBACK"}
+  ]},
+  {"title": "Snapshot reads versus locking reads", "text": "Plain SELECT snapshot dekhta hai. `FOR UPDATE`, `FOR SHARE`, `UPDATE` aur `DELETE` hamesha **latest committed** version par kaam karte hain. Inhe ek hi transaction me mix karo to ek hi row ki do alag values dikh sakti hain. Experiment ke baad book ko `UPDATE books SET stock = 12 WHERE id = 1;` se wapas set kar do."},
+  {"q": "InnoDB ke saath MySQL ka default transaction isolation level kaun sa hai?", "options": ["READ UNCOMMITTED", "READ COMMITTED", "REPEATABLE READ", "SERIALIZABLE"], "why": "InnoDB ka default REPEATABLE READ hai. PostgreSQL, Oracle aur SQL Server ka default READ COMMITTED hai."},
+  {"text": "Lost update, aur teen fixes"},
+  {"tabs": [
+    {"label": "Broken", "notes": [{"text": "Do buyers dono 3 padh sakte hain aur dono 2 likh sakte hain. Ek sale count se gayab ho jati hai"}]},
+    {"label": "Atomic update", "notes": [{"text": "Jab fit ho to sabse achha: ek statement, row badalte waqt locked rehti hai. Affected rows check karo"}]},
+    {"label": "Pehle lock", "notes": [{"text": "Pessimistic locking: is row ke doosre writers COMMIT tak wait karte hain"}]},
+    {"label": "Version check", "notes": [{"text": "Optimistic locking: 0 rows changed matlab koi aur pehle pahunch gaya, to reload karo aur retry karo"}]}
+  ]},
+  {"text": "Broken version stock padhne aur likhne ke beech ek gap chhod deta hai, aur doosra buyer us gap me ghus sakta hai. Har fix use alag tarah se band karta hai: sab ek statement me karo, padhne se pehle row lock karo, ya agar tumhare dekhne ke baad row badal gayi ho to likhne se mana kar do."},
+  {"text": "Walkthrough: lost update, second by second"},
+  {"title": "Book 5 ki 3 copies hain; do buyers broken code se ek ek lete hain", "head": ["Step", "Buyer A", "Buyer B", "Table me stock"], "rows": [
+    ["1", "3 padhta hai", "", "3"],
+    ["2", "", "3 padhta hai", "3"],
+    ["3", "2 likhta hai, commit", "", "2"],
+    ["4", "", "2 likhta hai, commit", "2 (ek sale kho gayi)"]
+  ]},
+  {"text": "`stock = stock - 1` ke saath step 4 current 2 me se ghatata aur 1 bachta. B ka update A ke row lock ka wait karta hai aur phir sabse nayi value par kaam karta hai."},
+  {"text": "InnoDB locks"},
+  {"title": "Jaanne layak lock types", "head": ["Lock", "Kya cover karta hai"], "rows": [
+    ["Shared (S)", "Doosre bhi read-lock le sakte hain, par change nahi kar sakte. `FOR SHARE`"],
+    ["Exclusive (X)", "Sirf ye transaction. `UPDATE`, `DELETE`, `FOR UPDATE`"],
+    ["Record lock", "Ek index entry"],
+    ["Gap lock", "Index entries ke beech ki jagah, wahan inserts rokne ke liye"],
+    ["Next-key lock", "Ek record plus uske pehle ka gap. REPEATABLE READ phantoms ko aise block karta hai"],
+    ["Metadata lock", "Table definition ko use ke dauran protect karta hai"]
+  ]},
+  {"text": "Gap lock khali jagah ko lock karta hai. Agar tum seats 10 se 20 ki saari bookings lock karte ho, to InnoDB kisi ko us range ke andar nayi booking insert karne se bhi rok sakta hai. Tumhare kaam karte waqt tumhari range tumhari peeth peeche badh nahi sakti."},
+  {"title": "Index nahi, bahut bada lock", "text": "InnoDB un index entries ko lock karta hai jo wo **scan** karta hai, sirf match hone wali rows ko nahi. Unindexed column par `UPDATE ... WHERE` poori table scan karta hai aur REPEATABLE READ me use poora lock kar deta hai."},
+  {"text": "Job queue locking options ka achha use hai (8.0 aur naya): `SELECT ... FOR UPDATE SKIP LOCKED` wo rows leta hai jo kisi aur ke paas nahi hain, aur `NOWAIT` wait karne ki jagah turant fail ho jata hai. Inke bina, blocked statement `innodb_lock_wait_timeout` (50 seconds) tak wait karta hai aur phir error 1205 aata hai. Default me ye sirf statement ko roll back karta hai, isliye tumhare code ko transaction roll back karna chahiye."},
+  {"text": "Deadlocks"},
+  {"text": "**Deadlock** tab hota hai jab do transactions me se har ek ke paas wo lock hai jo doosre ko chahiye, isliye koi aage nahi badh sakta. InnoDB circle ko detect karta hai aur ek ko **error 1213** ke saath roll back kar deta hai."},
+  {"title": "Ek classic deadlock", "messages": [
+    {"text": "UPDATE book 1 (1 lock hua)"},
+    {"text": "UPDATE book 2 (2 lock hua)"},
+    {"text": "UPDATE book 2: B ka wait karna padega"},
+    {"text": "UPDATE book 1: A ka wait karna padega"},
+    {"text": "ERROR 1213, B roll back hua"},
+    {"text": "A aage badhta hai"}
+  ]},
+  {"items": [
+    "Rows ko har jagah **same order** me lock karo (jaise ascending id).",
+    "Transactions chhote rakho. Locks pakde hue kabhi user ya web request ka wait mat karo.",
+    "Rows dhundhne wale columns par index lagao, taaki kam entries lock hon.",
+    "Error 1213 par poora transaction **retry** karo. Load me kuch deadlocks normal hain.",
+    "Sabse naya wala `SHOW ENGINE INNODB STATUS\\G` se dekho."
+  ]},
+  {"text": "Transaction ATM ki visit jaisa hona chahiye: andar jao, kaam karo, bahar aao. Wahan khade hoke chhutti ka plan mat banao."},
+  {"q": "Transaction A row 1 update karta hai phir row 2 chahta hai, jabki B ne row 2 update ki hai aur row 1 chahta hai. InnoDB kya karta hai?", "options": ["Hamesha ke liye wait karta hai jab tak koi ek ko kill na kare", "Cycle detect karta hai aur ek transaction ko roll back karta hai", "Dono ko likhne deta hai aur result merge kar deta hai", "Dono ko shuru hone ke order me commit kar deta hai"], "why": "Deadlock detection ek victim chunta hai, jise error 1213 milta hai aur jise retry karna chahiye."},
+  {"title": "Interview corner", "items": [
+    {"q": "ACID ko example ke saath samjhao.", "a": "Paise ke transfer ke liye: atomicity matlab debit aur credit dono ho ya koi nahi; consistency matlab negative balance na hone jaise rules sahi rahein; isolation matlab doosre aadhe-hue transfer ko na dekhein; durability matlab commit hua transfer bijli jaane par bhi bacha rahe."},
+    {"q": "MySQL REPEATABLE READ me phantom reads kaise rokta hai?", "a": "Plain reads consistent snapshot use karte hain, isliye nayi rows dikhti nahi. Locking reads next-key locks use karte hain jo records aur gaps cover karte hain, isliye range me inserts ko wait karna padta hai."},
+    {"q": "Optimistic versus pessimistic locking?", "a": "Pessimistic pehle row lock karta hai (`FOR UPDATE`) aur baar baar conflict wale cases ke liye theek hai. Optimistic write ke time version column check karta hai aur retry karta hai, aur kam conflict aur lambe user think time ke liye theek hai."},
+    {"q": "Deadlocks kaise kam karte ho?", "a": "Consistent lock order, chhote transactions, achhe indexes, gap locking kam karne ke liye shayad READ COMMITTED, aur victim ko hamesha retry karna."},
+    {"q": "Lamba chalne wala transaction sirf padhe tab bhi nuksan kyun karta hai?", "a": "InnoDB ko wo purane row versions rakhne padte hain jo uske snapshot ko chahiye ho sakte hain, isliye undo history badhti hai aur queries slow hoti hain. Ye metadata locks bhi pakadta hai jo schema changes ko block karte hain."}
+  ]},
+  {"title": "Ek akela changing room", "text": "Row lock changing room ka lock hai. Doosre phir bhi shop dekh sakte hain (plain reads apna snapshot use karte hain), par jo wahi room chahta hai wo wait karta hai. Deadlock aise hai jaise do log har ek ek outfit ka aadha hissa pakde hue doosre ke aadhe ka wait kar rahe hon. Shop assistant (InnoDB) ek se apna wapas dilwata hai aur wo phir shuru karta hai."},
+  {"title": "Khud try karo", "text": "Do terminals me, A `START TRANSACTION; UPDATE books SET stock = stock WHERE id = 1;` chalata hai aur B wahi id 2 ke liye. Phir A id 2 update karta hai (wait karta hai) aur B id 1 update karta hai. Sahi behaviour: ek session ko turant error 1213 milta hai aur doosra aage badhta hai. Dono me `ROLLBACK` karo."},
+  {"items": [
+    "Transaction all or nothing hai: COMMIT ya ROLLBACK.",
+    "ACID undo aur redo logs, locks aur MVCC se milta hai.",
+    "Default isolation REPEATABLE READ hai.",
+    "Plain SELECT snapshot padhta hai; locking reads latest data dekhte hain.",
+    "Lost updates ko atomic updates, FOR UPDATE ya version column se roko.",
+    "Deadlocks expect karo: same lock order, chhote transactions, retry."
+  ]}
+ ]
+}

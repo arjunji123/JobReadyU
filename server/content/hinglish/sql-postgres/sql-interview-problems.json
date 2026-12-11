@@ -1,0 +1,181 @@
+{
+ "title": "SQL interview problems & theory Q&A",
+ "summary": "Classic problems — Nth highest, duplicates, running totals, streaks, top-N per group — reusable patterns ke saath, plus theory questions.",
+ "part": "Part 9 · Interview prep",
+ "blocks": [
+  {"text": "SQL rounds asal me kaise chalte hain"},
+  {"text": "Zyadatar fresher interviews (online assessments, HackerRank/LeetCode SQL, pehla technical round) **wahi 12–15 patterns** use karte hain. Pattern pehchan liya to query khud likh jati hai. Apna plan zor se bolo: \"Main X par group karunga, phir HAVING se filter karunga\" — interviewers tumhari soch ko utna hi grade karte hain jitna syntax ko."},
+  {"title": "Pattern → tool", "head": ["Sawaal aisa sunai deta hai", "Ye uthao"], "rows": [
+    ["\"Nth highest / lowest\"", "`DENSE_RANK()` ya `DISTINCT` ke saath `OFFSET n-1 LIMIT 1`"],
+    ["\"Har group me Top N\"", "`ROW_NUMBER() OVER (PARTITION BY …)` + outer filter"],
+    ["\"Duplicates dhoondho\"", "`GROUP BY … HAVING COUNT(*) > 1`"],
+    ["\"Y ke bina X\" / \"kabhi nahi kiya\"", "`NOT EXISTS` ya `LEFT JOIN … IS NULL`"],
+    ["\"Running total / cumulative\"", "`SUM() OVER (ORDER BY …)`"],
+    ["\"Pichli row/month se compare\"", "`LAG()` / `LEAD()`"],
+    ["\"Lagatar din / streaks\"", "Gaps-and-islands: `date - ROW_NUMBER()`"],
+    ["\"Apne manager se zyada kamata hai\"", "Self join"],
+    ["\"Pivot / category ke hisaab se columns me count\"", "Conditional aggregation: `COUNT(*) FILTER (WHERE …)`"],
+    ["\"Median / percentile\"", "`PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY …)`"],
+    ["\"Tree / hierarchy / reports to\"", "Recursive CTE"]
+  ]},
+  {"text": "Pehle ek chhota sample dataset socho aur expected output likho, phir query likho. Jo log seedhe query me kood jate hain, wo edge cases (ties, NULLs) bhool jate hain."},
+  {"text": "Hamari usual tables ke alawa in problems me teen chhoti tables aur use hoti hain. Unhe banao taaki har answer chala sako."},
+  {"title": "practice tables"},
+  {"text": "Problem 1 — Second highest salary"},
+  {"text": "Sabse famous SQL sawaal. Expected: 2nd highest **distinct** salary, ya agar nahi hai to NULL."},
+  {"tabs": [
+    {"label": "Subquery MAX"},
+    {"label": "DENSE_RANK"},
+    {"label": "LIMIT OFFSET"}
+  ]},
+  {"text": "\"Second highest salary\" ka matlab second highest *number* hai, list me doosra insaan nahi. Agar do logon ki top salary same hai, to answer agla neeche wala amount hai. Isiliye har solution values compare karta hai ya duplicates hata deta hai."},
+  {"text": "Hamari rows ke saath teeno `90000` return karte hain."},
+  {"title": "Follow-ups", "text": "\"Ab Nth?\" → `r = N` ke saath DENSE_RANK (baaki forms `OFFSET N-1` badalte hain). \"Per department?\" → `PARTITION BY dept` jodo. \"DENSE_RANK kyun, RANK kyun nahi?\" → kyunki tied top salaries RANK ko 2 skip karwa dete."},
+  {"title": "employees (upar ke setup se)", "head": ["id", "name", "dept", "salary", "manager_id"], "rows": [
+    ["1", "Asha", "Eng", "90000", "`NULL`"],
+    ["2", "Vikram", "Eng", "95000", "1"],
+    ["3", "Nisha", "Eng", "70000", "1"],
+    ["4", "Farhan", "Sales", "60000", "1"],
+    ["5", "Tara", "Sales", "65000", "4"]
+  ]},
+  {"text": "Problem 2 — Duplicates dhoondho"},
+  {"title": "duplicate emails", "notes": [
+    {"text": "Un columns par group karo jo \"duplicate\" ko define karte hain"},
+    {"text": "HAVING groups ko filter karta hai — sirf repeat hue bachte hain"},
+    {"text": "Window COUNT har row rakhta hai, isliye tumhe poori duplicate rows dikhti hain, sirf email nahi"}
+  ]},
+  {"title": "Pehli query ka result", "head": ["email", "times"], "rows": [["a@mail.com", "2"]]},
+  {"title": "Doosri query ka result", "head": ["id", "email", "c"], "rows": [
+    ["1", "a@mail.com", "2"],
+    ["3", "a@mail.com", "2"]
+  ]},
+  {"text": "Problem 3 — Duplicates delete karo, ek rakho"},
+  {"title": "dedupe", "notes": [
+    {"text": "Har email ke andar rows ko number karo; sabse purani (sabse chhota id) ko 1 milta hai"},
+    {"text": "rn = 1 ke alawa sab delete karo"},
+    {"text": "Asli fix: ek constraint. Interviewers ye sunna pasand karte hain"}
+  ]},
+  {"title": "DELETE ke baad signups", "head": ["id", "email"], "rows": [
+    ["1", "a@mail.com"],
+    ["2", "b@mail.com"]
+  ]},
+  {"text": "Problem 4 — Running total aur month-over-month"},
+  {"title": "growth ke saath monthly signups", "notes": [
+    {"text": "Pehle aggregate karo, phir aggregated rows par windows lagao"},
+    {"text": "Cumulative sum — OVER ke andar ORDER BY"},
+    {"text": "LAG = pichla month. Pehle month ka growth NULL hai, jo sahi hai"},
+    {"text": "NULLIF zero se divide hone se bachata hai"}
+  ]},
+  {"title": "Agar students teen months me join karte to example output (illustration)", "head": ["month", "signups", "total_so_far", "growth_pct"], "rows": [
+    ["2026-01", "4", "4", "`NULL`"],
+    ["2026-02", "6", "10", "50.0"],
+    ["2026-03", "3", "13", "-50.0"]
+  ]},
+  {"text": "Hamare seed data me paanchon students ek hi moment par join hue, isliye tumhe 5 signups aur NULL growth wali ek hi row dikhegi. Pehle month ke paas compare karne ke liye pichla month hota hi nahi."},
+  {"text": "Problem 5 — Har course me top scorer (ties ke saath)"},
+  {"title": "ties rakhne ke liye RANK use karo", "notes": [
+    {"text": "RANK (ROW_NUMBER nahi) taaki top par tied do students dono dikhein. Bolo ki tumne ties ke baare me socha"}
+  ]},
+  {"title": "Result: har course ka top scorer", "head": ["title", "name", "score"], "rows": [
+    ["SQL Basics", "Diya", "91"],
+    ["Node.js", "Meera", "95"],
+    ["React", "Diya", "88"]
+  ]},
+  {"text": "Problem 6 — Apne manager se zyada kamane wale employees"},
+  {"title": "self join", "notes": [
+    {"text": "Wahi table do baar. Plain JOIN bina manager wale employees (CEO) ko hata deta hai — jo yahan hum chahte hain"}
+  ]},
+  {"title": "Result: manager se zyada kamate hain", "head": ["employee", "salary", "manager", "manager_salary"], "rows": [
+    ["Vikram", "95000", "Asha", "90000"],
+    ["Tara", "65000", "Farhan", "60000"]
+  ]},
+  {"text": "Problem 7 — Sabse lamba login streak (gaps and islands)"},
+  {"text": "Lagatar dates mushkil hoti hain kyunki \"ye row agli se\" compare karna aasaan nahi. Trick: date me se running row number ghatao. Bina tooti streak ki rows ko **same** result milta hai — ek \"island\" id."},
+  {"title": "date − row_number = island key", "caption": "Din 1,2,3 phir gap, phir 7,8. 1,2,3,4,5 ghatane par 0,0,0,3,3 milta hai — do islands.", "rows": [
+    {"label": "login day"},
+    {"label": "row_number"},
+    {"label": "day − rn"}
+  ]},
+  {"text": "Do counters ek saath dekho: date aur row number. Lagatar dino par dono ek-ek badhte hain, isliye unka gap wahi rehta hai. Ek din skip hua to date aage kood jati hai, difference badal jata hai, aur naya island shuru hota hai."},
+  {"title": "har student ke streaks", "notes": [
+    {"text": "Pehle DISTINCT — ek hi din ke do logins trick ko todne nahi chahiye"},
+    {"text": "Postgres me date minus integer = date. Same island → same value"},
+    {"text": "Har streak ka start, end aur length paane ke liye island par group karo"}
+  ]},
+  {"title": "Student 1 aur 2 ka intermediate step (grp CTE)", "head": ["student_id", "day", "island"], "rows": [
+    ["1", "2026-03-01", "2026-02-28"],
+    ["1", "2026-03-02", "2026-02-28"],
+    ["1", "2026-03-03", "2026-02-28"],
+    ["1", "2026-03-07", "2026-03-03"],
+    ["1", "2026-03-08", "2026-03-03"],
+    ["2", "2026-03-05", "2026-03-04"]
+  ]},
+  {"text": "Problem 8 — Pivot aur median"},
+  {"title": "city ke hisaab se columns me count; median score", "notes": [
+    {"text": "Pivot = har output column ke liye ek conditional aggregate"},
+    {"text": "Postgres me MEDIAN() nahi hota. Ye wahi deta hai, zarurat ho to beech ki do values ka average leta hai (yahan 86.5)"}
+  ]},
+  {"q": "Table `t(x)` me 1, 2, 2, NULL hai. `SELECT COUNT(*), COUNT(x), COUNT(DISTINCT x) FROM t` kya return karta hai?", "options": [
+    "4, 3, 2",
+    "4, 4, 3",
+    "3, 3, 2",
+    "4, 3, 3"
+  ], "why": "COUNT(*) saari 4 rows ginta hai; COUNT(x) NULL skip karta hai → 3; COUNT(DISTINCT x) unique non-NULL values {1,2} ginta hai → 2."},
+  {"q": "Tumhe bina kisi enrollment wale students chahiye. Kaun sa approach seedha galat hai?", "options": [
+    "`NOT EXISTS (SELECT 1 FROM enrollments e WHERE e.student_id = s.id)`",
+    "`LEFT JOIN enrollments e ON e.student_id = s.id WHERE e.student_id IS NULL`",
+    "`s.id NOT IN (SELECT student_id FROM enrollments)` jab student_id NOT NULL hai",
+    "`INNER JOIN enrollments e ON e.student_id = s.id WHERE e.student_id IS NULL`"
+  ], "why": "INNER JOIN sirf matched rows rakhta hai, isliye e.student_id kabhi NULL ho hi nahi sakta — zero rows. (NOT IN yahan sirf isliye safe hai kyunki column NOT NULL hai.)"},
+  {"title": "Pivot result", "head": ["pune", "delhi", "mumbai"], "rows": [["2", "1", "1"]]},
+  {"title": "Median result (72, 85, 85, 88, 91, 95 ka beech)", "head": ["median_score"], "rows": [["86.5"]]},
+  {"text": "Coding ke baad aane wale theory questions"},
+  {"title": "Rapid-fire Q&A", "items": [
+    {"q": "WHERE vs HAVING?", "a": "WHERE grouping se pehle rows filter karta hai aur aggregates use nahi kar sakta. HAVING aggregation ke baad groups filter karta hai."},
+    {"q": "INNER vs LEFT vs FULL OUTER JOIN?", "a": "INNER: sirf matching rows. LEFT: saari left rows, non-matches ke liye NULLs. FULL: dono taraf ki saari rows, jahan match nahi wahan NULLs."},
+    {"q": "UNION vs UNION ALL?", "a": "UNION duplicates hatata hai (extra kaam); UNION ALL sab rakhta hai aur tez hai."},
+    {"q": "DELETE, TRUNCATE aur DROP me kya fark hai?", "a": "DELETE chuni hui rows hatata hai (WHERE allowed, row-by-row). TRUNCATE table ko tezi se khaali karta hai (WHERE nahi). DROP table aur uski definition hata deta hai."},
+    {"q": "Keys ke types kya hain?", "a": "Primary, candidate, alternate, composite, foreign, surrogate. Candidate key columns ka koi bhi minimal set hai jo row ko uniquely identify kare; ek primary key ban jati hai, baaki alternate keys."},
+    {"q": "Index kya hai? Nuksaan?", "a": "Tez lookups ke liye sorted structure (aam taur par B-tree). Costs: slower writes, extra storage; bekaar jab query zyadatar rows return kare ya column ko function me lapete."},
+    {"q": "View kya hai? Stored procedure? Trigger?", "a": "View: saved query. Function/procedure: reusable server-side logic (SQL ya PL/pgSQL). Trigger: wo function jo INSERT/UPDATE/DELETE par apne aap chalta hai."},
+    {"q": "Normalization aur denormalization samjhao.", "a": "Normalization anomalies se bachne ke liye normal forms (1NF–BCNF) se redundancy hatata hai; denormalization read speed ke liye controlled redundancy jodta hai."},
+    {"q": "Clustered aur non-clustered index me kya fark hai?", "a": "Clustered index physical row order tay karta hai (table me ek), SQL Server/InnoDB jaise engines me. Non-clustered ek alag structure hai jo rows ko point karta hai. Postgres me saare indexes heap se alag hote hain."},
+    {"q": "Slow query kaise dhoondhoge aur fix karoge?", "a": "Reproduce karo, `EXPLAIN (ANALYZE, BUFFERS)` chalao, badi tables par Seq Scans, kharab row estimates (ANALYZE chalao), missing/unsuited indexes, N+1 patterns, bade sorts dekho. Index ya query shape fix karo, dobara measure karo. Sabse bure offenders ke liye `pg_stat_statements` use karo."},
+    {"q": "ACID properties kya hain? Postgres ka default isolation level kaun sa hai?", "a": "Atomicity, Consistency, Isolation, Durability. Default READ COMMITTED hai."},
+    {"q": "RANK, DENSE_RANK aur ROW_NUMBER me kya fark hai?", "a": "Ties: RANK repeat karta hai aur skip karta hai (1,2,2,4); DENSE_RANK bina skip repeat karta hai (1,2,2,3); ROW_NUMBER kabhi repeat nahi karta (1,2,3,4)."},
+    {"q": "CTE kya hai aur subquery ki jagah kab pasand karoge?", "a": "WITH se define kiya naam wala, reusable step. Readability, kai baar reference, recursion aur data-modifying pipelines ke liye pasand karo."},
+    {"q": "N+1 query problem kya hai?", "a": "N parent rows ke liye ek query, phir children ke liye N aur. JOIN ya ek `= ANY($1)` batch query se fix karo."}
+  ]},
+  {"title": "Wo galtiyan jo interviewers dekhte hain", "head": ["Galti", "Kya bigadta hai", "Fix"], "rows": [
+    ["Jab ties count honi chahiye tab `ROW_NUMBER`", "Tied rows me se ek gayab ho jati hai", "`RANK` ya `DENSE_RANK`"],
+    ["Nullable column par `NOT IN`", "Khaali result", "`NOT EXISTS`"],
+    ["Percentages ke liye integer division", "`1 / 2` `0` hai", "Pehle `100.0` se guna karo"],
+    ["Month ke liye timestamps par `BETWEEN`", "Aakhri din ka zyadatar hissa chhoot jata hai", "`>= start AND < next month's start`"]
+  ]},
+  {"text": "Interview ke liye query-writing checklist"},
+  {"items": [
+    {"title": "Dobara bolo aur clarify karo", "text": "Ties? NULLs? Duplicates? \"Highest\" distinct ya nahi? Time range?"},
+    {"title": "Tables aur expected output sketch karo", "text": "Kaagaz par teen sample rows. Edge cases jaldi dikh jate hain."},
+    {"title": "Layers me banao", "text": "Pehle FROM/JOIN, phir WHERE, phir GROUP BY, phir windows, phir ORDER BY/LIMIT — logical order ko follow karo."},
+    {"title": "Steps ko naam dene ke liye CTEs use karo", "text": "Readable clever se behtar hai. Gehra nesting avoid karo."},
+    {"title": "Edge cases par test karo aur performance mention karo", "text": "Empty result, NULLs, ties, aur kaun sa index jodoge."}
+  ]},
+  {"title": "Practice plan", "text": "Hamara sample schema dobara banao, phir LeetCode ke Database section (Second Highest Salary, Duplicate Emails, Department Top Three Salaries, Consecutive Numbers, Rank Scores, Trips and Users) aur HackerRank SQL se roz 2 problems solve karo. Hamesha plan likho, chalao, phir EXPLAIN se check karo."},
+  {"title": "Koi bhi query question solve karna", "steps": [
+    {"label": "Ek output row kya hai?", "sub": "ek student? ek course?"},
+    {"label": "Kaun si tables?", "sub": "aur wo kaise join hoti hain"},
+    {"label": "Rows filter karo", "sub": "WHERE"},
+    {"label": "Group ya window", "sub": "collapse karo ya rows rakho"},
+    {"label": "Edges check karo", "sub": "ties, NULLs, empty"}
+  ]},
+  {"title": "Chess ki opening", "text": "Strong players pehli chaalein board par nahi sochte; wo position pehchante hain. SQL questions bhi aise hi hain: ek baar dikha ki \"ye top N per group hai\", to pehli lines khud likh jati hain aur tumhara dimaag edge cases me lagta hai."},
+  {"title": "Khud try karo", "text": "`employees` use karke har department ka sabse zyada paid insaan return karo. Sahi result do rows hain: `Eng Vikram 95000` aur `Sales Tara 65000`. Phir ise badal kar second highest dikhao: `Eng Asha 90000` aur `Sales Farhan 60000`."},
+  {"items": [
+    "Sawaal ko pattern se map karo: rank, top-N per group, anti-join, running total, LAG, gaps-and-islands, self-join, pivot.",
+    "Ties aur NULLs ke baare me zor se socho — yahi achhe answers ko alag banata hai.",
+    "Nth highest ke liye DENSE_RANK, dedupe/one-per-group ke liye ROW_NUMBER, jab saari ties jeetni chahiye tab RANK.",
+    "Cleaning ke baad duplicates ko jad se UNIQUE constraint se fix karo.",
+    "EXPLAIN, indexes, ACID/isolation aur normalization samjhane ke liye taiyaar raho — ye har coding round ke baad aate hain."
+  ]}
+ ]
+}

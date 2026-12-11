@@ -1,0 +1,143 @@
+{
+ "title": "Testing: Unit, MockMvc aur Integration",
+ "summary": "Prove karo ki shop kaam karti hai, milliseconds me ek rule se lekar real database ke saath poori app tak.",
+ "part": "Part 4 · Secure and test",
+ "blocks": [
+  {"text": "Tests ke teen levels"},
+  {"text": "Ek automated **test** wo code hai jo tumhara code chalata hai aur result check karta hai. **Unit test** ek class ko akele check karta hai. **Slice test** Spring ki sirf ek layer start karta hai. **Integration test** poori application start karta hai."},
+  {"title": "Test pyramid", "caption": "Base jitna chaudaa, feedback utna tez.", "layers": [
+    {"label": "Integration tests", "sub": "kam: poori app aur real database, sabse slow"},
+    {"label": "Slice tests", "sub": "kuch: ek layer, jaise web ya data"},
+    {"label": "Unit tests", "sub": "bahut: plain Java, milliseconds"}
+  ]},
+  {"title": "Kaun sa tool kis sawaal ke liye", "head": ["Sawaal", "Tool", "Spring start hota hai?"], "rows": [
+    ["Kya ye business rule sahi hai?", "JUnit aur Mockito", "Nahi"],
+    ["Kya paths, status codes, validation aur security sahi hain?", "MockMvc ke saath `@WebMvcTest`", "Sirf web layer"],
+    ["Kya meri queries kaam karti hain?", "`@DataJpaTest`", "Sirf data layer"],
+    ["Kya sab kuch saath me kaam karta hai?", "`@SpringBootTest`", "Haan, poora"]
+  ]},
+  {"text": "**JUnit** tests chalata hai (Boot 4 ke saath JUnit 6 aata hai, wahi Jupiter style jo tum dekh chuke ho). **AssertJ** `assertThat` se readable checks likhta hai. **Mockito** **mocks** banata hai: fake objects jinke jawab tum decide karte ho."},
+  {"title": "Har level kya pakad sakta hai aur kya nahi", "head": ["Bug", "Unit", "Web slice", "Integration"], "rows": [
+    ["Stock ka galat arithmetic", "Haan", "Nahi, service mock hai", "Haan"],
+    ["Path me typo", "Nahi", "Haan", "Haan"],
+    ["Aisi query jo SQL me galat hai", "Nahi", "Nahi", "Haan"],
+    ["Bean jo ban hi nahi sakta", "Nahi", "Sirf apni slice me", "Haan"]
+  ]},
+  {"text": "Unit test: Spring bilkul nahi"},
+  {"title": "OrderServiceTest.java", "notes": [
+    {"text": "Is test class ke liye Mockito on karo."},
+    {"text": "Ek fake repository. Koi database involved nahi."},
+    {"text": "Service banao aur mocks ko uske constructor me pass karo."},
+    {"text": "Fake ko script karo: jab book 1 maange jaaye, ye jawab do."},
+    {"text": "Wo rule jiski hume parwah hai."},
+    {"text": "Ye bhi prove karo ki kuch save nahi hua."}
+  ]},
+  {"text": "Har test ka shape"},
+  {"title": "Arrange, act, assert", "steps": [
+    {"label": "Arrange", "sub": "objects banao aur mocks script karo"},
+    {"label": "Act", "sub": "wo ek cheez call karo"},
+    {"label": "Assert", "sub": "result aur side effects check karo"}
+  ]},
+  {"title": "Mockito calls jo tum use karoge", "head": ["Call", "Matlab"], "rows": [
+    ["`when(x.find(1L)).thenReturn(v)`", "v se jawab do"],
+    ["`when(...).thenThrow(new ...)`", "Failure simulate karo"],
+    ["`given(...).willReturn(v)`", "Wahi cheez, BDD wording me"],
+    ["`verify(x).save(any())`", "Kya ye ek baar call hua?"],
+    ["`verify(x, never()).save(any())`", "Kya ye kabhi call nahi hua?"]
+  ]},
+  {"title": "Isi service ka happy path", "notes": [
+    {"text": "Jo object pass hua tha wahi wapas do, jaise asli save karta. Yahan uski id null hi rehti hai."},
+    {"text": "Tumhare code ka liya hua decision: 5 minus 2."},
+    {"text": "Order sach me save hua."}
+  ]},
+  {"text": "Ye method `OrderServiceTest` ke andar add karo. Static imports `org.mockito.Mockito`, `org.mockito.ArgumentMatchers` aur `org.assertj.core.api.Assertions` se aate hain."},
+  {"text": "Constructor injection ka yahi inaam hai. Test ko framework startup nahi chahiye aur milliseconds me chalta hai."},
+  {"text": "Tests ke naam behaviour par rakho, jaise `refusesToSellMoreThanInStock`. Fail hone par naam hi bata de ki kya toota, file khole bina."},
+  {"text": "Web slice: MockMvc"},
+  {"text": "**MockMvc** network port khole bina Spring ki real web machinery se fake requests bhejta hai. **MockMvcTester** uska AssertJ-friendly form hai. Boot 4 ke test starters har technology ke liye alag hain, isliye web wale ke saath `spring-boot-starter-security-test` aur `spring-boot-starter-data-jpa-test` bhi add karo."},
+  {"title": "BookControllerTest.java", "notes": [
+    {"text": "Sirf web layer start karo, is ek controller ke liye."},
+    {"text": "Apne security rules include karo taaki wo bhi test hon."},
+    {"text": "Real service ki jagah Spring container me ek mock daalo. Ye hata diye gaye @MockBean ki jagah leta hai."},
+    {"text": "$.title ek JSON path hai: response object ki title field."},
+    {"text": "Is role wale user ka naatak karo, asli token banaye bina."},
+    {"text": "Un rules ko test karo jo mana karte hain. Wo sabse zyada matter karte hain."}
+  ]},
+  {"title": "Boot 4 me imports kahan se aate hain", "text": "`WebMvcTest` `org.springframework.boot.webmvc.test.autoconfigure` me hai, `DataJpaTest` `org.springframework.boot.data.jpa.test.autoconfigure` me, `MockitoBean` `org.springframework.test.context.bean.override.mockito` me, aur `jwt()` `SecurityMockMvcRequestPostProcessors` me. Purane tutorials alag packages dikhate hain."},
+  {"title": "Web slice ke do aur cases", "notes": [
+    {"text": "Check karta hai ki tumhara exception handler ise 404 me badalta hai."},
+    {"text": "Andar aane diya, isliye request validation tak pahunchti hai."},
+    {"text": "Khaali object required rules tod deta hai."}
+  ]},
+  {"title": "Is slice me request kya kya paar karti hai", "head": ["Case", "Security", "Validation", "Service mock", "Status"], "rows": [
+    ["Customer `{}` post karta hai", "refused", "tak nahi pahunchi", "tak nahi pahunchi", "403"],
+    ["Admin `{}` post karta hai", "pass", "refused", "tak nahi pahunchi", "400"],
+    ["Koi bhi id 99 maangta hai", "public", "koi nahi", "throw karta hai", "404"]
+  ]},
+  {"q": "`@WebMvcTest` me real service bean ko fake se kaise replace karte ho?", "options": [
+    "Akela @Mock",
+    "@InjectMocks",
+    "Test par @Service",
+    "@MockitoBean"
+  ], "why": "`@Mock` ek aisa mock banata hai jiske baare me Spring ko kuch nahi pata. `@MockitoBean` use application context me daalta hai."},
+  {"text": "Real PostgreSQL ke saath integration test"},
+  {"text": "In-memory database PostgreSQL se alag behave karta hai. **Testcontainers** ek library hai jo test run ke liye Docker me ek real database start karti hai aur baad me use phenk deti hai."},
+  {"title": "Test dependencies", "notes": [
+    {"text": "Testcontainers 2 ne apne modules ka naam testcontainers- prefix ke saath rakha."}
+  ]},
+  {"title": "AuthFlowTest.java", "notes": [
+    {"text": "Poori application start karo, Flyway migrations ke saath."},
+    {"text": "Boot 4 ab @SpringBootTest me MockMvc apne aap add nahi karta."},
+    {"text": "Datasource ko apne aap is container ki taraf point karo. URL ya password likhne ki zarurat nahi."},
+    {"text": "static ka matlab class ke saare tests ek hi database share karte hain."},
+    {"text": "Ek Java text block."}
+  ]},
+  {"title": "Ye test chalne par kya hota hai", "messages": [
+    {"text": "postgres start karo"},
+    {"text": "application start karo"},
+    {"text": "Flyway khaali database migrate karta hai"},
+    {"text": "register karo, phir log in"},
+    {"text": "container hata do"}
+  ]},
+  {"title": "Gaadi ko test karna", "text": "Tum brake pad ko bench par test karte ho (unit), braking system ko rig par (slice), aur phir taiyaar gaadi ko road par chalate ho (integration). Teeno chahiye, lekin barabar baar nahi."},
+  {"text": "Queries test karna"},
+  {"text": "`@DataJpaTest` sirf entities aur repositories start karta hai, aur har test ke baad **rollback** karta hai taaki tests ek doosre ko disturb na karein. Isse usi container ke saath jodo aur `findLowStock` aur apni derived queries ko real PostgreSQL par check karo."},
+  {"text": "Jo test akele pass ho aur doosron ke saath fail ho, wo lagbhag hamesha data share kar raha hota hai. Har test ko jo chahiye wo khud banao, aur order par depend mat karo."},
+  {"title": "Inhe chalao", "notes": [
+    {"text": "Har test chalata hai. Testcontainers ke liye Docker chalta hona chahiye."},
+    {"text": "Jab kisi class par kaam kar rahe ho to sirf wahi chalao."}
+  ]},
+  {"title": "Aam galtiyan", "head": ["Symptom", "Wajah", "Fix"], "rows": [
+    ["`@WebMvcTest` me `NoSuchBeanDefinitionException`", "Controller ko aisa bean chahiye jo slice load nahi karti", "Use `@MockitoBean` karo, ya `@Import` karo"],
+    ["200 ki jagah 401 ya 403", "Tumhare security rules import nahi hue, ya test me user nahi hai", "Config import karo aur `jwt()` add karo"],
+    ["`UnnecessaryStubbingException`", "Script kiya gaya jawab kabhi use nahi hua", "Use delete karo, ya dekho ki code ne use call kyun nahi kiya"],
+    ["`Could not find a valid Docker environment`", "Docker chal nahi raha", "Docker start karo"]
+  ]},
+  {"title": "Khud try karo", "text": "Ek unit test likho jo prove kare ki unknown book id order karne par `BookNotFoundException` throw hota hai aur kuch save nahi hota. Sahi result: wo ek second se bahut kam me pass hota hai, aur `orElseThrow` line hatane par fail hota hai."},
+  {"title": "Mock ko hi test karna", "text": "Agar test sirf ye check karta hai ki mock ne wahi return kiya jo tumne usse bola tha, to wo kuch prove nahi karta. Un decisions par assert karo jo tumhare code ne liye."},
+  {"title": "BookRepositoryTest.java", "notes": [
+    {"text": "Entities, repositories aur migrations. Koi controllers ya services nahi."},
+    {"text": "Author ke liye ek repository, book wale ki tarah hi declare ki gayi."},
+    {"text": "Tumhari real query real PostgreSQL par chalata hai."},
+    {"text": "Prove karta hai ki achhe stock wali book bahar rakhi gayi."}
+  ]},
+  {"q": "Service ke andar pricing rule ke liye sahi pehla choice kaun sa test hai?", "options": [
+    "Poora @SpringBootTest",
+    "Manual curl call",
+    "Mocks ke saath plain unit test",
+    "@DataJpaTest"
+  ], "why": "Is rule ko web server ya database nahi chahiye. Unit test fast hai aur seedha failure par ungli rakhta hai."},
+  {"title": "Interview questions", "items": [
+    {"q": "`@Mock` versus `@MockitoBean`?", "a": "`@Mock` unit tests ke liye pure Mockito hai. `@MockitoBean` Spring ka hai: wo application context me ek bean ko mock se replace karta hai."},
+    {"q": "Production me PostgreSQL ho to H2 ke against test kyun nahi karte?", "a": "SQL dialects, types, constraints aur locking alag hote hain, isliye tests pass ho sakte hain jabki production fail ho. Testcontainers real database chalata hai."},
+    {"q": "`@SpringBootTest` suites slow kyun hote hain, aur kya madad karta hai?", "a": "Context start karne me time lagta hai. Spring same configuration wale contexts cache karta hai, isliye bekaar variations se bacho, aur zyadatar checks ko unit aur slice tests me neeche le jao."}
+  ]},
+  {"items": [
+    "Bahut saare unit tests, kuch slice tests, kuch hi integration tests",
+    "MockMvcTester real network ke bina HTTP behaviour check karta hai",
+    "Beans replace karne ke liye `@MockitoBean` use karo",
+    "`@ServiceConnection` ke saath Testcontainers real database deta hai",
+    "Un cases ko hamesha test karo jo refuse hone chahiye"
+  ]}
+ ]
+}

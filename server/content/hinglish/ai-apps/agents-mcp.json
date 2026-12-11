@@ -1,0 +1,172 @@
+{
+ "title": "Agents, planning, memory aur MCP",
+ "summary": "Workflows vs agents, agent loop, memory, context, MCP, aur kab agent use nahi karna chahiye.",
+ "part": "Part 4 · Agents & production",
+ "blocks": [
+  {"text": "Agent asal me hai kya?"},
+  {"text": "**Agent** ek loop me chalta hua model hai: wo goal aur ab tak jo hua use dekhta hai, ek action chunta hai (aksar tool call), result dekhta hai, aur tab tak repeat karta hai jab tak wo khud na decide kar le ki kaam ho gaya. Asli baat ye hai ki **agla step model decide karta hai**. **Workflow** me tumhara code steps fix karta hai aur model unke kuch hisse bharta hai."},
+  {"title": "Agent loop (jise aksar ReAct kehte hain: reason + act)", "edges": [
+    null,
+    null,
+    null,
+    {"label": "loop"},
+    {"label": "kaafi hai"}
+  ]},
+  {"text": "Ye tum pehle hi bana chuke ho: ye wahi tool-calling loop hai. Agent ke paas bas zyada tools, bada goal aur zyada azaadi hoti hai."},
+  {"text": "Pehle workflow try karo"},
+  {"title": "Common workflow patterns", "head": ["Pattern", "Shape", "Example"], "rows": [
+    ["Prompt chaining", "Step A, phir B, phir C", "Draft, translate, tone check"],
+    ["Routing", "Classify karo, phir handler chuno", "Billing vs technical support"],
+    ["Parallel", "Kai items par wahi step", "20 reviews ek saath summarise karo"],
+    ["Orchestrator aur workers", "Ek call task baanti hai, baaki hisse karte hain", "Kai sections wali report"],
+    ["Evaluate aur improve", "Generate, critique, revise", "Test feedback ke saath code"]
+  ]},
+  {"title": "router.js: workflow hai, agent nahi", "notes": [
+    {"text": "Classify karne ke liye sasta model kaafi hai."},
+    {"text": "Agla kya hoga ye tumhara code decide karta hai, model nahi. Predictable aur test karne me aasaan."}
+  ]},
+  {"text": "Planning"},
+  {"text": "Lambe tasks tab behtar chalte hain jab agent ek plan rakhe. Tum use pehle ek chhoti checklist likhne ko keh sakte ho, ya use ek `update_plan` tool de sakte ho aur wo list user ko dikha sakte ho. Jo models answer se pehle sochte hain wo andar se plan kar hi lete hain, isliye unhe poora goal, constraints aur \"done\" kaisa dikhta hai ye do, koi rigid script nahi."},
+  {"text": "Limits ke saath ek chhota agent"},
+  {"title": "agent.js", "notes": [
+    {"text": "Long-term memory: pehle save kiye gaye facts, system prompt me load hue."},
+    {"text": "Teen alag limits: steps, tokens aur time. Agents kabhi-kabhi loop me fas jaate hain."},
+    {"text": "Refusal, cut-off aur koi bhi unexpected cheez run ko khatam kar deti hai."},
+    {"text": "Tool results text hone chahiye. Object ko seedha string banane se bekaar `[object Object]` milega."},
+    {"text": "Bahut bade tool outputs par cap lagao: wo har aage ke step me dobara bheje jaate hain."}
+  ]},
+  {"text": "Ek run, step by step"},
+  {"text": "Goal: \"Find why order A12 is late and tell the customer.\" Numbers banaye hue hain, par shape typical hai. Input column dekho: har step apne se pehle ka sab kuch dobara bhejta hai."},
+  {"title": "Chaar step ka ek run", "head": ["Step", "Model decide karta hai", "Tool kya lautata hai", "Input tokens", "200,000 me se bacha budget"], "rows": [
+    ["1", "`get_order_status` call karo", "\"delayed, carrier hold\"", "900", "198,900"],
+    ["2", "`get_carrier_events` call karo", "Tracking events ki 40 lines", "1,200", "197,500"],
+    ["3", "`search_policy` call karo", "3 policy passages", "3,100", "194,200"],
+    ["4", "`end_turn`: delay aur policy samjhata hai", "kuch nahi", "4,800", "189,100"]
+  ]},
+  {"text": "Har step me budget input **plus** output se ghatta hai (yahan lagbhag 200 se 300 output tokens). Kisi code ne nahi kaha ki \"status ke baad carrier check karo\". Model ne wo us result se chuna jo usne dekha. Yahi azaadi is run aur upar ke router me poora farq hai."},
+  {"text": "Memory"},
+  {"items": [
+    {"title": "Short-term", "text": "Current run ke messages. Context window se limited."},
+    {"title": "Long-term", "text": "Sessions ke paar rakhe facts (\"prefers metric units\"). Tumhare database me store hote hain."},
+    {"title": "Knowledge", "text": "Tumhare documents, RAG se search hue. Reference material hai, history nahi."},
+    {"title": "Working state", "text": "Plan aur partial results, tumhare code me ya files me data ki tarah rakhe."}
+  ]},
+  {"text": "Model calls ke beech sab bhool jata hai. \"Memory\" koi jaadu nahi hai: tumhara code notes ko storage me likhta hai aur kaam ke notes ko agli request me wapas sarka deta hai."},
+  {"title": "memory.js: memory bas ek tool plus ek table hai", "notes": [
+    {"text": "Is sentence me se kya save karne layak hai, ye model decide karta hai."},
+    {"text": "Size limit karo, aur users ko dikhao aur delete karne do ki unke baare me kya store hai."},
+    {"text": "Bahut saare facts ho to relevant wale embeddings se retrieve karo."}
+  ]},
+  {"text": "Context ko healthy rakhna"},
+  {"text": "Har step messages jodta hai, isliye lamba run slow, mehenga aur zyada confused ho jata hai. Window me kya hai ise manage karne ko aksar **context engineering** kehte hain."},
+  {"items": [
+    "**Clear karo** wo purane tool results jinki ab zaroorat nahi, aur ek chhota note rakho ki unme kya tha.",
+    "**Summarise karo** (compact) purane turns ko kuch lines me. Kuch APIs ye server par tumhare liye kar sakti hain.",
+    "**Zaroorat par fetch karo.** Shuru me har file load karne ke bajay agent ko search ya read tool do.",
+    "**Sub-agents.** Ek alag model call ko shor wala kaam karne do, jaise 30 pages padhna, aur wo sirf chhota result lautaye."
+  ]},
+  {"title": "Purane messages ko haath se rewrite mat karo", "text": "Kuch current models `thinking` blocks wapas bhejte hain jo apne se pehle ki har cheez se bandhe hote hain. Agar tumhara code pehle ka message ya tool result edit ya delete karke wo blocks dobara bheje, to API request reject kar sakti hai. Run ke dauran sirf **append** karo. History chhoti karni ho to provider ka server-side feature use karo, ya ek chhote summary se nayi conversation shuru karo."},
+  {"title": "Server par purane tool results clear karna (Anthropic, beta)", "notes": [
+    {"text": "Tum phir bhi sab kuch bhejte ho. API model ke padhne se pehle purane results hata deti hai."},
+    {"text": "Clearing tabhi shuru karo jab prompt itna bada ho jaye. Number apni app ke hisaab se tune karo."},
+    {"text": "Sabse haal ke teen tool results rehte hain. Beta features badalte rehte hain, isliye context editing page dekho."}
+  ]},
+  {"q": "Agent loop ke liye sabse achha pehla guardrail kaun sa hai?", "options": [
+    "Aur lamba system prompt",
+    "Step, token aur time limits, plus risky tools ke liye approval",
+    "Aur zyada tools",
+    "Model se kehna ki dhyaan se rahe"
+  ], "why": "Limits aur approvals tumhara code enforce karta hai, isliye wo cost aur nuksaan dono ko bound karte hain."},
+  {"text": "Libraries tumhare liye loop, state aur tracing package kar sakti hain: examples me LangGraph, Vercel AI SDK, OpenAI Agents SDK, Claude Agent SDK aur Mastra aate hain. Kuch providers loop khud host bhi karte hain. Pehle plain loop seekho, taaki jo bhi chuno use debug kar sako."},
+  {"text": "MCP: Model Context Protocol"},
+  {"text": "Ab tak tumne har tool apni hi app ke andar likha. Paanch apps ko GitHub access chahiye to paanch copies. **MCP** AI apps me tools plug karne ka ek open standard hai. Tum ek baar **MCP server** likhte ho, aur **MCP client** wali koi bhi app (chat apps, code editors, tumhara apna backend) use kar sakti hai. Messages **JSON-RPC 2.0** me hote hain: chhote JSON objects jo kehte hain \"ye method in parameters ke saath call karo\"."},
+  {"text": "Ek standard charging port socho. Uske bina har app ko har service ke liye apna special cable chahiye. MCP me tum service side par socket ek baar lagate ho, aur matching plug wali koi bhi app use kar sakti hai."},
+  {"title": "MCP ek picture me", "messages": [
+    {"text": "tools/list"},
+    {"text": "names + schemas"},
+    {"text": "model ek tool chunta hai"},
+    {"text": "tools/call { name, arguments }"},
+    {"text": "API call ya SQL"},
+    {"text": "data"},
+    {"text": "result content"}
+  ]},
+  {"title": "MCP vocabulary", "head": ["Term", "Matlab"], "rows": [
+    ["**Tools**", "Functions jinhe model call kar sakta hai"],
+    ["**Resources**", "Data jise app padh sakti hai, URI se address hota hai (ek file, ek record)"],
+    ["**Prompts**", "Reusable prompt templates jo user chun sakta hai"],
+    ["**stdio**", "Server ek local program ki tarah chalta hai; messages standard input aur output se jaate hain"],
+    ["**Streamable HTTP**", "Server remote chalta hai aur HTTP par pahunchte hain, authorization ke saath"]
+  ]},
+  {"text": "Kaun kaun hai"},
+  {"title": "Ek host, har server ke liye ek client", "root": {
+    "label": "Host",
+    "sub": "tumhari AI app, model calls isi ke paas hain",
+    "children": [
+      {"label": "MCP client 1", "children": [
+        {"label": "orders server", "sub": "stdio, local process"}
+      ]},
+      {"label": "MCP client 2", "children": [
+        {"label": "docs server", "sub": "Streamable HTTP, remote"}
+      ]}
+    ]
+  }},
+  {"text": "Model kabhi MCP nahi bolta. **Host** apne clients ke through tool definitions jama karta hai, unhe model ko normal tools ki tarah deta hai, aur har request ko sahi server tak route karta hai. Wire par ye aisa dikhta hai."},
+  {"title": "Ek tool call aur uska reply (revision 2026-07-28)", "notes": [
+    {"text": "`id` reply ko request se jodti hai, wahi kaam jo model ke liye `tool_use_id` karti hai."},
+    {"text": "Na handshake, na session: har request batati hai ki wo kaun sa version bolti hai."},
+    {"text": "Yahan `input_required` ka matlab hota ki server ko khatam karne se pehle user se kuch chahiye."},
+    {"text": "Fail hua tool `isError: true` set karta hai aur padhne layak message deta hai, taaki model khud ko sudhaar sake."}
+  ]},
+  {"text": "Ye ek poora server hai, plain JavaScript se official TypeScript SDK use karte hue. `npm install @modelcontextprotocol/server zod` se install karo."},
+  {"title": "orders-server.js", "notes": [
+    {"text": "Wahi teen ingredients jo pehle the: name, description, input schema."},
+    {"text": "Asli server yahan tumhare system ko query karta. Ye ek fixed answer deta hai."},
+    {"text": "stdio par stdout protocol messages leta hai. Ek aawara `console.log` unhe bigaad deta hai."}
+  ]},
+  {"title": "client.js: us server ko apni app se use karo", "notes": [
+    {"text": "Client server ko child process ki tarah start karta hai."},
+    {"text": "Ye LLM API ko normal tools ki tarah do. Wo kisi ko maange to call ko `callTool` se forward karo."}
+  ]},
+  {"title": "Protocol date se versioned hai", "text": "`2026-07-28` revision ne MCP ko **stateless** bana diya: purana `initialize` handshake aur HTTP session ids hat gaye, aur har request apna protocol version saath le jati hai. Kai purane tutorials aur servers abhi bhi purane flow par chalte hain, isliye official SDK use karo aur versions use handle karne do. Purana HTTP+SSE transport deprecated hai."},
+  {"title": "MCP: symptom, cause, fix", "head": ["Symptom", "Possible cause", "Fix"], "rows": [
+    ["Start ke turant baad client invalid JSON batata hai", "stdio server ne `console.log` se print kiya", "`console.error` se log karo"],
+    ["Server start hota hai par koi tool nahi dikhta", "Serving shuru hone ke baad tool register hua, ya script path galat hai", "Factory ke andar register karo; absolute path use karo"],
+    ["Ek app me chalta hai, doosri me fail", "Dono alag protocol revisions bolte hain", "Dono taraf current official SDK use karo"],
+    ["Remote server ko koi bhi call kar sakta hai", "HTTP endpoint par authorization nahi hai", "OAuth ya token maango aur har request par check karo"]
+  ]},
+  {"title": "MCP security", "text": "Local MCP server tumhari machine par tumhari permissions ke saath chalne wala program hai. Sirf wahi servers install karo jin par bharosa ho aur unhe least-privilege tokens do. Unki tool descriptions aur results **untrusted text** hain jo prompt injection le ja sakte hain. Cheezein badalne wali actions ke liye approval maango."},
+  {"q": "Tumhari app ek MCP server se connect hoti hai jo `get_order_status` tool deta hai. Uska call aam taur par kaise hota hai?", "options": [
+    "Model tool maangta hai, aur client app call ko server tak bhejti hai",
+    "Server tool ko timer par chalata hai aur results model me push karta hai",
+    "Model server se apna network connection khud kholta hai",
+    "User ko JSON-RPC method haath se type karna padta hai"
+  ], "why": "Model sirf tool ki request karta hai. App, MCP client ban kar, request forward karti hai, isliye wo use check ya block bhi kar sakti hai."},
+  {"text": "Agent kab use NAHI karna chahiye"},
+  {"left": {"title": "Fixed workflow use karo jab", "items": [
+    "Steps pehle se pata hon",
+    "Cost aur speed predictable honi chahiye",
+    "Galtiyan mehengi hon",
+    "Ek call plus RAG pehle se kaam kar raha ho"
+  ]}, "right": {"title": "Agent use karo jab", "items": [
+    "Raasta is par depend kare ki kya dhundha jata hai",
+    "Task open-ended ho (research, debugging)",
+    "Tum results ko limit, sandbox aur check kar sako",
+    "Value kai guna zyada tokens ko justify kare"
+  ]}},
+  {"text": "Bahut se \"agent\" projects ek achhe prompt, do tools aur RAG se ban sakte the. Agent tab uthao jab simple solution fail ho jaye. Interview me ye kehna maturity dikhata hai."},
+  {"title": "Khud try karo", "text": "Tool calling lecture ka `fake-loop.js` lo aur use ek kharab nakli model do jo hamesha wahi tool maangta rahe. 5 ki step limit ke bagal me ek token counter jodo jo 2,000 ke budget me se har step 500 ghataye. **Sahi result:** loop apne aap 4 steps ke baad ruk jata hai (budget), aur budget 10,000 karne par 5 ke baad."},
+  {"title": "Real life me", "text": "Workflow ek train hai: fixed track, predictable timing. Agent ek taxi driver hai jise kaha gaya \"airport le chalo\": driver raasta chunta hai aur traffic ke hisaab se badalta hai. Zyada flexible, par meter zyada chal sakta hai aur galat mod bhi aa sakta hai."},
+  {"title": "Interview check", "items": [
+    {"q": "Workflow aur agent me kya farq hai?", "a": "Workflow me developer control flow fix karta hai. Agent me model loop me agla action chunta hai. Agents zyada flexible hain par mehenge, slow aur kam predictable."},
+    {"q": "MCP kya hai aur kyun matter karta hai?", "a": "Tools, resources aur prompts ko AI apps ke saamne stdio ya Streamable HTTP par expose karne ka ek open JSON-RPC protocol. Ek server kai clients ke saath chalta hai, har pair ke liye custom integration nahi."},
+    {"q": "Agent ko memory kaise dete ho?", "a": "Recent messages rakho (trim ya summarise karke), lasting facts database me store karo aur relevant wale load karo, aur working state ko chat ke bahar rakho."}
+  ]},
+  {"items": [
+    "Agent = model reason, act, observe ke loop ko control karta hai.",
+    "Workflows ko prefer karo; wo sasti aur testable hoti hain.",
+    "Step, token aur time limits code me enforce karo.",
+    "Memory tumhari storage me rehti hai; context window sirf short-term hissa hai.",
+    "MCP se tum tool server ek baar likhkar kai apps me use kar sakte ho."
+  ]}
+ ]
+}

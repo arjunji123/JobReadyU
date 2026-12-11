@@ -1,0 +1,130 @@
+{
+ "title": "Prompt patterns: before aur after",
+ "summary": "Dohrane layak patterns, side-by-side rewrites ke saath, jo tum real projects me utha sakte ho.",
+ "part": "Part 4 · Prompting",
+ "blocks": [
+  {"text": "**Prompt pattern** kisi aam problem ka dohrane layak fix hai. Har ek me dhyan do ki *Before* version me kya galat tha. Wahi diagnosis asli skill hai."},
+  {"title": "Recipes, mantra nahi", "text": "Ek cook koi ek sentence yaad nahi karta jo khane ko achha bana de. Wo recipes jaanta hai: sauce patla ho ya chawal kadak to kya karna hai. Prompt patterns bhi waise hi hain. Pehle dish chakho (output padho), fault ka naam likho, phir recipe chuno."},
+  {"title": "Shikayat se shuru karo", "head": ["Tum soch rahe ho", "Try karo"], "rows": [
+    ["\"Ye kisi ke bhi liye ho sakta hai\"", "Pattern 1: context aur audience"],
+    ["\"Isne galat cheezein review kin\"", "Pattern 2: scope ke saath role"],
+    ["\"Mera code ise padh nahi pa raha\"", "Pattern 3: output contract"],
+    ["\"Isne step 4 kharab kiya aur mujhe wajah nahi dikh rahi\"", "Pattern 4: kaam ko split karo"],
+    ["\"Isne aisa column use kiya jo exist hi nahi karta\"", "Pattern 5: apna kaam check karo"],
+    ["\"Isne ye bana diya\"", "Pattern 6: na jaanne ki permission"],
+    ["\"Jo maine mana kiya wahi baar-baar kar raha hai\"", "Pattern 7: batao kya karna hai"]
+  ]},
+  {"text": "Pattern 1: Context aur audience"},
+  {"left": {"title": "Before"}, "right": {"title": "After"}},
+  {"text": "*Ye kyun kaam karta hai:* vague version manager ke liye bhi ho sakta hai, bachche ke liye bhi ya systems engineer ke liye bhi. Model ko guess karna padta hai, isliye wo sabke liye ek average cheez likh deta hai."},
+  {"text": "Pattern 2: Scope ke saath role"},
+  {"left": {"title": "Before"}, "right": {"title": "After"}},
+  {"text": "Ek line ka role (*\"You are a senior reviewer\"*) tone set karne me help karta hai, par zyadatar kaam **scope aur criteria** karte hain."},
+  {"text": "Pattern 3: Output contract"},
+  {"left": {"title": "Before"}, "right": {"title": "After"}},
+  {"text": "Jab code result padhega, to ise pichle lecture ke structured output feature ke saath jodo. Prompt **meaning** samjhata hai; schema **shape** enforce karti hai."},
+  {"q": "Tumhare prompt ke reviews me spacing aur naming ke comments bhare hain. Kya jodna chahiye?", "options": ["\"Be smarter\"", "Scope: kya dekhna hai aur kya ignore karna hai, wajah ke saath", "Aur exclamation marks", "Lamba role title"], "why": "Kya scope me hai aur kya bahar, ye batane se model ko pata chalta hai ki tumhare liye useful review ka matlab kya hai."},
+  {"text": "Pattern 4: Kaam ko split karo (prompt chaining)"},
+  {"text": "Ek bada prompt jo paanch kaam karta hai, har ek ko kam achha karta hai, aur fail hone par pata nahi chalta ki kaun sa hissa fail hua. Chhoti calls ko chain karo, har ek ka ek kaam, aur beech me tumhara code result check kare."},
+  {"title": "Talk transcript se blog post", "steps": [
+    {"label": "Call 1", "sub": "key points nikalo"},
+    {"label": "Call 2", "sub": "outline banao"},
+    {"label": "Call 3", "sub": "draft likho"},
+    {"label": "Call 4", "sub": "transcript se facts check karo"},
+    {"label": "Human review", "sub": "phir publish"}
+  ]},
+  {"title": "chain.js", "notes": [
+    {"text": "llm koi bhi function hai: andar prompt text, bahar reply text"},
+    {"text": "Steps ke beech code checks kharab data ko jaldi rok dete hain"},
+    {"text": "Wahi aage bhejo jo agle step ko chahiye, usse zyada nahi"},
+    {"text": "Fake se tum bina paise diye plumbing test kar sakte ho"}
+  ]},
+  {"text": "Chain ek assembly line hai. Har station ek kaam karta hai, aur tumhara code part ko aage bhejne se pehle inspect karta hai. Result kharab ho to dikh jata hai ki kaun si station ne tod diya, ek bade prompt ko ghoorne ki jagah."},
+  {"title": "Chhote talk par chain ka trace (banaye hue replies)", "head": ["Call", "Andar jata hai", "Bahar aata hai", "Code kya check karta hai"], "rows": [
+    ["1 extract", "\"We moved to Postgres. Reports got faster. Migration took a weekend.\"", "Teen bullet points", "Khaali nahi hai"],
+    ["2 outline", "Teen points", "Problem, move, result", "Kam se kam do sections"],
+    ["3 write", "Outline + points", "300 words ka draft", "Length limits ke andar"],
+    ["4 verify", "Draft + original talk", "\"The draft says 10x faster; the talk gives no number\"", "Koi bhi unsupported claim call 3 par wapas jata hai"]
+  ]},
+  {"text": "Chaining ke do rishtedaar"},
+  {"title": "Calls arrange karne ke aur tareeke", "head": ["Pattern", "Kaise kaam karta hai", "Kab use karein"], "rows": [
+    ["**Routing**", "Pehli call category pick karti hai; code use specialised prompt par bhejta hai", "Alag inputs ko alag instructions chahiye"],
+    ["**Parallel**", "Kai calls ek saath, jaise har document ke liye ek", "Parts independent hain"],
+    ["**Voting**", "Wahi check kai baar chalao aur majority lo", "Ek judgement unreliable hai aur extra cost ke layak hai"],
+    ["**Generate then critique**", "Doosri call pehli ko checklist ke against review karti hai", "Quality speed se zyada matter karti hai"]
+  ]},
+  {"title": "route.js", "notes": [
+    {"text": "Model ne jo label diya use saaf karo"},
+    {"text": "Unexpected labels ke liye hamesha ek safe default rakho"}
+  ]},
+  {"text": "Parallel calls: independent parts ek saath"},
+  {"title": "Fan out, phir combine", "caption": "Total time lagbhag sabse slow single call jitna hota hai, sum nahi. Cost phir bhi sum hi hai."},
+  {"title": "parallel.js", "notes": [
+    {"text": "allSettled: ek failed call baaki ko throw nahi karti"},
+    {"text": "Failures ko khulke mark karo, label guess mat karo"},
+    {"text": "Gintee exact kaam hai, isliye code karta hai, model nahi"}
+  ]},
+  {"text": "Generate, phir critique"},
+  {"title": "Likhne aur review ka ek round", "messages": [
+    {"text": "product description likho"},
+    {"text": "draft"},
+    {"text": "draft + checklist"},
+    {"text": "problems ki list"},
+    {"text": "in problems ko fix karo"},
+    {"text": "final text"}
+  ]},
+  {"title": "critique.js", "notes": [
+    {"text": "Rounds ki fixed sankhya: nukta-cheen critic hamesha chalta reh sakta hai"},
+    {"text": "Checklist pass hote hi ruk jao"},
+    {"text": "Pichla draft wapas bhejo; model use yaad nahi rakhta"}
+  ]},
+  {"text": "Pattern 5: Apna kaam khud check karo"},
+  {"left": {"title": "Before"}, "right": {"title": "After"}},
+  {"text": "Aur behtar, check ko kuch asli do: query ko test database par chalao aur koi bhi error message doosri call me wapas bhejo. **Real duniya ka feedback self-review se behtar hai.**"},
+  {"text": "Pattern 6: Na jaanne ki permission"},
+  {"left": {"title": "Before"}, "right": {"title": "After"}},
+  {"text": "Pattern 7: Batao kya karna hai"},
+  {"left": {"title": "Before", "items": ["Do not be wordy", "Do not use jargon", "Do not use markdown"]}, "right": {"title": "After", "items": ["Answer in at most 3 sentences", "Use words a school student knows", "Reply in plain paragraphs"]}},
+  {"text": "\"Do not do X\" se model ko guess karna padta hai ki tum uski jagah kya chahte ho. Target describe karo."},
+  {"text": "Prefilling ke baare me ek note"},
+  {"text": "Purane tutorials **prefill** suggest karte hain: model ke reply ke pehle characters khud likhna, jaise `{`, JSON force karne ke liye. Kai current APIs ab ise accept nahi karti aur error deti hain. Uski jagah structured output ya saaf instruction use karo."},
+  {"title": "Pattern cheat sheet", "head": ["Pattern", "Kab use karein", "Short me"], "rows": [
+    ["Context + audience", "Answers generic lagte hain", "Kaun pooch raha hai aur kaun padhega"],
+    ["Role + scope", "Reviews, support, tutoring", "Kya cover karna hai aur kya skip"],
+    ["Output contract", "Code result padhta hai", "Fields aur missing values"],
+    ["Few-shot", "Format ya style bhatakta hai", "Alag-alag examples"],
+    ["Chain", "Kai hisson wale kaam", "Ek call, ek kaam"],
+    ["Self-check", "Errors costly hain", "Khatam karne se pehle verify karo"],
+    ["Abstain", "Factual questions", "\"Not covered\" allow karo"],
+    ["Positive wording", "Rules ignore ho rahe hain", "Batao kya karna hai"]
+  ]},
+  {"text": "Sab ko saath me jodna"},
+  {"title": "review-prompt.js", "notes": [
+    {"text": "Rule ke peeche ki wajah"},
+    {"text": "Imaandaar khaali answer allowed hai"},
+    {"text": "Ek worked example exact shape dikhata hai"},
+    {"text": "Data value ke roop me jata hai, tags me safely wrap hokar"},
+    {"text": "Output contract sabse aakhir me aata hai"}
+  ]},
+  {"title": "Jab pattern ulta pad jaye", "head": ["Pattern", "Typical misuse", "Behtar"], "rows": [
+    ["Role", "\"You are the world's greatest expert\" aur bas", "Job, reader aur criteria describe karo"],
+    ["Chain", "Ek call jo kaam achhe se kar leti hai uske liye das calls", "Wahin split karo jahan check ya alag instruction chahiye"],
+    ["Voting", "Paanch baar poochna aur ek shared galti par bharosa karna", "Votes random slips kam karte hain, blind spots nahi"],
+    ["Self-check", "\"I verified it\" par yakeen karna", "Code, tests ya sources se verify karo"],
+    ["Few-shot", "Examples jo rules se contradict karte hain", "Rules aur examples ko ek jaisa rakho"]
+  ]},
+  {"title": "Khud try karo", "text": "Haal me use kiya hua koi prompt lo jisne kamzor answer diya. Fault ka naam ek sentence me likho, pehli table se ek pattern chuno, sirf wahi badlo, aur do-teen baar dobara run karo. Sahi result sirf achha reply nahi hai: tum bata sako ki naye prompt ki kaun si line ne fault fix kiya. Agar paanch cheezein ek saath badli, to nahi bata paoge, isliye undo karo aur ek-ek karke jao."},
+  {"q": "\"Write a good product description\" ko kaun sa rewrite sabse zyada improve karta hai?", "options": ["\"Write a REALLY good product description!!\"", "Sentence ko do baar repeat karna", "Product facts, target buyer, tone, length aur ek pasandida sample jodna", "\"good\" shabd hata dena"], "why": "Facts, audience aur constraints me information hoti hai. Emphasis me nahi."},
+  {"title": "Interview corner", "items": [
+    {"q": "Tumhara prompt 5 examples par chalta hai par production me fail hota hai. Kya karoge?", "a": "Failing real inputs collect karo, unhe test set me jodo, pattern dhundho, prompt fix karo aur regressions pakadne ke liye poora set dobara run karo."},
+    {"q": "Chaining ek bade prompt se kab behtar hai?", "a": "Jab stages alag hain, alag instructions chahiye, ya beech me checks chahiye. Isme calls aur latency zyada lagti hai par debug karna aasaan hota hai."}
+  ]},
+  {"items": [
+    "Context, scope aur output contract zyadatar kamzor prompts ko fix kar dete hain",
+    "Calls chain karo aur beech me check karo",
+    "Real feedback (tests, errors) self-review se behtar hai",
+    "\"I do not know\" allow karo",
+    "Jo chahiye wo describe karo, sirf jo nahi chahiye wo nahi"
+  ]}
+ ]
+}

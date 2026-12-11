@@ -1,0 +1,151 @@
+{
+ "title": "Docker Compose: tumhari app aur database saath me",
+ "summary": "Lambi commands ke dher ki jagah ek file aur ek command, jo poora stack start kar de.",
+ "part": "Part 3 · Real applications",
+ "blocks": [
+  {"text": "Commands bahut zyada"},
+  {"text": "Pichhle lecture me tumne network, volume aur do lambi `docker run` lines type ki thi. Ek flag chhoot gaya to sab toot jata hai. **Docker Compose** tumhe ye sab ek file me likhne deta hai, phir ek command se sab kuch start ho jata hai."},
+  {"text": "File **YAML** me likhi jati hai, settings ka ek format jisme `name: value` lines hoti hain, indentation (spaces, kabhi tabs nahi) se pata chalta hai ki kya kiska hissa hai, aur list ke har item ke aage `-` lagta hai."},
+  {"title": "Compose ke words", "head": ["Word", "Matlab"], "rows": [
+    ["**Service**", "Tumhari app ka ek hissa, jaise `api` ya `db`, ek ya zyada containers ki tarah chalta hai"],
+    ["**Project**", "Ek file ki saari services, default me folder ke naam par"],
+    ["**Stack**", "Saath me kaam karte poore set ke liye roz ka word"]
+  ]},
+  {"title": "Stage manager aur running order", "text": "Containers haath se start karna matlab har performer ko khud stage par bulana. Compose file running order hai: show me kaun hai, har ek ko kya chahiye, aur agle ke aane se pehle kaun ready hona chahiye. Stage manager har raat use ek jaise follow karta hai."},
+  {"title": "Compose file ko indentation se kaise padhein", "root": {
+    "label": "compose.yaml",
+    "children": [
+     {"label": "services", "children": [
+       {"label": "api", "sub": "build, ports, environment, depends_on"},
+       {"label": "db", "sub": "image, environment, volumes, healthcheck"}
+     ]},
+     {"label": "volumes", "children": [{"label": "pgdata"}]}
+    ]
+  }},
+  {"text": "Compose file"},
+  {"title": "compose.yaml", "notes": [
+    {"text": "Is folder ke Dockerfile se image build karo."},
+    {"text": "Port pairs ko quote me rakho taaki YAML unhe kuch aur na padh le."},
+    {"text": "Host db hai, service name. Compose tumhare liye shared network banata hai."},
+    {"text": "Tab tak wait karo jab tak database healthy report na kare, sirf started nahi."},
+    {"text": "Build karne ki jagah ready-made image use karo."},
+    {"text": "pg_isready PostgreSQL se poochta hai ki wo connections accept kar raha hai ya nahi."},
+    {"text": "Upar use hua named volume declare karo."}
+  ]},
+  {"text": "Dhyan do ki database ka koi ports section nahi hai. Api use private network se reach karti hai, aur bahar ki duniya nahi kar sakti. Kam hi behtar hai."},
+  {"title": "Wo file kya banati hai", "edges": [
+    {"label": "published"},
+    {"label": "private network"},
+    null
+  ]},
+  {"title": "Purane tutorials", "text": "Tumhe hyphen wala `docker-compose` aur file ke upar `version:` line dikh sakti hai. Purana tool retire ho chuka hai. `docker compose` (space ke saath) use karo aur `version` mat likho."},
+  {"text": "Chalana"},
+  {"title": "Roz ke Compose commands", "notes": [
+    {"text": "Zarurat ho to build karo, sab kuch background me create aur start karo."},
+    {"text": "Har service ki state, health ke saath."},
+    {"text": "Chalte database ke andar PostgreSQL ka command prompt kholo. Nikalne ke liye \\q type karo."},
+    {"text": "Containers aur network ko stop karke hata do. Volumes bache rehte hain."},
+    {"text": "Volumes bhi delete karo. Tumhara database mit jata hai."}
+  ]},
+  {"title": "Mehnga letter", "text": "`down -v` data delete kar deta hai. Laptop par clean start ke liye kaam ka hai aur server par bahut bura din."},
+  {"q": "Tum docker compose down chalate ho aur phir docker compose up -d. pgdata volume me rakhi database rows ka kya hota hai?", "options": ["Wo abhi bhi wahin hain", "down unhe delete kar deta hai", "Wo api container me chali jaati hain", "Wo agle build tak hi rehti hain"], "why": "`down` named volumes rakhta hai jab tak tum `-v` na lagao."},
+  {"text": "up order me kya karta hai"},
+  {"title": "docker compose up -d --build", "steps": [
+    {"label": "files padho", "sub": "compose.yaml plus override"},
+    {"label": "build ya pull", "sub": "har service ke liye ek image"},
+    {"label": "network aur volumes banao", "sub": "project ke naam par"},
+    {"label": "containers banao", "sub": "dependency order me"},
+    {"label": "start karo aur wait karo", "sub": "healthchecks dependants ko rokte hain"}
+  ]},
+  {"title": "notes naam ke folder ke liye tum kya dekhte ho", "notes": [
+    {"text": "Project name sab kuch ke aage lagta hai: container notes-api-1, network notes_default, volume notes_pgdata."}
+  ]},
+  {"text": "Output chhota kiya gaya hai. `db` `5432/tcp` dikhata hai bina arrow ke, jiska matlab port known hai par tumhari machine par publish nahi hua."},
+  {"text": "Start order aur readiness"},
+  {"text": "Sadharan `depends_on: [db]` ka matlab sirf \"pehle database container start karo\" hai. Andar database ko abhi kuch second lag sakte hain. **Healthcheck** ek command hai jise Docker baar baar chalakar poochta hai \"ready ho?\", aur `service_healthy` haan ka wait karta hai."},
+  {"title": "Health condition ke saath start-up", "messages": [
+    {"text": "container start karo"},
+    {"text": "pg_isready?"},
+    {"text": "abhi nahi"},
+    {"text": "pg_isready?"},
+    {"text": "ready"},
+    {"text": "container start karo"}
+  ]},
+  {"text": "Ye sirf start-up me madad karta hai. Database baad me restart ho sakta hai, isliye tumhari app ko tooti connection phir bhi retry karni chahiye."},
+  {"text": "Tables banana"},
+  {"text": "Naya database khali hota hai. **Migration** ek versioned script hai jo database ka structure badalti hai, jaise table banana (rows aur columns ka grid). Migrations ko jaanbujhkar alag step ki tarah chalao, jo bhi tool tumhara project use karta ho."},
+  {"title": "Ek one-off migration service", "notes": [
+    {"text": "Image ke default command ko replace karo. migrate.js tumhari apni script hai."},
+    {"text": "Api tabhi start hoti hai jab migration bina error ke exit ho jaye. In keys ko upar wali file me merge karo."}
+  ]},
+  {"text": "Migrations ko app start-up se alag rakhna baad me bachata hai, jab app ki teen copies ek saath boot hon aur teeno ek hi table badalne ki koshish karein."},
+  {"text": "Healthcheck states"},
+  {"title": "Health status ki zindagi", "edges": [
+    {"label": "pehli success"},
+    {"label": "retries baar fail"},
+    {"label": "baar baar fail"},
+    {"label": "phir succeed"}
+  ]},
+  {"title": "Healthcheck settings", "head": ["Key", "Matlab", "Example"], "rows": [
+    ["`test`", "Command; exit 0 ka matlab healthy", "`pg_isready`"],
+    ["`interval`", "Checks ke beech ka time", "`5s`"],
+    ["`timeout`", "Isse lamba ho to failure ginta hai", "`3s`"],
+    ["`retries`", "Unhealthy hone se pehle lagatar failures", "`10`"],
+    ["`start_period`", "Grace time jisme failures ginti me nahi aate", "`30s`"]
+  ]},
+  {"text": "Development ki suvidhayein"},
+  {"text": "Compose `compose.override.yaml` naam ki doosri file ko, agar ho, apne aap merge kar leta hai. Laptop-only settings wahan rakho aur main file ko production ke kareeb rakho."},
+  {"title": "compose.override.yaml", "notes": [
+    {"text": "Har save par restart."},
+    {"text": "Apne project folder ko /app ke upar bind mount karo, taaki edits andar dikhein."},
+    {"text": "Ek unnamed volume jo image me install libraries ko tumhare folder se chhupne se bachata hai. Library add karne ke baad up --build -V se rebuild karo."},
+    {"text": "Laptop ke database tool ko connect hone do, network par aur kisi ko nahi."}
+  ]},
+  {"title": "Compose cheat sheet", "head": ["Key", "Kya karta hai"], "rows": [
+    ["`build` / `image`", "Image khud banao, ya download karo"],
+    ["`ports`", "Host par publish karo"],
+    ["`environment` / `env_file`", "Container ki settings"],
+    ["`volumes`", "Data ya code mount karo"],
+    ["`depends_on`", "Start order, chaho to health ka wait"],
+    ["`restart`", "Crash ya reboot ke baad kya karna hai"],
+    ["`command`", "Image ke `CMD` ko override karo"]
+  ]},
+  {"text": "Chalte stack ko badalna"},
+  {"text": "Kisi bhi edit ke baad `docker compose up -d` dobara chalao. Compose file ko jo chal raha hai uske saath compare karta hai aur sirf wahi services dobara banata hai jo alag hain. Pehle `down` ki zarurat nahi."},
+  {"title": "Maine kuch badla. Kya chalaun?", "head": ["Tumne badla", "Chalao"], "rows": [
+    ["Source code ya Dockerfile", "`docker compose up -d --build`"],
+    ["`compose.yaml` ya `.env`", "`docker compose up -d`"],
+    ["Registry me image tag", "`docker compose pull`, phir `up -d`"],
+    ["Kuch nahi, app bas atak gayi hai", "`docker compose restart api`"]
+  ]},
+  {"title": "restart settings dobara nahi padhta", "text": "`docker compose restart` **wahi** container stop aur start karta hai, purane environment ke saath. Settings edit karne ke baad `up -d` use karo taaki container dobara bane."},
+  {"text": "Jab stack start nahi hota"},
+  {"items": [
+    "Indentation ki galtiyan aur missing variables pakadne ke liye `docker compose config` chalao.",
+    "Kaunsi service exit hui ya unhealthy hai ye dekhne ke liye `docker compose ps -a` chalao.",
+    "Us service ko `docker compose logs` se padho. Pehla error aakhri se zyada matter karta hai.",
+    "Check karo ki koi doosra program pehle se published port use na kar raha ho."
+  ]},
+  {"q": "condition: service_healthy depends_on me kya jodta hai?", "options": ["Ye api ko har paanch second me restart karta hai", "Ye dependent service start karne se pehle healthcheck pass hone ka wait karta hai", "Ye database ka backup leta hai", "Ye database port publish karta hai"], "why": "Condition ke bina Compose sirf containers ke start hone ka order control karta hai."},
+  {"title": "Compose problems: symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["`yaml: line 7: ...`", "Tab ya galat indentation", "Spaces use karo; `docker compose config` se check karo"],
+    ["Code change dikhta nahi", "Purani image reuse hui", "`up -d --build`"],
+    ["`dependency failed to start: container is unhealthy`", "Healthcheck kabhi pass nahi hua", "`docker compose logs db`; command haath se test karo"],
+    ["Folder rename karne se database \"kho\" gaya", "Naye project name ne naya volume banaya", "File ke upar `name:` set karo, ya `-p` se purana naam reuse karo"],
+    ["API bolti hai `ECONNREFUSED 127.0.0.1:5432`", "Wo localhost use kar rahi hai", "Service name `db` use karo"]
+  ]},
+  {"title": "Khud try karo", "text": "Image `redis:8-alpine` (in-memory data store) use karke teesri service `cache` add karo, bina ports ke. `docker compose up -d` chalao, phir `docker compose exec cache redis-cli ping`. Sahi result `PONG` print karta hai, `docker compose ps` teen services list karta hai, aur tumhare laptop se kuch naya reachable nahi hota."},
+  {"title": "Interview questions", "items": [
+    {"q": "Docker Compose kab use karoge?", "a": "Ek file se kai related containers define karne aur chalane ke liye: local development, automated tests, aur chhote single-server deployments. Ye kaam ko kai machines me nahi baantta."},
+    {"q": "Api service database ko kaise dhundhti hai?", "a": "Compose services ko built-in DNS wale shared network par rakhta hai, isliye service name `db` database container me resolve ho jata hai."},
+    {"q": "Sirf depends_on kaafi kyun nahi hai?", "a": "Started aur ready ek jaise nahi hote. `service_healthy` ke saath healthcheck lagao, aur app me reconnects phir bhi handle karo."}
+  ]},
+  {"items": [
+    "`compose.yaml` services, networks aur volumes describe karti hai.",
+    "`docker compose up -d --build` stack start karta hai; `down` use stop karta hai.",
+    "`down -v` data delete karta hai.",
+    "Readiness ke liye healthchecks use karo aur migrations ko alag step ki tarah chalao.",
+    "Development ke extras override file me rakho."
+  ]}
+ ]
+}

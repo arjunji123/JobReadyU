@@ -1,0 +1,116 @@
+{
+ "title": "Semantic HTML aur Document Structure",
+ "summary": "Kaam ke hisaab se sahi element chuno: bina ek bhi extra class ke better accessibility, SEO aur maintainable code.",
+ "part": "Part 2 · HTML In Depth",
+ "blocks": [
+  {"text": "HTML ka kaam ye nahi hai ki cheezein kaisi dikhein. Uska kaam ye batana hai ki cheezein kya **matlab** rakhti hain. Isi ko **semantic** HTML kehte hain (semantic = matlab se jura hua). Sahi tag chunna quality badhane ka sabse sasta tarika hai."},
+  {"text": "Ek `<button>` aur ek `<div onclick>` (yaani div jisme click par JavaScript laga hai) ko bilkul same dikhaya ja sakta hai. Lekin sirf button **focusable** hota hai (Tab key se pahunch sakte hain), Enter aur Space se chalta hai, aur **screen reader** use \"button\" bolkar announce karta hai. Screen reader wo software hai jo nabeena users ko page padhkar sunata hai."},
+  {"text": "Div soup vs semantic markup"},
+  {"left": {"title": "Div soup"}, "right": {"title": "Semantic"}},
+  {"text": "Right side wala code tumhe screen-reader users ke liye free landmarks deta hai (\"jump to main\"), search engines ke liye page ko padhna aasaan banata hai, aur code khud apni baat bata deta hai, class names padhne ki zarurat nahi."},
+  {"text": "**Landmark** page ka ek bada region hota hai jahan screen reader users seedha jump kar sakte hain. Upar ke code me `...` ka matlab bas itna hai ki \"yahan aur content aayega\"."},
+  {"text": "Screen reader ke liye sirf `div`s se bana page aisi building hai jiske kisi darwaze par koi board nahi. `<nav>`, `<main>` aur baaki tags wahi boards hain. Dekhne wale users layout ko aankhon se padhte hain, baaki log use tumhare tags se padhte hain."},
+  {"title": "Real life me", "text": "Akhbaar me masthead hota hai, section index hota hai, headlines wale articles hote hain aur side notes ka ek column hota hai. Tum har word padhe bina cheezein dhoondh lete ho, kyunki har region ka ek pehchanne layak kaam hai. Semantic elements software ko wahi map dete hain."},
+  {"text": "Page structure elements"},
+  {"title": "Ek typical page skeleton (upar se neeche)", "layers": [
+    {"label": "<header>", "sub": "logo, site title, main links wala <nav>"},
+    {"label": "<main>", "sub": "page me sirf EK: unique content"},
+    {"label": "   <article> / <section>", "sub": "khud me poora piece  /  heading wala themed group"},
+    {"label": "   <aside>", "sub": "related par side ka: sidebar, ads, pull-quote"},
+    {"label": "<footer>", "sub": "copyright, links, contact"}
+  ]},
+  {"title": "Kaun sa use karun?", "head": ["Element", "Matlab", "Rule of thumb"], "rows": [
+    ["`<header>`", "Page ya kisi section ka intro", "Kai baar aa sakta hai (jaise har `<article>` ke andar)"],
+    ["`<nav>`", "Major navigation links", "Har links group ke liye nahi; footer links ko aam taur par iski zarurat nahi"],
+    ["`<main>`", "Sabse zaroori content", "Page me ek hi visible `<main>`"],
+    ["`<article>`", "Standalone, reusable content", "Kya ye akela kahin aur rakh dene par bhi samajh aayega? Blog post, product card, comment"],
+    ["`<section>`", "Thematic group", "Heading honi chahiye. Heading nahi hai? To shayad `<div>` chahiye"],
+    ["`<aside>`", "Thoda hatke related", "Sidebar, glossary, related links"],
+    ["`<div>` / `<span>`", "Koi matlab nahi", "Styling hooks ke liye aakhri option (block / inline)"]
+  ]},
+  {"text": "Log article aur section ko hamesha mix kar dete hain. Simple test: kya tum ye content copy-paste karke kahin aur, akela, rakh sakte ho aur phir bhi wo samajh aaye? Agar haan, to wo article hai."},
+  {"text": "Headings: ek outline, font size nahi"},
+  {"text": "`<h1>`–`<h6>` se ek **hierarchy** banao. Page me ek hi `<h1>` rakhna best practice hai (page ka topic). Level kabhi skip mat karo (`h2` → `h4`) sirf isliye ki chhota text chahiye; size ke liye CSS use karo. Screen-reader users headings se navigate karte hain, to ye unki table of contents hain."},
+  {"q": "Tumhara `h3` bahut bada dikh raha hai. Sahi fix kya hai?", "options": ["Use `h5` bana do", "Use bold `div` se replace kar do", "`h3` rehne do aur CSS se chhota kar do", "Heading delete kar do"], "why": "Heading level page ki outline batata hai. Size CSS ka kaam hai, isliye look badlo aur matlab wahi rehne do."},
+  {"title": "blog-post.html", "notes": [
+    {"text": "article: ye poora hissa apne aap me kisi alag page ya feed me bhi rakha ja sakta hai."},
+    {"text": "Asli links ke liye <a href> use hota hai, span par click handlers kabhi nahi."},
+    {"text": "time + datetime machines ko parse hone layak date deta hai, aur insaano ko friendly text dikhta hai."},
+    {"text": "alt image ka purpose batata hai. Decorative images me alt=\"\" (khaali, gayab nahi) rakhte hain."},
+    {"text": "width/height jagah reserve kar dete hain taaki image aane par text idhar-udhar na kude. loading=\"lazy\" screen se bahar ki images ko der se load karta hai; bade top (hero) image par ise kabhi use mat karo."},
+    {"text": "figure aur figcaption picture aur uske caption ko saath jodte hain."}
+  ]},
+  {"text": "Text-level aur content elements jo tumhe aane chahiye"},
+  {"items": [
+    {"title": "<strong> vs <b>", "text": "`strong` = important (screen readers zor dekar bol sakte hain). `b` = sirf styling ke liye bold."},
+    {"title": "<em> vs <i>", "text": "`em` = zor dene wala emphasis. `i` = alag awaaz, jaise technical term ya foreign word."},
+    {"title": "Lists", "text": "`ul` unordered, `ol` ordered, `dl/dt/dd` term–description ke jodon ke liye. Navigation menus aksar links ki `ul` hote hain."},
+    {"title": "Tables", "text": "Sirf tabular data ke liye, layout ke liye kabhi nahi. `thead`, `tbody`, `th scope=\"col\"`, `caption` use karo."},
+    {"title": "Links", "text": "`rel=\"noopener\"` naye tab ko tumhara page control karne se rokta hai. Modern browsers `target=\"_blank\"` ke liye ye pehle se karte hain."},
+    {"title": "<details>/<summary>", "text": "Built-in accordion, zero JavaScript ke saath aur keyboard support ke saath."}
+  ]},
+  {"text": "Aur built-in elements jo jaanne layak hain"},
+  {"title": "built-ins.html", "notes": [
+    {"text": "Show/hide panel, keyboard support ke saath aur bina JavaScript ke."},
+    {"text": "controls play, pause aur volume buttons jodta hai."},
+    {"text": "iframe doosre page ko tumhare page ke andar dikhata hai. Isko hamesha title do."},
+    {"text": "SVG markup se shapes banata hai. Kisi bhi size par sharp rehta hai."}
+  ]},
+  {"text": "Responsive images"},
+  {"text": "Phone ko desktop jaisi badi file ki zarurat nahi hoti. HTML tumhe kai files offer karne deta hai aur browser khud chunta hai. **Viewport** browser window ka dikhne wala area hai, aur `vw` uski width ka 1% hota hai."},
+  {"title": "responsive-image.html", "notes": [
+    {"text": "picture alag crops (art direction) aur formats offer karta hai. Browser pehla matching source le leta hai."},
+    {"text": "img phir bhi zaroori hai. Wo fallback hai aur alt wahi carry karta hai."},
+    {"text": "srcset candidates ko unki real widths (w) ke saath list karta hai."},
+    {"text": "sizes browser ko batata hai ki image screen par kitni chaudi hogi, taaki wo CSS load hone se pehle hi best file chun le."}
+  ]},
+  {"text": "Tum browser ko pakka nahi bata rahe ki kaun si file use karni hai. Tum use ek menu pakda rahe ho. Wo apni screen aur jo formats samajhta hai unhe dekhkar chunta hai. Aakhir ka `<img>` fallback hai aur wahi element hai jo asal me picture dikhata hai."},
+  {"q": "Tumhe ek clickable control chahiye jo menu khole. Sahi kaun sa hai?", "options": ["<div onclick=\"open()\">", "<span class=\"btn\">", "<button type=\"button\">", "Bina href wala <a>"], "why": "Button focus, keyboard activation (Enter/Space) aur sahi role free me deta hai. `<a href>` sirf navigation ke liye use karo."},
+  {"text": "Walkthrough: tumhare tags se screen reader user ko kya milta hai"},
+  {"items": [
+    {"title": "Page kholo", "text": "Reader `title` announce karta hai, phir user landmarks ki list maangta hai: banner (`header`), navigation (`nav`), main, complementary (`aside`), contentinfo (`footer`)."},
+    {"title": "Main par jump karo", "text": "Ek key press logo aur menu ko skip kar deta hai. Sirf `div`s ho to jump karne ko kuch hota hi nahi."},
+    {"title": "Headings ki list dekho", "text": "`h1` aur `h2` ka text table of contents ki tarah dikhta hai."},
+    {"title": "Control tak pahuncho", "text": "`button` ko \"Add to cart, button\" bolkar announce kiya jata hai. Clickable `div` ko normal text ki tarah padha jata hai."}
+  ]},
+  {"title": "Browser jo roles apne aap nikalta hai", "root": {"label": "body", "children": [
+    {"label": "header", "sub": "banner"},
+    {"label": "nav", "sub": "navigation"},
+    {"label": "main", "sub": "main", "children": [
+      {"label": "article", "sub": "article"},
+      {"label": "aside", "sub": "complementary"}
+    ]},
+    {"label": "footer", "sub": "contentinfo"}
+  ]}, "caption": "header aur footer tabhi page landmarks gine jaate hain jab wo article, section, aside, nav ya main ke andar na hon."},
+  {"text": "Meta tags, SEO aur sharing"},
+  {"text": "**SEO** (search engine optimisation) ka matlab hai search engines ko tumhara page samajhne aur list karne me madad karna. Iska bahut hissa `<head>` me hota hai."},
+  {"title": "head essentials", "notes": [
+    {"text": "Tab title ki tarah aur Google me neele link ki tarah dikhta hai. ~60 chars ke andar rakho."},
+    {"text": "Aksar search snippet ki tarah use hota hai; ~150 chars."},
+    {"text": "Duplicates hone par search engines ko batata hai ki master copy kaun sa URL hai."},
+    {"text": "Open Graph tags WhatsApp, LinkedIn, Slack par preview card control karte hain."}
+  ]},
+  {"title": "Beginners ki aam galtiyan", "text": "Headings ko styling ke liye use karna, spacing ke liye `<br>`, layout ke liye tables, `alt` bhool jaana, kai `<main>`, clickable `<div>`s, aur `<p>` ke andar block elements (`<div>`) daalna (browser paragraph ko apne aap band kar deta hai aur result chaukane wale aate hain)."},
+  {"title": "Khud try karo", "text": "Koi bhi `div`s se bana page lo (tumhare product cards chalenge) aur use `header`, `nav`, `main`, `article` aur `footer` se dobara banao. Chrome DevTools me Elements kholo, phir Accessibility pane, aur full-page accessibility tree on karo. Sahi tab hai jab tumhe ek `main`, ek `navigation` region, bina skip hue sahi order me headings, aur koi clickable `generic` element na dikhe."},
+  {"title": "Symptom, cause, fix", "head": ["Tumhe kya dikhta hai", "Shayad cause", "Fix"], "rows": [
+    ["Keyboard users control tak nahi pahunch paate", "clickable `div` ya `span`", "`button` ya link use karo"],
+    ["Screen reader koi landmarks nahi deta", "sab kuch `div` hai", "`header`, `nav`, `main`, `footer` use karo"],
+    ["Heading list 1 se seedha 4 par jaati hai", "levels size dekhkar chune gaye", "levels theek karo, style CSS se do"],
+    ["Share kiye link me preview picture nahi", "Open Graph tags missing hain", "`og:title` aur `og:image` add karo"]
+  ]},
+  {"title": "Interview Q&A", "items": [
+    {"q": "Semantic HTML kya hai aur ye kyun zaroori hai?", "a": "Elements ko unke matlab ke liye use karna, unki appearance ke liye nahi. Fayde: accessibility (landmarks, roles free me), SEO, readability, aur built-in browser behaviour (keyboard, focus)."},
+    {"q": "Block, inline aur inline-block me kya difference hai?", "a": "Block poori line leta hai aur width/height/margins maanta hai (div, p). Inline text ke andar flow karta hai, width/height aur vertical margins ignore karta hai (span, a). Inline-block inline flow karta hai par width/height accept karta hai."},
+    {"q": "article vs section vs div?", "a": "article: independently distribute hone layak content. section: thematic grouping, aam taur par heading ke saath. div: koi matlab nahi, sirf styling/script ka hook."},
+    {"q": "alt attribute kya karta hai aur kab khaali hona chahiye?", "a": "Ye screen readers, broken images aur SEO ke liye text alternative hai. Decorative images me alt=\"\" rakhte hain taaki assistive tech unhe skip kar de. alt hata dena galat hai kyunki tab file name padh diya jata hai."},
+    {"q": "HTML5 doctype aur quirks mode kya hain?", "a": "`<!DOCTYPE html>` standards mode on karta hai. Ye na ho to quirks mode chalta hai jisme purana box/layout behaviour aa jata hai."}
+  ]},
+  {"items": [
+    "Elements matlab dekhkar chuno: header, nav, main, article, section, aside, footer.",
+    "Ek h1, heading levels skip nahi; headings ek outline hain.",
+    "Actions ke liye button, navigation ke liye a[href], clickable div kabhi nahi.",
+    "Har img ko alt chahiye (decorative ke liye khaali) aur saath me width/height.",
+    "Responsive images ke liye picture/srcset/sizes use karo; fold ke neeche (shuru me screen se bahar) wali images lazy-load karo."
+  ]}
+ ]
+}

@@ -1,0 +1,133 @@
+{
+ "title": "Forms aur Accessibility Basics",
+ "summary": "Aise forms banao jo khud validate karein, keyboard aur screen reader ke saath chalein, aur users ko pareshaan na karein.",
+ "part": "Part 2 · HTML In Depth",
+ "blocks": [
+  {"text": "Forms ke through user tumhari app ko data deta hai: login, signup, checkout, search. Inhe sahi bana lo to native validation, mobile keyboards, autofill aur accessibility lagbhag free me mil jaate hain. Galat banao to users chupchap chhod ke chale jaate hain."},
+  {"text": "Tumhara pehla form"},
+  {"text": "`<form>` fields ko wrap karta hai. `<input>` ek field hai, `<label>` uska caption hai aur `<button>` use bhejta hai. Form submit hone par browser har field ko server ko `name=value` ke jode ki tarah bhejta hai."},
+  {"title": "search.html", "notes": [
+    {"text": "action: data kahan bhejna hai. method: kaise bhejna hai."},
+    {"text": "for=\"q\" is label ko id=\"q\" wale input se jodta hai."},
+    {"text": "\"rice\" type karke submit karne par /search?q=rice khulta hai."}
+  ]},
+  {"text": "`name` envelope par likha label hai. Form bheje jaane par browser `q=dosa` jaise pairs post karta hai. Jis field ka `name` nahi hota wo **bheja hi nahi jata**, aur kahin koi error bhi nahi aata. `id` page ke apne kaam ke liye hai (jaise label ko link karna), `name` data receive karne wale ke liye hai."},
+  {"text": "Data receive karne ke liye server program chahiye, jo Node.js topic me aayega. Apne computer se kholne par ye form `/search` nahi dhoondh paayega, aur ye expected hai."},
+  {"title": "Real life me", "text": "Counter par ek kaagaz ka application form. Har box ke upar printed caption hota hai (`label`), related boxes ek heading ke neeche hote hain (`fieldset` aur `legend`), aur clerk tumhare dhyaan se bharne ke baad bhi use dobara check karta hai (server validation)."},
+  {"text": "Asal me kya bheja jata hai"},
+  {"title": "Search form submit karna", "messages": [
+    {"text": "\"lemon rice\" type karta hai, Enter dabata hai"},
+    {"text": "built-in validation chalao"},
+    {"text": "GET /search?q=lemon+rice"},
+    {"text": "results page"},
+    {"text": "load karo aur draw karo"}
+  ], "caption": "method=\"post\" ke saath wahi pairs URL ki jagah request body me jaate hain."},
+  {"title": "Kaun se controls data me aate hain", "head": ["Control", "Is tarah bheja jata hai", "Kuch choose na ho to"], "rows": [
+    ["text `input name=\"q\"`", "`q=rice`", "`q=` (khaali)"],
+    ["checkbox `name=\"terms\"` (bina value)", "`terms=on`", "bilkul nahi bheja jata"],
+    ["radio group `name=\"shift\"`", "`shift=night`", "nahi bheja jata"],
+    ["`select name=\"role\"`", "`role=Student`", "`role=` (khaali option)"],
+    ["koi bhi `disabled` field", "kabhi nahi bheja jata", "kabhi nahi bheja jata"],
+    ["bina `name` wala koi bhi field", "kabhi nahi bheja jata", "kabhi nahi bheja jata"]
+  ]},
+  {"text": "Ek achhe form ki anatomy"},
+  {"title": "signup.html", "notes": [
+    {"text": "method=\"post\" data ko request body me bhejta hai, un actions ke liye jo kuch badalte hain. \"get\" use URL me daalta hai."},
+    {"text": "fieldset + legend related controls ko group karte hain. Radio groups ke liye zaroori."},
+    {"text": "label for=\"id\" text ko input se jodta hai: label par click karo to field focus hota hai, aur screen readers use announce karte hain."},
+    {"text": "type=\"email\" mobile par email keyboard aur built-in format validation deta hai."},
+    {"text": "autocomplete password managers aur autofill ko kaam karne deta hai. Accessibility me bhi madad karta hai."},
+    {"text": "ARIA attributes (aria-...) screen readers ko extra information dete hain. Ye wala field ke saath hint bhi padh deta hai."},
+    {"text": "Input ko label ke andar wrap karna bhi chalta hai, id ki zarurat nahi."},
+    {"text": "form ke andar type=\"submit\" default hota hai. Jin buttons ko submit NAHI karna unke liye type=\"button\" use karo."}
+  ]},
+  {"text": "Placeholder label nahi hota! Jaise hi koi type karna shuru karta hai wo gayab ho jata hai, aur uska contrast aksar kam hota hai. Input ko hamesha ek visible <label> do."},
+  {"text": "Radio buttons aur lamba text"},
+  {"title": "more-controls.html", "notes": [
+    {"text": "Same name wale radios ek group banate hain: sirf ek choose ho sakta hai. value wahi hai jo bheja jata hai."},
+    {"text": "Pehle wale par checked default choice set karta hai."},
+    {"text": "textarea kai lines ke text ke liye hai."}
+  ]},
+  {"text": "Radio buttons ko sirf isliye pata hota hai ki wo ek saath hain kyunki unka `name` same hota hai. Alag names de do to user sabko tick kar sakta hai. Jo choose kiya gaya hai uske liye `value` bheji jati hai."},
+  {"text": "Input types aur attributes"},
+  {"title": "Input cheat-sheet", "head": ["Type / attribute", "Kya milta hai"], "rows": [
+    ["`type=\"email\"`", "Email keyboard, format check"],
+    ["`type=\"tel\"`", "Phones par number pad, koi validation nahi"],
+    ["`type=\"number\"`", "Spinner, `min`, `max`, `step` — IDs/OTPs ke liye kamzor (text ke saath `inputmode=\"numeric\"` use karo)"],
+    ["`type=\"date\"`, `time`", "Native pickers"],
+    ["`type=\"search\"`", "Clear button, search semantics"],
+    ["`type=\"file\" accept=\"image/*\"`", "File chooser; kai files ke liye `multiple` lagao"],
+    ["`type=\"range\"`, `color`", "Slider, colour picker"],
+    ["`required`, `pattern`, `minlength`, `maxlength`", "Constraint validation, bina JS ke"],
+    ["`disabled` vs `readonly`", "disabled: focusable nahi AUR submit bhi nahi hota. readonly: focusable hai aur submit hota hai"],
+    ["`name`", "Name ke bina value server ko NAHI bheji jati"]
+  ]},
+  {"text": "Built-in validation"},
+  {"text": "**Validation** ka matlab hai check karna ki input theek hai ya nahi. Browsers ye submit par `required` aur `type=\"email\"` jaise attributes se karte hain aur ek message dikhate hain. In states ko tum pseudo-classes se style kar sakte ho (wahi `:hover` wali family jo pehle mili thi). `:user-invalid` sirf user ke interact karne *ke baad* lagta hai, taaki page load hote hi logon par chillaya na jaye."},
+  {"title": "form-states.css", "notes": [
+    {"text": ":user-invalid interaction ke baad fire hota hai. Purana :invalid khaali required field par turant fire ho jata hai."},
+    {"text": ":focus-visible ring tab dikhata hai jab browser ko lagta hai ki usse madad milegi: kisi bhi cheez par keyboard focus, aur text fields par click karne par bhi. Button par mouse click karne se ring nahi dikhti."}
+  ]},
+  {"title": "Sirf browser par bharosa mat karo", "text": "HTML validation **UX** ke liye hai, security ke liye nahi. Koi bhi use DevTools se ya command-line tool se bypass kar sakta hai jo seedhe requests bhejta hai. Server ko dobara validate karna hi padega. Ye baat tumhe Node aur API topics me phir dikhegi."},
+  {"q": "Browser tumhare form par invalid email block kar deta hai. Kya server ko phir bhi use check karna chahiye?", "options": ["Nahi, browser ne pehle hi kar diya", "Sirf mobile par", "Sirf agar form `get` use karta ho", "Haan, kyunki requests tumhare form ke bina bhi bheji ja sakti hain"], "why": "Browser ke checks imandaar users ki suvidha ke liye hain. Koi bhi seedhe server ko request bhej sakta hai, isliye server ko dobara validate karna chahiye."},
+  {"text": "Jin rules ko HTML express nahi kar sakta, unke liye thoda JavaScript chahiye. Ise ek preview samjho: JavaScript topic ke baad tumhe har line samajh aa jayegi. Ye password me digit check karta hai aur page reload kiye bina form bhej deta hai."},
+  {"title": "custom-validation.js", "notes": [
+    {"text": "Ek pattern test: kya password me koi digit hai?"},
+    {"text": "Koi bhi non-empty message field ko invalid mark kar deta hai; khaali string use clear kar deti hai. Clear karna bhool jana ek classic bug hai."},
+    {"text": "submit tabhi fire hota hai jab browser ke saare checks pass ho jayein."},
+    {"text": "Normal page reload ko roko."},
+    {"text": "FormData saare named fields ek saath collect kar leta hai."},
+    {"text": "fetch data ko server ko bhejta hai."}
+  ]},
+  {"text": "Accessibility (a11y) practice me"},
+  {"text": "Lagbhag 6 me se 1 insaan ko koi disability hoti hai. Accessibility un logon ke liye bhi hai jinki kalai tooti hai aur wo sirf keyboard use kar sakte hain, ya jo tez dhoop me phone chala rahe hain. Standard **WCAG** hai (Web Content Accessibility Guidelines), aur aam target level **AA** hota hai. Indian government websites ki guidelines aur kai enterprise clients ise maangte hain, isliye ye hiring ke liye relevant skill hai."},
+  {"title": "Assistive tech tumhara page kaise dekhta hai", "edges": [
+    {"label": "role, name, state"},
+    null,
+    null,
+    null
+  ], "caption": "Browser DOM se ek parallel tree banata hai. Har node me role + name + state hota hai. Semantic HTML ise free me sahi bhar deta hai."},
+  {"items": [
+    {"title": "Keyboard", "text": "Sab kuch Tab, Shift+Tab, Enter, Space, Esc aur arrows se chalna chahiye. Mouse nikaalkar test karo."},
+    {"title": "Contrast", "text": "Text ka background ke saath 4.5:1 (bade text ke liye 3:1, yaani 24px ya 18.66px bold)."},
+    {"title": "Names", "text": "Har control ko accessible name chahiye: label, aria-label, ya visible text."},
+    {"title": "Target size", "text": "Touch targets kam se kam 24×24 CSS px (WCAG 2.2 AA); 44px ka target rakho."},
+    {"title": "Motion", "text": "Kuch logon ko movement se chakkar aate hain. Unki system setting `prefers-reduced-motion` ka dhyaan rakho (code animation lecture me hai)."},
+    {"title": "Alt text", "text": "Purpose batao, \"image of\" mat likho. Decorative = khaali alt."}
+  ]},
+  {"text": "ARIA: aakhri sahara"},
+  {"text": "ARIA attributes wahan matlab jodte hain jahan HTML express nahi kar sakta, par ye sirf assistive tech ko di jaane wali jaankari badalte hain, behaviour nahi. ARIA ka pehla rule: **agar native element maujood hai to ARIA use mat karo**. `<button>` behtar hai `<div role=\"button\" tabindex=\"0\">` se, jisme key handlers bhi likhne padte hain jo tum bhool jaoge."},
+  {"text": "Teen attributes jo tumhe dikhenge: `role` batata hai ki element kis tarah ki cheez hai, `tabindex` control karta hai ki use keyboard focus mil sakta hai ya nahi (`0` use Tab order me daalta hai, `-1` sirf code se focus hone deta hai), aur `hidden` element ko poori tarah chhupa deta hai."},
+  {"title": "aria-examples.html", "notes": [
+    {"text": "Sirf icon wale button me text nahi hota, isliye aria-label use naam deta hai."},
+    {"text": "aria-expanded assistive tech ko open/closed state batata hai. Tumhara JS ise toggle karega."},
+    {"text": "role=alert turant announce hota hai (live region), errors ke liye achha."},
+    {"text": "Error text ko input se link karo taaki field focus hone par wo padha jaye."},
+    {"text": "Skip link keyboard users ko lambi header navigation bypass karne deta hai."}
+  ]},
+  {"q": "Text input ko accessible name dene ka sabse achha tarika kaun sa hai?", "options": ["placeholder=\"Email\"", "Paas me ek <span>Email</span>", "<label for=\"email\">Email</label>", "title=\"Email\""], "why": "Programmatically associate kiya hua label sabse robust hai. Placeholder gayab ho jata hai aur uska support kamzor hai; span ka input se koi link nahi hota."},
+  {"title": "Jaldi test karo", "text": "Automatic checks ke liye Lighthouse (DevTools) ya axe extension chalao (ye ~30–40% issues pakadte hain). Phir apne page par Tab karke dekho aur 5 minute ke liye screen reader on karo (Windows par NVDA free hai, Mac/iOS par VoiceOver)."},
+  {"title": "Symptom, cause, fix", "head": ["Tumhe kya dikhta hai", "Shayad cause", "Fix"], "rows": [
+    ["Label par click karne se kuch nahi hota", "`for` input ke `id` se match nahi karta", "dono ko same karo"],
+    ["Server par ek field missing hai", "`name` nahi hai, ya wo `disabled` hai", "`name` add karo, ya `readonly` use karo"],
+    ["\"Show password\" button dabane par form submit ho jata hai", "buttons ka default `submit` hota hai", "`type=\"button\"` add karo"],
+    ["Form kabhi submit hi nahi ho paata", "`setCustomValidity` ka message clear nahi hua", "valid hone par use khaali string set karo"],
+    ["Page reload ho jata hai aur type kiya data gayab", "JavaScript ne `preventDefault()` call nahi kiya", "submit handler me sabse pehle use call karo"]
+  ]},
+  {"title": "Khud try karo", "text": "Ek feedback form banao: name (required), email (required), `fieldset` me teen radio buttons ka rating, ek comment `textarea` aur Send button, `method=\"get\"` aur `action=\"\"` ke saath. Sahi tab hai jab khaali form submit karna browser block kare, aur valid submit ke baad address bar me `?name=...&email=...&rating=...` dikhe. Phir ye sab sirf keyboard se karke dekho."},
+  {"title": "Interview Q&A", "items": [
+    {"q": "Form ko accessible kaise banate hain?", "a": "for/id se bandhe visible labels, groups ke liye fieldset+legend, sahi input types, autocomplete, aria-describedby se linked clear error messages, logical tab order, visible focus, aur kaafi contrast."},
+    {"q": "disabled aur readonly me kya difference hai?", "a": "Disabled inputs focus ya edit nahi ho sakte aur submit nahi hote. Readonly inputs focus ho sakte hain aur submit hote hain, bas edit nahi hote."},
+    {"q": "ARIA kab use karna chahiye?", "a": "Sirf jab native HTML semantics express na kar paye, jaise custom tabs, combobox, live regions. Native elements ko prefer karo; ARIA keyboard behaviour add nahi karta."},
+    {"q": "Focus trap kya hai aur kab chahiye?", "a": "Modal khula ho to Tab focus ko uske andar rakhna aur band hone par focus wapas karna. showModal() se khola gaya native `<dialog>` element ye tumhare liye kar deta hai, baaki page ko inactive karke."},
+    {"q": "Forms me GET vs POST?", "a": "GET data ko URL me jodta hai (bookmark ho sakta hai, cache ho sakta hai, dikhta hai), searches ke liye. POST body me bhejta hai, changes aur sensitive data ke liye."}
+  ]},
+  {"items": [
+    "Har input ko name attribute aur asli label chahiye; placeholders sirf hints hain.",
+    "Free UX ke liye sahi input types, autocomplete aur constraint attributes use karo.",
+    "Client validation UX hai; server validation security hai.",
+    "Keyboard, contrast, names aur focus accessibility ki jad hain.",
+    "Pehle native element, ARIA baad me."
+  ]}
+ ]
+}

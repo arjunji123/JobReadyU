@@ -1,0 +1,157 @@
+{
+ "title": "Networks aur internet",
+ "summary": "Web address type karne aur page dikhne ke beech asal me kya hota hai.",
+ "part": "Part 2 · Use karna",
+ "blocks": [
+  {"text": "Network kya hota hai?"},
+  {"text": "**Network** do ya zyada computers ka connection hai jisse wo ek doosre ko data bhej sakein, cable se ya radio se. **Internet** networks ka ek bahut bada network hai jo poori duniya me phaila hai, aur cables (kai samundar ke neeche), mobile towers aur satellites se juda hai."},
+  {"title": "Tumhare ghar se bahar jaane ka route", "steps": [
+    {"label": "Tumhara laptop"},
+    {"label": "Router", "sub": "ghar ka Wi-Fi box"},
+    {"label": "ISP", "sub": "tumhari internet company"},
+    {"label": "Internet", "sub": "kai networks"},
+    {"label": "Server", "sub": "jisme website rakhi hai"}
+  ]},
+  {"head": ["Word", "Matlab"], "rows": [
+    ["**Router**", "Ek box jo tumhare devices aur bahar ki duniya ke beech data pass karta hai"],
+    ["**Wi-Fi**", "Radio se network se judne ka tarika. Wi-Fi khud internet nahi hota"],
+    ["**ISP**", "Internet service provider, wo company jise tum connection ke paise dete ho"],
+    ["**Packet**", "Data ka ek chhota tukda. Badi cheez ko kai packets me kaata jata hai aur doosre end par wapas jod diya jata hai"]
+  ]},
+  {"text": "Badi file ek lump me travel nahi karti. Use kai chhote **packets** me kaata jata hai, jaise pages ko alag-alag numbered envelopes me post karna. Wo alag-alag raaston se ja sakte hain, aur receive karne wala computer unhe wapas order me lagata hai aur jo kho gaye ho unhe dobara maangta hai."},
+  {"text": "Clients aur servers"},
+  {"text": "**Server** ek computer (ya us par chalta program) hai jo requests ka intezaar karta hai aur unka jawab deta hai. **Client** wo hai jo maangta hai. **Browser**, jaise Chrome, Safari, Firefox ya Edge, ek client app hai jo servers se web pages maangta hai aur unhe tumhari screen par draw karta hai."},
+  {"title": "Real life me", "text": "Restaurant me tum (client) menu se order karte ho. Kitchen (server) use taiyar karke bhejti hai. Ek kitchen kai tables ko serve karti hai."},
+  {"text": "IP addresses"},
+  {"text": "Kisi computer ko data bhejne ke liye uska address chahiye. **IP address** ek number hai jo network par ek device ko pehchanta hai."},
+  {"head": ["Type", "Kaisa dikhta hai", "Note"], "rows": [
+    ["**IPv4**", "`203.0.113.25`", "Chaar numbers, har ek 0 se 255. Khatam hone wale hain"],
+    ["**IPv6**", "`2001:db8::25`", "Lamba, aur addresses bahut zyada"],
+    ["Private", "`192.168.1.5`", "Sirf tumhare ghar ya office network ke andar use hota hai"],
+    ["Ye computer", "`127.0.0.1`", "Ise `localhost` bhi kehte hain. Websites banate waqt ye use hoga"]
+  ]},
+  {"text": "**Private** address sirf tumhare apne network ke andar kaam karta hai, jaise ek building ke andar room number. Tumhare router ke paas public address hota hai jo baaki internet ko dikhta hai, aur wo har reply ko ghar ke andar sahi device tak pahunchata hai. `localhost` naam (address `127.0.0.1`) ka matlab hamesha \"yahi computer\" hota hai. Websites banate waqt ise kaafi use karoge."},
+  {"text": "DNS: names ko numbers me badalna"},
+  {"text": "Log names yaad rakhte hain, numbers nahi. **Domain name** ek padhne layak naam hai jaise `example.com`. **DNS** (Domain Name System) wo service hai jo domain name ka IP address dhoondhti hai, bilkul tumhare phone ki contact list jaisi."},
+  {"text": "DNS sirf ye batata hai ki \"is naam ka address kya hai?\". Wo page laata nahi. Pehle tumhara computer number dhoondhta hai, phir us number se contact karke page maangta hai. Do alag trips."},
+  {"text": "Ports: us computer par kaun sa program?"},
+  {"text": "IP address data ko sahi computer tak pahunchata hai. Par ek computer par ek saath kai servers chal sakte hain. **Port** ek number hai jo batata hai ki data kis program ko milna chahiye. IP address ko building samjho aur port ko flat number."},
+  {"title": "Ports jo tumhe milenge", "head": ["Port", "Kis kaam me"], "rows": [
+    ["`80`", "HTTP, aam web"],
+    ["`443`", "HTTPS, secure web"],
+    ["`22`", "SSH, server ko remotely control karna"],
+    ["`3000`, `5173`, `8000`, `8080`", "Apne computer par build karte waqt aam choices"]
+  ]},
+  {"text": "`80` ya `443` tumhe kam dikhte hain kyunki browser unhe khud maan leta hai. Website banate waqt tum kuch aisa type karoge `http://localhost:3000`: \"isi computer se baat karo, port 3000 par intezaar kar rahe program se\"."},
+  {"title": "http://localhost:3000/cart ko padhna", "rows": [
+    {"label": "hissa"},
+    {"label": "kya kehta hai"}
+  ]},
+  {"text": "Data poora aur order me kaise rehta hai"},
+  {"text": "Alag-alag kaam rules ki alag-alag layers sambhalti hain. Har layer ek hi kaam karti hai aur neeche wali layer par bharosa karti hai."},
+  {"title": "Ek web request ke neeche ki layers", "layers": [
+    {"label": "HTTP", "sub": "tum kya maang rahe ho: GET ye page"},
+    {"label": "TLS", "sub": "encryption, HTTPS ka S"},
+    {"label": "TCP", "sub": "sab kuch order me pahunchata hai, jo kho gaya use dobara bhejta hai"},
+    {"label": "IP", "sub": "har packet ko sahi address ki taraf le jaata hai"},
+    {"label": "Wi-Fi ya cable", "sub": "asli signals ko carry karta hai"}
+  ]},
+  {"text": "Naye web connections (HTTP/3) TCP ki jagah QUIC naam ka protocol use karte hain, par idea wahi hai: ek layer reliable aur private delivery sambhalti hai taaki page request ko ye na karna pade."},
+  {"text": "Web address ko padhna"},
+  {"title": "URL ek web address hai", "notes": [
+    {"text": "**Protocol**: baat karne ke agreed rules. `s` ka matlab secure."},
+    {"text": "Domain name: kaun sa server visit karna hai."},
+    {"text": "Path: us server par kaun sa page."},
+    {"text": "Request ke saath bheji jaane wali extra details."}
+  ]},
+  {"text": "Asal use me ye chaaron hisse ek hi line me likhe hote hain. **HTTP** wo rules ka set hai jisse browsers aur servers baat karte hain. **HTTPS** matlab HTTP **encryption** ke saath, jo data ko scramble kar deta hai taaki raaste me koi aur use padh na sake."},
+  {"text": "DNS jawab kaise dhoondhta hai"},
+  {"text": "Tumhare computer ke paas duniya ke har naam ki list nahi hoti. Wo ek helper se poochta hai jise **DNS resolver** kehte hain (aam taur par tumhare ISP ya kisi public service ka), jo ya to jawab yaad rakhta hai ya jaakar dhoondh laata hai."},
+  {"title": "Domain name ko right se left padha jata hai", "root": {"label": "root", "sub": "starting point", "children": [
+    {"label": "com", "sub": "ending", "children": [
+      {"label": "example", "sub": "registered naam", "children": [
+        {"label": "www", "sub": "uske andar ka ek naam"},
+        {"label": "shop", "sub": "ek aur naam"}
+      ]}
+    ]}
+  ]}},
+  {"title": "www.example.com ko lookup karna", "steps": [
+    {"label": "Tumhara computer: mujhe yaad hai kya?", "sub": "cyan"},
+    {"label": "Resolver: mujhe yaad hai kya?", "sub": "violet"},
+    {"label": "Root se pucho: com kaun sambhalta hai?", "sub": "amber"},
+    {"label": "com se pucho: example.com kaun sambhalta hai?", "sub": "amber"},
+    {"label": "Us server se pucho: www ka IP kya hai?", "sub": "green"}
+  ]},
+  {"text": "Kisi jawab ko kuch der yaad rakhna **caching** kehlata hai. Har jawab ke saath ek time limit hoti hai, isliye website address me badlav sabko pahunchne me thoda waqt lag sakta hai."},
+  {"text": "Website kholne par kya hota hai"},
+  {"title": "example.com kholna", "messages": [
+    {"text": "example.com ka IP?"},
+    {"text": "Ye lo IP"},
+    {"text": "Securely connect karo"},
+    {"text": "Home page GET karo"},
+    {"text": "200 OK + page"},
+    {"text": "Images, styles GET karo"},
+    {"text": "Ye rahi files"}
+  ], "caption": "Browsers haal ke jawab yaad rakhte hain (caching), isliye kai steps aksar skip ho jate hain."},
+  {"text": "`GET` wo word hai jo browser bhejta hai, matlab \"please ye de do\". Server ek **status code** ke saath jawab deta hai, ek number jo batata hai ki kaisa raha."},
+  {"head": ["Code", "Matlab"], "rows": [
+    ["`200`", "OK, ye lo"],
+    ["`404`", "Not found: us path par koi page nahi hai"],
+    ["`500`", "Server me khud error aa gaya"]
+  ]},
+  {"text": "Dono taraf asal me kya bolte hain"},
+  {"text": "HTTP ki baat-cheet encrypt hone se pehle saaf, padhne layak text hoti hai. Ye ek chhota example hai."},
+  {"title": "Ek request aur uska response", "notes": [
+    {"text": "Method (GET), path aur rules ka version."},
+    {"text": "Kaun si website chahiye, kyunki ek server par kai host ho sakti hain."},
+    {"text": "Reply status code se shuru hota hai."},
+    {"text": "Aage kis type ka data aa raha hai."},
+    {"text": "Body: page khud."}
+  ]},
+  {"title": "Status codes ke families", "head": ["Shuru hota hai", "Matlab", "Aam wale"], "rows": [
+    ["`2xx`", "Kaam ho gaya", "`200` OK, `201` kuch bana diya gaya"],
+    ["`3xx`", "Kahin aur dekho", "`301` hamesha ke liye move ho gaya"],
+    ["`4xx`", "Request me problem thi", "`401` pehle log in karo, `403` allowed nahi, `404` not found"],
+    ["`5xx`", "Server me problem thi", "`500` crash, `503` bahut busy ya down"]
+  ]},
+  {"items": [
+    {"title": "Khud dekho", "text": "Chrome me `F12` dabao (Mac: `Cmd + Option + I`) developer tools kholne ke liye, aur **Network** tab par click karo."},
+    {"title": "Page reload karo", "text": "Ek list aayegi. Har row ek request hai jo tumhare browser ne ki. Ek page ko aksar kai dozen chahiye hoti hain."},
+    {"title": "Pehli row par click karo", "text": "Request address, method aur status code padho."}
+  ]},
+  {"text": "Speed ke do hisse hote hain"},
+  {"title": "Bandwidth aur latency", "head": ["Word", "Matlab", "Sabse zyada kahan matter karta hai"], "rows": [
+    ["**Bandwidth**", "Ek second me kitna data, Mbps me", "Bade downloads, high quality video"],
+    ["**Latency**", "Ek round trip me kitna time lagta hai, milliseconds me", "Video calls, games, wo pages jisme kai chhoti requests hon"]
+  ]},
+  {"title": "Jab \"internet kaam nahi kar raha\"", "head": ["Tum kya dekhte ho", "Possible cause", "Kya check karein"], "rows": [
+    ["Kisi bhi device par koi site nahi khulti", "Router ya ISP ki problem", "Router ki lights, router restart karo"],
+    ["Doosre devices chalte hain, tumhara nahi", "Tumhara device network par nahi hai", "Wi-Fi on hai, sahi network hai, airplane mode off hai"],
+    ["Ek naam ke liye \"Server not found\"", "DNS ko wo naam nahi mila", "Address ki spelling, baad me dobara try karo"],
+    ["Ek site `500` ya `503` dikha rahi hai", "Us server me problem hai", "Tumhari taraf kuch nahi. Wait karo"],
+    ["`localhost` connect karne se mana kar raha hai", "Tumhara apna server program chal nahi raha", "Use start karo, aur port number check karo"]
+  ]},
+  {"title": "Khud try karo", "text": "Developer tools kholo, Network me jao, aur koi bhi news website load karo. Sahi result: tum pehli request dikha sakte ho, uska status code bata sakte ho (aam taur par `200`, kabhi pehle `301`), aur gin sakte ho ki page ko images, styles aur scripts ke liye aur bahut saari requests chahiye thin."},
+  {"text": "Server kya bhejta hai"},
+  {"head": ["File type", "Kaam"], "rows": [
+    ["**HTML**", "Page ka content aur structure"],
+    ["**CSS**", "Colours, sizes aur layout"],
+    ["**JavaScript**", "Page ko tumhare action par react karwata hai"]
+  ]},
+  {"title": "Padlock koi promise nahi hai", "text": "HTTPS ka matlab hai connection private hai. Iska matlab ye **nahi** ki website imaandar hai. Scam site bhi HTTPS use kar sakti hai."},
+  {"text": "\"The cloud\" ka matlab bas wo computers hain jo kisi aur ke hain aur wahi chalata hai, jinhe internet se access kiya jata hai."},
+  {"q": "DNS kya karta hai?", "options": ["Tumhare passwords store karta hai", "Domain name ko IP address me badalta hai", "Wi-Fi ko tez karta hai", "Web page draw karta hai"], "why": "DNS names se addresses tak ki lookup service hai."},
+  {"q": "Tumhe \"404\" dikhta hai. Iska sabse zyada kya matlab hai?", "options": ["Tumhari screen toot gayi hai", "Server tak pahunch gaye par us address par koi page nahi hai", "Tumhara keyboard galat hai", "Page theek se load ho gaya"], "why": "404 server ka reply hai ki tumne jo maanga wo use mila nahi."},
+  {"title": "Interview classic", "items": [
+    {"q": "Jab tum URL type karke Enter dabate ho to kya hota hai?", "a": "Browser DNS (ya apni cache) se IP address dhoondhta hai, server se secure connection kholta hai, HTTP request bhejta hai, response receive karta hai, phir page draw karta hai aur jo extra files chahiye unki requests karta hai."},
+    {"q": "Client aur server me kya difference hai?", "a": "Client kuch maangta hai. Server requests ka intezaar karta hai aur jawab deta hai."}
+  ]},
+  {"items": [
+    "**Network** computers ko jodta hai. **Internet** networks ko jodta hai.",
+    "**Client** maangta hai, **server** jawab deta hai. **Browser** ek client hai.",
+    "**IP address** ek number hai. **DNS** use domain name se dhoondhta hai.",
+    "**HTTPS** baat-cheet ko private rakhta hai.",
+    "Site kholna: DNS, connect, request, response, draw."
+  ]}
+ ]
+}

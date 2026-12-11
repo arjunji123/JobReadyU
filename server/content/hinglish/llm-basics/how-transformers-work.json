@@ -1,0 +1,143 @@
+{
+ "title": "Transformers kaise kaam karte hain (intuitively)",
+ "summary": "Embeddings, position aur attention real numbers ke saath, layers ka stack aur aakhri guess.",
+ "part": "Part 2 · Inside the model",
+ "blocks": [
+  {"text": "Poori pipeline ek picture me"},
+  {"text": "**Transformer** wo neural network design hai jo lagbhag har modern LLM ke peeche hai, jise 2017 ke ek paper *Attention Is All You Need* me introduce kiya gaya tha. Ye token IDs andar leta hai aur next-token probabilities bahar deta hai. Ye poora safar hai; baaki lecture ise box by box dekhega."},
+  {"title": "Text se next token tak", "caption": "Transformer block dozens of baar repeat hota hai, har ek ke apne parameters ke saath.", "steps": [
+    {"label": "Tokenize", "sub": "text IDs ban jata hai"},
+    {"label": "Embed", "sub": "har ID ek vector ban jata hai"},
+    {"label": "Position jodo", "sub": "words ka order record karo"},
+    {"label": "Transformer blocks", "sub": "attention + feed-forward, kai baar"},
+    {"label": "Scores", "sub": "vocabulary ke har token ka ek score"},
+    {"label": "Softmax", "sub": "scores probabilities ban jate hain"}
+  ]},
+  {"text": "Step 1: embeddings, matlab ko coordinates me badalna"},
+  {"text": "Har token ID ko ek badi table me look up karke ek **vector** (numbers ki list, aksar hazaaron lambi) se replace kiya jata hai. Ye vector token ka **embedding** hai. Table training ke dauran seekhi jati hai, aur jo tokens milte-julte tareeke se use hote hain unke vectors bhi milte-julte ban jate hain."},
+  {"title": "Embedding space ka ek flat cartoon", "caption": "Real embeddings me hazaaron directions hoti hain, par idea wahi hai: paas paas matlab related.", "edges": [{"label": "close"}, null, {"label": "close"}]},
+  {"text": "Step 2: position, kyunki order matter karta hai"},
+  {"text": "*\"Dog bites man\"* aur *\"Man bites dog\"* me same tokens hain. Akela attention step nahi jaanta ki kaun pehle aaya, isliye model vectors me **position information** jodta hai (ya use attention me hi build kar deta hai, jaisa kai recent models rotary position embeddings naam ke method se karte hain)."},
+  {"text": "Step 3: attention, mujhe kis par dekhna chahiye?"},
+  {"text": "Ye lo: *\"The trophy did not fit in the suitcase because **it** was too big.\"* *it* kya hai? Tum decide karne ke liye pehle ke words par wapas dekhte ho. **Self-attention** har token ko wahi karne deta hai: score karo ki har pehla token kitna relevant hai, phir unki information ko score ke anupaat me mila lo."},
+  {"title": "\"it\" process karte waqt attention weights (illustrative)", "caption": "Weights ka total 1 hota hai. Model inhe banana seekhta hai; koi grammar rules nahi likhta.", "rows": [
+    {"label": "token"},
+    {"label": "weight"}
+  ]},
+  {"title": "Query, key, value", "text": "Library me search karne ki tarah socho. Tum jo dhundh rahe ho wo tumhari **query** hai. Har book ki spine par laga label uski **key** hai. Andar jo likha hai wo uski **value** hai. Tum apni query ko har key se compare karte ho, aur jitni key behtar match kare, utna us book ka content tum lete ho."},
+  {"text": "Model ke andar, har token ke vector ko teen learned matrices se multiply karke uski apni query, key aur value banti hai. Query ko key se compare karne ke liye **dot product** use hota hai: dono lists ko position by position multiply karo aur results jodo. Bada total matlab behtar match."},
+  {"text": "Attention numbers ke saath"},
+  {"text": "Yahan ek token teen tokens ke baare me puch raha hai, chhote 2-number vectors ke saath. **Softmax** ek standard function hai jo scores ki kisi bhi list ko positive weights me badalta hai jinka total 1 ho, aur bade scores ko bahut bada hissa deta hai."},
+  {"title": "Query = [2, 0]", "head": ["Key", "Dot product / 1.41", "Softmax ke baad weight", "Value"], "rows": [
+    ["A [2, 0]", "2.83", "0.77", "[10, 0]"],
+    ["B [0, 1]", "0.00", "0.05", "[0, 10]"],
+    ["C [1, 1]", "1.41", "0.19", "[5, 5]"]
+  ]},
+  {"text": "(1.41 vector length 2 ka square root hai. Isse divide karne se scores bahut bade nahi hote.) Result values ka ek blend hai: zyadatar A, thoda C, B bilkul nahi ke barabar."},
+  {"text": "Har row ko aise padho: \"main is token se kitna match karta hu, to uska kitna content lu?\" Query key A ki hi direction me hai, isliye A ko sabse bada hissa milta hai. Kuch seedha pick nahi hota. Sab kuch anupaat me blend hota hai."},
+  {"title": "attention.js", "notes": [
+    {"text": "Dot product: query key se kitni match karti hai"},
+    {"text": "Har score ka e to the power sab kuch positive bana deta hai"},
+    {"text": "Scores weights ban jate hain jinka total 1 hai"},
+    {"text": "Output values ka weighted mix hai"}
+  ]},
+  {"text": "8.61 aur 1.39 kahan se aaye? Har ek values ki ek position ka weighted sum hai: pehla number `0.77 x 10 + 0.05 x 0 + 0.19 x 5 = 8.6`, doosra `0.77 x 0 + 0.05 x 10 + 0.19 x 5 = 1.4`. (Table weights ko round karti hai, isliye last digit thoda alag aata hai.)"},
+  {"text": "Future me jhaankna mana hai"},
+  {"text": "Left se right likhne wala model un tokens ko nahi dekh sakta jo baad me aate hain. Isliye attention ke dauran har baad ki position block kar di jati hai. Ye **causal mask** hai."},
+  {"title": "Kaun kisko dekh sakta hai (yes = allowed)", "head": ["Jahan se dekh raha hai", "\"I\" dekhta hai", "\"love\" dekhta hai", "\"tea\" dekhta hai"], "rows": [
+    ["I", "yes", "no", "no"],
+    ["love", "yes", "yes", "no"],
+    ["tea", "yes", "yes", "yes"]
+  ]},
+  {"text": "Ab dono ideas ko jod do: **har** token apna sawaal puchta hai, aur har ek ko sirf peeche dekhne ki ijazat hai."},
+  {"title": "causal-attention.js: saare tokens, mask ke saath", "notes": [
+    {"text": "Simplification: ek hi vector query, key aur value ki tarah use hota hai. Real models teen banate hain"},
+    {"text": "Causal mask: future position ko minus infinity milta hai"},
+    {"text": "e to the power minus infinity 0 hota hai, to weight exactly 0 hai"},
+    {"text": "Har row independently compute hoti hai, isliye GPU sab ek saath kar leta hai"}
+  ]},
+  {"text": "Output ko ek grid ki tarah padho: row = kaun dekh raha hai, column = kise dekha ja raha hai. Khaali upar wala triangle mask hai. Pehle token ke paas khud ke alawa dekhne ko koi nahi."},
+  {"q": "GPT-style model ek pehle token ko process karte waqt baad ke tokens ko kyun nahi dekh sakta?", "options": ["GPU bahut chhota hai", "Causal mask future positions ko block karta hai, jaisa text left to right generate hota hai", "Baad ke tokens encrypted hote hain", "Dekh sakta hai, par chunta nahi"], "why": "Generation ke waqt future abhi exist hi nahi karta, isliye training aisa mask use karti hai jo use chhupa de."},
+  {"text": "Layers upar jaate hue kya badalta hai"},
+  {"text": "Token jahan bhi aaye, shuru me uska embedding same hota hai. *River bank* aur *bank loan* ka *Bank* neeche bilkul ek jaisa dikhta hai. Layer dar layer attention se padosiyon ko mila lene ke baad, dono vectors kaafi alag ho jate hain."},
+  {"title": "\"bank\" ka ek vector, context paata hua (simplified picture)", "steps": [
+    {"label": "Embedding", "sub": "\"bank\": saare meanings ek saath"},
+    {"label": "Early layers", "sub": "padosi words, grammar"},
+    {"label": "Middle layers", "sub": "\"river\" paas me: paani ke kinare ki zameen"},
+    {"label": "Late layers", "sub": "aage kya aane ki sambhavna hai"}
+  ]},
+  {"text": "Is picture ko rough guide samjho. Layers ko koi kaam assign nahi karta; researchers trained models ko study karke pata lagate hain ki wo kya karne lage, aur bahut kuch abhi bhi samajh nahi aaya."},
+  {"text": "Heads, feed-forward aur block"},
+  {"text": "Query/key/value matrices ka ek set sirf ek tarah ka relationship track kar sakta hai. Isliye model kai sets parallel me chalata hai, jinhe **attention heads** kehte hain, aur har ek kuch alag seekhne ke liye free hai. Unke results combine kiye jate hain."},
+  {"text": "Attention ke baad ek chhota do-layer neural network har token par alag alag lagta hai, jise **feed-forward network** (ya MLP) kehte hain. Attention doosre tokens se information *ikatthi* karta hai; feed-forward use *process* karta hai. Model ka bahut sa factual knowledge in layers me stored lagta hai."},
+  {"title": "Ek transformer block ke andar (data neeche ki taraf behta hai)", "caption": "Residual connection: har step apna result input me jodta hai, use replace nahi karta, taaki bahut saari layers me information kho na jaye. Normalisation numbers ko ek steady range me rakhta hai.", "layers": [
+    {"label": "Input vectors", "sub": "har token ka ek"},
+    {"label": "Normalise + multi-head attention", "sub": "tokens aapas me information badalte hain"},
+    {"label": "Input wapas jodo", "sub": "residual connection"},
+    {"label": "Normalise + feed-forward", "sub": "har token alag se process hota hai"},
+    {"label": "Phir wapas jodo", "sub": "output agle block me jata hai"}
+  ]},
+  {"text": "Ek block do chaalein hai. Pehle tokens ek doosre se information share karte hain (attention). Phir har token alag jaakar sochta hai ki usne kya suna (feed-forward). Ise kai baar repeat karo aur chhote chhote clues samajh me badal jate hain."},
+  {"text": "Models aise bahut saare blocks stack karte hain, chhote models me kuch dozen se bade models me lagbhag sau tak. Kai bade models **mixture of experts** bhi use karte hain: kai alternative feed-forward networks, jinme har token ke liye sirf kuch hi on hote hain, jisse computation bachta hai."},
+  {"text": "Step 4: vectors se next token tak"},
+  {"text": "Aakhri block ke baad, **final** position ke vector ko vocabulary ke har token se compare kiya jata hai, jisse har token ka ek raw score milta hai. Ye raw scores **logits** kehlate hain. Softmax unhe probabilities me badalta hai, aur ek token pick hota hai."},
+  {"title": "\"I love eating\" text ke baad (illustrative)", "caption": "Poori list puri vocabulary ko cover karti hai aur uska total 1 hota hai.", "rows": [
+    {"label": "token"},
+    {"label": "prob"}
+  ]},
+  {"text": "Ek request ko shuru se aakhir tak follow karo"},
+  {"items": [
+    {"title": "Input", "text": "\"The sky is\" teen tokens me kata jata hai aur IDs me badal diya jata hai."},
+    {"title": "Look-up", "text": "Har ID apna embedding vector laata hai; position record hoti hai."},
+    {"title": "Blocks", "text": "Har block me har token khud ko aur pehle ke tokens ko dekhta hai, phir feed-forward network se guzarta hai."},
+    {"title": "Score", "text": "\"is\" ka final vector vocabulary ke har token ko score karta hai."},
+    {"title": "Pick", "text": "Softmax probabilities deta hai; \"blue\" chuna jata hai."},
+    {"title": "Phir se", "text": "\"blue\" append hota hai aur agle token ke liye process repeat hota hai."}
+  ]},
+  {"text": "Logits se probabilities tak, numbers ke saath"},
+  {"title": "Ek pretend 3-token vocabulary par Softmax", "head": ["Token", "Logit", "e to the logit", "Probability"], "rows": [
+    ["blue", "3.0", "20.1", "20.1 / 28.5 = 0.71"],
+    ["grey", "2.0", "7.4", "7.4 / 28.5 = 0.26"],
+    ["loud", "0.0", "1.0", "1.0 / 28.5 = 0.04"]
+  ]},
+  {"text": "Logits me 1 ka gap matlab lagbhag 2.7 guna zyada probability. Isliye softmax differences ko sharp karta hai, aur isliye lecture 7 ki temperature setting (jo logits ko divide karti hai) ka itna strong asar hota hai."},
+  {"text": "Parameters kahan rehte hain"},
+  {"title": "Transformer ke parts", "head": ["Part", "Kya seekhta hai", "Rough size"], "rows": [
+    ["Embedding table", "Vocabulary ke har token ka ek vector", "vocabulary x vector length, jaise 100,000 x 4,000 = 400 million"],
+    ["Attention matrices (per block)", "Queries, keys, values kaise banayein aur heads kaise combine karein", "(vector length x vector length) ka kuch guna"],
+    ["Feed-forward layers (per block)", "Processing aur bahut sa stored knowledge", "aam taur par sabse bada hissa"],
+    ["Output scoring", "Vector se wapas har token ka ek score", "chhote models me aksar embedding table dobara use hoti hai"]
+  ]},
+  {"text": "Generation fast kyun ho sakta hai (aur lambe prompts slow)"},
+  {"text": "Jab model token number 501 jodta hai, pehle 500 badle nahi hote. Unki keys aur values save hoti hain aur dobara use hoti hain. Ye saved data **KV cache** (key-value cache) hai. Isliye har naye token ko sirf apne liye kaam karna padta hai, plus saved ones par ek look-up."},
+  {"title": "Ek request ke do phases", "steps": [
+    {"label": "Prefill", "sub": "poora prompt parallel me padho"},
+    {"label": "KV cache", "sub": "saved keys aur values"},
+    {"label": "Decode", "sub": "tokens ek ek karke likho"}
+  ]},
+  {"text": "Basic design me attention har token ko har pehle token se compare karta hai, isliye prompt double karne par us hisse ka kaam lagbhag chaar guna ho sakta hai. Real systems tricks use karte hain, par lamba context kabhi free nahi hota."},
+  {"title": "Transformers vs pehle kya tha", "text": "Purane language models jinhe **RNNs** kehte hain, ek time par ek word padhte the aur ab tak ka sab kuch ek fixed-size memory me nichod dete the, isliye door ke details dhundhle ho jate the. Attention kisi bhi do tokens ko seedha jodta hai, aur training me saari positions GPUs par parallel me compute ho sakti hain."},
+  {"q": "Attention step ek token ke liye kya produce karta hai?", "options": ["Ek web search result", "Un tokens ki information ka weighted mix jinhe wo dekh sakta hai", "Final English answer", "Ek naya tokenizer"], "why": "Attention pehle ke tokens ko query ke against score karta hai aur unki values ko un weights se blend karta hai."},
+  {"title": "Aam galatfehmiyan", "head": ["Log kehte hain", "Zyada sahi"], "rows": [
+    ["\"Attention ka matlab model samajhta hai\"", "Ye ek weighted mix hai; samajh jaisa behaviour bahut saari stacked layers se aata hai"],
+    ["\"Ye sentence word by word padhta hai\"", "Prompt parallel me process hota hai; sirf likhna ek token at a time hota hai"],
+    ["\"Model padhte waqt apne weights edit karta hai\"", "Inference me weights frozen hote hain; sirf behte hue vectors badalte hain"],
+    ["\"Attention weights answer ko explain karte hain\"", "Wo ek kamzor clue hain, poori explanation nahi"],
+    ["\"Yahan ke embeddings = embedding API\"", "Related idea hai, par embedding API poore text ke liye ek vector deti hai"]
+  ]},
+  {"title": "Khud try karo", "text": "`causal-attention.js` me mask condition `j > i` ko `false` kar do aur dobara run karo. Sahi result: kisi row me forced 0 nahi hai, to *I* ab *tea* ko dekhta hai, jo generation ke dauran abhi exist hi nahi karega. Mask wapas lagao, phir `love` ka vector `[1, 0]` kar do: `love` ki row *I* aur khud ke beech barabar bat jani chahiye (har ek 0.50)."},
+  {"title": "Interview corner", "items": [
+    {"q": "Self-attention kya karta hai?", "a": "Har token ek query banata hai jise un tokens ki keys se compare kiya jata hai jinhe wo dekh sakta hai; softmax kiye scores unki values ke sum ko weight karte hain, jisse ek context-aware representation milta hai."},
+    {"q": "Multiple heads kyun?", "a": "Har head ke apne projections hote hain, isliye model ek saath alag alag tarah ke relationships par attend kar sakta hai."},
+    {"q": "Transformers RNNs se behtar kyun hain?", "a": "Training positions ke across parallel hoti hai, aur kisi bhi do positions ka seedha connection hota hai, isliye long-range context kaafi behtar handle hota hai."},
+    {"q": "KV cache kya hai?", "a": "Jin tokens ko process kiya ja chuka hai unki stored keys aur values, taaki har naya token generate karte waqt poora prompt dobara compute na karna pade."}
+  ]},
+  {"items": [
+    "Token IDs embedding vectors ban jate hain, plus position information",
+    "Attention: query keys se match hoti hai, softmax weights deta hai, values mix hoti hain",
+    "Causal mask tokens ko aage dekhne se rokta hai",
+    "Block = attention + feed-forward, residuals ke saath; kai blocks stack hote hain",
+    "Final scores (logits) next-token probabilities ban jate hain"
+  ]}
+ ]
+}

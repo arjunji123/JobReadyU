@@ -1,0 +1,143 @@
+{
+ "title": "ACID, Transactions aur Concurrency Control",
+ "summary": "Transfers me paisa kyun nahi khota: databases me atomicity, isolation levels, anomalies, locking, MVCC aur deadlocks.",
+ "part": "Part 3 · DBMS",
+ "blocks": [
+  {"text": "Transaction kya hota hai?"},
+  {"text": "**Transaction** operations ka ek group hai jise ek single logical unit maana jaata hai: ya to sab hota hai, ya kuch bhi nahi. Asha se Ravi ko ₹500 transfer = Asha ka debit + Ravi ka credit. Agar dono ke beech server mar gaya, to ₹500 hawa me gayab nahi hone chahiye."},
+  {"title": "transfer.sql", "notes": [
+   {"text": "Unit of work ki shuruaat"},
+   {"text": "Balance check usi atomic statement ke ANDAR hai"},
+   {"text": "COMMIT par hi changes durable hote hain aur doosron ko dikhte hain"}
+  ]},
+  {"title": "Real life me", "text": "Flat kharidna. Paisa aur ownership ke papers saath me hi haath badalte hain, ya bilkul nahi (atomicity), registry ke rules follow hote hain (consistency), beech me koi doosra buyer ghus nahi sakta (isolation), aur ek baar stamp lagke record ho gaya to bijli jaane se wo undo nahi hota (durability)."},
+  {"text": "Savepoints: transaction ka ek hissa undo karna"},
+  {"title": "savepoint.sql", "notes": [
+   {"text": "Transaction ke andar ek bookmark"},
+   {"text": "Sirf bookmark ke baad ka kaam undo hota hai; transaction khula rehta hai"}
+  ]},
+  {"text": "ACID"},
+  {"items": [
+   {"title": "Atomicity", "text": "Ya sab ya kuch nahi. Undo log se ya purane row versions rakhkar implement hota hai."},
+   {"title": "Consistency", "text": "Transaction DB ko ek valid state se doosri valid state me le jaata hai — constraints, foreign keys, triggers hold karte hain. (Kuch hissa app ka bhi kaam hai.)"},
+   {"title": "Isolation", "text": "Concurrent transactions ek doosre ka aadha-adhoora kaam nahi dekhte, jaise wo ek ek karke chale ho."},
+   {"title": "Durability", "text": "Commit hone ke baad crash me bhi bacha rehta hai. Disk par flush hue write-ahead log (WAL) se implement hota hai."}
+  ]},
+  {"title": "Transaction state diagram", "edges": [{"label": "last statement khatam"}, {"label": "log flush hua"}, {"label": "error"}, {"label": "crash"}, {"label": "rollback"}]},
+  {"text": "**Partially committed** matlab last statement chal chuka hai par commit abhi safely record nahi hua. **Checkpoint** ek periodic moment hai jab changed pages disk par likh diye jaate hain, taaki recovery ko sirf wahin se shuru karna pade."},
+  {"title": "Write-ahead logging (WAL)", "text": "Data page badalne se pehle database change ko ek sequential log me append karke flush karta hai. **Page** wo fixed-size block hai jise database read aur write karta hai. Crash ke baad wo log se changes **redo** karta hai aur uncommitted changes ko undo ya ignore karta hai (MySQL undo logs use karta hai; Postgres un row versions ko simply invisible maanta hai). Sequential log writes sasti hoti hain, isi wajah se Postgres/MySQL dono durable bhi hain aur fast bhi."},
+  {"q": "Ek transfer ek account debit karta hai, aur credit aur `COMMIT` se pehle server ki bijli chali jaati hai. Database recover hone ke baad tumhe kya milta hai?", "options": ["Koi bhi change nahi: adhoori transaction rollback ya ignore ho jaati hai", "Sirf debit, kyunki wo pehle hi chal chuka tha", "Dono changes, kyunki recovery transaction ko poora kar deti hai", "Poori accounts table khaali ho jaati hai"], "why": "Atomicity: COMMIT ke bina transaction hui hi nahi. Recovery missing steps ka andaza nahi lagati."},
+  {"text": "Walkthrough: crash ke baad recovery"},
+  {"text": "Accounts me shuru me A = 1000 aur B = 200 hai. Har **log record** me transaction, item, old value aur new value likhi hoti hai. Server aakhri line ke baad crash ho jaata hai."},
+  {"title": "Disk par log aur recovery kya karti hai", "head": ["Log record", "Matlab", "Recovery ke time"], "rows": [
+   ["`<T1 start>`", "T1 shuru hota hai", ""],
+   ["`<T1, A, 1000, 700>`", "A 1000 se 700 hota hai", "**Redo**: A = 700 set karo"],
+   ["`<T1, B, 200, 500>`", "B 200 se 500 hota hai", "**Redo**: B = 500 set karo"],
+   ["`<T1 commit>`", "T1 permanent hai", "T1 done maana jaata hai"],
+   ["`<T2 start>`", "T2 shuru hota hai", ""],
+   ["`<T2, A, 700, 600>`", "A 700 se 600 hota hai", "**Undo**: A ko wapas 700 karo"],
+   ["(crash)", "T2 ka commit record nahi hai", "Final state: A = 700, B = 500"]
+  ]},
+  {"text": "Isolation ke bina kya galat hota hai"},
+  {"title": "Concurrency anomalies", "head": ["Anomaly", "Kya hota hai", "Example"], "rows": [
+   ["**Dirty read**", "Wo data padhna jo doosri transaction ne commit nahi kiya (aur rollback kar sakti hai)", "T2 ko T1 ka uncommitted +₹500 dikhta hai, T1 rollback kar deti hai"],
+   ["**Non-repeatable read**", "Wahi row do baar padho to alag values milti hain", "T1 balance 1000 padhti hai; T2 update commit karti hai; T1 ko 500 dikhta hai"],
+   ["**Phantom read**", "Wahi query rows ka alag *set* return karti hai", "T1 ko 5 orders gine; T2 ne ek insert kiya; T1 ko 6 mile"],
+   ["**Lost update**", "Do read-modify-write cycles ek doosre ko overwrite kar dete hain", "Dono ne stock = 10 padha, dono ne 9 likha; ek sale gayab"],
+   ["**Write skew**", "Do transactions overlapping data padhti hain aur alag rows likhti hain, aur invariant toot jaata hai", "Do doctors dono off-call ho gaye kyunki har ek ne doosre ko on-call dekha"]
+  ]},
+  {"text": "Inme teen ek jaise lagte hain, isliye poochho **tumhare neeche kya badla**. Dirty read: tumne ek draft dekha jo kabhi save hi nahi hua. Non-repeatable read: jo row tum padh chuke the wo edit ho gayi. Phantom: tumhare search results me ek aisi row aa gayi jo pehle nahi thi."},
+  {"title": "Lost update (locking ke bina)", "messages": [
+   {"text": "SELECT stock → 10"},
+   {"text": "SELECT stock → 10"},
+   {"text": "UPDATE stock = 9 ; COMMIT"},
+   {"text": "UPDATE stock = 9 ; COMMIT (overwrite ho gaya!)"}
+  ]},
+  {"title": "SQL isolation levels (standard kya allow karta hai)", "head": ["Level", "Dirty read", "Non-repeatable", "Phantom"], "rows": [
+   ["READ UNCOMMITTED", "Possible", "Possible", "Possible"],
+   ["READ COMMITTED", "No", "Possible", "Possible"],
+   ["REPEATABLE READ", "No", "No", "Possible"],
+   ["SERIALIZABLE", "No", "No", "No"]
+  ]},
+  {"items": [
+   "**PostgreSQL**, Oracle aur SQL Server me default: READ COMMITTED. **MySQL InnoDB** me default: REPEATABLE READ.",
+   "PostgreSQL READ UNCOMMITTED ko READ COMMITTED ki tarah treat karta hai, aur uska REPEATABLE READ **snapshot isolation** hai: tumhe database waisa dikhta hai jaisa tumhari transaction shuru hote time tha, isliye reads me phantoms nahi aate.",
+   "SERIALIZABLE aise behave karta hai jaise transactions ek ek karke chali hon. Ye kisi ek ko serialization error ke saath abort kar sakta hai, isliye tumhara code retry kare."
+  ]},
+  {"text": "Interview me pehle standard wali table batao, phir ye jodo ki real databases aksar standard ki requirement se zyada strict hote hain."},
+  {"q": "Do transactions dono stock = 10 padhti hain aur ek item bechne ke baad dono stock = 9 likhti hain. Ye hai:", "options": ["Dirty read", "Phantom read", "Lost update", "Deadlock"], "why": "Dono ne same row par read-modify-write kiya aur ek ne doosre ka change overwrite kar diya, isliye ek sale kho gayi. Isse bachne ke liye SELECT ... FOR UPDATE, atomic UPDATE stock = stock - 1, optimistic versioning, ya SERIALIZABLE use karo."},
+  {"text": "Schedules aur serializability"},
+  {"text": "**Schedule** wo asli order hai jisme kai transactions ke steps chalte hain. **Serial** schedule ek transaction ko poora chalata hai, phir agli: hamesha sahi, par slow. Schedule **serializable** hai agar uska effect kisi serial order ke barabar ho."},
+  {"text": "Do steps **conflict** karte hain agar wo alag transactions ke hon, same item ko touch karein aur kam se kam ek write kare. Jab bhi T1 ka step kisi conflicting T2 step se pehle aaye, T1 → T2 arrow banao. Ye **precedence graph** hai: cycle nahi hai to schedule **conflict serializable** hai."},
+  {"title": "Schedule: R1(X), R2(X), W1(X), W2(X)", "head": ["Conflicting pair", "Arrow"], "rows": [
+   ["R1(X), W2(X) se pehle", "T1 → T2"],
+   ["R2(X), W1(X) se pehle", "T2 → T1"],
+   ["W1(X), W2(X) se pehle", "T1 → T2"]
+  ]},
+  {"title": "Cycle wala precedence graph: serializable nahi"},
+  {"text": "Recoverable aur cascadeless schedules"},
+  {"text": "Sirf serializability kaafi nahi: tumhe safely undo bhi kar paana chahiye. Agar T2 ne T1 ki likhi value padhi, aur T2 ne T1 se pehle commit kar diya, to baad me T1 rollback hone par T2 hamesha ke liye us data par khadi rehti hai jo kabhi tha hi nahi."},
+  {"title": "Sabse kamzor se sabse strong tak (T2 wo padhta hai jo T1 ne likha)", "head": ["Property", "Rule", "Kisse bachata hai"], "rows": [
+   ["**Recoverable**", "T2 sirf T1 ke commit ke baad commit kare", "Naamumkin undo se"],
+   ["**Cascadeless**", "T2 sirf committed data padhe", "Ek rollback ka rollbacks ki poori chain ban jaana"],
+   ["**Strict**", "T1 khatam hone tak koi read ya overwrite nahi", "Overwrite hui values ka complicated undo"]
+  ]},
+  {"text": "Tumne **view serializability** ke baare me bhi suna hoga, jo conflict serializability se loose test hai aur check karna mehenga hai, aur **timestamp ordering** ke baare me, jo locks use nahi karti: har transaction ko shuru hote hi ek number milta hai, aur jo operation us order ke hisaab se bahut der se aaye, uski transaction restart ho jaati hai."},
+  {"text": "Databases isolation kaise enforce karte hain"},
+  {"left": {"title": "Pessimistic: locks (2PL)", "items": [
+   "Padhne ke liye Shared (S) lock, likhne ke liye exclusive (X) lock",
+   "**Two-phase locking**: grow phase (acquire) phir shrink phase (release, aam taur par commit par) → serializability guarantee",
+   "Readers writers ko block karte hain aur ulta bhi",
+   "Risk: deadlocks, intezaar"
+  ]}, "right": {"title": "MVCC (Postgres/InnoDB yahi use karte hain)", "items": [
+   "Har write row ka **naya version** banata hai jis par transaction ID ka stamp hota hai",
+   "Reader ko ek consistent **snapshot** dikhta hai, naye versions ignore hote hain",
+   "**Readers kabhi writers ko block nahi karte aur writers kabhi readers ko**",
+   "Cost: purane versions ki safai chahiye (Postgres me VACUUM), write-write conflicts me phir bhi lock lagta hai"
+  ]}},
+  {"text": "MVCC ek shared document jaisa hai jisme koi kuch mitata nahi. Writer purani line ke bagal me nayi copy jodta hai. Tum, reader, wahi copy dekhte rehte ho jo tumhare shuru karte time current thi. Isiliye tumhe writer ka intezaar nahi karna padta."},
+  {"title": "Lock compatibility", "head": ["Held / Requested", "Shared (S)", "Exclusive (X)"], "rows": [
+   ["**S**", "Granted", "Wait"],
+   ["**X**", "Wait", "Wait"]
+  ]},
+  {"text": "**Strict 2PL** exclusive locks ko commit tak rakhta hai, isliye koi uncommitted data nahi padhta. Plain 2PL me bhi deadlock ho sakta hai."},
+  {"tabs": [{"label": "Pessimistic (row lock)"}, {"label": "Atomic update"}, {"label": "Optimistic (version column)"}]},
+  {"text": "Do connections se isolation dekho"},
+  {"title": "two_connections.py", "notes": [
+   {"text": "isolation_level=None se hum BEGIN aur COMMIT khud likh sakte hain"},
+   {"text": "WAL mode me writer ke kaam karte time bhi readers chalte rehte hain"},
+   {"text": "Dirty read nahi: reader ko last committed value milti hai"}
+  ]},
+  {"text": "Databases me deadlocks"},
+  {"text": "Transaction A row 1 lock karti hai aur row 2 chahti hai; B row 2 lock karti hai aur row 1 chahti hai. Database ek **wait-for graph** rakhta hai, cycle detect karta hai, aur ek transaction (**victim**) ko `deadlock detected` jaise error ke saath abort kar deta hai. Tumhara code use catch karke **retry** kare. Inhe kam karne ke liye rows hamesha ek consistent order me touch karo, transactions chhoti rakho, aur jin columns par filter karte ho unpar index lagao (index, jo agle lecture me aayega, database ko kam rows lock karne deta hai)."},
+  {"title": "transfer_atomic.py — rollback ka sqlite3 demo", "notes": [
+   {"text": "Constraint = ACID ka Consistency"},
+   {"text": "with-block hi transaction ki boundary hai"},
+   {"text": "Debit CHECK violate karta hai, exception poore block ka rollback trigger karta hai"}
+  ]},
+  {"text": "Aam galtiyan"},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [
+   ["Stock negative ho jaata hai ya sales kho jaati hain", "Read karo, app me calculate karo, phir write karo", "Ek atomic `UPDATE`, row lock, ya version column"],
+   ["Doosri requests hang ho jaati hain", "API call karte ya user ka intezaar karte time transaction khuli rehti hai", "Slow kaam bahar karo; transactions chhoti rakho"],
+   ["Kabhi kabhi \"deadlock detected\"", "Rows alag alag order me lock hui", "Ek hi order me lock karo aur poori transaction retry karo"],
+   ["Operation ka aadha hissa save hua", "Har statement apne aap commit ho gaya (**autocommit**)", "Unhe `BEGIN ... COMMIT` me wrap karo"],
+   ["\"Could not serialize access\"", "Strict isolation me normal hai", "Catch karo aur retry karo"]
+  ]},
+  {"title": "Khud try karo", "text": "Schedule `R1(X), W1(X), R2(X), W2(X), R1(Y), W1(Y)` ka precedence graph likho. Sahi jawab me sirf T1 se T2 ke arrows hain (X par). Cycle nahi hai, isliye ye conflict serializable hai aur **pehle T1 phir T2** chalane ke barabar hai."},
+  {"title": "Interview round: transactions", "items": [
+   {"q": "ACID ko example ke saath samjhao.", "a": "Bank transfer me: Atomicity - debit aur credit dono hote hain ya koi nahi. Consistency - total paisa aur constraints (negative balance nahi) pehle aur baad me hold karte hain. Isolation - doosra transfer adhoora transfer nahi dekhta. Durability - commit return hone ke baad crash use undo nahi karega."},
+   {"q": "Isolation levels kya hain aur Postgres aur MySQL me default kaun sa hai?", "a": "Ye performance aur anomalies se protection ke beech trade-off hain: read uncommitted, read committed, repeatable read, serializable. PostgreSQL ka default read committed hai; MySQL InnoDB ka default repeatable read hai."},
+   {"q": "MVCC kya hai?", "a": "Multi-version concurrency control har row ke kai versions rakhta hai taaki readers snapshot use karein aur writers ko kabhi block na karein. Purane versions baad me garbage-collect hote hain (VACUUM)."},
+   {"q": "Pessimistic vs optimistic locking?", "a": "Pessimistic data ko pehle hi lock kar deta hai (SELECT FOR UPDATE) ye maankar ki conflicts hone ki sambhavna hai. Optimistic lock nahi karta par write ke time check karta hai (version column / compare-and-set) aur conflict par retry karta hai; jab conflicts kam hon tab better."},
+   {"q": "Two-phase locking kya hai?", "a": "Ek protocol jisme transaction koi bhi lock release karne se pehle apne saare locks acquire karti hai (growing phir shrinking phase), jo conflict-serializable schedules guarantee karta hai. Strict 2PL write locks ko commit tak rakhta hai."},
+   {"q": "Database durability kaise achieve karta hai?", "a": "Write-ahead logging: commit acknowledge karne se pehle log record stable storage par flush hota hai; data pages lazily likhe ja sakte hain aur crash ke baad log replay karke recover ho jaate hain."}
+  ]},
+  {"items": [
+   "Transaction = BEGIN … COMMIT/ROLLBACK ek logical unit ki tarah.",
+   "ACID: atomic (undo log), consistent (constraints), isolated (locks/MVCC), durable (WAL).",
+   "Anomalies: dirty read, non-repeatable read, phantom, lost update, write skew.",
+   "Isolation levels: RC (Postgres default), RR (MySQL default), Serializable (abort par retry).",
+   "Atomic updates ya optimistic versioning prefer karo; transactions chhoti rakho; deadlock par retry karo."
+  ]}
+ ]
+}

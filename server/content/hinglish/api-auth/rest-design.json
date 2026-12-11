@@ -1,0 +1,146 @@
+{
+ "title": "REST API Design",
+ "summary": "Resources, naming, pagination, filtering, versioning, idempotency keys aur ek consistent error format.",
+ "part": "Part 1 · The Web Contract",
+ "blocks": [
+  {"text": "REST asal me kya hai"},
+  {"text": "**REST** (Roy Fielding, 2000) ek architectural style hai, standard nahi. Practice me jab koi \"REST API\" bolta hai to uska matlab hota hai: **resources jo URLs se identify hote hain, HTTP methods se manipulate hote hain, JSON me exchange hote hain, aur requests ke beech stateless rehte hain**."},
+  {"title": "Restaurant", "text": "Menu ke items **resources** hain (nouns). Waiter ke actions **methods** hain: laana (GET), order dena (POST), order badalna (PUT/PATCH), cancel karna (DELETE). Waiter tumhe visits ke beech yaad nahi rakhta jab tak tum apna card (token) na dikhao. Statelessness ko ek line me samajhna ho to yahi hai."},
+  {"items": [
+    {"title": "Client–server", "text": "UI aur data ki concerns alag hain; dono apne aap evolve kar sakte hain."},
+    {"title": "Stateless", "text": "Har request apne saath wo sab laati hai jo chahiye. Horizontal scaling aasaan."},
+    {"title": "Cacheable", "text": "Responses khud bata dete hain ki wo cache ho sakte hain ya nahi."},
+    {"title": "Uniform interface", "text": "Har jagah wahi verbs, wahi URL conventions."},
+    {"title": "Layered", "text": "Proxies, gateways, CDNs beech me chupchaap baithe rehte hain."}
+  ]},
+  {"text": "Resources ka naam rakhna"},
+  {"left": {"title": "URLs me verbs (RPC-ish)", "items": ["`POST /createUser`", "`GET /getAllOrders`", "`POST /deleteOrder?id=4`", "`GET /user_orders/List`"]}, "right": {"title": "Nouns + methods", "items": ["`POST /users`", "`GET /orders`", "`DELETE /orders/4`", "`GET /users/7/orders`"]}},
+  {"items": [
+    "Collections ke liye plural nouns: `/orders`, aur ek item ke liye `/orders/42`.",
+    "Lowercase, words ke beech hyphen: `/order-items` (camelCase ya underscores nahi).",
+    "Ownership dikhane ke liye sirf ek level nest karo: `/users/7/orders`. Do level se zyada gehra karna dard banta hai; `/orders?userId=7` use karo ya ids link karo.",
+    "Jo actions CRUD me fit nahi hote wo sub-resources ke roop me theek hain: `POST /orders/42/cancel`, `POST /auth/login`. Practical raho.",
+    "Implementation leak mat karo: `.php` nahi, table names nahi, aur yaad rakho ki 1, 2, 3 jaise ids guess karna aasaan hai. Hamesha check karo ki caller wo record dekh sakta hai ya nahi; random ids (**UUIDs**) sirf ek extra layer hain."
+  ]},
+  {"title": "/orders ke liye CRUD mapping", "head": ["Action", "Request", "Success", "Typical errors"], "rows": [
+    ["List", "`GET /orders?status=paid&page=2`", "200 + array", "400 bad filter"],
+    ["Read", "`GET /orders/42`", "200", "404"],
+    ["Create", "`POST /orders`", "201 + `Location`", "400 / 422 / 409"],
+    ["Replace", "`PUT /orders/42`", "200 ya 204", "404 / 422"],
+    ["Update part", "`PATCH /orders/42`", "200", "404 / 422"],
+    ["Delete", "`DELETE /orders/42`", "204", "404 (ya dobara 204, dono acceptable)"]
+  ]},
+  {"text": "Neeche wala router validation ke liye **zod** use karta hai, jaise Node.js topic me tha. Ye `req.user` bhi padhta hai: maan lo login check pehle chal chuka hai aur use bhar chuka hai. Wo check tum Part 2 me banaoge."},
+  {"title": "Orders ke liye ek clean Express router", "notes": [
+    {"text": "Edge par validate karo: req.body par kabhi bharosa mat karo"},
+    {"text": "422 = syntax theek, par semantically invalid. Kai teams 400 use karti hain; ek chuno aur uspar tike raho"},
+    {"text": "Machine-readable error shape (RFC 9457 style), per-field details ke saath"},
+    {"text": "201 + Location header create ka sahi response hai"},
+    {"text": "userId se filter karne se IDOR (insecure direct object reference) rukta hai: id badal kar doosron ke orders padhna"}
+  ]},
+  {"text": "Pagination"},
+  {"text": "**Pagination** ka matlab hai lambi list ko chhote pages me return karna. Unbounded list kabhi return mat karo. Teen common strategies scale par bahut alag behave karti hain."},
+  {"title": "Pagination strategies", "head": ["Style", "Request", "Pros", "Cons"], "rows": [
+    ["Offset / limit", "`?limit=20&offset=40` ya `?page=3`", "Simple, page N par seedha ja sakte ho", "Bade offsets par slow (DB rows scan karke skip karta hai); paging ke dauran data badle to duplicates/skips"],
+    ["Cursor (keyset)", "`?limit=20&after=eyJpZCI6NDJ9`", "Stable, index ke saath fast, infinite scroll ke liye great", "Random page jump nahi; cursor opaque hona chahiye"],
+    ["Time-based", "`?since=2026-01-01T00:00:00Z`", "Sync / feeds ke liye achha", "Ties todne ke liye doosra column chahiye"]
+  ]},
+  {"text": "**Cursor** ek bookmark hai: \"is ke baad wali rows do\". Yahan bookmark last row ka `(created_at, id)` pair hai, jo Base64 text me likha hai. (SQL khud SQL and PostgreSQL topic me cover hai.)"},
+  {"text": "Offset pagination bolta hai \"40 items skip karo\". Agar padhte waqt koi item add kar de, to sab kuch shift ho jaata hai aur tumhe ek item do baar dikhta hai. Cursor bolta hai \"**is item** ke baad se aage badho\", jaise kitaab me bookmark. Pehle naye pages insert ho jaayein to tumhara bookmark nahi hilta."},
+  {"title": "PostgreSQL ke saath keyset pagination", "notes": [
+    {"text": "Limit ko clamp karo. Warna ?limit=1000000 tumhare server ko overload kar sakta hai"},
+    {"text": "Pair ko ek value ki tarah compare karta hai: (created_at, id) ke index ka use karta hai aur ties handle karta hai"},
+    {"text": "Time ko text hi rakho: JS Date microseconds kho degi"},
+    {"text": "Ek extra row fetch karo ye jaanne ke liye ki agla page hai ya nahi"},
+    {"text": "Tamper kiya hua cursor client ki galti hai: 400 do, 500 nahi"}
+  ]},
+  {"text": "Offset pagination ko galat hote dekho"},
+  {"text": "Ye difference tum bina database ke bhi dekh sakte ho. Posts newest first list hote hain, ek page me do. Page 1 padhte waqt koi ek naya post publish kar deta hai."},
+  {"title": "pages.js", "notes": [
+    {"text": "Offset positions ginta hai, aur rows add hone par positions khisak jaati hain"},
+    {"text": "Cursor values compare karta hai, jo khisakti nahi"}
+  ]},
+  {"title": "Naye post se pehle aur baad ki list", "head": ["Position", "0", "1", "2", "3", "4", "5"], "rows": [
+    ["Page 1 padhte waqt", "50", "40", "30", "20", "10", ""],
+    ["Post 60 aane ke baad", "60", "50", "40", "30", "20", "10"]
+  ]},
+  {"text": "Ab \"2 skip karo\" 60 aur 50 ko skip karta hai, isliye post 40 doosri baar dikhta hai. Deletion ulta karta hai: ek post sarak kar us page me aa jaata hai jo tum padh chuke ho, aur tum use kabhi dekhte hi nahi."},
+  {"text": "Filtering, sorting, searching, field selection"},
+  {"title": "Query-string conventions", "notes": [
+    {"text": "Minus sign = descending, comma-separated keys"},
+    {"text": "Sparse fieldsets payload kam karte hain (GraphQL ki ek jhalak)"},
+    {"text": "Comma lists = OR. Allowed filter/sort fields ki whitelist rakho; unhe seedha SQL me kabhi mat daalo"}
+  ]},
+  {"text": "Versioning"},
+  {"text": "**Versioning** ka matlab hai naya behaviour laate waqt purana behaviour available rakhna. Ek baar mobile apps tumhari API use karne lagein, to tum use tod nahi sakte. Version tab karo jab **breaking change** karna ho (field hataana/rename karna, meaning badalna). Optional fields add karna non-breaking hai, to naye version ki zarurat nahi."},
+  {"head": ["Kahan", "Example", "Notes"], "rows": [
+    ["URL path", "`/api/v1/orders`", "Sabse common, obvious, route aur cache karna aasaan. Beginners ke liye recommended."],
+    ["Header", "`Accept: application/vnd.shop.v2+json`", "Pure hai par browser me test karna mushkil"],
+    ["Query", "`/orders?version=2`", "Aasaan hai par cache keys gandi karta hai; rare"],
+    ["Date-based", "`Stripe-Version: 2025-03-31`", "Stripe use karta hai; har account ek date par pinned hota hai"]
+  ]},
+  {"text": "Pro tip: deprecate tameez se karo. `Deprecation` aur `Sunset` headers bhejo, log karo ki v1 ab bhi kaun call kar raha hai, aur dino nahi, mahino ka notice do."},
+  {"text": "POST ke liye idempotency"},
+  {"text": "Mobile networks drop hote hain. User \"Pay\" tap karta hai, request timeout hoti hai, app retry karta hai. Protection ke bina tum do baar charge kar doge. Industry ka fix: client har logical operation ke liye ek unique `Idempotency-Key` banata hai; server pehla result us key ke neeche store karta hai aur repeat par wahi replay kar deta hai."},
+  {"title": "Idempotent payment", "messages": [
+    {"text": "POST /payments  Idempotency-Key: k-81"},
+    {"text": "k-81 pehle dekha hai?"},
+    {"text": "nahi"},
+    {"text": "card charge karo, result k-81 ke neeche save karo"},
+    {"text": "201 (response raaste me kho gaya!)"},
+    {"text": "retry: POST /payments  Idempotency-Key: k-81"},
+    {"text": "k-81 pehle dekha hai?"},
+    {"text": "haan + stored response"},
+    {"text": "201 same body, doosra charge NAHI"}
+  ]},
+  {"text": "Client ek **intention** (\"ye order pay karo\") ke liye ek ticket number bana leta hai aur har retry par wahi use karta hai. Server ek notebook rakhta hai: ye ticket pehle dekha? To wahi jawab wapas do aur kuch charge mat karo. Naye payment ko naya ticket milta hai."},
+  {"text": "Key store aam taur par **Redis** hota hai, ek fast in-memory key-value store. Uska `SET` aur `NX` option tabhi likhta hai jab key abhi exist na karti ho, aur `EX` key ko kuch seconds baad expire kar deta hai."},
+  {"title": "Idempotency middleware (sketch)", "notes": [
+    {"text": "Keys ko per user scope karo taaki ek user doosre ki replay na kar sake"},
+    {"text": "SET NX atomic hai: concurrent requests me sirf ek hi claim jeetti hai"},
+    {"text": "Pehli request chal rahi ho aur concurrent duplicate aaye: 409, client baad me retry karta hai"},
+    {"text": "Replays ke liye final response persist karne ko res.json ko wrap karo"}
+  ]},
+  {"text": "Do log ek hi record edit kar rahe hain"},
+  {"text": "Asha aur Ravi dono product 5 kholte hain. Asha naya price save karti hai. Ravi, jo abhi bhi purana page dekh raha hai, naya name save karta hai aur chupchaap uska change undo kar deta hai. Ye **lost update** problem hai. Fix HTTP lecture ke `ETag` ko reuse karta hai: jo version padha tha use `If-Match` me wapas bhejo."},
+  {"title": "If-Match ke saath optimistic locking", "messages": [
+    {"text": "GET -> ETag \"7\""},
+    {"text": "GET -> ETag \"7\""},
+    {"text": "PATCH If-Match: \"7\""},
+    {"text": "200, ab \"8\""},
+    {"text": "PATCH If-Match: \"7\""},
+    {"text": "412: pehle reload karo"}
+  ]},
+  {"q": "Asha ke save karne ke baad Ravi purane version wale `If-Match` ke saath save karta hai. Kya hona chahiye?", "options": ["Ravi chupchaap Asha ka change overwrite kar deta hai", "Dono records duplicates ke roop me rakhe jaate hain", "Server crash ho jaata hai", "Server 412 se reject karta hai taaki Ravi reload karke retry kare"], "why": "Precondition ab match nahi karti, isliye update refuse ho jaata hai. Yahi lost updates ko rokta hai."},
+  {"text": "Errors, consistently"},
+  {"text": "Poori API ke liye **ek hi** error shape chuno. Standard hai **Problem Details** (RFC 9457, jisne RFC 7807 ki jagah li) media type `application/problem+json` ke saath. Tab clients ek hi error handler likh sakte hain."},
+  {"title": "Problem Details response", "notes": [
+    {"text": "Stable machine-readable error type (ek URI, users ko dikhaya nahi jaata)"},
+    {"text": "Is occurrence ke liye specific, insaan ke padhne layak explanation"},
+    {"text": "Request id echo karo taaki support logs dhoondh sake"}
+  ]},
+  {"title": "Central error handler", "notes": [
+    {"text": "Express error middleware ko uski 4-argument signature se pehchanta hai"},
+    {"text": "Stack traces ya SQL errors kabhi clients ko mat bhejo; unhe log karo"}
+  ]},
+  {"q": "Ek user signup form submit karta hai aur email pehle se registered hai. Sabse achha status kaun sa?", "options": ["error:true ke saath 200", "409 Conflict", "500", "404"], "why": "409 current state ke saath conflict batata hai. (Kuch teams yahan 422 bhi use karti hain; matter consistency karti hai. Login/reset flows me user-enumeration ka risk bhi dhyan me rakho.)"},
+  {"text": "HATEOAS aur Richardson levels, short me"},
+  {"text": "Leonard Richardson ka maturity model: **L0** ek endpoint (RPC over HTTP), **L1** resources, **L2** sahi HTTP verbs aur status codes, **L3** responses me hypermedia links (HATEOAS). Lagbhag har real API L2 par ruk jaati hai. Ye jaan lo ki L3 hota hai, aur \"true REST\" ke liye wo chahiye, par use skip karne ka guilt mat rakho."},
+  {"title": "Khud try karo", "text": "Ek library ke liye endpoints design karo: books, members aur loans. Isme list filtering, pagination, book return karna aur error body shamil karo. Sahi result: paths me nouns, `/getBooks` nahi, borrow karna `POST /loans` hai, double borrow par 409 aata hai, aur har error ka shape same hai."},
+  {"title": "Interview round", "items": [
+    {"q": "API ko RESTful kya banata hai?", "a": "Resource-based URLs, HTTP methods aur status codes ka uniform use, statelessness, cacheability, client-server separation, aur (strictly) hypermedia. Zyada tar \"REST\" APIs asal me L2 hain: resources + verbs + status codes."},
+    {"q": "Offset vs cursor pagination?", "a": "Offset simple hai par deep pages par slow aur inserts/deletes me unstable. Cursor (keyset) ek indexed column ko bookmark ki tarah use karta hai: constant-time, stable, par sirf next/prev navigation."},
+    {"q": "POST ko retry ke liye safe kaise banate hain?", "a": "Idempotency keys: client ek unique key bhejta hai, server pehla outcome atomically store karta hai aur duplicates par replay karta hai. Ya fir operation ko naturally idempotent banao (client-generated id ke saath PUT)."},
+    {"q": "Clients ko toote bina API ko version kaise karte hain?", "a": "Additive changes non-breaking hain. Breaking ke liye `/v2` laao, dono chalao, `Sunset` headers ke saath deprecation timeline publish karo, v1 ka traffic monitor karo, phir use retire karo."},
+    {"q": "PUT vs PATCH?", "a": "PUT poori representation replace karta hai aur idempotent hai. PATCH partial change apply karta hai (JSON Merge Patch ya JSON Patch) aur idempotent hone ki guarantee nahi hai."}
+  ]},
+  {"items": [
+    "URLs ke liye nouns, verbs HTTP methods hain. Plural collections, shallow nesting.",
+    "Create par 201 + Location, empty success par 204, baaki me sahi 4xx/5xx return karo.",
+    "Sab kuch paginate karo; bade ya badalte data ke liye cursor pagination prefer karo; limits cap karo.",
+    "Filter aur sort fields whitelist karo. Unhe SQL me kabhi interpolate mat karo.",
+    "Breaking changes ke liye URL me version do; Sunset headers se deprecate karo.",
+    "Idempotency-Key POST ko retry-safe banata hai. Sab ke liye ek hi error format (Problem Details)."
+  ]}
+ ]
+}

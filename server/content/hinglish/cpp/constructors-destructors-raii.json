@@ -1,0 +1,124 @@
+{
+ "title": "Constructors, Destructors aur RAII",
+ "summary": "Objects kaise paida hote aur marte hain ye control karo, aur use apne resources sambhalne do.",
+ "part": "Part 3 · Object oriented C++",
+ "blocks": [
+  {"text": "Object ki zindagi"},
+  {"text": "Har object ki ek shuruaat aur ek end hota hai. **Constructor** shuru me chalta hai aur object ko valid state me laata hai. **Destructor** end me chalta hai aur safai karta hai. Tum inhe shayad hi naam se call karte ho: C++ sahi waqt par khud call kar deta hai."},
+  {"title": "Ek object, shuru se end tak", "steps": [
+    {"label": "Memory reserve hui", "sub": "stack ya heap"},
+    {"label": "Constructor", "sub": "object valid ban gaya"},
+    {"label": "Use me", "sub": "member calls"},
+    {"label": "Destructor", "sub": "safai"},
+    {"label": "Memory release hui", "sub": "khatam"}
+  ]},
+  {"title": "Hotel ka kamra", "text": "Check in par kamra taiyar hota hai aur tumhe chaabi milti hai. Check out par chaabi wapas le li jaati hai aur kamra saaf hota hai. Ye har haal me hota hai: time par nikalo, jaldi nikalo, ya emergency me."},
+  {"text": "Constructor ke kinds"},
+  {"title": "constructors.cpp", "notes": [
+    {"text": "**Default constructor** koi arguments nahi leta. Yahan wo doosre constructor ko delegate karta hai."},
+    {"text": "**Member initialiser list**: members in values ke saath seedhe bante hain."},
+    {"text": "C++ ko chupchaap string ko `Product` me badalne se rokta hai."}
+  ]},
+  {"title": "Constructors ek nazar me", "head": ["Kind", "Signature", "Kab call hota hai"], "rows": [
+    ["Default", "`T()`", "`T x;`"],
+    ["Parameterised", "`T(int, int)`", "`T x{1, 2};`"],
+    ["Copy", "`T(const T&)`", "`T b = a;`, pass by value"],
+    ["Move", "`T(T&&)`", "Temporary ko takeover karna (move semantics lecture dekho)"],
+    ["Converting", "`T(int)` bina `explicit` ke", "Jahan `T` expected ho wahan `int` use hua"]
+  ]},
+  {"text": "Initialiser list kyun matter karti hai"},
+  {"text": "Members constructor body chalne se **pehle** ban jaate hain. Body me assign karne ka matlab: pehle khaali value banao, phir badlo. `const` members aur references ko to assign hi nahi kar sakte, isliye list hi ekmatra tarika hai."},
+  {"title": "Order declaration ke hisaab se hota hai", "text": "Members us order me initialise hote hain jisme wo **class me declare** kiye gaye hain, us order me nahi jisme tum list me likhte ho. Dono order same rakho, aur `-Wreorder` warning ko seriously lo."},
+  {"text": "Destructor"},
+  {"text": "Destructor ka naam `~ClassName` hota hai, koi arguments nahi leta aur kuch return nahi karta. Wo tab chalta hai jab local object apne scope se bahar jaata hai, jab `delete` use hota hai, ya jab usse contain karne wala object marta hai. Objects construction ke **ulte** order me destroy hote hain."},
+  {"title": "order.cpp", "notes": [
+    {"text": "Members pehle bante hain, declaration order me."},
+    {"text": "Body members ke ban jaane ke baad chalti hai."},
+    {"text": "Pehle body chalti hai, phir members ulte order me destroy hote hain."}
+  ]},
+  {"title": "Neeche se upar bana, upar se neeche destroy", "layers": [
+    {"label": "Machine body", "sub": "sabse baad me bani, sabse pehle destroy"},
+    {"label": "member b", "sub": "doosre number par bana"},
+    {"label": "member a", "sub": "pehle bana, aakhir me destroy"}
+  ]},
+  {"text": "RAII: C++ ka central idea"},
+  {"text": "**RAII** ka matlab hai Resource Acquisition Is Initialisation. Seedhi bhasha me: ==resource constructor me lo aur destructor me release karo==. **Resource** wo hai jo wapas dena zaroori ho: memory, open file, lock, network connection."},
+  {"text": "Kyunki destructors har exit path par chalte hain, early returns aur errors ke saath bhi, resource bhoola nahi ja sakta."},
+  {"title": "raii.cpp: ek guard jo hamesha close karta hai", "notes": [
+    {"text": "Copies mana karo: do objects dono ek hi connection close na karein."},
+    {"text": "Function achanak chhod diya jaata hai..."},
+    {"text": "...aur destructor phir bhi chalta hai, error handle hone se pehle."}
+  ]},
+  {"title": "Error cleanup ko skip nahi kar sakta", "messages": [
+    {"text": "call"},
+    {"text": "construct: open"},
+    {"text": "throw"},
+    {"text": "destruct: close"},
+    {"text": "error pahunchta hai"}
+  ]},
+  {"title": "Standard library ke RAII types", "head": ["Type", "Kiska owner", "Destructor me kya release karta hai"], "rows": [
+    ["`std::vector`, `std::string`", "Heap memory", "Use free karta hai"],
+    ["`std::ifstream`, `std::ofstream`", "Ek open file", "Use close karta hai"],
+    ["`std::unique_ptr`", "Ek heap object", "Use delete karta hai"],
+    ["`std::lock_guard`", "Ek locked mutex", "Use unlock karta hai"]
+  ]},
+  {"text": "Copying, aur shallow copy ka jaal"},
+  {"text": "Agar tum nahi likhte, to C++ ek copy constructor generate karta hai jo har member copy karta hai. Raw pointer member ke liye sirf **address** copy hota hai. Phir do objects ek hi memory ke owner ban jaate hain, aur dono destructors use delete karte hain: double delete."},
+  {"title": "Shallow copy aur deep copy", "rows": [
+    {"label": "shallow"},
+    {"label": "deep"}
+  ]},
+  {"title": "deep-copy.cpp", "notes": [
+    {"text": "Apna alag naya array."},
+    {"text": "`a = a` se bachata hai."},
+    {"text": "Purana destroy karne se pehle naya copy banao, taaki fail hone par object safe rahe."},
+    {"text": "Copy constructor call karta hai."}
+  ]},
+  {"text": "Kaun sa function kab chalta hai?"},
+  {"title": "which.cpp", "notes": [
+    {"text": "Naya object ban raha hai, isliye ye `=` ke bawajood **copy constructor** hai."},
+    {"text": "Dono pehle se exist karte hain, isliye ye **copy assignment** hai."},
+    {"text": "Pass by value copy karta hai."},
+    {"text": "Pass by reference kuch call nahi karta."}
+  ]},
+  {"title": "Generated versions maangna ya mana karna", "head": ["Likha hua", "Asar"], "rows": [
+    ["`T() = default;`", "Compiler ka generate kiya default constructor rakho"],
+    ["`T(const T&) = delete;`", "Copy karna compile error hai"],
+    ["Kuch bhi nahi", "Compiler wahi generate karta hai jo members allow karte hain"]
+  ]},
+  {"text": "Rule of zero, three aur five"},
+  {"title": "Kaun se special functions likhne hain", "head": ["Rule", "Statement"], "rows": [
+    ["Rule of zero", "Aise members use karo jo khud ko manage karte hain (`vector`, `string`, smart pointers) aur inme se **koi nahi** likho. Isi ka target rakho"],
+    ["Rule of three", "Agar tum destructor, copy constructor ya copy assignment likhte ho, to lagbhag pakka teeno chahiye"],
+    ["Rule of five", "C++11 se, move constructor aur move assignment bhi dekho"]
+  ]},
+  {"text": "Walkthrough: deep copy ke bina copy"},
+  {"text": "Socho `Buffer` ke paas uske do copy functions nahi hain, aur `main` ke andar `Buffer b = a;` chalao."},
+  {"title": "Shallow copy crash me kaise badalti hai", "head": ["Step", "`a.data_`", "`b.data_`", "Array"], "rows": [
+    ["`Buffer a{3};`", "address 5000", "bana nahi", "zinda"],
+    ["`Buffer b = a;`", "5000", "5000 (address copy hua)", "ek array, do owners"],
+    ["`b` destroy hua", "5000", "5000 delete karta hai", "free"],
+    ["`a` destroy hua", "5000 phir delete karta hai", "khatam", "double delete"]
+  ]},
+  {"title": "Aam galtiyan", "head": ["Galti", "Result", "Fix"], "rows": [
+    ["Bina naam ka guard banana, jaise `Connection{\"orders-db\"};`", "Temporary us line ke end par mar jaata hai, isliye wo kuch guard nahi karta", "Guard ko naam do"],
+    ["Cleanup ko `close()` ki tarah likhna jo caller ko yaad rakhna pade", "Error paths par bhool jaata hai", "Use destructor me rakho"],
+    ["Members ko declaration se alag order me list karna", "Member exist hone se pehle read ho jaata hai", "Declaration order se match karo"]
+  ]},
+  {"text": "Sabse achhi `Buffer` class wo hai jo tum delete kar do. Un 25 lines ko ek `std::vector<int>` member se badal do."},
+  {"title": "Khud try karo", "text": "Ek `class Timer` likho jiska constructor `start` print kare aur destructor `stop`. Use aise function me banao jo `if` se jaldi return kar jaata hai. Sahi result dono raaston par dono lines print karega."},
+  {"q": "Local objects kis order me destroy hote hain?", "options": ["Creation ke order me", "Creation ke ulte order me", "Alphabetical", "Unspecified"], "why": "Baad ke objects pehle wale par depend kar sakte hain, isliye wo pehle destroy hote hain."},
+  {"q": "Compiler ka generate kiya copy raw pointer member ke saath kya karta hai?", "options": ["Jis data ko point kar raha hai use copy karta hai", "Sirf address copy karta hai", "Use null set kar deta hai", "Compile karne se mana kar deta hai"], "why": "Ye member by member copy hai, isliye dono objects ek hi memory ko point karte hain."},
+  {"title": "Interview questions", "items": [
+    {"q": "RAII samjhao.", "a": "Resource ko object ki lifetime se bandho: constructor me acquire karo, destructor me release karo. Phir cleanup har exit path par automatically hota hai, jisse code leak free aur exception safe banta hai."},
+    {"q": "Rule of three (ya five) kya hai?", "a": "Jo class kisi resource ko manage karti hai aur jise custom destructor, copy constructor ya copy assignment chahiye, use aam taur par teeno chahiye, aur modern C++ me move operations bhi."},
+    {"q": "Ek argument wale constructor par `explicit` kyun lagate hain?", "a": "Un unintended implicit conversions ko rokne ke liye jo compile ho jaate hain par kuch hairaan karne wala kar dete hain."}
+  ]},
+  {"items": [
+    "Constructors objects ko valid banate hain, destructors safai karte hain",
+    "Member initialiser list use karo",
+    "RAII: resource constructor me, release destructor me",
+    "Raw owning pointers ko rule of three ya five chahiye, isliye rule of zero ko prefer karo"
+  ]}
+ ]
+}

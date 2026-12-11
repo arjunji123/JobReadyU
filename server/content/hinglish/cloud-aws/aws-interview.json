@@ -1,0 +1,134 @@
+{
+ "title": "AWS interview practice",
+ "summary": "Design questions, broken-deployment scenarios aur ek project jo saabit kare ki tumne ye kiya hai.",
+ "part": "Part 6 · Wider view aur interview",
+ "blocks": [
+  {"text": "Cloud interviews kaise chalte hain"},
+  {"text": "Teen tarah ke sawaal expect karo: definitions, \"ye design karo\" aur \"ye toota hua hai, ab kya?\". Design aur debugging me interviewers services ki list se zyada un sawaalon ki parwah karte hain jo tum poochte ho aur un trade-offs ki jo tum batate ho."},
+  {"title": "Design answers ka ek shape", "steps": [
+    {"label": "Requirements", "sub": "users, traffic, data, budget"},
+    {"label": "Simple design", "sub": "kaam karne wale sabse kam parts"},
+    {"label": "Failure", "sub": "agar server ya zone mar jaye to?"},
+    {"label": "Security aur cost", "sub": "kaun kya reach kare, kya bill ho"},
+    {"label": "Trade-offs", "sub": "10 guna load par kya badloge"}
+  ]},
+  {"text": "Kuch bhi draw karne se pehle poocho kitne users hain. Sau logon ka design aur ek crore ka design ek jaisa nahi dikhna chahiye."},
+  {"title": "Architect ka site visit", "text": "Achha architect ek bhi deewar draw karne se pehle poochta hai ki yahan kaun rahega aur budget kya hai. Phir wo batata hai ki bijli chali gayi to kya hoga. Whiteboard par bhi yahi karo."},
+  {"title": "Pehle poochne wale sawaal, aur har ek kya badalta hai", "head": ["Pucho", "Agar jawab ho", "Design par asar"], "rows": [
+    ["Peak par kitne users?", "Kuch sau", "Ek service, koi elaborate scaling nahi"],
+    ["Kitna downtime acceptable hai?", "Saal me kuch minute", "Kai zones, automatic failover"],
+    ["Kitna data kho sakta hai?", "Kuch nahi", "Synchronous standby aur point-in-time recovery"],
+    ["Reads zyada ya writes?", "Zyadatar reads", "Cache, CDN, read replicas"]
+  ]},
+  {"text": "Design 1: web shop jo up rehni chahiye"},
+  {"title": "Ek solid pehla answer", "edges": [null, {"label": "files"}, {"label": "API"}, null, null]},
+  {"title": "Har choice ka defend karo", "head": ["Choice", "Reason", "Sasta ya simple option"], "rows": [
+    ["CloudFront aur S3", "Fast static files, koi server nahi", "Chhote scale par app se hi serve karo"],
+    ["ALB aur do zones", "Server ya zone failure se bachta hai", "Ek instance, downtime maan lo"],
+    ["Fargate containers", "Patch karne ko koi server nahi", "Zyada control chahiye to EC2"],
+    ["Multi-AZ database", "Automatic failover", "Non-critical data ke liye backups ke saath single zone"],
+    ["Slow kaam ke liye SQS", "Emails aur reports checkout ko delay nahi karte", "Volume kam ho to request me hi kar do"]
+  ]},
+  {"text": "Request path zor se bolo"},
+  {"title": "Ek checkout, failure points ke saath", "messages": [
+    {"text": "POST /checkout"},
+    {"text": "forward"},
+    {"text": "healthy task chuno"},
+    {"text": "order save karo"},
+    {"text": "saved"},
+    {"text": "201"},
+    {"text": "201"},
+    {"text": "201"}
+  ]},
+  {"title": "Ye fail ho to users ko dikhta hai", "head": ["Toota hissa", "Dikhne wala asar", "Kya bachata hai"], "rows": [
+    ["Ek container", "Kuch nahi, ya ek failed request", "Health checks aur doosri copy"],
+    ["Ek zone", "Chhota sa blip", "Do zones aur standby database"],
+    ["Database", "Har checkout par errors", "Failover, retries, clear error page"],
+    ["Poora Region", "Outage", "Doosre Region me disaster recovery plan"]
+  ]},
+  {"text": "Debugging scenarios"},
+  {"title": "Symptom, pehle checks", "head": ["Symptom", "Pehle checks"], "rows": [
+    ["Instance par SSH nahi ho raha", "Public IP, internet gateway ka route, security group port 22, instance status checks, key aur user name"],
+    ["ALB 502 ya 503 deta hai", "Target health, app ka listening port, ALB se app tak security group, app logs"],
+    ["ECS tasks baar baar stop ho rahe hain", "Stopped reason, image pull permissions, container logs, health check, memory limit"],
+    ["S3 par \"Access Denied\"", "`get-caller-identity`, identity policy, bucket policy, explicit denies, KMS key permission"],
+    ["VPC ke andar Lambda timeout", "Target tak route: NAT ya endpoint, security groups"],
+    ["Database connections refuse karta hai", "Security group, connection limit, storage full"]
+  ]},
+  {"title": "Commands jo zor se naam lo", "notes": [
+    {"text": "Confirm karo ki tum kaun si identity aur account me ho."},
+    {"text": "Dikhata hai ki har target unhealthy kyun hai."},
+    {"text": "Latest service events aksar problem seedhe shabdon me bata dete hain."},
+    {"text": "Padho ki application ne kya kaha."},
+    {"text": "Hardware ya system problem ko operating system problem se alag karta hai."}
+  ]},
+  {"q": "Application load balancer 503 deta hai aur uske target group me koi healthy target nahi. Kya investigate karoge?", "options": ["Billing preferences", "S3 lifecycle rules", "Targets health checks kyun fail kar rahe hain", "Tumhare laptop ka DNS"], "why": "Jab traffic bhejne ke liye kuch healthy nahi, to dhundo kyun: app, port, health path ya security group."},
+  {"text": "Disaster recovery, sasti se mehngi tak"},
+  {"title": "Region kho jaane ki chaar common strategies", "head": ["Strategy", "Doosre Region me kya chal raha hai", "Recovery time", "Cost"], "rows": [
+    ["Backup and restore", "Sirf data ki copies aur rebuild karne ka code", "Ghante", "Sabse kam"],
+    ["Pilot light", "Data replicate ho raha hai; servers off", "Dus-bis minute", "Kam"],
+    ["Warm standby", "Ek chhoti working copy", "Minutes", "Medium"],
+    ["Multi-site active-active", "Full capacity users ko serve kar rahi hai", "Lagbhag zero", "Sabse zyada"]
+  ]},
+  {"title": "Zyada paisa matlab kam downtime", "steps": [
+    {"label": "backup and restore"},
+    {"label": "pilot light"},
+    {"label": "warm standby"},
+    {"label": "active-active"}
+  ]},
+  {"text": "Requirement se chuno: pehle RTO aur RPO maango, phir wo sabse sasti strategy batao jo unhe poora kare."},
+  {"text": "Wo shabd jinke precise answers chahiye"},
+  {"title": "Wo pairs jo interviewers ko pasand hain", "head": ["Pair", "Ek line me difference"], "rows": [
+    ["High availability / disaster recovery", "Failure ke dauran up rehna / bade failure ke baad recover karna"],
+    ["RTO / RPO", "Kitni der down reh sakte ho / kitna data kho sakte ho, time me naapa"],
+    ["Elasticity / scalability", "Demand ke saath badhna aur ghatna / zyada handle karne ki kshamta"],
+    ["Security group / network ACL", "Stateful, per resource / stateless, per subnet"],
+    ["User / role", "Long-term identity / temporary, assume ki hui identity"],
+    ["SQS / SNS", "Queue jisse workers pull karte hain / topic jo saare subscribers ko push karta hai"]
+  ]},
+  {"text": "Pata na ho to batao ki kaise pata karoge. \"Main quota page check karunga\" banaye hue number se hamesha behtar hai."},
+  {"text": "Walkthrough: \"deploy ke baad 502\" debug karo"},
+  {"items": [
+    {"title": "Scope", "text": "Sab users, das minute pehle ke release ke baad se."},
+    {"title": "Targets", "text": "`describe-target-health` dono targets unhealthy dikhata hai."},
+    {"title": "Service", "text": "ECS events kehte hain ki tasks health checks fail kar rahe hain."},
+    {"title": "Logs", "text": "App kehti hai ki wo port 8080 par sun rahi hai. Target group 3000 expect karta hai."},
+    {"title": "Act", "text": "Pichhle task definition par roll back karo, phir port fix karke dobara release karo."}
+  ]},
+  {"text": "Portfolio project"},
+  {"items": [
+    {"title": "Pehle budget", "text": "Alert lagao aur account secure karo."},
+    {"title": "Kuch chhota deploy karo", "text": "Container ya Lambda me notes API, database ke saath."},
+    {"title": "Operating layer add karo", "text": "Retention ke saath logs, do alarms, tags."},
+    {"title": "Automate karo", "text": "Pipeline se deploy karo, stored keys nahi role use karke."},
+    {"title": "Likho aur delete karo", "text": "Ek diagram, decisions, kya toota, mota-mota cost, phir resources hata do."}
+  ]},
+  {"title": "Certifications", "text": "AWS Certified Cloud Practitioner ya Solutions Architect Associate jaise entry certificates study ko structure dene me madad kar sakte hain. Wo project ka support hain, uski jagah nahi lete."},
+  {"q": "Ek system 4 ghante offline reh sakta hai lekin zyada se zyada 5 minute ka data kho sakta hai. Kaun sa statement sahi hai?", "options": ["RTO 4 ghante aur RPO 5 minute", "RTO 5 minute aur RPO 4 ghante", "Dono 4 ghante", "Koi term lagu nahi hota"], "why": "RTO tolerated downtime hai. RPO tolerated data loss ki window hai."},
+  {"text": "Design 2: uploaded videos process karo"},
+  {"text": "Doosra favourite: users bade files upload karte hain jinhe process hone me minutes lagte hain. Key insight hai ki file accept karna aur kaam karna alag karo."},
+  {"title": "Decoupled processing", "steps": [
+    {"label": "Browser", "sub": "presigned URL se upload karta hai"},
+    {"label": "S3", "sub": "event bhejta hai"},
+    {"label": "SQS", "sub": "jobs rakhta hai"},
+    {"label": "Workers", "sub": "containers, queue length par scale"},
+    {"label": "Results", "sub": "doosra bucket aur status record"}
+  ]},
+  {"text": "Kyun samjhao: file tumhare web servers se kabhi guzarti hi nahi, traffic spike sirf queue ko lamba karta hai, crash hua worker job ko retry hone ke liye chhod deta hai, aur failures dead-letter queue me jama hote hain. Ye bhi bolo ki jobs repeat hone par safe hone chahiye, aur message ek job ke time se zyada der doosre workers se hidden rehna chahiye (**visibility timeout**)."},
+  {"title": "Chhoti problem ke liye das services ke naam", "text": "Ye brochure jaisa lagta hai. Requirement poori karne wale sabse kam parts se shuru karo, phir batao ki agla har ek jodne ke liye kya tumhe push karega."},
+  {"title": "Khud try karo", "text": "Do minute me zor se jawab do: \"AWS par apne domain ke saath static website host karo.\" Strong answer me ye aate hain: private S3 bucket, CloudFront jiski access us bucket tak restricted ho, ACM se certificate (CloudFront ke liye `us-east-1` me issue hua), Route 53 alias record, aur ek deploy step jo files upload kare aur cache invalidate kare."},
+  {"title": "Rapid fire", "items": [
+    {"q": "Static website kaise host karoge?", "a": "Private S3 bucket me files, aage CloudFront jise bucket ki access ho, ACM se certificate, aur Route 53 me DNS."},
+    {"q": "Long-lived keys ke bina automated build pipeline se deploy kaise karoge?", "a": "Pipeline provider ko OpenID Connect se apni identity prove karne do, jo ek standard sign-in protocol hai, aur temporary credentials ke liye narrowly scoped IAM role assume karo."},
+    {"q": "Region failure se kaise bachoge?", "a": "Pehle RTO aur RPO decide karo. Options doosre Region me copy kiye backups se, chhote standby environment se, dono me actively chalane tak jaate hain. Har step zyada cost karta hai aur jaldi recover karta hai."},
+    {"q": "Setup ko production ready kehne se pehle kya check karoge?", "a": "Koi single points of failure nahi, tested backups aur restore, least privilege, koi public data stores nahi, owner wale alarms, logs retained, infrastructure code me aur cost alert."}
+  ]},
+  {"items": [
+    "Requirements poocho, phir simple design karo aur failure par baat karo.",
+    "Path ke saath debug karo: identity, network, health, logs.",
+    "RTO, RPO aur classic pairs jaano.",
+    "Ek chhota project dikhao jo tumne banaya, monitor kiya aur clean up kiya.",
+    "Gaps maan lo aur batao ki kaise check karoge."
+  ]}
+ ]
+}

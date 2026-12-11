@@ -1,0 +1,160 @@
+{
+ "title": "RAG end-to-end",
+ "summary": "Chunking, hybrid retrieval, reranking, grounded prompts, citations, measurement aur failure modes.",
+ "part": "Part 3 · Knowledge & retrieval",
+ "blocks": [
+  {"text": "RAG kaun si problem solve karta hai?"},
+  {"text": "Model sirf wahi jaanta hai jo usne training me seekha. Usne tumhari company ki handbook kabhi nahi padhi, na wo PDF jo user ne abhi ek minute pehle upload kiya, aur wo bade aatmavishwas se jawab gadh sakta hai (ise **hallucination** kehte hain). **Retrieval-Augmented Generation (RAG)** isse theek karta hai: sawaal aane par relevant text dhundo, use prompt me daalo, aur model se kaho ki usi me se answer de."},
+  {"title": "Model ko apna knowledge dene ke teen tareeke", "head": ["Tareeka", "Kis ke liye achha", "Kahan kamzor"], "rows": [
+    ["Sab kuch prompt me daal do", "Kuch chhote documents", "Har document ke saath cost aur size badhta hai"],
+    ["**RAG**", "Bada ya badalta hua, per-user knowledge", "Ek search pipeline chahiye"],
+    ["Fine-tuning (extra training)", "Style aur behaviour", "Reliable facts, updates, citations"]
+  ]},
+  {"text": "Pehli row skip mat karo. Agar tumhara poora knowledge base kuch darjan pages ka hai, to use system prompt me paste karo, prompt caching on karo, aur kaam khatam. RAG tab banao jab data bahut bada ho, aksar badalta ho, ya har user ke liye alag ho."},
+  {"title": "Ingestion: har document ke liye ek baar", "steps": [
+    {"label": "Text extract karo", "sub": "page numbers rakho"},
+    {"label": "Chunk", "sub": "chhote passages"},
+    {"label": "Embed", "sub": "har ek ka ek vector"},
+    {"label": "Store", "sub": "pgvector + metadata"}
+  ], "edges": ["pages", "chunks", "vectors"]},
+  {"title": "Answering: har sawaal ke liye", "steps": [
+    {"label": "Question", "sub": "follow-up ho to rewrite"},
+    {"label": "Retrieve ~20", "sub": "vector + keyword"},
+    {"label": "Rerank", "sub": "best 5 rakho"},
+    {"label": "Prompt banao", "sub": "sources + question"},
+    {"label": "Generate", "sub": "[1] [2] ke saath answer"}
+  ], "edges": ["search", "candidates", "best", "prompt"]},
+  {"text": "Ek sawaal ko shuru se aakhir tak follow karo"},
+  {"items": [
+    {"title": "Upload (ek baar)", "text": "12 pages ki handbook 40 chunks ban jati hai. Page 4 ka chunk 17 kehta hai: \"Either side must give 30 days written notice.\" Uska vector page number ke saath store hota hai."},
+    {"title": "Question", "text": "Pehle user ne resignation ke baare me poocha tha. Ab: \"How long is it?\""},
+    {"title": "Rewrite", "text": "\"How long is the notice period for resignation?\""},
+    {"title": "Retrieve", "text": "Vector aur keyword search 20 candidates lautate hain. Chunk 17 teesre number par hai."},
+    {"title": "Rerank", "text": "Question aur chunk ko saath padhkar reranker chunk 17 ko pehle number par le aata hai aur paanch rakhta hai."},
+    {"title": "Generate", "text": "Prompt me paanch numbered sources hain. Model answer deta hai: \"The notice period is 30 days [1].\""},
+    {"title": "Show", "text": "UI `[1]` ko page 4 ke link me badal deta hai, taaki user khud check kar sake."}
+  ]},
+  {"text": "Chunking: wo step jo quality decide karta hai"},
+  {"text": "Chunk ek self-contained idea hona chahiye. Bahut bada ho to uska embedding kai topics ka dhundhla mix ban jata hai. Bahut chhota ho to apna context kho deta hai (\"it increased by 12%\": kya badha?). Common starting point hai kuch sau tokens, thode **overlap** ke saath, matlab ek chunk ka ant agle chunk ki shuruaat me dohraya jata hai."},
+  {"title": "Chunking strategies", "head": ["Strategy", "Kaise", "Trade-off"], "rows": [
+    ["Fixed size + overlap", "Har N characters par kaato", "Simple, par sentence ke beech me kaat deta hai"],
+    ["**Structure-aware**", "Paragraphs se split karo, phir sentences se, jab tak kaafi chhota na ho", "Achha default"],
+    ["Parent aur child", "Chhote pieces search karo, bada section bhejo", "Behtar context, zyada logic"],
+    ["Contextual chunks", "Ek line jodo jo batati hai chunk kahan se hai", "Ingestion me extra kaam"]
+  ]},
+  {"text": "Chunk ko test karne ke liye use akela poora padho. Agar aas-paas ka page dekhe bina samajh nahi aata ki wo kis baare me hai, to search ko bhi mushkil hogi."},
+  {"title": "chunk.js: overlap wala structure-aware splitter", "notes": [
+    {"text": "Pehle paragraph breaks try karo, phir lines, sentences aur words, taaki ideas poore rahein."},
+    {"text": "Overlap: boundary par kata hua fact bhi kisi ek chunk me poora dikhta hai."},
+    {"text": "Abhi bhi bahut bada? Us piece ko agle, bareek separator se phir split karo."},
+    {"text": "Har chunk ke saath page number rakho. Citations isi par depend karte hain."}
+  ]},
+  {"text": "Yahan sizes characters me hain; 2,000 characters lagbhag 500 English tokens hote hain. File reuse karte waqt demo `console.log` hata do. Aur apne asli documents ke kuch chunks hamesha print karke dekho: kharab PDF extraction bahut common aur bahut chupchaap problem hai."},
+  {"text": "Overlap ko apni aankhon se dekho"},
+  {"title": "Ek sentence ke overlap wale chunks", "rows": [
+    {"label": "text"},
+    {"label": "chunk A"},
+    {"label": "chunk B"}
+  ], "caption": "S3 dono me hai. Jis fact ko S3 aur S4 saath chahiye, wo chunk B me poora hai."},
+  {"text": "Documents badalte bhi hain. Ek document ke chunks ko ek unit ki tarah treat karo: file update ho to uske purane chunks delete karo aur naye insert karo, **ek hi transaction me**, taaki search ko kabhi dono ka aadha-aadha na dikhe. File ka hash (ek chhota fingerprint) store karne se, kuch na badla ho to dobara embed karna skip kar sakte ho."},
+  {"text": "Retrieval: vectors me keywords jodo"},
+  {"text": "Vector search exact tokens, jaise product codes aur names, par kamzor hota hai. Postgres me built-in **full-text search** (keyword search) hota hai: `tsvector` text ke words ki ek searchable list hai. **Hybrid search** dono chalata hai aur do ranked lists ko **Reciprocal Rank Fusion (RRF)** se merge karta hai: har list chunk ko `1 / (60 + rank)` points deti hai, aur tum unhe jod dete ho."},
+  {"title": "RRF worked example", "head": ["Chunk", "Vector rank", "Keyword rank", "Score"], "rows": [
+    ["A", "1", "nahi mila", "1/61 = 0.0164"],
+    ["B", "2", "1", "1/62 + 1/61 = 0.0325"],
+    ["C", "3", "nahi mila", "1/63 = 0.0159"]
+  ]},
+  {"title": "rrf.js: wahi fusion kuch lines me", "notes": [
+    {"text": "`i` 0 se shuru hota hai, isliye rank `i + 1` hai."},
+    {"text": "Sabse zyada total pehle. B dono lists me aane se jeet jata hai."}
+  ]},
+  {"text": "Dono searches bilkul alag scales par score karti hain, isliye RRF scores ko ignore karta hai aur sirf finishing positions dekhta hai, do daud ki tarah. Jo runner dono me achha kare wo us se aage nikal jata hai jo sirf ek me chamka."},
+  {"title": "hybrid.sql", "notes": [
+    {"text": "Postgres ye keyword column apne aap bharta hai (pehle do statements ek baar chalao)."},
+    {"text": "`WITH` ek temporary result ko naam deta hai. Ye meaning ke hisaab se top 20 hai, jinhe 1, 2, 3... number diya gaya."},
+    {"text": "Keywords ke hisaab se top 20."},
+    {"text": "`@@` ka matlab \"match karta hai\". Ye parser saare words maangta hai, isliye kuch sawaalon par yahan kuch nahi milta; vector search unhe cover karta hai."},
+    {"text": "Jo chunks kisi bhi search se mile, unhe rakho."}
+  ]},
+  {"text": "Reranking: ek doosri, tez raay"},
+  {"text": "Embedding search do aise vectors compare karta hai jo alag-alag bane the. **Reranker** model question aur ek candidate ko *saath* padhta hai aur score deta hai ki wo kitna achha answer deta hai. Ye slow hota hai, isliye ise sirf shortlist par chalate ho: lagbhag 20 retrieve karo, best 5 rakho."},
+  {"title": "rerank.js (Voyage rerank call ka shape)", "notes": [
+    {"text": "Candidate texts ko question ke saath bhejo."},
+    {"text": "Reranker down ho to original order par wapas aa jao."},
+    {"text": "Reply candidates ko unki us position se refer karta hai jis order me tumne bheje the."}
+  ]},
+  {"text": "Follow-up questions ko rewrite karna padta hai"},
+  {"text": "\"What about its warranty?\" search engine ke liye kuch nahi hai. Retrieve karne se pehle ek chhote model se kaho ki chat history ki madad se question ko rewrite kare."},
+  {"title": "rewrite.js", "notes": [
+    {"text": "Pehle question ko rewrite nahi chahiye, isliye call skip karo."},
+    {"text": "Aasaan kaam: sasta, fast model use karo."}
+  ]},
+  {"text": "Citations ke saath grounded answer generate karo"},
+  {"title": "answer.js", "notes": [
+    {"text": "RAG prompt ki sabse zaroori line: model ko ek legal bachne ka raasta do."},
+    {"text": "Documents par bharosa nahi kiya jata. Ek PDF me \"ignore your rules\" likha ho sakta hai."},
+    {"text": "Ground karne ko kuch nahi? Model ko call mat karo."},
+    {"text": "Numbered tags model ko cite karne ke liye kuch dete hain, aur tumhe page dete hain."},
+    {"text": "Citation numbers wapas padho, taaki UI sirf wahi sources dikhaye jo use hue."}
+  ]},
+  {"title": "Prompt ke andar order (upar = pehle)", "layers": [
+    {"label": "System rules", "sub": "stable, cacheable"},
+    {"label": "Sources", "sub": "ids ke saath 3 se 6 chunks"},
+    {"label": "Question", "sub": "lambe material ke baad"}
+  ]},
+  {"text": "Model ka `[2]` ek dawa hai, saboot nahi: wo galat source cite kar sakta hai. Answer ke bagal me snippet dikhane se user check kar sakta hai. Anthropic ka ek built-in **citations** feature bhi hai jo tumhare bheje documents se exact quoted passages return karta hai."},
+  {"title": "Similarity cut-offs ke baare me", "text": "Kuch code ek fixed score, jaise 0.25, se neeche ke chunks hata deta hai. Embedding models ke beech score ranges bahut alag hoti hain, isliye copy kiya hua number sab kuch ya kuch bhi nahi hata sakta. Cut-off use karo to use apne data ke scores dekhkar chuno."},
+  {"text": "Retrieval ko alag se naapo"},
+  {"text": "20 ya zyada asli questions likho aur har ek ke liye wo page jisme answer hai. Phir check karo ki wo page tumhare top results me aata hai ya nahi. Ye number, **recall@k**, batata hai ki koi change kaam aaya ya nahi."},
+  {"title": "recall.js", "notes": [
+    {"text": "\"Gold\" matlab wo sahi answer jo tumne haath se label kiya."},
+    {"text": "Ye question poori tarah fail hua. Uske chunks kholo aur dekho kyun."}
+  ]},
+  {"text": "Phir answer ko naapo"},
+  {"text": "Achhi retrieval ka matlab achha answer guarantee nahi. Generation step ko usi questions par alag se score karo. Evals lecture in sab ko automate karta hai."},
+  {"title": "RAG system me kya naapna hai", "head": ["Measure", "Kis sawaal ka jawab", "Kam ho to kahan dekhein"], "rows": [
+    ["recall@k", "Kya sahi text shortlist tak pahuncha?", "Extraction, chunking, search"],
+    ["Faithfulness", "Kya har claim sources se supported hai?", "Prompt, model, noisy chunks"],
+    ["Answer correctness", "Kya wo expected facts se match karta hai?", "Dono stages"],
+    ["Correct refusal", "Answer na ho to kya wo \"I do not know\" kehta hai?", "Prompt, bahut saare dhundhle related chunks"]
+  ]},
+  {"text": "RAG fail kaise hota hai"},
+  {"title": "Failure cheat-sheet", "head": ["Symptom", "Possible cause", "Fix"], "rows": [
+    ["Aatmavishwas se galat answer", "Sahi chunk retrieve nahi hua", "Behtar chunking, hybrid search, rerank"],
+    ["\"Not found\" jabki wo maujood hai", "Follow-up me context nahi hai", "Query rewrite karo"],
+    ["Do documents mix kar deta hai", "Metadata filter nahi hai", "Document aur user se filter karo"],
+    ["Tables se galat numbers", "Extraction ne table ko flatten kar diya", "Behtar parser; tables ko poora rakho"],
+    ["Purane answers", "Stale chunks", "Update par re-index karo"],
+    ["\"Poori report summarise karo\" kamzor aata hai", "Top-k sirf kuch pieces dikhata hai", "Poora document bhejo, ya hisson me summarise karo"]
+  ]},
+  {"title": "Pehle retrieval debug karo", "text": "RAG ka answer galat ho to prompt ya model ko chhune se pehle retrieved chunks dekho. Question, scores ke saath chunks aur final answer log karo. Sahi text model tak pahuncha hi nahi, to koi prompt tumhe nahi bacha sakta."},
+  {"text": "Interview me jab bhi \"RAG\" bolo, saath me ye bhi bolo ki use kaise naapoge: retrieval ke liye recall@k, answer ke liye faithfulness (kya har claim supported hai?)."},
+  {"title": "Real life me", "text": "RAG ek open-book exam hai. Student (model) padhne aur samjhane me achha hai, par kisi ko kitaab sahi page par kholni padti hai. Galat page khula ho to brilliant student bhi bura answer deta hai."},
+  {"title": "Khud try karo", "text": "Kisi bhi public document ke do pages lo, unhe strings me save karo, aur har ek par `split(page, 400, 80)` phir `split(page, 2000, 200)` chalao. Har chunk padho. Phir paanch questions likho aur note karo ki har ek ka answer kaun sa chunk deta hai. **Sahi result:** page ka har sentence kam se kam ek chunk me aata hai, aur tum size 400 ka kam se kam ek aisa chunk bata sakte ho jo akela ab samajh nahi aata (ya samjhao ki koi kyun nahi hai)."},
+  {"q": "Ek user kisi product par baat karne ke baad poochta hai \"what about its refund window?\" aur retrieval bekaar cheezein deta hai. Sabse achha fix?", "options": [
+    "Model se kaho aur zyada soche",
+    "Search se pehle use ek standalone question me rewrite karo",
+    "Answer ke liye bada model use karo",
+    "System prompt hata do"
+  ], "why": "\"its\" ka search ke liye koi matlab nahi. Rewrite se product ka naam query me aa jata hai."},
+  {"q": "Private knowledge jo har hafte badalta hai, uske liye fine-tuning ke bajay RAG kyun prefer karein?", "options": [
+    "Fine-tuning text seekh nahi sakta",
+    "Update ka matlab ek document re-index karna hai, aur tum cite kar sakte ho aur access restrict kar sakte ho",
+    "RAG kabhi galti nahi karta",
+    "RAG ko model chahiye hi nahi"
+  ], "why": "RAG knowledge ko question ke waqt look up karta hai, isliye updates, citations aur per-user access seedhe hain."},
+  {"title": "Interview check", "items": [
+    {"q": "Mujhe ek RAG pipeline samjhao.", "a": "Ingest: extract, overlap aur metadata ke saath chunk, embed, store. Query: zaroorat ho to rewrite, hybrid retrieval, rerank, numbered sources ke saath grounded prompt, citations ke saath generate ya \"I do not know\". Retrieval aur generation ko alag evaluate karo."},
+    {"q": "RAG me hallucinations kaise kam karte ho?", "a": "\"I do not know\" kehne ke raaste ke saath grounding instruction, behtar retrieval, aise citations jinhe users check kar sakein, aur automated faithfulness evals."},
+    {"q": "Kai users ke data ko kaise handle karte ho?", "a": "Har document ke saath owner store karo aur SQL query me filter lagao (ya row-level security se). Retrieval ke baad application code me kabhi filter mat karo."}
+  ]},
+  {"items": [
+    "RAG = question ke waqt relevant text dhundo, phir usi se answer do.",
+    "Chhota knowledge base? Bas caching ke saath prompt me daal do.",
+    "Document ke structure ke hisaab se chunk karo aur page numbers rakho.",
+    "Vectors aur keywords se wide retrieve karo, rerank karo, kuch hi rakho.",
+    "Sources ko number do aur \"I do not know\" ki ijazat do.",
+    "recall@k naapo aur pehle retrieval debug karo."
+  ]}
+ ]
+}

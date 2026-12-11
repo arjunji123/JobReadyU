@@ -1,0 +1,117 @@
+{
+ "title": "DevOps, SRE aur delivery lifecycle",
+ "summary": "DevOps asal me kya badalta hai, SRE kahan fit hota hai, aur wo paanch DORA metrics jo batate hain ki delivery healthy hai ya nahi.",
+ "part": "Part 1 · Kaam kaise flow karta hai",
+ "blocks": [
+  {"text": "Pehle kaam karne ka tarika, phir tools"},
+  {"text": "Kai saalon tak developers ko change ship karne par reward milta tha, aur operations walon ko cheezein stable rakhne par. Dono apna kaam achhe se karte the, phir bhi product ko nuksan hota tha. **DevOps** ye deewar hata deta hai: jo log service banate hain, wo usse chalane ki zimmedari bhi share karte hain, aur beech ka repetitive kaam automation karta hai."},
+  {"text": "**Site Reliability Engineering (SRE)** isko karne ka ek concrete tarika hai, jo Google me shuru hua. Wo operations ko engineering problem maanta hai: reliability ka target set karo, use measure karo, aur manual kaam hatane ke liye software likho. Job titles aapas me mix ho jate hain, isliye headline nahi, description padho."},
+  {"title": "Job posts me milne wale teen roles", "head": ["Role", "Main sawaal", "Typical output"], "rows": [
+    ["DevOps Engineer", "Ek change production tak safely aur jaldi kaise pahunche?", "Pipelines, infrastructure code, environments"],
+    ["SRE", "Kya service kaafi reliable hai, aur ise aisa rakhne ka sabse sasta tarika kya hai?", "SLOs (reliability targets), alerts, incident reviews, automation"],
+    ["Platform Engineer", "Product teams ye sab khud kaise kar sakein bina expert bane?", "Templates, self-service tools, ek paved road"]
+  ]},
+  {"text": "Lifecycle ek loop hai"},
+  {"title": "Ek change, idea se feedback tak", "caption": "Aakhri step pehle step ko feed karta hai. Jis team me ye arrow nahi hai, wo sirf delivery kar rahi hai, seekh nahi rahi.", "steps": [
+    {"label": "Plan", "sub": "chhota, clear change"},
+    {"label": "Code", "sub": "branch aur review"},
+    {"label": "Build and test", "sub": "CI, ek artifact"},
+    {"label": "Release", "sub": "dheere dheere rollout"},
+    {"label": "Operate", "sub": "chalao aur dekho"},
+    {"label": "Learn", "sub": "metrics, incidents"}
+  ]},
+  {"text": "Is picture ka key word hai **artifact**: wahi exact cheez jo tumne build ki, aam taur par ek container image. Use ek baar build karo, phir wahi image test, staging aur production me le jao. Agar har environment ke liye dobara build karoge, to test kuch aur ho raha hai aur ship kuch aur."},
+  {"text": "Ek baar build karo, kayi baar promote karo. Koi bole \"maine prod ke liye rebuild kiya\", to pucho ki exactly test kya hua tha."},
+  {"text": "Ek change, poore safar me"},
+  {"text": "Ek shopper discount code apply nahi kar pa raha kyunki code me space hai. Is ek chhote fix ka loop ye raha."},
+  {"items": [
+    {"title": "Plan", "text": "Ek ticket: \"discount codes se spaces trim karo\". Chhota aur clear."},
+    {"title": "Code", "text": "Teen line ka change aur ek test wali branch. Ek colleague review karta hai."},
+    {"title": "Build and test", "text": "CI tests chalata hai aur image `shop:8f21c0a` ek hi baar build karta hai."},
+    {"title": "Release", "text": "Wahi image staging me jaati hai, phir production ke 5 percent par."},
+    {"title": "Operate", "text": "Das minute tak error rate aur checkout success dekhe jaate hain."},
+    {"title": "Learn", "text": "Rollout poora ho jata hai. Ticket me likha jata hai ki validation ka pehle koi test nahi tha, ab hai."}
+  ]},
+  {"title": "Bina deewar ke hand-offs", "caption": "Aakhri arrow hi asli point hai: feedback usi insaan tak wapas aata hai jo uspar action le sakta hai.", "messages": [
+    {"text": "change merge karo"},
+    {"text": "ek baar test aur build"},
+    {"text": "dheere dheere release"},
+    {"text": "metrics aur logs"},
+    {"text": "wahi developer asar dekhta hai"}
+  ]},
+  {"title": "Is topic me use hone wale words", "head": ["Word", "Seedha matlab"], "rows": [
+    ["**Pipeline**", "Commit se release tak automated steps ki chain"],
+    ["**Environment**", "Apni settings ke saath ek running copy: test, staging, production"],
+    ["**Rollback**", "Pichle achhe version par wapas jana"],
+    ["**Feature flag**", "Settings me ek switch jo naye release ke bina feature on ya off kar deta hai"],
+    ["**Incident**", "Ek event jo users ko hurt karta hai aur turant response maangta hai"]
+  ]},
+  {"text": "Wo ideas jo loop ko chalate hain"},
+  {"items": [
+    {"title": "Small batches", "text": "40 line ke change ka review achhe se hota hai aur toote to wajah saaf dikhti hai. 4,000 line ke change par thaka hua approval milta hai."},
+    {"title": "Everything as code", "text": "Servers, pipelines, dashboards aur alert rules Git me rehte hain, isliye wo reviewed, versioned aur repeatable hote hain."},
+    {"title": "Kam toil", "text": "Toil wo manual, repetitive kaam hai jo service ke saath badhta hai aur peeche kuch nahi chhodta. Use automate karke hata do."},
+    {"title": "Blameless learning", "text": "Failure ke baad pucho ki ye hone kaise diya, ye nahi ki kisne kiya. Saza ka darr ho to log galtiyan chhupate hain."}
+  ]},
+  {"title": "Real life me", "text": "Aircraft ka crew aur ground staff is par behas nahi karte ki plane kiska hai. Wo checklists share karte hain, near misses khulkar report karte hain aur checklist fix karte hain, taaki agli flight is flight se zyada safe ho."},
+  {"text": "DORA metrics"},
+  {"text": "**DORA** (DevOps Research and Assessment) software delivery par chalne wala ek lamba research programme hai. Ye paanch measures deta hai, do groups me: change kitni tez move karta hai (**throughput**) aur kitni baar galat hota hai (**instability**). Tum \"the four key metrics\" bhi sunoge; wo purana set hai, aur ab ek paanchva add ho chuka hai."},
+  {"title": "Paanch delivery metrics", "head": ["Group", "Metric", "Kya measure karte ho", "Improve karne ka ek aam tarika"], "rows": [
+    ["Throughput", "Change lead time", "Commit se production me chalne tak", "Chhote changes, tez tests"],
+    ["Throughput", "Deployment frequency", "Kitni baar deploy karte ho", "Releases automate karo, services decouple karo"],
+    ["Throughput", "Failed deployment recovery time", "Kharab deployment se recover hone ka time", "Fast rollback, feature flags"],
+    ["Instability", "Change fail rate", "Un deployments ka hissa jinme rollback ya hotfix chahiye", "Progressive delivery, behtar tests"],
+    ["Instability", "Deployment rework rate", "Un deployments ka hissa jo production incidents ke unplanned fixes hain", "Symptoms nahi, root causes fix karo"]
+  ]},
+  {"title": "Purane naam", "text": "Recovery time ko pehle MTTR (mean time to restore) kehte the. Naya naam zyada narrow hai: ye deployment se hui failures ke baare me hai, tumhare cloud provider ke power cut ke baare me nahi."},
+  {"text": "Khud ko bewakoof banaye bina measure karna"},
+  {"text": "Tumhe do tarah ke records chahiye: har commit kab hua, aur har deployment kab hua aur usme fix chahiye tha ya nahi. Pehla Git ke paas hai. Dusra tumhari pipeline likh sakti hai."},
+  {"title": "Ek release ke commits ka lead time", "notes": [
+    {"text": "Do release tags. Inke beech ka sab kuch is deployment me gaya."},
+    {"text": "Deploy time ki jagah ek stand-in: released commit ka time. Real pipeline wo actual moment record karti hai jab production update hua."},
+    {"text": "Do dots ka matlab: wo commits jo naye tag se reachable hain par purane se nahi. %ct commit time hai seconds me."},
+    {"text": "Har commit ne kitne ghante wait kiya. Median report karo, kyunki ek bhooli hui branch average bigaad deti hai."}
+  ]},
+  {"text": "Inhe kabhi personal score mat banao. Jis din koi metric bonus decide karne lagta hai, log use gaming karne lagte hain: tiny khaali deployments, incidents ka chupke se naam badal dena."},
+  {"q": "Ek team din me bees baar deploy karti hai, aur unme se chauthai deployments un problems ke urgent fixes hain jo pichhle deployments ne di thi. Sabse fair reading kya hai?", "options": ["Delivery excellent hai kyunki frequency high hai", "Throughput high hai par instability bhi high hai, isliye akeli speed gumrah karti hai", "Lead time lamba hona chahiye", "Team ko change fail rate measure karna band kar dena chahiye"], "why": "DORA isi wajah se throughput ko instability ke saath jodta hai. Unplanned fix deployments ki high rate rework dikhati hai, chahe frequency kuch bhi kahe."},
+  {"text": "Walkthrough: ek hafte se paanchon metrics"},
+  {"text": "Ek team ne 10 baar deploy kiya. Unme se do deployments ne kuch tod diya aur fix chahiye tha, jisme 20 aur 40 minute lage. Ek aur deployment un incidents me se ek ka unplanned hotfix tha, aur doosra rollback ho gaya."},
+  {"title": "Numbers, aur har ek kaise gina gaya", "head": ["Metric", "Calculation", "Value"], "rows": [
+    ["Deployment frequency", "5 working days me 10", "2 per day"],
+    ["Change fail rate", "10 me se 2 ko rollback ya hotfix chahiye tha", "20%"],
+    ["Deployment rework rate", "10 me se 1 unplanned fix tha", "10%"],
+    ["Recovery time", "20 aur 40 minute ka median", "30 minutes"],
+    ["Change lead time", "Commit se production tak ghanton ka median, yahan 2, 3, 5, 6 aur 70 ka", "5 hours"]
+  ]},
+  {"text": "Lead times dikhate hain ki median kyun report karte hain: in paanch ka average 17 ghante hai, jo ek branch ne khinch diya jo teen din padi rahi."},
+  {"text": "Struggle karti team me kahan se shuru karein"},
+  {"items": [
+    {"title": "Path map karo", "text": "Commit se production tak har step likho aur ye bhi ki har ek par kitna wait hota hai. Waiting aam taur par working se bahut badi hoti hai."},
+    {"title": "Sabse lamba wait fix karo", "text": "Aksar wo manual approval, slow test suite ya ek shared test environment hota hai."},
+    {"title": "Rollback ko boring banao", "text": "Jo team do minute me undo kar sakti hai, wo bar bar deploy karne ko tayyar rehti hai."},
+    {"title": "Phir se measure karo", "text": "Apne purane numbers se compare karo, kisi aisi doosri company se nahi jo alag type ka system chalati hai."}
+  ]},
+  {"left": {"title": "Sirf naam ka DevOps", "items": ["Dev aur ops ke beech baithi nayi \"DevOps team\"", "Test environment ke liye tickets", "Har quarter me, weekend par release", "Postmortems jo kisi ko culprit naam dete hain"]}, "right": {"title": "Practice me DevOps", "items": ["Product teams apni services production me khud own karti hain", "Code se self-service environments", "Aam weekdays par chhote releases", "Reviews jo system ke change par khatam hote hain"]}},
+  {"q": "In me se toil ka sabse achha example kaun sa hai?", "options": ["Naya autoscaling policy design karna", "Bade outage ke baad postmortem likhna", "Terraform pull request review karna", "Har kuch din me wahi atka hua worker haath se restart karna"], "why": "Toil manual, repetitive, automatable hota hai aur koi lasting value nahi chhodta. Baaki teen me judgement lagta hai aur wo system ko behtar banate hain."},
+  {"title": "Adoption problems: symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["Deployments kam aur bade hote hain", "Release karna painful aur manual hai", "Sabse painful step pehle automate karo"],
+    ["Wahi incident baar baar hota hai", "Reviews \"zyada careful raho\" par khatam hote hain", "Unhe test, alert ya pipeline ke change par khatam karo"],
+    ["Metrics mast hain, users naraaz", "Sirf delivery measure hoti hai", "Reliability targets jodo jo users feel karein"],
+    ["Sirf ek banda jaanta hai deploy kaise karna hai", "Steps uske dimaag me hain", "Unhe repository me code ki tarah likho"]
+  ]},
+  {"title": "Khud try karo", "text": "Apna koi bhi project lo aur commit se running tak ka path likho, har step ke liye ek line, aur uske bagal me waiting time. Sahi result wo list hai jisme tum sabse lambe wait par ungli rakh sako aur ek aisa change bata sako jo use chhota kar de."},
+  {"title": "Interview questions", "items": [
+    {"q": "DevOps ko bina kisi tool ka naam liye kaise samjhaoge?", "a": "Idea se production tak service ki shared ownership, chhote aur frequent changes, path ka automation, aur production se planning me wapas aata feedback. Tools bas in habits ko support karte hain."},
+    {"q": "DevOps aur SRE me kya difference hai?", "a": "DevOps collaboration aur fast, safe delivery ke principles ka set hai. SRE ek specific engineering practice hai jo inhe reliability targets, error budgets, toil ki limits aur structured incident response ke saath lagu karti hai."},
+    {"q": "DORA metrics ke naam batao.", "a": "Change lead time, deployment frequency aur failed deployment recovery time throughput measure karte hain. Change fail rate aur deployment rework rate instability measure karte hain. Kai log ab bhi purane chaar wale set ko quote karte hain."},
+    {"q": "Ek manager engineers ko deployment frequency se rank karna chahta hai. Tum kya bologe?", "a": "Ye ek team aur system ko measure karte hain, kisi insaan ko nahi. Individuals ko rank karna gaming ko bulava deta hai aur un logon ko punish karta hai jo slow par zaruri kaam karte hain. Trend ko pipeline ke bottlenecks dhoondhne me use karo."}
+  ]},
+  {"items": [
+    "DevOps shared ownership aur fast feedback hai. SRE reliability par software engineering lagu karta hai.",
+    "Ek artifact build karo aur use environments se promote karo.",
+    "DORA: teen throughput metrics aur do instability metrics. Inhe saath me padho.",
+    "Chhote changes aur easy rollback speed aur safety dono badhate hain.",
+    "Metrics ko system ki problems dhoondhne ke liye use karo, logon ko rank karne ke liye kabhi nahi."
+  ]}
+ ]
+}

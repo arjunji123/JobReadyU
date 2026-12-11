@@ -1,0 +1,168 @@
+{
+ "title": "Memory aur Garbage Collection",
+ "summary": "Stack, heap, class loading, garbage collectors, aur leaks phir bhi kaise hote hain.",
+ "part": "Part 5 · Under the hood",
+ "blocks": [
+  {"text": "Cheezein kahan rehti hain"},
+  {"text": "JVM memory ko alag alag areas me baant deta hai. Do sabse zyada matter karte hain: har thread ka apna **stack** hota hai method calls aur local variables ke liye, aur saare threads ek **heap** share karte hain, jahan objects rehte hain."},
+  {"title": "JVM memory areas", "layers": [
+    {"label": "Stack (har thread ka ek)", "sub": "frames, local variables, references"},
+    {"label": "Heap (shared)", "sub": "saare objects aur arrays"},
+    {"label": "Metaspace", "sub": "class ki information"},
+    {"label": "Code cache", "sub": "JIT se bana machine code"}
+  ]},
+  {"text": "Java me tum memory haath se maangte ya wapas nahi karte, phir bhi ye jaanna zaruri hai ki cheezein kahan baithi hain. Isse samajh aata hai ki do variables ek hi object kyun share kar sakte hain, deep recursion kyun crash hota hai, aur program ki memory kyun khatam ho sakti hai."},
+  {"title": "Kya kahan jaata hai", "notes": [
+    {"text": "Value 3 stack par is method frame me baithi hai."},
+    {"text": "Reference stack par hai, String object heap par."},
+    {"text": "Array heap par hai. Method return hone par koi uski taraf point nahi karta."}
+  ]},
+  {"title": "register() chalte waqt memory", "caption": "Method return hote hi upar wali poori row ek saath gayab ho jaati hai. Neeche wali row collector ka intezaar karti hai.", "rows": [
+    {"label": "stack frame"},
+    {"label": "heap"}
+  ]},
+  {"title": "Desk aur godown", "text": "Stack tumhari desk hai: tez, chhoti, aur kaam khatam hote hi saaf. Heap godown hai: bada, shared, aur kabhi kabhi ek crew use saaf karti hai."},
+  {"text": "\"Kahan\" ka rule: jo bhi tum `new` se banate ho wo heap me jaata hai. Us par point karne wala variable wahan rehta hai jahan wo declare hua. Local variable stack par hota hai, field heap par apne object ke andar."},
+  {"text": "Do calls me stack aur heap ko follow karna"},
+  {"title": "Do frames, ek object", "notes": [
+    {"text": "Heap par ek object. main me `name` uski taraf point karta hai."},
+    {"text": "Naya frame push hota hai. `label` ko reference ki copy milti hai."},
+    {"text": "Shared object ko change karta hai."}
+  ]},
+  {"title": "Har moment par memory", "head": ["Moment", "Stack frames", "Builder tak kaun pahunchta hai"], "rows": [
+    ["`new` ke baad", "`main`", "`name`"],
+    ["`rename` ke andar", "`main` ke upar `rename`", "`name` aur `label`"],
+    ["`rename` return hone ke baad", "`main`", "`name`"],
+    ["`main` khatam hone ke baad", "koi nahi", "koi nahi, isliye ye garbage hai"]
+  ]},
+  {"title": "rename() ke andar"},
+  {"title": "Stack aur heap", "head": ["", "Stack", "Heap"], "rows": [
+    ["Kya rakhta hai", "Locals ke saath method frames", "Objects aur arrays"],
+    ["Threads ke beech shared", "Nahi, har ek ka apna", "Haan"],
+    ["Kab free hota hai", "Method return hone par apne aap", "Garbage collector se"],
+    ["Size setting", "`-Xss`", "`-Xms` aur `-Xmx`"],
+    ["Full hone par", "`StackOverflowError`", "`OutOfMemoryError`"]
+  ]},
+  {"text": "Garbage collection"},
+  {"text": "**Garbage collector** un objects ko free karta hai jo **GC roots** se ab reach nahi ho sakte, jaise stack ke local variables aur static fields. Zyada tar objects jaldi mar jaate hain, isliye heap ko generations me baanta jaata hai."},
+  {"title": "Ek object ki zindagi", "steps": [
+    {"label": "Eden", "sub": "naye objects"},
+    {"label": "Survivor", "sub": "ek collection se bach gaye"},
+    {"label": "Old generation", "sub": "lambi umar wale"},
+    {"label": "Reclaimed", "sub": "jab unreachable ho jaye"}
+  ]},
+  {"title": "Reachable ya nahi", "caption": "Do laal objects ek doosre ko point karte hain, lekin kisi root se unka koi raasta nahi hai, isliye dono collect ho jaate hain."},
+  {"text": "Collector rubbish dhoondhta nahi. Wo un cheezon se shuru karta hai jo tum abhi bhi use kar sakte ho, har reference follow karta hai, aur jo reach ho jaye use rakh leta hai. Jo bach gaya wo definition se rubbish hai."},
+  {"text": "Collection kaise kaam karta hai"},
+  {"items": [
+    {"title": "Pause", "text": "Application threads safe points par roke jaate hain taaki padhte waqt references hilein nahi."},
+    {"title": "Mark", "text": "GC roots se shuru karke har reference follow karo aur jo bhi object mile use mark karo."},
+    {"title": "Move ya sweep", "text": "Bache hue objects ko ek saaf area me saath copy kar diya jaata hai. Jo mark nahi hua use bas wahin chhod diya jaata hai, isliye dead objects ka cost lagbhag zero hota hai."},
+    {"title": "Resume", "text": "Threads aage chalte hain. Free memory phir se ek continuous space hoti hai, jisse agla `new` bahut tez ho jaata hai."}
+  ]},
+  {"text": "**Young collection** sirf naye objects ko dekhta hai, jinme se zyada tar pehle hi dead hote hain, isliye ye tez hota hai. Jo objects kai rounds survive karte hain wo old generation me **promote** hote hain, jise kam baar collect kiya jaata hai. Naye collectors marking ka bahut sa kaam tumhara program chalte hue karte hain, taaki pauses chhote ho jayein."},
+  {"title": "Ek young collection", "caption": "Sirf B abhi bhi reachable tha. Use copy karke nikaal liya gaya, aur poora Eden phir se free hai.", "rows": [
+    {"label": "Eden pehle"},
+    {"label": "Survivor baad me"},
+    {"label": "Eden baad me"}
+  ]},
+  {"title": "Aam collectors", "head": ["Collector", "Maksad", "Flag"], "rows": [
+    ["G1 (server machines par default)", "Throughput aur pause time ka balance", "`-XX:+UseG1GC`"],
+    ["ZGC", "Bade heaps par bahut chhote pauses", "`-XX:+UseZGC`"],
+    ["Parallel", "Batch jobs ke liye sabse zyada throughput", "`-XX:+UseParallelGC`"],
+    ["Serial", "Chhote programs aur containers", "`-XX:+UseSerialGC`"]
+  ]},
+  {"title": "Heap size set karna", "notes": [
+    {"text": "512 MB se shuru karo, 2 GB tak allow karo aur har collection log karo."}
+  ]},
+  {"text": "Variable ko null set karna"},
+  {"text": "`x = null;` ki tumhe kam hi zarurat padti hai. Local variable waise bhi apne method ke saath gayab ho jaata hai. Ye mainly lambi umar wali cheez ke liye matter karta hai, jaise field ya tumhare apne array ka koi slot, jo warna ek bade object ko reachable rakhta."},
+  {"title": "Ek object, do naam", "notes": [
+    {"text": "Collect nahi ho sakta: `second` abhi bhi object tak pahunchta hai."},
+    {"text": "Ab koi isse reach nahi karta, to collector jab chahe ise reclaim kar sakta hai."}
+  ]},
+  {"text": "Garbage collected language me leaks"},
+  {"text": "Java me **memory leak** ka matlab hai ki jo objects ab tumhe nahi chahiye wo abhi bhi reachable hain."},
+  {"title": "Aisa cache jo bas badhta rehta hai", "notes": [
+    {"text": "Static map class jitni der tak jeeta hai, isliye uske andar sab kuch zinda rehta hai."},
+    {"text": "Ise call karna bhool gaye to heap tab tak bharta hai jab tak OutOfMemoryError na aa jaye."}
+  ]},
+  {"items": [
+    "Static collections jinhe kabhi trim nahi kiya jaata",
+    "Listeners jo register hote hain par kabhi remove nahi hote",
+    "Resources jo close nahi kiye jaate",
+    "Pooled threads par chhoote hue `ThreadLocal` values"
+  ]},
+  {"left": {"title": "Leak"}, "right": {"title": "Bounded"}},
+  {"text": "Leak dhoondhna, step by step"},
+  {"items": [
+    {"title": "Confirm karo", "text": "Collections ke baad heap in use dekho. Ghanton tak steady badhna uski nishani hai."},
+    {"title": "Capture karo", "text": "`jcmd <pid> GC.heap_dump /tmp/heap.hprof` har live object ko ek file me likh deta hai. File me private data ho sakta hai, isliye ise dhyan se handle karo."},
+    {"title": "Kholo", "text": "Ise Eclipse Memory Analyzer me load karo aur dekho kaunse types sabse zyada memory le rahe hain."},
+    {"title": "Root tak trace karo", "text": "GC roots tak ka path maango. Ye dikhata hai ki kaunsa static field ya thread abhi bhi pakde hue hai."},
+    {"title": "Fix karo aur verify karo", "text": "Reference hata do ya collection ko bound karo, phir graph dobara dekho."}
+  ]},
+  {"title": "Root tak ka path kya dikha sakta hai", "root": {"label": "GC root: class SessionCache", "children": [
+    {"label": "static SESSIONS", "sub": "HashMap", "children": [
+      {"label": "entry \"user-8812\"", "children": [
+        {"label": "byte[1000000]", "sub": "collect nahi ho sakta"}
+      ]}
+    ]}
+  ]}},
+  {"text": "Class loading"},
+  {"text": "Classes tab load hoti hain jab pehli baar zarurat padti hai. **Class loader** bytecode dhoondhta hai, JVM use verify karta hai, aur static initialisation ek baar chalta hai. Loaders pehle apne parent se poochte hain, jisse tumhara code core classes ko replace nahi kar paata."},
+  {"text": "Narm references"},
+  {"text": "Normal variable ek **strong reference** hota hai: jab tak wo reach ho sakta hai, object bana rehta hai. `WeakReference` object ko zinda rakhe bina uski taraf point karta hai, to jab koi strong reference na bache collector use utha sakta hai. `WeakHashMap` keys ke liye yahi use karta hai. Inme se kuch tum kam hi likhte ho, lekin interviewers poochte hain, aur asli cache aam taur par size limit aur expiry time ke saath banana behtar hota hai."},
+  {"title": "Reference ki strength", "head": ["Kind", "Kab collect hota hai", "Kis liye use hota hai"], "rows": [
+    ["Strong", "Sirf jab unreachable ho", "Har normal cheez"],
+    ["Soft", "Jab memory kam pad jaye", "Memory sensitive caches"],
+    ["Weak", "Strong references jaane ke baad agle collection me", "Kisi doosre object se jodi extra data"],
+    ["Phantom", "Object ke finish hone ke baad", "Cleanup bookkeeping"]
+  ]},
+  {"text": "Ek object ko program me follow karna"},
+  {"items": [
+    {"title": "Created", "text": "`new User()` Eden me jagah reserve karta hai aur constructor chalata hai."},
+    {"title": "Referenced", "text": "Stack ka ek local variable uski taraf point karta hai, isliye wo reachable hai."},
+    {"title": "Dropped", "text": "Method return hota hai. Frame aur uska variable gayab ho jaate hain."},
+    {"title": "Collected", "text": "Agle young collection me object tak koi nahi pahunchta, to uski space dobara use hoti hai."}
+  ]},
+  {"text": "Pause kya hota hai"},
+  {"text": "Objects ko safely move karne ke liye collector kabhi kabhi ek pal ke liye saare application threads rok deta hai. Ye **stop the world pause** hai. Young collections aam taur par chhote hote hain. Collector chunna zyada tar is trade ka mamla hai: kul kitna kaam hua versus ye pauses kitne lambe hain."},
+  {"title": "Symptoms aur pehli checks", "head": ["Symptom", "Pehli check"], "rows": [
+    ["`OutOfMemoryError: Java heap space`", "Heap dump: memory kaun pakde hai"],
+    ["`OutOfMemoryError: Metaspace`", "Classes baar baar generate ya load ho rahi hain"],
+    ["Zyada collections ke saath high CPU", "Heap bahut chhota hai ya allocation bahut tez hai"],
+    ["`StackOverflowError`", "Base case ke bina recursion"]
+  ]},
+  {"title": "Chalte hue program ke andar jhaankna", "notes": [
+    {"text": "Chalte hue Java processes ko unki ids ke saath list karo."},
+    {"text": "Dikhao ki heap kitna bhara hai."},
+    {"text": "Har thread kya kar raha hai uska dump lo."}
+  ]},
+  {"title": "Collection log line padhna", "notes": [
+    {"text": "Pehle aur baad ka in use, brackets me total heap size, aur pause kitni der chala. GC(3) chautha collection hai, kyunki counting 0 se shuru hoti hai."}
+  ]},
+  {"title": "Numbers tumhe kya batate hain", "head": ["Tum dekhte ho", "Matlab"], "rows": [
+    ["\"after\" value ghanton tak level rehti hai", "Healthy"],
+    ["\"after\" value steadily badhti hai", "Shayad leak hai"],
+    ["`Pause Full` baar baar aa raha hai", "Heap lagbhag full hai aur collector struggle kar raha hai"],
+    ["Har second kai collections", "Allocation rate bahut high hai ya heap chhota hai"]
+  ]},
+  {"text": "Container ke andar ye yaad rakho ki heap JVM ki use ki hui memory ka sirf ek hissa hai. Thread stacks, Metaspace aur code cache ko bhi jagah chahiye. Default me JVM container limit ka ek share leta hai, aur `-XX:MaxRAMPercentage` us share ko badalta hai."},
+  {"title": "Jaldi tune mat karo", "text": "Default settings achhi hain. Pehle measure karo, ek baar me ek flag badlo aur phir measure karo."},
+  {"title": "Khud try karo", "text": "Ek loop likho jo list me bade arrays add karta rahe aur use `-Xmx64m -Xlog:gc` ke saath chalao. Collections hote dekho jab tak error na aa jaye."},
+  {"text": "`System.gc()` sirf ek request hai. Ispe logic mat banao."},
+  {"q": "`new` se bana object kahan store hota hai?", "options": ["Heap par", "Stack par", "Code cache me", "Disk par"], "why": "Objects heap par rehte hain, aur unke references stack par ho sakte hain."},
+  {"q": "Object garbage collection ke liye eligible kab hota hai?", "options": ["Jab uska method lamba ho", "Jab wo kisi bhi GC root se reachable na rahe", "Ek minute ke baad", "Jab tum koi bhi variable null set karo"], "why": "Reachability decide karti hai. Doosre references abhi bhi object ki taraf point kar sakte hain."},
+  {"title": "Interview questions", "items": [
+    {"q": "StackOverflowError aur OutOfMemoryError me kya fark hai?", "a": "Pehla matlab thread ka stack khatam ho gaya, aam taur par deep recursion se. Doosra matlab JVM memory allocate nahi kar paaya, aksar heap full hone par."},
+    {"q": "Memory leak ki investigation kaise karte ho?", "a": "Collections ke baad heap usage dekho, `jcmd <pid> GC.heap_dump` se heap dump lo, aur use Eclipse Memory Analyzer jaise tool me kholo ye dekhne ke liye ki objects ko kaun zinda rakh raha hai."}
+  ]},
+  {"items": [
+    "Locals aur references stack par, objects heap par",
+    "Collector unreachable objects ko hata deta hai",
+    "G1 aam taur par default hota hai",
+    "Leaks un references se aate hain jinhe tum bhool gaye"
+  ]}
+ ]
+}

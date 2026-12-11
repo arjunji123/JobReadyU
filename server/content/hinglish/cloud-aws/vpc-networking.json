@@ -1,0 +1,122 @@
+{
+ "title": "VPC: tumhara private network",
+ "summary": "Subnets, routes aur firewalls, ek hi sawaal ke jawab ki tarah: kaun kisko reach kar sakta hai?",
+ "part": "Part 2 · Compute, storage, network",
+ "blocks": [
+  {"text": "Tumhara apna baad lagaya hua network"},
+  {"text": "**VPC** (Virtual Private Cloud) ek Region ke andar ka private network hai jise sirf tum control karte ho. Uski har machine ko ek private **IP address** milta hai, ek number jo network par use pehchanta hai. Har account ek **default VPC** ke saath shuru hota hai taaki beginners cheezein launch kar sakein. Real projects aksar apna khud ka design karte hain."},
+  {"text": "Tum addresses ki range ko **CIDR notation** se describe karte ho. `10.0.0.0/16` me `/16` batata hai ki pehle 16 bits fixed hain, aur 65,536 addresses bachte hain. Slash ke baad bada number matlab chhoti range: `/24` me 256 hain."},
+  {"title": "Gate wala office campus", "text": "VPC baad lagaya hua campus hai. Subnets buildings hain, har ek grounds ke ek hisse me khadi. Route tables signposts hain. Internet gateway main gate hai, aur sirf wahi buildings sadak se visit ho sakti hain jinke paas uska signpost ho. Security group har office ke darwaze par guard hai."},
+  {"text": "CIDR ko bina dare padhna"},
+  {"text": "IPv4 address 32 bits ka hota hai, chaar numbers me likha hua, har ek 8 bits ka. Slash ke baad ka number batata hai ki kitne bits fixed hain. Baaki free hain, isliye range me 2 to the power (32 minus wo number) addresses hote hain."},
+  {"title": "10.0.1.0/24", "rows": [
+    {"label": "octet"},
+    {"label": "bits"},
+    {"label": "role"}
+  ]},
+  {"title": "Wo ranges jo tum use karoge", "head": ["CIDR", "Addresses", "Kya cover karta hai"], "rows": [
+    ["`/16`", "65,536", "`10.0.0.0` se `10.0.255.255`"],
+    ["`/20`", "4,096", "`10.0.16.0` se `10.0.31.255`, jo block 16 se shuru hota hai"],
+    ["`/24`", "256 (AWS me 251 usable)", "`10.0.1.0` se `10.0.1.255`"],
+    ["`/32`", "1", "Ek akela address"],
+    ["`0.0.0.0/0`", "Poora IPv4", "Kahin bhi"]
+  ]},
+  {"text": "Route table kaise chunti hai"},
+  {"text": "Har table me VPC range ke liye ek `local` route hota hai, isliye andar ki machines hamesha ek doosre ko dhundh sakti hain. Jab kai routes match karein to **sabse specific** wala (sabse lamba prefix) jeet jata hai."},
+  {"title": "Public subnet ki route table", "head": ["Destination", "Target", "Kis kaam ke liye"], "rows": [
+    ["`10.0.0.0/16`", "`local`", "VPC ke andar kuch bhi"],
+    ["`0.0.0.0/0`", "internet gateway", "Baaki sab kuch"]
+  ]},
+  {"text": "Subnets aur route tables"},
+  {"text": "**Subnet** VPC range ka ek slice hai jo ek Availability Zone me rakha jata hai. **Route table** directions ki list hai: is range ka traffic udhar jayega. **Internet gateway** VPC ka internet ki taraf ka darwaza hai."},
+  {"title": "Subnet ko public kya banata hai", "text": "Uska naam nahi. Subnet **public** hai agar uski route table `0.0.0.0/0` (baaki sab jagah) ko internet gateway ki taraf bhejti hai. Us route ke bina wo **private** hai."},
+  {"title": "Ek common two-zone layout", "root": {"label": "VPC 10.0.0.0/16", "children": [
+    {"label": "Zone a", "children": [
+      {"label": "public 10.0.1.0/24", "sub": "load balancer, NAT"},
+      {"label": "private 10.0.11.0/24", "sub": "app servers"},
+      {"label": "data 10.0.21.0/24", "sub": "database"}
+    ]},
+    {"label": "Zone b", "children": [
+      {"label": "public 10.0.2.0/24", "sub": "load balancer"},
+      {"label": "private 10.0.12.0/24", "sub": "app servers"},
+      {"label": "data 10.0.22.0/24", "sub": "database copy"}
+    ]}
+  ]}},
+  {"text": "AWS har subnet me paanch addresses apne liye rakhta hai, isliye /24 se 251 milte hain, 256 nahi. Interview ka ek chhota favourite."},
+  {"title": "Skeleton banao", "notes": [
+    {"text": "$( ) nayi ID ko shell variable me pakad leta hai taaki baad ke commands use use kar sakein."},
+    {"text": "Subnet exactly ek zone ka hota hai."},
+    {"text": "Gateway tab tak kuch nahi karta jab tak VPC se attach na ho."},
+    {"text": "Ye route hi subnet ko public banata hai."},
+    {"text": "Table ko subnet se link karo. Machines tak pahunchne ke liye ab bhi public IP chahiye."}
+  ]},
+  {"text": "Private subnets jinhe bahar jaana hai"},
+  {"text": "Private server ko bhi updates download karne hote hain. **NAT gateway** (network address translation) private subnets ki machines ko internet par connections start karne deta hai, jabki bahar se koi unpar start nahi kar sakta. Wo jitne ghante exist karta hai aur jitna data uske through jata hai uska bill banta hai, isliye learning accounts par ye aam surprise hai. Kaam khatam hone par use delete karo. **Gateway endpoint** private subnets ko S3 aur DynamoDB (ek AWS database) tak free direct route deta hai, NAT gateway ko skip karke."},
+  {"title": "Private server se outbound", "steps": [
+    {"label": "App server", "sub": "private subnet"},
+    {"label": "NAT gateway", "sub": "public subnet"},
+    {"label": "Internet gateway", "sub": "VPC ka edge"},
+    {"label": "Internet"}
+  ]},
+  {"q": "AWS me subnet ko \"public\" kya banata hai?", "options": ["Uske naam me public shabd", "256 se zyada addresses hona", "Uski route table me internet gateway ka route", "Pehle Availability Zone me hona"], "why": "Routing decide karti hai. Naam bas ek label hai."},
+  {"text": "Security groups aur network ACLs"},
+  {"text": "Network ko do tarah ke firewall guard karte hain. **Security group** individual resources ko wrap karta hai. **Network ACL** (access control list) poore subnet ko guard karta hai."},
+  {"title": "Difference ek dum pakka rakho", "head": ["", "Security group", "Network ACL"], "rows": [
+    ["Kispar lagta hai", "Ek resource jaise instance ya database", "Subnet ka har resource"],
+    ["Rules", "Sirf allow", "Allow aur Deny"],
+    ["Memory", "**Stateful**: replies apne aap allowed hote hain", "**Stateless**: replies ko apna rule chahiye"],
+    ["Evaluation", "Saare rules ek saath", "Number ke order me, pehla match jeetta hai"],
+    ["Typical use", "Tumhara rozmarra ka control", "Ek extra coarse block"]
+  ]},
+  {"text": "Sabse neat trick: rule source ke roop me doosre security group ka naam le sakta hai. \"App servers ke group se database port allow karo\" chahe kitne bhi servers aayein-jaayein kaam karta rehta hai. **Port** wo numbered darwaza hai jis par program sunta hai; PostgreSQL, ek popular database, 5432 use karta hai."},
+  {"title": "Groups ko chain karo", "notes": [
+    {"text": "Samne ka darwaza: kahin se bhi HTTPS (encrypted web traffic). Ingress ka matlab incoming."},
+    {"text": "App sirf front layer se traffic leti hai."},
+    {"text": "Database sirf app se traffic leta hai."}
+  ]},
+  {"text": "Jab VPC ke andar connection hang hoke timeout ho, main pehle security groups check karta hu, routes baad me. Block hue packet ko koi reply hi nahi milta."},
+  {"title": "\"Cannot connect\" debug karna", "head": ["Check", "Sawaal"], "rows": [
+    ["Address", "Public ya private? Sahi wala use kar rahe ho?"],
+    ["Route table", "Kya gateway ya NAT tak path hai?"],
+    ["Security group", "Kya is source se port allowed hai?"],
+    ["Network ACL", "Dono taraf allowed hai?"],
+    ["Machine par", "Kya program chal raha hai aur sun raha hai?"]
+  ]},
+  {"q": "Ek network ACL incoming web requests allow karta hai lekin replies subnet se bahar nahi jaate. Kyun?", "options": ["Network ACLs stateless hote hain, isliye outgoing replies ko apna allow rule chahiye", "Security groups ACLs ke saath use nahi ho sakte", "VPC range bahut badi hai", "ACLs sirf IPv6 ke saath kaam karte hain"], "why": "Security groups ke ulat, network ACLs connections yaad nahi rakhte."},
+  {"text": "Walkthrough: ek visitor request layers se guzarti hui"},
+  {"title": "Visitor se database tak aur wapas", "caption": "Load balancer requests ko servers me baantta hai; ise ek baad ke lecture me cover karenge. Replies ko extra rules nahi chahiye kyunki security groups stateful hain.", "messages": [
+    {"text": "HTTPS 443, kahin se bhi allowed"},
+    {"text": "port 3000, balancer group se allowed"},
+    {"text": "port 5432, app group se allowed"},
+    {"text": "rows"},
+    {"text": "response"},
+    {"text": "response"}
+  ]},
+  {"text": "Ab ise attack karke dekho: ek ajnabi jo database ka address jaanta hai port 5432 par packet bhejta hai. Database ka koi public IP nahi, uske subnet me internet gateway se koi route nahi, aur uska security group sirf app group par trust karta hai. Teen alag taale."},
+  {"text": "VPC ko doosre networks se jodna"},
+  {"title": "Usual options", "head": ["Tumhe kya jodna hai", "Use karo", "Note"], "rows": [
+    ["Do VPCs", "VPC peering", "Transitive nahi: A se B aur B se C ka matlab A se C nahi. Ranges overlap nahi honi chahiye"],
+    ["Kai VPCs aur offices", "Transit Gateway", "Ek central hub jisse sab ek baar attach hota hai"],
+    ["Internet par office", "Site-to-Site VPN", "Encrypted tunnel, jaldi setup hota hai"],
+    ["Private line par office", "Direct Connect", "Zyada steady aur fast, order me hafte lagte hain"],
+    ["Doosre VPC ki ek service", "PrivateLink", "Sirf wahi service expose karta hai, poora network nahi"]
+  ]},
+  {"title": "Peering traffic aage nahi bhejti", "caption": "A, B ke through C tak nahi pahunch sakta. A ko C se peer karo, ya Transit Gateway use karo.", "edges": [{"label": "peered"}, {"label": "peered"}]},
+  {"text": "Addresses ek baar plan karo"},
+  {"text": "Ranges future ko dhyan me rakhke chuno. Overlapping addresses wale do networks peer nahi ho sakte, aur same range use karne wala office network jodte waqt clash karega. Har environment ko apna block do, jaise production ke liye `10.0.0.0/16` aur staging (rehearsal copy) ke liye `10.1.0.0/16`. Naye subnets ke liye khaali gaps chhodo."},
+  {"text": "Asal me kya ho raha hai ye dekhne ke liye **VPC Flow Logs** on karo. Wo record karte hain ki kaun se addresses aur ports ne baat ki, aur traffic accept hua ya reject. Content record nahi karte. `REJECT` wali ek line jaldi saabit kar deti hai ki problem firewall rule me hai, tumhare code me nahi."},
+  {"title": "Khud try karo", "text": "Kaagaz par nikalo: `10.0.4.0/22` me kitne addresses hain, aur kya `10.0.6.200` usme aata hai? Sahi answers: 1,024 addresses, `10.0.4.0` se `10.0.7.255` tak, isliye haan. Phir batao ki `10.0.0.0/16` VPC ke andar se `10.0.6.200` kaun sa route leta hai: `local` wala."},
+  {"title": "Interview questions", "items": [
+    {"q": "Private subnet ka instance internet tak kaise pahunchta hai?", "a": "Uski route table outbound traffic ko public subnet ke NAT gateway ko bhejti hai, jo use internet gateway ke through forward karta hai. Inbound connections bahar se start nahi ho sakte."},
+    {"q": "VPC peering kya hai aur Transit Gateway kab use karoge?", "a": "Peering do VPCs ko privately, one to one jodta hai, aur transitive nahi hai: A se B aur B se C ka matlab A se C nahi. Transit Gateway ek hub hai jo kai VPCs aur office networks ko jodta hai."},
+    {"q": "Database kahan rakhoge?", "a": "Kam se kam do zones me private subnets me, bina public access ke, aur ek security group ke saath jo database port par sirf application group ko allow kare."}
+  ]},
+  {"items": [
+    "VPC tumhara private network hai; subnets har ek ek zone me rehte hain.",
+    "Internet gateway ka route subnet ko public banata hai.",
+    "NAT gateways outbound access dete hain aur jab tak exist karte hain paisa lete hain.",
+    "Security groups stateful hain; network ACLs stateless.",
+    "Security groups ko chain karo taaki har layer sirf pichli layer par trust kare."
+  ]}
+ ]
+}

@@ -1,0 +1,128 @@
+{
+ "title": "Prompt engineering ke fundamentals",
+ "summary": "Aisi instructions likhna jo model follow kar sake: context, rules, delimiters, examples aur sochne ki jagah.",
+ "part": "Part 4 · Prompting",
+ "blocks": [
+  {"text": "Prompt engineering kya hai"},
+  {"text": "**Prompt** wo sab kuch hai jo tum bhejte ho: system prompt, history, documents aur question. **Prompt engineering** us input ko likhna aur test karna hai taaki tumhe bharosemand tareeke se wahi mile jo chahiye. Ye zyadatar saaf likhna hai, koi jaadui shabd nahi."},
+  {"title": "Naya colleague", "text": "Aise likho jaise ek smart colleague ko brief kar rahe ho jo **aaj** hi join hua hai aur tumhare project, users ya pasand ke baare me kuch nahi jaanta. Agar wo sirf tumhare message se task nahi kar sakta, to model bhi nahi kar sakta."},
+  {"title": "Achhe prompt ke hisse", "caption": "Ye checklist hai, template nahi. Chhote tasks ko inme se bas do-teen hi chahiye.", "layers": [
+    {"label": "Context", "sub": "app kya hai, users kaun hain, ye kyun matter karta hai"},
+    {"label": "Task", "sub": "kya karna hai, saaf verbs me"},
+    {"label": "Rules", "sub": "limits, tone, mushkil cases me kya karna hai"},
+    {"label": "Examples", "sub": "sample inputs achhe outputs ke saath"},
+    {"label": "Data", "sub": "document ya user text, saaf mark kiya hua"},
+    {"label": "Output format", "sub": "answer ki shape kaisi ho"}
+  ]},
+  {"text": "Specific bano"},
+  {"left": {"title": "Vague"}, "right": {"title": "Specific"}},
+  {"text": "Wajah batao"},
+  {"text": "Wajah ke saath di gayi rule ko model zyada samajhdaari se follow karta hai, kyunki wo use un cases par bhi laga sakta hai jo tumne list nahi kiye."},
+  {"left": {"title": "Sirf rule"}, "right": {"title": "Wajah ke saath rule"}},
+  {"text": "Ek prompt, teen versions"},
+  {"text": "Dekho ki prompt is wajah se badhta hai ki kya galat hua, is wajah se nahi ki lamba hona achha hai. Task: ek customer ko reply karna jisne likha *\"Where is my parcel??\"* (replies banaye hue examples hain)."},
+  {"title": "Ek-ek failure fix karna", "head": ["Version", "Kya jodte ho", "Typical reply", "Ab bhi kya galat hai"], "rows": [
+    ["v1: `Reply to this customer.`", "kuch nahi", "Ek lamba, formal letter jisme `[Your Name]` likha hai", "Pata nahi hum kaun hain ya kitna lamba"],
+    ["v2", "Company, channel (phone chat), zyada se zyada 3 sentences", "Chhota, par \"it will arrive tomorrow!\"", "Delivery date khud bana di"],
+    ["v3", "Order data, aur \"agar data me date nahi hai, to bolo ki check karoge\"", "\"Your parcel left Pune on Monday. I do not have a delivery date yet, so I will check and message you.\"", "Achha: aur cases par test karo"]
+  ]},
+  {"title": "Is table ke peeche ka loop", "steps": [
+    {"label": "Run karo"},
+    {"label": "Output padho"},
+    {"label": "Failure ka naam likho", "sub": "ek sentence"},
+    {"label": "Jo missing tha wo jodo"},
+    {"label": "Saare cases dobara run karo"}
+  ]},
+  {"text": "System prompt vs user message"},
+  {"title": "Kya kahan jata hai", "head": ["System prompt", "User message"], "rows": [
+    ["Role aur audience", "Abhi ki request"],
+    ["Wo rules jo hamesha lagu hote hain", "Is request ka document ya data"],
+    ["Default format aur tone", "Ek baar ki preferences"]
+  ]},
+  {"title": "support-bot.js", "notes": [
+    {"text": "Ye kaun hai aur kahan use hota hai"},
+    {"text": "Ek rule aur uski wajah"},
+    {"text": "Off topic hone par kya karna hai, ye bolo"},
+    {"text": "Badalne wala hissa user message me jata hai"}
+  ]},
+  {"text": "Prompts ko code ki tarah treat karo: Git me rakho, changes review karo aur test karo."},
+  {"title": "System prompt guidance hai, taala nahi", "text": "Models aam taur par system instructions ko priority dete hain, par unhe baaton me phasa ke hataya ja sakta hai ya wo unhe reveal kar sakte hain. Prompt me kabhi passwords ya keys mat daalo, aur asli permissions code me enforce karo. Safety lecture batata hai kyun."},
+  {"text": "Real prompts aam taur par **templates** hote hain: fixed text jisme badalte data ke liye slots hote hain. Unhe ek function me banao, taaki har request ki shape same ho aur tum model call kiye bina use test kar sako."},
+  {"title": "template.js", "notes": [
+    {"text": "User text ko tumhara tag jaldi band karne se rokta hai"},
+    {"text": "Bekaar call par paisa dene se pehle fail ho jao"},
+    {"text": "Data missing ho to saaf bolo, khaali jagah mat chhodo"},
+    {"text": "Instruction data ke baad aata hai"}
+  ]},
+  {"text": "Apne data ko delimiters se mark karo"},
+  {"text": "Jab instructions aur data mile hote hain, model unhe confuse kar sakta hai. Data ko saaf markers me wrap karo, jaise XML-style tags `<review>...</review>`. Tag names tumhari choice hain. Lambe documents ke liye document ko **pehle** aur question ko uske **baad** rakhne se aksar behtar answers milte hain."},
+  {"title": "build-prompt.js", "notes": [
+    {"text": "Opening aur closing tags bilkul bata dete hain ki data kahan hai"},
+    {"text": "Question data ke baad"},
+    {"text": "Help karta hai, par security guarantee nahi hai"}
+  ]},
+  {"text": "Tags aise hain jaise mili hui chitthi ko ek marked folder me rakh dena. Model dekh sakta hai ki tumhare shabd kahan khatam hote hain aur doosre ke shabd kahan shuru. Folder ek label hai, taala nahi: andar ki chitthi phir bhi kuch chalaki ki baat likh sakti hai."},
+  {"q": "User ka diya hua text tags me wrap kyun karte hain?", "options": ["Isse tokens free ho jaate hain", "Ye saaf dikhata hai ki data kahan shuru aur khatam hota hai", "Ye text ko encrypt karta hai", "API iski demand karti hai"], "why": "Saaf boundaries tumhari instructions aur data ke beech confusion kam karti hain. Isse data safe nahi ho jata."},
+  {"text": "Lambe documents: pehle quotes"},
+  {"text": "Jab answer lambe text ke andar chhupa ho, to model se kaho ki pehle **relevant sentences copy kare** aur phir unse answer de. Isse wo sahi passage par focus karta hai aur tumhe verify karne ke liye kuch milta hai."},
+  {"title": "Document, phir question, phir steps", "notes": [
+    {"text": "Lamba material sabse upar jata hai"},
+    {"text": "Question uske baad aata hai"},
+    {"text": "Decide karne se pehle evidence dhundho"}
+  ]},
+  {"text": "Length, tone aur format control karna"},
+  {"title": "Concrete bolo", "head": ["Tum kya chahte ho", "Kamzor", "Behtar"], "rows": [
+    ["Chhote answers", "\"Be brief\"", "\"At most 3 sentences\""],
+    ["Sahi level", "\"Keep it simple\"", "\"The reader has never coded\""],
+    ["Ek tone", "\"Be nice\"", "\"Calm and factual; no apologies\""],
+    ["Ek layout", "\"Format it well\"", "\"A numbered list, one step per line\""]
+  ]},
+  {"text": "Tumhare prompt ka style reply par bhi chadh jata hai: headings aur bullets se bhara prompt aksar headings aur bullets hi wapas pata hai."},
+  {"text": "Zero-shot aur few-shot: examples dikhao"},
+  {"text": "Sirf instructions ke saath poochna **zero-shot** hai. Kuch worked examples jodna **few-shot** hai. Examples format, tone aur borderline decisions theek karne me bahut strong hote hain. Do se paanch **alag-alag** examples achhi shuruaat hain, ek tricky case ke saath."},
+  {"title": "few-shot.js", "notes": [
+    {"text": "Allowed answers, list kiye hue"},
+    {"text": "Har example input aur exact output dikhata hai"},
+    {"text": "Awkward case bhi daalo, sirf obvious wale nahi"},
+    {"text": "Output ki shape fix karta hai"}
+  ]},
+  {"title": "Models examples ko bahut closely copy karte hain", "text": "Agar tumhare saare examples bugs hain, ya sab ek sentence ke hain, to aur aisa hi milne ki ummeed rakho. Unhe vary karo, aur batao ki kaun si features matter karti hain."},
+  {"text": "Use sochne ki jagah do"},
+  {"text": "Model jo har token likhta hai wo agle token ka input ban jata hai. To answer se **pehle** working-out likhna multi-step problems me help karta hai. Iske liye kehna **chain-of-thought** prompting kehlata hai."},
+  {"text": "Model jo likhta hai wahi uska rough kaagaz bhi hai. Sirf final number maango, sochne ka step nahi, to tumne kaagaz hi chheen liya."},
+  {"left": {"title": "Pehle answer"}, "right": {"title": "Pehle reasoning"}},
+  {"text": "(Working: 36 pens x 12 = 432, minus 15% = 367.20.)"},
+  {"title": "Reasoning models ke saath", "text": "Built-in thinking wale models ye pehle se karte hain. Unke liye har step script mat karo. Goal, constraints aur achhe result ka matlab batao, aur mushkil kaam ke liye effort setting badhao."},
+  {"title": "Thinking model se uski thinking copy karne ko mat kaho", "text": "Purane prompts kehte hain *\"write your reasoning in `<thinking>` tags\"*. Built-in thinking ke saath ye same kaam ke liye do baar paisa deta hai, aur kai current Claude models aisi request ko **mana kar sakte hain** jo unse reply me apni reasoning reproduce karne ko kehti hai (refusal category `reasoning_extraction` hai). Chhota explanation, supporting evidence ya wo calculation ke steps jo reader ko chahiye, maangna theek hai. Model ki thinking dekhni ho to API ke thinking summaries use karo jahan available hon."},
+  {"text": "Debugger ki tarah iterate karo"},
+  {"items": [
+    {"title": "Pehla version likho", "text": "Saaf, poore sentences."},
+    {"title": "Kai real inputs par run karo", "text": "Awkward wale bhi daalo: khaali, bahut lambe, off topic."},
+    {"title": "Failures padho", "text": "Pucho ki naya colleague kya galat samajhta."},
+    {"title": "Wajah fix karo", "text": "Capital letters me chillane ki jagah context ya reason jodo."},
+    {"title": "Sab kuch dobara run karo", "text": "Ek case ka fix doosre ko tod sakta hai."}
+  ]},
+  {"title": "Prompt problems: symptom, cause, fix", "head": ["Symptom", "Shayad kaaran", "Fix"], "rows": [
+    ["Generic, feeke answers", "Audience ya purpose nahi diya", "Bolo ki kaun padhega aur kyun"],
+    ["Details bana deta hai", "Facts prompt me the hi nahi", "Facts do aur \"I do not know\" allow karo"],
+    ["Ek rule ignore karta hai", "Dabi hui, vague, ya kahin aur contradict hui", "Use ek baar, saaf, wajah ke saath likho"],
+    ["Rule ko zarurat se zyada lagata hai", "Chillaya hua ya absolute wording (\"NEVER\")", "Bolo ki kab lagu hota hai aur kyun"],
+    ["Tumhara example bahut closely copy karta hai", "Sirf ek example, ya sab ek jaise", "Alag-alag examples jodo ya batao ki kya vary ho sakta hai"],
+    ["Document ke andar ke text ko follow karta hai", "Data instructions se alag nahi kiya", "Use delimit karo, aur code-level limits jodo (safety lecture)"]
+  ]},
+  {"title": "Khud try karo", "text": "Ye prompt lo: *\"Write an email to my manager about leave.\"* Use context, task, rules aur output format ke saath dobara likho. Dono kisi bhi chat assistant me run karo. Sahi result: tumhara version aisi email deta hai jo tum lagbhag bina edit ke bhej sako (sahi dates, sahi tone, koi banayi hui wajah nahi, koi `[placeholder]` nahi), jabki original me tumhe kai cheezein bharni padti hain. Agar placeholder reh gaya, to wo ek fact hai jo tumhare prompt me abhi bhi missing hai."},
+  {"q": "Model bar-bar bahut technical answers de raha hai. Sabse achha fix kya hai?", "options": ["\"BE SIMPLE!!!\" likho", "Bolo ki reader kaun hai aur wo pehle se kya jaanta hai", "Wahi prompt do baar bhejo", "Output cap badhao"], "why": "Audience describe karne se model poore answer me sahi level choose kar leta hai."},
+  {"title": "Interview corner", "items": [
+    {"q": "Zero-shot vs few-shot vs chain-of-thought?", "a": "Sirf instructions; instructions plus examples; aur model ko answer se pehle reasoning likhne dena. Inhe combine kiya ja sakta hai."},
+    {"q": "System ya user prompt: kya kahan jata hai?", "a": "Stable role, rules aur format system prompt me; request aur uska data user message me."},
+    {"q": "Fail hote prompt ko tum kaise improve karoge?", "a": "Failing inputs collect karo, pattern dhundho, missing context ya examples jodo, aur poora set dobara test karo."}
+  ]},
+  {"items": [
+    "Model ko ek smart naye colleague ki tarah brief karo",
+    "Specific bano aur wajah batao",
+    "Data ko delimiters se mark karo",
+    "Examples format fix karte hain; unhe vary karo",
+    "Answer se pehle use reason karne do, phir test karo aur iterate karo"
+  ]}
+ ]
+}

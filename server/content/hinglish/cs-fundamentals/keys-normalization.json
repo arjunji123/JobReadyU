@@ -1,0 +1,144 @@
+{
+ "title": "Keys, Relationships aur Normalization",
+ "summary": "Super/candidate/primary/foreign keys, functional dependencies, aur 1NF se BCNF tak ek messy table ko step by step fix karna.",
+ "part": "Part 3 · DBMS",
+ "blocks": [
+  {"text": "Tables se achhi tables tak"},
+  {"text": "Pichhle lecture me dekha ki tables aur joins kya hote hain. Ab hum unhe *achhe se design* karna seekhenge. **Attribute** matlab column, aur **tuple** matlab row; textbooks dono jodiyon ke words use karti hain."},
+  {"title": "Real life me", "text": "Phone ki contact list socho. Agar tum dost ka address uske har note me likhoge, to ek baar wo ghar shift kare to har note dhoondhna padega. Address ek baar contact card me likho, aur notes me bas dost ka naam rakho. Yahi normalization hai, aur card ki taraf point karne wala naam foreign key hai."},
+  {"text": "Keys: rows ko pehchanna kaise hota hai"},
+  {"title": "Key family, Student(RollNo, Email, Aadhaar, Name, Phone) ke example se", "head": ["Key", "Definition", "Example"], "rows": [
+   ["**Super key**", "Columns ka koi bhi set jo row ko uniquely identify kare (extra columns bhi ho sakte hain)", "{RollNo}, {RollNo, Name}"],
+   ["**Candidate key**", "Ek *minimal* super key: koi bhi column hatao to uniqueness chali jaati hai", "{RollNo}, {Email}, {Aadhaar}"],
+   ["**Primary key**", "Wo candidate key jo tum choose karte ho; unique aur kabhi NULL nahi", "{RollNo}"],
+   ["**Alternate key**", "Wo candidate keys jo primary nahi chuni gayi", "{Email}, {Aadhaar}"],
+   ["**Composite key**", "2 ya zyada columns se bani key", "Enrollment me {StudentID, CourseID}"],
+   ["**Foreign key**", "Column(s) jo doosri table ki key ki taraf point karte hain; database wo values reject kar deta hai jo wahan exist nahi karti (**referential integrity**)", "Enrollment.StudentID → Student.RollNo"],
+   ["**Surrogate key**", "Bina matlab ka generated id (auto-number ya UUID)", "`id BIGINT`"]
+  ]},
+  {"title": "Keys ek doosre ke andar nest hoti hain", "root": {"label": "Super keys", "sub": "uniquely identify karne wale saare sets", "children": [
+   {"label": "Candidate keys", "sub": "minimal super keys", "children": [
+    {"label": "Primary key", "sub": "chuni hui key"},
+    {"label": "Alternate keys", "sub": "baaki sab"}
+   ]},
+   {"label": "Non-minimal super keys", "sub": "RollNo + Name…"}
+  ]}},
+  {"title": "Natural vs surrogate keys", "text": "Email, Aadhaar ya phone ko primary key banana natural lagta hai, jab tak koi apna email change na kare. Tab har foreign key badalni padti hai. Zyadatar apps stable surrogate `id` ko primary key banati hain aur email ko `UNIQUE` column rakhti hain. (Aadhaar jaise sensitive numbers waise bhi plain text me nahi rakhne chahiye.)"},
+  {"title": "schema.sql — real DDL me keys", "notes": [
+   {"text": "Surrogate primary key"},
+   {"text": "Alternate (candidate) key, UNIQUE se enforce ki hui"},
+   {"text": "Foreign key; student delete hone par CASCADE uski enrollments hata deta hai"},
+   {"text": "Ye pair unique hai: ek student ek course me sirf ek baar enrol ho sakta hai"}
+  ]},
+  {"text": "Relationships"},
+  {"items": [
+   {"title": "One-to-one", "text": "User se Profile. Kisi bhi side par UNIQUE ke saath FK."},
+   {"title": "One-to-many", "text": "Department → Employees. FK \"many\" wali side par."},
+   {"title": "Many-to-many", "text": "Students se Courses. Ek junction table chahiye jisme dono FKs hon."}
+  ]},
+  {"text": "Normalise kyun karein? Anomalies"},
+  {"text": "**Normalization** matlab columns ko tables me aise organise karna ki har fact sirf ek baar store ho. **Anomaly** wo dikkat hai jo ek fact ko kai baar store karne se aati hai. Ek flat table socho jisme orders ki sab cheezein thoos di gayi hain:"},
+  {"title": "Orders_flat (key = OrderID + ProductID), customer side", "head": ["OrderID", "CustomerID", "CustomerName", "City"], "rows": [
+   ["101", "C1", "Asha", "Pune"],
+   ["101", "C1", "Asha", "Pune"],
+   ["102", "C2", "Ravi", "Delhi"],
+   ["103", "C1", "Asha", "Pune"]
+  ]},
+  {"title": "Wahi chaar rows, product side", "head": ["OrderID", "ProductID", "ProductName", "Qty"], "rows": [
+   ["101", "P1", "Keyboard", "1"],
+   ["101", "P2", "Mouse", "2"],
+   ["102", "P1", "Keyboard", "1"],
+   ["103", "P3", "Monitor", "1"]
+  ]},
+  {"items": [
+   "**Update anomaly**: Asha Mumbai shift ho gayi — tumhe teen rows edit karni padengi; ek bhi miss hui to data khud se contradict karega.",
+   "**Insert anomaly**: jab tak koi order na kare, tum naya product add nahi kar sakte (OrderID key ka hissa hai).",
+   "**Delete anomaly**: order 102 delete karo to saath me ye record bhi chala jaata hai ki Delhi ka Ravi customer hai."
+  ]},
+  {"text": "Functional dependencies: normalization ka engine"},
+  {"text": "`A → B` ka matlab: agar do rows A par same hain, to B par bhi same honi chahiye. Yahan `CustomerID → CustomerName, CustomerCity` aur `ProductID → ProductName`. Left side ko **determinant** kehte hain. **Prime attribute** wo hai jo kisi candidate key ka hissa ho. **Partial dependency** matlab non-key attribute composite key ke *ek hisse* par depend kare. **Transitive dependency** matlab non-key attribute kisi doosre non-key attribute par depend kare (`A → B → C`)."},
+  {"text": "`A → B` ko aise padho: \"**mujhe A batao, main B bata dunga**\". Product ID batao, to mujhe product ka naam pata hai. Ulta guarantee nahi hai: do products ka naam same ho sakta hai. Ye arrow real world ka rule hai, isliye kuch rows dekhkar ise prove nahi kar sakte."},
+  {"title": "Armstrong's axioms: har derivation ke peeche ke rules", "head": ["Rule", "Kya kehta hai", "Example"], "rows": [
+   ["**Reflexivity**", "Ek set apne hisson ko determine karta hai", "{RollNo, Name} → Name"],
+   ["**Augmentation**", "Dono sides me same column jodo", "Agar A → B to AC → BC"],
+   ["**Transitivity**", "Do rules ko chain karo", "Agar A → B aur B → C to A → C"],
+   ["Union (derived)", "Right sides jodo", "A → B aur A → C se A → BC"],
+   ["Decomposition (derived)", "Right side ko todo", "A → BC se A → B aur A → C"]
+  ]},
+  {"text": "Attribute closure se candidate keys dhoondhna"},
+  {"text": "Columns ke set ka **closure**, jise X+ likhte hain, wo sab kuch hai jo dependencies use karke X se derive ho sakta hai. Agar X+ me har column aa jaye, to X ek super key hai. R(A, B, C, D, E) lo jisme `A → B`, `B → C` aur `CD → E` hain."},
+  {"text": "Closure ek collecting game hai. Haath me jo columns hain wahan se shuru karo. Koi aisa rule dhoondho jiski left side tumhare paas already hai, aur uski right side utha lo. Tab tak karte raho jab tak kuch naya na mile. Agar end me har column tumhare haath me hai, to tumhari starting hand row identify karne ke liye kaafi thi."},
+  {"title": "(AD)+ nikalna", "head": ["Use kiya", "Ab tak ka closure"], "rows": [
+   ["Start", "A, D"],
+   ["A → B", "A, B, D"],
+   ["B → C", "A, B, C, D"],
+   ["CD → E", "A, B, C, D, E (sab kuch)"]
+  ]},
+  {"text": "To AD ek super key hai. A+ sirf {A, B, C} hai aur D+ sirf {D}, isliye koi bhi hissa akela kaam nahi karta: **AD ek candidate key hai**. A aur D kabhi right-hand side par nahi aate, isliye har key me inka hona zaroori hai."},
+  {"title": "closure.py", "notes": [
+   {"text": "Rule tabhi use karo jab uski poori left side hamare paas ho"},
+   {"text": "Dobara ghoomo: koi naya column ek aur rule unlock kar sakta hai"}
+  ]},
+  {"title": "Normalization ki seedhi", "steps": [
+   {"label": "1NF", "sub": "atomic values, repeating groups nahi"},
+   {"label": "2NF", "sub": "partial dependency nahi"},
+   {"label": "3NF", "sub": "transitive dependency nahi"},
+   {"label": "BCNF", "sub": "har determinant ek candidate key ho"}
+  ], "edges": ["partial deps hatao", "transitive deps hatao", "ajeeb determinants fix karo"]},
+  {"items": [
+   {"title": "1NF — atomic cells", "text": "Har cell me ek hi value ho; `phones = '9876, 9123'` jaisi lists nahi aur repeating columns (`phone1, phone2`) nahi. Rows me todo ya child table banao. Har row uniquely identify honi chahiye."},
+   {"title": "2NF — partial dependency nahi", "text": "Composite keys par lagta hai. Orders_flat me `CustomerName` sirf OrderID par depend karta hai (customer ke through) aur `ProductName` sirf ProductID par — yani key ke hisse par. Product facts ko `Products(ProductID, ProductName)` me, order facts ko `Orders(OrderID, CustomerID, …)` me daalo, aur `OrderItems(OrderID, ProductID, Qty)` bacha rahe."},
+   {"title": "3NF — transitive dependency nahi", "text": "`Orders(OrderID, CustomerID, CustomerName, CustomerCity)` me OrderID → CustomerID → CustomerName hai. Customer facts ko `Customers(CustomerID, Name, City)` me le jao. Thumb rule: har non-key attribute **key par, poori key par, aur key ke alawa kisi par nahi** depend kare."},
+   {"title": "BCNF — zyada strict 3NF", "text": "Har dependency X → Y ke liye X super key hona chahiye. 3NF se sirf un rare cases me alag hai jahan non-key attribute candidate key ke ek hisse ko determine karta hai, jaise Teaching(Student, Course, Teacher) jahan har teacher bas ek course padhata hai (Teacher → Course): ise (Teacher, Course) aur (Student, Teacher) me decompose karo."}
+  ]},
+  {"title": "1NF fix: ek cell me ek value", "head": ["Pehle", "Baad me"], "rows": [
+   ["Ek row me `(Asha, \"9876, 9123\")`", "Phones table me `(Asha, 9876)` aur `(Asha, 9123)`"]
+  ]},
+  {"q": "Ek table hai `Employee(EmpID, Name, DeptID, DeptName)` jisme EmpID key hai, aur DeptID se DeptName decide hota hai. Ye sabse pehle kaun sa normal form todta hai?", "options": ["1NF", "2NF", "3NF", "Koi nahi todta"], "why": "EmpID → DeptID → DeptName ek transitive dependency hai: ek non-key column kisi doosre non-key column par depend karta hai. 2NF theek hai kyunki key ek hi column ki hai."},
+  {"title": "Result: Orders_flat 3NF me decompose hua", "edges": [{"label": "customer"}, {"label": "order"}, {"label": "product"}]},
+  {"text": "Splitting **lossless** honi chahiye: pieces ko join karne par bilkul wahi original rows wapas aani chahiye, na zyada na kam. Do tables me split ke liye ye tab hota hai jab shared columns kam se kam ek table ki key hon. Ye bhi achha hai agar split **dependency preserving** ho, taaki har rule ek hi table ke andar check ho sake. Higher forms (4NF, 5NF) multi-valued facts sambhalte hain aur kam hi poochhe jaate hain."},
+  {"text": "Kharab split nayi rows bana sakta hai. Neeche ek table hai ki kaun kya padhata hai kis room me, jise `teacher` par kaata gaya hai, jo dono pieces me se kisi ki key nahi hai."},
+  {"title": "lossy_split.sql", "notes": [
+   {"text": "Pehla split: kaun sa teacher kaun sa course leta hai"},
+   {"text": "Doosra split: teacher kaun se rooms use karta hai"},
+   {"text": "Join karne par har course us teacher ke har room ke saath pair ho jaata hai"}
+  ]},
+  {"text": "Do rows gayi aur chaar nikli. Ye pata hi nahi raha ki har course kis room me hota hai, isliye ise **lossy** split kehte hain, bhale rows zyada ho gayi hon."},
+  {"q": "Ek table ki key {StudentID, CourseID} hai aur ek column CourseName sirf CourseID par depend karta hai. Kaun sa normal form violate hua?", "options": ["1NF", "2NF", "3NF", "Sirf BCNF"], "why": "CourseName composite key ke ek hisse (CourseID) par depend karta hai: ye partial dependency hai, jo 2NF violate karti hai."},
+  {"text": "Ek kadam aur aage: 4NF"},
+  {"text": "Maan lo ek student ke kai skills hain aur kai languages, aur dono ka aapas me koi lena-dena nahi. Ek table `(Student, Skill, Language)` me har combination store karna padega: 3 skills aur 2 languages ke liye 6 rows. Ye **multi-valued dependency** hai. **4NF** ise `(Student, Skill)` aur `(Student, Language)` me split karta hai, jisme 3 + 2 = 5 rows lagti hain aur zabardasti ke combinations nahi bante."},
+  {"title": "Ek page par normal forms", "head": ["Form", "Kaun si problem hatata hai", "Kaun sa test lagana hai"], "rows": [
+   ["1NF", "Lists ya repeating columns", "Kya har cell ek single value hai?"],
+   ["2NF", "Partial dependency", "Kya koi non-prime column candidate key ke hisse par depend karta hai?"],
+   ["3NF", "Transitive dependency", "Har X → A ke liye: kya X super key hai, ya A prime hai?"],
+   ["BCNF", "Bachi hui ajeeb determinants", "Har X → Y ke liye: kya X super key hai?"],
+   ["4NF", "Independent multi-valued facts", "Kya do unrelated lists ek table me cross ho rahi hain?"]
+  ]},
+  {"title": "Normalization koi dharm nahi hai", "text": "Zyada tables matlab zyada JOINs. Read-heavy analytics, reporting aur kuch NoSQL designs **jaanbujhkar denormalise** karte hain: ek column duplicate karna, pre-computed total rakhna. Ye soch samajhkar karo, measure karne ke baad, aur copies ko sync rakhne ki zimmedari khud lo."},
+  {"text": "Interview shortcut: 1NF = atomic values, 2NF = poori key par depend, 3NF = key ke alawa kisi par nahi, BCNF = har determinant ek key. 'Key, whole key, nothing but the key — so help me Codd.'"},
+  {"text": "Aam galtiyan"},
+  {"title": "Design smell aur uska fix", "head": ["Smell", "Kyun nuksaan hota hai", "Fix"], "rows": [
+   ["Ek cell me `tags = \"a,b,c\"`", "Single values ko search, join ya constrain nahi kar sakte", "Child table jisme har tag ki ek row ho"],
+   ["`item1`, `item2`, `item3` columns", "Fixed limit, awkward queries", "Har item ki ek row"],
+   ["\"Speed ke liye\" foreign key nahi lagayi", "Orphan rows jama hoti jaati hain", "Declare karo, aur column par index lagao"],
+   ["Purane orders ki queries me Products se price copy karna", "Price badalne par purane bills badal jaate hain", "Price ko order item par **bikri ke time wala** store karo; ye alag fact hai"],
+   ["Sample data dekhkar dependencies guess karna", "Aaj ki rows future ka duplicate nahi dikhati", "Poochho ki business rule kya hai"]
+  ]},
+  {"title": "Khud try karo", "text": "`Enrolment(StudentID, CourseID, StudentName, CourseName, TeacherID, TeacherName, Grade)` ko normalise karo, jahan har course ka ek teacher hai. Sahi 3NF result ye hai: `Students(StudentID, StudentName)`, `Teachers(TeacherID, TeacherName)`, `Courses(CourseID, CourseName, TeacherID)` aur `Enrolments(StudentID, CourseID, Grade)`."},
+  {"title": "Interview round: keys aur normalization", "items": [
+   {"q": "Primary key vs unique key?", "a": "Dono uniqueness enforce karte hain. Table me primary key sirf ek hoti hai aur kabhi NULL nahi ho sakti; table me kai unique constraints ho sakte hain, aur wo aam taur par NULL allow karte hain (multiple NULLs par behaviour DB ke hisaab se alag hota hai)."},
+   {"q": "Foreign key kya hai aur delete par kya hota hai?", "a": "Ye ek column hai jo doosri table ki key ko refer karta hai taaki referential integrity enforce ho. ON DELETE options: RESTRICT/NO ACTION (block), CASCADE (children delete), SET NULL, SET DEFAULT."},
+   {"q": "Normalization kaun si teen anomalies hatata hai?", "a": "Insertion, update aur deletion anomalies, jo ek hi table me redundant data store karne se hoti hain."},
+   {"q": "3NF aur BCNF me kya fark hai?", "a": "3NF dependency X → Y allow karta hai agar Y prime attribute hai, chahe X super key na ho; BCNF me har dependency me X ka super key hona zaroori hai. BCNF zyada strict hai par ho sakta hai saari dependencies preserve na kare."},
+   {"q": "Denormalise kab karoge?", "a": "Jab read performance write ki simplicity se zyada zaroori ho: reporting tables, caches, precomputed aggregates, ya document databases. Duplicates ko consistent rakhne ki cost accept karo."},
+   {"q": "Candidate key vs super key?", "a": "Candidate key ek minimal super key hai: iska koi proper subset rows ko uniquely identify nahi karta."}
+  ]},
+  {"items": [
+   "Super ⊇ candidate ⊇ primary; foreign keys tables ko jodti hain aur integrity enforce karti hain.",
+   "Update, insert aur delete anomalies hatane ke liye normalise karo.",
+   "1NF atomic; 2NF partial dependency nahi; 3NF transitive dependency nahi; BCNF har determinant super key.",
+   "Many-to-many ke liye hamesha junction table chahiye.",
+   "Denormalise sirf jaanbujhkar, read performance ke liye."
+  ]}
+ ]
+}

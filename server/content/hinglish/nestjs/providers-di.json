@@ -1,0 +1,141 @@
+{
+ "title": "Providers aur dependency injection",
+ "summary": "Services, container unhe kaise banata hai, tokens ke saath custom providers, aur scopes.",
+ "part": "Part 1 · The building blocks",
+ "blocks": [
+  {"text": "**Provider** wo cheez hai jo Nest bana sakta hai aur jo bhi maange use de sakta hai. Sabse common kind **service** hai: ek class jisme tumhare business rules hote hain. Repositories, guards, helpers, yahan tak ki simple config objects bhi providers ho sakte hain."},
+  {"text": "**Dependency injection (DI)** ka matlab hai ki class ==jo cheezein use chahiye wo khud nahi banati; wo declare karti hai aur use mil jati hain==. Nest ka jo hissa unhe banata aur deliver karta hai wo **IoC container** hai (IoC ka matlab inversion of control: objects banane ka control tumhari class se framework ke paas chala gaya)."},
+  {"title": "Hotel ka room", "text": "Check in karte waqt tum apna bed aur towels khud nahi kharidte. Tum bas batate ho ki kya chahiye, aur hotel supply karta hai. Hotel apna towel supplier badal de to tumhe pata bhi nahi chalta. Tumhari class guest hai; container hotel hai."},
+  {"text": "Ye kyun matter karta hai"},
+  {"tabs": [
+    {"label": "Khud banana", "notes": [
+      {"text": "Hard-wired: ye class decide karti hai ki kaun sa mailer aur kaise banana hai"}
+    ]},
+    {"label": "Inject karna", "notes": [
+      {"text": "private readonly ek hi line me field banata aur assign karta hai"},
+      {"text": "Bina kisi framework ke fake laga do"}
+    ]}
+  ]},
+  {"text": "Ek asli service"},
+  {"title": "tasks/tasks.service.ts", "notes": [
+    {"text": "Class ko mark karta hai taaki container use manage kar sake"},
+    {"text": "Requests ke beech state bachi rehti hai kyunki instance ek hi hai"},
+    {"text": "Nest ise 404 response me badal deta hai"}
+  ]},
+  {"text": "Yahan data memory me hai aur restart par gayab ho jata hai. Database wala lecture array ko replace karega, aur DI ki wajah se controller me kuch bhi nahi badlega."},
+  {"text": "Container kaise kaam karta hai"},
+  {"items": [
+    {"title": "Register", "text": "`providers: [TasksService]` module ko batata hai: tum ise bana sakte ho."},
+    {"title": "Constructor padho", "text": "`emitDecoratorMetadata` ne parameter types save kar diye, to Nest dekh leta hai ki `TasksController` ko `TasksService` chahiye."},
+    {"title": "Recursively resolve karo", "text": "`TasksService` ko jo chahiye wo pehle banta hai, aur aise hi chain me neeche tak."},
+    {"title": "Cache", "text": "Instance apne **token** ke neeche store hota hai (default me class khud). Agli class jo maangti hai use wahi object milta hai."}
+  ]},
+  {"title": "Ek controller ki dependency chain", "root": {"label": "TasksController", "children": [
+    {"label": "TasksService", "children": [
+      {"label": "TasksRepository", "children": [
+        {"label": "Database client"}
+      ]},
+      {"label": "MailerService", "children": [
+        {"label": "ConfigService"}
+      ]}
+    ]}
+  ]}, "caption": "Nest ise leaves se upar ki taraf banata hai."},
+  {"text": "Tokens aur custom providers"},
+  {"text": "**Token** wo naam hai jisse container provider ko dhoondhta hai. `providers: [TasksService]` likhna `{ provide: TasksService, useClass: TasksService }` ka shorthand hai. Ise poora likhne se tum badal sakte ho ki kya deliver hoga."},
+  {"tabs": [
+    {"label": "useClass"},
+    {"label": "useValue"},
+    {"label": "useFactory"},
+    {"label": "useExisting"}
+  ]},
+  {"title": "Kaun sa kab", "head": ["Recipe", "Kya deliver karta hai", "Typical use"], "rows": [
+    ["`useClass`", "Named class ka naya instance", "Implementations swap karna"],
+    ["`useValue`", "Exactly wahi value jo tumne likhi", "Constants, test fakes"],
+    ["`useFactory`", "Function jo bhi return kare (async bhi ho sakta hai)", "Connections, SDK clients"],
+    ["`useExisting`", "Pehle se registered doosra provider", "Aliases"]
+  ]},
+  {"text": "Interface inject karna"},
+  {"text": "TypeScript interfaces compile ke baad exist nahi karte, isliye Nest unhe token nahi bana sakta. `Symbol` ya string token use karo, ya abstract class (jo runtime par exist karti hai)."},
+  {"notes": [
+    {"text": "Symbol kisi doosri library ki string se takra nahi sakta"},
+    {"text": "@Inject token ka naam batata hai; interface sirf type checker ki madad karta hai"}
+  ]},
+  {"text": "Lifecycle hooks"},
+  {"text": "Constructor `await` nahi kar sakta. Jab provider ko app traffic lene se pehle connect karna ho ya cache warm karna ho, to **lifecycle hook** implement karo: ek method jo Nest ek fixed moment par call karta hai."},
+  {"notes": [
+    {"text": "Nest listening shuru karne se pehle iska wait karta hai"},
+    {"text": "Errors yahin pakdo: koi request tumhare liye ye nahi karegi"},
+    {"text": "app.close() par chalta hai, ya shutdown hooks on hon to SIGTERM par"}
+  ]},
+  {"title": "Application ki zindagi", "steps": [
+    {"label": "Constructors"},
+    {"label": "onModuleInit"},
+    {"label": "onApplicationBootstrap"},
+    {"label": "Requests serve karna"},
+    {"label": "onModuleDestroy"},
+    {"label": "beforeApplicationShutdown"},
+    {"label": "onApplicationShutdown"}
+  ]},
+  {"text": "Request-scoped classes ko ye hooks nahi milte, kyunki wo har request ke saath aati aur jati hain."},
+  {"text": "Circular aur optional dependencies"},
+  {"text": "Agar `UsersService` ko `TasksService` chahiye aur `TasksService` ko `UsersService`, to koi bhi constructor pehle nahi chal sakta. Dono taraf `@Inject(forwardRef(() => TasksService))` ek lookup ko defer kar deta hai. Behtar hai ki loop hata do: shared rule teesri service me daal do, ya ek side event publish kare aur doosri side use sune."},
+  {"left": {"title": "Loop", "items": [
+    "UsersService, tasks gin-ne ke liye TasksService ko call karti hai",
+    "TasksService, owner check karne ke liye UsersService ko call karti hai",
+    "Dono taraf forwardRef chahiye"
+  ]}, "right": {"title": "Bina loop", "items": [
+    "TaskStatsService dono repositories par depend karti hai",
+    "UsersService aur TasksService ek doosre se anjaan rehti hain",
+    "Har ek akele test ho sakti hai"
+  ]}},
+  {"text": "Jo dependency absent bhi ho sakti hai, uske liye `@Optional()` lagao. Tab parameter startup error ki jagah `undefined` hota hai, isliye use sensible default do."},
+  {"text": "Mashhoor error ko padhna"},
+  null,
+  {"title": "Isse decode karo", "head": ["Hissa", "Matlab"], "rows": [
+    ["`AuthService (?)`", "Jo class ban rahi hai; `?` us argument ko mark karta hai jo fail hua"],
+    ["`UsersService at index [0]`", "Kaun sa constructor parameter missing hai"],
+    ["`BadModule context`", "Wo module jahan Nest ne dhoondha"],
+    ["Argument `dependency` ya `Object` dikha", "Interface ya type-only import use hua; asli token add karo"]
+  ]},
+  {"text": "Scopes"},
+  {"text": "Default me provider **singleton** hota hai: poori app ke liye ek instance, sab requests me shared. Node me ye tez aur safe hai, ==bas kabhi per-user data field me store mat karo==."},
+  {"head": ["Scope", "Naya instance", "Cost", "Use"], "rows": [
+    ["`DEFAULT`", "Startup par ek baar", "Kuch nahi", "Lagbhag sab kuch"],
+    ["`REQUEST`", "Har request ke liye", "Zyada; jo bhi iske upar depend kare wo bhi request-scoped ho jata hai", "Per-request context, kuch multi-tenant setups"],
+    ["`TRANSIENT`", "Har inject karne wali class ke liye", "Moderate", "Logger jo apne owner ko yaad rakhe"]
+  ]},
+  {"left": {"title": "Users ke beech data leak"}, "right": {"title": "Variables me rakho"}},
+  {"title": "Bura version kaise leak karta hai", "messages": [
+    {"text": "load(1): currentUserId = 1, phir await"},
+    {"text": "load(2): currentUserId = 2"},
+    {"text": "user 2 ki profile return ho jati hai"}
+  ], "caption": "Ek shared object, do requests, ek bahut bura din."},
+  {"text": "Provider ko haath se lena"},
+  {"text": "Constructor injection lagbhag sab kuch cover karta hai. Kabhi kabhi choice sirf program chalte waqt pata chalti hai, jaise is order me kaun sa payment provider use hua. Candidates ko inject karo aur chuno, isse dependencies visible rehti hain."},
+  {"notes": [
+    {"text": "Dono module providers me listed hain"},
+    {"text": "Decision simple code hai jo test karna aasaan hai"}
+  ]},
+  {"text": "`ModuleRef.get()` bhi run time par token se provider la sakta hai. Ise kam use karo: ye chhupa deta hai ki class kis par depend karti hai, aur missing provider tab startup ki jagah request ke dauran fail hota hai."},
+  {"q": "Interface ko seedha injection token kyun nahi bana sakte?", "options": [
+    "Interfaces slow hote hain",
+    "Interfaces compile time par erase ho jate hain, to runtime par lookup ke liye kuch nahi bachta",
+    "Nest sirf Service par khatam hone wali classes allow karta hai",
+    "Interfaces me methods nahi ho sakte"
+  ], "why": "Container ko key ke roop me runtime value chahiye: class, string ya Symbol."},
+  {"title": "Interview questions", "items": [
+    {"q": "Dependency injection kya hai aur kyun use karte hain?", "a": "Class apni dependencies banane ki jagah receive karti hai. Isse coupling kam hoti hai, implementations swap ho sakti hain, aur fakes ke saath testing aasaan ho jati hai."},
+    {"q": "Default provider scope kya hai?", "a": "Singleton. Poori application me shared ek instance."},
+    {"q": "`useFactory` kab use karoge?", "a": "Jab value banane me logic, doosre providers ya `await` chahiye, jaise configuration se client banana."}
+  ]},
+  {"title": "Khud try karo", "text": "Ek `NotifierService` add karo jo message log kare, use `TasksService` me inject karo, aur `create` se call karo. Phir `{ provide: NotifierService, useValue: { notify: () => console.log(\"fake\") } }` register karo. Sahi result: task create karne par `fake` print hota hai, aur tumne `TasksService` edit nahi ki."},
+  {"text": "DI error aaye to andaza mat lagao. Class, index aur module padho. Wo teeno bata deta hai."},
+  {"items": [
+    "Providers wo objects hain jo container banata aur inject karta hai.",
+    "Constructor types shopping list hain; modules decide karte hain ki shelf par kya hai.",
+    "Custom providers: `useClass`, `useValue`, `useFactory`, `useExisting`.",
+    "Interfaces ko `@Inject` ke saath Symbol ya string token chahiye.",
+    "Default me singletons: request data kabhi fields me mat rakho."
+  ]}
+ ]
+}

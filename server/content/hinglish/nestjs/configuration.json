@@ -1,0 +1,142 @@
+{
+ "title": "Configuration aur environments",
+ "summary": "ConfigModule se settings safely padho, galti hone par fail fast karo aur secrets ko code se bahar rakho.",
+ "part": "Part 3 · A real application",
+ "blocks": [
+  {"text": "Wahi code tumhare laptop par, test server par aur production me chalta hai. Fark sirf **configuration** me hota hai: database address, secrets, feature switches. Ye sab **environment variables** se aate hain, jinhe tum Node me pehle se `process.env` ke through padhte ho."},
+  {"title": "Travel adapter", "text": "Device har country me same rehta hai; bas plug badalta hai. Tumhara build device hai aur environment variables plug hain. Naye socket ke liye device dobara nahi banana padta."},
+  {"text": "Poore code me jagah jagah `process.env` padhne se teen problems aati hain: har value ya to string hoti hai ya `undefined`, naam me typo ho to koi awaaz nahi aati, aur missing variable tabhi pata chalta hai jab wo line chalti hai, shayad raat ke 3 baje. `@nestjs/config` ye teeno fix karta hai."},
+  null,
+  {"title": ".env  (is file ko kabhi commit mat karo)", "notes": [
+    {"text": "Iski jagah names aur fake values ke saath ek .env.example commit karo"}
+  ]},
+  {"text": "Ek baar load aur validate karo"},
+  {"title": "app.module.ts", "notes": [
+    {"text": "coerce string \"3000\" ko number bana deta hai"},
+    {"text": "App start hone se pehle weak secrets reject karo"},
+    {"text": "Har feature me ConfigModule import karne ki zarurat nahi"},
+    {"text": "Koi bhi Standard Schema library chalti hai; purane projects yahan Joi use karte hain"}
+  ]},
+  {"text": "Agar koi value missing ya galat hai, to ==app start hone se mana kar deta hai== aur problem ka naam bata deta hai. Isse **failing fast** kehte hain, aur ye production incident ko ek failed deployment bana deta hai, jo bahut sasta padta hai."},
+  {"title": "Startup par kya hota hai", "steps": [
+    {"label": ".env file"},
+    {"label": "process.env ke saath merge", "sub": "real env jeet'ti hai"},
+    {"label": "Schema se validate"},
+    {"label": "Bad: ruk jao", "sub": "good: ConfigService ready"}
+  ]},
+  {"text": "Values padhna"},
+  {"notes": [
+    {"text": "Env se key names aur types milte hain; true ka matlab validation ho chuka hai"},
+    {"text": "port number type ka hai, aur \"PORT\" me typo compile error ban jata hai"},
+    {"text": "Undefined ho to throw karta hai; must-have values ke liye use karo"},
+    {"text": "Doosra argument fallback hai"}
+  ]},
+  {"title": "Padhne ke tareeke", "head": ["Call", "Value missing ho to", "Kab use karein"], "rows": [
+    ["`process.env.X`", "`undefined`, chupchaap", "Sirf bootstrap files aur tooling me"],
+    ["`config.get(\"X\")`", "`undefined`", "Optional settings"],
+    ["`config.get(\"X\", fallback)`", "fallback", "Jin settings ka safe default ho"],
+    ["`config.getOrThrow(\"X\")`", "ek error", "Required settings"]
+  ]},
+  {"text": "`main.ts` me inject karne ke liye koi constructor nahi hota, isliye app se pucho: `const config = app.get(ConfigService)`."},
+  {"text": "registerAs se settings ko group karna"},
+  {"title": "config/database.config.ts", "notes": [
+    {"text": "Settings ka ek named group"},
+    {"text": "Boolean(\"false\") true hota hai, isliye string se compare karo"},
+    {"text": "Sirf ye group inject karo, poori tarah typed"}
+  ]},
+  {"text": "Doosre modules ko configure karna: forRootAsync"},
+  {"text": "Libraries ko settings tab chahiye jab configuration *load ho chuki ho*. Async variants ek factory lete hain jo `ConfigService` inject kar sakti hai."},
+  {"notes": [
+    {"text": "Factory ko kya milna chahiye"},
+    {"text": "Startup par padho, file import hote waqt nahi"}
+  ]},
+  {"left": {"title": "Import time par padhna"}, "right": {"title": "Factory ke through padhna"}},
+  {"text": "Ek value ko follow karo"},
+  {"text": "Ye hai `PORT` ki life, text ki ek line se open socket tak."},
+  {"head": ["Moment", "Value", "Type"], "rows": [
+    ["`.env` me line", "`PORT=3000`", "file me text"],
+    ["`ConfigModule` ne load kiya", "`\"3000\"`", "string"],
+    ["`z.coerce.number()` ke baad", "`3000`", "number"],
+    ["`config.get(\"PORT\", { infer: true })`", "`3000`", "number, typed"],
+    ["`app.listen(port)`", "server 3000 par", ""]
+  ]},
+  {"title": "main.ts", "notes": [
+    {"text": "Ye return hone tak validation ho chuka hota hai"},
+    {"text": "app.get container se koi bhi provider laa deta hai"}
+  ]},
+  {"text": "Alag alag environments"},
+  {"text": "`NODE_ENV` libraries ko batata hai ki wo kis mode me hain. Code me jagah jagah `if (NODE_ENV === \"production\")` mat failao. Har behaviour ki apni setting rakho, jaise `LOG_LEVEL` ya `MAIL_ENABLED`, taaki test server par ek cheez on kar sako bina production ka dikhawa kiye."},
+  {"head": ["Environment", "Values kahan se aati hain", "Example difference"], "rows": [
+    ["Local", "`.env` file", "Emails console par print hoti hain"],
+    ["Automated tests", "Test setup ya `.env.test`", "Alag database"],
+    ["Staging", "Platform settings", "Test accounts ke saath real services"],
+    ["Production", "Secrets manager", "Sab kuch real"]
+  ]},
+  {"text": "Tests me configuration"},
+  {"text": "Jo class `ConfigService` par depend karti hai use test karna aasaan hai: sirf wahi method wala ek fake de do jo wo use karti hai."},
+  {"notes": [
+    {"text": "Na .env file chahiye, na global process.env me edit"}
+  ]},
+  {"text": "Kaunsi value jeetegi"},
+  {"title": "Priority, sabse upar wali sabse high (default settings)", "layers": [
+    {"label": "Real environment variables", "sub": "shell, Docker ya tumhare host ne set ki hui"},
+    {"label": "envFilePath ki pehli file", "sub": ".env.development.local"},
+    {"label": "Baad ki files", "sub": ".env"},
+    {"label": "Schema defaults aur get() fallbacks"}
+  ]},
+  {"title": "forRoot options", "head": ["Option", "Kya karta hai"], "rows": [
+    ["`isGlobal`", "`ConfigService` ko har jagah available kar deta hai"],
+    ["`envFilePath`", "Ek file ya list; pehli definition jeet'ti hai"],
+    ["`ignoreEnvFile`", "Sirf real environment variables padhta hai"],
+    ["`validationSchema` / `validate`", "Startup par values check karta hai"],
+    ["`load`", "Config factories jodta hai, jaise `registerAs` groups"],
+    ["`expandVariables`", "`.env` ke andar `${HOST}` references allow karta hai"],
+    ["`cache`", "Baar baar padhna tez karta hai"]
+  ]},
+  {"text": "Apne code ke liye ek typed config"},
+  {"text": "Project bada hone par feature code ko variable names jaanne ki zarurat hi nahi honi chahiye. Ek chhota provider raw settings ek baar padh kar unhe meaningful names aur units ke saath de sakta hai. Variable ka naam badle to sirf ek file badalti hai."},
+  {"title": "config/app-config.ts", "notes": [
+    {"text": "Ek aisa sawaal jo tumhara code sach me puchta hai, har jagah string comparison ke bajaye"},
+    {"text": "Unit naam me hai, to koi minutes ya seconds ka andaaza nahi lagayega"}
+  ]},
+  {"title": "Configuration me kya aata hai", "head": ["Value", "Config?", "Kyun"], "rows": [
+    ["Database URL, API keys", "Haan", "Har environment me alag hota hai aur secret hota hai"],
+    ["Upload size limit, token lifetime", "Aksar", "Operators ko tune karna pad sakta hai"],
+    ["Task status names", "Nahi", "Program ki logic ka hissa hain"],
+    ["Plan ki price", "Aam taur par database", "Deployment ke bina badal jati hai"]
+  ]},
+  {"text": "Environment variables process start hone par padhe jaate hain. Ek badalne ka matlab app restart, jo tumhara platform nayi settings save karne par aam taur par khud kar deta hai. Jo cheez app chalte waqt badalni ho, jaise incident ke dauran flip kiya jane wala feature flag, wo database ya feature flag service me rakho."},
+  {"title": "Ek saaf config folder", "root": {"label": "src/config/", "children": [
+    {"label": "env.schema.ts", "sub": "schema aur Env type"},
+    {"label": "app-config.ts", "sub": "named getters"},
+    {"label": "database.config.ts", "sub": "registerAs group"},
+    {"label": "config.module.ts", "sub": "forRoot plus exports"}
+  ]}},
+  {"text": "Secrets"},
+  {"items": [
+    "`.env` ko `.gitignore` **aur** `.dockerignore` dono me daalo.",
+    "Production me variables platform ya secrets manager se inject karo, image ke andar ki file se nahi.",
+    "Poora config object kabhi log mat karo.",
+    "Jo secret git tak pahunch gaya wo jal chuka. Use rotate karo; commit delete karna kaafi nahi hai."
+  ]},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["Module definition me value `undefined` hai", "Import time par padhi gayi", "Async factory form use karo"],
+    ["`.env` edit kiya par kuch nahi badla", "Shell pehle se wo naam export kar raha hai", "Use `unset` karo, ya host settings check karo"],
+    ["`PORT + 1` se `\"30001\"` aata hai", "Environment se strings aati hain", "`z.coerce.number()` ya `Number()`"],
+    ["Feature flag `\"false\"` on jaisa chalta hai", "Non-empty string truthy hoti hai", "`=== \"true\"` se compare karo"]
+  ]},
+  {"q": "`.env` me `PORT=3000` hai aur shell me `export PORT=4000`. Default settings ke saath config kaunsa port batayega?", "options": ["3000", "4000", "Dono, array me", "Ek error"], "why": "Real environment variables .env files ki values par priority rakhte hain."},
+  {"title": "Interview questions", "items": [
+    {"q": "Environment variables validate kyun karte hain?", "a": "Taaki startup par hi clear message ke saath fail ho, na ki baad me live request par, aur strings ko sahi types me convert kar sakein."},
+    {"q": "`forRootAsync` kis kaam aata hai?", "a": "Ye startup par factory se module ke options banata hai, jisse options `ConfigService` ya doosre async sources se aa sakte hain."}
+  ]},
+  {"title": "Khud try karo", "text": "Upar wala schema add karo, `.env` se `JWT_SECRET` hata do aur app start karo. Sahi result: startup ek validation error ke saath ruk jata hai jisme `JWT_SECRET` ka naam hota hai. Use wapas daalo to app start ho jati hai."},
+  {"items": [
+    "Configuration environment se aati hai; build same rehta hai.",
+    "Schema ke saath `ConfigModule.forRoot` galtiyon ko startup par hi fail karwa deta hai.",
+    "Required values ke liye `getOrThrow` aur groups ke liye `registerAs` use karo.",
+    "Doosre modules configure karne ke liye async factories use karo.",
+    "Secrets kabhi git ya images me nahi jaate."
+  ]}
+ ]
+}

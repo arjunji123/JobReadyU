@@ -1,0 +1,110 @@
+{
+ "title": "NestJS applications ko test karna",
+ "summary": "Fakes ke saath unit tests, testing module, aur real HTTP par end-to-end tests.",
+ "part": "Part 4 · Shipping it",
+ "blocks": [
+  {"text": "Test wo code hai jo tumhara code chalata hai aur result check karta hai, taaki users se pehle tumhe breakage pata chal jaye. Nest ko test karna ek wajah se maza deta hai: sab kuch constructor se aata hai, isliye ==kisi bhi cheez ka fake version class ko pakda sakte ho==."},
+  {"title": "Flight simulator", "text": "Pilots engine failure ki practice bina asli engine fail hue karte hain. Fake repository tumhe \"database ne kuch return nahi kiya\" ki practice bina database ke karne deta hai. Plane me passengers bithane se pehle real test flight phir bhi hoti hai: end-to-end test."},
+  {"title": "Testing pyramid", "layers": [
+    {"label": "End-to-end", "sub": "kam: poore app me real HTTP"},
+    {"label": "Integration", "sub": "kuch: service plus real test database"},
+    {"label": "Unit", "sub": "bahut: ek class, aas-paas fakes, milliseconds"}
+  ]},
+  {"text": "Naye ESM projects **Vitest** use karte hain; CommonJS projects **Jest**. APIs lagbhag same hain. Jahan ye lecture `vi.fn()` aur `vi.spyOn()` likhta hai, wahan Jest me `jest.fn()` aur `jest.spyOn()` likhte hain."},
+  {"text": "Sabse chhota unit test"},
+  {"title": "tasks/tasks.service.spec.ts (in-memory service)", "notes": [
+    {"text": "Service ek normal class hai; framework ki zarurat nahi"},
+    {"text": "Function me wrap karo taaki expect throw ko pakad sake"}
+  ]},
+  {"text": "Testing module se dependencies ko fake karna"},
+  {"text": "`Test.createTestingModule` sirf test ke liye ek chhota Nest module banata hai, isliye decorators aur tokens app ki tarah kaam karte hain. Tum bhaari providers ko replace karte ho."},
+  {"title": "TasksService ka database version", "notes": [
+    {"text": "Tests ke beech purane answers aur call records bhula do"},
+    {"text": "Wo token jo @InjectRepository(Task) maangta hai"},
+    {"text": "Saabit karta hai ki ownership filter sach me lag raha hai"},
+    {"text": "await rejects, warna test bina check kiye pass ho sakta hai"}
+  ]},
+  {"title": "Wahi class, alag wiring", "steps": [
+    {"label": "App: TasksService ko real Repository milta hai", "sub": "PostgreSQL se baat karta hai"},
+    {"label": "Test: TasksService ko { findOneBy: vi.fn() } milta hai", "sub": "tumhare chune answer se turant jawab deta hai"}
+  ], "caption": "Test ki ja rahi class fark nahi pehchan sakti. Yahi DI ka fayda hai."},
+  {"title": "Test doubles", "head": ["Tool", "Kya karta hai"], "rows": [
+    ["`vi.fn()`", "Ek fake function jo apni calls record karta hai"],
+    ["`mockReturnValue` / `mockResolvedValue`", "Answer tum decide karte ho (plain / promise)"],
+    ["`mockRejectedValue`", "Failure simulate karta hai"],
+    ["`vi.spyOn(obj, \"method\")`", "Real object ke method ko watch ya replace karta hai"],
+    ["`overrideProvider(X).useValue(fake)`", "Imported module ke andar ka provider replace karta hai"],
+    ["`useMocker(factory)`", "Har missing dependency ko auto-fake kar deta hai"]
+  ]},
+  {"text": "Controller aur guard ko test karna"},
+  {"notes": [
+    {"text": "Fake reflector kehta hai ki route ko admin chahiye"},
+    {"text": "Member ko mana kar diya jata hai"}
+  ]},
+  {"text": "Achhe test ka shape"},
+  {"text": "Har readable test ke teen parts hote hain: situation **arrange** karo, ek baar **act** karo, outcome **assert** karo. Test ka naam behaviour par rakho, jaise \"refuses to delete another user’s task\", taaki failure bug report jaisa padhe."},
+  {"title": "TaskFlow me kya test karein", "head": ["Piece", "Test karne layak", "Chhod do"], "rows": [
+    ["Service", "Rules, not found, ownership, conflicts", "Ye ki TypeORM save kar sakta hai"],
+    ["Guard", "Allowed, refused, missing user", "Nest ka use call karna"],
+    ["DTO", "Unusual custom rules", "Ye ki `@IsString` kaam karta hai"],
+    ["Controller", "Aam taur par e2e cover kar deta hai", "Ek line ka delegation"],
+    ["Poora app", "Login, create, list, forbidden access", "Har field combination"]
+  ]},
+  {"text": "End-to-end tests"},
+  {"text": "**e2e** test application boot karta hai aur `supertest` se HTTP requests bhejta hai. Yahi ek test hai jo saabit karta hai ki routing, pipes, guards aur filters saath me kaam karte hain."},
+  {"title": "test/tasks.e2e-spec.ts", "notes": [
+    {"text": "main.ts me jo set kiya wo yahan lagu NAHI hota; dobara likho"},
+    {"text": "Real port khole bina initialise karta hai"},
+    {"text": "Database connections band karta hai taaki runner exit ho sake"},
+    {"text": "Promise return karo taaki test wait kare"}
+  ]},
+  {"title": "Ek setup function", "text": "Pipes, prefix aur filters ko `configureApp(app)` me rakho aur use `main.ts` aur e2e tests dono se call karo. Fir dono kabhi alag nahi honge. Module me `APP_PIPE` aur uske saathiyon se register karna bhi chalta hai, kyunki tests module import karte hain."},
+  {"title": "e2e test kya kya chalata hai", "messages": [
+    {"text": "POST /tasks token ke saath"},
+    {"text": "guards, pipes, handler"},
+    {"text": "INSERT"},
+    {"text": "row"},
+    {"text": "201 aur JSON"}
+  ]},
+  {"text": "e2e tests ko **alag** database par point karo (test environment me `DATABASE_URL` set karo), suite se pehle migrations chalao aur tests ke beech tables saaf karo. Email ya payments jaisi bahari services ko `overrideProvider` se replace karo."},
+  {"text": "Logged-in user ke saath poora flow"},
+  {"title": "Wahi describe block ke andar", "notes": [
+    {"text": "Unique email repeated runs ko takraane se bachata hai"},
+    {"text": "Real token use karo, taaki guard bhi test ho"},
+    {"text": "vitest se expect import karna padega"}
+  ]},
+  {"title": "e2e me bahari service ko replace karna", "notes": [
+    {"text": "Baaki sab real rehta hai"},
+    {"text": "Baad me assert kar sakte ho ki sendMail call hua"}
+  ]},
+  null,
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["Test me `can't resolve dependencies`", "Class ko chahiye wala provider list me nahi hai", "Us token ke liye fake add karo"],
+    ["Validation e2e me pass hoti hai par app me nahi", "Global pipe sirf `main.ts` me set hai", "Shared setup function"],
+    ["Runner kabhi exit nahi hota", "Open connection ya timer", "`await app.close()`"],
+    ["Code toota hai phir bhi test pass", "Promise assertion await nahi hui", "`await expect(...).rejects`"],
+    ["Tests sirf saath chalane par fail hote hain", "Shared state ya data", "`beforeEach` me mocks reset karo aur tables saaf karo"]
+  ]},
+  {"text": "Test database ko saaf rakhna"},
+  {"text": "Jo tests data share karte hain wo order ke hisaab se random fail hote hain. Har test ek known state se shuru karo. Chhote suite ke liye sabse simple bharosemand tareeka hai har test se pehle tables khaali karna."},
+  {"notes": [
+    {"text": "Tests ko real data par chalne se bachane ka sasta safety net"},
+    {"text": "PostgreSQL: tables khaali karo aur id counters reset karo"}
+  ]},
+  {"text": "Test files parallel me chal sakti hain. Agar wo ek hi database share karti hain, to ya e2e suite ek file ek baar chalao ya har worker ko apna database do. **Coverage** reports dikhati hain ki tests ke dauran kaunsi lines chali. Ye untested branches dhoondhne me kaam aati hain, par jo line chali wo zaroori nahi ki check bhi hui ho."},
+  {"q": "Test me `TasksService` ko fake TypeORM repository kaise dete hain?", "options": ["{ provide: Repository, useValue: fake }", "{ provide: getRepositoryToken(Task), useValue: fake }", "compile() ke baad assign karo", "Ye possible nahi hai"], "why": "@InjectRepository(Task) ek specific token maangta hai, jo getRepositoryToken(Task) return karta hai."},
+  {"title": "Interview questions", "items": [
+    {"q": "Nest me unit test versus e2e test?", "a": "Unit test ek class ko fakes ke saath chalata hai. e2e test `createNestApplication` se app boot karta hai aur supertest se HTTP requests bhejta hai."},
+    {"q": "`Test.createTestingModule` tumhe kya deta hai?", "a": "Test ke liye configure kiya hua ek real DI container, jahan providers, guards aur baaki override kiye ja sakte hain."},
+    {"q": "Sabse pehle kya test karoge?", "a": "Services me business rules, khaas kar failure paths aur permission checks, phir main flows ke liye kuch e2e tests."}
+  ]},
+  {"title": "Khud try karo", "text": "Dono repository tests likho, phir service ki query se `owner` hata do. Sahi result: pehla test fail hota hai aur expected aur actual call arguments dikhata hai. Wapas lagao to dono pass ho jaate hain."},
+  {"items": [
+    "DI ki wajah se class ko fakes ke saath test kar sakte ho.",
+    "`createTestingModule` plus `useValue` ya `overrideProvider`.",
+    "e2e tests `createNestApplication` aur supertest use karte hain.",
+    "Tests me wahi global setup lagao jo `main.ts` me hai.",
+    "Sirf success nahi, failure paths aur permissions bhi test karo."
+  ]}
+ ]
+}

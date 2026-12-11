@@ -1,0 +1,124 @@
+{
+ "title": "Keys, relationships aur normalisation",
+ "summary": "Aise tables design karo jo sahi rahein: ek fact ek hi jagah, keys se jude hue.",
+ "part": "Part 2 · Querying and design",
+ "blocks": [
+  {"text": "Design kyun matter karta hai"},
+  {"text": "Queries dobara likhna aasaan hai. Table design nahi: jab app me real data kharab shape me aa chuka ho, to use theek karne ka matlab hai sab kuch migrate karna. Achhe design ka ek hi aim hai: **har fact bilkul ek baar store ho**."},
+  {"text": "Keys ki vocabulary"},
+  {"title": "Keys ke kinds", "head": ["Term", "Matlab", "Bookshop example"], "rows": [
+    ["Candidate key", "Columns ka koi bhi set jo row ko identify kar sake", "`customers.id`, `customers.email`"],
+    ["Primary key", "Wo candidate jo tumne chuna", "`customers.id`"],
+    ["Unique (alternate) key", "Baaki candidates, enforced", "`customers.email`"],
+    ["Composite key", "Do ya zyada columns se bani key", "`(order_id, book_id)`"],
+    ["Foreign key", "Parent table ki key ko point karti hai", "`orders.customer_id`"],
+    ["Natural key", "Aisi key jiska real-world me matlab hota hai", "email, ISBN"],
+    ["Surrogate key", "Banayi hui id jiska koi matlab nahi", "`AUTO_INCREMENT` id"]
+  ]},
+  {"text": "Surrogate primary key ko prefer karo aur natural wali par `UNIQUE` constraint lagao. Log apna email address badalte hain; unhe apni identity das tables me nahi badalni padni chahiye."},
+  {"text": "Relationship ke teen shapes"},
+  {"title": "Relationships", "head": ["Shape", "Example", "Kaise banayein"], "rows": [
+    ["One to one", "Ek customer aur uski profile settings", "Foreign key jo unique bhi ho (ya primary key ho)"],
+    ["One to many", "Ek customer, kai orders", "\"Many\" side par foreign key: `orders.customer_id`"],
+    ["Many to many", "Orders aur books", "Teesri **junction table** jisme do foreign keys hon: `order_items`"]
+  ]},
+  {"title": "Ek customer, uske orders, aur unke andar ki lines", "root": {"label": "customer: Aarav", "children": [
+    {"label": "order 101", "children": [
+      {"label": "The Silent River", "sub": "qty 2"},
+      {"label": "Learning SQL by Doing", "sub": "qty 1"}
+    ]},
+    {"label": "order 103", "children": [
+      {"label": "Night Train", "sub": "qty 1"},
+      {"label": "Cooking at Home", "sub": "qty 2"}
+    ]}
+  ]}},
+  {"text": "Foreign key kahan lagani hai ye jaanne ke liye poocho ki kis side par sirf ek hota hai. Ek order ka bilkul ek customer hota hai, isliye order `customer_id` store karta hai. Ek customer ke kai orders hote hain, aur ek cell kai values nahi rakh sakta."},
+  {"title": "ek one-to-one table", "notes": [
+    {"text": "Primary key AUR foreign key: har customer ke liye zyada se zyada ek settings row"},
+    {"text": "Customer ke bina settings ka koi matlab nahi, isliye dono saath delete hoti hain"}
+  ]},
+  {"text": "Parent jaane par children ka kya hota hai"},
+  {"title": "Referential actions (ON DELETE / ON UPDATE)", "head": ["Action", "Child rows par asar", "Kab use karein"], "rows": [
+    ["`RESTRICT` / `NO ACTION`", "Delete refuse ho jata hai. Default hai; InnoDB me dono ek jaise behave karte hain", "Orders ko apna customer kabhi nahi khona chahiye"],
+    ["`CASCADE`", "Children bhi delete ya update ho jaate hain", "Order lines poori tarah order ki hain"],
+    ["`SET NULL`", "Child column NULL ho jata hai", "Link optional hai, jaise kisne kisko refer kiya"]
+  ]},
+  {"title": "Cascades aur triggers", "text": "Foreign key cascade se badli rows **triggers fire nahi karti** (trigger wo code hai jo server changes par apne aap chalata hai, lecture 12). Agar tum triggers se audit log rakhte ho, to cascades uske paas se nikal jaayenge."},
+  {"q": "Students kai courses join kar sakte hain aur har course me kai students hain. Isse model kaise karoge?", "options": [
+    "students me ek course_id column",
+    "students me course ids ki comma-separated list",
+    "Ek alag table jisme student_id aur course_id ke pairs hon",
+    "courses me ek student_id column"
+  ], "why": "Many to many ke liye junction table chahiye. Ek column sirf ek link rakh sakta hai, aur column ke andar ki list ko join, index ya foreign key se protect nahi kiya ja sakta."},
+  {"text": "Normalisation"},
+  {"text": "**Normalisation** repeated facts hatane ka step-by-step tarika hai. Ek chaudi sheet se shuru karo jo orders record karti hai, aur dekho kya galat hota hai."},
+  {"title": "Bad: sab kuch ek table me", "head": ["order_id", "customer", "city", "books", "prices"], "rows": [
+    ["101", "Aarav", "Pune", "Silent River, Learning SQL", "350, 650"],
+    ["103", "Aarav", "Pune", "Night Train, Cooking at Home", "299, 450"],
+    ["102", "Diya", "Delhi", "Data Systems Basics", "899"]
+  ]},
+  {"items": [
+    "**Update anomaly**: Aarav Mumbai shift ho gaya aur tumhe kai rows change karni padti hain. Ek bhi chhooti to wo do cities me rehta hai.",
+    "**Insert anomaly**: jab tak naya customer kuch order na kare, tum use record nahi kar sakte.",
+    "**Delete anomaly**: Diya ka akela order delete karo aur Diya hi kho jati hai."
+  ]},
+  {"items": [
+    {"title": "First normal form (1NF)", "text": "Har cell me ek value ho aur repeating groups na hon. Order ki har book ko apni row do. Key (order_id, book) ban jati hai."},
+    {"title": "Second normal form (2NF)", "text": "1NF, aur koi column composite key ke sirf **ek hisse** par depend na kare. Customer aur city sirf order_id par depend karte hain, isliye wo orders table me chale jaate hain."},
+    {"title": "Third normal form (3NF)", "text": "2NF, aur koi non-key column kisi doosre non-key column par depend na kare. City customer par depend karti hai, order par nahi, isliye wo customers table me jati hai."},
+    {"title": "Boyce-Codd normal form (BCNF)", "text": "3NF ka sakht version: jo bhi kisi doosre column ko determine kare wo khud candidate key hona chahiye. 3NF ki zyadatar tables ye pehle se satisfy karti hain."}
+  ]},
+  {"text": "Column ko ek sawaal se test karo: \"iski value dhoondhne ke liye mujhe kya pata hona chahiye?\". Agar do-column key ka aadha hissa kaafi hai, to wo 2NF problem hai. Agar koi ordinary, non-key column kaafi hai, to wo 3NF problem hai."},
+  {"title": "Chaudi sheet ko todna", "steps": [
+    {"label": "Ek chaudi table", "sub": "cells me lists"},
+    {"label": "1NF", "sub": "ek cell me ek value"},
+    {"label": "2NF", "sub": "orders, order lines se alag"},
+    {"label": "3NF", "sub": "customers aur books alag"}
+  ]},
+  {"text": "Purani summary ab bhi kaam karti hai: har column key par depend karta hai, poori key par, aur key ke alawa kisi par nahi."},
+  {"title": "School me roll numbers", "text": "School har student ko ek roll number deta hai. Marks register, library cards aur fee receipts sab wahi number likhte hain aur address kabhi copy nahi karte. Family shift ho to ek register me ek line badalti hai. Roll number primary key hai; use doosri jagah likhna foreign key hai."},
+  {"text": "Walkthrough: anomalies, pehle aur baad me"},
+  {"title": "Dono designs me wahi change", "head": ["Task", "Ek chaudi table", "Normalised bookshop"], "rows": [
+    ["Aarav Mumbai shift hota hai", "Aarav ki har order row update karo", "`UPDATE customers ... WHERE id = 1`: ek row"],
+    ["Bina order wale customer ko sign up karna", "Fake order data ke bina impossible", "`customers` me ek insert"],
+    ["Diya ka akela order delete karna", "Diya bhi gayab ho jati hai", "`orders` se delete; Diya rehti hai"],
+    ["Ek book ki kitni copies bikin", "Text lists ko kaat kar alag karo", "`order_items` par `SUM(quantity)`"]
+  ]},
+  {"text": "Jaanbujh kar denormalise karna"},
+  {"text": "**Denormalisation** ka matlab hai kuch do baar store karna, ya computed value store karna, taaki reading sasti ho. Ye ek trade hai: reads tez, lekin ab copies ko sync me rakhne ka kaam tumhara hai. Pehle normalise karo, aur denormalise tabhi karo jab measurement kahe."},
+  {"text": "Dhyan do ki `order_items.unit_price` `books.price` ka duplicate **nahi** hai. Wo ek alag fact record karta hai: customer ne us din kitna diya."},
+  {"title": "generated columns: stored computation ka ek safe tarika", "notes": [
+    {"text": "MySQL value compute karta hai aur maintain karta hai. STORED use disk par save karta hai; VIRTUAL (default) padhte time compute karta hai"},
+    {"text": "Book 1 ke liye 700.00 aur book 2 ke liye 650.00 return karta hai"},
+    {"text": "Wapas hata diya taaki schema course ke baaki hisse se match kare"}
+  ]},
+  {"title": "Chhoti design checklist", "text": "Har table ki ek primary key ho. Har relationship ki ek foreign key ho. Required columns NOT NULL hon. Jo unique hona chahiye usme UNIQUE likha ho. Column ke andar lists nahi. Names consistent hon: `snake_case`, aur foreign keys ke liye `<thing>_id`."},
+  {"q": "Ek table `order_items(order_id, book_id, quantity, book_title)` ki key (order_id, book_id) hai. `book_title` kaunsa normal form todta hai?", "options": [
+    "First normal form",
+    "Second normal form",
+    "Sirf third normal form",
+    "Koi nahi, ye theek hai"
+  ], "why": "book_title sirf book_id par depend karta hai, jo composite key ka sirf ek hissa hai. Ye partial dependency hai, jo 2NF mana karta hai."},
+  {"title": "Interview corner", "items": [
+    {"q": "1NF, 2NF aur 3NF samjhao.", "a": "1NF: atomic values, repeating groups nahi. 2NF: 1NF plus composite key ke ek hisse par partial dependency nahi. 3NF: 2NF plus transitive dependency nahi, matlab non-key columns doosre non-key columns par depend nahi karte."},
+    {"q": "Tum kab denormalise karoge?", "a": "Jab koi read hot ho aur proof ho ki joins ya aggregation bottleneck hain, jaise post par cached comment count. Pehle plan karo ki copy sahi kaise rahegi: same transaction, trigger, ya rebuild job."},
+    {"q": "MySQL me primary key ke liye auto-increment id ya UUID?", "a": "InnoDB rows ko primary key order me store karta hai, isliye badhte integers saaf append hote hain aur baaki har index chhota rehta hai. UUID ek lambi, practically unique id hai. Random UUIDs ko text ki tarah store karne se inserts bikhar jaate hain aur indexes phool jaate hain. UUIDs chahiye to unhe time-ordered values ke saath `BINARY(16)` me store karo, jaise version 1 UUIDs ke saath `UUID_TO_BIN(uuid, 1)`, ya app me UUIDv7 generate karo."},
+    {"q": "Kya production me foreign keys use karni chahiye?", "a": "Aksar haan: wahi ek guarantee hai jo app bugs ke baad bhi bachti hai. Kuch bahut bade systems jo data ko kai servers par baant dete hain unhe drop kar dete hain kyunki servers ke beech wo enforce nahi ho sakti aur locking badhati hain, aur tab integrity code me check karni padti hai."}
+  ]},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["Ek customer ke do spellings", "Naam har order par dobara type hota hai", "Ek baar store karo aur id reference karo"],
+    ["Child insert karte time `ERROR 1452`", "Parent row exist nahi karti", "Pehle parent insert karo"],
+    ["`ERROR 3780` referencing columns are incompatible", "Foreign key ka type alag hai, jaise `INT` aur `INT UNSIGNED`", "Bilkul wahi type use karo"],
+    ["`\"1,4,7\"` ke andar search karna", "Ek cell me list (1NF toota)", "Child table me har item ki ek row"]
+  ]},
+  {"title": "Khud try karo", "text": "Ek book ke kai authors ho sakte hain. `authors` aur `book_authors` banao aur book 2 ke authors list karne wali query likho. Sahi design me composite primary key `(book_id, author_id)` hoti hai, dono columns `INT UNSIGNED` foreign keys hote hain, `books` me koi author name nahi hota, aur wahi pair do baar insert karne par error 1062 aata hai."},
+  {"items": [
+    "Har fact ek baar store karo; tables ko keys se jodo.",
+    "Surrogate primary key, aur natural identifiers par UNIQUE.",
+    "One to many: FK many side par. Many to many: junction table.",
+    "RESTRICT, CASCADE ya SET NULL soch samajh kar chuno.",
+    "1NF atomic values, 2NF partial dependency nahi, 3NF transitive dependency nahi.",
+    "Denormalise sirf measure karne ke baad, aur consistency ki zimmedari lo."
+  ]}
+ ]
+}

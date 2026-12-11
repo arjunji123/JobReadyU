@@ -1,0 +1,138 @@
+{
+ "title": "Command line se networking",
+ "summary": "Addresses, ports, DNS aur wo chhote commands jo bilkul bata dete hain ki connection kahan toot raha hai.",
+ "part": "Part 2 · System chalana",
+ "blocks": [
+  {"text": "Pehle vocabulary"},
+  {"text": "Network par har machine ka ek **IP address** hota hai, jaise `10.0.1.25`. Connections accept karne wala har program ek numbered **port** par listen karta hai. **Protocol** baat karne ka tay kiya hua tarika hai: **TCP** pehle ek reliable connection banata hai, **UDP** bas packets bhej deta hai. **Packet** wire par data ka ek chhota tukda hota hai."},
+  {"title": "Address ke prakaar", "head": ["Address", "Matlab"], "rows": [
+    ["`127.0.0.1` ya `localhost`", "Yahi machine. Ise **loopback** address kehte hain"],
+    ["`10.x.x.x`, `172.16` se `172.31`, `192.168.x.x`", "**Private** addresses, sirf local network ke andar kaam ke"],
+    ["Lagbhag baaki sab", "**Public** addresses, internet par kahin se reachable"],
+    ["Listening ke time `0.0.0.0`", "Is machine ke har network connection par connections accept karo"]
+  ]},
+  {"text": "Log naam yaad rakhte hain, numbers nahi. **DNS** (Domain Name System) naam ko address me badalta hai. Aur local network se bahar jaane ke liye machine packets apne **gateway** ko bhejti hai, wo router jo bahar ka raasta jaanta hai."},
+  {"title": "Mera apna setup kya hai?", "notes": [
+    {"text": "Har network interface (network connection, real ya virtual) aur uske addresses."},
+    {"text": "default se shuru hone wali line tumhara gateway batati hai."},
+    {"text": "Naamon ki local list jo normal setup me DNS se pehle check hoti hai."},
+    {"text": "Kaun se DNS servers use ho rahe hain, systemd-resolved wale systems par."}
+  ]},
+  {"title": "Parcel post karna", "text": "IP address building ka street address hai. Port uske andar ka flat number hai. DNS contact list hai jo \"Mira Massi\" ko street address me badal deti hai. Gateway tumhara local post office hai: poora raasta jaanna zaroori nahi, bas ye pata hona chahiye ki parcel kahan haath me dena hai."},
+  {"text": "Ek machine doosri se baat kare to kya hota hai"},
+  {"text": "Maan lo `10.0.1.25` par tumhari app ek database name, `db.internal`, port 5432 se connect hoti hai. Pehle naam address ban jaata hai. Phir data move hone se pehle TCP teen chhote messages se baat karne par raazi hota hai, jise **handshake** kehte hain."},
+  {"title": "Name lookup, phir TCP handshake", "messages": [
+    {"text": "db.internal ka address?"},
+    {"text": "10.0.2.15"},
+    {"text": "SYN: kya main 5432 se connect kar sakta hu?"},
+    {"text": "SYN-ACK: haan"},
+    {"text": "ACK: theek hai, hum connected hain"},
+    {"text": "data"}
+  ]},
+  {"text": "Ab failure messages ka matlab samajh aata hai. \"Refused\" ka matlab host ne SYN ka seedha na me jawab diya. \"Timed out\" ka matlab SYN gaya aur kuch kabhi wapas nahi aaya."},
+  {"title": "Machines ke do private networks aur bahar ka raasta", "edges": [{"label": "local nahi: gateway ko bhejo"}, {"label": "private traffic"}, {"label": "public traffic"}]},
+  {"text": "Connection ko layers me test karo"},
+  {"text": "Kuch connect na ho to andaza mat lagao. Layers par upar chadho aur pehli fail hone wali par ruk jao."},
+  {"title": "Checks ka order", "steps": [
+    {"label": "Name", "sub": "resolve ho raha hai? dig"},
+    {"label": "Route", "sub": "packets wahan pahunch sakte hain? ping, tracepath"},
+    {"label": "Port", "sub": "kuch listen kar raha hai aur allowed hai? nc, ss"},
+    {"label": "Application", "sub": "sahi jawab deta hai? curl"}
+  ]},
+  {"title": "Name aur route", "notes": [
+    {"text": "Sirf addresses. dig dnsutils ya bind-utils package me hota hai."},
+    {"text": "Alag record type maango: MX mail servers ke naam deta hai."},
+    {"text": "-c 4 chaar test packets bhejta hai aur ruk jaata hai. Reply na aana ye saabit nahi karta ki host down hai, kyunki kai ping block karte hain."},
+    {"text": "Raaste ke routers ki list, ye dekhne ke liye ki packets kahan rukte hain."}
+  ]},
+  {"title": "Port: kaun listen kar raha hai, aur kya main pahunch sakta hu?", "notes": [
+    {"text": "t = TCP, l = listening, n = numbers dikhao, p = kaun sa process. Doosre users ke processes dekhne ke liye sudo chahiye."},
+    {"text": "Abhi khule connections."},
+    {"text": "nc (netcat) port kholne ki koshish karta hai aur report deta hai. -z koi data nahi bhejta, -v samjhata hai. 5432 PostgreSQL database port hai."}
+  ]},
+  {"title": "Failure ko padhna", "head": ["Message", "Matlab", "Kahan dekho"], "rows": [
+    ["Could not resolve host", "Naam ka koi address nahi", "Spelling, DNS settings"],
+    ["Connection refused", "Machine ne jawab diya: wahan kuch listen nahi karta", "Service chal rahi hai? Sahi port?"],
+    ["Connection timed out", "Koi reply hi nahi", "Firewall, galat address, machine off"],
+    ["No route to host", "Network raasta nahi jaanta, ya firewall reject karta hai", "Routes, gateway, firewall"],
+    ["Certificate error", "Connect hua, par identity verify nahi ho sakti", "Expired ya galat certificate, galat clock"]
+  ]},
+  {"text": "Refused ek tarah se achhi khabar hai: tum machine tak pahunch gaye. Timeout aam taur par matlab hai ki kuch chupchap tumhe drop kar raha hai, isliye main pehle firewalls check karta hu."},
+  {"q": "Port 8080 par server se connect karne par turant \"Connection refused\" aata hai. Sabse zyada likely cause kya hai?", "options": ["DNS name exist nahi karta", "Firewall chupchap packets drop kar raha hai", "Server par us port par kuch listen nahi kar raha", "Tumhara apna network cable nikla hua hai"], "why": "Turant refusal machine ka active jawab hai: port band hai."},
+  {"text": "curl: HTTP bolo"},
+  {"text": "**HTTP** web ka protocol hai: client ek **request** bhejta hai, server ek **status code** ke saath **response** lauta deta hai. 200 matlab success, 404 not found, 500 matlab server khud fail hua. **HTTPS** encrypted connection ke andar HTTP hai, ek **certificate** ke saath jo server ki identity saabit karta hai. In sab ke liye tool `curl` hai."},
+  {"title": "Roz ke checks ke liye curl", "notes": [
+    {"text": "-i response headers (content se pehle bheje gaye extra details) bhi dikhata hai."},
+    {"text": "-I sirf headers maangta hai."},
+    {"text": "-v poori baatcheet dikhata hai, certificate check samet."},
+    {"text": "Sirf status code aur kitna time laga wo print karo. Scripts me kaam ka."},
+    {"text": "-f error codes par fail karta hai, -L redirects follow karta hai, -sS quiet hai par errors phir bhi dikhata hai."},
+    {"text": "Data bhejo. POST wo request type hai jo kuch create karne ke liye use hota hai."}
+  ]},
+  {"title": "curl -v tumhe kya dikhata hai", "messages": [
+    {"text": "example.com ka address?"},
+    {"text": "ye raha"},
+    {"text": "port 443 par TCP connection kholo"},
+    {"text": "encryption shuru, certificate check"},
+    {"text": "GET / HTTP request"},
+    {"text": "200 OK aur page"}
+  ]},
+  {"text": "Status codes groups me"},
+  {"title": "HTTP status code padhna", "head": ["Code", "Matlab", "Pehle kya check karo"], "rows": [
+    ["200, 201", "Chal gaya; 201 matlab kuch create hua", "Kuch nahi"],
+    ["301, 302", "Moved: `Location` header dekho", "`-L` lagao taaki curl follow kare"],
+    ["400", "Request galat tarah se bani thi", "Tumhara JSON aur headers"],
+    ["401 / 403", "Login nahi hai / allowed nahi hai", "Token ya permissions"],
+    ["404", "Aisa koi path nahi", "URL, aur kya deploy hua tha"],
+    ["500", "Application ise handle karte waqt crash hui", "Application log"],
+    ["502 / 503 / 504", "Beech ke server ko kharab jawab mila, koi nahi mila, ya bahut der wait kiya", "Web server ke peeche wali app chal rahi hai?"]
+  ]},
+  {"title": "Bina apne server ke practice", "notes": [
+    {"text": "Python ek chhota web server ke saath aata hai jo current folder serve karta hai. & tumhara prompt free rakhta hai."},
+    {"text": "Folder listing maujood hai."},
+    {"text": "Ye path maujood nahi hai."},
+    {"text": "%1 matlab background job number 1."},
+    {"text": "Ab kuch listen nahi kar raha."}
+  ]},
+  {"text": "Server usi terminal me har request par ek log line bhi print karta hai. Aakhri error ke exact words curl versions ke beech thoda alag hote hain."},
+  {"text": "Firewall"},
+  {"text": "**Firewall** tay karta hai ki kaun se connections allowed hain. Ubuntu `ufw` naam ka ek simple front end deta hai. Safe starting rule ye hai: andar aane wala sab refuse karo, phir sirf wahi kholo jo tum serve karte ho. Remote login **SSH** naam ke protocol se port 22 par hota hai, jo agle lecture me hai."},
+  {"title": "Minimal web server firewall", "notes": [
+    {"text": "Enable karne se PEHLE remote login allow karo, warna khud ko lock kar loge."},
+    {"text": "HTTP aur HTTPS ke standard ports."},
+    {"text": "Rules abhi aur reboots ke baad bhi lagu hote hain."}
+  ]},
+  {"text": "Database port kabhi allow-from-anywhere rule me nahi jaata. Doosri machine ko chahiye to sirf wahi ek address allow karo."},
+  {"q": "Server par `curl localhost:3000` se app chalti hai, par tumhare laptop se nahi. Wo 127.0.0.1:3000 par listen karti hai. Kyun?", "options": ["Loopback address sirf usi machine se connections accept karta hai", "curl 1024 se upar ke ports tak nahi pahunch sakta", "DNS restart karna padega", "App ko root ki tarah chalna chahiye"], "why": "127.0.0.1 se bandha program bahar se dikhta hi nahi. 0.0.0.0 par listen karo, ya uske aage front-end web server lagao."},
+  {"text": "Address ranges ek minute me"},
+  {"text": "Tum aksar address ke baad slash dekhoge, jaise `10.0.1.0/24`. Ye **CIDR notation** hai. Number batata hai ki 32 bits me se kitne fixed hain. `/24` pehle teen parts fix karta hai, aur 256 addresses bachte hain. `/32` bilkul ek address hai, aur `0.0.0.0/0` ka matlab har address jo exist karta hai. Firewall rules isse use karte hain: `sudo ufw allow from 10.0.1.0/24 to any port 5432 proto tcp` database ko sirf ek internal range ke liye kholta hai."},
+  {"text": "Walkthrough: \"site down hai\""},
+  {"text": "Ek user batata hai ki `shop.example.com` load nahi ho raha. Checks ka ek asli order follow karo aur dhyan do ki har result kuch na kuch ruled out karta hai."},
+  {"items": [
+    {"title": "Name", "text": "`dig +short shop.example.com` `203.0.113.10` deta hai. DNS theek hai."},
+    {"title": "Bahar se port", "text": "`nc -zv 203.0.113.10 443` bolta hai succeeded. Network aur firewall theek hain."},
+    {"title": "Application", "text": "`curl -sS -o /dev/null -w \"%{http_code}\" https://shop.example.com` `502` print karta hai. Web server up hai, uske peeche wali cheez nahi."},
+    {"title": "Server par", "text": "`sudo ss -tlnp` me nginx 443 par dikhta hai par 3000 par kuch nahi."},
+    {"title": "Cause", "text": "`journalctl -u shop -n 50` dikhata hai ki app exit ho gayi. Use restart karo aur padho ki wo kyun ruki."}
+  ]},
+  {"title": "Pehli fail hone wali layer par ruk jao", "caption": "Neeche se upar check karo.", "layers": [
+    {"label": "Application", "sub": "curl: status code aur body"},
+    {"label": "Port", "sub": "ss, nc: kuch listen kar raha hai aur allowed hai"},
+    {"label": "Route", "sub": "ping, tracepath, ip route"},
+    {"label": "Name", "sub": "dig, /etc/hosts"}
+  ]},
+  {"title": "Khud try karo", "text": "Upar wala practice server chalao. Doosre terminal me `ss -tlnp` (macOS par: `lsof -iTCP:8000 -sTCP:LISTEN`) se port 8000 ka process dhoondho, phir `curl -v` se request karo. Sahi result me line `Connected to 127.0.0.1`, tumhari `GET /` request `>` ke saath, aur `200` response `<` ke saath dikhega."},
+  {"title": "Interview questions", "items": [
+    {"q": "Ek website load nahi ho rahi. Apne checks samjhao.", "a": "`dig` se name resolve karo. `nc -zv host 443` se reachability aur port test karo. `curl -v` se request karke certificate aur status code dekho. Server par `ss -tlnp`, service status, uske logs aur firewall rules check karo."},
+    {"q": "TCP aur UDP me kya difference hai?", "a": "TCP connection kholta hai, data order me deliver karta hai aur jo kho jaye use dobara bhejta hai. UDP independent packets bhejta hai bina guarantee ke, jo video calls aur DNS lookups jaise use cases me theek hai jahan speed zyada matter karti hai."},
+    {"q": "Kaise pata karoge ki port 80 kaun sa process use kar raha hai?", "a": "`sudo ss -tlnp` aur `:80` dhoondho, ya `sudo lsof -i :80` agar lsof installed ho."}
+  ]},
+  {"items": [
+    "Name, route, port, phir application, isi order me check karo.",
+    "Refused matlab kuch listen nahi kar raha; timeout matlab koi jawab nahi aaya.",
+    "`dig`, `ss -tlnp`, `nc -zv` aur `curl -v` zyadatar cases cover karte hain.",
+    "`127.0.0.1` machine ke liye private hai; `0.0.0.0` har jagah listen karta hai.",
+    "Firewall on karne se pehle SSH allow karo."
+  ]}
+ ]
+}

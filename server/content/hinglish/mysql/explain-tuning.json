@@ -1,0 +1,125 @@
+{
+ "title": "EXPLAIN aur query tuning",
+ "summary": "Query plan padhna seekho, asli bottleneck dhundho aur evidence ke saath fix karo.",
+ "part": "Part 3 · Performance and safety",
+ "blocks": [
+  {"text": "Optimizer aur plan"},
+  {"text": "SQL batata hai ki tumhe **kya** chahiye. **Optimizer**, jo server ka ek hissa hai, decide karta hai ki **kaise**: kaun sa index, kaun si table pehle, sort kaise. Uske decision ko **execution plan** kehte hain. `EXPLAIN` query chalaye bina plan dikha deta hai."},
+  {"title": "Query ki zindagi", "steps": [
+    {"label": "Parse", "sub": "syntax check karo"},
+    {"label": "Optimise", "sub": "costs estimate karo, plan chuno"},
+    {"label": "Execute", "sub": "plan chalao"},
+    {"label": "InnoDB", "sub": "pehle buffer pool, phir disk"}
+  ]},
+  {"text": "Dilchasp plans dekhne ke liye paanch rows se zyada chahiye. Ye ek recursive CTE se 100,000 rows wali practice table banata hai."},
+  {"title": "practice ke liye badi table", "notes": [
+    {"text": "Default limit 1000 rounds ki hai, isliye is session ke liye badha do"},
+    {"text": "seq 1 se 100000 tak ke numbers banata hai"},
+    {"text": "5000 alag users, to har user ki 20 rows"},
+    {"text": "Wo statistics refresh karta hai jinse optimizer row counts estimate karta hai"}
+  ]},
+  {"text": "EXPLAIN padhna"},
+  {"title": "index se pehle aur baad", "notes": [
+    {"text": "type ALL aur key NULL aayega: har row padhi jayegi. \\G vertically print karta hai"},
+    {"text": "Optimizer ko ek user dhundhne ka raasta do"},
+    {"text": "type ref, key idx_views_user aur rows estimate lagbhag 20 aana chahiye"}
+  ]},
+  {"title": "Kya badalta hai (sirf zaroori columns)", "head": ["Column", "Index ke bina", "Index ke saath"], "rows": [
+    ["type", "ALL", "ref"],
+    ["possible_keys", "NULL", "idx_views_user"],
+    ["key", "NULL", "idx_views_user"],
+    ["rows (estimate)", "100,000 ke aas-paas", "lagbhag 20"],
+    ["Extra", "Using where", "NULL"]
+  ]},
+  {"text": "`rows` MySQL ka andaza hai ki use kitni rows dekhni padengi, ye nahi ki tumhe kitni wapas milengi. 20 return karne ke liye 100,000 dekhna badboo wali baat hai. 20 return karne ke liye lagbhag 20 dekhna goal hai."},
+  {"title": "EXPLAIN ke columns", "head": ["Column", "Kya batata hai"], "rows": [
+    ["id, select_type", "Ye line query ke kaun se hisse ki hai"],
+    ["table", "Jo table padhi ja rahi hai. Lines join order me aati hain"],
+    ["type", "Rows kaise access hui. Sabse kaam ka column"],
+    ["possible_keys", "Wo indexes jo use ho sakte the"],
+    ["key", "Jo index sach me chuna gaya"],
+    ["key_len", "Index ke kitne bytes use hue: batata hai composite index ke kitne columns kaam aaye"],
+    ["rows", "Examine hone wali rows ka estimate"],
+    ["filtered", "Un rows ka estimated percentage jo baaki conditions ke baad bachti hain"],
+    ["Extra", "Zaroori side notes"]
+  ]},
+  {"title": "Access types, best se worst", "head": ["type", "Matlab", "Verdict"], "rows": [
+    ["`const`", "Primary ya unique key se ek row", "Excellent"],
+    ["`eq_ref`", "Pichhli table ki har row ke liye unique key se ek row", "Excellent"],
+    ["`ref`", "Index value se match karti kai rows", "Achha"],
+    ["`range`", "Index ka ek slice", "Achha"],
+    ["`index`", "Poora index padhta hai", "Aksar warning sign"],
+    ["`ALL`", "Poori table padhta hai", "Chhoti tables ke liye theek, badi ke liye kharab"]
+  ]},
+  {"title": "Extra messages", "head": ["Extra", "Matlab"], "rows": [
+    ["`Using index`", "Covering index: rows khud padhi hi nahi gayi"],
+    ["`Using where`", "Engine se rows padhne ke baad filter hota hai"],
+    ["`Using index condition`", "Filter ka ek hissa engine ke andar index columns se check hota hai"],
+    ["`Using filesort`", "Ek extra sort step chahiye. Naam ke bawajood ye poori tarah memory me ho sakta hai"],
+    ["`Using temporary`", "Temporary table banti hai, aksar GROUP BY ya DISTINCT ke liye"],
+    ["`Using join buffer (hash join)`", "Join ke liye koi usable index nahi"]
+  ]},
+  {"q": "20 million rows wali table ke liye EXPLAIN `type: ALL` aur `key: NULL` dikhata hai. Kya ho raha hai?", "options": ["Primary key use ho rahi hai", "Query jawab query cache se aa raha hai", "Table ki har row padhi ja rahi hai", "Sirf ek row padhi ja rahi hai"], "why": "ALL matlab full table scan, aur NULL key matlab koi index chuna hi nahi gaya. (MySQL 8.0 ne purana query cache hata diya.)"},
+  {"text": "EXPLAIN ANALYZE: estimates versus reality"},
+  {"text": "`EXPLAIN ANALYZE` (8.0.18 aur naya) query ko **sach me chalata** hai aur jo hua use tree ki tarah dikhata hai. Ise sabse zyada indented line se bahar ki taraf padho."},
+  {"title": "asli run measure karo", "notes": [
+    {"text": "Ye statement execute karta hai, isliye live server par slow queries ke saath dhyan rakho"},
+    {"text": "Half-open range: 1 February poora aata hai aur kuch aur nahi"}
+  ]},
+  {"title": "EXPLAIN ANALYZE ki ek line padhna", "head": ["Piece", "Matlab"], "rows": [
+    ["`(cost=... rows=...)`", "Optimizer ne jo predict kiya"],
+    ["`actual time=a..b`", "Pehli row aur aakhri row tak ke milliseconds, per loop"],
+    ["`rows=...` (actual ke baad)", "Asli rows jo bani, per loop average"],
+    ["`loops=...`", "Ye step kitni baar chala. Time aur rows ko isse multiply karo"]
+  ]},
+  {"text": "Jo step chhota dikhta hai wahi mehenga ho sakta hai. `actual time` us step ke ek run ka hai. Jo step 0.02 ms leta hai par `loops=50000` hai, uski keemat lagbhag poora ek second hai."},
+  {"title": "Gap dhundho", "text": "Agar estimate 10 rows bolta hai aur actual 400,000, to optimizer galat information par kaam kar raha hai. `ANALYZE TABLE` chalao, aur bina index wale skewed columns ke liye histogram socho: `ANALYZE TABLE t UPDATE HISTOGRAM ON column;`"},
+  {"title": "Sat nav aur asli drive", "text": "`EXPLAIN` wo route hai jo sat nav suggest karta hai, estimated distance ke saath. `EXPLAIN ANALYZE` use stopwatch ke saath sach me chalana hai. Jab estimate 5 minute bole aur drive me ek ghanta lage, to map (statistics) purana hai ya route galat hai."},
+  {"title": "One-day GROUP BY ka plan, tree ki tarah", "root": {"label": "Temporary table se Aggregate", "sub": "GROUP BY user_id", "children": [
+    {"label": "viewed_at par Filter", "sub": "1,440 rows rakhta hai", "children": [{"label": "page_views par Table scan", "sub": "100,000 rows padhta hai"}]}
+  ]}, "caption": "Neeche se padho: 1,440 rows rakhne ke liye 100,000 rows padhi gayi (ek din ki, ek-per-minute wali rows). `viewed_at` par index scan ki jagah range read laga deta hai."},
+  {"text": "Slow queries dhundhna"},
+  {"title": "kahan dekhein", "notes": [
+    {"text": "Slow statements ko ek log file me likhta hai. Administrator account chahiye"},
+    {"text": "Seconds me. Naye connections nayi value uthate hain"},
+    {"text": "sys schema statements ko total time ke hisaab se summarise karta hai, sabse bhaari pehle"},
+    {"text": "Abhi kya chal raha hai, aur kitni der se"}
+  ]},
+  {"text": "Tuning ka routine"},
+  {"items": [
+    {"title": "Asli gunehgaar dhundho", "text": "Slow log ya sys views use karo. Total time se sort karo: 20 ms ki query jo million baar chali, 2 second ki ek report se zyada matter karti hai."},
+    {"title": "Reproduce karo aur measure karo", "text": "Realistic data par EXPLAIN ANALYZE chalao. 100 rows par plan 10 million ke baare me kuch nahi batata."},
+    {"title": "Rows examined ko rows returned se compare karo", "text": "10 return karne ke liye 500,000 examine karna matlab index ya rewrite chahiye."},
+    {"title": "Ek cheez fix karo", "text": "Index add ya change karo, condition rewrite karo, ya kam data fetch karo."},
+    {"title": "Phir se measure karo", "text": "Change tabhi rakho jab numbers sudhre hon, aur check karo ki writes ko nuksan nahi hua."}
+  ]},
+  {"text": "Common rewrites"},
+  {"left": {"title": "OFFSET pagination"}, "right": {"title": "Keyset pagination"}},
+  {"title": "Symptom aur fix", "head": ["Symptom", "Likely fix"], "rows": [
+    ["WHERE me column ke aaspaas function", "Range ki tarah rewrite karo, ya functional index add karo"],
+    ["Bade result par `Using filesort`", "Aisa index jo filter columns se match kare, phir sort columns"],
+    ["App se har row ke liye ek query (**N+1 problem**)", "Ek JOIN, ya ek `IN (...)` query"],
+    ["`SELECT *` jo bade columns laa raha hai", "Sirf wahi select karo jo use hota hai"],
+    ["Leading-wildcard search", "FULLTEXT index ya search engine"],
+    ["Bada OFFSET", "Keyset pagination"]
+  ]},
+  {"title": "Ek server setting jo jaanni chahiye", "text": "`innodb_buffer_pool_size` wo memory hai jo data aur index pages cache karne me lagti hai. Default sirf 128 MB hai. Jis machine par sirf MySQL chalta hai, wahan ise aam taur par RAM ka 50 se 75 percent set karte hain."},
+  {"text": "Andaza lagana tuning nahi hai. Pehle EXPLAIN, doosra change, teesra measure."},
+  {"q": "`EXPLAIN ANALYZE` plain `EXPLAIN` se kaise alag hai?", "options": ["Wo query execute karta hai aur actual timings aur row counts batata hai", "Wo sirf syntax check karta hai", "Wo table statistics dobara banata hai", "Wo missing indexes bana deta hai"], "why": "EXPLAIN ANALYZE statement ko sach me chalata hai. Statistics refresh karna ANALYZE TABLE ka kaam hai."},
+  {"title": "Interview corner", "items": [
+    {"q": "Ek query slow hai. Tum kya karoge?", "a": "Slow log me dhundhunga, EXPLAIN chalaunga (ya safe copy par EXPLAIN ANALYZE), access type, chosen key, rows examined aur Extra check karunga, phir index add ya adjust karunga ya query rewrite karunga, aur dobara measure karunga."},
+    {"q": "Using filesort ka kya matlab hai?", "a": "MySQL index se rows ko maanga hua order me nahi padh sakta, isliye unhe alag se sort karta hai. Ye memory me ho sakta hai ya disk par spill ho sakta hai."},
+    {"q": "MySQL tumhara index ignore kyun kar sakta hai?", "a": "Condition bahut saari rows match karti hai, table chhoti hai, column function me wrapped hai ya doosre type se compare ho raha hai, leftmost column missing hai, ya statistics purani hain."},
+    {"q": "N+1 query problem kya hai?", "a": "Ek query se list laana aur phir har item ke liye ek aur query chalana. Isko join ya ek `IN` query se replace karo."}
+  ]},
+  {"title": "Khud try karo", "text": "One-day query par `EXPLAIN ANALYZE` chalao, `CREATE INDEX idx_views_time ON page_views (viewed_at);` add karo aur dobara chalao. Sahi result ye hai ki 100,000 rows padhne wala table scan badalkar lagbhag 1,440 padhne wala index range scan ban jata hai, aur actual time saaf kam hota hai. Baad me index drop kar do."},
+  {"items": [
+    "EXPLAIN plan dikhata hai; EXPLAIN ANALYZE use chalata hai aur reality dikhata hai.",
+    "Pehle `type`, `key`, `rows` aur `Extra` check karo.",
+    "const, eq_ref, ref aur range achhe hain; badi table par ALL nahi.",
+    "Slow query log aur sys schema se gunehgaar dhundho.",
+    "N+1 queries, bade offsets aur indexed columns par functions fix karo.",
+    "Ek cheez badlo, phir dobara measure karo."
+  ]}
+ ]
+}

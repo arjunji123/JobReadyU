@@ -1,0 +1,154 @@
+{
+ "title": "Routing, layouts aur navigation",
+ "summary": "Folders URLs ban jaate hain, layouts apni jagah tike rehte hain, aur special files loading aur errors sambhalti hain.",
+ "part": "Part 1 · Foundations",
+ "blocks": [
+  {"text": "React Router me tum code me routes ki list likhte ho. Next.js me **folder structure hi route list hai**. Isse **file-system routing** kehte hain. Ek baar ye rule samajh aa jaye, to koi bhi Next.js project dekh kar uske URLs ek nazar me pata chal jaate hain."},
+  {"text": "Folders URL segments hain"},
+  {"text": "`app/` ke andar har folder ek **segment** hai, yaani URL me slashes ke beech ka hissa. Folder tabhi visit karne layak page banta hai jab usme `page.js` file ho."},
+  {"title": "File path se URL", "head": ["File", "URL"], "rows": [
+    ["`app/page.js`", "`/`"],
+    ["`app/about/page.js`", "`/about`"],
+    ["`app/blog/page.js`", "`/blog`"],
+    ["`app/blog/new/page.js`", "`/blog/new`"],
+    ["`app/blog/[slug]/page.js`", "`/blog/anything-here`"],
+    ["`app/blog/helpers.js`", "Koi URL nahi. Sirf special files routes hoti hain"]
+  ]},
+  {"text": "Kisi screen ka URL banne ke liye do cheezein chahiye: ek **folder** (wo path deta hai) aur uske andar `page.js` (wo use visit karne layak banata hai). Page ke bina folder bas ek hallway hai. Uske andar doosri files rakh sakte ho, wo public pages nahi banengi."},
+  {"title": "Filing cabinet ke folders", "text": "`app` ka har folder address ka ek step hai. `page` file wo sheet hai jo tum asal me padhte ho. `layout` file folder ka wo cover hai jo uske andar ki har sheet ke aas-paas bana rehta hai."},
+  {"text": "Layouts aur nesting"},
+  {"text": "`layout.js` apne folder ke aur uske neeche ke folders ke har page ko wrap karta hai. Layouts ek doosre ke andar nest hote hain, to blog section me sidebar ho sakta hai jabki baaki site me nahi."},
+  {"title": "app/blog/layout.js", "notes": [
+    {"text": "Next.js ka link component, neeche samjhaya hai."},
+    {"text": "Ya to ek page, ya ek aur gehra layout."},
+    {"text": "User blog pages ke beech jaye tab bhi screen par bana rehta hai."}
+  ]},
+  {"title": "/blog/new ke liye kya render hota hai", "layers": [
+    {"label": "app/layout.js", "sub": "root: html, body, header"},
+    {"label": "app/blog/layout.js", "sub": "sidebar"},
+    {"label": "app/blog/new/page.js", "sub": "form"}
+  ], "caption": "Bahar se andar. Har ek agle ko {children} me rakhta hai."},
+  {"text": "Sabse important behaviour: jab tum `/blog` se `/blog/new` par jaate ho, shared layouts **dobara render nahi hote aur state nahi khote**. Sirf page wala hissa badalta hai. Layout me rakhe search box ka text bana rehta hai. Agar tumhe aisa wrapper chahiye jo har navigation par dobara bane (jaise animation replay karni ho), to `layout.js` ki jagah `template.js` use karo."},
+  {"text": "Layouts tike rehte hain, templates restart hote hain. Ye ek line ek kaafi common interview question ka jawab hai."},
+  {"text": "Dynamic routes"},
+  {"text": "Har blog post ke liye ek folder to nahi bana sakte. Square brackets wala folder name **dynamic segment** hai: wo koi bhi value match karta hai, aur wo value tumhe `params` naam ke prop me milti hai. `my-first-post` jaisi readable URL value ko **slug** kehte hain."},
+  {"text": "Next.js 15 aur uske baad `params` ek **Promise** hota hai (aisi value jo baad me aati hai, jaise JavaScript topic me dekha tha). Isliye page ek `async` function hota hai aur tum use `await` karte ho. React ye allow karta hai kyunki page server par chalta hai."},
+  {"title": "app/blog/[slug]/page.js", "notes": [
+    {"text": "Server Components async ho sakte hain. Browser components nahi ho sakte."},
+    {"text": "Zaroori hai. params.slug seedha padhne se kaam nahi chalta."}
+  ]},
+  {"text": "`[slug]` address me ek khaali jagah hai. Ek file har post serve karti hai: visitor ne us jagah par jo type kiya, wo tumhare page ko `params.slug` ke roop me mil jaata hai. Ise user input samjho, kyunki wahan koi bhi kuch bhi type kar sakta hai, isliye \"aisa koi post nahi\" wala case handle karo."},
+  {"text": "Kyunki `slug` ki value tabhi pata chalti hai jab koi visit kare, Next.js ko kuch dikhane ke liye chahiye jab tak wo kaam kar raha hai. Page ke bagal me `loading.js` add karo. Iske bina (ya neeche wale `<Suspense>` boundary ke bina) build `<Suspense>` ke bahar data access hone wale error ke saath ruk jaata hai."},
+  {"title": "app/blog/[slug]/loading.js", "notes": [
+    {"text": "Upar wala page abhi kaam kar raha ho tab turant dikhta hai."}
+  ]},
+  {"title": "Dynamic segment patterns", "head": ["Folder", "Kya match karta hai", "params"], "rows": [
+    ["`blog/[slug]`", "`/blog/hello`", "`{ slug: 'hello' }`"],
+    ["`docs/[...path]`", "`/docs/a/b`", "`{ path: ['a','b'] }`"],
+    ["`docs/[[...path]]`", "`/docs` aur `/docs/a`", "`{}` ya ek array"]
+  ]},
+  {"text": "**Query string** (`?` ke baad ka hissa, jaise `/search?q=react`) ek doosre prop `searchParams` me aati hai. Ye bhi ek Promise hai."},
+  {"title": "app/search/page.js", "notes": [
+    {"text": "Andar kuch bhi wait kar raha ho to fallback dikhata hai."},
+    {"text": "Promise ko yahan await kiye bina neeche pass kar do."},
+    {"text": "Boundary ke andar wait karo, taaki heading turant dikhe."}
+  ]},
+  {"text": "`<Suspense>` React ka wo feature hai jo apne children kisi cheez ka wait kar rahe hon to ek **fallback** (temporary UI) dikhata hai. `loading.js` file bas Next.js ka tumhare page ko tumhare liye `<Suspense>` me wrap kar dena hai."},
+  {"text": "Pages ke beech jaana"},
+  {"text": "Navigation ke liye `<Link>` use karo. Plain `<a>` tag poora page reload kar deta hai aur saari state phenk deta hai. `<Link>` sirf badla hua hissa swap karta hai, aur production me jin routes ke links screen par dikh rahe hon unhe **prefetch** (pehle se load) kar leta hai."},
+  {"left": {"title": "Full reload"}, "right": {"title": "Fast client navigation"}},
+  {"text": "Kabhi tum code se navigate karte ho, ya menu item highlight karne ke liye current URL jaanna hota hai. Ye tools React **hooks** hain, aur hooks sirf un components me chalte hain jo browser me chalte hain. Tum file ki pehli line me `'use client'` likh kar use isme opt in karte ho. Lecture 3 me iska asli matlab aayega."},
+  {"title": "components/Nav.js", "notes": [
+    {"text": "Zaroori hai kyunki hum hooks aur onClick use kar rahe hain."},
+    {"text": "App Router ke hooks. next/router nahi, wo purana wala hai."},
+    {"text": "Current path, jaise /blog."},
+    {"text": "Ye bhi milte hain: push, replace, refresh, prefetch."}
+  ]},
+  {"title": "Kaunsa navigation tool?", "head": ["Situation", "Use karo"], "rows": [
+    ["User click karke kahin jaata hai", "`<Link href>`"],
+    ["Click handler ka kaam khatam hone ke baad", "Client component me `router.push()`"],
+    ["Server code ko user ko kahin bhejna hai", "`next/navigation` se `redirect()`"],
+    ["URL hamesha ke liye move ho gaya", "`permanentRedirect()` ya config me `redirects`"]
+  ]},
+  {"text": "Agar koi component `useSearchParams()` ya `usePathname()` call kare aur build missing boundary ki shikayat kare, to us component ko `<Suspense>` me wrap karo. Inki values URL par depend karti hain, jo page build hote waqt pata nahi hota."},
+  {"text": "Loading, error aur not-found files"},
+  {"text": "Special files har folder ko apni waiting aur failure states khud describe karne deti hain."},
+  {"head": ["File", "Kab dikhti hai"], "rows": [
+    ["`loading.js`", "Neeche ka page abhi wait kar raha hai"],
+    ["`error.js`", "Rendering ke dauran koi error throw hua"],
+    ["`not-found.js`", "`notFound()` call hua"],
+    ["`global-error.js`", "Root layout khud fail ho gaya"]
+  ]},
+  {"title": "app/blog/error.js", "notes": [
+    {"text": "Error boundaries browser me chalni chahiye."},
+    {"text": "retry fail hue hisse ko dobara fetch aur render karta hai."},
+    {"text": "Production me server error messages chhupa diye jaate hain. Ye ID tumhare server logs se match karti hai."}
+  ]},
+  {"text": "**Error boundary** ek wrapper hai jo apne andar ke components ke errors pakadta hai, taaki ek toota hua section poore app ko blank na kare. `error.js` apne folder aur uske neeche ke errors pakadta hai, lekin apne bagal ke `layout.js` ke nahi. Click handlers me throw hue errors bhi nahi pakde jaate, unhe `try`/`catch` se handle karo."},
+  {"title": "app/blog/[slug]/page.js", "notes": [
+    {"text": "Tumhara apna function. Lecture 4 use caching ke saath likhta hai."},
+    {"text": "Rendering rok deta hai aur sabse paas wala not-found.js dikhata hai."}
+  ]},
+  {"text": "`app/` ke top par `not-found.js` un URLs ko bhi handle karta hai jo kisi route se match hi nahi karte. Ek baarik baat: agar `notFound()` chalne se pehle page ka kuch hissa browser ko bheja ja chuka ho, to HTTP status code 200 hi rehta hai, aur Next.js ek tag laga deta hai jo search engines ko ise index na karne ko kehta hai."},
+  {"title": "Special files ek doosre ko kaise wrap karti hain", "layers": [
+    {"label": "layout.js", "sub": "sabse bahar"},
+    {"label": "template.js"},
+    {"label": "error.js", "sub": "error boundary"},
+    {"label": "loading.js", "sub": "Suspense boundary"},
+    {"label": "not-found.js"},
+    {"label": "page.js", "sub": "sabse andar"}
+  ], "caption": "Layout error.js ke bahar hai, isliye error.js layout ke errors nahi pakad sakta."},
+  {"text": "Bade apps ko organise karna"},
+  {"title": "Folder name conventions", "head": ["Syntax", "Effect"], "rows": [
+    ["`(marketing)/`", "**Route group**: files ko group karta hai, URL ka hissa nahi hota"],
+    ["`_components/`", "**Private folder**: kabhi routable nahi hota"],
+    ["`@modal/`", "**Parallel route**: ek named slot jise layout page ke bagal me render karta hai"],
+    ["`(.)photo/`", "**Intercepting route**: kisi route ko current page ke upar modal ki tarah dikhata hai"]
+  ]},
+  {"text": "Shuru me route groups kaam ke hote hain. `app/(marketing)/pricing/page.js` abhi bhi `/pricing` hai, lekin group ka apna layout ho sakta hai, `app/(app)/dashboard` se alag. Aakhri do rows advanced hain; bas ye jaan lo ki wo hain, jaise koi photo jo modal me khule par uska apna shareable URL ho. Parallel slot ko apne fallback ke liye `default.js` file chahiye."},
+  {"title": "Tumhare page ki state yaad rakhi jaati hai", "text": "Cache Components on hone par, Next.js jis page ko tum chhodte ho use destroy karne ki jagah chhupa deta hai (React `<Activity>` se). Wapas aao to adha type kiya input wahin milta hai. Agar navigate karne ke baad koi dropdown khula rehta hai, to wajah yahi hai: use effect cleanup me ya link click par band karo."},
+  {"text": "Ek se zyada language"},
+  {"text": "Site ko kai languages me dikhana **internationalisation** (i18n) kehlata hai. App Router me aam design language ko URL me rakhta hai: apne routes `app/[lang]/` ke neeche le jao, us language ka text server par load karo, aur proxy (ek file jisse tum lecture 7 me miloge) visitor ko `/about` se `/en/about` ya `/hi/about` par bhej de. `next-intl` jaisi libraries plurals aur date formats sambhalti hain."},
+  {"title": "app/[lang]/page.js", "notes": [
+    {"text": "Language bas ek dynamic segment hai"},
+    {"text": "/xx jaisa unsupported code 404 deta hai"}
+  ]},
+  {"text": "Sab ek saath: ek blog index"},
+  {"title": "app/blog/page.js", "notes": [
+    {"text": "{ slug, title } ka array return karta hai. Lecture 4 me likha jaayega."},
+    {"text": "Wahi key rule jo kisi bhi React list ka hota hai."},
+    {"text": "Wo URL banata hai jise [slug] folder match karega."}
+  ]},
+  {"text": "Jab tak tum shuruaati lectures me ho, `lib/posts.js` ki jagah kuch lines rakh sakte ho jo hard-coded array return karti hain. Routing bilkul waise hi behave karegi."},
+  {"title": "lib/posts.js (temporary version)", "notes": [
+    {"text": "Pehle se async hai, to baad me database lagane se callers nahi badalte."},
+    {"text": "null hamara \"not found\" ka signal hai."}
+  ]},
+  {"text": "Apne URL wala modal"},
+  {"title": "Parallel plus intercepting routes", "root": {"label": "app/", "children": [
+    {"label": "layout.js", "sub": "modal render karta hai"},
+    {"label": "@modal/", "children": [
+      {"label": "default.js", "sub": "null return karta hai"},
+      {"label": "(.)photos/[id]", "sub": "modal view"}
+    ]},
+    {"label": "photos/[id]/", "sub": "full page"}
+  ]}, "caption": "Link click karo: modal dikhta hai. URL seedha kholo: full page dikhta hai."},
+  {"text": "Root layout slot ko usi naam ke prop ke roop me paata hai, `{ children, modal }`, aur dono render karta hai. Ye tumhe zyada nahi chahiye hoga, par social feeds aur shop galleries ise use karti hain."},
+  {"q": "Kaunsa file path URL `/pricing` banata hai?", "options": ["app/(marketing)/pricing/page.js", "app/pricing.js", "app/_pricing/page.js", "app/marketing/pricing/page.js"], "why": "Parentheses route group banate hain jo URL se hata diya jaata hai. Private folder (underscore) routable nahi hota, aur page sirf page.js se banta hai."},
+  {"q": "Ek user `app/blog/layout.js` ke andar ke search box me type karta hai, phir doosre blog page par click karta hai. Text ka kya hota hai?", "options": ["Clear ho jaata hai", "Bana rehta hai, kyunki layout dobara nahi banta", "App reload ho jaata hai", "URL me chala jaata hai"], "why": "Shared layouts apne andar ke pages ke beech navigation me apni state banaye rakhte hain."},
+  {"title": "Khud try karo", "text": "`/blog` aur `/blog/[slug]` banao, saath me ek `not-found.js`. Sahi result: jaana-pehchana slug apna post dikhaye, anjaan slug jo `notFound()` call kare wo tumhara not-found page dikhaye, aur data function me ek second ka delay daalne par `loading.js` dikhe."},
+  {"title": "Routing questions", "items": [
+    {"q": "Layout vs template?", "a": "Layout navigations ke beech bana rehta hai aur state rakhta hai. Template har navigation par naya instance leta hai, to state reset ho jaati hai aur effects dobara chalte hain."},
+    {"q": "Dynamic route kaise banate ho aur uski value kaise padhte ho?", "a": "Folder ka naam `[id]` rakho, phir page ke andar `const { id } = await params`. Current versions me `params` ek Promise hai."},
+    {"q": "error.js ko Client Component kyun hona padta hai?", "a": "Ye ek React error boundary hai jisme interactive recovery button hota hai, aur error boundaries browser me chalti hain."},
+    {"q": "Prefetching kya karta hai?", "a": "Production me, jab link screen par dikhta hai to Next.js linked route ke hisse pehle se load kar leta hai, to click instant lagta hai."}
+  ]},
+  {"items": [
+    "Folders URL segments hain. `page.js` unhe visit karne layak banata hai.",
+    "Layouts nest hote hain aur state rakhte hain. Templates reset karte hain.",
+    "`[slug]` dynamic hai. `await params` aur `await searchParams`.",
+    "`loading.js`, `error.js` aur `not-found.js` har folder ke hisaab se states sambhalte hain.",
+    "Clicks ke liye `<Link>`, client code me `useRouter`, server par `redirect()`."
+  ]}
+ ]
+}

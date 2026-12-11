@@ -1,0 +1,170 @@
+{
+ "title": "Operators, conditions aur loops",
+ "summary": "if, switch, for aur while se decisions lo aur kaam ko repeat karo.",
+ "part": "Part 1 · Shuruaat",
+ "blocks": [
+  {"text": "Operators"},
+  {"text": "**Operator** values ko combine karta hai. **Condition** wo expression hai jo ya to `true` hota hai ya `false`."},
+  {"title": "Operators jo tum roz use karoge", "head": ["Group", "Operators", "Note"], "rows": [
+    ["Arithmetic", "`+ - * / %`", "`%` remainder hai: `7 % 3` 1 hota hai"],
+    ["Compare", "`== != < <= > >=`", "Objects ke liye `==` references compare karta hai"],
+    ["Logic", "`&& || !`", "`&&` aur `||` jaldi ruk jaate hain (short circuit)"],
+    ["Assign", "`= += -= *= /=`", "`x += 5` ka matlab `x = x + 5`"],
+    ["Step", "`++ --`", "`i++` purani value deta hai, `++i` nayi"],
+    ["Ternary", "`cond ? a : b`", "Ek line ka if jo value produce karta hai"]
+  ]},
+  {"text": "Arithmetic ke traps"},
+  {"title": "Division, remainder aur precedence", "notes": [
+    {"text": "Multiplication addition se pehle hota hai, jaise school me."},
+    {"text": "Brackets order ko override karte hain. Shak ho to hamesha lagao."},
+    {"text": "Remainder left side ka sign leta hai."},
+    {"text": "Decimal division by zero throw nahi karta. Whole number division by zero karta hai."}
+  ]},
+  {"title": "Evaluation ka order, sabse strong pehle", "head": ["Level", "Operators"], "rows": [
+    ["1", "`!`, `++`, `--`, casts"],
+    ["2", "`*`, `/`, `%`"],
+    ["3", "`+`, `-`"],
+    ["4", "`<`, `<=`, `>`, `>=`"],
+    ["5", "`==`, `!=`"],
+    ["6", "`&&`"],
+    ["7", "`||`"],
+    ["8", "`? :`, phir `=`, `+=` aur saathi"]
+  ]},
+  {"text": "Comparison ko yes ya no sawaal ki tarah padho. `score >= 50` poochta hai \"kya score 50 ya usse zyada hai?\" aur jawab ek `boolean` hota hai. Is jawab ko tum kisi bhi aur value ki tarah variable me store kar sakte ho."},
+  {"title": "Conditions values hoti hain", "notes": [
+    {"text": "2 se divide karne ke baad jo remainder 0 nahi hai, matlab odd."},
+    {"text": "`&&` ko dono sides true chahiye. Tum `13 <= n <= 19` nahi likh sakte."},
+    {"text": "`!` true ko false bana deta hai."}
+  ]},
+  {"title": "Do conditions ko combine karna", "head": ["a", "b", "`a && b` (and)", "`a || b` (or)"], "rows": [
+    ["true", "true", "true", "true"],
+    ["true", "false", "false", "true"],
+    ["false", "true", "false", "true"],
+    ["false", "false", "false", "false"]
+  ]},
+  {"text": "Short circuit ka matlab hai ki jaise hi jawab pakka ho jaata hai, Java padhna band kar deta hai. `and` me ek false se baat khatam. `or` me ek true se. Isiliye tum safely likh sakte ho `x != null && x.length() > 0`, jahan `null` ka matlab hai \"ye variable kisi object ko point nahi karta\"."},
+  {"text": "Decisions lena"},
+  {"title": "if, else if, else", "notes": [
+    {"text": "Conditions upar se check hoti hain. Sirf pehli true branch chalti hai."},
+    {"text": "72, 80 ya usse zyada nahi hai, par 50 ya usse zyada hai."},
+    {"text": "Ternary operator do values me se ek chunta hai."}
+  ]},
+  {"title": "Upar ki if chain score 72 ke liye kaise decide karti hai", "caption": "Order matter karta hai. Agar tum pehle `score >= 50` test karo, to 90 ka score Pass print karega aur Excellent branch kabhi chalegi hi nahi.", "steps": [
+    {"label": "score >= 80 ?", "sub": "nahi, wo block skip"},
+    {"label": "score >= 50 ?", "sub": "haan"},
+    {"label": "print Pass", "sub": "sirf ye block chalao"},
+    {"label": "else ke aage kood jao", "sub": "neeche se continue"}
+  ]},
+  {"title": "Conditions me galtiyan", "head": ["Tumne likha", "Problem", "Likho"], "rows": [
+    ["`if (passed = true)`", "Akela `=` assign karta hai, isliye condition hamesha true hoti hai", "`if (passed)`"],
+    ["`if (age > 18);`", "Fizool semicolon `if` ko khatam kar deta hai, aur block hamesha chalta hai", "Semicolon hata do"],
+    ["`if (name == \"Asha\")`", "Text nahi, ye compare karta hai ki kaun sa object", "`if (name.equals(\"Asha\"))`"],
+    ["`if` ke baad do lines braces ke bina", "Sirf pehli line `if` ki hai", "Hamesha braces use karo"]
+  ]},
+  {"text": "Jab tum **ek value** ko fixed choices ki list se compare karte ho, to lambi `else if` chain shor machane lagti hai. `switch` wahi baat ek chhoti lookup list ki tarah kehta hai."},
+  {"title": "switch expression (Java 14)", "notes": [
+    {"text": "Switch ek value produce karta hai, jo `hours` me assign hoti hai."},
+    {"text": "Arrow form kabhi agle case me fall through nahi karta."},
+    {"text": "`default` baaki sab cover karta hai."}
+  ]},
+  {"title": "Jab ek case ko kai lines chahiye: yield", "notes": [
+    {"text": "82 / 10 is 8, whole number division ki wajah se."},
+    {"text": "`yield` se switch expression ke andar ka block apni value wapas deta hai."}
+  ]},
+  {"title": "Purana switch fall through karta hai", "text": "Purane `case X:` form me, jab tak tum `break` na likho, execution agle case me chalta jaata hai. Arrow form ko prefer karo."},
+  {"text": "Kaam ko repeat karna"},
+  {"title": "Loop ke teen type", "notes": [
+    {"text": "Start, condition, step. Jab count pata ho tab use karo."},
+    {"text": "Har round se pehle check karta hai, isliye zero baar bhi chal sakta hai."},
+    {"text": "Pehle body chalata hai, isliye kam se kam ek baar zaroor chalta hai."}
+  ]},
+  {"text": "`for` header ke teen parts teen alag waqt par padhe jaate hain. Pehla ek baar chalta hai. Doosra har round se pehle poocha jaata hai. Teesra har round ke baad chalta hai. Wo ek line par hain par ek saath nahi hote."},
+  {"title": "for loop kaise chalta hai", "steps": [
+    {"label": "Start", "sub": "i = 1"},
+    {"label": "Check", "sub": "i <= 3 ?"},
+    {"label": "Body", "sub": "print i"},
+    {"label": "Step", "sub": "i++"},
+    {"label": "Check", "sub": "phir se"}
+  ]},
+  {"title": "Wahi loop, round by round", "head": ["Moment", "i", "`i <= 3`", "Ab tak printed"], "rows": [
+    ["Pehla check", "1", "true", "1"],
+    ["`i++` ke baad", "2", "true", "1 2"],
+    ["`i++` ke baad", "3", "true", "1 2 3"],
+    ["`i++` ke baad", "4", "false, loop khatam", "1 2 3"]
+  ]},
+  {"title": "Kaun sa loop uthayein", "head": ["Loop", "Condition kab check hoti hai", "Kab use karein"], "rows": [
+    ["`for`", "Har round se pehle", "Tumhe pata hai kitne rounds chahiye"],
+    ["`while`", "Har round se pehle", "Jab tak kuch badal na jaye tab tak repeat karna hai"],
+    ["`do while`", "Har round ke baad", "Body kam se kam ek baar chalni chahiye, jaise menu dikhana"]
+  ]},
+  {"text": "`break` loop ko turant chhod deta hai. `continue` agle round par skip kar deta hai."},
+  {"title": "Ek security gate", "text": "`if` ek guard hai jo ek ticket check karta hai. Loop wahi guard hai jo poori queue ko ek ek karke nipta raha hai."},
+  {"text": "Loops ke andar loops"},
+  {"text": "Ek loop doosre ke andar ho sakta hai. Outer loop ke har ek round ke liye inner loop poora chalta hai."},
+  {"title": "Ek chhota pattern", "notes": [
+    {"text": "Outer loop row chunta hai."},
+    {"text": "Inner loop utni baar chalta hai jitna row number hai."},
+    {"text": "Har row ke baad agli line par jao."}
+  ]},
+  {"text": "break aur continue"},
+  {"title": "Skip karna aur rukna", "notes": [
+    {"text": "Even numbers is round ka baaki hissa skip kar dete hain."},
+    {"text": "7 se upar ka pehla odd number loop ko khatam kar deta hai."}
+  ]},
+  {"title": "Star pattern me inner loop ke rounds", "caption": "Har row me col 1 se dobara shuru hota hai.", "rows": [
+    {"label": "row 1"},
+    {"label": "row 2"},
+    {"label": "row 3"}
+  ]},
+  {"title": "Number ke digits par kaam karna", "notes": [
+    {"text": "`% 10` aakhri digit chunta hai."},
+    {"text": "`/ 10` aakhri digit hata deta hai, kyunki whole number division fraction gira deta hai."}
+  ]},
+  {"title": "i++ aur ++i", "notes": [
+    {"text": "Purani value 5 deta hai, phir i ko 6 kar deta hai."},
+    {"text": "Pehle i ko 7 karta hai, phir 7 deta hai."}
+  ]},
+  {"text": "Values ke group par loop chalana"},
+  {"text": "Loop ka ek chautha form bhi hai, **for-each** loop. Ye array ya collection ki har value ko bina counter ke visit karta hai, isliye galat ho sakne wala koi index hi nahi hota."},
+  {"title": "for-each aur labelled break", "notes": [
+    {"text": "Ise \"prices me har price ke liye\" ki tarah padho."},
+    {"text": "Label outer loop ko naam deta hai."},
+    {"text": "Dono loops se bahar nikalta hai. Seedha break sirf inner se nikalta."}
+  ]},
+  {"text": "Loop ko kaagaz par trace karna"},
+  {"title": "sum = sum + i, i ke liye 1 se 4 tak", "head": ["Round", "i", "sum pehle", "sum baad me"], "rows": [
+    ["1", "1", "0", "1"],
+    ["2", "2", "1", "3"],
+    ["3", "3", "3", "6"],
+    ["4", "4", "6", "10"]
+  ]},
+  {"text": "Aisi table likhna loop ka bug dhoondhne ka sabse tez tareeka hai. Interviewers tumhe ye karte dekhna pasand karte hain."},
+  {"title": "Recipe follow karna", "text": "\"Agar aata chipchipa hai, to aur aata daalo\" ek condition hai. \"Smooth hone tak goondho\" ek while loop hai. \"Barah rotis belo\" ek for loop hai, kyunki shuru karne se pehle tumhe count pata hai."},
+  {"text": "Sab ko jodna: FizzBuzz samjhein"},
+  {"text": "Ye chhota puzzle upar ki har cheez use karta hai aur asli interviews me poocha jaata hai. Ek idea jo dhoondhna hai wo tests ka order hai: 15 jaisa number 3 ka bhi multiple hai, 5 ka bhi aur dono ka bhi, isliye sabse specific test pehle aana chahiye."},
+  {"title": "1 se 15 ke liye FizzBuzz", "notes": [
+    {"text": "3 aur 5 dono se divisible. Ise pehle test karo."},
+    {"text": "Tabhi pahunchta hai jab number 15 ka multiple nahi hai."}
+  ]},
+  {"title": "Chain me teen rounds follow karna", "head": ["i", "`% 15`", "`% 3`", "`% 5`", "Printed"], "rows": [
+    ["5", "nahi", "nahi", "haan", "Buzz"],
+    ["9", "nahi", "haan", "check nahi hua", "Fizz"],
+    ["15", "haan", "check nahi hua", "check nahi hua", "FizzBuzz"]
+  ]},
+  {"title": "Off by one", "text": "Array 0 se numbered values ki ek row hai (do lectures baad), aur `array.length` batata hai ki usme kitni hain. `i <= array.length` ek round zyada chalata hai. Arrays ke liye condition lagbhag hamesha `i < array.length` hoti hai."},
+  {"title": "Khud try karo", "text": "7 ka multiplication table print karo. Phir 1 se 30 tak numbers print karo, 3 ke multiples ki jagah `Fizz`, 5 ke multiples ki jagah `Buzz` aur dono ke multiples ki jagah `FizzBuzz` likhkar."},
+  {"text": "Agar loop kabhi khatam na ho, to check karo ki condition me jo cheez hai wo body ke andar asal me badalti bhi hai ya nahi."},
+  {"q": "`for (int i = 0; i < 5; i += 2)` me body kitni baar chalti hai?", "options": ["3", "2", "5", "4"], "why": "i ki values 0, 2 aur 4 hoti hain. Jab i 6 ho jaata hai to condition false ho jaati hai."},
+  {"q": "`x` null ho to `if (x != null && x.length() > 0)` me kya hota hai?", "options": ["NullPointerException", "Condition false hoti hai aur `length()` call nahi hota", "Condition true hoti hai", "Compile error"], "why": "`&&` left side false hote hi ruk jaata hai."},
+  {"title": "Interview questions", "items": [
+    {"q": "Booleans par `&` aur `&&` me kya fark hai?", "a": "`&&` short circuit karta hai: left false ho to right side skip ho jaati hai. `&` hamesha dono sides evaluate karta hai."},
+    {"q": "`int x = 5; x = x++;` ke baad x me kya rehta hai?", "a": "5. `x++` purani value return karta hai, x ko 6 karta hai, aur phir assignment purani value 5 ko wapas likh deta hai."}
+  ]},
+  {"items": [
+    "`if` chains sirf pehli true branch chalati hain",
+    "Arrows ke saath switch expressions use karo",
+    "Counted loops ke liye `for`, condition driven ke liye `while`",
+    "`&&` aur `||` jaldi ruk jaate hain"
+  ]}
+ ]
+}

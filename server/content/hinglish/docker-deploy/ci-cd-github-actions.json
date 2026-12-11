@@ -1,0 +1,139 @@
+{
+ "title": "GitHub Actions ke saath CI/CD",
+ "summary": "Har push par ek robot se test, build aur release karwao, har baar ek jaise tareeke se.",
+ "part": "Part 4 · Ship it",
+ "blocks": [
+  {"text": "Haath se release karna galat ho jata hai"},
+  {"text": "Manual releases yaad par depend karte hain: tests chalao, build karo, copy karo, restart karo. Ek thaki hui shaam ek step skip ho jata hai. Automation wahi steps wahi order me har baar karta hai."},
+  {"text": "**Repository** tumhara project hai jaise Git use store karta hai, aur GitHub ek website hai jo repositories host karti hai. **Commit** ek saved change hai, aur **push** tumhare commits GitHub par bhejta hai. **Branch** kaam ki alag line hai, aur `main` aam taur par wo hoti hai jo live jati hai. **Pull request** review ke baad ek branch ko doosri me merge karne ki request hai."},
+  {"title": "Teen phrases jo ek jaise sunai dete hain", "head": ["Phrase", "Matlab", "Button kaun dabata hai?"], "rows": [
+    ["**Continuous Integration** (CI)", "Har change aksar merge hota hai aur automatically check hota hai", "Koi nahi"],
+    ["**Continuous Delivery** (CD)", "Har achha change package hokar release ke liye ready rehta hai", "Ek insaan approve karta hai"],
+    ["**Continuous Deployment** (CD)", "Har achha change apne aap live ho jata hai", "Koi nahi"]
+  ]},
+  {"title": "Wo pipeline jo hum banayenge", "steps": [
+    {"label": "Push"},
+    {"label": "Test", "sub": "kya ab bhi chalta hai?"},
+    {"label": "Image build", "sub": "commit se tag karo"},
+    {"label": "Publish", "sub": "registry me"},
+    {"label": "Deploy", "sub": "server use pull karta hai"}
+  ]},
+  {"title": "Factory ki inspection line", "text": "Har part wahi stations wahi order me paar karta hai: check, pack, ship. Kharab part apne station par ruk jata hai aur truck tak nahi pahunchta. Workflow file us line ka layout hai, aur runner ek saaf workbench hai jo har job ke liye lagta hai aur baad me hata diya jata hai."},
+  {"text": "GitHub Actions ke hisse"},
+  {"text": "**GitHub Actions** GitHub me built-in automation hai. Ye aksar **token** use karta hai, program ke liye ek temporary password. Tum use `.github/workflows/` ke andar YAML files me describe karte ho."},
+  {"title": "Workflow, jobs, steps", "root": {
+    "label": "workflow",
+    "sub": "ek YAML file",
+    "children": [
+     {"label": "job: test", "sub": "apni fresh machine par chalta hai", "children": [
+       {"label": "step: code lo"},
+       {"label": "step: tests chalao"}
+     ]},
+     {"label": "job: publish", "sub": "needs: test", "children": [
+       {"label": "step: build aur push"}
+     ]}
+    ]
+  }},
+  {"head": ["Word", "Matlab"], "rows": [
+    ["**Event** (`on`)", "Jo workflow start karta hai, jaise push"],
+    ["**Job**", "Steps ka group. Jobs parallel chalte hain jab tak ek doosre ko `needs` na kare"],
+    ["**Runner**", "Wo temporary machine jo job chalati hai"],
+    ["**Step**", "Ek command (`run`) ya ek reusable action (`uses`)"],
+    ["**Action**", "Kisi ka publish kiya ready-made step, jaise `actions/checkout`"]
+  ]},
+  {"text": "Tumhare push aur green tick ke beech kya hota hai"},
+  {"title": "Ek workflow run", "messages": [
+    {"text": "git push"},
+    {"text": ".github/workflows padho, \"on\" match karo"},
+    {"text": "job ke liye fresh machine start karo"},
+    {"text": "checkout, Node set up, npm ci, npm test"},
+    {"text": "har step apna exit code report karta hai"},
+    {"text": "commit par green tick ya red cross"}
+  ]},
+  {"text": "Step ke andar wahi rule chalta hai jo kisi bhi shell me: exit code 0 pass, baaki sab fail. Isliye `npm test` ko test fail hone par error ke saath exit karna chahiye, jo test runners default me karte hain."},
+  {"text": "Test karne ke liye kuch"},
+  {"text": "Workflow `npm test` chalata hai, isliye `package.json` me `test` script chahiye. Node me test runner built-in hai."},
+  {"title": "health.test.js", "notes": [
+    {"text": "Node me built-in: kuch install nahi karna."},
+    {"text": "Real project me tum ise apni app se import karoge."},
+    {"text": "Values alag hon to test fail hota hai, aur job bhi."}
+  ]},
+  {"text": "`package.json` me `\"scripts\": { \"test\": \"node --test\" }` add karo. Pehle apne laptop par `npm test` chalao. Runner wahi dohrata hai jo tum khud kar sakte ho."},
+  {"text": "Step 1: har change ko test karo"},
+  {"title": ".github/workflows/ci.yml", "notes": [
+    {"text": "Proposed changes ke liye chalao, merge hone se pehle."},
+    {"text": "Is run ka automatic access token sirf code padh sakta hai."},
+    {"text": "Fresh Ubuntu machine, baad me phenk di jati hai."},
+    {"text": "Ek throwaway database jo sirf is job ke liye jeeta hai."},
+    {"text": "Runner khali start hota hai. Ye tumhari repository download karta hai."},
+    {"text": "Time bachane ke liye downloaded packages runs ke beech rakho."},
+    {"text": "Koi bhi step fail ho to job fail hota hai aur aage ke steps skip ho jaate hain."}
+  ]},
+  {"text": "Pull request par red cross robot ki badtameezi nahi hai. Usne tumhare users se pehle kuch pakda. Shukriya bolo aur log padho."},
+  {"q": "Ek workflow ke do jobs me koi needs setting nahi hai. Wo kaise chalte hain?", "options": ["Parallel me, alag runners par", "Ek ke baad ek, file ke order me", "Ek hi folder me, files share karke", "Sirf ek chalta hai"], "why": "Jobs by default independent hote hain. Ek ko doosre ke baad rakhne ke liye `needs` use karo."},
+  {"text": "Step 2: image build aur publish karo"},
+  {"text": "Server ko ek jagah chahiye jahan se wo tumhari image download kare. **GitHub Container Registry** (`ghcr.io`) tumhari repository se juda registry hai. Har image ko commit identifier se tag karo (ek unique code jise **SHA** kehte hain), taaki tumhe hamesha pata rahe ki kaunsa code chal raha hai."},
+  {"title": "jobs: ke neeche add karo", "notes": [
+    {"text": "Tabhi publish karo jab tests pass hue ho."},
+    {"text": "Sirf main branch ke liye, pull requests ke liye kabhi nahi."},
+    {"text": "Sirf ye job images upload kar sakta hai."},
+    {"text": "Har run ke liye GitHub ka banaya token. Tumhe ise banana ya store nahi karna."},
+    {"text": "asha ki jagah apna account name daalo. Image names lowercase hone chahiye."},
+    {"text": "Pichhle runs ki layers reuse karo, kyunki har runner khali start hota hai."}
+  ]},
+  {"text": "Step 3: deploy karo"},
+  {"text": "Ek single server ke liye runner SSH se login karke use nayi image pull karne ko keh sakta hai. Server ke paas ek compose file hoti hai jisme `image: ghcr.io/asha/notes-api:${IMAGE_TAG}` hota hai aur ek `.env` file jisme `IMAGE_TAG=` wali line hoti hai. Agla lecture us server ko taiyaar karta hai."},
+  {"title": "jobs: ke neeche add karo", "notes": [
+    {"text": "GitHub environment ke apne secrets ho sakte hain aur wo kisi insaan ki approval maang sakta hai. Approvals ki availability tumhare plan aur repository visibility par depend karti hai."},
+    {"text": "Production par do deploys kabhi ek saath mat chalao."},
+    {"text": "Dedicated deploy user ki private key, encrypted secret ki tarah store."},
+    {"text": "Server ka fingerprint, taaki koi tumhe impostor se baat karwane me na phansa sake."},
+    {"text": "Tag line update karo, image download karo, restart karo, aur tab tak wait karo jab tak services running aur healthy na ho jayein."}
+  ]},
+  {"title": "Merge ke baad kya hota hai", "messages": [
+    {"text": "workflow start"},
+    {"text": "test"},
+    {"text": "image:sha push"},
+    {"text": "ssh: tag update"},
+    {"text": "image:sha pull"},
+    {"text": "healthy"}
+  ]},
+  {"title": "Anjaano ka code tumhare secrets ke saath chalta hai", "text": "Action ek aisa code hai jo tumne nahi likha. Jaane-maane actions use karo, token ko kam se kam zaroori permission do, aur third-party actions ke liye `@v4` jaise badal sakne wale tag ke badle poora commit SHA pin karo."},
+  {"text": "Secrets logs me masked hote hain, par is par bharosa mat karo. Kisi secret ko chalaki se bhes badalkar print karo to mask use pehchanega nahi."},
+  {"text": "Walkthrough: commit a1b2c3d ko production tak follow karo"},
+  {"title": "Ek merge, teen jobs (SHA chhota kiya gaya hai)", "head": ["Job", "Input", "Kya banata hai", "Fail ho to"], "rows": [
+    ["`test`", "`a1b2c3d` par code", "Pass ya fail", "Aur kuch nahi chalta"],
+    ["`publish`", "Wahi code", "`ghcr.io/asha/notes-api:a1b2c3d`", "Deploy nahi; purana version serve karta rehta hai"],
+    ["`deploy`", "Wo tag", "`.env` me `IMAGE_TAG=a1b2c3d`, containers dobara bane", "Log padho; pichhla tag wapas set karo"]
+  ]},
+  {"title": "Shuru se aakhir tak wahi artefact", "caption": "Production ke liye rebuild karne ka matlab hota wo cheez ship karna jise tumne kabhi test hi nahi kiya.", "steps": [
+    {"label": "commit a1b2c3d"},
+    {"label": "image :a1b2c3d", "sub": "ek baar built"},
+    {"label": "staging", "sub": ":a1b2c3d chalata hai"},
+    {"label": "production", "sub": "bilkul wahi image chalata hai"}
+  ]},
+  {"text": "Jab pipeline fail ho"},
+  {"head": ["Symptom", "Sambhavit wajah"], "rows": [
+    ["Workflow kabhi start nahi hota", "File `.github/workflows/` me nahi hai, YAML indentation error hai, ya branch `on` se match nahi karti"],
+    ["Tests tumhare laptop par pass hote hain, runner par fail", "Koi setting missing hai, koi file kabhi commit nahi hui, ya file name me capital letters"],
+    ["Image push karte time `denied`", "`packages: write` missing hai, ya package kisi aur repository ka hai"],
+    ["`Host key verification failed`", "Saved server fingerprint galat ya khali hai"]
+  ]},
+  {"text": "**Actions** tab kholo, failed run par click karo, phir red step par. Pehle error se neeche ki taraf padho. `main` ko protect karne ke liye repository settings me ek rule lagao jo pull request merge hone se pehle `test` job ka pass hona zaroori kare."},
+  {"q": "Images ko sirf latest ke badle commit SHA se tag kyun karte hain?", "options": ["SHA tags images ko chhota banate hain", "Tumhe exactly pata hota hai ki kaunsa code chal raha hai aur tum pichhle par wapas ja sakte ho", "Registry latest ko reject karti hai", "Isse tests ki zarurat khatam ho jati hai"], "why": "Har commit ka unique tag releases ko traceable aur rollbacks ko simple banata hai."},
+  {"title": "Secret ko seedha run line me daalna", "text": "`run` ke andar `${{ secrets.TOKEN }}` ya, aur bura, `${{ github.event.pull_request.title }}` likhne se wo text shell ke dekhne se pehle script me paste ho jata hai. Banaya hua title phir commands chala sakta hai. Aisi values `env` se pass karo aur script me `\"$NAME\"` use karo, jaise upar ka deploy job karta hai."},
+  {"title": "Khud try karo", "text": "Upar wale test ke saath ek repository me `ci.yml` workflow add karo (is ke liye database service hata sakte ho). Push karo, phir jaanbujhkar expected status ko `\"bad\"` karo aur dobara push karo. Sahi result ek green run ke baad ek red run hai jiska log `health reports ok` ki taraf ishara karta hai."},
+  {"title": "Interview questions", "items": [
+    {"q": "Continuous delivery aur continuous deployment me kya difference hai?", "a": "Delivery me har passing change release ke liye ready hota hai par kab release karna hai ye insaan decide karta hai. Deployment me wo apne aap production me chala jata hai."},
+    {"q": "Image ek baar build karke promote kyun karte hain?", "a": "Tab staging wahi exact bytes test karti hai jo production chalayega. Har environment ke liye rebuild karne par cheezon ke alag versions aa sakte hain."},
+    {"q": "Pipeline ko secure kaise rakhte ho?", "a": "Least-privilege permissions, encrypted secrets, pinned third-party actions, protected branches, production ke liye approvals, aur jahan provider support kare wahan long-lived keys ki jagah short-lived cloud credentials (OIDC)."}
+  ]},
+  {"items": [
+    "CI har change ko check karta hai; CD achhe changes ko release karwata hai.",
+    "Workflow me events, jobs aur steps hote hain, aur wo fresh runners par chalta hai.",
+    "Jobs ko `needs` se order do: test, publish, deploy.",
+    "Images ko commit SHA se tag karo.",
+    "Tokens ko kam power do aur secrets GitHub settings me rakho."
+  ]}
+ ]
+}

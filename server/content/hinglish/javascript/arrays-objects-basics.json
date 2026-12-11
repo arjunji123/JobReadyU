@@ -1,0 +1,147 @@
+{
+ "title": "Arrays aur Objects: Pehle kadam",
+ "summary": "Lists aur records: indexes, properties, looping, map aur filter, reference se copy, destructuring, spread aur JSON.",
+ "part": "Part 1 · Programming Basics",
+ "blocks": [
+  {"text": "Arrays: ek ordered list"},
+  {"text": "**Array** square brackets ke andar kai values ko order me rakhta hai. Har item ki ek position hoti hai jise **index** kehte hain, aur ginti **0** se shuru hoti hai."},
+  {"title": "const fruits = ['apple', 'mango', 'kiwi']", "rows": [
+    {"label": "item"},
+    {"label": "index"}
+  ], "caption": "length 3 hai, par aakhri index 2 hai (length - 1)."},
+  {"text": "Index ko \"shuru se kitne kadam door\" padho. Pehla item zero kadam door hai, isliye wo `[0]` hai. Isiliye 3 items ki list ka aakhri item `[2]` hota hai, hamesha `length - 1`."},
+  {"title": "Padho, badlo, jodo, hatao", "notes": [
+    {"text": "Index ke saath square brackets ek item padhte hain"},
+    {"text": "Wahan item nahi hai: tumhe undefined milta hai, error nahi"},
+    {"text": "push aur pop methods hain: wo functions jo array ke hote hain"},
+    {"text": "includes haan/na batata hai; indexOf position deta hai, ya -1"},
+    {"text": "for...of har item par order me jaata hai"}
+  ]},
+  {"title": "Real life me", "text": "Array numbered lockers ki ek row hai: tum locker 2 maangte ho. Object labelled fields wala form hai: tum \"name\" ya \"city\" maangte ho. Asli data aksar aise forms se bhari drawer hota hai, yaani objects ka array."},
+  {"text": "Objects: naam wali values"},
+  {"text": "**Object** related values ko naamon ke neeche group karta hai. Har naam ek **key** hai, aur key ke saath uski value ek **property** hai. 'Ek jaisi kai cheezein' ke liye array use karo aur 'ek cheez ke baare me facts' ke liye object."},
+  {"title": "Properties aur methods", "notes": [
+    {"text": "Object me rakha function method kehlata hai"},
+    {"text": "this ka matlab hai \"wo object jis par method call hua\", yahan student"},
+    {"text": "Jaane-pehchane names ke liye dot; jab naam string ya variable me ho tab brackets"},
+    {"text": "Naye key me assign karne se property add ho jaati hai"},
+    {"text": "Object.keys saare key names array ke roop me deta hai"}
+  ]},
+  {"q": "`const a = ['x', 'y', 'z'];` ke liye `a[3]` kya hai?", "options": ["'z'", "undefined", "ek error"], "why": "Indexes 0, 1, 2 hain. Index 3 par kuch nahi hai, isliye undefined milta hai."},
+  {"text": "Objects ki lists: forEach, map, filter, find"},
+  {"text": "Asli data aksar objects ka array hota hai. Arrays ke aise methods hote hain jo callback lete hain aur use har item ke liye ek baar run karte hain, taaki tum counter sambhalne ki jagah ye bata sako ki *kya* chahiye."},
+  {"title": "Ek cart par kaam karna", "notes": [
+    {"text": "forEach: har item ke saath kuch karo"},
+    {"text": "map: naya array banao, har item ka ek result"},
+    {"text": "filter: wo items rakho jahan callback true bole"},
+    {"text": "find: pehla matching item"},
+    {"text": "reduce: chalta hua result aage le jao (sum 0 se shuru hota hai)"}
+  ]},
+  {"text": "Walkthrough: filter phir map kya karte hain"},
+  {"title": "Do steps, do naye arrays", "notes": [
+    {"text": "Callback har student ke liye ek baar run hota hai. true usse rakhta hai, false hata deta hai."},
+    {"text": "map har object ko sirf uske name me badal deta hai."},
+    {"text": "Original array ko kuch nahi hota."}
+  ]},
+  {"title": "Har step par data", "steps": [
+    {"label": "students", "sub": "Ira, Dev, Sam"},
+    {"label": "filter", "sub": "Ira, Sam"},
+    {"label": "map", "sub": "\"Ira\", \"Sam\""},
+    {"label": "join", "sub": "\"Ira, Sam\""}
+  ]},
+  {"text": "Aur methods jo tumhe milenge"},
+  {"title": "slice, splice, sort aur saathi", "notes": [
+    {"text": "Index 1 se lekar 3 tak ki copy, 3 shamil nahi."},
+    {"text": "some: kya kam se kam ek hai? every: kya sab hain?"},
+    {"text": "sort us array ko badal deta hai jis par call hota hai, isliye pehle copy karo. Callback chhote numbers ko pehle rakhta hai."},
+    {"text": "splice original me se index 1 se shuru karke 2 items hata deta hai."}
+  ]},
+  {"text": "Object par loop"},
+  {"title": "Keys aur values ek saath", "notes": [
+    {"text": "Object.entries object ko [key, value] pairs me badalta hai, jo do names me unpack hote hain."}
+  ]},
+  {"text": "Copy karna: values aur references"},
+  {"text": "Numbers, strings aur booleans assign karne par copy ho jaate hain. Arrays aur objects nahi hote: variable ek **reference** rakhta hai, memory me us ek object ki taraf pointer."},
+  {"title": "Do naam, ek object", "notes": [
+    {"text": "b ko number ki apni copy milti hai"},
+    {"text": "second WAHI object point karta hai jo first karta hai"},
+    {"text": "{ ...first } wahi properties wala naya object banata hai"},
+    {"text": "Do alag objects kabhi === nahi hote, chahe dikhne me ek jaise hon"}
+  ]},
+  {"title": "second = first aur copy = { ...first } ke baad"},
+  {"text": "Variable object ko nahi rakhta. Wo uska **address** rakhta hai. `second = first` address ko copy karta hai, to ab tumhare paas do parchiyan hain jo ek hi ghar ki taraf ishara karti hain. Ghar ko rang do to dono parchiyan naye rang tak le jaati hain. `{ ...first }` doosra ghar banata hai, par uske andar jo kuch nested hai wo ab bhi shared rehta hai."},
+  {"text": "Destructuring aur spread"},
+  {"title": "Kholna aur jodna", "notes": [
+    {"text": "Destructuring: properties ko same names wale variables me kheencho"},
+    {"text": "Arrays me position decide karti hai ki kis variable ko kya milega"},
+    {"text": "Spread (...) ek array ke items ko doosre me undel deta hai"},
+    {"text": "Object copy karo, phir ek property override karo"}
+  ]},
+  {"text": "Nested data me pahunchna"},
+  {"text": "Server se aaya data aksar ek doosre ke andar arrays aur objects hota hai. Use ek ek step karke padho. `?.` ka matlab hai \"tabhi aage badho jab yahan kuch ho\", isliye missing part error ki jagah `undefined` deta hai."},
+  {"title": "nested.js", "notes": [
+    {"text": "Object, phir array position 0, phir uski property."},
+    {"text": "address null hai, isliye padhna yahin safely ruk jaata hai."},
+    {"text": "?? missing value ke liye fallback deta hai."}
+  ]},
+  {"title": "Order ka shape", "root": {
+    "label": "order",
+    "children": [
+      {"label": "customer", "children": [
+        {"label": "name"},
+        {"label": "address: null"}
+      ]},
+      {"label": "lines [ ]", "children": [
+        {"label": "[0]", "children": [
+          {"label": "item"},
+          {"label": "qty"}
+        ]}
+      ]}
+    ]
+  }},
+  {"text": "JSON: objects text ke roop me"},
+  {"text": "Data ko internet par bhejne ya save karne ke liye tum use text me badalte ho. **JSON** ek text format hai jo JavaScript objects jaisa dikhta hai, keys ke around double quotes ke saath. `JSON.stringify` text banata hai; `JSON.parse` use wapas badal deta hai."},
+  {"title": "Text me aur wapas", "notes": [
+    {"text": "Object se string"},
+    {"text": "String se object. Invalid text SyntaxError throw karta hai"}
+  ]},
+  {"title": "Array ya object?", "head": ["", "Array", "Object"], "rows": [
+    ["Aise likha jaata hai", "`[ ]`", "`{ }`"],
+    ["Items tak pahunchne ka tarika", "index: `a[0]`", "key: `o.name`"],
+    ["Kis ke liye achha", "order me lists", "ek record"],
+    ["Ginti", "`a.length`", "`Object.keys(o).length`"]
+  ]},
+  {"text": "Array ya object par `const` sirf tumhe naam ko kahin aur point karne se rokta hai. Tum phir bhi items push kar sakte ho aur properties badal sakte ho."},
+  {"q": "Kaunsa method same length ka naya array return karta hai?", "options": ["filter", "map", "find", "forEach"], "why": "map har item ke liye bilkul ek result banata hai. filter kam bhi return kar sakta hai, find ek item return karta hai, forEach undefined return karta hai."},
+  {"title": "Is lecture ke array methods", "head": ["Method", "Wapas deta hai", "Original badalta hai?"], "rows": [
+    ["`push(x)`", "nayi length", "haan"],
+    ["`pop()`", "hataya gaya item", "haan"],
+    ["`includes(x)`", "true ya false", "nahi"],
+    ["`indexOf(x)`", "position ya -1", "nahi"],
+    ["`map(fn)`", "naya array, same length", "nahi"],
+    ["`filter(fn)`", "naya array, shayad chhota", "nahi"],
+    ["`find(fn)`", "pehla match ya `undefined`", "nahi"],
+    ["`join(text)`", "ek string", "nahi"]
+  ]},
+  {"title": "Symptom, wajah, fix", "head": ["Tum kya dekhte ho", "Sambhavit wajah", "Fix"], "rows": [
+    ["`Cannot read properties of undefined`", "end ke aage padhna, ya `find` ko kuch nahi mila", "use karne se pehle check karo"],
+    ["`map` `[undefined, ...]` deta hai", "arrow me braces hain par `return` nahi", "`return` lagao ya braces hata do"],
+    ["Original achanak badal gaya", "ek object ke do naam", "`[...a]` ya `{ ...o }` se copy karo"],
+    ["Screen par `[object Object]`", "object ko string me chipka diya", "property use karo, ya `JSON.stringify`"]
+  ]},
+  {"title": "Khud try karo", "text": "`name`, `price` aur `inStock` wale teen products ka array banao. Jo stock me hain unke names print karo, sabka total price print karo, aur 100 se upar wala pehla product print karo. Wo sahi hai jab tumhari haath se ki hui calculation match kare aur `products.length` ab bhi 3 ho."},
+  {"title": "Khud ko check karo", "items": [
+    {"q": "Array ke pehle item ka index kya hai?", "a": "0."},
+    {"q": "`second.likes` badalne se `first.likes` kyun badal gaya?", "a": "Dono variables ek hi object ka reference rakhte hain. Assignment reference ko copy karta hai, object ko nahi."},
+    {"q": "JSON kis kaam aata hai?", "a": "Data ko text ke roop me represent karne ke liye taaki use store kiya ja sake ya programs ke beech bheja ja sake, jaise browser aur server ke beech."}
+  ]},
+  {"items": [
+    "Arrays 0 se index hone wali ordered lists hain; objects naam wali properties hain.",
+    "`push`, `pop`, `includes`, `length`; `for...of` se loop karo.",
+    "`map`, `filter`, `find`, `reduce` callback lete hain.",
+    "Objects aur arrays reference se shared hote hain; spread ek-level ki copy banata hai.",
+    "Destructuring unpack karta hai; spread jodta hai.",
+    "`JSON.stringify` aur `JSON.parse` objects aur text ke beech convert karte hain."
+  ]}
+ ]
+}

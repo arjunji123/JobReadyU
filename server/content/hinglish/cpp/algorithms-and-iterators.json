@@ -1,0 +1,116 @@
+{
+ "title": "Algorithms and Iterators",
+ "summary": "Standard algorithms, ranges aur lambdas ke saath sort, search, count aur transform karna.",
+ "part": "Part 4 · The standard library",
+ "blocks": [
+  {"text": "Wo loops jo pehle se likhe hue hain"},
+  {"text": "Finding, counting, sorting aur summing har program me aate hain. Standard library me ye `<algorithm>` aur `<numeric>` me milte hain. `std::ranges::sort(marks)` jaisi call batati hai ki tumhe **kya** chahiye, tested hoti hai, aur aam taur par hand se likhe loop se tez hoti hai."},
+  {"title": "Ek food processor", "text": "Pyaaz tum har baar haath se kaat sakte ho. Ya phir sahi blade lagao aur button dabao. Algorithm machine hai, aur tumhara lambda wo blade hai jo batata hai ki kaise."},
+  {"text": "Iterators: jodne wali kadi"},
+  {"text": "Container data store karta hai. Algorithm data ko process karta hai. Dono **iterators** ke through milte hain: chhote objects jo container ki ek position ko point karte hain. Ye un pointers jaise behave karte hain jinhe tumne array par chalaya tha: `*it` padhta hai, `++it` aage badhta hai."},
+  {"title": "begin aur end", "caption": "`end()` aakhri element ke ek aage hota hai. Ye batata hai kahan rukna hai aur ise kabhi padhna nahi chahiye.", "rows": [{"label": "vector"}]},
+  {"title": "iterators.cpp", "notes": [
+    {"text": "Range for loop parde ke peeche bilkul yahi karta hai."},
+    {"text": "Pehle match ka iterator deta hai, ya `end()`."},
+    {"text": "Distance hi index hai."}
+  ]},
+  {"title": "Iterators ke kinds", "head": ["Kind", "Kya kar sakta hai", "Example container"], "rows": [
+    ["Forward", "Aage badhna", "`forward_list`, `unordered_map`"],
+    ["Bidirectional", "Aage aur peeche", "`list`, `set`, `map`"],
+    ["Random access", "Kisi bhi distance par `O(1)` me jump", "`deque`"],
+    ["Contiguous", "Memory ke ek block par random access", "`vector`, `array`, `string`"]
+  ]},
+  {"text": "Isse ek classic error samajh aata hai: `std::sort` ko random access chahiye, isliye wo `std::list` ko accept nahi karta. List ka apna `sort()` member hota hai."},
+  {"text": "Sorting"},
+  {"title": "sort.cpp", "notes": [
+    {"text": "C++20 form puura container leta hai."},
+    {"text": "Comparator ye jawab deta hai: kya `a` ko `b` se pehle aana chahiye?"},
+    {"text": "Tie break."},
+    {"text": "Ek **projection**: is member ke hisaab se sort karo."}
+  ]},
+  {"title": "Comparator ka rule", "text": "Dono equal hon to ye `false` return kare. `>=` ya `<=` use karne se **strict weak ordering** wala rule toot jata hai aur sort crash ho sakta hai."},
+  {"text": "Sorted data me search karna"},
+  {"text": "Sorted data par **binary search** har step me range aadhi kar deta hai: `O(n)` ke badle `O(log n)`."},
+  {"title": "search.cpp", "notes": [
+    {"text": "Sirf haan ya naa batata hai."},
+    {"text": "Pehla element jo 8 se chhota nahi hai."},
+    {"text": "Pehla element jo 8 se bada hai."},
+    {"text": "To ye 8 ki count hai."}
+  ]},
+  {"title": "Bounds kahan land karte hain", "rows": [{"label": "index"}, {"label": "ids"}]},
+  {"text": "Counting, summing aur testing"},
+  {"title": "stats.cpp", "notes": [
+    {"text": "Un elements ko ginta hai jinke liye lambda true hai."},
+    {"text": "Starting value sum ka type decide karti hai. `0` ke saath bada total `int` ko overflow kar dega."},
+    {"text": "Dono extremes ek saath. Range khaali nahi honi chahiye."},
+    {"text": "`all_of` aur `none_of` bhi hain."}
+  ]},
+  {"text": "Data banana aur uska shape badalna"},
+  {"title": "reshape.cpp", "notes": [
+    {"text": "1, 2, 3 aur aage isi tarah se bharo."},
+    {"text": "Ek iterator jo `push_back` call karta hai. Khaali vector ke `squares.begin()` par likhna undefined behaviour hota."},
+    {"text": "Running totals, jinhe prefix sums bhi kehte hain."},
+    {"text": "Agla ordering. Saari orderings chahiye to sorted se shuru karo."}
+  ]},
+  {"title": "Prefix sums range ke sawaal turant solve kar dete hain", "caption": "Index 2 se 4 ka sum running[4] - running[1] = 15 - 3 = 12 hai.", "rows": [{"label": "days"}, {"label": "running"}]},
+  {"text": "Ranges aur views: ek pipeline"},
+  {"text": "C++20 **views** naya container banaye bina ek transformation describe karte hain. Inhe `|` se chain karo. Result par loop chalane se pehle kuch nahi hota. Ise **lazy** evaluation kehte hain."},
+  {"title": "views.cpp", "notes": [
+    {"text": "Wo items rakho jo test pass karein."},
+    {"text": "Har ek ko badlo."},
+    {"text": "Do ke baad ruk jao. 500 ko to kabhi dekha bhi nahi jata."}
+  ]},
+  {"title": "Pipeline me se ek-ek element ka safar", "steps": [
+    {"label": "prices", "sub": "120 40 300 80 500"},
+    {"label": "filter >= 100", "sub": "40 aur 80 gir gaye"},
+    {"label": "transform", "sub": "10 percent off"},
+    {"label": "take 2", "sub": "108 270"}
+  ]},
+  {"text": "C++23 me tum view ko container me `std::ranges::to<std::vector>()` se collect kar sakte ho, agar tumhara compiler kaafi naya ho."},
+  {"text": "Elements hatana"},
+  {"text": "Vector par loop ke andar erase karna galat karna aasaan hai, kyunki erase karne se iterator invalidate ho jata hai. C++20 isse ek line me kar deta hai: `std::erase_if(v, predicate)`."},
+  {"title": "erase.cpp", "notes": [
+    {"text": "Saare negatives hata do."},
+    {"text": "Sirf repeated padosiyon ko peeche khisakata hai. Vector ko chhota nahi karta."},
+    {"text": "Bache hue hisse ko kaat do."}
+  ]},
+  {"text": "Walkthrough: unique phir erase"},
+  {"text": "Ye do step wala removal logon ko chaukata hai, isliye `erase.cpp` ka data follow karo."},
+  {"title": "Har step par vector", "head": ["Step", "Contents", "Size"], "rows": [
+    ["start", "5 -2 5 -7 1", "5"],
+    ["`erase_if` negatives", "5 5 1", "3"],
+    ["`sort`", "1 5 5", "3"],
+    ["`unique`", "1 5 phir ek leftover slot", "3"],
+    ["`erase` the leftover", "1 5", "2"]
+  ]},
+  {"text": "Algorithm ko sirf iterators dikhte hain. Wo elements ko reorder aur overwrite kar sakta hai, par container ko chhota karne ka koi tarika uske paas nahi hai, isliye `unique` ke baad container ka apna `erase` chahiye."},
+  {"title": "Algorithm cheat sheet", "head": ["Kaam", "Use karo", "Cost"], "rows": [
+    ["Sort", "`ranges::sort`", "`O(n log n)`"],
+    ["Equal items ko original order me rakho", "`ranges::stable_sort`", "`O(n log n)`"],
+    ["Pehla match", "`ranges::find`, `find_if`", "`O(n)`"],
+    ["Sorted data me search", "`lower_bound`, `binary_search`", "`O(log n)`"],
+    ["k-th sabse chhota", "`ranges::nth_element`", "`O(n)` average"],
+    ["Reverse", "`ranges::reverse`", "`O(n)`"],
+    ["Sabse bada", "`ranges::max_element`", "`O(n)`"]
+  ]},
+  {"title": "Common mistakes", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["Search ke results galat", "Unsorted data par binary search", "Pehle usi comparator se sort karo"],
+    ["`find` ke baad crash", "Result `end()` tha aur use kar liya", "`end()` se compare karo"],
+    ["Loop me erase karte waqt crash", "Invalidated iterator", "`std::erase_if`"]
+  ]},
+  {"title": "Khud try karo", "text": "`{4, 9, 2, 9, 5}` se numbers ko bade se chhote order me, duplicates ke bina, print karo, aur unka sum bhi. Sahi result hai `9 5 4 2` aur `20`."},
+  {"q": "Value na mile to `std::find` kya return karta hai?", "options": ["`nullptr`", "`-1`", "End iterator", "Ye throw karta hai"], "why": "Ye wahi `last` iterator return karta hai jo use diya gaya tha."},
+  {"q": "`std::ranges::binary_search` se pehle kya chahiye?", "options": ["Data sorted ho", "Data unique ho", "Container ek `set` ho", "Size even ho"], "why": "Binary search maanta hai ki range ordered hai."},
+  {"title": "Interview questions", "items": [
+    {"q": "Iterator kya hai?", "a": "Ek object jo sequence me ek position ko identify karta hai aur uske through move kar sakta hai. Isse ek hi algorithm kai containers ke saath kaam karta hai."},
+    {"q": "Lambda capture kya hota hai?", "a": "Square brackets ki wo list jisme bahar ke wo variables hote hain jo lambda use karta hai, copy se ya reference se."},
+    {"q": "`std::sort` kaunsa algorithm use karta hai?", "a": "Standard sirf `O(n log n)` maangta hai. Common libraries introsort use karti hain, jo quicksort, heapsort aur insertion sort ka mix hai, ya uska koi variant."}
+  ]},
+  {"items": [
+    "Iterators containers ko algorithms se jodte hain, aur `end()` aakhri ke ek aage hota hai",
+    "Compare ya select karne ka tarika batane ke liye lambdas pass karo",
+    "Binary search ko sorted data chahiye",
+    "Views lazy pipelines hain, aur `std::erase_if` safely remove karta hai"
+  ]}
+ ]
+}

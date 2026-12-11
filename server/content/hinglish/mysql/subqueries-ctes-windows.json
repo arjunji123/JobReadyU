@@ -1,0 +1,125 @@
+{
+ "title": "Subqueries, CTEs aur window functions",
+ "summary": "Query ke andar query, padhne layak named steps, recursion, rankings aur running totals.",
+ "part": "Part 2 · Querying and design",
+ "blocks": [
+  {"text": "Subqueries"},
+  {"text": "**Subquery** ek query hai jo doosri query ke andar brackets me likhi jati hai. Bahar wali query uska result use karti hai. **Scalar** subquery bilkul ek value return karti hai, isliye jahan bhi value allowed hai wahan use kar sakte ho."},
+  {"title": "average se upar ki price wali books", "notes": [
+    {"text": "Andar wali query ek number deti hai, 474.50, aur har book ko usse compare kiya jata hai"}
+  ]},
+  {"title": "Subquery ke forms", "head": ["Form", "Kya return karta hai", "Example"], "rows": [
+    ["Scalar", "Ek value", "`price > (SELECT AVG(price) ...)`"],
+    ["`IN` ke saath list", "Ek column, kai rows", "`id IN (SELECT customer_id ...)`"],
+    ["`EXISTS`", "Kam se kam ek row ho to true", "`EXISTS (SELECT 1 ... )`"],
+    ["Derived table", "Poori table jo FROM me use hoti hai (alias chahiye)", "`FROM (SELECT ...) AS t`"],
+    ["Correlated", "Bahar ki row ko refer karta hai, isliye usi par depend karta hai", "`WHERE x.category = b.category`"]
+  ]},
+  {"title": "IN aur NOT EXISTS", "notes": [
+    {"text": "Aarav aur Diya return karta hai"},
+    {"text": "EXISTS sirf poochta hai \"kya koi row hai?\", isliye SELECT 1 usual spelling hai"},
+    {"text": "Bahar ki table b ko refer karta hai. Poems for Rain return karta hai, jo book bikti hi nahi"}
+  ]},
+  {"title": "NOT IN aur ek akela NULL", "text": "`SELECT * FROM customers WHERE id NOT IN (SELECT referred_by FROM customers)` **zero rows** return karta hai, kyunki list me NULL hai aur \"id unknown se alag hai\" kabhi true nahi hota. `NOT EXISTS` use karo, ya andar `WHERE referred_by IS NOT NULL` jodo."},
+  {"title": "correlated: har category ki sabse mehngi book", "notes": [
+    {"text": "Logically har bahar ki row ke liye dobara evaluate hoti hai, us row ki category use karke"}
+  ]},
+  {"text": "Socho ek ungli bahar wali table par neeche ja rahi hai. Har book ke liye tum poochte ho: is book ki apni category me sabse high price kya hai? Brackets ke andar `b.category` us row se padha jata hai jis par ungli hai."},
+  {"q": "`NOT IN` ke saath use hui subquery values 1, 2 aur NULL return karti hai. Bahar wala `id NOT IN (...)` kaunsi rows rakhta hai?", "options": [
+    "Id 1 aur 2 ko chhod kar saari rows",
+    "Koi bhi row nahi",
+    "Sirf wo rows jahan id NULL hai",
+    "Id 1 aur 2 samet saari rows"
+  ], "why": "Kisi bhi doosri id ke liye NULL ke saath test unknown hota hai, isliye poori condition kabhi true nahi hoti."},
+  {"title": "IN aur NOT EXISTS queries ke results", "head": ["Query", "Rows"], "rows": [
+    ["jin customers ka delivered order hai", "Aarav, Diya"],
+    ["wo books jo kabhi order nahi hui", "Poems for Rain"]
+  ]},
+  {"text": "Common table expressions (CTEs)"},
+  {"text": "**CTE** main query se pehle `WITH` use karke subquery ko naam deta hai. Ye recipe ke steps ki tarah upar se neeche padhta hai, aur tum wahi naam kai baar use kar sakte ho. MySQL me CTEs 8.0 se hain."},
+  {"title": "order totals, phir har customer ka spend", "notes": [
+    {"text": "order_totals ek temporary table ki tarah behave karta hai jo sirf is statement ke liye exist karti hai"},
+    {"text": "Kyunki har order pehle se ek row hai, fan-out problem nahi hai"}
+  ]},
+  {"text": "Recursive CTEs"},
+  {"text": "**Recursive** CTE khud ko refer karta hai. Ek starting query hoti hai (anchor) aur ek step jo sabse nayi rows par dobara chalta hai, jab tak kuch aur na mile. Trees ke liye use karo: categories, comment threads, referral chains."},
+  {"title": "referral chain", "notes": [
+    {"text": "CAST ek chaudi type set karta hai. Column ki width anchor decide karta hai, aur patli width \"Data too long\" error deti hai"},
+    {"text": "Anchor: wo customers jinhe kisi ne refer nahi kiya"},
+    {"text": "Step: un logon ko jodo jinhe pichle round me mile kisi ne refer kiya"}
+  ]},
+  {"title": "Runaway se bachaav", "text": "Agar data me loop ho to recursion kabhi khatam nahi hoga. MySQL `cte_max_recursion_depth` rounds (default 1000) ke baad error ke saath ruk jata hai."},
+  {"title": "Wo referral chain jise recursion walk karta hai", "root": {"label": "anchor: koi referrer nahi", "children": [
+    {"label": "Aarav", "sub": "depth 0", "children": [
+      {"label": "Diya", "sub": "depth 1", "children": [
+        {"label": "Meera", "sub": "depth 2"}
+      ]},
+      {"label": "Kabir", "sub": "depth 1"}
+    ]},
+    {"label": "Rohan", "sub": "depth 0"}
+  ]}, "caption": "Round 1 depth 0 dhoondhta hai, round 2 depth 1, round 3 depth 2. Round 4 me koi nahi milta aur recursion ruk jata hai."},
+  {"text": "Window functions"},
+  {"text": "`GROUP BY` rows ko collapse kar deta hai. **Window function** (8.0 aur naya) related rows ke set par calculate karta hai lekin **har row rakhta hai**. `OVER` word uska nishaan hai. `PARTITION BY` rows ko groups me baantta hai, aur `OVER` ke andar `ORDER BY` har group ke andar order set karta hai."},
+  {"title": "har book apni category ke average ke saath", "notes": [
+    {"text": "Category ka average, uski har row par repeat hota hai"},
+    {"text": "Har category ke andar rows ko 1, 2, 3 number deta hai, sabse mehngi pehle"}
+  ]},
+  {"text": "`GROUP BY` category ko ek line me daba deta hai. `OVER` har line ko wahin chhod deta hai aur category ka jawab uske paas ek extra column me likh deta hai."},
+  {"title": "Salaries 220k, 180k, 180k, 140k ke saath ranking functions", "head": ["Function", "Result", "Rule"], "rows": [
+    ["`ROW_NUMBER()`", "1, 2, 3, 4", "Hamesha unique. Ties arbitrarily baant di jaati hain"],
+    ["`RANK()`", "1, 2, 2, 4", "Ties ek rank share karti hain, phir number skip hota hai"],
+    ["`DENSE_RANK()`", "1, 2, 2, 3", "Ties ek rank share karti hain, gap nahi"],
+    ["`NTILE(4)`", "1, 2, 3, 4", "Rows ko 4 buckets me baantta hai"],
+    ["`LAG(x)` / `LEAD(x)`", "pichli / agli row ki value", "Row ko uske padosi se compare karo"],
+    ["`SUM(x) OVER (ORDER BY ...)`", "running total", "Row dar row badhta hai"]
+  ]},
+  {"title": "running total aur pichli value", "notes": [
+    {"text": "ORDER BY ke saath sum shuru se current row tak sab cover karta hai"},
+    {"text": "Pehli row ki koi pichli row nahi hai, isliye NULL"}
+  ]},
+  {"title": "Frames aur ties", "text": "`ORDER BY` ke saath default **frame** (wo rows jo function dekhta hai) hota hai \"shuru se current row **aur uski ties** tak\". Agar do rows ki date same ho, to dono me same running total dikhta hai. Order me ek unique column jodo, ya `ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` likho."},
+  {"text": "Har group ke Top N"},
+  {"text": "Window functions `WHERE` ke baad chalte hain, isliye tum unpar seedha filter nahi kar sakte. Rank ko CTE me compute karo, phir bahar filter karo."},
+  {"title": "Top-N pattern", "steps": [
+    {"label": "Partition", "sub": "group ke hisaab se"},
+    {"label": "Andar order", "sub": "score ke hisaab se"},
+    {"label": "Rows ko number do", "sub": "ROW_NUMBER ya DENSE_RANK"},
+    {"label": "Bahar filter", "sub": "WHERE rn <= N"}
+  ]},
+  {"title": "har category ki sabse sasti book", "notes": [
+    {"text": "id ties todti hai, isliye choice repeatable rehti hai"},
+    {"text": "Yahan allowed hai kyunki rn ab ek ordinary column hai"}
+  ]},
+  {"text": "Agar tum khud ko \"total chahiye, lekin rows bhi rakho\" sochte paao, to wo window function ki pukar hai."},
+  {"q": "Ek group me scores 90, 80, 80, 70 hain. Score descending order me `DENSE_RANK()` 70 wali row ko kya assign karta hai?", "options": ["4", "2", "3", "1"], "why": "DENSE_RANK 1, 2, 2, 3 deta hai, gap nahi. RANK 4 deta."},
+  {"title": "Interview corner", "items": [
+    {"q": "Subquery ya JOIN: kaunsa tez hai?", "a": "Query par depend karta hai. Optimizer (MySQL ka wo hissa jo decide karta hai ki query kaise chalegi) kai `IN` aur `EXISTS` subqueries ko semi-joins me rewrite kar deta hai, jo aise joins hain jo sirf match check karte hain, isliye wo aksar same tarah chalte hain. Jo sabse clear ho wo likho, phir EXPLAIN se plan check karo (lecture 10)."},
+    {"q": "Correlated subquery kya hoti hai?", "a": "Wo jo bahar ki query ke kisi column ko refer kare, isliye conceptually wo har bahar ki row ke liye ek baar chalti hai. Supporting index ke bina slow ho sakti hai."},
+    {"q": "RANK versus DENSE_RANK versus ROW_NUMBER?", "a": "ROW_NUMBER hamesha unique hota hai. RANK ties ko same number deta hai aur gaps chhodta hai. DENSE_RANK ties ko same number deta hai, bina gaps."},
+    {"q": "Window function versus GROUP BY?", "a": "GROUP BY har group ki ek row deta hai. Window function har row deta hai aur uski window par calculate ki hui value jodta hai."},
+    {"q": "Kya MySQL me CTE materialise hota hai?", "a": "Optimizer decide karta hai: wo non-recursive CTE ko bahar ki query me merge kar sakta hai ya materialise kar sakta hai, yani uska result temporary table ki tarah banana. Do baar referenced materialised CTE ek baar compute hota hai."}
+  ]},
+  {"title": "Result: har category ki sabse sasti book", "head": ["category", "title", "price"], "rows": [
+    ["Cooking", "Cooking at Home", "450.00"],
+    ["Fiction", "Night Train", "299.00"],
+    ["Poetry", "Poems for Rain", "199.00"],
+    ["Technology", "Learning SQL by Doing", "650.00"]
+  ]},
+  {"title": "Sticky notes, labels aur leaderboard", "text": "Subquery ek sticky note par jaldi ki calculation hai jo tum bade hisaab ke andar use karte ho. CTE wahi note hai, title ke saath, page ke upar rakha hua. Window function ek leaderboard column hai: har player ki apni line rehti hai aur wo team me apni position bhi dekhta hai."},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Cause", "Fix"], "rows": [
+    ["`ERROR 1242` Subquery returns more than 1 row", "Scalar position par kai values aayi", "`IN` ya aggregate use karo"],
+    ["`ERROR 3593` window function in this context", "`WHERE` ya `HAVING` me use kiya", "CTE me compute karo, bahar filter karo"],
+    ["`ERROR 3636` Recursive query aborted", "Data me loop ya bahut gehra tree", "Loop theek karo, ya `cte_max_recursion_depth` badhao"],
+    ["`ERROR 1248` Every derived table must have its own alias", "`FROM` me bina naam ki subquery", "`AS t` jodo"]
+  ]},
+  {"title": "Khud try karo", "text": "Window function use karke har order item ko uske order ke total ke saath dikhao. Sahi result me 8 rows hain; order 101 ki dono lines `1350.00` dikhati hain, order 102 `899.00`, 103 `1199.00` aur 105 `1249.00`."},
+  {"items": [
+    "Subqueries: scalar, list (IN), EXISTS, derived table, correlated.",
+    "NULLs possible hon to NOT IN ki jagah NOT EXISTS prefer karo.",
+    "CTEs (`WITH`) steps ko naam dete hain; `WITH RECURSIVE` hierarchies walk karta hai.",
+    "Window functions rows rakhte hain: `OVER (PARTITION BY ... ORDER BY ...)`.",
+    "ROW_NUMBER, RANK, DENSE_RANK, LAG, running SUM jaano.",
+    "Har group ka Top N: CTE me rank karo, bahar filter karo."
+  ]}
+ ]
+}

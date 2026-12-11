@@ -1,0 +1,161 @@
+{
+ "title": "React UI me streaming responses",
+ "summary": "Server-Sent Events, fetch se stream padhna, ek Stop button aur ek chat UI jo toote nahi.",
+ "part": "Part 1 · Foundations",
+ "blocks": [
+  {"text": "Stream karna hi kyun?"},
+  {"text": "Ek lamba answer generate hone me 10 se 30 seconds lag sakte hain. Poora intezaar karoge to user spinner ko ghoorta rahega aur maan lega ki sab toot gaya hai. Models text token by token banate hain, isliye providers har piece banate hi bhej sakte hain. Ise **streaming** kehte hain. User ko asal me **time to first token** mehsoos hota hai."},
+  {"title": "Tumhare server ke through streaming", "messages": [
+    {"text": "POST /api/chat"},
+    {"text": "messages.stream(...)"},
+    {"text": "200 text/event-stream"},
+    {"text": "delta \"Hel\""},
+    {"text": "data: {\"t\":\"Hel\"}"},
+    {"text": "delta \"lo!\""},
+    {"text": "data: {\"t\":\"lo!\"}"},
+    {"text": "data: {\"done\":true}"}
+  ]},
+  {"text": "**Delta** bas text ka agla chhota piece hota hai. Tumhara kaam hai deltas ko provider se browser tak turant pahunchana, jaise hi wo aayein."},
+  {"text": "Server-Sent Events do minute me"},
+  {"text": "**Server-Sent Events (SSE)** ek saada HTTP response hai jo khula rehta hai. Server `Content-Type: text/event-stream` set karta hai aur chhote messages likhta rehta hai. Har message ek line hoti hai jo `data: ` se shuru hoti hai, uske baad ek **blank line**, jo us event ka end mark karti hai."},
+  {"title": "Wire par asal me kya jaata hai", "notes": [
+    {"text": "Ye header client ko batata hai ki events ka stream aane wala hai."},
+    {"text": "Hum JSON bhejte hain taaki text ke andar ki newlines framing ko na tod sakein."},
+    {"text": "Hamara apna \"finished\" message. `t` aur `done` naam hamari choice hain, standard nahi."}
+  ]},
+  {"text": "SSE apne naam jitna fancy nahi hai. Ye ek HTTP response hai jise tum abhi khatam nahi karte: abhi ek line likho, baad me doosri, aur kaam khatam hone par close karo."},
+  {"title": "SSE vs WebSocket vs polling", "head": ["", "SSE", "WebSocket", "Polling"], "rows": [
+    ["Direction", "Server se client", "Dono taraf", "Client baar-baar poochta hai"],
+    ["Protocol", "Saada HTTP", "`ws://` par upgrade hota hai", "Saada HTTP"],
+    ["LLM chat ke liye", "**Aam choice**", "Voice ya live collaboration ke liye kaam ka", "Wasteful"],
+    ["Gotcha", "Built-in `EventSource` sirf GET karta hai", "Manage karne ko zyada server state", "Slow updates"]
+  ]},
+  {"title": "EventSource POST nahi kar sakta", "text": "Browser me SSE ke liye built-in `EventSource` object hai, par wo sirf GET requests bhejta hai aur `Authorization` header set nahi kar sakta. Chat ko POST body chahiye, isliye tum `fetch()` use karte ho aur streamed response khud padhte ho."},
+  {"text": "Provider tumhe kya stream karta hai"},
+  {"text": "Provider bhi tumhare server ko events stream karta hai. SDK unhe aasaan callbacks me badal deta hai, par raw sequence pata ho to debug karna aasaan hota hai."},
+  {"title": "Anthropic stream events, order me", "head": ["Event", "Kya laata hai"], "rows": [
+    ["`message_start`", "Ek khaali message aur input token count"],
+    ["`content_block_start`", "Ek naya block shuru hota hai (text, thinking, tool use)"],
+    ["`content_block_delta`", "Agla piece: `text_delta`, `input_json_delta` ..."],
+    ["`content_block_stop`", "Wo block poora ho gaya"],
+    ["`message_delta`", "`stop_reason` aur output token count"],
+    ["`message_stop`", "Poora message ho gaya"]
+  ]},
+  {"text": "Wire par ye bhi SSE hi hain, saath me ek extra `event:` line jo har ek ka naam batati hai. Ye \"Hello!\" reply ke liye aane wale stream ki trimmed copy hai. Ids aur numbers banaye hue hain, aur kai fields hata diye gaye hain."},
+  {"title": "Provider ka stream, trimmed", "notes": [
+    {"text": "`ping` kahin bhi aa sakta hai. Wo bas connection ko garam rakhta hai. Ignore karo."},
+    {"text": "`index` batata hai ye piece kaun se content block ka hai."},
+    {"text": "Wo kyun ruka, ye tumhe bilkul end ke paas pata chalta hai."}
+  ]},
+  {"title": "Errors beech me bhi aa sakte hain", "text": "Busy provider text aa chukne ke baad bhi `error` event bhej sakta hai (jaise `overloaded_error`). Status phir bhi 200 hi rehta hai. SDK use thrown error bana deta hai. Ab retry karne ka matlab shuru se dobara generate karna hai, isliye decide karo kya dikhana hai: aadha answer rakho aur use incomplete label karo."},
+  {"title": "try-stream.js: pehle terminal me stream karo", "notes": [
+    {"text": "`create` jaise hi parameters, par answer tumhe tukdon me milta hai."},
+    {"text": "Har text delta par fire hota hai. Thinking blocks isse fire nahi karte."},
+    {"text": "Stream khatam hone par poora message de deta hai, isliye `stop_reason` aur `usage` ab bhi milte hain."}
+  ]},
+  {"text": "Agar model answer se pehle sochta hai, to pehla text aane se pehle ek pause ho sakta hai. Ek \"thinking\" indicator dikhao, taaki pause freeze jaisa na lage."},
+  {"text": "Server: deltas ko SSE me pipe karo"},
+  {"title": "server.js (Express)", "notes": [
+    {"text": "Last 20 tak slice karne se assistant message pehle aa sakta hai, aur API wahan user message chahti hai."},
+    {"text": "Browser par bharosa nahi kiya jata. Roles, types aur length check karo; real app me login bhi zaroori hai aur lecture 1 ka budget bhi lagta hai."},
+    {"text": "nginx ko batata hai ki buffer na kare. Buffering wala proxy poora reply rok leta hai aur streaming chupchaap band ho jati hai."},
+    {"text": "`AbortController` kaam cancel karta hai. User chala jaye ya Stop dabaye, to hum provider call cancel kar dete hain taaki na padhe gaye tokens ka paisa na dena pade."},
+    {"text": "SSE framing: `data: ...` phir DO newlines. Ek bhool jana sabse common bug hai."},
+    {"text": "Status 200 pehle hi ja chuka hai, isliye errors ko event ke roop me bhejna padta hai."}
+  ]},
+  {"text": "React likhne se pehle server test karo: `curl -N -X POST localhost:3000/api/chat -H \"Content-Type: application/json\" -d '{\"messages\":[{\"role\":\"user\",\"content\":\"Hi\"}]}'`. `-N` flag curl ki buffering band karta hai, isliye tum events aate hue dekhte ho."},
+  {"title": "History kahan rehni chahiye?", "text": "Yahan browser history bhejta hai, jisse example chhota rehta hai. Real app me messages apne database me store karo aur browser sirf naya message bheje. Warna user history edit karke assistant ke munh me alfaaz daal sakta hai."},
+  {"text": "Client: ReadableStream padhna"},
+  {"text": "`fetch()` tumhe `response.body` deta hai, bytes ki ek **ReadableStream** jo chunks me aati hai. Chunks events ke saath align NAHI hote: ek chunk me aadha event ya teen events ho sakte hain. Isliye ek chhota text buffer rakho aur use sirf blank lines par kaato."},
+  {"title": "Do network chunks, do events", "rows": [
+    {"label": "chunk 1"},
+    {"label": "chunk 2"}
+  ], "caption": "Chunk 1 ki adhuri tail ko parse karne se pehle chunk 2 ki shuruaat se jod diya jata hai."},
+  {"text": "Network stream ko jahan marzi kaat deta hai, word ke beech me bhi. Isliye pieces ko buffer me jama karo aur sirf wahi process karo jiske baad blank line ho. Tooti hui tail wahin apni doosri aadhi ka intezaar karti hai."},
+  {"title": "lib/streamChat.js", "notes": [
+    {"text": "Is signal ko abort karne se fetch ruk jata hai, jo server par `close` fire karta hai."},
+    {"text": "`stream: true` multi-byte character (jaise non-Latin scripts) ko chunks ke beech tootne par bhi safe rakhta hai."},
+    {"text": "Aakhri piece ke baad abhi blank line nahi aayi. Use agle read ke liye rakh lo."},
+    {"text": "`done` event nahi aaya matlab connection gir gaya. Aadhe answer ko complete mat samjho."}
+  ]},
+  {"text": "Buffer ko kaam karte dekho"},
+  {"text": "Parsing logic ko bina server ya key ke test kar sakte ho. Neeche teen chunks ajeeb jagahon par kate hain, bilkul jaise network kaat sakta hai."},
+  {"title": "buffer-demo.js", "notes": [
+    {"text": "`pop` aakhri piece nikaal deta hai, jo adhura ho sakta hai, aur use rakh leta hai."},
+    {"text": "Ye chunk dono me se sirf EK newline ke baad khatam hota hai, isliye abhi kuch complete nahi hai."},
+    {"text": "Doosri newline aati hai aur do events saath me release ho jaate hain."}
+  ]},
+  {"text": "Chat UI states ka ek set"},
+  {"text": "Streaming UIs zyadatar state ki problem hain. Last assistant message me second me kai baar text add hota hai, tumhe stop kar paana chahiye, aur error se chat atakni nahi chahiye."},
+  {"title": "Chat status", "edges": [
+    {"label": "send"},
+    {"label": "first delta"},
+    {"label": "done / stop"},
+    {"label": "fail"},
+    {"label": "retry"}
+  ]},
+  {"title": "Chat.jsx", "notes": [
+    {"text": "Reply chal raha ho tab sends ignore karo. Error ke baad send karna allowed hai."},
+    {"text": "Fail ya stop hue reply ke khaali bubbles hata do. API khaali messages reject karti hai."},
+    {"text": "Abhi ek khaali assistant bubble jodo; deltas use bharte hain."},
+    {"text": "setState ka function form use karo: kai updates tezi se aate hain aur har ek ko latest par banna chahiye."},
+    {"text": "Stop dabana error nahi hai. Partial text rehta hai."}
+  ]},
+  {"text": "Har delta list ko re-render karta hai. Lambi chats me har message ko `React.memo` me wrap karo, aur auto-scroll sirf tab karo jab user pehle se bottom par ho."},
+  {"text": "Ek Stop press, har layer se trace kiya hua"},
+  {"title": "Cancellation poori chain me jaati hai", "steps": [
+    {"label": "Stop click karo", "sub": "abortRef.current.abort()"},
+    {"label": "fetch abort hota hai", "sub": "reader.read() AbortError ke saath reject hota hai"},
+    {"label": "Connection close hota hai", "sub": "Express res close fire karta hai"},
+    {"label": "ac.abort()", "sub": "provider request cancel ho gayi"},
+    {"label": "UI wapas idle", "sub": "partial text rehta hai"}
+  ], "caption": "Koi ek link tod do aur model ek aise reader ke liye likhta rehta hai jo ja chuka hai, aur tum paisa dete rehte ho."},
+  {"text": "Wo details jo demo ko product se alag karti hain"},
+  {"items": [
+    "**Markdown.** Models aksar Markdown me jawab dete hain. Use aisi library se render karo jo raw HTML execute na kare (jaise `react-markdown`). Model ka output kabhi `dangerouslySetInnerHTML` me mat daalo.",
+    "**Partial answers save karo.** Deltas ko server par bhi jama karo, aur `finally` me save karo, taaki Stop press ya connection lost hone se reply na mit jaye.",
+    "**Truncation.** Agar `stopReason` `max_tokens` hai, to user ko batao ki answer kat gaya aur \"Continue\" offer karo.",
+    "**Timeouts.** Kuch hosts lambi requests kaat dete hain. Ship karne se pehle apne platform ki limit check karo."
+  ]},
+  {"title": "Partial answer save karna, aur shaant connections ko khula rakhna", "notes": [
+    {"text": "`:` se shuru hone wali line SSE comment hoti hai. Jab model abhi soch raha ho, ye idle proxies ko connection band karne se rokti hai. Hamara client use skip kar deta hai."},
+    {"text": "Timer hamesha band karo, warna wo closed response par hamesha chalta rahta hai."},
+    {"text": "`finally` success, error aur Stop ke baad chalta hai, isliye text kabhi khota nahi."}
+  ]},
+  {"title": "Libraries maujood hain", "text": "Vercel ka **AI SDK** (uska `useChat` hook) ye transport, buffering, abort aur message state package karke deta hai. Ek baar haath se likho taaki samajh aaye (interviewers ko ye pasand aata hai), phir agar project ko suit kare to library use karo."},
+  {"title": "Common streaming bugs", "text": "Proxy response ko buffer kar leta hai; blank line missing hai; server provider call ko kabhi abort nahi karta; POST ke saath `EventSource` use hua; client har network chunk ko ek event maan leta hai."},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Possible cause", "Fix"], "rows": [
+    ["Poora answer ek saath aata hai", "Proxy, compression middleware ya host response ko buffer karta hai", "Pehle locally `curl -N` se test karo, phir deployed URL par; is route ke liye buffering band karo"],
+    ["Kuch nahi aata, phir `Stream ended early`", "Events me blank line nahi hai", "Har event ko do newlines se khatam karo"],
+    ["Kabhi-kabhi `Unexpected end of JSON input`", "Raw network chunks parse ho rahe hain", "Buffer karo aur blank lines par split karo"],
+    ["Development me words duplicate ho rahe hain", "Update ke andar state mutate hui (Strict Mode updaters ko do baar chalata hai)", "Naye objects return karo: `{ ...m, content: m.content + delta }`"],
+    ["`req.body` undefined hai", "JSON body parser missing hai", "Route se pehle `app.use(express.json())`"],
+    ["Users jaane ke baad bhi bill badhta rehta hai", "Provider call abort nahi hui", "`res` close par abort karo"]
+  ]},
+  {"title": "Khud try karo", "text": "`try-stream.js` me timing jodo: call se pehle `Date.now()` record karo, **pehle** `text` event par milliseconds log karo aur phir `finalMessage()` ke baad dobara. **Sahi result:** do numbers, pehla saaf taur par doosre se chhota. Lamba answer maango to doosra badhta hai aur pehla lagbhag same rehta hai."},
+  {"title": "Real life me", "text": "Streaming ke bina waiter pura order pakne tak har dish rok leta hai. Streaming me har dish taiyar hote hi table par aa jati hai. Khana utna hi time leta hai, par koi khaali table ko ghoorta nahi baitha rehta."},
+  {"q": "Stream parse karte waqt client ko buffer kyun rakhna padta hai?", "options": [
+    "TextDecoder ko speed ke liye chahiye",
+    "Network chunks SSE event boundaries se align nahi hote",
+    "SSE events encrypted hote hain",
+    "CORS errors se bachne ke liye"
+  ], "why": "Ek `read()` event ke beech me khatam ho sakta hai ya kai events laa sakta hai. Blank lines par split karo aur adhuri tail rakho."},
+  {"q": "Streamed answer ke beech me provider fail ho jata hai. Tumhara server browser ko kaise bataye?", "options": [
+    "Status code 500 kar do",
+    "Stream ke andar ek error event bhejo",
+    "Nahi bata sakta",
+    "Redirect bhejo"
+  ], "why": "Status line aur headers 200 ke saath pehle hi ja chuke hain, isliye error body ka hissa banna padega."},
+  {"title": "Interview check", "items": [
+    {"q": "LLM chat ke liye SSE ya WebSocket?", "a": "Text chat ke liye SSE. Data ek hi taraf behta hai, aur SSE saada HTTP hai, isliye normal middleware aur proxies ke saath chalta hai. WebSockets do-taraf ke real-time features, jaise voice, me kaam aate hain."},
+    {"q": "Agar user tab band kar de to provider request ka kya hota hai?", "a": "Kuch nahi, jab tak tum wire up na karo: response par `close` suno aur `AbortController` se provider call abort karo."}
+  ]},
+  {"items": [
+    "Streaming se user ko mehsoos hone wala waiting time kam hota hai.",
+    "SSE = ek khula HTTP response jisme `data: ...` events blank lines se alag hote hain.",
+    "POST chahiye isliye `fetch` aur reader use karo; adhure events buffer karo.",
+    "End to end abort karo: Stop button, fetch signal, server `close`, provider signal.",
+    "Browser jo bheje use validate karo aur model output ko kabhi raw HTML ki tarah render mat karo."
+  ]}
+ ]
+}

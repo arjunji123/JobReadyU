@@ -1,0 +1,130 @@
+{
+ "title": "Setup aur Angular CLI",
+ "summary": "Angular tumhe kya deta hai, project kaise banate hain, aur generate hui har file kis kaam ki hai.",
+ "part": "Part 1 · Getting started",
+ "blocks": [
+  {"text": "Angular kya hai?"},
+  {"text": "HTML, CSS, JavaScript aur TypeScript to tum already jaante ho. **Angular** Google ka ek framework hai jisse in sab se web applications banate hain. Browser tumhare HTML se jo elements banata hai unhe **DOM** kehte hain. Plain JavaScript me DOM tumhe khud update karna padta hai. Angular me tum bas batate ho ki data ke hisaab se screen kaisi dikhni chahiye, aur DOM ko sync me rakhna Angular sambhalta hai."},
+  {"text": "**Library** wo code hota hai jise tum zarurat padne par call karte ho. **Framework** structure deta hai aur wo tumhara code call karta hai. Angular ek framework hai: page navigation, forms, server requests aur testing support, sab ek hi team se aate hain aur saath me release hote hain. Isiliye log ise batteries included kehte hain."},
+  {"title": "Box me kya milta hai", "head": ["Zarurat", "Angular ka jawab", "Lecture topic"], "rows": [
+    ["Screens banana", "Components aur templates", "Components"],
+    ["Screen ko up to date rakhna", "Apne data ko page se link karna", "Binding"],
+    ["Logic share karna", "Services: aisi classes jo kai screens use karti hain", "Services"],
+    ["Kai pages", "Router", "Routing"],
+    ["User input", "Forms", "Forms"],
+    ["Server se baat karna", "HttpClient", "HTTP"],
+    ["Apna kaam check karna", "Testing tools", "Testing"]
+  ]},
+  {"text": "Zyadatar Angular apps **single page applications** (SPA) hoti hain: browser ek HTML page load karta hai, aur user ke ghoomne par JavaScript content badalta rehta hai, bina full page reload ke."},
+  {"title": "Real life me", "text": "Library ek achhe tools ka box hai jisme se tum chunte ho. Framework ek furnished office hai jiska floor plan fix hai. Thodi freedom jaati hai, par naya colleague aate hi samajh jata hai ki sab kahan rakha hai. Bade teams isko bahut value karti hain."},
+  {"text": "Online ke purane tutorials AngularJS ya NgModules ki baat karte hain. AngularJS ek alag, retire ho chuka framework hai. Is course me sirf current Angular follow karo."},
+  {"text": "Tools install karo"},
+  {"text": "Is course me **Angular 22** use hota hai. Tumhe **Node.js** chahiye, wo program jo browser ke bahar JavaScript chalata hai. Isi ke saath **npm** aata hai, jo packages download karta hai. Angular 22 ko 22 line me Node 22.22.3 ya usse naya, 24 line me 24.15.0 ya usse naya, ya 26 chahiye. Saath me TypeScript 6 bhi chahiye, jo project khud install kar deta hai."},
+  {"text": "**Angular CLI** (command line interface) wahi `ng` command hai. Ye projects banata hai, files generate karta hai, development server chalata hai, tests run karta hai aur release ke liye app build karta hai."},
+  {"title": "terminal", "notes": [
+    {"text": "Sabse pehle apna Node version check karo. Galat version setup ki sabse common error hai."},
+    {"text": "-g se ng command poori machine ke liye install hoti hai"},
+    {"text": "Project banata hai. --ssr=false ka matlab pages browser me draw hote hain, jo seekhte time sabse simple hai."},
+    {"text": "http://localhost:4200 par local server start karta hai aur save karte hi reload karta hai"}
+  ]},
+  {"text": "`ng new` kuch sawaal pooch sakta hai, jaise kaunsa AI tool setup chahiye. Defaults theek hain. **SSR** (server-side rendering), jise flag ne off kiya, ka matlab hai ki pehla page server draw karta hai. Deployment lecture me ye dobara milega."},
+  {"text": "Project, file by file"},
+  {"title": "Wo files jo matter karti hain", "root": {"label": "shop-app/", "children": [
+    {"label": "angular.json", "sub": "build aur serve settings"},
+    {"label": "package.json", "sub": "packages aur scripts"},
+    {"label": "public/", "sub": "images, favicon"},
+    {"label": "src/", "sub": "tumhara code", "children": [
+      {"label": "index.html", "sub": "isme <app-root> hai"},
+      {"label": "main.ts", "sub": "app start karta hai"},
+      {"label": "styles.css", "sub": "global styles"},
+      {"label": "app/", "sub": "features", "children": [
+        {"label": "app.ts"},
+        {"label": "app.html"},
+        {"label": "app.config.ts"},
+        {"label": "app.routes.ts"}
+      ]}
+    ]}
+  ]}},
+  {"text": "**Component** screen ka ek hissa hota hai: ek TypeScript class aur wo HTML jise wo control karti hai. `App` sabse upar wala component hai, baaki sab uske andar baithta hai. App ko is top component ke saath start karna **bootstrapping** kehlata hai."},
+  {"title": "src/main.ts", "notes": [
+    {"text": "App-wide settings ek alag file me rehti hain"},
+    {"text": "Root component class"},
+    {"text": "index.html me root component ka tag dhoondo aur uske andar App draw karo"},
+    {"text": "Startup fail ho to wajah browser console me dikhti hai"}
+  ]},
+  {"title": "src/app/app.config.ts", "notes": [
+    {"text": "providers un features aur shared objects ki list hai jo poori app use kar sakti hai"},
+    {"text": "Wo errors Angular ke error handler ko report karta hai jo kisi aur ne nahi pakdi"},
+    {"text": "Page navigation on karta hai. routes array shuru me khali hota hai."}
+  ]},
+  {"title": "Page load par kya hota hai", "steps": [
+    {"label": "index.html", "sub": "<app-root>"},
+    {"label": "main.ts", "sub": "bootstrap"},
+    {"label": "appConfig", "sub": "providers"},
+    {"label": "App", "sub": "template draw hota hai"}
+  ], "edges": ["load karta hai", "padhta hai", "banata hai"]},
+  {"text": "Tumhara pehla change, trace ke saath"},
+  {"text": "`src/app/app.ts` kholo aur generated component ko is chhote wale se replace karo. `ng new` `app.html` me ek lamba welcome page likh deta hai, use delete kar sakte ho. Phir save karte time browser dekho."},
+  {"title": "src/app/app.ts", "notes": [
+    {"text": "Wo tag jo index.html me aata hai."},
+    {"text": "Double braces class ki value dikhate hain."},
+    {"text": "(click) button dabne par ek method chalata hai."},
+    {"text": "Signal ek value hai jise Angular watch karta hai. Ise title() ki tarah padho. Iska apna lecture hai."},
+    {"text": "Ise badalne se heading dobara draw hoti hai."}
+  ]},
+  {"title": "File save karne par kya hota hai", "messages": [
+    {"text": "file badli"},
+    {"text": "TypeScript aur template compile karo"},
+    {"text": "naya code bhejo"},
+    {"text": "page update ya reload karo"}
+  ], "caption": "Compile fail ho jaye to kuch nahi bheja jata. Terminal me error dikhta hai aur browser purana version rakhta hai ya error overlay dikhata hai."},
+  {"title": "Teen settings files", "head": ["File", "Kab badalte ho", "Example"], "rows": [
+    ["`package.json`", "package ya script add karte time", "`npm start` `ng serve` chalata hai"],
+    ["`angular.json`", "app kaise build ya serve ho ye badalna ho", "global styles, size budgets, dev proxy"],
+    ["`tsconfig.json`", "TypeScript ke rules badalne ho", "strictness settings, default me on"]
+  ]},
+  {"text": "Boilerplate CLI se likhwao"},
+  {"text": "**Boilerplate** wo repeated starter code hai jo har nayi file ko chahiye. `ng generate` (short: `ng g`) use sahi naamon ke saath tumhare liye likh deta hai."},
+  {"title": "Wo commands jo roz use hongi", "notes": [
+    {"text": "product-card/ banata hai jisme .ts, .html, .css aur .spec.ts hoti hain. Class ka naam ProductCard hota hai."},
+    {"text": "Service wo logic rakhti hai jo components ke beech share hota hai. Ye baad me seekhoge."},
+    {"text": "--dry-run bata deta hai ki kya banega, aur kuch likhta nahi"},
+    {"text": "Unit tests chalata hai"},
+    {"text": "Release ke liye optimized files dist/ me banata hai"}
+  ]},
+  {"title": "Recent versions me file names badle", "text": "Naye projects me chhote naam hote hain, jaise `app.ts` aur `product-card.ts`. Purane projects me `app.component.ts` aur `AppComponent` jaisi classes hoti hain. Dono kaam karte hain. Job me wahi follow karo jo codebase already kar raha hai."},
+  {"text": "File copy karna tez lage tab bhi ng g hi use karo. Haath se copy kiye components me purane selectors aur aadhe badle hue naam reh jaate hain."},
+  {"text": "Development aur production alag runs hain"},
+  {"title": "serve vs build", "head": ["", "`ng serve`", "`ng build`"], "rows": [
+    ["Output", "memory me rehta hai", "`dist/` me files"],
+    ["Optimised", "nahi, rebuild tez hota hai", "haan, chhoti files"],
+    ["Save par reload", "haan", "nahi"],
+    ["Kaun use karta hai", "tum, coding ke time", "real visitors"]
+  ]},
+  {"text": "Aisi library add karni ho jo Angular ko samajhti hai, to `ng add` use karo, jaise `ng add @angular/material`. Ye package install karta hai aur settings files bhi tumhare liye edit kar deta hai. Sirf `npm install` bas download karta hai."},
+  {"text": "Setup galat ho jaye to"},
+  {"text": "Pehle din ki lagbhag har problem versions, folders ya ports ki hoti hai, Angular ki nahi. Terminal ki pehli error line padho, kyunki baaki lines aksar usi ka natija hoti hain. Phir use is list se match karo."},
+  {"title": "Pehle din ki problems", "head": ["Kya dikhta hai", "Sambhavit wajah", "Kya karna hai"], "rows": [
+    ["`ng: command not found`", "CLI globally install nahi hai, ya terminal install karne se pehle khola tha", "Naya terminal kholo, ya project ke andar `npx @angular/cli` chalao"],
+    ["Message ki tumhara Node version supported nahi hai", "Node Angular 22 ke allowed version se purana hai", "Node ka supported LTS (long-term support) release install karo"],
+    ["Port 4200 already use me hai", "Doosra `ng serve` abhi bhi chal raha hai", "Use band karo, ya `ng serve --port 4300` chalao"],
+    ["`ng` kehta hai ki tum workspace me nahi ho", "Tum project folder ke bahar ho", "Us folder me `cd` karo jisme `angular.json` hai"],
+    ["Save ke baad page nahi badalta", "Compile error ne rebuild rok diya", "Sirf browser nahi, terminal bhi dekho"]
+  ]},
+  {"text": "Ek habit bahut kaam aati hai: project ke andar `ng version` chalao. Ye wo versions batata hai jo project sach me use karta hai, jo tumhare global CLI se alag ho sakte hain. Teammate se madad maangte time ye output share karo."},
+  {"q": "Angular project me kaunsi file bootstrapApplication call karke application start karti hai?", "options": ["`angular.json`", "`app.routes.ts`", "`main.ts`", "`styles.css`"], "why": "`main.ts` root component aur app configuration ke saath `bootstrapApplication` call karta hai. `angular.json` sirf tool settings rakhta hai."},
+  {"q": "Angular project me `ng serve` kya karta hai?", "options": ["App build karta hai aur local development server chalata hai jo changes par reload hota hai", "App ko hosting provider par publish karta hai", "Unit tests ek baar chalata hai", "Angular ko latest version par upgrade karta hai"], "why": "`ng serve` development ke liye hai. Release files `ng build` se, tests `ng test` se, aur upgrades `ng update` se aate hain."},
+  {"title": "Khud try karo", "text": "Ek project banao, heading upar jaise badlo, phir `ng g component product-card` chalao aur button ke neeche `<app-product-card />` dikhao (`app.ts` me `ProductCard` import karna padega; agla lecture batayega kyun). Sahi tab hai jab page tumhari heading dikhaye, button bina reload ke use rename kare, aur \"product-card works!\" text dikhe."},
+  {"items": [
+    {"q": "Angular jaisa framework UI library se kaise alag hai?", "a": "Library ko tumhara code call karta hai aur wo aam taur par ek problem solve karti hai. Framework structure set karta hai aur tumhara code call karta hai. Angular page navigation, forms, server requests aur testing support ek versioned set ke roop me deta hai, to teams ko inhe choose karke jodna nahi padta."},
+    {"q": "Angular CLI kis kaam aata hai?", "a": "Projects banane (`ng new`), components aur services generate karne (`ng g`), development server chalane (`ng serve`), testing (`ng test`), building (`ng build`) aur upgrading (`ng update`) ke liye."},
+    {"q": "Angular application start hone par kya hota hai?", "a": "Browser `index.html` aur JavaScript bundle load karta hai. `main.ts` root component aur ek `ApplicationConfig` ke saath `bootstrapApplication` call karta hai. Angular wahan listed app-wide features set up karta hai, root component banata hai aur use page me uske tag ke andar render karta hai."}
+  ]},
+  {"items": [
+    "Angular TypeScript me ek full framework hai: screens, navigation, forms, HTTP aur testing.",
+    "Pehle apna Node version check karo. `ng` command `@angular/cli` se aati hai.",
+    "`main.ts` root component ko `app.config.ts` ke saath bootstrap karta hai.",
+    "`ng g` files banata hai, `ng serve` development ke liye, `ng build` release ke liye."
+  ]}
+ ]
+}

@@ -1,0 +1,149 @@
+{
+ "title": "Tokens, tokenization aur context windows",
+ "summary": "Models words nahi, tokens kyun dekhte hain, aur isse cost, limits aur ajeeb galtiyon par kya asar padta hai.",
+ "part": "Part 1 · Foundations",
+ "blocks": [
+  {"text": "Models tokens padhte hain, characters nahi"},
+  {"text": "Text model me jaane se pehle ek **tokenizer** use **tokens** me kaat deta hai aur har token ko ek fixed list se ID number se replace kar deta hai, jise **vocabulary** kehte hain. Token poora word ho sakta hai, word ka hissa, space plus word, ya ek punctuation mark. Common strings ko ek token milta hai; rare strings ko kai."},
+  {"title": "\"Hello world! I love tokenization.\" ka ek real split", "caption": "o200k_base tokenizer se bana (kai OpenAI models use karte hain). Space us token ka hissa hota hai jo uske baad aata hai. Doosre model families alag tarah split karti hain.", "rows": [
+    {"label": "tokens"},
+    {"label": "IDs"}
+  ]},
+  {"text": "(Upar ka dot `·` ek space dikhata hai.) Model ko sirf ID numbers hi milte hain. Jab wo answer deta hai to IDs hi banata hai, aur tokenizer unhe wapas text me badal deta hai."},
+  {"text": "Letters ya poore words kyun nahi?"},
+  {"title": "Text kaatne ke teen tarike", "head": ["Unit", "Achha", "Bura"], "rows": [
+    ["Characters", "Chhoti vocabulary", "Bahut lambi sequences: slow aur mehngi"],
+    ["Whole words", "Chhoti sequences", "Millions of words; naye ya galat spelling wale words unknown"],
+    ["**Sub-words (tokens)**", "Kaafi chhoti, kuch bhi spell kar sakte hain", "Splits kabhi ajeeb dikhte hain"]
+  ]},
+  {"text": "Tokenizer kaise banta hai (BPE)"},
+  {"text": "Sabse common method **byte-pair encoding (BPE)** hai. **Byte** wo basic unit hai jisme computers text store karte hain; English letters ek ek byte lete hain."},
+  {"items": [
+    {"title": "Single bytes se shuru karo", "text": "Har possible input aise likha ja sakta hai, isliye kuch bhi \"unknown\" nahi hota."},
+    {"title": "Padosi pairs gino", "text": "Bahut bada text scan karo aur sabse frequent pair dhundho, jaise \"t\" ke baad \"h\"."},
+    {"title": "Us pair ko merge karo", "text": "\"th\" ek naya token ban jata hai. Isse hazaaron baar repeat karo, aur \" the\", \"ing\" aur \"ization\" jaise tokens ban jate hain."},
+    {"title": "Vocabulary freeze karo", "text": "Aam taur par das hazaar se kuch lakh tokens tak. Baad me naya text wahi merges replay karke split hota hai."}
+  ]},
+  {"title": "\"lower\" word par BPE merging", "steps": [
+    {"label": "l o w e r", "sub": "paanch single characters"},
+    {"label": "lo w e r", "sub": "l + o merge"},
+    {"label": "low e r", "sub": "lo + w merge"},
+    {"label": "low er", "sub": "e + r merge"}
+  ]},
+  {"text": "Ek chhota BPE jo tum run kar sakte ho (bina libraries ke)"},
+  {"text": "Poora idea kuch lines me aa jata hai: padosi pairs gino, sabse common ko merge karo, repeat. Ye version bytes ki jagah letters par chalta hai taaki output padhne layak rahe."},
+  {"title": "mini-bpe.js", "notes": [
+    {"text": "Single characters se shuru karo"},
+    {"text": "Winner wo pair hai jo sabse zyada baar dikha"},
+    {"text": "Merges ki ordered list HI tokenizer hai"},
+    {"text": "Naya text wahi merges usi order me replay karke split hota hai"}
+  ]},
+  {"text": "`lowest` kabhi aaya nahi, phir bhi use known pieces me split kar diya gaya. Isi wajah se tokenizer ko kabhi unknown word nahi milta: worst case me wo bahut chhote pieces par aa jata hai."},
+  {"title": "Real life me", "text": "Building blocks socho. Kuch hazaar ready-made shapes (`ing`, `the`, `tion`) se tum common cheezein ek-do pieces me bana lete ho. Koi rare cheez, jaise ajeeb sa naam, brick by brick banani padti hai, isliye usme zyada pieces lagte hain."},
+  {"text": "Khud dekho"},
+  {"text": "Tum apni machine par tokenizer library se tokens gin sakte ho. Ise `npm install js-tiktoken` se install karo."},
+  {"title": "count.mjs", "notes": [
+    {"text": "Encoding ek khaas vocabulary plus uske merge rules hota hai"},
+    {"text": "Text integer IDs ki list ban jata hai: model asal me yahi dekhta hai"},
+    {"text": "Ek ek ID decode karke dekho ki cuts kahan hain"}
+  ]},
+  {"text": "Output dekho. Same word space ke saath **ek** token hai aur space ke bina **teen**. Aur ek lamba number digits ke groups me kata jata hai. Model ko das alag alag digits kabhi nahi dikhte."},
+  {"text": "Ek restaurant socho jahan tum dish number se order karte ho. Kitchen ko \"42\" milta hai, dish ke naam ke letters nahi. Un letters ko ginne ke liye use yaad rakhna padega ki dish 42 ki spelling kya hai. Letters ginne wala model usi sthiti me hai."},
+  {"text": "Tokenization ke side effects (ajeeb bugs kyun hote hain)"},
+  {"items": [
+    "**Letters ginna:** \"How many r letters are in strawberry?\" awkward hai kyunki `· strawberry` ek ID ban kar aata hai, das letters nahi. Aajkal ke models learned knowledge se ya pehle word ko spell karke aksar sahi bata dete hain, par asli dikkat sach me hai.",
+    "**Lambi arithmetic:** digits groups me aate hain, isliye exact calculation kamzor hoti hai. Model ko calculator do ya use code run karne do.",
+    "**Doosri languages:** English ke bahar ka text aksar same meaning ke liye zyada tokens leta hai, isliye mehnga padta hai aur limit jaldi bharti hai. Gap kitna bada hai ye tokenizer par depend karta hai.",
+    "**Spaces aur capitals matter karte hain:** `Hello`, `hello` aur `· hello` teen alag tokens hain."
+  ]},
+  {"title": "Rules of thumb (English, approximate)", "head": ["Cheez", "Lagbhag"], "rows": [
+    ["1 token", "4 characters, ya ek word ka 0.75"],
+    ["100 words", "130 tokens"],
+    ["Text ka 1 page", "500 se 700 tokens"],
+    ["300 pages ki book", "120k se 200k tokens"],
+    ["Code ki 1 line", "10 ke aas-paas tokens"],
+    ["Ek image", "Size aur provider ke hisaab se sau se hazaaron"]
+  ]},
+  {"title": "Naapo, guess mat karo", "text": "Har model family ka apna tokenizer hota hai, isliye same prompt providers ke beech, aur ek hi provider ke versions ke beech bhi kaafi alag ho sakta hai. Real numbers ke liye provider ka token-counting endpoint use karo, ya har answer ke saath aane wala `usage` field padho. `js-tiktoken` sirf unhi models ke liye accurate hai jo us encoding ko use karte hain."},
+  {"text": "Bhejne se pehle provider se count karwana"},
+  {"text": "Hosted APIs aam taur par ek aisi call deti hain jo kuch generate kiye bina input gin deti hai. Anthropic ke JavaScript SDK me ye wahi fields leti hai jo real request leti hai. Isme API key chahiye (setup lecture 6 me dikhaya hai)."},
+  {"title": "count-real.mjs", "notes": [
+    {"text": "Sirf count karta hai: koi answer generate nahi hota"},
+    {"text": "Usi model se count karo jise call karoge: tokenizers alag hote hain"},
+    {"text": "System prompt bhi count hota hai, aur tool definitions bhi"},
+    {"text": "Role markers tumhare dikhte words ke upar kuch tokens jodte hain"}
+  ]},
+  {"text": "Tokens paisa hain. Tumhe jo bhejte ho aur jo wapas aata hai, dono ka bill lagta hai."},
+  {"text": "Special tokens: chat ek sequence kaise banti hai"},
+  {"text": "Vocabulary me **special tokens** bhi hote hain jo normal text se kabhi nahi aate. Ye aisi cheezein mark karte hain jaise *yahan user message shuru hota hai* ya *yahan answer khatam hota hai*. Tumhari chat messages ki list in markers se ek single sequence me flatten hoti hai. Iska pattern **chat template** kehlata hai."},
+  {"title": "Ek simplified chat template (markers har model me alag)", "notes": [
+    {"text": "Developer instructions"},
+    {"text": "Pehle ka ek reply, history ki tarah wapas bheja gaya"},
+    {"text": "Model yahan se aage badhta hai, isliye wo \"answer\" deta hai"}
+  ]},
+  {"text": "To chat bhi next-token prediction hi hai: model last marker ke baad ka text complete karta hai. Hosted APIs me ye tumhare liye ho jata hai. Agar tum open-weight model khud chalate ho, to galat template use karne par answers saaf kharab aate hain."},
+  {"text": "Context window: model ki working memory"},
+  {"text": "**Context window** wo sabse bada token count hai jo model ek request me handle kar sakta hai. Sab kuch fit hona chahiye: tumhari instructions, chat history, jo documents paste karo, **aur likha ja raha answer**."},
+  {"title": "Ek context window ko kaun share karta hai", "caption": "Example numbers. Input aur output ek hi jagah se lete hain.", "layers": [
+    {"label": "System prompt", "sub": "model ko tumhari standing instructions (500 tokens)"},
+    {"label": "Documents aur data", "sub": "is sawaal ke liye jo text attach karte ho (4,000)"},
+    {"label": "Conversation history", "sub": "pehle ka har message, dono taraf ka (2,500)"},
+    {"label": "Latest user message", "sub": "(200)"},
+    {"label": "Answer ke liye jagah", "sub": "ise tum max_tokens se cap karte ho (1,500)"}
+  ]},
+  {"text": "Ek whiteboard socho jis par sab kuch fit hona hai, us answer **samet** jo model likhne wala hai. Use documents se kinaron tak bhar do to reply ke liye jagah hi nahi bachegi."},
+  {"title": "Window sizes samay ke saath (order of magnitude)", "head": ["Class", "Typical window", "Lagbhag barabar"], "rows": [
+    ["Early chat models (2022-23)", "4k se 16k", "Ek lamba essay"],
+    ["Aaj ke small ya local models", "8k se 200k", "Ek report se ek book tak"],
+    ["Current frontier hosted models", "200k se 1M ya zyada", "Ek codebase ya kai books"]
+  ]},
+  {"text": "Model ki ek alag **maximum output** limit bhi hoti hai, jo window se kaafi chhoti hoti hai. 1M-token window ka matlab ye nahi ki tumhe 1M-token ka answer mil sakta hai."},
+  {"title": "Bada window matlab behtar use nahi", "text": "Jab prompt me dheela-dhaala related text thoons diya jata hai to quality gir sakti hai: beech me dabe details miss hona aasaan hai, aur lambe inputs mehnge padte hain aur dheere respond karte hain. Wo bhejo jo relevant hai, wo nahi jo tumhare paas hai."},
+  {"text": "Ek worked budget"},
+  {"title": "Kya 40 pages ki handbook har request me ja sakti hai?", "head": ["Hissa", "Estimate"], "rows": [
+    ["40 pages x lagbhag 600 tokens", "24,000 tokens"],
+    ["Instructions", "500 tokens"],
+    ["Ab tak ki chat", "3,000 tokens"],
+    ["Answer ke liye jagah", "4,000 tokens"],
+    ["**Total**", "31,500 tokens"]
+  ]},
+  {"text": "Ye bade window me aaram se aa jati hai aur 8k wale me bilkul nahi. Fit hona sirf aadha sawaal hai: un 24,000 tokens ka paisa tum **har** sawaal par dete ho, jab tak unhe cache na karo ya sirf relevant pages na bhejo. Dono ideas aage aayenge."},
+  {"text": "Lambi chat ko limit ke andar rakhna"},
+  {"text": "Kyunki app har baar history dobara bhejti hai, chat har turn ke saath badhti hai. Aakhir me kuch drop ya chhota karna hi padta hai. Sabse simple rule hai ki wo newest messages rakho jo budget me fit hon."},
+  {"title": "trim-history.js", "notes": [
+    {"text": "Newest se oldest ki taraf chalo, taaki recent turns bache rahein"},
+    {"text": "Pehle aise message par ruk jao jo ab fit nahi hota"},
+    {"text": "Sirf rough estimate; production me real counter use karo"},
+    {"text": "Costs 100, 50 aur 20 hain: 80 me sirf last do fit hote hain"}
+  ]},
+  {"text": "Behtar versions system prompt bhi rakhte hain, ye pakka karte hain ki history ab bhi user message se shuru ho, aur drop kiye hisse ko ek chhote summary se replace karte hain. Summarise karne wale is tarike ko aksar **compaction** kehte hain."},
+  {"title": "Compaction: purana hissa chhota karo, naya rakho", "caption": "Summary me detail kho jati hai. Jo kuch exact chahiye (order numbers, decisions, file names) use summary me jaanbujhkar rakho.", "steps": [
+    {"label": "History budget ke kareeb hai", "sub": "20 pehle ke turns"},
+    {"label": "Turns 1 se 16 summarise karo", "sub": "ek extra model call"},
+    {"label": "Nayi history", "sub": "summary + turns 17 se 20 word for word"},
+    {"label": "Chat jaari rakho", "sub": "bahut chhoti requests"}
+  ]},
+  {"title": "Token aur context ki problems", "head": ["Symptom", "Likely cause", "Fix"], "rows": [
+    ["API error: prompt is too long", "Akela input hi window se bada hai", "History trim karo, sirf relevant text bhejo"],
+    ["Answer sentence ke beech ruk jata hai", "Output cap pahunch gaya", "Cap badhao ya kam maango"],
+    ["Chat har turn me slow aur mehngi hoti jati hai", "Poori history dobara bheji jati hai", "Trim, compact ya cache karo"],
+    ["Model ek shuruaati instruction \"bhool gaya\"", "Tumhari trimming ne use hata diya", "Standing rules system prompt me rakho"],
+    ["Tumhara count bill se alag hai", "Galat tokenizer, ya system aur tools count nahi hue", "Provider count aur `usage` use karo"]
+  ]},
+  {"title": "Khud try karo", "text": "`mini-bpe.js` ko teen ki jagah paanch merge steps ke saath run karo. Sahi result: baad ke steps `lower` aur `slow` jaise lambe pieces banate hain, aur `encode('lowest')` ab bhi known pieces return karta hai. Chhathe step maango to crash hota hai, kyunki har word pehle se ek token hai aur koi pair bacha nahi; use ek early `break` se fix karo. Phir `trim-history.js` ko budget 200 ke saath chalao: ye **3** print karega, aur budget 10 ke saath **0**. Ye last case ek bug hai jiske liye design karna padta hai: newest message bhi fit nahi hota, to tumhari app ko use chhota karna hoga ya user ko batana hoga."},
+  {"q": "Tumhara input 200k window wale model par 190k tokens ka hai, aur tum 20k tokens tak output maangte ho. Problem kya hai?", "options": ["Kuch nahi, output count nahi hota", "Input plus output window me fit nahi ho sakte", "Tokenizer input ko compress kar dega", "Sirf price badlega"], "why": "Input aur output window share karte hain. API ke hisaab se ya to error aata hai ya answer beech me kat jata hai. Input chhota karo ya kam output maango."},
+  {"q": "Same message ek language me doosri se zyada mehnga kyun ho sakta hai?", "options": ["API country ke hisaab se charge karti hai", "Wo zyada tokens me split ho sakta hai", "Non-English text encrypted hota hai", "Model use do baar padhta hai"], "why": "Billing per token hoti hai, aur kai tokenizers un scripts ke liye zyada tokens lete hain jo unhe banane wale data me kam the."},
+  {"title": "Interview corner", "items": [
+    {"q": "Token kya hai aur sirf words kyun nahi?", "a": "Token learned vocabulary ka ek sub-word unit hai. Poore words ke liye bahut badi vocabulary chahiye hoti aur naye words handle nahi hote; characters se sequences bahut lambi ho jati."},
+    {"q": "Context window me kya kya count hota hai?", "a": "System prompt, tool descriptions, conversation history, attached documents ya images, naya message aur generated output (thinking tokens samet)."},
+    {"q": "Kya 1M-token window se retrieval ki zarurat khatam ho jati hai?", "a": "Nahi. Sab kuch bhejna mehnga hai, slow hai aur accuracy kam kar sakta hai, aur kai collections kisi bhi window se bade hote hain. Pehle relevant text chunna ab bhi kaam ka hai."}
+  ]},
+  {"items": [
+    "Text tokens banta hai, aur tokens ID numbers",
+    "English me lagbhag 4 characters per token, par hamesha naapo",
+    "Context window input aur output dono ko saath rakhti hai",
+    "Lambi chats ko trim ya summarise karna padta hai",
+    "Letters ginne aur lambe numbers ki galtiyan tokens se aati hain"
+  ]}
+ ]
+}

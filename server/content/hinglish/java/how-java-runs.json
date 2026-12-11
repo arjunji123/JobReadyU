@@ -1,0 +1,168 @@
+{
+ "title": "Java kaise chalta hai aur tumhara pehla program",
+ "summary": "Compiler aur JVM kya karte hain, JDK kaise install karein, aur tumhara pehla chalta hua program.",
+ "part": "Part 1 · Shuruaat",
+ "blocks": [
+  {"text": "Program kya hota hai"},
+  {"text": "Computer sirf bahut chhote instructions follow karta hai jo numbers me likhe hote hain. Tum aisa kuch likhte ho jo insaan padh sake, jise **source code** kehte hain, aur ek tool use aisi cheez me badal deta hai jo machine chala sake."},
+  {"text": "**Java** aisi hi ek language hai. Ye strict hai: har value ka ek type hota hai, aur kaafi galtiyan program chalne se pehle hi pakad li jaati hain. Isi strictness ki wajah se badi banks, shopping sites aur Android teams saalon se isse use kar rahi hain."},
+  {"title": "Computer guess nahi karta", "text": "Program ko ek bahut exact recipe samjho. Computer steps ko order me, upar se neeche, karta hai, aur kabhi guess nahi karta ki tumhara matlab kya tha. Agar tum use koi word print karne ko kaho aur command ki spelling galat likh do, to wo madad karne ki koshish nahi karta. Wo ruk jaata hai aur tumhe bata deta hai."},
+  {"text": "Ek baar compile karo, kahin bhi chalao"},
+  {"text": "**Compiler** ek program hai jo source code ko kisi doosre form me translate karta hai. Java compiler, `javac`, tumhari `.java` file ko **bytecode** me badalta hai, jo `.class` file me store hota hai. Bytecode Windows, macOS ya Linux kisi se bandha nahi hota."},
+  {"text": "**JVM** (Java Virtual Machine) us bytecode ko padhta hai aur tumhare asli computer par chalata hai. Har operating system ka apna JVM hota hai, aur wo sab same bytecode samajhte hain."},
+  {"title": "Tumhari file se chalte program tak", "steps": [
+    {"label": "Hello.java", "sub": "jo text tum likhte ho"},
+    {"label": "javac", "sub": "compile karta hai"},
+    {"label": "Hello.class", "sub": "bytecode"},
+    {"label": "JVM", "sub": "ise chalata hai"},
+    {"label": "Screen", "sub": "tumhara output"}
+  ]},
+  {"text": "Translator ek nahi, do hain. `javac` tumhare text ko bytecode me ek hi baar, tumhari desk par translate karta hai. JVM us bytecode ko asli machine ke liye har baar translate karta hai jab program chalta hai."},
+  {"left": {"title": "Compile time", "items": ["Tab hota hai jab tum `javac` chalate ho", "Spelling, types aur missing semicolons check hote hain", "Galti hui to `.class` file banti hi nahi"]}, "right": {"title": "Run time", "items": ["Tab hota hai jab tum `java` chalate ho", "Program asal me apna kaam karta hai", "Yahan galti, jaise whole number ko zero se divide karna, chalte program ko rok deti hai"]}},
+  {"title": "Sheet music", "text": "Composer music ek baar likhta hai. Delhi ka pianist aur Berlin ka pianist, dono use baja sakte hain. Wo sheet bytecode hai, aur har pianist ek JVM hai."},
+  {"title": "Teen naam jo tum baar baar sunoge", "head": ["Naam", "Isme kya hota hai", "Tumhe ye kab chahiye"], "rows": [
+    ["JVM", "Wo engine jo bytecode chalata hai", "Programs chalane ke liye"],
+    ["JRE", "JVM plus standard libraries", "Programs chalane ke liye (ab zyadatar vendors ise alag se nahi dete)"],
+    ["JDK", "Upar sab kuch plus `javac` aur doosre tools", "Programs likhne aur chalane ke liye"]
+  ]},
+  {"title": "Kya kis par tika hai", "caption": "Sirf neeche ki layers machines ke beech alag hoti hain. Isiliye tumhari class file ko farak nahi padta.", "layers": [
+    {"label": "Tumhara program", "sub": "Hello.class"},
+    {"label": "Standard library", "sub": "ready-made code jaise System aur String"},
+    {"label": "JVM", "sub": "bytecode padhta hai, memory manage karta hai"},
+    {"label": "Operating system", "sub": "Windows, macOS ya Linux"},
+    {"label": "Hardware", "sub": "processor aur memory"}
+  ]},
+  {"text": "JVM ke andar: java Hello type karne par kya hota hai"},
+  {"text": "`java Hello` type karte hi ek naya JVM start hota hai, aur wo JVM tumhari pehli line chalne se pehle kai kaam karta hai. Abhi in steps par tumhara control nahi hai, par inhe jaanne se kaafi error messages samajh aate hain."},
+  {"items": [
+    {"title": "Load", "text": "Ek **class loader** `Hello.class` ko dhoondhta hai aur uske bytes memory me padhta hai. Agar file nahi mili, to `Could not find or load main class` dikhta hai."},
+    {"title": "Verify", "text": "JVM check karta hai ki bytecode theek se bana hai aur, jaise, kisi bekaar jagah par jump nahi kar sakta. Ye tumhe kharab ya harmful class files se bachata hai."},
+    {"title": "Find main", "text": "Wo `main` method dhoondhta hai, jo starting point tay hai."},
+    {"title": "Interpret", "text": "Wo bytecode instructions ko ek ek karke chalata hai."},
+    {"title": "Hot parts ko compile karna", "text": "Jo method hazaron baar chalta hai use **JIT** (Just In Time) compiler asli machine code me translate kar deta hai, aur uske baad wahi fast version use hota hai."},
+    {"title": "Exit", "text": "Jab `main` khatam ho jaata hai aur koi aur kaam chal nahi raha, to JVM ruk jaata hai aur memory operating system ko wapas de deta hai."}
+  ]},
+  {"title": "Class file se fast code tak", "caption": "Jaldi start hona aur baad me fast banna, isi wajah se Java server aksar pehle minute me ek ghante ke baad se zyada slow hota hai.", "steps": [
+    {"label": "Load", "sub": "Hello.class padho"},
+    {"label": "Verify", "sub": "safe hai?"},
+    {"label": "Interpret", "sub": "slow par turant"},
+    {"label": "JIT compile", "sub": "sirf busy code"},
+    {"label": "Native code", "sub": "fast"}
+  ]},
+  {"text": "Bytecode tum khud bhi dekh sakte ho. JDK me `javap` naam ka tool hota hai jo use readable form me print karta hai."},
+  {"title": "Bytecode par ek nazar", "notes": [
+    {"text": "-c option har method ke andar ke instructions print karta hai."}
+  ]},
+  {"title": "Un chaar instructions ko padhna", "head": ["Instruction", "Seedhe shabdon me"], "rows": [
+    ["`getstatic`", "`System.out` naam ka object lao"],
+    ["`ldc`", "Text `Hello, Java` load karo"],
+    ["`invokevirtual`", "Us object par us text ke saath `println` call karo"],
+    ["`return`", "`main` se bahar niklo"]
+  ]},
+  {"text": "Upar ki listing chhoti kar di gayi hai, aur `#` wale numbers tumhari machine par alag ho sakte hain. Bytecode haath se koi nahi likhta. Baat ye hai ki Java ki ek line kuch chhote, simple steps me badal gayi jinhe kisi bhi system ka koi bhi JVM samajhta hai."},
+  {"text": "JDK install karo"},
+  {"text": "Ek **JDK** install karo. Current long-term support (LTS) release lo, jo likhte samay **Java 25** hai. LTS releases ko saalon tak fixes milte hain. adoptium.net ka Eclipse Temurin jaisa free build har system par chalta hai."},
+  {"title": "Terminal me installation check karo", "notes": [
+    {"text": "Compiler. Agar ye fail ho, to tumne sirf runtime install kiya hai ya PATH set nahi hai."},
+    {"text": "Wo launcher jo JVM start karta hai."}
+  ]},
+  {"text": "Tumhara pehla program"},
+  {"text": "`Hello.java` naam ki file banao. File ka naam class ke naam se match karna chahiye, capital letter samet. Abhi ke liye pehli do lines ko wo standard wrapper samjho jo har program ko chahiye. Classes aur `static` ke apne lectures aayenge."},
+  {"title": "Hello.java", "notes": [
+    {"text": "Class code ka ek naam wala container hai. Naam file ke naam se match hona chahiye."},
+    {"text": "`main` wo jagah hai jahan program shuru hota hai. JVM bilkul yahi dhoondhta hai."},
+    {"text": "`println` text ki ek line print karta hai. Text double quotes me jaata hai, aur statement semicolon par khatam hota hai."}
+  ]},
+  {"title": "Compile karo aur chalao", "notes": [
+    {"text": "Hello.class banata hai."},
+    {"text": "Class ka naam do, .class ke bina."}
+  ]},
+  {"text": "Ek single file ke liye tum seedha `java Hello.java` bhi chala sakte ho. Ye memory me compile karke chala deta hai, jo seekhte waqt kaafi kaam ka hai."},
+  {"title": "Java 25 me ek chhota form", "text": "Java 25 ek chhoti file bhi allow karta hai jisme sirf `void main() { IO.println(\"Hi\"); }` ho. Practice ke liye ye mast hai. Existing projects aur interviews me ab bhi poora form use hota hai, isliye use achhe se seekho."},
+  {"text": "Program ko line by line padhna"},
+  {"items": [
+    {"title": "`public class Hello`", "text": "`Hello` naam ki ek class declare karta hai. Java ka saara code classes ke andar rehta hai. `public` ka matlab hai ki doosra code ise dekh sakta hai."},
+    {"title": "Curly braces", "text": "`{` ek block kholta hai aur `}` use band karta hai. Dono ke beech ka sab kuch us cheez ka hissa hai jiska naam theek pehle likha hai. Har opening brace ko ek closing brace chahiye."},
+    {"title": "`public static void main(String[] args)`", "text": "Starting point. `void` ka matlab hai ki ye kuch wapas nahi deta. `args` me program ke naam ke baad type kiye gaye words aate hain. Har word ka matlab tumhe kuch lectures me samajh aa jayega."},
+    {"title": "`System.out.println(...)`", "text": "`System.out` screen output hai. `println` ka matlab hai ek line print karo. Quotes ke andar ka text bilkul waise hi dikhta hai jaisa likha hai."},
+    {"title": "Semicolon", "text": "Ye ek statement ko khatam karta hai, jaise full stop ek sentence ko khatam karta hai."}
+  ]},
+  {"title": "Pieces ek ke andar ek kaise aate hain", "caption": "Statement method ke andar rehta hai, aur method class ke andar.", "root": {"label": "file Hello.java", "children": [
+    {"label": "class Hello", "sub": "bahar ke braces", "children": [
+      {"label": "method main", "sub": "andar ke braces", "children": [
+        {"label": "System.out.println(...);", "sub": "ek statement"}
+      ]}
+    ]}
+  ]}},
+  {"text": "`public static void main(String[] args)` ko abhi samajhne ki koshish mat karo. Ise ek fixed phrase ki tarah padho jiska matlab hai \"yahan se shuru karo\". Har word baad me explain hoga, aur tab sab samajh aa jayega."},
+  {"text": "Ise apna banao"},
+  {"title": "Zyada print karna, text aur numbers jodna", "notes": [
+    {"text": "Comments insaanon ke liye notes hain. Compiler unhe ignore karta hai."},
+    {"text": "`print` usi line par rehta hai."},
+    {"text": "Brackets pehle numbers ko add karte hain."},
+    {"text": "Brackets ke bina, text pehle 2 ko jodta hai phir 3 ko, characters ki tarah."}
+  ]},
+  {"text": "Us output ki aakhri do lines ko dhyaan se dekho. `+` ke do kaam hain. Do numbers ke beech wo add karta hai. Jaise hi ek side text ho, wo **jodta** hai. Java left se right kaam karta hai, isliye jo cheez pehle milti hai wahi tay karti hai ki aage kya hoga."},
+  {"items": [
+    {"title": "Start", "text": "`\"2 + 3 = \" + 2 + 3` me do plus signs hain. Java pehle left wala karta hai."},
+    {"title": "Text number se milta hai", "text": "`\"2 + 3 = \" + 2` unhe jodta hai aur text `2 + 3 = 2` deta hai."},
+    {"title": "Text phir number se milta hai", "text": "Us text me `3` jodne par `2 + 3 = 23` banta hai. Koi sum hua hi nahi."}
+  ]},
+  {"text": "Command line se program ko input dena"},
+  {"text": "`main` ka `String[] args` wala hissa yahan finally kaam aata hai. Class ke naam ke baad tum jo bhi words type karte ho, wo tumhare program ko mil jaate hain. `String[]` ka matlab text values ki ek row, jo 0 se numbered hoti hai, isliye `args[0]` pehla word hai."},
+  {"title": "Greet.java", "notes": [
+    {"text": "Kitne words aaye. Ek padhne se pehle hamesha check karo."},
+    {"text": "`main` se jaldi nikal jao. Program yahin khatam hota hai."},
+    {"text": "Pehla word. Ginti 0 se shuru hoti hai."}
+  ]},
+  {"title": "Alag commands ke liye args me kya hota hai", "head": ["Command", "`args.length`", "`args[0]`"], "rows": [
+    ["`java Greet`", "0", "Exist nahi karta. Ise padhne par error aata hai"],
+    ["`java Greet Asha Pune`", "2", "`Asha`"],
+    ["`java Greet \"Asha Rao\"`", "1", "`Asha Rao`, kyunki quotes use ek hi word rakhte hain"]
+  ]},
+  {"text": "Upar ka output `java Greet Asha Pune` ka hai. Asli tools aise hi settings lete hain: ek file name, ek port number ya word `prod`."},
+  {"title": "Ek galti, ek message", "notes": [
+    {"text": "Is line ke end me semicolon missing hai."}
+  ]},
+  {"text": "Error message ke teen kaam ke hisse hote hain: file aur line number, compiler ne kya expect kiya, aur theek us jagah ke neeche ek `^` mark."},
+  {"title": "Wo errors jo har beginner ko milte hain", "head": ["Message", "Usual wajah", "Fix"], "rows": [
+    ["`';' expected`", "Semicolon missing", "Upar wali line ke end me laga do"],
+    ["`cannot find symbol`", "Typo, ya galat capital letter", "Java case sensitive hai: `System`, `system` nahi"],
+    ["`class Hello is public, should be declared in a file named Hello.java`", "File aur class ke naam alag hain", "Ek ka naam badal kar match karo"],
+    ["`reached end of file while parsing`", "Closing brace missing hai", "Apne `{` aur `}` gino"]
+  ]},
+  {"text": "Galtiyon ke teen type"},
+  {"text": "Har galti compiler nahi pakadta. Ye jaanna ki tumhari galti kis type ki hai, batata hai ki dekhna kahan hai."},
+  {"title": "Har galti kahan dikhti hai", "head": ["Type", "Kab pata chalta hai", "Example", "Kaise dhoondhein"], "rows": [
+    ["Compile error", "`javac` par, kuch chalta hi nahi", "Semicolon missing", "File name, line number aur `^` padho"],
+    ["Run time error", "Chalte waqt, program ruk jaata hai", "Whole numbers ke saath `10 / 0`", "Stack trace padho, pehli line se shuru karke"],
+    ["Logic error", "Kabhi report nahi hoti", "`+` ne text joda jab tumhe sum chahiye tha", "Output ko apni expectation se compare karo"]
+  ]},
+  {"title": "Compile theek ho jaata hai, phir chalte waqt fail", "notes": [
+    {"text": "Compiler isse accept kar leta hai. JVM yahan pahunchte hi throw karta hai."},
+    {"text": "Yahan kabhi pahunchta hi nahi."}
+  ]},
+  {"text": "Us aakhri block ko upar se padho: failure ka type (`ArithmeticException`), ek chhota reason, phir jagah: class `Split`, method `main`, line 4. Ise **stack trace** kehte hain, aur tum aise hazaron padhoge."},
+  {"title": "Editor chuno", "text": "IntelliJ IDEA Community Edition free hai aur Java ke liye sabse common choice hai. VS Code with Java extension pack bhi chalta hai. Apne pehle programs haath se type karo, paste mat karo."},
+  {"title": "Pehle din ki setup problems", "head": ["Symptom", "Wajah", "Fix"], "rows": [
+    ["`javac: command not found`", "JDK nahi hai, ya uska `bin` folder PATH me nahi hai (folders ki wo list jo tumhara terminal search karta hai)", "JDK install karo, phir naya terminal kholo"],
+    ["`Could not find or load main class Hello.class`", "Tumne run command me `.class` laga diya", "`java Hello` chalao"],
+    ["`UnsupportedClassVersionError`", "Jis Java se chala rahe ho usse naye Java se compile kiya", "`javac -version` aur `java -version` ko match karo"],
+    ["Purana output aata rehta hai", "File edit ki par purani class chalayi", "Chalane se pehle dobara compile karo"]
+  ]},
+  {"title": "Khud try karo", "text": "1. Apna naam aur city do lines me print karo. 2. Ek semicolon hata do, compile karo aur error padho. 3. Ek `println` se `17 * 24` ka result print karo."},
+  {"text": "Jab program compile na ho, to sirf pehla error padho. Use fix karne se aksar agle paanch bhi chale jaate hain."},
+  {"q": "Java compiler `javac` kya produce karta hai?", "options": ["Bytecode, .class file me", "Tumhare processor ka machine code", "Ek HTML page", "Ek aur .java file"], "why": "Compiler bytecode banata hai. Phir JVM us bytecode ko tumhari machine par chalata hai."},
+  {"q": "Naye Java programs likhne ke liye tum kya install karte ho?", "options": ["Sirf JVM", "JDK", "Sirf JRE", "Ek web browser"], "why": "JDK me compiler aur tools hote hain, plus wo sab kuch jo programs chalane ke liye chahiye."},
+  {"title": "Interview questions", "items": [
+    {"q": "Java ko platform independent kyun kehte hain?", "a": "Compiler ek processor ke code ki jagah bytecode banata hai. Koi bhi machine jisme suitable JVM ho, wahi `.class` file chala sakti hai. JVM khud platform dependent hota hai."},
+    {"q": "JIT compilation kya hai?", "a": "JVM pehle bytecode ko interpret karta hai. Jo code baar baar chalta hai use program chalte waqt **Just In Time** compiler native machine code me compile kar deta hai. Isiliye lambe chalne wali Java services warm up hone ke baad fast ho jaati hain."}
+  ]},
+  {"items": [
+    "`javac` source ko bytecode me compile karta hai, aur JVM use chalata hai",
+    "JDK install karo, behtar ho current LTS release",
+    "Ek public class ko usi naam ki file me hona chahiye",
+    "Execution `main` se shuru hota hai"
+  ]}
+ ]
+}

@@ -1,0 +1,155 @@
+{
+ "title": "Type Hints, Dataclasses aur Testing",
+ "summary": "Batao ki tumhara code kya expect karta hai, chalane se pehle galtiyan pakdo, aur tests se saabit karo ki wo kaam karta hai.",
+ "part": "Part 5 · Professional Python",
+ "blocks": [
+  {"text": "Type hints: insaanon aur tools ke liye labels"},
+  {"text": "**Type hint** (ya annotation) batata hai ki parameter, return value ya variable ka kaun sa type hona chahiye. Tumhara editor ise autocomplete ke liye use karta hai, aur **type checker** program chalne se pehle galtiyan dhundne ke liye."},
+  {"title": "Function ko annotate karna", "notes": [
+   {"text": "Parameters ke liye name: type, result ke liye -> type"},
+   {"text": "Galat type, phir bhi Python chala deta hai: hints enforce NAHI hote"}
+  ]},
+  {"title": "Hints runtime par kuch check nahi karte", "text": "Python khud chalte waqt unhe ignore karta hai. Checking chahiye to **mypy** ya **pyright** (VS Code ke Pylance ka engine) jaisa type checker chalao, ya Pydantic jaisi library use karo jo hints se data validate karti hai."},
+  {"title": "Type checker chalana", "notes": [
+   {"text": "Code ko chalaye bina padhta hai aur mismatches report karta hai"}
+  ]},
+  {"title": "Hint cheat-sheet (Python 3.10+)", "head": ["Hint", "Matlab"], "rows": [
+   ["`list[str]`", "strings ki list"],
+   ["`dict[str, int]`", "string keys, int values"],
+   ["`tuple[int, int]`", "bilkul do ints"],
+   ["`str | None`", "ek string ya None"],
+   ["`-> None`", "kuch kaam ka return nahi karta"],
+   ["`Callable[[int], str]`", "ek function jo int leta hai aur str return karta hai"],
+   ["`Any`", "us value ke liye checking band kar deta hai"]
+  ]},
+  {"title": "Richer hints", "notes": [
+   {"text": "TypedDict dict ka shape describe karta hai"},
+   {"text": "Literal sirf wahi exact values allow karta hai"},
+   {"text": "Checker tumhe None case handle karne par majboor karta hai"},
+   {"text": "Iterable lists, ranges, generators aur bahut kuch accept karta hai"}
+  ]},
+  {"text": "Python 3.12 se tum **generics** bhi likh sakte ho (aisa code jo kisi bhi type par chale aur track rakhe ki kaun sa type hai), jaise `def first[T](items: list[T]) -> T:`. `T` ek placeholder hai jise checker har call par bhar deta hai."},
+  {"text": "Dataclasses"},
+  {"text": "Bahut si classes sirf data rakhti hain, aur `__init__`, `__repr__` aur `__eq__` haath se likhna boring hai. `@dataclass` decorator tumhare annotated attributes se unhe generate kar deta hai."},
+  {"title": "Kam boilerplate", "notes": [
+   {"text": "Yahan annotations fields define karte hain"},
+   {"text": "Har object ke liye nayi list; seedha [] default reject ho jata hai"},
+   {"text": "Readable repr free me"},
+   {"text": "Field by field compare hota hai"}
+  ]},
+  {"text": "`[]` ki jagah `field(default_factory=list)` kyun? Seedha `[]` ek hi list hoti jo har order me shared hoti. `default_factory` dataclass ko ek recipe deta hai, `list`, jise wo har naye object ke liye dobara chalata hai."},
+  {"text": "Jo objects banne ke baad change nahi hone chahiye unke liye `@dataclass(frozen=True)` use karo."},
+  {"text": "Test kyun karein?"},
+  {"text": "Program chalana aur idhar-udhar click karna scale nahi karta. **Test** wo code hai jo tumhare code ko call karke jawab check karta hai. Ek baar likh diya, to kisi bhi change ke baad sab kuch seconds me dobara check ho jata hai."},
+  {"text": "assert: basic idea"},
+  {"text": "`assert condition` condition true hone par kuch nahi karta aur false hone par `AssertionError` raise karta hai. Test tools isi par bane hain. User input validate karne ke liye `assert` use mat karo: Python ko `-O` ke saath chalane par asserts hata diye jaate hain."},
+  {"text": "pytest"},
+  {"text": "**pytest** sabse popular testing tool hai. Wo `test_*.py` naam ki files dhundta hai aur un functions ko chalata hai jinke naam `test_` se shuru hote hain."},
+  {"title": "cart.py", "notes": [
+   {"text": "Namumkin input ko pehle hi reject kar do"}
+  ]},
+  {"title": "test_cart.py", "notes": [
+   {"text": "Naam batata hai ki kaun sa behaviour check ho raha hai"},
+   {"text": "Plain assert; fail hone par pytest dono values dikhata hai"},
+   {"text": "Wahi test kai inputs ke saath chalao"},
+   {"text": "Tabhi pass hota hai jab error raise ho"}
+  ]},
+  {"title": "Tests chalao", "notes": [
+   {"text": "uv ke saath: uv add --dev pytest, phir uv run pytest"}
+  ]},
+  {"text": "Har dot ek passing test hai; `F` failure dikhata hai detailed explanation ke saath. Parametrised test har input par ek baar gina jata hai, isliye paanch."},
+  {"text": "Fixtures aur fakes"},
+  {"title": "test_report.py", "notes": [
+   {"text": "Fixture wo data tayyar karta hai jo test ko chahiye"},
+   {"text": "Use parameter ki tarah naam dene se inject ho jata hai; tmp_path built-in hai"},
+   {"text": "Asli service call karne ki jagah fake pass karo"}
+  ]},
+  {"text": "Fixture ko tum khud kabhi call nahi karte. pytest tumhare test ke parameter names padhta hai, wahi naam wala fixture dhundta hai, use chalata hai aur result pass kar deta hai. Naam hi poori wiring hai."},
+  {"text": "Kisi slow ya external cheez ko stand-in se replace karna **faking** ya **mocking** kehlata hai. Mushkil cases ke liye standard library `unittest.mock` deti hai. `unittest` built-in test framework bhi hai; purane code me tumhe wo milega."},
+  {"title": "Test pyramid", "layers": [
+   {"label": "End-to-end", "sub": "kam: slow, poora system"},
+   {"label": "Integration", "sub": "kuch: parts saath me"},
+   {"label": "Unit", "sub": "bahut: ek function, tez"}
+  ]},
+  {"text": "Linting, formatting aur debugging"},
+  {"title": "Quality tools", "head": ["Tool", "Kaam"], "rows": [
+   ["**Ruff**", "sambhavit bugs dhundta hai (linting) aur code format karta hai"],
+   ["**mypy** / **pyright**", "type hints check karta hai"],
+   ["**pytest**", "tests chalata hai"],
+   ["`breakpoint()`", "program ko pause karta hai taaki tum values inspect kar sako"]
+  ]},
+  {"text": "Zyadatar Python code jis style guide ko follow karta hai uska naam **PEP 8** hai. **PEP** Python ka ek design document hota hai. Formatter PEP 8 ka zyadatar hissa tumhare liye apply kar deta hai."},
+  {"title": "Seat belts", "text": "Type hints aur tests ki zarurat padne se tum worse driver nahi ho jaate. Wo us din ke liye hain jab tum achanak swerve karte ho, aksar kisi late change me jo tumhe pakka harmless lagta tha."},
+  {"text": "Bug mila? Pehle uske liye ek failing test likho, phir fix karo. Phir wo bug kabhi chupke se wapas nahi aa sakta."},
+  {"text": "Walkthrough: pytest chalane par kya karta hai"},
+  {"title": "Ek test run", "steps": [
+   {"label": "Collect", "sub": "test_*.py, test_*"},
+   {"label": "Set up", "sub": "fixtures banao"},
+   {"label": "Call", "sub": "test body chalao"},
+   {"label": "Judge", "sub": "assert ya exception"},
+   {"label": "Report", "sub": ". F ya E"}
+  ], "caption": "`F` ka matlab tumhara test chala aur fail hua. `E` ka matlab aam taur par error uske aas-paas hua, jaise fixture me."},
+  {"items": [
+   {"title": "Arrange", "text": "Inputs banao: `prices = [10, 20.5]`."},
+   {"title": "Act", "text": "Code ko ek baar call karo: `total = cart_total(prices, 0.1)`."},
+   {"title": "Assert", "text": "Haath se nikali value se compare karo: `assert total == 27.45`. Expected value kabhi code wale formula se compute mat karo, warna test bug ko hi repeat karega."}
+  ]},
+  {"title": "Symptom, wajah, fix", "head": ["Symptom", "Wajah", "Fix"], "rows": [
+   ["`collected 0 items`", "File ya function ka naam `test_` se shuru nahi hota", "Naam badlo"],
+   ["Apne hi code ke liye `ModuleNotFoundError`", "Galat folder se run kiya", "Project root se `python -m pytest` chalao"],
+   ["`fixture not found`", "Parameter name kisi fixture se match nahi karta", "Spelling check karo, ya use `conftest.py` me daalo"],
+   ["Float comparison fail: `0.30000000000000004 == 0.3`", "Binary rounding", "`assert x == pytest.approx(0.3)`"],
+   ["Tests akele pass, saath me fail", "Tests ke beech shared state", "Fixture me fresh data banao"]
+  ]},
+  {"text": "Enums: choices ka fixed set"},
+  {"text": "Status values ko plain strings me likhne se `\"payed\"` jaise typos ho jaate hain. **Enum** (enumeration) allowed values ko ek baar list karta hai, to galat spelling zor se fail hoti hai aur tumhara editor unhe autocomplete kar sakta hai."},
+  {"title": "Ek enum", "notes": [
+   {"text": "Enum se inherit karne par har line ek member ban jati hai"},
+   {"text": "Member ko uski value se dhundo; anjaan values ValueError raise karti hain"},
+   {"text": "Tum saare members par loop chala sakte ho"}
+  ]},
+  {"text": "Protocols aur mocks"},
+  {"text": "Pehle tumne duck typing dekhi: sahi method wala koi bhi object chalega. **Protocol** type checker ko is idea ko verify karne deta hai. Wo zaroori methods list karta hai, aur class use inherit kiye bina match kar jati hai."},
+  {"title": "Ek protocol aur ek mock", "notes": [
+   {"text": "Describe karta hai ki notifier ko kya kar paana chahiye"},
+   {"text": "Mock koi bhi method call accept karta hai aur record kar leta hai"},
+   {"text": "Call alag tha to test fail kar deta hai"}
+  ]},
+  {"text": "`place_order` notifier ko argument ki tarah receive karta hai, isliye test fake pass kar sakta hai aur koi asli email nahi jata. Dependencies ko aise bahar se dena **dependency injection** kehlata hai, aur ye wahi ek aadat hai jo code ko testable banati hai."},
+  {"text": "Failing test ko padhna"},
+  {"title": "Bug ke liye pytest output", "notes": [
+   {"text": "> us line ko mark karta hai jo fail hui"},
+   {"text": "E lines me left actual aur right expected dikhta hai"},
+   {"text": "Ye tak dikhata hai ki kaun si call ne 30 diya"},
+   {"text": "Kholne ke liye file aur line number"}
+  ]},
+  {"title": "Kya test karein", "head": ["Case", "Cart ka example"], "rows": [
+   ["Normal", "do items"],
+   ["Empty", "koi item nahi"],
+   ["Boundary", "discount bilkul 0 aur bilkul 1"],
+   ["Invalid", "discount 2 ho to error raise ho"]
+  ]},
+  {"text": "Roz ke commands"},
+  {"title": "Commit se pehle quality checks", "notes": [
+   {"text": "Files ko consistent style me rewrite karta hai"},
+   {"text": "Unused imports aur sambhavit bugs report karta hai"},
+   {"text": "-x pehli failure par ruk jata hai"}
+  ]},
+  {"text": "Teams aam taur par yahi commands har push par automatically chalati hain, taaki code review se pehle hi problems pakad me aa jayein. Is automation ko **continuous integration** kehte hain."},
+  {"q": "`int` hint wale parameter ko `str` pass karne par kya hota hai?", "options": ["Python turant TypeError raise karta hai", "Value int me convert ho jati hai", "Call ke time kuch special nahi; type checker use flag karega", "File compile nahi hogi"], "why": "Hints ko interpreter enforce nahi karta."},
+  {"q": "pytest by default kaun sa function name test ki tarah collect karega?", "options": ["`check_total`", "`total_test`", "`test_total`", "`TestTotal()`"], "why": "Test functions `test` se shuru hone chahiye."},
+  {"title": "Interview questions", "items": [
+   {"q": "Dynamic language me type hints kyun use karein?", "a": "Wo intent document karte hain, editor tooling ko power dete hain aur static checkers ko errors jaldi pakadne dete hain, jabki runtime behaviour wahi rehta hai."},
+   {"q": "Unit test vs integration test?", "a": "Unit test ek chhote piece ko isolation me check karta hai. Integration test check karta hai ki pieces, jaise code aur database, saath me kaam karte hain."},
+   {"q": "pytest fixture kya hai?", "a": "Ek function jo un tests ko setup deta hai (aur `yield` ke saath optionally teardown) jo use parameter name se maangte hain."}
+  ]},
+  {"title": "Khud try karo", "text": "`slugify(title: str) -> str` likho jo `\"  Hello Big World \"` ko `hello-big-world` bana de, phir teen tests: normal title, extra spaces, aur empty string. Sahi result: `3 passed`. Ab code ko `split(\" \")` use karne ke liye badlo aur dekho spaces wala test fail ho jata hai: isse saabit hota hai ki test rakhne layak hai."},
+  {"items": [
+   "Hints `def f(a: int) -> str` jaise dikhte hain aur runtime par enforce nahi hote.",
+   "Unhe mypy ya pyright se check karo.",
+   "`@dataclass` data classes ka boilerplate likh deta hai.",
+   "pytest: `test_` files aur functions, plain `assert`.",
+   "Normal cases, edge cases aur expected errors test karo."
+  ]}
+ ]
+}

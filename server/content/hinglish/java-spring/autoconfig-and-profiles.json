@@ -1,0 +1,149 @@
+{
+ "title": "Auto-configuration, Properties aur Profiles",
+ "summary": "Boot tumhare liye cheezein kaise set up karta hai, aur ek hi jar tumhare laptop aur production par alag tareeke se kaise behave karta hai.",
+ "part": "Part 1 · Foundations",
+ "blocks": [
+  {"text": "Ise kaise pata chalta hai?"},
+  {"text": "Tumne ek starter jodi aur bina koi setup likhe chalta hua web server aur JSON conversion mil gaya. Ye **auto-configuration** hai: startup par Boot dekhta hai kya available hai aur wo beans bana deta hai jo tum zyada se zyada khud likhte."},
+  {"text": "Ye andaaza nahi hai. Boot ki libraries me bahut si aam configuration classes hoti hain, har ek **conditions** se guarded. Condition kehti hai \"ye tabhi lagao jab kuch sach ho\"."},
+  {"title": "Setup ke ek hisse ka decision", "caption": "Tumhare apne beans ko defaults par hamesha priority milti hai.", "steps": [
+    {"label": "Library maujood hai?", "sub": "jaise classpath par ek JSON library"},
+    {"label": "Ye web app hai?", "sub": "ya command line job"},
+    {"label": "Kya tumne apna bean define kiya?", "sub": "haan to Boot peeche hat jata hai"},
+    {"label": "Default bean banao", "sub": "tumhari property values use karke"}
+  ]},
+  {"title": "Auto-configuration kaisi dikhti hai (simplified, banaya hua example)", "notes": [
+    {"text": "Ek configuration class jise Boot library jar ke andar ki list se uthata hai."},
+    {"text": "Yahan sab kuch skip karo jab tak mail library classpath par na ho."},
+    {"text": "Ise tabhi banao jab tumne khud MailSender define nahi kiya."}
+  ]},
+  {"title": "Aam conditions", "head": ["Annotation", "Kab lagta hai"], "rows": [
+    ["`@ConditionalOnClass`", "Ek class classpath par hai"],
+    ["`@ConditionalOnMissingBean`", "Us type ka koi bean abhi tak nahi hai"],
+    ["`@ConditionalOnBean`", "Ek particular bean maujood hai"],
+    ["`@ConditionalOnProperty`", "Ek setting ki ek khaas value hai"],
+    ["`@ConditionalOnWebApplication`", "App web requests serve karti hai"]
+  ]},
+  {"title": "Boot se khud ko explain karwao", "notes": [
+    {"text": "Ek report print karta hai ki kaunsi auto-configurations match huin, kaunsi nahi, aur kyun."}
+  ]},
+  {"title": "Hotel ka kamra", "text": "Tum andar jate ho aur lights, towels aur paani taiyaar hain, kyunki zyadatar guests ko chahiye hote hain. Apna takiya le aao to hotel behes nahi karta. Wo bas tumhara use kar leta hai."},
+  {"text": "Jab kuch \"magic se\" aa jaye to andaaza mat lagao. `--debug` ke saath run karo aur report padho. Jawab wahin likha hai."},
+  {"q": "Tum aise type ka apna bean define karte ho jise Boot aam taur par auto-configure karta. Aksar kya hota hai?", "options": ["Do beans ki wajah se startup fail hota hai", "Boot chupchap tumhara replace kar deta hai", "Dono baari-baari use hote hain", "Boot peeche hat jata hai aur tumhara bean use hota hai"], "why": "Auto-configured beans aam taur par `@ConditionalOnMissingBean` se guarded hote hain, isliye tumhara jeet jata hai."},
+  {"text": "Default override karna: ek worked case"},
+  {"text": "Maan lo tum chahte ho ki JSON dates, aur baaki har JSON rule, tumhare tareeke se chalein. Badlav ke teen levels hain, chhote se bade tak. Hamesha wo sabse chhota lo jo kaam kar jaye."},
+  {"title": "Boot ne jo setup kiya use badalne ke teen tareeke", "head": ["Level", "Kaise", "Example"], "rows": [
+    ["Property", "`application.yaml` me ek line", "`server.port: 9000`"],
+    ["Customiser bean", "Ek chhota bean jo default object ko adjust karta hai", "Ek JSON builder customiser"],
+    ["Bean replace karo", "Us type ka apna bean define karo", "Tumhara apna `PasswordEncoder` ya `Clock`"],
+    ["Use off kar do", "`@SpringBootApplication(exclude = SomeAutoConfiguration.class)`", "Kam zarurat padti hai"]
+  ]},
+  {"title": "Ek property jo tumhara apna bean on karti hai", "notes": [
+    {"text": "Neeche wali class ki condition ise padhti hai."}
+  ]},
+  {"title": "Tumhara apna conditional bean", "notes": [
+    {"text": "Wahi tool jo Boot use karta hai. Property missing ya false ho to bean exist hi nahi karta."}
+  ]},
+  {"text": "Settings code ke bahar rehti hain"},
+  {"text": "Port number ya database password hard code nahi hone chahiye. Boot settings ko, jinhe **properties** kehte hain, `src/main/resources/application.yaml` se padhta hai. **YAML** ek text format hai jisme indentation nesting dikhata hai. Wahi setting `application.properties` me ek dotted line ke roop me bhi likhi ja sakti hai."},
+  {"title": "application.yaml", "notes": [
+    {"text": "Properties form me ye server.port=8080 hota hai."},
+    {"text": "Logs aur monitoring me application ko naam deta hai."},
+    {"text": "Tumhari apni settings. Aisa prefix chuno jo Boot use nahi karta."}
+  ]},
+  {"text": "YAML me spaces use karo, tabs kabhi nahi. Ek galat indent setting ko galat parent ke neeche kar deta hai, aur Boot use kabhi dhundh hi nahi pata."},
+  {"text": "Apni settings safely padho"},
+  {"text": "Tum ek value `@Value(\"${bookstore.currency}\")` se inject kar sakte ho. Settings ke group ke liye typed record behtar hai: ek jagah, sahi types, aur kuch galat ho to startup par saaf failure."},
+  {"title": "ShopProperties.java", "notes": [
+    {"text": "Ye record un sab settings se bharo jo bookstore se shuru hoti hain."},
+    {"text": "YAML ka low-stock-threshold is naam se match hota hai. Ise relaxed binding kehte hain."}
+  ]},
+  {"title": "Register karo aur use karo", "notes": [
+    {"text": "Properties records dhundo aur unhe beans banao."},
+    {"text": "Settings kisi bhi aur bean ki tarah inject hoti hain."}
+  ]},
+  {"title": "Ek value inject karna", "notes": [
+    {"text": "Colon ke baad ka text default hai jo key missing hone par use hota hai."}
+  ]},
+  {"title": "Kharab settings ke saath start hone se mana karna", "notes": [
+    {"text": "Settings bind hote waqt rules check karo. Validation starter chahiye, jo baad ke lecture me jodenge."},
+    {"text": "Negative threshold ab saaf message ke saath startup rok deta hai, raat ko ulta-seedha behave karne ke bajay."}
+  ]},
+  {"text": "Values kahan se aati hain"},
+  {"text": "Ek hi key kai jagah set ho sakti hai. Jiski priority zyada ho wo jeet jati hai. Isi se tum rebuild kiye bina behaviour badalte ho."},
+  {"title": "Priority, sabse strong upar", "caption": "Ek simplified view. Jar ke bahar rakhi files, jar ke andar ki same files ko bhi override karti hain.", "layers": [
+    {"label": "Command line argument", "sub": "--server.port=9000"},
+    {"label": "Environment variable", "sub": "SERVER_PORT=9000"},
+    {"label": "Profile file", "sub": "application-prod.yaml"},
+    {"label": "application.yaml", "sub": "tumhare normal defaults"}
+  ]},
+  {"text": "**Environment variable** ek named value hai jo operating system ya hosting platform program ko deta hai. Wahan naamon me dots nahi ho sakte, isliye `spring.datasource.password` ban jata hai `SPRING_DATASOURCE_PASSWORD`."},
+  {"title": "Git me secrets", "text": "`application.yaml` me passwords ya keys kabhi commit mat karo. `password: ${DB_PASSWORD}` jaisa placeholder likho aur asli value environment se do. Repository me push hua secret leak hua maano, chahe baad me delete kar do."},
+  {"text": "Profiles: ek app, kai environments"},
+  {"text": "**Profile** settings aur beans ka ek named group hai jise tum on karte ho. Tumhara laptop `dev` use kar sakta hai aur live server `prod`."},
+  {"title": "application-dev.yaml aur application-prod.yaml", "notes": [
+    {"text": "Sirf tab load hoti hai jab dev profile active ho. Ye do alag files hain, saath dikhayi gayi hain."},
+    {"text": "Development ke waqt tumhare apne packages ke zyada detailed log messages."},
+    {"text": "PORT environment variable use karo, ya set na ho to 8080."}
+  ]},
+  {"title": "Profile activate karo", "notes": [
+    {"text": "Maven ke saath development karte waqt."},
+    {"text": "Server par aam tareeka."}
+  ]},
+  {"title": "Wo bean jo sirf dev me exist karta hai", "notes": [
+    {"text": "Ye bean tabhi banta hai jab dev active ho."},
+    {"text": "Ek bean jiska code startup ke turant baad ek baar chalta hai."}
+  ]},
+  {"text": "Environments ke beech ka fark settings me rakho, `if (isProduction)` checks me nahi. Jo code tumne test kiya wahi ship hona chahiye."},
+  {"text": "Walkthrough: kaunsi value jeetegi?"},
+  {"title": "prod profile active hone par key `server.port`", "head": ["Source", "Kehta hai", "Result"], "rows": [
+    ["`application.yaml`", "8080", "Agli row se override ho gaya"],
+    ["`application-prod.yaml`", "`PORT=7000` ke saath `${PORT:8080}`", "7000, jab tak koi zyada strong na ho"],
+    ["Environment variable `SERVER_PORT`", "9000", "9000 dono files ko harata hai"],
+    ["`--server.port=9100`", "9100", "**9100 use hota hai**"]
+  ]},
+  {"text": "Priority key-by-key chalti hai. Profile file `application.yaml` ko replace nahi karti; wo sirf wahi keys override karti hai jinka zikr karti hai, aur baaki sab ab bhi base file se aata hai."},
+  {"title": "Setting tumhare code tak kaise pahunchti hai", "steps": [
+    {"label": "Sources", "sub": "files, environment, arguments"},
+    {"label": "Environment object", "sub": "priority ke hisaab se merge"},
+    {"label": "Binding", "sub": "text se Duration, int, List"},
+    {"label": "Tumhara record", "sub": "bean ki tarah inject"}
+  ]},
+  {"text": "Zyada rich setting types"},
+  {"text": "File me settings text hoti hain, lekin Boot unhe tumhare declare kiye type me convert kar deta hai. Durations, sizes aur lists bina kisi parsing code ke kaam karte hain."},
+  {"title": "Aur settings", "notes": [
+    {"text": "Tees minute. Tum 45s, 2h ya 1d bhi likh sakte ho."},
+    {"text": "Ek data size."},
+    {"text": "Har dash list ka ek item hai."}
+  ]},
+  {"title": "Matching record", "notes": [
+    {"text": "java.time type. Ab ye andaaza nahi lagana ki 30 seconds hai ya minutes."},
+    {"text": "2MB jaise sizes ke liye ek Spring type."}
+  ]},
+  {"title": "Dekhna ki kya lagu hua", "head": ["Sawaal", "Jawab kaise paayein"], "rows": [
+    ["Kaunse profiles on hain?", "Active profiles wali startup log line padho"],
+    ["Ye bean kyun bana?", "`--debug` ke saath run karo"],
+    ["Meri value ignore kyun ho rahi hai?", "Spelling, YAML indentation aur koi zyada priority wala source check karo"]
+  ]},
+  {"title": "Aam galtiyan", "head": ["Symptom", "Wajah", "Fix"], "rows": [
+    ["`@ConfigurationProperties` bean nahi mila", "Kisi ne use register nahi kiya", "`@ConfigurationPropertiesScan` jodo"],
+    ["Value `null` ya 0 hai", "Galat prefix ya indentation", "Poora dotted name record se compare karo"],
+    ["Profile file ignore hui", "Profile active nahi, ya file name ki spelling galat", "Active profiles wali startup line check karo"],
+    ["`Could not resolve placeholder`", "`${NAME}` jiski na value hai na default", "Variable set karo ya `:default` jodo"]
+  ]},
+  {"title": "Khud try karo", "text": "`application.yaml` me `bookstore.greeting` jodo aur `application-dev.yaml` me alag value, aur use `/hello` se return karo. Sahi result: profile ke bina base value, `-Dspring-boot.run.profiles=dev` ke saath dev value, aur environment variable `BOOKSTORE_GREETING` set karne par tumhari apni value."},
+  {"q": "`application.yaml` me port 8080 hai, aur environment me `SERVER_PORT=9090` hai. Kaunsa port use hoga?", "options": ["8080", "Dono ports", "9090", "Startup fail hoga"], "why": "Environment variables ki priority application ke saath package hui files se zyada hoti hai."},
+  {"title": "Interview questions", "items": [
+    {"q": "Auto-configuration andar se kaise kaam karti hai?", "a": "`@EnableAutoConfiguration` jars ke andar `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports` files me listed class names load karta hai. Har class ki conditions hoti hain, aur sirf pass hone wali beans banati hain."},
+    {"q": "`@Value` ya `@ConfigurationProperties`?", "a": "Ek single value ke liye `@Value` theek hai. `@ConfigurationProperties` related settings ko typed object me group karta hai, relaxed binding aur validation support karta hai, aur test karna aasaan hota hai."},
+    {"q": "Production ko development se alag database kaise doge?", "a": "Property keys wahi rakho, aur values environment variables ya profile file se do. Secrets environment ya secret manager se aate hain, repository se kabhi nahi."}
+  ]},
+  {"items": [
+    "Auto-configuration conditional configuration hai jo tumhara apna bean define karne par peeche hat jati hai",
+    "Kuch kyun configure hua ya nahi hua dekhne ke liye `--debug` ke saath run karo",
+    "Apni settings ko `@ConfigurationProperties` se group karo",
+    "Command line environment variables ko harata hai, jo files ko harate hain",
+    "Profiles har environment ke liye settings aur beans switch karte hain"
+  ]}
+ ]
+}

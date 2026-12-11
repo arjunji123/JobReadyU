@@ -1,0 +1,152 @@
+{
+ "title": "Flyway ke saath Database Migrations",
+ "summary": "Apni tables ko safely badlo, har machine par same order me, aur history Git me rahe.",
+ "part": "Part 3 · Data",
+ "blocks": [
+  {"text": "ddl-auto ki problem"},
+  {"text": "Ab tak Hibernate hamare liye tables banata raha. **DDL** SQL ka wo hissa hai jo structure define karta hai, jaise `create table`. Automatic DDL pehle experiment ke liye theek hai aur real data ke saath khatarnaak."},
+  {"title": "`spring.jpa.hibernate.ddl-auto` ki values", "head": ["Value", "Kya karti hai", "Production me use karein?"], "rows": [
+    ["`none`", "Kuch nahi", "Theek hai"],
+    ["`validate`", "Check karti hai ki tables entities se match karti hain, kuch badalti nahi", "**Haan**, recommended"],
+    ["`update`", "Jo missing hai wo add karti hai, kabhi rename ya cleanup nahi karti", "Nahi"],
+    ["`create`", "Startup par tables drop karke dobara banati hai", "Kabhi nahi, data destroy ho jaata hai"],
+    ["`create-drop`", "Startup par banati hai, shutdown par drop karti hai", "Sirf tests me"]
+  ]},
+  {"text": "`update` ke saath, field ka naam badalne par ek naya khaali column add ho jaata hai aur purana data peeche reh jaata hai. Us change ko kisi ne review nahi kiya, aur kisi ko pata nahi ki wo kab hua."},
+  {"text": "Migrations"},
+  {"text": "**Migration** ek chhoti SQL script hoti hai jo database ko ek version se agle version tak le jaati hai. Scripts numbered hoti hain, tumhare code ke saath Git me commit hoti hain, aur order me apply hoti hain. **Flyway** wo tool hai jo unhe chalata hai."},
+  {"title": "Tables ke liye Git", "text": "Har migration ek commit jaisi hai. Koi bhi khaali database se shuru karke unhe order me replay kar sakta hai aur bilkul wahi structure paa sakta hai jo baaki sabke paas hai."},
+  {"title": "Startup par Flyway kya karta hai", "steps": [
+    {"label": "History padho", "sub": "table flyway_schema_history"},
+    {"label": "Compare karo", "sub": "kaun si scripts abhi apply nahi hui?"},
+    {"label": "Verify karo", "sub": "kya purani scripts edit hui hain?"},
+    {"label": "Nayi apply karo", "sub": "version order me"},
+    {"label": "App start karo", "sub": "Hibernate validate karta hai"}
+  ]},
+  {"title": "pom.xml me add karo", "notes": [
+    {"text": "Boot 4 me ye starter chahiye. Akeli plain Flyway library ab pick nahi hoti."},
+    {"text": "Flyway har database ka support apne alag module me rakhta hai."}
+  ]},
+  {"title": "application.yaml", "notes": [
+    {"text": "Ab structure Flyway ke paas hai. Hibernate sirf check karta hai ki entities usse agree karti hain."}
+  ]},
+  {"title": "Khaali database se shuru karo", "text": "Tumhare local database me abhi bhi wo tables hain jo Hibernate ne banayi thi, aur Flyway aise schema par chalne se mana kar deta hai jise wo jaanta nahi. Ise `docker rm -f bookstore-db` se hata do aur `docker run` command dobara chalao. Isse local data chala jaata hai, isliye sirf practice data ke saath karo."},
+  {"text": "Files ke naam rakhna"},
+  {"text": "Scripts `src/main/resources/db/migration` me rehti hain. Naam me version hota hai: capital `V`, number, **do** underscores, phir description."},
+  {"title": "Migration folder", "root": {"label": "db/migration", "sub": "src/main/resources ke andar", "children": [
+    {"label": "V1__create_authors_and_books.sql", "sub": "pehla version"},
+    {"label": "V2__create_orders.sql", "sub": "doosra"},
+    {"label": "V3__add_book_description.sql", "sub": "teesra"}
+  ]}},
+  {"title": "V1__create_authors_and_books.sql", "notes": [
+    {"text": "Database rows ko number deta hai, GenerationType.IDENTITY se match karta hua."},
+    {"text": "Aakhri suraksha, chahe Java wala rule bypass ho jaye."},
+    {"text": "Foreign key: koi book kisi missing author ko point nahi kar sakti."},
+    {"text": "Index lookups ko tez karta hai. PostgreSQL foreign key ke liye khud index nahi banata."}
+  ]},
+  {"title": "V2__create_orders.sql", "notes": [
+    {"text": "Boot Java ke naam customerEmail ko customer_email se map karta hai."},
+    {"text": "Order hatane par uske items bhi hat jaate hain."}
+  ]},
+  {"text": "Ek baar apna local database delete karke app start karo. Agar wo scripts se saaf-suthra khud ban jaaye, to tumhare teammate ka pehla din bhi achha jaayega."},
+  {"q": "Flyway kaun si file name ko schema ka version 4 maanega?", "options": [
+    "V4_add_rating.sql",
+    "add_rating_v4.sql",
+    "4-add-rating.sql",
+    "V4__add_rating.sql"
+  ], "why": "Pattern hai V, version, do underscores, description, phir .sql."},
+  {"text": "History table"},
+  {"title": "Do scripts ke baad `flyway_schema_history` (main columns)", "head": ["installed_rank", "version", "description", "success"], "rows": [
+    ["1", "1", "create authors and books", "true"],
+    ["2", "2", "create orders", "true"]
+  ]},
+  {"text": "Agli baar start par Flyway dekhta hai ki dono versions record hain aur kuch nahi chalata. `V3__...` add karo to sirf wahi file chalegi. Har row me checksum aur apply hone ka time bhi store hota hai."},
+  {"title": "Khud dekho", "notes": [
+    {"text": "Ek aam table jise tum padh sakte ho. Ise haath se edit mat karo."}
+  ]},
+  {"title": "Docker database me SQL prompt kholo", "notes": [
+    {"text": "PostgreSQL ka command line client. Tables list karne ke liye \\dt aur bahar aane ke liye \\q type karo."}
+  ]},
+  {"text": "Golden rule"},
+  {"text": "Jo migration tumhari apni machine ke bahar kahin bhi chal chuki hai, use **kabhi edit mat karo**. Flyway ek **checksum** (file contents ka fingerprint) store karta hai aur badalne par start hone se mana kar deta hai. Galti sudharne ke liye ek nayi migration likho."},
+  {"title": "Startup failure jo tumhe dikhega", "notes": [
+    {"text": "Kisi ne aisi script edit ki jo pehle hi apply ho chuki thi. File ko restore karo aur uski jagah naya version add karo."}
+  ]},
+  {"title": "Do developers, same number", "text": "Do branches dono `V3__...` add karti hain. Merge ke baad Flyway duplicate version report karta hai. Is takraav se bachne ke liye kai teams `V20261207_1015__add_rating.sql` jaise timestamps use karti hain."},
+  {"text": "Script fail ho jaye to kya hota hai"},
+  {"text": "PostgreSQL table changes ko transaction ke andar chala sakta hai, isliye wahan script fail hone par uske statements rollback ho jaate hain aur application start hone se mana kar deti hai. File fix karo (wo kabhi succeed nahi hui, isliye use edit karna theek hai) aur dobara start karo. Kuch databases, MySQL bhi, har structure change ko turant commit kar deti hain. Wahan aadhi apply hui script ko haath se saaf karna padta hai aur Flyway ka `repair` command failed record hatane ke liye use hota hai."},
+  {"title": "Ek kharab script ke saath start", "messages": [
+    {"text": "starting"},
+    {"text": "kaun se versions apply hain?"},
+    {"text": "1 aur 2"},
+    {"text": "V3 ko transaction me chalao"},
+    {"text": "syntax error"},
+    {"text": "rollback"},
+    {"text": "startup rok do"}
+  ]},
+  {"text": "Live system ko bina downtime ke badalna"},
+  {"text": "Release ke dauran aksar app ki purani aur nayi copies ek hi database ke saamne **ek saath** chalti hain. Jo migration column ka naam badal de wo purani copy ko turant tod deti hai. Aise changes ko steps me baanto. Isse **expand and contract** kehte hain."},
+  {"items": [
+    {"title": "Expand", "text": "Naya column add karo, nulls allow karke. Purana code use ignore karta hai."},
+    {"title": "Dono me likho", "text": "Aisa code release karo jo purane aur naye dono columns bharta hai."},
+    {"title": "Backfill", "text": "Existing data ko naye column me copy karo, badi tables ke liye chhote batches me."},
+    {"title": "Reads switch karo", "text": "Aisa code release karo jo sirf naya column padhta hai."},
+    {"title": "Contract", "text": "Agle release me purana column drop karo."}
+  ]},
+  {"title": "V3__add_book_description.sql", "notes": [
+    {"text": "Nullable, taaki chalti hui purani app copies kaam karti rahein."},
+    {"text": "Ek backfill. Millions of rows par ise batches me karo, startup path ke bahar."}
+  ]},
+  {"title": "Flyway ya Liquibase", "head": ["", "Flyway", "Liquibase"], "rows": [
+    ["Tum likhte ho", "Plain SQL (Java bhi possible)", "XML, YAML, JSON ya SQL change sets"],
+    ["Strength", "Simple, tum dekh sakte ho ki exactly kya chal raha hai", "Database independent descriptions"],
+    ["Boot starter", "`spring-boot-starter-flyway`", "`spring-boot-starter-liquibase`"]
+  ]},
+  {"text": "Ek migration badi table ko lock karke tumhari shop freeze kar sakti hai. Use bharosa karne se pehle realistic data wali copy par test karo."},
+  {"text": "Walkthrough: app me ek field add karna"},
+  {"items": [
+    {"title": "Script likho", "text": "`V3__add_book_description.sql` column add karti hai."},
+    {"title": "Entity update karo", "text": "`private String description;` getter ke saath add karo. `validate` ke saath, column se alag type startup rok deta hai."},
+    {"title": "DTOs update karo", "text": "Sirf tab jab clients ko ise bhejna ya dekhna ho."},
+    {"title": "App start karo", "text": "Flyway V3 apply karta hai, phir Hibernate validate karta hai."},
+    {"title": "Saath me commit karo", "text": "Script aur code ek hi commit me jaate hain, taaki code ka koi bhi checkout matching schema ke saath mile."}
+  ]},
+  {"text": "Reference data aur existing databases"},
+  {"text": "Kuch rows application ki khud ki hoti hain, jaise categories ki list. Unhe versioned migration me rakho, taaki har environment ko mil jaayein. Tumhare laptop ki demo books wahan **nahi** aati."},
+  {"title": "V4__add_categories.sql", "notes": [
+    {"text": "Chhoti, fixed list ke liye ek short readable key theek rehti hai."},
+    {"text": "Wo data jis par code depend karta hai, structure ke saath ship hota hai."}
+  ]},
+  {"title": "Flyway scripts aur settings ki kisme", "head": ["Naam", "Kab chalti hai", "Typical use"], "rows": [
+    ["`V__` versioned", "Ek baar, order me", "Tables, columns, data changes"],
+    ["`R__` repeatable", "Jab bhi uska content badle, versioned ke baad dobara", "Views aur functions"],
+    ["`spring.flyway.baseline-on-migrate`", "Non-empty database par pehli run", "Existing system par Flyway adopt karna"]
+  ]},
+  {"title": "Baseline dhyaan se", "text": "Baselining on karne se Flyway maan leta hai ki existing tables pehle se sahi hain. Isse karne se pehle check karo ki wo sach me match karti hain, aur baad me setting band kar do."},
+  {"title": "Aam galtiyan", "head": ["Symptom", "Wajah", "Fix"], "rows": [
+    ["Script kabhi chalti hi nahi", "Galat folder, ya ek hi underscore", "`db/migration` aur `V3__name.sql`"],
+    ["`Schema-validation: missing column`", "Entity field hai par migration nahi", "Script add karo"],
+    ["`column ... contains null values`", "Rows wali table me `not null` column add kiya", "Default do, ya nullable add karo, backfill karo, phir constraint lagao"],
+    ["Tables hain par history khaali hai", "Pehle `ddl-auto` ne banayi thi", "Khaali database se shuru karo, ya jaan-boojhkar baseline karo"]
+  ]},
+  {"title": "Khud try karo", "text": "Ek migration likho jo `books` me `published_year` integer add kare, aur check lagaye ki wo 1400 se upar ho. Sahi result: app start hoti hai, history table me tumhara version dikhta hai, aur year 100 wala insert database refuse kar deta hai."},
+  {"q": "Tumhe ek aisi migration me typo mili jo production me pehle hi chal chuki hai. Kya karoge?", "options": [
+    "File edit karke redeploy",
+    "History table delete karna",
+    "Ek nayi migration add karna jo ise correct kare",
+    "ddl-auto ko create set karna"
+  ], "why": "Apply ho chuki migrations history hoti hain. Ek ko edit karne se checksum tootta hai, aur baaki options tumhare data ko risk me daalte hain."},
+  {"title": "Interview questions", "items": [
+    {"q": "Hibernate auto DDL ki jagah migration tool kyun use karein?", "a": "Changes explicit, reviewed, versioned, environments me repeatable hote hain aur data move kar sakte hain. Auto DDL unpredictable hai aur safely rename ya transform nahi kar sakta."},
+    {"q": "Flyway ko kaise pata chalta hai ki kya apply ho chuka hai?", "a": "Wo har applied version ko uske checksum ke saath `flyway_schema_history` table me record karta hai."},
+    {"q": "Zero downtime ke saath column ka naam kaise badlein?", "a": "Expand and contract: naya column add karo, dono me likho, backfill karo, reads move karo, aur purana column agle release me drop karo."}
+  ]},
+  {"items": [
+    "Flyway numbered SQL scripts ko order me apply karta hai aur record karta hai",
+    "Jab migrations schema ki owner ho jaayein to `ddl-auto: validate` use karo",
+    "Apply ho chuki migration ko kabhi edit mat karo",
+    "Plan karo ki app ke purane aur naye versions saath chalenge",
+    "Database ke constraints tumhe code ke bugs se bachate hain"
+  ]}
+ ]
+}

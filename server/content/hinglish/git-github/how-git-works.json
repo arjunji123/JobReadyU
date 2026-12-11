@@ -1,0 +1,107 @@
+{
+ "title": "Git tumhara kaam kaise store karta hai: snapshots, history aur HEAD",
+ "summary": "Commits snapshots hain, history ek graph hai, aur HEAD sirf ek pointer hai. Ye samajh liya to Git ka baaki sab darawna nahi lagega.",
+ "part": "Part 2 · Foundations",
+ "blocks": [
+  {"text": "Ab tum commits bana sakte ho. Ye lecture dhakkan kholkar dikhata hai ki Git ne asal me kya save kiya. Commands type karne ke liye iski zarurat nahi, lekin baad me branching, undo aur galtiyan theek karna isi se aasaani se samajh aata hai."},
+  {"title": "Version control systems me kya fark hota hai", "head": ["Type", "Example", "History kahan hai?", "Offline kaam?"], "rows": [
+    ["Local", "RCS, copy kiye hue folders", "Sirf tumhari machine par", "Haan, par teamwork nahi"],
+    ["Centralized", "SVN, Perforce", "Ek central server par", "Bahut limited"],
+    ["**Distributed**", "**Git**, Mercurial", "**Har copy me poori history hoti hai**", "**Haan, lagbhag sab kuch**"]
+  ]},
+  {"text": "Snapshots, diffs nahi"},
+  {"text": "Kai purane systems har version ko *changes* (deltas) ki list ki tarah store karte the. Git alag sochta hai: har commit us moment par tumhare poore project ka ek **snapshot** hota hai. Agar koi file nahi badli, to Git use dobara store karne ki jagah pichhli same copy ki taraf point kar deta hai, isliye wo chhota aur tez rehta hai."},
+  {"title": "Real life me", "text": "Socho tum shaadi me photos kheench rahe ho. Har photo poore scene ka **snapshot** hai, sirf \"kya badla\" nahi. Photos ek album me ek ke baad ek lagi hain, aur har ek ke peeche likha hai ki kisne kheenchi, kab, aur kyun. Git ki history bilkul aisa hi album hai."},
+  {"text": "Object database: .git ke andar kya rehta hai"},
+  {"text": "Jab tum `git init` chalate ho, Git ek hidden `.git` folder banata hai. Wo folder hi **repository hai**. Use delete kar do to tumhara project wapas aam folder ban jata hai. Andar ek simple key-value store hai. Value kuch content hai (compressed). Key uska **hash** hai: content se nikali gayi ek fingerprint, isliye same content hamesha same key deta hai. Git by default **SHA-1** use karta hai, jo 40 characters ka hota hai (ek naya SHA-256 format bhi hai). `git log` me tumne jo chhoti IDs dekhi, jaise `3261574`, wo in hashes ke shuruaati characters hain."},
+  {"text": "Store hone wale objects chaar tarah ke hote hain:"},
+  {"items": [
+    {"title": "blob", "text": "Ek file ka raw content. Na filename, na permissions, bas bytes. Do identical files ek hi blob share karti hain."},
+    {"title": "tree", "text": "Ek directory listing: names, modes, aur blobs ya doosre trees ke pointers."},
+    {"title": "commit", "text": "Ek top-level tree (snapshot) ki taraf, apne parent commit(s) ki taraf point karta hai, plus author, date aur message."},
+    {"title": "tag (annotated)", "text": "Ek commit ki taraf permanent, named pointer, apne message ke saath. v1.2.0 jaise releases ke liye use hota hai."}
+  ]},
+  {"title": "Ek commit, Git ki nazar se", "caption": "Commit ek tree ki taraf point karta hai; tree blobs aur sub-trees ki taraf. Na badli hui files baad ke commits dobara use kar lete hain.", "edges": [
+    {"label": "snapshot"},
+    null,
+    null,
+    null,
+    null
+  ]},
+  {"title": "Khud .git ke andar jhaank ke dekho", "notes": [
+    {"text": "Ek throwaway folder banao aur usme jao. Pehle cd ~ chalao taaki tum kisi doosri repo ke andar na ho."},
+    {"text": "Chhoti history: ID aur message."},
+    {"text": "HEAD ka matlab \"wo commit jisme main abhi hu\". -t uska object TYPE print karta hai."},
+    {"text": "-p commit object ko pretty-print karta hai: tree, author, time, message."},
+    {"text": "Commit se uske tree tak jao. Tumhe hello.txt ka blob dikhega."}
+  ]},
+  {"text": "Hash ka ek digit bhi badlo to poora object badal jata hai. Isliye koi chupke se purani history nahi badal sakta bina IDs badle. Ye integrity ki guarantee hai."},
+  {"text": "Doosra commit kya reuse karta hai"},
+  {"text": "Maan lo project me teen files hain aur tum sirf `app.js` badalkar commit karte ho. Git `app.js` ka naya blob banata hai, use list karne wala naya tree, aur naya commit. Baaki do na badli files copy nahi hoti: naya tree pehle wale blobs ki hi taraf point karta hai."},
+  {"title": "Do snapshots, sirf ek nayi file version", "rows": [
+    {"label": "file"},
+    {"label": "commit 1 ka tree kiski taraf point karta hai"},
+    {"label": "commit 2 ka tree kiski taraf point karta hai"}
+  ], "caption": "Har commit poore project ko describe karta hai, phir bhi storage sirf utna badhta hai jitna badla. (Git baad me similar objects ko saath pack karta hai taaki aur space bache.)"},
+  {"title": "`git add` aur `git commit` andar kya karte hain", "steps": [
+    {"label": "git add app.js", "sub": "cyan"},
+    {"label": "Content compress karo, uske hash se naam do: ek naya blob", "sub": "violet"},
+    {"label": "Index me note karo: app.js ab ye blob hai", "sub": "amber"},
+    {"label": "git commit", "sub": "cyan"},
+    {"label": "Index se trees likho", "sub": "violet"},
+    {"label": "Ek commit likho: tree, parent, author, message", "sub": "violet"},
+    {"label": "Current branch ko naye commit par le jao", "sub": "green"}
+  ]},
+  {"title": "Chaaron objects ek nazar me", "head": ["Object", "Isme kya hota hai", "Isme kya nahi hota"], "rows": [
+    ["blob", "File ke bytes", "File ka naam"],
+    ["tree", "Names, modes, blobs aur trees ke hashes", "Kisne ya kab"],
+    ["commit", "Ek tree hash, parent hashes, author, time, message", "Diff"],
+    ["annotated tag", "Ek commit hash, tagger, message", "Files"]
+  ]},
+  {"text": "Kyunki commit apne parent ka hash apne content ke andar rakhta hai, kisi bhi purane commit ko badalne se uska hash badalta hai, aur uske baad ke har commit ka hash badal jata hai. `--amend` aur rebase milne par ye yaad rakhna: wo commits edit nahi karte, naye bana dete hain."},
+  {"text": "History ek graph hai (DAG)"},
+  {"text": "Har commit apne **parent** ka hash store karta hai. Parents ko follow karo to tum time me peeche chalte ho. Normal commit ka ek parent hota hai aur pehle commit ka koi nahi. History alag-alag kaam ki lines me bhi bat sakti hai, jinhe **branches** kehte hain, aur baad me wapas jud sakti hai. Jo commit do lines ko jodta hai wo **merge commit** hai, aur uske do parents hote hain. **Graph** bas dots hote hain jo lines se jude hon. Yahan lines ki direction hai (child se parent) aur wo kabhi loop nahi banati, isliye ise **directed acyclic graph (DAG)** kehte hain."},
+  {"title": "Ek chhoti repo ki history", "caption": "Arrows child se parent ki taraf jate hain. main aur feature/login do branch names hain; HEAD batata hai tum kahan ho. Teeno neeche samjhaye gaye hain.", "edges": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    {"label": "point karta hai"}
+  ]},
+  {"text": "Branches aur HEAD sirf pointers hain"},
+  {"text": "Ye wo idea hai jo baad me Git ko simple bana deta hai. **Branch** ek movable naam hai jo ek commit hash rakhta hai. Default storage format me wo literally ek chhoti text file hai. Branch banane me lagbhag kuch kharch nahi hota, isiliye Git users khul kar branch banate hain."},
+  {"text": "Branch commit par lagi ek sticky note hai, tumhari files ki copy nahi. Isliye ise banana turant hota hai. Jab tum commit karte ho, jis note par tum ho wo uthkar naye commit par chali jati hai. HEAD wo \"you are here\" arrow hai jo us note ki taraf point karta hai."},
+  {"text": "**HEAD** \"tum abhi kahan ho\" ka pointer hai. Normally ye ek branch name ki taraf point karta hai (jo ek commit ki taraf point karta hai). Commit karne par Git current commit ko parent banakar naya commit banata hai, phir *current branch* ko aage badha deta hai."},
+  {"title": "Branches files hain", "notes": [
+    {"text": "HEAD me aam taur par us branch ka naam hota hai jis par tum ho."},
+    {"text": "Branch ek commit hash ke alawa kuch nahi hai."},
+    {"text": "git branch <name> ek branch banata hai. Ek nayi chhoti file, turant."}
+  ]},
+  {"title": "Detached HEAD", "text": "Tum `git switch --detach 07da164` se kisi purane commit par ja sakte ho (purani guides `git checkout 07da164` likhti hain). Tab HEAD branch ki jagah seedha commit ki taraf point karta hai. Ye **detached HEAD** hai. Wahan ke naye commits kisi branch ke nahi hote aur kho sakte hain. Unhe bachane ke liye wahin `git switch -c rescue-branch` se branch bana lo. Bas wapas jana ho to `git switch main` chalao."},
+  {"q": "HEAD normally kahan point karta hai?", "options": ["Bilkul pehle commit par", "Remote server par", "Us file par jo tumne last edit ki", "Us branch par jis par tum abhi ho"], "why": "HEAD aam taur par ek branch ka naam hota hai, aur branch ek commit ka. Detached HEAD state me wo seedha commit ki taraf point karta hai."},
+  {"q": "Git branch asal me kya hai?", "options": ["Project folder ki poori copy", "Ek commit ka pointer (naam)", "Changed files ki list", "Ek alag repository"], "why": "Branch bas ek movable label hai jo ek commit hash store karta hai. Isliye branching turant aur sasta hai."},
+  {"text": "Config ke 3 levels hain: system, global (tumhare home folder ki .gitconfig file) aur local (.git/config, sirf is repo ke liye). Ek project me work email chahiye? Uske andar --global ke bina git config user.email chalao."},
+  {"title": "Aam galatfahmiyan", "head": ["Maanyata", "Asal me kya hota hai"], "rows": [
+    ["Branch project ki copy hai", "Wo ek commit ka pointer hai"],
+    ["Commit sirf changes store karta hai", "Wo ek poore snapshot ki taraf point karta hai. Diffs tab nikalte hain jab tum maango"],
+    ["File rename ek rename ki tarah record hota hai", "Git naya tree store karta hai, aur content compare karke rename detect karta hai"],
+    ["Branch delete karne se uske commits turant delete ho jate hain", "Commits kuch der rehte hain, isliye unhe rescue kiya ja sakta hai"]
+  ]},
+  {"title": "Khud try karo", "text": "Apni `demo` repo me `hello.txt` badlo, commit karo, phir `git cat-file -p HEAD` chalao. Sahi result: output me ab ek `parent` line hai jisme tumhare pehle commit ki poori ID hai, aur ek `tree` ID jo pehle se alag hai."},
+  {"title": "Interview corner", "items": [
+    {"q": "Git snapshots store karta hai ya differences? Samjhao.", "a": "Conceptually snapshots. Har commit project ke ek poore tree ko reference karta hai. Git na badli files ko same blob ki taraf point karke deduplicate karta hai, aur baad me objects ko packfiles me compress karta hai (jo storage ke liye andar se deltas use karte hain), lekin logical model snapshots ka hai."},
+    {"q": "Distributed version control me distributed ka kya matlab hai?", "a": "Repository ki har copy me poori history hoti hai, isliye tum offline commit, browse aur branch kar sakte ho, aur koi bhi copy backup ka kaam kar sakti hai."},
+    {"q": "Commit hash kya hai?", "a": "Ye commit ke content ka SHA-1 hai (ya naye-format repositories me SHA-256), jisme tree, parent hashes, author aur message shamil hain. Kyunki parents hash ka hissa hain, kisi bhi purane commit ko badalne se uske baad ka har commit badal jata hai, jo integrity bachata hai."}
+  ]},
+  {"items": [
+    "Git ek distributed VCS hai: har clone me poori history hoti hai.",
+    "Repo `.git` folder hai: objects (blob, tree, commit, tag) jo SHA hash se address hote hain.",
+    "Commit = snapshot + parent pointer(s) + author + message.",
+    "History ek DAG hai; merge commit ke do parents hote hain.",
+    "Branch ek commit ka movable pointer hai; HEAD current branch ki taraf point karta hai (detached hone par commit ki taraf)."
+  ]}
+ ]
+}

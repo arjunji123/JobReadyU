@@ -1,0 +1,150 @@
+{
+ "title": "Trees, binary search trees & traversals",
+ "summary": "Tree kya hota hai, usse walk kaise karte hain, binary search tree sorted kyun rehta hai, aur wo recursive aadat jo zyadatar tree questions solve kar deti hai.",
+ "part": "Part 4 · Sorting & trees",
+ "blocks": [
+  {"text": "Tree kya hota hai"},
+  {"text": "**Tree** data ko levels me rakhta hai, jaise folders ke andar folders. Ye **nodes** se bana hota hai. Ek node sabse upar hota hai, aur har node ke neeche **children** ho sakte hain. Upar wale node ko chhodkar har node ka bilkul ek **parent** hota hai, isliye koi loop nahi banta."},
+  {"title": "Aise socho", "text": "Ek family tree jo ek dada-dadi se neeche ki taraf banta hai. Koi bhi insaan chuno: wo insaan aur uske saare descendants milkar phir ek poora, chhota family tree hai."},
+  {"text": "**Binary tree** me har node ke zyada se zyada do children hote hain, jinhe `left` aur `right` kehte hain. Jaadu ye hai: har **subtree** (ek node plus uske neeche sab kuch) khud ek tree hota hai. Isliye lagbhag har tree problem ek chhota recursive function hota hai jo poochta hai: \"is node par mujhe kya karna hai, agar mere children ke answers mere paas hain?\""},
+  {"items": [
+    "**Root**: sabse upar wala node. **Leaf**: wo node jiske koi children nahi.",
+    "Node ki **Depth**: root se kitne edges. Tree ki **Height**: root se leaf tak ka sabse lamba path.",
+    "**Balanced**: height lagbhag `log n` (operations fast). **Skewed**: ye linked list me badal jata hai, height `n`.",
+    "**Complete**: aakhri level ko chhodkar saare levels full, aur aakhri left se right bhara hua (heaps ye use karte hain)."
+  ]},
+  {"title": "Neeche ke saare examples me use hone wala ek binary search tree (BST)", "root": {
+    "label": "4", "children": [
+      {"label": "2", "children": [{"label": "1"}, {"label": "3"}]},
+      {"label": "6", "children": [{"label": "5"}, {"label": "7"}]}
+    ]}, "caption": "BST rule: har node ke liye, left subtree me sab kuch chhota aur right me sab kuch bada hota hai."},
+  {"text": "Chaar traversals, ek tree"},
+  {"text": "**Traversal** ka matlab har node ko ek baar visit karna. **Depth-first search (DFS)** ek branch me poora neeche tak jata hai, phir agli try karta hai. **Breadth-first search (BFS)** tree ko ek-ek level karke visit karta hai, queue ke saath."},
+  {"title": "Upar wale tree ke traversal orders", "head": ["Traversal", "Kaam ka order", "Result", "Kis kaam ke liye"], "rows": [
+    ["**Pre-order** (DFS)", "node, left, right", "4 2 1 3 6 5 7", "tree ko copy / serialise karna"],
+    ["**In-order** (DFS)", "left, node, right", "1 2 3 4 5 6 7", "BST ka ==sorted order=="],
+    ["**Post-order** (DFS)", "left, right, node", "1 3 2 5 7 6 4", "children parent se pehle: height, delete, subtree sums"],
+    ["**Level-order** (BFS)", "queue ke saath row by row", "4 2 6 1 3 5 7", "shortest path, level problems, right-side view"]
+  ]},
+  {"title": "traversals.js", "notes": [
+    {"text": "Har tree function null check se shuru hota hai, koi exception nahi"},
+    {"text": "Is line ko calls se pehle/baad me le jao to pre-order / post-order mil jata hai. Bas yahi fark hai"},
+    {"text": "BFS har loop turn me ek poora level process karta hai; har level ke liye arrays use karne se plain queue ke O(n) shift() se bachte hain"},
+    {"text": "Is level ke children agla level ban jate hain"}
+  ]},
+  {"text": "Teeno depth-first orders tree me **ek hi raaste** se chalte hain. Fark sirf ye hai ki *node ki value kab bolte ho*: pahunchte hi (pre), left se lautne ke baad (in), ya nikalne se bas pehle (post). Naam batata hai ki node kahan aayega."},
+  {"title": "Dry run: upar wale tree par in-order", "rows": [
+    {"label": "visited"}
+  ], "caption": "4 se left me 2 par jao, phir left me 1 par. 1 visit karo, wapas aao aur 2 visit karo, phir 3, phir 4, phir right side par wahi dobara."},
+  {"title": "preAndPost.js", "notes": [
+    {"text": "Parent apne children se pehle"},
+    {"text": "Parent apne children ke baad, tab kaam aata hai jab answer unpar depend kare"}
+  ]},
+  {"text": "Kisi bhi poore traversal ki complexity: `O(n)` time (har node ek baar visit hota hai). Space DFS ke liye `O(h)` hai (recursion stack, `h` = height, skewed worst case me `n`) aur BFS ke liye `O(w)` (`w` = sabse chaudha level, lagbhag `n/2` tak)."},
+  {"text": "Post-order soch: depth aur diameter"},
+  {"title": "depth.js", "notes": [
+    {"text": "Children ke answers combine karo: yahi poora post-order template hai"},
+    {"text": "Kuch aur compute karte hue global answer update karo: tree ki bahut common trick"},
+    {"text": "Parent tak upar jata path do branches me se sirf ek hi le sakta hai"}
+  ]},
+  {"q": "Kaun sa traversal BST ko sorted order me print karta hai?", "options": ["Pre-order", "In-order", "Post-order", "Level-order"], "why": "In-order har node par pehle left (chhota), phir node, phir right (bada) visit karta hai, jo bilkul ascending order hai."},
+  {"text": "Bina recursion ke depth-first"},
+  {"text": "Bahut deep tree call stack overflow kar sakta hai, aur interviewer loop version maangna pasand karte hain. Apna khud ka **stack** rakho: poori left edge push karo, ek node pop karo, use visit karo, phir uske right child par jao."},
+  {"title": "inorderIterative.js", "notes": [
+    {"text": "In ancestors ko baad me visit karna baaki hai"},
+    {"text": "Sabse recent wala sorted order me agla hai"},
+    {"text": "Phir uske right subtree me wahi process dohrao"}
+  ]},
+  {"title": "Pehle kuch nodes par dry run", "head": ["Stack (top right me)", "Visit", "Next node"], "rows": [
+    ["4, 2, 1", "1", "null"],
+    ["4, 2", "2", "3"],
+    ["4, 3", "3", "null"],
+    ["4", "4", "6"],
+    ["6, 5", "5", "null"]
+  ]},
+  {"text": "Kisi bhi binary tree me lowest common ancestor"},
+  {"text": "Do nodes ka **lowest common ancestor (LCA)** wo sabse deep node hai jiske neeche dono hon (ek node khud ka bhi ancestor maana jata hai). BST order ke bina tum nahi jaan sakte ki kis taraf jaana hai, isliye dono subtrees se poocho. Agar har side ek-ek target report kare, to ye node meeting point hai."},
+  {"title": "lca.js", "notes": [
+    {"text": "Target mil gaya (ya tree se bahar gir gaye): upar report karo"},
+    {"text": "Har side me ek target: wo yahin alag hote hain"},
+    {"text": "Nahi to jo mila wo upar pass kar do. Maan ke chalta hai ki dono values maujood hain; O(n)"}
+  ]},
+  {"text": "Information neeche se upar behti hai: balanced check aur maximum path sum"},
+  {"title": "upwards.js", "notes": [
+    {"text": "Ek special return value heights ko baar-baar compute hone se bachata hai: O(n²) ke bajaye O(n)"},
+    {"text": "Negative total wali branch simply nahi li jati"},
+    {"text": "Path yahan mud sakta hai: left + node + right"},
+    {"text": "Lekin parent sirf ek side se aage ja sakta hai"}
+  ]},
+  {"title": "maxPathSum: best path 15, 20, 7 = 42 hai", "root": {
+    "label": "-10", "sub": "gain 25", "children": [
+      {"label": "9", "sub": "gain 9"},
+      {"label": "20", "sub": "gain 35, best bend 42", "children": [{"label": "15"}, {"label": "7"}]}
+    ]}},
+  {"text": "Tree ko save karna aur dobara banana"},
+  {"text": "**Serialising** ka matlab tree ko text me badalna taaki store ya send kar sako. Ise pre-order me likho aur har missing child ke liye ek marker lagao; markers shape ko ambiguous nahi rehne dete. Doosra classic problem tree ko uski **pre-order** aur **in-order** lists se banata hai: pre-order ka pehla value root hai, aur in-order list me uski position left ko right se alag karti hai."},
+  {"title": "serializeAndBuild.js", "notes": [
+    {"text": "# marker \"yahan kuch nahi\" record karta hai"},
+    {"text": "Usi order me rebuild karo jisme likha tha: pehle left"},
+    {"text": "Map har baar in-order list search karne se bachata hai: total O(n) (values unique hone chahiye)"},
+    {"text": "Left subtree pehle banana padega, kyunki pre-order me wahi pehle aata hai"}
+  ]},
+  {"text": "Binary Search Trees"},
+  {"text": "BST rule ki wajah se searching binary search jaisi hoti hai: compare karo, left ya right jao, har baar ek poora subtree hata do. Search, insert aur delete `O(h)` hain: balanced ho to `O(log n)`, skewed ho (sorted data insert karne par) to `O(n)`. Self-balancing trees (AVL, Red-Black, Java ka TreeMap) `h ≈ log n` rakhte hain."},
+  {"title": "bst.js", "notes": [
+    {"text": "Har step ek poora subtree phenk deta hai"},
+    {"text": "(Shayad naya) subtree root return karo aur use wapas jodo: standard recursive insert pattern"},
+    {"text": "Har node ko apne SAARE ancestors se mili (lo, hi) window ke andar hona chahiye"}
+  ]},
+  {"text": "`lo` aur `hi` wo **fence** hain jiske andar value ko rehna hai. Root par koi fence nahi hota. Left jao to parent upper fence ban jata hai; right jao to lower fence. Fences sirf tight hote jate hain, isliye node peeche dekhe bina har ancestor ko yaad rakhta hai."},
+  {"title": "Dry run: khali BST me 8, 3, 10, 1, 6 insert karo", "root": {
+    "label": "8", "children": [
+      {"label": "3", "children": [{"label": "1"}, {"label": "6"}]},
+      {"label": "10"}
+    ]}, "caption": "6 ko rakhne ke liye: 6 < 8 left jao, 6 > 3 right jao, jagah khali hai, to wahin bana do."},
+  {"text": "BST se delete karna"},
+  {"text": "Teen cases. **Bina children** wale node ko seedha hata do. **Ek child** ho to child uski jagah le leta hai. **Do children** ho to next bada value (right subtree ka sabse chhota) copy karo, phir us value ko right subtree se delete karo."},
+  {"title": "deleteBST.js", "notes": [
+    {"text": "\"Koi child nahi\" aur \"sirf right child\" dono cover karta hai"},
+    {"text": "Right subtree ka sabse chhota value: left jate raho"},
+    {"text": "Us node ka zyada se zyada ek child hota hai, isliye use delete karna aasaan hai"}
+  ]},
+  {"text": "Balanced rehna: rotations"},
+  {"text": "**Rotation** badalta hai ki kaun sa node upar hai, jabki in-order sequence wahi rehti hai. Self-balancing trees (**AVL** trees aur **Red-Black** trees) inserts aur deletes ke baad rotations lagate hain taaki height `log n` ke paas rahe. Interview me tum shayad hi code karo, lekin draw karna aana chahiye."},
+  {"title": "Left rotation chain 1, 2, 3 ko theek karta hai", "steps": [
+    {"label": "chain", "sub": "1 → right 2 → right 3 (height 3)"},
+    {"label": "1 par rotate left", "sub": "2 upar aata hai, 1 uska left child ban jata hai"},
+    {"label": "balanced", "sub": "2 aur uske children 1 aur 3 (height 2)"}
+  ]},
+  {"title": "Do main balanced trees", "head": ["", "AVL", "Red-Black"], "rows": [
+    ["Rule", "child heights me zyada se zyada 1 ka fark", "colour rules sabse lamba path sabse chhote se zyada se zyada double rakhte hain"],
+    ["Balance", "zyada strict, lookups thode fast", "dheela, update me kam rotations"],
+    ["Kahan dikhta hai", "teaching, lookup-heavy indexes", "Java `TreeMap`, C++ `std::map`"]
+  ]},
+  {"title": "Classic isValidBST bug", "text": "Sirf `node.left.val < node.val < node.right.val` check karna galat hai. Right subtree me deep baitha node bhi **root** se bada hona chahiye. Allowed range (lo, hi) neeche pass karo ya check karo ki in-order output strictly increasing hai."},
+  {"text": "Tree question me pehle ye likho: \"Left aur right subtrees ka answer mere paas pehle se hai, to is node par mujhe kya karna hai?\" Wahi tumhare function ki body hai."},
+  {"q": "Tum khali BST me 1, 2, 3, 4, 5 usi order me insert karte ho. Baad me usse search karne ka cost kya hoga?", "options": ["O(1)", "O(log n)", "O(n)", "O(n log n)"], "why": "Har naya value bada hai, isliye wo hamesha right me jata hai. Tree ek lambi chain ban jata hai, linked list se behtar nahi."},
+  {"title": "Information kis direction me travel karti hai?", "head": ["Information", "Kaise likhein", "Examples"], "rows": [
+    ["Parent se **neeche**", "extra parameters", "valid BST (lo, hi), ab tak ka path sum, depth"],
+    ["Children se **upar**", "return values", "height, balanced, diameter, LCA"],
+    ["**Ek level** ke across", "BFS level by level", "right side view, zigzag order, minimum depth"],
+    ["**Sorted order** me (BST)", "in-order traversal", "k-th smallest, closest value, range sum"]
+  ]},
+  {"title": "Khud try karo", "text": "BST ke liye `kthSmallest(root, k)` likho, iterative in-order loop ko `k` visits ke baad rok kar. Sahi result: 1 se 7 wale tree par `k = 3` se 3 aur `k = 7` se 7 aata hai."},
+  {"title": "Practice & interview", "items": [
+    {"q": "BST me Lowest Common Ancestor.", "a": "Root se shuru karo: agar p aur q dono chhote hain to left jao, dono bade hain to right, warna current node hi split point aur answer hai. O(h)."},
+    {"q": "Invert Binary Tree / Symmetric Tree / Same Tree.", "a": "Teeno ek-line recursions hain: recurse karke children swap karo; mirror compare (left.left ko right.right se); value compare karo phir dono subtrees. O(n)."},
+    {"q": "Binary Tree Right Side View.", "a": "Level-order BFS karo aur har level ka last node rakho; ya DFS me pehle right visit karo aur har naye depth par dikhne wala pehla node record karo."},
+    {"q": "Path Sum / Maximum Path Sum.", "a": "Post-order. Path Sum neeche jate hue node.val ghatata hai. Maximum Path Sum har child se best downward gain nikalta hai (negatives ko max(0, gain) se ignore karo) aur left + node + right se global answer update karta hai."},
+    {"q": "Interview: BST vs Hash map?", "a": "Hash map: O(1) average lookups, order nahi. BST: O(log n), sorted order, predecessor/successor aur range queries. Is par chuno ki ordering matter karti hai ya nahi."}
+  ]},
+  {"items": [
+    "Tree problems = base case null + left aur right answers ko combine karo.",
+    "Pre/in/post-order me sirf visit ki jagah ka fark hai; BST ka in-order sorted hota hai.",
+    "Shortest paths aur level problems ke liye BFS (queue, level by level); baaki sab ke liye DFS.",
+    "BST ops O(h) hain: balanced me log n, skewed me n; sirf children nahi, (lo, hi) bounds se validate karo.",
+    "BST delete: leaf hata do, ek child upar aata hai, do children ho to next bada value copy karke wahi delete karo.",
+    "Balanced trees height ko log n ke paas rakhte hain; plain BSTs ye promise nahi karte."
+  ]}
+ ]
+}

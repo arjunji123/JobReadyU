@@ -1,0 +1,139 @@
+{
+ "title": "Spring Boot kyun, aur tumhara pehla project",
+ "summary": "Spring aur Spring Boot kya hain, project ka layout kaisa hota hai, aur tumhara pehla endpoint.",
+ "part": "Part 1 · Foundations",
+ "blocks": [
+  {"text": "Spring kya hai"},
+  {"text": "**Library** wo code hai jise tum call karte ho. **Framework** wo code hai jo tumhe call karta hai: wo program chalata hai aur sahi moments par tumhari classes invoke karta hai. **Spring** Java backends ke liye sabse zyada use hone wala framework hai. Wo tumhare objects banata hai, unhe jodta hai, web requests handle karta hai, database ka kaam manage karta hai aur bhi bahut kuch. Uske parts ke apne naam hain: web requests ke liye **Spring MVC**, databases ke liye **Spring Data** aur logins ke liye **Spring Security**."},
+  {"text": "Classic Spring powerful tha lekin bahut setup maangta tha: lambi configuration, alag se install kiya hua web server aur versions ka dhyaan se matching. **Spring Boot** Spring ke upar ek layer hai jo ye setup tumhare liye sensible defaults ke saath kar deti hai."},
+  {"title": "Kya kis par tika hai", "layers": [
+    {"label": "Tumhara code", "sub": "controllers, services, entities"},
+    {"label": "Spring Boot", "sub": "starters, auto-configuration, ek program ki tarah chalna"},
+    {"label": "Spring Framework aur uske projects", "sub": "Spring MVC, Spring Data, Spring Security"},
+    {"label": "Embedded web server (Tomcat)", "sub": "HTTP connections accept karta hai"},
+    {"label": "JVM", "sub": "sab kuch chalata hai"}
+  ]},
+  {"title": "Furnished flat", "text": "Spring ek khaali flat hai jisme wiring aur plumbing kamaal ki hai. Spring Boot wahi flat hai, furnished. Tum aaj raat hi shift ho sakte ho, aur jo furniture pasand na aaye use badal bhi sakte ho."},
+  {"title": "Plain Java server, Spring, Spring Boot", "head": ["Kaam", "Haath se", "Sirf Spring", "Spring Boot"], "rows": [
+    ["Web server start karna", "Tum likhte ho", "Ek install aur configure karo", "App ke andar hi built-in"],
+    ["Objects ko JSON me badalna", "Strings banao", "Converter configure karo", "Automatic"],
+    ["Library versions chunna", "Tum", "Tum", "Tested set tumhare liye manage hota hai"],
+    ["Database se connect karna", "Har jagah low level code", "Kai objects declare karo", "Ek starter aur ek URL jodo"]
+  ]},
+  {"text": "In notes me use hue versions"},
+  {"text": "Yahan sab kuch **Spring Boot 4.2** (November 2026 me release hua) use karta hai, jo **Spring Framework 7.1** par chalta hai. Boot 4 ko kam se kam Java 17 chahiye. Hum **Java 25** use karte hain, jo Java topic ka current long-term support release hai."},
+  {"title": "Online ke purane tutorials", "text": "Bahut se articles Spring Boot 2 ya 3 dikhate hain. Boot 2 me standard packages `javax.` se shuru hote the, aur Boot 3 se `jakarta.` se. Boot 4 ne kuch dependencies ke naam bhi badal diye, jaise `spring-boot-starter-web` ab `spring-boot-starter-webmvc` hai. Copy kiya code compile na ho to check karo wo kaunse version ke liye likha tha."},
+  {"text": "Aage jo shabd use honge"},
+  {"title": "Spring project ki vocabulary", "head": ["Shabd", "Seedha matlab"], "rows": [
+    ["Dependency", "Ek library jo tumhare project ko chahiye, `pom.xml` me listed"],
+    ["Starter", "Ek dependency jo ek kaam ke liye poora group kheench laati hai"],
+    ["Annotation", "`@` se shuru hone wala label jo Spring padhta hai"],
+    ["Application context", "Wo object jo tumhare objects banata aur sambhalta hai"],
+    ["Controller", "Ek class jiske methods web requests ka jawab dete hain"],
+    ["Endpoint", "Ek method plus ek path, jaise `GET /hello`"]
+  ]},
+  {"text": "Inhe abhi ratt mat lo. Har ek neeche ke code me aayega, aur agla lecture samjhayega ki application context kaise kaam karta hai."},
+  {"text": "Project generate karo"},
+  {"text": "**start.spring.io** kholo, ek chhoti site jo tumhare liye khaali project bana deti hai. Maven, Java, Spring Boot 4.2, Java 25 chuno, group `com.jobreadyu`, artifact `bookstore`, aur **Spring Web** add karo. Download karo, unzip karo aur apne editor me kholo."},
+  {"text": "Hum is ek project ko, ek **Bookstore API** ko, poore topic me badhayenge. Maven wahi build tool hai jisse tum pehle mil chuke ho: wo libraries download karta hai, compile karta hai, test karta hai aur package karta hai."},
+  {"title": "Disk par project", "root": {"label": "bookstore", "sub": "project root", "children": [
+    {"label": "pom.xml", "sub": "dependencies aur build settings"},
+    {"label": "mvnw", "sub": "Maven wrapper, install ki zarurat nahi"},
+    {"label": "src/main/java", "sub": "tumhara code", "children": [
+      {"label": "com/jobreadyu/bookstore", "sub": "base package", "children": [
+        {"label": "BookstoreApplication.java", "sub": "starting point"}
+      ]}
+    ]},
+    {"label": "src/main/resources", "sub": "code nahi", "children": [
+      {"label": "application.yaml", "sub": "settings (application.properties ke naam se bhi ban sakti hai)"}
+    ]},
+    {"label": "src/test/java", "sub": "tests"}
+  ]}},
+  {"title": "pom.xml (jo hisse matter karte hain)", "notes": [
+    {"text": "Boot ki build settings aur compatible library versions ki list inherit karo."},
+    {"text": "Wo ek Boot version number jo tum chunte ho."},
+    {"text": "Ek starter: ek dependency jo web APIs ke liye sab kuch kheench laati hai. Version ki zarurat nahi."},
+    {"text": "Sirf testing me use hota hai, kabhi ship nahi hota."}
+  ]},
+  {"text": "Spring Boot ki apni dependencies par version numbers mat likho. Parent ne pehle hi aise versions chun rakhe hain jo saath me chalte hain, aur unhe override karna hi ajeeb errors ko janm deta hai."},
+  {"text": "Starting class"},
+  {"text": "**Annotation** `@` se shuru hone wala label hai jo tum class ya method par lagate ho. Wo khud kuch nahi karta. Spring ye labels padhta hai aur unke hisaab se kaam karta hai."},
+  {"title": "BookstoreApplication.java", "notes": [
+    {"text": "Main class ko mark karta hai: Boot ka automatic setup on karo aur is package me aur uske neeche tumhari classes dhundo."},
+    {"text": "Spring start karta hai, jo objects banata hai aur web server start karta hai."}
+  ]},
+  {"text": "Run asal me kya karta hai"},
+  {"items": [
+    {"title": "Settings padhta hai", "text": "Command line arguments, environment variables aur `application.yaml` ikattha kiye jate hain."},
+    {"title": "Container banata hai", "text": "Spring wo object banata hai jo tumhari application ke objects ko rakhega, jise **application context** kehte hain."},
+    {"title": "Tumhari classes dhundta hai", "text": "Wo main class ke package aur uske neeche annotated classes search karta hai."},
+    {"title": "Auto-configuration lagata hai", "text": "Web starter maujood hai, isliye wo web server aur JSON support taiyaar karta hai."},
+    {"title": "Objects banata hai", "text": "Tumhara `HelloController` ek baar construct hota hai aur uske paths register ho jate hain."},
+    {"title": "Listen karna shuru karta hai", "text": "Tomcat port 8080 kholta hai. `main` kisi cheez se return nahi hua: server threads program ko zinda rakhte hain."}
+  ]},
+  {"title": "Ek web starter kya-kya laata hai", "caption": "`./mvnw dependency:tree` poori list print karta hai.", "root": {"label": "spring-boot-starter-webmvc", "sub": "wo ek line jo tumne likhi", "children": [
+    {"label": "Spring MVC", "sub": "request handling"},
+    {"label": "Embedded Tomcat", "sub": "web server"},
+    {"label": "Jackson", "sub": "JSON"},
+    {"label": "Logging", "sub": "log output"}
+  ]}},
+  {"text": "Tumhara pehla endpoint"},
+  {"title": "HelloController.java", "notes": [
+    {"text": "Ye class web requests handle karti hai, aur uske methods jo return karte hain wahi response body ban jata hai."},
+    {"text": "/hello par GET requests ke liye ye method chalao."},
+    {"text": "Tum ek normal Java object return karte ho. Spring use JSON me badal deta hai."}
+  ]},
+  {"title": "Run karo aur call karo", "notes": [
+    {"text": "Windows par mvnw.cmd use karo. Pehli run libraries download karti hai."},
+    {"text": "Ise doosre terminal me chalao. Port 8080 default hai."}
+  ]},
+  {"title": "GET /hello par kya hota hai", "caption": "Tumhara method beech me bas kuch lines ka hai. Uske aas-paas sab kuch starter ke saath aaya.", "messages": [
+    {"text": "GET /hello"},
+    {"text": "request aage pass karo"},
+    {"text": "hello() call karo"},
+    {"text": "ek Map"},
+    {"text": "JSON me convert hua"},
+    {"text": "200 aur body"}
+  ]},
+  {"text": "Isse pichhle lecture ke haath se likhe server se compare karo. Na port setup, na method check, na byte arrays, na headers. Tumne sirf wo hissa likha jo tumhari bookshop ke liye khaas hai."},
+  {"title": "Wo 404 jo poori dopahar kha jata hai", "text": "Spring sirf main class ke package aur uske **neeche** ke packages search karta hai. `com.jobreadyu.web` me rakha controller kabhi nahi milta jab main class `com.jobreadyu.bookstore` me ho. Koi error nahi aata, bas 404."},
+  {"text": "Main class ko apne package tree ke sabse upar rakho aur baaki sab uske neeche. Phir tumhe ye dobara kabhi nahi sochna padega."},
+  {"q": "Spring Boot starter kya hota hai?", "options": ["Wo class jisme main method hai", "Ek script jo Java install karti hai", "Ek special web server jo alag se chalate hain", "Ek single dependency jo ek kaam ke liye matched libraries ka group laati hai"], "why": "`spring-boot-starter-webmvc` jaisa starter web framework, JSON support aur embedded server, teeno ek saath kheench laata hai."},
+  {"text": "Input wala doosra endpoint"},
+  {"title": "HelloController me jodo", "notes": [
+    {"text": "Path me ek placeholder."},
+    {"text": "Path ke us hisse ko parameter me copy karta hai. Iske liye ek aur import chahiye."}
+  ]},
+  {"title": "Restart ke baad call karo", "notes": [
+    {"text": "Pehle app restart karo: file save karne se chalta hua code nahi badalta."}
+  ]},
+  {"text": "Startup output padhna"},
+  {"text": "App start hone par wo **log** lines print karta hai, yaani wo messages ki wo kya kar raha hai. Inhe ek baar achhe se padho. Day one par jo kuch bhi galat ho sakta hai uska zyadatar inhi se pata chal jata hai."},
+  {"title": "Startup lines (chhoti ki hui)", "notes": [
+    {"text": "Version check karo. Isse is behes se bachoge ki kaunsi documentation padhni hai."},
+    {"text": "Profiles settings ke named sets hote hain. Inse jaldi milenge."},
+    {"text": "Web server up hai aur ye wo port hai jis par call karna hai."},
+    {"text": "Is line se pehle koi stack trace nahi matlab clean start."}
+  ]},
+  {"title": "Pehle din ki failures", "head": ["Jo dikhe", "Matlab", "Fix"], "rows": [
+    ["`Port 8080 was already in use`", "Koi aur program, aksar tumhari hi purani run, port pakde hai", "Use band karo, ya `server.port` ko doosre number par set karo"],
+    ["`release version 25 not supported`", "Maven purana JDK use kar raha hai", "`JAVA_HOME` ko JDK 25 par point karo"],
+    ["Whitelabel Error Page, status 404", "App chal rahi hai, lekin us path se koi method match nahi karta", "Path aur package check karo"]
+  ]},
+  {"title": "Khud try karo", "text": "`application.properties` (ya YAML form) me `server.port=8081` jodkar port 8081 kar do, restart karo, aur current time return karne wala `/time` endpoint jodo. Sahi result: startup log me port 8081 likha ho aur `curl http://localhost:8081/time` JSON return kare."},
+  {"text": "Spring ka stack trace lamba hota hai. **Aakhri** `Caused by` wali line tak scroll karo, aur `APPLICATION FAILED TO START` naam ka block bhi dekho, jo problem describe karta hai aur aksar fix bhi suggest karta hai."},
+  {"q": "Code compile ho raha hai phir bhi naya controller 404 deta hai. Main class `com.shop.app` me hai aur controller `com.shop.api` me. Kyun?", "options": ["GET default me disabled hota hai", "JSON support missing hai", "Controller un packages ke bahar hai jo Spring scan karta hai", "Port controller me declare karna padta hai"], "why": "Scanning main class ke package se shuru hoti hai aur neeche jaati hai. `com.shop.api` sibling hai, child nahi."},
+  {"title": "Interview questions", "items": [
+    {"q": "Spring aur Spring Boot me kya fark hai?", "a": "Spring framework hai: object management, web, data, security. Spring Boot use starters, automatic configuration, embedded server aur production features se use karna tez bana deta hai. Boot, Spring ko replace nahi karta."},
+    {"q": "`@SpringBootApplication` kya-kya combine karta hai?", "a": "`@SpringBootConfiguration` (ye class configuration rakhti hai), `@EnableAutoConfiguration` (classpath par jo hai uske hisaab se setup karo) aur `@ComponentScan` (is package se neeche meri classes dhundo). **Classpath** un classes aur libraries ka set hai jo chalte hue program ko available hain."},
+    {"q": "Embedded server kya hota hai?", "a": "Web server tumhari application ke andar ek library hota hai. Tum app ko alag install kiye server me copy karne ki jagah `java -jar` se ek jar file chalate ho."}
+  ]},
+  {"items": [
+    "Spring framework hai, Spring Boot uska setup ka kaam hata deta hai",
+    "In notes me Java 25 par Spring Boot 4.2 use hota hai",
+    "start.spring.io project generate karta hai, `./mvnw spring-boot:run` use start karta hai",
+    "Starter ek capability ke liye ek dependency hai",
+    "Main class ko top package me rakho taaki tumhari classes mil jayein"
+  ]}
+ ]
+}

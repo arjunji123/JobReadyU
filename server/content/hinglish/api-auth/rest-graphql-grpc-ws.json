@@ -1,0 +1,138 @@
+{
+ "title": "REST vs GraphQL vs gRPC vs WebSockets",
+ "summary": "Services aapas me baat karne ke chaar tareeke. Har ek kis cheez me achha hai, kahan dukhta hai, aur \"tum kaun sa pick karoge?\" ka jawab kaise dena hai.",
+ "part": "Part 1 · The Web Contract",
+ "blocks": [
+  {"text": "Koi best protocol nahi hota, sirf trade-offs hote hain"},
+  {"text": "Public web APIs ke liye REST default hai. Par jaise hi mobile app ko ek screen render karne ke liye 6 calls chahiye, ya do internal services ko 50,000 requests per second par baat karni ho, ya chat message turant tum tak pahunchna ho, doosre tools zyada fit baithte hain. Interviewers ye sawaal isliye pasand karte hain kyunki ye judgement test karta hai, ratta nahi."},
+  {"text": "Neeche wali picture ke liye do words. **Microservice** ek chhota alag server hai jo ek kaam own karta hai (users, orders, payments). **API gateway** wo single front door hai jo bahar ki requests receive karke un services ko forward karta hai."},
+  {"title": "Har ek kahan rehta hai", "edges": [
+    {"label": "HTTP/JSON"},
+    {"label": "wss://"},
+    {"label": "gRPC"},
+    {"label": "gRPC"},
+    {"label": "gRPC"}
+  ]},
+  {"title": "Khana paane ke chaar tareeke", "text": "REST ek fixed menu hai: dish number 4 order karo. GraphQL buffet hai: plate me bilkul wahi bharo jo chahiye. gRPC do chefs ke beech ka pass hai: chhoti, exact calls. WebSocket kitchen tak khuli chhodi gayi phone line hai."},
+  {"text": "GraphQL"},
+  {"text": "GraphQL (Facebook, 2015 me open-source hua) **ek endpoint** expose karta hai, aam taur par `POST /graphql`, aur ek typed schema. Client ek query likhta hai jo bilkul us data ka shape batati hai jo use chahiye, aur server bilkul wahi return karta hai. Isse **over-fetching** (jo fields chahiye nahi unhe receive karna) aur **under-fetching** (baaki data ke liye aur calls karni padna) dono bachte hain."},
+  {"tabs": [
+    {"label": "REST (3 calls)", "notes": [
+      {"text": "Slow mobile networks par round trips latency badhate hain"}
+    ]},
+    {"label": "GraphQL (1 call)", "notes": [
+      {"text": "Shape client decide karta hai; over-fetching nahi"},
+      {"text": "Nested relations usi request me resolve ho jaate hain"}
+    ]}
+  ]},
+  {"text": "Server par **resolver** wo function hai jo ek field banata hai. Isse ek trap bana jise **N+1 problem** kehte hain: 1 query 50 users laati hai, phir 50 aur queries har user ke orders laati hain. **DataLoader** wo 50 ids collect karke ek hi query me fetch kar leta hai."},
+  {"text": "**N+1** trap numbers me: 1 query 20 orders laati hai, phir \"customer\" ka resolver har order ke liye ek baar chalta hai, yani 20 aur. Loader thodi der ruk kar saari 20 ids collect karta hai aur ek baar puchta hai: \"ye customers do\"."},
+  {"title": "GraphQL server sketch (Apollo)", "notes": [
+    {"text": "Schema contract hai. ! ka matlab non-null"},
+    {"text": "DataLoader per-request lookups ko batch karta hai: N+1 problem fix karta hai"},
+    {"text": "Authorization resolvers me rehti hai; per field/object karo, sirf endpoint par nahi"}
+  ]},
+  {"title": "GraphQL ke gotchas", "text": "Zyada tar responses `200 OK` hote hain, failed wale bhi (`errors` array dekho), HTTP caching mushkil hai (POST), **N+1 problem** ko batching chahiye, aur ek malicious client deeply nested expensive query bhej sakta hai. Depth/complexity limits lagao, persisted queries use karo, aur agar API private hai to production me introspection disable karo."},
+  {"text": "Wire par asal me kya jaata hai"},
+  {"text": "GraphQL call ek aam POST hai jiski JSON body me query text aur uske **variables** hote hain (values, alag rakhi hui taaki query khud kabhi na badle). Reply me do keys tak hoti hain: `data` aur `errors`. Padhna `query` hai; kuch badalna `mutation` hai."},
+  {"tabs": [
+    {"label": "Request"},
+    {"label": "Success"},
+    {"label": "Failure (aksar tab bhi 200)"}
+  ]},
+  {"title": "Har field ke liye ek resolver, upar se neeche chalta hai", "root": {"label": "Query.user(id: 7)", "sub": "1 database call", "children": [
+    {"label": "User.name", "sub": "object se padha jaata hai"},
+    {"label": "User.orders", "sub": "1 call", "children": [
+      {"label": "Order.items", "sub": "har order ke liye ek baar: ise batch karo"}
+    ]}
+  ]}},
+  {"text": "gRPC"},
+  {"text": "**RPC** (remote procedure call) ka matlab hai ek aise function ko call karna jo doosri machine par chalta hai. gRPC (Google) **HTTP/2** par **Protocol Buffers** (compact binary, schema-first) use karta hai. Tum ek `.proto` file likhte ho; code generators Go, Java, Python, Node aur aur languages me typed clients aur servers bana dete hain. Ye unary calls aur dono direction me **streaming** support karta hai."},
+  {"title": "orders.proto", "notes": [
+    {"text": "Unary: ek request, ek response"},
+    {"text": "Server streaming: ek request, waqt ke saath kai responses"},
+    {"text": "Wire par field numbers jaate hain (names nahi); unhe kabhi reuse ya renumber mat karo"},
+    {"text": "Paisa integer paise me: floating-point ke surprises nahi"}
+  ]},
+  {"text": "gRPC backend services ke beech shandaar hai (chhota, fast, strongly typed). Browsers raw gRPC nahi bol sakte, isliye public web client ko gRPC-Web ya REST gateway chahiye."},
+  {"items": [
+    {"title": "Contract likho", "text": "`orders.proto` methods aur har message ka shape list karti hai. Dono teams ye file share karti hain."},
+    {"title": "Code generate ya load karo", "text": "Ek tool file padhta hai aur har language ko ek **stub** deta hai: ek local object jiske methods normal functions jaise dikhte hain."},
+    {"title": "Call karo", "text": "`client.getOrder({ id: \"42\" })`. Stub message ko compact bytes me pack karta hai (field number + value, key names nahi)."},
+    {"title": "HTTP/2 par bhejo", "text": "Kai calls ek hi open connection ek saath share karti hain, isliye har call par naya handshake nahi."},
+    {"title": "Chalao", "text": "Server bytes unpack karta hai, tumhara `GetOrder` function chalata hai aur ek `Order` wapas bhejta hai, ya ek gRPC status jaise `NOT_FOUND` ya `DEADLINE_EXCEEDED`."}
+  ]},
+  {"text": "WebSockets (aur unke saathi)"},
+  {"text": "HTTP request/response hai: server pehle nahi bol sakta. **WebSocket** ek normal HTTP request se shuru hota hai `Upgrade: websocket` ke saath; `101 Switching Protocols` ke baad TCP connection khula rehta hai aur dono taraf se kabhi bhi messages bheje ja sakte hain. Chat, live scores, collaborative editing, trading tickers, multiplayer games ke liye perfect."},
+  {"title": "WebSocket lifecycle", "messages": [
+    {"text": "GET /chat  Upgrade: websocket  Sec-WebSocket-Key: ..."},
+    {"text": "101 Switching Protocols"},
+    {"text": "frame: {\"type\":\"join\",\"room\":\"dsa\"}"},
+    {"text": "frame: {\"type\":\"msg\",\"from\":\"Riya\",\"text\":\"hi\"}"},
+    {"text": "frame: {\"type\":\"msg\",\"from\":\"Arjun\",\"text\":\"hello\"}"},
+    {"text": "close frame"}
+  ]},
+  {"q": "WebSocket tumhe wo main cheez kya deta hai jo aam request aur response nahi deta?", "options": ["Server open connection par kabhi bhi messages bhej sakta hai", "Automatic database storage", "Kisi authentication ki zarurat nahi", "CDNs par free caching"], "why": "Connection khula rehta hai aur dono taraf bol sakte hain. Phir bhi use authenticate tumhe hi karna padta hai, aur responses HTTP ki tarah cache nahi hote."},
+  {"title": "ws ke saath chhota chat server", "notes": [
+    {"text": "CORS WebSockets ko protect nahi karta, isliye Origin khud check karo"},
+    {"text": "Part 2 ka tumhara login check. Browsers handshake ke saath cookies bhejte hain"},
+    {"text": "Kharab input se server crash nahi hona chahiye"},
+    {"text": "1 ka matlab open. Jo sockets close ho rahe hain unhe skip karo"}
+  ]},
+  {"title": "SSE: underrated cousin", "text": "**Server-Sent Events** plain HTTP streaming hain (`text/event-stream`), sirf server se client ki taraf, auto-reconnect built in. Notifications, progress bars aur LLM token streaming ke liye SSE WebSockets se simple hai. WebSockets tab use karo jab client ko bhi frequently push karna ho."},
+  {"title": "Kuch badla hai ye jaanne ke teen tareeke", "messages": [
+    {"text": "Polling: kuch naya hai?"},
+    {"text": "nahi (har kuch seconds me repeat)"},
+    {"text": "Long polling: jab ho tab batana"},
+    {"text": "...khula rakha, phir: message 18"},
+    {"text": "SSE: ek stream kholo"},
+    {"text": "data: 19"},
+    {"text": "data: 20"}
+  ]},
+  {"text": "Webhooks: API tumhe call karti hai"},
+  {"text": "Normally tum payment company se baar baar puchte ho \"paid hua kya?\" (**polling**). **Webhook** ise ulta kar deta hai: tum ek URL register karte ho, aur kuch hone par *unka* server us par POST bhejta hai."},
+  {"text": "Public URL par koi bhi POST kar sakta hai, isliye sender har message ko **HMAC** se sign karta hai: ek hash jisme ek secret bhi mila hota hai jo sirf tum dono jaante ho. Tum use dobara compute karke compare karte ho."},
+  {"text": "Signature ek wax seal hai jo ek secret se bani hai jo sirf tum aur sender jaante ho. Tum receive hue **exact bytes** se apni seal banate ho aur compare karte ho. Agar pehle JSON parse karke dobara likh doge, to spacing badal sakti hai aur seals match nahi karengi."},
+  {"title": "verify-webhook.js", "notes": [
+    {"text": "Raw body text sign karo, kisi bhi JSON parsing se pehle"},
+    {"text": "Timestamp purane, pakde hue message ko replay hone se rokta hai"},
+    {"text": "Mismatch kahin bhi ho, same time lagta hai, isliye timing se kuch leak nahi hota"}
+  ]},
+  {"title": "Webhooks achhe se receive karna", "text": "Verify karo, event store karo, `2xx` jaldi reply karo aur slow kaam baad me karo. Senders retry karte hain, isliye ek event id ko sirf ek baar handle karo. Express me is route par untouched body ke liye `express.raw()` use karo."},
+  {"text": "Side-by-side"},
+  {"title": "Style chunna", "head": ["", "REST", "GraphQL", "gRPC", "WebSocket"], "rows": [
+    ["Transport", "HTTP/1.1-3", "HTTP (aam taur par POST)", "HTTP/2", "HTTP upgrade ke baad TCP"],
+    ["Payload", "JSON (kuch bhi)", "JSON", "Protobuf binary", "Kuch bhi (aam taur par JSON)"],
+    ["Contract", "OpenAPI (optional)", "Schema (zaroori, typed)", ".proto (zaroori, typed)", "Tum khud banate ho"],
+    ["Browser support", "Native", "Native", "gRPC-Web chahiye", "Native"],
+    ["HTTP caching", "Excellent", "Mushkil", "Nahi", "N/A"],
+    ["Real-time", "Polling / SSE", "Subscriptions", "Bi-di streaming", "Native"],
+    ["Best for", "Public APIs, CRUD", "Kai clients, nested data, mobile", "Internal microservices, low latency", "Chat, live feeds, games"],
+    ["Main risk", "Over/under-fetching", "N+1, expensive queries", "Debuggability, browser story", "Stateful connections ko scale karna"]
+  ]},
+  {"q": "Do internal microservices har minute lakhon chhote messages exchange karte hain aur dono tumhare control me hain. Best fit kaun sa?", "options": ["REST + JSON", "GraphQL", "gRPC", "WebSockets"], "why": "Binary Protobuf, HTTP/2 multiplexing aur generated typed clients gRPC ko internal service-to-service calls ke liye ideal banate hain."},
+  {"text": "Jab interviewer puche \"tum kaun sa pick karoge?\", to ye ek safe jawab hai: \"Default REST. Jab kai clients ko flexible data chahiye tab GraphQL. Internal services ke beech gRPC. WebSocket/SSE sirf wahan jahan real-time push chahiye.\" Phir apna reasoning batao."},
+  {"text": "WebSockets ko scale karna"},
+  {"text": "Har connection stateful hai aur ek server se pinned hota hai. 3 servers ho to server 1 par user A ko bheja message server 3 par user B tak pahunchna chahiye, isliye servers ek shared bus (Redis pub/sub, NATS, Kafka) se publish karte hain. Load balancers ko sticky routing chahiye, ya fir tum message ids ke saath reconnects achhe se handle karo taaki clients resume kar sakein."},
+  {"title": "Khud try karo", "text": "Har ek ke liye ek style chuno aur reasoning ki ek line likho: (1) bahar ke developers ke liye public weather API, (2) mobile home screen jisme profile, orders aur offers mixed hain, (3) video export ka progress bar, (4) payment company jo batati hai ki charge succeed hua, (5) do internal services jo har second hazaaron baar stock levels exchange karti hain. Ek sensible jawab: REST, GraphQL, SSE, webhook, gRPC. Koi aur choice bhi theek hai agar tumhara reason ek asli zarurat batata ho."},
+  {"title": "Real-time ke symptoms", "head": ["Symptom", "Likely cause", "Fix"], "rows": [
+    ["Lagbhag ek minute ki chuppi ke baad socket close ho jaata hai", "Proxy idle connections gira deta hai", "Ping messages (heartbeats) bhejo aur reconnect karo"],
+    ["Doosra server add karne par kuch users ke messages miss hote hain", "Har server sirf apne sockets jaanta hai", "Redis jaise shared bus se publish karo"],
+    ["Webhook do baar handle hua", "Sender ne retry kiya", "Event ids store karo aur jo pehle dekhe hain unhe skip karo"],
+    ["Signature kabhi match nahi karta", "Tumne re-serialised JSON verify kiya", "Raw body bytes verify karo"]
+  ]},
+  {"title": "Interview round", "items": [
+    {"q": "Tum GraphQL kab nahi chunoge?", "a": "Ek client ke saath simple CRUD, heavy HTTP/CDN caching ki zarurat, file-upload-heavy APIs, ya chhoti teams jo schema, resolvers, N+1 aur query-cost protection manage nahi karna chahtin."},
+    {"q": "N+1 problem kya hai?", "a": "Ek list fetch karna (1 query) phir har item ke liye related data ki query karna (N queries). Fix: batching (DataLoader, SQL joins, `IN` queries) ya eager loading."},
+    {"q": "Polling vs long-polling vs SSE vs WebSocket?", "a": "Polling baar baar puchta hai (wasteful). Long-polling data aane tak request khuli rakhta hai. SSE ek HTTP stream khula rakhta hai, sirf server se client. WebSocket persistent connection par full-duplex hai."},
+    {"q": "gRPC fast kyun hai?", "a": "Compact binary Protobuf encoding, HTTP/2 multiplexing aur header compression, persistent connections, aur generated code jo runtime parsing overhead bachata hai."}
+  ]},
+  {"items": [
+    "REST default hai. Doosre tab chuno jab tumhare paas batane layak specific reason ho.",
+    "GraphQL: ek endpoint, client ke shape ke responses; N+1 aur query cost par nazar rakho.",
+    "gRPC: Protobuf + HTTP/2, internal service calls aur streaming ke liye ideal.",
+    "WebSocket: persistent full-duplex; one-way push ke liye SSE simple hai.",
+    "Stateful connections real-time systems ko scale karne ka mushkil hissa hain."
+  ]}
+ ]
+}

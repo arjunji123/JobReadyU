@@ -1,0 +1,130 @@
+{
+ "title": "Pointers",
+ "summary": "Addresses, dereferencing, pointer arithmetic aur wo galtiyan jo program crash kar deti hain.",
+ "part": "Part 2 · Building blocks",
+ "blocks": [
+  {"text": "Har variable ka ek address hota hai"},
+  {"text": "Memory numbered bytes ki ek bahut lambi row hai. Kisi byte ka number uska **address** hota hai. Jab tum variable banate ho, wo us row me kahin na kahin baitha hota hai. **Pointer** ek aisa variable hai jiski value ek address hoti hai."},
+  {"title": "Ghar aur uska address", "text": "Ghar value hai. Kaagaz par likha address pointer hai. Tum address ko kitne bhi kaagaz par copy kar sakte ho, naye ghar banaye bina. Agar ghar tod diya gaya, to kaagaz to rahenge, par ab wo kahin nahi le jaate."},
+  {"title": "Symbols, jo position ke hisaab se matlab badalte hain", "head": ["Likha hua", "Kahan", "Matlab"], "rows": [
+    ["`int* p`", "Declaration me", "`p` ek `int` ka pointer hai"],
+    ["`&x`", "Expression me", "`x` ka address"],
+    ["`*p`", "Expression me", "`p` ke address par jo value hai (**dereference**)"],
+    ["`int& r`", "Declaration me", "`r` ek reference hai"],
+    ["`p->name`", "Expression me", "`(*p).name` ka short form"]
+  ]},
+  {"title": "first-pointer.cpp", "notes": [
+    {"text": "`score` ka address `p` me store karo."},
+    {"text": "Address follow karo aur read karo."},
+    {"text": "Address follow karo aur write karo. Isse `score` badal jaata hai."},
+    {"text": "Pointer ko kisi aur cheez par re-aim kiya ja sakta hai."}
+  ]},
+  {"title": "p me kya hai", "edges": [
+    {"label": "pehle"},
+    {"label": "p = &other ke baad"}
+  ]},
+  {"text": "Banaye hue addresses ke saath walkthrough"},
+  {"title": "Maan lo score 1000 par hai aur other 1004 par", "head": ["Statement", "`score` (1000 par)", "`other` (1004 par)", "`p`"], "rows": [
+    ["`int* p = &score;`", "50", "bana nahi", "1000"],
+    ["`*p = 75;`", "75", "bana nahi", "1000"],
+    ["`int other = 10;`", "75", "10", "1000"],
+    ["`p = &other;`", "75", "10", "1004"]
+  ]},
+  {"text": "nullptr: kisi cheez ko point nahi karna"},
+  {"text": "Jo pointer kisi cheez ko point nahi kar raha, usme `nullptr` rakho. `nullptr` ko dereference karna undefined behaviour hai, aur practice me aksar `Segmentation fault` ke saath crash hota hai. Follow karne se pehle check karo."},
+  {"title": "Pointer ek optional answer ki tarah", "notes": [
+    {"text": "Caller ke vector me rehne wale element ka address, isliye ye valid rehta hai."},
+    {"text": "Ye kehne ka imaandaar tarika: kuch mila nahi."},
+    {"text": "Null pointer false maana jaata hai."},
+    {"text": "`->` pointer ke through member tak pahunchta hai."}
+  ]},
+  {"text": "Pointers aur arrays"},
+  {"text": "Zyadatar expressions me built-in array ka naam uske pehle element ke pointer me badal jaata hai. Isse **decay** kehte hain. Pointer me 1 jodne se wo ek **element** aage badhta hai, ek byte nahi."},
+  {"title": "arithmetic.cpp", "notes": [
+    {"text": "Decay: `&prices[0]` ke barabar."},
+    {"text": "`first[2]` ka exactly yahi matlab hai."},
+    {"text": "End ke ek aage wala address compare karne ke liye legal hai, par read karne ke liye kabhi nahi."},
+    {"text": "Pointers ko ghatane se unke beech ke elements ginti me aate hain."}
+  ]},
+  {"title": "Pointers array par chalte hue", "rows": [
+    {"label": "prices"}
+  ]},
+  {"text": "Ye begin aur one past the end ki jodi bilkul wahi idea hai jo **iterators** ke peeche hai, jinse tumhara standard library me saamna hoga."},
+  {"text": "Objects ko aapas me jodna"},
+  {"text": "Struct ke andar ka pointer usi type ke doosre struct ko point kar sakta hai. Inhe chain kar do to **linked list** ban jaati hai, jo interviews ka favourite structure hai. Last node me `nullptr` hota hai, jisse loop ko pata chalta hai ki kahan rukna hai."},
+  {"title": "linked.cpp", "notes": [
+    {"text": "Agla node kahan rehta hai."},
+    {"text": "Agle node par jao."},
+    {"text": "Link overwrite karne se **pehle** baaki list save kar lo."},
+    {"text": "Arrow ko ulta kar do."}
+  ]},
+  {"title": "Reverse karna: pehle pass ke baad teen pointers", "caption": "Node 10 ab nullptr ko point karta hai, aur walk 20 se aage chalta hai.", "rows": [
+    {"label": "nodes"}
+  ]},
+  {"text": "Pointer kisi pointer ko bhi point kar sakta hai (`int**`). Ye tab kaam aata hai jab function ko caller ke pointer ka target badalna ho. Pointer kisi **function** ka address bhi rakh sakta hai: `int (*op)(int, int) = add;`. Aajkal iski jagah aksar lambdas aur templates le lete hain."},
+  {"text": "const aur pointers"},
+  {"text": "Pointer type ko right se left padho. `const` kahan hai, usse decide hota hai ki kya lock hai."},
+  {"title": "Chaar combinations", "head": ["Type", "Iske through value badal sakte hain?", "Re-aim kar sakte hain?"], "rows": [
+    ["`int* p`", "Haan", "Haan"],
+    ["`const int* p`", "Nahi", "Haan"],
+    ["`int* const p`", "Haan", "Nahi"],
+    ["`const int* const p`", "Nahi", "Nahi"]
+  ]},
+  {"text": "Pointer ya reference?"},
+  {"left": {"title": "Reference", "items": [
+    "Banate waqt hi bind karna padta hai",
+    "Dobara bind nahi ho sakta",
+    "Sahi program me null nahi ho sakta",
+    "Variable ki tarah hi use hota hai"
+  ]}, "right": {"title": "Pointer", "items": [
+    "`nullptr` se shuru ho sakta hai",
+    "Re-aim kiya ja sakta hai",
+    "Null ho sakta hai, isliye check karo",
+    "`*` ya `->` chahiye"
+  ]}},
+  {"text": "Guideline: jab hamesha ek object hota hai tab reference use karo, aur jab object na bhi ho ya target badalta ho tab pointer."},
+  {"text": "Teen classic pointer bugs"},
+  {"tabs": [
+    {"label": "Null"},
+    {"label": "Dangling"},
+    {"label": "Wild"}
+  ]},
+  {"title": "Pointer crash debug karna", "head": ["Symptom", "Mumkin wajah", "Fix"], "rows": [
+    ["Turant `Segmentation fault`", "Null pointer follow kiya gaya", "`nullptr` check karo"],
+    ["Value apne aap badal jaati hai", "Dangling ya wild pointer ne wahan likh diya", "Lifetimes check karo, initialise karo"],
+    ["Chalta hai, phir unrelated edits ke baad fail hota hai", "Undefined behaviour ab saamne aa gaya", "`-g -fsanitize=address` ke saath build karo (Linux)"]
+  ]},
+  {"title": "Kisi tool se pakdwao", "text": "Linux par `g++ -g -fsanitize=address,undefined` se compile karo. **Sanitizers** pehle bad memory access par program rok dete hain aur line bata dete hain."},
+  {"text": "Declaration padhna"},
+  {"text": "`int* a, b;` ek pointer (`a`) aur ek plain `int` (`b`) declare karta hai, kyunki `*` us naam ka hota hai jo uske baad aata hai. Har line me ek pointer declare karo, to ye surprise kabhi nahi hoga."},
+  {"title": "*p likhne se pehle ye sawaal pucho", "steps": [
+    {"label": "Kya p set kiya tha?", "sub": "wild nahi"},
+    {"label": "Kya ye nullptr hai?", "sub": "to ruk jao"},
+    {"label": "Kya object zinda hai?", "sub": "dangling nahi"},
+    {"label": "Array ke andar hai?", "sub": "end ke paar nahi"},
+    {"label": "Ab follow karo", "sub": "*p safe hai"}
+  ]},
+  {"text": "Kaagaz par boxes aur arrows banao. Jab dikh jaata hai ki kaun kisko point kar raha hai, to lagbhag har pointer confusion khatam ho jaata hai."},
+  {"text": "Real kaam me pointers kyun matter karte hain"},
+  {"items": [
+    "Linked structures jaise lists aur trees: har node doosre nodes ke pointers rakhta hai",
+    "Optional results, jaise upar `findByName` me",
+    "C libraries aur operating system functions call karna",
+    "Base class ke through objects tak pahunchna, jo inheritance lecture me use hota hai"
+  ]},
+  {"title": "Khud try karo", "text": "`void swapByPointer(int* a, int* b)` likho aur use `swapByPointer(&x, &y)` se call karo. `x = 3` aur `y = 8` ke saath sahi result `8 3` print karega."},
+  {"q": "`int x = 4; int* p = &x; *p = 9;` ke baad `x` kya hai?", "options": ["4", "9", "p ka address", "Undefined"], "why": "`*p` bhi `x` ko naam dene ka ek tarika hai."},
+  {"q": "`const int* p` kya rokta hai?", "options": ["`p` ko kahin aur point karna", "`p` ke through `int` badalna", "`p` ke through read karna", "`p` ko `nullptr` set karna"], "why": "Is pointer ke through `int` sirf read hota hai. Pointer khud move kar sakta hai."},
+  {"title": "Interview questions", "items": [
+    {"q": "Dangling pointer kya hota hai?", "a": "Aisa pointer jo kisi aise object ko point karta hai jo ab exist nahi karta, kyunki wo scope se bahar chala gaya ya free ho gaya. Use use karna undefined behaviour hai."},
+    {"q": "Pointer aur reference me kya difference hai?", "a": "Reference ek alias hai jo create hote hi bind hona chahiye, aur na rebind ho sakta hai na null. Pointer ek variable hai jo address rakhta hai: wo null ho sakta hai aur badla ja sakta hai."},
+    {"q": "Array decay kya hai?", "a": "Zyadatar expressions me array ka naam uske pehle element ke pointer me convert ho jaata hai, isliye size ki information kho jaati hai. Isi wajah se `std::array`, `std::vector` ya `std::span` parameter type ke taur par behtar hain."}
+  ]},
+  {"items": [
+    "Pointer address store karta hai, `&` use leta hai aur `*` use follow karta hai",
+    "Target na ho to `nullptr` use karo, aur dereference karne se pehle check karo",
+    "Pointer arithmetic elements ginta hai",
+    "Dangling, null aur wild pointers main khatre hain"
+  ]}
+ ]
+}

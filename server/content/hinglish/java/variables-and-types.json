@@ -1,0 +1,180 @@
+{
+ "title": "Variables, types aur casting",
+ "summary": "Values store karo, sahi type chuno, aur numbers ke classic traps se bacho.",
+ "part": "Part 1 · Shuruaat",
+ "blocks": [
+  {"text": "Variable ek naam wala dabba hai"},
+  {"text": "**Variable** memory me rakhi ek value ka naam hota hai. Java me tum pehle uska **type** likhte ho, jo tay karta hai ki wo kya hold kar sakta hai. Isse static typing kehte hain."},
+  {"text": "Variable ko ek label lage dabbe ki tarah socho. Label naam hai, andar ki cheez value hai, aur dabbe ki shape type hai. Whole numbers ke shape wala dabba ek sentence hold nahi kar sakta."},
+  {"title": "Declare aur assign", "text": "Do words bahut use hote hain. Variable ko **declare** karna matlab dabba banana: `int age;`. **Assign** karna matlab usme value daalna: `age = 21;`. Dono ek line me bhi ho sakte hain. Akela `=` ka matlab hai \"right side ko left side me daal do\", \"barabar hai\" nahi."},
+  {"title": "Variables declare karna", "notes": [
+    {"text": "Type, naam, phir value. `int` whole numbers hold karta hai."},
+    {"text": "Ek single character single quotes use karta hai."},
+    {"text": "`String` text hold karta hai aur double quotes use karta hai."},
+    {"text": "Dobara assign karne par type wahi rehta hai. `age` me text assign karoge to compile nahi hoga."},
+    {"text": "`var` (Java 10) compiler ko type infer karne deta hai. Ye phir bhi ek fixed `String` hi hai."}
+  ]},
+  {"title": "Ek hi dabba waqt ke saath", "caption": "Pehle right side ka hisaab hota hai, phir wo store hota hai. Purani value chali jaati hai.", "rows": [
+    {"label": "int age = 21;"},
+    {"label": "age = 22;"},
+    {"label": "age = age + 1;"}
+  ]},
+  {"text": "Aath primitive types"},
+  {"text": "Java me aath **primitive** types hain jo value ko khud hold karte hain. Baaki sab, `String` samet, **reference type** hain: variable object ka pointer hold karta hai."},
+  {"text": "Sizes kyun matter karte hain"},
+  {"text": "Ek **bit** ek single 0 ya 1 hota hai. 8 bits se tum 256 alag patterns bana sakte ho, isliye ek `byte` 256 numbers ke naam rakh sakta hai: -128 se 127. Har extra bit count ko double kar deta hai. Ek `int` me 32 bits hote hain, jisse lagbhag 4.3 billion patterns bante hain, jinme aadhe negative hain."},
+  {"title": "Ek byte number 5 ko kaise store karta hai", "caption": "Jahan 1 store hai wahan ki bit values jodo: 4 + 1 = 5. Sabse left wali bit negative gini jaati hai, isiliye range ek taraf jhuki hui hai.", "rows": [
+    {"label": "bit value"},
+    {"label": "stored bits"}
+  ]},
+  {"title": "Primitives", "head": ["Type", "Size", "Kya hold karta hai", "Example"], "rows": [
+    ["`byte`", "8 bits", "-128 se 127", "`byte b = 100;`"],
+    ["`short`", "16 bits", "-32,768 se 32,767", "`short s = 3000;`"],
+    ["`int`", "32 bits", "lagbhag -2.1 se 2.1 billion", "`int n = 50_000;`"],
+    ["`long`", "64 bits", "bahut bade whole numbers", "`long id = 9_000_000_000L;`"],
+    ["`float`", "32 bits", "decimals, kam precise", "`float f = 3.5f;`"],
+    ["`double`", "64 bits", "decimals, usual choice", "`double d = 3.5;`"],
+    ["`char`", "16 bits", "ek UTF-16 code unit", "`char c = 'x';`"],
+    ["`boolean`", "specified nahi", "`true` ya `false`", "`boolean ok = false;`"]
+  ]},
+  {"text": "Primitive ya reference? Ye poocho ki dabbe ke andar asal me kya hai. `int x = 5` dabbe me khud 5 daalta hai. `String s = \"hi\"` dabbe me sirf ek address daalta hai, jaise kaagaz ki parchi jo batati hai ki text kahan rakha hai."},
+  {"text": "Types ke beech convert karna"},
+  {"text": "Chhote type ko bade type me daalna automatic hota hai aur ise **widening** kehte hain. Ulta karne par information kho sakti hai, isliye tumhe **cast** likhna padta hai."},
+  {"text": "Neeche `Integer.parseInt` ek **method** hai: ready-made code ka ek tukda jise tum naam se call karte ho, brackets me ek value dete ho aur result wapas paate ho. Apna method tum do lectures baad likhoge."},
+  {"title": "Widening aur narrowing", "notes": [
+    {"text": "Automatic: har int double me fit ho jaata hai."},
+    {"text": "Cast decimals kaat deta hai. Round nahi karta."},
+    {"text": "int ko int se divide karo to int hi rehta hai."},
+    {"text": "Decimals bachane ke liye pehle ek side ko cast karo."},
+    {"text": "Text se number ke liye method chahiye, cast nahi."}
+  ]},
+  {"text": "Do ints ke saath `a / b` remainder ko tumhare dekhne se pehle hi phenk deta hai. Yahan tak ki `double r = 7 / 2;` bhi `3.0` deta hai, kyunki division whole numbers me khatam hua aur uske baad hi store hua."},
+  {"title": "Conversions ek nazar me", "head": ["Kahan se kahan", "Kaise", "Data kho sakta hai?"], "rows": [
+    ["`int` se `long` ya `double`", "Automatic", "Nahi"],
+    ["`long` se `float` ya `double`", "Automatic", "Haan, bahut bade values ke aakhri digits chale jaate hain"],
+    ["`double` se `int`", "`(int) value`", "Haan, decimals gir jaate hain"],
+    ["`long` se `int`", "`(int) value` ya `Math.toIntExact(value)`", "Cast chupchap wrap kar deta hai, `toIntExact` throw karta hai"],
+    ["Number se text", "`String.valueOf(n)`", "Nahi"],
+    ["Text se number", "`Integer.parseInt`, `Double.parseDouble`", "Kharab text par `NumberFormatException` throw hota hai"]
+  ]},
+  {"title": "Rounding aur casting ek jaise nahi hain", "notes": [
+    {"text": "Decimals kaat deta hai."},
+    {"text": "Sabse nazdeek wale whole number par jaata hai."},
+    {"text": "Cutting zero ki taraf jaati hai, isliye -4 milta hai."},
+    {"text": "Bilkul do decimals wala text banata hai, logon ko dikhane ke liye."}
+  ]},
+  {"text": "Mixed arithmetic: jawab ka type kya hoga?"},
+  {"text": "Calculate karne se pehle Java dono sides ko ek common type me convert karta hai. Agar koi bhi side `double` hai, to jawab `double` hai. Nahi to, agar koi `long` hai, to `long`. Nahi to `int`, chahe dono sides `byte` ya `short` hon. Isiliye do byte variables ke liye `byte c = a + b;` compile nahi hota."},
+  {"text": "Number ke do traps"},
+  {"title": "Overflow aur rounding", "notes": [
+    {"text": "Ye chupchap ghoom kar sabse chhote int par aa jaata hai. `long` ya `Math.addExact` use karo."},
+    {"text": "Binary floating point 0.1 ko exactly store nahi kar sakta."}
+  ]},
+  {"title": "double avg = (a + b) / 2.0; me kya hota hai", "caption": "Kuch store hone se pehle right side ka poora hisaab step by step hota hai.", "steps": [
+    {"label": "a aur b padho", "sub": "do ints, 5 aur 6"},
+    {"label": "a + b", "sub": "int result 11"},
+    {"label": "/ 2.0", "sub": "11, 11.0 me widen hota hai"},
+    {"label": "5.5", "sub": "ek double"},
+    {"label": "avg me store karo", "sub": "double ke shape wala dabba"}
+  ]},
+  {"title": "Paisa", "text": "Paisa kabhi `double` me store mat karo. `BigDecimal` use karo jo string se bana ho, jaise `new BigDecimal(\"19.99\")`, ya sabse chhoti unit (paise) ko `long` me gino."},
+  {"title": "Memory me ek primitive aur ek reference", "rows": [
+    {"label": "age"},
+    {"label": "name"}
+  ]},
+  {"title": "Paisa sahi tareeke se", "notes": [
+    {"text": "Import line batati hai ki ready-made class kahan rehti hai."},
+    {"text": "`new` ek object banata hai. Text pass karo, `double` nahi, warna uski galti saath aa jaati hai."},
+    {"text": "Objects `+` sign nahi, `add` jaise methods use karte hain."}
+  ]},
+  {"text": "Naming rules"},
+  {"items": [
+    "Naam me letters, digits, `_` aur `$` ho sakte hain, aur digit se shuru nahi ho sakta",
+    "Names case sensitive hain: `total` aur `Total` alag hain",
+    "`int`, `class` aur `for` jaise reserved words naam nahi ban sakte",
+    "Variables ke liye `camelCase`, classes ke liye `PascalCase` aur constants ke liye `UPPER_CASE` use karo"
+  ]},
+  {"text": "Pehle declare karo, baad me use karo"},
+  {"title": "Scope aur default values", "notes": [
+    {"text": "Ek field. Ise default value (0) apne aap mil jaati hai."},
+    {"text": "Ek local variable. Padhne se pehle use assign karna zaroori hai."},
+    {"text": "Ye naam sirf `if` ke closing brace tak exist karta hai."}
+  ]},
+  {"title": "Fields aur array slots ki default values", "head": ["Type", "Default"], "rows": [
+    ["`int`, `long`, `short`, `byte`", "0"],
+    ["`double`, `float`", "0.0"],
+    ["`boolean`", "`false`"],
+    ["Koi bhi reference, `String` samet", "`null`"]
+  ]},
+  {"title": "Local variables aur fields", "head": ["", "Local variable", "Field"], "rows": [
+    ["Kahan declare hota hai", "Method ya block ke andar", "Class ke andar, methods ke bahar"],
+    ["Shuruaati value", "Koi nahi. Padhne se pehle assign karna padta hai", "Ek default jaise 0 ya `null`"],
+    ["Kab tak rehta hai", "Jab tak uska block khatam na ho", "Jab tak object (ya static ke liye, program) khatam na ho"],
+    ["Typical error", "`variable total might not have been initialized`", "Ye bhool jaana ki wo ab bhi `null` hai"]
+  ]},
+  {"text": "Wrapper classes"},
+  {"text": "Har primitive ka ek object version hota hai: `int` ka `Integer`, `double` ka `Double`, `char` ka `Character`. Ye tumhe collections me chahiye, aur inme `Integer.MAX_VALUE` aur `Double.parseDouble` jaise kaam ke helpers hote hain."},
+  {"title": "Characters andar se numbers hain", "notes": [
+    {"text": "Ek char apne code number me widen ho jaata hai."},
+    {"text": "Jodne par int milta hai, isliye use wapas char me cast karo."},
+    {"text": "Digit character ko uske number me badalne ki ek common trick."}
+  ]},
+  {"text": "Boxing aur unboxing"},
+  {"text": "Java `int` aur `Integer` ke beech tumhare liye convert kar deta hai. Value ko object me wrap karna **autoboxing** hai, aur bahar nikalna **unboxing**. Ye convenient hai, aur ek trap chhupata hai: wrapper `null` ho sakta hai, jabki `int` nahi."},
+  {"title": "Wo null jo baad me fail hota hai", "notes": [
+    {"text": "Allowed: Integer variable kisi cheez ko point na kare, ye ho sakta hai."},
+    {"text": "Text ke saath jodna theek hai aur null word print hota hai."},
+    {"text": "Java ko pehle unbox karna padta hai, aur unbox karne ko kuch hai hi nahi."}
+  ]},
+  {"text": "Wrapper objects aur == ka surprise"},
+  {"text": "`Integer` jaisa wrapper ek object hai, isliye unke beech `==` poochta hai \"kya ye **same object** hain?\", ye nahi ki \"kya number same hai?\". Memory bachane ke liye Java -128 se 127 ke liye ready-made `Integer` objects rakhta hai aur har baar wahi ek de deta hai."},
+  {"title": "Wrapper cache", "notes": [
+    {"text": "Dono names ko 100 ka wahi ek cached object milta hai."},
+    {"text": "Cache ke bahar aam taur par do alag objects milte hain."},
+    {"text": "`equals` numbers compare karta hai. Wrappers ke liye ise use karo."}
+  ]},
+  {"title": "Ek comparison true aur doosra false kyun", "rows": [
+    {"label": "a, b"},
+    {"label": "c"},
+    {"label": "d"}
+  ]},
+  {"text": "User jo type kare use padhna"},
+  {"title": "Scanner", "notes": [
+    {"text": "`System.in` keyboard hai. `Scanner` usse padhta hai."},
+    {"text": "User ke Enter dabane tak rukta hai aur poori line return karta hai."},
+    {"text": "Jo bhi type hota hai wo text ki tarah aata hai, isliye use convert karo."}
+  ]},
+  {"text": "Trace karo: values ko line by line follow karna"},
+  {"title": "Har variable haath se nikalo", "head": ["Line", "`price`", "`qty`", "`total`", "`rounded`"], "rows": [
+    ["`double price = 99.5;`", "99.5", "-", "-", "-"],
+    ["`int qty = 3;`", "99.5", "3", "-", "-"],
+    ["`double total = price * qty;`", "99.5", "3", "298.5", "-"],
+    ["`int rounded = (int) total;`", "99.5", "3", "298.5", "298"],
+    ["`qty = qty + 1;`", "99.5", "4", "298.5 (badla nahi)", "298"]
+  ]},
+  {"text": "Aakhri row sabse zaroori hai. `qty` badalne par `total` update nahi hota. Variable calculation ka result store karta hai, formula nahi, aur jab tak tum wo line dobara na likho, kuch use recalculate nahi karta."},
+  {"title": "Common galtiyan", "head": ["Galti", "Kya hota hai", "Fix"], "rows": [
+    ["Marks 5 aur 6 ke liye `int avg = (a + b) / 2;`", "5 milta hai, 5.5 nahi", "`double avg = (a + b) / 2.0;`"],
+    ["`long ms = 1000 * 60 * 60 * 24 * 30;`", "Store hone se pehle `int` ki tarah overflow ho jaata hai", "`1000L` se shuru karo"],
+    ["`float f = 2.5;`", "Compile nahi hota", "`2.5f` likho, ya `double` use karo"],
+    ["`double` values ko `==` se compare karna", "`0.1 + 0.2 == 0.3` false hai", "`Math.abs(a - b) < 0.000001` check karo, ya `BigDecimal` use karo"],
+    ["`char c = \"A\";`", "Compile nahi hota", "Character ke liye single quotes: `'A'`"]
+  ]},
+  {"title": "Napne wale cups", "text": "Chhota cup bade jug me bina ek boond khoye ulta jaata hai: ye widening hai. Jug ko cup me daalne par chhalak sakta hai, isliye Java tumse cast likhwata hai taaki tum maano ki chhalakna manzoor hai."},
+  {"title": "nextInt ke baad nextLine", "text": "`in.nextInt()` number padhta hai par Enter key peeche chhod deta hai. Phir agla `nextLine()` ek khaali string return karta hai. Upar ki tarah poori lines padhna aur convert karna isse bacha leta hai."},
+  {"title": "Khud try karo", "text": "Ek price aur ek quantity store karo, total print karo, phir cast use karke total ko whole rupees me print karo. Uske baad `Integer.MAX_VALUE` me 1 jodo jo `long` me store ho aur fark dekho."},
+  {"text": "`final int LIMIT = 10;` ka matlab hai ki variable ko dobara assign nahi kiya ja sakta. Ise un values ke liye use karo jo kabhi nahi badalni chahiye."},
+  {"q": "Jab dono `int` hon, to `7 / 2` ki value kya hai?", "options": ["3.5", "4", "3", "Ye compile nahi hota"], "why": "Integer division fraction ko gira deta hai, isliye 3 milta hai."},
+  {"q": "Kaun si line compile hoti hai?", "options": ["`int x = 3.5;`", "`float f = 2.5;`", "`char c = \"A\";`", "`long big = 3_000_000_000L;`"], "why": "`L` suffix long literal banata hai. `3.5` aur `2.5` doubles hain, aur double quotes String banate hain."},
+  {"title": "Interview questions", "items": [
+    {"q": "Primitive aur reference type me kya fark hai?", "a": "Primitive variable value ko khud hold karta hai. Reference variable ek object ka address hold karta hai. Reference `null` ho sakta hai, primitive nahi."},
+    {"q": "Autoboxing kya hai?", "a": "Primitive aur uski wrapper class ke beech automatic conversion, jaise `int` aur `Integer`. `null` wrapper ko unbox karne par `NullPointerException` throw hota hai."}
+  ]},
+  {"items": [
+    "Har variable ka ek fixed type hota hai",
+    "`int`, `double`, `boolean` aur `String` zyadatar beginner code cover karte hain",
+    "`int` me cast karne se decimals kat jaate hain",
+    "Overflow se savdhaan raho, aur paise ke liye kabhi `double` use mat karo"
+  ]}
+ ]
+}

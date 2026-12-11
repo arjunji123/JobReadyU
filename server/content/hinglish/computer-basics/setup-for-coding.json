@@ -1,0 +1,132 @@
+{
+ "title": "Coding ke liye apna computer set up karna",
+ "summary": "Ek browser, ek code editor aur ek terminal: inhe install karo, try karo aur apna pehla page banao.",
+ "part": "Part 3 · Coding ki taraf",
+ "blocks": [
+  {"text": "Teen tools kaafi hain"},
+  {"items": [
+    {"title": "Browser", "text": "Apna kaam dekhne aur web pages ke andar jhaankne ke liye. Chrome ya Firefox achhe choices hain."},
+    {"title": "Code editor", "text": "Code ke liye bana text editor. Hum **Visual Studio Code** (VS Code) use karte hain, jo free hai."},
+    {"title": "Terminal", "text": "Ek window jisme tum click karne ki jagah commands type karte ho. Tumhare computer me pehle se hota hai."}
+  ]},
+  {"text": "Code editor install karo"},
+  {"items": [
+    {"title": "Download", "text": "`code.visualstudio.com` par jao. Address khud type karo, kisi advert se mat jao."},
+    {"title": "Install", "text": "Windows: download ki hui file chalao. Mac: download kholo aur VS Code ko **Applications** me move kar do."},
+    {"title": "Folder kholo", "text": "VS Code me **File**, phir **Open Folder** chuno, aur apna project folder select karo."}
+  ]},
+  {"text": "Word processor kyun nahi? Wo hidden styling jod deta hai jaise fonts aur curly quotes. Code **plain text** hona chahiye."},
+  {"head": ["Editor ki madad", "Kya karti hai"], "rows": [
+    ["**Syntax highlighting**", "Code ke hisson ko rang deti hai taaki galtiyan alag dikhein"],
+    ["**Auto complete**", "Type karte waqt word ka baaki hissa suggest karti hai"],
+    ["**File list**", "Side me tumhara project folder dikhati hai"],
+    ["**Built-in terminal**", "**Terminal** menu se kholo, **New Terminal**"]
+  ]},
+  {"text": "Terminal se milo"},
+  {"text": "**Command** terminal me type kiya gaya ek instruction hai. Tum Enter dabate ho aur computer text me jawab deta hai. Developers ise isliye use karte hain kyunki ye precise hai, baar-baar chalana tez hai, aur kai tools me buttons hote hi nahi."},
+  {"head": ["Computer", "Ye kholo", "Kaise"], "rows": [
+    ["Windows", "**Terminal** (PowerShell)", "Windows key dabao, \"Terminal\" type karo, Enter dabao"],
+    ["Mac", "**Terminal**", "`Cmd + Space`, \"Terminal\" type karo, Enter dabao"]
+  ]},
+  {"title": "Mac aur Windows PowerShell dono me chalta hai", "notes": [
+    {"text": "Print working directory: \"main kahan hu?\""},
+    {"text": "Is folder me jo hai uski list dikhao."},
+    {"text": "Ek naya folder banao. Agar wo pehle se hai to ek bekaar si shikayat aati hai."},
+    {"text": "Change directory: folder ke andar jao."},
+    {"text": "Ek level upar wapas jao, paths wale lecture ke `..` se."}
+  ]},
+  {"text": "Terminal hamesha kisi ek folder ke andar \"khada\" hota hai, aur tumhare commands wahin kaam karte hain. Ye wahi jagah hai jo tum File Explorer ya Finder me dekhte, bas text me likhi hui. Kho gaye ho? `pwd` type karo aur kuch bhi karne se pehle padho ki tum kahan ho."},
+  {"title": "In commands ne kya banaya", "root": {"label": "home folder", "children": [
+    {"label": "projects", "children": [{"label": "first-page"}]}
+  ]}, "caption": "Maan kar chalo ki tumne home folder se shuru kiya, jahan naya terminal aam taur par khulta hai."},
+  {"title": "Do time bachane wali tricks", "text": "Adha type kiya folder name poora karne ke liye `Tab` dabao. Pichhla command wapas lane ke liye **up arrow** dabao."},
+  {"title": "Delete commands ko dhyan se use karo", "text": "Delete karne wale commands, jaise `rm`, aam taur par Recycle Bin ya Trash ko skip kar dete hain. Jo command samajh nahi aata use mat chalao."},
+  {"text": "Command kaise bana hota hai"},
+  {"text": "Aur commands type karne se pehle dekho ki ek command kis cheez se bana hai. Jab terminal ready hota hai to wo ek **prompt** dikhata hai: kuch text jo `$`, `%` ya `>` par khatam hota hai. Is symbol ka matlab hai \"ab tumhari baari\". Ise tum type nahi karte."},
+  {"title": "Terminal me ek line ko padhna", "rows": [
+    {"label": "tum dekhte ho"},
+    {"label": "ye hai"}
+  ], "caption": "Command batata hai kya karna hai, option badalta hai kaise, argument batata hai kis par karna hai. Inhe spaces alag karte hain. (`-l` option Mac aur Linux par chalta hai, PowerShell me nahi.)"},
+  {"title": "Enter dabane par kya hota hai", "messages": [
+    {"text": "mkdir projects type karo, Enter dabao"},
+    {"text": "ye rahi line"},
+    {"text": "please ye folder banao"},
+    {"text": "ho gaya"},
+    {"text": "naya prompt"},
+    {"text": "agle command ke liye ready"}
+  ]},
+  {"text": "**Terminal** window hai. **Shell** uske andar ka program hai jo tumhari line padhta hai aur use chalata hai. Mac par aam shell `zsh` hai. Windows par PowerShell. Log aksar in do words ko dhile-dhale use karte hain, aur wo theek hai."},
+  {"text": "Kai commands success hone par kuch print nahi karte. Chuppi achhi khabar hai. Yahan pichhla session Mac par dobara hai, ye dikhane ke liye ki kya wapas aata hai."},
+  {"title": "Pehla session, replies ke saath", "notes": [
+    {"text": "`pwd` ka reply: tum apne home folder me ho."},
+    {"text": "Koi reply nahi matlab folder ban gaya."},
+    {"text": "Jaan-bujhkar ki gayi typing mistake."},
+    {"text": "Shell batata hai ki use kya nahi mila. Kuch toota nahi hai."}
+  ]},
+  {"title": "Messages jo tumhe milenge", "head": ["Message", "Matlab", "Kya karein"], "rows": [
+    ["`command not found` (ya \"is not recognized\")", "Command ki spelling galat hai, ya tool install nahi hai", "Spelling check karo, phir tool install karo"],
+    ["`no such file or directory` (ya \"cannot find path\")", "Tum wahan nahi ho jahan sochte ho, ya naam galat hai", "`pwd` aur `ls` chalao, names poore karne ke liye `Tab` dabao"],
+    ["`already exists`", "Tumne ise pehle banaya tha", "Kuch nahi, aage badho"],
+    ["`permission denied`", "Tumhe us jagah ko badalne ki ijazat nahi hai", "Apne home folder ke andar kaam karo"],
+    ["Prompt wapas nahi aata", "Koi program abhi bhi chal raha hai", "Use rokne ke liye `Ctrl + C` dabao (Mac par bhi `Ctrl`)"]
+  ]},
+  {"title": "Terminal me copy aur paste", "text": "Terminal me `Ctrl + C` ka aam matlab hai **chalte program ko rok do**, copy nahi. Copy aur paste: Mac par `Cmd + C` aur `Cmd + V` normal kaam karte hain. Windows Terminal me text select karke `Ctrl + C` dabao to copy hota hai (program tabhi rukta hai jab kuch select na ho), aur `Ctrl + V` paste karta hai."},
+  {"text": "Sahi folder me khada hua terminal kholne ka ek tarika: VS Code me pehle folder kholo, phir **Terminal**, **New Terminal** chuno. Ye tum roz karoge."},
+  {"text": "Apna pehla web page banao"},
+  {"text": "VS Code me `first-page` folder kholo. `index.html` naam ki file banao, ye type karo aur `Ctrl+S` ya `Cmd+S` se save karo."},
+  {"title": "index.html", "notes": [
+    {"text": "Batata hai ki ye ek modern HTML page hai."},
+    {"text": "Text ko UTF-8 me padho, bits and bytes wale lecture se."},
+    {"text": "Browser tab par dikhne wala naam."},
+    {"text": "Ek bada heading. `<h1>` ise kholta hai aur `</h1>` band karta hai."},
+    {"text": "Ek paragraph."}
+  ]},
+  {"text": "Angle brackets me likhe words jaise `<h1>` **tags** kehlate hain. Zyadatar jodi me aate hain: ek opening tag, content, phir `/` wala closing tag. `<head>` me page ke baare me information hoti hai, aur `<body>` me wo jo tum asal me dekhte ho. Tags ko achhe se tum **HTML & CSS** topic me seekhoge."},
+  {"text": "Ab File Explorer ya Finder me `index.html` par double-click karo. Wo tumhare browser me khulegi. Heading badlo, save karo, aur page reload karo. Tumne abhi kuch bana diya."},
+  {"title": "Wo loop jo tum saalon tak repeat karoge", "steps": [
+    {"label": "Edit"},
+    {"label": "Save"},
+    {"label": "Reload"},
+    {"label": "Check", "sub": "phir dobara edit"}
+  ]},
+  {"text": "Agar tumhara change nahi dikh raha, to das me se nau baar file save nahi hui hoti. Pehle wahi check karo."},
+  {"title": "Real life me", "text": "Editor tumhara workbench hai, terminal workshop se baat karne ki tumhari awaaz hai, aur browser wo jagah hai jahan tum taiyar cheez ko check karte ho."},
+  {"title": "Aage kya aayega", "text": "Zarurat padne par tum aur tools install karoge, jaise **Node.js** (JavaScript ko browser ke bahar chalata hai), **Python** ya **Git** (tumhare code ki history rakhta hai). Aaj sab kuch install karne ki zarurat nahi."},
+  {"q": "Kaun sa command tumhe projects naam ke folder me le jata hai?", "options": ["pwd projects", "cd projects", "ls projects", "mkdir projects"], "why": "`cd` current directory badalta hai. `mkdir` sirf folder banata hai aur `ls` sirf list dikhata hai."},
+  {"q": "Code word processor ki jagah code editor me kyun likhte hain?", "options": ["Word processors save nahi kar sakte", "Code plain text hona chahiye, hidden styling ke bina", "Editors ko keyboard nahi chahiye", "Browsers word processors ko mana karte hain"], "why": "Hidden formatting aur badle hue quote marks code ko tod dete hain."},
+  {"text": "Apne page ke andar dekho"},
+  {"text": "Tumhara browser dikha sakta hai ki usne page ko kaise samjha. Heading par right-click karo aur **Inspect** chuno. Ek panel khulta hai jisme **Elements** view hota hai, jahan heading highlight hoti hai. Wahan text par double-click karke use badlo. Screen turant badal jati hai, par tumhari file nahi badalti: reload karo to purana text wapas aa jata hai. Developer tools sirf browser ki temporary copy ko edit karte hain."},
+  {"title": "Tumhara change kahan rehta hai", "steps": [
+    {"label": "SSD par index.html", "sub": "permanent"},
+    {"label": "Browser use padhta hai", "sub": "RAM me ek copy banata hai"},
+    {"label": "Inspect copy ko edit karta hai", "sub": "reload par chala jata hai"}
+  ]},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Possible cause", "Fix"], "rows": [
+    ["Mera change dikh nahi raha", "File save nahi hui", "Save karo, phir reload. Editor tab par dot ka matlab unsaved"],
+    ["Browser page nahi, code dikha raha hai", "File asal me `.html` nahi hai, jaise `index.html.txt`", "Extensions dikhao aur rename karo"],
+    ["Page par ajeeb symbols", "Encoding UTF-8 nahi hai", "`meta charset` wali line rakho aur UTF-8 me save karo"],
+    ["Ek point ke neeche sab kuch bada aur bold dikhta hai", "Closing tag missing hai", "Check karo ki `<h1>` ka `</h1>` hai"]
+  ]},
+  {"title": "Khud try karo", "text": "Sirf terminal use karke `projects/about-me` banao (agar projects folder pehle se hai to `mkdir projects` skip karo). Us folder ko VS Code me kholo, `index.html` banao jisme tumhare pehle naam ka heading aur do paragraphs ho, aur use browser me kholo. Sahi result: `ls` ko `about-me` ke andar chalane par `index.html` print hota hai, aur browser tab me wahi title dikhta hai jo tumne likha."},
+  {"text": "Editor ko apne liye kaam par lagao"},
+  {"title": "VS Code ke moves jo jaldi seekhne layak hain", "head": ["Action", "Windows", "Mac"], "rows": [
+    ["Save", "`Ctrl+S`", "`Cmd+S`"],
+    ["Naam se file kholo", "`Ctrl+P`", "`Cmd+P`"],
+    ["Har command search karo", "`Ctrl+Shift+P`", "`Cmd+Shift+P`"],
+    ["Line ko comment banao (ek note jise computer ignore karta hai)", "`Ctrl+/`", "`Cmd+/`"],
+    ["Terminal dikhao ya chhupao", "`Ctrl` + backtick", "`Ctrl` + backtick"],
+    ["Poore folder me search karo", "`Ctrl+Shift+F`", "`Cmd+Shift+F`"]
+  ]},
+  {"text": "Apne project ka **folder** kholo, sirf ek file nahi. Tab editor saari files dikha sakta hai, unme search kar sakta hai, aur sahi jagah par terminal khol sakta hai. VS Code poochh sakta hai ki kya tum folder ke authors par bharosa karte ho. Apne folders ke liye haan bolo. Kisi ajnabi se download kiye code ke liye restricted mode me raho jab tak use padh na lo."},
+  {"text": "Extensions (add-ons) lubhawne lagte hain. Shuru me bahut kam install karo, aur sirf popular wale jo kisi jaane-pehchane publisher ke ho, kyunki extension tumhari files padh sakta hai."},
+  {"title": "Khud ko check karo", "items": [
+    {"q": "Terminal kya hai?", "a": "Ek window jisme tum text commands type karke computer ko control karte ho."}
+  ]},
+  {"items": [
+    "Tumhe ek **browser**, ek **code editor** aur ek **terminal** chahiye.",
+    "`pwd`, `ls`, `cd`, `mkdir` tumhari pehli moves cover karte hain.",
+    "Code **plain text** files me save hota hai.",
+    "Edit, save, reload, check."
+  ]}
+ ]
+}

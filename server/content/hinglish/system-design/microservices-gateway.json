@@ -1,0 +1,155 @@
+{
+ "title": "Monolith vs Microservices aur API Gateway",
+ "summary": "Monolith ko kab todna hai, services aapas me kaise baat karti hain, API gateway, service discovery aur sagas.",
+ "part": "Part 3 · Resilient Systems",
+ "blocks": [
+  {"text": "**Monolith** ek hi application hoti hai, jo ek single unit ki tarah build aur deploy hoti hai. **Microservices** use kai chhoti services me tod dete hain jo alag alag deploy hoti hain aur network par baat karti hain. Architecture me fashion badalta rehta hai. Kuch saal pehle sab microservices ki taraf bhaage; aaj kai teams khushi se ek well-structured monolith par wapas aa rahi hain. Interview me sahi jawab kabhi ye nahi hota ki *microservices better hain*. Sahi jawab hai **ye team size, domain ki clarity aur operational maturity par depend karta hai**."},
+  {"left": {"title": "Monolith", "items": [
+    "Ek deployable, locally chalana aur debug karna aasaan",
+    "Modules ek doosre ko seedha call karte hain: fast, ek DB transaction",
+    "Chhoti teams aur early products ke liye simple",
+    "Poora ek saath scale hota hai; ek kharab module sab ko hurt kar sakta hai",
+    "Codebase badhne par deploys risky hote jaate hain"
+  ]}, "right": {"title": "Microservices", "items": [
+    "Har service ka independent deploy aur scaling",
+    "Teams services ko end to end own karti hain",
+    "Tech ki azaadi, fault isolation",
+    "Network calls: latency, partial failure",
+    "Distributed data, tracing, ops ka extra bojh"
+  ]}},
+  {"text": "Rule of thumb: \"pehle monolith\". Pehle code ke andar boundaries saaf banao (modular monolith), phir jab sach me zarurat ho tab ek service nikalo. Galat boundaries ke saath microservices tumhe distributed monolith dete hain, yaani dono ka sabse bura hissa."},
+  {"title": "Kya hame split karna chahiye? Ek quick checklist", "head": ["Signal", "Monolith hi rakho", "Split karne ka socho"], "rows": [
+    ["Team size", "~15 engineers se kam", "Kai teams ek doosre ko block kar rahi hain"],
+    ["Deploys", "Weekly theek hai", "Ek hissa din me kai baar ship karna hai"],
+    ["Scaling", "Load uniform hai", "Ek module ko 50x resources chahiye (video encoding)"],
+    ["Domain", "Abhi tez badal raha hai", "Saaf, stable business areas"],
+    ["Ops maturity", "Abhi automated deploys ya tracing nahi hai", "Strong platform aur observability"]
+  ]},
+  {"text": "Jab split karo, to dheere dheere karo. Monolith ke aage ek router lagao, **ek** capability ko nayi service me daalo, uska traffic wahan bhejo, aur repeat karo. Ise **strangler fig pattern** kehte hain, aur ye risky big rewrite se bachata hai."},
+  {"text": "Modular monolith kaisa dikhta hai"},
+  {"title": "Ek deployable, andar saaf deewarein", "root": {"label": "shop-app (ek process, ek deploy)", "children": [
+    {"label": "modules/orders", "sub": "uska code + uski tables", "children": [{"label": "index.js", "sub": "public entrance"}]},
+    {"label": "modules/payments", "sub": "uska code + uski tables", "children": [{"label": "index.js"}]},
+    {"label": "modules/catalog", "sub": "uska code + uski tables", "children": [{"label": "index.js"}]}
+  ]}, "caption": "Doosre modules sirf index.js se import karte hain aur kabhi kisi aur module ki tables query nahi karte. Ye rule maintain rakho to baad me service nikalna zyadatar ek function call ko network call me badalna hota hai."},
+  {"text": "Wo aakhri line kaafi kuch chhupati hai, to dekho kya badalta hai. Function call ek microsecond se bhi kam leta hai aur ya to chalta hai ya throw karta hai. Network call milliseconds leti hai aur uska ek teesra outcome bhi hai: **tumhe nahi pata**. Jahan bhi tum split karte ho wahan timeout, retry rule aur ye decision chahiye ki doosri taraf down ho to kya dikhana hai."},
+  {"title": "Synchronous calls ki chain ki keemat", "head": ["Chain me calls", "5 ms har call par added latency", "Best availability agar har ek 99.9% ho"], "rows": [
+    ["1", "5 ms", "99.9%"],
+    ["3", "15 ms", "99.7%"],
+    ["10", "50 ms", "lagbhag 99.0% (mahine me kareeb 7 hours down)"]
+  ]},
+  {"text": "Service boundaries banana"},
+  {"text": "**Business capability** ke hisaab se split karo (Domain-Driven Design aise area ko, jiski apni language aur rules hon, *bounded context* kehta hai): users, catalog, orders, payments, notifications. Har service ka apna **data store** hota hai. Agar do services ek database table share karti hain, to wo sabse bure tareeke se coupled hain: schema changes cross-team negotiation ban jaate hain. Bure split ke signs: aisi services jo hamesha saath deploy karni padein, chatty calls (ek page par 10 hops), ya shared tables."},
+  {"text": "API gateway"},
+  {"text": "Clients ko 30 internal services ke baare me nahi pata hona chahiye. **API gateway** single front door hai: wo requests route karta hai, aur cross-cutting concerns ko har service me alag alag karne ke bajaye ek baar handle karta hai."},
+  {"title": "Microservices ke aage gateway", "caption": "Gateway login checks, rate limits, routing aur TLS handle karta hai. Registry service addresses ki ek live list hai.", "edges": [null, null, null, null, null, {"label": "discover"}]},
+  {"items": [
+    "**Routing** aur path rewriting (`/orders/*` order service ko jaata hai).",
+    "**Authentication** (tum kaun ho: token ek baar verify karo), basic authorisation checks (tum kya kar sakte ho), **rate limiting**, request size limits.",
+    "**TLS termination**, response caching, compression, CORS.",
+    "**Aggregation**, aksar **BFF** (Backend for Frontend) ke roop me: ek call kai services ka data jodkar return karti hai, mobile aur web ke hisaab se tailor ki hui.",
+    "Dhyan rakho: gateway patla aur highly available rehna chahiye. Business logic wahan nahi hona chahiye."
+  ]},
+  {"text": "Ek chhota gateway jo tum padh sako"},
+  {"text": "Real systems ready-made gateways use karte hain (Nginx, Kong, Envoy, ya cloud API gateway). Ek toy gateway likhne se dikhta hai ki isme koi jaadu nahi hai: dekho kaun call kar raha hai, path se service chuno, time limit ke saath forward karo. Ye toy sirf GET requests forward karta hai."},
+  {"title": "gateway.mjs", "notes": [
+    {"text": "Routing table. Production me addresses service discovery se aate hain."},
+    {"text": "Authentication ek baar, yahin hota hai. Real me signed token ya session verify hota hai."},
+    {"text": "Sirf listed prefixes forward hote hain. Target address kabhi client input se mat banao."},
+    {"text": "Sirf wahi headers aage jaate hain jo gateway chunta hai, isliye client apna x-user-id nahi bhej sakta. Services sirf gateway ke through reachable honi chahiye, ya khud identity verify karein."},
+    {"text": "502 ka matlab hai \"mere peeche wala server fail ho gaya\". Client ko ek second ke andar saaf jawab milta hai."}
+  ]},
+  {"title": "Test run kya dikhata hai (user service chal rahi hai, order service start nahi hui)", "head": ["Request", "Status", "Kyun"], "rows": [
+    ["`GET /users/me` bina token ke", "401", "Front door par hi rok diya"],
+    ["`GET /users/me` `Bearer secret-asha` ke saath", "200", "`x-user-id: user-42` ke saath forward hua"],
+    ["`GET /orders/501` token ke saath", "502", "Orders ke liye koi sun hi nahi raha"],
+    ["`GET /admin` token ke saath", "404", "Routing table me nahi hai"]
+  ]},
+  {"text": "Services aapas me kaise baat karti hain"},
+  {"head": ["Style", "Tech", "Kis liye", "Caveat"], "rows": [
+    ["Sync request/response", "REST, gRPC", "Queries jinhe turant jawab chahiye", "Cascading failure, latency jud jaati hai"],
+    ["Async messaging", "Kafka, RabbitMQ, SQS", "Commands aur events, lamba kaam", "Eventual consistency, debugging mushkil"],
+    ["Streaming", "WebSocket, gRPC streams, SSE", "Real-time updates", "Connection management"]
+  ]},
+  {"title": "REST vs gRPC", "text": "REST/JSON human-friendly hai aur public APIs ke liye universal hai. gRPC (HTTP/2 par chalta hai aur Protocol Buffers naam ka binary format bhejta hai) compact, strongly typed aur fast hai, internal service-to-service calls ke liye achha fit. GraphQL clients ko exactly wahi fields maangne deta hai jo unhe chahiye, alag alag front-ends ke liye useful."},
+  {"text": "Service discovery"},
+  {"text": "Autoscaling ke saath instances aate jaate rehte hain, to IPs stable nahi hote. **Client-side discovery**: caller registry (Consul, Eureka) se poochta hai aur ek instance chunta hai. **Server-side discovery**: caller ek stable address (load balancer, ya Kubernetes Service/DNS) ko hit karta hai jo healthy instances ko forward karta hai. **Kubernetes** (ek system jo containers chalata aur restart karta hai; har running unit ek *pod* hota hai) tumhe doosra wala built-in deta hai. **Service mesh** (Istio, Linkerd) retries, services ke beech encryption (mutual TLS) aur tracing ko har service ke bagal me chalne wale chhote proxy programs me daal deta hai."},
+  {"text": "Service discovery ka problem aisa hai jaise us dost ko call karna jo baar baar number badalta hai. Ya to har baar shared contact book check karke khud dial karo (**client-side**), ya hamesha ek switchboard number ghumao jo tumhe connect kar de (**server-side**)."},
+  {"text": "Do services me rakha data padhna"},
+  {"text": "\"Mere orders product names ke saath dikhao\" monolith me SQL ka ek line ka join tha. Ab orders aur products alag databases me hain. Tumhare paas do imaandaar options hain."},
+  {"left": {"title": "Read time par compose karo", "items": [
+    "Order service se orders maango",
+    "Catalog service se un product IDs ko maango, **ek batch call me**",
+    "Gateway ya BFF me join karo",
+    "Hamesha fresh, par slower aur dono me se koi down ho to fail"
+  ]}, "right": {"title": "Local copy rakho", "items": [
+    "Catalog \"product changed\" events publish karta hai",
+    "Order service apne kaam ke names store kar leti hai",
+    "Reads ko sirf ek service chahiye",
+    "Copy thodi purani ho sakti hai"
+  ]}},
+  {"title": "Loop ke andar call", "text": "20 orders laakar phir catalog service ko 20 baar call karne se ek page 21 network calls ban jaata hai. Ye **N+1 problem** hai jo network par chala gaya. Ek batch endpoint do, jaise `GET /products?ids=7,9,12`."},
+  {"text": "Services ke beech data consistency: saga pattern"},
+  {"text": "Ek database transaction alag alag service databases ko cover nahi kar sakta. (*Two-phase commit* naam ka protocol kar sakta hai, par wo slow hai aur coordinator fail ho jaye to sabko block kar deta hai.) **Saga** business transaction ko local transactions me todta hai, aur har ek ka **compensating action** hota hai jo aage ka koi step fail hone par use undo kare."},
+  {"text": "Saga holiday cancel karne jaisa hai. Tum flight booking ko \"un-happen\" nahi kar sakte, tum **doosra** booking action karte ho: cancel aur refund. Yahan bhi same hai: payment sach me hua tha, aur compensation ek naya step hai jo uski bharpai karta hai. Ek pal ke liye doosre log aadhi bani hui state dekh sakte hain."},
+  {"title": "Compensation ke saath order saga", "messages": [
+    {"text": "charge(order 77)"},
+    {"text": "payment OK"},
+    {"text": "reserve stock"},
+    {"text": "OUT OF STOCK"},
+    {"text": "COMPENSATE: refund(order 77)"},
+    {"text": "refunded; order ko CANCELLED mark karo"}
+  ]},
+  {"title": "saga.mjs - chhota sa orchestrator", "notes": [
+    {"text": "Sirf wahi yaad rakho jo sach me succeed hua."},
+    {"text": "Ulte order me undo karo. Jo step fail hua aur jo kabhi start hi nahi hue, unhe undo nahi chahiye."},
+    {"text": "Compensation bhi fail ho sakta hai. Real orchestrator apni progress database me save karta hai, kaam hone tak retry karta hai, aur isliye har action aur compensation idempotent hona chahiye."}
+  ]},
+  {"text": "Do flavours: **choreography** (services ek doosre ke events par react karti hain, koi central dimaag nahi, follow karna mushkil) aur **orchestration** (ek coordinator har service ko batata hai kya karna hai, samajhna aur monitor karna aasaan)."},
+  {"title": "Wahi saga choreography ki tarah: koi coordinator nahi", "steps": [
+    {"label": "Order service", "sub": "order.created publish karti hai"},
+    {"label": "Payment service", "sub": "charge karti hai, payment.done publish karti hai"},
+    {"label": "Inventory service", "sub": "stock nahi: stock.failed publish karti hai"},
+    {"label": "Payment service", "sub": "sunti hai, refund karti hai"},
+    {"label": "Order service", "sub": "sunti hai, CANCELLED mark karti hai"}
+  ]},
+  {"title": "Saga style chunna", "head": ["", "Choreography", "Orchestration"], "rows": [
+    ["Poora flow kaun jaanta hai?", "Ek jagah koi nahi", "Orchestrator"],
+    ["Step jodna", "Kaun kis ko sunta hai ye badlo", "Orchestrator badlo"],
+    ["Atke hue order ko debug karna", "Services ke beech events follow karo", "Saga state dekho"],
+    ["Kis ke liye achha", "Do ya teen simple steps", "Lambe flows jisme paisa ya kai failure paths hon"]
+  ]},
+  {"text": "API badalna bina doosron ko tode"},
+  {"text": "Independent deploys tabhi kaam karte hain jab ship karne ke baad purane callers chalte rahein. Contracts ko aise badlo ki wo **backward compatible** rahein."},
+  {"head": ["Change", "Safe?", "Kaise karein"], "rows": [
+    ["Response me optional field jodna", "Haan, agar callers unknown fields ignore karte hain", "Bas jod do"],
+    ["Request me required field jodna", "Nahi", "Use default ke saath optional banao"],
+    ["Field ka naam badalna ya hatana", "Nahi", "Naya jodo, callers ko move karo, purana sabse last me hatao"],
+    ["Field ka type ya matlab badalna", "Nahi", "Naya field ya naya API version"]
+  ]},
+  {"q": "Order saga me payment succeed hota hai aur phir stock reserve fail ho jaata hai. Kya hona chahiye?", "options": ["Ek compensating step payment refund karta hai", "Database apne aap dono services ko rollback kar deta hai", "Payment rehta hai aur order complete mark ho jaata hai", "Har service restart hoti hai"], "why": "Har service ne apna local transaction commit kar diya tha, isliye kuch apne aap rollback nahi hota. Saga unn steps ke liye explicit undo action chalata hai jo pehle hi succeed ho chuke hain."},
+  {"q": "Do services same database tables padhti aur likhti hain. Ye kya hai?", "options": ["Achhi optimisation", "Distributed monolith ki smell (tight coupling)", "Saga", "Event sourcing"], "why": "Shared tables services ko schema level par couple kar dete hain, aur wo independence hata dete hain jiske liye split kiya tha."},
+  {"title": "Real life me", "text": "Monolith ek chhota family dhaba hai: ek kitchen, ek team, sab kuch ek jagah. Microservices food court hain: har stall alag hai (pizza, rice bowls, chai), apne staff aur apne fridge ke saath. Ek stall band ho jaye to baaki chalte rehte hain, lekin ab tumhe reception desk (gateway), token system (queue) aur bills settle karne ka tareeka (saga) chahiye."},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Likely cause", "Fix"], "rows": [
+    ["Teen services ek saath deploy karni padti hain", "Boundaries ek feature ke beech se kat rahi hain", "Unhe merge karo, ya business capability ke hisaab se dobara banao"],
+    ["Ek page darjanon internal calls karta hai", "Chatty design", "Batch endpoints, BFF, ya data ki local copies"],
+    ["Ek slow service sab kuch freeze kar deti hai", "Bina limits ki lambi synchronous chain", "Timeouts, breakers, non-urgent kaam ko async banao"],
+    ["Koi nahi dhoondh paata request kahan fail hui", "Bina shared ID ke logs", "Har call me trace ID pass karo"],
+    ["Paisa kat gaya par order gayab", "Multi-service steps bina compensation ke", "Saved state wala saga, plus outbox pattern"]
+  ]},
+  {"title": "Khud try karo", "text": "`saga.mjs` me failing `action` ko \"reserve stock\" se hatakar \"charge card\" par le jao (reserve stock ko `ok` action do). Sahi result me sirf \"create order\" compensate hota hai, kyunki card kabhi charge hi nahi hua aur aage ke steps kabhi chale hi nahi."},
+  {"items": [
+    {"q": "Microservices ke disadvantages?", "a": "Network latency aur partial failures, distributed transactions, debugging mushkil (tracing chahiye), operational overhead (har service ke liye CI/CD, monitoring), data duplication aur contracts ki versioning."},
+    {"q": "Har service ka apna database kyun hona chahiye?", "a": "Loose coupling rakhne ke liye: service apna schema aur storage tech badal sakti hai bina doosron ko toda. Doosre sirf uski API ya events se data access karte hain."},
+    {"q": "Gateway vs load balancer?", "a": "Load balancer traffic ko ek hi service ke instances me baantta hai. Gateway application-aware hota hai: alag alag services ko route karta hai, authenticate karta hai, rate limit lagata hai, transform aur aggregate karta hai. Ye aksar saath kaam karte hain."}
+  ]},
+  {"items": [
+    "Modular monolith se shuru karo; jab team aur scale ka dard justify kare tab split karo.",
+    "Business capability ke hisaab se split karo; har service apna data own kare.",
+    "API gateway auth, routing, rate limiting handle karta hai; use patla aur redundant rakho.",
+    "Queries ke liye sync (REST/gRPC), events aur lambe kaam ke liye async messaging.",
+    "Distributed transactions ki jagah compensations ke saath sagas use karo.",
+    "Service discovery aur mesh badalte instances handle karte hain; tracing zaroori hai."
+  ]}
+ ]
+}

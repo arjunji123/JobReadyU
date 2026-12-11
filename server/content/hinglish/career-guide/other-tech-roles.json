@@ -1,0 +1,108 @@
+{
+ "title": "Doosre tech roles: kaun kya karta hai aur kya nahi",
+ "summary": "Frontend, backend, mobile, DevOps, cloud, data, ML, security, testing, design aur product, sab simple shabdon me.",
+ "part": "Part 3 · The wider team",
+ "blocks": [
+  {"text": "List se pehle ek map"},
+  {"text": "Roles bahut hain, lekin tum unhe ek sawaal se sort kar sakte ho: **wo apna din kis par lagate hain?**"},
+  {"title": "Tech kaam ke chaar groups", "root": {"label": "Tech roles", "children": [
+    {"label": "Build", "sub": "app banana"},
+    {"label": "Run", "sub": "aur protect karna"},
+    {"label": "Data", "sub": "aur models"},
+    {"label": "Shape", "sub": "product ko aakar dena"}
+  ]}},
+  {"text": "\"Usually does not\" wale columns tendencies hain. Chhoti companies me ye saari lines dhundhli ho jaati hain."},
+  {"text": "Wo roles jo app banate hain"},
+  {"title": "Frontend, backend, mobile", "head": ["Role", "Kya karte hain", "Aam taur par nahi karte"], "rows": [
+    ["**Frontend developer**", "Web screens banata hai; unhe fast, har screen size par usable aur accessible (disabilities wale logon ke liye bhi usable) banata hai", "Database design ya servers manage karna"],
+    ["**Backend developer**", "Server code aur APIs likhta hai, data model karta hai, login aur rules sambhalta hai", "Layouts aur animations ko polish karna"],
+    ["**Mobile developer**", "Android aur iPhone ke liye apps banata hai, Kotlin, Swift, React Native ya Flutter se", "Poori server side ka owner hona"]
+  ]},
+  {"text": "Wo roles jo ise chalate aur protect karte hain"},
+  {"title": "DevOps, cloud, security", "head": ["Role", "Kya karte hain", "Aam taur par nahi karte"], "rows": [
+    ["**DevOps engineer**", "Code kaise test aur release hota hai use automate karta hai; dekhta hai ki app up rahe", "App ke features banana"],
+    ["**Cloud engineer**", "AWS, Azure ya Google Cloud jaisi services par kiraye ke servers, storage aur networks set up karta hai", "Screens design karna ya features decide karna"],
+    ["**Cybersecurity specialist**", "Kamzoriyan dhundhta hai, attacks ke liye monitor karta hai, incidents par respond karta hai, permission ke saath", "Bina permission ke systems me ghusna. Wo crime hai"]
+  ]},
+  {"text": "Cloud aur DevOps ko aapas me mix karna aasaan hai. **Cloud** ye hai ki app *kahan* chalta hai: servers, storage aur networks ko kiraye par lena aur set up karna. **DevOps** ye hai ki naya code wahan *kaise* safely aur baar baar pahunchta hai: automatic tests, releases aur alerts."},
+  {"title": "Real life me", "text": "Developers shop banate hain. Cloud engineers zameen, bijli aur paani ka intezaam karte hain. DevOps engineers wo daily delivery system set up karte hain jo stock ko shelves tak pahunchata hai. Security wale taale check karte hain aur cameras par nazar rakhte hain."},
+  {"q": "Har baar naya version release hone par app down ho jaata hai. Kiski skills sabse seedhe kaam aayengi?", "options": [
+    "UI/UX designer",
+    "Data analyst",
+    "DevOps engineer",
+    "Product manager"
+  ], "why": "Safe, repeatable releases DevOps ka dil hain. Developers bhi madad karenge, kyunki wajah code me ho sakti hai."},
+  {"text": "Wo roles jo data aur models ke saath kaam karte hain"},
+  {"title": "Analyst, scientist, ML engineer", "head": ["Role", "Kya karte hain", "Aam taur par nahi karte"], "rows": [
+    ["**Data analyst**", "SQL, spreadsheets aur charts se samjhata hai ki kya hua aur kyun", "App banana ya complex models train karna"],
+    ["**Data scientist**", "Statistics, experiments aur models se predict aur recommend karta hai", "App ki screens banana"],
+    ["**ML engineer**", "Models ko reliable software me badalta hai: data pipelines, training, serving, monitoring", "Business strategy decide karna"]
+  ]},
+  {"text": "Ek sawaal se farq dikh jaata hai. \"Pichhle hafte kitne orders late hue?\" analyst ka kaam hai. \"Kya cheez order ko late karne wali hai?\" data science hai. \"App ko har order ki lateness live predict karna sikhao\" ML engineering hai."},
+  {"title": "Ek sawaal, teen roles", "caption": "Food company late deliveries ke baare me puchti hai.", "steps": [
+    {"label": "Data analyst", "sub": "\"Pichhle mahine orders kahan aur kab late hue?\""},
+    {"label": "Data scientist", "sub": "\"Aaj raat kaun se orders late hone wale hain?\""},
+    {"label": "ML engineer", "sub": "\"Ye prediction har order ke liye, tezi se aur reliably chalao\""}
+  ]},
+  {"text": "Unka kaam kaisa dikhta hai"},
+  {"text": "Title se kam hi pata chalta hai, jab tak tum wo cheez na dekho jo wo insaan banata hai. Har group ka ek chhota sample ye raha."},
+  {"title": "Ek data analyst ek sawaal ka jawab deta hai", "notes": [
+    {"text": "Rows gino aur result ko late_orders naam do."},
+    {"text": "Sirf wo orders rakho jo promised time ke baad pahunche."},
+    {"text": "Har city ke liye result ki ek line."}
+  ]},
+  {"title": "Ek QA engineer bug report karta hai", "notes": [
+    {"text": "Koi bhi in steps se ise dobara kar paye."},
+    {"text": "Kya hua, bina blame ke aur bina andaaza lagaye."}
+  ]},
+  {"title": "Har role kya hand over karta hai", "head": ["Role", "Typical output"], "rows": [
+    ["Frontend ya mobile developer", "Ek working screen"],
+    ["Backend developer", "Ek API aur uska data model"],
+    ["Cloud engineer", "Files me describe kiya hua network aur servers"],
+    ["Cybersecurity specialist", "Ek finding, uska risk aur fix kaise karna hai"],
+    ["Data scientist", "Ek analysis ya tested model"],
+    ["UI/UX designer", "Research notes aur ek clickable design"],
+    ["Product manager", "Ek prioritised problem aur success kaise judge hogi"]
+  ]},
+  {"text": "Chunne se pehle ek role try karna"},
+  {"text": "In me se har ek ko free tools se ek shaam me sample kiya ja sakta hai. Maqsad skill nahi hai. Maqsad ye jaanna hai ki kya ye kaam tumhara dhyaan pakad ke rakhta hai."},
+  {"title": "Har ek ka pehla swaad", "head": ["Role", "Ye try karo", "Tumhe pasand aa sakta hai agar"], "rows": [
+    ["Frontend ya mobile", "Jo app tum use karte ho uski ek screen copy karo", "Chhoti visual details tumhare liye matter karti hain"],
+    ["Backend", "Delivery fee ke rules likho, ajeeb cases ke saath", "Tumhe \"lekin agar ye ho to?\" pasand hai"],
+    ["Cloud ya DevOps", "Das terminal commands seekho aur use karo", "Tumhe machine se repeating kaam karwana pasand hai"],
+    ["Security", "Ek common web attack aur uska bachav padho, sirf legal practice site par", "Tum sochte ho ki cheezein kaise tootti hain"],
+    ["Data analyst", "Apne ek mahine ke kharche ka chart banao", "Numbers me pattern tumhe excite karta hai"],
+    ["QA", "Ek sign-up form todne ki koshish karo aur bugs likho", "Tum wo dekhte ho jo doosre miss kar dete hain"],
+    ["Designer", "Ek confusing screen dobara banao aur dost ko apna sketch use karte dekho", "Tumhe parwah hai ki log kyun atak jaate hain"],
+    ["Product", "Ek problem ke baare me teen logon se pucho aur unki wishes rank karo", "Ye decide karna ki kya nahi karna, tumhe kaam ka lagta hai"]
+  ]},
+  {"text": "Wo roles jo product aur uski quality ko shape karte hain"},
+  {"title": "QA, design, product", "head": ["Role", "Kya karte hain", "Aam taur par nahi karte"], "rows": [
+    ["**QA engineer**", "Tests plan karta hai, unusual cases try karta hai, bugs clearly report karta hai", "Har bug khud fix karna"],
+    ["**SDET**", "Software Development Engineer in Test: aisa code likhta hai jo app ko automatically test kare", "Sirf screens par haath se click karna"],
+    ["**UI/UX designer**", "UX ka matlab user ke liye ye kaise kaam karta hai; UI ka matlab ye kaisa dikhta hai. Users par research karta hai aur screens draw karta hai, aksar Figma naam ke tool me", "Production code likhna"],
+    ["**Product manager**", "Decide karta hai ki kya aur kyun banana hai, priorities set karta hai, dekhta hai ki usse madad mili ya nahi", "Code likhna ya developers ka boss banna"]
+  ]},
+  {"title": "\"Non-coding matlab aasaan\"", "text": "Testing, design aur product kaam skilled jobs hain, jinke apne interviews aur portfolios hote hain. Inhe isliye chuno ki kaam pasand hai, mehnat se bachne ke liye nahi."},
+  {"q": "Tumhe screen par confusing cheezein notice karna aur behtar version sketch karna pasand hai, lekin code likhna pasand nahi. Kaun sa role sabse achha fit hai?", "options": [
+    "Backend developer",
+    "UI/UX designer",
+    "Cloud engineer",
+    "ML engineer"
+  ], "why": "UI/UX design is baare me hai ki log product ko kaise experience karte hain, aur ye production code likhne par depend nahi karta."},
+  {"text": "Ye app aaj kya cover karta hai"},
+  {"text": "Nau roles ke roadmaps hain: Full Stack, AI Full Stack, Software Developer, Software Engineer, MERN, MEAN, Java Full Stack, DevOps aur Forward Deployed Engineer. **Career goal** screen ke baaki roles coming soon mark hain. Kuch basics, jaise Git aur SQL, unme se bahut saare ke liye phir bhi kaam aate hain."},
+  {"title": "Khud try karo", "text": "Ek app lo jo tum use karte ho. Jo cheez tumhe pareshan karti hai uska bug report likho, upar wale paanch-line format me. Phir us screen ka ek behtar version sketch karo. Sahi report wo hai jise koi aur reproduce kar sake. Dhyaan do ki tumhe report likhna zyada achha laga ya sketch karna: ye ek chhota sa clue hai."},
+  {"title": "Khud ko check karo", "items": [
+    {"q": "Data analyst data scientist se kaise alag hai?", "a": "Analyst mainly queries aur charts se explain karta hai ki kya hua. Scientist statistics, experiments aur prediction me aur aage jaata hai. Companies kabhi kabhi titles mix kar deti hain."},
+    {"q": "DevOps cloud engineering se kaise alag hai?", "a": "Cloud ka kaam kiraye ke infrastructure par focus karta hai. DevOps is process par focus karta hai ki code developer se users tak safely kaise pahunche aur healthy kaise rahe. Dono kaafi overlap karte hain."},
+    {"q": "QA aur developers saath me kaise kaam karte hain?", "a": "Developers pehle apna code khud test karte hain. QA wo cases dhundhta hai jo unse chhoot gaye, har bug ke reproduce karne ke clear steps report karta hai, aur fix verify karta hai."}
+  ]},
+  {"items": [
+    "Roles ko daily kaam se group karo: **build, run aur protect, data, product ko shape karna**.",
+    "Analyst explain karta hai, data scientist predict karta hai, ML engineer models ko products me chalata hai.",
+    "Har tech career mainly coding nahi hota.",
+    "Boundaries dhundhli ho jaati hain, khaaskar chhoti teams me."
+  ]}
+ ]
+}

@@ -1,0 +1,150 @@
+{
+ "title": "CRUD: insert, read, update, delete",
+ "summary": "Roz ke operations, update operators, array updates, upserts aur ye ki results tumhe asal me kya batate hain.",
+ "part": "Part 1 · Foundations",
+ "blocks": [
+  {"text": "Data ke saath tum chaar kaam karte ho"},
+  {"text": "**CRUD** ka matlab hai Create, Read, Update, Delete. App ka lagbhag har feature inme se ek hota hai. Pehle `load('seed.js')` chalao taaki tumhare results match karein."},
+  {"title": "CRUD methods ek nazar me", "head": ["Kaam", "Ek document", "Kai documents"], "rows": [
+    ["Create", "`insertOne`", "`insertMany`"],
+    ["Read", "`findOne`", "`find`"],
+    ["Update", "`updateOne`, `replaceOne`", "`updateMany`"],
+    ["Delete", "`deleteOne`", "`deleteMany`"]
+  ]},
+  {"text": "Create"},
+  {"title": "insert", "notes": [
+    {"text": "`_id` chhod do to tumhare liye ObjectId generate ho jata hai"}
+  ]},
+  {"text": "`acknowledged: true` ka matlab hai ki server ne write confirm kar diya. Same `_id` wala doosra document insert karoge to **E11000, duplicate key** error code ke saath fail hoga. Ye code tumhe bahut dikhega."},
+  {"title": "insertMany: ordered ya nahi", "notes": [
+    {"text": "`p1` pehle se hai, isliye doosra document fail hota hai"},
+    {"text": "Default `ordered: true` pehle error par ruk jata hai. Pehle wale inserts rehte hain"},
+    {"text": "Clean up. `$in` ka matlab \"in values me se koi bhi\""},
+    {"text": "Chalte raho aur saari failures end me report karo"}
+  ]},
+  {"text": "Read"},
+  {"text": "`find` ka pehla argument **filter** hota hai: ek object jo batata hai ki tumhe kaun se documents chahiye. Optional doosra argument **projection** hai: kaun se fields wapas chahiye. Agla lecture dono par gehrai se baat karta hai."},
+  {"title": "findOne aur find", "notes": [
+    {"text": "Ek document return karta hai, ya kuch match na ho to `null`"},
+    {"text": "Filter: category books ke barabar ho"},
+    {"text": "Projection: `1` ka matlab include. `_id` aati hi hai jab tak tum use off na karo"}
+  ]},
+  {"text": "`find` array return nahi karta. Wo ek **cursor** return karta hai: ek pointer jo tumhare maangne par results batches me laata hai. Shell tumhe pehle 20 print kar deta hai; aur dekhne ke liye `it` type karo."},
+  {"text": "Cursor ek waiter hai, bhari hui tray nahi. Wo abhi sab kuch nahi laya; tum maangoge tab agla batch layega. Isiliye million documents par `find` chalane se memory nahi bharti, jab tak tum `toArray()` na bula lo."},
+  {"text": "Update: poora document nahi, sirf change batao"},
+  {"text": "Update ke do hisse hote hain: ek filter (kaun sa document) aur ek update object jo **update operators** se bana hota hai, jo sab `$` se shuru hote hain."},
+  {"title": "updateOne", "notes": [
+    {"text": "Filter: kaun sa document"},
+    {"text": "`$set` value assign karta hai. `$inc` number add karta hai (ghatane ke liye negative)"}
+  ]},
+  {"title": "matched ka matlab modified nahi hota", "text": "`matchedCount` batata hai ki kitne documents filter me fit hue. `modifiedCount` batata hai ki kitne asal me badle. Price ko usi value par set karoge jo pehle se hai to matched 1, modified 0 aayega. \"Ye record tha ya nahi?\" jaanna ho to `matchedCount` dekho."},
+  {"title": "Update operators", "head": ["Operator", "Effect", "Example"], "rows": [
+    ["`$set`", "Field set karo ya add karo", "`{ $set: { 'specs.dpi': 2400 } }`"],
+    ["`$unset`", "Field hata do", "`{ $unset: { rating: '' } }`"],
+    ["`$inc`", "Number me add karo", "`{ $inc: { stock: 5 } }`"],
+    ["`$mul`", "Number ko multiply karo", "`{ $mul: { price: 1.1 } }`"],
+    ["`$min` / `$max`", "Chhota ya bada wala rakho", "`{ $max: { rating: 4.8 } }`"],
+    ["`$rename`", "Field ka naam badlo", "`{ $rename: { qty: 'stock' } }`"],
+    ["`$currentDate`", "Server ke time par set karo", "`{ $currentDate: { updatedAt: true } }`"]
+  ]},
+  {"text": "`'specs.dpi'` wala style **dot notation** hai: ye embedded object ke andar ke field tak pahunchta hai. Quotes zaruri hain."},
+  {"left": {"title": "Baaki specs mita deta hai"}, "right": {"title": "Sirf ek nested field badalta hai"}},
+  {"text": "updateMany aur replaceOne"},
+  {"notes": [
+    {"text": "Har match ko badalta hai. Har document atomically update hota hai, lekin poora batch ek saath atomic nahi hota"},
+    {"text": "`replaceOne` poori body badal deta hai. Sirf `_id` bachti hai, isliye `tags` aur `sizes` gaayab ho gaye"}
+  ]},
+  {"title": "$set bhool jana", "text": "`db.products.updateOne({ _id: 'p1' }, { price: 1 })` `Update document requires atomic operators` error deta hai. Ye error tumhe galti se poora document replace hone se bachata hai."},
+  {"title": "updateOne sirf wahi badalta hai jo tum naam lo", "rows": [{"label": "pehle"}, {"label": "$set price 799, $inc stock -1"}]},
+  {"text": "Upsert: update karo, ya na ho to insert karo"},
+  {"title": "upsert", "notes": [
+    {"text": "Lagta hai chahe document pehle se tha ya nahi"},
+    {"text": "Sirf tab lagta hai jab naya document ban raha ho"},
+    {"text": "Wo option jo update ko upsert bana deta hai"}
+  ]},
+  {"text": "Agar kai requests ek saath ek hi key ko upsert kar sakte hain, to us key par **unique index** lagao (duplicates ko rokne wala rule, indexes wale lecture me aayega). `_id` par pehle se ek hota hai."},
+  {"text": "Arrays update karna"},
+  {"title": "Array update operators", "head": ["Operator", "Kya karta hai"], "rows": [
+    ["`$push`", "Value append karo (kai ke liye `$each` lagao)"],
+    ["`$addToSet`", "Sirf tab append karo jab pehle se na ho"],
+    ["`$pull`", "Match hone wali saari values hata do"],
+    ["`$pop`", "Aakhri (`1`) ya pehli (`-1`) hata do"],
+    ["`$`", "Filter se match hone wala pehla element"],
+    ["`$[]`", "Har element"],
+    ["`$[name]`", "Wo elements jo `arrayFilters` ki condition pass karein"]
+  ]},
+  {"title": "arrays ke saath kaam", "notes": [
+    {"text": "Pehle se hai, isliye kuch nahi badla (modified 0)"},
+    {"text": "`$` ko pata chale ki kaun sa element, isliye array field filter me honi chahiye"},
+    {"text": "`items.$.qty` us matched element ki qty hai"},
+    {"text": "`cheap` ek naam hai jo tum har matching element ke liye chunte ho"},
+    {"text": "`$lt` ka matlab \"less than\""}
+  ]},
+  {"text": "`$` ko aise padho: \"jo abhi match hua wahi\". `$[]` matlab \"sab ke sab\", aur `$[cheap]` matlab \"sirf wo jo mera test pass karein\". Brackets ka word ek nickname hai jo tum khud banate ho, aur `arrayFilters` batata hai ki use kya satisfy karna hai."},
+  {"text": "Padho aur badlo, ek hi step me"},
+  {"text": "Do users ek hi waqt par aakhri keyboard kharidte hain. Agar tumhara code pehle stock padhta hai, check karta hai, phir write karta hai, to dono check pass kar sakte hain. Condition ko **update ke andar** rakho taaki server check aur change ek hi atomic step me kare."},
+  {"title": "Wo race jisse tum bachna chahte ho", "messages": [
+    {"text": "stock padho"},
+    {"text": "stock padho"},
+    {"text": "1 bacha hai"},
+    {"text": "1 bacha hai"},
+    {"text": "stock 0 set karo"},
+    {"text": "stock 0 set karo (oversold)"}
+  ]},
+  {"title": "safe decrement", "notes": [
+    {"text": "Sirf tab match karo jab stock 0 se zyada ho. Check write ka hissa hai"},
+    {"text": "Naya version return karo. Default me purana milta hai"}
+  ]},
+  {"text": "Agar item sold out hai to kuch match nahi hota aur tumhe `null` milta hai. Isi jaise methods `findOneAndDelete` aur `findOneAndReplace` hain."},
+  {"text": "Delete"},
+  {"notes": [
+    {"text": "`{ acknowledged: true, deletedCount: 1 }` return karta hai"},
+    {"text": "Khaali filter sab kuch match kar leta hai. Bahut dhyan rakho"}
+  ]},
+  {"title": "Soft delete", "text": "Bahut si apps user-facing data ko kabhi sach me delete nahi karti. Wo `deletedAt: new Date()` set kar deti hain aur un documents ko filter se bahar rakhti hain. History bachi rehti hai aur galtiyan undo ho sakti hain. Koi bhi asli `deleteMany` chalane se pehle wahi filter `find` ke saath chalao aur dekho kya aata hai."},
+  {"text": "Ek hi trip me kai writes"},
+  {"title": "bulkWrite", "notes": [
+    {"text": "Mixed writes ki list ke liye ek hi network round trip. Imports ke liye mast"}
+  ]},
+  {"text": "10,000 single updates ka loop matlab 10,000 trips. Batch me bhejo."},
+  {"title": "Form edit karna", "text": "`replaceOne` purana form phenk deta hai aur naya file kar deta hai. `$set` pen leke sirf ek box sahi karta hai. Zyadatar time tumhe pen hi chahiye."},
+  {"text": "Sab jodkar: order cancel karna"},
+  {"text": "Real features in ideas ko mila kar bante hain. \"Mera order cancel karo\" tabhi kaam kare jab order abhi pending ho, aur hume ye record bhi chahiye ki ye kab hua."},
+  {"title": "guarded status change", "notes": [
+    {"text": "Current status filter ka hissa hai, isliye shipped order cancel nahi ho sakta"},
+    {"text": "Status badlo"},
+    {"text": "`history` abhi exist nahi karti. `$push` array bana deta hai"},
+    {"text": "Wahi update do baar chalao: doosri baar kuch match nahi hoga"}
+  ]},
+  {"title": "Roz ke recipes", "head": ["Kaam", "Call"], "rows": [
+    ["p4 ke stock me 10 add karo", "`updateOne({ _id: 'p4' }, { $inc: { stock: 10 } })`"],
+    ["Ek field har jagah se hatao", "`updateMany({}, { $unset: { rating: '' } })`"],
+    ["Kai tags add karo", "`{ $push: { tags: { $each: ['new', 'sale'] } } }`"],
+    ["Page view count karo, naya ho to banao", "`$inc` with `upsert: true`"],
+    ["Sabse purana pending job lo", "`findOneAndUpdate` with a `sort` option"]
+  ]},
+  {"text": "Write errors handle karna"},
+  {"text": "Writes fail ho sakte hain, aur error code batata hai kyun. Shell me tumhe message dikhta hai; code me tum use catch karte ho."},
+  {"title": "Errors jo tumhe jaldi milenge", "head": ["Error", "Wajah", "Fix"], "rows": [
+    ["11000 duplicate key", "`_id` ya koi aur unique value repeat ho rahi hai", "Alag key use karo, ya upsert"],
+    ["121 validation failed", "Document collection ke rules todta hai", "Data fix karo (modelling lecture dekho)"],
+    ["Immutable field", "Tumne `_id` badalne ki koshish ki", "Naya document insert karo, purana delete karo"],
+    ["Conflicting update", "Do operators ek hi field ko chhoote hain", "Unhe ek change me combine karo"]
+  ]},
+  {"q": "`updateOne` `matchedCount: 1, modifiedCount: 0` return karta hai. Kya hua?", "options": ["Write fail ho gaya", "Ek document match hua par usme pehle se wahi values thi", "Koi document match nahi hua", "Update ko `upsert: true` chahiye"], "why": "Filter ko document mila, lekin update lagane se kuch nahi badla."},
+  {"q": "Kaun sa operator tag tabhi add karta hai jab wo array me pehle se na ho?", "options": ["`$push`", "`$set`", "`$addToSet`", "`$inc`"], "why": "`$addToSet` array ko set ki tarah treat karta hai. `$push` duplicates add kar deta."},
+  {"title": "Khud try karo", "text": "Sample shop par ek product add karo, `$inc` se uska price 10 badhao, `$addToSet` se ek tag do baar add karo, phir use delete kar do. Sahi result: price theek 10 badha, tag ek hi baar dikha, aur aakhri delete `deletedCount: 1` report karta hai."},
+  {"items": [
+    {"q": "updateOne versus replaceOne?", "a": "`updateOne` specific fields par `$set` jaise operators lagata hai. `replaceOne` `_id` ko chhodkar poore document ko naye se badal deta hai."},
+    {"q": "Upsert kya hota hai?", "a": "`upsert: true` ke saath update: agar filter se koi document match nahi hota, to filter ke equality fields aur update se ek naya document insert ho jata hai."},
+    {"q": "Do requests ko stock oversell karne se kaise rokte ho?", "a": "Check ko write ka hissa banao: `stock: { $gt: 0 }` par filter karo aur usi `updateOne` ya `findOneAndUpdate` me `$inc` use karo. Single-document write atomic hota hai."}
+  ]},
+  {"items": [
+    "insert, find, update aur delete One aur Many dono forms me aate hain.",
+    "Operators (`$set`, `$inc`, `$push`) se update karo; replace sirf jaanbujh kar karo.",
+    "Nested fields ke liye dot notation aur array elements ke liye `$`, `$[]`, `$[name]` use karo.",
+    "Upsert na ho to bana deta hai; `$setOnInsert` sirf tabhi chalta hai.",
+    "Race conditions se bachne ke liye conditions ko write ke andar hi rakho."
+  ]}
+ ]
+}

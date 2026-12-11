@@ -1,0 +1,116 @@
+{
+ "title": "Terraform basics",
+ "summary": "Cloud resources ko text me describe karo, har change ka preview dekho, aur order tool ko khud nikalne do.",
+ "part": "Part 3 · Infrastructure as code",
+ "blocks": [
+  {"text": "Infrastructure as code"},
+  {"text": "Cloud console me click karke kaam ek baar chal jata hai. Agle mahine kisi ko yaad nahi rehta ki kaun sa box tick kiya tha, aur staging copy alag behave karti hai. **Infrastructure as code** desired resources ko aisi files me daalta hai jo reviewed, versioned aur har baar same tarah apply hoti hain."},
+  {"text": "**Terraform** sabse zyada pucha jane wala tool hai. Tum **HCL** (HashiCorp Configuration Language) likhte ho, aur **providers** use AWS, Azure, Google Cloud, Kubernetes aur kai aur ke liye API calls me translate karte hain. **OpenTofu** ek open source fork hai jiska syntax bahut milta julta hai, isliye concepts wahi rehte hain."},
+  {"title": "Core workflow", "steps": [
+    {"label": "write", "sub": ".tf files"},
+    {"label": "init", "sub": "providers download karo"},
+    {"label": "plan", "sub": "difference ka preview"},
+    {"label": "apply", "sub": "kar do"},
+    {"label": "destroy", "sub": "sirf jaan boojhkar"}
+  ]},
+  {"title": "main.tf", "notes": [
+    {"text": "1.15 aur uske baad ke 1.x releases allow karta hai, taaki sab compatible tool chalayein."},
+    {"text": "Koi bhi 6.x provider. Major upgrade ek soch samajh kar kiya gaya change ban jata hai."},
+    {"text": "Tags jo har us resource par lagte hain jo unhe support karta hai. Cost reports ke liye bahut kaam ke."},
+    {"text": "Data source wo padhta hai jo pehle se maujood hai. Kuch create nahi karta."},
+    {"text": "Resource ka ek type aur ek local name hota hai. Milkar unka address banta hai: aws_s3_bucket.invoices."},
+    {"text": "Doosre resource ka reference dependency banata hai, isliye bucket pehle banta hai."}
+  ]},
+  {"text": "Tum kabhi \"pehle ye karo, phir wo\" nahi likhte. Terraform tumhare references se dependency graph banata hai. depends_on tabhi use karo jab kisi real dependency ka koi reference na ho."},
+  {"title": "Building blocks", "head": ["Block", "Maksad", "Example reference"], "rows": [
+    ["`resource`", "Kuch jo Terraform banata aur manage karta hai", "`aws_s3_bucket.invoices.arn`"],
+    ["`data`", "Jo pehle se hai use dhoondhna", "`data.aws_caller_identity.current.account_id`"],
+    ["`variable`", "Bahar se input", "`var.environment`"],
+    ["`locals`", "Repetition se bachne ke liye naam wala expression", "`local.name_prefix`"],
+    ["`output`", "Dikhane ya doosron ko dene wali value", "`module.network.vpc_id`"],
+    ["`module`", "Resources ka reusable group", "`module.network`"]
+  ]},
+  {"title": "variables.tf aur outputs.tf", "notes": [
+    {"text": "prdo naam ke environment ke liye bucket banane ki jagah clear message ke saath jaldi fail ho jao."},
+    {"text": "Har item ke liye ek resource, naam se addressed: aws_sqs_queue.work[\"emails\"]."},
+    {"text": "each.key current item hai."},
+    {"text": "for expression naam se URL ka map banata hai."}
+  ]},
+  {"text": "Values kahan se aati hain?"},
+  {"text": "Same code har environment ko serve karta hai kyunki values badalti hain. Har environment ke liye ek file rakho aur use `-var-file` se pass karo. Jab value ek se zyada jagah set ho, to baad wale sources jeette hain, isliye bhooli hui shell variable chupke se override ho sakti hai, ya aisi gap chupke se bhar sakti hai jo tumne notice nahi ki."},
+  {"title": "Variable sources, sabse kamzor pehle", "head": ["Source", "Typical use"], "rows": [
+    ["Variable block me `default`", "Safe value jo zyadatar cases me fit ho"],
+    ["Environment variable `TF_VAR_region`", "Pipelines"],
+    ["`terraform.tfvars` aur `*.auto.tfvars`", "Folder se apne aap load hoti hain"],
+    ["Command line par `-var` aur `-var-file`", "Ek run ke liye explicit choice; jo aakhir me diya wo jeetta hai"]
+  ]},
+  {"text": "`environment` ko bina default ke rakho, jaise yahan. Phir bhool jaane par run ek sawaal ke saath ruk jata hai, chupke se galat copy ko nahi chhuta. Aur credentials ko in files se poori tarah door rakho: provider unhe tumhare signed-in session ya pipeline ki identity se utha leta hai."},
+  {"q": "Tum ek aisi list se kai resources banate ho jo aksar edit hogi. count ki jagah for_each kyun prefer karoge?", "options": ["Har instance stable key se addressed hota hai, isliye ek item hatane se baaki shift ho kar replace nahi hote", "for_each har case me tez apply hota hai", "count ek se zyada resource nahi bana sakta", "for_each state use nahi karta"], "why": "count instances ko position se address karta hai. Beech se item hatane par baaki renumber ho jate hain, jisse wo destroy aur dobara create ho sakte hain."},
+  {"title": "Architect ki drawing aur builder", "text": "Tumhari files taiyaar ghar ki drawing hain. Terraform wo builder hai jo drawing ko jo kuch khada hai usse compare karta hai, tumhe exactly batata hai ki kya add hoga ya kya todha jayega, aur tumhare signature ka wait karta hai."},
+  {"title": "Order references se aata hai", "caption": "Create order arrows ko follow karta hai; destroy order ulta hota hai.", "edges": [{"label": "account_id"}, {"label": "bucket id"}]},
+  {"text": "locals, aur on ya off ke liye count"},
+  {"title": "Ek baar naam do, optional parts switch karo", "notes": [
+    {"text": "Local ek baar compute hota hai aur dobara use hota hai."},
+    {"text": "count 0 kuch create nahi karta; 1 ek create karta hai. Ye count ka achha use hai. Isse aws_sqs_queue.audit[0] ki tarah refer karo."}
+  ]},
+  {"text": "Plan padho"},
+  {"title": "Ek safe sequence", "notes": [
+    {"text": "Providers aur modules download karta hai aur .terraform.lock.hcl likhta hai. Us lock file ko commit karo."},
+    {"text": "Files standard style me na hon to fail hota hai. CI ke liye achha."},
+    {"text": "Cloud ko chhue bina syntax aur types check karta hai."},
+    {"text": "Wahi save karta hai jo tumne review kiya. File me sensitive values ho sakti hain, isliye use protect karo."},
+    {"text": "Wahi saved plan apply karta hai aur kuch nahi."}
+  ]},
+  {"title": "Plan ke symbols", "head": ["Symbol", "Matlab", "Kitni chinta?"], "rows": [
+    ["`+`", "Create", "Kam"],
+    ["`~`", "In place update", "Dekho kaun sa attribute"],
+    ["`-`", "Destroy", "Zyada"],
+    ["`-/+`", "Destroy phir create (replace)", "Databases aur disks ke liye bahut zyada"],
+    ["`+/-`", "Create phir destroy", "Naam aur capacity check karo"]
+  ]},
+  {"title": "Jo dobara nahi ban sakta use protect karo", "text": "Databases par `lifecycle { prevent_destroy = true }` lagao, aur cloud ka apna deletion protection bhi on karo. Pehla Terraform plan se bachata hai, doosra sabse."},
+  {"text": "Approve karne se pehle plan me \"must be replaced\" search karo. Un teen words ne meri jaani hui kisi bhi attacker se zyada data delete kiya hai."},
+  {"q": "Ek plan tumhare production database ko -/+ se mark karta hai. Iska kya matlab hai?", "options": ["Wo bina downtime ke update hoga", "Wo state me import hoga", "Wo destroy hoga aur naya create hoga, isliye data risk me hai", "Kuch nahi badalta; sirf refresh hota hai"], "why": "Ye combined symbol replacement hai. Kuch bhi karne se pehle wo attribute dhoondho jo ise force kar raha hai."},
+  {"text": "Walkthrough: pehla apply, phir ek change"},
+  {"title": "Do queues ka plan jo abhi exist nahi karti", "notes": [
+    {"text": "Resource ka poora address."},
+    {"text": "Cloud jo values assign karta hai wo resource ke banne tak unknown hoti hain."},
+    {"text": "Ye line har baar pehle padho. Output chhota kiya gaya hai."}
+  ]},
+  {"title": "Wahi code baad ke runs me kya karta hai", "head": ["Tum badalte ho", "Plan kehta hai"], "rows": [
+    ["Kuch nahi", "No changes: cloud pehle se match karta hai"],
+    ["`queues` me `\"sms\"` add karo", "1 to add"],
+    ["`\"reports\"` hatao", "1 to destroy: sirf wahi queue"],
+    ["Queue prefix ka naam badlo", "Dono replace, kyunki queue ka naam edit nahi ho sakta"]
+  ]},
+  {"title": "Apply kis se baat karta hai", "messages": [
+    {"text": "apply tfplan"},
+    {"text": "lock karo aur padho"},
+    {"text": "queue banao"},
+    {"text": "id aur attributes"},
+    {"text": "unhe record karo"},
+    {"text": "Apply complete"}
+  ]},
+  {"title": "Terraform errors: symptom, cause, fix", "head": ["Message ya symptom", "Cause", "Fix"], "rows": [
+    ["`No valid credential sources`", "Cloud me sign in nahi ho", "Sign in karo, phir retry"],
+    ["`BucketAlreadyExists`", "Naam poori duniya me shared hote hain", "Naam ko aur specific banao"],
+    ["`Provider requirements ... init`", "Naya provider ya module download nahi hua", "`terraform init`"],
+    ["Saved plan stale hai", "Plan karne ke baad state badal gayi", "Phir se plan karo"],
+    ["Apply beech me fail hua", "Kuch resources exist karte hain aur record hain", "Error fix karo aur phir apply karo; wo aage badhta hai"]
+  ]},
+  {"title": "Khud try karo", "text": "Bina cloud account ke, `main.tf` banao jisme `variable \"environment\" { type = string }` aur `output \"name\" { value = \"shop-\" + var.environment }` ho, `terraform init` aur `terraform validate` chalao, aur error padho: HCL strings ko `+` se add nahi kar sakta. Value ko `\"shop-${var.environment}\"` kar do, phir `terraform plan -var=\"environment=dev\"` output `shop-dev` dikhata hai."},
+  {"title": "Interview questions", "items": [
+    {"q": "terraform plan aur apply me kya difference hai?", "a": "Plan configuration, state aur real resources ko compare karke proposed changes dikhata hai. Apply changes execute karta hai. Saved plan file apply karne se guarantee milti hai ki tum exactly wahi chala rahe ho jo review hua."},
+    {"q": "Terraform us shell script se kaise alag hai jo cloud CLI call karti hai?", "a": "Wo declarative hai. Tum end state describe karte ho, wo track karta hai ki kya manage kar raha hai, order nikalta hai aur sirf differences badalta hai. Script steps repeat karti hai aur existing resources aur partial failure ko khud handle karna padta hai."},
+    {"q": "Provider kya hota hai?", "a": "Ek plugin jo ek API jaanta hai. Wo resource types aur data sources define karta hai aur create, read, update, delete ko API calls me badalta hai. Versions configuration me constrain hote hain aur lock file me pin hote hain."},
+    {"q": "Apply beech me fail ho jaye to kya hota hai?", "a": "Jo resources ban chuke hain wo rehte hain aur state me record hote hain. Terraform apne aap rollback nahi karta. Wajah fix karo aur phir apply karo."}
+  ]},
+  {"items": [
+    "End state declare karo; references order define karte hain.",
+    "init, plan, review, saved plan apply karo.",
+    "Stable keys ke saath `for_each` prefer karo.",
+    "Stateful resources ka replacement khatarnak maano.",
+    "Dependency lock file commit karo."
+  ]}
+ ]
+}

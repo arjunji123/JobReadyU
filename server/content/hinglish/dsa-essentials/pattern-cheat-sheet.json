@@ -1,0 +1,203 @@
+{
+ "title": "Pattern cheat-sheet & 30 must-do problems",
+ "summary": "Kisi bhi problem ko seconds me uske pattern se map karo, reusable templates dimaag me rakho, aur 30 problems ki focused list follow karo jo lagbhag har fresher interview cover karti hai.",
+ "part": "Part 6 · Interview toolkit",
+ "blocks": [
+  {"text": "30 achhe problems 300 random problems se behtar kyun hain"},
+  {"text": "Interview questions infinite nahi hote. Wo lagbhag 15 patterns hain jo alag alag costume pehne hote hain. Bina soche 300 problems solve karne se bas familiarity banti hai; 30 dhyan se solve karke puchna \"wo kaun sa pattern tha aur trigger kya tha?\" **transfer** banata hai. Is lecture ke end ki list aise chuni gayi hai ki har problem alag idea sikhaye."},
+  {"title": "Aise socho", "text": "Cricket me batsman har bowler ki har ball yaad nahi rakhta; wo line, length aur swing ke patterns pehchanta hai. Coding bhi aisi hi hai: \"sorted array + pair\" matlab two pointers, \"minimum steps\" matlab BFS. Pattern pehchan lo to pata chal jaayega ki ball kaise khelni hai."},
+  {"text": "Trigger table"},
+  {"title": "Ye dikhe... to ye socho", "head": ["Problem me clue", "Pattern", "Typical complexity", "Lecture"], "rows": [
+    ["Target ke saath pair/triplet, unsorted", "Hash map (complement)", "`O(n)`", "Hashing"],
+    ["Pair/triplet, sorted ya sort ho sakta hai", "Sort + two pointers", "`O(n²)` / `O(n)`", "Two pointers"],
+    ["Condition ke saath sabse lamba/chhota **contiguous** subarray ya substring", "Sliding window", "`O(n)`", "Sliding window"],
+    ["Bahut saari range-sum queries; subarray sum equals k", "Prefix sums (+ hash map)", "`O(n)`", "Prefix sums"],
+    ["Sorted input, ya \"wo sabse chhota x dhundho jisme...\"", "Binary search / on answer", "`O(log n)` / `O(n log range)`", "Binary search"],
+    ["Matching brackets, \"sabse recent\", undo", "Stack", "`O(n)`", "Stacks"],
+    ["Next greater / smaller element", "Monotonic stack", "`O(n)`", "Stacks"],
+    ["Linked list me cycle, middle node", "Fast & slow pointers", "`O(n)`, `O(1)` space", "Linked lists"],
+    ["Count / frequency / duplicates / anagrams", "Frequency map ya Set", "`O(n)`", "Hashing"],
+    ["Top K, K-th largest, merge K lists, running median", "Heap", "`O(n log k)`", "Heaps"],
+    ["Saare subsets / permutations / combinations / sab generate karo", "Backtracking", "`O(2ⁿ)` / `O(n!)`", "Backtracking"],
+    ["Tree: depth, path, validate, compare", "DFS recursion (post-order)", "`O(n)`", "Trees"],
+    ["Tree/graph: level, nearest, minimum steps", "BFS", "`O(V + E)`", "Graphs"],
+    ["Grid: islands, flood fill, regions", "Grid par DFS / BFS", "`O(rows × cols)`", "Graphs"],
+    ["Dependencies, ordering, \"can finish all\"", "Topological sort", "`O(V + E)`", "Graphs"],
+    ["Weighted shortest path, non-negative", "Dijkstra", "`O((V + E) log V)`", "Graphs"],
+    ["Intervals: merge, overlap, rooms", "Sort + sweep / greedy", "`O(n log n)`", "Greedy"],
+    ["\"Number of ways\", min/max cost, choices ke saath; overlapping sub-calls", "Dynamic programming", "states × transition", "DP"],
+    ["Local best choice jo provably aage badhta hai (jump game, scheduling)", "Greedy", "`O(n)` / `O(n log n)`", "Greedy"],
+    ["Numbers ke 2D grid ko rotate, spiral ya search karna", "Index rules aur boundaries", "`O(rows × cols)` ya kam", "Matrix"],
+    ["\"Do baar aata hai sirf ek ko chhodkar\", flags, lagbhag ~20 items tak ke subsets", "XOR / bitmask", "`O(n)` / `O(n·2ⁿ)`", "Bits"],
+    ["Words ka prefix, autocomplete", "Trie", "`O(word length)`", "Tries"],
+    ["\"Kya ye connected hain?\" jabki links aate rehte hain", "Union-Find", "har ek near `O(1)`", "Union-Find"]
+  ]},
+  {"text": "Do words bahut dhyan se padho. **Subarray** ya substring ka matlab hai padosi items bina gap ke, to window ya prefix sums socho. **Subsequence** ka matlab hai tum order rakhte hue items skip kar sakte ho, to DP socho. Ek word tumhe bilkul alag pattern par bhej deta hai."},
+  {"title": "Tumhari 60-second thinking pipeline", "steps": [
+    {"label": "Constraints", "sub": "n complexity decide karta hai"},
+    {"label": "Brute force", "sub": "bolo + uska cost"},
+    {"label": "Waste dhundho", "sub": "kaam repeat ho raha hai?"},
+    {"label": "Pattern chuno", "sub": "trigger table"},
+    {"label": "Code + test", "sub": "edge cases"}
+  ], "edges": [
+    "10⁵ → n log n",
+    "slow hissa",
+    "map / sort / window",
+    "dry run"
+  ]},
+  {"title": "Atak jao to pehla split", "root": {"label": "Input kya hai?", "children": [
+    {"label": "Array ya string", "children": [
+      {"label": "sorted", "sub": "binary search, two pointers"},
+      {"label": "contiguous", "sub": "window, prefix sums"},
+      {"label": "lookups", "sub": "hash map"}
+    ]},
+    {"label": "Tree ya graph", "children": [
+      {"label": "fewest steps", "sub": "BFS"},
+      {"label": "explore", "sub": "DFS"},
+      {"label": "order", "sub": "topological"}
+    ]},
+    {"label": "Choices", "children": [
+      {"label": "sab list karo", "sub": "backtracking"},
+      {"label": "best ya count", "sub": "DP ya greedy"}
+    ]}
+  ]}},
+  {"title": "Design aur \"harder follow-up\" clues", "head": ["Clue", "Iske saath answer do", "Lecture"], "rows": [
+    ["\"O(1) me get aur put, least recently used ko evict karo\"", "Map + doubly linked list (LRU)", "Linked lists"],
+    ["\"Stack jo minimum bhi return kare\"", "(value, min so far) store karo", "Stacks"],
+    ["Har window ka maximum; largest rectangle", "monotonic deque / stack", "Stacks"],
+    ["Lambe text ke andar pattern dhundho", "KMP ya rolling hash", "String matching"],
+    ["Sabko jodo, jitna sasta ho sake", "minimum spanning tree: Kruskal ya Prim", "Union-Find"],
+    ["Negative edges ya at most K stops ke saath shortest path", "Bellman-Ford", "Graphs"],
+    ["Rules ke saath buy aur sell; palindrome ranges; kuch cities me sab visit karo", "state machine / interval / bitmask DP", "Advanced DP"],
+    ["Do numbers ka maximum XOR", "bit trie", "Tries"],
+    ["0s, 1s aur 2s sort karo; chhoti range ki keys", "Dutch flag / counting sort", "Sorting"]
+  ]},
+  {"text": "Templates jo yaad karne layak hain"},
+  {"text": "Tum solutions yaad nahi kar rahe, sirf **skeletons**. Pressure me skeleton tumhe 80% tak pahuncha deta hai aur problem-specific condition tum bhar dete ho."},
+  {"tabs": [
+    {"label": "Sliding window", "notes": [
+      {"text": "Longest-window problems me \"invalid\" use karo; minimum-window problems me tab tak loop karo jab tak window VALID ho"},
+      {"text": "Har pointer sirf aage badhta hai, to total kaam O(n) hai"}
+    ]},
+    {"label": "Binary search (first true)", "notes": [
+      {"text": "isTrue ko poori range me bilkul ek baar false se true me flip hona chahiye"}
+    ]},
+    {"label": "BFS", "notes": [
+      {"text": "Index pointer = O(1) dequeue. Level-by-level answers ke liye har round ke shuru me queue.length ka snapshot lo"}
+    ]},
+    {"label": "Backtracking", "notes": [
+      {"text": "Hamesha path ki copy store karo"},
+      {"text": "Recurse karne se PEHLE prune karo; isi se decide hota hai ki solution time limits me pass hoga ya nahi"}
+    ]},
+    {"label": "DP (bottom-up)", "notes": [
+      {"text": "INIT min problems ke liye Infinity hai, max / count problems ke liye 0 ya -Infinity"},
+      {"text": "Recurrence: pehle words me solve karo, code baad me"}
+    ]}
+  ]},
+  {"text": "`isTrue` ek aisa sawaal hai jiske answers right jaate hue `no no no yes yes yes` jaise dikhte hain. Loop **pehla yes** dhundhta hai. Naye problem par ye template use karne ke liye bas sahi yes/no sawaal banana padta hai."},
+  {"q": "\"Sabse lambe subarray ki length batao jiska sum bilkul k ho; array me negative numbers ho sakte hain.\" Best pattern?", "options": [
+    "Sliding window",
+    "Prefix sum + hash map (har prefix ka pehla index)",
+    "Binary search",
+    "Sorted copy par two pointers"
+  ], "why": "Negatives us monotonic behaviour ko tod dete hain jo sliding windows ko chahiye. Har prefix sum ka sabse pehla index store karo; har j par prefix - k dhundho aur j - index lo."},
+  {"title": "Wo costs jo ratte se yaad hone chahiye (average case)", "head": ["Structure", "Find", "Add", "Remove", "Special power"], "rows": [
+    ["Array", "`O(n)`; index se `O(1)`", "end `O(1)`, middle `O(n)`", "end `O(1)`, middle `O(n)`", "index access"],
+    ["Hash map / Set", "`O(1)`", "`O(1)`", "`O(1)`", "instant lookup"],
+    ["Linked list", "`O(n)`", "known node par `O(1)`", "known node par `O(1)` (doubly)", "sasta rewiring"],
+    ["Stack / queue", "top ya front `O(1)`", "`O(1)`", "`O(1)`", "aane ka order"],
+    ["Balanced BST", "`O(log n)`", "`O(log n)`", "`O(log n)`", "sorted order, ranges"],
+    ["Heap", "min/max `O(1)`", "`O(log n)`", "top `O(log n)`", "agla sabse urgent"],
+    ["Trie", "`O(L)`", "`O(L)`", "`O(L)`", "prefixes"]
+  ]},
+  {"text": "Ek problem poori pipeline se"},
+  {"text": "\"`n` 100,000 tak meeting times diye hain, ek saath zyada se zyada kitni meetings chal rahi hain?\" Ye raha line by line thinking."},
+  {"items": [
+    {"title": "Constraints", "text": "`n = 10⁵`, to `O(n log n)` target hai aur `O(n²)` out hai."},
+    {"title": "Brute force", "text": "Har meeting ke liye gino ki uske start par kitni aur overlap karti hain: `O(n²)`."},
+    {"title": "Waste dhundho", "text": "Hum har baar scratch se dobara gin rahe hain. Sirf **changes** matter karte hain: start par +1, end par -1."},
+    {"title": "Pattern chuno", "text": "Intervals: events ko sort karo aur sweep karo (Meeting Rooms II)."},
+    {"title": "Test", "text": "`[[0,30],[5,10],[15,20]]` ka answer 2 hai. Jo meetings sirf chhuti hain, `[1,2]` aur `[2,3]`, unka answer 1 hai."}
+  ]},
+  {"title": "Do aur clues", "head": ["Clue", "Iske saath answer do", "Lecture"], "rows": [
+    ["Updates ke saath mixed range queries", "Fenwick ya segment tree", "Range queries"],
+    ["Divisors, primes, \"answer modulo 1,000,000,007\", fair shuffle", "Euclid, sieve, fast power, Fisher-Yates", "Math basics"]
+  ]},
+  {"text": "30 must-do problems"},
+  {"text": "Inhe isi order me karo. Har ek ko 25–30 minute ka time-box do; atak jao to hint (pattern) padho, dobara try karo, phir solution study karo aur **agle din use scratch se dobara solve karo**. Jaise jaise karo, tick karte jao."},
+  {"title": "A. Arrays, hashing, prefix sums (1–6)", "head": ["#", "Problem", "Pattern", "Target"], "rows": [
+    ["1", "Two Sum", "hash map complement", "`O(n)`"],
+    ["2", "Group Anagrams", "map me canonical key", "`O(n·k log k)`"],
+    ["3", "Longest Consecutive Sequence", "set, sirf run ke start se shuru", "`O(n)`"],
+    ["4", "Subarray Sum Equals K", "prefix sum + map", "`O(n)`"],
+    ["5", "Best Time to Buy and Sell Stock", "running minimum", "`O(n)`"],
+    ["6", "Maximum Subarray", "Kadane", "`O(n)`"]
+  ]},
+  {"title": "B. Two pointers, windows, binary search (7–12)", "head": ["#", "Problem", "Pattern", "Target"], "rows": [
+    ["7", "3Sum", "sort + two pointers, duplicates skip", "`O(n²)`"],
+    ["8", "Container With Most Water", "opposite pointers, chhote wale ko hilao", "`O(n)`"],
+    ["9", "Longest Substring Without Repeating Characters", "variable window + last index", "`O(n)`"],
+    ["10", "Minimum Size Subarray Sum", "variable window, valid hone tak shrink", "`O(n)`"],
+    ["11", "Search in Rotated Sorted Array", "binary search, ek half sorted", "`O(log n)`"],
+    ["12", "Koko Eating Bananas", "answer par binary search", "`O(n log max)`"]
+  ]},
+  {"title": "C. Stacks, lists, intervals, trees, heap (13–22)", "head": ["#", "Problem", "Pattern", "Target"], "rows": [
+    ["13", "Valid Parentheses", "stack", "`O(n)`"],
+    ["14", "Daily Temperatures", "monotonic stack", "`O(n)`"],
+    ["15", "Reverse Linked List", "prev / cur / next", "`O(n)`, `O(1)`"],
+    ["16", "Linked List Cycle", "fast & slow", "`O(n)`, `O(1)`"],
+    ["17", "Merge Intervals", "start se sort + sweep", "`O(n log n)`"],
+    ["18", "Maximum Depth of Binary Tree", "post-order recursion", "`O(n)`"],
+    ["19", "Validate Binary Search Tree", "(lo, hi) ke saath recursion", "`O(n)`"],
+    ["20", "Binary Tree Level Order Traversal", "levels me BFS", "`O(n)`"],
+    ["21", "Lowest Common Ancestor of a BST/Tree", "tree recursion", "`O(h)` / `O(n)`"],
+    ["22", "Kth Largest Element in an Array", "size k ka min-heap", "`O(n log k)`"]
+  ]},
+  {"title": "D. Graphs, backtracking, DP (23–30)", "head": ["#", "Problem", "Pattern", "Target"], "rows": [
+    ["23", "Number of Islands", "grid DFS/BFS", "`O(R·C)`"],
+    ["24", "Course Schedule (I and II)", "topological sort / cycle detection", "`O(V + E)`"],
+    ["25", "Rotting Oranges", "multi-source BFS", "`O(R·C)`"],
+    ["26", "Subsets", "start index ke saath backtracking", "`O(n·2ⁿ)`"],
+    ["27", "Combination Sum", "backtracking + pruning", "exponential"],
+    ["28", "House Robber", "1D DP", "`O(n)`, `O(1)`"],
+    ["29", "Coin Change", "unbounded knapsack DP", "`O(amount × coins)`"],
+    ["30", "Longest Common Subsequence", "do strings par 2D DP", "`O(m·n)`"]
+  ]},
+  {"title": "30 ke baad: aage kya?", "text": "Apni weakness ke hisaab se add karo: Top K Frequent Elements, LRU Cache, Word Ladder, Clone Graph, Rotate Image, Spiral Matrix, Single Number, Implement Trie, Redundant Connection, Longest Increasing Subsequence, Edit Distance, Word Break, Trapping Rain Water, Median of Two Sorted Arrays, Serialize/Deserialize Tree. Phir hafte me 2 timed mock interviews karo (45 minutes, zor se bolte hue)."},
+  {"text": "Practice routine jo sach me kaam karti hai"},
+  {"items": [
+    {"title": "Week 1-2: arrays, hashing, windows, search", "text": "Problems 1-12, plus Rotate Image aur Single Number. Goal: \"sorted/contiguous/pair\" clues turant pehchano aur har template bina dekhe likho."},
+    {"title": "Week 3: stacks, lists, intervals, trees", "text": "Problems 13-22. Code karne se pehle kaagaz par pointers ya tree banao. MinHeap ek baar scratch se likho."},
+    {"title": "Week 4: graphs aur recursion", "text": "Problems 23-27, plus Implement Trie aur Redundant Connection. Visited sets, queue order aur state undo kyun karte ho, ye explain karne ki practice karo."},
+    {"title": "Week 5: DP aur revision", "text": "Problems 28-30 plus wo har problem dobara solve karo jisme hint chahiye tha. DP 8-10 examples ke baad hi click karti hai."},
+    {"title": "Ongoing: mocks", "text": "Timed, bol kar, ho sake to bina autocomplete. Ek baar khud ko record karo; hairaan rah jaoge ki kitni baar chup ho jaate ho."}
+  ]},
+  {"title": "Interviewers asal me kya score karte hain", "text": "1) Kya tumne problem aur constraints clarify kiye? 2) Kya pehle brute force bola aur uska cost bataya? 3) Kya kisi named idea se optimise kiya aur complexity justify ki? 4) Kya code clean hai (achhe names, koi hack nahi)? 5) Kya edge case se test kiya aur bugs shaanti se fix kiye? Sahi lekin chup-chaap solution, almost-sahi lekin achhe se communicate kiye gaye solution se kam score karta hai."},
+  {"text": "Har problem 3 baar solve karo: pehli baar seekhne ke liye, doosri baar agle din bina dekhe, aur teesri baar ek hafte baad timer ke saath. Jo teesri koshish me solve ho jaaye wahi sach me tumhara hai."},
+  {"title": "Wo aadatein jo candidates ko dubo deti hain", "text": "(1) Examples ke bina seedha code me kud jaana. (2) Patterns ke bajaye solutions ratna, phir variation par freeze ho jaana. (3) Edge cases ignore karna: empty input, ek element, duplicates, negatives, overflow. (4) Bina puche kabhi complexity na batana. (5) Chup-chaap haar maan lena, ye kehne ke bajaye ki \"mera brute force O(n²) hai, repeated work dhundhta hoon\"."},
+  {"q": "Tumhe dikhta hai: \"Ek grid diya hai, sab fresh oranges ke rot hone me minimum kitne minute lagenge.\" Kaun sa pattern?", "options": [
+    "Grid par DP",
+    "Multi-source BFS (saare rotten cells queue me shuru se)",
+    "Backtracking",
+    "Binary search"
+  ], "why": "Unweighted spread me \"minimum time/steps\" BFS hota hai. Saare rotten oranges se ek saath shuru karne par BFS ka har round ek minute ke barabar hota hai."},
+  {"title": "Khud try karo", "text": "Trigger table ka \"Pattern\" column haath se dhak lo aur clues par neeche jaate hue pattern aur uski complexity zor se bolo. Sahi result hai 23 me se 20 rows bina jhaanke. Jo miss hon unhe note karo aur sirf wahi lectures dobara padho."},
+  {"title": "Rapid-fire self-test (reveal karne se pehle zor se jawab do)", "items": [
+    {"q": "Sorted array, O(1) extra space me target ka sum banane wale do numbers dhundho?", "a": "Dono ends se two pointers: sum bahut chhota ho to left badhao, bahut bada ho to right ghatao. O(n)."},
+    {"q": "Zyada se zyada k distinct characters wala sabse lamba substring?", "a": "Frequency map ke saath variable sliding window; distinct count > k hone par left se shrink karo. O(n)."},
+    {"q": "Stream me k-th smallest / ek billion items me top 10 dhundho?", "a": "Size k ka heap (k smallest ke liye max-heap, k largest ke liye min-heap). O(n log k), O(k) memory. Agar saara data memory me aata hai aur order matter nahi karta to Quickselect."},
+    {"q": "Minimum number of coins / stairs chadhne ke ways / longest common subsequence?", "a": "Dynamic programming. State words me define karo, recurrence, base case, loop order likho."},
+    {"q": "Dependencies wale tasks ko order karo, ya batao ki impossible hai?", "a": "Topological sort (Kahn). Agar V se kam nodes output hue, to cycle hai."},
+    {"q": "Saari valid configurations generate karo (subsets, parentheses, N-Queens)?", "a": "Backtracking: choose, explore, un-choose, invalid partial states ke liye pruning ke saath."},
+    {"q": "Solution ke end me kaun se do numbers hamesha batane chahiye?", "a": "Time complexity aur space complexity, plus jo trade-off tumne kiya (jaise speed ke liye memory)."}
+  ]},
+  {"items": [
+    "Interviews lagbhag ~15 patterns recycle karte hain; har ek ka trigger clue seekho, individual answers nahi.",
+    "Pipeline: constraints → brute force (cost ke saath) → repeated work dhundho → pattern chuno → code → edges test karo.",
+    "Paanch skeletons ready rakho: sliding window, binary search, BFS, backtracking, DP.",
+    "30 problems order me karo, time-box ke saath, aur har ek ko agle din scratch se dobara solve karo.",
+    "Communication score hota hai: clarify karo, zor se socho, complexity batao, apna code khud test karo.",
+    "Consistency cramming se behtar hai: paanch hafte rozana 1-2 problems, ek weekend me 40 se behtar."
+  ]}
+ ]
+}

@@ -1,0 +1,135 @@
+{
+ "title": "Inversion of Control, Beans aur Dependency Injection",
+ "summary": "Wo ek idea jis par poora Spring bana hai: new likhna band karo aur container ko apne objects jodne do.",
+ "part": "Part 1 · Foundations",
+ "blocks": [
+  {"text": "new ke saath problem"},
+  {"text": "Hamari bookshop ko ek class chahiye jo business rules rakhe aur doosri jo books store kare. **Dependency** wo object hai jo kisi doosre object ko kaam karne ke liye chahiye. Seedha tareeka ye lagta hai ki use khud bana lo."},
+  {"left": {"title": "Class apni dependency khud banati hai"}, "right": {"title": "Class use maangti hai"}},
+  {"text": "Left wala version ek storage class se chipka hua hai. Tum database par switch nahi kar sakte, ya test me fake object nahi de sakte, bina `BookService` edit kiye. Right wala version sirf **interface** jaanta hai. Kisi object ko uski dependencies bahar se de dena **dependency injection** (DI) hai."},
+  {"text": "Injection karta kaun hai?"},
+  {"text": "Tum wiring `main` me khud likh sakte ho. Sau-sau classes ho jayein to ye dard ban jata hai. Spring ke paas ek object hai jise **container** kehte hain (code me `ApplicationContext`) jo ye kaam karta hai. Wo tumhare objects banata hai, ek-doosre ko pass karta hai aur sambhal kar rakhta hai. Container ka banaya aur manage kiya hua object **bean** kehlata hai."},
+  {"text": "Ab objects kab bante hain ye tumhara code nahi, framework decide karta hai, isliye isse **inversion of control** (IoC) kehte hain. DI wo tareeka hai jisse Spring ye hasil karta hai."},
+  {"title": "Restaurant ki kitchen", "text": "Chef khaana banane se pehle sabziyan ugata nahi ya chulha nahi banata. Kitchen manager dekhta hai ki sab kuch counter par rakha ho. Chef bas batata hai kya chahiye. Container tumhara kitchen manager hai."},
+  {"title": "Startup par kya hota hai", "steps": [
+    {"label": "Scan", "sub": "components mark ki hui classes dhundo"},
+    {"label": "Plan", "sub": "har constructor padho aur uski zarurat jano"},
+    {"label": "Create", "sub": "beans banao, dependencies pehle"},
+    {"label": "Inject", "sub": "har bean ko un beans me pass karo jinhe wo chahiye"},
+    {"label": "Ready", "sub": "web server requests accept karta hai"}
+  ]},
+  {"text": "Bookshop, Spring ki wiring ke saath"},
+  {"title": "Data aur storage ka contract", "notes": [
+    {"text": "Java topic ka ek record. ISBN kisi book ka standard identification number hota hai."},
+    {"text": "Repository wo class hai jiska kaam sirf data store aur fetch karna hai. Asli files me har public type ki apni file hoti hai."}
+  ]},
+  {"title": "InMemoryBookRepository.java", "notes": [
+    {"text": "Is class ka bean banao. Naam batata hai ki ye data ka kaam karti hai."},
+    {"text": "Kai requests alag threads par ek saath chalti hain, isliye yahan plain HashMap unsafe hai."},
+    {"text": "Threads ke beech ids safely baantta hai."}
+  ]},
+  {"title": "BookService.java", "notes": [
+    {"text": "Bean banao. Service business rules rakhti hai."},
+    {"text": "final matlab ek baar set hota hai aur kabhi missing nahi ho sakta."},
+    {"text": "Constructor injection. Ek hi constructor ho to extra annotation nahi chahiye."}
+  ]},
+  {"text": "Ek constructor padh lo to pata chal jata hai ki class kis-kis par depend karti hai. Agar wo nau cheezein leti hai, to us class par zyada kaam ka bojh hai."},
+  {"text": "Container kaise decide karta hai ki kya pass karna hai"},
+  {"items": [
+    {"title": "Constructor dekho", "text": "`BookService(BookRepository repository)` type `BookRepository` ki ek cheez maangta hai."},
+    {"title": "Type se search karo", "text": "Kaunse beans `BookRepository` hain? Sirf `InMemoryBookRepository`."},
+    {"title": "Pehle use banao", "text": "Bean ko wo sab se pehle banata hai jo use chahiye."},
+    {"title": "Constructor call karo", "text": "Spring repository ko pass karta hai, aur taiyaar service ko store kar leta hai."},
+    {"title": "Na ho paye to zor se fail ho", "text": "Match na mile to startup par `NoSuchBeanDefinitionException` aata hai."}
+  ]},
+  {"title": "Spring ki banayi wiring", "caption": "Controller baad ke lecture me aayega. Arrows batate hain kaun kisse maang raha hai, isliye creation right se left chalta hai.", "edges": [
+    {"label": "needs"},
+    {"label": "needs"},
+    {"label": "implements"}
+  ]},
+  {"title": "Wahi wiring haath se", "notes": [
+    {"text": "Dependencies pehle."},
+    {"text": "Container bas yahi karta hai, har bean ke liye dohrakar. Unit test bhi service aise hi banata hai."}
+  ]},
+  {"text": "Wo annotations jo beans banate hain"},
+  {"title": "Bean banane ke tareeke", "head": ["Annotation", "Kahan lagayein", "Matlab"], "rows": [
+    ["`@Component`", "Class par", "Ek general bean"],
+    ["`@Service`", "Class par", "Business rules rakhne wala component"],
+    ["`@Repository`", "Class par", "Data access ke liye component; database errors Spring exceptions me badal jate hain"],
+    ["`@RestController`", "Class par", "Web requests handle karne wala component"],
+    ["`@Configuration`", "Class par", "Aise methods rakhti hai jo beans banate hain"],
+    ["`@Bean`", "Configuration ke andar ek method par", "Return hua object bean ban jata hai"]
+  ]},
+  {"text": "Kisi aur ki library ki class par tum `@Service` nahi laga sakte. Aisi classes ke liye ek method likho jo object banaye aur use `@Bean` mark karo."},
+  {"title": "Aisi class ke liye bean jo tumne nahi likhi", "notes": [
+    {"text": "Spring is class ke andar bean methods dhundta hai."},
+    {"text": "Ab jo bhi Clock maangega use yahi milega. Test ek fixed clock bhi de sakta hai."}
+  ]},
+  {"text": "Jab do beans fit hon"},
+  {"text": "Ab se zyadatar listings chhote rakhne ke liye `import` lines chhod deti hain. Tumhara editor unhe add kar deta hai, aksar Alt+Enter ya quick fix se."},
+  {"text": "Agar do classes `BookRepository` implement karti hain, to Spring andaaza nahi laga sakta ki kaunsi inject kare, aur `NoUniqueBeanDefinitionException` ke saath start hone se mana kar deta hai. Ye achha hai: ye startup par fail hota hai, customer ke saamne nahi."},
+  {"title": "Do implementations me se chunna", "notes": [
+    {"text": "Default choice jab koi kuch na kahe."},
+    {"text": "Bean ko ek naam deta hai."},
+    {"text": "Ek specific bean maango. Ye @Primary se upar chalta hai."}
+  ]},
+  {"title": "Ye class bodies chhoti ki gayi hain", "text": "Dono repository classes khaali dikhayi gayi hain taaki dhyaan annotations par rahe. Asli classes ko teeno methods implement karne padte hain."},
+  {"text": "Sabhi ko maangna"},
+  {"text": "Kabhi-kabhi tumhe har implementation chahiye hoti hai. Interface ki `List` maango aur Spring use saare matching beans se bhar deta hai. Phir naya discount rule jodne ke liye bas ek nayi class chahiye."},
+  {"title": "Har rule ikattha karna", "notes": [
+    {"text": "Wo har bean jo interface implement karta hai. Rules ka order matter kare to unpar @Order lagao."},
+    {"text": "Har rule apne se pehle wale ke result par kaam karta hai."}
+  ]},
+  {"text": "Scope: kitni copies?"},
+  {"text": "Default me bean **singleton** hota hai: container ek hi object banata hai aur sab use share karte hain. Web server kai requests ko ek saath kai threads par handle karta hai, to wo sab milkar usi ek object ko call karte hain."},
+  {"title": "Teen requests, ek shared service", "caption": "Objects shared hain. Har method call ke local variables shared nahi hain.", "edges": [
+    {"label": "thread 1"},
+    {"label": "thread 2"},
+    {"label": "thread 3"},
+    null
+  ]},
+  {"title": "Singleton me state", "text": "Service me `private String currentCustomer;` jaisa field har user ke beech shared hota hai. Load me ek customer ko doosre ka data dikh jata hai. Per-request data ko method parameters aur local variables me rakho."},
+  {"text": "Ye bug tumhare laptop par kabhi nahi dikhta, kyunki wahan tum akele user ho. Har code review me services ke non-final fields dhundo."},
+  {"title": "Injection ke styles", "head": ["Style", "Kaisa dikhta hai", "Verdict"], "rows": [
+    ["Constructor", "Constructor ke parameters", "Ye use karo: fields `final` ho sakte hain, testing aasaan"],
+    ["Setter", "Set method par `@Autowired`", "Kam hota hai, sach me optional dependencies ke liye"],
+    ["Field", "Field par `@Autowired`", "Application code me avoid karo: chhupi zarurat, test karna mushkil"]
+  ]},
+  {"text": "`@Autowired` wo annotation hai jo kehta hai \"yahan inject karo\". Ye tumhe zyadatar tests me dikhega."},
+  {"q": "Jab 100 requests ek saath aayein, to Spring default me kitne `BookService` objects banata hai?", "options": ["Har request ke liye ek", "Kul milakar ek, sab requests me shared", "Har thread ke liye ek", "Do, ek main aur ek backup"], "why": "Default scope singleton hai. Isiliye services ko per-request data fields me nahi rakhna chahiye."},
+  {"text": "Bean ke shuru aur ant me code chalana"},
+  {"text": "Kabhi bean ko apni dependencies milne ke baad kuch taiyaar karna padta hai, ya application band hone se pehle safai karni padti hai. Do standard annotations in moments ke liye methods mark karte hain."},
+  {"title": "Lifecycle callbacks", "notes": [
+    {"text": "Constructor aur injection ho jane ke baad ek baar chalta hai."},
+    {"text": "Pehli baar loading ke liye dependencies use karne ki safe jagah."},
+    {"text": "Application normal tareeke se band hone par chalta hai. Cheezein close ya flush karne ke liye use karo."}
+  ]},
+  {"text": "Ye field sirf startup aur shutdown par badalta hai, kabhi per request nahi, isliye normal kaam ke dauraan threads ke beech ise share karna theek hai."},
+  {"title": "Singleton bean ki zindagi", "steps": [
+    {"label": "Construct", "sub": "dependencies aati hain"},
+    {"label": "@PostConstruct", "sub": "taiyaari"},
+    {"label": "Use me", "sub": "poori run tak"},
+    {"label": "@PreDestroy", "sub": "safai"}
+  ]},
+  {"title": "Beans ke startup errors", "head": ["Message", "Wajah", "Fix"], "rows": [
+    ["`NoSuchBeanDefinitionException`", "Annotation nahi hai, ya class scan hone wale packages ke bahar hai", "Annotate karo aur package check karo"],
+    ["`NoUniqueBeanDefinitionException`", "Same type ke do beans", "`@Primary` ya `@Qualifier`"],
+    ["`BeanCurrentlyInCreationException`", "Do beans ek-doosre ko maangte hain", "Shared hissa teesri class me daalo"],
+    ["Dependency par `NullPointerException`", "Tumne object khud `new` se banaya, isliye uske fields me kuch inject nahi hua", "Use inject karo, aur constructor injection use karo"]
+  ]},
+  {"title": "Khud try karo", "text": "Ek interface `Greeter` banao jiski ek English aur ek formal implementation ho, dono beans, aur `Greeter` ko ek service me inject karo. Sahi result: app start hone se mana kar de aur dono classes ke naam bataye. Ek par `@Primary` lagao to start ho jayegi."},
+  {"q": "Field injection ke bajay constructor injection ko kyun prefer kiya jata hai?", "options": ["Dependencies dikhti hain, final ho sakti hain, aur tests unhe plain new se pass kar sakte hain", "Isse requests tez ho jati hain", "Spring Boot 4 me field injection kaam nahi karta", "Isse interfaces ki zarurat nahi padti"], "why": "Field injection ab bhi chalta hai, lekin wo dependencies chhupata hai aur tests ko reflection ya container use karne par majboor karta hai."},
+  {"title": "Interview questions", "items": [
+    {"q": "Inversion of control aur dependency injection samjhao.", "a": "IoC ka matlab hai object creation aur lifecycle tumhare code ki jagah framework control karta hai. DI usse hasil karne ka technique hai: object ko uski dependencies bahar se milti hain, aksar constructor ke through."},
+    {"q": "Bean lifecycle short me kya hai?", "a": "Container object banata hai, dependencies inject karta hai, `@PostConstruct` jaise initialisation callbacks chalata hai, bean ko requests serve karne deta hai, aur shutdown par `@PreDestroy` callbacks chalata hai."},
+    {"q": "Circular dependency ho to kya hota hai?", "a": "Agar A ko B chahiye aur B ko A, constructors ke through, to koi bhi nahi ban sakta aur application start nahi hoti. Spring Boot aise cycles default me allow nahi karta. Design fix karo, aksar shared logic ko teesri class me daalkar."}
+  ]},
+  {"items": [
+    "Bean ek object hai jo Spring container banata aur manage karta hai",
+    "Dependencies constructor me maango aur interfaces par depend karo",
+    "`@Component`, `@Service`, `@Repository` aur `@Bean` beans register karte hain",
+    "Beans default me singleton hote hain, isliye unhe stateless rakho",
+    "Kai beans fit hon to `@Primary` ya `@Qualifier` use karo"
+  ]}
+ ]
+}

@@ -1,0 +1,143 @@
+{
+ "title": "Input aur Output",
+ "summary": "User jo type kare use padho, galat input handle karo, aur saaf formatted results print karo.",
+ "part": "Part 1 · Shuruaat",
+ "blocks": [
+  {"text": "Streams: characters ke pipes"},
+  {"text": "Program bahar ki duniya se **streams** ke through baat karta hai. Stream characters ka flow hota hai. `std::cin` characters ko andar laata hai, aam taur par keyboard se. `std::cout` unhe bahar le jaata hai, aam taur par screen par."},
+  {"title": "Characters kahan travel karte hain", "caption": "Enter dabaye bina tumhare program tak kuch nahi pahunchta. Jo program ne nahi liya wo buffer me rehta hai.", "steps": [
+    {"label": "Keyboard", "sub": "tum Enter dabate ho"},
+    {"label": "Input buffer", "sub": "characters ki waiting line"},
+    {"label": "std::cin >> x", "sub": "ek value uthata hai"},
+    {"label": "Tumhare variables", "sub": "ab use ho sakte hain"}
+  ]},
+  {"title": "Counter par queue", "text": "Jo bhi type hota hai wo ek queue me lag jata hai. Har `>>` agli item ko serve karta hai aur baaki ko intezaar me chhod deta hai. Agar tum bhool gaye ki queue me abhi kaun khada hai, to galat banda serve ho jata hai."},
+  {"title": "Chaar standard streams", "head": ["Stream", "Direction", "Kis liye"], "rows": [
+    ["`std::cin`", "In", "Input padhne ke liye"],
+    ["`std::cout`", "Out", "Normal results"],
+    ["`std::cerr`", "Out", "Error messages, turant dikhte hain"],
+    ["`std::clog`", "Out", "Log messages, buffered"]
+  ]},
+  {"text": ">> se values padhna"},
+  {"text": "`>>` ko **extraction operator** kehte hain. Ye spaces aur new lines skip karta hai, phir tab tak characters padhta hai jab tak wo variable ke type me fit hote hain."},
+  {"title": "age.cpp", "notes": [
+    {"text": "Ek word padhta hai, phir ek whole number. Wo ek line me ho sakte hain ya do me."},
+    {"text": "`age` ek `int` hai, isliye ye asli addition hai."}
+  ]},
+  {"text": "Upar ka output tab dikhta hai jab input `Asha 21` ho. (Jo tum type karte ho wo output block me repeat nahi hota.)"},
+  {"title": "Buffer me kya bacha hai", "caption": "Enter dabane se aayi new line abhi bhi wait kar rahi hai. Ise agle section ke liye yaad rakho.", "rows": [
+    {"label": "type kiya"},
+    {"label": ">> name ke baad"},
+    {"label": ">> age ke baad"}
+  ]},
+  {"text": "getline se poori line padhna"},
+  {"text": "`>>` pehle space par ruk jata hai, isliye `Asha Verma` jaise poore naam me sirf `Asha` milta hai. `std::getline` line ke end tak sab kuch padhta hai."},
+  {"text": "Ab wo trap suno jisme lagbhag har beginner fasta hai. `std::cin >> age` ke baad Enter key ki new line abhi bhi buffer me hoti hai. Uske baad wala `getline` wo khaali bacha hua hissa padh leta hai aur turant return ho jata hai."},
+  {"title": "fullname.cpp", "notes": [
+    {"text": "Peeche ek new line chhod deta hai."},
+    {"text": "Line padhne se pehle leading whitespace, us new line samet, phenk deta hai."}
+  ]},
+  {"text": "Wo output tab aata hai jab tum `21` type karo aur agli line par `Asha Verma`. `std::ws` ke bina naam khaali aata."},
+  {"left": {"title": "cin >> word", "items": [
+    "Leading whitespace skip karta hai",
+    "Agle space ya new line par ruk jata hai",
+    "Variable ke type me convert karta hai"
+  ]}, "right": {"title": "getline(cin, line)", "items": [
+    "Spaces rakhta hai",
+    "New line par rukta hai aur use hata deta hai",
+    "Hamesha text deta hai"
+  ]}},
+  {"text": "Jab input galat ho"},
+  {"text": "Agar tum number maangte ho aur user `abc` type kar de, to read **fail** ho jata hai. Stream failure yaad rakhta hai aur jab tak tum use clear na karo, har agla read ignore karta hai. `if (std::cin >> x)` condition tabhi true hoti hai jab read kaam kiya ho."},
+  {"title": "safe-input.cpp: valid hone tak dobara pucho", "notes": [
+    {"text": "Ek hi step me read aur check."},
+    {"text": "Ab koi input hai hi nahi. Hamesha ke liye loop karne ke bajay ruk jao."},
+    {"text": "Failure flag reset karo."},
+    {"text": "Bad line ka baaki hissa phenk do."}
+  ]},
+  {"title": "Bad input se recover karna (user abc type karta hai, phir 4)", "messages": [
+    {"text": "abc type kiya"},
+    {"text": ">> quantity"},
+    {"text": "fail hua, flag set"},
+    {"text": "clear()"},
+    {"text": "line ignore karo"},
+    {"text": "4 type kiya"},
+    {"text": ">> quantity"},
+    {"text": "ok, value 4"}
+  ]},
+  {"text": "Jab tak kuch bacha ho tab tak padhna"},
+  {"text": "Kai programs aur coding problems batate hi nahi ki kitni values aayengi. Read ko loop condition me rakho: jab read fail hota hai, loop khatam. Terminal me input ka end signal karne ke liye Ctrl+D (Linux, macOS) ya Ctrl+Z phir Enter (Windows) dabao."},
+  {"title": "sum.cpp", "notes": [
+    {"text": "Har safal padhe gaye number ke liye ek baar chalta hai."},
+    {"text": "`sum = sum + value` ka short form."}
+  ]},
+  {"text": "Walkthrough: input 10 20 30 40"},
+  {"title": "Loop, ek read ek baar me", "head": ["Read", "`value`", "`sum`", "`count`"], "rows": [
+    ["1", "10", "10", "1"],
+    ["2", "20", "30", "2"],
+    ["3", "30", "60", "3"],
+    ["4", "40", "100", "4"],
+    ["5", "kuch bacha nahi: read fail", "100", "4"]
+  ]},
+  {"text": "String stream se ek line ko todna"},
+  {"text": "Kabhi kabhi har line me alag number of values hoti hain, jaise ek line me ek student ke marks. Poori line `getline` se padho, phir us line ko `std::istringstream` se apni chhoti stream ki tarah treat karo."},
+  {"title": "per-line.cpp", "notes": [
+    {"text": "Bahar wala loop ek time par ek line handle karta hai."},
+    {"text": "Ek stream jo keyboard ki jagah string se padhti hai."},
+    {"text": "Sirf is line ke end par rukta hai."}
+  ]},
+  {"text": "Us output ka input ek line me `asha 80 91` aur agli me `ravi 60 70 60` tha. Simple `while (std::cin >> mark)` ye nahi kar sakta tha, kyunki `>>` new line ko bhi aam space ki tarah treat karta hai."},
+  {"title": "Padhne ke teen tarike", "head": ["Input ki shape", "Tool"], "rows": [
+    ["Values ki known sankhya", "`std::cin >> a >> b`"],
+    ["End tak values, line breaks matter nahi karte", "`while (std::cin >> x)`"],
+    ["Line ka structure matter karta hai", "`getline` plus `istringstream`"]
+  ]},
+  {"text": "Output ko format karna"},
+  {"text": "Price ka raw output `1234.5` dikh sakta hai, jabki bill par `1234.50` hona chahiye. Classic tools `<iomanip>` ke **manipulators** hain. Modern tool `std::format` (C++20) aur `std::print` (C++23) hain, jisme format braces ke andar likhte hain."},
+  {"title": "Classic manipulators", "notes": [
+    {"text": "Diye gaye decimals ke saath fixed point. Badalne tak on rehta hai."},
+    {"text": "Agli item ko 8 characters tak pad karo. Sirf ek item par lagta hai."}
+  ]},
+  {"title": "Wahi std::println ke saath", "notes": [
+    {"text": "Do decimals."},
+    {"text": "8 characters me left align. `>` right align karta hai, `^` centre."},
+    {"text": "Width 5 tak zeros se pad karo. `x` hexadecimal me print karta hai."}
+  ]},
+  {"title": "Format cheat sheet", "head": ["Spec", "Matlab", "Example ka result"], "rows": [
+    ["`{:.2f}`", "2 decimals", "3.14159 ke liye `3.14`"],
+    ["`{:6}`", "Width 6, numbers right me jaate hain", "`    42`"],
+    ["`{:<6}`", "Left aligned", "`42    `"],
+    ["`{:06}`", "Zero padded", "`000042`"],
+    ["`{:+}`", "Sign hamesha dikhao", "`+42`"],
+    ["`{:b}`", "Binary", "`101010`"]
+  ]},
+  {"title": "endl ya newline", "text": "`std::endl` new line likhta hai **aur flush karta hai**, matlab buffered output ko abhi ke abhi bahar nikalne par majboor karta hai. Bahut saari lines print karne wale loop me ye bahut slow hai. `'\\n'` use karo."},
+  {"text": "Jab competitive programming solution slow ho aur logic sahi ho, to sabse pehle `endl` check karo."},
+  {"text": "Aam galtiyan"},
+  {"title": "Input aur output ki problems", "head": ["Symptom", "Wajah", "Fix"], "rows": [
+    ["`getline` khaali string deta hai", "`>>` ki chhodi hui new line", "`std::getline(std::cin >> std::ws, line)`"],
+    ["Prompt par program hamesha loop karta hai", "Failed stream kabhi clear nahi hui", "`clear()` phir `ignore(...)`"],
+    ["Sirf pehla naam store hota hai", "`>>` spaces par ruk jata hai", "`getline` use karo"],
+    ["Price `1.23457e+06` print hota hai", "Bade doubles ka default format", "`std::fixed` ya `{:.2f}`"]
+  ]},
+  {"text": "Ek realistic example: chhoti si receipt"},
+  {"title": "receipt.cpp", "notes": [
+    {"text": "Har line me teen values padhta hai, input khatam hone tak."},
+    {"text": "Fixed widths columns ko seedha rakhte hain."}
+  ]},
+  {"title": "Khud try karo", "text": "Aisa program likho jo ek line me kisi ka poora naam padhe aur phir teen marks, aur naam ke saath average ek decimal tak print kare. `Ravi Kumar` aur `70 80 95` ke liye sahi result `Ravi Kumar 81.7` hai."},
+  {"q": "Input `New Delhi` hai. `std::cin >> city;` kya store karta hai?", "options": ["`New Delhi`", "`New`", "`Delhi`", "Kuch nahi"], "why": "`>>` whitespace par ruk jata hai. `Delhi` buffer me rehta hai."},
+  {"q": "`std::cin.clear()` kya karta hai?", "options": ["Screen khaali karta hai", "Wait kar rahe characters delete karta hai", "Stream ki error state reset karta hai", "Saare variables zero kar deta hai"], "why": "Ye sirf failure flags reset karta hai. Bad characters hatana `ignore` ka kaam hai."},
+  {"title": "Interview questions", "items": [
+    {"q": "`std::endl` aur `\\n` me kya difference hai?", "a": "Dono line khatam karte hain. `std::endl` buffer ko flush bhi karta hai, jisme time lagta hai. Jab tak output turant dikhana zaroori na ho, `\\n` use karo."},
+    {"q": "`cin >> n` ke baad `getline` skip hota kyun dikhta hai?", "a": "`>>` new line ko buffer me chhod deta hai, aur `getline` pehli new line par ruk jata hai, isliye wo khaali string return karta hai. Whitespace ko `std::ws` ya `ignore` se consume karo."},
+    {"q": "Invalid input ko kaise detect karte hain?", "a": "Padhne ke baad stream test karo: `if (!(std::cin >> x))`. Phir dobara try karne se pehle `clear()` aur `ignore()` call karo."}
+  ]},
+  {"items": [
+    "`>>` whitespace se alag ek value padhta hai, `getline` ek line padhta hai",
+    "Failed read ko clear karna padta hai, tabhi stream dobara kaam karti hai",
+    "`while (std::cin >> x)` input khatam hone tak padhta hai",
+    "`std::println` ya `<iomanip>` se format karo, aur `endl` ki jagah `\\n` prefer karo"
+  ]}
+ ]
+}

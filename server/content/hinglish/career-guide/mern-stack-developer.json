@@ -1,0 +1,122 @@
+{
+ "title": "MERN Stack Developer",
+ "summary": "Screen se database tak ek hi language: chaar letters ka matlab, daily kaam, seekhne ka order aur interview.",
+ "part": "Part 2 · The roles in this app",
+ "blocks": [
+  {"text": "Chaar letters ka matlab kya hai"},
+  {"text": "**MERN Stack Developer** ek full stack developer hota hai jo chaar particular tools se web apps banata hai. **Stack** bas un tools ka set hai jo milkar ek app chalate hain."},
+  {"title": "MERN simple words me", "head": ["Letter", "Tool", "Ye kya hai", "Food app me"], "rows": [
+    ["**M**", "MongoDB", "Ek database jo records ko documents ki tarah store karta hai, jo kaafi hadh tak JSON jaise dikhte hain", "Har order ko uski dishes ki list ke saath rakhta hai"],
+    ["**E**", "Express", "Node.js me server ki API likhne ke liye ek chhota framework", "\"place order\" request receive karta hai"],
+    ["**R**", "React", "Reusable pieces se screens banane ki library", "Menu aur cart draw karta hai"],
+    ["**N**", "Node.js", "Ek program jo JavaScript ko browser ke bahar chalata hai, jaise server par", "Backend chalata hai"]
+  ]},
+  {"title": "Chaaron kaise fit hote hain", "caption": "Request neeche jaati hai aur jawab wapas upar aata hai. Har level par same language use hoti hai.", "layers": [
+    {"label": "React", "sub": "User ke browser me chalta hai"},
+    {"label": "Express", "sub": "Decide karta hai ki har request par kya karna hai"},
+    {"label": "Node.js", "sub": "Server code chalata hai, Express uske andar hota hai"},
+    {"label": "MongoDB", "sub": "Data yaad rakhta hai"}
+  ]},
+  {"text": "Sabse badi attraction hai **ek language**. Screen par JavaScript, server par JavaScript, aur data jo JavaScript objects jaisa dikhta hai. Beginner ko do ki jagah ek hi grammar seekhni padti hai."},
+  {"text": "Ek din me tum kya karte ho"},
+  {"text": "Maan lo task hai: \"Customers apni favourite dishes save kar sakein\". Tum har layer ko touch karte ho, aur aam taur par ek ya do din me."},
+  {"items": [
+    {"title": "Task uthao", "text": "Padho ki kya chahiye aur jo cheez clear nahi hai wo pucho, jaise favourites ki maximum sankhya kitni ho."},
+    {"title": "Data ka shape decide karo", "text": "Tay karo ki MongoDB me ek favourite kaise store hoga."},
+    {"title": "Endpoint likho", "text": "**Endpoint** ek address hota hai jis par API jawab deti hai, jaise `POST /favourites`. Sabse pehle check karo ki user kaun hai."},
+    {"title": "Screen banao", "text": "React me ek heart button lagao aur saving fail ho to message dikhao."},
+    {"title": "Test aur review", "text": "Chala ke dekho, tests likho, ek **pull request** kholo (tumhare change ko merge karne ki request) aur comments ka reply do."}
+  ]},
+  {"title": "Backend ke hisse ka ek namuna", "notes": [
+    {"text": "Ye code sirf logged in user tak pahunchta hai."},
+    {"text": "Screen jo bheje use kabhi mat maano. Check karo."},
+    {"text": "Naya hai to insert, pehle se hai to update. Do baar tap karne par do favourites nahi banenge."}
+  ]},
+  {"text": "Walkthrough: heart button par ek tap"},
+  {"title": "Favourite save karna, end to end", "messages": [
+    {"text": "POST /favourites { dishId: 7 } login token ke saath"},
+    {"text": "requireLogin: ye kaun hai?"},
+    {"text": "kya dishId present hai?"},
+    {"text": "upsert ke saath updateOne"},
+    {"text": "ho gaya"},
+    {"text": "201 { saved: true }"},
+    {"text": "heart bhar do"}
+  ]},
+  {"title": "Har failure kahan dikhta hai", "head": ["Kya galat hua", "Server ka reply", "Screen ko kya karna chahiye"], "rows": [
+    ["Login nahi hai", "`401`", "User se sign in karne ko kaho"],
+    ["`dishId` missing hai", "`400`", "Error dikhao, ye aksar tumhara apna bug hota hai"],
+    ["Database tak pahunch nahi paye", "`500`", "Bolo ki save nahi hua aur retry ka option do"],
+    ["Network nahi hai", "Koi reply hi nahi", "Bhara hua heart wapas undo kar do"]
+  ]},
+  {"title": "Stored document kaisa dikhta hai", "notes": [
+    {"text": "User ko id se link karo, user ka poora record copy mat karo."},
+    {"text": "userId aur dishId milkar unique hone chahiye. Unique index lagao taaki database khud ye enforce kare."}
+  ]},
+  {"text": "Upar ke endpoint par ek note: Express 5 me `async` handler se aaya rejected promise tumhare error handler ko mil jaata hai. Purane Express 4 projects me use khud catch karna padta hai, warna request atak sakti hai. Team kaun sa version use karti hai ye check kar lo."},
+  {"text": "Jo kaam aam taur par tumhara nahi hota"},
+  {"left": {"title": "Job ka hissa", "items": [
+    "React screens jo tumhari apni API ko call karein",
+    "Node.js aur Express se APIs",
+    "MongoDB data design aur queries",
+    "Login, deployment aur bug fixing"
+  ]}, "right": {"title": "Aam taur par kisi aur ka kaam", "items": [
+    "Brand aur visuals scratch se design karna",
+    "Bade server fleets chalana",
+    "Machine learning models train karna",
+    "Native Android ya iPhone apps banana"
+  ]}},
+  {"title": "MongoDB par mat ruko", "text": "Bahut saari teams SQL databases bhi use karti hain, aur bahut saare interviews me SQL poocha jaata hai. Is roadmap par **SQL & PostgreSQL** nice to have mark hai. Ise bahut hi nice to have samjho."},
+  {"q": "MERN stack me server par JavaScript kaun sa tool chalata hai?", "options": ["React", "MongoDB", "Node.js", "HTML"], "why": "Node.js JavaScript ko browser ke bahar chalata hai. Express uske andar kaam karne wala framework hai, React screens banata hai aur MongoDB data store karta hai."},
+  {"text": "Beginners ki aam problems"},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Possible cause", "Fix"], "rows": [
+    ["Browser bolta hai \"blocked by CORS\"", "Screen aur API alag addresses par chal rahe hain aur server ne allow nahi kiya", "Server par wo origin allow karo, ya development proxy use karo"],
+    ["`req.body` `undefined` hai", "JSON padhne wala middleware missing hai", "Routes se pehle `app.use(express.json())` lagao"],
+    ["Save karne ke baad screen update nahi hoti", "State update nahi hui", "Nayi state set karo, ya dobara fetch karo"],
+    ["Database me passwords dikh rahe hain", "Jaisa type kiya waisa hi store kar diya", "Slow salted hash store karo, bcrypt jaisi library ke saath"],
+    ["Local par chalta hai, online fail hota hai", "Environment variables missing hain", "Host par database address aur secrets set karo"]
+  ]},
+  {"text": "**Middleware** ek function hota hai jo tumhare handler se pehle request par chalta hai, jaise upar wala login check. **CORS** browser ka ek rule hai ki kaun se web addresses kaun se servers ko call kar sakte hain."},
+  {"text": "Kya seekhna hai, order me"},
+  {"title": "Is app ke topic names ke saath MERN roadmap", "caption": "Har stage ke baad kuch chhota build karo.", "steps": [
+    {"label": "Yahan se shuru karo", "sub": "Computer Basics, Tech Careers Explained, Choose Your Stack"},
+    {"label": "Web basics", "sub": "HTML & CSS, phir JavaScript, phir Git & GitHub"},
+    {"label": "Screens", "sub": "React"},
+    {"label": "Server aur data", "sub": "Node.js & Express, phir MongoDB, phir REST APIs & Auth"},
+    {"label": "Interviews", "sub": "DSA Essentials"}
+  ]},
+  {"text": "Baad me nice to have: **TypeScript** (type checks wali JavaScript), **Next.js**, **SQL & PostgreSQL** aur **Docker & Deployment**. Kuch topics par abhi bhi \"Coming soon\" dikh sakta hai."},
+  {"text": "React se shuru mat karo. Agar JavaScript ke promises aur functions kachche hain, to React ke errors jaadu ke mantra galat hone jaise lagenge."},
+  {"text": "Interviews me kya poochte hain"},
+  {"title": "MERN interview areas", "head": ["Area", "Ek typical sawaal"], "rows": [
+    ["JavaScript", "Closure kya hota hai? Event loop promise ko kaise handle karta hai?"],
+    ["React", "Component dobara render kab hota hai? Effects kis liye hote hain?"],
+    ["Node.js aur Express", "Middleware kya hai? Errors kaise handle karte ho?"],
+    ["REST aur login", "JWT (ek signed login token) kaise kaam karta hai?"],
+    ["MongoDB", "Data kab embed karte ho aur kab link? Index kya hota hai?"],
+    ["Coding", "Arrays, strings ya maps use karne wali chhoti problem"]
+  ]},
+  {"text": "Ye role kahan tak le ja sakta hai"},
+  {"items": [
+    {"title": "Startup builder", "text": "Poore features end to end ship karta hai."},
+    {"title": "Product developer", "text": "Badhte web app me kaam jodta hai aur ek side me gehra hota jaata hai."},
+    {"title": "Freelancer", "text": "Clients ke liye sites aur dashboards banata hai."},
+    {"title": "Aage ke moves", "text": "Frontend ya backend specialist, AI full stack, ya technical lead."}
+  ]},
+  {"title": "Real life me", "text": "MERN developer us cook jaisa hai jo ek chhote cafe ki kitchen ek jaane-pehchane tools ke set se chalata hai. Starter, main aur dessert sab haath ke paas hain. Bade banquet hall me kaam specialists me baant diya jaata hai."},
+  {"text": "Jo job posts MERN likhti hain wo aam taur par \"JavaScript full stack\" ka matlab rakhti hain. Ye bhi padho ki wo aur kya maangte hain: TypeScript, Next.js aur SQL aksar dikhte hain."},
+  {"q": "Tum soch rahe ho ki favourites sirf browser me store karein ya MongoDB me. User unhe doosre phone par bhi dekhna chahta hai. Sahi kya hai?", "options": ["Database me, API ke through", "Sirf browser me", "CSS file me", "Page title me"], "why": "Jo data user ke saath devices ke beech chalna chahiye use server side par store karna padta hai."},
+  {"title": "Khud try karo", "text": "\"Favourite remove karna\" design karo. Method aur address likho, checks, database operation aur reply bhi. Sahi jawab me `DELETE /favourites/:dishId` aata hai, login zaroori hota hai, sirf us user ka apna record delete hota hai, aur agar wo pehle hi hat chuka ho tab bhi success status wapas milta hai."},
+  {"title": "Interview angle", "items": [
+    {"q": "Tumne apne project ke liye MERN kyun chuna?", "a": "Asli wajah batao: poore app me ek language, jaldi build hota hai, aur document shape tumhare data se match karta tha. Ek limit bhi batao jo tumne notice ki."},
+    {"q": "Tumhare app me user login karta hai to kya hota hai?", "a": "Screen details HTTPS par bhejti hai, server unhe stored password hash se check karta hai, phir ek session cookie ya token wapas deta hai jo aage ki requests saath le jaati hain."},
+    {"q": "Ek endpoint ko protect kaise karte ho?", "a": "Handler chalne se pehle ek middleware login verify karta hai, aur handler ye bhi check karta hai ki ye user is record ko chhune ka haqdaar hai ya nahi."}
+  ]},
+  {"items": [
+    "MERN matlab **MongoDB, Express, React aur Node.js**.",
+    "Ek language, JavaScript, screen se database tak sab cover karti hai.",
+    "Order: web basics, React, Node aur MongoDB, login, phir DSA.",
+    "SQL bhi seekho: bahut saari jobs me expected hota hai.",
+    "Deploy kiya hua app jise tum explain kar sako, tumhara sabse achha proof hai."
+  ]}
+ ]
+}

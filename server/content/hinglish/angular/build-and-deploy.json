@@ -1,0 +1,132 @@
+{
+ "title": "Build aur Deploy karna",
+ "summary": "Release files banao, environments configure karo, routes ko sahi se serve karo aur Angular ko up to date rakho.",
+ "part": "Part 6 · Production ready",
+ "blocks": [
+  {"text": "ng build"},
+  {"text": "Browsers tumhara TypeScript aur templates jaise likhe hain waise nahi chala sakte. `ng build` unhe plain JavaScript me compile karta hai, unused code hata deta hai aur files chhoti kar deta hai. Angular ka compiler templates ko pehle se hi code me badal deta hai, ise **AOT** compilation kehte hain, to bahut saari template galtiyan users ke liye fail hone ki jagah build me hi fail ho jati hain."},
+  {"title": "Source se users tak", "steps": [
+    {"label": "src/", "sub": "TS, HTML, CSS"},
+    {"label": "ng build", "sub": "compile, shrink"},
+    {"label": "dist/shop-app/browser", "sub": "static files"},
+    {"label": "Web server", "sub": "ya CDN"}
+  ]},
+  {"text": "Output **static files** hota hai: aisi files jo server jaisi hain waisi bhej deta hai. **CDN** servers ka network hai jo copies users ke paas rakhta hai. File names me unke content se bana chhota code hota hai, to browsers unhe lambe time tak cache kar sakte hain aur phir bhi nayi release pakad lete hain."},
+  {"title": "terminal", "notes": [
+    {"text": "Default se production configuration use karta hai"},
+    {"text": "index.html, main-*.js, styles-*.css aur har lazy part ke liye ek chunk"},
+    {"text": "Build problem debug karne ke liye readable output"}
+  ]},
+  {"text": "Build **budgets** bhi check karta hai: `angular.json` me set kiye size limits. Pehla download bahut bada ho jaye to ye warn karta hai ya fail hota hai. Warning ko ek sawaal samjho, aisa number nahi jise badha diya jaye."},
+  {"text": "Ye dhoondhna ki bundle bada kya bana raha hai"},
+  {"items": [
+    {"title": "Build output padho", "text": "`ng build` har file ko uske raw aur estimated transfer size ke saath list karta hai, initial aur lazy me baantkar."},
+    {"title": "Details maango", "text": "`ng build --stats-json` likhta hai ki har file me kya gaya."},
+    {"title": "Andar dekho", "text": "Us file ko esbuild bundle analyzer jaise analyser me load karo. Bade libraries alag se dikhte hain."},
+    {"title": "Hatao ya replace karo", "text": "Jis page ko library chahiye use lazy load karo, hisse ko `@defer` me wrap karo, ya kuch chhota use karo."}
+  ]},
+  {"text": "Environments"},
+  {"text": "Development aur production ko aksar alag settings chahiye hoti hain, jaise API address. Files aur replacement rules banane ke liye `ng generate environments` chalao."},
+  {"title": "src/environments/", "notes": [
+    {"text": "Production value"},
+    {"text": "Dev proxy ke through jata hai"},
+    {"text": "Hamesha base file import karo. Build use tumhare liye swap kar deta hai."}
+  ]},
+  {"title": "Browser me kuch bhi secret nahi hota", "text": "In files ka sab kuch har visitor ko bhej diya jata hai. Database passwords ya private API keys kabhi yahan mat rakho. Secrets server par rakho."},
+  {"text": "Built files kholo aur ek baar apni API key search karo. Agar tumhe mil gayi, to kisi ko bhi mil jayegi."},
+  {"text": "File names me codes kyun hote hain"},
+  {"title": "Nayi release ke baad wapas aane wala visitor", "messages": [
+    {"text": "GET /index.html (hamesha pooch lo)"},
+    {"text": "naya index.html jo main-B7.js ka naam leta hai"},
+    {"text": "main-A3.js cached hai lekin ab naam me nahi hai"},
+    {"text": "GET /main-B7.js"},
+    {"text": "naya code, ek saal ke liye cache karo"}
+  ], "caption": "Yahan file names chhote kiye gaye hain. Jo chunks badle nahi unke naam wahi rehte hain aur wo dobara download nahi hote."},
+  {"title": "Output ke liye caching rules", "head": ["File", "Cache-Control", "Kyun"], "rows": [
+    ["`index.html`", "`no-cache`", "ise har baar check hona chahiye, kyunki ye baaki files ke naam batata hai"],
+    ["`main-*.js`, `chunk-*.js`, `styles-*.css`", "`max-age=31536000, immutable`", "badli hui file ko naya naam milta hai"],
+    ["`public/` me bina code wali images", "thoda sa time", "content badalne par bhi naam wahi rehta hai"]
+  ]},
+  {"text": "Refresh wali problem"},
+  {"text": "Click karke `/orders` par jaana kaam karta hai, lekin wahan refresh karne par 404 aata hai. Server `orders` naam ki file dhoondhta hai, jo hai hi nahi. Use anjaan paths ke liye `index.html` bhejna chahiye aur Angular router ko sambhalne dena chahiye. Ye **SPA fallback** hai."},
+  {"title": "Deep link refresh karna", "messages": [
+    {"text": "GET /orders"},
+    {"text": "aisi koi file nahi, index.html bhejo"},
+    {"text": "app shuru hoti hai"},
+    {"text": "Orders page draw karti hai"}
+  ]},
+  {"tabs": [
+    {"label": "nginx", "notes": [
+      {"text": "API calls ko backend par forward karo, taaki browser ko ek hi origin dikhe"},
+      {"text": "File maujood ho to wo serve karo, warna index.html"}
+    ]},
+    {"label": "Express 5", "notes": [
+      {"text": "Asli files serve karta hai"},
+      {"text": "Baaki sab ko index.html milta hai. API routes pehle register hone chahiye."}
+    ]},
+    {"label": "Spring Boot", "notes": [
+      {"text": "Apne Angular paths list karo. Build output ko src/main/resources/static me copy karo."},
+      {"text": "Browser me wahi address rakhte hue app serve karo"}
+    ]}
+  ]},
+  {"text": "Ek container image"},
+  {"text": "**Container image** ek app ko us sab ke saath package karti hai jo use chalane ke liye chahiye. Aam Angular image Node se build hoti hai, phir sirf output ko ek chhoti nginx image me rakhti hai."},
+  {"title": "Dockerfile", "notes": [
+    {"text": "Bilkul wahi install karta hai jo lock file kehti hai"},
+    {"text": "Ek fresh chhoti image: Node aur source code peeche chhod diye jate hain"},
+    {"text": "Sirf built files copy karo"}
+  ]},
+  {"text": "Firebase, Netlify ya Vercel jaise static hosts bhi chalte hain, usi fallback rule ke saath. `ng deploy` ek plugin ke zariye publish kar sakta hai jo `ng add` se add hota hai."},
+  {"text": "SSR aur current rehna"},
+  {"title": "Rendering ke choices", "head": ["Mode", "HTML kahan banta hai", "Kis liye achha"], "rows": [
+    ["Client side", "Browser me", "Login ke peeche wale dashboards"],
+    ["Server-side rendering (SSR)", "Har request par server par", "Wo pages jinhe search visibility aur fresh data chahiye"],
+    ["Prerendering (SSG)", "Build time par", "Docs, marketing pages"]
+  ]},
+  {"text": "`ng add @angular/ssr` server rendering add karta hai. Phir browser page ko **hydrate** karta hai: wo pehle se maujood HTML ko dobara draw karne ki jagah usme behaviour jod deta hai. SSR ke saath, jo code `window` ya `localStorage` use karta hai wo sirf browser me chalna chahiye, jaise `afterNextRender` ke andar."},
+  {"title": "Real life me", "text": "Client rendering flat-pack furniture ghar par assemble karne ke liye deliver karti hai. Server rendering use assembled deliver karti hai, aur hydration us lamp ko plug in karna hai jo usme pehle se laga hua tha."},
+  {"title": "Upgrade karna", "notes": [
+    {"text": "List karta hai ki kya update ho sakta hai"},
+    {"text": "Code migrations bhi chalata hai. Ek baar me ek major version aage badho."}
+  ]},
+  {"text": "Angular lagbhag har chhe mahine me naya major version release karta hai. Aksar upgrade karna boring hota hai. Ek saath chaar versions upgrade karna ek poora project hai."},
+  {"text": "Release dabane se pehle"},
+  {"text": "Jo build tumhare laptop par chalta hai wo users ke liye phir bhi fail ho sakta hai. Production output ek baar chalao, sirf `ng serve` nahi, aur main journeys ghoom kar dekho. Ek chhoti likhi hui checklist tumhe wahi galti do baar karne se bacha leti hai."},
+  {"title": "Release checklist", "head": ["Check", "Kyun"], "rows": [
+    ["`ng test --no-watch` pass hota hai", "Toota hua behaviour jaldi pakdo"],
+    ["`ng build` me koi budget warning nahi", "Pehla load fast rehta hai"],
+    ["Deep link refresh karo", "SPA fallback confirm hota hai"],
+    ["API address production wala hai", "`localhost` ko calls se bachata hai"],
+    ["`index.html` lambe time ke liye cached nahi hai", "Users ko nayi release milti hai"],
+    ["Pichle version par wapas jaane ka tarika", "Buri release jaldi undo ho jati hai"]
+  ]},
+  {"text": "**CI pipeline** ek script hai jo server har change par chalata hai: `npm ci` se install, test, build, phir publish. Ise ye steps chalane do, taaki releases is par depend na karein ki koi ek insaan unhe yaad rakhe."},
+  {"q": "Deployed Angular app tab kaam karti hai jab tum click karke `/profile` par jate ho, lekin us page ko refresh karne par 404 aata hai. Fix kya hai?", "options": ["Development configuration se rebuild karo", "Server ko configure karo ki anjaan paths par `index.html` return kare", "Angular router hata do", "Ek route guard add karo"], "why": "Server ke paas `profile` naam ki file nahi hai. Fallback ke saath app load hoti hai aur router path handle karta hai."},
+  {"q": "Kya Angular environment file me private payment secret key rakhna safe hai?", "options": ["Haan, build ise encrypt kar deta hai", "Haan, agar build minified ho", "Haan, sirf production file me", "Nahi, uske andar ka sab kuch browser ko bhej diya jata hai"], "why": "Download hua JavaScript koi bhi padh sakta hai. Secrets server par hi rehne chahiye."},
+  {"text": "Settings jo rebuild kiye bina badlein"},
+  {"text": "Environment files build me pak jati hain. Agar ek hi build ko pehle testing me aur phir production me chalana ho, to uski jagah startup par ek chhoti JSON file load karo."},
+  {"title": "app.config.ts", "notes": [
+    {"text": "Angular app draw karne se pehle iske khatam hone ka wait karta hai. Ye Observable ya Promise leta hai."},
+    {"text": "config.json public/ me rehti hai aur har server ki apni copy ho sakti hai. Ye public hai, to koi secrets nahi."}
+  ]},
+  {"title": "Symptom, cause, fix", "head": ["Tumhe kya dikhta hai", "Possible cause", "Fix"], "rows": [
+    ["Blank page, `main-*.js` ke liye 404", "app sub-folder se serve ho rahi hai", "`--base-href /shop/` ke saath build karo"],
+    ["nginx apna welcome page dikhata hai", "galat folder copy kiya", "`dist/<name>/browser` copy karo"],
+    ["API calls HTML return karti hain", "fallback ne `/api` pakad liya", "`/api` ka rule define karo"],
+    ["Users ko ab bhi purani app dikhti hai", "`index.html` cached hai", "us par `Cache-Control: no-cache`"],
+    ["`window is not defined`", "server rendering ke dauran browser API use hui", "`afterNextRender` me le jao"]
+  ]},
+  {"title": "Khud try karo", "text": "`ng build` chalao, output folder ko kisi bhi static server se serve karo, phir deep link kholo aur refresh karo. Ye sahi tab hai jab fallback ke bina pehle 404 dikhe, aur fallback configure karne ke baad page load ho jaye."},
+  {"items": [
+    {"q": "AOT compilation kya hai?", "a": "Ahead-of-time compilation build ke dauran Angular templates ko JavaScript me badal deta hai. Browser ko kam kaam karna padta hai, bundles chhote hote hain kyunki compiler ship nahi hota, aur template errors jaldi pakde jate hain."},
+    {"q": "Har environment ki alag settings kaise manage karte hain?", "a": "`ng generate environments` se bani environment files ko `angular.json` me `fileReplacements` ke saath use karo. Jin settings ko rebuild kiye bina badalna ho unke liye startup par config file load karo. Dono me se kisi me bhi secrets kabhi mat rakho."},
+    {"q": "SSR aur client-side rendering me kya difference hai?", "a": "Client rendering me server lagbhag khali page bhejta hai aur browser use banata hai. SSR me server ready HTML bhejta hai, jo content jaldi dikhata hai aur search indexing me madad karta hai, phir app use hydrate karti hai. SSR ko server runtime chahiye aur browser-only APIs ke saath dhyaan rakhna padta hai."}
+  ]},
+  {"items": [
+    "`ng build` static files `dist/<name>/browser` me likhta hai.",
+    "Environment files builds ko configure karti hain aur public hoti hain.",
+    "SPA fallback hamesha set up karo.",
+    "`ng update` se ek baar me ek major version update karo."
+  ]}
+ ]
+}

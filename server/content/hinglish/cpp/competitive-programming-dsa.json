@@ -1,0 +1,107 @@
+{
+ "title": "Competitive Programming and DSA in C++",
+ "summary": "Limits padho, sahi structure chuno, aur core patterns ko tezi se aur sahi likho.",
+ "part": "Part 5 · Interview ready",
+ "blocks": [
+  {"text": "Coding round kaisa dikhta hai"},
+  {"text": "Tumhe ek problem statement milta hai, input ka format, output ka format aur **limits**, jaise `n` up to 200,000. Judge hidden tests par tumhara program chalata hai aur output ko bilkul exact compare karta hai. Program sahi bhi hona chahiye aur time par khatam bhi, aksar 1 ya 2 seconds me."},
+  {"text": "**DSA** ka matlab data structures and algorithms: data ko arrange karne ke tareeke aur us par chalne wale step by step methods. C++ yahan popular hai kyunki ye fast hai aur STL zyadatar structures bane-banaye deta hai."},
+  {"title": "Vehicle chunna", "text": "200 metre ke liye paidal chalte ho, 2,000 kilometre ke liye flight pakadte ho. Limits batate hain ki doori kitni hai, aur doori batati hai ki kaunsa tareeka time par pahunchega."},
+  {"title": "Kisi bhi problem ke liye ek shaant routine", "steps": [
+    {"label": "Limits padho", "sub": "n kitna bada hai?"},
+    {"label": "Brute force", "sub": "pehle wo bolo"},
+    {"label": "Waste dhoondo", "sub": "baar baar hota kaam"},
+    {"label": "Behtar idea", "sub": "structure ya pattern"},
+    {"label": "Edges test karo", "sub": "empty, ek, huge"}
+  ]},
+  {"text": "Limits ko algorithm chunne do"},
+  {"text": "Ek mota andaza: computer ek second me lagbhag 100 million simple steps karta hai. `n` ko complexity me daalo aur dekho ki fit hota hai ya nahi."},
+  {"title": "Limits se complexity", "head": ["Sabse bada n", "Jo complexity fit hoti hai", "Typical technique"], "rows": [
+    ["lagbhag 10 ya 12", "`O(n!)`", "Saare orders try karo"],
+    ["lagbhag 20 se 25", "`O(2^n)`", "Saare subsets try karo"],
+    ["lagbhag 500", "`O(n^3)`", "Teen nested loops, kuch DP"],
+    ["lagbhag 5,000", "`O(n^2)`", "Saare pairs"],
+    ["lagbhag 200,000 se 1,000,000", "`O(n log n)`", "Sorting, heaps, binary search"],
+    ["10 million aur zyada", "`O(n)` ya `O(log n)`", "Ek pass, ya maths"]
+  ]},
+  {"text": "Template aur fast input"},
+  {"title": "template.cpp", "notes": [
+    {"text": "C++ streams ko C output ke saath coordinate karne se rokta hai. Bahut tez hota hai. Iske baad `printf` ke saath mix mat karo."},
+    {"text": "Har read se pehle output flush mat karo."},
+    {"text": "Size input se lo."}
+  ]},
+  {"text": "Upar ka output input `5` ke baad `8 3 9 1 5` ke liye hai. Kai solutions me `#include <bits/stdc++.h>` dikhega: ek GCC header jo sab kuch include karta hai. Contests me ye kaam ka hai, par standard C++ nahi hai, aur kisi project ya zyadatar interviews me iski jagah nahi."},
+  {"text": "Pattern 1: hash map lookup"},
+  {"text": "Two sum: do aisi positions dhoondo jinki values ka sum target ho. Brute force har pair try karta hai, `O(n^2)`. Behtar: ek baar walk karte hue har value yaad rakho, aur poochho ki jo partner chahiye wo pehle dekha ja chuka hai kya."},
+  {"title": "two-sum.cpp", "notes": [
+    {"text": "Jo partner humein chahiye."},
+    {"text": "Wo index jahan wo dekha gaya tha."},
+    {"text": "Check karne ke baad store karo, taaki element khud ke saath pair na bane."}
+  ]},
+  {"title": "Target 9 ke liye trace", "head": ["`i`", "`a[i]`", "Chahiye", "Pehle dekha?", "Baad me map"], "rows": [
+    ["0", "2", "7", "nahi", "{2:0}"],
+    ["1", "11", "-2", "nahi", "{2:0, 11:1}"],
+    ["2", "7", "2", "haan, 0 par", "return (0, 2)"]
+  ]},
+  {"text": "Pattern 2: sliding window"},
+  {"text": "Bina repeat wale characters ki sabse lambi run. Ek window `[left, right]` rakho. Use right se badhao, aur jab koi character repeat ho, to `left` ko uski pichli position ke aage kudao."},
+  {"title": "window.cpp", "notes": [
+    {"text": "Har character aakhri baar kahan dekha gaya."},
+    {"text": "`left` sirf aage badhta hai."},
+    {"text": "Current window ki length."}
+  ]},
+  {"title": "abcabc par window", "rows": [{"label": "right = 2"}, {"label": "right = 3"}]},
+  {"text": "Pattern 3: answer par binary search"},
+  {"text": "Jab tum test kar sako ki \"kya `x` kaafi hai?\" aur har bada `x` bhi kaafi ho, to `x` par hi search karo. Example: sabse chhoti daily capacity jisse saare parcels, order me, `d` din me ship ho jayein."},
+  {"title": "capacity.cpp", "notes": [
+    {"text": "Isse chhota kuch bhi sabse bhaari parcel nahi utha sakta."},
+    {"text": "`low + high` ke overflow se bachata hai."},
+    {"text": "`mid` kaam karta hai, to use candidate ki tarah rakho."}
+  ]},
+  {"text": "Pattern 4: graphs aur BFS"},
+  {"text": "**Graph** points (nodes) ka set hai jo lines (edges) se jude hote hain. Ise **adjacency list** me store karo: har node ke liye uske neighbours ki list. **Breadth first search** nodes ko level by level queue se visit karta hai, aur isliye start se sabse kam edges wala raasta dhoondh leta hai."},
+  {"title": "Code wala graph", "caption": "Code me edges dono taraf kaam karte hain."},
+  {"title": "bfs.cpp", "notes": [
+    {"text": "Har node ke liye ek neighbour list."},
+    {"text": "-1 ka matlab visit nahi hua."},
+    {"text": "Push karte waqt mark karo, taaki har node queue me ek hi baar aaye."}
+  ]},
+  {"text": "Pattern 5: dynamic programming"},
+  {"text": "**Dynamic programming** (DP) problem ko uske chhote versions ke jawabon se solve karta hai, aur unhe store karta hai taaki kuch bhi do baar compute na ho. Example: kam se kam coins jo ek amount banayein."},
+  {"title": "coins.cpp", "notes": [
+    {"text": "Ek value jiska matlab hai: abhi possible nahi."},
+    {"text": "Ek coin `c` use karo, plus baaki banane ka sabse achha tareeka."}
+  ]},
+  {"title": "Table bharti hui", "caption": "Pehle 4 chunne wala greedy choice 3 coins use karta. DP 3 + 3 dhoondh leta hai.", "rows": [{"label": "amount"}, {"label": "coins"}]},
+  {"title": "Har zarurat ke liye structure", "head": ["Problem kehti hai", "Ye uthao"], "rows": [
+    ["Pehle dekha hai, pair, frequency", "`unordered_map`, `unordered_set`"],
+    ["Contiguous subarray ya substring", "Sliding window, prefix sums"],
+    ["Sorted, ya sabse chhoti value jo kaam kare", "Binary search"],
+    ["Top k, baar baar sabse chhota", "`priority_queue`"],
+    ["Matching brackets, next greater", "`stack`"],
+    ["Barabar steps ke saath shortest path", "`queue` ke saath BFS"],
+    ["Ways ginna, choices ke saath minimum cost", "DP"]
+  ]},
+  {"title": "Answer reject kyun hota hai", "head": ["Verdict", "Sambhavit wajah", "Fix"], "rows": [
+    ["Wrong answer", "Overflow, ya edge case", "`long long`, n = 1 test karo"],
+    ["Time limit exceeded", "Complexity zyada, `endl`, parameters me copies", "Limits ki table dekho, by reference pass karo"],
+    ["Runtime error", "Index out of range, khaali `top()`, bahut gehri recursion", "Bounds check karo, apna stack use karo"],
+    ["Memory limit exceeded", "Bahut bada 2D table", "Sirf aakhri row rakho"]
+  ]},
+  {"text": "Interview me kuch smart bolne se pehle brute force aur uska cost batao. Isse dikhta hai ki tumne problem samjhi hai, aur improve karne ke liye tumhare paas kuch hota hai."},
+  {"title": "Khud try karo", "text": "Brackets ki ek string do. `std::stack<char>` use karke `yes` print karo agar har bracket sahi order me band hota hai. `([]{})` ka `yes`, `(]` ka `no`, aur `((` ka `no` aana chahiye."},
+  {"q": "n 200,000 tak hai. 1 second me kaunsa approach realistic hai?", "options": ["`O(n^2)`", "`O(n log n)`", "`O(2^n)`", "`O(n^3)`"], "why": "`n^2` 40 billion steps hai. `n log n` lagbhag 3.6 million hai."},
+  {"q": "Breadth first search kaunsa structure use karta hai?", "options": ["Stack", "Queue", "Sirf set", "Priority queue"], "why": "First in, first out nodes ko level by level visit karta hai."},
+  {"title": "Interview questions", "items": [
+    {"q": "Contests me `unordered_map` slow kyun ho sakta hai?", "a": "Bahut saari keys ek hi bucket me aa sakti hain, jisse har operation `O(n)` ho jata hai, aur kuch tests jaan-bujhkar aisa karne ke liye bane hote hain. `std::map` `O(log n)` guarantee karta hai."},
+    {"q": "`a * b % m` me overflow se kaise bachte ho?", "a": "Multiplication ke liye `long long` use karo, aur pehle har factor ko `m` se modulo reduce kar do. 64 bits ke paas ke factors ke liye wider type chahiye."},
+    {"q": "BFS ya DFS?", "a": "Jab saare edges ka cost barabar ho, BFS shortest paths dhoondhta hai. DFS sab kuch explore karne, cycles aur backtracking ke liye natural hai."}
+  ]},
+  {"items": [
+    "Limits batate hain ki kitni complexity afford kar sakte ho",
+    "Bade input ke liye stream syncing band karo",
+    "Patterns seekho: hashing, window, binary search, BFS, DP",
+    "Overflow, bounds aur khaali containers par nazar rakho"
+  ]}
+ ]
+}

@@ -1,0 +1,143 @@
+{
+ "title": "Arrays aur strings",
+ "summary": "Wo do structures jinse interview ke 40% questions aate hain: ye memory me kaise rehte hain, kya sasta hai, kya nahi, aur in-place tricks.",
+ "part": "Part 1 · Foundations",
+ "blocks": [
+  {"text": "Array kya hota hai"},
+  {"text": "**Array** values ki ek ordered row hai. Har value ka ek position number hota hai jise **index** kehte hain, jo 0 se shuru hota hai. To 5 items ke array me indices 0 se 4 tak chalte hain."},
+  {"title": "const nums = [10, 20, 30, 40, 50]", "rows": [{"label": "index"}, {"label": "value"}]},
+  {"title": "arrayBasics.js", "notes": [
+    {"text": "Sasta: kisi aur ko hilna nahi padta"},
+    {"text": "Mehenga: har maujood item ek step right khiskta hai"},
+    {"text": "Arguments: kahan, kitne delete karne hain, kya insert karna hai"},
+    {"text": "Dono start se, ek-ek item karke search karte hain"}
+  ]},
+  {"title": "Aise socho", "text": "Numbered lockers ki ek row. Number pata ho to seedha wahin pahunch jate ho. Lekin row ke beech me ek naya locker ghusana ho to uske baad ke har locker ko ek jagah aage khiskana padega."},
+  {"text": "Arrays tez kyun hain (aur kahan dard dete hain)"},
+  {"text": "Memory ko numbered boxes ki ek bahut lambi row samjho. Classic array ek **contiguous block** hota hai: uske items ek-doosre ke bagal me rehte hain. Element `i` `start + i × size` par hota hai, to computer seedha wahan kud jata hai. Isiliye `arr[i]` `O(1)` hai. Padosi items processor ki chhoti tez memory (**cache**) me saath-saath load bhi ho jate hain, jisse arrays par loops tez chalte hain. (JavaScript arrays andar se zyada flexible hain, lekin ye costs sahi model hain.)"},
+  {"text": "Tight packed hone ki keemat: **beech me insert ya delete karne ka matlab hai uske baad ki har cheez ko shift karna**. End me add karna sasta hai, front me nahi."},
+  {"title": "Index 2 par 99 insert karo → right ki sab cheezein shift hoti hain", "rows": [{"label": "pehle"}, {"label": "baad me"}], "caption": "Teen elements ko hilna pada. Worst case me (index 0 par insert) saare n hilte hain → O(n)."},
+  {"title": "Array operations ki cost", "head": ["Operation", "Cost", "Note"], "rows": [
+    ["`arr[i]` read / write", "`O(1)`", "seedha address arithmetic"],
+    ["`push` / `pop` (end)", "`O(1)` amortized", "kabhi-kabhi resize"],
+    ["`unshift` / `shift` (front)", "`O(n)`", "sab kuch shift hota hai (engines optimise kar sakte hain, par is par bharosa mat karo)"],
+    ["`splice(i, ...)` beech me", "`O(n)`", "shifting"],
+    ["`indexOf` / `includes`", "`O(n)`", "linear scan"],
+    ["`slice`, `concat`, spread", "`O(n)`", "data ki copy banate hain"],
+    ["`sort()`", "`O(n log n)`", "JS ka default sort STRINGS ki tarah sort karta hai, compare function do"]
+  ]},
+  {"title": "JS sort ka jaal", "text": "`[10, 9, 1].sort()` ka result `[1, 10, 9]` aata hai kyunki wo strings ki tarah compare karta hai. Numbers ke liye hamesha `arr.sort((a, b) => a - b)` likho. Ye bhi yaad rakho ki `sort` original array ko **mutate** karta hai."},
+  {"text": "Array kaise badhta hai"},
+  {"text": "Packed block ka size fixed hota hai, to `push` kaam kaise karta rehta hai? **Dynamic array** (jaise JavaScript arrays, Python lists aur Java `ArrayList` behave karte hain) abhi ki zarurat se zyada jagah reserve karke rakhta hai. **Capacity** wo reserved jagah hai; **length** wo items ki ginti hai jo use me hain."},
+  {"title": "push ke andar kya hota hai", "steps": [
+    {"label": "push(x)"},
+    {"label": "free slot hai?", "sub": "length < capacity"},
+    {"label": "full ho to: bada block", "sub": "saare n items copy karo"},
+    {"label": "x likho", "sub": "length + 1"}
+  ], "edges": ["check", "sirf full hone par", ""], "caption": "Copy O(n) hai lekin kabhi-kabhi hoti hai, kyunki naya block purane se kaafi bada hota hai. Bahut saare pushes par average karo to har push O(1) hai."},
+  {"text": "Pattern 1: write pointer ke saath in-place kaam"},
+  {"text": "Bahut saare array questions kehte hain \"`O(1)` extra space me karo\". Trick ye hai: ek index se **read** karo aur doosre se **write**. Reader sab kuch scan karta hai; writer tabhi aage badhta hai jab hum koi element rakhte hain. Example: saare zeroes ko end me bhej do aur baaki ka order wahi rakho."},
+  {"text": "Array par do ungliyan socho. **Read** wali ungli har box par jaati hai. **Write** wali ungli us pehle box par intezaar karti hai jo \"achhi\" value ke liye abhi khali hai. Jab bhi read ko rakhne layak kuch milta hai, wo use write ko de deti hai, aur write ek step aage badhta hai."},
+  {"title": "Dry run: moveZeroes([0, 1, 0, 3, 12])", "rows": [{"label": "start"}, {"label": "read=1: swap"}, {"label": "read=3: swap"}, {"label": "read=4: swap"}], "caption": "Jab read zero par aata hai (0 aur 2) tab kuch nahi hota. Highlighted cells final hain."},
+  {"title": "moveZeroes.js", "notes": [
+    {"text": "`write` se pehle ka sab kuch pehle se final, zero-free prefix hai"},
+    {"text": "Swap karo (overwrite nahi) taaki zeroes apne aap peeche chale jayein"},
+    {"text": "Write tabhi badhao jab non-zero rakha ho. Agar read === write hai to swap ek harmless no-op hai"}
+  ]},
+  {"text": "Complexity: ek pass → `O(n)` time, `O(1)` space. Yahi read/write idea *sorted array se duplicates hatana*, *element remove karna*, aur *pivot ke around partition karna* (sorting lecture me quicksort use karta hai) solve karta hai."},
+  {"text": "Pattern 2: reverse tricks (array rotate karna)"},
+  {"text": "`[1..7]` ko `k = 3` se right rotate karo. Naya array banana aasaan hai par `O(n)` space leta hai. Elegant in-place method ye hai: **pehle sab reverse karo, phir dono parts ko reverse karo**."},
+  {"title": "Teen reversals se 3 se right rotate karna", "rows": [{"label": "start"}, {"label": "1. sab reverse"}, {"label": "2. pehle k reverse"}, {"label": "3. baaki reverse"}], "caption": "Aakhri k items ko aage pahunchna hai. Sab reverse karne se wo aage aa jate hain (ulte); do chhote reversals se orientation theek ho jata hai."},
+  {"title": "rotate.js", "notes": [
+    {"text": "k >= n hone par ye line bhoolna classic bug hai"},
+    {"text": "Poora array reverse ho gaya"},
+    {"text": "Helper jo do converging pointers se a[l..r] reverse karta hai"}
+  ]},
+  {"q": "rotate([1,2,3,4,5,6,7], 10) ka result kya hoga?", "options": ["[1,2,3,4,5,6,7]", "[5,6,7,1,2,3,4]", "[4,5,6,7,1,2,3]", "error"], "why": "10 % 7 = 3, to ye 3 se rotate karne ke barabar hai → [5,6,7,1,2,3,4]."},
+  {"text": "Pattern 3: running state (Kadane's algorithm)"},
+  {"text": "Maximum subarray sum: sabse bade sum wala contiguous slice dhundho. Brute force saare `O(n²)` slices try karta hai. **Kadane** har element par ek hi sawaal puchta hai: *pichhle slice ko extend karna behtar hai, ya yahin se naya shuru karna?* Agar ab tak ka running sum negative hai, to wo sirf hume neeche kheenchta hai, isliye use chhod dete hain."},
+  {"title": "[-2, 1, -3, 4, -1, 2, 1, -5, 4] par Kadane", "rows": [{"label": "nums"}, {"label": "cur (yahan khatam hone wala best)"}, {"label": "ab tak ka best"}], "caption": "Index 3 par cur = max(4, -2 + 4) = 4: hum restart karte hain. Jeetne wala slice [4, -1, 2, 1] hai, sum 6."},
+  {"title": "kadane.js", "notes": [
+    {"text": "nums[0] se initialise karo, 0 se NAHI, warna all-negative array galat tareeke se 0 return karega"},
+    {"text": "Pichhla slice extend karo ya nums[i] se restart karo"},
+    {"text": "cur sirf ek candidate hai; best maximum yaad rakhta hai"}
+  ]},
+  {"text": "Kadane yaad rakhne ka tareeka: \"Ab tak ka sum negative hai? Chhodo aur naya shuru karo.\""},
+  {"text": "Pattern 4: left se aur right se dekho"},
+  {"text": "*Product of Array Except Self:* har position ke liye **baaki sabka** product return karo, division use kiye bina. Position `i` ke liye wo hai (uske left ka sab kuch) guna (uske right ka sab kuch). Left se ek pass pehla hissa bhar deta hai, right se ek pass dusre hisse ko multiply kar deta hai."},
+  {"title": "productExceptSelf.js", "notes": [
+    {"text": "nums[i] ko multiply karne SE PEHLE store karo, taaki i khud bahar rahe"},
+    {"text": "Wahi idea right se mirror karke"},
+    {"text": "O(n) time; sirf output array aur do numbers"}
+  ]},
+  {"title": "nums = [1, 2, 3, 4]", "rows": [{"label": "nums"}, {"label": "left ka product"}, {"label": "right ka product"}, {"label": "left x right"}], "caption": "Code \"right\" wali row ko doosre array ki jagah ek single variable me rakhta hai."},
+  {"text": "Majority element: Boyer-Moore voting"},
+  {"text": "Ek value **aadhe se zyada** baar aati hai; use `O(1)` memory me dhundho. Ek **candidate** aur ek counter rakho. Match karne wali value ek vote jodti hai, alag value ek vote kaat deti hai, aur counter 0 hone par agli value candidate ban jati hai. Majority ki copies baaki sabke milke se zyada hoti hain, isliye wo poori tarah cancel nahi ho sakti."},
+  {"title": "majority.js", "notes": [
+    {"text": "Koi candidate bacha nahi: current value ko apna lo"},
+    {"text": "Ek vote favour me, ya ek cancel"},
+    {"text": "Agar majority guaranteed nahi hai to candidate ko doosre pass me count karo"}
+  ]},
+  {"title": "Dry run: [2, 2, 1, 1, 1, 2, 2]", "head": ["x", "candidate", "baad me count"], "rows": [
+    ["2", "2", "1"],
+    ["2", "2", "2"],
+    ["1", "2", "1"],
+    ["1", "2", "0"],
+    ["1", "1", "1"],
+    ["2", "1", "0"],
+    ["2", "2", "1"]
+  ]},
+  {"text": "Strings: characters ke arrays, lekin ek pench ke saath"},
+  {"text": "JavaScript, Java aur Python me strings **immutable** hoti hain: ek character ko jagah par badal nahi sakte. JS me `s[0] = \"x\"` string ko nahi badalta (modules aur strict mode me error throw karta hai). Har \"modification\" ek nayi string banati hai, jo `O(n)` hai. To characters edit karne ho to array me convert karo, badlo, aur wapas join karo."},
+  {"text": "\"Immutable\" se log confuse hote hain kyunki `s = s + \"!\"` to saaf chalta hai. Wo line purani string ko edit nahi karti. Wo ek **bilkul nayi** string banati hai aur naam `s` ko usi par point kar deti hai. Purana text kabhi chhua hi nahi gaya."},
+  {"tabs": [
+    {"label": "JavaScript", "notes": [
+      {"text": "Strings immutable hain, isliye array ki copy par kaam karo"},
+      {"text": "End me ek join O(n) hai; result += ch baar-baar karna kuch languages me risky hai"}
+    ]},
+    {"label": "Java"},
+    {"label": "Python"}
+  ]},
+  {"text": "Frequency array se valid anagram"},
+  {"text": "Do strings anagrams hain agar unme same letters same counts ke saath hon. Dono ko sort karna `O(n log n)` me chalta hai. Counting `O(n)` hai: alphabet fixed hai (26 lowercase letters), isliye ek chhota array kaafi hai."},
+  {"title": "isAnagram.js", "notes": [
+    {"text": "Alag lengths kabhi anagram nahi ho sakti, sasta early exit"},
+    {"text": "Char codes se letter ko index 0..25 par map karo"},
+    {"text": "Ek loop a ke liye increment aur b ke liye decrement karta hai, barabar ho to cancel ho jate hain"},
+    {"text": "Space O(26) = O(1), time O(n)"}
+  ]},
+  {"text": "Palindromes: centre ke around expand karo"},
+  {"text": "**Palindrome** dono taraf se same padhta hai, jaise `level` ya `abba`. **Longest palindromic substring** dhundhne ke liye is baat ka use karo ki har palindrome ka ek beech hota hai. Har beech try karo (ek letter, ya do letters ke beech ka gap) aur jab tak dono taraf match ho, bahar ki taraf badhte jao."},
+  {"title": "longestPalindrome.js", "notes": [
+    {"text": "Edge par ya pehle mismatch par ruk jao"},
+    {"text": "Dono tarah ke beech chahiye, warna abba chhoot jata hai"},
+    {"text": "2n - 1 beech, har ek zyada se zyada n tak badhta hai: O(n²) time, answer ke alawa O(1) extra space"}
+  ]},
+  {"title": "Alphabet ke baare me hamesha pucho", "text": "Sirf lowercase? ASCII? Poora Unicode? Agar 26 letters hain to size 26 ka array use karo; agar kuch bhi ho sakta hai to `Map` use karo. Ye ek sawaal interview me maturity dikhata hai."},
+  {"title": "Off-by-one aur empty input", "text": "Apne loop bounds par bharosa karne se pehle `n = 0` aur `n = 1` check karo. Typical bugs: `i < n` ki jagah `i <= n`, `k` ka length se bada hona, `nums[-1]` access karna, aur Java me strings ko `==` se compare karna (`.equals` use karo)."},
+  {"q": "Interview me loop ke andar `s += ch` se string banana risky kyun maana jata hai?", "options": ["JS me ye kaam nahi karta", "Kai languages me har += string ko copy karta hai, jisse total kaam O(n²) ho jata hai", "Ye original string ko badal deta hai", "Ye recursion use karta hai"], "why": "Immutable strings ka matlab hai ki har concatenation pichhle saare characters copy kar sakta hai. JS engines ise optimise karte hain, lekin Java aur baaki nahi karte, isliye StringBuilder / array + join use karo."},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Likely cause", "Fix"], "rows": [
+    ["Sum me `NaN` ya `undefined`", "loop end se ek aage padh raha hai (`i <= n`)", "`i < n` use karo"],
+    ["Sort ke baad `[1, 10, 9]`", "default sort text ki tarah compare karta hai", "`sort((a, b) => a - b)`"],
+    ["Caller ka array achanak badal gaya", "`sort`, `reverse`, `splice` in place edit karte hain", "pehle copy karo: `[...nums]`"],
+    ["`k` bada ho to rotation galat", "`k` reduce nahi kiya", "`k %= n`"],
+    ["All-negative array me answer 0", "maximum 0 se shuru kiya", "`nums[0]` se shuru karo"],
+    ["Time limit exceeded", "loop ke andar `includes` ya `shift`", "Set ya index pointer use karo"]
+  ]},
+  {"title": "Khud try karo", "text": "**Sorted** array ke liye `removeDuplicates(nums)` likho, jo write pointer se use in place edit kare aur naya length `k` return kare. Sahi result: `[1, 1, 2, 2, 2, 3]` ke liye `3` return hota hai aur pehle teen items `1, 2, 3` hote hain. Phir check karo ki `[]` par 0 aur `[5]` par 1 aata hai."},
+  {"title": "Practice problems", "items": [
+    {"q": "Do sorted arrays ko ek sorted array me merge karo.", "a": "Teen pointers (i, j, k) use karo aur hamesha chhota head lo. O(n + m) time. Ye merge sort (sorting lecture) ka dil hai. Agar pehle array me peeche khali jagah hai aur usi me merge kar rahe ho, to overwrite se bachne ke liye PEECHE se bharo."},
+    {"q": "Best Time to Buy and Sell Stock (ek transaction).", "a": "Ek baar scan karo, ab tak ka `minPrice` track karo, aur har din candidate profit = price - minPrice. O(n) time, O(1) space. Ye bhes badal ke aaya Kadane hai."},
+    {"q": "Strings ke array ka Longest Common Prefix.", "a": "Pehli string ko prefix maano; har doosri string ke liye prefix tab tak chhota karo jab tak wo uske start se match na kare. Ya column-by-column compare karo. O(total characters)."},
+    {"q": "Interview: Loop ke andar arr.shift() khatarnak kyun hai?", "a": "Har shift O(n) hai, to n baar karne wala loop O(n²) ho jata hai. Iski jagah index pointer (head) ya asli queue use karo."}
+  ]},
+  {"items": [
+    "Arrays contiguous hote hain: index access O(1), beech me insert/delete O(n), end me push/pop O(1) amortized.",
+    "Read/write pointer = O(1) space me in-place filtering (move zeroes, remove duplicates).",
+    "Pehle sab reverse, phir parts reverse karne se in place rotate hota hai; hamesha k % n lo.",
+    "Kadane: cur = max(x, cur + x); all-negative input handle karne ke liye nums[0] se initialise karo.",
+    "Strings immutable hain, isliye arrays se edit karo aur end me ek baar join karo.",
+    "Fixed alphabet = size 26 ka frequency array, map nahi."
+  ]}
+ ]
+}

@@ -1,0 +1,151 @@
+{
+ "title": "Reliability: Rate Limiting, Circuit Breakers aur Observability",
+ "summary": "Availability ka maths, rate limiting, timeouts, jitter ke saath retries, circuit breakers, SLOs aur observability.",
+ "part": "Part 3 · Resilient Systems",
+ "blocks": [
+  {"text": "Cheezein fail hoti hain. Disk mar jaati hai, network packets drop karta hai, raat 2 baje koi dependency slow ho jaati hai. Reliable system wo nahi jo kabhi fail na ho, balki wo jo **gracefully fail ho aur jaldi recover kare**. Is lecture me wo tools hain jo ek failure ko sabke liye outage banne se rokte hain."},
+  {"text": "Availability ka maths aur redundancy"},
+  {"title": "\"Nines\" kitna downtime allow karte hain", "head": ["Availability", "Saal me down", "30 din me down"], "rows": [
+    ["99%", "~3.7 days", "~7.2 hours"],
+    ["99.9%", "~8.8 hours", "~43 minutes"],
+    ["99.99%", "~53 minutes", "~4.3 minutes"],
+    ["99.999%", "~5.3 minutes", "~26 seconds"]
+  ]},
+  {"title": "Parts ko combine karna (maan lo failures independent hain)", "head": ["Arrangement", "Math", "Result"], "rows": [
+    ["3 parts ek chain me, sab chahiye", "0.999 x 0.999 x 0.999", "99.7%"],
+    ["2 copies, ek bhi chal jaye to kaafi", "1 - (0.01 x 0.01)", "Do 99% parts se 99.99%"]
+  ]},
+  {"text": "Chain me har extra dependency availability ghatati hai, aur **redundancy** (spare copies) use badhati hai. Spare tab tak idle rah sakta hai jab tak zarurat na pade (**active-passive**), ya hamesha kaam share kar sakta hai (**active-active**). Spare par switch karna **failover** kehlata hai. Real failures aksar independent nahi hote: ek bad deploy saari copies ek saath tod deta hai."},
+  {"title": "Disaster recovery do numbers me", "text": "**RPO** (recovery point objective) ka matlab hai ki tum kitna recent data khone ko tayyar ho. **RTO** (recovery time objective) ka matlab hai ki dobara kaam shuru karne me kitna time lag sakta hai. Nightly backups ka matlab hai RPO 24 hours tak. Aur jis backup ko tumne kabhi restore nahi kiya, wo sirf ek ummeed hai."},
+  {"text": "Rate limiting aur load shedding"},
+  {"text": "**Rate limiter** ek client ko ek period me kitni requests allowed hain, ye cap karta hai, user, API key ya IP ke hisaab se. Extra requests ko **429 Too Many Requests** milta hai. **Load shedding** alag cheez hai: yahan server khud overloaded hai, isliye wo low-priority kaam reject karta hai (aksar 503 ke saath) taaki zaroori kaam zinda rahe."},
+  {"text": "Sabse common method **token bucket** hai: ek bucket me N tokens tak aate hain, wo ek steady rate se refill hota hai, aur har request ek token kharch karti hai. Baaki algorithms aur distributed version is topic ke aage wale **Rate Limiter case study** me hain."},
+  {"q": "Tumhari service teen dependencies ko call karti hai, har ek 99.9% available hai, aur teeno chahiye. Availability ka best case kya hai?", "options": ["99.9%", "Lagbhag 99.7%", "99.99%", "100%"], "why": "Chain me availabilities multiply hoti hain: 0.999 x 0.999 x 0.999 lagbhag 0.997 hai, aur ye tumhare apne failures ginne se pehle ki baat hai."},
+  {"text": "Timeouts aur retries (sahi tareeke se)"},
+  {"text": "Har network call ko ek **timeout** chahiye. Uske bina ek slow dependency connections, memory aur threads (kaam ki units) pakad ke baithi rehti hai, jab tak tumhare resources khatam na ho jaayein aur poori service freeze na ho jaye. Retries transient errors me madad karte hain, lekin naive retries struggle kar rahi service par load multiply kar dete hain aur **retry storm** bana dete hain."},
+  {"title": "timeout.js - slow call ko chhod do", "notes": [
+    {"text": "Ye dependency jawab dene me 2 seconds leti hai."},
+    {"text": "Is signal ke bina fetch tumhare user ke sabr se kahin zyada der wait karta rahega."}
+  ]},
+  {"text": "Timeout kitna lamba hona chahiye? Dependency ka normal p99 dekho aur uske upar thoda sensible margin rakho. Timeout ek kadvi sachchai bhi chhodta hai: **tumhe nahi pata kya hua**. Doosri taraf ne kuch kiya hi na ho, ya kaam poora kar diya ho aur sirf reply slow ho."},
+  {"items": [
+    "Sirf **idempotent** operations retry karo (GET, PUT, DELETE, ya idempotency key ke saath POST) aur sirf temporary errors par (timeouts, 502, 503, 429), 400 ya 404 par nahi. 429 ya 503 par agar `Retry-After` bheja gaya ho to usse follow karo.",
+    "**Exponential backoff** use karo: 100 ms, 200, 400, 800 ... wait karo.",
+    "**Jitter** (randomness) jodo taaki hazaaron clients ek hi taal me retry na karein.",
+    "**Max attempts** aur poora **deadline** set karo; deadline ko downstream propagate karo.",
+    "**Retry budget** rakho (jaise retries traffic ka maximum 10% hon) taaki layers ke beech amplification na ho."
+  ]},
+  {"text": "Socho 1,000 logon ki call ek hi second me kat gayi, aur sab exactly 1 second baad redial kar rahe hain. Line phir jam ho jaati hai, aur ye hamesha ek hi taal me chalta rehta hai. **Backoff** har wait ko pichhle se lamba bana deta hai. **Jitter** har insaan ko thoda alag time wait karwata hai, to wo ek wave ki tarah nahi aate."},
+  {"title": "retry.js - exponential backoff with full jitter", "notes": [
+    {"text": "Sirf temporary problems. 400 ya 404 har baar same tarah fail hoga."},
+    {"text": "Sabse lamba wait har attempt par double hota hai (100, 200, 400, 800 ms), aur cap lagaya hai taaki waits sane rahein."},
+    {"text": "Full jitter 0 aur us ceiling ke beech random delay chunta hai, jisse retries phail jaate hain."}
+  ]},
+  {"text": "Retries layers me kaise multiply hote hain"},
+  {"title": "Har layer 3 attempts tak karti hai", "root": {"label": "API: 1 user request", "children": [
+    {"label": "Service B, attempt 1", "sub": "C ko 3 calls, DB ko 9"},
+    {"label": "Service B, attempt 2", "sub": "DB ko 9 aur"},
+    {"label": "Service B, attempt 3", "sub": "DB ko 9 aur"}
+  ]}, "caption": "3 x 3 x 3 = ek click ke liye 27 database calls, aur wo bhi tab jab database pehle se struggle kar raha hai. Retry ek hi layer par karo, aam taur par user ke sabse paas wali ya failure ke sabse paas wali, saari layers par nahi."},
+  {"text": "Idempotency keys: retry ko safe banana"},
+  {"text": "Timeout ke baad wala doubt yaad hai? Payment me tum andaza nahi laga sakte. To client ek baar unique **idempotency key** banata hai, use request ke saath bhejta hai, aur har retry me **wahi** key bhejta hai. Server har key ke liye yaad rakhta hai ki usne kya kiya."},
+  {"title": "Reply kho gaya, paisa sirf ek baar gaya", "messages": [
+    {"text": "POST /payments  key=k-1"},
+    {"text": "key k-1 insert karo, 499 charge karo"},
+    {"text": "201 raaste me kho gaya"},
+    {"text": "retry  key=k-1"},
+    {"text": "k-1 pehle se maujood hai"},
+    {"text": "saved result"},
+    {"text": "201, same payment ID"}
+  ]},
+  {"title": "idempotency.js - rule ka chhota version", "notes": [
+    {"text": "Production me ye ek database table hoti hai jisme key par unique constraint hota hai, saare servers share karte hain, aur purani rows ek din ke baad hata di jaati hain."},
+    {"text": "Same key ke saath alag contents client ka bug hai. Use refuse karo, kisi unrelated result ko return mat karo."},
+    {"text": "Key charge khatam hone se pehle record hoti hai (beech me koi await nahi hai), isliye jo retry jaldi aa jaye wo usi kaam se jud jaata hai."}
+  ]},
+  {"text": "Ye sketch failed result ko bhi rakh leta hai. Real service har error ke hisaab se decide karti hai: agar pakka pata hai ki kuch nahi hua, to key release kar deti hai; agar pakka nahi pata (payment provider timeout ho gaya), to key ko pending state me rakhti hai aur provider se check karti hai."},
+  {"text": "Circuit breaker"},
+  {"text": "Agar koi dependency clearly down hai, to use baar baar hit karna time waste karta hai aur use down hi rakhta hai. **Circuit breaker** calls ko wrap karta hai aur bahut failures ke baad *trip* ho jaata hai, to callers turant fail ho jaate hain (ya fallback use karte hain) jab tak dependency recover karti hai. Bilkul tumhare ghar ke fuse box ke safety switch jaisa: wo bada nuksan rokne ke liye circuit kaat deta hai."},
+  {"title": "Circuit breaker state machine", "edges": [
+    {"label": "bahut zyada failures"},
+    {"label": "cool-down timer ke baad"},
+    {"label": "trial calls succeed"},
+    {"label": "ek trial fail"}
+  ]},
+  {"text": "Teeno states simple words me. **Closed**: sab normal hai, calls jaa rahi hain (haan, \"closed\" hi achhi wali state hai, jaise band electric circuit me current chalta hai). **Open**: \"koshish bhi mat karo\". **Half-open**: \"ek scout bhejo aur dekho wapas aata hai ya nahi\"."},
+  {"q": "Ek circuit breaker open hai aur uska cool-down abhi khatam hua hai. Wo agle step me kya karta hai?", "options": ["Poori tarah close ho jaata hai aur saara traffic ek saath bhej deta hai", "Jab tak koi service restart na kare, open hi rehta hai", "Ek trial call jaane deta hai, phir success par close hota hai ya failure par dobara open", "Open rehte waqt jo requests reject hui thi, un sab ko retry karta hai"], "why": "Ye half-open state hai: ek chhota sa test ki dependency recover hui ya nahi, bina use flood kiye."},
+  {"title": "circuit-breaker.js", "notes": [
+    {"text": "Fail fast: na network call, na waiting, thread turant free."},
+    {"text": "Cool-down ke baad ek request ko probe karne do ki dependency recover hui ya nahi."},
+    {"text": "Success sab kuch reset kar deta hai."},
+    {"text": "HALF_OPEN me ek failure circuit ko turant dobara open kar deta hai."}
+  ]},
+  {"text": "Ab class ko chalte hue dekho. `provider` function pehle toota hua hai aur phir recover hota hai. Class ko is code ke upar paste karo (uski last line hata do) aur file ko ES module ki tarah chalao, jaise `breaker-demo.mjs`."},
+  {"title": "breaker-demo.mjs - states badalte dekho", "notes": [
+    {"text": "Chhote numbers taaki tum dekh sako. Real values tumhare traffic par depend karti hain."},
+    {"text": "Provider phir se healthy hai, lekin breaker ko abhi pata nahi. Wo ab bhi refuse karta hai."},
+    {"text": "Cool-down ke baad ek trial jaane diya jaata hai, wo succeed hota hai, aur circuit close ho jaata hai."}
+  ]},
+  {"title": "Fallback ke saath jodo", "text": "Open hone par kuch kaam ka return karo: cached data, ek default recommendation list, ya saaf sa 'baad me try karo' message. Ise **graceful degradation** kehte hain: recommendations down hon tab bhi product search chalta rehta hai."},
+  {"text": "Ye version jaanbujhkar chhota rakha hai. Ye consecutive failures count karta hai, aur half-open me intezaar kar rahi har call ko jaane deta hai. Production libraries (jaise Node.js ke liye `opossum`) ek time window me failure rate track karti hain aur trial calls ko limit karti hain."},
+  {"text": "Bulkheads: ek feature kitna le sakta hai, ye limit karo"},
+  {"text": "Jahaaz ko sealed compartments me baanta jaata hai taaki ek leak use dubo na de. Software me, har tarah ke kaam ko connections ya concurrent calls ka apna limited hissa do."},
+  {"title": "bulkhead.js - reports checkout ko bhookha nahi rakh sakte", "notes": [
+    {"text": "Bina limit ke queue me lagane ke bajaye turant reject karo. Tezi se \"na\" kehna lambe hang se behtar hai."},
+    {"text": "Har feature ka apna counter hai, isliye teesri report fail hoti hai jabki checkout abhi bhi chalta hai."}
+  ]},
+  {"title": "Resilience toolbox", "head": ["Tool", "Kis se bachata hai", "Example"], "rows": [
+    ["Timeout", "Hung calls jo threads kha jaati hain", "Cache ko 300 ms, payment ko 2 s"],
+    ["Retry + backoff + jitter", "Transient blips", "Network reset"],
+    ["Circuit breaker", "Lambi chalne wali dependency outage", "Payment provider down"],
+    ["Bulkhead (alag compartments)", "Ek feature sab kuch use kar leta hai", "Har dependency ke liye alag connection pool"],
+    ["Rate limiting / load shedding", "Overload", "Collapse hone se pehle hi 429/503 return karo"],
+    ["Fallback / graceful degradation", "Partial failures", "Cached ya default content serve karo"],
+    ["Redundancy + failover", "Node, AZ, region ka loss", "Kai zones me database copies, standby LB"]
+  ]},
+  {"text": "Observability: pata hona ki kya ho raha hai"},
+  {"items": [
+    {"title": "Metrics", "text": "Time ke saath numbers: QPS, error rate, p50/p95/p99 latency, CPU. Sasta hai, alerts aur dashboards ke liye achha (Prometheus, Grafana). **Saturation** ka matlab hai ki koi resource kitna bhara hua hai."},
+    {"title": "Logs", "text": "Structured JSON events jisme request ID, user ID aur error details hon. Why jaanne ke liye achhe (ELK, Loki)."},
+    {"title": "Traces", "text": "Ek request ko services ke beech follow karna; har timed step ek *span* hota hai. Ye dhundhne ke liye achha hai ki time kahan ja raha hai (OpenTelemetry, Jaeger)."}
+  ]},
+  {"title": "Ek structured log line", "notes": [
+    {"text": "Wahi ID us request ne jis jis service ko chhua unke logs me dikhti hai, to tum poori kahani ek saath nikaal sakte ho."},
+    {"text": "Fields, sentences nahi: tum unhe filter aur graph kar sakte ho."}
+  ]},
+  {"title": "Us request ka trace: kis span ne time kha liya? (har cell ek span hai)", "rows": [
+    {"label": "span"},
+    {"label": "time"}
+  ], "caption": "Gateway aur checkout ke times me wo spans bhi shamil hain jinka wo wait karte hain. Payment call asli wajah hai: wo apne 2 s ke timeout par pahunch gayi."},
+  {"text": "Reliability ko numbers me define karo. **SLI** ek measured indicator hai (300 ms se kam me hone wali requests ka percentage). **SLO** uska target hai (30 din me 99.9%). **SLA** penalties wala contract hai. 100% aur SLO ke beech ka gap tumhara **error budget** hai: 99.9% mahine me lagbhag 43 minutes ke failure ki ijazat deta hai, aur use tum releases aur risk par kharch karte ho."},
+  {"title": "Error budget kharch karna: SLO 99.9% over 30 days", "head": ["Fail hone wali requests ka share", "Budget kitni tezi se jalta hai", "Budget khatam hone me", "Reaction"], "rows": [
+    ["0.1%", "1x", "30 days", "Bilkul target par"],
+    ["1%", "10x", "3 days", "Aaj hi kisi ko alert karo"],
+    ["10%", "100x", "lagbhag 7 hours", "Abhi kisi ko jagao"]
+  ]},
+  {"title": "Hamesha p99 bolo, average nahi", "text": "Averages dard chhupa dete hain. Agar 1% requests 5 seconds leti hain, to average phir bhi theek dikhta hai lekin sau me se ek user pareshan hota hai, aur jo users ek page par kai calls karte hain wo us tail ko baar baar hit karte hain."},
+  {"text": "Chaar golden signals yaad rakho: latency, traffic, errors, saturation. Un symptoms par alert lagao jo users sach me mehsoos karte hain, har CPU spike par nahi."},
+  {"title": "Real life me", "text": "Ek achha hospital maan ke chalta hai ki cheezein galat hongi. Backup generator hai (redundancy), lab report ke liye kitna wait karna hai uski limit hai (timeout), band ward me patients bhejna rokne ka rule hai (circuit breaker), alag emergency entrance hai taaki routine visits use block na kar sakein (bulkhead), aur charts hain jo dikhate hain har patient ke saath kya hua (observability)."},
+  {"title": "Symptom, cause, fix", "head": ["Symptom", "Likely cause", "Fix"], "rows": [
+    ["Ek dependency slow hote hi poori service hang ho jaati hai", "Timeouts nahi hain, shared pool khatam ho gaya", "Timeouts, bulkheads, circuit breaker"],
+    ["Chhota sa blip lambe outage me badal jaata hai", "Sab ek saath, har layer par retry karte hain", "Backoff, jitter, retry budget, retry ek hi jagah"],
+    ["Network problem ke baad duplicate orders", "Bina key ke POST retry hua", "Idempotency keys"],
+    ["Dashboard green hai par users complain kar rahe hain", "Averages, ya aise checks jo user path miss karte hain", "Percentiles aur real requests par measure kiye SLIs"],
+    ["Alerts raat bhar bajte hain aur ignore hote hain", "CPU jaise causes par alerting", "Error budget burn aur user-visible symptoms par alert karo"]
+  ]},
+  {"title": "Khud try karo", "text": "`breaker-demo.mjs` me `healthy` ko poore time `false` hi rehne do. Sahi result me call 6 `provider down | OPEN` print karegi: trial call hui, fail hui, aur circuit turant dobara open ho gaya."},
+  {"items": [
+    {"q": "Rate limiting vs circuit breaker?", "a": "Rate limiter server ko uske callers se bachata hai incoming requests cap karke. Circuit breaker caller ko fail ho rahi dependency se bachata hai outgoing calls rokkar."},
+    {"q": "Backoff me jitter kyun jodte hain?", "a": "Uske bina jo clients ek saath fail hue wo ek saath retry karte hain, aur synchronized spikes bante hain (thundering herd). Delays ko randomise karne se load phail jaata hai."},
+    {"q": "Circuit breaker vs retry?", "a": "Retry maanta hai ki failure chhota hai aur dobara koshish karta hai. Circuit breaker maanta hai ki failure lamba bhi ho sakta hai aur koshish rok deta hai. Dono ek doosre ke complement hain: closed state ke andar retry, aur failures bane rahein to breaker."}
+  ]},
+  {"items": [
+    "Dependencies ki chain failure ko multiply karti hai; redundancy use kam karti hai.",
+    "Har remote call ko timeout chahiye; retries ko backoff, jitter, limits aur idempotency chahiye.",
+    "Circuit breaker states: closed, open, half-open. Fallbacks ke saath jodo.",
+    "Bulkheads failures ko isolate karte hain; load shedding overload me tumhe zinda rakhta hai.",
+    "Metrics, logs aur traces se observe karo. Percentiles aur SLOs me baat karo.",
+    "429 ke saath Retry-After return karo taaki clients sahi behave kar sakein."
+  ]}
+ ]
+}

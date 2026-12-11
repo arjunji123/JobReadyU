@@ -1,0 +1,140 @@
+{
+ "title": "Scalability aur Load Balancing",
+ "summary": "Vertical vs horizontal scaling, stateless services, aur load balancers server kaise chunte hain.",
+ "part": "Part 1 · Foundations",
+ "blocks": [
+  {"text": "Ek system **scalable** hai agar resources jodne par lagbhag utni hi extra capacity mile. Infinite capacity nahi, bas ek clear aur affordable raasta jisse bina rewrite ke 10x traffic handle ho sake. Do knobs hain: machine ko bada banao, ya zyada machines jodo."},
+  {"text": "Vertical vs horizontal scaling"},
+  {"left": {"title": "Vertical (scale up)", "items": ["Bada CPU, zyada RAM, tez disk", "Code me zero change, simple", "Hard ceiling hai aur cost tezi se badhti hai", "Single point of failure", "Resize karne ke liye downtime chahiye"]}, "right": {"title": "Horizontal (scale out)", "items": ["Aur commodity machines jodo", "Lagbhag linear capacity, har unit sasta", "Load balancing aur stateless design chahiye", "Ek node ka fail hona sahan ho jaata hai", "Distributed-system ki complexity aati hai"]}},
+  {"text": "Practical tip: pehle vertically scale karo (sasta aur simple), aur horizontal tabhi jao jab limit aa jaye. Startup ke pehle din 50 servers mat chalu karo."},
+  {"text": "Stateless services"},
+  {"text": "Horizontal scaling tabhi smoothly kaam karti hai jab koi bhi server koi bhi request handle kar sake. Iska matlab app server **apni memory me koi user-specific state nahi rakhta**. Sessions, carts aur uploads ek shared store (Redis, DB, S3) me rehte hain. Phir servers interchangeable ho jaate hain: ek hatao, ek jodo, kisi ko pata nahi chalta. **Redis**, jo neeche use hua hai, ek bahut tez in-memory key-value store hai jise saare servers share kar sakte hain."},
+  {"text": "\"Stateless\" ka matlab ye nahi ki app ke paas data nahi hai. Matlab ye hai ki tumhare saamne wala server **akela wahi nahi hai jo tumhe yaad rakhta hai**. Bank socho jahan koi bhi counter tumhe serve kar sakta hai kyunki tumhara record central system me hai, kisi ek clerk ke dimaag me nahi."},
+  {"left": {"title": "Stateful server"}, "right": {"title": "Stateless server"}},
+  {"title": "JWT doosra raasta hai", "text": "**JWT** (JSON Web Token, API aur Auth topic me covered hai) ek signed token hai jo identity khud saath le jaata hai, isliye servers ko session lookup karna hi nahi padta. Trade-off: token expire hone se pehle use revoke karna aasaan nahi hai, jab tak deny-list na rakho."},
+  {"q": "Tumhari app login sessions har server ki memory me rakhti hai. Tum round robin load balancer ke peeche ek doosra server jodte ho. Users ko sabse zyada kya dikhega?", "options": ["Login chalta hai par pages do guna slow load hote hain", "Database doosre server ko reject kar deta hai", "Kuch requests par wo logged out dikhte hain", "Kuch nahi badalta, kyunki memory automatically shared hoti hai"], "why": "Ek server par bana session doosre server ko pata nahi hota. Jab bhi request doosre server par jaati hai, user logged out dikhta hai. Sessions ko shared store me rakho."},
+  {"text": "Load balancer kya karta hai"},
+  {"text": "Load balancer (LB) tumhare servers ke aage baithta hai, requests ko unme baantta hai, **health checks** chalata hai aur mare hue nodes ko hata deta hai. **Layer 4** LBs sirf IP address aur port par route karte hain, content padhe bina (tez, kisi bhi protocol ke liye kaam karta hai). **Layer 7** LBs HTTP request padhte hain, isliye path, header ya cookie se route kar sakte hain aur **TLS terminate** kar sakte hain (HTTPS ko decrypt karna taaki peeche ke servers ko na karna pade). Layer numbers CS Fundamentals ke network model se aate hain. Examples: Nginx, HAProxy, AWS ALB/NLB."},
+  {"title": "Server pool ke aage redundant LBs", "edges": [null, null, {"label": "failover"}, null, null, {"label": "health check failed"}]},
+  {"title": "Layer 7 load balancer se ek request", "messages": [
+    {"text": "GET /health (har kuch seconds me)"},
+    {"text": "reply nahi: unhealthy mark"},
+    {"text": "GET /health"},
+    {"text": "200 OK"},
+    {"text": "HTTPS GET /orders/501"},
+    {"text": "HTTP GET /orders/501 + X-Forwarded-For"},
+    {"text": "200 + JSON"},
+    {"text": "200 + JSON, phir se encrypted"}
+  ]},
+  {"text": "Dhyan do ki client sirf balancer se hi baat karta hai. Do alag connections hote hain: client se balancer, aur balancer se server. Beech ka wo server jo apne peeche ke servers ki taraf se requests accept karta hai, **reverse proxy** kehlata hai, aur Layer 7 balancer ek reverse proxy hai. (*Forward* proxy ulta hota hai: wo clients ki taraf se kaam karta hai, jaise office proxy jisse saara outgoing web traffic guzarta hai.) Ab server ko balancer ka address dikhta hai, isliye balancer asli client address `X-Forwarded-For` header me jod deta hai."},
+  {"title": "Layer 4 ya Layer 7?", "head": ["", "Layer 4", "Layer 7"], "rows": [
+    ["Kya dekhta hai", "IP address aur port", "Method, path, headers, cookies"],
+    ["Server chunta hai", "Har connection par ek baar", "Har request par"],
+    ["`/images` aur `/api` ko alag route kar sakta hai", "Nahi", "Haan"],
+    ["Fail hui request ko kahin aur retry kar sakta hai", "Nahi, use pata hi nahi request kya hoti hai", "Haan, safe requests ke liye"],
+    ["Cost", "Bahut kam", "Zyada CPU: ye parse karta hai aur aksar decrypt bhi"],
+    ["AWS example", "Network Load Balancer", "Application Load Balancer"]
+  ]},
+  {"text": "Load balancing algorithms"},
+  {"title": "Algorithm workload dekh kar chuno", "head": ["Algorithm", "Kaise chunta hai", "Kiske liye best", "Kamzori"], "rows": [
+    ["Round robin", "Circle me agla server", "Barabar servers, milte-julte chhote requests", "Current load ignore karta hai"],
+    ["Weighted round robin", "Bade servers ko zyada turns", "Mixed hardware", "Weights static hote hain"],
+    ["Least connections", "Sabse kam active connections wala server", "Lambe ya uneven requests", "Connection tracking chahiye"],
+    ["Least response time", "Haal hi me sabse tez jawab dene wala", "Latency-sensitive APIs", "Measurements noisy hote hain"],
+    ["IP hash", "hash(client IP) mod N", "Sasti sticky sessions", "N badalne par sab reshuffle ho jaata hai"],
+    ["Consistent hashing", "Key ko hash ring par rakha jaata hai (Databases at Scale dekho)", "Caches, sharded stores", "Zyada complex"],
+    ["Power of two choices", "2 random chuno, kam loaded wala lo", "Bade fleets", "Load info chahiye"]
+  ]},
+  {"title": "lb.js - round robin vs least connections", "notes": [
+    {"text": "Har backend apni in-flight requests aur health state track karta hai."},
+    {"text": "Unhealthy servers ko skip karo. Health checks ye flag palatte hain."},
+    {"text": "Modulo alive list par lagao, poori list par nahi, warna mare hue servers par pahunch jaoge."},
+    {"text": "Minimum active count dhoondhne ke liye ek pass."},
+    {"text": "finally hamesha chalta hai. Iske bina fail hui request count ko hamesha ke liye zyada chhod deti."}
+  ]},
+  {"text": "Upar wali class sirf chunti hai. Farq **dekhne** ke liye dono rules ko ek hi uneven traffic par chalao. Ek tick pretend time ka ek step hai, aur slow requests poore run tak busy rehti hain."},
+  {"title": "simulate.js - wahi traffic, do rules", "notes": [
+    {"text": "Khatam hui requests agli aane se pehle server se nikal jaati hain."},
+    {"text": "Ticks 0, 3, 6 aur 9 slow hain (100 ticks). Baaki 1 me khatam ho jaate hain."},
+    {"text": "Round robin ye nahi dekhta ki server kitna busy hai. Yahan har slow request A par pahunchti hai."}
+  ]},
+  {"title": "Round robin: 12 requests me se har ek kahan gayi (S = slow)", "rows": [
+    {"label": "request"},
+    {"label": "server"}
+  ], "caption": "Har server ko 4 requests mili, phir bhi saari slow wali A ke paas hain. Barabar count ka matlab barabar load nahi."},
+  {"q": "Requests ki duration bahut alag hai (1 ms se 30 s). Kaun sa algorithm best fit hai?", "options": ["Round robin", "Least connections", "IP hash", "Random"], "why": "Round robin slow requests ko unlucky servers par dher kar deta. Least connections asli in-flight load ke hisaab se adapt karta hai."},
+  {"text": "Wahi ideas ek real load balancer me"},
+  {"title": "nginx.conf (jo hissa matter karta hai)", "notes": [
+    {"text": "Least-connections rule chuno. Ye line hata do to round robin milega."},
+    {"text": "Passive health check: 10 s me 3 failures ke baad is server ko 10 s ke liye skip karo."},
+    {"text": "Ek spare jise traffic tabhi milta hai jab baaki unavailable hon."},
+    {"text": "Asli client address apni app ko pass karo."},
+    {"text": "In failures par doosra server try karo. Default me nginx POST ko dobara nahi bhejta jab wo ek baar server tak pahunch chuka ho, kyunki wo do baar chal sakta hai."}
+  ]},
+  {"text": "Sticky sessions, health checks aur balancer ko kaun balance kare"},
+  {"items": [
+    "**Sticky sessions** user ko cookie se ek server par pin kar deti hain. Aasaan hai, par load uneven hota hai aur crash par state lost ho jaati hai. Stateless servers plus shared session store behtar hai.",
+    "**Health checks**: active (LB `/health` ko ping karta hai) aur passive (LB errors notice karta hai). Dependency fail hone par 503 tabhi return karo jab tum rotation se hatna chahte ho.",
+    "**Connection draining**: deploys ke dauran server hatane se pehle in-flight requests ko khatam hone do.",
+    "**LB khud SPOF hai**: ek active-passive pair chalao jo *floating IP* share kare (ek address jo failure par standby par chala jaata hai), ya DNS ya *anycast* (wahi IP kai jagah se announce hoti hai) ke peeche kai active. Cloud LBs ye tumhare liye karte hain.",
+    "**Global load balancing**: GeoDNS har user ko paas ke region ka address deta hai."
+  ]},
+  {"text": "Apne hi server me health checks aur clean shutdown"},
+  {"title": "health.js - batao kab ready ho, aur tameez se jao", "notes": [
+    {"text": "Ise sasta rakho. Agar har server yahan database check kare aur database ek pal ke liye atke, to balancer sabko ek saath hata deta hai."},
+    {"text": "SIGTERM wo \"please ruk jao\" signal hai jo deploy tools bhejte hain."},
+    {"text": "Kam se kam utna ruko jitna balancer ko kuch failed checks dekhne me lagta hai."},
+    {"text": "close() naye connections rokta hai aur chal rahi requests ka wait karta hai."}
+  ]},
+  {"title": "Deploy ke dauran draining", "steps": [
+    {"label": "Serving", "sub": "health 200"},
+    {"label": "Rukne ko bola", "sub": "health 503"},
+    {"label": "Hataya", "sub": "naye requests nahi"},
+    {"label": "Drained", "sub": "in-flight khatam"},
+    {"label": "Exit", "sub": "naye version se replace"}
+  ]},
+  {"title": "Real life me", "text": "Load balancer bank ke token system jaisa hai. Customer (request) aata hai, token leta hai, aur jo counter free hota hai wahan bheja jaata hai. Agar ek counter ka clerk chai peene gaya hai (health check fail), to wahan koi token nahi jaata. Aur agar token machine khud kharab ho jaye, to doosri machine taiyar honi chahiye."},
+  {"text": "Autoscaling"},
+  {"text": "**Autoscaling** ek rule se servers ko automatically jodta ya hatata hai, jaise \"average CPU 60% ke aas-paas rakho\". Tum ek minimum set karte ho (redundancy ke liye) aur ek maximum (apne bill ko bachane ke liye). Naye servers start hone me time lagta hai, isliye achanak spikes ke liye thodi headroom rakho."},
+  {"title": "Kitne servers? Ek worked example", "head": ["Step", "Math", "Result"], "rows": [
+    ["Peak load", "diya hua", "12,000 requests/s"],
+    ["Ek server", "load testing se naapa", "1,000 requests/s"],
+    ["~60% par chalao", "12,000 / 600", "20 servers"],
+    ["3 me se 1 zone khone par bhi bachna", "20 / 2 per remaining zone", "10 per zone, total 30"]
+  ]},
+  {"text": "Jab 20 kaafi hain to 30 servers kyun? Tum bure din ki planning kar rahe ho. Agar poora zone dark ho jaye, to **bache hue do zones** ka total phir bhi 20 hona chahiye. Isliye har zone me 10 chahiye, aur normal din me tum bas spare jagah ke saath chalate ho."},
+  {"text": "App tier ke aage scaling"},
+  {"text": "App servers aasaan hissa hain. Database mushkil hissa hai kyunki wo state rakhta hai. Aam seedhi ye hai: DB ko scale up karo, cache jodo, read replicas jodo, function ke hisaab se todo (users DB vs orders DB), aur aakhir me shard karo. Ye hum aage ke lectures me dekhenge. Mental model: **stateless tiers clone karke scale hote hain, stateful tiers partition aur replicate karke.**"},
+  {"title": "Scaling ladder cheat-sheet", "head": ["Symptom", "Pehla fix", "Agla fix"], "rows": [
+    ["App servers par CPU high", "LB ke peeche servers jodo", "Autoscaling rules"],
+    ["DB reads slow", "Indexes jodo, hot reads cache karo", "Read replicas"],
+    ["DB writes slow", "Writes batch karo, queue se async", "Data shard karo"],
+    ["Static assets duniya bhar me slow", "CDN", "Edge par image resizing"],
+    ["Ek feature sab kuch kha raha hai", "Rate limit, pool alag karo", "Service me todo"]
+  ]},
+  {"title": "Symptom, wajah, fix", "head": ["Symptom", "Sambhavit wajah", "Fix"], "rows": [
+    ["Users random logout ho rahe hain", "Sessions ek server ki memory me hain", "Shared session store ya signed tokens"],
+    ["Uploaded file kuch requests par \"missing\" hai", "Ek server ki disk par save hui", "Object storage"],
+    ["Ek server hot hai, baaki khaali", "Round robin ke saath sticky sessions ya lambi requests", "Stickiness hatao; least connections"],
+    ["Har deploy par errors", "Requests chal rahi thi aur servers kill ho gaye", "Draining aur clean shutdown"],
+    ["Saare servers ek saath hata diye gaye", "Health check ek shared dependency par depend karta hai", "Check ko sirf is server ke baare me rakho"],
+    ["Scheduled job teen baar chalti hai", "Teen copies apna apna timer chalati hain", "Ek scheduler, ya shared lock"],
+    ["Servers jodne se database fail hota hai", "Har server apna connections ka pool kholta hai", "Chhote pools ya connection pooler"]
+  ]},
+  {"title": "Khud try karo", "text": "`simulate.js` ko aise badlo ki har **chauthi** request slow ho (`tick % 4 === 0`) aur chalao. Sahi result me round robin teeno slow requests ko saare teen servers par phaila dega, kyunki 4 aur 3 align nahi hote. Tumhara lesson: round robin test me theek dikh sakta hai aur phir bhi alag traffic pattern par fail ho sakta hai."},
+  {"title": "Aksar pucha jaata hai", "text": "Tumhare servers stateless hain par deploy ke baad login toot jaata hai. Kya hua? (Sessions server memory me thi. Unhe Redis me daalo ya signed tokens use karo.)"},
+  {"items": [
+    {"q": "Hamesha vertically scale kyun nahi karte?", "a": "Hardware ceiling hai, cost non-linearly badhti hai, aur ek bada box single point of failure hai. Horizontal scaling elasticity aur fault tolerance deti hai."},
+    {"q": "Layer 4 vs Layer 7 load balancer?", "a": "L4 TCP/UDP ko IP aur port se forward karta hai: bahut tez aur protocol-agnostic. L7 HTTP samajhta hai, isliye URL ya header se route kar sakta hai, TLS terminate kar sakta hai, aur rate limiting kar sakta hai, thodi zyada cost par."},
+    {"q": "IP-hash balancing me kya problem hai?", "a": "Server count badalne par zyada tar clients doosre servers par remap ho jaate hain, affinity toot jaati hai aur caches cold ho jaate hain. Consistent hashing ye fix karta hai."}
+  ]},
+  {"items": [
+    "Vertical simple hai par capped; horizontal elastic hai par stateless design chahiye.",
+    "Sessions aur files ko app server se nikaal kar Redis, DB ya S3 me rakho.",
+    "L4 tez hai, L7 smart. Health checks aur draining deploys ko safe rakhte hain.",
+    "Uniform kaam ke liye round robin, uneven ke liye least connections, affinity ke liye hashing.",
+    "LB single point of failure nahi hona chahiye.",
+    "Stateless tiers clone hote hain; stateful tiers partition aur replicate."
+  ]}
+ ]
+}
