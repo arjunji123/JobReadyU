@@ -7,7 +7,13 @@ const MAX_PAGES = 6;
 const MAX_CHARS = 60000;
 
 let pdfjsPromise;
-const pdfjs = () => (pdfjsPromise ||= import('pdfjs-dist/legacy/build/pdf.mjs'));
+// pdf.js normally finds its worker file by a computed path, which a serverless bundle leaves out. Importing it by name here
+// makes sure it ships, and handing it over directly skips the lookup.
+const pdfjs = () => (pdfjsPromise ||= (async () => {
+  const [lib, worker] = await Promise.all([import('pdfjs-dist/legacy/build/pdf.mjs'), import('pdfjs-dist/legacy/build/pdf.worker.mjs')]);
+  globalThis.pdfjsWorker ||= worker;
+  return lib;
+})());
 
 const isPdf = (b) => b.length > 4 && b.slice(0, 4).toString('latin1') === '%PDF';
 const isZip = (b) => b.length > 4 && b[0] === 0x50 && b[1] === 0x4b;

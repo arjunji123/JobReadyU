@@ -1,7 +1,7 @@
 {
   "buildCommand": "npm install --prefix server && npm install --prefix client && npm run build --prefix client",
   "outputDirectory": "client/dist",
-  "functions": { "api/index.js": { "includeFiles": "server/content/**", "maxDuration": 60 } },
+  "functions": { "api/index.js": { "includeFiles": "{server/content/**,server/node_modules/pdfjs-dist/legacy/build/**}", "maxDuration": 60 } },
   "crons": [{ "path": "/api/cron/reminders", "schedule": "30 13 * * *" }],
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api" },
