@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { Dashboard, OpenBook, Rocket, UserRound, Grip, Target, Cup } from './Icons.jsx';
+import { Dashboard, OpenBook, Rocket, UserRound, Grip, Target, Cup, FileText } from './Icons.jsx';
 import TechIcon from './TechIcon.jsx';
 import ThemeToggle from './ThemeToggle.jsx';
 
@@ -110,6 +110,7 @@ export default function Dock({ side, onMove, phone }) {
     ['/app/interview', 'Interviews', Suitcase, (p) => at(p, '/app/interview')],
     ['/app/hr', 'HR round', Person, (p) => at(p, '/app/hr')],
     ['/app/projects', 'Projects', Code, (p) => at(p, '/app/projects')],
+    ['/app/resume', 'Resume', FileText, (p) => at(p, '/app/resume')],
     ['/app/goals', 'Career goal', Rocket, (p) => at(p, '/app/goals')],
     ['/app/certificate', 'Certificate', Cup, (p) => at(p, '/app/certificate')],
     ['/app/profile', 'Profile', UserRound, (p) => p === '/app/profile'],

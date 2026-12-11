@@ -15,6 +15,7 @@ import habitRouter from './habit.js';
 import interviewRouter from './interview.js';
 import certRouter, { certPage } from './certificate.js';
 import hrRouter from './hr.js';
+import resumeRouter from './resumeRoutes.js';
 import { habitFor } from './streak.js';
 
 const app = express();
@@ -35,6 +36,7 @@ app.use('/api', habitRouter);
 app.use('/api/interview', interviewRouter);
 app.use('/api/certificates', certRouter);
 app.use('/api/hr', hrRouter);
+app.use('/api/resume', resumeRouter);
 app.get(['/c/:id', '/api/c/:id'], certPage);
 
 // ---- profile ----

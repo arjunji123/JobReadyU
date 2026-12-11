@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../lib/api.js';
 import { useStore } from '../lib/store.jsx';
+import { afterLogin } from '../lib/resume.js';
 import AuthShell from '../components/AuthShell.jsx';
 import { Arrow, Back, Mail } from '../components/Icons.jsx';
 
@@ -17,7 +18,7 @@ export default function Login() {
   const [dev, setDev] = useState(false);
   const refs = useRef([]);
 
-  useEffect(() => { if (user) nav(user.onboarded ? '/app' : '/onboarding', { replace: true }); }, [user]);
+  useEffect(() => { if (user) nav(user.onboarded ? (afterLogin() || '/app') : '/onboarding', { replace: true }); }, [user]);
   useEffect(() => { if (cool <= 0) return; const t = setTimeout(() => setCool(cool - 1), 1000); return () => clearTimeout(t); }, [cool]);
 
   const send = async (e) => {

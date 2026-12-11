@@ -119,6 +119,18 @@ export default function Landing() {
         <p className="hing-note" data-reveal>Quizzes, interview answers, tables and diagrams switch too. Code stays exactly as it is.</p>
       </section>
 
+      <section id="ats" className="sec ats-sec">
+        <p className="eyebrow" data-reveal>Free resume tool</p>
+        <h2 className="sec-h" data-reveal>Will your resume survive the ATS?</h2>
+        <p className="hing-sub" data-reveal>Drop your resume and see what a parser actually reads: your sections, contact details and skills, a score out of 100, and exactly what to fix. Add a job description to see which keywords you match and miss. Then build a clean, ATS-safe resume in the builder. No payment, no watermark.</p>
+        <div className="ats-points" data-reveal>
+          <div><b>25 checks</b><span>Columns, tables, headings, dates, links, bullets, spelling of tool names.</span></div>
+          <div><b>Job match</b><span>Paste a posting and see required and missing skills.</span></div>
+          <div><b>Honest</b><span>No fake "75% of resumes are rejected" claims. Every point has a reason.</span></div>
+        </div>
+        <Link to="/ats-check" className="btn lg" data-reveal>Check my resume free <Arrow size={18} /></Link>
+      </section>
+
       <section id="feel" className="sec">
         <p className="eyebrow" data-reveal>Try it</p>
         <h2 className="sec-h" data-reveal>This is how a lecture feels.</h2>
@@ -273,7 +285,7 @@ export default function Landing() {
       <footer className="footer">
         <div className="foot-top">
           <Logo size={19} />
-          <div className="foot-links"><a href="#why">Why</a><a href="#feel">Try</a><a href="#more">Practice and projects</a><a href="#stack">Stack guide</a><a href="#roles">Roles</a><Link to="/login">Sign in</Link></div>
+          <div className="foot-links"><a href="#why">Why</a><a href="#feel">Try</a><a href="#more">Practice and projects</a><a href="#stack">Stack guide</a><a href="#roles">Roles</a><Link to="/ats-check">Free ATS check</Link><Link to="/login">Sign in</Link></div>
           <span className="muted">© {new Date().getFullYear()} JobReadyU</span>
         </div>
         <nav className="legal-links" aria-label="Legal"><Link to="/privacy">Privacy Policy</Link><Link to="/terms">Terms of Use</Link></nav>

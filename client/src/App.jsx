@@ -13,6 +13,9 @@ import { ProjectsSheet, ProjectSheet } from './pages/Projects.jsx';
 import { InterviewSheet } from './pages/Interview.jsx';
 import { CertificateSheet, VerifyPage } from './pages/Certificate.jsx';
 import { HrSheet } from './pages/HrGuide.jsx';
+import { ResumeSheet } from './pages/Resume.jsx';
+import AtsCheck from './pages/AtsCheck.jsx';
+import ResumeBuilder from './pages/ResumeBuilder.jsx';
 import Admin from './pages/Admin.jsx';
 
 // Only admins ever download this page.
@@ -36,6 +39,7 @@ export default function App() {
       <Route path="/login" element={<Login />} />
       <Route path="/privacy" element={<Privacy />} />
       <Route path="/terms" element={<Terms />} />
+      <Route path="/ats-check" element={<AtsCheck />} />
       <Route path="/verify/:id" element={<VerifyPage />} />
       <Route path="/onboarding" element={<Guard onboarding><Onboarding /></Guard>} />
       <Route path="/app" element={<Guard><AppShell /></Guard>}>
@@ -47,6 +51,7 @@ export default function App() {
         <Route path="practice/:tid" element={<PracticeTopicSheet />} />
         <Route path="interview" element={<InterviewSheet />} />
         <Route path="certificate" element={<CertificateSheet />} />
+        <Route path="resume" element={<ResumeSheet />} />
         <Route path="hr" element={<HrSheet />} />
         <Route path="hr/:cid" element={<HrSheet />} />
         <Route path="projects" element={<ProjectsSheet />} />
@@ -55,6 +60,7 @@ export default function App() {
         <Route path="feedback" element={<FeedbackSheet />} />
       </Route>
       {['/admin', '/admin/:tab', '/admin/:tab/:id'].map((path) => <Route key={path} path={path} element={<Guard><Admin /></Guard>} />)}
+      <Route path="/resume/builder" element={<Guard><ResumeBuilder /></Guard>} />
       <Route path="/read/:tid/:lid" element={<Guard><Reader /></Guard>} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

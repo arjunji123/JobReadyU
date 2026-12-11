@@ -162,4 +162,19 @@ export async function initDb() {
     completed_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     PRIMARY KEY (user_id, project_id, step)
   )`);
+  await run(`CREATE TABLE IF NOT EXISTS resumes (
+    user_id INT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    data JSONB NOT NULL DEFAULT '{}'::jsonb,
+    template TEXT NOT NULL DEFAULT 'classic',
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  )`);
+  await run(`CREATE TABLE IF NOT EXISTS resume_checks (
+    id SERIAL PRIMARY KEY,
+    user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    score INT NOT NULL,
+    target TEXT,
+    jd_rate INT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  )`);
+  await run(`CREATE INDEX IF NOT EXISTS resume_checks_user ON resume_checks (user_id, created_at)`);
 }

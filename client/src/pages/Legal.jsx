@@ -20,6 +20,10 @@ const PRIVACY = {
       'As you learn, we save your ==progress, bookmarks, personal notes, quiz scores, project steps==, skipped topics, career goal and any feedback you send.',
       '~~We do not know what you had for breakfast, and we would like to keep it that way.~~',
     ]],
+    ['Resume check and builder', [
+      'The free resume check reads your file in memory and ==does not store the file or its text==. If you are signed in we keep only the score, the target role and the date, so you can see your progress.',
+      'If you use the builder, the resume you type is saved to your account so it is there next time. Delete it any time by clearing the fields.',
+    ]],
     ['Why we collect it', [
       'To send your login code, show your dashboard, remember where you stopped, work out your study streak and decide what to build next. If study reminders are on, we also use your time zone and study days to send you at most one reminder email a day. Every reminder has an ==unsubscribe link==, and you can switch them off in your profile.',
       '==We do not sell your data and we do not show ads.== ~~No uncle is going to call you about a loan because you learned closures.~~',

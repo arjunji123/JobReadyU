@@ -42,3 +42,8 @@ export const Rocket = (p) => <P {...p}><path d="M14.5 4.200c2-1 4.200-1.300 6-1.
 export const UserRound = (p) => <P {...p}><circle cx="12" cy="8.200" r="4.200" /><path d="M4.5 20.500c.7-3.800 3.7-6 7.500-6s6.800 2.2 7.500 6" /></P>;
 export const Sun = (p) => <P {...p}><circle cx="12" cy="12" r="4" /><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4" /></P>;
 export const Moon = (p) => <P {...p} d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" />;
+
+export const FileText = (p) => <P {...p}><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5M9 13h6M9 17h6M9 9h2" /></P>;
+export const Upload = (p) => <P {...p}><path d="M12 16V4M7 9l5-5 5 5M5 20h14" /></P>;
+export const Warn = (p) => <P {...p}><path d="M12 4 3 20h18z" /><path d="M12 10v4M12 17.200v.1" /></P>;
+export const Printer = (p) => <P {...p}><path d="M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2" /><rect x="7" y="14" width="10" height="7" rx="1" /></P>;

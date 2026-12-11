@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../lib/api.js';
 import { useStore } from '../lib/store.jsx';
+import { afterLogin } from '../lib/resume.js';
 import AuthShell from '../components/AuthShell.jsx';
 import { Arrow, Back, Search, Pin } from '../components/Icons.jsx';
 import TechIcon from '../components/TechIcon.jsx';
@@ -27,7 +28,7 @@ export default function Onboarding() {
   const list = useMemo(() => CITIES.filter((c) => c.toLowerCase().includes(q.toLowerCase())), [q]);
   const finish = async (c) => {
     setBusy(true);
-    try { const r = await api.put('/api/me', { name, status, city: c }); setUser(r.user); nav('/app', { replace: true }); } catch { setBusy(false); }
+    try { const r = await api.put('/api/me', { name, status, city: c }); setUser(r.user); nav(afterLogin() || '/app', { replace: true }); } catch { setBusy(false); }
   };
 
   return (
