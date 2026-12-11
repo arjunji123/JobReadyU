@@ -36,17 +36,31 @@ function addSkills(skills, list) {
 }
 const Field = ({ label, value, onChange, ...r }) => <label className="rb-f">{label}<input value={value} onChange={(e) => onChange(e.target.value)} {...r} /></label>;
 
+// One section of the editor. Only one is open at a time, so the form never becomes a long wall of fields.
+function Acc({ id, open, setOpen, title, meta, extra, className = '', children }) {
+  const on = open === id;
+  return (
+    <section className={`rb-acc ${on ? 'on' : ''} ${className}`}>
+      <button type="button" className="rb-acc-h" onClick={() => setOpen(on ? '' : id)} aria-expanded={on}>
+        <span className="rb-acc-t">{title}</span>
+        {meta != null && <span className="rb-acc-m">{meta}</span>}
+        <i className="rb-acc-c" aria-hidden />
+      </button>
+      {on && <div className="rb-acc-b">{extra}{children}</div>}
+    </section>
+  );
+}
+
 function Hint({ h }) {
   const t = h.score >= 75 ? 'good' : h.score >= 50 ? 'mid' : 'bad';
   return <span className={`rb-hint-b ${t}`}><b>{h.score}</b>{h.issues[0] ? h.issues[0].text : 'Strong bullet.'}</span>;
 }
 
-function Entries({ title, hint, list, set, kind, hints }) {
+function Entries({ id, open, setOpen, title, hint, list, set, kind, hints }) {
   const move = (i, to) => { if (to < 0 || to >= list.length) return; const a = [...list]; [a[i], a[to]] = [a[to], a[i]]; set(a); };
   const upd = (i, patch) => set(list.map((e, k) => (k === i ? { ...e, ...patch } : e)));
   return (
-    <section className="rb-sec">
-      <div className="rb-sh"><h3>{title}</h3><button className="rb-add" onClick={() => set([...list, { title: '', dates: '', bullets: [''] }])}><Plus size={14} /> Add</button></div>
+    <Acc id={id} open={open} setOpen={setOpen} title={title} meta={list.length ? `${list.length} added` : 'Empty'}>
       {!list.length && <p className="muted rb-hint">{hint}</p>}
       {list.map((e, i) => (
         <div className="rb-entry" key={i}>
@@ -64,7 +78,8 @@ function Entries({ title, hint, list, set, kind, hints }) {
           <div className="rb-ea"><button className="rb-add" onClick={() => upd(i, { bullets: [...e.bullets, ''] })}><Plus size={14} /> Bullet</button><button className="rb-del" onClick={() => set(list.filter((_, k) => k !== i))}>Remove this {kind === 'project' ? 'project' : 'role'}</button></div>
         </div>
       ))}
-    </section>
+      <button className="rb-addbig" onClick={() => set([...list, { title: '', dates: '', bullets: [''] }])}><Plus size={15} /> Add {kind === 'project' ? 'a project' : 'a role'}</button>
+    </Acc>
   );
 }
 
@@ -95,6 +110,7 @@ export default function ResumeBuilder() {
   const [live, setLive] = useState(null);
   const [saved, setSaved] = useState('');
   const [tab, setTab] = useState('edit');
+  const [open, setOpen] = useState('contact');
   const paper = useRef(null);
   const first = useRef(true);
   const view = useRef(null);
@@ -103,7 +119,7 @@ export default function ResumeBuilder() {
   const [tall, setTall] = useState(0);
   const PAGE = size === 'a4' ? 1123 : 1056, WIDE = size === 'a4' ? 794 : 816;
 
-  useEffect(() => { api.get('/api/resume').then((r) => { const x = r.resume; setD({ ...EMPTY, ...(x?.data || {}), ...(x ? {} : { name: user?.name || '', email: user?.email || '', phone: user?.phone || '', city: user?.city || '', linkedin: user?.linkedin || '' }) }); if (x?.template) setTpl(x.template); try { const imp = JSON.parse(sessionStorage.getItem('jru_resume_import') || 'null'); if (imp) { sessionStorage.removeItem('jru_resume_import'); setD({ ...EMPTY, ...imp }); } } catch { /* ignore */ } }).catch(() => setD({ ...EMPTY })); }, []);
+  useEffect(() => { api.get('/api/resume').then((r) => { const x = r.resume; const base = { ...EMPTY, ...(x?.data || {}) }; for (const k of ['name', 'email', 'phone', 'city', 'linkedin']) if (!base[k]) base[k] = user?.[k] || ''; setD(base); if (x?.template) setTpl(x.template); try { const imp = JSON.parse(sessionStorage.getItem('jru_resume_import') || 'null'); if (imp) { sessionStorage.removeItem('jru_resume_import'); setD({ ...EMPTY, ...imp }); } } catch { /* ignore */ } }).catch(() => setD({ ...EMPTY })); }, []);
 
   useEffect(() => { api.get('/api/resume/suggestions').then(setSug).catch(() => setSug({ skills: [], projects: [] })); }, []);
   // Scale the page to fit the pane, on a phone as much as on a laptop.
@@ -147,18 +163,23 @@ export default function ResumeBuilder() {
       <div className="rb-tabs"><button className={tab === 'edit' ? 'on' : ''} onClick={() => setTab('edit')}>Edit</button><button className={tab === 'view' ? 'on' : ''} onClick={() => setTab('view')}>Preview</button></div>
       <div className={`rb-main show-${tab}`}>
         <div className="rb-edit">
-          <section className="rb-sec">
-            <div className="rb-sh"><h3>Look</h3></div>
+          {live && (
+            <Acc id="score" open={open} setOpen={setOpen} title="Score and fixes" meta={<span className={`rc-chip ${tone(live.score)}`}>{live.score}/100</span>} className="rb-live">
+              <ul className="rb-mini">{live.categories.map((c) => <li key={c.id}><span>{c.label}</span><div className={`rc-bar ${tone(c.score, c.max)}`}><i style={{ width: `${(c.score / c.max) * 100}%` }} /></div><b>{Math.round(c.score)}/{c.max}</b></li>)}</ul>
+              {live.issues.slice(0, 5).map((i) => <p key={i.id}><b>{i.title}.</b> {i.fix}</p>)}
+              {!live.issues.length && <p><Check size={14} /> Nothing major left.</p>}
+            </Acc>
+          )}
+          <Acc id="look" open={open} setOpen={setOpen} title="Template and role" meta={`${TEMPLATES.find(([k]) => k === tpl)[1]}, ${size === 'a4' ? 'A4' : 'Letter'}`}>
             <div className="rb-opts">
               <div className="rb-seg">{TEMPLATES.map(([k, l]) => <button key={k} className={tpl === k ? 'on' : ''} onClick={() => setTpl(k)}>{l}</button>)}</div>
               <div className="rb-seg"><button className={size === 'a4' ? 'on' : ''} onClick={() => setSize('a4')}>A4</button><button className={size === 'letter' ? 'on' : ''} onClick={() => setSize('letter')}>Letter</button></div>
             </div>
             <p className="muted rb-hint">All three are one column with real, selectable text. That is what parsers read best. In the print window choose "Save as PDF" and turn headers and footers off.</p>
             <label className="rb-f">Score against role<select value={role} onChange={(e) => setRole(e.target.value)}>{ROLES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
-          </section>
+          </Acc>
           {sug && (sug.skills.length > 0 || sug.projects.length > 0) && (
-            <section className="rb-sec rb-jru">
-              <div className="rb-sh"><h3><Spark size={14} /> From your JobReadyU progress</h3></div>
+            <Acc id="jru" open={open} setOpen={setOpen} title={<><Spark size={13} /> From JobReadyU</>} meta={`${sug.skills.length} skills, ${sug.projects.length} project${sug.projects.length === 1 ? '' : 's'}`} className="rb-jru">
               {sug.skills.length > 0 && <>
                 <p className="muted rb-hint">Skills from topics you have worked through. Add only what you can talk about in an interview.</p>
                 <div className="rb-chips">{sug.skills.map((k) => { const on = d.skills.some((g) => has(g.items, k.name)); return <button key={k.name} className={on ? 'on' : ''} disabled={on} title={`From ${k.from}`} onClick={() => set({ skills: addSkills(d.skills, [k]) })}>{on ? <Check size={12} /> : <Plus size={12} />}{k.name}</button>; })}</div>
@@ -169,38 +190,27 @@ export default function ResumeBuilder() {
                 {sug.projects.map((pr) => { const on = d.projects.some((x) => x.title === pr.entry.title); return (
                   <div className="rb-pj" key={pr.id}><div><b>{pr.title}</b><small>{pr.status === 'done' ? 'Finished' : `In progress, ${pr.progress} steps`}</small></div><button className="rb-add" disabled={on} onClick={() => set({ projects: [...d.projects, pr.entry] })}>{on ? 'Added' : 'Add'}</button></div>); })}
               </>}
-            </section>
+            </Acc>
           )}
-          <section className="rb-sec">
-            <div className="rb-sh"><h3>Contact</h3></div>
+          <Acc id="contact" open={open} setOpen={setOpen} title="Contact" meta={d.name || 'Add your details'}>
             <div className="rb-two"><Field label="Full name" value={d.name} onChange={(v) => set({ name: v })} /><Field label="City" value={d.city} onChange={(v) => set({ city: v })} placeholder="Pune, India" /></div>
             <div className="rb-two"><Field label="Email" value={d.email} onChange={(v) => set({ email: v })} type="email" /><Field label="Phone" value={d.phone} onChange={(v) => set({ phone: v })} placeholder="+91 98765 43210" /></div>
             <div className="rb-two"><Field label="LinkedIn" value={d.linkedin} onChange={(v) => set({ linkedin: v })} placeholder="linkedin.com/in/you" /><Field label="GitHub" value={d.github} onChange={(v) => set({ github: v })} placeholder="github.com/you" /></div>
             <Field label="Portfolio (optional)" value={d.site} onChange={(v) => set({ site: v })} />
-          </section>
-          <section className="rb-sec">
-            <div className="rb-sh"><h3>Summary</h3></div>
+          </Acc>
+          <Acc id="summary" open={open} setOpen={setOpen} title="Summary" meta={d.summary ? `${d.summary.split(/\s+/).length} words` : 'Optional'}>
             <textarea rows={3} value={d.summary} onChange={(e) => set({ summary: e.target.value })} placeholder="Final-year CS student who builds full stack apps with React and Node.js. Shipped 3 projects used by 500+ people." />
-          </section>
-          <section className="rb-sec">
-            <div className="rb-sh"><h3>Skills</h3></div>
+          </Acc>
+          <Acc id="skills" open={open} setOpen={setOpen} title="Skills" meta={`${d.skills.reduce((n, g) => n + g.items.split(',').filter((x) => x.trim()).length, 0)} listed`}>
             {d.skills.map((s, i) => <div className="rb-two rb-sk" key={i}><Field label="Group" value={s.label} onChange={(v) => set({ skills: d.skills.map((x, k) => (k === i ? { ...x, label: v } : x)) })} /><Field label="Skills, comma separated" value={s.items} onChange={(v) => set({ skills: d.skills.map((x, k) => (k === i ? { ...x, items: v } : x)) })} placeholder="React, Node.js, PostgreSQL" /></div>)}
             <button className="rb-add" onClick={() => set({ skills: [...d.skills, { label: 'Other', items: '' }] })}><Plus size={14} /> Add a group</button>
-          </section>
-          <Entries title="Projects" hint="Freshers: put your best 2 or 3 here. Name the stack and add a number." list={d.projects} set={(v) => set({ projects: v })} kind="project" hints={hints} />
-          <Entries title="Experience" hint="Internships and jobs. Skip this if you have none." list={d.experience} set={(v) => set({ experience: v })} kind="role" hints={hints} />
-          <section className="rb-sec">
-            <div className="rb-sh"><h3>Education</h3><button className="rb-add" onClick={() => set({ education: [...d.education, { title: '', dates: '' }] })}><Plus size={14} /> Add</button></div>
+          </Acc>
+          <Entries id="projects" open={open} setOpen={setOpen} title="Projects" hint="Freshers: put your best 2 or 3 here. Name the stack and add a number." list={d.projects} set={(v) => set({ projects: v })} kind="project" hints={hints} />
+          <Entries id="experience" open={open} setOpen={setOpen} title="Experience" hint="Internships and jobs. Skip this if you have none." list={d.experience} set={(v) => set({ experience: v })} kind="role" hints={hints} />
+          <Acc id="education" open={open} setOpen={setOpen} title="Education" meta={d.education.length ? `${d.education.length} added` : 'Empty'}>
             {d.education.map((e, i) => <div className="rb-two rb-sk" key={i}><Field label="Degree, college" value={e.title} onChange={(v) => set({ education: d.education.map((x, k) => (k === i ? { ...x, title: v } : x)) })} placeholder="B.Tech Computer Science, Pune University" /><Field label="Years" value={e.dates} onChange={(v) => set({ education: d.education.map((x, k) => (k === i ? { ...x, dates: v } : x)) })} placeholder="2021 - 2025" /><button className="rb-del" onClick={() => set({ education: d.education.filter((_, k) => k !== i) })}>Remove</button></div>)}
-          </section>
-          {live && (
-            <section className="rb-sec rb-live">
-              <div className="rb-sh"><h3>Score and top fixes</h3><span className={`rc-chip ${tone(live.score)}`}>{live.score}</span></div>
-              <ul className="rb-mini">{live.categories.map((c) => <li key={c.id}><span>{c.label}</span><div className={`rc-bar ${tone(c.score, c.max)}`}><i style={{ width: `${(c.score / c.max) * 100}%` }} /></div><b>{Math.round(c.score)}/{c.max}</b></li>)}</ul>
-              {live.issues.slice(0, 5).map((i) => <p key={i.id}><b>{i.title}.</b> {i.fix}</p>)}
-              {!live.issues.length && <p><Check size={14} /> Nothing major left.</p>}
-            </section>
-          )}
+            <button className="rb-addbig" onClick={() => set({ education: [...d.education, { title: '', dates: '' }] })}><Plus size={15} /> Add education</button>
+          </Acc>
         </div>
         <div className="rb-view" ref={view}>
           <div className="rb-fit" style={{ width: WIDE * fit, height: Math.max(tall, PAGE) * fit }}>

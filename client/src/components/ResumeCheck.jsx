@@ -55,6 +55,8 @@ export default function ResumeCheck({ user, onBuild }) {
   const [err, setErr] = useState('');
   const [res, setRes] = useState(null);
   const [over, setOver] = useState(false);
+  const [rt, setRt] = useState('overview');
+  const [edit, setEdit] = useState(true);
   const inp = useRef(null);
   const out = useRef(null);
 
@@ -65,7 +67,7 @@ export default function ResumeCheck({ user, onBuild }) {
     setBusy(true);
     try {
       const d = f ? await uploadResume(f, { role: r, jd: j }) : await api.post(`/api/resume/analyze?role=${encodeURIComponent(r)}`, { text: t, jd: j });
-      setRes(d); setTimeout(() => out.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+      setRes(d); setRt('overview'); setEdit(false); setTimeout(() => out.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
     } catch (e) { setErr(e.message); } finally { setBusy(false); }
   };
 
@@ -85,10 +87,17 @@ export default function ResumeCheck({ user, onBuild }) {
 
   const gate = () => stash({ text: res.text, jd, role });
   const locked = res?.locked;
+  const tabs = res ? [['overview', 'Overview'], ...(!locked && res.issues.length > 3 ? [['fixes', `All fixes (${res.issues.length})`]] : []), ...(!locked && res.jd ? [['job', `Job match ${res.jd.rate}%`]] : []), ...(!locked && res.bullets.length ? [['bullets', 'Bullets']] : []), ['parser', 'What a parser sees']] : [];
 
   return (
     <div className="rc">
-      <div className="rc-form">
+      {res && !edit && (
+        <div className="rc-sum">
+          <span className="rc-sum-t"><FileText size={16} /> <b>{file ? file.name : 'Pasted text'}</b> · {ROLES.find(([k]) => k === role)?.[1]}{jd.trim() ? ' · with job description' : ''}</span>
+          <button className="rc-link" onClick={() => setEdit(true)}>Check another or change details</button>
+        </div>
+      )}
+      <div className="rc-form" hidden={!!res && !edit}>
         <div
           className={`rc-drop ${over ? 'over' : ''} ${file ? 'has' : ''}`}
           onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
@@ -126,20 +135,26 @@ export default function ResumeCheck({ user, onBuild }) {
             </div>
           </section>
 
+          <div className="rc-tabs" role="tablist">{tabs.map(([k, l]) => <button key={k} role="tab" aria-selected={rt === k} className={rt === k ? 'on' : ''} onClick={() => setRt(k)}>{l}</button>)}</div>
+
+          {rt === 'overview' && <>
           <section className="rc-card">
             <h3>Where the points went</h3>
             <ul className="rc-cats">{res.categories.map((c) => (
               <li key={c.id}><div><span>{c.label}</span><b>{Math.round(c.score)}<small>/{c.max}</small></b></div><div className={`rc-bar ${tone(c.score, c.max)}`}><i style={{ width: `${(c.score / c.max) * 100}%` }} /></div>
-                {!locked && c.notes?.length > 0 && <ul className="rc-notes">{c.notes.map((n, k) => <li key={k}><Status s={n.status === 'info' ? 'warn' : n.status} />{n.text}</li>)}</ul>}</li>
+                {!locked && c.notes?.length > 0 && <details className="rc-det"><summary>What was checked</summary><ul className="rc-notes">{c.notes.map((n, k) => <li key={k}><Status s={n.status === 'info' ? 'warn' : n.status} />{n.text}</li>)}</ul></details>}</li>
             ))}</ul>
           </section>
 
           <section className="rc-card">
-            <h3>{locked ? 'Your top 3 fixes' : `Fix these ${res.issues.length ? `(${res.issues.length})` : ''}`}</h3>
-            {res.issues.length ? <ol className="rc-issues">{res.issues.map((i) => <Issue key={i.id} i={i} />)}</ol> : <p>Nothing major found. Nice work.</p>}
+            <h3>{locked ? 'Your top 3 fixes' : 'Fix these first'}</h3>
+            {res.issues.length ? <ol className="rc-issues">{res.issues.slice(0, 3).map((i) => <Issue key={i.id} i={i} />)}</ol> : <p>Nothing major found. Nice work.</p>}
+            {!locked && res.issues.length > 3 && <button className="rc-more" onClick={() => setRt('fixes')}>See all {res.issues.length} fixes</button>}
           </section>
 
-          {locked && (
+          </>}
+
+          {locked && rt === 'overview' && (
             <section className="rc-lock">
               <Lock size={22} />
               <h3>Unlock the full report. It is free.</h3>
@@ -155,9 +170,11 @@ export default function ResumeCheck({ user, onBuild }) {
             </section>
           )}
 
-          {!locked && res.jd && <JobMatch jd={res.jd} />}
+          {rt === 'fixes' && <section className="rc-card"><h3>All fixes</h3><ol className="rc-issues">{res.issues.map((i) => <Issue key={i.id} i={i} />)}</ol></section>}
 
-          {!locked && res.bullets.length > 0 && (
+          {rt === 'job' && res.jd && <JobMatch jd={res.jd} />}
+
+          {rt === 'bullets' && res.bullets.length > 0 && (
             <section className="rc-card">
               <h3>Your bullet points, rated</h3>
               <ul className="rc-bul">{[...res.bullets].sort((a, b) => a.score - b.score).map((b, k) => (
@@ -167,7 +184,7 @@ export default function ResumeCheck({ user, onBuild }) {
             </section>
           )}
 
-          <section className="rc-card">
+          {rt === 'parser' && <section className="rc-card">
             <h3>What a parser sees</h3>
             <p className="muted">{res.view.scrambled ? 'Your layout has columns, so the text below is read in a mixed-up order. This is what a basic parser would work with.' : 'This is the text a parser reads, in order. If something important is missing or out of place, that is a problem to fix.'}</p>
             <div className="rc-parsed">
@@ -177,7 +194,7 @@ export default function ResumeCheck({ user, onBuild }) {
               <p><b>Sections</b> {res.parsed.sections.length ? res.parsed.sections.map((s) => s.heading).join(' · ') : <em>none found</em>}</p>
             </div>
             <pre className="rc-pre">{res.view.lines.join('\n')}</pre>
-          </section>
+          </section>}
 
           {!locked && onBuild && <div className="rc-cta"><button className="btn lg" onClick={() => onBuild(text, file)}>Fix it in the builder <Arrow size={17} /></button></div>}
         </div>
