@@ -281,7 +281,7 @@ app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars
 
 export default app;
 
-if (!process.env.VERCEL) {
+if (!process.env.VERCEL && !process.env.NO_LISTEN) { // NO_LISTEN: tests import the app and start it themselves
   await initDb();
   app.listen(PORT, () => console.log(`[api] JobReadyU server on http://localhost:${PORT}`));
 }

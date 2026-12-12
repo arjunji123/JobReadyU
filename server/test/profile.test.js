@@ -1,0 +1,77 @@
+import { test, after } from 'node:test';
+import assert from 'node:assert/strict';
+import jwt from 'jsonwebtoken';
+
+process.env.PGLITE_DIR = 'memory';
+process.env.NO_LISTEN = '1'; // import the app without it listening on a port
+const { initDb, query } = await import('../db.js');
+const { SECRET } = await import('../auth.js');
+const { default: app } = await import('../index.js');
+await initDb();
+
+const server = app.listen(0);
+const base = `http://127.0.0.1:${server.address().port}`;
+after(() => server.close());
+
+const mk = async (email, name) => {
+  const [{ id }] = await query('INSERT INTO users (email, name, onboarded) VALUES ($1,$2,TRUE) RETURNING id', [email, name]);
+  return { id, cookie: `jru_token=${jwt.sign({ uid: id }, SECRET)}` };
+};
+const call = (path, { who, method = 'GET', body } = {}) => fetch(base + path, {
+  method, headers: { 'content-type': 'application/json', ...(who && { cookie: who.cookie }) }, body: body && JSON.stringify(body),
+});
+const ann = await mk('ann@test.dev', 'Ann Lee');
+const bob = await mk('bob@test.dev', 'Bob Roy');
+
+test('a profile is private until switched on, and needs a link first', async () => {
+  assert.equal((await call('/api/profile/u/ann-lee')).status, 404);
+  const r = await call('/api/profile/me', { who: ann, method: 'PUT', body: { public: true } });
+  assert.equal(r.status, 400);
+});
+
+test('bad and reserved links are refused, good ones saved, duplicates blocked', async () => {
+  for (const h of ['a', 'ab-', 'a--b', 'admin', '<script>']) {
+    assert.equal((await call('/api/profile/me', { who: ann, method: 'PUT', body: { handle: h } })).status, 400, h);
+  }
+  const ok = await call('/api/profile/me', { who: ann, method: 'PUT', body: { handle: 'Ann-Lee', public: true, headline: 'Learning <b>React</b>' } });
+  assert.equal((await ok.json()).handle, 'ann-lee');
+  const dup = await call('/api/profile/me', { who: bob, method: 'PUT', body: { handle: 'ANN-LEE' } });
+  assert.equal(dup.status, 409);
+});
+
+test('the public page shows earned things only, never contact details', async () => {
+  const r = await call('/api/profile/u/Ann-Lee');
+  assert.equal(r.status, 200);
+  const j = await r.json();
+  assert.equal(j.name, 'Ann Lee');
+  assert.deepEqual(Object.keys(j).sort(), ['certificates', 'goal', 'handle', 'headline', 'joined', 'name', 'projects', 'skills', 'stats']);
+  assert.ok(!JSON.stringify(j).includes('ann@test.dev'));
+});
+
+test('the share link escapes what people typed', async () => {
+  const html = await (await fetch(`${base}/u/ann-lee`)).text();
+  assert.ok(html.includes('og:title'));
+  assert.ok(!html.includes('<b>React</b>'));
+});
+
+test('switching off makes the link stop working', async () => {
+  await call('/api/profile/me', { who: ann, method: 'PUT', body: { public: false } });
+  assert.equal((await call('/api/profile/u/ann-lee')).status, 404);
+});
+
+test('journey: a new user starts at zero on all eight stops', async () => {
+  const j = await (await call('/api/journey', { who: bob })).json();
+  assert.equal(j.stops.length, 8);
+  assert.ok(j.stops.every((s) => s.have === 0 && s.need > 0));
+  assert.equal((await call('/api/journey')).status, 401);
+});
+
+test('search: needs login, ignores short or odd input, finds real content', async () => {
+  assert.equal((await call('/api/search-all?q=react')).status, 401);
+  for (const q of ['a', '%', '(', '%5C']) {
+    const r = await call(`/api/search-all?q=${q}`, { who: bob });
+    assert.equal(r.status, 200, q);
+  }
+  const j = await (await call('/api/search-all?q=closure', { who: bob })).json();
+  assert.ok(j.total > 0 && j.groups[0].items[0].to);
+});
