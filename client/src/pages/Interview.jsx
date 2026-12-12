@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../lib/api.js';
 import { useStore } from '../lib/store.jsx';
@@ -7,7 +8,7 @@ import { Sheet } from './AppShell.jsx';
 import Blocks from '../components/Blocks.jsx';
 import TechIcon from '../components/TechIcon.jsx';
 import Loader from '../components/Loader.jsx';
-import { Check, Chev, Search, Star, Clock, Play, Copy, X, Flag, Bolt } from '../components/Icons.jsx';
+import { Check, Chev, Search, Star, Clock, Play, Copy, X, Flag, Bolt, Mic } from '../components/Icons.jsx';
 import { CoTile, TIER_COLOR } from '../components/CoTile.jsx';
 
 export { CoTile };
@@ -167,45 +168,159 @@ function Playbook({ co, tier }) {
 
 // ---------- mock round ----------
 
-function MockRound({ list, ix, status, mark, onClose }) {
+const fmtTime = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+const SpeechRec = typeof window !== 'undefined' ? window.SpeechRecognition || window.webkitSpeechRecognition : null;
+const norm = (t) => t.toLowerCase().replace(/[^a-z0-9+#. ]+/g, ' ');
+
+// The terms an interviewer listens for: code words and bold words in the model's 30-second answer.
+function keyTerms(short) {
+  const out = [];
+  for (const m of (short || '').matchAll(/`([^`]{2,28})`|\*\*([^*]{2,28})\*\*/g)) {
+    const t = (m[1] || m[2]).trim();
+    if (!out.some((x) => x.toLowerCase() === t.toLowerCase())) out.push(t);
+  }
+  return out.slice(0, 6);
+}
+
+// Dictation, where the browser offers it. The text is only used on this screen.
+function useDictation(onText) {
+  const rec = useRef(null);
+  const [on, setOn] = useState(false);
+  const [interim, setInterim] = useState('');
+  const stop = () => { rec.current?.stop(); };
+  const start = () => {
+    if (!SpeechRec || rec.current) return;
+    const r = new SpeechRec();
+    r.lang = 'en-IN'; r.continuous = true; r.interimResults = true;
+    r.onresult = (e) => {
+      let live = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) { const t = e.results[i][0].transcript; if (e.results[i].isFinal) onText(t.trim()); else live += t; }
+      setInterim(live);
+    };
+    r.onend = () => { rec.current = null; setOn(false); setInterim(''); };
+    r.onerror = () => { rec.current = null; setOn(false); setInterim(''); };
+    rec.current = r; setOn(true); r.start();
+  };
+  useEffect(() => () => rec.current?.abort(), []);
+  return { supported: !!SpeechRec, on, interim, toggle: () => (rec.current ? stop() : start()), stop };
+}
+
+function MockRound({ pool, ix, mark, onClose }) {
+  const [phase, setPhase] = useState('setup'); // setup | ask | check | end
+  const [cfg, setCfg] = useState({ count: Math.min(5, pool.length), mins: 3 });
+  const [list, setList] = useState([]);
   const [at, setAt] = useState(0);
-  const [shown, setShown] = useState(false);
-  const [secs, setSecs] = useState(0);
-  const [result, setResult] = useState({});
+  const [secs, setSecs] = useState(0);        // time left for this question
+  const [used, setUsed] = useState(0);        // time taken to answer it
+  const [text, setText] = useState('');
+  const [rounds, setRounds] = useState([]);   // per question: { q, text, used, state }
+  const [past, setPast] = useState(null);
+  const saved = useRef(false);
   const q = list[at];
-  const done = at >= list.length;
-  useEffect(() => { setSecs(0); setShown(false); }, [at]);
-  useEffect(() => { if (done) return; const t = setInterval(() => setSecs((s) => s + 1), 1000); return () => clearInterval(t); }, [at, done]);
   const { data } = useAnswer(q?.id, !!q);
+  const dict = useDictation((t) => setText((x) => (x ? `${x} ${t}` : t)));
+  // Escape closes only the round (the page behind would otherwise close with it), and not while dictating into the box.
+  useEffect(() => {
+    const k = (e) => { if (e.key !== 'Escape') return; e.stopImmediatePropagation(); dict.stop(); onClose(); };
+    window.addEventListener('keydown', k, true);
+    return () => window.removeEventListener('keydown', k, true);
+  }, []); // eslint-disable-line
+  useEffect(() => { api.get('/api/interview/mock').then((r) => setPast(r.rounds)).catch(() => setPast([])); }, []);
 
-  const rate = (state) => { mark(q.id, { state }); setResult((r) => ({ ...r, [q.id]: state })); setAt(at + 1); };
-  const time = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
-  const nailed = Object.values(result).filter((s) => s === 'nailed').length;
+  // The clock counts down while you answer. It does not cut you off; it tells you the time is up.
+  useEffect(() => {
+    if (phase !== 'ask') return;
+    const t = setInterval(() => { setSecs((s) => s - 1); setUsed((u) => u + 1); }, 1000);
+    return () => clearInterval(t);
+  }, [phase, at]);
 
-  return (
+  const begin = (src = pool, count = cfg.count) => {
+    const picks = [...src].sort(() => Math.random() - 0.5).slice(0, count);
+    setList(picks); setRounds([]); setAt(0); setText(''); saved.current = false;
+    setSecs(cfg.mins * 60); setUsed(0); setPhase('ask');
+  };
+  const check = () => { dict.stop(); setPhase('check'); };
+  const rate = (state) => {
+    mark(q.id, { state });
+    const row = { q, text, used, state, terms: keyTerms(data?.short) };
+    const all = [...rounds, row];
+    setRounds(all);
+    if (at + 1 < list.length) { setAt(at + 1); setText(''); setSecs(cfg.mins * 60); setUsed(0); setPhase('ask'); return; }
+    setPhase('end');
+    if (!saved.current) {
+      saved.current = true;
+      const label = [...new Set(list.map((x) => ix.topicById[x.topic]?.title).filter(Boolean))].slice(0, 2).join(', ');
+      api.post('/api/interview/mock', { total: all.length, nailed: all.filter((r) => r.state === 'nailed').length, answered: all.filter((r) => r.text.trim()).length, secs: all.reduce((n, r) => n + r.used, 0), label }).catch(() => {});
+    }
+  };
+
+  const nailed = rounds.filter((r) => r.state === 'nailed').length;
+  const total = rounds.reduce((n, r) => n + r.used, 0);
+  const revise = rounds.filter((r) => r.state === 'revise').map((r) => r.q);
+  const left = Math.max(secs, 0);
+  const pct = Math.max(0, Math.min(100, (secs / (cfg.mins * 60)) * 100));
+  const typed = norm(text);
+
+  // Drawn on the page itself, so it sits above the tab bar instead of under it.
+  return createPortal(
     <div className="iv-mock" role="dialog" aria-label="Mock round">
       <div className="iv-mock-in">
-        <button className="x" onClick={onClose} aria-label="Close mock round"><X size={18} /></button>
-        {done ? (
-          <div className="iv-mock-end">
-            <h3>Round complete</h3>
-            <p className="iv-mock-score"><b>{nailed}</b> of {list.length} nailed</p>
-            {list.filter((x) => result[x.id] === 'revise').length > 0 && (
-              <div className="iv-mock-rev"><h4>Worth another look</h4>{list.filter((x) => result[x.id] === 'revise').map((x) => <p key={x.id}>{x.q}</p>)}</div>
-            )}
-            <div className="iv-mock-btns"><button className="btn" onClick={onClose}>Back to questions</button></div>
+        <button className="x" onClick={() => { dict.stop(); onClose(); }} aria-label="Close mock round"><X size={18} /></button>
+
+        {phase === 'setup' && (
+          <div className="mk-setup">
+            <p className="eyebrow">Mock round</p>
+            <h3>Say it like it is the real thing.</h3>
+            <p className="muted">Random questions from your current view, a timer for each, and your own answer written or spoken before you see the model answer.</p>
+            <div className="mk-opt"><b>Questions</b><div>{[3, 5, 10].filter((n) => n <= pool.length || n === 3).map((n) => <button key={n} className={cfg.count === Math.min(n, pool.length) ? 'on' : ''} onClick={() => setCfg({ ...cfg, count: Math.min(n, pool.length) })}>{Math.min(n, pool.length)}</button>)}</div></div>
+            <div className="mk-opt"><b>Time for each</b><div>{[2, 3, 5].map((m) => <button key={m} className={cfg.mins === m ? 'on' : ''} onClick={() => setCfg({ ...cfg, mins: m })}>{m} min</button>)}</div></div>
+            {past?.length > 0 && <p className="mk-past">Last round: <b>{past[0].nailed}/{past[0].total}</b> nailed in {fmtTime(past[0].secs)}{past[0].label ? ` · ${past[0].label}` : ''}</p>}
+            <div className="iv-mock-btns"><button className="btn" onClick={() => begin()} disabled={!pool.length}><Play size={13} /> Start the round</button></div>
           </div>
-        ) : (
+        )}
+
+        {(phase === 'ask' || phase === 'check') && q && (
           <>
-            <div className="iv-mock-top"><span>Question {at + 1} of {list.length}</span><span className="iv-timer"><Clock size={14} /> {time}</span></div>
-            <div className="iv-mock-bar"><i style={{ width: `${(at / list.length) * 100}%` }} /></div>
+            <div className="iv-mock-top"><span>Question {at + 1} of {list.length}</span>{phase === 'ask' && <span className={`iv-timer ${secs <= 20 ? 'low' : ''} ${secs < 0 ? 'over' : ''}`}><Clock size={14} /> {secs < 0 ? `+${fmtTime(-secs)} over` : fmtTime(left)}</span>}</div>
+            <div className="iv-mock-bar"><i style={{ width: `${((at + (phase === 'check' ? 1 : 0)) / list.length) * 100}%` }} /></div>
             <div className="iv-meta"><span className={`iv-lv ${q.level}`}>{LEVEL_L[q.level]}</span><span className="iv-chip">{ix.topicById[q.topic]?.title}</span>{q.companies.slice(0, 3).map((c) => <span key={c} className="iv-chip">{ix.coById[c].name}</span>)}</div>
             <h3 className="iv-mock-q">{q.q}</h3>
-            {!shown ? (
-              <div className="iv-think"><p>Answer out loud as if the interviewer is listening. When you are ready, check yourself.</p><button className="btn" onClick={() => setShown(true)}>Show the answer</button></div>
-            ) : (
+
+            {phase === 'ask' && (
               <>
-                {data && <div className="iv-mock-ans"><div className="iv-short"><span><Bolt size={13} /> Say it in 30 seconds</span><p>{inline(data.short)}</p></div><Blocks blocks={data.answer} /></div>}
+                <div className="mk-clock" aria-hidden><i style={{ width: `${pct}%` }} className={secs <= 20 ? 'low' : ''} /></div>
+                {secs < 0 && <p className="mk-over" role="status">Time is up. Finish your thought and check your answer.</p>}
+                <label className="mk-ans">
+                  <span>Your answer {dict.supported && <small>· type it, or tap the mic and say it</small>}</span>
+                  <textarea rows={5} value={text + (dict.interim ? ` ${dict.interim}` : '')} onChange={(e) => setText(e.target.value)} placeholder="Answer as you would in the room. Start with the one-line version, then the detail." />
+                </label>
+                <div className="mk-row">
+                  {dict.supported && <button type="button" className={`iv-m mic ${dict.on ? 'on' : ''}`} onClick={dict.toggle} aria-pressed={dict.on}><Mic size={15} /> {dict.on ? 'Listening… tap to stop' : 'Speak your answer'}</button>}
+                  <button className="btn" onClick={check}>{text.trim() ? 'Check my answer' : 'Skip typing, show the answer'}</button>
+                </div>
+              </>
+            )}
+
+            {phase === 'check' && (
+              <>
+                <div className="mk-cmp">
+                  <section className="mk-mine">
+                    <h4>You · {fmtTime(used)}</h4>
+                    {text.trim() ? <p>{text}</p> : <p className="muted">You answered out loud. That counts. Compare it with the points on the right.</p>}
+                    {data && keyTerms(data.short).length > 0 && (
+                      <div className="mk-terms"><small>Key terms an interviewer listens for</small>
+                        <div>{keyTerms(data.short).map((t) => { const hit = text.trim() && typed.includes(norm(t).trim()); return <span key={t} className={hit ? 'hit' : ''}>{hit ? <Check size={11} /> : null}{t}</span>; })}</div>
+                        {!text.trim() && <small>Tick them off in your head.</small>}
+                      </div>
+                    )}
+                  </section>
+                  <section className="mk-model">
+                    <h4>Model answer</h4>
+                    {data ? <div className="iv-short"><span><Bolt size={13} /> Say it in 30 seconds</span><p>{inline(data.short)}</p></div> : <Loader small />}
+                  </section>
+                </div>
+                {data && <details className="mk-full"><summary>Full explanation{data.followups.length ? ' and follow-ups' : ''}</summary><Blocks blocks={data.answer} />{data.followups.length > 0 && <div className="iv-follow"><h4>The interviewer may ask next</h4><ul>{data.followups.map((f, i) => <li key={i}>{inline(f)}</li>)}</ul></div>}</details>}
+                <p className="mk-q">How did it go?</p>
                 <div className="iv-act sticky">
                   <button className="iv-m nailed" onClick={() => rate('nailed')}><Check size={15} /> Nailed it</button>
                   <button className="iv-m revise" onClick={() => rate('revise')}><Flag size={15} /> Revise later</button>
@@ -214,8 +329,23 @@ function MockRound({ list, ix, status, mark, onClose }) {
             )}
           </>
         )}
+
+        {phase === 'end' && (
+          <div className="iv-mock-end">
+            <h3>Round complete</h3>
+            <p className="iv-mock-score"><b>{nailed}</b> of {rounds.length} nailed</p>
+            <div className="mk-stats"><span><b>{fmtTime(total)}</b>total time</span><span><b>{fmtTime(Math.round(total / Math.max(1, rounds.length)))}</b>per question</span><span><b>{rounds.filter((r) => r.text.trim()).length}</b>written answers</span></div>
+            <ul className="mk-sum">{rounds.map((r) => <li key={r.q.id} className={r.state}><span>{r.state === 'nailed' ? <Check size={13} /> : <Flag size={13} />}</span><div><b>{r.q.q}</b><small>{fmtTime(r.used)}{r.text.trim() ? ` · ${r.text.trim().split(/\s+/).length} words` : ' · spoken'}</small></div></li>)}</ul>
+            <div className="iv-mock-btns">
+              {revise.length > 0 && <button className="btn" onClick={() => begin(revise, revise.length)}>Retry the {revise.length === 1 ? 'one' : revise.length} to revise</button>}
+              <button className={`btn ${revise.length ? 'ghost' : ''}`} onClick={() => { setPhase('setup'); setPast(null); api.get('/api/interview/mock').then((r) => setPast(r.rounds)).catch(() => {}); }}>New round</button>
+              <button className="btn ghost" onClick={onClose}>Back to questions</button>
+            </div>
+          </div>
+        )}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -228,7 +358,7 @@ export function InterviewSheet() {
   const [params, setParams] = useSearchParams();
   const [gate, setGate] = useGate();
   const [limit, setLimit] = useState(30);
-  const [mock, setMock] = useState(null);
+  const [mock, setMock] = useState(false);
   const listTop = useRef(null);
   useEffect(() => { loadInterview(); }, [loadInterview]);
 
@@ -288,11 +418,8 @@ export function InterviewSheet() {
   const nailed = list.filter((q) => status[q.id]?.state === 'nailed').length;
   const counts = { all: ix.questions.length, saved: Object.values(status).filter((s) => s.saved).length, revise: Object.values(status).filter((s) => s.state === 'revise').length, nailed: Object.values(status).filter((s) => s.state === 'nailed').length };
   const active = FILTERS.some((k) => filters[k]);
-  const startMock = () => {
-    const pool = list.filter((q) => status[q.id]?.state !== 'nailed');
-    const src = pool.length >= 3 ? pool : list;
-    setMock([...src].sort(() => Math.random() - 0.5).slice(0, 5));
-  };
+  // Questions you have not nailed yet come first in the pool; if almost everything is nailed, the whole view is used.
+  const mockPool = (() => { const fresh = list.filter((q) => status[q.id]?.state !== 'nailed'); return fresh.length >= 3 ? fresh : list; })();
 
   return (
     <Sheet title="Company interviews" sub="Real questions, grouped by the kind of company that asks them, with answers you can learn from." wide>
@@ -355,7 +482,7 @@ export function InterviewSheet() {
           <div>
             {active && <button className="linkish" onClick={() => { setParams({}, { replace: true }); setLimit(30); }}>Clear filters</button>}
             <label className="iv-gate"><input type="checkbox" checked={gate} onChange={(e) => setGate(e.target.checked)} /> Hide answers until I ask</label>
-            <button className="btn sm" onClick={startMock} disabled={!list.length}><Play size={12} /> Mock round</button>
+            <button className="btn sm" onClick={() => setMock(true)} disabled={!list.length}><Play size={12} /> Mock round</button>
           </div>
         </div>
 
@@ -367,7 +494,7 @@ export function InterviewSheet() {
           {list.length > limit && <button className="btn ghost iv-more" onClick={() => setLimit(limit + 30)}>Show more ({list.length - limit} left)</button>}
         </div>
       </div>
-      {mock && <MockRound list={mock} ix={ix} status={status} mark={markQuestion} onClose={() => setMock(null)} />}
+      {mock && <MockRound pool={mockPool} ix={ix} mark={markQuestion} onClose={() => setMock(false)} />}
     </Sheet>
   );
 }

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { Dashboard, OpenBook, Rocket, UserRound, Grip, Target, Cup, FileText } from './Icons.jsx';
+import { Dashboard, OpenBook, Rocket, UserRound, Grip, Target, Cup, FileText, Search } from './Icons.jsx';
 import TechIcon from './TechIcon.jsx';
 import ThemeToggle from './ThemeToggle.jsx';
 
@@ -40,7 +40,7 @@ function nearestSide(x, y) {
   return DOCK_SIDES.reduce((best, s) => (distance[s] < distance[best] ? s : best), 'bottom');
 }
 
-export default function Dock({ side, onMove, phone }) {
+export default function Dock({ side, onMove, phone, onSearch }) {
   const loc = useLocation();
   const [drag, setDrag] = useState(null); // { dx, dy, target }
   const [hint, setHint] = useState(() => !read(HINT_KEY));
@@ -191,6 +191,7 @@ export default function Dock({ side, onMove, phone }) {
             </a>
           );
         })}
+        {!phone && onSearch && <button type="button" className="theme-btn dock-theme dock-find" onClick={onSearch} aria-label="Search everything (Ctrl+K)" title="Search (Ctrl+K)"><Search size={18} /></button>}
         {!phone && <><span className="dock-sep" aria-hidden /><ThemeToggle className="dock-theme" size={19} /></>}
       </nav>
       {open && !drag && (

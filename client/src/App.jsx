@@ -9,9 +9,11 @@ import Loader from './components/Loader.jsx';
 import { Privacy, Terms } from './pages/Legal.jsx';
 import { ProfileSheet, FeedbackSheet } from './pages/Profile.jsx';
 import { PracticeSheet, PracticeTopicSheet } from './pages/Practice.jsx';
+import { ReviseSheet } from './pages/Revise.jsx';
 import { ProjectsSheet, ProjectSheet } from './pages/Projects.jsx';
 import { InterviewSheet } from './pages/Interview.jsx';
 import { CertificateSheet, VerifyPage } from './pages/Certificate.jsx';
+import { ProfilePage } from './pages/PublicProfile.jsx';
 import { HrSheet } from './pages/HrGuide.jsx';
 import { ResumeSheet } from './pages/Resume.jsx';
 import AtsCheck from './pages/AtsCheck.jsx';
@@ -41,6 +43,7 @@ export default function App() {
       <Route path="/terms" element={<Terms />} />
       <Route path="/ats-check" element={<AtsCheck />} />
       <Route path="/verify/:id" element={<VerifyPage />} />
+      <Route path="/p/:handle" element={<ProfilePage />} />
       <Route path="/onboarding" element={<Guard onboarding><Onboarding /></Guard>} />
       <Route path="/app" element={<Guard><AppShell /></Guard>}>
         <Route index element={null} />
@@ -48,6 +51,7 @@ export default function App() {
         <Route path="goals" element={<GoalsSheet />} />
         <Route path="topic/:tid" element={<TopicSheet />} />
         <Route path="practice" element={<PracticeSheet />} />
+        <Route path="practice/revise" element={<ReviseSheet />} />
         <Route path="practice/:tid" element={<PracticeTopicSheet />} />
         <Route path="interview" element={<InterviewSheet />} />
         <Route path="certificate" element={<CertificateSheet />} />

@@ -9,6 +9,9 @@ import { Target, Search, X, Bolt, Play, Check, Clock, Chev, Flag, Bulb, Lock, Cu
 import { roleProgress } from '../lib/certificate.js';
 import ThemeToggle from '../components/ThemeToggle.jsx';
 import StreakCard from '../components/Streak.jsx';
+import Plan from '../components/Plan.jsx';
+import JourneyRail from '../components/JourneyRail.jsx';
+import CommandPalette, { useSearchShortcut } from '../components/CommandPalette.jsx';
 
 const STATUS_L = { student: 'Student', fresher: 'Fresher', professional: 'Working professional', switcher: 'Career switcher' };
 const greet = () => { const h = new Date().getHours(); return h < 5 ? 'Working late' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; };
@@ -59,6 +62,30 @@ function DailyCards() {
   );
 }
 
+// The original "continue" card. It is shown until today's plan has loaded (or if it cannot load).
+function PlanFallback({ cont, nav }) {
+  return (
+    <div className="plan-fb">
+      {cont ? (
+        <>
+          <span className="tag live">{cont.resume ? 'Continue where you left off' : 'Start here'}</span>
+          <h2>{cont.l.title}</h2>
+          <p className="muted"><TechIcon name={cont.t.icon} size={15} /> {cont.t.title} · Lecture {cont.l.n} · {cont.l.minutes} min read</p>
+          <p className="cont-sum">{cont.l.summary}</p>
+          <Link to={`/read/${cont.t.id}/${cont.l.id}`} className="btn"><Play size={13} /> {cont.resume ? 'Resume lecture' : 'Start lecture'}</Link>
+        </>
+      ) : (
+        <>
+          <span className="tag live">First step</span>
+          <h2>Tell us what you want to become</h2>
+          <p className="cont-sum">Choose a role and we will line up your roadmap and your next lecture.</p>
+          <button className="btn" onClick={() => nav('/app/goals')}>Choose a career goal</button>
+        </>
+      )}
+    </div>
+  );
+}
+
 function Dashboard() {
   const { user, catalog, progress, done, topicById, topicProgress, habit } = useStore();
   const nav = useNavigate();
@@ -97,23 +124,9 @@ function Dashboard() {
       <DailyCards />
 
       <div className="dash-grid">
-        <section className="card cont">
-          {cont ? (
-            <>
-              <span className="tag live">{cont.resume ? 'Continue where you left off' : 'Start here'}</span>
-              <h2>{cont.l.title}</h2>
-              <p className="muted"><TechIcon name={cont.t.icon} size={15} /> {cont.t.title} · Lecture {cont.l.n} · {cont.l.minutes} min read</p>
-              <p className="cont-sum">{cont.l.summary}</p>
-              <Link to={`/read/${cont.t.id}/${cont.l.id}`} className="btn"><Play size={13} /> {cont.resume ? 'Resume lecture' : 'Start lecture'}</Link>
-            </>
-          ) : (
-            <>
-              <span className="tag live">First step</span>
-              <h2>Tell us what you want to become</h2>
-              <p className="cont-sum">Choose a role and we will line up your roadmap and your next lecture.</p>
-              <button className="btn" onClick={() => nav('/app/goals')}>Choose a career goal</button>
-            </>
-          )}
+        <section className="card cont plan">
+          <Plan cont={cont} pathTopics={pathAvail.map((t) => t.id)} />
+          <PlanFallback cont={cont} nav={nav} />
         </section>
 
         <section className="card goal">
@@ -139,6 +152,8 @@ function Dashboard() {
         <section className="card stat"><Bolt size={20} /><b>{habit?.totalDays ?? 0}</b><span>days studied</span></section>
         <section className="card stat"><Check size={20} /><b>{progress.done.length}</b><span>lectures completed</span></section>
       </div>
+
+      <JourneyRail />
 
       <StreakCard />
 
@@ -456,6 +471,8 @@ export default function AppShell() {
   const [dockSide, setDockSide, phone] = useDockSide();
   const sheetOpen = loc.pathname.replace(/\/+$/, '') !== '/app';
   useScrollLock(sheetOpen);
+  const [find, setFind] = useState(false);
+  useSearchShortcut(() => setFind((v) => !v));
   useEffect(() => {
     if (!user.goal && loc.pathname === '/app' && !sessionStorage.getItem('jru_goal_prompt')) {
       sessionStorage.setItem('jru_goal_prompt', '1');
@@ -471,10 +488,11 @@ export default function AppShell() {
       {phone && (
         <header className="phone-top">
           <Link to="/app" aria-label="JobReadyU dashboard"><img src="/favicon.svg" alt="" width="30" height="30" />JobReadyU</Link>
-          <ThemeToggle />
+          <span className="phone-tools"><button type="button" className="theme-btn phone-find" onClick={() => setFind(true)} aria-label="Search"><Search size={18} /></button><ThemeToggle /></span>
         </header>
       )}
-      <Dock side={dockSide} onMove={setDockSide} phone={phone} />
+      <Dock side={dockSide} onMove={setDockSide} phone={phone} onSearch={() => setFind(true)} />
+      <CommandPalette open={find} onClose={() => setFind(false)} />
     </div>
   );
 }

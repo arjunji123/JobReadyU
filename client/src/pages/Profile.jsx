@@ -7,6 +7,7 @@ import { STATUS, CITIES } from './Onboarding.jsx';
 import TechIcon from '../components/TechIcon.jsx';
 import { Check, Chev, Logout, Pen, Sun, Moon, Mail, Cup } from '../components/Icons.jsx';
 import { setTheme, useTheme } from '../lib/theme.js';
+import { PublicSection } from './PublicProfile.jsx';
 
 // Questions asked below the basics depend on what the person says they are.
 const STUDY = [['college', 'College or university', 'Your college name'], ['course', 'Course and branch', 'For example B.Tech Computer Science']];
@@ -141,6 +142,7 @@ export function ProfileSheet() {
       </form>
 
       <HabitSection />
+      <PublicSection />
 
       <section className="pf-sec">
         <h3>Career tools</h3>

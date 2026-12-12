@@ -1,7 +1,7 @@
 import { query } from './db.js';
 
 // A "study day" is any local calendar day on which the person finished a lecture, a quiz or a project step,
-// or marked an interview question as nailed or for revision.
+// or marked an interview question as nailed or for revision, or reviewed a question that came back for revision, or finished a mock interview round.
 // Every Monday to Sunday week has one Rest day pass: the first missed day of that week does not break the
 // streak (it just does not add to it). A second miss in the same week does.
 
@@ -77,7 +77,9 @@ export function summarize(timestamps, tz, now = new Date(), goal = 4) {
 const SQL = `SELECT user_id AS u, completed_at AS t FROM progress
   UNION ALL SELECT user_id, created_at FROM quiz_attempts
   UNION ALL SELECT user_id, completed_at FROM project_steps
-  UNION ALL SELECT user_id, created_at FROM interview_events`;
+  UNION ALL SELECT user_id, created_at FROM interview_events
+  UNION ALL SELECT user_id, created_at FROM revision_events
+  UNION ALL SELECT user_id, created_at FROM mock_rounds`;
 
 /** Map of userId -> Date[] for the given users (one query, however many users). */
 export async function activityFor(ids) {

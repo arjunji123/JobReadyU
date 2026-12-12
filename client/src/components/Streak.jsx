@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useStore } from '../lib/store.jsx';
 import Flame from './Flame.jsx';
 import { Check, Cup, Mail } from './Icons.jsx';
+import ShareStreak from './ShareStreak.jsx';
 
 export function WeekStrip({ week }) {
   return (
@@ -31,6 +33,7 @@ function copy(h) {
 
 export default function StreakCard() {
   const { habit: h } = useStore();
+  const [share, setShare] = useState(false);
   if (!h) return <section className="card sk sk-load" aria-hidden />;
   const [title, hand] = copy(h);
   const r = 58, c = 2 * Math.PI * r, pct = Math.min(1, h.weekCount / h.goal);
@@ -55,6 +58,7 @@ export default function StreakCard() {
         <div className="sk-meta">
           <span><b>{h.weekCount}/{h.goal}</b> days this week</span>
           <span>Best <b>{h.best}</b></span>
+          {h.streak > 0 && <button type="button" className="sk-share" onClick={() => setShare(true)}>Share my streak</button>}
           {h.streak > 0 && <span className={`sk-pass ${h.restReady ? 'ready' : ''}`}><Cup size={14} /> {h.restReady ? 'Rest day pass ready' : rested ? 'Rest day pass used' : 'Rest day pass used this week'}</span>}
         </div>
         <p className="sk-foot">
@@ -62,6 +66,7 @@ export default function StreakCard() {
           <Link to="/app/profile#reminders"><Mail size={13} /> {h.remind ? 'Evening reminder is on' : 'Turn on evening reminders'}</Link>
         </p>
       </div>
+      <ShareStreak open={share} onClose={() => setShare(false)} />
     </section>
   );
 }

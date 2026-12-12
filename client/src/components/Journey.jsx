@@ -1,6 +1,11 @@
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Arrow, Check, Flag } from './Icons.jsx';
+import { api, uploadResume } from '../lib/api.js';
+import { stash, tone } from '../lib/resume.js';
+import { useStore } from '../lib/store.jsx';
+import { Arrow, Check, Flag, Upload, Lock } from './Icons.jsx';
 import { CoTile, TIER_COLOR } from './CoTile.jsx';
+import { STOPS } from '../lib/journey.js';
 import './journey.css';
 
 // The landing page as a trip: one rail runs down the page, fills as you scroll, and each stop shows a small
@@ -76,9 +81,103 @@ function Build() {
   );
 }
 
-function ResumeScene() {
+// A resume that makes the usual mistakes, so someone without a file at hand can still watch the real checker work.
+const SAMPLE = `Aarav Sharma
+aarav.sharma@gmail.com | +91 98765 43210 | Pune
+linkedin.com/in/aarav-sharma | github.com/aarav-sharma
+
+SUMMARY
+Hardworking student looking for an opportunity to grow in a good company.
+
+SKILLS
+JavaScript, React, Node.js, SQL, Git
+
+PROJECTS
+Task Manager
+- Responsible for making a task manager app
+- Worked on login and database
+
+EXPERIENCE
+Intern - Acme Tech | Jun 2024 - Aug 2024
+- Helped the team with different tasks
+
+EDUCATION
+B.Tech Computer Science, Pune University | 2021 - 2025`;
+
+// The real checker, here on the landing page. Nothing is stored; the report is the same one the free tool gives.
+function AtsLive({ onPhase }) {
+  const { user } = useStore();
+  const [st, setSt] = useState('idle'); // idle | busy | done
+  const [res, setRes] = useState(null);
+  const [err, setErr] = useState('');
+  const [shown, setShown] = useState(0);
+  const inp = useRef(null);
+  useEffect(() => { onPhase?.(st); }, [st]); // eslint-disable-line
+
+  const run = async (file) => {
+    setErr(''); setSt('busy');
+    try {
+      const r = file ? await uploadResume(file, { role: 'fullstack' }) : await api.post('/api/resume/analyze?role=fullstack', { text: SAMPLE });
+      setRes({ ...r, sample: !file, name: file?.name }); setSt('done');
+    } catch (e) { setErr(e.message || 'Could not read that file.'); setSt('idle'); }
+  };
+  const pick = (f) => {
+    if (!f) return;
+    if (f.size > 3 * 1024 * 1024) return setErr('That file is over 3 MB. Export a smaller PDF.');
+    if (!/\.(pdf|docx)$/i.test(f.name)) return setErr('Please use a PDF or a Word (.docx) file.');
+    run(f);
+  };
+
+  // the number counts up, like the free tool
+  useEffect(() => {
+    if (!res) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return setShown(res.score);
+    let raf, t0;
+    const step = (t) => { t0 ??= t; const k = Math.min(1, (t - t0) / 1300); setShown(Math.round(res.score * (1 - Math.pow(1 - k, 3)))); if (k < 1) raf = requestAnimationFrame(step); };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [res]);
+
+  if (st === 'busy') return <div className="al al-busy" role="status"><span className="rc-spin" /> Reading it the way an ATS does…</div>;
+  if (st === 'done' && res) {
+    const r = 52, c = 2 * Math.PI * r;
+    const t = tone(res.score);
+    return (
+      <div className="al al-res">
+        <div className="al-top">
+          <div className={`al-ring ${t}`} role="img" aria-label={`Score ${res.score} out of 100`}>
+            <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r={r} className="t" /><circle cx="60" cy="60" r={r} className="v" strokeDasharray={c} strokeDashoffset={c * (1 - shown / 100)} /></svg>
+            <b>{shown}</b>
+          </div>
+          <div><small>{res.sample ? 'Sample resume' : res.name}</small><h4>{res.band.label}</h4><p>{res.band.line}</p></div>
+        </div>
+        {res.issues.length > 0 && (
+          <ol className="al-fix">{res.issues.slice(0, 3).map((i) => <li key={i.id}><b>{i.title}</b><small>{i.fix}</small></li>)}</ol>
+        )}
+        <div className="al-act">
+          <Link className="btn" to={user ? '/app/resume' : '/login'} onClick={() => stash({ text: res.text, jd: '', role: 'fullstack' })}>{user ? 'Open the full report' : 'Unlock the full report, free'} <Arrow size={15} /></Link>
+          <button type="button" className="al-again" onClick={() => { setSt('idle'); setRes(null); }}>{res.sample ? 'Check my own resume' : 'Check another'}</button>
+        </div>
+        <p className="al-priv"><Lock size={12} /> Not stored. {res.hidden?.issues > 0 ? `${res.hidden.issues} more fixes in the full report.` : ''}</p>
+      </div>
+    );
+  }
   return (
-    <div className="sc sc-res">
+    <div className="al">
+      <button type="button" className="al-drop" onClick={() => inp.current?.click()} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); pick(e.dataTransfer.files[0]); }}>
+        <input ref={inp} type="file" accept=".pdf,.docx,application/pdf" hidden onChange={(e) => { pick(e.target.files[0]); e.target.value = ''; }} />
+        <Upload size={20} /><b>Try it on your own resume</b><small>PDF or Word. No sign-up, nothing stored.</small>
+      </button>
+      <button type="button" className="al-sample" onClick={() => run(null)}>No file handy? Check a sample resume</button>
+      {err && <p className="al-err" role="alert">{err}</p>}
+    </div>
+  );
+}
+
+function ResumeScene() {
+  const [phase, setPhase] = useState('idle');
+  return (
+    <div className={`sc sc-res ${phase !== 'idle' ? 'live' : ''}`}>
       <div className="paper" aria-hidden>
         <b>Aarav Sharma</b><small>aarav@mail.com | Pune</small>
         <h5>Projects</h5><u /><u className="s" />
@@ -97,6 +196,7 @@ function ResumeScene() {
           ))}
         </ul>
       </div>
+      <AtsLive onPhase={setPhase} />
     </div>
   );
 }
@@ -108,7 +208,7 @@ function Prove() {
         <b>Aarav Sharma</b><small>aarav@mail.com | Pune</small>
         <h5>Projects</h5><u /><u className="s" />
         <h5>Certifications</h5>
-        <div className="slot"><span>Full Stack Developer Roadmap, JobReadyU</span><small>verify: jobreadyu.app/c/JRU-7K2…</small></div>
+        <div className="slot"><span>Full Stack Developer Roadmap, JobReadyU</span><small>verify: jobreadyu.vercel.app/c/JRU-7K2…</small></div>
       </div>
       <div className="cert-fly" aria-hidden>
         <div className="cf-in"><svg viewBox="0 0 64 64" width="22" height="22"><path d="M39 16v25a11.5 11.5 0 0 1-23 0v-1.5M28 25l11-11 11 11" fill="none" stroke="#c9a24a" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" /></svg><b>Certificate</b><small>Full Stack Developer</small><em><span className="t1">Add to resume</span><span className="t2"><Check size={11} /> Added</span></em></div>
@@ -152,16 +252,18 @@ function Companies({ ov }) {
 
 export default function Journey({ cta, ov, hr }) {
   const total = ov?.total;
-  const stops = [
-    ['Start here', 'Learn it properly', 'Notes written like a senior colleague explaining. Diagrams, annotated code, and every lecture in Hinglish too, one tap away.', '/app/notes', 'Read a lecture', <Understand />],
-    ['Keep it', 'Save it. Write your own notes.', 'Bookmark a lecture to find it again, and write your own notes beside it. Your dashboard keeps everything in one place.', null, null, <Keep />],
-    ['Test yourself', 'Quiz it, then see what to re-read', 'Short quizzes on every topic. Your best score is saved, and the weak spots point you back to the right lecture.', '/app/practice', 'Try practice', <Practise />],
-    ['Build', 'Turn it into projects', 'Five guided projects for each role, from easy to hard, in steps you can tick off. These become the lines on your resume.', '/app/projects', 'See project ideas', <Build />],
-    ['Resume', 'Check it free. Fix it. Build it.', 'See what an ATS really reads, with a score out of 100 and the exact fixes. Add a job description to see keywords you miss. Then build a clean one-column resume in the builder.', '/ats-check', 'Check my resume free', <ResumeScene />],
-    ['Proof', 'Your certificate goes on the resume', 'Finish a role roadmap and get a certificate with a verification link. Add it to your resume in one tap, and to LinkedIn too.', '/app/certificate', 'See the certificate', <Prove />],
-    ['Interview', 'Be ready for the HR round', 'How to answer "tell me about yourself", how to talk salary without fear, how to ask for a referral so people reply. Step by step, with messages you can copy.', '/app/hr', 'Open the HR guide', <Hr hr={hr} />],
-    ['Interview', 'Practise the questions each company asks', `Grouped by Big Tech, product companies, service firms and startups, each with the answer, the diagram, the code and the likely follow-up.${total ? ` ${total}+ questions and growing.` : ''}`, '/app/interview', 'Browse by company', <Companies ov={ov} />],
+  const at = (i) => STOPS[i];
+  const body = [
+    ['Notes written like a senior colleague explaining. Diagrams, annotated code, and every lecture in Hinglish too, one tap away.', <Understand />],
+    ['Bookmark a lecture to find it again, and write your own notes beside it. Your dashboard keeps everything in one place.', <Keep />],
+    ['Short quizzes on every topic. Your best score is saved, and the weak spots point you back to the right lecture.', <Practise />],
+    ['Five guided projects for each role, from easy to hard, in steps you can tick off. These become the lines on your resume.', <Build />],
+    ['See what an ATS really reads, with a score out of 100 and the exact fixes. Add a job description to see keywords you miss. Then build a clean one-column resume in the builder.', <ResumeScene />],
+    ['Finish a role roadmap and get a certificate with a verification link. Add it to your resume in one tap, and to LinkedIn too.', <Prove />],
+    ['How to answer "tell me about yourself", how to talk salary without fear, how to ask for a referral so people reply. Step by step, with messages you can copy.', <Hr hr={hr} />],
+    [`Grouped by Big Tech, product companies, service firms and startups, each with the answer, the diagram, the code and the likely follow-up.${total ? ` ${total}+ questions and growing.` : ''}`, <Companies ov={ov} />],
   ];
+  const stops = STOPS.map((st, i) => [st.tag, st.title, body[i][0], st.landing || st.to, st.cta, body[i][1]]);
   return (
     <section id="journey" className="jr">
       <header className="jr-head">

@@ -48,4 +48,19 @@ router.put('/q/:id', requireAuth, async (req, res) => {
   res.json({ ok: true, state, saved });
 });
 
+// A finished mock round: how many were nailed and how long it took. It counts as a study day.
+router.post('/mock', requireAuth, async (req, res) => {
+  const { total, nailed, answered, secs, label } = req.body || {};
+  const int = (n, max) => Number.isInteger(n) && n >= 0 && n <= max;
+  if (!int(total, 50) || total < 1 || !int(nailed, total) || !int(answered, total) || !int(secs, 36000)) return res.status(400).json({ error: 'Invalid round' });
+  await query('INSERT INTO mock_rounds (user_id,total,nailed,answered,secs,label) VALUES ($1,$2,$3,$4,$5,$6)', [req.user.id, total, nailed, answered, secs, String(label || '').slice(0, 80) || null]);
+  res.json({ ok: true });
+});
+
+router.get('/mock', requireAuth, async (req, res) => {
+  const rows = await query('SELECT total, nailed, answered, secs, label, created_at FROM mock_rounds WHERE user_id=$1 ORDER BY created_at DESC LIMIT 8', [req.user.id]);
+  res.set('Cache-Control', 'private, no-store');
+  res.json({ rounds: rows.map((r) => ({ total: r.total, nailed: r.nailed, answered: r.answered, secs: r.secs, label: r.label, at: r.created_at })) });
+});
+
 export default router;

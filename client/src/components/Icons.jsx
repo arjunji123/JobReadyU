@@ -32,7 +32,7 @@ export const Flag = (p) => <P {...p}><path d="M5 21V4M5 4h11l-2 4 2 4H5" /></P>;
 export const Brain = (p) => <P {...p}><path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V4a3 3 0 0 0-3 0zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1" /></P>;
 export const X2 = X;
 export const Plus = (p) => <P {...p} d="M12 5v14M5 12h14" />;
-export const Mic = (p) => <P {...p}><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z" /></P>;
+export const Mic = (p) => <P {...p}><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21M8.500 21h7" /></P>;
 export const Mail = (p) => <P {...p}><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="m4 7.5 8 6 8-6" /></P>;
 export const Grip = (p) => <P {...p} sw={2.6} d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" />;
 // bottom bar

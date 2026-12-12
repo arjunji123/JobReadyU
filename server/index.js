@@ -16,7 +16,21 @@ import interviewRouter from './interview.js';
 import certRouter, { certPage } from './certificate.js';
 import hrRouter from './hr.js';
 import resumeRouter from './resumeRoutes.js';
+import revisionRouter, { recordQuiz } from './revision.js';
+import planRouter from './plan.js';
+import journeyRouter from './journey.js';
+import searchAllRouter from './globalSearch.js';
+import profileRouter, { profilePage } from './profile.js';
 import { habitFor } from './streak.js';
+
+// Express 4 does not catch a rejected promise in an async route, so a database hiccup would leave the request hanging.
+// Hand it to the error handler below instead.
+import Layer from 'express/lib/router/layer.js';
+Layer.prototype.handle_request = function (req, res, next) {
+  const fn = this.handle;
+  if (fn.length > 3) return next();
+  try { const out = fn(req, res, next); if (out && typeof out.catch === 'function') out.catch(next); } catch (e) { next(e); }
+};
 
 const app = express();
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -38,7 +52,13 @@ app.use('/api/interview', interviewRouter);
 app.use('/api/certificates', certRouter);
 app.use('/api/hr', hrRouter);
 app.use('/api/resume', resumeRouter);
+app.use('/api/revision', revisionRouter);
+app.use('/api/plan', planRouter);
+app.use('/api/journey', journeyRouter);
+app.use('/api/search-all', searchAllRouter);
+app.use('/api/profile', profileRouter);
 app.get(['/c/:id', '/api/c/:id'], certPage);
+app.get(['/u/:handle', '/api/u/:handle'], profilePage);
 
 // ---- profile ----
 app.get('/api/me', requireAuth, (req, res) => res.json({ user: publicUser(req.user) }));
@@ -204,13 +224,15 @@ app.get('/api/practice/:tid', requireAuth, (req, res) => {
 
 app.post('/api/practice/:tid', requireAuth, async (req, res) => {
   const data = bank.get(req.params.tid);
-  const { score, total, weak } = req.body || {};
+  const { score, total, weak, wrong, right } = req.body || {};
   if (!data || !Number.isInteger(score) || !Number.isInteger(total) || total < 1 || total > data.quiz.length || score < 0 || score > total) {
     return res.status(400).json({ error: 'Invalid result' });
   }
   const known = new Set(data.quiz.map((q) => q.lecture));
   const list = [...new Set(Array.isArray(weak) ? weak.filter((x) => known.has(x)) : [])];
   await query('INSERT INTO quiz_attempts (user_id,topic_id,score,total,weak) VALUES ($1,$2,$3,$4,$5)', [req.user.id, req.params.tid, score, total, JSON.stringify(list)]);
+  // Wrong answers go onto the revision list (they come back after 1, 3 and 7 days); right ones that were due move along.
+  await recordQuiz(req.user.id, req.params.tid, Array.isArray(wrong) ? wrong.slice(0, 100) : [], Array.isArray(right) ? right.slice(0, 100) : []);
   res.json({ ok: true });
 });
 
@@ -250,6 +272,12 @@ if (fs.existsSync(dist)) {
   app.use(express.static(dist));
   app.get('*', (req, res) => res.sendFile(path.join(dist, 'index.html')));
 }
+
+app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars
+  console.error('[api] error', req.method, req.path, err?.message || err);
+  if (res.headersSent) return;
+  res.status(err?.status || 500).json({ error: err?.status && err.status < 500 ? err.message : 'Something went wrong on our side. Please try again.' });
+});
 
 export default app;
 

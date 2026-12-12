@@ -177,4 +177,55 @@ export async function initDb() {
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
   )`);
   await run(`CREATE INDEX IF NOT EXISTS resume_checks_user ON resume_checks (user_id, created_at)`);
+  // public profile: a short link (/u/handle) that shows certificates, finished projects and skills, only when the person switches it on
+  await run(`ALTER TABLE users ADD COLUMN IF NOT EXISTS handle TEXT`);
+  await run(`ALTER TABLE users ADD COLUMN IF NOT EXISTS profile_public BOOLEAN NOT NULL DEFAULT FALSE`);
+  await run(`ALTER TABLE users ADD COLUMN IF NOT EXISTS headline TEXT`);
+  await run(`CREATE UNIQUE INDEX IF NOT EXISTS users_handle_uq ON users (LOWER(handle)) WHERE handle IS NOT NULL`);
+  // spaced revision: a quiz question answered wrongly comes back after 1, 3 and 7 days (box 0, 1, 2); box 3 means mastered
+  await run(`CREATE TABLE IF NOT EXISTS revision_items (
+    user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    qid TEXT NOT NULL,
+    topic_id TEXT NOT NULL,
+    box INT NOT NULL DEFAULT 0,
+    due_at TIMESTAMPTZ,
+    misses INT NOT NULL DEFAULT 1,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (user_id, qid)
+  )`);
+  await run(`CREATE TABLE IF NOT EXISTS revision_events (
+    id SERIAL PRIMARY KEY,
+    user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    qid TEXT NOT NULL,
+    correct BOOLEAN NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  )`);
+  await run(`CREATE INDEX IF NOT EXISTS revision_events_user ON revision_events (user_id, created_at)`);
+  await run(`CREATE TABLE IF NOT EXISTS mock_rounds (
+    id SERIAL PRIMARY KEY,
+    user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    total INT NOT NULL,
+    nailed INT NOT NULL,
+    answered INT NOT NULL DEFAULT 0,
+    secs INT NOT NULL DEFAULT 0,
+    label TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  )`);
+  await run(`CREATE INDEX IF NOT EXISTS mock_rounds_user ON mock_rounds (user_id, created_at)`);
+  // a copy of the resume tailored to one job
+  await run(`CREATE TABLE IF NOT EXISTS resume_versions (
+    id SERIAL PRIMARY KEY,
+    user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    name TEXT NOT NULL,
+    jd TEXT NOT NULL DEFAULT '',
+    role TEXT,
+    data JSONB NOT NULL DEFAULT '{}'::jsonb,
+    template TEXT NOT NULL DEFAULT 'classic',
+    score INT,
+    jd_rate INT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  )`);
+  await run(`CREATE INDEX IF NOT EXISTS resume_versions_user ON resume_versions (user_id, updated_at)`);
 }

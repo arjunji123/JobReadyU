@@ -19,11 +19,29 @@ export function Loading({ error }) {
   return error ? <p className="err" role="alert">{error}</p> : <Loader small />;
 }
 
+// Wrong answers come back after 1, 3 and 7 days. This card is the way in.
+function RevisionCard({ rev }) {
+  if (!rev || (!rev.active && !rev.mastered)) return null;
+  const days = rev.next ? Math.max(1, Math.ceil((new Date(rev.next) - Date.now()) / 864e5)) : 0;
+  return (
+    <section className={`rv-card ${rev.dueCount ? 'due' : ''}`}>
+      <div>
+        <p className="eyebrow">Revision</p>
+        <h4>{rev.dueCount ? `${rev.dueCount} ${rev.dueCount === 1 ? 'question is' : 'questions are'} ready to revise` : 'Nothing to revise right now'}</h4>
+        <small>{rev.dueCount ? 'Questions you got wrong, coming back at the right time so they stick.' : rev.waiting ? `Next one comes back in ${days} ${days === 1 ? 'day' : 'days'}. ${rev.mastered} mastered so far.` : `${rev.mastered} mastered so far. Miss a quiz question and it will return here.`}</small>
+      </div>
+      <Link to="/app/practice/revise" className={`btn ${rev.dueCount ? '' : 'ghost'}`}>{rev.dueCount ? 'Revise now' : 'Open'}</Link>
+    </section>
+  );
+}
+
 export function PracticeSheet() {
   const { catalog, topicById, user } = useStore();
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   useEffect(() => { api.get('/api/practice').then(setData).catch((e) => setError(e.message)); }, []);
+  const [rev, setRev] = useState(null);
+  useEffect(() => { api.get('/api/revision').then(setRev).catch(() => {}); }, []);
 
   const path = catalog?.fields.find((f) => f.id === user.goal)?.topics || [];
   const rows = (data?.topics || []).filter((t) => topicById[t.id] && t.quiz > 0).sort((a, b) => topicById[a.id].order - topicById[b.id].order);
@@ -33,6 +51,7 @@ export function PracticeSheet() {
   return (
     <Sheet title="Practice" sub="Test yourself, see your score and go back to what needs work.">
       {!data && <Loading error={error} />}
+      <RevisionCard rev={rev} />
       {weak.length > 0 && (
         <section className="weak">
           <h4>Worth reading again</h4>
@@ -64,7 +83,7 @@ function Quiz({ tid, topic, bank }) {
   const { loadHabit } = useStore();
   const [run, setRun] = useState(null); // { list, at, pick, score, weak, saved }
 
-  const start = (size) => setRun({ list: shuffle(bank).slice(0, size), at: 0, pick: null, score: 0, weak: [], finished: false, saveError: false });
+  const start = (size) => setRun({ list: shuffle(bank).slice(0, size), at: 0, pick: null, score: 0, weak: [], wrong: [], right: [], finished: false, saveError: false });
 
   if (!run) {
     const sizes = [...new Set([Math.min(5, bank.length), Math.min(10, bank.length), bank.length])];
@@ -93,6 +112,7 @@ function Quiz({ tid, topic, bank }) {
             })}
           </div>
         ) : <p className="muted">Every answer was right.</p>}
+        {run.wrong.length > 0 && !run.saveError && <p className="rv-note">{run.wrong.length === 1 ? 'The question' : `The ${run.wrong.length} questions`} you missed will come back for revision tomorrow, then after 3 and 7 days. <Link to="/app/practice/revise">Open revision</Link></p>}
         {run.saveError && <p className="err" role="alert">Your score could not be saved. Check your connection.</p>}
         <div className="pr-sizes"><button className="btn" onClick={() => setRun(null)}>Practise again</button><Link className="btn ghost" to="/app/practice">Other topics</Link></div>
       </div>
@@ -105,11 +125,13 @@ function Quiz({ tid, topic, bank }) {
     ...r, pick: i,
     score: r.score + (i === q.answer ? 1 : 0),
     weak: i === q.answer || r.weak.includes(q.lecture) ? r.weak : [...r.weak, q.lecture],
+    wrong: i === q.answer ? r.wrong : [...r.wrong, q.id],
+    right: i === q.answer ? [...r.right, q.id] : r.right,
   }));
   const next = () => {
     if (run.at + 1 < total) return setRun({ ...run, at: run.at + 1, pick: null });
     setRun({ ...run, finished: true });
-    api.post(`/api/practice/${tid}`, { score: run.score, total, weak: run.weak }).then(() => loadHabit(true)).catch(() => setRun((r) => r && { ...r, saveError: true }));
+    api.post(`/api/practice/${tid}`, { score: run.score, total, weak: run.weak, wrong: run.wrong, right: run.right }).then(() => loadHabit(true)).catch(() => setRun((r) => r && { ...r, saveError: true }));
   };
 
   return (

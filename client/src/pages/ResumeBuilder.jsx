@@ -6,6 +6,7 @@ import { ROLES, tone } from '../lib/resume.js';
 import Loader from '../components/Loader.jsx';
 import { Back, Plus, X, Printer, Check, Spark } from '../components/Icons.jsx';
 import { certLink, formatDate } from '../lib/certificate.js';
+import Tailor from '../components/ResumeTailor.jsx';
 
 const EMPTY = { name: '', email: '', phone: '', city: '', linkedin: '', github: '', site: '', summary: '', experience: [], projects: [], education: [], certs: [], skills: [{ label: 'Languages', items: '' }, { label: 'Frameworks', items: '' }, { label: 'Tools', items: '' }] };
 const VERBS = ['Built', 'Designed', 'Reduced', 'Automated', 'Led', 'Improved'];
@@ -123,6 +124,10 @@ export default function ResumeBuilder() {
   const [fit, setFit] = useState(1);
   const [sug, setSug] = useState(null);
   const [earned, setEarned] = useState([]); // certificates earned on JobReadyU
+  const [versions, setVersions] = useState([]); // copies of the resume, one per job
+  const [ver, setVer] = useState(null);         // the version being edited, or null for the main resume
+  const [vbusy, setVbusy] = useState(false);
+  const [verr, setVerr] = useState('');
   const [tall, setTall] = useState(0);
   const PAGE = size === 'a4' ? 1123 : 1056, WIDE = size === 'a4' ? 794 : 816;
 
@@ -141,14 +146,52 @@ export default function ResumeBuilder() {
   const hints = useMemo(() => new Map((live?.bullets || []).map((b) => [b.text, b])), [live]);
   const plain = useMemo(() => (d ? toPlain(d) : ''), [d]);
 
+  // The main resume saves to itself; a version saves to its own copy, together with its job description and last scores.
+  const save = () => (ver
+    ? api.put(`/api/resume/versions/${ver.id}`, { data: d, template: tpl, jd, role, score: live?.score, jdRate: live?.jd?.rate }).then((r) => setVersions((vs) => vs.map((v) => (v.id === ver.id ? { ...v, ...r.version } : v))))
+    : api.put('/api/resume', { data: d, template: tpl }));
+  useEffect(() => { api.get('/api/resume/versions').then((r) => setVersions(r.versions)).catch(() => {}); }, []);
+
+  const saveVersion = async (nm) => {
+    setVbusy(true); setVerr('');
+    try {
+      const r = await api.post('/api/resume/versions', { name: nm, data: d, template: tpl, jd, role, score: live?.score, jdRate: live?.jd?.rate });
+      setVersions((vs) => [r.version, ...vs]); setVer({ id: r.version.id, name: r.version.name });
+    } catch (e) { setVerr(e.message); }
+    setVbusy(false);
+  };
+  const openVersion = async (v) => {
+    setVerr('');
+    try {
+      await save(); // keep what is on screen before switching
+      const r = await api.get(`/api/resume/versions/${v.id}`);
+      first.current = true; // loading is not an edit
+      setD({ ...EMPTY, ...r.data }); setTpl(r.template || 'classic'); setJd(r.jd || ''); if (r.role) setRole(r.role);
+      setVer({ id: r.id, name: r.name }); setSaved('');
+    } catch (e) { setVerr(e.message); }
+  };
+  const removeVersion = async (v) => {
+    if (!confirm(`Delete the version "${v.name}"? Your main resume is not touched.`)) return;
+    await api.del(`/api/resume/versions/${v.id}`).catch(() => {});
+    setVersions((vs) => vs.filter((x) => x.id !== v.id));
+    if (ver?.id === v.id) backToMain();
+  };
+  const backToMain = async () => {
+    try { await save(); } catch { /* ignore */ }
+    const r = await api.get('/api/resume').catch(() => null);
+    first.current = true;
+    setD({ ...EMPTY, ...(r?.resume?.data || {}) }); if (r?.resume?.template) setTpl(r.resume.template);
+    setVer(null); setJd(''); setSaved('');
+  };
+
   // Autosave and a live score, both debounced so typing stays smooth.
   useEffect(() => {
     if (!d) return;
     if (first.current) { first.current = false; return; }
     setSaved('Saving…');
-    const t = setTimeout(() => api.put('/api/resume', { data: d, template: tpl }).then(() => setSaved('Saved')).catch(() => setSaved('Not saved')), 1200);
+    const t = setTimeout(() => save().then(() => setSaved('Saved')).catch(() => setSaved('Not saved')), 1200);
     return () => clearTimeout(t);
-  }, [d, tpl]);
+  }, [d, tpl, ver ? jd : '', ver?.id]); // eslint-disable-line
   useEffect(() => {
     if (!d || plain.length < 40) return;
     const t = setTimeout(() => {
@@ -158,15 +201,24 @@ export default function ResumeBuilder() {
     return () => clearTimeout(t);
   }, [plain, role, size, jd]);
 
+  // The saved PDF takes its name from the page title, so name it after the person and the job.
+  const print = () => {
+    const old = document.title;
+    document.title = [d.name || 'Resume', ver?.name, 'Resume'].filter(Boolean).join(' - ').replace(/[\\/:*?"<>|]+/g, '');
+    const back = () => { document.title = old; removeEventListener('afterprint', back); };
+    addEventListener('afterprint', back);
+    window.print();
+  };
+
   if (!d) return <Loader />;
   return (
     <div className="rb">
       <header className="rb-bar">
         <Link to="/app/resume" className="rb-back"><Back size={16} /> Back</Link>
-        <b className="rb-title">Resume builder</b>
+        <b className="rb-title">Resume builder{ver && <em className="rb-vchip" title="You are editing a version made for one job">{ver.name}</em>}</b>
         <span className="rb-saved">{saved}</span>
         {live && <span className={`rc-chip big ${tone(live.score)}`} title="Live ATS-readiness score">{live.score}<small>/100</small></span>}
-        <button className="btn sm" onClick={() => window.print()}><Printer size={15} /> Download PDF</button>
+        <button className="btn sm" onClick={print}><Printer size={15} /> Download PDF</button>
       </header>
       <div className="rb-tabs"><button className={tab === 'edit' ? 'on' : ''} onClick={() => setTab('edit')}>Edit</button><button className={tab === 'view' ? 'on' : ''} onClick={() => setTab('view')}>Preview</button></div>
       <div className={`rb-main show-${tab}`}>
@@ -185,6 +237,9 @@ export default function ResumeBuilder() {
               {!live.issues.length && <p><Check size={14} /> Nothing major left.</p>}
             </Acc>
           )}
+          <Acc id="tailor" open={open} setOpen={setOpen} title={<><Spark size={13} /> Tailor to a job</>} meta={ver ? ver.name : live?.jd ? `Match ${live.jd.rate}%` : versions.length ? `${versions.length} saved` : 'Paste a posting'} className="rb-live">
+            <Tailor d={d} set={set} setOpen={setOpen} live={live} ready={plain.length >= 40} jd={jd} setJd={setJd} sug={sug} versions={versions} ver={ver} saveVersion={saveVersion} openVersion={openVersion} removeVersion={removeVersion} backToMain={backToMain} busy={vbusy} err={verr} />
+          </Acc>
           <Acc id="look" open={open} setOpen={setOpen} title="Template and role" meta={`${TEMPLATES.find(([k]) => k === tpl)[1]}, ${size === 'a4' ? 'A4' : 'Letter'}`}>
             <div className="rb-opts">
               <div className="rb-seg">{TEMPLATES.map(([k, l]) => <button key={k} className={tpl === k ? 'on' : ''} onClick={() => setTpl(k)}>{l}</button>)}</div>
@@ -193,7 +248,6 @@ export default function ResumeBuilder() {
             <p className="muted rb-hint">All three are one column with real, selectable text. That is what parsers read best. In the print window choose "Save as PDF" and turn headers and footers off.</p>
             <label className="rb-check"><input type="checkbox" checked={!!d.projectsFirst} onChange={(e) => set({ projectsFirst: e.target.checked })} /> Show Projects before Experience <small>(good for freshers)</small></label>
             <label className="rb-f">Score against role<select value={role} onChange={(e) => setRole(e.target.value)}>{ROLES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
-            <label className="rb-f">Job description <small>(optional: paste a posting to see your match live)</small><textarea rows={4} value={jd} onChange={(e) => setJd(e.target.value)} placeholder="Paste the job posting here" /></label>
           </Acc>
           {sug && (sug.skills.length > 0 || sug.projects.length > 0) && (
             <Acc id="jru" open={open} setOpen={setOpen} title={<><Spark size={13} /> From JobReadyU</>} meta={`${sug.skills.length} skills, ${sug.projects.length} project${sug.projects.length === 1 ? '' : 's'}`} className="rb-jru">

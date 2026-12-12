@@ -14,6 +14,7 @@ export function Store({ children }) {
   const ivLoading = useRef(false);
   const [habit, setHabit] = useState(null);   // study streak, week strip and reminder settings
   const [toast, setToast] = useState(null);
+  const [pulse, setPulse] = useState(0);      // goes up every time the study data is refreshed, so today's plan can follow
   const habitRef = useRef(null);
   const tz = useMemo(() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { return ''; } }, []);
 
@@ -28,6 +29,7 @@ export function Store({ children }) {
       const before = habitRef.current;
       habitRef.current = h;
       setHabit(h);
+      setPulse((n) => n + 1);
       if (celebrate && before && !before.todayDone && h.todayDone) setToast({ id: Date.now(), streak: h.streak, count: h.weekCount, goal: h.goal, goalMet: h.goalMet && !before.goalMet });
     } catch { /* the streak is a nicety, never block learning */ }
   }, [tz]);
@@ -61,7 +63,7 @@ export function Store({ children }) {
       return { done: d, total, pct: total ? Math.round((d / total) * 100) : 0 };
     };
     return {
-      user, setUser, catalog, progress, done, marks, topicById, topicProgress, loadProgress, habit, loadHabit, iv, loadInterview,
+      user, setUser, catalog, progress, done, marks, topicById, topicProgress, loadProgress, habit, loadHabit, pulse, iv, loadInterview,
       async setDone(tid, lid, on) {
         const k = `${tid}/${lid}`;
         setProgress((p) => ({ ...p, done: on ? [...new Set([...p.done, k])] : p.done.filter((x) => x !== k) }));
@@ -93,7 +95,7 @@ export function Store({ children }) {
       },
       async logout() { await api.post('/api/auth/logout'); setUser(null); setHabit(null); setIv(null); ivLoading.current = false; habitRef.current = null; setProgress({ done: [], bookmarks: [], last: null, streak: 0 }); },
     };
-  }, [user, catalog, progress, loadProgress, habit, loadHabit, iv, loadInterview]);
+  }, [user, catalog, progress, loadProgress, habit, loadHabit, pulse, iv, loadInterview]);
 
   return <Ctx.Provider value={value}>{children}<StreakToast toast={toast} onClose={() => setToast(null)} /></Ctx.Provider>;
 }

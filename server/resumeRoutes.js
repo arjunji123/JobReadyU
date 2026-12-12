@@ -105,4 +105,55 @@ router.put('/', requireAuth, express.json({ limit: '200kb' }), async (req, res) 
   res.json({ ok: true });
 });
 
+// ---- one copy of the resume per job ----
+// The main resume stays as it is. A version is a copy tailored to one job description, with the job saved beside it.
+const MAX_VERSIONS = 12;
+const vOut = (v) => ({ id: v.id, name: v.name, role: v.role, score: v.score, jdRate: v.jd_rate, hasJd: !!v.jd, updatedAt: v.updated_at });
+const vId = (req) => (/^\d{1,9}$/.test(req.params.id) ? +req.params.id : 0);
+const vBody = (b, needName = true) => {
+  const name = String(b?.name ?? '').trim().replace(/\s+/g, ' ').slice(0, 60);
+  if (!name && needName) return { error: 'Give this version a name, like the company or role.' };
+  if (!b.data || typeof b.data !== 'object' || Array.isArray(b.data)) return { error: 'Nothing to save.' };
+  const num = (n) => (Number.isInteger(n) && n >= 0 && n <= 100 ? n : null);
+  return {
+    name, data: b.data, jd: String(b.jd || '').slice(0, 12000), role: String(b.role || '').slice(0, 40) || null,
+    template: ['classic', 'modern', 'compact'].includes(b.template) ? b.template : 'classic', score: num(b.score), jdRate: num(b.jdRate),
+  };
+};
+
+router.get('/versions', requireAuth, async (req, res) => {
+  res.set('Cache-Control', 'private, no-store');
+  res.json({ versions: (await query('SELECT id,name,role,score,jd_rate,jd,updated_at FROM resume_versions WHERE user_id=$1 ORDER BY updated_at DESC', [req.user.id])).map(vOut), max: MAX_VERSIONS });
+});
+
+router.get('/versions/:id', requireAuth, async (req, res) => {
+  const [v] = await query('SELECT * FROM resume_versions WHERE id=$1 AND user_id=$2', [vId(req), req.user.id]);
+  if (!v) return res.status(404).json({ error: 'Version not found.' });
+  res.set('Cache-Control', 'private, no-store');
+  res.json({ ...vOut(v), data: v.data, jd: v.jd, template: v.template });
+});
+
+router.post('/versions', requireAuth, express.json({ limit: '300kb' }), async (req, res) => {
+  const v = vBody(req.body);
+  if (v.error) return res.status(400).json({ error: v.error });
+  const [{ n }] = await query('SELECT COUNT(*)::int AS n FROM resume_versions WHERE user_id=$1', [req.user.id]);
+  if (n >= MAX_VERSIONS) return res.status(400).json({ error: `You can keep ${MAX_VERSIONS} versions. Delete one you no longer need.` });
+  const [row] = await query('INSERT INTO resume_versions (user_id,name,jd,role,data,template,score,jd_rate) VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING *', [req.user.id, v.name, v.jd, v.role, JSON.stringify(v.data), v.template, v.score, v.jdRate]);
+  res.json({ version: vOut(row) });
+});
+
+router.put('/versions/:id', requireAuth, express.json({ limit: '300kb' }), async (req, res) => {
+  const v = vBody(req.body, false);
+  if (v.error) return res.status(400).json({ error: v.error });
+  const name = v.name;
+  const [row] = await query('UPDATE resume_versions SET name=COALESCE(NULLIF($3,\'\'),name), jd=$4, role=$5, data=$6, template=$7, score=$8, jd_rate=$9, updated_at=NOW() WHERE id=$1 AND user_id=$2 RETURNING *', [vId(req), req.user.id, name, v.jd, v.role, JSON.stringify(v.data), v.template, v.score, v.jdRate]);
+  if (!row) return res.status(404).json({ error: 'Version not found.' });
+  res.json({ version: vOut(row) });
+});
+
+router.delete('/versions/:id', requireAuth, async (req, res) => {
+  await query('DELETE FROM resume_versions WHERE id=$1 AND user_id=$2', [vId(req), req.user.id]);
+  res.json({ ok: true });
+});
+
 export default router;
