@@ -4,8 +4,8 @@ import Logo from '../components/Logo.jsx';
 import SiteNav from '../components/SiteNav.jsx';
 import TechIcon from '../components/TechIcon.jsx';
 import { Block } from '../components/Blocks.jsx';
-import { Arrow, Check, Search, Cup, Flame, Bolt } from '../components/Icons.jsx';
-import { CoTile, TIER_COLOR } from '../components/CoTile.jsx';
+import { Arrow } from '../components/Icons.jsx';
+import Journey from '../components/Journey.jsx';
 import { api } from '../lib/api.js';
 import { useStore } from '../lib/store.jsx';
 import { useScrollFx } from '../lib/scrollfx.js';
@@ -23,15 +23,6 @@ const story = [
   ['quiz', 'Quick checks', 'One small question tells you whether it really stuck.'],
 ];
 const stackIntro = 'Most people lose months on the wrong first choice. Our guide compares the options in each area, shows what kinds of companies use them and tells you what to pick if you are unsure.';
-
-const features = [
-  ['Notes that teach', 'Lecture-wise and in depth. Written like a senior colleague explaining it to you, not like a textbook.'],
-  ['Diagrams you can learn from', 'The event loop, JWT flows, B-trees, TLS handshakes. Drawn, not described.'],
-  ['Code with arrows', 'Every important line is annotated, so you learn the why behind it and not only the what.'],
-  ['Role-based roadmaps', 'Pick the job you want and see exactly how far you need to go, with clear checkpoints.'],
-  ['Interview practice built in', 'Click-to-reveal questions and quick checks inside every lecture.'],
-  ['Your progress, your notes', 'Mark lectures done, bookmark the good ones and write your own notes beside each lecture.'],
-];
 
 const guide = [
   ['Frontend', ['react', 'nextdotjs', 'angular'], 'The interface people use. React and Next.js are common in startups and product teams. Angular is common in large enterprises.'],
@@ -76,7 +67,7 @@ export default function Landing() {
           <span className="h-grad" aria-hidden>This makes you ready.</span>
         </h1>
         <p className="lead">In-depth notes with diagrams and annotated code, practice quizzes, guided projects and a clear roadmap for the role you want. Sign up with just your email.</p>
-        <a href="#hinglish" className="hero-lang">Every note also comes in <b>Hinglish</b></a>
+        <a href="#journey" className="hero-lang">Every note also comes in <b>Hinglish</b></a>
         <div className="hero-cta">
           <Link to={cta} className="btn lg">Start learning free <Arrow size={18} /></Link>
           <a href="#feel" className="btn ghost lg">See what a lecture looks like</a>
@@ -98,41 +89,10 @@ export default function Landing() {
         </div>
       </div>
 
-      <section id="why" className="sec">
-        <p className="eyebrow" data-reveal>Why JobReadyU</p>
-        <h2 className="sec-h" data-reveal>A calmer, deeper way to prepare.</h2>
-        <div className="feat">
-          {features.map(([t, d], i) => (
-            <div key={t} data-reveal style={{ '--i': i % 3 }}><span>{String(i + 1).padStart(2, '0')}</span><h3>{t}</h3><p>{d}</p></div>
-          ))}
-        </div>
-      </section>
-
-      <section id="hinglish" className="sec hing">
-        <p className="eyebrow" data-reveal>Notes in your language</p>
-        <h2 className="sec-h" data-reveal>Samajh nahi aaya? Hinglish me padho.</h2>
-        <p className="hing-sub" data-reveal>Every lecture comes in English, and in Hinglish too: Hindi written the way you chat on WhatsApp, with technical words kept in English so they match what interviewers say. Switch with one tap, anywhere in a lecture.</p>
-        <div className="hing-cards" data-reveal>
-          <div><span>English</span><p>A closure is a function that remembers the variables around it, even after the outer function has finished.</p></div>
-          <div className="on"><span>Hinglish</span><p>Closure ek aisa function hai jo apne aas-paas ke variables ko yaad rakhta hai, chahe bahar wala function khatam ho chuka ho.</p></div>
-        </div>
-        <p className="hing-note" data-reveal>Quizzes, interview answers, tables and diagrams switch too. Code stays exactly as it is.</p>
-      </section>
-
-      <section id="ats" className="sec ats-sec">
-        <p className="eyebrow" data-reveal>Free resume tool</p>
-        <h2 className="sec-h" data-reveal>Will your resume survive the ATS?</h2>
-        <p className="hing-sub" data-reveal>Drop your resume and see what a parser actually reads: your sections, contact details and skills, a score out of 100, and exactly what to fix. Add a job description to see which keywords you match and miss. Then build a clean, ATS-safe resume in the builder. No payment, no watermark.</p>
-        <div className="ats-points" data-reveal>
-          <div><b>25 checks</b><span>Columns, tables, headings, dates, links, bullets, spelling of tool names.</span></div>
-          <div><b>Job match</b><span>Paste a posting and see required and missing skills.</span></div>
-          <div><b>Honest</b><span>No fake "75% of resumes are rejected" claims. Every point has a reason.</span></div>
-        </div>
-        <Link to="/ats-check" className="btn lg" data-reveal>Check my resume free <Arrow size={18} /></Link>
-      </section>
+      <Journey cta={cta} ov={ov} hr={hr} />
 
       <section id="feel" className="sec">
-        <p className="eyebrow" data-reveal>Try it</p>
+        <p className="eyebrow" data-reveal>Peek inside</p>
         <h2 className="sec-h" data-reveal>This is how a lecture feels.</h2>
         <div className="story" data-progress="rail">
           <div className="story-now" aria-hidden>
@@ -148,92 +108,6 @@ export default function Landing() {
             </article>
           ))}
         </div>
-      </section>
-
-      <section id="more" className="sec">
-        <p className="eyebrow" data-reveal>More than notes</p>
-        <h2 className="sec-h" data-reveal>Practise it. Build it. Find it again.</h2>
-        <div className="more">
-          <article className="m-wide" data-reveal>
-            <div className="m-art m-score" aria-hidden>
-              {[1, 2, 3, 4, 5].map((n) => <i key={n} style={{ '--k': n }} />)}
-              <b>Best score saved</b>
-            </div>
-            <h3>Practice zone</h3>
-            <p>Take a quiz on any topic, see your score and what is worth reading again, then rehearse the interview questions.</p>
-          </article>
-          <article className="m-wide" data-reveal style={{ '--i': 1 }}>
-            <ul className="m-art m-steps" aria-hidden>
-              {['Set up the project', 'Build the first screen', 'Save the data'].map((t, i) => <li key={t} style={{ '--k': i }}><i><Check size={12} /></i>{t}</li>)}
-            </ul>
-            <h3>Guided projects</h3>
-            <p>Five builds for each role, from easy to hard, broken into steps you can tick off. Finished projects are what your resume talks about.</p>
-          </article>
-          <article data-reveal>
-            <div className="m-art m-search" aria-hidden><Search size={15} /><span>closures</span></div>
-            <h3>Search every lecture</h3>
-            <p>Type a word and jump straight to the section that explains it.</p>
-          </article>
-          <article data-reveal style={{ '--i': 1 }}>
-            <div className="m-art m-zero" aria-hidden><span>Computer basics</span><span>Career guide</span><span>Choose your stack</span></div>
-            <h3>Start from zero</h3>
-            <p>Never written code? Begin with the basics. Already know something? Skip that topic.</p>
-          </article>
-          <article data-reveal style={{ '--i': 2 }}>
-            <div className="m-art m-daily" aria-hidden><span>One thought.</span><span>One study tip.</span></div>
-            <h3>Something new daily</h3>
-            <p>A fresh line of encouragement and a study tip on your dashboard each day.</p>
-          </article>
-          <article className="m-streak" data-reveal>
-            <div className="m-art m-week" aria-hidden>
-              <div className="mw-days">{['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => <span key={i} className={i < 3 ? 'd' : i === 3 ? 'r' : i === 4 ? 't' : ''} style={{ '--k': i }}><em>{d}</em><i>{i < 3 ? <Check size={14} /> : i === 3 ? <Cup size={14} /> : null}</i></span>)}</div>
-              <b><Flame size={15} /> 5 day streak</b>
-            </div>
-            <div className="ms-text">
-              <h3>A streak you can keep</h3>
-              <p>Study a little each day and watch your streak and weekly goal grow. Miss a day? Every week comes with a Rest day pass, so life can happen. And a friendly evening email nudges you only when you need it.</p>
-            </div>
-          </article>
-        </div>
-        <p className="roles-soon" data-reveal><b>Coming soon:</b> LinkedIn connect · Resume builder</p>
-      </section>
-
-      <section id="interviews" className="sec">
-        <p className="eyebrow" data-reveal>Interview prep</p>
-        <h2 className="sec-h" data-reveal>Practise the questions each kind of company asks.</h2>
-        <p className="sec-p" data-reveal>From Big Tech to your first startup, questions are grouped by the type of company, with the answer, the diagram, the code and the follow-up an interviewer is likely to ask.{ov?.total ? ` ${ov.total}+ questions and growing.` : ''}</p>
-        <div className="ivl">
-          <div className="ivl-tiers">
-            {(ov?.tiers || [['bigtech', 'Big Tech and global MNCs', 'FAANG / MAANG and friends', []], ['unicorn', 'Top product companies', 'Big-tech startups that grew up', []], ['service', 'Service and IT consulting', 'TCS, Infosys, Wipro and more', []], ['startup', 'Startups', 'Early, growing and AI-first', []]].map(([id, title, short, companies]) => ({ id, title, short, companies, count: 0 }))).map((t, i) => (
-              <div key={t.id} className="ivl-tier" data-reveal style={{ '--ac': TIER_COLOR[t.id], '--i': i }}>
-                <h3>{t.title}</h3>
-                <p>{t.short}</p>
-                <div className="ivl-names">{(t.id === 'startup' ? ['OpenAI', 'Zepto', 'Notion', 'Supabase', 'Postman', 'Anthropic'] : t.companies.slice(0, 6)).map((n) => <span key={n}><CoTile c={{ name: n, tier: t.id }} size={18} />{n}</span>)}{t.id !== 'startup' && t.companies.length > 6 && <span>+{t.companies.length - 6}</span>}{t.id === 'startup' && <span>and more</span>}</div>
-                {t.count > 0 && <b>{t.count} questions</b>}
-              </div>
-            ))}
-          </div>
-          <div className="ivl-demo" data-reveal>
-            <div className="iv-meta"><span className="iv-lv medium">Medium</span><span className="iv-chip">Coding</span><span className="iv-chip">Technical round</span></div>
-            <h4>Find the length of the longest substring without repeating characters.</h4>
-            <div className="ivl-asked">{[['Amazon', 'bigtech'], ['Flipkart', 'unicorn'], ['Infosys', 'service'], ['Startups', 'startup', 'Growth-stage startups']].map(([name, tier, logo]) => <span key={name} className="iv-co"><CoTile c={{ name: logo || name, tier }} size={22} />{name}</span>)}</div>
-            <div className="iv-short"><span><Bolt size={13} /> Say it in 30 seconds</span><p>Slide a window over the string and keep a map of the last position of each character. When a repeat appears inside the window, move the left edge past it. One pass, O(n).</p></div>
-            <div className="ivl-code"><i>let left = 0, best = 0; const last = new Map();</i><i>for (let right = 0; right &lt; s.length; right++) &#123;</i><i className="hl">  if (last.get(s[right]) &gt;= left) left = last.get(s[right]) + 1;</i><i>  last.set(s[right], right); best = Math.max(best, right - left + 1);</i><i>&#125;</i></div>
-          </div>
-        </div>
-        <div className="ivl-hr" data-reveal>
-          <div>
-            <p className="eyebrow">The HR round, too</p>
-            <h3>Not every round is code.</h3>
-            <p>A step by step guide to the rounds people skip: how to answer "tell me about yourself", how to talk about salary without fear, and how to ask for a referral so that people actually reply.</p>
-          </div>
-          <ul>
-            <li><b>{hr?.chapters || 11} chapters</b><span>HR round, behavioural stories, salary, offers and notice period</span></li>
-            <li><b>{hr?.templates || 15} copy-ready messages</b><span>Referral requests, salary replies and follow-ups</span></li>
-            <li><b>{hr?.questions || 80}+ HR questions</b><span>With a 30-second answer and a full worked answer</span></li>
-          </ul>
-        </div>
-        <p className="roles-soon" data-reveal>Filter by company, topic, level and round. Mark questions as nailed or for revision. Try a mock round. Each mark counts towards your study streak.</p>
       </section>
 
       <section id="stack" className="sec">
@@ -285,7 +159,7 @@ export default function Landing() {
       <footer className="footer">
         <div className="foot-top">
           <Logo size={19} />
-          <div className="foot-links"><a href="#why">Why</a><a href="#feel">Try</a><a href="#more">Practice and projects</a><a href="#stack">Stack guide</a><a href="#roles">Roles</a><Link to="/ats-check">Free ATS check</Link><Link to="/login">Sign in</Link></div>
+          <div className="foot-links"><a href="#journey">The journey</a><a href="#feel">Try a lecture</a><a href="#stack">Stack guide</a><a href="#roles">Roles</a><Link to="/ats-check">Free ATS check</Link><Link to="/login">Sign in</Link></div>
           <span className="muted">© {new Date().getFullYear()} JobReadyU</span>
         </div>
         <nav className="legal-links" aria-label="Legal"><Link to="/privacy">Privacy Policy</Link><Link to="/terms">Terms of Use</Link></nav>

@@ -10,6 +10,7 @@ const PROGRESS = {
   words: (r, vh) => (vh * 0.88 - r.top) / (r.height + vh * 0.28),
   steps: (r, vh) => (vh * 0.9 - r.top) / (r.height + vh * 0.2),
   rise: (r, vh) => (vh - r.top) / (r.height * 0.95),
+  trail: (r, vh) => (vh * 0.62 - r.top) / r.height,
   stand: (r, vh) => (vh - r.top) / (vh * 0.6),
 };
 
@@ -59,6 +60,8 @@ export function useScrollFx(ref, deps = []) {
       lit.forEach((el) => el.classList.toggle('lit', el.getBoundingClientRect().top < vh * 0.62));
       const story = root.querySelector('.story');
       // the step being read is the last one to reach the upper part of the screen
+      const jr = root.querySelector('.jr');
+      if (jr) jr.dataset.step = Math.max(1, [...jr.querySelectorAll('.jr-st')].filter((el) => el.getBoundingClientRect().top < vh * 0.55).length);
       if (story) story.dataset.step = Math.max(1, [...story.querySelectorAll('.st')].filter((el) => el.getBoundingClientRect().top < vh * 0.45).length);
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };

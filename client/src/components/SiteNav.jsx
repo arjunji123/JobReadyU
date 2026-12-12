@@ -5,7 +5,7 @@ import { Arrow, X, Sun, Moon } from './Icons.jsx';
 import { setTheme, useTheme } from '../lib/theme.js';
 import ThemeToggle from './ThemeToggle.jsx';
 
-const LINKS = [['#why', 'Why JobReadyU'], ['#feel', 'Try a lecture'], ['#more', 'Practice'], ['#interviews', 'Interviews'], ['#stack', 'Choose your stack'], ['#roles', 'Roles']];
+const LINKS = [['#journey', 'The journey'], ['#feel', 'Try a lecture'], ['#stack', 'Choose your stack'], ['#roles', 'Roles']];
 const ATS = ['/ats-check', 'Free ATS check'];
 
 export default function SiteNav({ user }) {

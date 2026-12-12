@@ -103,18 +103,48 @@ export default function Dock({ side, onMove, phone }) {
   const Suitcase = (p) => <TechIcon name="briefcase" {...p} />;
   const Person = (p) => <TechIcon name="user" {...p} />;
   const at = (p, ...roots) => roots.some((r) => p === r || p.startsWith(r + '/'));
+  // Ten features, five tabs: related ones share a tab and open as a small menu.
   const items = [
-    ['/app', 'Home', Dashboard, (p) => p === '/app'],
-    ['/app/notes', 'Notes', OpenBook, (p) => at(p, '/app/notes', '/app/topic')],
-    ['/app/practice', 'Practice', Target, (p) => at(p, '/app/practice')],
-    ['/app/interview', 'Interviews', Suitcase, (p) => at(p, '/app/interview')],
-    ['/app/hr', 'HR round', Person, (p) => at(p, '/app/hr')],
-    ['/app/projects', 'Projects', Code, (p) => at(p, '/app/projects')],
-    ['/app/resume', 'Resume', FileText, (p) => at(p, '/app/resume')],
-    ['/app/goals', 'Career goal', Rocket, (p) => at(p, '/app/goals')],
-    ['/app/certificate', 'Certificate', Cup, (p) => at(p, '/app/certificate')],
-    ['/app/profile', 'Profile', UserRound, (p) => p === '/app/profile'],
+    { to: '/app', label: 'Home', Icon: Dashboard, on: (p) => p === '/app' },
+    { label: 'Learn', Icon: OpenBook, kids: [
+      ['/app/notes', 'Notes', 'Lectures and your own notes', OpenBook, (p) => at(p, '/app/notes', '/app/topic')],
+      ['/app/practice', 'Practice', 'Quizzes on every topic', Target, (p) => at(p, '/app/practice')],
+      ['/app/projects', 'Projects', 'Build it step by step', Code, (p) => at(p, '/app/projects')],
+    ] },
+    { label: 'Interviews', Icon: Suitcase, kids: [
+      ['/app/interview', 'Company questions', 'Big Tech to startups', Suitcase, (p) => at(p, '/app/interview')],
+      ['/app/hr', 'HR round', 'Salary, referrals, offers', Person, (p) => at(p, '/app/hr')],
+    ] },
+    { label: 'Career', Icon: FileText, kids: [
+      ['/app/resume', 'Resume and ATS', 'Check, fix and build', FileText, (p) => at(p, '/app/resume')],
+      ['/app/goals', 'Career goal', 'Your roadmap', Rocket, (p) => at(p, '/app/goals')],
+      ['/app/certificate', 'Certificates', 'Earn it, add to resume', Cup, (p) => at(p, '/app/certificate')],
+    ] },
+    { to: '/app/profile', label: 'Profile', Icon: UserRound, on: (p) => p === '/app/profile' },
   ];
+
+  const [menu, setMenu] = useState(null); // { label, x, y } of the open group, in screen pixels
+  useEffect(() => { setMenu(null); }, [loc.pathname, side]);
+  useEffect(() => {
+    if (!menu) return;
+    const out = (e) => { if (!e.target.closest?.('.dock-fly, .dock-i.group')) setMenu(null); };
+    const esc = (e) => e.key === 'Escape' && setMenu(null);
+    const close = () => setMenu(null);
+    addEventListener('pointerdown', out); addEventListener('keydown', esc); addEventListener('resize', close);
+    return () => { removeEventListener('pointerdown', out); removeEventListener('keydown', esc); removeEventListener('resize', close); };
+  }, [menu]);
+  const toggle = (e, label) => {
+    e.preventDefault();
+    if (menu?.label === label) return setMenu(null);
+    const r = e.currentTarget.getBoundingClientRect();
+    setMenu({ label, left: r.left, right: r.right, top: r.top, bottom: r.bottom });
+  };
+  const open = menu && items.find((i) => i.label === menu.label);
+  const flyStyle = !menu ? null
+    : side === 'bottom' ? { left: Math.min(Math.max((menu.left + menu.right) / 2, 130), innerWidth - 130), bottom: innerHeight - menu.top + 12, translate: '-50% 0' }
+    : side === 'top' ? { left: Math.min(Math.max((menu.left + menu.right) / 2, 130), innerWidth - 130), top: menu.bottom + 12, translate: '-50% 0' }
+    : side === 'left' ? { left: menu.right + 12, top: Math.min(Math.max((menu.top + menu.bottom) / 2, 100), innerHeight - 100), translate: '0 -50%' }
+    : { right: innerWidth - menu.left + 12, top: Math.min(Math.max((menu.top + menu.bottom) / 2, 100), innerHeight - 100), translate: '0 -50%' };
 
   // With this many tabs the bar can be wider than the screen: keep the open one in view.
   const bar = useRef(null);
@@ -146,13 +176,33 @@ export default function Dock({ side, onMove, phone }) {
           </Link>
         </div>
         <span className="dock-sep" aria-hidden /></>}
-        {items.map(([to, label, Icon, on]) => (
-          <NavLink key={to} to={to} end className={`dock-i ${on(loc.pathname) ? 'on' : ''}`} aria-label={label}>
-            <Icon size={phone ? 19 : 20} /><span className="lg-l">{label}</span>
-          </NavLink>
-        ))}
+        {items.map((it) => {
+          const { label, Icon } = it;
+          if (!it.kids) return (
+            <NavLink key={it.to} to={it.to} end className={`dock-i ${it.on(loc.pathname) ? 'on' : ''}`} aria-label={label}>
+              <Icon size={phone ? 19 : 20} /><span className="lg-l">{label}</span>
+            </NavLink>
+          );
+          const active = it.kids.some((k) => k[4](loc.pathname));
+          return (
+            <a key={label} href={it.kids[0][0]} role="button" aria-haspopup="menu" aria-expanded={menu?.label === label}
+              className={`dock-i group ${active ? 'on' : ''} ${menu?.label === label ? 'open' : ''}`} aria-label={label} onClick={(e) => toggle(e, label)}>
+              <Icon size={phone ? 19 : 20} /><span className="lg-l">{label}</span>
+            </a>
+          );
+        })}
         {!phone && <><span className="dock-sep" aria-hidden /><ThemeToggle className="dock-theme" size={19} /></>}
       </nav>
+      {open && !drag && (
+        <div className={`dock-fly at-${side}`} style={flyStyle} role="menu" aria-label={open.label}>
+          <p>{open.label}</p>
+          {open.kids.map(([to, label, sub, Icon, on]) => (
+            <Link key={to} to={to} role="menuitem" className={on(loc.pathname) ? 'on' : ''} onClick={() => setMenu(null)}>
+              <span><Icon size={18} /></span><div><b>{label}</b><small>{sub}</small></div>
+            </Link>
+          ))}
+        </div>
+      )}
     </>
   );
 }

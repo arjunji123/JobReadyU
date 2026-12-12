@@ -5,8 +5,9 @@ import { useStore } from '../lib/store.jsx';
 import { ROLES, tone } from '../lib/resume.js';
 import Loader from '../components/Loader.jsx';
 import { Back, Plus, X, Printer, Check, Spark } from '../components/Icons.jsx';
+import { certLink, formatDate } from '../lib/certificate.js';
 
-const EMPTY = { name: '', email: '', phone: '', city: '', linkedin: '', github: '', site: '', summary: '', experience: [], projects: [], education: [], skills: [{ label: 'Languages', items: '' }, { label: 'Frameworks', items: '' }, { label: 'Tools', items: '' }] };
+const EMPTY = { name: '', email: '', phone: '', city: '', linkedin: '', github: '', site: '', summary: '', experience: [], projects: [], education: [], certs: [], skills: [{ label: 'Languages', items: '' }, { label: 'Frameworks', items: '' }, { label: 'Tools', items: '' }] };
 const VERBS = ['Built', 'Designed', 'Reduced', 'Automated', 'Led', 'Improved'];
 const TEMPLATES = [['classic', 'Classic'], ['modern', 'Modern'], ['compact', 'Compact']];
 
@@ -19,6 +20,8 @@ export function toPlain(d) {
   if (sk.length) L.push('', 'SKILLS', ...sk.map((s) => `${s.label}: ${s.items}`));
   if (d.projectsFirst) { entries('PROJECTS', d.projects); entries('EXPERIENCE', d.experience); } else { entries('EXPERIENCE', d.experience); entries('PROJECTS', d.projects); }
   if (d.education.length) L.push('', 'EDUCATION', ...d.education.map((e) => [e.title, e.dates].filter(Boolean).join(' | ')));
+  const certs = (d.certs || []).filter((c) => c.title.trim());
+  if (certs.length) L.push('', 'CERTIFICATIONS', ...certs.map((c) => [c.title, c.dates].filter(Boolean).join(' | ')));
   return L.filter((x) => x !== undefined).join('\n');
 }
 
@@ -96,6 +99,7 @@ function Paper({ d, tpl, size, innerRef }) {
       {d.summary && <Sec h="Summary"><p>{d.summary}</p></Sec>}
       {d.skills.some((s) => s.items.trim()) && <Sec h="Skills">{d.skills.filter((s) => s.items.trim()).map((s, i) => <p key={i}><b>{s.label}:</b> {s.items}</p>)}</Sec>}
       {(d.projectsFirst ? ['p', 'e'] : ['e', 'p']).map((k) => (k === 'e' ? d.experience.length > 0 && <Sec key={k} h="Experience">{d.experience.map(ent)}</Sec> : d.projects.length > 0 && <Sec key={k} h="Projects">{d.projects.map(ent)}</Sec>))}
+      {(d.certs || []).some((c) => c.title.trim()) && <Sec h="Certifications">{d.certs.filter((c) => c.title.trim()).map((c, i) => <div className="rp-eh rp-ed" key={i}><b>{c.title}{c.url && <> <a href={c.url}>{c.url.replace(/^https?:\/\//, '')}</a></>}</b><span>{c.dates}</span></div>)}</Sec>}
       {d.education.length > 0 && <Sec h="Education">{d.education.map((e, i) => <div className="rp-eh rp-ed" key={i}><b>{e.title}</b><span>{e.dates}</span></div>)}</Sec>}
     </div>
   );
@@ -118,11 +122,13 @@ export default function ResumeBuilder() {
   const view = useRef(null);
   const [fit, setFit] = useState(1);
   const [sug, setSug] = useState(null);
+  const [earned, setEarned] = useState([]); // certificates earned on JobReadyU
   const [tall, setTall] = useState(0);
   const PAGE = size === 'a4' ? 1123 : 1056, WIDE = size === 'a4' ? 794 : 816;
 
   useEffect(() => { api.get('/api/resume').then((r) => { const x = r.resume; const base = { ...EMPTY, ...(x?.data || {}) }; for (const k of ['name', 'email', 'phone', 'city', 'linkedin']) if (!base[k]) base[k] = user?.[k] || ''; setD(base); if (x?.template) setTpl(x.template); try { const imp = JSON.parse(sessionStorage.getItem('jru_resume_import') || 'null'); if (imp) { sessionStorage.removeItem('jru_resume_import'); setD({ ...EMPTY, ...imp }); } } catch { /* ignore */ } }).catch(() => setD({ ...EMPTY })); }, []);
 
+  useEffect(() => { api.get('/api/certificates').then((r) => setEarned(r.roles.filter((x) => x.cert))).catch(() => {}); }, []);
   useEffect(() => { api.get('/api/resume/suggestions').then(setSug).catch(() => setSug({ skills: [], projects: [] })); }, []);
   // Scale the page to fit the pane, on a phone as much as on a laptop.
   useEffect(() => {
@@ -218,6 +224,17 @@ export default function ResumeBuilder() {
           </Acc>
           <Entries id="projects" open={open} setOpen={setOpen} title="Projects" hint="Freshers: put your best 2 or 3 here. Name the stack and add a number." list={d.projects} set={(v) => set({ projects: v })} kind="project" hints={hints} />
           <Entries id="experience" open={open} setOpen={setOpen} title="Experience" hint="Internships and jobs. Skip this if you have none." list={d.experience} set={(v) => set({ experience: v })} kind="role" hints={hints} />
+          <Acc id="certs" open={open} setOpen={setOpen} title="Certifications" meta={(d.certs || []).length ? `${d.certs.length} added` : earned.length ? `${earned.length} earned here` : 'Optional'}>
+            {earned.length > 0 && <>
+              <p className="muted rb-hint">Certificates you earned on JobReadyU. Each one carries a link anyone can use to verify it.</p>
+              {earned.map((r) => { const title = `${r.title} Roadmap, JobReadyU`; const on = (d.certs || []).some((c) => c.url === certLink(r.cert.id)); return (
+                <div className="rb-pj" key={r.id}><div><b>{r.title}</b><small>Issued {formatDate(r.cert.issuedAt)}</small></div><button className="rb-add" disabled={on} onClick={() => set({ certs: [...(d.certs || []), { title, dates: new Date(r.cert.issuedAt).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }), url: certLink(r.cert.id) }] })}>{on ? 'Added' : <><Plus size={14} /> Add to resume</>}</button></div>
+              ); })}
+            </>}
+            {!earned.length && <p className="muted rb-hint">Finish a role roadmap to earn a verified JobReadyU certificate, then add it here in one tap. <Link to="/app/certificate">See certificates</Link></p>}
+            {(d.certs || []).map((c, i) => <div className="rb-two rb-sk" key={i}><Field label="Certificate" value={c.title} onChange={(v) => set({ certs: d.certs.map((x, k) => (k === i ? { ...x, title: v } : x)) })} placeholder="AWS Cloud Practitioner, Amazon" /><Field label="Date" value={c.dates} onChange={(v) => set({ certs: d.certs.map((x, k) => (k === i ? { ...x, dates: v } : x)) })} placeholder="Mar 2026" /><button className="rb-del" onClick={() => set({ certs: d.certs.filter((_, k) => k !== i) })}>Remove</button></div>)}
+            <button className="rb-addbig" onClick={() => set({ certs: [...(d.certs || []), { title: '', dates: '' }] })}><Plus size={15} /> Add another certificate</button>
+          </Acc>
           <Acc id="education" open={open} setOpen={setOpen} title="Education" meta={d.education.length ? `${d.education.length} added` : 'Empty'}>
             {d.education.map((e, i) => <div className="rb-two rb-sk" key={i}><Field label="Degree, college" value={e.title} onChange={(v) => set({ education: d.education.map((x, k) => (k === i ? { ...x, title: v } : x)) })} placeholder="B.Tech Computer Science, Pune University" /><Field label="Years" value={e.dates} onChange={(v) => set({ education: d.education.map((x, k) => (k === i ? { ...x, dates: v } : x)) })} placeholder="2021 - 2025" /><button className="rb-del" onClick={() => set({ education: d.education.filter((_, k) => k !== i) })}>Remove</button></div>)}
             <button className="rb-addbig" onClick={() => set({ education: [...d.education, { title: '', dates: '' }] })}><Plus size={15} /> Add education</button>
