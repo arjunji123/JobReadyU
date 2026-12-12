@@ -24,7 +24,7 @@ em{font-style:italic}
 /* single-hue glow */
 
 /* shared */
-.logo{display:inline-flex;font-family:var(--display);font-weight:800;letter-spacing:-.04em;color:var(--kt-fff)}
+.logo{display:inline-flex;align-items:center;gap:.42em;font-family:var(--display);font-weight:800;letter-spacing:-.04em;color:var(--kt-fff)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 20px;border-radius:12px;font-weight:600;font-size:15px;color:#fff;background:var(--accent);transition:background .2s,transform .2s;white-space:nowrap}
 .btn:hover:not(:disabled){background:#55dba0;transform:translateY(-1px)} .btn:disabled{opacity:.45;cursor:not-allowed}
 .btn.ghost{background:transparent;border:1px solid var(--line2);color:var(--text)} .btn.ghost:hover:not(:disabled){background:var(--surface2)}
@@ -671,15 +671,10 @@ input[type=email],input[type=text],textarea,.search input{font-size:max(16px,1em
   .dock a.dock-i.on{padding:0 13px}
   .dock a.dock-i.on .lg-l{margin-left:6px}
 }
-/* public pages on phones: the mark sits beside the name */
-@media(max-width:600px){
-  .sn-bar .logo,.authx-top .logo{align-items:center;gap:8px}
-  .sn-bar .logo::before,.authx-top .logo::before{content:"";width:28px;height:28px;flex:none;background:url(/favicon.svg) center/contain no-repeat}
-}
+/* the mark beside the name on every page */
+.logo-mark{display:block;width:1.5em;height:1.5em;flex:none}
 
 @media(max-width:374px){
-  .sn-bar .logo,.authx-top .logo{gap:6px}
-  .sn-bar .logo::before{width:24px;height:24px}
   .sitenav .sn-bar{display:flex;justify-content:space-between;gap:8px;padding-left:12px;padding-right:8px}
   .sitenav .sn-bar .logo{font-size:17px!important}
   .sitenav .sn-cta{gap:6px}
