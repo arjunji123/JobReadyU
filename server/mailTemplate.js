@@ -263,3 +263,55 @@ export function otpEmail(code, pickAt = Math.floor(Math.random() * NOTES.length)
   const subject = `${code} is your JobReadyU login code`;
   return { subject, html: shell({ title: 'Your JobReadyU login code', preheader: `Your code is ${code} and it works for 10 minutes. ${heading}`, tag: 'Login code', heading, line, body, footer }), text };
 }
+
+// ---------- announcement: the public profile ----------
+
+const tile = (bg, edge, glyph, label) => `<td align="center" width="25%" style="padding:0 4px"><div style="width:58px;height:58px;line-height:58px;margin:0 auto;border-radius:18px;background-color:${bg};border:2px solid ${edge};font-size:28px;text-align:center">${glyph}</div><div style="font:700 11px/1.3 ${FONT};color:${C.mute};margin-top:7px">${label}</div></td>`;
+
+const PERKS = [
+  ['Badges you really earn', '12 kinds in bronze, silver, gold and emerald. Streaks, lectures, projects, quizzes and interview practice all count.'],
+  ['Your streak and activity, on show', 'A study heatmap, your level and your verified certificates, all on one page.'],
+  ['One link for your resume', 'Put it on your resume or LinkedIn. The resume builder adds it in one tap.'],
+];
+
+/** ctx: { name, link (their suggested profile link, shown as text), unsubUrl } */
+export function profileLaunchEmail({ name, link, unsubUrl }) {
+  const hi = String(name || '').trim().split(/\s+/)[0] || 'there';
+  const subject = 'New on JobReadyU: your public profile with badges';
+  const heading = `${esc(hi)}, your progress now has a home.`;
+  const line = 'Badges, your study streak and verified certificates, on one link you can send to anyone.';
+  const perks = PERKS.map(([t, d], i) => `<tr>
+    <td width="40" valign="top" style="padding:0 0 16px"><div style="width:28px;height:28px;border-radius:9px;background-color:${C.mint};color:#0b5c3b;font:800 13px/28px ${FONT};text-align:center">${i + 1}</div></td>
+    <td valign="top" style="padding:2px 0 16px;font-family:${FONT}"><div style="font-size:15px;font-weight:700;color:${C.ink};line-height:1.4">${t}</div><div style="font-size:14px;color:${C.mute};line-height:1.55">${d}</div></td></tr>`).join('');
+
+  const body = `
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f4faf7" style="background-color:#f4faf7;border:1px solid ${C.mintLine};border-radius:18px"><tr><td style="padding:22px 12px 18px">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+        ${tile('#ffd25a', '#c58a06', '&#128293;', 'Eternal Flame')}${tile('#d3dbe5', '#8996a8', '&#128218;', 'Scholar')}${tile('#e0a46a', '#9a5324', '&#127942;', 'Certified')}${tile('#48e3aa', '#13a06f', '&#128142;', 'Flawless')}
+      </tr></table>
+      <div style="font:500 13px/1.5 ${FONT};color:${C.mute};text-align:center;margin-top:16px">Your profile is <b style="color:${C.ink}">off until you switch it on</b>.<br>It never shows your email, phone or city.</div>
+    </td></tr></table>
+    <div style="font:800 18px/1.3 ${FONT};color:${C.ink};margin:28px 0 16px">What you get</div>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${perks}</table>
+    ${link ? `<div style="font:400 14px/1.6 ${FONT};color:${C.mute};text-align:center;margin:2px 0 18px">Grab your link before someone else does:<br><b style="color:${C.deep}">${esc(link)}</b></div>` : ''}
+    ${button(`${APP_URL}/app/profile#public`, 'Set up my profile')}
+    ${rule}
+    <div style="font:400 15px/1.7 ${FONT};color:${C.mute}">Keep learning,<br><b style="color:${C.ink}">Team JobReadyU</b></div>
+    <div style="height:18px;font-size:0;line-height:0">&nbsp;</div>`;
+
+  const footer = `You are getting this one-time update because you have a JobReadyU account.<br>
+    <a href="${esc(unsubUrl)}" style="color:${C.deep};text-decoration:underline">Unsubscribe</a><br>
+    <span style="color:#9aa9a1">JobReadyU &middot; learn it, build it, get hired</span>`;
+
+  const text = [
+    `${hi}, your progress now has a home.`, line, '',
+    'NEW: a public profile with badges.',
+    ...PERKS.map(([t, d]) => `- ${t}: ${d}`), '',
+    'It is off until you switch it on, and it never shows your email, phone or city.',
+    link ? `Your link could be: ${link}` : '',
+    `Set up my profile: ${APP_URL}/app/profile#public`, '',
+    `Unsubscribe: ${unsubUrl}`,
+  ].filter((x) => x !== '').join('\n');
+
+  return { subject, html: shell({ title: subject, preheader: line, tag: 'New feature', heading, line, body, footer }), text };
+}

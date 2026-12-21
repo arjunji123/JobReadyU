@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { summarize } from '../streak.js';
-import { reminderEmail, otpEmail } from '../mailTemplate.js';
+import { reminderEmail, otpEmail, profileLaunchEmail } from '../mailTemplate.js';
 
 const out = path.resolve(process.argv[2] || 'email-preview');
 fs.mkdirSync(out, { recursive: true });
@@ -27,4 +27,5 @@ for (const [name, [kind, h]] of Object.entries(cases)) {
   console.log(`${name.padEnd(16)} ${m.subject}`);
 }
 fs.writeFileSync(path.join(out, 'otp.html'), otpEmail('482915', 0).html);
+fs.writeFileSync(path.join(out, 'profile-launch.html'), profileLaunchEmail({ name: 'Arjun Singh', link: 'jobreadyu.vercel.app/u/arjun-singh', unsubUrl: base.unsubUrl }).html);
 console.log('files in', out);

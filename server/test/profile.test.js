@@ -99,3 +99,22 @@ test('the owner sees all badges with progress; the public page lists earned ones
   assert.equal(j.heat.days.length, 140);
   await call('/api/profile/me', { who: ann, method: 'PUT', body: { public: false } });
 });
+
+test('announcement: goes once to people who kept emails on, never twice, test sends do not use up a turn', async () => {
+  const { runAnnouncement } = await import('../announce.js');
+  const cid = 'profile-launch-2026-12';
+  await query("INSERT INTO users (email,name,onboarded,remind) VALUES ('opt@test.dev','Opt Out',TRUE,FALSE), ('new@test.dev','New Person',FALSE,TRUE)");
+  const got = [];
+  const send = async (m) => { got.push(m); return { dev: false }; };
+  const dry = await runAnnouncement(cid, { dry: true, send });
+  assert.ok(dry.list.includes('ann@test.dev') && !dry.list.includes('opt@test.dev') && !dry.list.includes('new@test.dev'));
+  assert.equal(got.length, 0);
+  await runAnnouncement(cid, { only: 'ann@test.dev', send });
+  assert.equal(got.length, 1);
+  assert.ok(got[0].subject && got[0].html.includes('Set up my profile') && got[0].headers['List-Unsubscribe']);
+  const one = await runAnnouncement(cid, { send });
+  assert.ok(one.sent >= 2 && got.every((m) => m.to !== 'opt@test.dev'));
+  const again = await runAnnouncement(cid, { send });
+  assert.equal(again.waiting, 0);
+  assert.equal((await runAnnouncement(cid, { dry: true, send })).waiting, 0);
+});

@@ -112,6 +112,8 @@ export async function initDb() {
   await run(`ALTER TABLE users ADD COLUMN IF NOT EXISTS weekly_goal INT NOT NULL DEFAULT 4`);
   await run(`ALTER TABLE users ADD COLUMN IF NOT EXISTS last_reminder_on TEXT`);
   await run(`ALTER TABLE users ADD COLUMN IF NOT EXISTS last_reminder_kind TEXT`);
+  // one-off announcements: the id of the last one this person was sent, so a re-run never mails anybody twice
+  await run(`ALTER TABLE users ADD COLUMN IF NOT EXISTS announced TEXT`);
   // company interview questions: a learner's own mark on each question, plus a log of the marks (they count as study days)
   await run(`CREATE TABLE IF NOT EXISTS interview_status (
     user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
