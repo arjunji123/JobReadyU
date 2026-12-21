@@ -44,7 +44,7 @@ test('the public page shows earned things only, never contact details', async ()
   assert.equal(r.status, 200);
   const j = await r.json();
   assert.equal(j.name, 'Ann Lee');
-  assert.deepEqual(Object.keys(j).sort(), ['certificates', 'goal', 'handle', 'headline', 'joined', 'name', 'projects', 'skills', 'stats']);
+  assert.deepEqual(Object.keys(j).sort(), ['badgeTotal', 'badges', 'certificates', 'goal', 'handle', 'headline', 'heat', 'joined', 'level', 'name', 'projects', 'skills', 'stats']);
   assert.ok(!JSON.stringify(j).includes('ann@test.dev'));
 });
 
@@ -74,4 +74,28 @@ test('search: needs login, ignores short or odd input, finds real content', asyn
   }
   const j = await (await call('/api/search-all?q=closure', { who: bob })).json();
   assert.ok(j.total > 0 && j.groups[0].items[0].to);
+});
+
+test('badges: tiers follow real numbers, locked ones show progress, levels climb', async () => {
+  const { badgesFor, levelOf } = await import('../badges.js');
+  const zero = { lectures: 0, daysStudied: 0, bestStreak: 0, topicsDone: 0, projects: 0, certificates: 0, quizzes: 0, perfectQuizzes: 0, nailed: 0, mocks: 0, revised: 0, bestAts: 0 };
+  assert.ok(badgesFor(zero).every((b) => !b.earned && b.palette === 'locked' && b.have === 0));
+  const b = badgesFor({ ...zero, bestStreak: 9, lectures: 400, projects: 6, perfectQuizzes: 1 });
+  const by = Object.fromEntries(b.map((x) => [x.id, x]));
+  assert.equal(by.streak.name, 'Blaze'); assert.equal(by.streak.palette, 'silver'); assert.equal(by.streak.next.need, 'Study 30 days in a row');
+  assert.equal(by.lectures.palette, 'emerald'); assert.equal(by.lectures.next, null);
+  assert.equal(by.projects.palette, 'gold'); assert.equal(by.flawless.palette, 'special');
+  assert.equal(levelOf(zero).name, 'Starter');
+  assert.equal(levelOf({ ...zero, lectures: 100 }).name, 'Builder');
+});
+
+test('the owner sees all badges with progress; the public page lists earned ones only', async () => {
+  const mine = await (await call('/api/profile/badges', { who: ann })).json();
+  assert.ok(mine.badges.length >= 10 && mine.level.n >= 1);
+  assert.equal((await call('/api/profile/badges')).status, 401);
+  await call('/api/profile/me', { who: ann, method: 'PUT', body: { public: true } });
+  const j = await (await call('/api/profile/u/ann-lee')).json();
+  assert.ok(j.badges.every((x) => x.earned) && j.badgeTotal === mine.badges.length);
+  assert.equal(j.heat.days.length, 140);
+  await call('/api/profile/me', { who: ann, method: 'PUT', body: { public: false } });
 });

@@ -1,0 +1,31 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;box-sizing:border-box;font-variant-ligatures:none}
+body{width:1080px;height:1350px;overflow:hidden;background:radial-gradient(900px 700px at 100% 0%,rgba(62,207,142,.2),transparent 65%),#060807;color:#e8eaf2;font-family:Inter,sans-serif}
+.wrap{padding:48px 56px 40px;height:100%;display:flex;flex-direction:column}
+h1{font:800 58px/1.08 Manrope;letter-spacing:-.04em;color:#fff}
+h1 em{font-style:normal;color:#3ecf8e}
+.sub{margin-top:10px;font-size:24px;color:#9fb3a9}
+.cards{flex:1;display:flex;flex-direction:column;justify-content:space-between;margin:26px 0 24px;gap:12px}
+.card{flex:auto;display:grid;grid-template-columns:40px 560px 1fr;gap:14px;align-items:center;padding:14px 22px;border-radius:20px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09)}
+i{font:800 34px Manrope;font-style:normal;color:#3ecf8e}
+small{display:block;font-size:18px;color:#9fb3a9;margin-bottom:6px}
+pre{font:500 18px/1.45 'JetBrains Mono';color:#fff;font-variant-ligatures:none}
+.a b{display:block;font:700 26px 'JetBrains Mono';color:#7ee2b4}
+.a span{display:block;margin-top:6px;font-size:18px;line-height:1.35;color:#c4d1ca}
+.foot{display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:14px;font:800 32px Manrope;color:#fff}
+.brand img{width:52px;height:52px}
+.url{font:500 24px 'JetBrains Mono';color:#7ee2b4}
+</style></head><body><div class="wrap">
+<h1>5 JavaScript questions<br>that <em>trip people up</em> in interviews</h1>
+<p class="sub">Answer each one before you read the right side. Save it for revision.</p>
+<div class="cards"><div class="card"><i>1</i><div class="q"><small>What does this print?</small><pre>console.log(typeof null)</pre></div><div class="a"><b>&quot;object&quot;</b><span>A bug from the first version of JavaScript. To check for null, use value === null.</span></div></div><div class="card"><i>2</i><div class="q"><small>What does this print?</small><pre>for (var i = 0; i &lt; 3; i++)
+  setTimeout(() =&gt; console.log(i))</pre></div><div class="a"><b>3 3 3</b><span>var gives one shared i. Use let and each loop gets its own: 0 1 2.</span></div></div><div class="card"><i>3</i><div class="q"><small>What is the order?</small><pre>console.log(1)
+setTimeout(() =&gt; console.log(2))
+Promise.resolve().then(() =&gt; console.log(3))
+console.log(4)</pre></div><div class="a"><b>1 4 3 2</b><span>Sync code first, then promises (microtasks), then timers.</span></div></div><div class="card"><i>4</i><div class="q"><small>What does this return?</small><pre>[1, 10, 2].sort()</pre></div><div class="a"><b>[1, 10, 2]</b><span>sort() compares as text by default. For numbers: sort((a, b) =&gt; a - b).</span></div></div><div class="card"><i>5</i><div class="q"><small>What happens here?</small><pre>console.log(a)
+let a = 5</pre></div><div class="a"><b>ReferenceError</b><span>let is in the temporal dead zone until its declaration line runs.</span></div></div></div>
+<div class="foot"><div class="brand"><img src="logo.svg">JobReadyU</div><div class="url">jobreadyu.vercel.app</div></div>
+</div></body></html>

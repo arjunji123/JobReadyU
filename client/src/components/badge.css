@@ -1,0 +1,13 @@
+/* One badge. The shine sweeps across on hover; emerald and rare badges also twinkle. */
+.bdg{display:block;overflow:visible;transition:transform .35s cubic-bezier(.2,.8,.2,1),filter .35s}
+.bdg.on{filter:drop-shadow(0 8px 14px rgba(0,0,0,.35)) drop-shadow(0 0 14px color-mix(in srgb,var(--glow,transparent) 38%,transparent))}
+.bdg.off{filter:grayscale(1) opacity(.55)}
+.bdg-shine{transform:translateX(-120%) skewX(-20deg);transform-box:fill-box;opacity:0}
+.bdg-sp{animation:bdg-tw 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes bdg-tw{0%,100%{opacity:.15;transform:scale(.6)}50%{opacity:1;transform:scale(1.15)}}
+@keyframes bdg-sweep{0%{transform:translateX(0) skewX(-20deg);opacity:0}15%{opacity:1}100%{transform:translateX(260px) skewX(-20deg);opacity:0}}
+*:hover>.bdg.on .bdg-shine,.bdg.emerald .bdg-shine,.bdg.special .bdg-shine{animation:bdg-sweep 2.4s ease-in-out infinite}
+.bdg.emerald .bdg-shine,.bdg.special .bdg-shine{animation-duration:3.6s}
+*:hover>.bdg.on{transform:translateY(-4px) rotate(-3deg) scale(1.05)}
+.bdg-dots{display:inline-flex;gap:4px}.bdg-dots i{width:6px;height:6px;border-radius:50%;background:var(--line2)}.bdg-dots i.on{background:var(--accent)}
+@media(prefers-reduced-motion:reduce){.bdg-shine,.bdg-sp{animation:none!important}.bdg,*:hover>.bdg.on{transition:none;transform:none}}

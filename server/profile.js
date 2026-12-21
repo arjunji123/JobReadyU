@@ -7,7 +7,8 @@ import { requireAuth } from './auth.js';
 import { catalog, lectureKeys } from './content/index.js';
 import projects from './content/projects.js';
 import { suggest } from './resume/suggest.js';
-import { habitFor } from './streak.js';
+import { activityFor, localDay, summarize } from './streak.js';
+import { badgesFor, levelOf } from './badges.js';
 import { APP_URL, esc } from './mailTemplate.js';
 
 const router = Router();
@@ -49,29 +50,72 @@ router.put('/me', requireAuth, async (req, res) => {
 
 const projectById = new Map(projects.map((p) => [p.id, p]));
 
-async function build(user) {
-  const [prog, st, certs, habit] = await Promise.all([
+const WEEKS = 20;
+const addDay = (d, n) => { const x = new Date(`${d}T00:00:00Z`); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+
+// Everything earned so far, as plain numbers. Badges, the level and the profile stats are all worked out from this one place.
+async function gather(user) {
+  const [prog, st, certs, times, q, nailed, mocks, rev, ats] = await Promise.all([
     query('SELECT topic_id, lecture_id FROM progress WHERE user_id=$1', [user.id]),
     query('SELECT project_id, step, completed_at FROM project_steps WHERE user_id=$1', [user.id]),
     query('SELECT id, field_id, lectures, topics, issued_at FROM certificates WHERE user_id=$1 ORDER BY issued_at DESC', [user.id]),
-    habitFor(user),
+    activityFor([user.id]).then((m) => m.get(user.id)),
+    query('SELECT COUNT(*)::int AS n, COUNT(*) FILTER (WHERE total >= 5 AND score = total)::int AS perfect FROM quiz_attempts WHERE user_id=$1', [user.id]),
+    query("SELECT COUNT(*)::int AS n FROM interview_status WHERE user_id=$1 AND state='nailed'", [user.id]),
+    query('SELECT COUNT(*)::int AS n FROM mock_rounds WHERE user_id=$1', [user.id]),
+    query('SELECT COUNT(*)::int AS n FROM revision_events WHERE user_id=$1 AND correct', [user.id]),
+    query('SELECT COALESCE(MAX(score),0)::int AS n FROM resume_checks WHERE user_id=$1', [user.id]),
   ]);
+  const habit = summarize(times, user.tz, new Date(), user.weekly_goal || 4);
   const valid = new Set(lectureKeys());
   const done = prog.map((r) => `${r.topic_id}/${r.lecture_id}`).filter((k) => valid.has(k));
-  const steps = {};
-  for (const r of st) (steps[r.project_id] ||= []).push(r.step);
-  const s = suggest({ topics: catalog().topics, done, projects, steps });
-  const when = {};
-  for (const r of st) when[r.project_id] = Math.max(when[r.project_id] || 0, +new Date(r.completed_at));
+  const doneSet = new Set(done);
+  const topics = catalog().topics;
+  const topicsDone = topics.filter((t) => t.available !== false && (t.lectures?.length || 0) > 0 && t.lectures.every((l) => doneSet.has(`${t.id}/${l.id}`))).length;
+  const steps = {}, when = {};
+  for (const r of st) { (steps[r.project_id] ||= []).push(r.step); when[r.project_id] = Math.max(when[r.project_id] || 0, +new Date(r.completed_at)); }
+  const s = suggest({ topics, done, projects, steps });
+  const finished = s.projects.filter((p) => p.status === 'done');
+  const stats = {
+    lectures: done.length, daysStudied: habit.totalDays, bestStreak: habit.best, streak: habit.streak, topicsDone,
+    projects: finished.length, certificates: certs.length, quizzes: q[0].n, perfectQuizzes: q[0].perfect,
+    nailed: nailed[0].n, mocks: mocks[0].n, revised: rev[0].n, bestAts: ats[0].n,
+  };
+  return { stats, habit, certs, finished, when, skills: s.skills, times };
+}
+
+// A grid like GitHub's: WEEKS columns of Monday to Sunday, ending this week. Each number is how many things were finished that day.
+function heatmap(times, tz, today) {
+  const dow = (new Date(`${today}T00:00:00Z`).getUTCDay() + 6) % 7;
+  const start = addDay(today, -dow - (WEEKS - 1) * 7);
+  const counts = new Map();
+  for (const t of times) { const d = localDay(new Date(t), tz); counts.set(d, (counts.get(d) || 0) + 1); }
+  return { start, days: Array.from({ length: WEEKS * 7 }, (_, i) => { const d = addDay(start, i); return d > today ? -1 : counts.get(d) || 0; }) };
+}
+
+async function build(user) {
+  const g = await gather(user);
   const field = catalog().fields.find((f) => f.id === user.goal);
+  const all = badgesFor(g.stats);
   return {
     name: user.name, headline: user.headline || '', goal: field?.title || null, joined: user.created_at,
-    stats: { lectures: done.length, daysStudied: habit.totalDays, bestStreak: habit.best },
-    certificates: certs.map((c) => ({ id: c.id, role: catalog().fields.find((f) => f.id === c.field_id)?.title || 'Roadmap', lectures: c.lectures, topics: c.topics, issuedAt: c.issued_at })).filter((c) => c.role),
-    projects: s.projects.filter((p) => p.status === 'done').map((p) => { const full = projectById.get(p.id); return { id: p.id, title: full.title, level: full.level, summary: full.summary, stack: p.entry.title.split(' - ')[1] || '', at: when[p.id] || 0 }; }).sort((a, b) => b.at - a.at),
-    skills: s.skills.map(({ name, category }) => ({ name, category })),
+    stats: { lectures: g.stats.lectures, daysStudied: g.stats.daysStudied, bestStreak: g.stats.bestStreak, streak: g.habit.streak, quizzes: g.stats.quizzes, nailed: g.stats.nailed },
+    level: levelOf(g.stats),
+    badges: all.filter((b) => b.earned).map(({ next, have, goal, unit, ...b }) => b),
+    badgeTotal: all.length,
+    heat: heatmap(g.times, g.habit.tz, g.habit.today),
+    certificates: g.certs.map((c) => ({ id: c.id, role: catalog().fields.find((f) => f.id === c.field_id)?.title || 'Roadmap', lectures: c.lectures, topics: c.topics, issuedAt: c.issued_at })),
+    projects: g.finished.map((p) => { const full = projectById.get(p.id); return { id: p.id, title: full.title, level: full.level, summary: full.summary, stack: p.entry.title.split(' - ')[1] || '', at: g.when[p.id] || 0 }; }).sort((a, b) => b.at - a.at),
+    skills: g.skills.map(({ name, category }) => ({ name, category })),
   };
 }
+
+// The owner's own view: every badge, including the ones still locked, with how far along they are.
+router.get('/badges', requireAuth, async (req, res) => {
+  const g = await gather(req.user);
+  res.set('Cache-Control', 'private, no-store');
+  res.json({ level: levelOf(g.stats), badges: badgesFor(g.stats) });
+});
 
 const find = async (handle) => {
   const h = String(handle || '').toLowerCase();
@@ -96,7 +140,7 @@ export async function profilePage(req, res) {
   if (u) {
     const p = await build(u);
     title = `${p.name} on JobReadyU`;
-    desc = [p.headline, p.certificates.length && `${p.certificates.length} verified certificate${p.certificates.length === 1 ? '' : 's'}`, p.projects.length && `${p.projects.length} finished project${p.projects.length === 1 ? '' : 's'}`, `${p.stats.daysStudied} days of study`].filter(Boolean).join(' · ');
+    desc = [p.headline, p.certificates.length && `${p.certificates.length} verified certificate${p.certificates.length === 1 ? '' : 's'}`, p.projects.length && `${p.projects.length} finished project${p.projects.length === 1 ? '' : 's'}`, `${p.stats.daysStudied} days of study`, p.badges.length && `${p.badges.length} badges`, `Level ${p.level.n}: ${p.level.name}`].filter(Boolean).join(' · ');
   }
   res.status(u ? 200 : 404).type('html').send(`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}"><meta property="og:type" content="profile"><meta property="og:site_name" content="JobReadyU">

@@ -4,11 +4,13 @@ import Logo from '../components/Logo.jsx';
 import SiteNav from '../components/SiteNav.jsx';
 import TechIcon from '../components/TechIcon.jsx';
 import { Block } from '../components/Blocks.jsx';
-import { Arrow } from '../components/Icons.jsx';
 import Journey from '../components/Journey.jsx';
 import { api } from '../lib/api.js';
 import { useStore } from '../lib/store.jsx';
 import { useScrollFx } from '../lib/scrollfx.js';
+import Badge from '../components/Badge.jsx';
+import { Arrow, Flame, Check } from '../components/Icons.jsx';
+import './profile.css';
 
 const demo = {
   code: { t: 'code', lang: 'js', title: 'closures.js', code: "function makeCounter() {\n  let count = 0;\n  return () => ++count;\n}\n\nconst next = makeCounter();\nnext(); // 1\nnext(); // 2", notes: [{ line: 2, text: 'count lives here, inside makeCounter' }, { line: 3, text: 'The inner function still sees count after makeCounter has returned. That is a closure.' }, { line: 7, text: 'Same count, no reset.' }] },
@@ -29,6 +31,15 @@ const guide = [
   ['Backend', ['nodedotjs', 'nestjs', 'python', 'spring'], 'The logic behind the screen. Node.js, Python and Java each lead to different kinds of companies.'],
   ['Database', ['postgresql', 'mysql', 'mongodb'], 'Where the data lives. Start with SQL, then choose between relational and document stores.'],
 ];
+
+// A sample profile for the preview. The real badges come from what a learner actually finishes.
+const sampleBadges = [
+  { name: 'Inferno', shape: 'flame', palette: 'gold', tierName: 'Gold' }, { name: 'Scholar', shape: 'book', palette: 'gold', tierName: 'Gold' },
+  { name: 'Maker', shape: 'cube', palette: 'silver', tierName: 'Silver' }, { name: 'Certified', shape: 'medal', palette: 'bronze', tierName: 'Bronze' },
+  { name: 'Interview Ready', shape: 'mic', palette: 'silver', tierName: 'Silver' }, { name: 'Flawless', shape: 'gem', palette: 'special', tierName: 'Special' },
+  { name: 'Sage', shape: 'book', palette: 'emerald', tierName: 'Emerald' }, { name: 'ATS Ace', shape: 'shield', palette: 'special', tierName: 'Special' },
+];
+const sampleHeat = Array.from({ length: 140 }, (_, i) => { const x = Math.sin(i * 12.9898) * 43758.5453; const r = x - Math.floor(x); return i > 100 && r < 0.2 ? 0 : r < 0.28 ? 0 : r < 0.5 ? 1 : r < 0.72 ? 2 : r < 0.9 ? 3 : 4; });
 
 const strip = [['html5', 'HTML & CSS', 1], ['javascript', 'JavaScript', 1], ['typescript', 'TypeScript', 1], ['react', 'React', 1], ['nodedotjs', 'Node.js', 1], ['postgresql', 'PostgreSQL', 1], ['git', 'Git', 1], ['nextdotjs', 'Next.js', 1], ['angular', 'Angular', 1], ['python', 'Python', 1], ['openjdk', 'Java', 1], ['mysql', 'MySQL', 1], ['mongodb', 'MongoDB', 1], ['spring', 'Spring Boot', 1], ['docker', 'Docker', 1], ['linux', 'Linux', 1], ['cloud', 'AWS', 1], ['kubernetes', 'Kubernetes', 1], ['fastapi', 'FastAPI', 1], ['nestjs', 'NestJS', 1], ['cplusplus', 'C++', 1]];
 
@@ -90,6 +101,29 @@ export default function Landing() {
       </div>
 
       <Journey cta={cta} ov={ov} hr={hr} />
+
+      <section id="profile" className="sec">
+        <p className="eyebrow" data-reveal>Public profile</p>
+        <h2 className="sec-h" data-reveal>One link that shows you are serious.</h2>
+        <div className="lp" data-reveal>
+          <div className="lp-copy">
+            <p>Badges, your study streak and your finished projects, together with your verified certificates, on a page you can send to anyone. It is off until you switch it on, and it only shows what you earned here.</p>
+            <ul>
+              <li><Check size={15} /> <span>Put the link on your <b>resume</b>. The resume builder adds it in one tap.</span></li>
+              <li><Check size={15} /> <span>Share it on LinkedIn or WhatsApp. It opens with a clean preview card.</span></li>
+              <li><Check size={15} /> <span>12 badge families in bronze, silver, gold and emerald. Nothing is typed by hand.</span></li>
+            </ul>
+            <Link to={cta} className="btn lg">Start earning badges <Arrow size={18} /></Link>
+          </div>
+          <div className="lp-card" aria-hidden>
+            <div className="lp-top"><span className="lp-av">A</span><div><b>Aarav Sharma</b><small>Final-year CS student building full stack apps</small></div><span className="pv-lv">Level 4 · Achiever</span></div>
+            <div className="lp-stats"><span className="hot"><Flame size={15} /> <b>23</b> day streak</span><span><b>96</b> days studied</span><span><b>212</b> lectures</span></div>
+            <div className="lp-badges">{sampleBadges.map((b) => <div key={b.name}><Badge b={b} size={64} /><small>{b.name}</small></div>)}</div>
+            <div className="hm lp-hm">{sampleHeat.map((n, i) => <i key={i} className={`l${n}`} />)}</div>
+            <p className="lp-url">jobreadyu.com/u/aarav-sharma</p>
+          </div>
+        </div>
+      </section>
 
       <section id="feel" className="sec">
         <p className="eyebrow" data-reveal>Peek inside</p>
@@ -159,7 +193,7 @@ export default function Landing() {
       <footer className="footer">
         <div className="foot-top">
           <Logo size={19} />
-          <div className="foot-links"><a href="#journey">The journey</a><a href="#feel">Try a lecture</a><a href="#stack">Stack guide</a><a href="#roles">Roles</a><Link to="/ats-check">Free ATS check</Link><Link to="/login">Sign in</Link></div>
+          <div className="foot-links"><a href="#journey">The journey</a><a href="#feel">Try a lecture</a><a href="#stack">Stack guide</a><a href="#profile">Public profile</a><a href="#roles">Roles</a><Link to="/ats-check">Free ATS check</Link><Link to="/login">Sign in</Link></div>
           <span className="muted">© {new Date().getFullYear()} JobReadyU</span>
         </div>
         <nav className="legal-links" aria-label="Legal"><Link to="/privacy">Privacy Policy</Link><Link to="/terms">Terms of Use</Link></nav>

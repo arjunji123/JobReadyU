@@ -5,16 +5,16 @@ import { useStore } from '../lib/store.jsx';
 import { ROLES, tone } from '../lib/resume.js';
 import Loader from '../components/Loader.jsx';
 import { Back, Plus, X, Printer, Check, Spark } from '../components/Icons.jsx';
-import { certLink, formatDate } from '../lib/certificate.js';
+import { certLink, formatDate, siteUrl } from '../lib/certificate.js';
 import Tailor from '../components/ResumeTailor.jsx';
 
-const EMPTY = { name: '', email: '', phone: '', city: '', linkedin: '', github: '', site: '', summary: '', experience: [], projects: [], education: [], certs: [], skills: [{ label: 'Languages', items: '' }, { label: 'Frameworks', items: '' }, { label: 'Tools', items: '' }] };
+const EMPTY = { name: '', email: '', phone: '', city: '', linkedin: '', github: '', site: '', profile: '', summary: '', experience: [], projects: [], education: [], certs: [], skills: [{ label: 'Languages', items: '' }, { label: 'Frameworks', items: '' }, { label: 'Tools', items: '' }] };
 const VERBS = ['Built', 'Designed', 'Reduced', 'Automated', 'Led', 'Improved'];
 const TEMPLATES = [['classic', 'Classic'], ['modern', 'Modern'], ['compact', 'Compact']];
 
 // The same plain text a parser would get from the printed resume, so the score matches what people download.
 export function toPlain(d) {
-  const L = [d.name, [d.email, d.phone, d.city].filter(Boolean).join(' | '), [d.linkedin, d.github, d.site].filter(Boolean).join(' | ')];
+  const L = [d.name, [d.email, d.phone, d.city].filter(Boolean).join(' | '), [d.linkedin, d.github, d.site, d.profile].filter(Boolean).join(' | ')];
   const entries = (h, list) => list.length && L.push('', h, ...list.flatMap((e) => [[e.title, e.dates].filter(Boolean).join(' | '), ...e.bullets.filter(Boolean).map((b) => `- ${b}`)]));
   if (d.summary) L.push('', 'SUMMARY', d.summary);
   const sk = d.skills.filter((s) => s.items.trim());
@@ -90,7 +90,7 @@ function Entries({ id, open, setOpen, title, hint, list, set, kind, hints }) {
 
 function Paper({ d, tpl, size, innerRef }) {
   const contact = [d.email, d.phone, d.city].filter(Boolean);
-  const links = [d.linkedin, d.github, d.site].filter(Boolean);
+  const links = [d.linkedin, d.github, d.site, d.profile].filter(Boolean);
   const href = (u) => (/^https?:/.test(u) ? u : `https://${u}`);
   const Sec = ({ h, children }) => <section><h2>{h}</h2>{children}</section>;
   const ent = (e, i) => <div className="rp-e" key={i}><div className="rp-eh"><b>{e.title}</b><span>{e.dates}</span></div><ul>{e.bullets.filter(Boolean).map((b, j) => <li key={j}>{b}</li>)}</ul></div>;
@@ -124,6 +124,7 @@ export default function ResumeBuilder() {
   const [fit, setFit] = useState(1);
   const [sug, setSug] = useState(null);
   const [earned, setEarned] = useState([]); // certificates earned on JobReadyU
+  const [pub, setPub] = useState(null);       // the public profile link, if the person has set one up
   const [versions, setVersions] = useState([]); // copies of the resume, one per job
   const [ver, setVer] = useState(null);         // the version being edited, or null for the main resume
   const [vbusy, setVbusy] = useState(false);
@@ -133,6 +134,7 @@ export default function ResumeBuilder() {
 
   useEffect(() => { api.get('/api/resume').then((r) => { const x = r.resume; const base = { ...EMPTY, ...(x?.data || {}) }; for (const k of ['name', 'email', 'phone', 'city', 'linkedin']) if (!base[k]) base[k] = user?.[k] || ''; setD(base); if (x?.template) setTpl(x.template); try { const imp = JSON.parse(sessionStorage.getItem('jru_resume_import') || 'null'); if (imp) { sessionStorage.removeItem('jru_resume_import'); setD({ ...EMPTY, ...imp }); } } catch { /* ignore */ } }).catch(() => setD({ ...EMPTY })); }, []);
 
+  useEffect(() => { api.get('/api/profile/me').then(setPub).catch(() => {}); }, []);
   useEffect(() => { api.get('/api/certificates').then((r) => setEarned(r.roles.filter((x) => x.cert))).catch(() => {}); }, []);
   useEffect(() => { api.get('/api/resume/suggestions').then(setSug).catch(() => setSug({ skills: [], projects: [] })); }, []);
   // Scale the page to fit the pane, on a phone as much as on a laptop.
@@ -268,6 +270,12 @@ export default function ResumeBuilder() {
             <div className="rb-two"><Field label="Email" value={d.email} onChange={(v) => set({ email: v })} type="email" /><Field label="Phone" value={d.phone} onChange={(v) => set({ phone: v })} placeholder="+91 98765 43210" /></div>
             <div className="rb-two"><Field label="LinkedIn" value={d.linkedin} onChange={(v) => set({ linkedin: v })} placeholder="linkedin.com/in/you" /><Field label="GitHub" value={d.github} onChange={(v) => set({ github: v })} placeholder="github.com/you" /></div>
             <Field label="Portfolio (optional)" value={d.site} onChange={(v) => set({ site: v })} />
+            <Field label="JobReadyU profile (optional)" value={d.profile || ''} onChange={(v) => set({ profile: v })} placeholder="jobreadyu.com/u/your-name" />
+            {(() => {
+              const mine = pub?.handle ? `${siteUrl().replace(/^https?:\/\//, '')}/u/${pub.handle}` : '';
+              if (mine && pub.public) return d.profile === mine ? <p className="muted rb-hint">Your badges, streak and verified certificates are one click away for recruiters.</p> : <button type="button" className="rb-add" onClick={() => set({ profile: mine })}><Plus size={14} /> Use my profile link: {mine}</button>;
+              return <p className="muted rb-hint">Add your public JobReadyU profile so recruiters can see your badges, study streak and verified certificates. <Link to="/app/profile#public">{mine ? 'Switch it on' : 'Set it up'}</Link></p>;
+            })()}
           </Acc>
           <Acc id="summary" open={open} setOpen={setOpen} title="Summary" meta={d.summary ? `${d.summary.split(/\s+/).length} words` : 'Optional'}>
             <textarea rows={3} value={d.summary} onChange={(e) => set({ summary: e.target.value })} placeholder="Final-year CS student who builds full stack apps with React and Node.js. Shipped 3 projects used by 500+ people." />

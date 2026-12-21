@@ -1,0 +1,27 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;box-sizing:border-box;font-variant-ligatures:none}
+body{width:1080px;height:1350px;overflow:hidden;background:radial-gradient(900px 700px at 100% 0%,rgba(62,207,142,.2),transparent 65%),#060807;color:#e8eaf2;font-family:Inter,sans-serif}
+.wrap{padding:48px 56px 40px;height:100%;display:flex;flex-direction:column}
+h1{font:800 58px/1.08 Manrope;letter-spacing:-.04em;color:#fff}
+h1 em{font-style:normal;color:#3ecf8e}
+.sub{margin-top:10px;font-size:24px;color:#9fb3a9}
+.cards{flex:1;display:flex;flex-direction:column;justify-content:space-between;margin:26px 0 24px;gap:12px}
+.card{flex:auto;display:grid;grid-template-columns:40px 560px 1fr;gap:14px;align-items:center;padding:14px 22px;border-radius:20px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09)}
+i{font:800 34px Manrope;font-style:normal;color:#3ecf8e}
+small{display:block;font-size:18px;color:#9fb3a9;margin-bottom:6px}
+pre{font:500 18px/1.45 'JetBrains Mono';color:#fff;font-variant-ligatures:none}
+.a b{display:block;font:700 26px 'JetBrains Mono';color:#7ee2b4}
+.a span{display:block;margin-top:6px;font-size:18px;line-height:1.35;color:#c4d1ca}
+.foot{display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:14px;font:800 32px Manrope;color:#fff}
+.brand img{width:52px;height:52px}
+.url{font:500 24px 'JetBrains Mono';color:#7ee2b4}
+.t{font:600 22px/1.35 Inter;color:#fff;white-space:normal}
+</style></head><body><div class="wrap">
+<h1>5 Git questions<br>that <em>trip people up</em> in interviews</h1>
+<p class="sub">Answer each one before you read the right side. Save it for revision.</p>
+<div class="cards"><div class="card"><i>1</i><div class="q"><small>What is the difference?</small><pre>git fetch  vs  git pull</pre></div><div class="a"><b>pull = fetch + merge</b><span>fetch only downloads changes. pull also merges them into your branch.</span></div></div><div class="card"><i>2</i><div class="q"><small>What does this do?</small><pre>git stash</pre></div><div class="a"><b>Parks your changes</b><span>Saves uncommitted work aside and cleans the tree. git stash pop brings it back.</span></div></div><div class="card"><i>3</i><div class="q"><small>What happens?</small><pre>git reset --hard HEAD~1</pre></div><div class="a"><b>Last commit is gone</b><span>Commit and file changes are discarded. On shared branches use git revert.</span></div></div><div class="card"><i>4</i><div class="q"><small>Which keeps history as is?</small><pre>git merge  vs  git rebase</pre></div><div class="a"><b>merge</b><span>merge adds a merge commit. rebase rewrites history, so never on shared branches.</span></div></div><div class="card"><i>5</i><div class="q"><small>What does this do?</small><pre>git commit --amend</pre></div><div class="a"><b>Edits last commit</b><span>Changes its message or adds files. Do not amend after you push.</span></div></div></div>
+<div class="foot"><div class="brand"><img src="logo.svg">JobReadyU</div><div class="url">jobreadyu.vercel.app</div></div>
+</div></body></html>
