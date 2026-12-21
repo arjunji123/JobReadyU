@@ -13,7 +13,7 @@ const FAMILIES = [
   { id: 'certs', shape: 'medal', title: ['Certified', 'Double Certified', 'Triple Crown'], stat: 'certificates', goals: [1, 2, 3], need: (n) => `Earn ${n} verified certificate${n === 1 ? '' : 's'}`, unit: 'certificates' },
   { id: 'quiz', shape: 'bolt', title: ['Quiz Taker', 'Sharp Mind', 'Quiz Master'], stat: 'quizzes', goals: [3, 15, 50], need: (n) => `Take ${n} practice quizzes`, unit: 'quizzes' },
   { id: 'interview', shape: 'mic', title: ['Confident', 'Interview Ready', 'Interview Pro'], stat: 'nailed', goals: [10, 50, 150], need: (n) => `Nail ${n} interview questions`, unit: 'questions nailed' },
-  { id: 'mock', shape: 'chair', title: ['Hot Seat', 'Mock Regular', 'Battle Tested'], stat: 'mocks', goals: [1, 5, 15], need: (n) => `Finish ${n} mock interview round${n === 1 ? '' : 's'}`, unit: 'mock rounds' },
+  { id: 'mock', shape: 'bubble', title: ['Hot Seat', 'Mock Regular', 'Battle Tested'], stat: 'mocks', goals: [1, 5, 15], need: (n) => `Finish ${n} mock interview round${n === 1 ? '' : 's'}`, unit: 'mock rounds' },
   { id: 'revision', shape: 'loop', title: ['Second Look', 'Memory Lane', 'Never Forgets'], stat: 'revised', goals: [10, 50, 150], need: (n) => `Answer ${n} revision questions correctly`, unit: 'revised right' },
   // One-off badges: a single tier each.
   { id: 'flawless', shape: 'gem', title: ['Flawless'], stat: 'perfectQuizzes', goals: [1], need: () => 'Score full marks on a practice quiz', unit: 'perfect quizzes', rare: true },
